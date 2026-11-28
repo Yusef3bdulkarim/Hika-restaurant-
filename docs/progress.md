@@ -6,7 +6,7 @@ _Last updated: 2026-11-28_
 - **Epic:** E1 — `design_system`
 - **Sub-feature:** 04 `buttons_inputs`. Plan approved: `docs/plan/design_system/04-buttons_inputs.md` (7 tasks), decision 1 = (c)
 - **Branch:** `feat/ds-buttons-inputs`, already created from `develop` at `4679b9e`
-- **Current task:** 04-03 `HikaButton` loading + price done, waiting on the user's commit. Next: 04-04 `HikaIconButton`
+- **Current task:** 04-04 `HikaIconButton` done, waiting on the user's commit. Next: 04-05 `HikaTextField`
 - E0 done (PR #1-#6) · E1: 01 tokens (PR #7), 02 assets (PR #8), 03 formatters (PR #10), all merged
 
 ## Next
@@ -76,6 +76,8 @@ _Last updated: 2026-11-28_
 - 2026-11-28 · design_system 04-01 HikaPressable — scale 0.97 / `fast`, reduced motion, pressed reset on disable, semantics
 - 2026-11-28 · design_system 04-02 HikaButton — 4 variants (named ctors), 52/48, color switch, disabled reason as hint, gallery `Buttons`
 - 2026-11-28 · design_system 04-03 HikaButton loading + price — same-width spinner (Opacity), `buttonLoading` / `buttonWithPrice` ARB, keyed fade, reduced motion
+- 2026-11-28 · design_system 04-04 HikaIconButton — 40 circle / 48 touch, neutral + tint, loading, `HikaSpinner` moved to core
+- 2026-11-28 · Rule: every Handoff ends with a `## Diff` (CLAUDE.md, template); diffs added to 04-01 / 04-02
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: `design_system 04-04 HikaIconButton` على `feat/ds-buttons-inputs`.
+> كمّل من docs/progress.md — التاسك الجاية: `design_system 04-05 HikaTextField` على `feat/ds-buttons-inputs`.

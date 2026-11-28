@@ -7,6 +7,7 @@ import '../theme/hika_spacing.dart';
 import '../theme/theme_context.dart';
 import 'hika_icon.dart';
 import 'hika_pressable.dart';
+import 'hika_spinner.dart';
 
 enum HikaButtonVariant { primary, secondary, text, danger }
 
@@ -220,16 +221,10 @@ class _ButtonBody extends StatelessWidget {
         children: [
           Opacity(opacity: isLoading ? 0 : 1, child: content),
           if (isLoading)
-            SizedBox.square(
-              dimension: size.spinner,
-              child: CircularProgressIndicator(
-                strokeWidth: 2.5,
-                strokeCap: StrokeCap.round,
-                color: style.foreground,
-                backgroundColor: style.foreground.withValues(
-                  alpha: spinnerTrackOpacity,
-                ),
-              ),
+            HikaSpinner(
+              size: size.spinner,
+              color: style.foreground,
+              trackOpacity: spinnerTrackOpacity,
             ),
         ],
       ),

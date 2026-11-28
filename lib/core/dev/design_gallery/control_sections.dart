@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../theme/hika_spacing.dart';
 import '../../widgets/hika_button.dart';
 import '../../widgets/hika_icon.dart';
+import '../../widgets/hika_icon_button.dart';
 import 'gallery_section.dart';
 
 /// Every button variant and size: enabled (tap to see pressed) and disabled with a reason.
@@ -84,6 +85,32 @@ class ButtonsSection extends StatelessWidget {
             label: 'إلغاء الطلب',
             onPressed: null,
             disabledReason: 'بدأ تحضير الطلب',
+          ),
+          gap,
+          Wrap(
+            children: [
+              HikaIconButton.neutral(
+                icon: HikaIcons.back,
+                semanticLabel: 'رجوع',
+                onPressed: _noop,
+              ),
+              HikaIconButton.tint(
+                icon: HikaIcons.plus,
+                semanticLabel: 'إضافة إلى السلة',
+                onPressed: _noop,
+              ),
+              HikaIconButton.tint(
+                icon: HikaIcons.plus,
+                semanticLabel: 'إضافة إلى السلة',
+                onPressed: _noop,
+                isLoading: true,
+              ),
+              HikaIconButton.tint(
+                icon: HikaIcons.plus,
+                semanticLabel: 'إضافة إلى السلة، الصنف نفد',
+                onPressed: null,
+              ),
+            ],
           ),
         ],
       ),

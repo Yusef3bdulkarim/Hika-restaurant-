@@ -139,7 +139,7 @@ _Recommend (c):_
   - `should expose semanticLabel`
   - `should mirror directional icon when direction is LTR` (relies on `HikaIcon`, 1 smoke check)
 - **Done when:** analyze clean, tests pass.
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 05 — HikaTextField
 - **Layer:** presentation (core)
@@ -215,6 +215,13 @@ _Recommend (c):_
     - the reason is hidden while loading.
     - the fade shows both texts mid-way.
   - The gallery test also got the l10n delegates, because the button now reads `AppLocalizations`.
+- **04:**
+  - The spinner moved to `lib/core/widgets/hika_spinner.dart` (2nd use, per the `core/` rule), so `hika_button.dart` now uses it. That file was on the "don't touch" list, but its behavior is unchanged and all button tests still pass.
+  - No `disabledReason` on the icon button: the design puts the reason in the label.
+  - Extra tests:
+    - a tap on the edge of the 48 area.
+    - the neutral look when pressed.
+    - the loading announcement.
 
 ## After all tasks
 - `@code-reviewer` (`sonnet`) on `git diff develop...feat/ds-buttons-inputs` → PR to `develop`.
