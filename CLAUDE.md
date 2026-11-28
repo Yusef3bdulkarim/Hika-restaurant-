@@ -51,7 +51,8 @@ Fill Project Context at the start of each app. -->
 1. Implement only what the task says, touching only its listed files. Tests follow the current learning stage
 2. Run `dart analyze` and `flutter test`
 3. Run `/flutter-code-review`
-4. Write the Handoff → `docs/learning/{epic}-NN-TT-{task}.md` from `docs/templates/handoff-template.md`
+4. Write the Handoff → `docs/learning/{epic}-NN-TT-{task}.md` from `docs/templates/handoff-template.md`,
+   ending with a `## Diff` section that holds the task's code + test diff (no docs, no generated files)
 5. Update `docs/progress.md`
 6. Give the git instructions for the current Git stage
 
