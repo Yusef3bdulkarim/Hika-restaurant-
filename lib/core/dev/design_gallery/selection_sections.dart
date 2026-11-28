@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../theme/hika_spacing.dart';
 import '../../widgets/hika_check_row.dart';
 import '../../widgets/hika_choice_chip.dart';
+import '../../widgets/hika_icon.dart';
+import '../../widgets/hika_radio_card.dart';
 import '../../widgets/hika_toggle_chip.dart';
 import 'gallery_section.dart';
 
@@ -93,11 +95,13 @@ class _ChipRow extends StatelessWidget {
 }
 
 /// Check rows: checked, unchecked, unavailable with a reason.
-/// Texts are the design's add-on examples.
+/// Radio cards: payment methods, one selected.
+/// Texts are the design's add-on and payment examples.
 class ChecksSection extends StatelessWidget {
   const ChecksSection({super.key});
 
   static void _noop(bool _) {}
+  static void _noopTap() {}
 
   @override
   Widget build(BuildContext context) {
@@ -125,6 +129,28 @@ class ChecksSection extends StatelessWidget {
             value: false,
             onChanged: null,
             unavailableReason: 'نفد اليوم',
+          ),
+          SizedBox(height: HikaSpacing.sm),
+          HikaRadioCard(
+            title: 'كاش',
+            subtitle: 'الدفع للمندوب عند الاستلام',
+            icon: HikaIcons.cash,
+            selected: true,
+            onTap: _noopTap,
+          ),
+          HikaRadioCard(
+            title: 'Vodafone Cash',
+            subtitle: 'تحويل، ثم رفع صورة الإيصال',
+            icon: HikaIcons.mobileWallet,
+            selected: false,
+            onTap: _noopTap,
+          ),
+          HikaRadioCard(
+            title: 'InstaPay',
+            subtitle: 'تحويل، ثم رفع صورة الإيصال',
+            icon: HikaIcons.transfer,
+            selected: false,
+            onTap: _noopTap,
           ),
         ],
       ),
