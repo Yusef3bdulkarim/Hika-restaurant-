@@ -29,4 +29,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String timePm(String time) {
     return '$time م';
   }
+
+  @override
+  String buttonLoading(String label) {
+    return '$label، جارٍ التحميل';
+  }
+
+  @override
+  String buttonWithPrice(String label, String price) {
+    return '$label · $price';
+  }
 }

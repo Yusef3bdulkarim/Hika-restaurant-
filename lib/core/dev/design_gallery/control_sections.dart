@@ -33,7 +33,27 @@ class ButtonsSection extends StatelessWidget {
             disabledReason: 'لم يتم اختيار المنطقة',
           ),
           gap,
+          HikaButton.primary(
+            label: 'تأكيد الطلب',
+            size: HikaButtonSize.large,
+            onPressed: _noop,
+            isLoading: true,
+          ),
+          gap,
+          HikaButton.primary(
+            label: 'إضافة إلى السلة',
+            size: HikaButtonSize.large,
+            onPressed: _noop,
+            price: '220 ج.م',
+          ),
+          gap,
           HikaButton.primary(label: 'إنشاء حساب', onPressed: _noop),
+          gap,
+          HikaButton.secondary(
+            label: 'إعادة المحاولة',
+            onPressed: _noop,
+            isLoading: true,
+          ),
           gap,
           HikaButton.secondary(
             label: 'إضافة عنوان آخر',
@@ -49,6 +69,11 @@ class ButtonsSection extends StatelessWidget {
           gap,
           HikaButton.text(label: 'تغيير العنوان', onPressed: _noop),
           HikaButton.text(label: 'تغيير العنوان', onPressed: null),
+          HikaButton.text(
+            label: 'تغيير العنوان',
+            onPressed: _noop,
+            isLoading: true,
+          ),
           gap,
           HikaButton.danger(
             label: 'إلغاء الطلب',

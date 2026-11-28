@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hika_app/core/l10n/generated/app_localizations.dart';
 import 'package:hika_app/core/theme/hika_colors.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/core/widgets/hika_button.dart';
@@ -13,25 +14,34 @@ void main() {
 
   void noop() {}
 
-  Future<void> pump(WidgetTester tester, HikaButton button) =>
-      tester.pumpWidget(
-        MaterialApp(
-          theme: HikaTheme.light(),
-          home: Directionality(
-            textDirection: TextDirection.rtl,
-            child: Center(
-              child: SizedBox(
-                width: width,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [button],
-                ),
+  Future<void> pump(
+    WidgetTester tester,
+    HikaButton button, {
+    bool disableAnimations = false,
+  }) => tester.pumpWidget(
+    MaterialApp(
+      theme: HikaTheme.light(),
+      locale: const Locale('ar'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Builder(
+        builder: (context) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(disableAnimations: disableAnimations),
+          child: Center(
+            child: SizedBox(
+              width: width,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [button],
               ),
             ),
           ),
         ),
-      );
+      ),
+    ),
+  );
 
   Finder body() => find.descendant(
     of: find.byType(HikaButton),
@@ -294,6 +304,179 @@ void main() {
 
       // Assert
       expect(taps, 1);
+    });
+  });
+
+  group('HikaButton loading', () {
+    double labelOpacity(WidgetTester tester) => tester
+        .widget<Opacity>(
+          find.ancestor(of: find.text(label), matching: find.byType(Opacity)),
+        )
+        .opacity;
+
+    testWidgets('should show spinner when loading', (tester) async {
+      // Arrange + Act
+      await pump(
+        tester,
+        HikaButton.primary(label: label, onPressed: noop, isLoading: true),
+      );
+
+      // Assert
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    });
+
+    testWidgets('should hide label when loading', (tester) async {
+      // Arrange + Act
+      await pump(
+        tester,
+        HikaButton.primary(label: label, onPressed: noop, isLoading: true),
+      );
+
+      // Assert
+      expect(labelOpacity(tester), 0);
+    });
+
+    testWidgets('should size spinner 22 when size is large', (tester) async {
+      // Arrange + Act
+      await pump(
+        tester,
+        HikaButton.primary(
+          label: label,
+          size: HikaButtonSize.large,
+          onPressed: noop,
+          isLoading: true,
+        ),
+      );
+
+      // Assert
+      expect(
+        tester.getSize(find.byType(CircularProgressIndicator)),
+        const Size.square(22),
+      );
+    });
+
+    testWidgets('should keep the same width when loading', (tester) async {
+      // Arrange: text hugs its label, so its width depends on the label.
+      await pump(tester, HikaButton.text(label: label, onPressed: noop));
+      final idleWidth = tester.getSize(body()).width;
+
+      // Act
+      await pump(
+        tester,
+        HikaButton.text(label: label, onPressed: noop, isLoading: true),
+      );
+
+      // Assert
+      expect(tester.getSize(body()).width, idleWidth);
+    });
+
+    testWidgets('should keep enabled colors when loading', (tester) async {
+      // Arrange + Act
+      await pump(
+        tester,
+        HikaButton.primary(label: label, onPressed: noop, isLoading: true),
+      );
+
+      // Assert
+      expect(decoration(tester).color, colors.primary);
+    });
+
+    testWidgets('should not call onPressed when loading', (tester) async {
+      // Arrange
+      var taps = 0;
+      await pump(
+        tester,
+        HikaButton.primary(
+          label: label,
+          onPressed: () => taps++,
+          isLoading: true,
+        ),
+      );
+
+      // Act
+      await tester.tap(find.byType(HikaButton));
+
+      // Assert
+      expect(taps, 0);
+    });
+
+    testWidgets('should announce label and loading when loading', (
+      tester,
+    ) async {
+      // Arrange
+      final semantics = tester.ensureSemantics();
+
+      // Act
+      await pump(
+        tester,
+        HikaButton.primary(label: label, onPressed: noop, isLoading: true),
+      );
+
+      // Assert
+      expect(find.bySemanticsLabel('$label، جارٍ التحميل'), findsOneWidget);
+      semantics.dispose();
+    });
+
+    testWidgets('should hide disabled reason when loading', (tester) async {
+      // Arrange + Act
+      await pump(
+        tester,
+        const HikaButton.primary(
+          label: label,
+          onPressed: null,
+          isLoading: true,
+          disabledReason: reason,
+        ),
+      );
+
+      // Assert
+      expect(find.text(reason), findsNothing);
+    });
+  });
+
+  group('HikaButton price', () {
+    const addLabel = 'إضافة إلى السلة';
+
+    HikaButton priced(String price) =>
+        HikaButton.primary(label: addLabel, onPressed: noop, price: price);
+
+    testWidgets('should show label and price joined when price is given', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(tester, priced('220'));
+
+      // Assert
+      expect(find.text('$addLabel · 220'), findsOneWidget);
+    });
+
+    testWidgets('should fade between prices when price changes', (
+      tester,
+    ) async {
+      // Arrange
+      await pump(tester, priced('220'));
+
+      // Act: halfway through HikaMotion.base (200 ms).
+      await pump(tester, priced('530'));
+      await tester.pump(const Duration(milliseconds: 100));
+
+      // Assert: both texts are on screen mid-fade.
+      expect(find.text('$addLabel · 220'), findsOneWidget);
+      expect(find.text('$addLabel · 530'), findsOneWidget);
+    });
+
+    testWidgets('should switch price at once when animations are disabled', (
+      tester,
+    ) async {
+      // Arrange
+      await pump(tester, priced('220'), disableAnimations: true);
+
+      // Act
+      await pump(tester, priced('530'), disableAnimations: true);
+      await tester.pump();
+
+      // Assert
+      expect(find.text('$addLabel · 220'), findsNothing);
     });
   });
 }

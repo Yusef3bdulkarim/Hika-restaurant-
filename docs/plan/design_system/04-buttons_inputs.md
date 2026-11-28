@@ -124,7 +124,7 @@ _Recommend (c):_
   - `should show label and price joined when price is given`
   - `should switch price without animation when animations are disabled`
 - **Done when:** analyze clean, tests pass.
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 04 — HikaIconButton
 - **Layer:** presentation (core)
@@ -206,6 +206,15 @@ _Recommend (c):_
     - the reason is read once.
     - tap calls `onPressed`.
   - The gap of 6 is a private const. There's no spacing token for it, so watch whether 05 needs it too.
+- **03:**
+  - `price` is only on `.primary`.
+  - Loading keeps the enabled colors and hides the disabled reason.
+  - Extra tests:
+    - the spinner is 22 on large.
+    - the enabled colors are kept while loading.
+    - the reason is hidden while loading.
+    - the fade shows both texts mid-way.
+  - The gallery test also got the l10n delegates, because the button now reads `AppLocalizations`.
 
 ## After all tasks
 - `@code-reviewer` (`sonnet`) on `git diff develop...feat/ds-buttons-inputs` → PR to `develop`.
