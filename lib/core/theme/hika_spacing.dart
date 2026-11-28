@@ -11,6 +11,10 @@ abstract final class HikaSpacing {
   /// Side margin of every screen.
   static const screenMargin = lg;
 
+  /// Off the 4 scale on purpose (design `M1-Buttons`, `M1-Inputs`): label ↔ field,
+  /// field or button ↔ the message under it, small icon ↔ its text.
+  static const inline = 6.0;
+
   /// Every button, link and chip, even when it looks smaller.
   static const minTouchTarget = 48.0;
 

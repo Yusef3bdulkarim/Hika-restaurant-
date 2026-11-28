@@ -41,8 +41,6 @@ class HikaTextField extends StatelessWidget {
   final Iterable<String>? autofillHints;
   final ValueChanged<String>? onChanged;
 
-  // Design values with no spacing token: label ↔ field ↔ message, icon ↔ text.
-  static const _gap = 6.0;
   // (52 field − 24 line height) / 2.
   static const _verticalPadding = 14.0;
   static const _lockSize = 18.0;
@@ -130,13 +128,13 @@ class HikaTextField extends StatelessWidget {
                   color: enabled ? colors.textPrimary : colors.textSecondary,
                 ),
               ),
-              const SizedBox(height: _gap),
+              const SizedBox(height: HikaSpacing.inline),
               field,
             ],
           ),
         ),
         if (hasError) ...[
-          const SizedBox(height: _gap),
+          const SizedBox(height: HikaSpacing.inline),
           Semantics(
             liveRegion: true,
             child: Row(
@@ -151,7 +149,7 @@ class HikaTextField extends StatelessWidget {
                     color: colors.errorFg,
                   ),
                 ),
-                const SizedBox(width: _gap),
+                const SizedBox(width: HikaSpacing.inline),
                 Expanded(
                   child: Text(
                     errorText,
@@ -162,7 +160,7 @@ class HikaTextField extends StatelessWidget {
             ),
           ),
         ] else if (helperText != null) ...[
-          const SizedBox(height: _gap),
+          const SizedBox(height: HikaSpacing.inline),
           Text(
             helperText,
             style: styles.caption.copyWith(color: colors.textSecondary),

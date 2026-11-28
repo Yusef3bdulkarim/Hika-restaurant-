@@ -87,8 +87,6 @@ class HikaButton extends StatelessWidget {
   final String? price;
   final String? disabledReason;
 
-  // Design values with no spacing token: label ↔ reason, icon ↔ label.
-  static const _gap = 6.0;
   static const _iconSize = 20.0;
 
   bool get _fillsWidth =>
@@ -145,7 +143,7 @@ class HikaButton extends StatelessWidget {
           : CrossAxisAlignment.start,
       children: [
         button,
-        const SizedBox(height: _gap),
+        const SizedBox(height: HikaSpacing.inline),
         reasonText,
       ],
     );
@@ -181,7 +179,7 @@ class _ButtonBody extends StatelessWidget {
       children: [
         if (icon != null) ...[
           HikaIcon(icon, size: HikaButton._iconSize, color: style.foreground),
-          const SizedBox(width: HikaButton._gap),
+          const SizedBox(width: HikaSpacing.inline),
         ],
         Flexible(
           child: AnimatedSwitcher(
