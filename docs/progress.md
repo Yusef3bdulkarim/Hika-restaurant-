@@ -6,11 +6,11 @@ _Last updated: 2026-11-28_
 - **Epic:** E1 — `design_system`
 - **Sub-feature:** 05 `selections`. Plan approved: `docs/plan/design_system/05-selections.md` (11 tasks), decision 1 = Material for Switch + Tabs, text token `bodySemibold` = yes, tab count badge → 06
 - **Branch:** `feat/ds-selections`, from `develop` after pulling PR #11 (user runs the git commands)
-- **Current task:** 05-01 done (waiting for commit). Next: 05-02 check icon
+- **Current task:** 05-02 done. Next: 05-03 `HikaChoiceChip` (+ `HikaPressable` semantics)
 - E0 done (PR #1-#6) · E1: 01 tokens (PR #7), 02 assets (PR #8), 03 formatters (PR #10), 04 buttons_inputs (PR #11), all merged
 
 ## Next
-- 05-02 → 05-11 in order (02 check icon, 03 choice chip + `HikaPressable` semantics, …, 11 tabs)
+- 05-03 → 05-11 in order (03 choice chip + `HikaPressable` semantics, …, 11 tabs)
 - Then 06 `feedback_states` (adds tab count badge with `HikaBadge`) → 07 `navigation_media_stamp`
 
 ## Notes for the next chat (E1 conventions so far)
@@ -89,6 +89,7 @@ _Last updated: 2026-11-28_
 - 2026-11-28 · E1 04 merged (PR #11)
 - 2026-11-28 · design_system 05 plan approved (11 tasks; Material Switch + TabBar, off thumb 16 accepted; `bodySemibold`; `HikaIcons.check`; tab badge → 06)
 - 2026-11-28 · design_system 05-01 `bodySemibold` token — 15/600/24, button uses it (same look), gallery `Type` row
+- 2026-11-28 · design_system 05-02 Check icon — `HikaIcons.check` (path from design, stroke 2.25), SVG parse test
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: `design_system 05-02` (check icon) على branch `feat/ds-selections`.
+> كمّل من docs/progress.md — التاسك الجاية: `design_system 05-03` (`HikaChoiceChip`) على branch `feat/ds-selections`.

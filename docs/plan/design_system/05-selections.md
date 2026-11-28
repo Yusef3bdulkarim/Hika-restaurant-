@@ -75,7 +75,7 @@ Every component task adds its gallery section to `lib/core/dev/design_gallery/se
   - the existing "every icon has both files" test covers the files
   - `should load the check icon`
 - **Done when:** analyze clean, tests pass, gallery `Icons` shows it.
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 03 — `HikaChoiceChip` (+ `HikaPressable` semantics)
 - **Layer:** presentation (core)

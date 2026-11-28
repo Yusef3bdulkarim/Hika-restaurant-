@@ -51,6 +51,22 @@ void main() {
 
       expect(files, fromEnum);
     });
+
+    testWidgets('should load the check icon', (tester) async {
+      for (final asset in [
+        HikaIcons.check.regularAsset,
+        HikaIcons.check.fillAsset,
+      ]) {
+        // Act: parse the SVG from the asset bundle, as the app does.
+        final info = await tester.runAsync(
+          () => vg.loadPicture(SvgAssetLoader(asset), null),
+        );
+
+        // Assert
+        expect(info!.size, const Size(24, 24), reason: asset);
+        info.picture.dispose();
+      }
+    });
   });
 
   group('HikaIcon', () {
