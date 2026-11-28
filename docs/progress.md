@@ -4,13 +4,22 @@ _Last updated: 2026-11-28_
 
 ## Now
 - **Epic:** E1 — `design_system`
-- **Sub-feature:** 03 `formatters` — plan `docs/plan/design_system/03-formatters.md` (approved)
-- **Branch:** `feat/ds-formatters` (develop merged in after PR #8)
-- **Current task:** 03 formatters: both tasks done; `@code-reviewer` PASS WITH NITS, nits fixed → PR open
-- E0 done (PR #1-#6) · E1: 01 tokens merged (PR #7), 02 assets merged (PR #8)
+- **Sub-feature:** 04 `buttons_inputs`. No plan yet: write `docs/plan/design_system/04-buttons_inputs.md` first (Plan Mode)
+- **Branch:** `feat/ds-buttons-inputs`, already created from `develop` at `4679b9e`
+- **Current task:** none. Next is planning 04
+- E0 done (PR #1-#6) · E1: 01 tokens (PR #7), 02 assets (PR #8), 03 formatters (PR #10), all merged
 
 ## Next
-- Review + PR 03 → plan `design_system/04-buttons_inputs.md`
+- Plan 04 from breakdown row 04 + design `M1-Buttons`, `M1-Inputs` (+ `HO-C-Controls` for touch targets), all already in `docs/brief/design/project/`
+- Then 05 `selections` → 06 `feedback_states` → 07 `navigation_media_stamp`
+
+## Notes for the next chat (E1 conventions so far)
+- Tokens: colors and text styles via `context.colors` / `context.textStyles` (ThemeExtension); spacing, radii, shadows and motion are `const` (`HikaSpacing`, `HikaRadii`, `HikaShadows`, `HikaMotion`)
+- Assets: `HikaIcon(HikaIcons.x)` (tinted from `IconTheme`, decorative unless `semanticLabel` is given), `HikaIllustration`, `HikaLogo`
+- Text: `l10n.money(n)`, `l10n.time(dt)` from `core/utils/formatters.dart`. Every UI string is an ARB key
+- Every component task adds a section to `DesignGalleryPage` and to the section list in the gallery overflow test (360 / 430 px, 130 % font)
+- Check tests with a mutation (break the code on purpose, the test must fail). Check that scripted edits (`sed` / `perl`) really changed the file: `dart format` reflows lines, and on Windows `\u` in `sed`/`perl` is the uppercase escape, so use `\x5C`
+- Workflow: one commit per task. When the user says «كمّل», Claude runs git
 
 ## Open decisions
 - Discovery: Telegram cost decision + iOS-later confirmation still marked pending in `00-discovery-notes.md`
@@ -62,6 +71,7 @@ _Last updated: 2026-11-28_
 - 2026-11-28 · design_system 02-04 Logo — potrace from PNG masks, pixel diff ≤ 0.6 %, `HikaLogo`
 - 2026-11-28 · design_system 03-01 Numbers + money — `formatNumber` (`en` locale: `ar_EG` gives Arabic-Indic digits), `l10n.money()`, ARB `moneyAmount`
 - 2026-11-28 · design_system 03-02 Clock time — `formatClock`, `l10n.time()`, midnight `12 ص`, NBSP before ص/م
+- 2026-11-28 · E1 01-03 merged (PR #7, #8, #10)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: @code-reviewer على feat/ds-formatters ثم PR، وبعدها plan `design_system/04-buttons_inputs.md`.
+> كمّل من docs/progress.md — التاسك الجاية: plan `design_system/04-buttons_inputs.md` (HikaButton, HikaIconButton, text fields) على `feat/ds-buttons-inputs`.
