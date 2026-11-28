@@ -20,9 +20,13 @@ void main() {
     VoidCallback? onTap,
     void Function(bool pressed)? onBuild,
     String? semanticLabel,
+    bool? checked,
+    bool inMutuallyExclusiveGroup = false,
   }) => HikaPressable(
     onTap: onTap,
     semanticLabel: semanticLabel,
+    checked: checked,
+    inMutuallyExclusiveGroup: inMutuallyExclusiveGroup,
     builder: (context, pressed) {
       onBuild?.call(pressed);
       return const SizedBox(
@@ -205,5 +209,52 @@ void main() {
       expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
       semantics.dispose();
     });
+
+    testWidgets('should expose checked semantics when checked is true', (
+      tester,
+    ) async {
+      // Arrange
+      final semantics = tester.ensureSemantics();
+
+      // Act
+      await tester.pumpWidget(app(pressable(onTap: () {}, checked: true)));
+
+      // Assert
+      expect(
+        tester.getSemantics(find.byType(HikaPressable)),
+        isSemantics(hasCheckedState: true, isChecked: true),
+      );
+      semantics.dispose();
+    });
+
+    testWidgets(
+      'should expose mutually exclusive semantics when inMutuallyExclusiveGroup is true',
+      (tester) async {
+        // Arrange
+        final semantics = tester.ensureSemantics();
+
+        // Act
+        await tester.pumpWidget(
+          app(
+            pressable(
+              onTap: () {},
+              checked: false,
+              inMutuallyExclusiveGroup: true,
+            ),
+          ),
+        );
+
+        // Assert
+        expect(
+          tester.getSemantics(find.byType(HikaPressable)),
+          isSemantics(
+            hasCheckedState: true,
+            isChecked: false,
+            isInMutuallyExclusiveGroup: true,
+          ),
+        );
+        semantics.dispose();
+      },
+    );
   });
 }

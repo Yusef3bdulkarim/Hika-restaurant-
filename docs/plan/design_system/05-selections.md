@@ -90,7 +90,7 @@ Every component task adds its gallery section to `lib/core/dev/design_gallery/se
   - `should be 48 high without caption` / `64 high with caption`
   - `should read label and caption as one node`
 - **Done when:** analyze clean, tests pass.
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 04 — `HikaToggleChip`
 - **Layer:** presentation (core)
@@ -215,6 +215,7 @@ Every component task adds its gallery section to `lib/core/dev/design_gallery/se
 
 ## Changes from the plan
 _(filled in per task)_
+- **03:** test `should not call onTap when unavailable` → `should be disabled with no tap action when unavailable` (with `onTap: null` the old test could never fail). Added: pressable `mutually exclusive` test, chip normal-state + tap tests. Gallery overflow test now scrolls the page list by name (text fields add their own `Scrollable`). Chip keeps 48 / 64; the HO-C 52 px time slot is left to E7.
 
 ## After all tasks
 - `@code-reviewer` (`sonnet`) on `git diff develop...feat/ds-selections` → PR to `develop`.

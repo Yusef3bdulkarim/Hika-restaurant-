@@ -1,0 +1,80 @@
+import 'package:flutter/material.dart';
+
+import '../../theme/hika_spacing.dart';
+import '../../widgets/hika_choice_chip.dart';
+import 'gallery_section.dart';
+
+/// Choice chips: normal, selected, unavailable; with and without a caption.
+/// Labels are the design's Arabic examples.
+class ChipsSection extends StatelessWidget {
+  const ChipsSection({super.key});
+
+  static void _noop() {}
+
+  @override
+  Widget build(BuildContext context) {
+    return const GallerySection(
+      title: 'Chips',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _ChipRow([
+            HikaChoiceChip(
+              label: 'صغير',
+              caption: '150 ج.م',
+              selected: false,
+              onTap: _noop,
+            ),
+            HikaChoiceChip(
+              label: 'متوسط',
+              caption: '200 ج.م',
+              selected: true,
+              onTap: _noop,
+            ),
+            HikaChoiceChip(
+              label: 'كبير',
+              caption: '250 ج.م',
+              selected: false,
+              onTap: _noop,
+            ),
+          ]),
+          SizedBox(height: HikaSpacing.md),
+          _ChipRow([
+            HikaChoiceChip(
+              label: 'صغير',
+              caption: 'غير متاح',
+              selected: false,
+              onTap: null,
+            ),
+            HikaChoiceChip(
+              label: '9:30 – 10:00 م',
+              selected: true,
+              onTap: _noop,
+            ),
+            HikaChoiceChip(
+              label: '10:00 – 10:30 م',
+              selected: false,
+              onTap: _noop,
+            ),
+          ]),
+        ],
+      ),
+    );
+  }
+}
+
+/// Equal columns with the design's 8 gap.
+class _ChipRow extends StatelessWidget {
+  const _ChipRow(this.chips);
+
+  final List<Widget> chips;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: HikaSpacing.sm,
+      children: [for (final chip in chips) Expanded(child: chip)],
+    );
+  }
+}
