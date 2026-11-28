@@ -109,7 +109,7 @@ _Recommend (c):_
   - `should fill the width when variant is primary` / `should hug content when variant is text`
   - `should show leading icon when danger has an icon`
 - **Done when:** analyze clean, tests pass, gallery shows every variant × size × state.
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 03 — HikaButton: loading + price
 - **Layer:** presentation (core)
@@ -197,6 +197,15 @@ _Recommend (c):_
     - pressed resets on pointer up.
     - pressed resets when the widget is disabled mid-press (a real bug: the gesture is dropped without an up).
     - `semanticLabel` replaces the child's semantics and keeps the tap action.
+- **02:**
+  - Text and danger have no `size` param (always 48). Only danger takes an `icon`.
+  - Extra tests:
+    - pressed tint for the text variant.
+    - the disabled secondary border.
+    - the reason is hidden while enabled.
+    - the reason is read once.
+    - tap calls `onPressed`.
+  - The gap of 6 is a private const. There's no spacing token for it, so watch whether 05 needs it too.
 
 ## After all tasks
 - `@code-reviewer` (`sonnet`) on `git diff develop...feat/ds-buttons-inputs` → PR to `develop`.

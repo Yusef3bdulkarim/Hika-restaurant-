@@ -14,6 +14,7 @@ void main() {
       'Icons',
       'Illustrations',
       'Logo',
+      'Buttons',
     ];
 
     // Smallest and largest supported widths, at the largest supported font scale.

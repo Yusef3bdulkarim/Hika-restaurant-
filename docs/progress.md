@@ -6,7 +6,7 @@ _Last updated: 2026-11-28_
 - **Epic:** E1 — `design_system`
 - **Sub-feature:** 04 `buttons_inputs`. Plan approved: `docs/plan/design_system/04-buttons_inputs.md` (7 tasks), decision 1 = (c)
 - **Branch:** `feat/ds-buttons-inputs`, already created from `develop` at `4679b9e`
-- **Current task:** 04-01 `HikaPressable` done, waiting on the user's commit. Next: 04-02 `HikaButton` (variants, sizes, disabled reason)
+- **Current task:** 04-02 `HikaButton` done, waiting on the user's commit. Next: 04-03 `HikaButton` loading + price
 - E0 done (PR #1-#6) · E1: 01 tokens (PR #7), 02 assets (PR #8), 03 formatters (PR #10), all merged
 
 ## Next
@@ -74,6 +74,7 @@ _Last updated: 2026-11-28_
 - 2026-11-28 · E1 01-03 merged (PR #7, #8, #10)
 - 2026-11-28 · design_system 04 plan approved (decision 1 = c: custom buttons, Material fields)
 - 2026-11-28 · design_system 04-01 HikaPressable — scale 0.97 / `fast`, reduced motion, pressed reset on disable, semantics
+- 2026-11-28 · design_system 04-02 HikaButton — 4 variants (named ctors), 52/48, color switch, disabled reason as hint, gallery `Buttons`
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: `design_system 04-02 HikaButton` (variants, sizes, disabled reason) على `feat/ds-buttons-inputs`.
+> كمّل من docs/progress.md — التاسك الجاية: `design_system 04-03 HikaButton loading + price` على `feat/ds-buttons-inputs`.
