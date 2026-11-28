@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../theme/hika_spacing.dart';
 import '../../widgets/hika_choice_chip.dart';
+import '../../widgets/hika_toggle_chip.dart';
 import 'gallery_section.dart';
 
 /// Choice chips: normal, selected, unavailable; with and without a caption.
+/// Toggle chips: selected (with check) and not.
 /// Labels are the design's Arabic examples.
 class ChipsSection extends StatelessWidget {
   const ChipsSection({super.key});
@@ -57,6 +59,16 @@ class ChipsSection extends StatelessWidget {
               onTap: _noop,
             ),
           ]),
+          SizedBox(height: HikaSpacing.md),
+          Wrap(
+            spacing: HikaSpacing.sm,
+            runSpacing: HikaSpacing.sm,
+            children: [
+              HikaToggleChip(label: 'الطعم', selected: true, onTap: _noop),
+              HikaToggleChip(label: 'التغليف', selected: false, onTap: _noop),
+              HikaToggleChip(label: 'المندوب', selected: true, onTap: _noop),
+            ],
+          ),
         ],
       ),
     );
