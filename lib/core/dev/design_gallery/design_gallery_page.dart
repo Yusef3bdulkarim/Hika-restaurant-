@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../theme/hika_spacing.dart';
 import 'asset_sections.dart';
 import 'control_sections.dart';
+import 'input_sections.dart';
 import 'token_sections.dart';
 
 /// Dev-only page that shows every token and component with all its states.
@@ -27,6 +28,7 @@ class DesignGalleryPage extends StatelessWidget {
           IllustrationsSection(),
           LogoSection(),
           ButtonsSection(),
+          InputsSection(),
         ],
       ),
     );

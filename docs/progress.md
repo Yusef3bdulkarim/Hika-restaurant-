@@ -6,7 +6,7 @@ _Last updated: 2026-11-28_
 - **Epic:** E1 — `design_system`
 - **Sub-feature:** 04 `buttons_inputs`. Plan approved: `docs/plan/design_system/04-buttons_inputs.md` (7 tasks), decision 1 = (c)
 - **Branch:** `feat/ds-buttons-inputs`, already created from `develop` at `4679b9e`
-- **Current task:** 04-04 `HikaIconButton` done, waiting on the user's commit. Next: 04-05 `HikaTextField`
+- **Current task:** 04-05 `HikaTextField` done. Next: 04-06 `HikaPasswordField` + `HikaMultilineField`
 - E0 done (PR #1-#6) · E1: 01 tokens (PR #7), 02 assets (PR #8), 03 formatters (PR #10), all merged
 
 ## Next
@@ -22,6 +22,7 @@ _Last updated: 2026-11-28_
 - Workflow: one commit per task. When the user says «كمّل», Claude runs git
 
 ## Open decisions
+- Spacing 6 (label ↔ field, icon ↔ text) is used in `HikaButton` and `HikaTextField` as private consts → add a `HikaSpacing` token? Ask the user before 04-06
 - Discovery: Telegram cost decision + iOS-later confirmation still marked pending in `00-discovery-notes.md`
 
 ## Known issues
@@ -77,7 +78,8 @@ _Last updated: 2026-11-28_
 - 2026-11-28 · design_system 04-02 HikaButton — 4 variants (named ctors), 52/48, color switch, disabled reason as hint, gallery `Buttons`
 - 2026-11-28 · design_system 04-03 HikaButton loading + price — same-width spinner (Opacity), `buttonLoading` / `buttonWithPrice` ARB, keyed fade, reduced motion
 - 2026-11-28 · design_system 04-04 HikaIconButton — 40 circle / 48 touch, neutral + tint, loading, `HikaSpinner` moved to core
+- 2026-11-28 · design_system 04-05 HikaTextField — Material `TextField`, label on top (`MergeSemantics`), error line + live region, lock when disabled, LTR, gallery `Inputs`
 - 2026-11-28 · Rule: every Handoff ends with a `## Diff` (CLAUDE.md, template); diffs added to 04-01 / 04-02
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: `design_system 04-05 HikaTextField` على `feat/ds-buttons-inputs`.
+> كمّل من docs/progress.md — التاسك الجاية: `design_system 04-06 HikaPasswordField + HikaMultilineField` على `feat/ds-buttons-inputs`.
