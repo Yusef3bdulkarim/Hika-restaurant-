@@ -4,20 +4,22 @@ _Last updated: 2026-11-28_
 
 ## Now
 - **Epic:** E1 — `design_system`
-- **Sub-feature:** 04 `buttons_inputs`. Plan approved: `docs/plan/design_system/04-buttons_inputs.md` (7 tasks), decision 1 = (c)
-- **Branch:** `feat/ds-buttons-inputs`, already created from `develop` at `4679b9e`
-- **Current task:** 04-08 review fixes done. `@code-reviewer` PASS with nits (fixed 1, 2a, 3, 4 + button tests). Next: manual gallery check on device → PR `feat/ds-buttons-inputs` → `develop`
-- E0 done (PR #1-#6) · E1: 01 tokens (PR #7), 02 assets (PR #8), 03 formatters (PR #10), all merged
+- **Sub-feature:** 05 `selections`. Plan approved: `docs/plan/design_system/05-selections.md` (11 tasks), decision 1 = Material for Switch + Tabs, text token `bodySemibold` = yes, tab count badge → 06
+- **Branch:** `feat/ds-selections`, from `develop` after pulling PR #11 (user runs the git commands)
+- **Current task:** none started. Next: 05-01 `bodySemibold` text token
+- E0 done (PR #1-#6) · E1: 01 tokens (PR #7), 02 assets (PR #8), 03 formatters (PR #10), 04 buttons_inputs (PR #11), all merged
 
 ## Next
-- Plan 04 from breakdown row 04 + design `M1-Buttons`, `M1-Inputs` (+ `HO-C-Controls` for touch targets), all already in `docs/brief/design/project/`
-- Then 05 `selections` → 06 `feedback_states` → 07 `navigation_media_stamp`
+- 05-01 → 05-11 in order (01 token, 02 check icon, 03 choice chip + `HikaPressable` semantics, …, 11 tabs)
+- Then 06 `feedback_states` (adds tab count badge with `HikaBadge`) → 07 `navigation_media_stamp`
 
 ## Notes for the next chat (E1 conventions so far)
 - Tokens: colors and text styles via `context.colors` / `context.textStyles` (ThemeExtension); spacing, radii, shadows and motion are `const` (`HikaSpacing`, `HikaRadii`, `HikaShadows`, `HikaMotion`)
 - Assets: `HikaIcon(HikaIcons.x)` (tinted from `IconTheme`, decorative unless `semanticLabel` is given), `HikaIllustration`, `HikaLogo`
 - Text: `l10n.money(n)`, `l10n.time(dt)` from `core/utils/formatters.dart`. Every UI string is an ARB key
 - Every component task adds a section to `DesignGalleryPage` and to the section list in the gallery overflow test (360 / 430 px, 130 % font)
+- Widgets (04): taps go through `HikaPressable` (scale, pressed colors, semantics); disabled = null callback; fields reuse `hika_field_parts.dart`; caller owns controllers; every tap target ≥ 48 (`HikaSpacing.minTouchTarget`)
+- Mutation checks: restore from a backup copy, never `git checkout` (it wipes uncommitted work and rewrites LF → CRLF)
 - Check tests with a mutation (break the code on purpose, the test must fail). Check that scripted edits (`sed` / `perl`) really changed the file: `dart format` reflows lines, and on Windows `\u` in `sed`/`perl` is the uppercase escape, so use `\x5C`
 - Workflow: one commit per task. When the user says «كمّل», Claude runs git
 
@@ -83,6 +85,9 @@ _Last updated: 2026-11-28_
 - 2026-11-28 · Rule: every Handoff ends with a `## Diff` (CLAUDE.md, template); diffs added to 04-01 / 04-02
 - 2026-11-28 · design_system 04-07 Dropdown + search fields — `InputDecorator` dropdown (onTap only), pill search with clear (`onChanged('')`), `disabledReason`, `searchClear` ARB
 - 2026-11-28 · design_system 04-08 Review fixes — counter `IgnorePointer`, search reason over typed text + `onSubmitted` + clear 48, 6 button tests
+- 2026-11-28 · design_system 04 PR #11 opened → `develop` (manual gallery check done)
+- 2026-11-28 · E1 04 merged (PR #11)
+- 2026-11-28 · design_system 05 plan approved (11 tasks; Material Switch + TabBar, off thumb 16 accepted; `bodySemibold`; `HikaIcons.check`; tab badge → 06)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: تجربة الـ gallery يدوياً ثم PR `feat/ds-buttons-inputs` → `develop` (sub-feature 04).
+> كمّل من docs/progress.md — التاسك الجاية: `design_system 05-01` (`bodySemibold` text token) على branch `feat/ds-selections`.
