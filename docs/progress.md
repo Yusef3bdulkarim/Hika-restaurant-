@@ -1,16 +1,16 @@
 # Progress
 
-_Last updated: 2026-11-28_
+_Last updated: 2026-11-29_
 
 ## Now
 - **Epic:** E1 — `design_system`
 - **Sub-feature:** 05 `selections`. Plan approved: `docs/plan/design_system/05-selections.md` (11 tasks), decision 1 = Material for Switch + Tabs, text token `bodySemibold` = yes, tab count badge → 06
 - **Branch:** `feat/ds-selections`, from `develop` after pulling PR #11 (user runs the git commands)
-- **Current task:** 05-04 done. Next: 05-05 `HikaCheckRow`
+- **Current task:** 05-05 done. Next: 05-06 `HikaRadioCard`
 - E0 done (PR #1-#6) · E1: 01 tokens (PR #7), 02 assets (PR #8), 03 formatters (PR #10), 04 buttons_inputs (PR #11), all merged
 
 ## Next
-- 05-05 → 05-11 in order (05 check row, …, 11 tabs)
+- 05-06 → 05-11 in order (06 radio card, …, 11 tabs)
 - Then 06 `feedback_states` (adds tab count badge with `HikaBadge`) → 07 `navigation_media_stamp`
 
 ## Notes for the next chat (E1 conventions so far)
@@ -92,6 +92,7 @@ _Last updated: 2026-11-28_
 - 2026-11-28 · design_system 05-02 Check icon — `HikaIcons.check` (path from design, stroke 2.25), SVG parse test
 - 2026-11-28 · design_system 05-03 HikaChoiceChip — `HikaPressable` `checked` + `inMutuallyExclusiveGroup`, dashed painter (private), 48 / 64, gallery `Chips`; gallery test scrolls the page list by name
 - 2026-11-28 · design_system 05-04 HikaToggleChip — pill 48, check 16 when selected, `onTap` required (no disabled in design), gallery `Chips` wrap row
+- 2026-11-29 · design_system 05-05 HikaCheckRow — whole row on `HikaPressable`, `onChanged(!value)`, reason only when unavailable, semantics unchecked when sold out, gallery `Checks`
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: `design_system 05-05` (`HikaCheckRow`) على branch `feat/ds-selections`.
+> كمّل من docs/progress.md — التاسك الجاية: `design_system 05-06` (`HikaRadioCard`) على branch `feat/ds-selections`.

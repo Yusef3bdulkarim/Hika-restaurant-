@@ -31,6 +31,7 @@ class DesignGalleryPage extends StatelessWidget {
           ButtonsSection(),
           InputsSection(),
           ChipsSection(),
+          ChecksSection(),
         ],
       ),
     );

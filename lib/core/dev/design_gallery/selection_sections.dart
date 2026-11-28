@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../theme/hika_spacing.dart';
+import '../../widgets/hika_check_row.dart';
 import '../../widgets/hika_choice_chip.dart';
 import '../../widgets/hika_toggle_chip.dart';
 import 'gallery_section.dart';
@@ -87,6 +88,46 @@ class _ChipRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: HikaSpacing.sm,
       children: [for (final chip in chips) Expanded(child: chip)],
+    );
+  }
+}
+
+/// Check rows: checked, unchecked, unavailable with a reason.
+/// Texts are the design's add-on examples.
+class ChecksSection extends StatelessWidget {
+  const ChecksSection({super.key});
+
+  static void _noop(bool _) {}
+
+  @override
+  Widget build(BuildContext context) {
+    return const GallerySection(
+      title: 'Checks',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: HikaSpacing.sm,
+        children: [
+          HikaCheckRow(
+            title: 'بطاطس بالجبن',
+            trailing: '+45 ج.م',
+            value: true,
+            onChanged: _noop,
+          ),
+          HikaCheckRow(
+            title: 'صوص رانش',
+            trailing: '+30 ج.م',
+            value: false,
+            onChanged: _noop,
+          ),
+          HikaCheckRow(
+            title: 'بطاطس استريبس بالجبن',
+            trailing: '+60 ج.م',
+            value: false,
+            onChanged: null,
+            unavailableReason: 'نفد اليوم',
+          ),
+        ],
+      ),
     );
   }
 }

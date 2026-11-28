@@ -18,6 +18,7 @@ void main() {
       'Buttons',
       'Inputs',
       'Chips',
+      'Checks',
     ];
 
     // Smallest and largest supported widths, at the largest supported font scale.
