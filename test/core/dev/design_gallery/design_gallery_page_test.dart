@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/core/dev/design_gallery/design_gallery_page.dart';
+import 'package:hika_app/core/l10n/generated/app_localizations.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
 
 void main() {
@@ -14,6 +15,8 @@ void main() {
       'Icons',
       'Illustrations',
       'Logo',
+      'Buttons',
+      'Inputs',
     ];
 
     // Smallest and largest supported widths, at the largest supported font scale.
@@ -31,6 +34,9 @@ void main() {
           await tester.pumpWidget(
             MaterialApp(
               theme: HikaTheme.light(),
+              locale: const Locale('ar'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
               home: MediaQuery(
                 data: MediaQueryData(
                   size: size,

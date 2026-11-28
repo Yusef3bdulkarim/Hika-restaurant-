@@ -4,13 +4,22 @@ _Last updated: 2026-11-28_
 
 ## Now
 - **Epic:** E1 — `design_system`
-- **Sub-feature:** 03 `formatters` — plan `docs/plan/design_system/03-formatters.md` (approved)
-- **Branch:** `feat/ds-formatters` (develop merged in after PR #8)
-- **Current task:** 03 formatters: both tasks done; `@code-reviewer` PASS WITH NITS, nits fixed → PR open
-- E0 done (PR #1-#6) · E1: 01 tokens merged (PR #7), 02 assets merged (PR #8)
+- **Sub-feature:** 04 `buttons_inputs`. Plan approved: `docs/plan/design_system/04-buttons_inputs.md` (7 tasks), decision 1 = (c)
+- **Branch:** `feat/ds-buttons-inputs`, already created from `develop` at `4679b9e`
+- **Current task:** 04-08 review fixes done. `@code-reviewer` PASS with nits (fixed 1, 2a, 3, 4 + button tests). Next: manual gallery check on device → PR `feat/ds-buttons-inputs` → `develop`
+- E0 done (PR #1-#6) · E1: 01 tokens (PR #7), 02 assets (PR #8), 03 formatters (PR #10), all merged
 
 ## Next
-- Review + PR 03 → plan `design_system/04-buttons_inputs.md`
+- Plan 04 from breakdown row 04 + design `M1-Buttons`, `M1-Inputs` (+ `HO-C-Controls` for touch targets), all already in `docs/brief/design/project/`
+- Then 05 `selections` → 06 `feedback_states` → 07 `navigation_media_stamp`
+
+## Notes for the next chat (E1 conventions so far)
+- Tokens: colors and text styles via `context.colors` / `context.textStyles` (ThemeExtension); spacing, radii, shadows and motion are `const` (`HikaSpacing`, `HikaRadii`, `HikaShadows`, `HikaMotion`)
+- Assets: `HikaIcon(HikaIcons.x)` (tinted from `IconTheme`, decorative unless `semanticLabel` is given), `HikaIllustration`, `HikaLogo`
+- Text: `l10n.money(n)`, `l10n.time(dt)` from `core/utils/formatters.dart`. Every UI string is an ARB key
+- Every component task adds a section to `DesignGalleryPage` and to the section list in the gallery overflow test (360 / 430 px, 130 % font)
+- Check tests with a mutation (break the code on purpose, the test must fail). Check that scripted edits (`sed` / `perl`) really changed the file: `dart format` reflows lines, and on Windows `\u` in `sed`/`perl` is the uppercase escape, so use `\x5C`
+- Workflow: one commit per task. When the user says «كمّل», Claude runs git
 
 ## Open decisions
 - Discovery: Telegram cost decision + iOS-later confirmation still marked pending in `00-discovery-notes.md`
@@ -62,6 +71,18 @@ _Last updated: 2026-11-28_
 - 2026-11-28 · design_system 02-04 Logo — potrace from PNG masks, pixel diff ≤ 0.6 %, `HikaLogo`
 - 2026-11-28 · design_system 03-01 Numbers + money — `formatNumber` (`en` locale: `ar_EG` gives Arabic-Indic digits), `l10n.money()`, ARB `moneyAmount`
 - 2026-11-28 · design_system 03-02 Clock time — `formatClock`, `l10n.time()`, midnight `12 ص`, NBSP before ص/م
+- 2026-11-28 · E1 01-03 merged (PR #7, #8, #10)
+- 2026-11-28 · design_system 04 plan approved (decision 1 = c: custom buttons, Material fields)
+- 2026-11-28 · design_system 04-01 HikaPressable — scale 0.97 / `fast`, reduced motion, pressed reset on disable, semantics
+- 2026-11-28 · design_system 04-02 HikaButton — 4 variants (named ctors), 52/48, color switch, disabled reason as hint, gallery `Buttons`
+- 2026-11-28 · design_system 04-03 HikaButton loading + price — same-width spinner (Opacity), `buttonLoading` / `buttonWithPrice` ARB, keyed fade, reduced motion
+- 2026-11-28 · design_system 04-04 HikaIconButton — 40 circle / 48 touch, neutral + tint, loading, `HikaSpinner` moved to core
+- 2026-11-28 · design_system 04-05 HikaTextField — Material `TextField`, label on top (`MergeSemantics`), error line + live region, lock when disabled, LTR, gallery `Inputs`
+- 2026-11-28 · `HikaSpacing.inline = 6` token (user decision a), used in button + field
+- 2026-11-28 · design_system 04-06 Password + multiline fields — shared `hika_field_parts.dart`, eye toggle 48, counter inside border (Stack), top-aligned text
+- 2026-11-28 · Rule: every Handoff ends with a `## Diff` (CLAUDE.md, template); diffs added to 04-01 / 04-02
+- 2026-11-28 · design_system 04-07 Dropdown + search fields — `InputDecorator` dropdown (onTap only), pill search with clear (`onChanged('')`), `disabledReason`, `searchClear` ARB
+- 2026-11-28 · design_system 04-08 Review fixes — counter `IgnorePointer`, search reason over typed text + `onSubmitted` + clear 48, 6 button tests
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: @code-reviewer على feat/ds-formatters ثم PR، وبعدها plan `design_system/04-buttons_inputs.md`.
+> كمّل من docs/progress.md — التاسك الجاية: تجربة الـ gallery يدوياً ثم PR `feat/ds-buttons-inputs` → `develop` (sub-feature 04).

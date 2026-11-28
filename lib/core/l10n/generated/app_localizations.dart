@@ -127,6 +127,42 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{time} م'**
   String timePm(String time);
+
+  /// Screen-reader label of a button while its action runs. label is the button's own text.
+  ///
+  /// In ar, this message translates to:
+  /// **'{label}، جارٍ التحميل'**
+  String buttonLoading(String label);
+
+  /// Button text followed by a price, e.g. on the item details add button. price is already formatted with money().
+  ///
+  /// In ar, this message translates to:
+  /// **'{label} · {price}'**
+  String buttonWithPrice(String label, String price);
+
+  /// Screen-reader label of the eye button while the password is hidden.
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار كلمة المرور'**
+  String get passwordShow;
+
+  /// Screen-reader label of the eye button while the password is shown.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء كلمة المرور'**
+  String get passwordHide;
+
+  /// Character counter inside a multiline field, e.g. 0/150. Both numbers are pre-formatted with Western digits.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count}/{max}'**
+  String fieldCounter(String count, String max);
+
+  /// Screen-reader label of the clear button inside the search field.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح البحث'**
+  String get searchClear;
 }
 
 class _AppLocalizationsDelegate

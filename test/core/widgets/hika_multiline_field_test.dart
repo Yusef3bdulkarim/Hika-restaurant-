@@ -1,0 +1,157 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hika_app/core/l10n/generated/app_localizations.dart';
+import 'package:hika_app/core/theme/hika_theme.dart';
+import 'package:hika_app/core/widgets/hika_multiline_field.dart';
+
+void main() {
+  const label = 'وصف المكان';
+  const maxLength = 10;
+
+  late TextEditingController controller;
+
+  setUp(() => controller = TextEditingController());
+  tearDown(() => controller.dispose());
+
+  Future<void> pump(WidgetTester tester, {String? errorText}) =>
+      tester.pumpWidget(
+        MaterialApp(
+          theme: HikaTheme.light(),
+          locale: const Locale('ar'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                children: [
+                  HikaMultilineField(
+                    label: label,
+                    controller: controller,
+                    maxLength: maxLength,
+                    errorText: errorText,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+
+  group('HikaMultilineField', () {
+    testWidgets('should show 0/max when empty', (tester) async {
+      // Arrange + Act
+      await pump(tester);
+
+      // Assert
+      expect(find.text('0/$maxLength'), findsOneWidget);
+    });
+
+    testWidgets('should focus the field when the counter is tapped', (
+      tester,
+    ) async {
+      // Arrange
+      await pump(tester);
+
+      // Act
+      await tester.tapAt(tester.getCenter(find.text('0/$maxLength')));
+      await tester.pump();
+
+      // Assert
+      expect(
+        tester
+            .widget<EditableText>(find.byType(EditableText))
+            .focusNode
+            .hasFocus,
+        isTrue,
+      );
+    });
+
+    testWidgets('should update counter when text changes', (tester) async {
+      // Arrange
+      await pump(tester);
+
+      // Act
+      await tester.enterText(find.byType(TextField), 'بيت');
+      await tester.pump();
+
+      // Assert
+      expect(find.text('3/$maxLength'), findsOneWidget);
+    });
+
+    testWidgets('should update counter when text is set from code', (
+      tester,
+    ) async {
+      // Arrange
+      await pump(tester);
+
+      // Act
+      controller.text = 'مسجد';
+      await tester.pump();
+
+      // Assert
+      expect(find.text('4/$maxLength'), findsOneWidget);
+    });
+
+    testWidgets('should stop input at max length', (tester) async {
+      // Arrange
+      await pump(tester);
+
+      // Act
+      await tester.enterText(find.byType(TextField), 'البوابة الخضراء');
+
+      // Assert
+      expect(controller.text.length, maxLength);
+    });
+
+    testWidgets('should be at least 80 high', (tester) async {
+      // Arrange + Act
+      await pump(tester);
+
+      // Assert
+      expect(
+        tester.getSize(find.byType(TextField)).height,
+        greaterThanOrEqualTo(80),
+      );
+    });
+
+    testWidgets('should keep the counter inside the field border', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(tester);
+
+      // Assert
+      final field = tester.getRect(find.byType(TextField));
+      final counter = tester.getRect(find.text('0/$maxLength'));
+      expect(field.contains(counter.bottomLeft), isTrue);
+    });
+
+    testWidgets('should keep the counter below the typed lines', (
+      tester,
+    ) async {
+      // Arrange
+      await pump(tester);
+
+      // Act
+      await tester.enterText(find.byType(TextField), 'بيت\nبيت');
+      await tester.pump();
+
+      // Assert
+      final counterTop = tester.getTopLeft(find.text('7/$maxLength')).dy;
+      final textBottom = tester.getBottomLeft(find.byType(EditableText)).dy;
+      expect(counterTop, greaterThanOrEqualTo(textBottom));
+    });
+
+    testWidgets(
+      'should show the error under the field when errorText is given',
+      (tester) async {
+        // Arrange + Act
+        await pump(tester, errorText: 'الوصف مطلوب');
+
+        // Assert
+        expect(find.text('الوصف مطلوب'), findsOneWidget);
+      },
+    );
+  });
+}

@@ -37,5 +37,55 @@
         "example": "9:30"
       }
     }
+  },
+  "buttonLoading": "{label}، جارٍ التحميل",
+  "@buttonLoading": {
+    "description": "Screen-reader label of a button while its action runs. label is the button's own text.",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "تأكيد الطلب"
+      }
+    }
+  },
+  "buttonWithPrice": "{label} · {price}",
+  "@buttonWithPrice": {
+    "description": "Button text followed by a price, e.g. on the item details add button. price is already formatted with money().",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "إضافة إلى السلة"
+      },
+      "price": {
+        "type": "String",
+        "example": "220 ج.م"
+      }
+    }
+  },
+  "passwordShow": "إظهار كلمة المرور",
+  "@passwordShow": {
+    "description": "Screen-reader label of the eye button while the password is hidden."
+  },
+  "passwordHide": "إخفاء كلمة المرور",
+  "@passwordHide": {
+    "description": "Screen-reader label of the eye button while the password is shown."
+  },
+  "fieldCounter": "{count}/{max}",
+  "@fieldCounter": {
+    "description": "Character counter inside a multiline field, e.g. 0/150. Both numbers are pre-formatted with Western digits.",
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "example": "0"
+      },
+      "max": {
+        "type": "String",
+        "example": "150"
+      }
+    }
+  },
+  "searchClear": "مسح البحث",
+  "@searchClear": {
+    "description": "Screen-reader label of the clear button inside the search field."
   }
 }
