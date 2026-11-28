@@ -57,3 +57,663 @@
 3. Why `minHeight` instead of `height`, and what does it cost?
 4. A disabled button shows its reason on screen. Why do we hide that text from semantics?
 5. When would a `WidgetStateProperty` (Material style) beat our plain `switch`?
+
+## Diff
+<!-- Code + tests only (no docs, no generated l10n). Same as the task commit (bcb5e1b). -->
+
+````diff
+diff --git a/lib/core/dev/design_gallery/control_sections.dart b/lib/core/dev/design_gallery/control_sections.dart
+new file mode 100644
+index 0000000..d08968a
+--- /dev/null
++++ b/lib/core/dev/design_gallery/control_sections.dart
+@@ -0,0 +1,67 @@
++import 'package:flutter/material.dart';
++
++import '../../theme/hika_spacing.dart';
++import '../../widgets/hika_button.dart';
++import '../../widgets/hika_icon.dart';
++import 'gallery_section.dart';
++
++/// Every button variant and size: enabled (tap to see pressed) and disabled with a reason.
++/// Labels are the design's Arabic examples.
++class ButtonsSection extends StatelessWidget {
++  const ButtonsSection({super.key});
++
++  static void _noop() {}
++
++  @override
++  Widget build(BuildContext context) {
++    const gap = SizedBox(height: HikaSpacing.md);
++    return const GallerySection(
++      title: 'Buttons',
++      child: Column(
++        crossAxisAlignment: CrossAxisAlignment.start,
++        children: [
++          HikaButton.primary(
++            label: 'تأكيد الطلب',
++            size: HikaButtonSize.large,
++            onPressed: _noop,
++          ),
++          gap,
++          HikaButton.primary(
++            label: 'تأكيد الطلب',
++            size: HikaButtonSize.large,
++            onPressed: null,
++            disabledReason: 'لم يتم اختيار المنطقة',
++          ),
++          gap,
++          HikaButton.primary(label: 'إنشاء حساب', onPressed: _noop),
++          gap,
++          HikaButton.secondary(
++            label: 'إضافة عنوان آخر',
++            size: HikaButtonSize.large,
++            onPressed: _noop,
++          ),
++          gap,
++          HikaButton.secondary(
++            label: 'إعادة المحاولة',
++            onPressed: null,
++            disabledReason: 'لا يوجد اتصال بالإنترنت بعد',
++          ),
++          gap,
++          HikaButton.text(label: 'تغيير العنوان', onPressed: _noop),
++          HikaButton.text(label: 'تغيير العنوان', onPressed: null),
++          gap,
++          HikaButton.danger(
++            label: 'إلغاء الطلب',
++            icon: HikaIcons.trash,
++            onPressed: _noop,
++          ),
++          HikaButton.danger(
++            label: 'إلغاء الطلب',
++            onPressed: null,
++            disabledReason: 'بدأ تحضير الطلب',
++          ),
++        ],
++      ),
++    );
++  }
++}
+diff --git a/lib/core/dev/design_gallery/design_gallery_page.dart b/lib/core/dev/design_gallery/design_gallery_page.dart
+index 48d722e..95c4cb1 100644
+--- a/lib/core/dev/design_gallery/design_gallery_page.dart
++++ b/lib/core/dev/design_gallery/design_gallery_page.dart
+@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
+ 
+ import '../../theme/hika_spacing.dart';
+ import 'asset_sections.dart';
++import 'control_sections.dart';
+ import 'token_sections.dart';
+ 
+ /// Dev-only page that shows every token and component with all its states.
+@@ -25,6 +26,7 @@ class DesignGalleryPage extends StatelessWidget {
+           IconsSection(),
+           IllustrationsSection(),
+           LogoSection(),
++          ButtonsSection(),
+         ],
+       ),
+     );
+diff --git a/lib/core/widgets/hika_button.dart b/lib/core/widgets/hika_button.dart
+new file mode 100644
+index 0000000..d3c2b29
+--- /dev/null
++++ b/lib/core/widgets/hika_button.dart
+@@ -0,0 +1,238 @@
++import 'package:flutter/material.dart';
++
++import '../theme/hika_colors.dart';
++import '../theme/hika_spacing.dart';
++import '../theme/theme_context.dart';
++import 'hika_icon.dart';
++import 'hika_pressable.dart';
++
++enum HikaButtonVariant { primary, secondary, text, danger }
++
++/// Height: [large] 52 for fixed bottom buttons, [medium] 48 everywhere else.
++enum HikaButtonSize {
++  large(52),
++  medium(48);
++
++  const HikaButtonSize(this.height);
++
++  final double height;
++}
++
++/// The app's text button (design `M1-Buttons`).
++///
++/// - [HikaButton.primary] and [HikaButton.secondary] fill the width they get.
++/// - [HikaButton.text] and [HikaButton.danger] hug their label and are always 48.
++///
++/// A null `onPressed` disables it. A [disabledReason] is then shown under it
++/// and read by screen readers as the button's hint.
++class HikaButton extends StatelessWidget {
++  const HikaButton.primary({
++    required this.label,
++    required this.onPressed,
++    this.size = HikaButtonSize.medium,
++    this.disabledReason,
++    super.key,
++  }) : variant = HikaButtonVariant.primary,
++       icon = null;
++
++  const HikaButton.secondary({
++    required this.label,
++    required this.onPressed,
++    this.size = HikaButtonSize.medium,
++    this.disabledReason,
++    super.key,
++  }) : variant = HikaButtonVariant.secondary,
++       icon = null;
++
++  const HikaButton.text({
++    required this.label,
++    required this.onPressed,
++    this.disabledReason,
++    super.key,
++  }) : variant = HikaButtonVariant.text,
++       size = HikaButtonSize.medium,
++       icon = null;
++
++  const HikaButton.danger({
++    required this.label,
++    required this.onPressed,
++    this.icon,
++    this.disabledReason,
++    super.key,
++  }) : variant = HikaButtonVariant.danger,
++       size = HikaButtonSize.medium;
++
++  final String label;
++  final VoidCallback? onPressed;
++  final HikaButtonVariant variant;
++  final HikaButtonSize size;
++  final HikaIcons? icon;
++  final String? disabledReason;
++
++  // Design values with no spacing token: label ↔ reason, icon ↔ label.
++  static const _gap = 6.0;
++  static const _iconSize = 20.0;
++
++  bool get _fillsWidth =>
++      variant == HikaButtonVariant.primary ||
++      variant == HikaButtonVariant.secondary;
++
++  @override
++  Widget build(BuildContext context) {
++    final enabled = onPressed != null;
++    final reason = enabled ? null : disabledReason;
++
++    final button = HikaPressable(
++      onTap: onPressed,
++      semanticHint: reason,
++      builder: (context, pressed) => _ButtonBody(
++        label: label,
++        icon: icon,
++        height: size.height,
++        style: _ButtonStyle.of(context.colors, variant, enabled, pressed),
++      ),
++    );
++
++    if (reason == null) return _fillsWidth ? _fullWidth(button) : button;
++
++    final reasonText = ExcludeSemantics(
++      // Already read as the button's hint.
++      child: Padding(
++        padding: _fillsWidth
++            ? EdgeInsets.zero
++            : const EdgeInsets.symmetric(horizontal: HikaSpacing.lg),
++        child: Text(
++          reason,
++          textAlign: _fillsWidth ? TextAlign.center : TextAlign.start,
++          style: context.textStyles.caption.copyWith(
++            color: context.colors.textSecondary,
++          ),
++        ),
++      ),
++    );
++
++    return Column(
++      mainAxisSize: MainAxisSize.min,
++      crossAxisAlignment: _fillsWidth
++          ? CrossAxisAlignment.stretch
++          : CrossAxisAlignment.start,
++      children: [
++        button,
++        const SizedBox(height: _gap),
++        reasonText,
++      ],
++    );
++  }
++
++  Widget _fullWidth(Widget child) =>
++      SizedBox(width: double.infinity, child: child);
++}
++
++class _ButtonBody extends StatelessWidget {
++  const _ButtonBody({
++    required this.label,
++    required this.icon,
++    required this.height,
++    required this.style,
++  });
++
++  final String label;
++  final HikaIcons? icon;
++  final double height;
++  final _ButtonStyle style;
++
++  @override
++  Widget build(BuildContext context) {
++    final icon = this.icon;
++    return Container(
++      // minHeight, not height: a long label at a large font scale wraps instead of overflowing.
++      constraints: BoxConstraints(minHeight: height),
++      padding: const EdgeInsets.symmetric(horizontal: HikaSpacing.lg),
++      decoration: ShapeDecoration(
++        color: style.background,
++        shape: StadiumBorder(
++          side: style.border == null
++              ? BorderSide.none
++              : BorderSide(color: style.border!),
++        ),
++      ),
++      child: Row(
++        mainAxisSize: MainAxisSize.min,
++        mainAxisAlignment: MainAxisAlignment.center,
++        children: [
++          if (icon != null) ...[
++            HikaIcon(icon, size: HikaButton._iconSize, color: style.foreground),
++            const SizedBox(width: HikaButton._gap),
++          ],
++          Flexible(
++            child: Text(
++              label,
++              textAlign: TextAlign.center,
++              style: context.textStyles.bodyStrong.copyWith(
++                fontWeight: FontWeight.w600,
++                color: style.foreground,
++              ),
++            ),
++          ),
++        ],
++      ),
++    );
++  }
++}
++
++/// Colors for one variant in one state (table in `04-buttons_inputs.md`).
++class _ButtonStyle {
++  const _ButtonStyle({
++    required this.background,
++    required this.foreground,
++    this.border,
++  });
++
++  factory _ButtonStyle.of(
++    HikaColors c,
++    HikaButtonVariant variant,
++    bool enabled,
++    bool pressed,
++  ) {
++    return switch (variant) {
++      HikaButtonVariant.primary when !enabled => _ButtonStyle(
++        background: c.surfaceMuted,
++        foreground: c.textDisabled,
++      ),
++      HikaButtonVariant.primary => _ButtonStyle(
++        background: pressed ? c.primaryPressed : c.primary,
++        foreground: c.onPrimary,
++      ),
++      HikaButtonVariant.secondary when !enabled => _ButtonStyle(
++        background: c.surface,
++        foreground: c.textDisabled,
++        border: c.border,
++      ),
++      HikaButtonVariant.secondary => _ButtonStyle(
++        background: pressed ? c.surfaceMuted : c.surface,
++        foreground: c.textPrimary,
++        border: c.borderStrong,
++      ),
++      HikaButtonVariant.text when !enabled => _ButtonStyle(
++        background: Colors.transparent,
++        foreground: c.textDisabled,
++      ),
++      HikaButtonVariant.text => _ButtonStyle(
++        background: pressed ? c.primaryTint : Colors.transparent,
++        foreground: c.primaryDeep,
++      ),
++      HikaButtonVariant.danger when !enabled => _ButtonStyle(
++        background: Colors.transparent,
++        foreground: c.textDisabled,
++      ),
++      HikaButtonVariant.danger => _ButtonStyle(
++        background: pressed ? c.errorBg : Colors.transparent,
++        foreground: c.errorFg,
++      ),
++    };
++  }
++
++  final Color background;
++  final Color foreground;
++  final Color? border;
++}
+diff --git a/test/core/dev/design_gallery/design_gallery_page_test.dart b/test/core/dev/design_gallery/design_gallery_page_test.dart
+index 1094fb7..a579eb4 100644
+--- a/test/core/dev/design_gallery/design_gallery_page_test.dart
++++ b/test/core/dev/design_gallery/design_gallery_page_test.dart
+@@ -14,6 +14,7 @@ void main() {
+       'Icons',
+       'Illustrations',
+       'Logo',
++      'Buttons',
+     ];
+ 
+     // Smallest and largest supported widths, at the largest supported font scale.
+diff --git a/test/core/widgets/hika_button_test.dart b/test/core/widgets/hika_button_test.dart
+new file mode 100644
+index 0000000..a6cc796
+--- /dev/null
++++ b/test/core/widgets/hika_button_test.dart
+@@ -0,0 +1,299 @@
++import 'package:flutter/material.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:hika_app/core/theme/hika_colors.dart';
++import 'package:hika_app/core/theme/hika_theme.dart';
++import 'package:hika_app/core/widgets/hika_button.dart';
++import 'package:hika_app/core/widgets/hika_icon.dart';
++
++void main() {
++  const colors = HikaColors.light;
++  const label = 'تأكيد الطلب';
++  const reason = 'لم يتم اختيار المنطقة';
++  const width = 300.0;
++
++  void noop() {}
++
++  Future<void> pump(WidgetTester tester, HikaButton button) =>
++      tester.pumpWidget(
++        MaterialApp(
++          theme: HikaTheme.light(),
++          home: Directionality(
++            textDirection: TextDirection.rtl,
++            child: Center(
++              child: SizedBox(
++                width: width,
++                child: Column(
++                  mainAxisSize: MainAxisSize.min,
++                  crossAxisAlignment: CrossAxisAlignment.start,
++                  children: [button],
++                ),
++              ),
++            ),
++          ),
++        ),
++      );
++
++  Finder body() => find.descendant(
++    of: find.byType(HikaButton),
++    matching: find.byType(Container),
++  );
++
++  ShapeDecoration decoration(WidgetTester tester) =>
++      tester.widget<Container>(body()).decoration! as ShapeDecoration;
++
++  Color? labelColor(WidgetTester tester) =>
++      tester.widget<Text>(find.text(label)).style!.color;
++
++  BorderSide side(WidgetTester tester) =>
++      (decoration(tester).shape as StadiumBorder).side;
++
++  group('HikaButton', () {
++    testWidgets('should be 52 high when size is large', (tester) async {
++      // Arrange + Act
++      await pump(
++        tester,
++        HikaButton.primary(
++          label: label,
++          size: HikaButtonSize.large,
++          onPressed: noop,
++        ),
++      );
++
++      // Assert
++      expect(tester.getSize(body()).height, 52);
++    });
++
++    testWidgets('should be 48 high when size is medium', (tester) async {
++      // Arrange + Act
++      await pump(tester, HikaButton.primary(label: label, onPressed: noop));
++
++      // Assert
++      expect(tester.getSize(body()).height, 48);
++    });
++
++    testWidgets('should use primary colors when variant is primary', (
++      tester,
++    ) async {
++      // Arrange + Act
++      await pump(tester, HikaButton.primary(label: label, onPressed: noop));
++
++      // Assert
++      expect(
++        (decoration(tester).color, labelColor(tester)),
++        (colors.primary, colors.onPrimary),
++      );
++    });
++
++    testWidgets(
++      'should use surface and strong border when variant is secondary',
++      (tester) async {
++        // Arrange + Act
++        await pump(tester, HikaButton.secondary(label: label, onPressed: noop));
++
++        // Assert
++        expect(
++          (decoration(tester).color, side(tester).color, labelColor(tester)),
++          (colors.surface, colors.borderStrong, colors.textPrimary),
++        );
++      },
++    );
++
++    testWidgets(
++      'should use primaryDeep text on no background when variant is text',
++      (tester) async {
++        // Arrange + Act
++        await pump(tester, HikaButton.text(label: label, onPressed: noop));
++
++        // Assert
++        expect(
++          (decoration(tester).color, labelColor(tester)),
++          (Colors.transparent, colors.primaryDeep),
++        );
++      },
++    );
++
++    testWidgets(
++      'should use error text on no background when variant is danger',
++      (tester) async {
++        // Arrange + Act
++        await pump(tester, HikaButton.danger(label: label, onPressed: noop));
++
++        // Assert
++        expect(
++          (decoration(tester).color, labelColor(tester)),
++          (Colors.transparent, colors.errorFg),
++        );
++      },
++    );
++
++    testWidgets('should use pressed background when pointer is down', (
++      tester,
++    ) async {
++      // Arrange
++      await pump(tester, HikaButton.primary(label: label, onPressed: noop));
++
++      // Act
++      await tester.startGesture(tester.getCenter(body()));
++      await tester.pump();
++
++      // Assert
++      expect(decoration(tester).color, colors.primaryPressed);
++    });
++
++    testWidgets('should use tint background when text variant is pressed', (
++      tester,
++    ) async {
++      // Arrange
++      await pump(tester, HikaButton.text(label: label, onPressed: noop));
++
++      // Act
++      await tester.startGesture(tester.getCenter(body()));
++      await tester.pump();
++
++      // Assert
++      expect(decoration(tester).color, colors.primaryTint);
++    });
++
++    testWidgets('should use disabled colors when onPressed is null', (
++      tester,
++    ) async {
++      // Arrange + Act
++      await pump(
++        tester,
++        const HikaButton.primary(label: label, onPressed: null),
++      );
++
++      // Assert
++      expect(
++        (decoration(tester).color, labelColor(tester)),
++        (colors.surfaceMuted, colors.textDisabled),
++      );
++    });
++
++    testWidgets('should use the light border when secondary is disabled', (
++      tester,
++    ) async {
++      // Arrange + Act
++      await pump(
++        tester,
++        const HikaButton.secondary(label: label, onPressed: null),
++      );
++
++      // Assert
++      expect(side(tester).color, colors.border);
++    });
++
++    testWidgets(
++      'should show reason under the button when disabled with a reason',
++      (tester) async {
++        // Arrange + Act
++        await pump(
++          tester,
++          const HikaButton.primary(
++            label: label,
++            onPressed: null,
++            disabledReason: reason,
++          ),
++        );
++
++        // Assert
++        expect(
++          tester.getTopLeft(find.text(reason)).dy,
++          greaterThanOrEqualTo(tester.getBottomLeft(body()).dy),
++        );
++      },
++    );
++
++    testWidgets('should hide reason when button is enabled', (tester) async {
++      // Arrange + Act
++      await pump(
++        tester,
++        HikaButton.primary(
++          label: label,
++          onPressed: noop,
++          disabledReason: reason,
++        ),
++      );
++
++      // Assert
++      expect(find.text(reason), findsNothing);
++    });
++
++    testWidgets('should read reason once as the button hint when disabled', (
++      tester,
++    ) async {
++      // Arrange
++      final semantics = tester.ensureSemantics();
++
++      // Act
++      await pump(
++        tester,
++        const HikaButton.primary(
++          label: label,
++          onPressed: null,
++          disabledReason: reason,
++        ),
++      );
++
++      // Assert
++      expect(find.bySemanticsLabel(reason), findsNothing);
++      expect(
++        tester.getSemantics(find.text(label)),
++        matchesSemantics(
++          label: label,
++          hint: reason,
++          isButton: true,
++          hasEnabledState: true,
++        ),
++      );
++      semantics.dispose();
++    });
++
++    testWidgets('should fill the width when variant is primary', (
++      tester,
++    ) async {
++      // Arrange + Act
++      await pump(tester, HikaButton.primary(label: label, onPressed: noop));
++
++      // Assert
++      expect(tester.getSize(body()).width, width);
++    });
++
++    testWidgets('should hug content when variant is text', (tester) async {
++      // Arrange + Act
++      await pump(tester, HikaButton.text(label: label, onPressed: noop));
++
++      // Assert
++      expect(tester.getSize(body()).width, lessThan(width));
++    });
++
++    testWidgets('should show leading icon when danger has an icon', (
++      tester,
++    ) async {
++      // Arrange + Act
++      await pump(
++        tester,
++        HikaButton.danger(label: label, icon: HikaIcons.trash, onPressed: noop),
++      );
++
++      // Assert
++      final icon = tester.widget<HikaIcon>(find.byType(HikaIcon));
++      expect((icon.icon, icon.color), (HikaIcons.trash, colors.errorFg));
++    });
++
++    testWidgets('should call onPressed when tapped', (tester) async {
++      // Arrange
++      var taps = 0;
++      await pump(
++        tester,
++        HikaButton.primary(label: label, onPressed: () => taps++),
++      );
++
++      // Act
++      await tester.tap(find.byType(HikaButton));
++
++      // Assert
++      expect(taps, 1);
++    });
++  });
++}
+````

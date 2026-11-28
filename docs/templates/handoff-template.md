@@ -30,3 +30,10 @@
 1.
 2.
 3.
+
+## Diff
+<!-- Code + tests only (no docs, no generated l10n). Same as the task commit.
+     Before commit: git diff HEAD -- lib test ':!lib/core/l10n/generated'  (new files: `git add -N` first) -->
+
+````diff
+````
