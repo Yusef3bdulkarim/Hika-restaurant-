@@ -148,7 +148,7 @@ Every component task adds its gallery section to `lib/core/dev/design_gallery/se
   - `should mark count as live region with «الكمية n»`
   - `should put plus on the right in RTL`
 - **Done when:** analyze clean, tests pass.
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 08 — `HikaSegmented<T>`
 - **Layer:** presentation (core)
@@ -219,6 +219,7 @@ _(filled in per task)_
 - **04:** `onTap` required (design has no disabled toggle chip). Check test split in two (shown / not shown); added a selected-style test.
 - **05:** tap test split in two (true / false, one tapped at the edge). Added `should show empty outlined box when unchecked` and `should hide reason when onChanged is given`. Idle row bg transparent; reason shown only when unavailable; semantics `checked = value && available`.
 - **06:** `onTap` required (no disabled card). Added tests for the not-selected ring, the not-selected border, no icon, and tap. Vertical padding 14 kept local (toggle chip also has 14; token not added).
+- **07:** added `should call onIncrement when plus is tapped`. Large count min width 28 (HO-C). `assert(quantity >= 1)`. Pill drawn behind 48-high buttons (`Stack`).
 
 ## After all tasks
 - `@code-reviewer` (`sonnet`) on `git diff develop...feat/ds-selections` → PR to `develop`.

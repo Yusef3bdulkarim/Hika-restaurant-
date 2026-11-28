@@ -53,4 +53,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get searchClear => 'مسح البحث';
+
+  @override
+  String get qtyIncrease => 'زيادة الكمية';
+
+  @override
+  String get qtyDecrease => 'تقليل الكمية';
+
+  @override
+  String get qtyRemove => 'حذف من السلة';
+
+  @override
+  String qtyValue(String count) {
+    return 'الكمية $count';
+  }
 }

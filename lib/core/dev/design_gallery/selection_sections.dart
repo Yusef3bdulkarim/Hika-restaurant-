@@ -6,6 +6,7 @@ import '../../widgets/hika_choice_chip.dart';
 import '../../widgets/hika_icon.dart';
 import '../../widgets/hika_radio_card.dart';
 import '../../widgets/hika_toggle_chip.dart';
+import '../../widgets/qty_stepper.dart';
 import 'gallery_section.dart';
 
 /// Choice chips: normal, selected, unavailable; with and without a caption.
@@ -152,6 +153,41 @@ class ChecksSection extends StatelessWidget {
             selected: false,
             onTap: _noopTap,
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Qty steppers: compact at 2, compact at 1 (trash), large at 1 (minus off),
+/// large with plus off (max reached).
+class QuantitySection extends StatelessWidget {
+  const QuantitySection({super.key});
+
+  static void _noop() {}
+
+  @override
+  Widget build(BuildContext context) {
+    return const GallerySection(
+      title: 'Quantity',
+      child: Wrap(
+        spacing: HikaSpacing.lg,
+        runSpacing: HikaSpacing.md,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          QtyStepper.compact(
+            quantity: 2,
+            onIncrement: _noop,
+            onDecrement: _noop,
+          ),
+          QtyStepper.compact(
+            quantity: 1,
+            onIncrement: _noop,
+            onDecrement: _noop,
+            onRemove: _noop,
+          ),
+          QtyStepper.large(quantity: 1, onIncrement: _noop, onDecrement: _noop),
+          QtyStepper.large(quantity: 10, onIncrement: null, onDecrement: _noop),
         ],
       ),
     );

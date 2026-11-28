@@ -6,11 +6,11 @@ _Last updated: 2026-11-29_
 - **Epic:** E1 — `design_system`
 - **Sub-feature:** 05 `selections`. Plan approved: `docs/plan/design_system/05-selections.md` (11 tasks), decision 1 = Material for Switch + Tabs, text token `bodySemibold` = yes, tab count badge → 06
 - **Branch:** `feat/ds-selections`, from `develop` after pulling PR #11 (user runs the git commands)
-- **Current task:** 05-06 done. Next: 05-07 `QtyStepper`
+- **Current task:** 05-07 done. Next: 05-08 `HikaSegmented<T>`
 - E0 done (PR #1-#6) · E1: 01 tokens (PR #7), 02 assets (PR #8), 03 formatters (PR #10), 04 buttons_inputs (PR #11), all merged
 
 ## Next
-- 05-07 → 05-11 in order (07 qty stepper, …, 11 tabs)
+- 05-08 → 05-11 in order (08 segmented, …, 11 tabs)
 - Then 06 `feedback_states` (adds tab count badge with `HikaBadge`) → 07 `navigation_media_stamp`
 
 ## Notes for the next chat (E1 conventions so far)
@@ -94,6 +94,7 @@ _Last updated: 2026-11-29_
 - 2026-11-28 · design_system 05-04 HikaToggleChip — pill 48, check 16 when selected, `onTap` required (no disabled in design), gallery `Chips` wrap row
 - 2026-11-29 · design_system 05-05 HikaCheckRow — whole row on `HikaPressable`, `onChanged(!value)`, reason only when unavailable, semantics unchecked when sold out, gallery `Checks`
 - 2026-11-29 · design_system 05-06 HikaRadioCard — `HikaPressable` radio semantics, 22 ring + 10 dot, icon 22 in 40 circle, `onTap` required, gallery `Checks` payment cards
+- 2026-11-29 · design_system 05-07 QtyStepper — compact 40 pill / 48 touch (Stack), large 52, trash at 1 when removable, live «الكمية n», 4 ARB keys, gallery `Quantity`
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: `design_system 05-07` (`QtyStepper`) على branch `feat/ds-selections`.
+> كمّل من docs/progress.md — التاسك الجاية: `design_system 05-08` (`HikaSegmented<T>`) على branch `feat/ds-selections`.

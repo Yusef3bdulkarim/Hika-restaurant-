@@ -87,5 +87,27 @@
   "searchClear": "مسح البحث",
   "@searchClear": {
     "description": "Screen-reader label of the clear button inside the search field."
+  },
+  "qtyIncrease": "زيادة الكمية",
+  "@qtyIncrease": {
+    "description": "Screen-reader label of the plus button in a quantity stepper."
+  },
+  "qtyDecrease": "تقليل الكمية",
+  "@qtyDecrease": {
+    "description": "Screen-reader label of the minus button in a quantity stepper."
+  },
+  "qtyRemove": "حذف من السلة",
+  "@qtyRemove": {
+    "description": "Screen-reader label of the trash button that replaces minus when the quantity is 1 and the item can be removed."
+  },
+  "qtyValue": "الكمية {count}",
+  "@qtyValue": {
+    "description": "Screen-reader text of the quantity stepper count, announced when it changes. count is pre-formatted with Western digits.",
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "example": "2"
+      }
+    }
   }
 }

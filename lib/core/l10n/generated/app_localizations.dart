@@ -163,6 +163,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مسح البحث'**
   String get searchClear;
+
+  /// Screen-reader label of the plus button in a quantity stepper.
+  ///
+  /// In ar, this message translates to:
+  /// **'زيادة الكمية'**
+  String get qtyIncrease;
+
+  /// Screen-reader label of the minus button in a quantity stepper.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقليل الكمية'**
+  String get qtyDecrease;
+
+  /// Screen-reader label of the trash button that replaces minus when the quantity is 1 and the item can be removed.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف من السلة'**
+  String get qtyRemove;
+
+  /// Screen-reader text of the quantity stepper count, announced when it changes. count is pre-formatted with Western digits.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكمية {count}'**
+  String qtyValue(String count);
 }
 
 class _AppLocalizationsDelegate
