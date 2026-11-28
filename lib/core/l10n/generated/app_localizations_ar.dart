@@ -50,4 +50,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String fieldCounter(String count, String max) {
     return '$count/$max';
   }
+
+  @override
+  String get searchClear => 'مسح البحث';
 }

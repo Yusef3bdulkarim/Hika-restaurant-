@@ -83,5 +83,9 @@
         "example": "150"
       }
     }
+  },
+  "searchClear": "مسح البحث",
+  "@searchClear": {
+    "description": "Screen-reader label of the clear button inside the search field."
   }
 }

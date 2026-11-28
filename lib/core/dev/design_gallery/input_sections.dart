@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 
 import '../../theme/hika_spacing.dart';
+import '../../widgets/hika_dropdown_field.dart';
 import '../../widgets/hika_multiline_field.dart';
 import '../../widgets/hika_password_field.dart';
+import '../../widgets/hika_search_field.dart';
 import '../../widgets/hika_text_field.dart';
 import 'gallery_section.dart';
 
 /// Every field state from `M1-Inputs`: empty, filled, error, disabled, LTR with helper,
-/// password, multiline with counter (empty and error).
+/// password, multiline with counter (empty and error), dropdown (value, placeholder,
+/// disabled), search (empty, typed, disabled with a reason).
 /// Texts are the design's Arabic examples.
 class InputsSection extends StatefulWidget {
   const InputsSection({super.key});
@@ -25,6 +28,10 @@ class _InputsSectionState extends State<InputsSection> {
   final _password = TextEditingController(text: 'hika2026');
   final _description = TextEditingController();
   final _descriptionError = TextEditingController();
+  final _searchEmpty = TextEditingController();
+  final _searchTyped = TextEditingController(text: 'فطير');
+  final _searchDisabled = TextEditingController();
+  String? _area = 'سيدي سالم';
 
   @override
   void dispose() {
@@ -37,6 +44,9 @@ class _InputsSectionState extends State<InputsSection> {
       _password,
       _description,
       _descriptionError,
+      _searchEmpty,
+      _searchTyped,
+      _searchDisabled,
     ]) {
       c.dispose();
     }
@@ -102,6 +112,38 @@ class _InputsSectionState extends State<InputsSection> {
             controller: _descriptionError,
             maxLength: 150,
             errorText: 'الوصف مطلوب ليصل المندوب إلى البيت',
+          ),
+          gap,
+          // The picker comes in 06 (bottom sheet); here a tap toggles the value.
+          HikaDropdownField(
+            label: 'المنطقة أو القرية',
+            value: _area,
+            placeholder: 'اختر المنطقة',
+            onTap: () =>
+                setState(() => _area = _area == null ? 'سيدي سالم' : null),
+          ),
+          gap,
+          const HikaDropdownField(
+            label: 'المنطقة أو القرية',
+            value: 'سيدي سالم',
+            onTap: null,
+          ),
+          gap,
+          HikaSearchField(
+            semanticLabel: 'البحث في القائمة',
+            controller: _searchEmpty,
+            placeholder: 'بيتزا ميكس لحوم، فطير حلو، كريب...',
+          ),
+          gap,
+          HikaSearchField(
+            semanticLabel: 'البحث في القائمة',
+            controller: _searchTyped,
+          ),
+          gap,
+          HikaSearchField(
+            semanticLabel: 'البحث في القائمة',
+            controller: _searchDisabled,
+            disabledReason: 'البحث غير متاح دون إنترنت',
           ),
         ],
       ),

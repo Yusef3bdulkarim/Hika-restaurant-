@@ -186,7 +186,7 @@ _Recommend (c):_
   - `should show disabled reason and block input when disabled`
   - `should be 48 high with full radius`
 - **Done when:** analyze clean, tests pass.
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ---
 
@@ -239,6 +239,11 @@ _Recommend (c):_
     - LTR + no suggestions.
     - the counter updates from code.
     - the counter is inside the border and below the text.
+- **07:**
+  - Dropdown: `onTap: null` = disabled (field look + lock). Takes `errorText`, no `helperText`. Built from `InputDecorator` + `hikaFieldDecoration`.
+  - Search: a non-null `disabledReason` disables it. Required `semanticLabel` (no visible label). Clear calls `onChanged('')`. No clear button while disabled.
+  - Both stay in the `Inputs` gallery section (no new section).
+  - Extra tests: value shown, chevron position, disabled look, error border, focus border, clear 40 square, clear calls `onChanged`, field name, no clear while disabled.
 
 ## After all tasks
 - `@code-reviewer` (`sonnet`) on `git diff develop...feat/ds-buttons-inputs` → PR to `develop`.

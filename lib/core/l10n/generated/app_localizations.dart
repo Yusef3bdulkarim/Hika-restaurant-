@@ -157,6 +157,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{count}/{max}'**
   String fieldCounter(String count, String max);
+
+  /// Screen-reader label of the clear button inside the search field.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح البحث'**
+  String get searchClear;
 }
 
 class _AppLocalizationsDelegate
