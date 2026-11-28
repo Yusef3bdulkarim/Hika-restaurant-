@@ -191,8 +191,7 @@ class _ButtonBody extends StatelessWidget {
               // A new key per text, so a price change fades instead of snapping.
               key: ValueKey(text),
               textAlign: TextAlign.center,
-              style: context.textStyles.bodyStrong.copyWith(
-                fontWeight: FontWeight.w600,
+              style: context.textStyles.bodySemibold.copyWith(
                 color: style.foreground,
               ),
             ),

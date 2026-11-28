@@ -64,7 +64,7 @@ Every component task adds its gallery section to `lib/core/dev/design_gallery/se
   - `should be 15 / 600 when bodySemibold`
   - all existing button tests still pass
 - **Done when:** analyze clean, tests pass.
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 02 — Check icon
 - **Layer:** presentation (core)

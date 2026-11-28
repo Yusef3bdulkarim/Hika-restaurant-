@@ -14,6 +14,7 @@ class HikaTextStyles extends ThemeExtension<HikaTextStyles> {
     required this.title,
     required this.body,
     required this.bodyStrong,
+    required this.bodySemibold,
     required this.label,
     required this.caption,
     required this.micro,
@@ -62,6 +63,12 @@ class HikaTextStyles extends ThemeExtension<HikaTextStyles> {
       fontFamily: HikaFonts.readex,
       fontSize: 15,
       fontWeight: FontWeight.w500,
+      height: 24 / 15,
+    ),
+    bodySemibold: TextStyle(
+      fontFamily: HikaFonts.readex,
+      fontSize: 15,
+      fontWeight: FontWeight.w600,
       height: 24 / 15,
     ),
     label: TextStyle(
@@ -113,6 +120,9 @@ class HikaTextStyles extends ThemeExtension<HikaTextStyles> {
   final TextStyle body;
   final TextStyle bodyStrong;
 
+  /// Button labels and selected controls: chips, radio titles, segmented, tabs.
+  final TextStyle bodySemibold;
+
   /// Input labels.
   final TextStyle label;
 
@@ -135,6 +145,7 @@ class HikaTextStyles extends ThemeExtension<HikaTextStyles> {
     TextStyle? title,
     TextStyle? body,
     TextStyle? bodyStrong,
+    TextStyle? bodySemibold,
     TextStyle? label,
     TextStyle? caption,
     TextStyle? micro,
@@ -148,6 +159,7 @@ class HikaTextStyles extends ThemeExtension<HikaTextStyles> {
     title: title ?? this.title,
     body: body ?? this.body,
     bodyStrong: bodyStrong ?? this.bodyStrong,
+    bodySemibold: bodySemibold ?? this.bodySemibold,
     label: label ?? this.label,
     caption: caption ?? this.caption,
     micro: micro ?? this.micro,
@@ -167,6 +179,7 @@ class HikaTextStyles extends ThemeExtension<HikaTextStyles> {
       title: mix(title, other.title),
       body: mix(body, other.body),
       bodyStrong: mix(bodyStrong, other.bodyStrong),
+      bodySemibold: mix(bodySemibold, other.bodySemibold),
       label: mix(label, other.label),
       caption: mix(caption, other.caption),
       micro: mix(micro, other.micro),

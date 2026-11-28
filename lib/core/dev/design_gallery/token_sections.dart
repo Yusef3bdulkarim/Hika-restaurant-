@@ -149,6 +149,7 @@ class TypeSection extends StatelessWidget {
     ('title', s.title, 'مساء الخير، أحمد'),
     ('body', s.body, 'عجينة رفيعة، صلصة طماطم، موتزاريلا'),
     ('bodyStrong', s.bodyStrong, 'جارٍ تحضير طلبك'),
+    ('bodySemibold', s.bodySemibold, 'أضف للسلة'),
     ('label', s.label, 'وصف المكان وأقرب علامة مميزة'),
     ('caption', s.caption, 'تبقّى 5,000$_nbspج.م للوصول إلى المستوى الفضي'),
     ('micro', s.micro, 'الأكثر طلباً'),
