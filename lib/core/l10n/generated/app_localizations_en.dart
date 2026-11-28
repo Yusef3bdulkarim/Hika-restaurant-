@@ -39,4 +39,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String buttonWithPrice(String label, String price) {
     return '$label · $price';
   }
+
+  @override
+  String get passwordShow => 'إظهار كلمة المرور';
+
+  @override
+  String get passwordHide => 'إخفاء كلمة المرور';
+
+  @override
+  String fieldCounter(String count, String max) {
+    return '$count/$max';
+  }
 }

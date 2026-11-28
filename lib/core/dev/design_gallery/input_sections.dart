@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../theme/hika_spacing.dart';
+import '../../widgets/hika_multiline_field.dart';
+import '../../widgets/hika_password_field.dart';
 import '../../widgets/hika_text_field.dart';
 import 'gallery_section.dart';
 
-/// Every field state from `M1-Inputs`: empty, filled, error, disabled, LTR with helper.
+/// Every field state from `M1-Inputs`: empty, filled, error, disabled, LTR with helper,
+/// password, multiline with counter (empty and error).
 /// Texts are the design's Arabic examples.
 class InputsSection extends StatefulWidget {
   const InputsSection({super.key});
@@ -19,10 +22,22 @@ class _InputsSectionState extends State<InputsSection> {
   final _error = TextEditingController(text: '0101234');
   final _disabled = TextEditingController(text: 'ahmed@gmail.com');
   final _phone = TextEditingController();
+  final _password = TextEditingController(text: 'hika2026');
+  final _description = TextEditingController();
+  final _descriptionError = TextEditingController();
 
   @override
   void dispose() {
-    for (final c in [_empty, _filled, _error, _disabled, _phone]) {
+    for (final c in [
+      _empty,
+      _filled,
+      _error,
+      _disabled,
+      _phone,
+      _password,
+      _description,
+      _descriptionError,
+    ]) {
       c.dispose();
     }
     super.dispose();
@@ -67,6 +82,26 @@ class _InputsSectionState extends State<InputsSection> {
             ltr: true,
             keyboardType: TextInputType.phone,
             helperText: 'يتصل المندوب بهذا الرقم إذا لم يجد المكان',
+          ),
+          gap,
+          HikaPasswordField(
+            label: 'كلمة المرور',
+            controller: _password,
+            helperText: '8 حروف على الأقل',
+          ),
+          gap,
+          HikaMultilineField(
+            label: 'وصف المكان وأقرب علامة مميزة',
+            controller: _description,
+            maxLength: 150,
+            placeholder: 'البيت المجاور لمسجد النور، البوابة الخضراء',
+          ),
+          gap,
+          HikaMultilineField(
+            label: 'وصف المكان',
+            controller: _descriptionError,
+            maxLength: 150,
+            errorText: 'الوصف مطلوب ليصل المندوب إلى البيت',
           ),
         ],
       ),

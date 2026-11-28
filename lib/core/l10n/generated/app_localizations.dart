@@ -139,6 +139,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{label} · {price}'**
   String buttonWithPrice(String label, String price);
+
+  /// Screen-reader label of the eye button while the password is hidden.
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار كلمة المرور'**
+  String get passwordShow;
+
+  /// Screen-reader label of the eye button while the password is shown.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء كلمة المرور'**
+  String get passwordHide;
+
+  /// Character counter inside a multiline field, e.g. 0/150. Both numbers are pre-formatted with Western digits.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count}/{max}'**
+  String fieldCounter(String count, String max);
 }
 
 class _AppLocalizationsDelegate

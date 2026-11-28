@@ -170,7 +170,7 @@ _Recommend (c):_
   - `should stop input at max length`
   - `should be at least 80 high`
 - **Done when:** analyze clean, tests pass.
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 07 — HikaDropdownField + HikaSearchField
 - **Layer:** presentation (core)
@@ -227,7 +227,18 @@ _Recommend (c):_
   - The label is our own `Text`, linked to the field with `MergeSemantics`. The error line is drawn by us (icon + `liveRegion`), not by `InputDecoration.errorText`.
   - The height comes from vertical padding only. A mutation showed that `minHeight` duplicated it, so `minHeight` was removed.
   - Extra tests: each border state, helper shown, label read with the field, typing reaches the controller.
-  - The gap of 6 is used again (label ↔ field, icon ↔ error). This is the 2nd component that needs it → **open decision:** add a spacing token (e.g. `HikaSpacing.inline = 6`) and use it in button + field?
+  - The gap of 6 is used again (label ↔ field, icon ↔ error). This is the 2nd component that needs it.
+- **Spacing token (between 05 and 06):** the user chose (a). Added `HikaSpacing.inline = 6`, used in button + field (refactor commit `c4cd5b1`).
+- **06:**
+  - The shared parts went into `hika_field_parts.dart` (frame, decoration, text style, the 14 vertical padding), and `HikaTextField` is now built from them. Its public API is unchanged and all 17 tests pass.
+  - The multiline counter sits in a `Stack` inside the border. The text is aligned to the top (a test caught it sliding into the counter).
+  - Multiline grows to 5 lines max. The password field has no disabled state.
+  - Extra tests:
+    - the toggle both ways.
+    - the icon switch.
+    - LTR + no suggestions.
+    - the counter updates from code.
+    - the counter is inside the border and below the text.
 
 ## After all tasks
 - `@code-reviewer` (`sonnet`) on `git diff develop...feat/ds-buttons-inputs` → PR to `develop`.
