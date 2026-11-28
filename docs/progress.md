@@ -6,7 +6,7 @@ _Last updated: 2026-11-28_
 - **Epic:** E1 — `design_system`
 - **Sub-feature:** 04 `buttons_inputs`. Plan approved: `docs/plan/design_system/04-buttons_inputs.md` (7 tasks), decision 1 = (c)
 - **Branch:** `feat/ds-buttons-inputs`, already created from `develop` at `4679b9e`
-- **Current task:** 04-07 done (all 7 tasks of 04). Next: `@code-reviewer` (sonnet) on `git diff develop...feat/ds-buttons-inputs` → manual gallery check → PR to `develop`
+- **Current task:** 04-08 review fixes done. `@code-reviewer` PASS with nits (fixed 1, 2a, 3, 4 + button tests). Next: manual gallery check on device → PR `feat/ds-buttons-inputs` → `develop`
 - E0 done (PR #1-#6) · E1: 01 tokens (PR #7), 02 assets (PR #8), 03 formatters (PR #10), all merged
 
 ## Next
@@ -82,6 +82,7 @@ _Last updated: 2026-11-28_
 - 2026-11-28 · design_system 04-06 Password + multiline fields — shared `hika_field_parts.dart`, eye toggle 48, counter inside border (Stack), top-aligned text
 - 2026-11-28 · Rule: every Handoff ends with a `## Diff` (CLAUDE.md, template); diffs added to 04-01 / 04-02
 - 2026-11-28 · design_system 04-07 Dropdown + search fields — `InputDecorator` dropdown (onTap only), pill search with clear (`onChanged('')`), `disabledReason`, `searchClear` ARB
+- 2026-11-28 · design_system 04-08 Review fixes — counter `IgnorePointer`, search reason over typed text + `onSubmitted` + clear 48, 6 button tests
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: `@code-reviewer` على `feat/ds-buttons-inputs` ثم PR لـ `develop` (sub-feature 04 خلص).
+> كمّل من docs/progress.md — التاسك الجاية: تجربة الـ gallery يدوياً ثم PR `feat/ds-buttons-inputs` → `develop` (sub-feature 04).

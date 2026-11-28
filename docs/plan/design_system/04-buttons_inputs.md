@@ -1,6 +1,6 @@
 # Design System / 04 — Buttons and inputs
 
-_Status: **draft** · 2026-11-28 — decision 1 = (c), waiting on plan approval_
+_Status: **done** · 2026-11-28 — decision 1 = (c), all 7 tasks + review fixes done_
 
 - **Goal:** every tap target and text field in E2+ comes from one set of token-only widgets: `HikaButton`, `HikaIconButton`, and five field types.
 - **Branch:** `feat/ds-buttons-inputs` (from `develop`)
@@ -244,6 +244,12 @@ _Recommend (c):_
   - Search: a non-null `disabledReason` disables it. Required `semanticLabel` (no visible label). Clear calls `onChanged('')`. No clear button while disabled.
   - Both stay in the `Inputs` gallery section (no new section).
   - Extra tests: value shown, chevron position, disabled look, error border, focus border, clear 40 square, clear calls `onChanged`, field name, no clear while disabled.
+
+- **Review fixes (04-08, after `@code-reviewer` PASS with nits):**
+  - Multiline counter wrapped in `IgnorePointer` (it ate taps on the field).
+  - Search: a disabled field shows the reason instead of typed text (user choice a; the text stays in the controller). Added `onSubmitted`. Clear touch area 40 → 48 (same look).
+  - 6 button tests for missing design-table rows (text / danger disabled, reason alignment, track opacity).
+  - Left for later: field error re-read on focus (TalkBack check), counter over max from code, multiline error border test.
 
 ## After all tasks
 - `@code-reviewer` (`sonnet`) on `git diff develop...feat/ds-buttons-inputs` → PR to `develop`.

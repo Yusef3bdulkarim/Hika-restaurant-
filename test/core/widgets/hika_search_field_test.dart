@@ -21,6 +21,7 @@ void main() {
     WidgetTester tester, {
     String? disabledReason,
     ValueChanged<String>? onChanged,
+    ValueChanged<String>? onSubmitted,
   }) => tester.pumpWidget(
     MaterialApp(
       theme: HikaTheme.light(),
@@ -38,6 +39,7 @@ void main() {
                 placeholder: placeholder,
                 disabledReason: disabledReason,
                 onChanged: onChanged,
+                onSubmitted: onSubmitted,
               ),
             ],
           ),
@@ -105,7 +107,7 @@ void main() {
       expect(clearButton(), findsOneWidget);
     });
 
-    testWidgets('should give the clear button a 40 square', (tester) async {
+    testWidgets('should give the clear button a 48 touch area', (tester) async {
       // Arrange
       controller.text = 'فطير';
       await pump(tester);
@@ -114,7 +116,7 @@ void main() {
       final size = tester.getSize(clearButton());
 
       // Assert
-      expect(size, const Size.square(40));
+      expect(size, const Size.square(48));
     });
 
     testWidgets('should empty the text when clear is tapped', (tester) async {
@@ -209,6 +211,63 @@ void main() {
 
       // Assert
       expect(clearButton(), findsNothing);
+    });
+
+    testWidgets('should show reason instead of typed text when disabled', (
+      tester,
+    ) async {
+      // Arrange
+      controller.text = 'فطير';
+
+      // Act
+      await pump(tester, disabledReason: reason);
+
+      // Assert
+      expect(find.text(reason), findsOneWidget);
+      expect(find.text('فطير'), findsNothing);
+    });
+
+    testWidgets('should keep typed text in the controller when disabled', (
+      tester,
+    ) async {
+      // Arrange
+      controller.text = 'فطير';
+
+      // Act
+      await pump(tester, disabledReason: reason);
+
+      // Assert
+      expect(controller.text, 'فطير');
+    });
+
+    testWidgets('should show typed text again when enabled after disabled', (
+      tester,
+    ) async {
+      // Arrange
+      controller.text = 'فطير';
+      await pump(tester, disabledReason: reason);
+
+      // Act
+      await pump(tester);
+
+      // Assert
+      expect(find.text('فطير'), findsOneWidget);
+    });
+
+    testWidgets('should call onSubmitted when the search key is pressed', (
+      tester,
+    ) async {
+      // Arrange
+      final submitted = <String>[];
+      await pump(tester, onSubmitted: submitted.add);
+      await tester.enterText(find.byType(TextField), 'فطير');
+
+      // Act
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.pump();
+
+      // Assert
+      expect(submitted, ['فطير']);
     });
   });
 }

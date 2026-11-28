@@ -13,7 +13,9 @@ import 'hika_pressable.dart';
 ///
 /// [semanticLabel] names the field for screen readers (there is no visible label).
 /// A non-null [disabledReason] disables the field and shows the reason in place
-/// of the [placeholder] (e.g. «البحث غير متاح دون إنترنت»).
+/// of the [placeholder] and of any typed text (e.g. «البحث غير متاح دون إنترنت»).
+/// The typed text stays in [controller] and comes back when the field is enabled.
+/// [onSubmitted] runs on the keyboard's search key.
 ///
 /// The caller owns [controller] and disposes it. The clear button empties it and
 /// calls [onChanged] with `''`.
@@ -24,6 +26,7 @@ class HikaSearchField extends StatelessWidget {
     this.placeholder,
     this.disabledReason,
     this.onChanged,
+    this.onSubmitted,
     super.key,
   });
 
@@ -32,9 +35,9 @@ class HikaSearchField extends StatelessWidget {
   final String? placeholder;
   final String? disabledReason;
   final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSubmitted;
 
   static const _searchIconSize = 22.0;
-  static const _clearSize = 40.0;
   static const _clearIconSize = 20.0;
 
   /// (48 field − 24 line height) / 2.
@@ -62,9 +65,12 @@ class HikaSearchField extends StatelessWidget {
         return Semantics(
           label: semanticLabel,
           child: TextField(
-            controller: controller,
+            // Disabled: an empty inner controller, so the reason (a hint) shows
+            // even when the user had typed. Our controller keeps the text.
+            controller: enabled ? controller : null,
             enabled: enabled,
             onChanged: onChanged,
+            onSubmitted: onSubmitted,
             textInputAction: TextInputAction.search,
             style: hikaFieldTextStyle(context, enabled: enabled),
             cursorColor: colors.primary,
@@ -99,19 +105,18 @@ class HikaSearchField extends StatelessWidget {
               ),
               prefixIconConstraints: const BoxConstraints(),
               suffixIcon: hasText && enabled
-                  ? Padding(
-                      padding: const EdgeInsetsDirectional.only(end: 4),
-                      child: HikaPressable(
-                        onTap: _clear,
-                        semanticLabel: AppLocalizations.of(context).searchClear,
-                        builder: (context, _) => SizedBox.square(
-                          dimension: _clearSize,
-                          child: Center(
-                            child: HikaIcon(
-                              HikaIcons.clear,
-                              size: _clearIconSize,
-                              color: colors.textSecondary,
-                            ),
+                  // 48 touch area flush with the end: the icon center stays
+                  // where the design's 40 button + 4 padding puts it.
+                  ? HikaPressable(
+                      onTap: _clear,
+                      semanticLabel: AppLocalizations.of(context).searchClear,
+                      builder: (context, _) => SizedBox.square(
+                        dimension: HikaSpacing.minTouchTarget,
+                        child: Center(
+                          child: HikaIcon(
+                            HikaIcons.clear,
+                            size: _clearIconSize,
+                            color: colors.textSecondary,
                           ),
                         ),
                       ),

@@ -47,6 +47,26 @@ void main() {
       expect(find.text('0/$maxLength'), findsOneWidget);
     });
 
+    testWidgets('should focus the field when the counter is tapped', (
+      tester,
+    ) async {
+      // Arrange
+      await pump(tester);
+
+      // Act
+      await tester.tapAt(tester.getCenter(find.text('0/$maxLength')));
+      await tester.pump();
+
+      // Assert
+      expect(
+        tester
+            .widget<EditableText>(find.byType(EditableText))
+            .focusNode
+            .hasFocus,
+        isTrue,
+      );
+    });
+
     testWidgets('should update counter when text changes', (tester) async {
       // Arrange
       await pump(tester);

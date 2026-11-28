@@ -193,6 +193,77 @@ void main() {
       expect(side(tester).color, colors.border);
     });
 
+    testWidgets('should use disabled text color when text is disabled', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(tester, const HikaButton.text(label: label, onPressed: null));
+
+      // Assert
+      expect(
+        (decoration(tester).color, labelColor(tester)),
+        (Colors.transparent, colors.textDisabled),
+      );
+    });
+
+    testWidgets('should use disabled text color when danger is disabled', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(
+        tester,
+        const HikaButton.danger(label: label, onPressed: null),
+      );
+
+      // Assert
+      expect(
+        (decoration(tester).color, labelColor(tester)),
+        (Colors.transparent, colors.textDisabled),
+      );
+    });
+
+    testWidgets('should center reason when primary is disabled', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(
+        tester,
+        const HikaButton.primary(
+          label: label,
+          onPressed: null,
+          disabledReason: reason,
+        ),
+      );
+
+      // Assert
+      expect(
+        tester.widget<Text>(find.text(reason)).textAlign,
+        TextAlign.center,
+      );
+    });
+
+    testWidgets('should start reason 16 in when text is disabled', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(
+        tester,
+        const HikaButton.text(
+          label: label,
+          onPressed: null,
+          disabledReason: reason,
+        ),
+      );
+
+      // Assert
+      // RTL: the start side is the right.
+      expect(
+        tester.getTopRight(find.text(reason)).dx,
+        tester.getTopRight(find.byType(HikaButton)).dx - 16,
+      );
+      expect(tester.widget<Text>(find.text(reason)).textAlign, TextAlign.start);
+    });
+
     testWidgets(
       'should show reason under the button when disabled with a reason',
       (tester) async {
@@ -352,6 +423,46 @@ void main() {
       expect(
         tester.getSize(find.byType(CircularProgressIndicator)),
         const Size.square(22),
+      );
+    });
+
+    testWidgets('should use a 30 % spinner track when primary is loading', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(
+        tester,
+        HikaButton.primary(label: label, onPressed: noop, isLoading: true),
+      );
+
+      // Assert
+      expect(
+        tester
+            .widget<CircularProgressIndicator>(
+              find.byType(CircularProgressIndicator),
+            )
+            .backgroundColor,
+        colors.onPrimary.withValues(alpha: 0.3),
+      );
+    });
+
+    testWidgets('should use a 20 % spinner track when secondary is loading', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(
+        tester,
+        HikaButton.secondary(label: label, onPressed: noop, isLoading: true),
+      );
+
+      // Assert
+      expect(
+        tester
+            .widget<CircularProgressIndicator>(
+              find.byType(CircularProgressIndicator),
+            )
+            .backgroundColor,
+        colors.textPrimary.withValues(alpha: 0.2),
       );
     });
 

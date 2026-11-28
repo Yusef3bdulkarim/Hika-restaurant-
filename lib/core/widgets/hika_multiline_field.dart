@@ -75,17 +75,20 @@ class HikaMultilineField extends StatelessWidget {
           PositionedDirectional(
             start: HikaSpacing.lg,
             bottom: _counterBottom,
-            child: ListenableBuilder(
-              listenable: controller,
-              builder: (context, _) => Text(
-                l10n.fieldCounter(
-                  '${controller.text.characters.length}',
-                  '$maxLength',
-                ),
-                textDirection: TextDirection.ltr,
-                style: context.textStyles.micro.copyWith(
-                  fontWeight: FontWeight.w400,
-                  color: colors.textSecondary,
+            child: IgnorePointer(
+              // Taps on the counter reach the field under it.
+              child: ListenableBuilder(
+                listenable: controller,
+                builder: (context, _) => Text(
+                  l10n.fieldCounter(
+                    '${controller.text.characters.length}',
+                    '$maxLength',
+                  ),
+                  textDirection: TextDirection.ltr,
+                  style: context.textStyles.micro.copyWith(
+                    fontWeight: FontWeight.w400,
+                    color: colors.textSecondary,
+                  ),
                 ),
               ),
             ),
