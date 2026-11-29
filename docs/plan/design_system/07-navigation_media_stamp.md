@@ -135,7 +135,7 @@ Nav labels, category names (13/500), nav active and image retry (13/600) have no
 - **Do NOT touch:** `HikaNetworkImage`.
 - **Tests:** `should be 64 wide with a 64 circle` · `should show the name on one line under the circle` · `should call onTap when tapped` · `should read the name as a button` · `should show the name inside the circle when imageUrl is null`
 - **Done when:** analyze clean, tests pass.
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 09 — `HikaStamp` static
 - **Layer:** presentation (core)

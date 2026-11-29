@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../../theme/hika_radii.dart';
 import '../../theme/hika_spacing.dart';
+import '../../widgets/category_circle.dart';
 import '../../widgets/hika_network_image.dart';
 import 'gallery_section.dart';
 
 /// Network images in the 3 shapes the app uses (`M1-Images`): card 1:1,
-/// category circle, item details 4:3, then the no-photo and failed states.
+/// category circle, item details 4:3, then the no-photo and failed states
+/// and the category row.
 /// Needs the network: offline the photos show the failed state.
 class ImagesSection extends StatelessWidget {
   const ImagesSection({super.key});
@@ -62,6 +64,32 @@ class ImagesSection extends StatelessWidget {
           ),
           _StateRow(url: null),
           _StateRow(url: _brokenUrl),
+          _CategoryRow(sampleUrl: _sampleUrl),
+        ],
+      ),
+    );
+  }
+}
+
+/// The home category row: scrolls sideways, gap 12, one without a photo.
+class _CategoryRow extends StatelessWidget {
+  const _CategoryRow({required this.sampleUrl});
+
+  final String sampleUrl;
+
+  static void _noop() {}
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: HikaSpacing.md,
+        children: [
+          for (final name in ['بيتزا', 'فطير', 'صاروخ', 'فطير حلو'])
+            CategoryCircle(name: name, imageUrl: sampleUrl, onTap: _noop),
+          const CategoryCircle(name: 'كريب', imageUrl: null, onTap: _noop),
         ],
       ),
     );
