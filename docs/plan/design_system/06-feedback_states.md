@@ -74,7 +74,7 @@ Every component task adds its gallery section to `lib/core/dev/design_gallery/fe
   - `should be 14 / 600 / 20 when labelStrong`
   - `should lerp the new styles`
 - **Done when:** analyze clean, tests pass, gallery `Type` shows both.
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 02 — `HikaBadge` + `HikaCountBadge` + tab count
 - **Layer:** presentation (core)
@@ -229,6 +229,7 @@ Every component task adds its gallery section to `lib/core/dev/design_gallery/fe
 
 ## Changes from the plan
 _(filled in per task)_
+- **01:** test name `should lerp the new styles when lerp t is 1` (adds the condition). No other change.
 
 ## After all tasks
 - `@code-reviewer` (`sonnet`) on `git diff develop...feat/ds-feedback-states` → PR to `develop`.

@@ -6,7 +6,7 @@ _Last updated: 2026-11-29_
 - **Epic:** E1 — `design_system`
 - **Sub-feature:** 06 `feedback_states`. Plan approved: `docs/plan/design_system/06-feedback_states.md` (11 tasks). Decisions: 1 = enum `ViewStatus` + nullable data (user), A1 rule note approved (applied in 06-11), 2 = tokens `bodySmall` + `labelStrong`, 3 = `HikaButton.dangerTonal`
 - **Branch:** `feat/ds-feedback-states`, from `develop` after pulling PR #12 (user said «كمّل» → Claude runs git)
-- **Current task:** 06-01 text tokens
+- **Current task:** 06-01 done (waiting for commit). Next: 06-02 `HikaBadge` + `HikaCountBadge` + tab count
 - E0 done (PR #1-#6) · E1: 01 tokens (PR #7), 02 assets (PR #8), 03 formatters (PR #10), 04 buttons_inputs (PR #11), 05 selections (PR #12), all merged
 
 ## Next
@@ -103,5 +103,7 @@ _Last updated: 2026-11-29_
 - 2026-11-29 · E1 05 merged (PR #12)
 - 2026-11-29 · design_system 06 plan approved (11 tasks; enum `ViewStatus` + A1 rule note, `bodySmall` + `labelStrong`, `dangerTonal`, Material overlays)
 
+- 2026-11-29 · design_system 06-01 Text tokens — `bodySmall` 14/400/22, `labelStrong` 14/600/20, gallery `Type` rows, lerp test
+
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: 06-01 text tokens على `feat/ds-feedback-states`.
+> كمّل من docs/progress.md — التاسك الجاية: 06-02 `HikaBadge` + `HikaCountBadge` + tab count على `feat/ds-feedback-states`.
