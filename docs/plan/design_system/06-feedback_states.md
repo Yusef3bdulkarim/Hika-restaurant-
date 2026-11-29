@@ -204,7 +204,7 @@ Every component task adds its gallery section to `lib/core/dev/design_gallery/fe
   - `should mark the title as a header`
   - `should scroll instead of overflow at 130 % font on 360 × 640`
 - **Done when:** analyze clean, tests pass.
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 10 — `InlineErrorBlock` + `OfflineBar` + `HikaRefresh`
 - **Layer:** presentation (core)
@@ -247,6 +247,7 @@ _(filled in per task)_
 - **06:** `cancelLabel` and `message` required (no ARB default). Added `SingleChildScrollView` (overflow at 360 × 400, font 200 %) + test, `should show a surface box with lg radius over the scrim`, `should use a large secondary button for cancel`. `SemanticsRole.alertDialog`. Default Material dialog motion (design gives none).
 - **07:** `bottom` sits in the `M1-Buttons` fixed bar (72, 16 sides, top border). Tests split (handle, header, close; open 300, close 200); added `should close when dragged down`, `should keep the bottom widget above the bottom safe area`. Keyboard insets not handled (no sheet with a field yet, in known issues).
 - **08:** ARB value «جار التحميل» (no tashkeel rule). Shine follows the design CSS (left to right, off the block half the cycle), one sweep for the whole block. Added `should use the sm radius when none is given`, `should fill the width when width is null`.
+- **09:** one `_StateLayout` + `_FullScreenLayout`; button hugs via `IntrinsicWidth`; full screens keep the design 8 extra above the button. Needs a bounded height (doc). Added `should call onAction when the button is tapped`, `should hug the button label when there is room`, `should use h1 title and body message`.
 
 ## After all tasks
 - `@code-reviewer` (`sonnet`) on `git diff develop...feat/ds-feedback-states` → PR to `develop`.

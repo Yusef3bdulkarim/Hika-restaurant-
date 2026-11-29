@@ -2,14 +2,17 @@ import 'package:flutter/material.dart';
 
 import '../../theme/hika_radii.dart';
 import '../../theme/hika_spacing.dart';
+import '../../theme/theme_context.dart';
 import '../../widgets/hika_badge.dart';
 import '../../widgets/hika_bottom_sheet.dart';
 import '../../widgets/hika_button.dart';
 import '../../widgets/hika_dialog.dart';
 import '../../widgets/hika_icon.dart';
+import '../../widgets/hika_illustration.dart';
 import '../../widgets/hika_snackbar.dart';
 import '../../widgets/inline_alert.dart';
 import '../../widgets/skeleton.dart';
+import '../../widgets/state_views.dart';
 import 'gallery_section.dart';
 
 /// Badges: the 4 tones with the design's examples, and count badges.
@@ -269,6 +272,68 @@ class SkeletonSection extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Big states: the empty template, the error and offline full screens, each
+/// in a framed box of the design's height.
+class StatesSection extends StatelessWidget {
+  const StatesSection({super.key});
+
+  static void _noop() {}
+
+  @override
+  Widget build(BuildContext context) {
+    return const GallerySection(
+      title: 'States',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: HikaSpacing.lg,
+        children: [
+          _StateFrame(
+            height: 320,
+            child: EmptyState(
+              illustration: HikaIllustrations.emptyCart,
+              title: 'السلة فارغة',
+              message: 'ستظهر الأصناف هنا عند إضافتها',
+              actionLabel: 'تصفح القائمة',
+              onAction: _noop,
+            ),
+          ),
+          _StateFrame(height: 560, child: ErrorFullScreen(onRetry: _noop)),
+          _StateFrame(
+            height: 560,
+            child: OfflineFullScreen(
+              message:
+                  'تحتاج القائمة إلى اتصال بالإنترنت لتحميلها أول مرة '
+                  'وستكتمل الصفحة تلقائيا عند عودة الاتصال',
+              onRetry: _noop,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A screen-like frame: the states need a bounded height.
+class _StateFrame extends StatelessWidget {
+  const _StateFrame({required this.height, required this.child});
+
+  final double height;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: height,
+      decoration: BoxDecoration(
+        color: context.colors.background,
+        border: Border.all(color: context.colors.border),
+        borderRadius: BorderRadius.circular(HikaRadii.lg),
+      ),
+      child: child,
     );
   }
 }

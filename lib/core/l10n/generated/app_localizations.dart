@@ -235,6 +235,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'جار التحميل'**
   String get loadingLabel;
+
+  /// Button that tries a failed load again.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة المحاولة'**
+  String get retry;
+
+  /// Default title of the full-screen server error state.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدثت مشكلة من جهتنا'**
+  String get errorScreenTitle;
+
+  /// Default message of the full-screen server error state.
+  ///
+  /// In ar, this message translates to:
+  /// **'المشكلة من جهتنا وغالبا تحل بإعادة المحاولة بعد دقيقة'**
+  String get errorScreenMessage;
+
+  /// Title of the full-screen offline state (no saved data).
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد اتصال بالإنترنت'**
+  String get offlineTitle;
 }
 
 class _AppLocalizationsDelegate

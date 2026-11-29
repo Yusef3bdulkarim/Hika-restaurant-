@@ -141,5 +141,21 @@
   "loadingLabel": "جار التحميل",
   "@loadingLabel": {
     "description": "Screen reader label of a skeleton block shown while content loads."
+  },
+  "retry": "إعادة المحاولة",
+  "@retry": {
+    "description": "Button that tries a failed load again."
+  },
+  "errorScreenTitle": "حدثت مشكلة من جهتنا",
+  "@errorScreenTitle": {
+    "description": "Default title of the full-screen server error state."
+  },
+  "errorScreenMessage": "المشكلة من جهتنا وغالبا تحل بإعادة المحاولة بعد دقيقة",
+  "@errorScreenMessage": {
+    "description": "Default message of the full-screen server error state."
+  },
+  "offlineTitle": "لا يوجد اتصال بالإنترنت",
+  "@offlineTitle": {
+    "description": "Title of the full-screen offline state (no saved data)."
   }
 }

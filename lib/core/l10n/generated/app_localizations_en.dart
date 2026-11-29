@@ -91,4 +91,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loadingLabel => 'جار التحميل';
+
+  @override
+  String get retry => 'إعادة المحاولة';
+
+  @override
+  String get errorScreenTitle => 'حدثت مشكلة من جهتنا';
+
+  @override
+  String get errorScreenMessage =>
+      'المشكلة من جهتنا وغالبا تحل بإعادة المحاولة بعد دقيقة';
+
+  @override
+  String get offlineTitle => 'لا يوجد اتصال بالإنترنت';
 }

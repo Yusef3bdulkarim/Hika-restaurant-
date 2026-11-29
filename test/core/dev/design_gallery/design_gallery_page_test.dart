@@ -28,6 +28,7 @@ void main() {
       'Snackbar',
       'Overlays',
       'Skeleton',
+      'States',
     ];
 
     // Smallest and largest supported widths, at the largest supported font scale.
