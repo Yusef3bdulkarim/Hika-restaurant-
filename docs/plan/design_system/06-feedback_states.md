@@ -216,7 +216,7 @@ Every component task adds its gallery section to `lib/core/dev/design_gallery/fe
   - offline bar: `should use textPrimary bg, md radius and the offline icon` · `should be a live region`
   - refresh: `should use primary arc on a surface circle` · `should call onRefresh when pulled`
 - **Done when:** analyze clean, tests pass.
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 11 — `ViewStatus` + `HikaStatusView`
 - **Layer:** presentation (core)
@@ -248,6 +248,7 @@ _(filled in per task)_
 - **07:** `bottom` sits in the `M1-Buttons` fixed bar (72, 16 sides, top border). Tests split (handle, header, close; open 300, close 200); added `should close when dragged down`, `should keep the bottom widget above the bottom safe area`. Keyboard insets not handled (no sheet with a field yet, in known issues).
 - **08:** ARB value «جار التحميل» (no tashkeel rule). Shine follows the design CSS (left to right, off the block half the cycle), one sweep for the whole block. Added `should use the sm radius when none is given`, `should fill the width when width is null`.
 - **09:** one `_StateLayout` + `_FullScreenLayout`; button hugs via `IntrinsicWidth`; full screens keep the design 8 extra above the button. Needs a bounded height (doc). Added `should call onAction when the button is tapped`, `should hug the button label when there is room`, `should use h1 title and body message`.
+- **10:** error block lays out message + link with `OverflowBar` (one line when it fits, link under the message when not; a `Row` overflowed at 360 / 130 %). Offline bar has no outer margin (the screen places it). Added `should use surface bg, border and md radius`, `should put retry beside / under the message`, `should show the message in 13 / 500 white`.
 
 ## After all tasks
 - `@code-reviewer` (`sonnet`) on `git diff develop...feat/ds-feedback-states` → PR to `develop`.

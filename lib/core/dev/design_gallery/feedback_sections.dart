@@ -9,8 +9,11 @@ import '../../widgets/hika_button.dart';
 import '../../widgets/hika_dialog.dart';
 import '../../widgets/hika_icon.dart';
 import '../../widgets/hika_illustration.dart';
+import '../../widgets/hika_refresh.dart';
 import '../../widgets/hika_snackbar.dart';
 import '../../widgets/inline_alert.dart';
+import '../../widgets/inline_error_block.dart';
+import '../../widgets/offline_bar.dart';
 import '../../widgets/skeleton.dart';
 import '../../widgets/state_views.dart';
 import 'gallery_section.dart';
@@ -276,8 +279,9 @@ class SkeletonSection extends StatelessWidget {
   }
 }
 
-/// Big states: the empty template, the error and offline full screens, each
-/// in a framed box of the design's height.
+/// States: the small ones inside a working screen (offline bar, error block,
+/// pull to refresh), then the empty template, the error and offline full
+/// screens, each in a framed box of the design's height.
 class StatesSection extends StatelessWidget {
   const StatesSection({super.key});
 
@@ -291,6 +295,11 @@ class StatesSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: HikaSpacing.lg,
         children: [
+          OfflineBar(
+            message: 'لا يوجد اتصال بالإنترنت هذه آخر نسخة محفوظة من القائمة',
+          ),
+          InlineErrorBlock(message: 'تعذر تحميل العروض', onRetry: _noop),
+          _StateFrame(height: 160, child: _RefreshDemo()),
           _StateFrame(
             height: 320,
             child: EmptyState(
@@ -312,6 +321,26 @@ class StatesSection extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// A short list to pull down; the refresh takes 1 s.
+class _RefreshDemo extends StatelessWidget {
+  const _RefreshDemo();
+
+  static Future<void> _refresh() =>
+      Future<void>.delayed(const Duration(seconds: 1));
+
+  @override
+  Widget build(BuildContext context) {
+    return HikaRefresh(
+      onRefresh: _refresh,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(HikaSpacing.lg),
+        children: const [Text('اسحب لأسفل للتحديث')],
       ),
     );
   }
