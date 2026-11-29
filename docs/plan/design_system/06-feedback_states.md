@@ -42,7 +42,7 @@ _Status: **approved** · 2026-11-29 — decision 1 = enum `ViewStatus` (user) + 
 7. **`HikaLinkButton`** (new, in `core/widgets`): label `labelStrong`, min 48, on `HikaPressable`, color `primaryDeep` or `primaryTint` (`onDark`). Used by the alert, the error block and the snackbar (3 uses). `HikaButton.text` is 15/600 with 16 padding, so it doesn't line up with the alert text.
 8. **Off-scale numbers** from the design stay local consts with a comment: padding 14 (alert, offline bar — 14 is already local in the radio card and toggle chip), shimmer 1.2 s, offline bar text 13/500 (`caption` + w500, one use). If the review wants a 14 spacing token, it is one small task.
 9. **Texts:** default screen texts are ARB keys (below); screen-specific texts (offline message, empty state, alert, dialog) come from the caller. Gallery sample texts stay plain strings.
-10. **New ARB keys:** `retry` («إعادة المحاولة»), `loadingLabel` («جارٍ التحميل»), `sheetClose` («إغلاق»), `snackbarUndo` («تراجع»), `errorScreenTitle` («حدثت مشكلة من جهتنا»), `errorScreenMessage` («المشكلة من جهتنا، وغالباً تُحل بإعادة المحاولة بعد دقيقة»), `offlineTitle` («لا يوجد اتصال بالإنترنت»).
+10. **New ARB keys:** `retry` («إعادة المحاولة»), `loadingLabel` («جار التحميل»), `sheetClose` («إغلاق»), `snackbarUndo` («تراجع»), `errorScreenTitle` («حدثت مشكلة من جهتنا»), `errorScreenMessage` («المشكلة من جهتنا وغالبا تحل بإعادة المحاولة بعد دقيقة»), `offlineTitle` («لا يوجد اتصال بالإنترنت»). Values follow the app-text rule (CLAUDE.md, 2026-11-29): no tashkeel, no punctuation.
 11. **Live regions:** inline alert and offline bar are live regions (design `role=status` / `alert`); the snackbar is announced by Material.
 
 ## Decision 1 — `ViewStatus` shape (learning mode: answered first)
@@ -135,6 +135,15 @@ Every component task adds its gallery section to `lib/core/dev/design_gallery/fe
   - all existing button tests still pass
 - **Done when:** analyze clean, tests pass.
 - **Model:** Sonnet · **Owner:** Claude · **Status:** done
+
+## 05b — Clean app strings (no tashkeel, no punctuation)
+- **Why:** user rule 2026-11-29 (CLAUDE.md «App text»). Exceptions: `ج.م`, number / time formatting.
+- **Layer:** presentation (core) + l10n
+- **Touch:** `lib/core/l10n/app_ar.arb` (+ `flutter gen-l10n`), Arabic samples in `lib/core/dev/design_gallery/*.dart`, Arabic strings in `test/**` that must match them. Find: harakat `U+064B-U+0652`, `U+0670` and `، ؛ ؟ ! . : « » ( ) [ ] ·` inside Arabic string literals.
+- **Do NOT touch:** formatters (`ج.م`, `25,000`, `9:30`), `docs/brief/`, comments that quote the design.
+- **Tests:** new `test/core/l10n/app_ar_text_test.dart` → `should have no tashkeel or punctuation when reading every ARB value` (allows `ج.م` and `{placeholders}`).
+- **Done when:** analyze clean, all tests pass, the new test fails on a value with tashkeel (mutation).
+- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
 
 ## 06 — `showHikaDialog`
 - **Layer:** presentation (core)

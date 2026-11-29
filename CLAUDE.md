@@ -6,6 +6,9 @@ Fill Project Context at the start of each app. -->
 ## Project Context
 - **Client:** Hika — pizza & feteer restaurant, Egypt, single branch
 - **App:** Hika customer app (Flutter, Android + iOS). Arabic only, full RTL, strings as l10n keys. Admin panel = later phase
+- **App text:** no tashkeel (no shadda, tanween, harakat: «تعذر» not «تعذّر», «جدا» not «جداً») and no punctuation
+  (، . ؟ ! : ; « » ( ) [ ] · …) in any user-facing Arabic string (ARB, gallery samples, test strings).
+  Exceptions: the currency `ج.م`, and number / time formatting (`25,000`, `13.50`, `9:30`)
 - **API Base URL:** TBD (backend not decided)
 - **API Docs:** TBD
 - **Auth:** Email + password (guest browsing allowed). Provider TBD with backend
