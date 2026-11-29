@@ -35,6 +35,7 @@ class DesignGalleryPage extends StatelessWidget {
           QuantitySection(),
           SegmentedSection(),
           RatingSection(),
+          TabsSection(),
         ],
       ),
     );

@@ -22,6 +22,7 @@ void main() {
       'Quantity',
       'Segmented and switch',
       'Rating',
+      'Tabs',
     ];
 
     // Smallest and largest supported widths, at the largest supported font scale.

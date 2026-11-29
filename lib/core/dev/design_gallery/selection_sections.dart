@@ -7,6 +7,7 @@ import '../../widgets/hika_icon.dart';
 import '../../widgets/hika_radio_card.dart';
 import '../../widgets/hika_segmented.dart';
 import '../../widgets/hika_switch.dart';
+import '../../widgets/hika_tabs.dart';
 import '../../widgets/hika_toggle_chip.dart';
 import '../../widgets/qty_stepper.dart';
 import '../../widgets/star_rating.dart';
@@ -297,6 +298,47 @@ class _RatingSectionState extends State<RatingSection> {
             onChanged: (value) => setState(() => _rating = value),
           ),
           const StarRating(value: 2, onChanged: null),
+        ],
+      ),
+    );
+  }
+}
+
+/// Tabs: menu (scrollable, the design's sections) and page (2 equal tabs).
+/// Each uses its own `DefaultTabController`.
+class TabsSection extends StatelessWidget {
+  const TabsSection({super.key});
+
+  static const _menu = [
+    'الوجبات',
+    'بيتزا',
+    'فطير',
+    'فطير حلو',
+    'صاروخ',
+    'كريب',
+    'باستا',
+    'حواوشي',
+    'مشروبات',
+    'إضافات',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return GallerySection(
+      title: 'Tabs',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: HikaSpacing.md,
+        children: [
+          DefaultTabController(
+            length: _menu.length,
+            initialIndex: 1,
+            child: const HikaTabs.menu(labels: _menu),
+          ),
+          const DefaultTabController(
+            length: 2,
+            child: HikaTabs.page(labels: ['الحالية', 'السابقة']),
+          ),
         ],
       ),
     );

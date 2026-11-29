@@ -209,7 +209,7 @@ Every component task adds its gallery section to `lib/core/dev/design_gallery/se
   - `should change controller index when a tab is tapped`
   - `should show no splash`
 - **Done when:** analyze clean, tests pass.
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ---
 
@@ -223,6 +223,7 @@ _(filled in per task)_
 - **08:** `HikaSegment` also has `value`. Added `should put the first segment on the right in RTL`. Min height 52 (labels wrap at 130 %), curve `easeInOut`, gallery section tappable (local `setState`).
 - **09:** added disabled colors, toggle-once-on-switch, subtitle `textSecondary` (positive off, not positive on) and 56 high tests. Row uses `GestureDetector` + `MergeSemantics` (not `HikaPressable`: no «button»). Tests need a `Scaffold` (Material ancestor).
 - **10:** labels from `HO-C` (newer than `M1`). Only star `value` is checked (radio). Added `should fill no star when value is 0`. Read-only = 5 disabled radios (E8 may want one label).
+- **11:** `controller` optional (null = `DefaultTabController`). Test names: `textPrimary label when page tab is active`; added indicator test. No background painted (E4 header owns it).
 
 ## After all tasks
 - `@code-reviewer` (`sonnet`) on `git diff develop...feat/ds-selections` → PR to `develop`.
