@@ -179,7 +179,7 @@ Every component task adds its gallery section to `lib/core/dev/design_gallery/se
   - `should color subtitle positiveDeep when positive and on`
   - `should expose toggled semantics with title`
 - **Done when:** analyze clean, tests pass.
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 10 — `StarRating`
 - **Layer:** presentation (core)
@@ -221,6 +221,7 @@ _(filled in per task)_
 - **06:** `onTap` required (no disabled card). Added tests for the not-selected ring, the not-selected border, no icon, and tap. Vertical padding 14 kept local (toggle chip also has 14; token not added).
 - **07:** added `should call onIncrement when plus is tapped`. Large count min width 28 (HO-C). `assert(quantity >= 1)`. Pill drawn behind 48-high buttons (`Stack`).
 - **08:** `HikaSegment` also has `value`. Added `should put the first segment on the right in RTL`. Min height 52 (labels wrap at 130 %), curve `easeInOut`, gallery section tappable (local `setState`).
+- **09:** added disabled colors, toggle-once-on-switch, subtitle `textSecondary` (positive off, not positive on) and 56 high tests. Row uses `GestureDetector` + `MergeSemantics` (not `HikaPressable`: no «button»). Tests need a `Scaffold` (Material ancestor).
 
 ## After all tasks
 - `@code-reviewer` (`sonnet`) on `git diff develop...feat/ds-selections` → PR to `develop`.

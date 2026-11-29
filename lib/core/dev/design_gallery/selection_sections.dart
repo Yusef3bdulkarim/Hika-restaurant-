@@ -6,6 +6,7 @@ import '../../widgets/hika_choice_chip.dart';
 import '../../widgets/hika_icon.dart';
 import '../../widgets/hika_radio_card.dart';
 import '../../widgets/hika_segmented.dart';
+import '../../widgets/hika_switch.dart';
 import '../../widgets/hika_toggle_chip.dart';
 import '../../widgets/qty_stepper.dart';
 import 'gallery_section.dart';
@@ -196,7 +197,8 @@ class QuantitySection extends StatelessWidget {
 }
 
 /// Segmented: delivery / pickup with icons, and 3 text options.
-/// Tappable (local state) so the thumb slide can be checked by hand.
+/// Switch rows: balance (positive, subtitle changes), primary, disabled.
+/// Tappable (local state) so the thumb slides can be checked by hand.
 class SegmentedSection extends StatefulWidget {
   const SegmentedSection({super.key});
 
@@ -207,11 +209,13 @@ class SegmentedSection extends StatefulWidget {
 class _SegmentedSectionState extends State<SegmentedSection> {
   var _method = 'delivery';
   var _period = 1;
+  var _useBalance = true;
+  var _offers = true;
 
   @override
   Widget build(BuildContext context) {
     return GallerySection(
-      title: 'Segmented',
+      title: 'Segmented and switch',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: HikaSpacing.md,
@@ -240,6 +244,26 @@ class _SegmentedSectionState extends State<SegmentedSection> {
             ],
             selected: _period,
             onChanged: (value) => setState(() => _period = value),
+          ),
+          HikaSwitchRow(
+            title: 'استخدام الرصيد',
+            subtitle: _useBalance
+                ? 'سيُخصم 17 ج.م من الإجمالي'
+                : 'رصيدك 17 ج.م',
+            value: _useBalance,
+            positive: true,
+            onChanged: (value) => setState(() => _useBalance = value),
+          ),
+          HikaSwitchRow(
+            title: 'إشعارات العروض',
+            value: _offers,
+            onChanged: (value) => setState(() => _offers = value),
+          ),
+          const HikaSwitchRow(
+            title: 'استخدام الرصيد',
+            subtitle: 'يُستخدم الرصيد بدءاً من 15 ج.م، ورصيدك 12 ج.م',
+            value: false,
+            onChanged: null,
           ),
         ],
       ),

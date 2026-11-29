@@ -20,7 +20,7 @@ void main() {
       'Chips',
       'Checks',
       'Quantity',
-      'Segmented',
+      'Segmented and switch',
     ];
 
     // Smallest and largest supported widths, at the largest supported font scale.
