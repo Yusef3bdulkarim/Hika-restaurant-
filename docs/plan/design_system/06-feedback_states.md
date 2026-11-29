@@ -90,7 +90,7 @@ Every component task adds its gallery section to `lib/core/dev/design_gallery/fe
   - `should show no badge when count is null or 0`
   - `should assert when counts length differs from labels`
 - **Done when:** analyze clean, tests pass.
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 03 — `InlineAlert` + `HikaLinkButton`
 - **Layer:** presentation (core)
@@ -230,6 +230,7 @@ Every component task adds its gallery section to `lib/core/dev/design_gallery/fe
 ## Changes from the plan
 _(filled in per task)_
 - **01:** test name `should lerp the new styles when lerp t is 1` (adds the condition). No other change.
+- **02:** `counts` on `HikaTabs.page` only (design has no menu counts). Private `_Pill` (hugs its text; `Container(alignment:)` filled the width). Added `should hug its label when the parent is wider`; count test split in size (text at 0.5 scale: the test font draws digits 12 wide) + colors. Tone test is one per tone. ~190 code lines (over the ~150 target, mostly the badge file).
 
 ## After all tasks
 - `@code-reviewer` (`sonnet`) on `git diff develop...feat/ds-feedback-states` → PR to `develop`.

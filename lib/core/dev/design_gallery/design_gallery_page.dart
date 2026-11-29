@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../theme/hika_spacing.dart';
 import 'asset_sections.dart';
 import 'control_sections.dart';
+import 'feedback_sections.dart';
 import 'input_sections.dart';
 import 'selection_sections.dart';
 import 'token_sections.dart';
@@ -36,6 +37,7 @@ class DesignGalleryPage extends StatelessWidget {
           SegmentedSection(),
           RatingSection(),
           TabsSection(),
+          BadgesSection(),
         ],
       ),
     );

@@ -304,7 +304,8 @@ class _RatingSectionState extends State<RatingSection> {
   }
 }
 
-/// Tabs: menu (scrollable, the design's sections) and page (2 equal tabs).
+/// Tabs: menu (scrollable, the design's sections) and page (2 equal tabs,
+/// the first with a count).
 /// Each uses its own `DefaultTabController`.
 class TabsSection extends StatelessWidget {
   const TabsSection({super.key});
@@ -337,7 +338,10 @@ class TabsSection extends StatelessWidget {
           ),
           const DefaultTabController(
             length: 2,
-            child: HikaTabs.page(labels: ['الحالية', 'السابقة']),
+            child: HikaTabs.page(
+              labels: ['الحالية', 'السابقة'],
+              counts: [1, null],
+            ),
           ),
         ],
       ),
