@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../theme/hika_radii.dart';
 import '../../theme/hika_spacing.dart';
 import '../../widgets/hika_badge.dart';
 import '../../widgets/hika_bottom_sheet.dart';
@@ -8,6 +9,7 @@ import '../../widgets/hika_dialog.dart';
 import '../../widgets/hika_icon.dart';
 import '../../widgets/hika_snackbar.dart';
 import '../../widgets/inline_alert.dart';
+import '../../widgets/skeleton.dart';
 import 'gallery_section.dart';
 
 /// Badges: the 4 tones with the design's examples, and count badges.
@@ -222,6 +224,51 @@ class _SheetRows extends StatelessWidget {
       children: [
         for (var i = 1; i <= count; i++) ListTile(title: Text('سطر رقم $i')),
       ],
+    );
+  }
+}
+
+/// Skeleton: a 96 image with a text block, and a 64 circle with a label,
+/// shining together (no shine with reduced motion).
+class SkeletonSection extends StatelessWidget {
+  const SkeletonSection({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const GallerySection(
+      title: 'Skeleton',
+      child: HikaShimmer(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: HikaSpacing.lg,
+          children: [
+            Row(
+              spacing: HikaSpacing.md,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: HikaSpacing.sm,
+                    children: [
+                      SkeletonBox(width: 140, height: 14),
+                      SkeletonBox(height: 12),
+                      SkeletonBox(width: 64, height: 14),
+                    ],
+                  ),
+                ),
+                SkeletonBox(width: 96, height: 96, radius: HikaRadii.md),
+              ],
+            ),
+            Column(
+              spacing: HikaSpacing.inline,
+              children: [
+                SkeletonBox.circle(size: 64),
+                SkeletonBox(width: 40, height: 12),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

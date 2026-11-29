@@ -88,4 +88,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sheetClose => 'إغلاق';
+
+  @override
+  String get loadingLabel => 'جار التحميل';
 }

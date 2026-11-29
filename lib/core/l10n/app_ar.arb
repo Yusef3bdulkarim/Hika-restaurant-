@@ -137,5 +137,9 @@
   "sheetClose": "إغلاق",
   "@sheetClose": {
     "description": "Screen reader label of the close button in a bottom sheet header."
+  },
+  "loadingLabel": "جار التحميل",
+  "@loadingLabel": {
+    "description": "Screen reader label of a skeleton block shown while content loads."
   }
 }

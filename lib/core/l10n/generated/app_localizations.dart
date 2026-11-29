@@ -229,6 +229,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إغلاق'**
   String get sheetClose;
+
+  /// Screen reader label of a skeleton block shown while content loads.
+  ///
+  /// In ar, this message translates to:
+  /// **'جار التحميل'**
+  String get loadingLabel;
 }
 
 class _AppLocalizationsDelegate
