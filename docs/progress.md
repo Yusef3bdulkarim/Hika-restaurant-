@@ -6,11 +6,11 @@ _Last updated: 2026-11-29_
 - **Epic:** E1 — `design_system`
 - **Sub-feature:** 07 `navigation_media_stamp`. Plan approved: `docs/plan/design_system/07-navigation_media_stamp.md` (11 tasks). Decisions: 1 = custom bottom nav (user), 2 = tokens `captionStrong` + `captionSemibold`, 3 = `HO-00-Decisions` stamp motion
 - **Branch:** `feat/ds-nav-media-stamp`, from `feat/ds-feedback-states` (PR #13 not merged yet; PRs use merge commits, so the 07 PR shows only its own commits once #13 is in). User said «كمّل» → Claude runs git
-- **Current task:** 07-04 `HikaBottomNav` tabs. PR #13 still waiting for the user to merge
+- **Current task:** 07-05 bottom nav cart count + orders dot. PR #13 still waiting for the user to merge
 - E0 done (PR #1-#6) · E1: 01 tokens (PR #7), 02 assets (PR #8), 03 formatters (PR #10), 04 buttons_inputs (PR #11), 05 selections (PR #12), all merged
 
 ## Next
-- 07-02 `HikaIconButton.bare` → 07-03 `HikaAppBar` → … → 07-11 review fixes → PR → E2 breakdown
+- 07-05 cart count + orders dot → 07-06 `HikaNetworkImage` → … → 07-11 review fixes → PR → E2 breakdown
 
 ## Notes for the next chat (E1 conventions so far)
 - Tokens: colors and text styles via `context.colors` / `context.textStyles` (ThemeExtension); spacing, radii, shadows and motion are `const` (`HikaSpacing`, `HikaRadii`, `HikaShadows`, `HikaMotion`)
@@ -125,6 +125,7 @@ _Last updated: 2026-11-29_
 - 2026-11-29 · design_system 07-01 Caption tokens — `captionStrong` 13/500/20, `captionSemibold` 13/600/20, gallery `Type` rows, lerp test
 - 2026-11-29 · design_system 07-02 HikaIconButton.bare — 48, icon 24 `textPrimary` / `textDisabled`, no circle, private `_Look` enum, sheet close uses it, gallery `Buttons`
 - 2026-11-29 · design_system 07-03 HikaAppBar — Material `AppBar` 56, `background`, no elevation, back = `.bare` when `canPop` (`maybePop`), title `title` one line + header, actions 4 apart, `appBarBack` ARB, gallery `Navigation`
+- 2026-11-29 · design_system 07-04 HikaBottomNav tabs — `enum HikaNavTab` (icon + ARB label), 64 + bottom safe area, `surface` + top `border`, active pill `primaryTint` + fill icon + `captionSemibold primary`, `null` = no active tab, `selected` semantics, gallery tab picker
 
 ## Starter message for a new chat
 > كمّل من docs/progress.md — التاسك الجاية: 07-04 `HikaBottomNav` tabs (branch `feat/ds-nav-media-stamp`, خطة `docs/plan/design_system/07-navigation_media_stamp.md`).

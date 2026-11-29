@@ -230,6 +230,36 @@ abstract class AppLocalizations {
   /// **'رجوع'**
   String get appBarBack;
 
+  /// Bottom nav tab label: home.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرئيسية'**
+  String get navHome;
+
+  /// Bottom nav tab label: the food menu.
+  ///
+  /// In ar, this message translates to:
+  /// **'القائمة'**
+  String get navMenu;
+
+  /// Bottom nav tab label: the cart.
+  ///
+  /// In ar, this message translates to:
+  /// **'السلة'**
+  String get navCart;
+
+  /// Bottom nav tab label: my orders.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلباتي'**
+  String get navOrders;
+
+  /// Bottom nav tab label: my account.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابي'**
+  String get navAccount;
+
   /// Screen reader label of the close button in a bottom sheet header.
   ///
   /// In ar, this message translates to:

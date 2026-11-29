@@ -99,7 +99,7 @@ Nav labels, category names (13/500), nav active and image retry (13/600) have no
 - **Do NOT touch:** router, any shell.
 - **Tests:** `should be 64 high plus the bottom safe area` · `should show 5 tabs in order` · `should fill the active pill with primaryTint and use the fill icon` · `should use captionSemibold primary for the active label` · `should show no active tab when currentTab is null` · `should call onTap with the tapped tab` · `should mark the active tab as selected in semantics`
 - **Done when:** analyze clean, tests pass.
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 05 — Bottom nav cart count + orders dot
 - **Layer:** presentation (core)
@@ -169,6 +169,7 @@ _(filled in per task)_
 - **01:** no change. Font family test extended to the 2 new styles.
 - **02:** no `isLoading` on bare (no design). Added `should use a textDisabled icon when onPressed is null`. Icon 24 everywhere (design draws app bar actions and sheet close at 22).
 - **03:** title starts 16 when there is no back (design shows none). Gallery shows back with a nested 2-route `Navigator` + `PopScope` (`_CanPop`). Added `should use background with no elevation`, the title-spacing test, and a 3rd gallery bar (no back).
+- **04:** no change. `selected` is a `Semantics` inside the `HikaPressable` builder (no new `HikaPressable` param). Gallery: tab picker + nav with no active tab, bottom inset removed (`_NoSafeArea`).
 
 ## After all tasks
 - `@code-reviewer` (`sonnet`) → PR to `develop` → E1 done.

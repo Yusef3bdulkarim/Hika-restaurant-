@@ -1,0 +1,123 @@
+import 'package:flutter/material.dart';
+
+import '../l10n/generated/app_localizations.dart';
+import '../theme/hika_radii.dart';
+import '../theme/hika_spacing.dart';
+import '../theme/theme_context.dart';
+import 'hika_icon.dart';
+import 'hika_pressable.dart';
+
+/// The 5 main tabs, in nav order (start to end).
+enum HikaNavTab {
+  home(HikaIcons.home),
+  menu(HikaIcons.menu),
+  cart(HikaIcons.cart),
+  orders(HikaIcons.orders),
+  account(HikaIcons.profile);
+
+  const HikaNavTab(this.icon);
+
+  final HikaIcons icon;
+
+  String label(AppLocalizations l10n) => switch (this) {
+    HikaNavTab.home => l10n.navHome,
+    HikaNavTab.menu => l10n.navMenu,
+    HikaNavTab.cart => l10n.navCart,
+    HikaNavTab.orders => l10n.navOrders,
+    HikaNavTab.account => l10n.navAccount,
+  };
+}
+
+/// The bottom nav (design `M1-Navigation`): 64 + the bottom safe area,
+/// 5 equal tabs on `surface` with a top `border`.
+///
+/// The [currentTab] gets a `primaryTint` pill, the fill icon and a
+/// `primary` label. A null [currentTab] shows no active tab (confirm screen,
+/// `HO-00-Decisions`).
+class HikaBottomNav extends StatelessWidget {
+  const HikaBottomNav({
+    required this.currentTab,
+    required this.onTap,
+    super.key,
+  });
+
+  final HikaNavTab? currentTab;
+  final ValueChanged<HikaNavTab> onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: c.surface,
+        border: Border(top: BorderSide(color: c.border)),
+      ),
+      child: Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
+        child: SizedBox(
+          height: HikaSpacing.bottomNavHeight,
+          child: Row(
+            children: [
+              for (final tab in HikaNavTab.values)
+                Expanded(
+                  child: _Tab(
+                    tab: tab,
+                    active: tab == currentTab,
+                    onTap: () => onTap(tab),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Tab extends StatelessWidget {
+  const _Tab({required this.tab, required this.active, required this.onTap});
+
+  final HikaNavTab tab;
+  final bool active;
+  final VoidCallback onTap;
+
+  static const _pillSize = Size(56, 32);
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final t = context.textStyles;
+    final color = active ? c.primary : c.textSecondary;
+    return HikaPressable(
+      onTap: onTap,
+      builder: (context, _) => Semantics(
+        selected: active,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          spacing: HikaSpacing.xs,
+          children: [
+            Container(
+              width: _pillSize.width,
+              height: _pillSize.height,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: active ? c.primaryTint : null,
+                borderRadius: BorderRadius.circular(HikaRadii.full),
+              ),
+              child: HikaIcon(tab.icon, filled: active, color: color),
+            ),
+            Text(
+              tab.label(AppLocalizations.of(context)),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: (active ? t.captionSemibold : t.captionStrong).copyWith(
+                color: color,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -2,15 +2,19 @@ import 'package:flutter/material.dart';
 
 import '../../theme/hika_spacing.dart';
 import '../../widgets/hika_app_bar.dart';
+import '../../widgets/hika_bottom_nav.dart';
 import '../../widgets/hika_icon.dart';
 import '../../widgets/hika_icon_button.dart';
 import 'gallery_section.dart';
 
-/// App bar with and without actions.
+/// App bar with and without actions, bottom nav with a tab picker and with
+/// no active tab.
 class NavigationSection extends StatelessWidget {
   const NavigationSection({super.key});
 
   static void _noop() {}
+
+  static void _noTab(HikaNavTab _) {}
 
   @override
   Widget build(BuildContext context) {
@@ -40,6 +44,10 @@ class NavigationSection extends StatelessWidget {
           ),
           SizedBox(height: HikaSpacing.md),
           HikaAppBar(title: 'حسابي'),
+          SizedBox(height: HikaSpacing.md),
+          _NavPicker(),
+          SizedBox(height: HikaSpacing.md),
+          _NoSafeArea(child: HikaBottomNav(currentTab: null, onTap: _noTab)),
         ],
       ),
     );
@@ -65,6 +73,45 @@ class _CanPop extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// A bottom nav whose tabs switch on tap.
+class _NavPicker extends StatefulWidget {
+  const _NavPicker();
+
+  @override
+  State<_NavPicker> createState() => _NavPickerState();
+}
+
+class _NavPickerState extends State<_NavPicker> {
+  HikaNavTab _tab = HikaNavTab.home;
+
+  @override
+  Widget build(BuildContext context) {
+    return _NoSafeArea(
+      child: HikaBottomNav(
+        currentTab: _tab,
+        onTap: (tab) => setState(() => _tab = tab),
+      ),
+    );
+  }
+}
+
+/// Drops the phone's bottom inset, so a nav in the middle of the gallery is
+/// 64 high.
+class _NoSafeArea extends StatelessWidget {
+  const _NoSafeArea({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return MediaQuery.removePadding(
+      context: context,
+      removeBottom: true,
+      child: child,
     );
   }
 }

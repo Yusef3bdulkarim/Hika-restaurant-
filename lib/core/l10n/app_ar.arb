@@ -138,6 +138,26 @@
   "@appBarBack": {
     "description": "Screen reader label of the back button in the app bar."
   },
+  "navHome": "الرئيسية",
+  "@navHome": {
+    "description": "Bottom nav tab label: home."
+  },
+  "navMenu": "القائمة",
+  "@navMenu": {
+    "description": "Bottom nav tab label: the food menu."
+  },
+  "navCart": "السلة",
+  "@navCart": {
+    "description": "Bottom nav tab label: the cart."
+  },
+  "navOrders": "طلباتي",
+  "@navOrders": {
+    "description": "Bottom nav tab label: my orders."
+  },
+  "navAccount": "حسابي",
+  "@navAccount": {
+    "description": "Bottom nav tab label: my account."
+  },
   "sheetClose": "إغلاق",
   "@sheetClose": {
     "description": "Screen reader label of the close button in a bottom sheet header."

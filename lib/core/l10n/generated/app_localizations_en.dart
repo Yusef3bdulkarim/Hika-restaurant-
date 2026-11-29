@@ -90,6 +90,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appBarBack => 'رجوع';
 
   @override
+  String get navHome => 'الرئيسية';
+
+  @override
+  String get navMenu => 'القائمة';
+
+  @override
+  String get navCart => 'السلة';
+
+  @override
+  String get navOrders => 'طلباتي';
+
+  @override
+  String get navAccount => 'حسابي';
+
+  @override
   String get sheetClose => 'إغلاق';
 
   @override
