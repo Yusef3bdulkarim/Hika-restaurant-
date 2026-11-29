@@ -6,7 +6,7 @@ _Last updated: 2026-11-29_
 - **Epic:** E1 — `design_system`
 - **Sub-feature:** 06 `feedback_states`. Plan approved: `docs/plan/design_system/06-feedback_states.md` (11 tasks). Decisions: 1 = enum `ViewStatus` + nullable data (user), A1 rule note approved (applied in 06-11), 2 = tokens `bodySmall` + `labelStrong`, 3 = `HikaButton.dangerTonal`
 - **Branch:** `feat/ds-feedback-states`, from `develop` after pulling PR #12 (user said «كمّل» → Claude runs git)
-- **Current task:** 06 all tasks done → `@code-reviewer` (`sonnet`) on `git diff develop...feat/ds-feedback-states`, then manual gallery check (see plan «After all tasks»), then PR to `develop`
+- **Current task:** 06 done, `@code-reviewer` PASS + fixes (06-12) → user: manual gallery check (plan «After all tasks»), then PR to `develop`
 - E0 done (PR #1-#6) · E1: 01 tokens (PR #7), 02 assets (PR #8), 03 formatters (PR #10), 04 buttons_inputs (PR #11), 05 selections (PR #12), all merged
 
 ## Next
@@ -36,7 +36,7 @@ _Last updated: 2026-11-29_
 - Kotlin incremental compile disabled (`android/gradle.properties`) — cross-drive cache bug (project F:, pub cache C:)
 - Plain `flutter run` fails (no `lib/main.dart`) — always `--flavor dev -t lib/main_dev.dart`
 - `NotFoundPage` has no way back home — add a "go home" action in E2 (splash/shell) or E11 (deep links)
-- `showHikaBottomSheet` ignores keyboard insets — add `viewInsets` padding when the first sheet with a text field comes (06-07)
+- `showHikaBottomSheet` ignores keyboard insets — add `viewInsets` padding when the first sheet with a text field comes (06-07). Its 90 % cap is also read once at open (stale on rotation) — fix both together (review 06)
 - `docs/brief/*.md.crdownload` — files have the Chrome partial-download extension
 
 ## Learning stages
@@ -119,6 +119,7 @@ _Last updated: 2026-11-29_
 - 2026-11-29 · design_system 06-09 State views — `EmptyState` (120, `h2`, `bodySmall`), `ErrorFullScreen` / `OfflineFullScreen` (140, `h1`, `body`, retry), one private layout, centered + scrolls, button hugs (`IntrinsicWidth`), 4 ARB keys, gallery `States`
 - 2026-11-29 · design_system 06-10 Small states — `InlineErrorBlock` (surface + border, error 22, message + retry link in an `OverflowBar`), `OfflineBar` (`textPrimary`, offline 18, 13/500 white, live region, no margin), `HikaRefresh` (`RefreshIndicator` `primary` on `surface`), gallery `States`
 - 2026-11-29 · design_system 06-11 ViewStatus — `enum ViewStatus` (8 values, exhaustive `hasContent`), `HikaStatusView` (status → skeleton / builder / bar + builder / empty / offline / error, all params required), gallery `Status view` (chips), gallery test jumps instead of drag, `CLAUDE.md` A1 rule
+- 2026-11-29 · design_system 06-12 Review fixes — `@code-reviewer` PASS; snackbar action fires once (bug, test first), sheet title `namesRoute`, status view keeps content State (one `Column`), shimmer reduced-motion runtime tests; not fixed: sheet cap at open time (known issue), shimmer `RepaintBoundary` (optional)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — الخطوة الجاية: `@code-reviewer` على `feat/ds-feedback-states` ثم PR لـ `develop`.
+> كمّل من docs/progress.md — الخطوة الجاية: manual gallery check ثم PR لـ `develop` من `feat/ds-feedback-states`.

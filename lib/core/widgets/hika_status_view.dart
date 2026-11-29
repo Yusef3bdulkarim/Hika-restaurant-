@@ -39,20 +39,24 @@ class HikaStatusView extends StatelessWidget {
   Widget build(BuildContext context) {
     return switch (status) {
       ViewStatus.initial || ViewStatus.loading => skeleton,
-      ViewStatus.success || ViewStatus.refreshing => builder(context),
+      // One Column for the 3 content states: the content keeps its State
+      // (scroll position) when the connection drops or comes back.
+      ViewStatus.success ||
+      ViewStatus.refreshing ||
       ViewStatus.offlineCached => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Design margin: 4 above, 8 under, screen margin on the sides.
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              HikaSpacing.screenMargin,
-              HikaSpacing.xs,
-              HikaSpacing.screenMargin,
-              HikaSpacing.sm,
+          if (status == ViewStatus.offlineCached)
+            // Design margin: 4 above, 8 under, screen margin on the sides.
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                HikaSpacing.screenMargin,
+                HikaSpacing.xs,
+                HikaSpacing.screenMargin,
+                HikaSpacing.sm,
+              ),
+              child: OfflineBar(message: offlineCachedMessage),
             ),
-            child: OfflineBar(message: offlineCachedMessage),
-          ),
           Expanded(child: builder(context)),
         ],
       ),

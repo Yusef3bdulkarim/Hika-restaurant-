@@ -102,6 +102,7 @@ class _HikaBottomSheet extends StatelessWidget {
                   Expanded(
                     child: Semantics(
                       header: true,
+                      namesRoute: true,
                       child: Text(title, style: context.textStyles.h2),
                     ),
                   ),

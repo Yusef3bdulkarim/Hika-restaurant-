@@ -234,6 +234,23 @@ Every component task adds its gallery section to `lib/core/dev/design_gallery/fe
 - **Done when:** analyze clean, tests pass.
 - **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
+## 12 — Review fixes (`@code-reviewer` PASS, 2026-11-29)
+- **Layer:** presentation (core)
+- **Fix:**
+  1. Snackbar action fires twice on a double tap during the hide animation (bug) → fire once
+  2. Sheet title does not name the route (dialog does) → `namesRoute` on the title
+  3. `HikaStatusView` changes tree shape between `success` and `offlineCached` → content State (scroll) resets when the connection flips → same `Column` always
+  4. No test for reduced motion turned on / off while the shimmer runs → add it
+- **Not fixed:** sheet 90 % cap from open time (already in known issues, with keyboard insets); shimmer `RepaintBoundary` (optional, no measured cost)
+- **Touch:** `hika_snackbar.dart`, `hika_bottom_sheet.dart`, `hika_status_view.dart` + their tests, `skeleton_test.dart`
+- **Tests:**
+  - `should call onAction once when the action is tapped twice` (fails before the fix)
+  - `should name the route with the title` (sheet)
+  - `should keep the content state when status goes from success to offlineCached`
+  - `should stop and resume the shine when reduced motion changes`
+- **Done when:** analyze clean, tests pass, each new test fails without its fix.
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
+
 ---
 
 ## Changes from the plan
@@ -250,6 +267,7 @@ _(filled in per task)_
 - **09:** one `_StateLayout` + `_FullScreenLayout`; button hugs via `IntrinsicWidth`; full screens keep the design 8 extra above the button. Needs a bounded height (doc). Added `should call onAction when the button is tapped`, `should hug the button label when there is room`, `should use h1 title and body message`.
 - **10:** error block lays out message + link with `OverflowBar` (one line when it fits, link under the message when not; a `Row` overflowed at 360 / 130 %). Offline bar has no outer margin (the screen places it). Added `should use surface bg, border and md radius`, `should put retry beside / under the message`, `should show the message in 13 / 500 white`.
 - **11:** gallery picker = choice chips in a `Wrap` (8 values do not fit `HikaSegmented`). All `HikaStatusView` params required (no default texts). Offline bar margin 4 / 8 / 16 in `HikaStatusView` (+ test). Gallery overflow test jumps the page instead of dragging (a drag on the nested refresh / status lists moved them, not the page). `CLAUDE.md` A1 updated.
+- **12:** shimmer test split in 2 (stop / resume); status view test checks the scroll position (the user-visible State).
 
 ## After all tasks
 - `@code-reviewer` (`sonnet`) on `git diff develop...feat/ds-feedback-states` → PR to `develop`.

@@ -157,6 +157,34 @@ void main() {
       expect(find.byType(ShaderMask), findsNothing);
     });
 
+    testWidgets('should stop the shine when animations get disabled', (
+      tester,
+    ) async {
+      // Arrange
+      await pump(tester, block);
+
+      // Act
+      await pump(tester, block, reduceMotion: true);
+
+      // Assert
+      expect(tester.hasRunningAnimations, isFalse);
+      expect(find.byType(ShaderMask), findsNothing);
+    });
+
+    testWidgets('should resume the shine when animations get enabled again', (
+      tester,
+    ) async {
+      // Arrange
+      await pump(tester, block, reduceMotion: true);
+
+      // Act
+      await pump(tester, block);
+
+      // Assert
+      expect(shine(tester).isAnimating, isTrue);
+      expect(find.byType(ShaderMask), findsOneWidget);
+    });
+
     testWidgets('should read as one «جار التحميل» node and hide children', (
       tester,
     ) async {

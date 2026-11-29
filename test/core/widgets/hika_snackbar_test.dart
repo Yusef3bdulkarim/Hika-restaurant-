@@ -131,6 +131,30 @@ void main() {
       expect(find.text(message), findsNothing);
     });
 
+    testWidgets('should call onAction once when the action is tapped twice', (
+      tester,
+    ) async {
+      // Arrange
+      await pump(tester);
+      var taps = 0;
+      showHikaSnackbar(
+        context,
+        message,
+        actionLabel: action,
+        onAction: () => taps++,
+      );
+      await tester.pumpAndSettle();
+
+      // Act: the second tap lands while the snackbar animates out.
+      await tester.tap(find.text(action));
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.tap(find.text(action), warnIfMissed: false);
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(taps, 1);
+    });
+
     testWidgets('should hide after 4 s when shown', (tester) async {
       // Arrange
       await pump(tester);

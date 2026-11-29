@@ -60,6 +60,9 @@ void _show(
 }) {
   final messenger = ScaffoldMessenger.of(context);
   final reduceMotion = MediaQuery.disableAnimationsOf(context);
+  // The action stays tappable while the snackbar animates out: fire once,
+  // like Material's `SnackBarAction`.
+  var fired = false;
 
   messenger
     ..clearSnackBars()
@@ -72,6 +75,8 @@ void _show(
           onAction: onAction == null
               ? null
               : () {
+                  if (fired) return;
+                  fired = true;
                   messenger.hideCurrentSnackBar(
                     reason: SnackBarClosedReason.action,
                   );

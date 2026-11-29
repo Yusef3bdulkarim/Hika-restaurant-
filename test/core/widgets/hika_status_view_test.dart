@@ -19,6 +19,7 @@ void main() {
     WidgetTester tester,
     ViewStatus status, {
     VoidCallback? onRetry,
+    Widget child = content,
   }) => tester.pumpWidget(
     MaterialApp(
       theme: HikaTheme.light(),
@@ -28,7 +29,7 @@ void main() {
       home: Scaffold(
         body: HikaStatusView(
           status: status,
-          builder: (_) => content,
+          builder: (_) => child,
           skeleton: skeleton,
           empty: empty,
           onRetry: onRetry ?? () {},
@@ -90,6 +91,31 @@ void main() {
       expect(bar.left, 16);
       expect(bar.right, 800 - 16);
       expect(tester.getRect(find.byWidget(content)).top, bar.bottom + 8);
+    });
+
+    testWidgets('should keep the content scroll when status goes from success '
+        'to offlineCached', (tester) async {
+      // Arrange: a long list scrolled down.
+      final list = ListView(
+        children: [for (var i = 0; i < 50; i++) Text('صنف $i')],
+      );
+      await pump(tester, ViewStatus.success, child: list);
+      await tester.drag(find.byType(ListView), const Offset(0, -500));
+      await tester.pumpAndSettle();
+      final before = tester
+          .state<ScrollableState>(find.byType(Scrollable))
+          .position
+          .pixels;
+
+      // Act
+      await pump(tester, ViewStatus.offlineCached, child: list);
+
+      // Assert
+      expect(before, greaterThan(0));
+      expect(
+        tester.state<ScrollableState>(find.byType(Scrollable)).position.pixels,
+        before,
+      );
     });
 
     testWidgets('should show empty widget when empty', (tester) async {

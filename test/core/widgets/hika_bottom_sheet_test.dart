@@ -64,6 +64,23 @@ void main() {
   );
 
   group('showHikaBottomSheet', () {
+    testWidgets('should name the route with the title', (tester) async {
+      // Arrange
+      final semantics = tester.ensureSemantics();
+      await pump(tester);
+
+      // Act
+      show().ignore();
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(
+        tester.getSemantics(find.text(title)),
+        isSemantics(label: title, isHeader: true, namesRoute: true),
+      );
+      semantics.dispose();
+    });
+
     testWidgets('should show a 36 × 4 handle in borderStrong', (tester) async {
       // Arrange
       await pump(tester);
