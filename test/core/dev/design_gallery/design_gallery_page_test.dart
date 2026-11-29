@@ -26,6 +26,7 @@ void main() {
       'Badges',
       'Alerts',
       'Snackbar',
+      'Overlays',
     ];
 
     // Smallest and largest supported widths, at the largest supported font scale.

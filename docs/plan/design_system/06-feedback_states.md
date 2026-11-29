@@ -159,7 +159,7 @@ Every component task adds its gallery section to `lib/core/dev/design_gallery/fe
   - `should name the route with the title` (semantics)
   - `should not animate when animations are disabled`
 - **Done when:** analyze clean, tests pass.
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 07 — `showHikaBottomSheet`
 - **Layer:** presentation (core)
@@ -244,6 +244,7 @@ _(filled in per task)_
 - **04:** no `persist: false` (default is `action != null`; our action is in `content`, so it is already false; mutation proved the line dead). Tests split per tone (plain / success / error); added `should use primaryTint for the action`, `should not animate when animations are disabled`, `should call onUndo when «تراجع» is tapped`.
 - **05:** pressed keeps `errorBg` (no design value; press scale only); no `icon` / `price`. Added tests `should keep errorBg when dangerTonal is pressed`, `should be 52 high when dangerTonal size is large`.
 - **05b:** `buttonWithPrice` lost its `·` too (user: «{label} {price}»); `{count}/{max}` kept (number format). Guard test split in 2 (tashkeel / punctuation). Test names left as is (not app text). `hika_switch.dart` doc comment example cleaned too.
+- **06:** `cancelLabel` and `message` required (no ARB default). Added `SingleChildScrollView` (overflow at 360 × 400, font 200 %) + test, `should show a surface box with lg radius over the scrim`, `should use a large secondary button for cancel`. `SemanticsRole.alertDialog`. Default Material dialog motion (design gives none).
 
 ## After all tasks
 - `@code-reviewer` (`sonnet`) on `git diff develop...feat/ds-feedback-states` → PR to `develop`.

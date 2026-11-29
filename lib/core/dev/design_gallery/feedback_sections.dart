@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../theme/hika_spacing.dart';
 import '../../widgets/hika_badge.dart';
 import '../../widgets/hika_button.dart';
+import '../../widgets/hika_dialog.dart';
 import '../../widgets/hika_icon.dart';
 import '../../widgets/hika_snackbar.dart';
 import '../../widgets/inline_alert.dart';
@@ -140,6 +141,45 @@ class SnackbarSection extends StatelessWidget {
             label: 'Undo',
             onPressed: () =>
                 showHikaUndoSnackbar(context, 'تم حذف الصنف من السلة', _noop),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Overlays: buttons that open the confirm dialog, destructive and not.
+class OverlaysSection extends StatelessWidget {
+  const OverlaysSection({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return GallerySection(
+      title: 'Overlays',
+      child: Wrap(
+        spacing: HikaSpacing.sm,
+        runSpacing: HikaSpacing.sm,
+        children: [
+          HikaButton.secondary(
+            label: 'Danger dialog',
+            onPressed: () => showHikaDialog(
+              context,
+              title: 'تسجيل الخروج من الحساب',
+              message: 'السلة والنقاط محفوظة في حسابك',
+              actionLabel: 'تسجيل الخروج',
+              cancelLabel: 'رجوع',
+              destructive: true,
+            ),
+          ),
+          HikaButton.secondary(
+            label: 'Dialog',
+            onPressed: () => showHikaDialog(
+              context,
+              title: 'تغيير عنوان التوصيل',
+              message: 'هتتحدث رسوم التوصيل حسب العنوان الجديد',
+              actionLabel: 'تغيير العنوان',
+              cancelLabel: 'رجوع',
+            ),
           ),
         ],
       ),
