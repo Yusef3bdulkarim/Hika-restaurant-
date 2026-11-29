@@ -6,7 +6,7 @@ _Last updated: 2026-11-29_
 - **Epic:** E1 — `design_system`
 - **Sub-feature:** 06 `feedback_states`. Plan approved: `docs/plan/design_system/06-feedback_states.md` (11 tasks). Decisions: 1 = enum `ViewStatus` + nullable data (user), A1 rule note approved (applied in 06-11), 2 = tokens `bodySmall` + `labelStrong`, 3 = `HikaButton.dangerTonal`
 - **Branch:** `feat/ds-feedback-states`, from `develop` after pulling PR #12 (user said «كمّل» → Claude runs git)
-- **Current task:** 06-05 `HikaButton.dangerTonal`
+- **Current task:** 06-06 `showHikaDialog`
 - E0 done (PR #1-#6) · E1: 01 tokens (PR #7), 02 assets (PR #8), 03 formatters (PR #10), 04 buttons_inputs (PR #11), 05 selections (PR #12), all merged
 
 ## Next
@@ -110,6 +110,7 @@ _Last updated: 2026-11-29_
 - 2026-11-29 · design_system 06-03 InlineAlert — 5 tones, title-only = `label`, icon swap, live region; `HikaLinkButton` (14/600, 48, `onDark`, `padding`), gallery `Alerts`
 - 2026-11-29 · Backfill — `## Diff` added to the 27 old Handoffs (E0 + E1 01-03); review-fix commits split per task file, generated / asset files listed by stat
 - 2026-11-29 · design_system 06-04 Snackbar — `showHikaSnackbar` / `showHikaUndoSnackbar` on Material `SnackBar` (transparent, own box, `Clip.none`), replaces current, 4 s / undo 6 s, `slowIn`/`slowOut` or no animation, `snackbarUndo` ARB, gallery `Snackbar`
+- 2026-11-29 · design_system 06-05 dangerTonal — `HikaButton.dangerTonal` (`errorBg` / `errorFg`, fills width, 52 / 48, disabled like primary, no pressed color), gallery `Buttons`
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: 06-05 `HikaButton.dangerTonal` على `feat/ds-feedback-states`.
+> كمّل من docs/progress.md — التاسك الجاية: 06-06 `showHikaDialog` على `feat/ds-feedback-states`.

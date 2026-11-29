@@ -9,7 +9,7 @@ import 'hika_icon.dart';
 import 'hika_pressable.dart';
 import 'hika_spinner.dart';
 
-enum HikaButtonVariant { primary, secondary, text, danger }
+enum HikaButtonVariant { primary, secondary, text, danger, dangerTonal }
 
 /// Height: [large] 52 for fixed bottom buttons, [medium] 48 everywhere else.
 enum HikaButtonSize {
@@ -24,7 +24,9 @@ enum HikaButtonSize {
 
 /// The app's text button (design `M1-Buttons`).
 ///
-/// - [HikaButton.primary] and [HikaButton.secondary] fill the width they get.
+/// - [HikaButton.primary], [HikaButton.secondary] and [HikaButton.dangerTonal]
+///   fill the width they get. [HikaButton.dangerTonal] is the destructive action
+///   of a dialog (design `HO-C-Overlays`).
 /// - [HikaButton.text] and [HikaButton.danger] hug their label and are always 48.
 ///
 /// A null `onPressed` disables it. A [disabledReason] is then shown under it
@@ -78,6 +80,17 @@ class HikaButton extends StatelessWidget {
        size = HikaButtonSize.medium,
        price = null;
 
+  const HikaButton.dangerTonal({
+    required this.label,
+    required this.onPressed,
+    this.size = HikaButtonSize.medium,
+    this.isLoading = false,
+    this.disabledReason,
+    super.key,
+  }) : variant = HikaButtonVariant.dangerTonal,
+       icon = null,
+       price = null;
+
   final String label;
   final VoidCallback? onPressed;
   final HikaButtonVariant variant;
@@ -91,7 +104,8 @@ class HikaButton extends StatelessWidget {
 
   bool get _fillsWidth =>
       variant == HikaButtonVariant.primary ||
-      variant == HikaButtonVariant.secondary;
+      variant == HikaButtonVariant.secondary ||
+      variant == HikaButtonVariant.dangerTonal;
 
   @override
   Widget build(BuildContext context) {
@@ -276,6 +290,15 @@ class _ButtonStyle {
       ),
       HikaButtonVariant.danger => _ButtonStyle(
         background: pressed ? c.errorBg : Colors.transparent,
+        foreground: c.errorFg,
+      ),
+      HikaButtonVariant.dangerTonal when !enabled => _ButtonStyle(
+        background: c.surfaceMuted,
+        foreground: c.textDisabled,
+      ),
+      // No pressed color in the design: the press scale is the feedback.
+      HikaButtonVariant.dangerTonal => _ButtonStyle(
+        background: c.errorBg,
         foreground: c.errorFg,
       ),
     };

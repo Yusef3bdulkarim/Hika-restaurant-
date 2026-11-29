@@ -136,6 +136,19 @@ void main() {
       },
     );
 
+    testWidgets('should use errorBg and errorFg when variant is dangerTonal', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(tester, HikaButton.dangerTonal(label: label, onPressed: noop));
+
+      // Assert
+      expect(
+        (decoration(tester).color, labelColor(tester)),
+        (colors.errorBg, colors.errorFg),
+      );
+    });
+
     testWidgets('should use pressed background when pointer is down', (
       tester,
     ) async {
@@ -220,6 +233,53 @@ void main() {
         (decoration(tester).color, labelColor(tester)),
         (Colors.transparent, colors.textDisabled),
       );
+    });
+
+    testWidgets('should use disabled colors when dangerTonal is disabled', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(
+        tester,
+        const HikaButton.dangerTonal(label: label, onPressed: null),
+      );
+
+      // Assert
+      expect(
+        (decoration(tester).color, labelColor(tester)),
+        (colors.surfaceMuted, colors.textDisabled),
+      );
+    });
+
+    testWidgets('should keep errorBg when dangerTonal is pressed', (
+      tester,
+    ) async {
+      // Arrange
+      await pump(tester, HikaButton.dangerTonal(label: label, onPressed: noop));
+
+      // Act
+      await tester.startGesture(tester.getCenter(body()));
+      await tester.pump();
+
+      // Assert
+      expect(decoration(tester).color, colors.errorBg);
+    });
+
+    testWidgets('should be 52 high when dangerTonal size is large', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(
+        tester,
+        HikaButton.dangerTonal(
+          label: label,
+          size: HikaButtonSize.large,
+          onPressed: noop,
+        ),
+      );
+
+      // Assert
+      expect(tester.getSize(body()).height, 52);
     });
 
     testWidgets('should center reason when primary is disabled', (
@@ -335,6 +395,16 @@ void main() {
     ) async {
       // Arrange + Act
       await pump(tester, HikaButton.primary(label: label, onPressed: noop));
+
+      // Assert
+      expect(tester.getSize(body()).width, width);
+    });
+
+    testWidgets('should fill the width when variant is dangerTonal', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(tester, HikaButton.dangerTonal(label: label, onPressed: noop));
 
       // Assert
       expect(tester.getSize(body()).width, width);
