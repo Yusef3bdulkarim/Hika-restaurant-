@@ -10,12 +10,16 @@ import '../theme/hika_motion.dart';
 ///
 /// A null [onTap] means disabled: no taps, and `enabled: false` for screen readers.
 /// When [semanticLabel] is given, it replaces the child's own semantics.
+/// [checked] makes it a selectable control (chip, radio, segment): `null` = not one.
+/// [inMutuallyExclusiveGroup] marks a pick-one group (radio).
 class HikaPressable extends StatefulWidget {
   const HikaPressable({
     required this.onTap,
     required this.builder,
     this.semanticLabel,
     this.semanticHint,
+    this.checked,
+    this.inMutuallyExclusiveGroup = false,
     super.key,
   });
 
@@ -23,6 +27,8 @@ class HikaPressable extends StatefulWidget {
   final Widget Function(BuildContext context, bool pressed) builder;
   final String? semanticLabel;
   final String? semanticHint;
+  final bool? checked;
+  final bool inMutuallyExclusiveGroup;
 
   @override
   State<HikaPressable> createState() => _HikaPressableState();
@@ -56,6 +62,8 @@ class _HikaPressableState extends State<HikaPressable> {
         enabled: enabled,
         label: widget.semanticLabel,
         hint: widget.semanticHint,
+        checked: widget.checked,
+        inMutuallyExclusiveGroup: widget.inMutuallyExclusiveGroup,
         excludeSemantics: widget.semanticLabel != null,
         onTap: widget.onTap,
         child: GestureDetector(

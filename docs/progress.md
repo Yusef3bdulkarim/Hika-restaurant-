@@ -1,23 +1,25 @@
 # Progress
 
-_Last updated: 2026-11-28_
+_Last updated: 2026-11-29_
 
 ## Now
 - **Epic:** E1 — `design_system`
-- **Sub-feature:** 04 `buttons_inputs`. Plan approved: `docs/plan/design_system/04-buttons_inputs.md` (7 tasks), decision 1 = (c)
-- **Branch:** `feat/ds-buttons-inputs`, already created from `develop` at `4679b9e`
-- **Current task:** 04-08 review fixes done. `@code-reviewer` PASS with nits (fixed 1, 2a, 3, 4 + button tests). Next: manual gallery check on device → PR `feat/ds-buttons-inputs` → `develop`
-- E0 done (PR #1-#6) · E1: 01 tokens (PR #7), 02 assets (PR #8), 03 formatters (PR #10), all merged
+- **Sub-feature:** 05 `selections`. Plan approved: `docs/plan/design_system/05-selections.md` (11 tasks), decision 1 = Material for Switch + Tabs, text token `bodySemibold` = yes, tab count badge → 06
+- **Branch:** `feat/ds-selections`, from `develop` after pulling PR #11 (user runs the git commands)
+- **Current task:** 05 done + review fixes (05-12). Next: manual gallery check by the user → PR to `develop`
+- E0 done (PR #1-#6) · E1: 01 tokens (PR #7), 02 assets (PR #8), 03 formatters (PR #10), 04 buttons_inputs (PR #11), all merged
 
 ## Next
-- Plan 04 from breakdown row 04 + design `M1-Buttons`, `M1-Inputs` (+ `HO-C-Controls` for touch targets), all already in `docs/brief/design/project/`
-- Then 05 `selections` → 06 `feedback_states` → 07 `navigation_media_stamp`
+- Manual check (360 / 430, font 130 %, TalkBack on chips, stepper, stars; switch off thumb 16) → PR
+- Then 06 `feedback_states` (adds tab count badge with `HikaBadge`) → 07 `navigation_media_stamp`
 
 ## Notes for the next chat (E1 conventions so far)
 - Tokens: colors and text styles via `context.colors` / `context.textStyles` (ThemeExtension); spacing, radii, shadows and motion are `const` (`HikaSpacing`, `HikaRadii`, `HikaShadows`, `HikaMotion`)
 - Assets: `HikaIcon(HikaIcons.x)` (tinted from `IconTheme`, decorative unless `semanticLabel` is given), `HikaIllustration`, `HikaLogo`
 - Text: `l10n.money(n)`, `l10n.time(dt)` from `core/utils/formatters.dart`. Every UI string is an ARB key
 - Every component task adds a section to `DesignGalleryPage` and to the section list in the gallery overflow test (360 / 430 px, 130 % font)
+- Widgets (04): taps go through `HikaPressable` (scale, pressed colors, semantics); disabled = null callback; fields reuse `hika_field_parts.dart`; caller owns controllers; every tap target ≥ 48 (`HikaSpacing.minTouchTarget`)
+- Mutation checks: restore from a backup copy, never `git checkout` (it wipes uncommitted work and rewrites LF → CRLF)
 - Check tests with a mutation (break the code on purpose, the test must fail). Check that scripted edits (`sed` / `perl`) really changed the file: `dart format` reflows lines, and on Windows `\u` in `sed`/`perl` is the uppercase escape, so use `\x5C`
 - Workflow: one commit per task. When the user says «كمّل», Claude runs git
 
@@ -83,6 +85,21 @@ _Last updated: 2026-11-28_
 - 2026-11-28 · Rule: every Handoff ends with a `## Diff` (CLAUDE.md, template); diffs added to 04-01 / 04-02
 - 2026-11-28 · design_system 04-07 Dropdown + search fields — `InputDecorator` dropdown (onTap only), pill search with clear (`onChanged('')`), `disabledReason`, `searchClear` ARB
 - 2026-11-28 · design_system 04-08 Review fixes — counter `IgnorePointer`, search reason over typed text + `onSubmitted` + clear 48, 6 button tests
+- 2026-11-28 · design_system 04 PR #11 opened → `develop` (manual gallery check done)
+- 2026-11-28 · E1 04 merged (PR #11)
+- 2026-11-28 · design_system 05 plan approved (11 tasks; Material Switch + TabBar, off thumb 16 accepted; `bodySemibold`; `HikaIcons.check`; tab badge → 06)
+- 2026-11-28 · design_system 05-01 `bodySemibold` token — 15/600/24, button uses it (same look), gallery `Type` row
+- 2026-11-28 · design_system 05-02 Check icon — `HikaIcons.check` (path from design, stroke 2.25), SVG parse test
+- 2026-11-28 · design_system 05-03 HikaChoiceChip — `HikaPressable` `checked` + `inMutuallyExclusiveGroup`, dashed painter (private), 48 / 64, gallery `Chips`; gallery test scrolls the page list by name
+- 2026-11-28 · design_system 05-04 HikaToggleChip — pill 48, check 16 when selected, `onTap` required (no disabled in design), gallery `Chips` wrap row
+- 2026-11-29 · design_system 05-05 HikaCheckRow — whole row on `HikaPressable`, `onChanged(!value)`, reason only when unavailable, semantics unchecked when sold out, gallery `Checks`
+- 2026-11-29 · design_system 05-06 HikaRadioCard — `HikaPressable` radio semantics, 22 ring + 10 dot, icon 22 in 40 circle, `onTap` required, gallery `Checks` payment cards
+- 2026-11-29 · design_system 05-07 QtyStepper — compact 40 pill / 48 touch (Stack), large 52, trash at 1 when removable, live «الكمية n», 4 ARB keys, gallery `Quantity`
+- 2026-11-29 · design_system 05-08 HikaSegmented<T> — `AnimatedAlign` thumb (`base`, none with reduced motion), 52 touch per segment, re-tap ignored, gallery `Segmented` (tappable)
+- 2026-11-29 · design_system 05-09 HikaSwitch + HikaSwitchRow — Material `Switch` colors by state, `.positive` for balance, whole-row toggle (`MergeSemantics`), gallery `Segmented and switch`
+- 2026-11-29 · design_system 05-10 StarRating — 5 × 48 radios, star 40 gap 4, `ratingStar1-5` ARB, only star `value` checked, gallery `Rating`
+- 2026-11-29 · design_system 05-11 HikaTabs — Material `TabBar`, `.menu` (scroll, under label, `primaryDeep`) / `.page` (equal, whole tab), 48 `PreferredSizeWidget`, no splash, gallery `Tabs`
+- 2026-11-29 · design_system 05-12 Review fixes — `@code-reviewer` PASS; chip unavailable not checked, disabled-on switch thumb, segmented n=3 / icon / throw, `maxStars`, test names; stepper stays 40 × 48 (user)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: تجربة الـ gallery يدوياً ثم PR `feat/ds-buttons-inputs` → `develop` (sub-feature 04).
+> كمّل من docs/progress.md — الخطوة الجاية: manual check للـ gallery ثم PR لـ sub-feature `design_system 05` على branch `feat/ds-selections`.

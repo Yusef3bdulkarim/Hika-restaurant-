@@ -17,6 +17,12 @@ void main() {
       'Logo',
       'Buttons',
       'Inputs',
+      'Chips',
+      'Checks',
+      'Quantity',
+      'Segmented and switch',
+      'Rating',
+      'Tabs',
     ];
 
     // Smallest and largest supported widths, at the largest supported font scale.
@@ -52,8 +58,19 @@ void main() {
 
           // Assert: the list is lazy, so scroll to each section in turn.
           // A missing section fails the find; an overflow is reported as an exception.
+          // Text fields have their own Scrollable, so name the page list's one.
+          final page = find
+              .descendant(
+                of: find.byType(ListView),
+                matching: find.byType(Scrollable),
+              )
+              .first;
           for (final title in sections) {
-            await tester.scrollUntilVisible(find.text(title), 300);
+            await tester.scrollUntilVisible(
+              find.text(title),
+              300,
+              scrollable: page,
+            );
             expect(find.text(title), findsOneWidget);
             expect(tester.takeException(), isNull, reason: title);
           }

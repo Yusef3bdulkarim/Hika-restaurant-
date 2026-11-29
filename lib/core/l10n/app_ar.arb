@@ -87,5 +87,47 @@
   "searchClear": "مسح البحث",
   "@searchClear": {
     "description": "Screen-reader label of the clear button inside the search field."
+  },
+  "qtyIncrease": "زيادة الكمية",
+  "@qtyIncrease": {
+    "description": "Screen-reader label of the plus button in a quantity stepper."
+  },
+  "qtyDecrease": "تقليل الكمية",
+  "@qtyDecrease": {
+    "description": "Screen-reader label of the minus button in a quantity stepper."
+  },
+  "qtyRemove": "حذف من السلة",
+  "@qtyRemove": {
+    "description": "Screen-reader label of the trash button that replaces minus when the quantity is 1 and the item can be removed."
+  },
+  "qtyValue": "الكمية {count}",
+  "@qtyValue": {
+    "description": "Screen-reader text of the quantity stepper count, announced when it changes. count is pre-formatted with Western digits.",
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "example": "2"
+      }
+    }
+  },
+  "ratingStar1": "1 من 5، سيئ جداً",
+  "@ratingStar1": {
+    "description": "Screen-reader label of star 1 in the order rating."
+  },
+  "ratingStar2": "2 من 5، سيئ",
+  "@ratingStar2": {
+    "description": "Screen-reader label of star 2 in the order rating."
+  },
+  "ratingStar3": "3 من 5، مقبول",
+  "@ratingStar3": {
+    "description": "Screen-reader label of star 3 in the order rating."
+  },
+  "ratingStar4": "4 من 5، جيد",
+  "@ratingStar4": {
+    "description": "Screen-reader label of star 4 in the order rating."
+  },
+  "ratingStar5": "5 من 5، ممتاز",
+  "@ratingStar5": {
+    "description": "Screen-reader label of star 5 in the order rating."
   }
 }

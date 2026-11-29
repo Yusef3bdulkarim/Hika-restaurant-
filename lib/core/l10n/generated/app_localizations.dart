@@ -163,6 +163,60 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مسح البحث'**
   String get searchClear;
+
+  /// Screen-reader label of the plus button in a quantity stepper.
+  ///
+  /// In ar, this message translates to:
+  /// **'زيادة الكمية'**
+  String get qtyIncrease;
+
+  /// Screen-reader label of the minus button in a quantity stepper.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقليل الكمية'**
+  String get qtyDecrease;
+
+  /// Screen-reader label of the trash button that replaces minus when the quantity is 1 and the item can be removed.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف من السلة'**
+  String get qtyRemove;
+
+  /// Screen-reader text of the quantity stepper count, announced when it changes. count is pre-formatted with Western digits.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكمية {count}'**
+  String qtyValue(String count);
+
+  /// Screen-reader label of star 1 in the order rating.
+  ///
+  /// In ar, this message translates to:
+  /// **'1 من 5، سيئ جداً'**
+  String get ratingStar1;
+
+  /// Screen-reader label of star 2 in the order rating.
+  ///
+  /// In ar, this message translates to:
+  /// **'2 من 5، سيئ'**
+  String get ratingStar2;
+
+  /// Screen-reader label of star 3 in the order rating.
+  ///
+  /// In ar, this message translates to:
+  /// **'3 من 5، مقبول'**
+  String get ratingStar3;
+
+  /// Screen-reader label of star 4 in the order rating.
+  ///
+  /// In ar, this message translates to:
+  /// **'4 من 5، جيد'**
+  String get ratingStar4;
+
+  /// Screen-reader label of star 5 in the order rating.
+  ///
+  /// In ar, this message translates to:
+  /// **'5 من 5، ممتاز'**
+  String get ratingStar5;
 }
 
 class _AppLocalizationsDelegate

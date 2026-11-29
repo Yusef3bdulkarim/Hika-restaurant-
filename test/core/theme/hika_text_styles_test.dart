@@ -12,8 +12,8 @@ void main() {
         // Arrange
         final baloo = [s.display, s.h1, s.h2];
         final readex = [
-          s.h3, s.title, s.body, s.bodyStrong, s.label, //
-          s.caption, s.micro, s.price, s.priceLarge,
+          s.h3, s.title, s.body, s.bodyStrong, s.bodySemibold, //
+          s.label, s.caption, s.micro, s.price, s.priceLarge,
         ];
 
         // Assert
@@ -48,6 +48,17 @@ void main() {
             reason: name,
           );
         }
+      });
+
+      // Not in M1-Type: the 15 / 600 used by buttons, selected chips and tabs.
+      test('should be 15 / 600 when bodySemibold', () {
+        // Arrange
+        final style = s.bodySemibold;
+
+        // Assert
+        expect(style.fontSize, 15);
+        expect(style.fontWeight, FontWeight.w600);
+        expect(style.fontSize! * style.height!, closeTo(24, 0.001));
       });
     });
 

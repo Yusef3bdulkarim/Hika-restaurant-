@@ -53,4 +53,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchClear => 'مسح البحث';
+
+  @override
+  String get qtyIncrease => 'زيادة الكمية';
+
+  @override
+  String get qtyDecrease => 'تقليل الكمية';
+
+  @override
+  String get qtyRemove => 'حذف من السلة';
+
+  @override
+  String qtyValue(String count) {
+    return 'الكمية $count';
+  }
+
+  @override
+  String get ratingStar1 => '1 من 5، سيئ جداً';
+
+  @override
+  String get ratingStar2 => '2 من 5، سيئ';
+
+  @override
+  String get ratingStar3 => '3 من 5، مقبول';
+
+  @override
+  String get ratingStar4 => '4 من 5، جيد';
+
+  @override
+  String get ratingStar5 => '5 من 5، ممتاز';
 }

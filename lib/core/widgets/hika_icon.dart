@@ -12,6 +12,7 @@ enum HikaIcons {
   cart('cart'),
   cash('cash'),
   chat('chat'),
+  check('check'),
   chevronDown('chevron_down'),
   clear('clear'),
   clock('clock'),
