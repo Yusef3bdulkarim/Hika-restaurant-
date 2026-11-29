@@ -9,6 +9,7 @@ import '../../widgets/hika_segmented.dart';
 import '../../widgets/hika_switch.dart';
 import '../../widgets/hika_toggle_chip.dart';
 import '../../widgets/qty_stepper.dart';
+import '../../widgets/star_rating.dart';
 import 'gallery_section.dart';
 
 /// Choice chips: normal, selected, unavailable; with and without a caption.
@@ -265,6 +266,37 @@ class _SegmentedSectionState extends State<SegmentedSection> {
             value: false,
             onChanged: null,
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Star rating: tappable (local state, starts at 4 like the design) and
+/// read-only.
+class RatingSection extends StatefulWidget {
+  const RatingSection({super.key});
+
+  @override
+  State<RatingSection> createState() => _RatingSectionState();
+}
+
+class _RatingSectionState extends State<RatingSection> {
+  var _rating = 4;
+
+  @override
+  Widget build(BuildContext context) {
+    return GallerySection(
+      title: 'Rating',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: HikaSpacing.md,
+        children: [
+          StarRating(
+            value: _rating,
+            onChanged: (value) => setState(() => _rating = value),
+          ),
+          const StarRating(value: 2, onChanged: null),
         ],
       ),
     );

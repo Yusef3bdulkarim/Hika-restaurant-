@@ -187,6 +187,36 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الكمية {count}'**
   String qtyValue(String count);
+
+  /// Screen-reader label of star 1 in the order rating.
+  ///
+  /// In ar, this message translates to:
+  /// **'1 من 5، سيئ جداً'**
+  String get ratingStar1;
+
+  /// Screen-reader label of star 2 in the order rating.
+  ///
+  /// In ar, this message translates to:
+  /// **'2 من 5، سيئ'**
+  String get ratingStar2;
+
+  /// Screen-reader label of star 3 in the order rating.
+  ///
+  /// In ar, this message translates to:
+  /// **'3 من 5، مقبول'**
+  String get ratingStar3;
+
+  /// Screen-reader label of star 4 in the order rating.
+  ///
+  /// In ar, this message translates to:
+  /// **'4 من 5، جيد'**
+  String get ratingStar4;
+
+  /// Screen-reader label of star 5 in the order rating.
+  ///
+  /// In ar, this message translates to:
+  /// **'5 من 5، ممتاز'**
+  String get ratingStar5;
 }
 
 class _AppLocalizationsDelegate

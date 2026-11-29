@@ -194,7 +194,7 @@ Every component task adds its gallery section to `lib/core/dev/design_gallery/se
   - `should label each star «n من 5، …»`
   - `should ignore taps when onChanged is null`
 - **Done when:** analyze clean, tests pass.
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 11 — `HikaTabs` (Material `TabBar`)
 - **Layer:** presentation (core)
@@ -222,6 +222,7 @@ _(filled in per task)_
 - **07:** added `should call onIncrement when plus is tapped`. Large count min width 28 (HO-C). `assert(quantity >= 1)`. Pill drawn behind 48-high buttons (`Stack`).
 - **08:** `HikaSegment` also has `value`. Added `should put the first segment on the right in RTL`. Min height 52 (labels wrap at 130 %), curve `easeInOut`, gallery section tappable (local `setState`).
 - **09:** added disabled colors, toggle-once-on-switch, subtitle `textSecondary` (positive off, not positive on) and 56 high tests. Row uses `GestureDetector` + `MergeSemantics` (not `HikaPressable`: no «button»). Tests need a `Scaffold` (Material ancestor).
+- **10:** labels from `HO-C` (newer than `M1`). Only star `value` is checked (radio). Added `should fill no star when value is 0`. Read-only = 5 disabled radios (E8 may want one label).
 
 ## After all tasks
 - `@code-reviewer` (`sonnet`) on `git diff develop...feat/ds-selections` → PR to `develop`.
