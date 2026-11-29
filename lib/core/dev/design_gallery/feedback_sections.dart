@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../theme/hika_spacing.dart';
 import '../../widgets/hika_badge.dart';
+import '../../widgets/hika_icon.dart';
+import '../../widgets/inline_alert.dart';
 import 'gallery_section.dart';
 
 /// Badges: the 4 tones with the design's examples, and count badges.
@@ -25,6 +27,62 @@ class BadgesSection extends StatelessWidget {
           const HikaBadge(label: 'نفد اليوم', tone: HikaBadgeTone.inverse),
           const HikaCountBadge(count: 1),
           const HikaCountBadge(count: 12),
+        ],
+      ),
+    );
+  }
+}
+
+/// Inline alerts: the 5 tones with the design's examples, a title-only alert,
+/// actions, and the "closed" alert with the moon icon.
+class AlertsSection extends StatelessWidget {
+  const AlertsSection({super.key});
+
+  static final _nbsp = String.fromCharCode(0xA0);
+
+  static void _noop() {}
+
+  @override
+  Widget build(BuildContext context) {
+    return GallerySection(
+      title: 'Alerts',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: HikaSpacing.md,
+        children: [
+          const InlineAlert(
+            tone: InlineAlertTone.success,
+            title: 'تم قبول الإيصال',
+            message: 'جارٍ تحضير طلبك',
+          ),
+          const InlineAlert(
+            tone: InlineAlertTone.info,
+            title: 'الدفع قيد المراجعة',
+            message: 'نراجع الدفع خلال 10 دقائق عادةً',
+          ),
+          InlineAlert(
+            tone: InlineAlertTone.warning,
+            title: 'تنتهي صلاحية 5$_nbspج.م يوم 25 أكتوبر',
+            actionLabel: 'تصفح القائمة',
+            onAction: _noop,
+          ),
+          const InlineAlert(
+            tone: InlineAlertTone.error,
+            title: 'تعذّر تحديث الأسعار',
+            message: 'يمكن المحاولة مرة أخرى بعد لحظات',
+            actionLabel: 'إعادة المحاولة',
+            onAction: _noop,
+          ),
+          InlineAlert(
+            tone: InlineAlertTone.neutral,
+            title: 'الحد الأدنى للتوصيل إلى [منطقة ج] 100$_nbspج.م',
+          ),
+          const InlineAlert(
+            tone: InlineAlertTone.info,
+            icon: HikaIcons.moon,
+            title: 'مغلق الآن · نفتح 11:00 ص',
+            message: 'يمكن الطلب لوقت لاحق',
+          ),
         ],
       ),
     );

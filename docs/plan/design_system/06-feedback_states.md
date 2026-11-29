@@ -105,7 +105,7 @@ Every component task adds its gallery section to `lib/core/dev/design_gallery/fe
   - `should show the given icon instead of the tone icon`
   - `should be a live region`
 - **Done when:** analyze clean, tests pass.
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 04 — `showHikaSnackbar`
 - **Layer:** presentation (core)
@@ -231,6 +231,7 @@ Every component task adds its gallery section to `lib/core/dev/design_gallery/fe
 _(filled in per task)_
 - **01:** test name `should lerp the new styles when lerp t is 1` (adds the condition). No other change.
 - **02:** `counts` on `HikaTabs.page` only (design has no menu counts). Private `_Pill` (hugs its text; `Container(alignment:)` filled the width). Added `should hug its label when the parent is wider`; count test split in size (text at 0.5 scale: the test font draws digits 12 wide) + colors. Tone test is one per tone. ~190 code lines (over the ~150 target, mostly the badge file).
+- **03:** `HikaLinkButton` got a `padding` param (default 12; alert passes 0 to line up with the text). Icon gap 12 (`md`) instead of `HO-C`'s 10. `assert` on `actionLabel` + `onAction` (+ test). Added link tap + 48 tests, `should show no action when actionLabel is null`. Live region checked with `isSemantics` (`containsSemantics` deprecated).
 
 ## After all tasks
 - `@code-reviewer` (`sonnet`) on `git diff develop...feat/ds-feedback-states` → PR to `develop`.

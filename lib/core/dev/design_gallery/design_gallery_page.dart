@@ -38,6 +38,7 @@ class DesignGalleryPage extends StatelessWidget {
           RatingSection(),
           TabsSection(),
           BadgesSection(),
+          AlertsSection(),
         ],
       ),
     );

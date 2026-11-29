@@ -6,7 +6,7 @@ _Last updated: 2026-11-29_
 - **Epic:** E1 — `design_system`
 - **Sub-feature:** 06 `feedback_states`. Plan approved: `docs/plan/design_system/06-feedback_states.md` (11 tasks). Decisions: 1 = enum `ViewStatus` + nullable data (user), A1 rule note approved (applied in 06-11), 2 = tokens `bodySmall` + `labelStrong`, 3 = `HikaButton.dangerTonal`
 - **Branch:** `feat/ds-feedback-states`, from `develop` after pulling PR #12 (user said «كمّل» → Claude runs git)
-- **Current task:** 06-02 done. Next: 06-03 `InlineAlert` + `HikaLinkButton`
+- **Current task:** 06-03 done. Next: 06-04 `showHikaSnackbar`
 - E0 done (PR #1-#6) · E1: 01 tokens (PR #7), 02 assets (PR #8), 03 formatters (PR #10), 04 buttons_inputs (PR #11), 05 selections (PR #12), all merged
 
 ## Next
@@ -20,6 +20,7 @@ _Last updated: 2026-11-29_
 - Widgets (04): taps go through `HikaPressable` (scale, pressed colors, semantics); disabled = null callback; fields reuse `hika_field_parts.dart`; caller owns controllers; every tap target ≥ 48 (`HikaSpacing.minTouchTarget`)
 - Mutation checks: restore from a backup copy, never `git checkout` (it wipes uncommitted work and rewrites LF → CRLF)
 - Test font (FlutterTest) draws every glyph as wide as the font size → size tests on text-hugging widgets differ from the device; shrink the text (`TextScaler`) to test a min size
+- Semantics matchers: `containsSemantics` is deprecated (3.40) → use `isSemantics`; `matchesSemantics` is fine
 - Check tests with a mutation (break the code on purpose, the test must fail). Check that scripted edits (`sed` / `perl`) really changed the file: `dart format` reflows lines, and on Windows `\u` in `sed`/`perl` is the uppercase escape, so use `\x5C`
 - Workflow: one commit per task. When the user says «كمّل», Claude runs git
 
@@ -106,6 +107,7 @@ _Last updated: 2026-11-29_
 
 - 2026-11-29 · design_system 06-01 Text tokens — `bodySmall` 14/400/22, `labelStrong` 14/600/20, gallery `Type` rows, lerp test
 - 2026-11-29 · design_system 06-02 Badges — `HikaBadge` (4 tones), `HikaCountBadge` (min 20, `formatNumber`), `HikaTabs.page(counts:)`, private `_Pill` hugs text, gallery `Badges`
+- 2026-11-29 · design_system 06-03 InlineAlert — 5 tones, title-only = `label`, icon swap, live region; `HikaLinkButton` (14/600, 48, `onDark`, `padding`), gallery `Alerts`
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: 06-03 `InlineAlert` + `HikaLinkButton` على `feat/ds-feedback-states`.
+> كمّل من docs/progress.md — التاسك الجاية: 06-04 `showHikaSnackbar` على `feat/ds-feedback-states`.

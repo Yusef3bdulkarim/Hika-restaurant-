@@ -24,6 +24,7 @@ void main() {
       'Rating',
       'Tabs',
       'Badges',
+      'Alerts',
     ];
 
     // Smallest and largest supported widths, at the largest supported font scale.
