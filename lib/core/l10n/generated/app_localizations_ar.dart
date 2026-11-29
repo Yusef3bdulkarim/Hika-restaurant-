@@ -87,6 +87,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get snackbarUndo => 'تراجع';
 
   @override
+  String get appBarBack => 'رجوع';
+
+  @override
   String get sheetClose => 'إغلاق';
 
   @override

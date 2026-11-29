@@ -224,6 +224,12 @@ abstract class AppLocalizations {
   /// **'تراجع'**
   String get snackbarUndo;
 
+  /// Screen reader label of the back button in the app bar.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجوع'**
+  String get appBarBack;
+
   /// Screen reader label of the close button in a bottom sheet header.
   ///
   /// In ar, this message translates to:

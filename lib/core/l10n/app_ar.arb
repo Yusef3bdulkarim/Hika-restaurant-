@@ -134,6 +134,10 @@
   "@snackbarUndo": {
     "description": "Action on a snackbar that undoes what was just done (e.g. removing an item)."
   },
+  "appBarBack": "رجوع",
+  "@appBarBack": {
+    "description": "Screen reader label of the back button in the app bar."
+  },
   "sheetClose": "إغلاق",
   "@sheetClose": {
     "description": "Screen reader label of the close button in a bottom sheet header."
