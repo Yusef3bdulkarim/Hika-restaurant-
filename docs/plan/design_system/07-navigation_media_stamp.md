@@ -72,7 +72,7 @@ Nav labels, category names (13/500), nav active and image retry (13/600) have no
 - **Do NOT touch:** `HikaTheme` `TextTheme` slots, other styles.
 - **Tests:** `should define captionStrong as 13 / 500 / 20` · `should define captionSemibold as 13 / 600 / 20` · `should lerp the new styles when lerp t is 1`
 - **Done when:** analyze clean, tests pass, gallery `Type` shows both.
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 02 — `HikaIconButton.bare`
 - **Layer:** presentation (core)
@@ -166,6 +166,7 @@ Nav labels, category names (13/500), nav active and image retry (13/600) have no
 
 ## Changes from the plan
 _(filled in per task)_
+- **01:** no change. Font family test extended to the 2 new styles.
 
 ## After all tasks
 - `@code-reviewer` (`sonnet`) → PR to `develop` → E1 done.
