@@ -6,11 +6,11 @@ _Last updated: 2026-11-29_
 - **Epic:** E1 — `design_system`
 - **Sub-feature:** 06 `feedback_states`. Plan approved: `docs/plan/design_system/06-feedback_states.md` (11 tasks). Decisions: 1 = enum `ViewStatus` + nullable data (user), A1 rule note approved (applied in 06-11), 2 = tokens `bodySmall` + `labelStrong`, 3 = `HikaButton.dangerTonal`
 - **Branch:** `feat/ds-feedback-states`, from `develop` after pulling PR #12 (user said «كمّل» → Claude runs git)
-- **Current task:** 06-07 `showHikaBottomSheet`. App text rule (2026-11-29): no tashkeel, no punctuation — see CLAUDE.md «App text»; enforced on the ARB by `test/core/l10n/app_ar_text_test.dart`
+- **Current task:** 06-08 `HikaShimmer` + `SkeletonBox`. App text rule (2026-11-29): no tashkeel, no punctuation — see CLAUDE.md «App text»; enforced on the ARB by `test/core/l10n/app_ar_text_test.dart`
 - E0 done (PR #1-#6) · E1: 01 tokens (PR #7), 02 assets (PR #8), 03 formatters (PR #10), 04 buttons_inputs (PR #11), 05 selections (PR #12), all merged
 
 ## Next
-- 06-07 `showHikaBottomSheet` → … → 06-11 `ViewStatus` + `HikaStatusView` → 07 `navigation_media_stamp`
+- 06-08 `HikaShimmer` + `SkeletonBox` → … → 06-11 `ViewStatus` + `HikaStatusView` → 07 `navigation_media_stamp`
 
 ## Notes for the next chat (E1 conventions so far)
 - Tokens: colors and text styles via `context.colors` / `context.textStyles` (ThemeExtension); spacing, radii, shadows and motion are `const` (`HikaSpacing`, `HikaRadii`, `HikaShadows`, `HikaMotion`)
@@ -36,6 +36,7 @@ _Last updated: 2026-11-29_
 - Kotlin incremental compile disabled (`android/gradle.properties`) — cross-drive cache bug (project F:, pub cache C:)
 - Plain `flutter run` fails (no `lib/main.dart`) — always `--flavor dev -t lib/main_dev.dart`
 - `NotFoundPage` has no way back home — add a "go home" action in E2 (splash/shell) or E11 (deep links)
+- `showHikaBottomSheet` ignores keyboard insets — add `viewInsets` padding when the first sheet with a text field comes (06-07)
 - `docs/brief/*.md.crdownload` — files have the Chrome partial-download extension
 
 ## Learning stages
@@ -113,6 +114,7 @@ _Last updated: 2026-11-29_
 - 2026-11-29 · design_system 06-05 dangerTonal — `HikaButton.dangerTonal` (`errorBg` / `errorFg`, fills width, 52 / 48, disabled like primary, no pressed color), gallery `Buttons`
 - 2026-11-29 · design_system 06-05b Clean app strings — no tashkeel / punctuation in ARB, gallery and test strings (`ج.م` and number formats kept), `buttonWithPrice` = `{label} {price}`, ARB guard test
 - 2026-11-29 · design_system 06-06 showHikaDialog — Material `showDialog` + transparent `Dialog` with own box (`surface`, `lg`, `elevation2`), `Future<bool>` (back = false), scrim does not close, `dangerTonal` / `primary` over `secondary` 52, `alertDialog` role + title names route, scrolls when too tall, gallery `Overlays`
+- 2026-11-29 · design_system 06-07 showHikaBottomSheet — `showModalBottomSheet` (`isScrollControlled`, max 90 %, transparent + own box `lg` top, `elevation2`), own handle 36 × 4, header `h2` + bare close 48 «إغلاق» (`sheetClose` ARB), body scrolls, `bottom` in the 72 fixed bar, safe area, in 300 / out 200 or none, gallery `Overlays`
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: 06-07 `showHikaBottomSheet` على `feat/ds-feedback-states`.
+> كمّل من docs/progress.md — التاسك الجاية: 06-08 `HikaShimmer` + `SkeletonBox` على `feat/ds-feedback-states`.

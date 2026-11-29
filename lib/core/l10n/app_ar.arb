@@ -133,5 +133,9 @@
   "snackbarUndo": "تراجع",
   "@snackbarUndo": {
     "description": "Action on a snackbar that undoes what was just done (e.g. removing an item)."
+  },
+  "sheetClose": "إغلاق",
+  "@sheetClose": {
+    "description": "Screen reader label of the close button in a bottom sheet header."
   }
 }

@@ -85,4 +85,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get snackbarUndo => 'تراجع';
+
+  @override
+  String get sheetClose => 'إغلاق';
 }

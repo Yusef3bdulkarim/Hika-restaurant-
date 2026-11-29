@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../theme/hika_spacing.dart';
 import '../../widgets/hika_badge.dart';
+import '../../widgets/hika_bottom_sheet.dart';
 import '../../widgets/hika_button.dart';
 import '../../widgets/hika_dialog.dart';
 import '../../widgets/hika_icon.dart';
@@ -148,7 +149,8 @@ class SnackbarSection extends StatelessWidget {
   }
 }
 
-/// Overlays: buttons that open the confirm dialog, destructive and not.
+/// Overlays: buttons that open the confirm dialog (destructive and not) and
+/// the bottom sheet (short, and long with a fixed button).
 class OverlaysSection extends StatelessWidget {
   const OverlaysSection({super.key});
 
@@ -181,8 +183,45 @@ class OverlaysSection extends StatelessWidget {
               cancelLabel: 'رجوع',
             ),
           ),
+          HikaButton.secondary(
+            label: 'Sheet',
+            onPressed: () => showHikaBottomSheet<void>(
+              context,
+              title: 'المساعدة',
+              child: const _SheetRows(count: 2),
+            ),
+          ),
+          HikaButton.secondary(
+            label: 'Long sheet with button',
+            onPressed: () => showHikaBottomSheet<void>(
+              context,
+              title: 'اختر الفرع',
+              bottom: HikaButton.primary(
+                label: 'تأكيد',
+                onPressed: () => Navigator.of(context).pop(),
+                size: HikaButtonSize.large,
+              ),
+              child: const _SheetRows(count: 20),
+            ),
+          ),
         ],
       ),
+    );
+  }
+}
+
+/// Sample sheet body: [count] plain rows.
+class _SheetRows extends StatelessWidget {
+  const _SheetRows({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        for (var i = 1; i <= count; i++) ListTile(title: Text('سطر رقم $i')),
+      ],
     );
   }
 }

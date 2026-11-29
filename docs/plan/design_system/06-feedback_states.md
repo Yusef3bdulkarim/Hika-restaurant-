@@ -173,7 +173,7 @@ Every component task adds its gallery section to `lib/core/dev/design_gallery/fe
   - `should keep the bottom widget visible while the body scrolls`
   - `should use 300 ms in / 200 ms out` · `no animation when animations are disabled`
 - **Done when:** analyze clean, tests pass.
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 08 — `HikaShimmer` + `SkeletonBox`
 - **Layer:** presentation (core)
@@ -245,6 +245,7 @@ _(filled in per task)_
 - **05:** pressed keeps `errorBg` (no design value; press scale only); no `icon` / `price`. Added tests `should keep errorBg when dangerTonal is pressed`, `should be 52 high when dangerTonal size is large`.
 - **05b:** `buttonWithPrice` lost its `·` too (user: «{label} {price}»); `{count}/{max}` kept (number format). Guard test split in 2 (tashkeel / punctuation). Test names left as is (not app text). `hika_switch.dart` doc comment example cleaned too.
 - **06:** `cancelLabel` and `message` required (no ARB default). Added `SingleChildScrollView` (overflow at 360 × 400, font 200 %) + test, `should show a surface box with lg radius over the scrim`, `should use a large secondary button for cancel`. `SemanticsRole.alertDialog`. Default Material dialog motion (design gives none).
+- **07:** `bottom` sits in the `M1-Buttons` fixed bar (72, 16 sides, top border). Tests split (handle, header, close; open 300, close 200); added `should close when dragged down`, `should keep the bottom widget above the bottom safe area`. Keyboard insets not handled (no sheet with a field yet, in known issues).
 
 ## After all tasks
 - `@code-reviewer` (`sonnet`) on `git diff develop...feat/ds-feedback-states` → PR to `develop`.

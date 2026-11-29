@@ -223,6 +223,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تراجع'**
   String get snackbarUndo;
+
+  /// Screen reader label of the close button in a bottom sheet header.
+  ///
+  /// In ar, this message translates to:
+  /// **'إغلاق'**
+  String get sheetClose;
 }
 
 class _AppLocalizationsDelegate
