@@ -30,6 +30,7 @@ enum HikaIcons {
   heart('heart'),
   help('help'),
   home('home'),
+  imageOff('image_off'),
   info('info'),
   lock('lock'),
   logout('logout', directional: true),

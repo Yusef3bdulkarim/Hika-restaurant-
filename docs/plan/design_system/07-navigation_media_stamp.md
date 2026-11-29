@@ -117,7 +117,7 @@ Nav labels, category names (13/500), nav active and image retry (13/600) have no
 - **Do NOT touch:** `SkeletonBox` API.
 - **Tests:** `should show a skeleton in the same shape while loading` · `should show the image on a surface box with a border when loaded` · `should keep the inset around the image` · `should clip to a circle when shape is circle` · `should fade the image in over base` · `should show the image at once when animations are disabled` · `should read the name when the image is loaded`
 - **Done when:** analyze clean, tests pass, imageOff SVG parse test passes.
-- **Model:** Opus (new package + test seam) · **Owner:** Claude · **Status:** todo
+- **Model:** Opus (new package + test seam) · **Owner:** Claude · **Status:** done
 
 ## 07 — `HikaNetworkImage` no image + failed + retry
 - **Layer:** presentation (core)
@@ -171,6 +171,7 @@ _(filled in per task)_
 - **03:** title starts 16 when there is no back (design shows none). Gallery shows back with a nested 2-route `Navigator` + `PopScope` (`_CanPop`). Added `should use background with no elevation`, the title-spacing test, and a 3rd gallery bar (no back).
 - **04:** no change. `selected` is a `Semantics` inside the `HikaPressable` builder (no new `HikaPressable` param). Gallery: tab picker + nav with no active tab, bottom inset removed (`_NoSafeArea`).
 - **05:** count at the pill **end** corner (design `left: 6` in RTL; plan text said start), «99+» at `end: 0`. Above 99 the label reads the real number (one ARB key). Badge padding stays 6. Added tests: hide dot, dot ring surface, empty cart label, 99+ position, badge LTR + ring. Old badge "comma" test replaced (counts cap at 99+). Selected-semantics test moved to the menu tab (cart now reads «السلة فارغة»).
+- **06:** `flutter_cache_manager` is a regular dependency (lib names `BaseCacheManager`, not exported by `cached_network_image`), dev `file` for `MemoryFileSystem`. No `semantic` param yet (first use = 08). No photo = muted shape only, failed = empty frame only (07 finishes both). Skeleton fades out over `base` too. Added a circle skeleton test and the `imageOff` parse test. Fade tests check the duration config. macOS registrant gets `sqflite`.
 
 ## After all tasks
 - `@code-reviewer` (`sonnet`) → PR to `develop` → E1 done.
