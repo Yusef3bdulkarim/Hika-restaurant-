@@ -127,4 +127,4 @@ _Last updated: 2026-11-29_
 - 2026-11-29 · design_system 07-03 HikaAppBar — Material `AppBar` 56, `background`, no elevation, back = `.bare` when `canPop` (`maybePop`), title `title` one line + header, actions 4 apart, `appBarBack` ARB, gallery `Navigation`
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — الخطوة الجاية: بعد merge PR #13، pull `develop` وخطة 07 `navigation_media_stamp`.
+> كمّل من docs/progress.md — التاسك الجاية: 07-04 `HikaBottomNav` tabs (branch `feat/ds-nav-media-stamp`, خطة `docs/plan/design_system/07-navigation_media_stamp.md`).
