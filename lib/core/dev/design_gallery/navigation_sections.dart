@@ -5,10 +5,12 @@ import '../../widgets/hika_app_bar.dart';
 import '../../widgets/hika_bottom_nav.dart';
 import '../../widgets/hika_icon.dart';
 import '../../widgets/hika_icon_button.dart';
+import '../../widgets/hika_segmented.dart';
+import '../../widgets/hika_switch.dart';
 import 'gallery_section.dart';
 
-/// App bar with and without actions, bottom nav with a tab picker and with
-/// no active tab.
+/// App bar with and without actions, bottom nav with tab, count and dot
+/// pickers, and with no active tab.
 class NavigationSection extends StatelessWidget {
   const NavigationSection({super.key});
 
@@ -77,7 +79,8 @@ class _CanPop extends StatelessWidget {
   }
 }
 
-/// A bottom nav whose tabs switch on tap.
+/// A bottom nav whose tabs switch on tap, with a cart count picker and an
+/// active order switch.
 class _NavPicker extends StatefulWidget {
   const _NavPicker();
 
@@ -87,14 +90,38 @@ class _NavPicker extends StatefulWidget {
 
 class _NavPickerState extends State<_NavPicker> {
   HikaNavTab _tab = HikaNavTab.home;
+  int _cartCount = 3;
+  bool _hasActiveOrder = true;
 
   @override
   Widget build(BuildContext context) {
-    return _NoSafeArea(
-      child: HikaBottomNav(
-        currentTab: _tab,
-        onTap: (tab) => setState(() => _tab = tab),
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: HikaSpacing.sm,
+      children: [
+        _NoSafeArea(
+          child: HikaBottomNav(
+            currentTab: _tab,
+            onTap: (tab) => setState(() => _tab = tab),
+            cartCount: _cartCount,
+            hasActiveOrder: _hasActiveOrder,
+          ),
+        ),
+        HikaSegmented<int>(
+          segments: const [
+            HikaSegment(value: 0, label: 'فارغة'),
+            HikaSegment(value: 3, label: '3'),
+            HikaSegment(value: 120, label: '120'),
+          ],
+          selected: _cartCount,
+          onChanged: (value) => setState(() => _cartCount = value),
+        ),
+        HikaSwitchRow(
+          title: 'طلب جار',
+          value: _hasActiveOrder,
+          onChanged: (value) => setState(() => _hasActiveOrder = value),
+        ),
+      ],
     );
   }
 }

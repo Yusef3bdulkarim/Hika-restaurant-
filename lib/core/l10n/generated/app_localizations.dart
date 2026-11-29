@@ -260,6 +260,18 @@ abstract class AppLocalizations {
   /// **'حسابي'**
   String get navAccount;
 
+  /// Screen reader label of the cart tab in the bottom nav, with the number of items (quantities, not lines).
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{السلة فارغة} other{السلة {count} قطعة}}'**
+  String navCartItems(int count);
+
+  /// Screen reader label of the orders tab in the bottom nav while an order is not yet delivered or cancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلباتي فيه طلب جار'**
+  String get navOrdersActive;
+
   /// Screen reader label of the close button in a bottom sheet header.
   ///
   /// In ar, this message translates to:

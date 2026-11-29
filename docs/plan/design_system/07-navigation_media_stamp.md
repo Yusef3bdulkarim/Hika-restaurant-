@@ -108,7 +108,7 @@ Nav labels, category names (13/500), nav active and image retry (13/600) have no
 - **Do NOT touch:** count pill colors and size.
 - **Tests:** `should show the cart count when cartCount is above 0` · `should hide the count when cartCount is 0` · `should show 99+ when count is above 99` · `should ring the count with surface` · `should show the orders dot when hasActiveOrder is true` · `should ring the dot with primaryTint when orders is active` · `should read the cart count in the cart tab label` · `should read the active order in the orders tab label`
 - **Done when:** analyze clean, tests pass.
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 06 — `cached_network_image` + `HikaNetworkImage` loading and loaded
 - **Layer:** presentation (core)
@@ -170,6 +170,7 @@ _(filled in per task)_
 - **02:** no `isLoading` on bare (no design). Added `should use a textDisabled icon when onPressed is null`. Icon 24 everywhere (design draws app bar actions and sheet close at 22).
 - **03:** title starts 16 when there is no back (design shows none). Gallery shows back with a nested 2-route `Navigator` + `PopScope` (`_CanPop`). Added `should use background with no elevation`, the title-spacing test, and a 3rd gallery bar (no back).
 - **04:** no change. `selected` is a `Semantics` inside the `HikaPressable` builder (no new `HikaPressable` param). Gallery: tab picker + nav with no active tab, bottom inset removed (`_NoSafeArea`).
+- **05:** count at the pill **end** corner (design `left: 6` in RTL; plan text said start), «99+» at `end: 0`. Above 99 the label reads the real number (one ARB key). Badge padding stays 6. Added tests: hide dot, dot ring surface, empty cart label, 99+ position, badge LTR + ring. Old badge "comma" test replaced (counts cap at 99+). Selected-semantics test moved to the menu tab (cart now reads «السلة فارغة»).
 
 ## After all tasks
 - `@code-reviewer` (`sonnet`) → PR to `develop` → E1 done.

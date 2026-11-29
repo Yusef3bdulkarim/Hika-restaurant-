@@ -111,14 +111,45 @@ void main() {
       expect(textColorOf(tester, '1'), colors.onPrimary);
     });
 
-    testWidgets('should show count with English digits and a comma', (
+    testWidgets('should show the count with English digits when 99 or less', (
       tester,
     ) async {
       // Arrange + Act
-      await pump(tester, const HikaCountBadge(count: 1200));
+      await pump(tester, const HikaCountBadge(count: 99));
 
       // Assert
-      expect(find.text('1,200'), findsOneWidget);
+      expect(find.text('99'), findsOneWidget);
+    });
+
+    testWidgets('should show 99+ when count is above 99', (tester) async {
+      // Arrange + Act
+      await pump(tester, const HikaCountBadge(count: 100));
+
+      // Assert
+      expect(find.text('99+'), findsOneWidget);
+    });
+
+    testWidgets('should lay out the count left to right', (tester) async {
+      // Arrange + Act: RTL around it would draw «+99».
+      await pump(tester, const HikaCountBadge(count: 100));
+
+      // Assert
+      expect(
+        tester.widget<Text>(find.text('99+')).textDirection,
+        TextDirection.ltr,
+      );
+    });
+
+    testWidgets('should draw a 2 ring when ringColor is given', (tester) async {
+      // Arrange + Act
+      await pump(tester, HikaCountBadge(count: 1, ringColor: colors.surface));
+
+      // Assert
+      final shape = decorationOf(tester, HikaCountBadge) as ShapeDecoration;
+      expect(
+        shape.shape,
+        StadiumBorder(side: BorderSide(color: colors.surface, width: 2)),
+      );
     });
   });
 }

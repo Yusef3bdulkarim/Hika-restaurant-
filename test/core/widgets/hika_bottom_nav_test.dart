@@ -4,6 +4,7 @@ import 'package:hika_app/core/l10n/generated/app_localizations.dart';
 import 'package:hika_app/core/theme/hika_colors.dart';
 import 'package:hika_app/core/theme/hika_text_styles.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
+import 'package:hika_app/core/widgets/hika_badge.dart';
 import 'package:hika_app/core/widgets/hika_bottom_nav.dart';
 import 'package:hika_app/core/widgets/hika_icon.dart';
 
@@ -40,18 +41,28 @@ void main() {
     find.byWidgetPredicate((w) => w is HikaIcon && w.icon == tab.icon),
   );
 
+  Finder pillOf(HikaNavTab tab) => find.ancestor(
+    of: find.byWidgetPredicate((w) => w is HikaIcon && w.icon == tab.icon),
+    matching: find.byType(Container),
+  );
+
   Color? pillColor(WidgetTester tester, HikaNavTab tab) =>
-      (tester
-                  .widget<Container>(
-                    find.ancestor(
-                      of: find.byWidgetPredicate(
-                        (w) => w is HikaIcon && w.icon == tab.icon,
-                      ),
-                      matching: find.byType(Container),
-                    ),
-                  )
-                  .decoration!
-              as BoxDecoration)
+      (tester.widget<Container>(pillOf(tab)).decoration! as BoxDecoration)
+          .color;
+
+  Finder badge() => find.byType(HikaCountBadge);
+
+  Finder dot() => find.byWidgetPredicate(
+    (w) =>
+        w is Container &&
+        w.decoration is BoxDecoration &&
+        (w.decoration! as BoxDecoration).shape == BoxShape.circle,
+  );
+
+  Color dotRing(WidgetTester tester) =>
+      ((tester.widget<Container>(dot()).decoration! as BoxDecoration).border!
+              as Border)
+          .top
           .color;
 
   TextStyle? labelStyle(WidgetTester tester, String label) =>
@@ -163,14 +174,14 @@ void main() {
       // Act
       await pump(
         tester,
-        const HikaBottomNav(currentTab: HikaNavTab.cart, onTap: noTab),
+        const HikaBottomNav(currentTab: HikaNavTab.menu, onTap: noTab),
       );
 
       // Assert
       expect(
-        tester.getSemantics(find.text('السلة')),
+        tester.getSemantics(find.text('القائمة')),
         isSemantics(
-          label: 'السلة',
+          label: 'القائمة',
           isButton: true,
           hasSelectedState: true,
           isSelected: true,
@@ -180,6 +191,240 @@ void main() {
       expect(
         tester.getSemantics(find.text('حسابي')),
         isSemantics(label: 'حسابي', isButton: true, isSelected: false),
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('should show the cart count when cartCount is above 0', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(
+        tester,
+        const HikaBottomNav(
+          currentTab: HikaNavTab.home,
+          onTap: noTab,
+          cartCount: 3,
+        ),
+      );
+
+      // Assert
+      expect(tester.widget<HikaCountBadge>(badge()).count, 3);
+    });
+
+    testWidgets('should hide the count when cartCount is 0', (tester) async {
+      // Arrange + Act
+      await pump(
+        tester,
+        const HikaBottomNav(currentTab: HikaNavTab.home, onTap: noTab),
+      );
+
+      // Assert
+      expect(badge(), findsNothing);
+    });
+
+    testWidgets('should show 99+ when count is above 99', (tester) async {
+      // Arrange + Act
+      await pump(
+        tester,
+        const HikaBottomNav(
+          currentTab: HikaNavTab.home,
+          onTap: noTab,
+          cartCount: 120,
+        ),
+      );
+
+      // Assert
+      expect(find.text('99+'), findsOneWidget);
+    });
+
+    testWidgets('should put the count 4 above the pill and 6 from its end', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(
+        tester,
+        const HikaBottomNav(
+          currentTab: HikaNavTab.home,
+          onTap: noTab,
+          cartCount: 3,
+        ),
+      );
+
+      // Assert: RTL, so the end is the left edge.
+      final pill = tester.getRect(pillOf(HikaNavTab.cart));
+      final count = tester.getRect(badge());
+      expect((count.top, count.left), (pill.top - 4, pill.left + 6));
+    });
+
+    testWidgets('should put 99+ on the pill end when count is above 99', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(
+        tester,
+        const HikaBottomNav(
+          currentTab: HikaNavTab.home,
+          onTap: noTab,
+          cartCount: 120,
+        ),
+      );
+
+      // Assert: the wider pill moves 6 to the left edge (RTL end).
+      final pill = tester.getRect(pillOf(HikaNavTab.cart));
+      expect(tester.getRect(badge()).left, pill.left);
+    });
+
+    testWidgets('should ring the count with surface', (tester) async {
+      // Arrange + Act
+      await pump(
+        tester,
+        const HikaBottomNav(
+          currentTab: HikaNavTab.cart,
+          onTap: noTab,
+          cartCount: 3,
+        ),
+      );
+
+      // Assert
+      expect(tester.widget<HikaCountBadge>(badge()).ringColor, colors.surface);
+    });
+
+    testWidgets('should show the orders dot when hasActiveOrder is true', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(
+        tester,
+        const HikaBottomNav(
+          currentTab: HikaNavTab.home,
+          onTap: noTab,
+          hasActiveOrder: true,
+        ),
+      );
+
+      // Assert
+      expect(
+        find.descendant(of: pillOf(HikaNavTab.orders), matching: dot()),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('should hide the orders dot when hasActiveOrder is false', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(
+        tester,
+        const HikaBottomNav(currentTab: HikaNavTab.home, onTap: noTab),
+      );
+
+      // Assert
+      expect(dot(), findsNothing);
+    });
+
+    testWidgets('should ring the dot with primaryTint when orders is active', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(
+        tester,
+        const HikaBottomNav(
+          currentTab: HikaNavTab.orders,
+          onTap: noTab,
+          hasActiveOrder: true,
+        ),
+      );
+
+      // Assert
+      expect(dotRing(tester), colors.primaryTint);
+    });
+
+    testWidgets('should ring the dot with surface when orders is not active', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(
+        tester,
+        const HikaBottomNav(
+          currentTab: HikaNavTab.home,
+          onTap: noTab,
+          hasActiveOrder: true,
+        ),
+      );
+
+      // Assert
+      expect(dotRing(tester), colors.surface);
+    });
+
+    testWidgets('should read the cart count in the cart tab label', (
+      tester,
+    ) async {
+      // Arrange
+      final semantics = tester.ensureSemantics();
+
+      // Act
+      await pump(
+        tester,
+        const HikaBottomNav(
+          currentTab: HikaNavTab.home,
+          onTap: noTab,
+          cartCount: 3,
+        ),
+      );
+
+      // Assert: the count is read once, in the label.
+      expect(
+        tester.getSemantics(find.text('السلة')),
+        isSemantics(label: 'السلة 3 قطعة', isButton: true),
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('should read an empty cart in the cart tab label when 0', (
+      tester,
+    ) async {
+      // Arrange
+      final semantics = tester.ensureSemantics();
+
+      // Act
+      await pump(
+        tester,
+        const HikaBottomNav(currentTab: HikaNavTab.home, onTap: noTab),
+      );
+
+      // Assert
+      expect(
+        tester.getSemantics(find.text('السلة')),
+        isSemantics(label: 'السلة فارغة', isButton: true),
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('should read the active order in the orders tab label', (
+      tester,
+    ) async {
+      // Arrange
+      final semantics = tester.ensureSemantics();
+
+      // Act
+      await pump(
+        tester,
+        const HikaBottomNav(
+          currentTab: HikaNavTab.orders,
+          onTap: noTab,
+          hasActiveOrder: true,
+        ),
+      );
+
+      // Assert
+      expect(
+        tester.getSemantics(find.text('طلباتي')),
+        isSemantics(
+          label: 'طلباتي فيه طلب جار',
+          isButton: true,
+          isSelected: true,
+        ),
       );
       semantics.dispose();
     });

@@ -105,6 +105,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navAccount => 'حسابي';
 
   @override
+  String navCartItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'السلة $count قطعة',
+      zero: 'السلة فارغة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get navOrdersActive => 'طلباتي فيه طلب جار';
+
+  @override
   String get sheetClose => 'إغلاق';
 
   @override
