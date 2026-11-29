@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../theme/hika_spacing.dart';
 import '../../widgets/hika_badge.dart';
+import '../../widgets/hika_button.dart';
 import '../../widgets/hika_icon.dart';
+import '../../widgets/hika_snackbar.dart';
 import '../../widgets/inline_alert.dart';
 import 'gallery_section.dart';
 
@@ -82,6 +84,62 @@ class AlertsSection extends StatelessWidget {
             icon: HikaIcons.moon,
             title: 'مغلق الآن · نفتح 11:00 ص',
             message: 'يمكن الطلب لوقت لاحق',
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Snackbars: one button per kind, each opens it at the bottom of the page.
+class SnackbarSection extends StatelessWidget {
+  const SnackbarSection({super.key});
+
+  static void _noop() {}
+
+  @override
+  Widget build(BuildContext context) {
+    return GallerySection(
+      title: 'Snackbar',
+      child: Wrap(
+        spacing: HikaSpacing.sm,
+        runSpacing: HikaSpacing.sm,
+        children: [
+          HikaButton.secondary(
+            label: 'With action',
+            onPressed: () => showHikaSnackbar(
+              context,
+              'تمت الإضافة إلى السلة',
+              actionLabel: 'عرض السلة',
+              onAction: _noop,
+            ),
+          ),
+          HikaButton.secondary(
+            label: 'Success',
+            onPressed: () => showHikaSnackbar(
+              context,
+              'تم حفظ العنوان',
+              tone: HikaSnackbarTone.success,
+            ),
+          ),
+          HikaButton.secondary(
+            label: 'Error',
+            onPressed: () => showHikaSnackbar(
+              context,
+              'تعذّرت إضافة الصنف بسبب ضعف الاتصال',
+              tone: HikaSnackbarTone.error,
+              actionLabel: 'إعادة المحاولة',
+              onAction: _noop,
+            ),
+          ),
+          HikaButton.secondary(
+            label: 'Plain',
+            onPressed: () => showHikaSnackbar(context, 'شكراً على تقييمك'),
+          ),
+          HikaButton.secondary(
+            label: 'Undo',
+            onPressed: () =>
+                showHikaUndoSnackbar(context, 'تم حذف الصنف من السلة', _noop),
           ),
         ],
       ),

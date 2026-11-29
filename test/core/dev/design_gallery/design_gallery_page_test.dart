@@ -25,6 +25,7 @@ void main() {
       'Tabs',
       'Badges',
       'Alerts',
+      'Snackbar',
     ];
 
     // Smallest and largest supported widths, at the largest supported font scale.

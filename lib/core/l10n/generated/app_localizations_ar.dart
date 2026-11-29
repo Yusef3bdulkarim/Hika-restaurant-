@@ -82,4 +82,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get ratingStar5 => '5 من 5، ممتاز';
+
+  @override
+  String get snackbarUndo => 'تراجع';
 }

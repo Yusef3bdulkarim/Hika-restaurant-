@@ -217,6 +217,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'5 من 5، ممتاز'**
   String get ratingStar5;
+
+  /// Action on a snackbar that undoes what was just done (e.g. removing an item).
+  ///
+  /// In ar, this message translates to:
+  /// **'تراجع'**
+  String get snackbarUndo;
 }
 
 class _AppLocalizationsDelegate

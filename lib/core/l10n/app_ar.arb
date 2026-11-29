@@ -129,5 +129,9 @@
   "ratingStar5": "5 من 5، ممتاز",
   "@ratingStar5": {
     "description": "Screen-reader label of star 5 in the order rating."
+  },
+  "snackbarUndo": "تراجع",
+  "@snackbarUndo": {
+    "description": "Action on a snackbar that undoes what was just done (e.g. removing an item)."
   }
 }
