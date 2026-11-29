@@ -4,14 +4,13 @@ _Last updated: 2026-11-29_
 
 ## Now
 - **Epic:** E1 — `design_system`
-- **Sub-feature:** 05 `selections`. Plan approved: `docs/plan/design_system/05-selections.md` (11 tasks), decision 1 = Material for Switch + Tabs, text token `bodySemibold` = yes, tab count badge → 06
-- **Branch:** `feat/ds-selections`, from `develop` after pulling PR #11 (user runs the git commands)
-- **Current task:** 05 done + review fixes (05-12). Next: manual gallery check by the user → PR to `develop`
-- E0 done (PR #1-#6) · E1: 01 tokens (PR #7), 02 assets (PR #8), 03 formatters (PR #10), 04 buttons_inputs (PR #11), all merged
+- **Sub-feature:** 06 `feedback_states`. Plan approved: `docs/plan/design_system/06-feedback_states.md` (11 tasks). Decisions: 1 = enum `ViewStatus` + nullable data (user), A1 rule note approved (applied in 06-11), 2 = tokens `bodySmall` + `labelStrong`, 3 = `HikaButton.dangerTonal`
+- **Branch:** `feat/ds-feedback-states`, from `develop` after pulling PR #12 (user said «كمّل» → Claude runs git)
+- **Current task:** 06-01 text tokens
+- E0 done (PR #1-#6) · E1: 01 tokens (PR #7), 02 assets (PR #8), 03 formatters (PR #10), 04 buttons_inputs (PR #11), 05 selections (PR #12), all merged
 
 ## Next
-- Manual check (360 / 430, font 130 %, TalkBack on chips, stepper, stars; switch off thumb 16) → PR
-- Then 06 `feedback_states` (adds tab count badge with `HikaBadge`) → 07 `navigation_media_stamp`
+- 06-01 text tokens → … → 06-11 `ViewStatus` + `HikaStatusView` → 07 `navigation_media_stamp`
 
 ## Notes for the next chat (E1 conventions so far)
 - Tokens: colors and text styles via `context.colors` / `context.textStyles` (ThemeExtension); spacing, radii, shadows and motion are `const` (`HikaSpacing`, `HikaRadii`, `HikaShadows`, `HikaMotion`)
@@ -100,6 +99,9 @@ _Last updated: 2026-11-29_
 - 2026-11-29 · design_system 05-10 StarRating — 5 × 48 radios, star 40 gap 4, `ratingStar1-5` ARB, only star `value` checked, gallery `Rating`
 - 2026-11-29 · design_system 05-11 HikaTabs — Material `TabBar`, `.menu` (scroll, under label, `primaryDeep`) / `.page` (equal, whole tab), 48 `PreferredSizeWidget`, no splash, gallery `Tabs`
 - 2026-11-29 · design_system 05-12 Review fixes — `@code-reviewer` PASS; chip unavailable not checked, disabled-on switch thumb, segmented n=3 / icon / throw, `maxStars`, test names; stepper stays 40 × 48 (user)
+- 2026-11-29 · design_system 05 PR #12 opened → `develop` (manual gallery check done)
+- 2026-11-29 · E1 05 merged (PR #12)
+- 2026-11-29 · design_system 06 plan approved (11 tasks; enum `ViewStatus` + A1 rule note, `bodySmall` + `labelStrong`, `dangerTonal`, Material overlays)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — الخطوة الجاية: manual check للـ gallery ثم PR لـ sub-feature `design_system 05` على branch `feat/ds-selections`.
+> كمّل من docs/progress.md — التاسك الجاية: 06-01 text tokens على `feat/ds-feedback-states`.
