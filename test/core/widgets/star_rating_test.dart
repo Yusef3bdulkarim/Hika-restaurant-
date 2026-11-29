@@ -70,7 +70,7 @@ void main() {
       await pump(tester, StarRating(value: 0, onChanged: noop));
 
       // Assert
-      for (var n = 1; n <= StarRating.max; n++) {
+      for (var n = 1; n <= StarRating.maxStars; n++) {
         expect(tester.getSize(star(n)), const Size.square(48));
       }
     });
@@ -101,7 +101,7 @@ void main() {
         '4 من 5، جيد',
         '5 من 5، ممتاز',
       ];
-      for (var n = 1; n <= StarRating.max; n++) {
+      for (var n = 1; n <= StarRating.maxStars; n++) {
         expect(
           tester.getSemantics(star(n)),
           isSemantics(
@@ -128,7 +128,7 @@ void main() {
       await tester.pump();
 
       // Assert
-      for (var n = 1; n <= StarRating.max; n++) {
+      for (var n = 1; n <= StarRating.maxStars; n++) {
         expect(tester.widget<HikaPressable>(star(n)).onTap, isNull);
       }
       expect(stars(tester).where((s) => s.filled).length, 2);

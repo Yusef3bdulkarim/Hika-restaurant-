@@ -6,11 +6,11 @@ _Last updated: 2026-11-29_
 - **Epic:** E1 — `design_system`
 - **Sub-feature:** 05 `selections`. Plan approved: `docs/plan/design_system/05-selections.md` (11 tasks), decision 1 = Material for Switch + Tabs, text token `bodySemibold` = yes, tab count badge → 06
 - **Branch:** `feat/ds-selections`, from `develop` after pulling PR #11 (user runs the git commands)
-- **Current task:** 05-11 done (all 11 tasks). Next: `@code-reviewer` (sonnet) on `git diff develop...feat/ds-selections` → fixes → manual gallery check → PR to `develop`
+- **Current task:** 05 done + review fixes (05-12). Next: manual gallery check by the user → PR to `develop`
 - E0 done (PR #1-#6) · E1: 01 tokens (PR #7), 02 assets (PR #8), 03 formatters (PR #10), 04 buttons_inputs (PR #11), all merged
 
 ## Next
-- `@code-reviewer` + manual check (360 / 430, font 130 %, TalkBack on chips, stepper, stars; switch off thumb 16) → PR
+- Manual check (360 / 430, font 130 %, TalkBack on chips, stepper, stars; switch off thumb 16) → PR
 - Then 06 `feedback_states` (adds tab count badge with `HikaBadge`) → 07 `navigation_media_stamp`
 
 ## Notes for the next chat (E1 conventions so far)
@@ -99,6 +99,7 @@ _Last updated: 2026-11-29_
 - 2026-11-29 · design_system 05-09 HikaSwitch + HikaSwitchRow — Material `Switch` colors by state, `.positive` for balance, whole-row toggle (`MergeSemantics`), gallery `Segmented and switch`
 - 2026-11-29 · design_system 05-10 StarRating — 5 × 48 radios, star 40 gap 4, `ratingStar1-5` ARB, only star `value` checked, gallery `Rating`
 - 2026-11-29 · design_system 05-11 HikaTabs — Material `TabBar`, `.menu` (scroll, under label, `primaryDeep`) / `.page` (equal, whole tab), 48 `PreferredSizeWidget`, no splash, gallery `Tabs`
+- 2026-11-29 · design_system 05-12 Review fixes — `@code-reviewer` PASS; chip unavailable not checked, disabled-on switch thumb, segmented n=3 / icon / throw, `maxStars`, test names; stepper stays 40 × 48 (user)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — الخطوة الجاية: `@code-reviewer` على sub-feature `design_system 05` على branch `feat/ds-selections`.
+> كمّل من docs/progress.md — الخطوة الجاية: manual check للـ gallery ثم PR لـ sub-feature `design_system 05` على branch `feat/ds-selections`.

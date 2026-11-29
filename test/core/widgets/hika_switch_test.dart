@@ -76,6 +76,23 @@ void main() {
         expect(s.thumbColor!.resolve(disabledOff), colors.borderStrong);
       },
     );
+
+    testWidgets(
+      'should use textDisabled thumb on muted track when disabled and on',
+      (tester) async {
+        // Arrange
+        const disabledOn = {WidgetState.disabled, WidgetState.selected};
+
+        // Act
+        await pump(tester, const HikaSwitch(value: true, onChanged: null));
+
+        // Assert
+        final s = material(tester);
+        expect(s.thumbColor!.resolve(disabledOn), colors.textDisabled);
+        expect(s.trackColor!.resolve(disabledOn), colors.surfaceMuted);
+        expect(s.trackOutlineColor!.resolve(disabledOn), colors.border);
+      },
+    );
   });
 
   group('HikaSwitchRow', () {
@@ -113,7 +130,9 @@ void main() {
       expect(values, [false]);
     });
 
-    testWidgets('should not toggle when onChanged is null', (tester) async {
+    testWidgets('should disable switch and title when onChanged is null', (
+      tester,
+    ) async {
       // Arrange
       await pump(
         tester,

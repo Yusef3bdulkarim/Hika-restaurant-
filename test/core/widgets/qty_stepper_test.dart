@@ -146,7 +146,7 @@ void main() {
     });
 
     testWidgets(
-      'should give each button a 48 touch area while the pill is 40',
+      'should give each button a 40 x 48 touch area while the pill is 40',
       (tester) async {
         // Arrange + Act
         await pump(

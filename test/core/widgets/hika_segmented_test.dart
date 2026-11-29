@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hika_app/core/theme/hika_colors.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
+import 'package:hika_app/core/widgets/hika_icon.dart';
 import 'package:hika_app/core/widgets/hika_segmented.dart';
 
 void main() {
@@ -17,6 +19,7 @@ void main() {
   Future<void> pump(
     WidgetTester tester, {
     required String selected,
+    List<HikaSegment<String>> items = segments,
     ValueChanged<String>? onChanged,
     bool disableAnimations = false,
   }) => tester.pumpWidget(
@@ -30,7 +33,7 @@ void main() {
             child: SizedBox(
               width: 320,
               child: HikaSegmented<String>(
-                segments: segments,
+                segments: items,
                 selected: selected,
                 onChanged: onChanged ?? noop,
               ),
@@ -171,6 +174,64 @@ void main() {
         ),
       );
       semantics.dispose();
+    });
+
+    testWidgets('should put thumb under each of 3 segments', (tester) async {
+      // Arrange
+      const three = [
+        HikaSegment(value: 'a', label: 'اليوم'),
+        HikaSegment(value: 'b', label: 'الأسبوع'),
+        HikaSegment(value: 'c', label: 'الشهر'),
+      ];
+
+      for (final segment in three) {
+        // Act
+        await pump(
+          tester,
+          items: three,
+          selected: segment.value,
+          disableAnimations: true,
+        );
+
+        // Assert
+        expect(
+          thumbX(tester),
+          moreOrLessEquals(labelX(tester, segment.label)),
+          reason: segment.label,
+        );
+      }
+    });
+
+    testWidgets('should tint the icon like the label when icon is given', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(
+        tester,
+        items: const [
+          HikaSegment(value: 'd', label: delivery, icon: HikaIcons.delivery),
+          HikaSegment(value: 'p', label: pickup, icon: HikaIcons.branch),
+        ],
+        selected: 'd',
+      );
+
+      // Assert
+      HikaIcon icon(HikaIcons value) => tester.widget<HikaIcon>(
+        find.byWidgetPredicate((w) => w is HikaIcon && w.icon == value),
+      );
+      expect(icon(HikaIcons.delivery).size, 20);
+      expect(icon(HikaIcons.delivery).color, HikaColors.light.textPrimary);
+      expect(icon(HikaIcons.branch).color, HikaColors.light.textSecondary);
+    });
+
+    testWidgets('should throw when selected is not a segment value', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(tester, selected: 'x');
+
+      // Assert
+      expect(tester.takeException(), isArgumentError);
     });
   });
 }

@@ -201,5 +201,38 @@ void main() {
       );
       semantics.dispose();
     });
+
+    testWidgets('should not read as checked when selected but unavailable', (
+      tester,
+    ) async {
+      // Arrange
+      final semantics = tester.ensureSemantics();
+
+      // Act: a picked slot that became full.
+      await pump(
+        tester,
+        const HikaChoiceChip(
+          label: label,
+          caption: 'مكتمل',
+          selected: true,
+          onTap: null,
+        ),
+      );
+
+      // Assert
+      expect(
+        tester.getSemantics(find.byType(HikaChoiceChip)),
+        isSemantics(
+          label: '$label\nمكتمل',
+          isButton: true,
+          hasCheckedState: true,
+          isChecked: false,
+          isInMutuallyExclusiveGroup: true,
+          hasEnabledState: true,
+          isEnabled: false,
+        ),
+      );
+      semantics.dispose();
+    });
   });
 }

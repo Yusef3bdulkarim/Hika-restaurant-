@@ -43,7 +43,14 @@ class HikaSegmented<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final index = segments.indexWhere((s) => s.value == selected);
-    assert(index != -1, 'selected must be one of the segment values');
+    // Fail loudly in release too: a missing value would hide the thumb.
+    if (index == -1) {
+      throw ArgumentError.value(
+        selected,
+        'selected',
+        'must be one of the segment values',
+      );
+    }
     final n = segments.length;
 
     return Container(

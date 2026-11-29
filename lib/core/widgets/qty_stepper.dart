@@ -35,6 +35,8 @@ class QtyStepper extends StatelessWidget {
   }) : _size = _StepperSize.large,
        assert(quantity >= 1, 'A stepper starts at 1');
 
+  /// 1 or more (asserted). When the last one is removed, the caller drops
+  /// the stepper instead of passing 0.
   final int quantity;
   final VoidCallback? onIncrement;
 

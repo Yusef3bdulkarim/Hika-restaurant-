@@ -11,16 +11,17 @@ import 'hika_pressable.dart';
 /// Stars 1..[value] are filled in `star`, the rest are a `borderStrong`
 /// outline. Star 1 sits on the start (fills from the right in RTL).
 /// Each star is a radio «n من 5، …»; only star [value] reads as checked.
-/// The caller owns [value] (0 = not rated yet). A null [onChanged] makes it
+/// The caller owns [value] (0 = not rated yet). Tapping star n always reports
+/// n, so a rating can change but not be cleared. A null [onChanged] makes it
 /// read-only.
 class StarRating extends StatelessWidget {
   const StarRating({required this.value, required this.onChanged, super.key})
-    : assert(value >= 0 && value <= max, 'value is 0 to 5');
+    : assert(value >= 0 && value <= maxStars, 'value is 0 to 5');
 
   final int value;
   final ValueChanged<int>? onChanged;
 
-  static const max = 5;
+  static const maxStars = 5;
   static const _starSize = 40.0;
   static const _gap = HikaSpacing.xs;
 
@@ -42,7 +43,7 @@ class StarRating extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       spacing: _gap,
       children: [
-        for (var n = 1; n <= max; n++)
+        for (var n = 1; n <= maxStars; n++)
           HikaPressable(
             onTap: onChanged == null ? null : () => onChanged(n),
             semanticLabel: labels[n - 1],

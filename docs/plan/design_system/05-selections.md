@@ -224,6 +224,7 @@ _(filled in per task)_
 - **09:** added disabled colors, toggle-once-on-switch, subtitle `textSecondary` (positive off, not positive on) and 56 high tests. Row uses `GestureDetector` + `MergeSemantics` (not `HikaPressable`: no «button»). Tests need a `Scaffold` (Material ancestor).
 - **10:** labels from `HO-C` (newer than `M1`). Only star `value` is checked (radio). Added `should fill no star when value is 0`. Read-only = 5 disabled radios (E8 may want one label).
 - **11:** `controller` optional (null = `DefaultTabController`). Test names: `textPrimary label when page tab is active`; added indicator test. No background painted (E4 header owns it).
+- **12 (review fixes):** `@code-reviewer` PASS, 5 should-fix + 5 nits applied (chip checked when unavailable, disabled + on switch thumb `textDisabled`, segmented 3-segment + icon tests and `throw` on unknown `selected`, radio card `Column` min, `StarRating.maxStars`, test names). User kept stepper buttons 40 × 48 (design).
 
 ## After all tasks
 - `@code-reviewer` (`sonnet`) on `git diff develop...feat/ds-selections` → PR to `develop`.

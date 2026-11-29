@@ -66,7 +66,8 @@ class HikaChoiceChip extends StatelessWidget {
 
     return HikaPressable(
       onTap: onTap,
-      checked: selected,
+      // Unavailable draws as not selected, so screen readers hear the same.
+      checked: selected && available,
       inMutuallyExclusiveGroup: true,
       builder: (context, _) => available
           ? content

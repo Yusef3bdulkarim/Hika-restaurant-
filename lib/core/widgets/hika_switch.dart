@@ -36,12 +36,17 @@ class HikaSwitch extends StatelessWidget {
       value: value,
       onChanged: onChanged,
       thumbColor: WidgetStateProperty.resolveWith((states) {
-        if (states.contains(WidgetState.selected)) return c.onPrimary;
-        if (states.contains(WidgetState.disabled)) return c.borderStrong;
+        final disabled = states.contains(WidgetState.disabled);
+        if (states.contains(WidgetState.selected)) {
+          // Disabled + on is not in the design: a grey thumb on the muted
+          // track (a white one would vanish), still at the "on" end.
+          return disabled ? c.textDisabled : c.onPrimary;
+        }
+        if (disabled) return c.borderStrong;
         return c.textSecondary;
       }),
       trackColor: WidgetStateProperty.resolveWith((states) {
-        // Disabled + on is not in the design: muted like disabled off.
+        // Disabled + on uses the muted track too (see the thumb above).
         if (states.contains(WidgetState.disabled)) return c.surfaceMuted;
         if (states.contains(WidgetState.selected)) return onColor;
         return c.surfaceMuted;
