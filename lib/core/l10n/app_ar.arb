@@ -198,6 +198,14 @@
       }
     }
   },
+  "stampOrderNumber": "رقم الطلب",
+  "@stampOrderNumber": {
+    "description": "Small label under the order number inside the Hika stamp (order confirmed screen)."
+  },
+  "stampAddedToBalance": "أضيف إلى رصيدك",
+  "@stampAddedToBalance": {
+    "description": "Small label under the cashback amount inside the green Hika stamp (order delivered)."
+  },
   "retry": "إعادة المحاولة",
   "@retry": {
     "description": "Button that tries a failed load again."

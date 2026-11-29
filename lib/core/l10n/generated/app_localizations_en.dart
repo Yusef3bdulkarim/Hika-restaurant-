@@ -136,6 +136,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get stampOrderNumber => 'رقم الطلب';
+
+  @override
+  String get stampAddedToBalance => 'أضيف إلى رصيدك';
+
+  @override
   String get retry => 'إعادة المحاولة';
 
   @override

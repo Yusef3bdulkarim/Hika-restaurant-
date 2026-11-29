@@ -302,6 +302,18 @@ abstract class AppLocalizations {
   /// **'تعذر تحميل صورة {name} اضغط لإعادة التحميل'**
   String imageFailedLabel(String name);
 
+  /// Small label under the order number inside the Hika stamp (order confirmed screen).
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الطلب'**
+  String get stampOrderNumber;
+
+  /// Small label under the cashback amount inside the green Hika stamp (order delivered).
+  ///
+  /// In ar, this message translates to:
+  /// **'أضيف إلى رصيدك'**
+  String get stampAddedToBalance;
+
   /// Button that tries a failed load again.
   ///
   /// In ar, this message translates to:

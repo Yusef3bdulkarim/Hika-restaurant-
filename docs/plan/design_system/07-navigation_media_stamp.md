@@ -144,7 +144,7 @@ Nav labels, category names (13/500), nav active and image retry (13/600) have no
 - **Do NOT touch:** `HikaLogo`.
 - **Tests:** `should be 168 and turned −8 degrees` · `should draw primary rings with the word, number and label when order` · `should show the number left to right` · `should draw positive rings with check and money in positiveDeep when delivered` · `should read one label with the number` · `should read one label with the amount`
 - **Done when:** analyze clean, tests pass.
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 10 — `HikaStamp` motion + haptic
 - **Layer:** presentation (core)

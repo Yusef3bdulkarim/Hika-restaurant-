@@ -4,6 +4,7 @@ import '../../theme/hika_radii.dart';
 import '../../theme/hika_spacing.dart';
 import '../../widgets/category_circle.dart';
 import '../../widgets/hika_network_image.dart';
+import '../../widgets/hika_stamp.dart';
 import 'gallery_section.dart';
 
 /// Network images in the 3 shapes the app uses (`M1-Images`): card 1:1,
@@ -128,6 +129,26 @@ class _StateRow extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The two stamp faces (`M1-Stamp`), still.
+class StampSection extends StatelessWidget {
+  const StampSection({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const GallerySection(
+      title: 'Stamp',
+      child: Wrap(
+        spacing: HikaSpacing.lg,
+        runSpacing: HikaSpacing.lg,
+        children: [
+          HikaStamp.order(number: 1042),
+          HikaStamp.delivered(amount: 17),
+        ],
+      ),
     );
   }
 }

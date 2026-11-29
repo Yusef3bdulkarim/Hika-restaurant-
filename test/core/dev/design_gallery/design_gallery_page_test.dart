@@ -32,6 +32,7 @@ void main() {
       'Status view',
       'Navigation',
       'Images',
+      'Stamp',
     ];
 
     // Smallest and largest supported widths, at the largest supported font scale.

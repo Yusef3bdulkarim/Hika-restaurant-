@@ -48,6 +48,7 @@ class DesignGalleryPage extends StatelessWidget {
           StatusViewSection(),
           NavigationSection(),
           ImagesSection(),
+          StampSection(),
         ],
       ),
     );
