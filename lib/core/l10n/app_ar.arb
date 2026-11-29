@@ -180,6 +180,24 @@
   "@loadingLabel": {
     "description": "Screen reader label of a skeleton block shown while content loads."
   },
+  "imageFailed": "تعذر تحميل الصورة",
+  "@imageFailed": {
+    "description": "Text on a menu photo tile when the photo failed to load."
+  },
+  "imageRetry": "إعادة التحميل",
+  "@imageRetry": {
+    "description": "Action text on a failed menu photo tile: tap to load the photo again."
+  },
+  "imageFailedLabel": "تعذر تحميل صورة {name} اضغط لإعادة التحميل",
+  "@imageFailedLabel": {
+    "description": "Screen reader label of a failed menu photo tile (a button that reloads the photo).",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "بيتزا تونة"
+      }
+    }
+  },
   "retry": "إعادة المحاولة",
   "@retry": {
     "description": "Button that tries a failed load again."

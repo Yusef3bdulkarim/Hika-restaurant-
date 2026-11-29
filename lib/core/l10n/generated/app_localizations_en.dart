@@ -125,6 +125,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loadingLabel => 'جار التحميل';
 
   @override
+  String get imageFailed => 'تعذر تحميل الصورة';
+
+  @override
+  String get imageRetry => 'إعادة التحميل';
+
+  @override
+  String imageFailedLabel(String name) {
+    return 'تعذر تحميل صورة $name اضغط لإعادة التحميل';
+  }
+
+  @override
   String get retry => 'إعادة المحاولة';
 
   @override

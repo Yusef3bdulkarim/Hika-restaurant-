@@ -284,6 +284,24 @@ abstract class AppLocalizations {
   /// **'جار التحميل'**
   String get loadingLabel;
 
+  /// Text on a menu photo tile when the photo failed to load.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل الصورة'**
+  String get imageFailed;
+
+  /// Action text on a failed menu photo tile: tap to load the photo again.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة التحميل'**
+  String get imageRetry;
+
+  /// Screen reader label of a failed menu photo tile (a button that reloads the photo).
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل صورة {name} اضغط لإعادة التحميل'**
+  String imageFailedLabel(String name);
+
   /// Button that tries a failed load again.
   ///
   /// In ar, this message translates to:

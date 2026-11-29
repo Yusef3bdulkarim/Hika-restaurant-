@@ -10,12 +10,22 @@ import 'package:flutter_test/flutter_test.dart';
 /// `HikaNetworkImage` tests.
 class FakeCacheManager extends Fake implements BaseCacheManager {
   /// Never answers: the image stays loading.
-  FakeCacheManager.loading() : _bytes = null;
+  FakeCacheManager.loading() : _bytes = null, _fails = false;
 
   /// Answers every url at once with [bytes] (see [pngBytes]).
-  FakeCacheManager.loaded(Uint8List bytes) : _bytes = bytes;
+  FakeCacheManager.loaded(Uint8List bytes) : _bytes = bytes, _fails = false;
+
+  /// Answers every url at once with an error: the image fails.
+  FakeCacheManager.failing() : _bytes = null, _fails = true;
 
   final Uint8List? _bytes;
+  final bool _fails;
+
+  /// How many times a file was asked for.
+  int requests = 0;
+
+  /// The keys dropped from the cache, in order.
+  final removedKeys = <String>[];
 
   @override
   Stream<FileResponse> getFileStream(
@@ -24,11 +34,18 @@ class FakeCacheManager extends Fake implements BaseCacheManager {
     Map<String, String>? headers,
     bool withProgress = false,
   }) {
+    requests++;
+    if (_fails) {
+      return Stream.error(const HttpExceptionWithStatus(404, 'Not found'));
+    }
     final bytes = _bytes;
     if (bytes == null) return StreamController<FileResponse>().stream;
     final file = MemoryFileSystem().file('image.png')..writeAsBytesSync(bytes);
     return Stream.value(FileInfo(file, FileSource.Cache, DateTime(2100), url));
   }
+
+  @override
+  Future<void> removeFile(String key) async => removedKeys.add(key);
 }
 
 /// A 4 × 4 PNG. Real image work: call it inside `tester.runAsync`.

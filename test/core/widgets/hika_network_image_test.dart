@@ -5,7 +5,9 @@ import 'package:hika_app/core/l10n/generated/app_localizations.dart';
 import 'package:hika_app/core/theme/hika_colors.dart';
 import 'package:hika_app/core/theme/hika_motion.dart';
 import 'package:hika_app/core/theme/hika_radii.dart';
+import 'package:hika_app/core/theme/hika_text_styles.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
+import 'package:hika_app/core/widgets/hika_icon.dart';
 import 'package:hika_app/core/widgets/hika_network_image.dart';
 import 'package:hika_app/core/widgets/skeleton.dart';
 
@@ -13,6 +15,7 @@ import '../../helpers/fake_cache_manager.dart';
 
 void main() {
   const colors = HikaColors.light;
+  const styles = HikaTextStyles.standard;
   const url = 'https://example.com/pizza.png';
   const name = 'بيتزا تونة';
   const size = 156.0;
@@ -24,11 +27,12 @@ void main() {
       ..clearLiveImages();
   });
 
-  /// Pumps [image] in a [size] box.
+  /// Pumps [image] in a [dimension] square (card size by default).
   Future<void> pump(
     WidgetTester tester,
     HikaNetworkImage image, {
     bool disableAnimations = false,
+    double dimension = size,
   }) => tester.pumpWidget(
     MaterialApp(
       theme: HikaTheme.light(),
@@ -38,7 +42,7 @@ void main() {
       home: MediaQuery(
         data: MediaQueryData(disableAnimations: disableAnimations),
         child: Center(
-          child: SizedBox.square(dimension: size, child: image),
+          child: SizedBox.square(dimension: dimension, child: image),
         ),
       ),
     ),
@@ -70,6 +74,37 @@ void main() {
               )
               .decoration
           as ShapeDecoration;
+
+  /// Pumps a photo whose load fails, until the failed tile shows.
+  Future<void> pumpFailed(
+    WidgetTester tester,
+    FakeCacheManager cache, {
+    double dimension = size,
+  }) async {
+    await pump(
+      tester,
+      HikaNetworkImage(url: url, name: name, cacheManager: cache),
+      dimension: dimension,
+    );
+    await tester.pump();
+  }
+
+  /// The shape painted behind [inside].
+  ShapeDecoration background(WidgetTester tester, Finder inside) =>
+      tester
+              .widget<DecoratedBox>(
+                find
+                    .ancestor(of: inside, matching: find.byType(DecoratedBox))
+                    .first,
+              )
+              .decoration
+          as ShapeDecoration;
+
+  HikaIcon icon(WidgetTester tester) =>
+      tester.widget<HikaIcon>(find.byType(HikaIcon));
+
+  TextStyle textStyle(WidgetTester tester, String text) =>
+      tester.widget<Text>(find.text(text)).style!;
 
   group('HikaNetworkImage', () {
     testWidgets('should show a skeleton in the same shape while loading', (
@@ -249,6 +284,129 @@ void main() {
       expect(
         tester.getSemantics(photo()),
         isSemantics(label: name, isImage: true),
+      );
+      semantics.dispose();
+    });
+
+    testWidgets(
+      'should show surfaceMuted with oven icon and name when url is null',
+      (tester) async {
+        // Arrange + Act
+        await pump(tester, const HikaNetworkImage(url: null, name: name));
+
+        // Assert
+        expect(background(tester, find.text(name)).color, colors.surfaceMuted);
+        expect(icon(tester).icon, HikaIcons.oven);
+        expect(icon(tester).size, 22);
+        expect(textStyle(tester, name).fontSize, styles.caption.fontSize);
+      },
+    );
+
+    testWidgets('should show the small placeholder when width is under 120', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(
+        tester,
+        const HikaNetworkImage(url: null, name: name),
+        dimension: 96,
+      );
+
+      // Assert
+      expect(icon(tester).icon, HikaIcons.oven);
+      expect(icon(tester).size, 18);
+      expect(textStyle(tester, name).fontSize, styles.micro.fontSize);
+    });
+
+    testWidgets(
+      'should show the name only when shape is circle and url is null',
+      (tester) async {
+        // Arrange + Act
+        await pump(
+          tester,
+          const HikaNetworkImage(
+            url: null,
+            name: name,
+            shape: HikaImageCircle(),
+          ),
+          dimension: 64,
+        );
+
+        // Assert
+        final box = background(tester, find.text(name));
+        expect(box.color, colors.surfaceMuted);
+        expect(box.shape, const CircleBorder());
+        expect(find.byType(HikaIcon), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'should show the failed tile with text and retry when the load fails '
+      'and width is 120 or more',
+      (tester) async {
+        // Arrange + Act
+        await pumpFailed(tester, FakeCacheManager.failing());
+
+        // Assert
+        final box = background(tester, find.byType(HikaIcon));
+        expect(box.color, colors.surface);
+        expect(
+          box.shape,
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(HikaRadii.md),
+            side: BorderSide(color: colors.border),
+          ),
+        );
+        expect(icon(tester).icon, HikaIcons.imageOff);
+        expect(icon(tester).size, 24);
+        expect(find.text('تعذر تحميل الصورة'), findsOneWidget);
+        expect(find.text('إعادة التحميل'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'should show the icon only when the load fails and width is under 120',
+      (tester) async {
+        // Arrange + Act
+        await pumpFailed(tester, FakeCacheManager.failing(), dimension: 96);
+
+        // Assert
+        expect(icon(tester).icon, HikaIcons.imageOff);
+        expect(icon(tester).size, 22);
+        expect(find.byType(Text), findsNothing);
+      },
+    );
+
+    testWidgets('should reload when the failed tile is tapped', (tester) async {
+      // Arrange
+      final cache = FakeCacheManager.failing();
+      await pumpFailed(tester, cache);
+
+      // Act
+      await tester.tap(find.byType(HikaNetworkImage));
+      await tester.pump();
+
+      // Assert
+      expect(cache.removedKeys, [url]);
+      expect(cache.requests, 2);
+    });
+
+    testWidgets('should read the failed label as a button', (tester) async {
+      // Arrange
+      final semantics = tester.ensureSemantics();
+
+      // Act
+      await pumpFailed(tester, FakeCacheManager.failing());
+
+      // Assert
+      const label = 'تعذر تحميل صورة $name اضغط لإعادة التحميل';
+      expect(
+        tester.getSemantics(find.bySemanticsLabel(label)),
+        isSemantics(
+          label: label,
+          isButton: true,
+          hasTapAction: true,
+        ),
       );
       semantics.dispose();
     });

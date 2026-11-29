@@ -2,9 +2,13 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 
+import '../l10n/generated/app_localizations.dart';
 import '../theme/hika_motion.dart';
 import '../theme/hika_radii.dart';
+import '../theme/hika_spacing.dart';
 import '../theme/theme_context.dart';
+import 'hika_icon.dart';
+import 'hika_pressable.dart';
 import 'skeleton.dart';
 
 /// The outline of a [HikaNetworkImage].
@@ -31,7 +35,12 @@ final class HikaImageCircle extends HikaImageShape {
 /// `border`, [inset] from its edge, `contain`, clipped to [shape].
 /// While loading: a shining skeleton in the same shape, then the photo fades
 /// in over `base` (at once with reduced motion). Screen readers hear [name].
-class HikaNetworkImage extends StatelessWidget {
+///
+/// No photo ([url] null): a `surfaceMuted` shape with the oven icon and
+/// [name] (name only in a circle). Failed: the white box with the image-off
+/// icon, plus text and retry when big; tapping it loads the photo again.
+/// Big = the box's short side is 120 or more (card 156), else small (96).
+class HikaNetworkImage extends StatefulWidget {
   const HikaNetworkImage({
     required this.url,
     required this.name,
@@ -55,51 +64,68 @@ class HikaNetworkImage extends StatelessWidget {
   final BaseCacheManager? cacheManager;
 
   @override
+  State<HikaNetworkImage> createState() => _HikaNetworkImageState();
+}
+
+class _HikaNetworkImageState extends State<HikaNetworkImage> {
+  static const _bigMinSide = 120.0;
+
+  /// Bumped on retry: a new key gives the photo a fresh load.
+  int _attempt = 0;
+
+  Future<void> _retry(String url) async {
+    // Also drops a broken file from the disk cache, not only the failed load.
+    await CachedNetworkImage.evictFromCache(
+      url,
+      cacheManager: widget.cacheManager,
+    );
+    if (mounted) setState(() => _attempt++);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final c = context.colors;
-    final url = this.url;
+    final url = widget.url;
     final fade = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : HikaMotion.base;
 
     return SizedBox.expand(
       child: url == null
-          // No photo: the muted shape (icon and name come with the empty
-          // state, task 07-07).
-          ? DecoratedBox(
-              decoration: ShapeDecoration(
-                color: c.surfaceMuted,
-                shape: _outline(),
-              ),
-            )
+          ? _noPhoto(context)
           : CachedNetworkImage(
+              key: ValueKey(_attempt),
               imageUrl: url,
-              cacheManager: cacheManager,
+              cacheManager: widget.cacheManager,
               fadeInDuration: fade,
               fadeOutDuration: fade,
               placeholder: (context, _) => _skeleton(),
               imageBuilder: (context, image) => _framed(
                 context,
-                Image(image: image, fit: BoxFit.contain, semanticLabel: name),
+                Image(
+                  image: image,
+                  fit: BoxFit.contain,
+                  semanticLabel: widget.name,
+                ),
               ),
-              // A failed photo keeps the frame (icon, text and retry come
-              // with the failed state, task 07-07).
-              errorWidget: (context, _, _) => _framed(context, null),
+              errorWidget: (context, _, _) => _failed(context, url),
             ),
     );
   }
 
-  ShapeBorder _outline({BorderSide side = BorderSide.none}) => switch (shape) {
-    HikaImageRounded(:final radius) => RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(radius),
-      side: side,
-    ),
-    HikaImageCircle() => CircleBorder(side: side),
-  };
+  ShapeBorder _outline({BorderSide side = BorderSide.none}) =>
+      switch (widget.shape) {
+        HikaImageRounded(:final radius) => RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(radius),
+          side: side,
+        ),
+        HikaImageCircle() => CircleBorder(side: side),
+      };
+
+  bool _isBig(BoxConstraints box) => box.biggest.shortestSide >= _bigMinSide;
 
   Widget _skeleton() => HikaShimmer(
     child: LayoutBuilder(
-      builder: (context, box) => switch (shape) {
+      builder: (context, box) => switch (widget.shape) {
         HikaImageRounded(:final radius) => SkeletonBox(
           width: box.maxWidth,
           height: box.maxHeight,
@@ -113,20 +139,105 @@ class HikaNetworkImage extends StatelessWidget {
   );
 
   /// The white box with its border, and [photo] clipped to the shape inside.
-  Widget _framed(BuildContext context, Widget? photo) {
+  Widget _framed(BuildContext context, Widget photo) {
     final c = context.colors;
     final outline = _outline(side: BorderSide(color: c.border));
     return DecoratedBox(
       decoration: ShapeDecoration(color: c.surface, shape: outline),
-      child: photo == null
-          ? null
-          : ClipPath(
-              clipper: ShapeBorderClipper(shape: _outline()),
-              child: Padding(
-                padding: EdgeInsets.all(inset),
-                child: SizedBox.expand(child: photo),
-              ),
-            ),
+      child: ClipPath(
+        clipper: ShapeBorderClipper(shape: _outline()),
+        child: Padding(
+          padding: EdgeInsets.all(widget.inset),
+          child: SizedBox.expand(child: photo),
+        ),
+      ),
     );
   }
+
+  /// The item has no photo: muted shape, oven icon and the name.
+  Widget _noPhoto(BuildContext context) {
+    final c = context.colors;
+    final t = context.textStyles;
+    Widget name(TextStyle style) =>
+        _line(widget.name, style.copyWith(color: c.textSecondary));
+    Widget oven(double size) =>
+        HikaIcon(HikaIcons.oven, size: size, color: c.textSecondary);
+
+    return DecoratedBox(
+      decoration: ShapeDecoration(color: c.surfaceMuted, shape: _outline()),
+      child: LayoutBuilder(
+        builder: (context, box) => switch (widget.shape) {
+          HikaImageCircle() => _centered(gap: 0, [name(t.micro)]),
+          HikaImageRounded() when _isBig(box) => _centered(
+            gap: HikaSpacing.inline,
+            [oven(22), name(t.caption)],
+          ),
+          HikaImageRounded() => _centered(gap: HikaSpacing.xs, [
+            oven(18),
+            name(t.micro),
+          ]),
+        },
+      ),
+    );
+  }
+
+  /// The photo failed: white box, image-off icon, tap to load it again.
+  Widget _failed(BuildContext context, String url) {
+    final c = context.colors;
+    final t = context.textStyles;
+    final l10n = AppLocalizations.of(context);
+    Widget icon(double size) =>
+        HikaIcon(HikaIcons.imageOff, size: size, color: c.textSecondary);
+
+    return HikaPressable(
+      onTap: () => _retry(url),
+      semanticLabel: l10n.imageFailedLabel(widget.name),
+      builder: (context, _) => DecoratedBox(
+        decoration: ShapeDecoration(
+          color: c.surface,
+          shape: _outline(side: BorderSide(color: c.border)),
+        ),
+        child: LayoutBuilder(
+          builder: (context, box) => switch (widget.shape) {
+            _ when _isBig(box) => _centered(gap: HikaSpacing.inline, [
+              icon(24),
+              _line(
+                l10n.imageFailed,
+                t.caption.copyWith(color: c.textSecondary),
+              ),
+              _line(
+                l10n.imageRetry,
+                t.captionSemibold.copyWith(color: c.primaryDeep),
+              ),
+            ]),
+            HikaImageCircle() => Center(child: icon(20)),
+            HikaImageRounded() => Center(child: icon(22)),
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _centered(List<Widget> children, {required double gap}) => Padding(
+    padding: const EdgeInsets.all(HikaSpacing.sm),
+    child: Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: gap,
+        children: children,
+      ),
+    ),
+  );
+
+  /// Centered text, 2 lines at most; [Flexible] so a tight box ends it with
+  /// an ellipsis instead of overflowing.
+  Widget _line(String text, TextStyle style) => Flexible(
+    child: Text(
+      text,
+      textAlign: TextAlign.center,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: style,
+    ),
+  );
 }

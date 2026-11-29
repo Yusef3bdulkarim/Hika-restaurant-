@@ -126,7 +126,7 @@ Nav labels, category names (13/500), nav active and image retry (13/600) have no
 - **Do NOT touch:** loaded / loading behavior from 06.
 - **Tests:** `should show surfaceMuted with oven icon and name when url is null` · `should show the small placeholder when width is under 120` · `should show the name only when shape is circle and url is null` · `should show the failed tile with text and retry when the load fails and width is 120 or more` · `should show the icon only when the load fails and width is under 120` · `should reload when the failed tile is tapped` · `should read the failed label as a button`
 - **Done when:** analyze clean, tests pass.
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 08 — `CategoryCircle`
 - **Layer:** presentation (core)
