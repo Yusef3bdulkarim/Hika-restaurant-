@@ -32,12 +32,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String buttonLoading(String label) {
-    return '$label، جارٍ التحميل';
+    return '$label جار التحميل';
   }
 
   @override
   String buttonWithPrice(String label, String price) {
-    return '$label · $price';
+    return '$label $price';
   }
 
   @override
@@ -69,19 +69,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get ratingStar1 => '1 من 5، سيئ جداً';
+  String get ratingStar1 => '1 من 5 سيئ جدا';
 
   @override
-  String get ratingStar2 => '2 من 5، سيئ';
+  String get ratingStar2 => '2 من 5 سيئ';
 
   @override
-  String get ratingStar3 => '3 من 5، مقبول';
+  String get ratingStar3 => '3 من 5 مقبول';
 
   @override
-  String get ratingStar4 => '4 من 5، جيد';
+  String get ratingStar4 => '4 من 5 جيد';
 
   @override
-  String get ratingStar5 => '5 من 5، ممتاز';
+  String get ratingStar5 => '5 من 5 ممتاز';
 
   @override
   String get snackbarUndo => 'تراجع';

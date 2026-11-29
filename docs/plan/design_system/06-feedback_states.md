@@ -143,7 +143,7 @@ Every component task adds its gallery section to `lib/core/dev/design_gallery/fe
 - **Do NOT touch:** formatters (`ج.م`, `25,000`, `9:30`), `docs/brief/`, comments that quote the design.
 - **Tests:** new `test/core/l10n/app_ar_text_test.dart` → `should have no tashkeel or punctuation when reading every ARB value` (allows `ج.م` and `{placeholders}`).
 - **Done when:** analyze clean, all tests pass, the new test fails on a value with tashkeel (mutation).
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 06 — `showHikaDialog`
 - **Layer:** presentation (core)
@@ -243,6 +243,7 @@ _(filled in per task)_
 - **03:** `HikaLinkButton` got a `padding` param (default 12; alert passes 0 to line up with the text). Icon gap 12 (`md`) instead of `HO-C`'s 10. `assert` on `actionLabel` + `onAction` (+ test). Added link tap + 48 tests, `should show no action when actionLabel is null`. Live region checked with `isSemantics` (`containsSemantics` deprecated).
 - **04:** no `persist: false` (default is `action != null`; our action is in `content`, so it is already false; mutation proved the line dead). Tests split per tone (plain / success / error); added `should use primaryTint for the action`, `should not animate when animations are disabled`, `should call onUndo when «تراجع» is tapped`.
 - **05:** pressed keeps `errorBg` (no design value; press scale only); no `icon` / `price`. Added tests `should keep errorBg when dangerTonal is pressed`, `should be 52 high when dangerTonal size is large`.
+- **05b:** `buttonWithPrice` lost its `·` too (user: «{label} {price}»); `{count}/{max}` kept (number format). Guard test split in 2 (tashkeel / punctuation). Test names left as is (not app text). `hika_switch.dart` doc comment example cleaned too.
 
 ## After all tasks
 - `@code-reviewer` (`sonnet`) on `git diff develop...feat/ds-feedback-states` → PR to `develop`.

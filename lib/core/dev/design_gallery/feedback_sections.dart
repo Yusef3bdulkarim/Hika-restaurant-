@@ -24,7 +24,7 @@ class BadgesSection extends StatelessWidget {
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           HikaBadge(label: 'توفير 20$_nbspج.م', tone: HikaBadgeTone.positive),
-          const HikaBadge(label: 'الأكثر طلباً', tone: HikaBadgeTone.brand),
+          const HikaBadge(label: 'الأكثر طلبا', tone: HikaBadgeTone.brand),
           const HikaBadge(label: 'جديد', tone: HikaBadgeTone.neutral),
           const HikaBadge(label: 'نفد اليوم', tone: HikaBadgeTone.inverse),
           const HikaCountBadge(count: 1),
@@ -55,12 +55,12 @@ class AlertsSection extends StatelessWidget {
           const InlineAlert(
             tone: InlineAlertTone.success,
             title: 'تم قبول الإيصال',
-            message: 'جارٍ تحضير طلبك',
+            message: 'جار تحضير طلبك',
           ),
           const InlineAlert(
             tone: InlineAlertTone.info,
             title: 'الدفع قيد المراجعة',
-            message: 'نراجع الدفع خلال 10 دقائق عادةً',
+            message: 'نراجع الدفع خلال 10 دقائق عادة',
           ),
           InlineAlert(
             tone: InlineAlertTone.warning,
@@ -70,19 +70,19 @@ class AlertsSection extends StatelessWidget {
           ),
           const InlineAlert(
             tone: InlineAlertTone.error,
-            title: 'تعذّر تحديث الأسعار',
+            title: 'تعذر تحديث الأسعار',
             message: 'يمكن المحاولة مرة أخرى بعد لحظات',
             actionLabel: 'إعادة المحاولة',
             onAction: _noop,
           ),
           InlineAlert(
             tone: InlineAlertTone.neutral,
-            title: 'الحد الأدنى للتوصيل إلى [منطقة ج] 100$_nbspج.م',
+            title: 'الحد الأدنى للتوصيل إلى منطقة ج 100$_nbspج.م',
           ),
           const InlineAlert(
             tone: InlineAlertTone.info,
             icon: HikaIcons.moon,
-            title: 'مغلق الآن · نفتح 11:00 ص',
+            title: 'مغلق الآن نفتح 11:00 ص',
             message: 'يمكن الطلب لوقت لاحق',
           ),
         ],
@@ -126,7 +126,7 @@ class SnackbarSection extends StatelessWidget {
             label: 'Error',
             onPressed: () => showHikaSnackbar(
               context,
-              'تعذّرت إضافة الصنف بسبب ضعف الاتصال',
+              'تعذرت إضافة الصنف بسبب ضعف الاتصال',
               tone: HikaSnackbarTone.error,
               actionLabel: 'إعادة المحاولة',
               onAction: _noop,
@@ -134,7 +134,7 @@ class SnackbarSection extends StatelessWidget {
           ),
           HikaButton.secondary(
             label: 'Plain',
-            onPressed: () => showHikaSnackbar(context, 'شكراً على تقييمك'),
+            onPressed: () => showHikaSnackbar(context, 'شكرا على تقييمك'),
           ),
           HikaButton.secondary(
             label: 'Undo',

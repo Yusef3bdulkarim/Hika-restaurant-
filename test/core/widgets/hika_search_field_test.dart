@@ -9,7 +9,7 @@ import 'package:hika_app/core/widgets/hika_search_field.dart';
 
 void main() {
   const semanticLabel = 'البحث في القائمة';
-  const placeholder = 'بيتزا ميكس لحوم، فطير حلو، كريب...';
+  const placeholder = 'بيتزا ميكس لحوم فطير حلو كريب';
   const reason = 'البحث غير متاح دون إنترنت';
 
   late TextEditingController controller;

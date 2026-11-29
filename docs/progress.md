@@ -6,7 +6,7 @@ _Last updated: 2026-11-29_
 - **Epic:** E1 — `design_system`
 - **Sub-feature:** 06 `feedback_states`. Plan approved: `docs/plan/design_system/06-feedback_states.md` (11 tasks). Decisions: 1 = enum `ViewStatus` + nullable data (user), A1 rule note approved (applied in 06-11), 2 = tokens `bodySmall` + `labelStrong`, 3 = `HikaButton.dangerTonal`
 - **Branch:** `feat/ds-feedback-states`, from `develop` after pulling PR #12 (user said «كمّل» → Claude runs git)
-- **Current task:** 06-05b clean app strings (user rule 2026-11-29: no tashkeel, no punctuation in app text; see CLAUDE.md «App text»). Then 06-06 `showHikaDialog`
+- **Current task:** 06-06 `showHikaDialog`. App text rule (2026-11-29): no tashkeel, no punctuation — see CLAUDE.md «App text»; enforced on the ARB by `test/core/l10n/app_ar_text_test.dart`
 - E0 done (PR #1-#6) · E1: 01 tokens (PR #7), 02 assets (PR #8), 03 formatters (PR #10), 04 buttons_inputs (PR #11), 05 selections (PR #12), all merged
 
 ## Next
@@ -111,6 +111,7 @@ _Last updated: 2026-11-29_
 - 2026-11-29 · Backfill — `## Diff` added to the 27 old Handoffs (E0 + E1 01-03); review-fix commits split per task file, generated / asset files listed by stat
 - 2026-11-29 · design_system 06-04 Snackbar — `showHikaSnackbar` / `showHikaUndoSnackbar` on Material `SnackBar` (transparent, own box, `Clip.none`), replaces current, 4 s / undo 6 s, `slowIn`/`slowOut` or no animation, `snackbarUndo` ARB, gallery `Snackbar`
 - 2026-11-29 · design_system 06-05 dangerTonal — `HikaButton.dangerTonal` (`errorBg` / `errorFg`, fills width, 52 / 48, disabled like primary, no pressed color), gallery `Buttons`
+- 2026-11-29 · design_system 06-05b Clean app strings — no tashkeel / punctuation in ARB, gallery and test strings (`ج.م` and number formats kept), `buttonWithPrice` = `{label} {price}`, ARB guard test
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: 06-05b تنضيف نصوص الأبلكيشن من التشكيل والترقيم وبعدها 06-06 `showHikaDialog` على `feat/ds-feedback-states`.
+> كمّل من docs/progress.md — التاسك الجاية: 06-06 `showHikaDialog` على `feat/ds-feedback-states`.

@@ -8,7 +8,7 @@ import 'package:hika_app/core/widgets/inline_alert.dart';
 
 void main() {
   const colors = HikaColors.light;
-  const title = 'تعذّر تحديث الأسعار';
+  const title = 'تعذر تحديث الأسعار';
   const message = 'يمكن المحاولة مرة أخرى بعد لحظات';
 
   Future<void> pump(WidgetTester tester, InlineAlert alert) =>

@@ -285,7 +285,7 @@ void main() {
       );
 
       // Assert
-      expect(find.bySemanticsLabel('$label، جارٍ التحميل'), findsOneWidget);
+      expect(find.bySemanticsLabel('$label جار التحميل'), findsOneWidget);
       semantics.dispose();
     });
 

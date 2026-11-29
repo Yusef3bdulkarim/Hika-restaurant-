@@ -145,14 +145,14 @@ class ChecksSection extends StatelessWidget {
           ),
           HikaRadioCard(
             title: 'Vodafone Cash',
-            subtitle: 'تحويل، ثم رفع صورة الإيصال',
+            subtitle: 'تحويل ثم رفع صورة الإيصال',
             icon: HikaIcons.mobileWallet,
             selected: false,
             onTap: _noopTap,
           ),
           HikaRadioCard(
             title: 'InstaPay',
-            subtitle: 'تحويل، ثم رفع صورة الإيصال',
+            subtitle: 'تحويل ثم رفع صورة الإيصال',
             icon: HikaIcons.transfer,
             selected: false,
             onTap: _noopTap,
@@ -250,7 +250,7 @@ class _SegmentedSectionState extends State<SegmentedSection> {
           HikaSwitchRow(
             title: 'استخدام الرصيد',
             subtitle: _useBalance
-                ? 'سيُخصم 17 ج.م من الإجمالي'
+                ? 'سيخصم 17 ج.م من الإجمالي'
                 : 'رصيدك 17 ج.م',
             value: _useBalance,
             positive: true,
@@ -263,7 +263,7 @@ class _SegmentedSectionState extends State<SegmentedSection> {
           ),
           const HikaSwitchRow(
             title: 'استخدام الرصيد',
-            subtitle: 'يُستخدم الرصيد بدءاً من 15 ج.م، ورصيدك 12 ج.م',
+            subtitle: 'يستخدم الرصيد بدءا من 15 ج.م ورصيدك 12 ج.م',
             value: false,
             onChanged: null,
           ),

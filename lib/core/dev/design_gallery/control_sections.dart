@@ -115,7 +115,7 @@ class ButtonsSection extends StatelessWidget {
               ),
               HikaIconButton.tint(
                 icon: HikaIcons.plus,
-                semanticLabel: 'إضافة إلى السلة، الصنف نفد',
+                semanticLabel: 'إضافة إلى السلة الصنف نفد',
                 onPressed: null,
               ),
             ],

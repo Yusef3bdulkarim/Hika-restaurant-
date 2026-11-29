@@ -594,7 +594,7 @@ void main() {
       );
 
       // Assert
-      expect(find.bySemanticsLabel('$label، جارٍ التحميل'), findsOneWidget);
+      expect(find.bySemanticsLabel('$label جار التحميل'), findsOneWidget);
       semantics.dispose();
     });
 
@@ -628,7 +628,7 @@ void main() {
       await pump(tester, priced('220'));
 
       // Assert
-      expect(find.text('$addLabel · 220'), findsOneWidget);
+      expect(find.text('$addLabel 220'), findsOneWidget);
     });
 
     testWidgets('should fade between prices when price changes', (
@@ -642,8 +642,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
 
       // Assert: both texts are on screen mid-fade.
-      expect(find.text('$addLabel · 220'), findsOneWidget);
-      expect(find.text('$addLabel · 530'), findsOneWidget);
+      expect(find.text('$addLabel 220'), findsOneWidget);
+      expect(find.text('$addLabel 530'), findsOneWidget);
     });
 
     testWidgets('should switch price at once when animations are disabled', (
@@ -657,7 +657,7 @@ void main() {
       await tester.pump();
 
       // Assert
-      expect(find.text('$addLabel · 220'), findsNothing);
+      expect(find.text('$addLabel 220'), findsNothing);
     });
   });
 }
