@@ -12,6 +12,8 @@ import 'hika_spinner.dart';
 ///
 /// - [HikaIconButton.neutral]: white with a border (back, close).
 /// - [HikaIconButton.tint]: primary tint, filled primary when pressed (add to cart).
+/// - [HikaIconButton.bare]: a 24 icon with nothing behind it (app bar, sheet
+///   close, design `M1-Navigation`).
 ///
 /// [semanticLabel] is required: the icon alone says nothing to a screen reader.
 /// A null `onPressed` disables it. [isLoading] shows a spinner and ignores taps.
@@ -22,7 +24,7 @@ class HikaIconButton extends StatelessWidget {
     required this.onPressed,
     this.isLoading = false,
     super.key,
-  }) : _tint = false;
+  }) : _look = _Look.neutral;
 
   const HikaIconButton.tint({
     required this.icon,
@@ -30,13 +32,21 @@ class HikaIconButton extends StatelessWidget {
     required this.onPressed,
     this.isLoading = false,
     super.key,
-  }) : _tint = true;
+  }) : _look = _Look.tint;
+
+  const HikaIconButton.bare({
+    required this.icon,
+    required this.semanticLabel,
+    required this.onPressed,
+    super.key,
+  }) : isLoading = false,
+       _look = _Look.bare;
 
   final HikaIcons icon;
   final String semanticLabel;
   final VoidCallback? onPressed;
   final bool isLoading;
-  final bool _tint;
+  final _Look _look;
 
   static const _circle = 40.0;
   static const _iconSize = 20.0;
@@ -51,9 +61,21 @@ class HikaIconButton extends StatelessWidget {
           ? AppLocalizations.of(context).buttonLoading(semanticLabel)
           : semanticLabel,
       builder: (context, pressed) {
+        final c = context.colors;
+        if (_look == _Look.bare) {
+          return SizedBox.square(
+            dimension: HikaSpacing.minTouchTarget,
+            child: Center(
+              child: HikaIcon(
+                icon,
+                color: enabled ? c.textPrimary : c.textDisabled,
+              ),
+            ),
+          );
+        }
         final style = _IconButtonStyle.of(
-          context.colors,
-          tint: _tint,
+          c,
+          tint: _look == _Look.tint,
           enabled: enabled,
           pressed: pressed,
         );
@@ -82,6 +104,8 @@ class HikaIconButton extends StatelessWidget {
     );
   }
 }
+
+enum _Look { neutral, tint, bare }
 
 /// Colors for one look in one state (table in `04-buttons_inputs.md`).
 class _IconButtonStyle {

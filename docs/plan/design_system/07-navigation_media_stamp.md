@@ -81,7 +81,7 @@ Nav labels, category names (13/500), nav active and image retry (13/600) have no
 - **Do NOT touch:** `.neutral` / `.tint` look and behavior.
 - **Tests:** `should be 48 × 48 with no background when bare` · `should use textPrimary icon when bare` · `should call onPressed when bare is tapped` · existing sheet tests still pass.
 - **Done when:** analyze clean, tests pass.
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 03 — `HikaAppBar`
 - **Layer:** presentation (core)
@@ -167,6 +167,7 @@ Nav labels, category names (13/500), nav active and image retry (13/600) have no
 ## Changes from the plan
 _(filled in per task)_
 - **01:** no change. Font family test extended to the 2 new styles.
+- **02:** no `isLoading` on bare (no design). Added `should use a textDisabled icon when onPressed is null`. Icon 24 everywhere (design draws app bar actions and sheet close at 22).
 
 ## After all tasks
 - `@code-reviewer` (`sonnet`) → PR to `develop` → E1 done.

@@ -7,7 +7,7 @@ import '../theme/hika_shadows.dart';
 import '../theme/hika_spacing.dart';
 import '../theme/theme_context.dart';
 import 'hika_icon.dart';
-import 'hika_pressable.dart';
+import 'hika_icon_button.dart';
 
 /// Shows a modal sheet with a handle, a [title], a close button and a
 /// scrolling [child] (design `HO-C-Overlays`).
@@ -106,15 +106,10 @@ class _HikaBottomSheet extends StatelessWidget {
                       child: Text(title, style: context.textStyles.h2),
                     ),
                   ),
-                  HikaPressable(
-                    onTap: () => Navigator.of(context).pop(),
+                  HikaIconButton.bare(
+                    icon: HikaIcons.close,
                     semanticLabel: AppLocalizations.of(context).sheetClose,
-                    builder: (context, _) => SizedBox.square(
-                      dimension: HikaSpacing.minTouchTarget,
-                      child: Center(
-                        child: HikaIcon(HikaIcons.close, color: c.textPrimary),
-                      ),
-                    ),
+                    onPressed: () => Navigator.of(context).pop(),
                   ),
                 ],
               ),
