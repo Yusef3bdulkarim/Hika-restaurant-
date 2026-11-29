@@ -42,3 +42,147 @@
 3. Convert `box-shadow: 0 -4px 24px rgba(43,37,35,.16)` to Flutter — what's the alpha byte?
 4. What does the `1.56` in the spring curve cause visually?
 5. Why have `screenMargin` when it's equal to `lg`?
+
+## Diff
+<!-- Code + tests only (no docs, no generated l10n). Backfilled from commit(s): 69818a4 8ff09b0. -->
+
+### 69818a4 — feat(design-system): add spacing, radii, shadows and motion tokens
+
+````diff
+diff --git a/lib/core/theme/hika_motion.dart b/lib/core/theme/hika_motion.dart
+new file mode 100644
+index 0000000..d40884c
+--- /dev/null
++++ b/lib/core/theme/hika_motion.dart
+@@ -0,0 +1,26 @@
++import 'package:flutter/animation.dart';
++
++/// Durations and curves (source: design `M1-Type`).
++/// With reduced motion on, components fade only.
++abstract final class HikaMotion {
++  /// Press.
++  static const fast = Duration(milliseconds: 120);
++
++  /// Chip, toggle, price change, cart counter.
++  static const base = Duration(milliseconds: 200);
++
++  /// Sheets and snackbar in.
++  static const slowIn = Duration(milliseconds: 300);
++
++  /// Sheets and snackbar out.
++  static const slowOut = Duration(milliseconds: 200);
++
++  /// Stamp, item flying to the cart.
++  static const moment = Duration(milliseconds: 450);
++
++  /// Scale of a pressed element.
++  static const pressedScale = 0.97;
++
++  /// Light spring with a small overshoot, used with [moment].
++  static const spring = Cubic(0.34, 1.56, 0.64, 1);
++}
+diff --git a/lib/core/theme/hika_radii.dart b/lib/core/theme/hika_radii.dart
+new file mode 100644
+index 0000000..48a050b
+--- /dev/null
++++ b/lib/core/theme/hika_radii.dart
+@@ -0,0 +1,14 @@
++/// Corner radii: each size belongs to a kind of element (source: design `M1-Type`).
++abstract final class HikaRadii {
++  /// Badges.
++  static const sm = 8.0;
++
++  /// Inputs, chips, cards, snackbar.
++  static const md = 12.0;
++
++  /// Banners, loyalty card, bottom sheets, dialogs.
++  static const lg = 20.0;
++
++  /// Buttons, category images, stamp, tab indicator, search.
++  static const full = 999.0;
++}
+diff --git a/lib/core/theme/hika_shadows.dart b/lib/core/theme/hika_shadows.dart
+new file mode 100644
+index 0000000..73bdcfc
+--- /dev/null
++++ b/lib/core/theme/hika_shadows.dart
+@@ -0,0 +1,15 @@
++import 'package:flutter/painting.dart';
++
++/// The only two shadows; everything else is flat with a border
++/// (source: design `M1-Type`). Shadow color is textPrimary, not black.
++abstract final class HikaShadows {
++  /// Snackbar, sticky search. textPrimary at 12 %.
++  static const elevation1 = [
++    BoxShadow(color: Color(0x1F2B2523), offset: Offset(0, 4), blurRadius: 16),
++  ];
++
++  /// Bottom sheets, dialogs. textPrimary at 16 %.
++  static const elevation2 = [
++    BoxShadow(color: Color(0x292B2523), offset: Offset(0, -4), blurRadius: 24),
++  ];
++}
+diff --git a/lib/core/theme/hika_spacing.dart b/lib/core/theme/hika_spacing.dart
+new file mode 100644
+index 0000000..fa16ee4
+--- /dev/null
++++ b/lib/core/theme/hika_spacing.dart
+@@ -0,0 +1,22 @@
++/// Spacing scale, multiples of 4 (source: design `M1-Type`).
++abstract final class HikaSpacing {
++  static const xs = 4.0;
++  static const sm = 8.0;
++  static const md = 12.0;
++  static const lg = 16.0;
++  static const xl = 24.0;
++  static const xxl = 32.0;
++  static const xxxl = 48.0;
++
++  /// Side margin of every screen.
++  static const screenMargin = lg;
++
++  /// Every button, link and chip, even when it looks smaller.
++  static const minTouchTarget = 48.0;
++
++  /// Bottom nav height, without the safe area.
++  static const bottomNavHeight = 64.0;
++
++  /// Fixed bottom button bar height, without the safe area.
++  static const fixedBottomBarHeight = 72.0;
++}
+````
+
+### 8ff09b0 — fix(design-system): address tokens review nits (only this task's files)
+
+````diff
+diff --git a/test/core/theme/hika_shadows_test.dart b/test/core/theme/hika_shadows_test.dart
+new file mode 100644
+index 0000000..dad0b20
+--- /dev/null
++++ b/test/core/theme/hika_shadows_test.dart
+@@ -0,0 +1,24 @@
++import 'package:flutter_test/flutter_test.dart';
++import 'package:hika_app/core/theme/hika_colors.dart';
++import 'package:hika_app/core/theme/hika_shadows.dart';
++
++void main() {
++  group('HikaShadows', () {
++    // Shadows are const, so their color is a copy of textPrimary: keep them tied.
++    final textPrimary = HikaColors.light.textPrimary;
++
++    test('should use textPrimary at 12% when elevation1 is read', () {
++      final color = HikaShadows.elevation1.single.color;
++
++      expect(color.withValues(alpha: 1), textPrimary);
++      expect(color.a, closeTo(0.12, 0.005));
++    });
++
++    test('should use textPrimary at 16% when elevation2 is read', () {
++      final color = HikaShadows.elevation2.single.color;
++
++      expect(color.withValues(alpha: 1), textPrimary);
++      expect(color.a, closeTo(0.16, 0.005));
++    });
++  });
++}
+````

@@ -6,16 +6,8 @@ _Last updated: 2026-11-29_
 - **Epic:** E1 — `design_system`
 - **Sub-feature:** 06 `feedback_states`. Plan approved: `docs/plan/design_system/06-feedback_states.md` (11 tasks). Decisions: 1 = enum `ViewStatus` + nullable data (user), A1 rule note approved (applied in 06-11), 2 = tokens `bodySmall` + `labelStrong`, 3 = `HikaButton.dangerTonal`
 - **Branch:** `feat/ds-feedback-states`, from `develop` after pulling PR #12 (user said «كمّل» → Claude runs git)
-- **Current task:** backfill `## Diff` in old Handoffs (user request 2026-11-29, before 06-04). Then 06-04 `showHikaSnackbar`
+- **Current task:** 06-04 `showHikaSnackbar`
 
-## Backfill `## Diff` (do first in the next chat)
-- 27 Handoffs in `docs/learning/` have **no** `## Diff` section: all `foundation-*` (15) and `design_system-01-*`, `02-*`, `03-*` (12). From 04-01 on, every Handoff has one.
-- Find them: `for f in docs/learning/*.md; do grep -q '^## Diff' "$f" || echo "$f"; done`
-- Per file: find the task's commit (`git log --oneline --all` + the Done log titles), then append at the end of the Handoff:
-  a `## Diff` heading + a fenced `diff` block (4 backticks, like the template) with `git show <sha> -- . ':!docs' ':!lib/core/l10n/generated'` (code + tests only, same rule as the template).
-- Generated / binary files (fonts `.ttf`, `firebase_options_*.dart`, `google-services.json`, `GeneratedPluginRegistrant`, 118 icon / 15 illustration SVGs, lock files): don't paste them; list them with `git show --stat <sha> -- <paths>` under a line «Generated / asset files (not shown)».
-- If one task had more than one commit (e.g. review fixes), include each commit's diff, labelled by its message.
-- Docs-only change → one commit `docs(learning): add diffs to old handoffs`.
 - E0 done (PR #1-#6) · E1: 01 tokens (PR #7), 02 assets (PR #8), 03 formatters (PR #10), 04 buttons_inputs (PR #11), 05 selections (PR #12), all merged
 
 ## Next
@@ -117,6 +109,7 @@ _Last updated: 2026-11-29_
 - 2026-11-29 · design_system 06-01 Text tokens — `bodySmall` 14/400/22, `labelStrong` 14/600/20, gallery `Type` rows, lerp test
 - 2026-11-29 · design_system 06-02 Badges — `HikaBadge` (4 tones), `HikaCountBadge` (min 20, `formatNumber`), `HikaTabs.page(counts:)`, private `_Pill` hugs text, gallery `Badges`
 - 2026-11-29 · design_system 06-03 InlineAlert — 5 tones, title-only = `label`, icon swap, live region; `HikaLinkButton` (14/600, 48, `onDark`, `padding`), gallery `Alerts`
+- 2026-11-29 · Backfill — `## Diff` added to the 27 old Handoffs (E0 + E1 01-03); review-fix commits split per task file, generated / asset files listed by stat
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: ضيف `## Diff` لكل الـ Handoffs القديمة في `docs/learning/` اللي مافيهاش (27 ملف، الطريقة في قسم «Backfill»)، وبعدها 06-04 `showHikaSnackbar` على `feat/ds-feedback-states`.
+> كمّل من docs/progress.md — التاسك الجاية: 06-04 `showHikaSnackbar` على `feat/ds-feedback-states`.

@@ -39,3 +39,85 @@
 2. Why `late final` here instead of initializing in the field declaration without `late`?
 3. Why must `GoRouter` be disposed?
 4. What three things does `routerConfig` provide to `MaterialApp.router`?
+
+## Diff
+<!-- Code + tests only (no docs, no generated l10n). Backfilled from commit(s): 44df748. -->
+
+````diff
+diff --git a/lib/app.dart b/lib/app.dart
+index 164baa6..725c1f0 100644
+--- a/lib/app.dart
++++ b/lib/app.dart
+@@ -1,29 +1,33 @@
+ import 'package:flutter/material.dart';
++import 'package:go_router/go_router.dart';
+ 
+ import 'core/l10n/generated/app_localizations.dart';
++import 'core/router/app_router.dart';
+ 
+-class App extends StatelessWidget {
++class App extends StatefulWidget {
+   const App({super.key});
+ 
+   @override
+-  Widget build(BuildContext context) {
+-    return MaterialApp(
+-      locale: const Locale('ar'),
+-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+-      supportedLocales: AppLocalizations.supportedLocales,
+-      onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+-      home: const _PlaceholderPage(),
+-    );
+-  }
++  State<App> createState() => _AppState();
+ }
+ 
+-class _PlaceholderPage extends StatelessWidget {
+-  const _PlaceholderPage();
++class _AppState extends State<App> {
++  late final GoRouter _router = createRouter();
++
++  @override
++  void dispose() {
++    _router.dispose();
++    super.dispose();
++  }
+ 
+   @override
+   Widget build(BuildContext context) {
+-    return Scaffold(
+-      body: Center(child: Text(AppLocalizations.of(context).appTitle)),
++    return MaterialApp.router(
++      locale: const Locale('ar'),
++      localizationsDelegates: AppLocalizations.localizationsDelegates,
++      supportedLocales: AppLocalizations.supportedLocales,
++      onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
++      routerConfig: _router,
+     );
+   }
+ }
+diff --git a/test/app_test.dart b/test/app_test.dart
+index f01fac6..cf784c8 100644
+--- a/test/app_test.dart
++++ b/test/app_test.dart
+@@ -1,9 +1,19 @@
+ import 'package:flutter/material.dart';
+ import 'package:flutter_test/flutter_test.dart';
+ import 'package:hika_app/app.dart';
++import 'package:hika_app/core/router/placeholder_page.dart';
+ 
+ void main() {
+   group('App', () {
++    testWidgets('should start on placeholder page when app starts', (
++      tester,
++    ) async {
++      await tester.pumpWidget(const App());
++      await tester.pumpAndSettle();
++
++      expect(find.byType(PlaceholderPage), findsOneWidget);
++    });
++
+     testWidgets('should render Arabic app title when app starts', (
+       tester,
+     ) async {
+````

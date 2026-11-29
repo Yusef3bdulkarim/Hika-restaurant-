@@ -41,3 +41,77 @@
 3. Name the 4 build variants this config produces.
 4. Why does the dev app need its own Android app in Firebase?
 5. What would happen to installs if both flavors had the same `applicationId`?
+
+## Diff
+<!-- Code + tests only (no docs, no generated l10n). Backfilled from commit(s): 57ddb6e. -->
+
+````diff
+diff --git a/android/app/build.gradle.kts b/android/app/build.gradle.kts
+index dcff8ab..813084e 100644
+--- a/android/app/build.gradle.kts
++++ b/android/app/build.gradle.kts
+@@ -5,7 +5,7 @@ plugins {
+ }
+ 
+ android {
+-    namespace = "com.example.hika_app"
++    namespace = "com.hika.app"
+     compileSdk = flutter.compileSdkVersion
+     ndkVersion = flutter.ndkVersion
+ 
+@@ -15,8 +15,7 @@ android {
+     }
+ 
+     defaultConfig {
+-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
+-        applicationId = "com.example.hika_app"
++        applicationId = "com.hika.app"
+         // You can update the following values to match your application needs.
+         // For more information, see: https://flutter.dev/to/review-gradle-config.
+         minSdk = flutter.minSdkVersion
+@@ -29,6 +28,19 @@ android {
+         versionName = flutter.versionName
+     }
+ 
++    flavorDimensions += "env"
++    productFlavors {
++        create("dev") {
++            dimension = "env"
++            applicationIdSuffix = ".dev"
++            manifestPlaceholders["appName"] = "هيكا Dev"
++        }
++        create("prod") {
++            dimension = "env"
++            manifestPlaceholders["appName"] = "هيكا"
++        }
++    }
++
+     buildTypes {
+         release {
+             // TODO: Add your own signing config for the release build.
+diff --git a/android/app/src/main/AndroidManifest.xml b/android/app/src/main/AndroidManifest.xml
+index a800b0d..ae0ed90 100644
+--- a/android/app/src/main/AndroidManifest.xml
++++ b/android/app/src/main/AndroidManifest.xml
+@@ -1,6 +1,6 @@
+ <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+     <application
+-        android:label="hika_app"
++        android:label="${appName}"
+         android:name="${applicationName}"
+         android:icon="@mipmap/ic_launcher">
+         <activity
+diff --git a/android/app/src/main/kotlin/com/example/hika_app/MainActivity.kt b/android/app/src/main/kotlin/com/hika/app/MainActivity.kt
+similarity index 76%
+rename from android/app/src/main/kotlin/com/example/hika_app/MainActivity.kt
+rename to android/app/src/main/kotlin/com/hika/app/MainActivity.kt
+index c394c45..b2e2e5d 100644
+--- a/android/app/src/main/kotlin/com/example/hika_app/MainActivity.kt
++++ b/android/app/src/main/kotlin/com/hika/app/MainActivity.kt
+@@ -1,4 +1,4 @@
+-package com.example.hika_app
++package com.hika.app
+ 
+ import io.flutter.embedding.android.FlutterActivity
+ 
+````

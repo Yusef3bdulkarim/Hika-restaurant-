@@ -50,3 +50,147 @@
 3. Why did the DI test need an in-memory platform but the `LocalStorage` test did not?
 4. Why is calling `sl<X>()` inside a repository a bad idea even though it works?
 5. Why make `configureDependencies()` sync now?
+
+## Diff
+<!-- Code + tests only (no docs, no generated l10n). Backfilled from commit(s): 76be595 3bf663f. -->
+
+### 76be595 — feat(core): add get_it container and wire it in bootstrap
+
+````diff
+diff --git a/android/gradle.properties b/android/gradle.properties
+index e96108c..7b66ae8 100644
+--- a/android/gradle.properties
++++ b/android/gradle.properties
+@@ -4,3 +4,5 @@ android.useAndroidX=true
+ android.newDsl=false
+ # This builtInKotlin flag was added by the Flutter template
+ android.builtInKotlin=false
++# Kotlin incremental cache breaks when the project (F:) and pub cache (C:) are on different drives.
++kotlin.incremental=false
+diff --git a/lib/bootstrap.dart b/lib/bootstrap.dart
+index d27b68a..0f31b50 100644
+--- a/lib/bootstrap.dart
++++ b/lib/bootstrap.dart
+@@ -2,8 +2,10 @@ import 'package:flutter/widgets.dart';
+ 
+ import 'app.dart';
+ import 'core/config/flavor.dart';
++import 'core/di/injection.dart';
+ 
+ Future<void> bootstrap(Flavor flavor) async {
+   WidgetsFlutterBinding.ensureInitialized();
++  configureDependencies();
+   runApp(const App());
+ }
+diff --git a/lib/core/di/injection.dart b/lib/core/di/injection.dart
+new file mode 100644
+index 0000000..64db3d7
+--- /dev/null
++++ b/lib/core/di/injection.dart
+@@ -0,0 +1,12 @@
++import 'package:get_it/get_it.dart';
++import 'package:shared_preferences/shared_preferences.dart';
++
++import '../storage/local_storage.dart';
++
++final sl = GetIt.instance;
++
++void configureDependencies() {
++  sl
++    ..registerLazySingleton<SharedPreferencesAsync>(SharedPreferencesAsync.new)
++    ..registerLazySingleton<LocalStorage>(() => LocalStorage(sl()));
++}
+diff --git a/pubspec.yaml b/pubspec.yaml
+index 049ce99..182e0cc 100644
+--- a/pubspec.yaml
++++ b/pubspec.yaml
+@@ -39,6 +39,7 @@ dependencies:
+   intl: ^0.20.3
+   equatable: ^3.0.0
+   shared_preferences: ^2.5.6
++  get_it: ^9.3.0
+ 
+ dev_dependencies:
+   flutter_test:
+@@ -51,6 +52,7 @@ dev_dependencies:
+   # rules and activating additional ones.
+   flutter_lints: ^6.0.0
+   mocktail: ^1.0.5
++  shared_preferences_platform_interface: ^2.4.2
+ 
+ # For information on the generic Dart part of this file, see the
+ # following page: https://dart.dev/tools/pub/pubspec
+diff --git a/test/core/di/injection_test.dart b/test/core/di/injection_test.dart
+new file mode 100644
+index 0000000..b2fc0a5
+--- /dev/null
++++ b/test/core/di/injection_test.dart
+@@ -0,0 +1,22 @@
++import 'package:flutter_test/flutter_test.dart';
++import 'package:hika_app/core/di/injection.dart';
++import 'package:hika_app/core/storage/local_storage.dart';
++import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
++import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
++
++void main() {
++  setUp(() {
++    SharedPreferencesAsyncPlatform.instance =
++        InMemorySharedPreferencesAsync.empty();
++  });
++
++  tearDown(() => sl.reset());
++
++  group('configureDependencies', () {
++    test('should resolve LocalStorage when dependencies are configured', () {
++      configureDependencies();
++
++      expect(sl<LocalStorage>(), isA<LocalStorage>());
++    });
++  });
++}
+````
+
+Generated / asset files (not shown):
+
+```text
+ pubspec.lock | 10 +++++++++-
+ 1 file changed, 9 insertions(+), 1 deletion(-)
+```
+
+### 3bf663f — fix(core): address core_contracts review nits (only this task's files)
+
+````diff
+diff --git a/.gitignore b/.gitignore
+index 79f7eca..9a9bec5 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -46,3 +46,6 @@ app.*.map.json
+ 
+ # Widget Preview related
+ .widget_preview/
++
++# Personal editor settings
++.vscode/
+diff --git a/test/core/di/injection_test.dart b/test/core/di/injection_test.dart
+index b2fc0a5..51480a3 100644
+--- a/test/core/di/injection_test.dart
++++ b/test/core/di/injection_test.dart
+@@ -13,10 +13,13 @@ void main() {
+   tearDown(() => sl.reset());
+ 
+   group('configureDependencies', () {
+-    test('should resolve LocalStorage when dependencies are configured', () {
+-      configureDependencies();
++    test(
++      'should return the same LocalStorage instance when resolved twice',
++      () {
++        configureDependencies();
+ 
+-      expect(sl<LocalStorage>(), isA<LocalStorage>());
+-    });
++        expect(sl<LocalStorage>(), same(sl<LocalStorage>()));
++      },
++    );
+   });
+ }
+````

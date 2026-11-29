@@ -42,3 +42,65 @@
 2. Why import with `as dev` / `as prod`?
 3. What happens if you run the app on iOS now, and why is that better than silently using Android options?
 4. Why test `projectId` and not the whole `FirebaseOptions` object?
+
+## Diff
+<!-- Code + tests only (no docs, no generated l10n). Backfilled from commit(s): d50f8ed. -->
+
+````diff
+diff --git a/lib/bootstrap.dart b/lib/bootstrap.dart
+index 0f31b50..a0674e5 100644
+--- a/lib/bootstrap.dart
++++ b/lib/bootstrap.dart
+@@ -1,11 +1,14 @@
++import 'package:firebase_core/firebase_core.dart';
+ import 'package:flutter/widgets.dart';
+ 
+ import 'app.dart';
+ import 'core/config/flavor.dart';
+ import 'core/di/injection.dart';
++import 'core/firebase/firebase_options.dart';
+ 
+ Future<void> bootstrap(Flavor flavor) async {
+   WidgetsFlutterBinding.ensureInitialized();
++  await Firebase.initializeApp(options: firebaseOptionsFor(flavor));
+   configureDependencies();
+   runApp(const App());
+ }
+diff --git a/lib/core/firebase/firebase_options.dart b/lib/core/firebase/firebase_options.dart
+new file mode 100644
+index 0000000..9e6d844
+--- /dev/null
++++ b/lib/core/firebase/firebase_options.dart
+@@ -0,0 +1,10 @@
++import 'package:firebase_core/firebase_core.dart';
++
++import '../config/flavor.dart';
++import 'firebase_options_dev.dart' as dev;
++import 'firebase_options_prod.dart' as prod;
++
++FirebaseOptions firebaseOptionsFor(Flavor flavor) => switch (flavor) {
++  Flavor.dev => dev.DefaultFirebaseOptions.currentPlatform,
++  Flavor.prod => prod.DefaultFirebaseOptions.currentPlatform,
++};
+diff --git a/test/core/firebase/firebase_options_test.dart b/test/core/firebase/firebase_options_test.dart
+new file mode 100644
+index 0000000..b825150
+--- /dev/null
++++ b/test/core/firebase/firebase_options_test.dart
+@@ -0,0 +1,15 @@
++import 'package:flutter_test/flutter_test.dart';
++import 'package:hika_app/core/config/flavor.dart';
++import 'package:hika_app/core/firebase/firebase_options.dart';
++
++void main() {
++  group('firebaseOptionsFor', () {
++    test('should return dev project options when flavor is dev', () {
++      expect(firebaseOptionsFor(Flavor.dev).projectId, 'hika-dev-3fb2e');
++    });
++
++    test('should return prod project options when flavor is prod', () {
++      expect(firebaseOptionsFor(Flavor.prod).projectId, 'hika-279b8');
++    });
++  });
++}
+````

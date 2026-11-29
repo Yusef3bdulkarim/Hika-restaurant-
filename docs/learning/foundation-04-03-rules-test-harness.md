@@ -52,3 +52,327 @@
 3. Why is `skipLibCheck` on for tests but off for the build?
 4. What was the root cause of "Vitest failed to find the runner", and how did we prove it?
 5. What did the mutation check prove that "5 passed" alone did not?
+
+## Diff
+<!-- Code + tests only (no docs, no generated l10n). Backfilled from commit(s): a2542eb 53f970a. -->
+
+### a2542eb — test(rules): add emulator-based deny-all rules tests
+
+````diff
+diff --git a/functions/package.json b/functions/package.json
+index 3456adf..9409fbb 100644
+--- a/functions/package.json
++++ b/functions/package.json
+@@ -7,8 +7,9 @@
+     "node": "24"
+   },
+   "scripts": {
+-    "build": "tsc",
+-    "lint": "eslint ."
++    "build": "tsc -p tsconfig.build.json",
++    "lint": "eslint .",
++    "test:rules": "firebase emulators:exec --only firestore,storage \"node scripts/vitest.mjs run test/rules\""
+   },
+   "dependencies": {
+     "firebase-admin": "^14.5.1",
+@@ -16,9 +17,17 @@
+   },
+   "devDependencies": {
+     "@eslint/js": "^10.0.1",
++    "@firebase/rules-unit-testing": "^6.0.0",
+     "@types/node": "^24.19.4",
+     "eslint": "^10.16.0",
++    "firebase": "^13.4.0",
+     "typescript": "~6.0.3",
+-    "typescript-eslint": "^8.74.0"
++    "typescript-eslint": "^8.74.0",
++    "vitest": "^5.1.2"
++  },
++  "overrides": {
++    "@firebase/firestore": {
++      "@grpc/grpc-js": "^1.14.7"
++    }
+   }
+ }
+diff --git a/functions/scripts/vitest.mjs b/functions/scripts/vitest.mjs
+new file mode 100644
+index 0000000..03ff9e7
+--- /dev/null
++++ b/functions/scripts/vitest.mjs
+@@ -0,0 +1,16 @@
++// Windows: when the shell's cwd has a lower-case drive letter (f:\), Vitest
++// loads itself twice and fails with "failed to find the runner".
++// Re-run Vitest from the real path (F:\). Args are passed through.
++import { spawnSync } from 'node:child_process';
++import { realpathSync } from 'node:fs';
++import { join } from 'node:path';
++import process from 'node:process';
++
++const cwd = realpathSync.native(process.cwd());
++const vitest = join(cwd, 'node_modules', 'vitest', 'vitest.mjs');
++const { status } = spawnSync(
++  process.execPath,
++  [vitest, ...process.argv.slice(2)],
++  { cwd, stdio: 'inherit' },
++);
++process.exit(status ?? 1);
+diff --git a/functions/test/rules/firestore.rules.test.ts b/functions/test/rules/firestore.rules.test.ts
+new file mode 100644
+index 0000000..c7ab3cc
+--- /dev/null
++++ b/functions/test/rules/firestore.rules.test.ts
+@@ -0,0 +1,41 @@
++import {
++  assertFails,
++  type RulesTestEnvironment,
++} from '@firebase/rules-unit-testing';
++import { afterAll, beforeAll, beforeEach, describe, test } from 'vitest';
++
++import { createTestEnv } from './test-env.js';
++
++let testEnv: RulesTestEnvironment;
++
++beforeAll(async () => {
++  testEnv = await createTestEnv();
++});
++
++beforeEach(async () => {
++  await testEnv.clearFirestore();
++});
++
++afterAll(async () => {
++  await testEnv.cleanup();
++});
++
++describe('firestore.rules (deny-all)', () => {
++  test('should deny read when user is unauthenticated', async () => {
++    const db = testEnv.unauthenticatedContext().firestore();
++
++    await assertFails(db.doc('menu_items/any').get());
++  });
++
++  test('should deny read when user is authenticated', async () => {
++    const db = testEnv.authenticatedContext('alice').firestore();
++
++    await assertFails(db.doc('users/alice').get());
++  });
++
++  test('should deny write when user is authenticated', async () => {
++    const db = testEnv.authenticatedContext('alice').firestore();
++
++    await assertFails(db.doc('users/alice').set({ name: 'Alice' }));
++  });
++});
+diff --git a/functions/test/rules/storage.rules.test.ts b/functions/test/rules/storage.rules.test.ts
+new file mode 100644
+index 0000000..4d5c6c5
+--- /dev/null
++++ b/functions/test/rules/storage.rules.test.ts
+@@ -0,0 +1,38 @@
++import {
++  assertFails,
++  type RulesTestEnvironment,
++} from '@firebase/rules-unit-testing';
++import { afterAll, beforeAll, describe, test } from 'vitest';
++
++import { createTestEnv } from './test-env.js';
++
++let testEnv: RulesTestEnvironment;
++
++beforeAll(async () => {
++  testEnv = await createTestEnv();
++});
++
++afterAll(async () => {
++  await testEnv.cleanup();
++});
++
++describe('storage.rules (deny-all)', () => {
++  test('should deny upload when user is authenticated', async () => {
++    const storage = testEnv.authenticatedContext('alice').storage();
++
++    await assertFails(
++      // UploadTask is thenable, not a Promise.
++      Promise.resolve(
++        storage.ref('receipts/alice/order1/receipt.jpg').putString('x'),
++      ),
++    );
++  });
++
++  test('should deny read when user is unauthenticated', async () => {
++    const storage = testEnv.unauthenticatedContext().storage();
++
++    await assertFails(
++      storage.ref('receipts/alice/order1/receipt.jpg').getDownloadURL(),
++    );
++  });
++});
+diff --git a/functions/test/rules/test-env.ts b/functions/test/rules/test-env.ts
+new file mode 100644
+index 0000000..a30225c
+--- /dev/null
++++ b/functions/test/rules/test-env.ts
+@@ -0,0 +1,22 @@
++import { readFileSync } from 'node:fs';
++import { resolve } from 'node:path';
++
++import {
++  initializeTestEnvironment,
++  type RulesTestEnvironment,
++} from '@firebase/rules-unit-testing';
++
++// Set by `firebase emulators:exec` to the active project (.firebaserc default).
++const projectId = process.env.GCLOUD_PROJECT;
++
++export async function createTestEnv(): Promise<RulesTestEnvironment> {
++  if (projectId === undefined) {
++    throw new Error('GCLOUD_PROJECT missing — run via `npm run test:rules`.');
++  }
++  const root = resolve(import.meta.dirname, '../../..');
++  return initializeTestEnvironment({
++    projectId,
++    firestore: { rules: readFileSync(resolve(root, 'firestore.rules'), 'utf8') },
++    storage: { rules: readFileSync(resolve(root, 'storage.rules'), 'utf8') },
++  });
++}
+diff --git a/functions/tsconfig.build.json b/functions/tsconfig.build.json
+new file mode 100644
+index 0000000..76d8dc3
+--- /dev/null
++++ b/functions/tsconfig.build.json
+@@ -0,0 +1,11 @@
++{
++  "extends": "./tsconfig.json",
++  "compilerOptions": {
++    "rootDir": "src",
++    "outDir": "lib",
++    "sourceMap": true,
++    "noEmit": false,
++    "skipLibCheck": false
++  },
++  "include": ["src"]
++}
+diff --git a/functions/tsconfig.json b/functions/tsconfig.json
+index ab1ea71..0639332 100644
+--- a/functions/tsconfig.json
++++ b/functions/tsconfig.json
+@@ -3,14 +3,14 @@
+     "target": "es2024",
+     "module": "nodenext",
+     "moduleResolution": "nodenext",
+-    "rootDir": "src",
+-    "outDir": "lib",
+     "strict": true,
+     "noUnusedLocals": true,
+     "noUnusedParameters": true,
+     "noImplicitReturns": true,
+-    "sourceMap": true,
+-    "types": ["node"]
++    "types": ["node"],
++    "lib": ["es2024"],
++    "skipLibCheck": true,
++    "noEmit": true
+   },
+-  "include": ["src"]
++  "include": ["src", "test", "vitest.config.ts"]
+ }
+diff --git a/functions/vitest.config.ts b/functions/vitest.config.ts
+new file mode 100644
+index 0000000..784fe8c
+--- /dev/null
++++ b/functions/vitest.config.ts
+@@ -0,0 +1,10 @@
++import { defineConfig } from 'vitest/config';
++
++export default defineConfig({
++  test: {
++    environment: 'node',
++    // Rules tests share one emulator; run files one after another.
++    fileParallelism: false,
++    testTimeout: 15_000,
++  },
++});
+````
+
+Generated / asset files (not shown):
+
+```text
+ functions/package-lock.json | 2395 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++----
+ 1 file changed, 2302 insertions(+), 93 deletions(-)
+```
+
+### 53f970a — fix(rules): address backend_scaffold review nits (only this task's files)
+
+````diff
+diff --git a/functions/scripts/vitest.mjs b/functions/scripts/vitest.mjs
+index 03ff9e7..b938dc7 100644
+--- a/functions/scripts/vitest.mjs
++++ b/functions/scripts/vitest.mjs
+@@ -4,13 +4,17 @@
+ import { spawnSync } from 'node:child_process';
+ import { realpathSync } from 'node:fs';
+ import { join } from 'node:path';
++import console from 'node:console';
+ import process from 'node:process';
+ 
+ const cwd = realpathSync.native(process.cwd());
+ const vitest = join(cwd, 'node_modules', 'vitest', 'vitest.mjs');
+-const { status } = spawnSync(
++const { status, error } = spawnSync(
+   process.execPath,
+   [vitest, ...process.argv.slice(2)],
+   { cwd, stdio: 'inherit' },
+ );
++if (error) {
++  console.error(`Could not start Vitest: ${error.message}`);
++}
+ process.exit(status ?? 1);
+diff --git a/functions/test/rules/firestore.rules.test.ts b/functions/test/rules/firestore.rules.test.ts
+index c7ab3cc..948db22 100644
+--- a/functions/test/rules/firestore.rules.test.ts
++++ b/functions/test/rules/firestore.rules.test.ts
+@@ -38,4 +38,16 @@ describe('firestore.rules (deny-all)', () => {
+ 
+     await assertFails(db.doc('users/alice').set({ name: 'Alice' }));
+   });
++
++  test('should deny write when user is unauthenticated', async () => {
++    const db = testEnv.unauthenticatedContext().firestore();
++
++    await assertFails(db.doc('users/alice').set({ name: 'Alice' }));
++  });
++
++  test('should deny list when user is authenticated', async () => {
++    const db = testEnv.authenticatedContext('alice').firestore();
++
++    await assertFails(db.collection('menu_items').get());
++  });
+ });
+diff --git a/functions/test/rules/storage.rules.test.ts b/functions/test/rules/storage.rules.test.ts
+index 4d5c6c5..7358559 100644
+--- a/functions/test/rules/storage.rules.test.ts
++++ b/functions/test/rules/storage.rules.test.ts
+@@ -35,4 +35,22 @@ describe('storage.rules (deny-all)', () => {
+       storage.ref('receipts/alice/order1/receipt.jpg').getDownloadURL(),
+     );
+   });
++
++  test('should deny upload when user is unauthenticated', async () => {
++    const storage = testEnv.unauthenticatedContext().storage();
++
++    await assertFails(
++      Promise.resolve(
++        storage.ref('receipts/alice/order1/receipt.jpg').putString('x'),
++      ),
++    );
++  });
++
++  test('should deny read when user is authenticated', async () => {
++    const storage = testEnv.authenticatedContext('alice').storage();
++
++    await assertFails(
++      storage.ref('receipts/alice/order1/receipt.jpg').getDownloadURL(),
++    );
++  });
+ });
+````
