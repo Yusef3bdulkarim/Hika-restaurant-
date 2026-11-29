@@ -6,11 +6,11 @@ _Last updated: 2026-11-29_
 - **Epic:** E1 — `design_system`
 - **Sub-feature:** 06 `feedback_states`. Plan approved: `docs/plan/design_system/06-feedback_states.md` (11 tasks). Decisions: 1 = enum `ViewStatus` + nullable data (user), A1 rule note approved (applied in 06-11), 2 = tokens `bodySmall` + `labelStrong`, 3 = `HikaButton.dangerTonal`
 - **Branch:** `feat/ds-feedback-states`, from `develop` after pulling PR #12 (user said «كمّل» → Claude runs git)
-- **Current task:** 06-11 `ViewStatus` + `HikaStatusView` (includes the approved CLAUDE.md A1 rule note). App text rule (2026-11-29): no tashkeel, no punctuation — see CLAUDE.md «App text»; enforced on the ARB by `test/core/l10n/app_ar_text_test.dart`
+- **Current task:** 06 all tasks done → `@code-reviewer` (`sonnet`) on `git diff develop...feat/ds-feedback-states`, then manual gallery check (see plan «After all tasks»), then PR to `develop`
 - E0 done (PR #1-#6) · E1: 01 tokens (PR #7), 02 assets (PR #8), 03 formatters (PR #10), 04 buttons_inputs (PR #11), 05 selections (PR #12), all merged
 
 ## Next
-- 06-11 `ViewStatus` + `HikaStatusView` → 07 `navigation_media_stamp`
+- 06 review + PR → 07 `navigation_media_stamp`
 
 ## Notes for the next chat (E1 conventions so far)
 - Tokens: colors and text styles via `context.colors` / `context.textStyles` (ThemeExtension); spacing, radii, shadows and motion are `const` (`HikaSpacing`, `HikaRadii`, `HikaShadows`, `HikaMotion`)
@@ -118,6 +118,7 @@ _Last updated: 2026-11-29_
 - 2026-11-29 · design_system 06-08 HikaShimmer + SkeletonBox — one controller, `ShaderMask(srcATop)` sweep from the design CSS (1.2 s linear), stops with reduced motion (live), one «جار التحميل» node (`loadingLabel` ARB), `SkeletonBox(width?, height, radius = sm)` + `.circle`, gallery `Skeleton`
 - 2026-11-29 · design_system 06-09 State views — `EmptyState` (120, `h2`, `bodySmall`), `ErrorFullScreen` / `OfflineFullScreen` (140, `h1`, `body`, retry), one private layout, centered + scrolls, button hugs (`IntrinsicWidth`), 4 ARB keys, gallery `States`
 - 2026-11-29 · design_system 06-10 Small states — `InlineErrorBlock` (surface + border, error 22, message + retry link in an `OverflowBar`), `OfflineBar` (`textPrimary`, offline 18, 13/500 white, live region, no margin), `HikaRefresh` (`RefreshIndicator` `primary` on `surface`), gallery `States`
+- 2026-11-29 · design_system 06-11 ViewStatus — `enum ViewStatus` (8 values, exhaustive `hasContent`), `HikaStatusView` (status → skeleton / builder / bar + builder / empty / offline / error, all params required), gallery `Status view` (chips), gallery test jumps instead of drag, `CLAUDE.md` A1 rule
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: 06-11 `ViewStatus` + `HikaStatusView` على `feat/ds-feedback-states`.
+> كمّل من docs/progress.md — الخطوة الجاية: `@code-reviewer` على `feat/ds-feedback-states` ثم PR لـ `develop`.

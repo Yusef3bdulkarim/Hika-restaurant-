@@ -19,7 +19,8 @@ Fill Project Context at the start of each app. -->
 ## A) Flutter Rules
 
 1. **State:** Bloc only — no Cubit, Riverpod, Provider or GetX
-   - Events and states are `sealed class`es; Blocs depend only on use cases
+   - Events are `sealed class`es. States are `sealed class`es, or one `final class` with a `ViewStatus`
+     for data screens (list / details). Blocs depend only on use cases
    - Use `bloc_concurrency` transformers when event concurrency matters (e.g. `droppable` on submit)
    - `setState` only for local UI state, in the smallest widget possible
 2. **No code generation:** no Freezed, build_runner, json_serializable, Retrofit or mockito

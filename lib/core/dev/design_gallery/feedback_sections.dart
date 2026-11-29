@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
 
+import '../../presentation/view_status.dart';
 import '../../theme/hika_radii.dart';
 import '../../theme/hika_spacing.dart';
 import '../../theme/theme_context.dart';
 import '../../widgets/hika_badge.dart';
 import '../../widgets/hika_bottom_sheet.dart';
 import '../../widgets/hika_button.dart';
+import '../../widgets/hika_choice_chip.dart';
 import '../../widgets/hika_dialog.dart';
 import '../../widgets/hika_icon.dart';
 import '../../widgets/hika_illustration.dart';
 import '../../widgets/hika_refresh.dart';
 import '../../widgets/hika_snackbar.dart';
+import '../../widgets/hika_status_view.dart';
 import '../../widgets/inline_alert.dart';
 import '../../widgets/inline_error_block.dart';
 import '../../widgets/offline_bar.dart';
@@ -341,6 +344,82 @@ class _RefreshDemo extends StatelessWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(HikaSpacing.lg),
         children: const [Text('اسحب لأسفل للتحديث')],
+      ),
+    );
+  }
+}
+
+/// `HikaStatusView` in a screen-like frame; the chips pick the status.
+class StatusViewSection extends StatefulWidget {
+  const StatusViewSection({super.key});
+
+  @override
+  State<StatusViewSection> createState() => _StatusViewSectionState();
+}
+
+class _StatusViewSectionState extends State<StatusViewSection> {
+  var _status = ViewStatus.success;
+
+  static void _noop() {}
+
+  @override
+  Widget build(BuildContext context) {
+    return GallerySection(
+      title: 'Status view',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: HikaSpacing.lg,
+        children: [
+          Wrap(
+            spacing: HikaSpacing.sm,
+            runSpacing: HikaSpacing.sm,
+            children: [
+              for (final status in ViewStatus.values)
+                HikaChoiceChip(
+                  label: status.name,
+                  selected: status == _status,
+                  onTap: () => setState(() => _status = status),
+                ),
+            ],
+          ),
+          _StateFrame(
+            height: 560,
+            child: HikaStatusView(
+              status: _status,
+              builder: (_) => ListView(
+                padding: const EdgeInsets.all(HikaSpacing.lg),
+                children: const [
+                  Text('بيتزا مارجريتا'),
+                  Text('فطير مشلتت'),
+                  Text('بيتزا خضار'),
+                ],
+              ),
+              skeleton: const Padding(
+                padding: EdgeInsets.all(HikaSpacing.lg),
+                child: HikaShimmer(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: HikaSpacing.sm,
+                    children: [
+                      SkeletonBox(width: 140, height: 14),
+                      SkeletonBox(height: 12),
+                      SkeletonBox(width: 64, height: 14),
+                    ],
+                  ),
+                ),
+              ),
+              empty: const EmptyState(
+                illustration: HikaIllustrations.emptyCart,
+                title: 'السلة فارغة',
+                message: 'ستظهر الأصناف هنا عند إضافتها',
+              ),
+              onRetry: _noop,
+              offlineMessage: 'تحتاج القائمة إلى اتصال بالإنترنت لتحميلها',
+              offlineCachedMessage:
+                  'لا يوجد اتصال بالإنترنت هذه آخر نسخة محفوظة من القائمة',
+            ),
+          ),
+        ],
       ),
     );
   }

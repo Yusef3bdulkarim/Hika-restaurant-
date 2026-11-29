@@ -232,7 +232,7 @@ Every component task adds its gallery section to `lib/core/dev/design_gallery/fe
   - `should show OfflineFullScreen when offlineEmpty` · `ErrorFullScreen when error`
   - `should call onRetry from the error and offline screens`
 - **Done when:** analyze clean, tests pass.
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ---
 
@@ -249,6 +249,7 @@ _(filled in per task)_
 - **08:** ARB value «جار التحميل» (no tashkeel rule). Shine follows the design CSS (left to right, off the block half the cycle), one sweep for the whole block. Added `should use the sm radius when none is given`, `should fill the width when width is null`.
 - **09:** one `_StateLayout` + `_FullScreenLayout`; button hugs via `IntrinsicWidth`; full screens keep the design 8 extra above the button. Needs a bounded height (doc). Added `should call onAction when the button is tapped`, `should hug the button label when there is room`, `should use h1 title and body message`.
 - **10:** error block lays out message + link with `OverflowBar` (one line when it fits, link under the message when not; a `Row` overflowed at 360 / 130 %). Offline bar has no outer margin (the screen places it). Added `should use surface bg, border and md radius`, `should put retry beside / under the message`, `should show the message in 13 / 500 white`.
+- **11:** gallery picker = choice chips in a `Wrap` (8 values do not fit `HikaSegmented`). All `HikaStatusView` params required (no default texts). Offline bar margin 4 / 8 / 16 in `HikaStatusView` (+ test). Gallery overflow test jumps the page instead of dragging (a drag on the nested refresh / status lists moved them, not the page). `CLAUDE.md` A1 updated.
 
 ## After all tasks
 - `@code-reviewer` (`sonnet`) on `git diff develop...feat/ds-feedback-states` → PR to `develop`.

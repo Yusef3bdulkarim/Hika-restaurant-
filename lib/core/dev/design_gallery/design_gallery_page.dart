@@ -43,6 +43,7 @@ class DesignGalleryPage extends StatelessWidget {
           OverlaysSection(),
           SkeletonSection(),
           StatesSection(),
+          StatusViewSection(),
         ],
       ),
     );
