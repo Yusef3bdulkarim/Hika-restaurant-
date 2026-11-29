@@ -163,7 +163,7 @@ Every component task adds its gallery section to `lib/core/dev/design_gallery/se
   - `should give each segment equal width and at least 48 touch`
   - `should expose checked semantics on the selected segment`
 - **Done when:** analyze clean, tests pass.
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 09 — `HikaSwitch` + `HikaSwitchRow` (Material `Switch`)
 - **Layer:** presentation (core)
@@ -220,6 +220,7 @@ _(filled in per task)_
 - **05:** tap test split in two (true / false, one tapped at the edge). Added `should show empty outlined box when unchecked` and `should hide reason when onChanged is given`. Idle row bg transparent; reason shown only when unavailable; semantics `checked = value && available`.
 - **06:** `onTap` required (no disabled card). Added tests for the not-selected ring, the not-selected border, no icon, and tap. Vertical padding 14 kept local (toggle chip also has 14; token not added).
 - **07:** added `should call onIncrement when plus is tapped`. Large count min width 28 (HO-C). `assert(quantity >= 1)`. Pill drawn behind 48-high buttons (`Stack`).
+- **08:** `HikaSegment` also has `value`. Added `should put the first segment on the right in RTL`. Min height 52 (labels wrap at 130 %), curve `easeInOut`, gallery section tappable (local `setState`).
 
 ## After all tasks
 - `@code-reviewer` (`sonnet`) on `git diff develop...feat/ds-selections` → PR to `develop`.

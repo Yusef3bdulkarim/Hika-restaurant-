@@ -5,6 +5,7 @@ import '../../widgets/hika_check_row.dart';
 import '../../widgets/hika_choice_chip.dart';
 import '../../widgets/hika_icon.dart';
 import '../../widgets/hika_radio_card.dart';
+import '../../widgets/hika_segmented.dart';
 import '../../widgets/hika_toggle_chip.dart';
 import '../../widgets/qty_stepper.dart';
 import 'gallery_section.dart';
@@ -188,6 +189,58 @@ class QuantitySection extends StatelessWidget {
           ),
           QtyStepper.large(quantity: 1, onIncrement: _noop, onDecrement: _noop),
           QtyStepper.large(quantity: 10, onIncrement: null, onDecrement: _noop),
+        ],
+      ),
+    );
+  }
+}
+
+/// Segmented: delivery / pickup with icons, and 3 text options.
+/// Tappable (local state) so the thumb slide can be checked by hand.
+class SegmentedSection extends StatefulWidget {
+  const SegmentedSection({super.key});
+
+  @override
+  State<SegmentedSection> createState() => _SegmentedSectionState();
+}
+
+class _SegmentedSectionState extends State<SegmentedSection> {
+  var _method = 'delivery';
+  var _period = 1;
+
+  @override
+  Widget build(BuildContext context) {
+    return GallerySection(
+      title: 'Segmented',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: HikaSpacing.md,
+        children: [
+          HikaSegmented<String>(
+            segments: const [
+              HikaSegment(
+                value: 'delivery',
+                label: 'توصيل',
+                icon: HikaIcons.delivery,
+              ),
+              HikaSegment(
+                value: 'pickup',
+                label: 'استلام من الفرع',
+                icon: HikaIcons.branch,
+              ),
+            ],
+            selected: _method,
+            onChanged: (value) => setState(() => _method = value),
+          ),
+          HikaSegmented<int>(
+            segments: const [
+              HikaSegment(value: 0, label: 'اليوم'),
+              HikaSegment(value: 1, label: 'الأسبوع'),
+              HikaSegment(value: 2, label: 'الشهر'),
+            ],
+            selected: _period,
+            onChanged: (value) => setState(() => _period = value),
+          ),
         ],
       ),
     );

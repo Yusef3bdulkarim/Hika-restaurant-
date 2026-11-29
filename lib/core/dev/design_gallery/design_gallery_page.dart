@@ -33,6 +33,7 @@ class DesignGalleryPage extends StatelessWidget {
           ChipsSection(),
           ChecksSection(),
           QuantitySection(),
+          SegmentedSection(),
         ],
       ),
     );
