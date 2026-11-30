@@ -7,10 +7,12 @@ _Last updated: 2026-11-30_
 - E0 done (PR #1-#6) · E1 done (PR #7-#14, all merged)
 - E2 breakdown approved (`docs/plan/app_shell/00-breakdown.md`), all 5 decisions resolved
 - Sub-feature plans written: 01-app_config (5 tasks), 02-connectivity (2 tasks), 03-shell_tabs (4 tasks), 04-splash_welcome_gates (7 tasks)
-- **Current task:** E2 01-04 (Repository + use case + AppConfigBloc) — done, pending commit
+- **Current task:** E2 01-04 done, pending commit (01-03 also pending commit)
+- Pending commits: 01-03 `feat(app-config): add AppConfig entity and Firestore data source` then 01-04 `feat(app-config): add repository, use case and AppConfigBloc`
 
 ## Next
-- New chat, Sonnet: start E2 implementation with sub-feature 01-app_config, task 01
+- Commit 01-03 and 01-04 (git commands in previous chat)
+- E2 01-05 (Firestore rules + seed data): open `config/{docId}` for public read, seed script, rules tests
 - Design pages (M2-01-Splash, M2-02-Directions, M8-33) need to be pulled before 04 implementation
 
 ## Notes for the next chat (E1 conventions so far)
@@ -144,4 +146,4 @@ _Last updated: 2026-11-30_
 - 2026-11-30 · app_shell 01-04 Repository + use case + AppConfigBloc — full vertical slice: `AppConfigRepositoryImpl` (3 catch clauses), `GetAppConfig` use case, `AppConfigBloc` (sealed events/states), DI wiring, `MultiBlocProvider` in `App`, 9 tests (521 total)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: E2 01-01 (Packages + FirestoreProvider). شوف `docs/plan/app_shell/01-app_config.md` للتفاصيل.
+> كمّل من docs/progress.md — التاسك الجاية: E2 01-05 (Firestore rules + seed data). شوف `docs/plan/app_shell/01-app_config.md` للتفاصيل. الأول commit الـ 01-03 و 01-04 (الـ git commands في progress.md).
