@@ -7,11 +7,11 @@ _Last updated: 2026-11-30_
 - E0 done (PR #1-#6) · E1 done (PR #7-#14, all merged)
 - E2 breakdown approved (`docs/plan/app_shell/00-breakdown.md`), all 5 decisions resolved
 - Sub-feature plans written: 01-app_config (5 tasks), 02-connectivity (2 tasks), 03-shell_tabs (4 tasks), 04-splash_welcome_gates (7 tasks)
-- **Current task:** E2 01-05 done, pending commit
-- 01-01 through 01-04 committed, 01-05 ready
+- **Current task:** E2 01 (app_config) sub-feature done — PR to `develop` pending
+- All 5 tasks + review fixes committed
 
 ## Next
-- Commit 01-05, then `@code-reviewer` on `git diff develop...HEAD` → PR to `develop`
+- PR `feat/shell-app-config` → `develop`
 - Design pages (M2-01-Splash, M2-02-Directions, M8-33) need to be pulled before 04 implementation
 - Next sub-feature: 02-connectivity (2 tasks)
 
