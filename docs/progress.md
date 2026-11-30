@@ -1,16 +1,17 @@
 # Progress
 
-_Last updated: 2026-11-29_
+_Last updated: 2026-11-30_
 
 ## Now
-- **Epic:** E1 — `design_system`
-- **Sub-feature:** 07 `navigation_media_stamp`. Plan approved: `docs/plan/design_system/07-navigation_media_stamp.md` (11 tasks). Decisions: 1 = custom bottom nav (user), 2 = tokens `captionStrong` + `captionSemibold`, 3 = `HO-00-Decisions` stamp motion
-- **Branch:** `feat/ds-nav-media-stamp`, from `feat/ds-feedback-states` (PR #13 merged 2026-11-30, so the 07 PR to `develop` shows only its own commits). User said «كمّل» → Claude runs git
-- **Current task:** 07 done in code (review PASS). Next: user runs the gallery on a device → PR `feat/ds-nav-media-stamp` → `develop`
-- E0 done (PR #1-#6) · E1: 01 tokens (PR #7), 02 assets (PR #8), 03 formatters (PR #10), 04 buttons_inputs (PR #11), 05 selections (PR #12), 06 feedback_states (PR #13), all merged
+- **Epic:** E2 — `app_shell` — **planning done**, implementation next
+- E0 done (PR #1-#6) · E1 done (PR #7-#14, all merged)
+- E2 breakdown approved (`docs/plan/app_shell/00-breakdown.md`), all 5 decisions resolved
+- Sub-feature plans written: 01-app_config (5 tasks), 02-connectivity (2 tasks), 03-shell_tabs (4 tasks), 04-splash_welcome_gates (7 tasks)
+- **Current task:** E2 01-01 (Packages + FirestoreProvider) — done, pending commit
 
 ## Next
-- User manual check (gallery) → PR → E2 breakdown
+- New chat, Sonnet: start E2 implementation with sub-feature 01-app_config, task 01
+- Design pages (M2-01-Splash, M2-02-Directions, M8-33) need to be pulled before 04 implementation
 
 ## Notes for the next chat (E1 conventions so far)
 - Tokens: colors and text styles via `context.colors` / `context.textStyles` (ThemeExtension); spacing, radii, shadows and motion are `const` (`HikaSpacing`, `HikaRadii`, `HikaShadows`, `HikaMotion`)
@@ -136,6 +137,8 @@ _Last updated: 2026-11-29_
 - 2026-11-29 · design_system 07-09 HikaStamp static — `.order(number)` / `.delivered(amount)`, 168, −8°, 0.94, `HikaLogo` rings + word, number styles from `priceLarge`, one spoken label, ARB `stampOrderNumber` / `stampAddedToBalance`, gallery `Stamp`
 - 2026-11-30 · design_system 07-10 HikaStamp motion — one controller (400 delay + 450 via `Interval`), `TweenSequence` scale / turn / fade, `mediumImpact` once at 2/3, reduced motion = fade `base` + haptic, `animate` flag, gallery replay
 - 2026-11-30 · design_system 07-11 Review fixes — `CategoryCircle` `IgnorePointer` + `cacheManager` pass-through, `HikaAppBar` `ModalRoute.canPop`, `assert(cartCount >= 0)`, stamp clipping doc; recheck PASS
+- 2026-11-30 · design_system 07 PR #14 merged → E1 done
+- 2026-11-30 · app_shell 01-01 Packages + FirestoreProvider — `flutter_bloc`, `bloc_concurrency`, `cloud_firestore`, `bloc_test`; `FirestoreProvider` with emulator opt-in; registered in DI
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: 07-04 `HikaBottomNav` tabs (branch `feat/ds-nav-media-stamp`, خطة `docs/plan/design_system/07-navigation_media_stamp.md`).
+> كمّل من docs/progress.md — التاسك الجاية: E2 01-01 (Packages + FirestoreProvider). شوف `docs/plan/app_shell/01-app_config.md` للتفاصيل.
