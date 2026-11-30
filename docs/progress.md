@@ -7,7 +7,7 @@ _Last updated: 2026-11-30_
 - E0 done (PR #1-#6) · E1 done (PR #7-#14, all merged)
 - E2 breakdown approved (`docs/plan/app_shell/00-breakdown.md`), all 5 decisions resolved
 - Sub-feature plans written: 01-app_config (5 tasks), 02-connectivity (2 tasks), 03-shell_tabs (4 tasks), 04-splash_welcome_gates (7 tasks)
-- **Current task:** E2 01-02 (ApiResult Equatable) — done, pending commit
+- **Current task:** E2 01-04 (Repository + use case + AppConfigBloc) — done, pending commit
 
 ## Next
 - New chat, Sonnet: start E2 implementation with sub-feature 01-app_config, task 01
@@ -140,6 +140,8 @@ _Last updated: 2026-11-30_
 - 2026-11-30 · design_system 07 PR #14 merged → E1 done
 - 2026-11-30 · app_shell 01-01 Packages + FirestoreProvider — `flutter_bloc`, `bloc_concurrency`, `cloud_firestore`, `bloc_test`; `FirestoreProvider` with emulator opt-in; registered in DI
 - 2026-11-30 · app_shell 01-02 ApiResult Equatable — `ApiResult extends Equatable`, `props` on `ApiSuccess` and `ApiFailure`, 4 equality tests
+- 2026-11-30 · app_shell 01-03 AppConfig entity + data source — `AppConfig` entity (5 fields, `fromJson`, `Equatable`), `AppConfigRemoteDataSource` reads `config/app`, mocktail for sealed Firestore classes, 5 tests
+- 2026-11-30 · app_shell 01-04 Repository + use case + AppConfigBloc — full vertical slice: `AppConfigRepositoryImpl` (3 catch clauses), `GetAppConfig` use case, `AppConfigBloc` (sealed events/states), DI wiring, `MultiBlocProvider` in `App`, 9 tests (521 total)
 
 ## Starter message for a new chat
 > كمّل من docs/progress.md — التاسك الجاية: E2 01-01 (Packages + FirestoreProvider). شوف `docs/plan/app_shell/01-app_config.md` للتفاصيل.
