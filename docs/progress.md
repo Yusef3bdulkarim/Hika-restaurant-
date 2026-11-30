@@ -6,11 +6,11 @@ _Last updated: 2026-11-29_
 - **Epic:** E1 — `design_system`
 - **Sub-feature:** 07 `navigation_media_stamp`. Plan approved: `docs/plan/design_system/07-navigation_media_stamp.md` (11 tasks). Decisions: 1 = custom bottom nav (user), 2 = tokens `captionStrong` + `captionSemibold`, 3 = `HO-00-Decisions` stamp motion
 - **Branch:** `feat/ds-nav-media-stamp`, from `feat/ds-feedback-states` (PR #13 merged 2026-11-30, so the 07 PR to `develop` shows only its own commits). User said «كمّل» → Claude runs git
-- **Current task:** 07-11 review fixes (run `@code-reviewer` on `git diff develop...HEAD` first)
+- **Current task:** 07 done in code (review PASS). Next: user runs the gallery on a device → PR `feat/ds-nav-media-stamp` → `develop`
 - E0 done (PR #1-#6) · E1: 01 tokens (PR #7), 02 assets (PR #8), 03 formatters (PR #10), 04 buttons_inputs (PR #11), 05 selections (PR #12), 06 feedback_states (PR #13), all merged
 
 ## Next
-- 07-11 review fixes → user runs the gallery flow → PR → E2 breakdown
+- User manual check (gallery) → PR → E2 breakdown
 
 ## Notes for the next chat (E1 conventions so far)
 - Tokens: colors and text styles via `context.colors` / `context.textStyles` (ThemeExtension); spacing, radii, shadows and motion are `const` (`HikaSpacing`, `HikaRadii`, `HikaShadows`, `HikaMotion`)
@@ -28,7 +28,9 @@ _Last updated: 2026-11-29_
 - Discovery: Telegram cost decision + iOS-later confirmation still marked pending in `00-discovery-notes.md`
 
 ## Known issues
-- `CategoryCircle` with a failed photo: the inner retry tile wins the tap, so tapping the circle reloads instead of opening the category (name below still opens it). Fix in 07-11 (needs a `HikaNetworkImage` change)
+- Empty photo url (`''`) shows the failed tile with a useless retry — map `''` → `null` in the E3 menu DTO (review 07)
+- No text scale clamp: `HikaBottomNav` overflows at ≥ 150 % font — decide a clamp in E2 (review 07)
+- `go_router` pages opened with `context.go` have no route below → `HikaAppBar` shows no back; use `push` or a shell-aware back in E2 (review 07)
 - `ApiSuccess` / `ApiFailure` have no value equality — add `Equatable` when the first repository test needs `expect(result, ApiSuccess(x))` (review 02)
 - iOS: Firebase options not generated — `firebaseOptionsFor` throws `UnsupportedError` on iOS; run `flutterfire configure --platforms=ios` per flavor before any iOS build
 - Emulators need Java 21+ — JDK 25 (Temurin) installed, first on PATH; Flutter still uses Android Studio JBR 21
@@ -133,6 +135,7 @@ _Last updated: 2026-11-29_
 - 2026-11-29 · design_system 07-08 CategoryCircle — 64 block, `HikaNetworkImage` circle inset 3, name `captionStrong` one line, gap 6, one `HikaPressable` button with the name, gallery scroll row
 - 2026-11-29 · design_system 07-09 HikaStamp static — `.order(number)` / `.delivered(amount)`, 168, −8°, 0.94, `HikaLogo` rings + word, number styles from `priceLarge`, one spoken label, ARB `stampOrderNumber` / `stampAddedToBalance`, gallery `Stamp`
 - 2026-11-30 · design_system 07-10 HikaStamp motion — one controller (400 delay + 450 via `Interval`), `TweenSequence` scale / turn / fade, `mediumImpact` once at 2/3, reduced motion = fade `base` + haptic, `animate` flag, gallery replay
+- 2026-11-30 · design_system 07-11 Review fixes — `CategoryCircle` `IgnorePointer` + `cacheManager` pass-through, `HikaAppBar` `ModalRoute.canPop`, `assert(cartCount >= 0)`, stamp clipping doc; recheck PASS
 
 ## Starter message for a new chat
 > كمّل من docs/progress.md — التاسك الجاية: 07-04 `HikaBottomNav` tabs (branch `feat/ds-nav-media-stamp`, خطة `docs/plan/design_system/07-navigation_media_stamp.md`).

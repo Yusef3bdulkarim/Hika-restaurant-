@@ -428,5 +428,13 @@ void main() {
       );
       semantics.dispose();
     });
+
+    test('should throw an assertion error when cartCount is negative', () {
+      // Arrange + Act + Assert
+      expect(
+        () => HikaBottomNav(currentTab: null, onTap: noTab, cartCount: -1),
+        throwsAssertionError,
+      );
+    });
   });
 }

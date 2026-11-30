@@ -46,7 +46,7 @@ class HikaBottomNav extends StatelessWidget {
     this.cartCount = 0,
     this.hasActiveOrder = false,
     super.key,
-  });
+  }) : assert(cartCount >= 0, 'cartCount is an item count');
 
   final HikaNavTab? currentTab;
   final ValueChanged<HikaNavTab> onTap;

@@ -46,7 +46,7 @@ class HikaNetworkImage extends StatefulWidget {
     required this.name,
     this.shape = const HikaImageRounded(),
     this.inset = 0,
-    @visibleForTesting this.cacheManager,
+    this.cacheManager,
     super.key,
   });
 
@@ -60,7 +60,8 @@ class HikaNetworkImage extends StatefulWidget {
   /// Space between the box edge and the photo (card 10, category 3).
   final double inset;
 
-  /// Null = the package's default disk cache.
+  /// Null = the package's default disk cache. Tests pass a fake; widgets
+  /// built on this one (`CategoryCircle`) pass theirs through.
   final BaseCacheManager? cacheManager;
 
   @override

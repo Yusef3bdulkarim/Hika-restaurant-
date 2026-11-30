@@ -26,7 +26,9 @@ class HikaAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final canPop = Navigator.of(context).canPop();
+    // This route, not the navigator: a sheet above a first page must not
+    // add a back button to it.
+    final canPop = ModalRoute.of(context)?.canPop ?? false;
     return AppBar(
       toolbarHeight: height,
       backgroundColor: c.background,

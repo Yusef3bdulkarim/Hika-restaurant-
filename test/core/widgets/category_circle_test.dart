@@ -7,25 +7,32 @@ import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/core/widgets/category_circle.dart';
 import 'package:hika_app/core/widgets/hika_network_image.dart';
 
+import '../../helpers/fake_cache_manager.dart';
+
 void main() {
   const name = 'بيتزا';
 
-  Future<void> pump(WidgetTester tester, {VoidCallback? onTap}) =>
-      tester.pumpWidget(
-        MaterialApp(
-          theme: HikaTheme.light(),
-          locale: const Locale('ar'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Center(
-            child: CategoryCircle(
-              name: name,
-              imageUrl: null,
-              onTap: onTap ?? () {},
-            ),
-          ),
+  Future<void> pump(
+    WidgetTester tester, {
+    VoidCallback? onTap,
+    String? imageUrl,
+    FakeCacheManager? cache,
+  }) => tester.pumpWidget(
+    MaterialApp(
+      theme: HikaTheme.light(),
+      locale: const Locale('ar'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Center(
+        child: CategoryCircle(
+          name: name,
+          imageUrl: imageUrl,
+          onTap: onTap ?? () {},
+          cacheManager: cache,
         ),
-      );
+      ),
+    ),
+  );
 
   /// The name under the circle. With no photo the circle shows the name too,
   /// and it comes first in the tree, so the label is the last match.
@@ -103,6 +110,31 @@ void main() {
           ),
           findsOneWidget,
         );
+      },
+    );
+
+    testWidgets(
+      'should call onTap and not reload when the photo failed and the circle '
+      'is tapped',
+      (tester) async {
+        // Arrange
+        var taps = 0;
+        final cache = FakeCacheManager.failing();
+        await pump(
+          tester,
+          onTap: () => taps++,
+          imageUrl: 'https://example.com/pizza.png',
+          cache: cache,
+        );
+        await tester.pump();
+
+        // Act
+        await tester.tap(find.byType(HikaNetworkImage));
+        await tester.pump();
+
+        // Assert
+        expect(taps, 1);
+        expect(cache.requests, 1);
       },
     );
   });

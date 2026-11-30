@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 
 import '../theme/hika_spacing.dart';
 import '../theme/theme_context.dart';
@@ -10,12 +11,14 @@ import 'hika_pressable.dart';
 /// that screen readers hear as [name].
 ///
 /// No photo: the circle is `surfaceMuted` with the name inside (from
-/// [HikaNetworkImage]).
+/// [HikaNetworkImage]). A failed photo is not its own retry button here: a
+/// tap anywhere opens the category.
 class CategoryCircle extends StatelessWidget {
   const CategoryCircle({
     required this.name,
     required this.imageUrl,
     required this.onTap,
+    @visibleForTesting this.cacheManager,
     super.key,
   });
 
@@ -26,6 +29,9 @@ class CategoryCircle extends StatelessWidget {
   /// Null when the category has no photo.
   final String? imageUrl;
   final VoidCallback onTap;
+
+  /// Null = the package's default disk cache.
+  final BaseCacheManager? cacheManager;
 
   @override
   Widget build(BuildContext context) {
@@ -40,11 +46,15 @@ class CategoryCircle extends StatelessWidget {
           children: [
             SizedBox.square(
               dimension: size,
-              child: HikaNetworkImage(
-                url: imageUrl,
-                name: name,
-                shape: const HikaImageCircle(),
-                inset: 3,
+              // The block owns the tap, so the failed photo's retry stays off.
+              child: IgnorePointer(
+                child: HikaNetworkImage(
+                  url: imageUrl,
+                  name: name,
+                  shape: const HikaImageCircle(),
+                  inset: 3,
+                  cacheManager: cacheManager,
+                ),
               ),
             ),
             Text(

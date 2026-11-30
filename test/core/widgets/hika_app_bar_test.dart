@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/core/l10n/generated/app_localizations.dart';
@@ -83,6 +85,47 @@ void main() {
       // Assert
       expect(find.byType(HikaIconButton), findsNothing);
     });
+
+    testWidgets(
+      'should hide back when a first page rebuilds under an open sheet',
+      (tester) async {
+        // Arrange
+        final barTitle = ValueNotifier(title);
+        addTearDown(barTitle.dispose);
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: HikaTheme.light(),
+            locale: const Locale('ar'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              appBar: PreferredSize(
+                preferredSize: const Size.fromHeight(HikaAppBar.height),
+                child: ValueListenableBuilder(
+                  valueListenable: barTitle,
+                  builder: (_, value, _) => HikaAppBar(title: value),
+                ),
+              ),
+            ),
+          ),
+        );
+        unawaited(
+          showModalBottomSheet<void>(
+            context: tester.element(find.byType(HikaAppBar)),
+            builder: (_) => const SizedBox(height: 100),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Act: the page under the sheet rebuilds (a bloc emits)
+        barTitle.value = 'طلب رقم 1043';
+        await tester.pump();
+
+        // Assert
+        expect(find.text('طلب رقم 1043'), findsOneWidget);
+        expect(find.byType(HikaIconButton), findsNothing);
+      },
+    );
 
     testWidgets('should pop when back is tapped', (tester) async {
       // Arrange

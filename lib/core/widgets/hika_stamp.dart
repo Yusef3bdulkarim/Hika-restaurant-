@@ -21,6 +21,9 @@ enum _StampKind { order, delivered }
 /// [delay], 130 % turned −14° → 110 % → 96 % (the hit, one haptic) → 100 %
 /// turned −8°, over `moment`. With reduced motion it only fades in over
 /// `base`; the haptic still fires.
+///
+/// The turn and the 130 % frame paint outside the 168 box: keep the stamp
+/// out of a clipping parent, or give it room around it.
 class HikaStamp extends StatefulWidget {
   /// Order confirmed: `primary` rings, the word logo and [number].
   const HikaStamp.order({required int number, this.animate = true, super.key})

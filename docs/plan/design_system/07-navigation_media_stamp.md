@@ -86,7 +86,7 @@ Nav labels, category names (13/500), nav active and image retry (13/600) have no
 ## 03 — `HikaAppBar`
 - **Layer:** presentation (core)
 - **Goal:** the 56 app bar with back, title and actions (assumption 1).
-- **Touch:** create `lib/core/widgets/hika_app_bar.dart` (`HikaAppBar({required title, actions = const []})`, `PreferredSizeWidget`, back = `HikaIconButton.bare(HikaIcons.back)` with «رجوع» when `Navigator.canPop`), ARB `appBarBack`, create `navigation_sections.dart` with `NavigationSection` (app bar with and without actions), gallery page + overflow test, `hika_app_bar_test.dart`.
+- **Touch:** create `lib/core/widgets/hika_app_bar.dart` (`HikaAppBar({required title, actions = const []})`, `PreferredSizeWidget`, back = `HikaIconButton.bare(HikaIcons.back)` with «رجوع» when `ModalRoute.of(context).canPop`, review 11), ARB `appBarBack`, create `navigation_sections.dart` with `NavigationSection` (app bar with and without actions), gallery page + overflow test, `hika_app_bar_test.dart`.
 - **Do NOT touch:** `HikaTheme` `appBarTheme` (style is set on the widget).
 - **Tests:** `should be 56 high` · `should show back when the route can pop` · `should hide back when the route cannot pop` · `should pop when back is tapped` · `should show the title in title style on one line` · `should put actions at the end` · `should mark the title as a header`
 - **Done when:** analyze clean, tests pass.
@@ -160,7 +160,7 @@ Nav labels, category names (13/500), nav active and image retry (13/600) have no
 - **Goal:** apply `@code-reviewer` findings on `git diff develop...feat/ds-nav-media-stamp`.
 - **Touch:** only files the review names.
 - **Done when:** review PASS, analyze clean, tests pass, each fix has a test that fails without it.
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ---
 
@@ -172,6 +172,11 @@ _(filled in per task)_
 - **04:** no change. `selected` is a `Semantics` inside the `HikaPressable` builder (no new `HikaPressable` param). Gallery: tab picker + nav with no active tab, bottom inset removed (`_NoSafeArea`).
 - **05:** count at the pill **end** corner (design `left: 6` in RTL; plan text said start), «99+» at `end: 0`. Above 99 the label reads the real number (one ARB key). Badge padding stays 6. Added tests: hide dot, dot ring surface, empty cart label, 99+ position, badge LTR + ring. Old badge "comma" test replaced (counts cap at 99+). Selected-semantics test moved to the menu tab (cart now reads «السلة فارغة»).
 - **06:** `flutter_cache_manager` is a regular dependency (lib names `BaseCacheManager`, not exported by `cached_network_image`), dev `file` for `MemoryFileSystem`. No `semantic` param yet (first use = 08). No photo = muted shape only, failed = empty frame only (07 finishes both). Skeleton fades out over `base` too. Added a circle skeleton test and the `imageOff` parse test. Fade tests check the duration config. macOS registrant gets `sqflite`.
+- **07:** big vs small by the box's short side (plan: width). Circle no-photo name in `micro` (design 11 px has no token). Failed tile via `HikaPressable`; retry = `evictFromCache` + new key. `FakeCacheManager.failing()` with `requests` / `removedKeys`.
+- **08:** no change in API. Name `textPrimary`. Gallery row of 5 (one with no photo).
+- **09:** test 1 renamed to also check opacity. Order number raw (no comma). Spoken labels built from the 2 ARB keys. Number styles from `context.textStyles.priceLarge`.
+- **10:** one controller over delay + motion (`Interval`, no `Timer`). Turn settles at the hit (untested). Haptic at 2/3 also with reduced motion; none with `animate: false`. 09 tests now pump to rest. Gallery replay by new keys.
+- **11 (review):** `CategoryCircle` wraps the photo in `IgnorePointer` (a failed photo no longer steals the tap) + `cacheManager` pass-through (`HikaNetworkImage.cacheManager` lost `@visibleForTesting` so it can be forwarded). `HikaAppBar` back from `ModalRoute.canPop` (not `Navigator.canPop`). `assert(cartCount >= 0)`. Stamp doc: no clipping parent. Deferred: empty url → null in the E3 DTO; text scale clamp (nav overflows ≥ 150 %) in E2.
 
 ## After all tasks
 - `@code-reviewer` (`sonnet`) → PR to `develop` → E1 done.
