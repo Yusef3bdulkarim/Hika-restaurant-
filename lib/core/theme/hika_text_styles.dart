@@ -19,6 +19,8 @@ class HikaTextStyles extends ThemeExtension<HikaTextStyles> {
     required this.label,
     required this.labelStrong,
     required this.caption,
+    required this.captionStrong,
+    required this.captionSemibold,
     required this.micro,
     required this.price,
     required this.priceLarge,
@@ -97,6 +99,18 @@ class HikaTextStyles extends ThemeExtension<HikaTextStyles> {
       fontWeight: FontWeight.w400,
       height: 20 / 13,
     ),
+    captionStrong: TextStyle(
+      fontFamily: HikaFonts.readex,
+      fontSize: 13,
+      fontWeight: FontWeight.w500,
+      height: 20 / 13,
+    ),
+    captionSemibold: TextStyle(
+      fontFamily: HikaFonts.readex,
+      fontSize: 13,
+      fontWeight: FontWeight.w600,
+      height: 20 / 13,
+    ),
     micro: TextStyle(
       fontFamily: HikaFonts.readex,
       fontSize: 12,
@@ -149,6 +163,12 @@ class HikaTextStyles extends ThemeExtension<HikaTextStyles> {
   /// Secondary details.
   final TextStyle caption;
 
+  /// Bottom nav labels, category names.
+  final TextStyle captionStrong;
+
+  /// Active bottom nav label, image retry link.
+  final TextStyle captionSemibold;
+
   /// Badges only.
   final TextStyle micro;
   final TextStyle price;
@@ -170,6 +190,8 @@ class HikaTextStyles extends ThemeExtension<HikaTextStyles> {
     TextStyle? label,
     TextStyle? labelStrong,
     TextStyle? caption,
+    TextStyle? captionStrong,
+    TextStyle? captionSemibold,
     TextStyle? micro,
     TextStyle? price,
     TextStyle? priceLarge,
@@ -186,6 +208,8 @@ class HikaTextStyles extends ThemeExtension<HikaTextStyles> {
     label: label ?? this.label,
     labelStrong: labelStrong ?? this.labelStrong,
     caption: caption ?? this.caption,
+    captionStrong: captionStrong ?? this.captionStrong,
+    captionSemibold: captionSemibold ?? this.captionSemibold,
     micro: micro ?? this.micro,
     price: price ?? this.price,
     priceLarge: priceLarge ?? this.priceLarge,
@@ -208,6 +232,8 @@ class HikaTextStyles extends ThemeExtension<HikaTextStyles> {
       label: mix(label, other.label),
       labelStrong: mix(labelStrong, other.labelStrong),
       caption: mix(caption, other.caption),
+      captionStrong: mix(captionStrong, other.captionStrong),
+      captionSemibold: mix(captionSemibold, other.captionSemibold),
       micro: mix(micro, other.micro),
       price: mix(price, other.price),
       priceLarge: mix(priceLarge, other.priceLarge),

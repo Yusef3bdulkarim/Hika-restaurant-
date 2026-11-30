@@ -224,6 +224,54 @@ abstract class AppLocalizations {
   /// **'تراجع'**
   String get snackbarUndo;
 
+  /// Screen reader label of the back button in the app bar.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجوع'**
+  String get appBarBack;
+
+  /// Bottom nav tab label: home.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرئيسية'**
+  String get navHome;
+
+  /// Bottom nav tab label: the food menu.
+  ///
+  /// In ar, this message translates to:
+  /// **'القائمة'**
+  String get navMenu;
+
+  /// Bottom nav tab label: the cart.
+  ///
+  /// In ar, this message translates to:
+  /// **'السلة'**
+  String get navCart;
+
+  /// Bottom nav tab label: my orders.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلباتي'**
+  String get navOrders;
+
+  /// Bottom nav tab label: my account.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابي'**
+  String get navAccount;
+
+  /// Screen reader label of the cart tab in the bottom nav, with the number of items (quantities, not lines).
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{السلة فارغة} other{السلة {count} قطعة}}'**
+  String navCartItems(int count);
+
+  /// Screen reader label of the orders tab in the bottom nav while an order is not yet delivered or cancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلباتي فيه طلب جار'**
+  String get navOrdersActive;
+
   /// Screen reader label of the close button in a bottom sheet header.
   ///
   /// In ar, this message translates to:
@@ -235,6 +283,36 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'جار التحميل'**
   String get loadingLabel;
+
+  /// Text on a menu photo tile when the photo failed to load.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل الصورة'**
+  String get imageFailed;
+
+  /// Action text on a failed menu photo tile: tap to load the photo again.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة التحميل'**
+  String get imageRetry;
+
+  /// Screen reader label of a failed menu photo tile (a button that reloads the photo).
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل صورة {name} اضغط لإعادة التحميل'**
+  String imageFailedLabel(String name);
+
+  /// Small label under the order number inside the Hika stamp (order confirmed screen).
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الطلب'**
+  String get stampOrderNumber;
+
+  /// Small label under the cashback amount inside the green Hika stamp (order delivered).
+  ///
+  /// In ar, this message translates to:
+  /// **'أضيف إلى رصيدك'**
+  String get stampAddedToBalance;
 
   /// Button that tries a failed load again.
   ///

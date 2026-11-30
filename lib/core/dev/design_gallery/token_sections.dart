@@ -154,6 +154,8 @@ class TypeSection extends StatelessWidget {
     ('label', s.label, 'وصف المكان وأقرب علامة مميزة'),
     ('labelStrong', s.labelStrong, 'إعادة المحاولة'),
     ('caption', s.caption, 'تبقى 5,000$_nbspج.م للوصول إلى المستوى الفضي'),
+    ('captionStrong', s.captionStrong, 'فطير حلو'),
+    ('captionSemibold', s.captionSemibold, 'إعادة التحميل'),
     ('micro', s.micro, 'الأكثر طلبا'),
     ('price', s.price, '220$_nbspج.م'),
     ('priceLarge', s.priceLarge, '265$_nbspج.م'),

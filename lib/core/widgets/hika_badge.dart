@@ -54,25 +54,37 @@ class HikaBadge extends StatelessWidget {
 
 /// A number in a `primary` pill, e.g. the count in a page tab
 /// (design `HO-C-Controls`). At least 20 × 20, so one digit is a circle.
+/// Above [maxCount] it shows «99+», left to right.
+/// [ringColor] draws a 2 ring inside the pill, so it stands out on an icon
+/// (bottom nav cart, `M1-Navigation`).
 class HikaCountBadge extends StatelessWidget {
-  const HikaCountBadge({required this.count, super.key});
+  const HikaCountBadge({required this.count, this.ringColor, super.key});
 
   final int count;
+  final Color? ringColor;
 
   static const minSize = 20.0;
+  static const maxCount = 99;
+  static const _ringWidth = 2.0;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final ringColor = this.ringColor;
     return _Pill(
       constraints: const BoxConstraints(minWidth: minSize, minHeight: minSize),
       padding: HikaSpacing.inline,
       decoration: ShapeDecoration(
         color: c.primary,
-        shape: const StadiumBorder(),
+        shape: ringColor == null
+            ? const StadiumBorder()
+            : StadiumBorder(
+                side: BorderSide(color: ringColor, width: _ringWidth),
+              ),
       ),
       child: Text(
-        formatNumber(count),
+        count > maxCount ? '$maxCount+' : formatNumber(count),
+        textDirection: TextDirection.ltr,
         style: context.textStyles.micro.copyWith(color: c.onPrimary),
       ),
     );

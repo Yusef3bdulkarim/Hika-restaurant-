@@ -5,6 +5,8 @@ import 'asset_sections.dart';
 import 'control_sections.dart';
 import 'feedback_sections.dart';
 import 'input_sections.dart';
+import 'media_sections.dart';
+import 'navigation_sections.dart';
 import 'selection_sections.dart';
 import 'token_sections.dart';
 
@@ -44,6 +46,9 @@ class DesignGalleryPage extends StatelessWidget {
           SkeletonSection(),
           StatesSection(),
           StatusViewSection(),
+          NavigationSection(),
+          ImagesSection(),
+          StampSection(),
         ],
       ),
     );

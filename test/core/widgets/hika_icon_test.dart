@@ -67,6 +67,23 @@ void main() {
         info.picture.dispose();
       }
     });
+
+    testWidgets('should load the image off icon', (tester) async {
+      // Hand-written from `M1-Images` (not from the icon export).
+      for (final asset in [
+        HikaIcons.imageOff.regularAsset,
+        HikaIcons.imageOff.fillAsset,
+      ]) {
+        // Act
+        final info = await tester.runAsync(
+          () => vg.loadPicture(SvgAssetLoader(asset), null),
+        );
+
+        // Assert
+        expect(info!.size, const Size(24, 24), reason: asset);
+        info.picture.dispose();
+      }
+    });
   });
 
   group('HikaIcon', () {

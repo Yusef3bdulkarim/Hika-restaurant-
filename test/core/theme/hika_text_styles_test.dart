@@ -13,7 +13,8 @@ void main() {
         final baloo = [s.display, s.h1, s.h2];
         final readex = [
           s.h3, s.title, s.body, s.bodyStrong, s.bodySemibold, //
-          s.bodySmall, s.label, s.labelStrong, s.caption, s.micro, //
+          s.bodySmall, s.label, s.labelStrong, s.caption, s.captionStrong, //
+          s.captionSemibold, s.micro, //
           s.price, s.priceLarge,
         ];
 
@@ -83,6 +84,28 @@ void main() {
         expect(style.fontWeight, FontWeight.w600);
         expect(style.fontSize! * style.height!, closeTo(20, 0.001));
       });
+
+      // Not in M1-Type: bottom nav labels, category names (M1-Navigation).
+      test('should be 13 / 500 / 20 when captionStrong', () {
+        // Arrange
+        final style = s.captionStrong;
+
+        // Assert
+        expect(style.fontSize, 13);
+        expect(style.fontWeight, FontWeight.w500);
+        expect(style.fontSize! * style.height!, closeTo(20, 0.001));
+      });
+
+      // Not in M1-Type: active nav label, image retry link (M1-Navigation, M1-Images).
+      test('should be 13 / 600 / 20 when captionSemibold', () {
+        // Arrange
+        final style = s.captionSemibold;
+
+        // Assert
+        expect(style.fontSize, 13);
+        expect(style.fontWeight, FontWeight.w600);
+        expect(style.fontSize! * style.height!, closeTo(20, 0.001));
+      });
     });
 
     group('lerp', () {
@@ -111,6 +134,8 @@ void main() {
         final other = s.copyWith(
           bodySmall: s.bodySmall.copyWith(fontSize: 98),
           labelStrong: s.labelStrong.copyWith(fontSize: 97),
+          captionStrong: s.captionStrong.copyWith(fontSize: 96),
+          captionSemibold: s.captionSemibold.copyWith(fontSize: 95),
         );
 
         // Act
@@ -119,6 +144,8 @@ void main() {
         // Assert
         expect(result.bodySmall.fontSize, 98);
         expect(result.labelStrong.fontSize, 97);
+        expect(result.captionStrong.fontSize, 96);
+        expect(result.captionSemibold.fontSize, 95);
       });
     });
 

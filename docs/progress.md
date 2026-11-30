@@ -4,13 +4,13 @@ _Last updated: 2026-11-29_
 
 ## Now
 - **Epic:** E1 — `design_system`
-- **Sub-feature:** 06 `feedback_states`. Plan approved: `docs/plan/design_system/06-feedback_states.md` (11 tasks). Decisions: 1 = enum `ViewStatus` + nullable data (user), A1 rule note approved (applied in 06-11), 2 = tokens `bodySmall` + `labelStrong`, 3 = `HikaButton.dangerTonal`
-- **Branch:** `feat/ds-feedback-states`, from `develop` after pulling PR #12 (user said «كمّل» → Claude runs git)
-- **Current task:** PR #13 (`feat/ds-feedback-states` → `develop`) open, waiting for the user to merge. Then pull `develop` and plan 07 `navigation_media_stamp`
-- E0 done (PR #1-#6) · E1: 01 tokens (PR #7), 02 assets (PR #8), 03 formatters (PR #10), 04 buttons_inputs (PR #11), 05 selections (PR #12), all merged
+- **Sub-feature:** 07 `navigation_media_stamp`. Plan approved: `docs/plan/design_system/07-navigation_media_stamp.md` (11 tasks). Decisions: 1 = custom bottom nav (user), 2 = tokens `captionStrong` + `captionSemibold`, 3 = `HO-00-Decisions` stamp motion
+- **Branch:** `feat/ds-nav-media-stamp`, from `feat/ds-feedback-states` (PR #13 merged 2026-11-30, so the 07 PR to `develop` shows only its own commits). User said «كمّل» → Claude runs git
+- **Current task:** 07 done in code (review PASS). Next: user runs the gallery on a device → PR `feat/ds-nav-media-stamp` → `develop`
+- E0 done (PR #1-#6) · E1: 01 tokens (PR #7), 02 assets (PR #8), 03 formatters (PR #10), 04 buttons_inputs (PR #11), 05 selections (PR #12), 06 feedback_states (PR #13), all merged
 
 ## Next
-- 06 review + PR → 07 `navigation_media_stamp`
+- User manual check (gallery) → PR → E2 breakdown
 
 ## Notes for the next chat (E1 conventions so far)
 - Tokens: colors and text styles via `context.colors` / `context.textStyles` (ThemeExtension); spacing, radii, shadows and motion are `const` (`HikaSpacing`, `HikaRadii`, `HikaShadows`, `HikaMotion`)
@@ -28,6 +28,9 @@ _Last updated: 2026-11-29_
 - Discovery: Telegram cost decision + iOS-later confirmation still marked pending in `00-discovery-notes.md`
 
 ## Known issues
+- Empty photo url (`''`) shows the failed tile with a useless retry — map `''` → `null` in the E3 menu DTO (review 07)
+- No text scale clamp: `HikaBottomNav` overflows at ≥ 150 % font — decide a clamp in E2 (review 07)
+- `go_router` pages opened with `context.go` have no route below → `HikaAppBar` shows no back; use `push` or a shell-aware back in E2 (review 07)
 - `ApiSuccess` / `ApiFailure` have no value equality — add `Equatable` when the first repository test needs `expect(result, ApiSuccess(x))` (review 02)
 - iOS: Firebase options not generated — `firebaseOptionsFor` throws `UnsupportedError` on iOS; run `flutterfire configure --platforms=ios` per flavor before any iOS build
 - Emulators need Java 21+ — JDK 25 (Temurin) installed, first on PATH; Flutter still uses Android Studio JBR 21
@@ -121,6 +124,18 @@ _Last updated: 2026-11-29_
 - 2026-11-29 · design_system 06-11 ViewStatus — `enum ViewStatus` (8 values, exhaustive `hasContent`), `HikaStatusView` (status → skeleton / builder / bar + builder / empty / offline / error, all params required), gallery `Status view` (chips), gallery test jumps instead of drag, `CLAUDE.md` A1 rule
 - 2026-11-29 · design_system 06-12 Review fixes — `@code-reviewer` PASS; snackbar action fires once (bug, test first), sheet title `namesRoute`, status view keeps content State (one `Column`), shimmer reduced-motion runtime tests; not fixed: sheet cap at open time (known issue), shimmer `RepaintBoundary` (optional)
 - 2026-11-29 · design_system 06 PR #13 opened → `develop` (manual gallery check: user said «كمّل»)
+- 2026-11-29 · design_system 07 plan approved (11 tasks; custom bottom nav (user), 2 caption tokens, `HO` stamp motion + haptic, 9 assumptions)
+- 2026-11-29 · design_system 07-01 Caption tokens — `captionStrong` 13/500/20, `captionSemibold` 13/600/20, gallery `Type` rows, lerp test
+- 2026-11-29 · design_system 07-02 HikaIconButton.bare — 48, icon 24 `textPrimary` / `textDisabled`, no circle, private `_Look` enum, sheet close uses it, gallery `Buttons`
+- 2026-11-29 · design_system 07-03 HikaAppBar — Material `AppBar` 56, `background`, no elevation, back = `.bare` when `canPop` (`maybePop`), title `title` one line + header, actions 4 apart, `appBarBack` ARB, gallery `Navigation`
+- 2026-11-29 · design_system 07-04 HikaBottomNav tabs — `enum HikaNavTab` (icon + ARB label), 64 + bottom safe area, `surface` + top `border`, active pill `primaryTint` + fill icon + `captionSemibold primary`, `null` = no active tab, `selected` semantics, gallery tab picker
+- 2026-11-29 · design_system 07-05 Nav count + dot — `cartCount` (`HikaCountBadge` ring `surface`, end 6, 99+ at end 0), `hasActiveOrder` dot (ring `primaryTint` when active), `navCartItems` plural + `navOrdersActive` spoken labels; `HikaCountBadge` caps at «99+» (LTR) + `ringColor`
+- 2026-11-29 · design_system 07-06 HikaNetworkImage — `cached_network_image` 4.0.7 + `flutter_cache_manager` 3.5.0 (regular dep, test seam), dev `file`; `HikaImageRounded` / `HikaImageCircle`, shimmer skeleton, `surface` + `border` frame in `imageBuilder`, inset, fade `base` (0 with reduced motion), `imageOff` icon, gallery `Images`, `test/helpers/fake_cache_manager.dart` (precache in `runAsync` for loaded tests)
+- 2026-11-29 · design_system 07-07 HikaNetworkImage no image + failed + retry — stateful, `ValueKey(_attempt)` reload + `evictFromCache`, big = short side ≥ 120, failed tile via `HikaPressable` (every size tappable), ARB `imageFailed` / `imageRetry` / `imageFailedLabel`, `FakeCacheManager.failing()`
+- 2026-11-29 · design_system 07-08 CategoryCircle — 64 block, `HikaNetworkImage` circle inset 3, name `captionStrong` one line, gap 6, one `HikaPressable` button with the name, gallery scroll row
+- 2026-11-29 · design_system 07-09 HikaStamp static — `.order(number)` / `.delivered(amount)`, 168, −8°, 0.94, `HikaLogo` rings + word, number styles from `priceLarge`, one spoken label, ARB `stampOrderNumber` / `stampAddedToBalance`, gallery `Stamp`
+- 2026-11-30 · design_system 07-10 HikaStamp motion — one controller (400 delay + 450 via `Interval`), `TweenSequence` scale / turn / fade, `mediumImpact` once at 2/3, reduced motion = fade `base` + haptic, `animate` flag, gallery replay
+- 2026-11-30 · design_system 07-11 Review fixes — `CategoryCircle` `IgnorePointer` + `cacheManager` pass-through, `HikaAppBar` `ModalRoute.canPop`, `assert(cartCount >= 0)`, stamp clipping doc; recheck PASS
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — الخطوة الجاية: بعد merge PR #13، pull `develop` وخطة 07 `navigation_media_stamp`.
+> كمّل من docs/progress.md — التاسك الجاية: 07-04 `HikaBottomNav` tabs (branch `feat/ds-nav-media-stamp`, خطة `docs/plan/design_system/07-navigation_media_stamp.md`).

@@ -312,5 +312,82 @@ void main() {
         findsOneWidget,
       );
     });
+
+    group('bare', () {
+      testWidgets('should be 48 × 48 with nothing behind the icon', (
+        tester,
+      ) async {
+        // Arrange + Act
+        await pump(
+          tester,
+          HikaIconButton.bare(
+            icon: HikaIcons.back,
+            semanticLabel: 'رجوع',
+            onPressed: noop,
+          ),
+        );
+
+        // Assert
+        expect(
+          tester.getSize(find.byType(HikaIconButton)),
+          const Size.square(48),
+        );
+        expect(circle(), findsNothing);
+      });
+
+      testWidgets('should use a 24 textPrimary icon when enabled', (
+        tester,
+      ) async {
+        // Arrange + Act
+        await pump(
+          tester,
+          HikaIconButton.bare(
+            icon: HikaIcons.back,
+            semanticLabel: 'رجوع',
+            onPressed: noop,
+          ),
+        );
+
+        // Assert
+        final icon = tester.widget<HikaIcon>(find.byType(HikaIcon));
+        expect((icon.size, icon.color), (24, colors.textPrimary));
+      });
+
+      testWidgets('should use a textDisabled icon when onPressed is null', (
+        tester,
+      ) async {
+        // Arrange + Act
+        await pump(
+          tester,
+          const HikaIconButton.bare(
+            icon: HikaIcons.close,
+            semanticLabel: 'إغلاق',
+            onPressed: null,
+          ),
+        );
+
+        // Assert
+        expect(iconColor(tester), colors.textDisabled);
+      });
+
+      testWidgets('should call onPressed when tapped', (tester) async {
+        // Arrange
+        var taps = 0;
+        await pump(
+          tester,
+          HikaIconButton.bare(
+            icon: HikaIcons.back,
+            semanticLabel: 'رجوع',
+            onPressed: () => taps++,
+          ),
+        );
+
+        // Act
+        await tester.tap(find.byType(HikaIconButton));
+
+        // Assert
+        expect(taps, 1);
+      });
+    });
   });
 }

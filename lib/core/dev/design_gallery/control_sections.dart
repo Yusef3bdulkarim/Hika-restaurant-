@@ -118,6 +118,16 @@ class ButtonsSection extends StatelessWidget {
                 semanticLabel: 'إضافة إلى السلة الصنف نفد',
                 onPressed: null,
               ),
+              HikaIconButton.bare(
+                icon: HikaIcons.back,
+                semanticLabel: 'رجوع',
+                onPressed: _noop,
+              ),
+              HikaIconButton.bare(
+                icon: HikaIcons.close,
+                semanticLabel: 'إغلاق',
+                onPressed: null,
+              ),
             ],
           ),
         ],

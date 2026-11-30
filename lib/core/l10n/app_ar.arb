@@ -134,6 +134,44 @@
   "@snackbarUndo": {
     "description": "Action on a snackbar that undoes what was just done (e.g. removing an item)."
   },
+  "appBarBack": "رجوع",
+  "@appBarBack": {
+    "description": "Screen reader label of the back button in the app bar."
+  },
+  "navHome": "الرئيسية",
+  "@navHome": {
+    "description": "Bottom nav tab label: home."
+  },
+  "navMenu": "القائمة",
+  "@navMenu": {
+    "description": "Bottom nav tab label: the food menu."
+  },
+  "navCart": "السلة",
+  "@navCart": {
+    "description": "Bottom nav tab label: the cart."
+  },
+  "navOrders": "طلباتي",
+  "@navOrders": {
+    "description": "Bottom nav tab label: my orders."
+  },
+  "navAccount": "حسابي",
+  "@navAccount": {
+    "description": "Bottom nav tab label: my account."
+  },
+  "navCartItems": "{count, plural, =0{السلة فارغة} other{السلة {count} قطعة}}",
+  "@navCartItems": {
+    "description": "Screen reader label of the cart tab in the bottom nav, with the number of items (quantities, not lines).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "navOrdersActive": "طلباتي فيه طلب جار",
+  "@navOrdersActive": {
+    "description": "Screen reader label of the orders tab in the bottom nav while an order is not yet delivered or cancelled."
+  },
   "sheetClose": "إغلاق",
   "@sheetClose": {
     "description": "Screen reader label of the close button in a bottom sheet header."
@@ -141,6 +179,32 @@
   "loadingLabel": "جار التحميل",
   "@loadingLabel": {
     "description": "Screen reader label of a skeleton block shown while content loads."
+  },
+  "imageFailed": "تعذر تحميل الصورة",
+  "@imageFailed": {
+    "description": "Text on a menu photo tile when the photo failed to load."
+  },
+  "imageRetry": "إعادة التحميل",
+  "@imageRetry": {
+    "description": "Action text on a failed menu photo tile: tap to load the photo again."
+  },
+  "imageFailedLabel": "تعذر تحميل صورة {name} اضغط لإعادة التحميل",
+  "@imageFailedLabel": {
+    "description": "Screen reader label of a failed menu photo tile (a button that reloads the photo).",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "بيتزا تونة"
+      }
+    }
+  },
+  "stampOrderNumber": "رقم الطلب",
+  "@stampOrderNumber": {
+    "description": "Small label under the order number inside the Hika stamp (order confirmed screen)."
+  },
+  "stampAddedToBalance": "أضيف إلى رصيدك",
+  "@stampAddedToBalance": {
+    "description": "Small label under the cashback amount inside the green Hika stamp (order delivered)."
   },
   "retry": "إعادة المحاولة",
   "@retry": {
