@@ -131,13 +131,13 @@ abstract class AppLocalizations {
   /// Screen-reader label of a button while its action runs. label is the button's own text.
   ///
   /// In ar, this message translates to:
-  /// **'{label}، جارٍ التحميل'**
+  /// **'{label} جار التحميل'**
   String buttonLoading(String label);
 
   /// Button text followed by a price, e.g. on the item details add button. price is already formatted with money().
   ///
   /// In ar, this message translates to:
-  /// **'{label} · {price}'**
+  /// **'{label} {price}'**
   String buttonWithPrice(String label, String price);
 
   /// Screen-reader label of the eye button while the password is hidden.
@@ -191,32 +191,74 @@ abstract class AppLocalizations {
   /// Screen-reader label of star 1 in the order rating.
   ///
   /// In ar, this message translates to:
-  /// **'1 من 5، سيئ جداً'**
+  /// **'1 من 5 سيئ جدا'**
   String get ratingStar1;
 
   /// Screen-reader label of star 2 in the order rating.
   ///
   /// In ar, this message translates to:
-  /// **'2 من 5، سيئ'**
+  /// **'2 من 5 سيئ'**
   String get ratingStar2;
 
   /// Screen-reader label of star 3 in the order rating.
   ///
   /// In ar, this message translates to:
-  /// **'3 من 5، مقبول'**
+  /// **'3 من 5 مقبول'**
   String get ratingStar3;
 
   /// Screen-reader label of star 4 in the order rating.
   ///
   /// In ar, this message translates to:
-  /// **'4 من 5، جيد'**
+  /// **'4 من 5 جيد'**
   String get ratingStar4;
 
   /// Screen-reader label of star 5 in the order rating.
   ///
   /// In ar, this message translates to:
-  /// **'5 من 5، ممتاز'**
+  /// **'5 من 5 ممتاز'**
   String get ratingStar5;
+
+  /// Action on a snackbar that undoes what was just done (e.g. removing an item).
+  ///
+  /// In ar, this message translates to:
+  /// **'تراجع'**
+  String get snackbarUndo;
+
+  /// Screen reader label of the close button in a bottom sheet header.
+  ///
+  /// In ar, this message translates to:
+  /// **'إغلاق'**
+  String get sheetClose;
+
+  /// Screen reader label of a skeleton block shown while content loads.
+  ///
+  /// In ar, this message translates to:
+  /// **'جار التحميل'**
+  String get loadingLabel;
+
+  /// Button that tries a failed load again.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة المحاولة'**
+  String get retry;
+
+  /// Default title of the full-screen server error state.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدثت مشكلة من جهتنا'**
+  String get errorScreenTitle;
+
+  /// Default message of the full-screen server error state.
+  ///
+  /// In ar, this message translates to:
+  /// **'المشكلة من جهتنا وغالبا تحل بإعادة المحاولة بعد دقيقة'**
+  String get errorScreenMessage;
+
+  /// Title of the full-screen offline state (no saved data).
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد اتصال بالإنترنت'**
+  String get offlineTitle;
 }
 
 class _AppLocalizationsDelegate

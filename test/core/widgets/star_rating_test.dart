@@ -95,11 +95,11 @@ void main() {
 
       // Assert: only the chosen star reads as checked.
       const labels = [
-        '1 من 5، سيئ جداً',
-        '2 من 5، سيئ',
-        '3 من 5، مقبول',
-        '4 من 5، جيد',
-        '5 من 5، ممتاز',
+        '1 من 5 سيئ جدا',
+        '2 من 5 سيئ',
+        '3 من 5 مقبول',
+        '4 من 5 جيد',
+        '5 من 5 ممتاز',
       ];
       for (var n = 1; n <= StarRating.maxStars; n++) {
         expect(

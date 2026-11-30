@@ -47,3 +47,134 @@
 3. If you add a key only to `app_ar.arb`, what does the English locale show?
 4. What does `nullable-getter: false` change at call sites?
 5. Why would the text test still pass without the forced locale, but the RTL test fail?
+
+## Diff
+<!-- Code + tests only (no docs, no generated l10n). Backfilled from commit(s): 79c39ed. -->
+
+````diff
+diff --git a/l10n.yaml b/l10n.yaml
+new file mode 100644
+index 0000000..2dcad29
+--- /dev/null
++++ b/l10n.yaml
+@@ -0,0 +1,5 @@
++arb-dir: lib/core/l10n
++template-arb-file: app_ar.arb
++output-dir: lib/core/l10n/generated
++output-localization-file: app_localizations.dart
++nullable-getter: false
+diff --git a/lib/app.dart b/lib/app.dart
+index e3ff1a1..164baa6 100644
+--- a/lib/app.dart
++++ b/lib/app.dart
+@@ -1,10 +1,29 @@
+ import 'package:flutter/material.dart';
+ 
++import 'core/l10n/generated/app_localizations.dart';
++
+ class App extends StatelessWidget {
+   const App({super.key});
+ 
+   @override
+   Widget build(BuildContext context) {
+-    return const MaterialApp(home: Scaffold());
++    return MaterialApp(
++      locale: const Locale('ar'),
++      localizationsDelegates: AppLocalizations.localizationsDelegates,
++      supportedLocales: AppLocalizations.supportedLocales,
++      onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
++      home: const _PlaceholderPage(),
++    );
++  }
++}
++
++class _PlaceholderPage extends StatelessWidget {
++  const _PlaceholderPage();
++
++  @override
++  Widget build(BuildContext context) {
++    return Scaffold(
++      body: Center(child: Text(AppLocalizations.of(context).appTitle)),
++    );
+   }
+ }
+diff --git a/lib/core/l10n/app_ar.arb b/lib/core/l10n/app_ar.arb
+new file mode 100644
+index 0000000..3c1b661
+--- /dev/null
++++ b/lib/core/l10n/app_ar.arb
+@@ -0,0 +1,7 @@
++{
++  "@@locale": "ar",
++  "appTitle": "هيكا",
++  "@appTitle": {
++    "description": "App name shown in the OS task switcher and the placeholder screen"
++  }
++}
+diff --git a/lib/core/l10n/app_en.arb b/lib/core/l10n/app_en.arb
+new file mode 100644
+index 0000000..7dc6d05
+--- /dev/null
++++ b/lib/core/l10n/app_en.arb
+@@ -0,0 +1,3 @@
++{
++  "@@locale": "en"
++}
+diff --git a/pubspec.yaml b/pubspec.yaml
+index 4a11d7b..53752d6 100644
+--- a/pubspec.yaml
++++ b/pubspec.yaml
+@@ -34,6 +34,9 @@ dependencies:
+   # The following adds the Cupertino Icons font to your application.
+   # Use with the CupertinoIcons class for iOS style icons.
+   cupertino_icons: ^1.0.8
++  flutter_localizations:
++    sdk: flutter
++  intl: ^0.20.3
+ 
+ dev_dependencies:
+   flutter_test:
+@@ -55,6 +58,7 @@ flutter:
+   # The following line ensures that the Material Icons font is
+   # included with your application, so that you can use the icons in
+   # the material Icons class.
++  generate: true
+   uses-material-design: true
+ 
+   # To add assets to your application, add an assets section, like this:
+diff --git a/test/app_test.dart b/test/app_test.dart
+index 01e12a4..f01fac6 100644
+--- a/test/app_test.dart
++++ b/test/app_test.dart
+@@ -4,12 +4,21 @@ import 'package:hika_app/app.dart';
+ 
+ void main() {
+   group('App', () {
+-    testWidgets('should render placeholder scaffold when app starts', (
++    testWidgets('should render Arabic app title when app starts', (
+       tester,
+     ) async {
+       await tester.pumpWidget(const App());
++      await tester.pumpAndSettle();
+ 
+-      expect(find.byType(Scaffold), findsOneWidget);
++      expect(find.text('هيكا'), findsOneWidget);
++    });
++
++    testWidgets('should lay out right-to-left when app starts', (tester) async {
++      await tester.pumpWidget(const App());
++      await tester.pumpAndSettle();
++
++      final context = tester.element(find.byType(Scaffold));
++      expect(Directionality.of(context), TextDirection.rtl);
+     });
+   });
+ }
+````
+
+Generated / asset files (not shown):
+
+```text
+ pubspec.lock | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)
+```

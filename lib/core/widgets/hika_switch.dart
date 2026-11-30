@@ -65,7 +65,7 @@ class HikaSwitch extends StatelessWidget {
 ///
 /// The whole row toggles. Title, subtitle and the switch are read as one
 /// toggle node. With [positive] on, the subtitle turns `positiveDeep`
-/// («سيُخصم 17 ج.م من الإجمالي»). A null [onChanged] disables the row.
+/// («سيخصم 17 ج.م من الإجمالي»). A null [onChanged] disables the row.
 class HikaSwitchRow extends StatelessWidget {
   const HikaSwitchRow({
     required this.title,

@@ -49,3 +49,223 @@
 3. Why is `Failure` without a message safer for an Arabic-only app?
 4. Write the signature of a login use case using a record as `P`.
 5. Why `abstract interface class` and not just `abstract class` for `UseCase`?
+
+## Diff
+<!-- Code + tests only (no docs, no generated l10n). Backfilled from commit(s): d560e68 3bf663f. -->
+
+### d560e68 — feat(core): add ApiResult, Failure and UseCase contracts
+
+````diff
+diff --git a/lib/core/error/failure.dart b/lib/core/error/failure.dart
+new file mode 100644
+index 0000000..3251f14
+--- /dev/null
++++ b/lib/core/error/failure.dart
+@@ -0,0 +1,50 @@
++import 'package:equatable/equatable.dart';
++
++/// Typed error passed from the data layer up to presentation.
++/// Carries no message: presentation maps each type to an l10n key.
++/// Unknown errors are mapped to [ServerFailure].
++sealed class Failure extends Equatable {
++  const Failure();
++
++  @override
++  List<Object?> get props => [];
++}
++
++final class ServerFailure extends Failure {
++  const ServerFailure();
++}
++
++final class NetworkFailure extends Failure {
++  const NetworkFailure();
++}
++
++final class CacheFailure extends Failure {
++  const CacheFailure();
++}
++
++final class PermissionFailure extends Failure {
++  const PermissionFailure();
++}
++
++final class NotFoundFailure extends Failure {
++  const NotFoundFailure();
++}
++
++final class RateLimitFailure extends Failure {
++  const RateLimitFailure({this.retryAfter});
++
++  final Duration? retryAfter;
++
++  @override
++  List<Object?> get props => [retryAfter];
++}
++
++/// [fieldErrors] maps a field key to an error code, e.g. `'email': 'invalid'`.
++final class ValidationFailure extends Failure {
++  const ValidationFailure(this.fieldErrors);
++
++  final Map<String, String> fieldErrors;
++
++  @override
++  List<Object?> get props => [fieldErrors];
++}
+diff --git a/lib/core/result/api_result.dart b/lib/core/result/api_result.dart
+new file mode 100644
+index 0000000..023d8c6
+--- /dev/null
++++ b/lib/core/result/api_result.dart
+@@ -0,0 +1,17 @@
++import '../error/failure.dart';
++
++sealed class ApiResult<T> {
++  const ApiResult();
++}
++
++final class ApiSuccess<T> extends ApiResult<T> {
++  const ApiSuccess(this.data);
++
++  final T data;
++}
++
++final class ApiFailure<T> extends ApiResult<T> {
++  const ApiFailure(this.failure);
++
++  final Failure failure;
++}
+diff --git a/lib/core/usecase/usecase.dart b/lib/core/usecase/usecase.dart
+new file mode 100644
+index 0000000..ef2f531
+--- /dev/null
++++ b/lib/core/usecase/usecase.dart
+@@ -0,0 +1,11 @@
++import '../result/api_result.dart';
++
++/// [P] can be a record, e.g. `({String email, String password})`,
++/// or [NoParams] when the use case takes no input.
++abstract interface class UseCase<T, P> {
++  Future<ApiResult<T>> call(P params);
++}
++
++final class NoParams {
++  const NoParams();
++}
+diff --git a/pubspec.yaml b/pubspec.yaml
+index 53752d6..73f8b49 100644
+--- a/pubspec.yaml
++++ b/pubspec.yaml
+@@ -37,6 +37,7 @@ dependencies:
+   flutter_localizations:
+     sdk: flutter
+   intl: ^0.20.3
++  equatable: ^3.0.0
+ 
+ dev_dependencies:
+   flutter_test:
+@@ -48,6 +49,7 @@ dev_dependencies:
+   # package. See that file for information about deactivating specific lint
+   # rules and activating additional ones.
+   flutter_lints: ^6.0.0
++  mocktail: ^1.0.5
+ 
+ # For information on the generic Dart part of this file, see the
+ # following page: https://dart.dev/tools/pub/pubspec
+diff --git a/test/core/error/failure_test.dart b/test/core/error/failure_test.dart
+new file mode 100644
+index 0000000..9f5f204
+--- /dev/null
++++ b/test/core/error/failure_test.dart
+@@ -0,0 +1,32 @@
++import 'package:flutter_test/flutter_test.dart';
++import 'package:hika_app/core/error/failure.dart';
++
++void main() {
++  group('Failure', () {
++    test('should be equal when two failures have same type and fields', () {
++      expect(const NetworkFailure(), const NetworkFailure());
++      expect(
++        const RateLimitFailure(retryAfter: Duration(seconds: 60)),
++        const RateLimitFailure(retryAfter: Duration(seconds: 60)),
++      );
++    });
++
++    test('should not be equal when failures have different types', () {
++      expect(const ServerFailure(), isNot(const NetworkFailure()));
++    });
++
++    test('should not be equal when ValidationFailure field errors differ', () {
++      expect(
++        const ValidationFailure({'email': 'invalid'}),
++        isNot(const ValidationFailure({'email': 'required'})),
++      );
++    });
++
++    test('should not be equal when RateLimitFailure retryAfter differs', () {
++      expect(
++        const RateLimitFailure(retryAfter: Duration(seconds: 60)),
++        isNot(const RateLimitFailure(retryAfter: Duration(seconds: 30))),
++      );
++    });
++  });
++}
+diff --git a/test/core/result/api_result_test.dart b/test/core/result/api_result_test.dart
+new file mode 100644
+index 0000000..90aad67
+--- /dev/null
++++ b/test/core/result/api_result_test.dart
+@@ -0,0 +1,23 @@
++import 'package:flutter_test/flutter_test.dart';
++import 'package:hika_app/core/error/failure.dart';
++import 'package:hika_app/core/result/api_result.dart';
++
++String describe(ApiResult<int> result) => switch (result) {
++  ApiSuccess(:final data) => 'data:$data',
++  ApiFailure(:final failure) => 'failure:${failure.runtimeType}',
++};
++
++void main() {
++  group('ApiResult', () {
++    test('should expose data when result is ApiSuccess', () {
++      expect(describe(const ApiSuccess(220)), 'data:220');
++    });
++
++    test('should expose failure when result is ApiFailure', () {
++      expect(
++        describe(const ApiFailure(CacheFailure())),
++        'failure:CacheFailure',
++      );
++    });
++  });
++}
+````
+
+Generated / asset files (not shown):
+
+```text
+ pubspec.lock | 16 ++++++++++++++++
+ 1 file changed, 16 insertions(+)
+```
+
+### 3bf663f — fix(core): address core_contracts review nits (only this task's files)
+
+````diff
+diff --git a/test/core/error/failure_test.dart b/test/core/error/failure_test.dart
+index 9f5f204..584f89e 100644
+--- a/test/core/error/failure_test.dart
++++ b/test/core/error/failure_test.dart
+@@ -3,8 +3,11 @@ import 'package:hika_app/core/error/failure.dart';
+ 
+ void main() {
+   group('Failure', () {
+-    test('should be equal when two failures have same type and fields', () {
++    test('should be equal when two failures have same type', () {
+       expect(const NetworkFailure(), const NetworkFailure());
++    });
++
++    test('should be equal when two failures have same type and fields', () {
+       expect(
+         const RateLimitFailure(retryAfter: Duration(seconds: 60)),
+         const RateLimitFailure(retryAfter: Duration(seconds: 60)),
+````

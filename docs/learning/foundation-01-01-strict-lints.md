@@ -40,3 +40,71 @@
 3. Why was `require_trailing_commas` not enabled?
 4. Why exclude the generated l10n folder instead of fixing its lint issues?
 5. What is the difference between `strict-inference` and `strict-raw-types`?
+
+## Diff
+<!-- Code + tests only (no docs, no generated l10n). Backfilled from commit(s): 5c98948. -->
+
+````diff
+diff --git a/analysis_options.yaml b/analysis_options.yaml
+index cedcc10..fea5f12 100644
+--- a/analysis_options.yaml
++++ b/analysis_options.yaml
+@@ -1,15 +1,11 @@
+-# This file configures the analyzer, which statically analyzes Dart code to
+-# check for errors, warnings, and lints.
+-#
+-# The issues identified by the analyzer are surfaced in the UI of Dart-enabled
+-# IDEs (https://dart.dev/tools#ides-and-editors). The analyzer can also be
+-# invoked from the command line by running `flutter analyze`.
+-
+-# The following line activates a set of recommended lints for Flutter apps,
+-# packages, and plugins designed to encourage good coding practices.
++# Base: flutter_lints (includes lints/recommended). Below = stricter project rules only.
+ include: package:flutter_lints/flutter.yaml
+ 
+ analyzer:
++  language:
++    strict-casts: true
++    strict-inference: true
++    strict-raw-types: true
+   exclude:
+     - build/**
+     - android/**
+@@ -18,21 +14,21 @@ analyzer:
+     - windows/**
+     - macos/**
+     - linux/**
++    - lib/core/l10n/generated/**
+ 
+ linter:
+-  # The lint rules applied to this project can be customized in the
+-  # section below to disable rules from the `package:flutter_lints/flutter.yaml`
+-  # included above or to enable additional rules. A list of all available lints
+-  # and their documentation is published at https://dart.dev/lints.
+-  #
+-  # Instead of disabling a lint rule for the entire project in the
+-  # section below, it can also be suppressed for a single line of code
+-  # or a specific dart file by using the `// ignore: name_of_lint` and
+-  # `// ignore_for_file: name_of_lint` syntax on the line or in the file
+-  # producing the lint.
+   rules:
+-    # avoid_print: false  # Uncomment to disable the `avoid_print` rule
+-    # prefer_single_quotes: true  # Uncomment to enable the `prefer_single_quotes` rule
+-
+-# Additional information about this file can be found at
+-# https://dart.dev/guides/language/analysis-options
++    # Style consistency
++    - prefer_single_quotes
++    - directives_ordering
++    - avoid_redundant_argument_values
++    # Immutability
++    - prefer_final_locals
++    - prefer_final_in_for_each
++    - prefer_const_constructors
++    - prefer_const_declarations
++    # Type safety
++    - always_declare_return_types
++    - avoid_dynamic_calls
++    # Async bugs
++    - unawaited_futures
+````

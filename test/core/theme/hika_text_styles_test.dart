@@ -13,7 +13,8 @@ void main() {
         final baloo = [s.display, s.h1, s.h2];
         final readex = [
           s.h3, s.title, s.body, s.bodyStrong, s.bodySemibold, //
-          s.label, s.caption, s.micro, s.price, s.priceLarge,
+          s.bodySmall, s.label, s.labelStrong, s.caption, s.micro, //
+          s.price, s.priceLarge,
         ];
 
         // Assert
@@ -60,6 +61,28 @@ void main() {
         expect(style.fontWeight, FontWeight.w600);
         expect(style.fontSize! * style.height!, closeTo(24, 0.001));
       });
+
+      // Not in M1-Type: alert messages, empty-state line (M1-Feedback, HO-C-Feedback).
+      test('should be 14 / 400 / 22 when bodySmall', () {
+        // Arrange
+        final style = s.bodySmall;
+
+        // Assert
+        expect(style.fontSize, 14);
+        expect(style.fontWeight, FontWeight.w400);
+        expect(style.fontSize! * style.height!, closeTo(22, 0.001));
+      });
+
+      // Not in M1-Type: alert titles and small links (HO-C-Feedback).
+      test('should be 14 / 600 / 20 when labelStrong', () {
+        // Arrange
+        final style = s.labelStrong;
+
+        // Assert
+        expect(style.fontSize, 14);
+        expect(style.fontWeight, FontWeight.w600);
+        expect(style.fontSize! * style.height!, closeTo(20, 0.001));
+      });
     });
 
     group('lerp', () {
@@ -81,6 +104,21 @@ void main() {
         // Assert
         expect(result.body.fontSize, 99);
         expect(result.h1.fontSize, s.h1.fontSize);
+      });
+
+      test('should lerp the new styles when lerp t is 1', () {
+        // Arrange
+        final other = s.copyWith(
+          bodySmall: s.bodySmall.copyWith(fontSize: 98),
+          labelStrong: s.labelStrong.copyWith(fontSize: 97),
+        );
+
+        // Act
+        final result = s.lerp(other, 1);
+
+        // Assert
+        expect(result.bodySmall.fontSize, 98);
+        expect(result.labelStrong.fontSize, 97);
       });
     });
 

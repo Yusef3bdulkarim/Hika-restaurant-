@@ -87,6 +87,14 @@ class ButtonsSection extends StatelessWidget {
             disabledReason: 'بدأ تحضير الطلب',
           ),
           gap,
+          HikaButton.dangerTonal(
+            label: 'تسجيل الخروج',
+            size: HikaButtonSize.large,
+            onPressed: _noop,
+          ),
+          gap,
+          HikaButton.dangerTonal(label: 'حذف العنوان', onPressed: null),
+          gap,
           Wrap(
             children: [
               HikaIconButton.neutral(
@@ -107,7 +115,7 @@ class ButtonsSection extends StatelessWidget {
               ),
               HikaIconButton.tint(
                 icon: HikaIcons.plus,
-                semanticLabel: 'إضافة إلى السلة، الصنف نفد',
+                semanticLabel: 'إضافة إلى السلة الصنف نفد',
                 onPressed: null,
               ),
             ],

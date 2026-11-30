@@ -46,3 +46,125 @@
 3. What does `strictTypeChecked` catch that plain `recommended` misses? Give a Firestore example.
 4. Why is `lib/` ignored but `package-lock.json` committed?
 5. With ES modules, how must you write a relative import of `./pricing.ts` in TS?
+
+## Diff
+<!-- Code + tests only (no docs, no generated l10n). Backfilled from commit(s): 0ca4efa. -->
+
+````diff
+diff --git a/.gitignore b/.gitignore
+index 9a9bec5..a23da69 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -49,3 +49,7 @@ app.*.map.json
+ 
+ # Personal editor settings
+ .vscode/
++
++# Firebase CLI / emulators
++.firebase/
++*-debug.log
+diff --git a/functions/.gitignore b/functions/.gitignore
+new file mode 100644
+index 0000000..3b4e8dc
+--- /dev/null
++++ b/functions/.gitignore
+@@ -0,0 +1,2 @@
++lib/
++node_modules/
+diff --git a/functions/eslint.config.mjs b/functions/eslint.config.mjs
+new file mode 100644
+index 0000000..3c10fa2
+--- /dev/null
++++ b/functions/eslint.config.mjs
+@@ -0,0 +1,21 @@
++import js from '@eslint/js';
++import { defineConfig } from 'eslint/config';
++import tseslint from 'typescript-eslint';
++
++export default defineConfig(
++  { ignores: ['lib/', 'node_modules/'] },
++  js.configs.recommended,
++  tseslint.configs.strictTypeChecked,
++  {
++    languageOptions: {
++      parserOptions: {
++        projectService: true,
++        tsconfigRootDir: import.meta.dirname,
++      },
++    },
++  },
++  {
++    files: ['**/*.mjs'],
++    extends: [tseslint.configs.disableTypeChecked],
++  },
++);
+diff --git a/functions/package.json b/functions/package.json
+new file mode 100644
+index 0000000..3456adf
+--- /dev/null
++++ b/functions/package.json
+@@ -0,0 +1,24 @@
++{
++  "name": "hika-functions",
++  "private": true,
++  "type": "module",
++  "main": "lib/index.js",
++  "engines": {
++    "node": "24"
++  },
++  "scripts": {
++    "build": "tsc",
++    "lint": "eslint ."
++  },
++  "dependencies": {
++    "firebase-admin": "^14.5.1",
++    "firebase-functions": "^7.4.0"
++  },
++  "devDependencies": {
++    "@eslint/js": "^10.0.1",
++    "@types/node": "^24.19.4",
++    "eslint": "^10.16.0",
++    "typescript": "~6.0.3",
++    "typescript-eslint": "^8.74.0"
++  }
++}
+diff --git a/functions/src/index.ts b/functions/src/index.ts
+new file mode 100644
+index 0000000..3adf9fe
+--- /dev/null
++++ b/functions/src/index.ts
+@@ -0,0 +1,4 @@
++import { initializeApp } from 'firebase-admin/app';
++
++// Admin SDK for all functions. Functions are exported from here as epics add them.
++initializeApp();
+diff --git a/functions/tsconfig.json b/functions/tsconfig.json
+new file mode 100644
+index 0000000..ab1ea71
+--- /dev/null
++++ b/functions/tsconfig.json
+@@ -0,0 +1,16 @@
++{
++  "compilerOptions": {
++    "target": "es2024",
++    "module": "nodenext",
++    "moduleResolution": "nodenext",
++    "rootDir": "src",
++    "outDir": "lib",
++    "strict": true,
++    "noUnusedLocals": true,
++    "noUnusedParameters": true,
++    "noImplicitReturns": true,
++    "sourceMap": true,
++    "types": ["node"]
++  },
++  "include": ["src"]
++}
+````
+
+Generated / asset files (not shown):
+
+```text
+ functions/package-lock.json | 3776 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 3776 insertions(+)
+```

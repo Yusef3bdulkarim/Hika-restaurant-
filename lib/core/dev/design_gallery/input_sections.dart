@@ -74,7 +74,7 @@ class _InputsSectionState extends State<InputsSection> {
             controller: _error,
             ltr: true,
             keyboardType: TextInputType.phone,
-            errorText: 'الرقم ناقص. رقم الهاتف 11 رقماً ويبدأ بـ 01',
+            errorText: 'الرقم ناقص رقم الهاتف 11 رقما ويبدأ بـ 01',
           ),
           gap,
           HikaTextField(
@@ -104,7 +104,7 @@ class _InputsSectionState extends State<InputsSection> {
             label: 'وصف المكان وأقرب علامة مميزة',
             controller: _description,
             maxLength: 150,
-            placeholder: 'البيت المجاور لمسجد النور، البوابة الخضراء',
+            placeholder: 'البيت المجاور لمسجد النور البوابة الخضراء',
           ),
           gap,
           HikaMultilineField(
@@ -132,7 +132,7 @@ class _InputsSectionState extends State<InputsSection> {
           HikaSearchField(
             semanticLabel: 'البحث في القائمة',
             controller: _searchEmpty,
-            placeholder: 'بيتزا ميكس لحوم، فطير حلو، كريب...',
+            placeholder: 'بيتزا ميكس لحوم فطير حلو كريب',
           ),
           gap,
           HikaSearchField(

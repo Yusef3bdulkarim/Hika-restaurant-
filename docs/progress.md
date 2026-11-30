@@ -4,14 +4,13 @@ _Last updated: 2026-11-29_
 
 ## Now
 - **Epic:** E1 — `design_system`
-- **Sub-feature:** 05 `selections`. Plan approved: `docs/plan/design_system/05-selections.md` (11 tasks), decision 1 = Material for Switch + Tabs, text token `bodySemibold` = yes, tab count badge → 06
-- **Branch:** `feat/ds-selections`, from `develop` after pulling PR #11 (user runs the git commands)
-- **Current task:** 05 done + review fixes (05-12). Next: manual gallery check by the user → PR to `develop`
-- E0 done (PR #1-#6) · E1: 01 tokens (PR #7), 02 assets (PR #8), 03 formatters (PR #10), 04 buttons_inputs (PR #11), all merged
+- **Sub-feature:** 06 `feedback_states`. Plan approved: `docs/plan/design_system/06-feedback_states.md` (11 tasks). Decisions: 1 = enum `ViewStatus` + nullable data (user), A1 rule note approved (applied in 06-11), 2 = tokens `bodySmall` + `labelStrong`, 3 = `HikaButton.dangerTonal`
+- **Branch:** `feat/ds-feedback-states`, from `develop` after pulling PR #12 (user said «كمّل» → Claude runs git)
+- **Current task:** PR #13 (`feat/ds-feedback-states` → `develop`) open, waiting for the user to merge. Then pull `develop` and plan 07 `navigation_media_stamp`
+- E0 done (PR #1-#6) · E1: 01 tokens (PR #7), 02 assets (PR #8), 03 formatters (PR #10), 04 buttons_inputs (PR #11), 05 selections (PR #12), all merged
 
 ## Next
-- Manual check (360 / 430, font 130 %, TalkBack on chips, stepper, stars; switch off thumb 16) → PR
-- Then 06 `feedback_states` (adds tab count badge with `HikaBadge`) → 07 `navigation_media_stamp`
+- 06 review + PR → 07 `navigation_media_stamp`
 
 ## Notes for the next chat (E1 conventions so far)
 - Tokens: colors and text styles via `context.colors` / `context.textStyles` (ThemeExtension); spacing, radii, shadows and motion are `const` (`HikaSpacing`, `HikaRadii`, `HikaShadows`, `HikaMotion`)
@@ -20,6 +19,8 @@ _Last updated: 2026-11-29_
 - Every component task adds a section to `DesignGalleryPage` and to the section list in the gallery overflow test (360 / 430 px, 130 % font)
 - Widgets (04): taps go through `HikaPressable` (scale, pressed colors, semantics); disabled = null callback; fields reuse `hika_field_parts.dart`; caller owns controllers; every tap target ≥ 48 (`HikaSpacing.minTouchTarget`)
 - Mutation checks: restore from a backup copy, never `git checkout` (it wipes uncommitted work and rewrites LF → CRLF)
+- Test font (FlutterTest) draws every glyph as wide as the font size → size tests on text-hugging widgets differ from the device; shrink the text (`TextScaler`) to test a min size
+- Semantics matchers: `containsSemantics` is deprecated (3.40) → use `isSemantics`; `matchesSemantics` is fine
 - Check tests with a mutation (break the code on purpose, the test must fail). Check that scripted edits (`sed` / `perl`) really changed the file: `dart format` reflows lines, and on Windows `\u` in `sed`/`perl` is the uppercase escape, so use `\x5C`
 - Workflow: one commit per task. When the user says «كمّل», Claude runs git
 
@@ -35,6 +36,7 @@ _Last updated: 2026-11-29_
 - Kotlin incremental compile disabled (`android/gradle.properties`) — cross-drive cache bug (project F:, pub cache C:)
 - Plain `flutter run` fails (no `lib/main.dart`) — always `--flavor dev -t lib/main_dev.dart`
 - `NotFoundPage` has no way back home — add a "go home" action in E2 (splash/shell) or E11 (deep links)
+- `showHikaBottomSheet` ignores keyboard insets — add `viewInsets` padding when the first sheet with a text field comes (06-07). Its 90 % cap is also read once at open (stale on rotation) — fix both together (review 06)
 - `docs/brief/*.md.crdownload` — files have the Chrome partial-download extension
 
 ## Learning stages
@@ -100,6 +102,25 @@ _Last updated: 2026-11-29_
 - 2026-11-29 · design_system 05-10 StarRating — 5 × 48 radios, star 40 gap 4, `ratingStar1-5` ARB, only star `value` checked, gallery `Rating`
 - 2026-11-29 · design_system 05-11 HikaTabs — Material `TabBar`, `.menu` (scroll, under label, `primaryDeep`) / `.page` (equal, whole tab), 48 `PreferredSizeWidget`, no splash, gallery `Tabs`
 - 2026-11-29 · design_system 05-12 Review fixes — `@code-reviewer` PASS; chip unavailable not checked, disabled-on switch thumb, segmented n=3 / icon / throw, `maxStars`, test names; stepper stays 40 × 48 (user)
+- 2026-11-29 · design_system 05 PR #12 opened → `develop` (manual gallery check done)
+- 2026-11-29 · E1 05 merged (PR #12)
+- 2026-11-29 · design_system 06 plan approved (11 tasks; enum `ViewStatus` + A1 rule note, `bodySmall` + `labelStrong`, `dangerTonal`, Material overlays)
+
+- 2026-11-29 · design_system 06-01 Text tokens — `bodySmall` 14/400/22, `labelStrong` 14/600/20, gallery `Type` rows, lerp test
+- 2026-11-29 · design_system 06-02 Badges — `HikaBadge` (4 tones), `HikaCountBadge` (min 20, `formatNumber`), `HikaTabs.page(counts:)`, private `_Pill` hugs text, gallery `Badges`
+- 2026-11-29 · design_system 06-03 InlineAlert — 5 tones, title-only = `label`, icon swap, live region; `HikaLinkButton` (14/600, 48, `onDark`, `padding`), gallery `Alerts`
+- 2026-11-29 · Backfill — `## Diff` added to the 27 old Handoffs (E0 + E1 01-03); review-fix commits split per task file, generated / asset files listed by stat
+- 2026-11-29 · design_system 06-04 Snackbar — `showHikaSnackbar` / `showHikaUndoSnackbar` on Material `SnackBar` (transparent, own box, `Clip.none`), replaces current, 4 s / undo 6 s, `slowIn`/`slowOut` or no animation, `snackbarUndo` ARB, gallery `Snackbar`
+- 2026-11-29 · design_system 06-05 dangerTonal — `HikaButton.dangerTonal` (`errorBg` / `errorFg`, fills width, 52 / 48, disabled like primary, no pressed color), gallery `Buttons`
+- 2026-11-29 · design_system 06-05b Clean app strings — no tashkeel / punctuation in ARB, gallery and test strings (`ج.م` and number formats kept), `buttonWithPrice` = `{label} {price}`, ARB guard test
+- 2026-11-29 · design_system 06-06 showHikaDialog — Material `showDialog` + transparent `Dialog` with own box (`surface`, `lg`, `elevation2`), `Future<bool>` (back = false), scrim does not close, `dangerTonal` / `primary` over `secondary` 52, `alertDialog` role + title names route, scrolls when too tall, gallery `Overlays`
+- 2026-11-29 · design_system 06-07 showHikaBottomSheet — `showModalBottomSheet` (`isScrollControlled`, max 90 %, transparent + own box `lg` top, `elevation2`), own handle 36 × 4, header `h2` + bare close 48 «إغلاق» (`sheetClose` ARB), body scrolls, `bottom` in the 72 fixed bar, safe area, in 300 / out 200 or none, gallery `Overlays`
+- 2026-11-29 · design_system 06-08 HikaShimmer + SkeletonBox — one controller, `ShaderMask(srcATop)` sweep from the design CSS (1.2 s linear), stops with reduced motion (live), one «جار التحميل» node (`loadingLabel` ARB), `SkeletonBox(width?, height, radius = sm)` + `.circle`, gallery `Skeleton`
+- 2026-11-29 · design_system 06-09 State views — `EmptyState` (120, `h2`, `bodySmall`), `ErrorFullScreen` / `OfflineFullScreen` (140, `h1`, `body`, retry), one private layout, centered + scrolls, button hugs (`IntrinsicWidth`), 4 ARB keys, gallery `States`
+- 2026-11-29 · design_system 06-10 Small states — `InlineErrorBlock` (surface + border, error 22, message + retry link in an `OverflowBar`), `OfflineBar` (`textPrimary`, offline 18, 13/500 white, live region, no margin), `HikaRefresh` (`RefreshIndicator` `primary` on `surface`), gallery `States`
+- 2026-11-29 · design_system 06-11 ViewStatus — `enum ViewStatus` (8 values, exhaustive `hasContent`), `HikaStatusView` (status → skeleton / builder / bar + builder / empty / offline / error, all params required), gallery `Status view` (chips), gallery test jumps instead of drag, `CLAUDE.md` A1 rule
+- 2026-11-29 · design_system 06-12 Review fixes — `@code-reviewer` PASS; snackbar action fires once (bug, test first), sheet title `namesRoute`, status view keeps content State (one `Column`), shimmer reduced-motion runtime tests; not fixed: sheet cap at open time (known issue), shimmer `RepaintBoundary` (optional)
+- 2026-11-29 · design_system 06 PR #13 opened → `develop` (manual gallery check: user said «كمّل»)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — الخطوة الجاية: manual check للـ gallery ثم PR لـ sub-feature `design_system 05` على branch `feat/ds-selections`.
+> كمّل من docs/progress.md — الخطوة الجاية: بعد merge PR #13، pull `develop` وخطة 07 `navigation_media_stamp`.

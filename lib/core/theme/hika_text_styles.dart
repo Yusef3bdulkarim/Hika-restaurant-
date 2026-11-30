@@ -15,7 +15,9 @@ class HikaTextStyles extends ThemeExtension<HikaTextStyles> {
     required this.body,
     required this.bodyStrong,
     required this.bodySemibold,
+    required this.bodySmall,
     required this.label,
+    required this.labelStrong,
     required this.caption,
     required this.micro,
     required this.price,
@@ -71,10 +73,22 @@ class HikaTextStyles extends ThemeExtension<HikaTextStyles> {
       fontWeight: FontWeight.w600,
       height: 24 / 15,
     ),
+    bodySmall: TextStyle(
+      fontFamily: HikaFonts.readex,
+      fontSize: 14,
+      fontWeight: FontWeight.w400,
+      height: 22 / 14,
+    ),
     label: TextStyle(
       fontFamily: HikaFonts.readex,
       fontSize: 14,
       fontWeight: FontWeight.w500,
+      height: 20 / 14,
+    ),
+    labelStrong: TextStyle(
+      fontFamily: HikaFonts.readex,
+      fontSize: 14,
+      fontWeight: FontWeight.w600,
       height: 20 / 14,
     ),
     caption: TextStyle(
@@ -123,8 +137,14 @@ class HikaTextStyles extends ThemeExtension<HikaTextStyles> {
   /// Button labels and selected controls: chips, radio titles, segmented, tabs.
   final TextStyle bodySemibold;
 
+  /// Alert messages, empty-state line, inline error text.
+  final TextStyle bodySmall;
+
   /// Input labels.
   final TextStyle label;
+
+  /// Alert titles and small links (retry, snackbar action).
+  final TextStyle labelStrong;
 
   /// Secondary details.
   final TextStyle caption;
@@ -146,7 +166,9 @@ class HikaTextStyles extends ThemeExtension<HikaTextStyles> {
     TextStyle? body,
     TextStyle? bodyStrong,
     TextStyle? bodySemibold,
+    TextStyle? bodySmall,
     TextStyle? label,
+    TextStyle? labelStrong,
     TextStyle? caption,
     TextStyle? micro,
     TextStyle? price,
@@ -160,7 +182,9 @@ class HikaTextStyles extends ThemeExtension<HikaTextStyles> {
     body: body ?? this.body,
     bodyStrong: bodyStrong ?? this.bodyStrong,
     bodySemibold: bodySemibold ?? this.bodySemibold,
+    bodySmall: bodySmall ?? this.bodySmall,
     label: label ?? this.label,
+    labelStrong: labelStrong ?? this.labelStrong,
     caption: caption ?? this.caption,
     micro: micro ?? this.micro,
     price: price ?? this.price,
@@ -180,7 +204,9 @@ class HikaTextStyles extends ThemeExtension<HikaTextStyles> {
       body: mix(body, other.body),
       bodyStrong: mix(bodyStrong, other.bodyStrong),
       bodySemibold: mix(bodySemibold, other.bodySemibold),
+      bodySmall: mix(bodySmall, other.bodySmall),
       label: mix(label, other.label),
+      labelStrong: mix(labelStrong, other.labelStrong),
       caption: mix(caption, other.caption),
       micro: mix(micro, other.micro),
       price: mix(price, other.price),

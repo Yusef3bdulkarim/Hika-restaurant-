@@ -1,0 +1,303 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hika_app/core/l10n/generated/app_localizations.dart';
+import 'package:hika_app/core/theme/hika_colors.dart';
+import 'package:hika_app/core/theme/hika_theme.dart';
+import 'package:hika_app/core/widgets/hika_bottom_sheet.dart';
+
+void main() {
+  const colors = HikaColors.light;
+  const title = 'المساعدة';
+  const body = 'الاتصال بالمطعم';
+  const bottomLabel = 'تأكيد';
+  const screen = Size(400, 800);
+
+  late BuildContext context;
+
+  Future<void> pump(WidgetTester tester, {bool reduceMotion = false}) async {
+    tester.view.physicalSize = screen;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: HikaTheme.light(),
+        locale: const Locale('ar'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (outer) => MediaQuery(
+            data: MediaQuery.of(outer)
+                .copyWith(disableAnimations: reduceMotion),
+            child: Scaffold(
+              body: Builder(
+                builder: (inner) {
+                  context = inner;
+                  return const SizedBox.expand();
+                },
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // Not awaited before closing: the future completes only when the sheet
+  // closes.
+  Future<Object?> show({Widget? child, Widget? bottom}) => showHikaBottomSheet(
+    context,
+    title: title,
+    bottom: bottom,
+    child: child ?? const SizedBox(height: 100, child: Text(body)),
+  );
+
+  // A body taller than the screen.
+  const tallBody = Column(
+    children: [Text(body), SizedBox(height: 2000), Text('آخر السطر')],
+  );
+
+  Finder handle() => find.byWidgetPredicate(
+    (w) =>
+        w is Container &&
+        w.decoration is BoxDecoration &&
+        (w.decoration! as BoxDecoration).color == colors.borderStrong,
+  );
+
+  group('showHikaBottomSheet', () {
+    testWidgets('should name the route with the title', (tester) async {
+      // Arrange
+      final semantics = tester.ensureSemantics();
+      await pump(tester);
+
+      // Act
+      show().ignore();
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(
+        tester.getSemantics(find.text(title)),
+        isSemantics(label: title, isHeader: true, namesRoute: true),
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('should show a 36 × 4 handle in borderStrong', (tester) async {
+      // Arrange
+      await pump(tester);
+
+      // Act
+      show().ignore();
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(tester.getSize(handle()), const Size(36, 4));
+    });
+
+    testWidgets('should show the title as a header', (tester) async {
+      // Arrange
+      final semantics = tester.ensureSemantics();
+      await pump(tester);
+
+      // Act
+      show().ignore();
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(
+        tester.getSemantics(find.text(title)),
+        isSemantics(label: title, isHeader: true),
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('should give the close button 48 and the label «إغلاق»', (
+      tester,
+    ) async {
+      // Arrange
+      final semantics = tester.ensureSemantics();
+      await pump(tester);
+
+      // Act
+      show().ignore();
+      await tester.pumpAndSettle();
+
+      // Assert
+      final close = find.bySemanticsLabel('إغلاق');
+      expect(close, findsOneWidget);
+      expect(tester.getSize(close), const Size(48, 48));
+      expect(
+        tester.getSemantics(close),
+        isSemantics(label: 'إغلاق', isButton: true, hasTapAction: true),
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('should close when close is tapped', (tester) async {
+      // Arrange
+      await pump(tester);
+      final result = show();
+      await tester.pumpAndSettle();
+
+      // Act
+      await tester.tap(find.bySemanticsLabel('إغلاق'));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.text(title), findsNothing);
+      expect(await result, isNull);
+    });
+
+    testWidgets('should close when the scrim is tapped', (tester) async {
+      // Arrange
+      await pump(tester);
+      show().ignore();
+      await tester.pumpAndSettle();
+
+      // Act
+      await tester.tapAt(const Offset(200, 20));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.text(title), findsNothing);
+    });
+
+    testWidgets('should close when dragged down', (tester) async {
+      // Arrange
+      await pump(tester);
+      show().ignore();
+      await tester.pumpAndSettle();
+
+      // Act
+      await tester.drag(find.text(title), const Offset(0, 400));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.text(title), findsNothing);
+    });
+
+    testWidgets('should be at most 90 % of the screen high when the body is '
+        'taller', (tester) async {
+      // Arrange
+      await pump(tester);
+
+      // Act
+      show(child: tallBody).ignore();
+      await tester.pumpAndSettle();
+
+      // Assert
+      final sheet = tester.getRect(find.byType(BottomSheet));
+      expect(sheet.height, screen.height * 0.9);
+      expect(sheet.bottom, screen.height);
+    });
+
+    testWidgets('should scroll the body when it is taller than the sheet', (
+      tester,
+    ) async {
+      // Arrange
+      await pump(tester);
+      show(child: tallBody).ignore();
+      await tester.pumpAndSettle();
+
+      // Act
+      await tester.scrollUntilVisible(
+        find.text('آخر السطر'),
+        500,
+        scrollable: find.byType(Scrollable),
+      );
+
+      // Assert
+      expect(find.text('آخر السطر').hitTestable(), findsOneWidget);
+      expect(find.text(title).hitTestable(), findsOneWidget);
+    });
+
+    testWidgets(
+      'should keep the bottom widget visible while the body scrolls',
+      (tester) async {
+        // Arrange
+        await pump(tester);
+        show(child: tallBody, bottom: const Text(bottomLabel)).ignore();
+        await tester.pumpAndSettle();
+        final before = tester.getRect(find.text(bottomLabel));
+
+        // Act
+        await tester.drag(find.text(body), const Offset(0, -500));
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(find.text(body).hitTestable(), findsNothing);
+        expect(tester.getRect(find.text(bottomLabel)), before);
+        expect(before.bottom, lessThanOrEqualTo(screen.height));
+      },
+    );
+
+    testWidgets('should keep the bottom widget above the bottom safe area', (
+      tester,
+    ) async {
+      // Arrange
+      tester.view.padding = const FakeViewPadding(bottom: 34);
+      addTearDown(tester.view.resetPadding);
+      await pump(tester);
+
+      // Act
+      show(bottom: const Text(bottomLabel)).ignore();
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(tester.getRect(find.byType(BottomSheet)).bottom, screen.height);
+      expect(
+        tester.getRect(find.text(bottomLabel)).bottom,
+        lessThanOrEqualTo(screen.height - 34),
+      );
+    });
+
+    testWidgets('should take 300 ms to open', (tester) async {
+      // Arrange
+      await pump(tester);
+
+      // Act
+      show().ignore();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 290));
+      final openingAt290 = tester.hasRunningAnimations;
+      await tester.pump(const Duration(milliseconds: 20));
+
+      // Assert
+      expect(openingAt290, isTrue);
+      expect(tester.hasRunningAnimations, isFalse);
+    });
+
+    testWidgets('should take 200 ms to close', (tester) async {
+      // Arrange
+      await pump(tester);
+      show().ignore();
+      await tester.pumpAndSettle();
+
+      // Act
+      await tester.tap(find.bySemanticsLabel('إغلاق'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 190));
+      final closingAt190 = tester.hasRunningAnimations;
+      await tester.pump(const Duration(milliseconds: 20));
+
+      // Assert
+      expect(closingAt190, isTrue);
+      expect(tester.hasRunningAnimations, isFalse);
+      expect(find.text(title), findsNothing);
+    });
+
+    testWidgets('should not animate when animations are disabled', (
+      tester,
+    ) async {
+      // Arrange
+      await pump(tester, reduceMotion: true);
+
+      // Act
+      show().ignore();
+      await tester.pump();
+
+      // Assert
+      expect(find.text(title), findsOneWidget);
+      expect(tester.hasRunningAnimations, isFalse);
+    });
+  });
+}

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/core/theme/hika_colors.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
+import 'package:hika_app/core/widgets/hika_badge.dart';
 import 'package:hika_app/core/widgets/hika_tabs.dart';
 
 void main() {
@@ -156,6 +157,65 @@ void main() {
         const BorderRadius.vertical(top: Radius.circular(3)),
       );
       expect(bar.dividerColor, colors.border);
+    });
+
+    testWidgets(
+      'should show count badge after the label when count is above 0',
+      (tester) async {
+        // Arrange + Act
+        await pump(
+          tester,
+          HikaTabs.page(
+            labels: page,
+            counts: const [1, null],
+            controller: controllerFor(2),
+          ),
+        );
+
+        // Assert: RTL, so "after" is on the left of the label.
+        final badge = find.byType(HikaCountBadge);
+        expect(badge, findsOneWidget);
+        expect(
+          find.descendant(of: badge, matching: find.text('1')),
+          findsOneWidget,
+        );
+        expect(
+          tester.getCenter(badge).dx,
+          lessThan(tester.getCenter(find.text(page.first)).dx),
+        );
+      },
+    );
+
+    testWidgets('should show no badge when count is null or 0', (tester) async {
+      // Arrange + Act
+      await pump(
+        tester,
+        HikaTabs.page(
+          labels: page,
+          counts: const [0, null],
+          controller: controllerFor(2),
+        ),
+      );
+
+      // Assert
+      expect(find.byType(HikaCountBadge), findsNothing);
+    });
+
+    testWidgets('should assert when counts length differs from labels', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(
+        tester,
+        HikaTabs.page(
+          labels: page,
+          counts: const [1],
+          controller: controllerFor(2),
+        ),
+      );
+
+      // Assert
+      expect(tester.takeException(), isAssertionError);
     });
 
     testWidgets('should show no splash', (tester) async {

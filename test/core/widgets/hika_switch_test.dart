@@ -7,7 +7,7 @@ import 'package:hika_app/core/widgets/hika_switch.dart';
 void main() {
   const colors = HikaColors.light;
   const title = 'استخدام الرصيد';
-  const subtitle = 'سيُخصم 17 ج.م من الإجمالي';
+  const subtitle = 'سيخصم 17 ج.م من الإجمالي';
 
   const on = {WidgetState.selected};
   const off = <WidgetState>{};

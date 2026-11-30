@@ -46,3 +46,102 @@
 3. Why check for the `uni0627` glyph after downloading?
 4. Why is the license registered with `async*` instead of reading the files inside `bootstrap()`?
 5. What does the OFL license require us to do when we ship the font in the app?
+
+## Diff
+<!-- Code + tests only (no docs, no generated l10n). Backfilled from commit(s): d49f159. -->
+
+````diff
+diff --git a/lib/bootstrap.dart b/lib/bootstrap.dart
+index a0674e5..0430de6 100644
+--- a/lib/bootstrap.dart
++++ b/lib/bootstrap.dart
+@@ -1,4 +1,6 @@
+ import 'package:firebase_core/firebase_core.dart';
++import 'package:flutter/foundation.dart';
++import 'package:flutter/services.dart';
+ import 'package:flutter/widgets.dart';
+ 
+ import 'app.dart';
+@@ -8,7 +10,22 @@ import 'core/firebase/firebase_options.dart';
+ 
+ Future<void> bootstrap(Flavor flavor) async {
+   WidgetsFlutterBinding.ensureInitialized();
++  _registerFontLicenses();
+   await Firebase.initializeApp(options: firebaseOptionsFor(flavor));
+   configureDependencies();
+   runApp(const App());
+ }
++
++/// Bundled fonts are OFL: their license must ship with the app.
++void _registerFontLicenses() {
++  LicenseRegistry.addLicense(() async* {
++    for (final (family, path) in const [
++      ('Baloo Bhaijaan 2', 'assets/fonts/OFL-BalooBhaijaan2.txt'),
++      ('Readex Pro', 'assets/fonts/OFL-ReadexPro.txt'),
++    ]) {
++      yield LicenseEntryWithLineBreaks([
++        family,
++      ], await rootBundle.loadString(path));
++    }
++  });
++}
+diff --git a/lib/core/theme/hika_fonts.dart b/lib/core/theme/hika_fonts.dart
+new file mode 100644
+index 0000000..f5a32ea
+--- /dev/null
++++ b/lib/core/theme/hika_fonts.dart
+@@ -0,0 +1,8 @@
++/// Font family names, as declared in `pubspec.yaml`.
++abstract final class HikaFonts {
++  /// Headings and banners only (max two lines).
++  static const baloo = 'BalooBhaijaan2';
++
++  /// Everything else.
++  static const readex = 'ReadexPro';
++}
+diff --git a/pubspec.yaml b/pubspec.yaml
+index 26c6e47..4fa37fd 100644
+--- a/pubspec.yaml
++++ b/pubspec.yaml
+@@ -69,6 +69,27 @@ flutter:
+   generate: true
+   uses-material-design: true
+ 
++  # OFL license texts, registered with LicenseRegistry in bootstrap.dart
++  assets:
++    - assets/fonts/OFL-BalooBhaijaan2.txt
++    - assets/fonts/OFL-ReadexPro.txt
++
++  fonts:
++    - family: BalooBhaijaan2
++      fonts:
++        - asset: assets/fonts/BalooBhaijaan2-Bold.ttf
++          weight: 700
++    - family: ReadexPro
++      fonts:
++        - asset: assets/fonts/ReadexPro-Regular.ttf
++          weight: 400
++        - asset: assets/fonts/ReadexPro-Medium.ttf
++          weight: 500
++        - asset: assets/fonts/ReadexPro-SemiBold.ttf
++          weight: 600
++        - asset: assets/fonts/ReadexPro-Bold.ttf
++          weight: 700
++
+   # To add assets to your application, add an assets section, like this:
+   # assets:
+   #   - images/a_dot_burr.jpeg
+````
+
+Generated / asset files (not shown):
+
+```text
+ assets/fonts/BalooBhaijaan2-Bold.ttf | Bin 0 -> 174640 bytes
+ assets/fonts/OFL-BalooBhaijaan2.txt  |  93 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ assets/fonts/OFL-ReadexPro.txt       |  93 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ assets/fonts/ReadexPro-Bold.ttf      | Bin 0 -> 92420 bytes
+ assets/fonts/ReadexPro-Medium.ttf    | Bin 0 -> 92312 bytes
+ assets/fonts/ReadexPro-Regular.ttf   | Bin 0 -> 91772 bytes
+ assets/fonts/ReadexPro-SemiBold.ttf  | Bin 0 -> 92448 bytes
+ 7 files changed, 186 insertions(+)
+```

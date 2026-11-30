@@ -47,3 +47,100 @@
 3. Why a non-breaking space before `ج.م`?
 4. Why is `formatNumber(220.0)` `220` and not `220.00`?
 5. Why can the money test run without `pumpWidget`?
+
+## Diff
+<!-- Code + tests only (no docs, no generated l10n). Backfilled from commit(s): c869a36. -->
+
+Review fixes for sub-feature 03 (63ad14d) touch this task and 03-02 in the same files: shown in the 03-02 Handoff.
+
+````diff
+diff --git a/lib/core/l10n/app_ar.arb b/lib/core/l10n/app_ar.arb
+index 1a9fdd9..886117a 100644
+--- a/lib/core/l10n/app_ar.arb
++++ b/lib/core/l10n/app_ar.arb
+@@ -7,5 +7,15 @@
+   "routeNotFound": "الصفحة غير موجودة",
+   "@routeNotFound": {
+     "description": "Shown when the app is opened on an unknown route (e.g. a broken deep link)"
++  },
++  "moneyAmount": "{amount}\u00A0ج.م",
++  "@moneyAmount": {
++    "description": "An amount in Egyptian pounds. amount is pre-formatted (Western digits, thousands comma). Keep the non-breaking space so the unit never wraps alone.",
++    "placeholders": {
++      "amount": {
++        "type": "String",
++        "example": "220"
++      }
++    }
+   }
+ }
+diff --git a/lib/core/utils/formatters.dart b/lib/core/utils/formatters.dart
+new file mode 100644
+index 0000000..79e382d
+--- /dev/null
++++ b/lib/core/utils/formatters.dart
+@@ -0,0 +1,17 @@
++import 'package:intl/intl.dart';
++
++import '../l10n/generated/app_localizations.dart';
++
++// `en` on purpose: Western digits and a comma for thousands on any device locale.
++final _whole = NumberFormat('#,##0', 'en');
++final _fraction = NumberFormat('#,##0.00', 'en');
++
++/// `25000` → `25,000`, `13.5` → `13.50`. No decimals when [value] is whole.
++String formatNumber(num value) =>
++    (value % 1 == 0 ? _whole : _fraction).format(value);
++
++/// Display text built from l10n strings, e.g. `l10n.money(220)`.
++extension HikaFormatters on AppLocalizations {
++  /// `220` → `220 ج.م` (non-breaking space). [amount] is in pounds.
++  String money(num amount) => moneyAmount(formatNumber(amount));
++}
+diff --git a/test/core/utils/formatters_test.dart b/test/core/utils/formatters_test.dart
+new file mode 100644
+index 0000000..b4215f7
+--- /dev/null
++++ b/test/core/utils/formatters_test.dart
+@@ -0,0 +1,40 @@
++import 'package:flutter/widgets.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:hika_app/core/l10n/generated/app_localizations.dart';
++import 'package:hika_app/core/utils/formatters.dart';
++
++void main() {
++  const nbsp = ' ';
++
++  group('formatNumber', () {
++    test('should group thousands with a comma when value is 25000', () {
++      expect(formatNumber(25000), '25,000');
++    });
++
++    test('should show no decimals when value is whole', () {
++      expect(formatNumber(220), '220');
++      expect(formatNumber(220.0), '220');
++    });
++
++    test('should show two decimals when value has a fraction', () {
++      expect(formatNumber(13.35), '13.35');
++      expect(formatNumber(13.5), '13.50');
++    });
++
++    test('should keep the minus sign when value is negative', () {
++      expect(formatNumber(-20), '-20');
++    });
++
++    test('should use Western digits when value is formatted', () {
++      expect(formatNumber(1234567.89), matches(RegExp(r'^[0-9,.]+$')));
++    });
++  });
++
++  group('HikaFormatters.money', () {
++    final l10n = lookupAppLocalizations(const Locale('ar'));
++
++    test('should join amount and ج.م with a non-breaking space when money is formatted', () {
++      expect(l10n.money(25000), '25,000$nbspج.م');
++    });
++  });
++}
+````
