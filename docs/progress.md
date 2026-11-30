@@ -7,13 +7,13 @@ _Last updated: 2026-11-30_
 - E0 done (PR #1-#6) · E1 done (PR #7-#14, all merged)
 - E2 breakdown approved (`docs/plan/app_shell/00-breakdown.md`), all 5 decisions resolved
 - Sub-feature plans written: 01-app_config (5 tasks), 02-connectivity (2 tasks), 03-shell_tabs (4 tasks), 04-splash_welcome_gates (7 tasks)
-- **Current task:** E2 01-04 done, pending commit (01-03 also pending commit)
-- Pending commits: 01-03 `feat(app-config): add AppConfig entity and Firestore data source` then 01-04 `feat(app-config): add repository, use case and AppConfigBloc`
+- **Current task:** E2 01-05 done, pending commit
+- 01-01 through 01-04 committed, 01-05 ready
 
 ## Next
-- Commit 01-03 and 01-04 (git commands in previous chat)
-- E2 01-05 (Firestore rules + seed data): open `config/{docId}` for public read, seed script, rules tests
+- Commit 01-05, then `@code-reviewer` on `git diff develop...HEAD` → PR to `develop`
 - Design pages (M2-01-Splash, M2-02-Directions, M8-33) need to be pulled before 04 implementation
+- Next sub-feature: 02-connectivity (2 tasks)
 
 ## Notes for the next chat (E1 conventions so far)
 - Tokens: colors and text styles via `context.colors` / `context.textStyles` (ThemeExtension); spacing, radii, shadows and motion are `const` (`HikaSpacing`, `HikaRadii`, `HikaShadows`, `HikaMotion`)
@@ -144,6 +144,7 @@ _Last updated: 2026-11-30_
 - 2026-11-30 · app_shell 01-02 ApiResult Equatable — `ApiResult extends Equatable`, `props` on `ApiSuccess` and `ApiFailure`, 4 equality tests
 - 2026-11-30 · app_shell 01-03 AppConfig entity + data source — `AppConfig` entity (5 fields, `fromJson`, `Equatable`), `AppConfigRemoteDataSource` reads `config/app`, mocktail for sealed Firestore classes, 5 tests
 - 2026-11-30 · app_shell 01-04 Repository + use case + AppConfigBloc — full vertical slice: `AppConfigRepositoryImpl` (3 catch clauses), `GetAppConfig` use case, `AppConfigBloc` (sealed events/states), DI wiring, `MultiBlocProvider` in `App`, 9 tests (521 total)
+- 2026-11-30 · app_shell 01-05 Firestore rules + seed data — `config/{docId}` public read, `seed-config.ts` Admin SDK script, 5 rules tests (14 total rules, 521 Flutter)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: E2 01-05 (Firestore rules + seed data). شوف `docs/plan/app_shell/01-app_config.md` للتفاصيل. الأول commit الـ 01-03 و 01-04 (الـ git commands في progress.md).
+> كمّل من docs/progress.md — التاسك الجاية: code review على `git diff develop...HEAD` وبعدين PR لـ `develop`. شوف `docs/plan/app_shell/01-app_config.md` للتفاصيل. الأول commit الـ 01-05.
