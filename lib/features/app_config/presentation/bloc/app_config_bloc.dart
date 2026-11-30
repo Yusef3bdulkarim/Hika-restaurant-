@@ -1,3 +1,4 @@
+import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -12,7 +13,7 @@ part 'app_config_state.dart';
 
 class AppConfigBloc extends Bloc<AppConfigEvent, AppConfigState> {
   AppConfigBloc(this._getAppConfig) : super(const AppConfigInitial()) {
-    on<LoadAppConfig>(_onLoad);
+    on<LoadAppConfig>(_onLoad, transformer: droppable());
   }
 
   final GetAppConfig _getAppConfig;

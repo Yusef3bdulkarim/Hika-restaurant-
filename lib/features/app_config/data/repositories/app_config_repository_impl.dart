@@ -23,6 +23,8 @@ class AppConfigRepositoryImpl implements AppConfigRepository {
       return ApiFailure(mapFirebaseException(e));
     } on Exception {
       return const ApiFailure(ServerFailure());
+    } on Error {
+      return const ApiFailure(ServerFailure());
     }
   }
 }
