@@ -5,12 +5,12 @@ _Last updated: 2026-11-29_
 ## Now
 - **Epic:** E1 — `design_system`
 - **Sub-feature:** 07 `navigation_media_stamp`. Plan approved: `docs/plan/design_system/07-navigation_media_stamp.md` (11 tasks). Decisions: 1 = custom bottom nav (user), 2 = tokens `captionStrong` + `captionSemibold`, 3 = `HO-00-Decisions` stamp motion
-- **Branch:** `feat/ds-nav-media-stamp`, from `feat/ds-feedback-states` (PR #13 not merged yet; PRs use merge commits, so the 07 PR shows only its own commits once #13 is in). User said «كمّل» → Claude runs git
-- **Current task:** 07-10 `HikaStamp` motion + haptic (Opus). PR #13 still waiting for the user to merge
-- E0 done (PR #1-#6) · E1: 01 tokens (PR #7), 02 assets (PR #8), 03 formatters (PR #10), 04 buttons_inputs (PR #11), 05 selections (PR #12), all merged
+- **Branch:** `feat/ds-nav-media-stamp`, from `feat/ds-feedback-states` (PR #13 merged 2026-11-30, so the 07 PR to `develop` shows only its own commits). User said «كمّل» → Claude runs git
+- **Current task:** 07-11 review fixes (run `@code-reviewer` on `git diff develop...HEAD` first)
+- E0 done (PR #1-#6) · E1: 01 tokens (PR #7), 02 assets (PR #8), 03 formatters (PR #10), 04 buttons_inputs (PR #11), 05 selections (PR #12), 06 feedback_states (PR #13), all merged
 
 ## Next
-- 07-10 `HikaStamp` motion + haptic → 07-11 review fixes → PR → E2 breakdown
+- 07-11 review fixes → user runs the gallery flow → PR → E2 breakdown
 
 ## Notes for the next chat (E1 conventions so far)
 - Tokens: colors and text styles via `context.colors` / `context.textStyles` (ThemeExtension); spacing, radii, shadows and motion are `const` (`HikaSpacing`, `HikaRadii`, `HikaShadows`, `HikaMotion`)
@@ -132,6 +132,7 @@ _Last updated: 2026-11-29_
 - 2026-11-29 · design_system 07-07 HikaNetworkImage no image + failed + retry — stateful, `ValueKey(_attempt)` reload + `evictFromCache`, big = short side ≥ 120, failed tile via `HikaPressable` (every size tappable), ARB `imageFailed` / `imageRetry` / `imageFailedLabel`, `FakeCacheManager.failing()`
 - 2026-11-29 · design_system 07-08 CategoryCircle — 64 block, `HikaNetworkImage` circle inset 3, name `captionStrong` one line, gap 6, one `HikaPressable` button with the name, gallery scroll row
 - 2026-11-29 · design_system 07-09 HikaStamp static — `.order(number)` / `.delivered(amount)`, 168, −8°, 0.94, `HikaLogo` rings + word, number styles from `priceLarge`, one spoken label, ARB `stampOrderNumber` / `stampAddedToBalance`, gallery `Stamp`
+- 2026-11-30 · design_system 07-10 HikaStamp motion — one controller (400 delay + 450 via `Interval`), `TweenSequence` scale / turn / fade, `mediumImpact` once at 2/3, reduced motion = fade `base` + haptic, `animate` flag, gallery replay
 
 ## Starter message for a new chat
 > كمّل من docs/progress.md — التاسك الجاية: 07-04 `HikaBottomNav` tabs (branch `feat/ds-nav-media-stamp`, خطة `docs/plan/design_system/07-navigation_media_stamp.md`).

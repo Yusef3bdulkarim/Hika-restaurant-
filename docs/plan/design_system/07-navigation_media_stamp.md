@@ -153,7 +153,7 @@ Nav labels, category names (13/500), nav active and image retry (13/600) have no
 - **Do NOT touch:** stamp faces from 09.
 - **Tests:** `should start at 130 percent and −14 degrees and be hidden` · `should end at 100 percent and −8 degrees after 400 + 450 ms` · `should fire one haptic at the hit` · `should only fade over base when animations are disabled` · `should still fire the haptic when animations are disabled` · `should show the end state at once when animate is false` · `should dispose the controller`
 - **Done when:** analyze clean, tests pass.
-- **Model:** Opus (animation timing) · **Owner:** Claude · **Status:** todo
+- **Model:** Opus (animation timing) · **Owner:** Claude · **Status:** done
 
 ## 11 — Review fixes
 - **Layer:** presentation (core)

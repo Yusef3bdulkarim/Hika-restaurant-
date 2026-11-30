@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../theme/hika_radii.dart';
 import '../../theme/hika_spacing.dart';
 import '../../widgets/category_circle.dart';
+import '../../widgets/hika_button.dart';
 import '../../widgets/hika_network_image.dart';
 import '../../widgets/hika_stamp.dart';
 import 'gallery_section.dart';
@@ -133,20 +134,41 @@ class _StateRow extends StatelessWidget {
   }
 }
 
-/// The two stamp faces (`M1-Stamp`), still.
-class StampSection extends StatelessWidget {
+/// The two stamp faces (`M1-Stamp`), stamped once on open; replay plays the
+/// moment again (new keys = new stamps).
+class StampSection extends StatefulWidget {
   const StampSection({super.key});
 
   @override
+  State<StampSection> createState() => _StampSectionState();
+}
+
+class _StampSectionState extends State<StampSection> {
+  int _play = 0;
+
+  @override
   Widget build(BuildContext context) {
-    return const GallerySection(
+    return GallerySection(
       title: 'Stamp',
-      child: Wrap(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         spacing: HikaSpacing.lg,
-        runSpacing: HikaSpacing.lg,
         children: [
-          HikaStamp.order(number: 1042),
-          HikaStamp.delivered(amount: 17),
+          Wrap(
+            spacing: HikaSpacing.lg,
+            runSpacing: HikaSpacing.lg,
+            children: [
+              HikaStamp.order(number: 1042, key: ValueKey(('order', _play))),
+              HikaStamp.delivered(
+                amount: 17,
+                key: ValueKey(('delivered', _play)),
+              ),
+            ],
+          ),
+          HikaButton.secondary(
+            label: 'إعادة الختم',
+            onPressed: () => setState(() => _play++),
+          ),
         ],
       ),
     );
