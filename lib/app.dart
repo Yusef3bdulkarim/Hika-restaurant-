@@ -8,6 +8,7 @@ import 'core/l10n/generated/app_localizations.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/hika_theme.dart';
 import 'features/app_config/presentation/bloc/app_config_bloc.dart';
+import 'features/connectivity/presentation/bloc/connectivity_bloc.dart';
 
 class App extends StatefulWidget {
   const App({required this.flavor, super.key});
@@ -33,6 +34,9 @@ class _AppState extends State<App> {
     return MultiBlocProvider(
       providers: [
         BlocProvider<AppConfigBloc>.value(value: sl<AppConfigBloc>()),
+        BlocProvider<ConnectivityBloc>.value(
+          value: sl<ConnectivityBloc>()..add(const StartListening()),
+        ),
       ],
       child: MaterialApp.router(
         locale: const Locale('ar'),

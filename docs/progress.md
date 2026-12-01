@@ -1,19 +1,19 @@
 # Progress
 
-_Last updated: 2026-11-30_
+_Last updated: 2026-12-02_
 
 ## Now
 - **Epic:** E2 — `app_shell` — **planning done**, implementation next
 - E0 done (PR #1-#6) · E1 done (PR #7-#14, all merged)
 - E2 breakdown approved (`docs/plan/app_shell/00-breakdown.md`), all 5 decisions resolved
 - Sub-feature plans written: 01-app_config (5 tasks), 02-connectivity (2 tasks), 03-shell_tabs (4 tasks), 04-splash_welcome_gates (7 tasks)
-- **Current task:** E2 01 (app_config) sub-feature done — PR to `develop` pending
-- All 5 tasks + review fixes committed
+- **Current task:** E2 02 (connectivity) done — both tasks complete, ready for review + PR
+- Next: `@code-reviewer` on `git diff develop...HEAD` → PR to `develop`, then E2 03-shell_tabs
 
 ## Next
-- PR `feat/shell-app-config` → `develop`
+- `@code-reviewer` on `git diff develop...HEAD` → PR `feat/shell-connectivity` → `develop`
+- Then E2 03-shell_tabs (4 tasks)
 - Design pages (M2-01-Splash, M2-02-Directions, M8-33) need to be pulled before 04 implementation
-- Next sub-feature: 02-connectivity (2 tasks)
 
 ## Notes for the next chat (E1 conventions so far)
 - Tokens: colors and text styles via `context.colors` / `context.textStyles` (ThemeExtension); spacing, radii, shadows and motion are `const` (`HikaSpacing`, `HikaRadii`, `HikaShadows`, `HikaMotion`)
@@ -145,6 +145,9 @@ _Last updated: 2026-11-30_
 - 2026-11-30 · app_shell 01-03 AppConfig entity + data source — `AppConfig` entity (5 fields, `fromJson`, `Equatable`), `AppConfigRemoteDataSource` reads `config/app`, mocktail for sealed Firestore classes, 5 tests
 - 2026-11-30 · app_shell 01-04 Repository + use case + AppConfigBloc — full vertical slice: `AppConfigRepositoryImpl` (3 catch clauses), `GetAppConfig` use case, `AppConfigBloc` (sealed events/states), DI wiring, `MultiBlocProvider` in `App`, 9 tests (521 total)
 - 2026-11-30 · app_shell 01-05 Firestore rules + seed data — `config/{docId}` public read, `seed-config.ts` Admin SDK script, 5 rules tests (14 total rules, 521 Flutter)
+- 2026-12-01 · app_shell 01 PR #15 merged → `develop`
+- 2026-12-02 · app_shell 02-01 Connectivity data source + ConnectivityBloc — `connectivity_plus ^7.3.2`, `ConnectivityDataSource`, `ConnectivityBloc` (sealed events/states), DI + App wiring, 7 tests (530 total)
+- 2026-12-02 · app_shell 02-02 Integration check — `app_test.dart` verifies both global Blocs accessible from widget tree
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: code review على `git diff develop...HEAD` وبعدين PR لـ `develop`. شوف `docs/plan/app_shell/01-app_config.md` للتفاصيل. الأول commit الـ 01-05.
+> كمّل من docs/progress.md — التاسك الجاية: E2 02-connectivity. شوف `docs/plan/app_shell/02-connectivity.md` للتفاصيل. ابدأ branch `feat/shell-connectivity` من `develop`.
