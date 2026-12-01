@@ -31,7 +31,7 @@ Fill Project Context at the start of each app. -->
 5. **Errors:** data layer maps exceptions to typed `Failure`; repositories and use cases return
    `ApiResult<T>`; presentation maps failures to messages and states.
    `fromJson` fails loudly on missing required fields — no `?? ''` defaults
-6. **DI:** `get_it`, registered in `lib/core/di/`. Blocs as `registerFactory`
+6. **DI:** `get_it`, registered in `lib/core/di/`. Blocs as `registerFactory`; app-lifetime global Blocs (e.g. `AppConfigBloc`) as `registerLazySingleton`
 7. **Build discipline:** `const` wherever possible; never create controllers or focus nodes in `build()`;
    dispose them; small composed widgets; `BlocBuilder`/`BlocSelector` on the smallest widget that needs the state
 8. **Tests:** `mocktail` + `bloc_test`; `test/` mirrors `lib/`; Arrange-Act-Assert;

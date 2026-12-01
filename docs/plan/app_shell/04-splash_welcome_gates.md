@@ -1,0 +1,144 @@
+# App Shell / 04 — Splash, Welcome & Gates
+
+- **Goal:** splash screen loads config → version gates → maintenance gate → first-launch check → routes to welcome or home tabs. Force update, optional update, and maintenance screens block or warn as needed.
+- **Branch:** `feat/shell-splash-welcome` (from `develop`, after 01-03 merged)
+- **API:** Firestore `config/app` (via `AppConfigBloc`), `package_info_plus` for app version
+- **Out of scope:** auth check / guest sheet / session-expired (E3) · deep links (E11) · welcome screen direction selection (M2-02-Directions: 3 directions × 3 texts — only direction ج text 1 shown in E2; selection UI is a later feature) · app store link (placeholder until store listing exists).
+- **Decision points for the user:** D5 (a) static HikaLogo splash approved. All resolved.
+- **Assumptions:**
+  1. `SplashBloc` orchestrates the flow: fires `LoadAppConfig` on `AppConfigBloc`, waits for `AppConfigLoaded`, reads app version from `PackageInfo`, decides the route. No business logic in the splash page.
+  2. Version comparison is `major.minor.patch` string comparison (split on `.`, compare integers). No semver package — 3 lines of code.
+  3. Force update: `appVersion < minSupportedVersion` → navigate to force-update (dead end, store link only). Optional update: `appVersion < latestVersion && appVersion >= minSupportedVersion` → show dialog (dismissable), then continue. Neither: continue to maintenance check.
+  4. Maintenance: `isUnderMaintenance == true` → navigate to maintenance screen (retry reloads config, call number, return time). `false` → continue.
+  5. First launch: `shared_preferences` bool flag `isFirstLaunch` (default `true`). If `true` → welcome screen (marks `false`). If `false` → home tab.
+  6. Welcome screen: static — `HikaLogo`, direction ج text 1 (from M2-02-Directions: a typography/branding statement), and a "start" button that goes to home. No swipe, no selection. The 3×3 direction/text choice UI comes in a later feature.
+  7. `package_info_plus` is registered in DI as `PackageInfo` (async init in bootstrap or lazy).
+
+---
+
+## 01 — Packages + first-launch flag
+
+- **Layer:** data
+- **Goal:** add `package_info_plus`; create `IsFirstLaunch` and `MarkFirstLaunchDone` helpers using `LocalStorage` / `SharedPreferencesAsync`.
+- **Touch:**
+  - `pubspec.yaml`: add `package_info_plus`
+  - create `lib/features/app_config/data/data_sources/first_launch_local_data_source.dart`: `isFirstLaunch()` reads bool from `SharedPreferencesAsync` (key `is_first_launch`, default `true`); `markFirstLaunchDone()` writes `false`
+  - `lib/core/di/injection.dart`: register data source
+  - `test/features/app_config/data/data_sources/first_launch_local_data_source_test.dart`
+- **Do NOT touch:** router, existing features, `LocalStorage` (we use `SharedPreferencesAsync` directly for a simple bool — no JSON needed).
+- **Tests:** `should return true when no value stored` · `should return false after markFirstLaunchDone` · `should handle storage exception as CacheFailure`.
+- **Done when:** analyze clean, tests pass.
+- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+
+## 02 — Version comparison utility
+
+- **Layer:** domain
+- **Goal:** a pure function that compares two `major.minor.patch` version strings.
+- **Touch:**
+  - create `lib/features/app_config/domain/utils/version_compare.dart`: `int compareVersions(String a, String b)` — splits on `.`, compares each segment as `int`. Returns negative / zero / positive like `Comparable`.
+  - `test/features/app_config/domain/utils/version_compare_test.dart`
+- **Do NOT touch:** entities, Bloc, anything else.
+- **Tests:** `should return 0 when versions are equal` · `should return negative when a < b` · `should return positive when a > b` · `should compare minor when major is equal` · `should compare patch when major and minor are equal`.
+- **Done when:** analyze clean, tests pass.
+- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+
+## 03 — SplashBloc
+
+- **Layer:** presentation
+- **Goal:** Bloc that drives the splash flow: load config → version gate → maintenance gate → first launch → emit route decision.
+- **Touch:**
+  - create `lib/features/app_config/presentation/bloc/splash_bloc.dart`:
+    - Events: `sealed class SplashEvent` with `StartSplash`
+    - States: `sealed class SplashState extends Equatable` with `SplashLoading`, `SplashNavigate(SplashRoute)` where `SplashRoute` is an enum (`forceUpdate`, `optionalUpdate`, `maintenance`, `welcome`, `home`)
+    - On `StartSplash`: reads `AppConfigBloc` state (or triggers load and waits), gets `PackageInfo.fromPlatform()`, compares versions, checks maintenance, checks first launch → emits `SplashNavigate`
+  - `lib/core/di/injection.dart`: register `SplashBloc` as `registerFactory` (created per splash visit)
+  - `test/features/app_config/presentation/bloc/splash_bloc_test.dart`
+- **Do NOT touch:** AppConfigBloc (read-only), router, UI.
+- **Tests (bloc_test):**
+  - `should navigate to forceUpdate when app version below min`
+  - `should navigate to optionalUpdate when app version below latest but above min`
+  - `should navigate to maintenance when isUnderMaintenance is true`
+  - `should navigate to welcome when first launch`
+  - `should navigate to home when not first launch and no gates`
+  - `should navigate to forceUpdate before checking maintenance` (priority order)
+- **Done when:** analyze clean, all tests pass.
+- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+
+## 04 — Splash screen UI
+
+- **Layer:** presentation
+- **Goal:** splash page — static `HikaLogo` centered on `background`, listens to `SplashBloc` and navigates.
+- **Touch:**
+  - create `lib/features/app_config/presentation/pages/splash_page.dart`: `Scaffold(backgroundColor: background)` with centered `HikaLogo`; `BlocListener<SplashBloc>` navigates on `SplashNavigate` state
+  - `lib/core/router/app_routes.dart`: add `splash` path/name
+  - `lib/core/router/app_router.dart`: add splash `GoRoute` outside the shell, set as `initialLocation`
+  - `test/features/app_config/presentation/pages/splash_page_test.dart`
+- **Do NOT touch:** `ShellPage`, tab pages, theme.
+- **Tests:** `should show HikaLogo when splash loads` · `should navigate to home when SplashBloc emits home` · `should navigate to forceUpdate when SplashBloc emits forceUpdate`.
+- **Done when:** analyze clean, tests pass, app opens on splash.
+- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+
+## 05 — Welcome screen
+
+- **Layer:** presentation
+- **Goal:** welcome page shown on first launch — branding statement (direction ج, text 1), start button.
+- **Touch:**
+  - create `lib/features/app_config/presentation/pages/welcome_page.dart`: `HikaLogo` + branding text (from ARB) + `HikaButton.primary` "start" that calls `context.go(AppRoutes.home)`; marks first launch done
+  - `lib/core/router/app_routes.dart`: add `welcome` path/name
+  - `lib/core/router/app_router.dart`: add welcome `GoRoute` outside the shell
+  - `lib/core/l10n/app_ar.arb`: add `welcomeTitle`, `welcomeSubtitle`, `welcomeStart` keys
+  - `test/features/app_config/presentation/pages/welcome_page_test.dart`
+- **Do NOT touch:** splash (navigates here via route), shell.
+- **Tests:** `should show branding text and start button` · `should navigate to home when start tapped` · `should mark first launch done when start tapped`.
+- **Done when:** analyze clean, tests pass.
+- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+
+## 06 — Force update + maintenance screens
+
+- **Layer:** presentation
+- **Goal:** force-update screen (dead end, store link); maintenance screen (retry, call, return time).
+- **Touch:**
+  - create `lib/features/app_config/presentation/pages/force_update_page.dart`: `ErrorFullScreen`-style layout with illustration, title, message, `HikaButton.primary` "update" (placeholder URL — opens store when available), `HikaLinkButton` "later" hidden (dead end: no dismiss)
+  - create `lib/features/app_config/presentation/pages/maintenance_page.dart`: illustration, `maintenanceMessage` from AppConfig, `maintenanceReturnTime` if present, `HikaButton.primary` "retry" (pops back to splash to re-check), `HikaLinkButton` "call" (placeholder tel: link)
+  - `lib/core/router/app_routes.dart`: add `forceUpdate`, `maintenance` paths/names
+  - `lib/core/router/app_router.dart`: add both as top-level `GoRoute`s outside the shell
+  - `lib/core/l10n/app_ar.arb`: add keys — `forceUpdateTitle`, `forceUpdateMessage`, `forceUpdateButton`, `maintenanceTitle`, `maintenanceRetry`, `maintenanceCall`, `maintenanceReturnTime`
+  - `test/features/app_config/presentation/pages/force_update_page_test.dart`
+  - `test/features/app_config/presentation/pages/maintenance_page_test.dart`
+- **Do NOT touch:** splash Bloc (navigates here), shell, existing widgets.
+- **Tests:**
+  - Force update: `should show update button` · `should not have back navigation` (no pop)
+  - Maintenance: `should show retry button` · `should navigate to splash on retry` · `should show return time when available` · `should hide return time when null`
+- **Done when:** analyze clean, tests pass.
+- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+
+## 07 — Optional update dialog + full wiring
+
+- **Layer:** presentation + wiring
+- **Goal:** dismissable optional-update dialog on splash flow; final wiring and full-flow test.
+- **Touch:**
+  - Modify `lib/features/app_config/presentation/pages/splash_page.dart`: when `SplashBloc` emits `optionalUpdate`, show `showHikaDialog` (title: update available, confirm: update, cancel: later); on cancel, Bloc continues to next gate check
+  - `lib/features/app_config/presentation/bloc/splash_bloc.dart`: add `DismissOptionalUpdate` event that continues the flow past the version gate
+  - `test/features/app_config/presentation/pages/splash_page_test.dart`: add optional update dialog tests
+  - `test/app_test.dart`: update with full-flow smoke test
+- **Do NOT touch:** force update page, maintenance page, shell.
+- **Tests:**
+  - `should show dialog when optional update available`
+  - `should continue to home when dialog dismissed`
+  - `should open store when dialog confirmed` (placeholder)
+  - Smoke: `should show splash then navigate to home when no gates and not first launch`
+- **Done when:** analyze clean, all tests pass, full flow works: splash → gates → welcome/home.
+- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+
+---
+
+## After all tasks
+- `@code-reviewer` (`sonnet`) on `git diff develop...HEAD`.
+- Manual test on device/emulator:
+  1. Splash → (force update blocks) → (maintenance blocks, retry) → (welcome on first launch) → tabs.
+  2. Second launch: splash → tabs directly.
+  3. Optional update dialog dismisses correctly.
+  4. Font 130%: no overflow.
+  5. Offline bar on connectivity change.
+  6. Not-found: "go home" works.
+- PR to `develop`. After merge: E2 done → M1 Skeleton milestone reached.

@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'core/config/flavor.dart';
+import 'core/di/injection.dart';
 import 'core/l10n/generated/app_localizations.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/hika_theme.dart';
+import 'features/app_config/presentation/bloc/app_config_bloc.dart';
 
 class App extends StatefulWidget {
   const App({required this.flavor, super.key});
@@ -27,13 +30,18 @@ class _AppState extends State<App> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(
-      locale: const Locale('ar'),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-      theme: _theme,
-      routerConfig: _router,
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<AppConfigBloc>.value(value: sl<AppConfigBloc>()),
+      ],
+      child: MaterialApp.router(
+        locale: const Locale('ar'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+        theme: _theme,
+        routerConfig: _router,
+      ),
     );
   }
 }

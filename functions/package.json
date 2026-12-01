@@ -9,7 +9,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "lint": "eslint .",
-    "test:rules": "firebase emulators:exec --only firestore,storage \"node scripts/vitest.mjs run test/rules\""
+    "test:rules": "firebase emulators:exec --only firestore,storage \"node scripts/vitest.mjs run test/rules\"",
+    "seed:config": "node seed/seed-config.ts"
   },
   "dependencies": {
     "firebase-admin": "^14.5.1",

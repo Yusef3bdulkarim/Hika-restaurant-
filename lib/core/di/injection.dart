@@ -1,12 +1,27 @@
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../features/app_config/data/data_sources/app_config_remote_data_source.dart';
+import '../../features/app_config/data/repositories/app_config_repository_impl.dart';
+import '../../features/app_config/domain/repositories/app_config_repository.dart';
+import '../../features/app_config/domain/usecases/get_app_config.dart';
+import '../../features/app_config/presentation/bloc/app_config_bloc.dart';
+import '../firebase/firestore_provider.dart';
 import '../storage/local_storage.dart';
 
 final sl = GetIt.instance;
 
 void configureDependencies() {
   sl
+    ..registerLazySingleton<FirestoreProvider>(FirestoreProvider.new)
     ..registerLazySingleton<SharedPreferencesAsync>(SharedPreferencesAsync.new)
-    ..registerLazySingleton<LocalStorage>(() => LocalStorage(sl()));
+    ..registerLazySingleton<LocalStorage>(() => LocalStorage(sl()))
+    ..registerLazySingleton<AppConfigRemoteDataSource>(
+      () => AppConfigRemoteDataSource(sl()),
+    )
+    ..registerLazySingleton<AppConfigRepository>(
+      () => AppConfigRepositoryImpl(sl()),
+    )
+    ..registerLazySingleton<GetAppConfig>(() => GetAppConfig(sl()))
+    ..registerLazySingleton<AppConfigBloc>(() => AppConfigBloc(sl()));
 }
