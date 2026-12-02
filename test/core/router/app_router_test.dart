@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -110,5 +112,28 @@ void main() {
         expect(find.byType(DesignGalleryPage), findsNothing);
       },
     );
+
+    testWidgets('should show back button when page is pushed', (tester) async {
+      final router = await pumpRouter(tester, Flavor.prod);
+
+      unawaited(router.push('/detail'));
+      await tester.pumpAndSettle();
+
+      // HikaAppBar shows the back button when ModalRoute.canPop is true.
+      expect(find.bySemanticsLabel('رجوع'), findsOneWidget);
+    });
+
+    testWidgets('should pop pushed page when back is tapped', (tester) async {
+      final router = await pumpRouter(tester, Flavor.prod);
+
+      unawaited(router.push('/detail'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.bySemanticsLabel('رجوع'));
+      await tester.pumpAndSettle();
+
+      expect(router.routeInformationProvider.value.uri.path, AppRoutes.home);
+      expect(find.bySemanticsLabel('رجوع'), findsNothing);
+    });
   });
 }

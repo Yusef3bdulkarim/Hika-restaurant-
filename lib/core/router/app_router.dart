@@ -29,6 +29,16 @@ GoRouter createRouter({required Flavor flavor}) {
                 builder: (context, state) => PlaceholderTabPage(
                   title: AppLocalizations.of(context).navHome,
                 ),
+                routes: [
+                  // Placeholder detail route — real feature sub-routes added in E3+.
+                  // Demonstrates the push pattern: context.push('/detail') shows back button.
+                  GoRoute(
+                    path: 'detail',
+                    builder: (context, state) => PlaceholderTabPage(
+                      title: AppLocalizations.of(context).navHome,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

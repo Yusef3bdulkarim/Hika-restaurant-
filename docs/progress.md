@@ -1,18 +1,22 @@
 # Progress
 
-_Last updated: 2026-12-02 (review fixes)_
+_Last updated: 2026-12-02 (03-03 done)_
 
 ## Now
-- **Epic:** E2 — `app_shell` — **planning done**, implementation next
+- **Epic:** E2 — `app_shell`
 - E0 done (PR #1-#6) · E1 done (PR #7-#14, all merged)
 - E2 breakdown approved (`docs/plan/app_shell/00-breakdown.md`), all 5 decisions resolved
 - Sub-feature plans written: 01-app_config (5 tasks), 02-connectivity (2 tasks), 03-shell_tabs (4 tasks), 04-splash_welcome_gates (7 tasks)
-- **Current task:** E2 02 (connectivity) done — review fixes applied, ready for PR to `develop`
-- Next: PR `feat/shell-connectivity` → `develop`, then E2 03-shell_tabs
+- **Current sub-feature:** E2 03-shell_tabs (4 tasks)
+- **Branch:** `feat/shell-tabs` (from `develop`, merged `origin/feat/shell-connectivity` into it for ConnectivityBloc dependency)
+- **Done:** 03-01 Text scale clamp + 03-02 StatefulShellRoute + ShellPage + 03-03 Navigation pattern — committed
+- **Next task:** 03-04 Gallery route + router cleanup — see `docs/plan/app_shell/03-shell_tabs.md`
+- Note: `feat/shell-connectivity` PR to `develop` still pending — merged directly into this branch to unblock ShellPage (needs ConnectivityBloc for OfflineBar)
+- Known issue resolved: "HikaBottomNav overflows at >=150% font" — text scale clamped to 1.3 in task 03-01
+- Known issue resolved: "NotFoundPage has no way back home" — go-home button added in task 03-02
 
 ## Next
-- PR `feat/shell-connectivity` → `develop`
-- Then E2 03-shell_tabs (4 tasks)
+- 03-04 Gallery route cleanup
 - Design pages (M2-01-Splash, M2-02-Directions, M8-33) need to be pulled before 04 implementation
 
 ## Notes for the next chat (E1 conventions so far)
@@ -149,6 +153,9 @@ _Last updated: 2026-12-02 (review fixes)_
 - 2026-12-02 · app_shell 02-01 Connectivity data source + ConnectivityBloc — `connectivity_plus ^7.3.2`, `ConnectivityDataSource`, `ConnectivityBloc` (sealed events/states), DI + App wiring, 7 tests (530 total)
 - 2026-12-02 · app_shell 02-02 Integration check — `app_test.dart` verifies both global Blocs accessible from widget tree
 - 2026-12-02 · app_shell 02-03 Review fixes — domain layer added (repository + use case), `emit.forEach` + `restartable()`, `StartListening` moved to `initState`, error handling, 7 new tests (537 total); `@code-reviewer` PASS after fixes
+- 2026-12-02 · app_shell 03-01 Text scale clamp — `builder:` on `MaterialApp.router` clamps to 1.3; test in `app_test.dart`
+- 2026-12-02 · app_shell 03-02 StatefulShellRoute + ShellPage — `StatefulShellRoute.indexedStack` 5 tabs, `ShellPage` (`HikaBottomNav` + `OfflineBar`), `PlaceholderTabPage`, `NotFoundPage` go-home button, `notFoundGoHome` ARB, 3 new test files (544 total)
+- 2026-12-02 · app_shell 03-03 Navigation pattern — `/detail` placeholder sub-route under home branch, 2 push-navigation tests (back button + pop), 546 total
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: E2 03-shell_tabs. شوف `docs/plan/app_shell/03-shell_tabs.md` للتفاصيل. ابدأ branch `feat/shell-tabs` من `develop`.
+> كمّل من docs/progress.md — التاسك الجاية: E2 03-03 (navigation pattern). شوف `docs/plan/app_shell/03-shell_tabs.md` للتفاصيل. البرانش `feat/shell-tabs`.
