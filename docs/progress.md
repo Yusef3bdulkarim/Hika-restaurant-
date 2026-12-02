@@ -153,6 +153,7 @@ _Last updated: 2026-12-02 (E2 04 task 01 done)_
 - 2026-12-02 · app_shell 03-02 StatefulShellRoute + ShellPage — `StatefulShellRoute.indexedStack` 5 tabs, `ShellPage` (`HikaBottomNav` + `OfflineBar`), `PlaceholderTabPage`, `NotFoundPage` go-home button, `notFoundGoHome` ARB, 3 new test files (544 total)
 - 2026-12-02 · app_shell 03-03 Navigation pattern — `/detail` placeholder sub-route under home branch, 2 push-navigation tests (back button + pop), 546 total
 - 2026-12-02 · app_shell 03-04 Gallery route cleanup — verification task; no code changes (gallery already outside shell, tests already in 03-02); 546 total
+- 2026-12-02 · app_shell 04-01 Packages + first-launch flag — `package_info_plus: ^10.2.2`, `FirstLaunchLocalDataSource` (bool flag in SharedPreferencesAsync, key `is_first_launch`, default `true`), DI lazySingleton, 4 tests (550 total)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — الـ sub-feature E2 03-shell_tabs خلصت و code review PASS. المطلوب: manual check على الجهاز، commit الـ handoffs + progress، وبعدين PR `feat/shell-tabs` → `develop`. لما تخلص: ابدأ E2 04-splash_welcome_gates.
+> كمّل من docs/progress.md — branch `feat/shell-splash-welcome`، task 01 (Packages + first-launch flag) خلص. المطلوب: commit task 01 لو لسه ما اتعملش، وبعدين ابدأ E2 04 task 02 (Version comparison utility).
