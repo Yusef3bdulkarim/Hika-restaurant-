@@ -397,6 +397,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'متوقع العودة {time}'**
   String maintenanceReturnTime(String time);
+
+  /// Title of the optional update dialog.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوجد تحديث جديد'**
+  String get optionalUpdateTitle;
+
+  /// Body message of the optional update dialog.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوجد اصدار احدث من التطبيق يمكنك تحميله الان'**
+  String get optionalUpdateMessage;
+
+  /// Confirm button in the optional update dialog that opens the store.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث'**
+  String get optionalUpdateButton;
+
+  /// Cancel button in the optional update dialog to skip the update.
+  ///
+  /// In ar, this message translates to:
+  /// **'لاحقا'**
+  String get optionalUpdateLater;
 }
 
 class _AppLocalizationsDelegate

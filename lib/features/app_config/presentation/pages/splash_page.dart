@@ -1,9 +1,13 @@
+import 'dart:async' show unawaited;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/theme_context.dart';
+import '../../../../core/widgets/hika_dialog.dart';
 import '../../../../core/widgets/hika_logo.dart';
 import '../bloc/splash_bloc.dart';
 
@@ -49,8 +53,22 @@ class _SplashPageState extends State<SplashPage> {
       case SplashRoute.maintenance:
         context.go(AppRoutes.maintenance);
       case SplashRoute.optionalUpdate:
-        // Task 07: show optional update dialog.
-        break;
+        unawaited(_showOptionalUpdateDialog(context));
+    }
+  }
+
+  Future<void> _showOptionalUpdateDialog(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showHikaDialog(
+      context,
+      title: l10n.optionalUpdateTitle,
+      message: l10n.optionalUpdateMessage,
+      actionLabel: l10n.optionalUpdateButton,
+      cancelLabel: l10n.optionalUpdateLater,
+    );
+    if (!context.mounted) return;
+    if (!confirmed) {
+      context.read<SplashBloc>().add(const DismissOptionalUpdate());
     }
   }
 }

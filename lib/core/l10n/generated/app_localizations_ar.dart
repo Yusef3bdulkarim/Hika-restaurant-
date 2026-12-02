@@ -186,4 +186,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String maintenanceReturnTime(String time) {
     return 'متوقع العودة $time';
   }
+
+  @override
+  String get optionalUpdateTitle => 'يوجد تحديث جديد';
+
+  @override
+  String get optionalUpdateMessage =>
+      'يوجد اصدار احدث من التطبيق يمكنك تحميله الان';
+
+  @override
+  String get optionalUpdateButton => 'تحديث';
+
+  @override
+  String get optionalUpdateLater => 'لاحقا';
 }

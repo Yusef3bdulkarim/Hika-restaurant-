@@ -1,16 +1,16 @@
 # Progress
 
-_Last updated: 2026-12-02 (E2 04 task 06 done)_
+_Last updated: 2026-12-02 (E2 04 task 07 done)_
 
 ## Now
 - **Epic:** E2 — `app_shell`
 - E0 done (PR #1-#6) · E1 done (PR #7-#14, all merged)
 - E2: 01-app_config ✓ (PR #15) · 02-connectivity ✓ · 03-shell_tabs ✓ → both in PR #17 (merged)
 - **Branch:** `feat/shell-splash-welcome` (from develop)
-- E2 04-splash_welcome_gates: **task 01 ✓** · **task 02 ✓** · **task 03 ✓** · **task 04 ✓** · **task 05 ✓** · **task 06 ✓** · task 07 todo
+- E2 04-splash_welcome_gates: **task 01 ✓** · **task 02 ✓** · **task 03 ✓** · **task 04 ✓** · **task 05 ✓** · **task 06 ✓** · **task 07 ✓**
 
 ## Next
-- E2 04 task 07 — Optional update dialog + full wiring
+- E2 04 all tasks done — run `@code-reviewer` on `git diff develop...HEAD`, then manual test + PR to `develop`
 
 ## Notes for the next chat (E1 conventions so far)
 - Tokens: colors and text styles via `context.colors` / `context.textStyles` (ThemeExtension); spacing, radii, shadows and motion are `const` (`HikaSpacing`, `HikaRadii`, `HikaShadows`, `HikaMotion`)
@@ -159,5 +159,7 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-02 · app_shell 04-05 Welcome screen — `WelcomeBloc` (`StartApp` → `markFirstLaunchDone` → `WelcomeNavigateHome`), `WelcomePage` (logo + branding text + start button), `/welcome` GoRoute, 3 ARB keys, `registerFactory<WelcomeBloc>`, 3 widget tests (568 total)
 - 2026-12-02 · app_shell 04-06 Force update + maintenance screens — `ForceUpdatePage` (`PopScope(canPop: false)`, illustration + title + message + update button), `MaintenancePage` (reads `AppConfigBloc`, optional message + return time, retry → splash, call link), `/force-update` + `/maintenance` GoRoutes, 6 ARB keys, 6 widget tests (574 total)
 
+- 2026-12-02 · app_shell 04-07 Optional update dialog + full wiring — `showHikaDialog` on `optionalUpdate` route, `DismissOptionalUpdate` event continues gate checks, 4 ARB keys, `_MockStreamSplashBloc` for dialog tests, full-flow smoke test, 7 new tests (581 total)
+
 ## Starter message for a new chat
-> كمّل من docs/progress.md — branch `feat/shell-splash-welcome`، task 06 (Force update + maintenance screens) خلص. المطلوب: ابدأ E2 04 task 07 (Optional update dialog + full wiring).
+> كمّل من docs/progress.md — branch `feat/shell-splash-welcome`، E2 04 كل التاسكات خلصت. المطلوب: `@code-reviewer` على `git diff develop...HEAD` وبعدين manual test + PR to `develop`.

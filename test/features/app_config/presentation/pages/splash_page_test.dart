@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -5,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hika_app/core/l10n/generated/app_localizations.dart';
 import 'package:hika_app/core/router/app_routes.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
+import 'package:hika_app/core/widgets/hika_button.dart';
 import 'package:hika_app/core/widgets/hika_logo.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/splash_bloc.dart';
 import 'package:hika_app/features/app_config/presentation/pages/splash_page.dart';
@@ -25,7 +28,24 @@ class _MockSplashBloc extends Mock implements SplashBloc {
   Future<void> close() async {}
 }
 
-GoRouter _buildRouter(_MockSplashBloc bloc) {
+class _MockStreamSplashBloc extends Mock implements SplashBloc {
+  _MockStreamSplashBloc() : _controller = StreamController<SplashState>.broadcast();
+
+  final StreamController<SplashState> _controller;
+
+  @override
+  SplashState get state => const SplashLoading();
+
+  @override
+  Stream<SplashState> get stream => _controller.stream;
+
+  void emitState(SplashState state) => _controller.add(state);
+
+  @override
+  Future<void> close() async => _controller.close();
+}
+
+GoRouter _buildRouter(SplashBloc bloc) {
   return GoRouter(
     initialLocation: AppRoutes.splash,
     routes: [
@@ -56,7 +76,7 @@ GoRouter _buildRouter(_MockSplashBloc bloc) {
   );
 }
 
-Future<GoRouter> _pump(WidgetTester tester, _MockSplashBloc bloc) async {
+Future<GoRouter> _pump(WidgetTester tester, SplashBloc bloc) async {
   final router = _buildRouter(bloc);
   addTearDown(router.dispose);
   await tester.pumpWidget(
@@ -73,6 +93,10 @@ Future<GoRouter> _pump(WidgetTester tester, _MockSplashBloc bloc) async {
 }
 
 void main() {
+  setUpAll(() {
+    registerFallbackValue(const DismissOptionalUpdate());
+  });
+
   group('SplashPage', () {
     testWidgets('should show HikaLogo when splash loads', (tester) async {
       final bloc = _MockSplashBloc(const SplashLoading());
@@ -102,6 +126,62 @@ void main() {
         router.routeInformationProvider.value.uri.path,
         AppRoutes.forceUpdate,
       );
+    });
+
+    group('optional update dialog', () {
+      testWidgets('should show dialog when optional update available',
+          (tester) async {
+        final bloc = _MockStreamSplashBloc();
+        addTearDown(bloc.close);
+        await _pump(tester, bloc);
+
+        bloc.emitState(const SplashNavigate(SplashRoute.optionalUpdate));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(Dialog), findsOneWidget);
+      });
+
+      testWidgets('should continue to home when dialog dismissed',
+          (tester) async {
+        final bloc = _MockStreamSplashBloc();
+        addTearDown(bloc.close);
+        when(() => bloc.add(const DismissOptionalUpdate())).thenAnswer((_) {
+          bloc.emitState(const SplashNavigate(SplashRoute.home));
+        });
+
+        final router = await _pump(tester, bloc);
+
+        bloc.emitState(const SplashNavigate(SplashRoute.optionalUpdate));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byType(HikaButton).last);
+        await tester.pumpAndSettle();
+
+        verify(() => bloc.add(const DismissOptionalUpdate())).called(1);
+        expect(
+          router.routeInformationProvider.value.uri.path,
+          AppRoutes.home,
+        );
+      });
+
+      testWidgets('should dismiss dialog without navigating when confirmed',
+          (tester) async {
+        final bloc = _MockStreamSplashBloc();
+        addTearDown(bloc.close);
+        final router = await _pump(tester, bloc);
+
+        bloc.emitState(const SplashNavigate(SplashRoute.optionalUpdate));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byType(HikaButton).first);
+        await tester.pumpAndSettle();
+
+        expect(find.byType(Dialog), findsNothing);
+        expect(
+          router.routeInformationProvider.value.uri.path,
+          AppRoutes.splash,
+        );
+      });
     });
   });
 }

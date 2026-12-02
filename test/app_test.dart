@@ -7,6 +7,7 @@ import 'package:hika_app/core/di/injection.dart';
 import 'package:hika_app/core/router/shell_page.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/app_config_bloc.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/splash_bloc.dart';
+import 'package:hika_app/features/app_config/presentation/pages/splash_page.dart';
 import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bloc.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -119,6 +120,19 @@ void main() {
         final context = tester.element(find.byType(Scaffold).first);
         final scaler = MediaQuery.textScalerOf(context);
         expect(scaler, const TextScaler.linear(1.3));
+      },
+    );
+
+    testWidgets(
+      'should navigate from splash to home when no gates and not first launch',
+      (tester) async {
+        // MockSplashBloc emits SplashNavigate(home) immediately via stream.
+        // SplashPage listener fires, navigates to ShellPage at home route.
+        await tester.pumpWidget(const App(flavor: Flavor.prod));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(ShellPage), findsOneWidget);
+        expect(find.byType(SplashPage), findsNothing);
       },
     );
   });

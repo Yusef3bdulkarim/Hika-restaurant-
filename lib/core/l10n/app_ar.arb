@@ -267,5 +267,21 @@
         "example": "9:30 م"
       }
     }
+  },
+  "optionalUpdateTitle": "يوجد تحديث جديد",
+  "@optionalUpdateTitle": {
+    "description": "Title of the optional update dialog."
+  },
+  "optionalUpdateMessage": "يوجد اصدار احدث من التطبيق يمكنك تحميله الان",
+  "@optionalUpdateMessage": {
+    "description": "Body message of the optional update dialog."
+  },
+  "optionalUpdateButton": "تحديث",
+  "@optionalUpdateButton": {
+    "description": "Confirm button in the optional update dialog that opens the store."
+  },
+  "optionalUpdateLater": "لاحقا",
+  "@optionalUpdateLater": {
+    "description": "Cancel button in the optional update dialog to skip the update."
   }
 }
