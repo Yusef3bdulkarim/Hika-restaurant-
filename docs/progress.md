@@ -1,26 +1,20 @@
 # Progress
 
-_Last updated: 2026-12-02 (03-04 done)_
+_Last updated: 2026-12-02 (03 done, PR #17 open)_
 
 ## Now
 - **Epic:** E2 — `app_shell`
 - E0 done (PR #1-#6) · E1 done (PR #7-#14, all merged)
-- E2 breakdown approved (`docs/plan/app_shell/00-breakdown.md`), all 5 decisions resolved
-- Sub-feature plans written: 01-app_config (5 tasks), 02-connectivity (2 tasks), 03-shell_tabs (4 tasks), 04-splash_welcome_gates (7 tasks)
-- **Current sub-feature:** E2 03-shell_tabs — ALL 4 TASKS DONE, `@code-reviewer` PASS
-- **Branch:** `feat/shell-tabs` (from `develop`, merged `origin/feat/shell-connectivity` into it for ConnectivityBloc dependency)
-- **Done:** 03-01 · 03-02 · 03-03 · 03-04 — all committed
-- **Code review:** PASS (no findings). Two handoff files still untracked: `app_shell-03-02-shell_tabs.md`, `app_shell-03-04-gallery_route_cleanup.md`
-- **Next step:** manual check on device (5 tabs, offline bar, back button, gallery dev, not-found, 130% font) → commit handoffs + progress → PR `feat/shell-tabs` → `develop`
-- Note: `feat/shell-connectivity` PR to `develop` still pending — merged directly into this branch to unblock ShellPage (needs ConnectivityBloc for OfflineBar)
-- Known issue resolved: "HikaBottomNav overflows at >=150% font" — text scale clamped to 1.3 in task 03-01
-- Known issue resolved: "NotFoundPage has no way back home" — go-home button added in task 03-02
+- E2: 01-app_config ✓ (PR #15) · 02-connectivity ✓ · 03-shell_tabs ✓ → both in PR #17
+- **PR #17** (`feat/shell-tabs` → `develop`): open, needs merge before starting 04
+- **Next sub-feature:** E2 04-splash_welcome_gates (7 tasks)
+- **Branch to create:** `feat/shell-splash-welcome` from `develop` after PR #17 merged
 
 ## Next
-- Manual check on device: 5 tabs, offline bar, back button, gallery (dev), not-found, 130% font
-- Commit handoffs + progress, PR `feat/shell-tabs` → `develop`
-- Pull design pages (M2-01-Splash, M2-02-Directions, M8-33) before 04 implementation
-- Start E2 04-splash_welcome_gates
+- Merge PR #17 on GitHub (feat/shell-tabs → develop)
+- Pull design pages (M2-01-Splash, M2-02-Directions) from docs/brief/design/ before 04 implementation
+- Create branch `feat/shell-splash-welcome` from develop
+- Start E2 04-splash_welcome_gates task 01 (Packages + first-launch flag)
 
 ## Notes for the next chat (E1 conventions so far)
 - Tokens: colors and text styles via `context.colors` / `context.textStyles` (ThemeExtension); spacing, radii, shadows and motion are `const` (`HikaSpacing`, `HikaRadii`, `HikaShadows`, `HikaMotion`)
