@@ -1,16 +1,16 @@
 # Progress
 
-_Last updated: 2026-12-02 (E2 04 task 01 done)_
+_Last updated: 2026-12-02 (E2 04 task 02 done)_
 
 ## Now
 - **Epic:** E2 — `app_shell`
 - E0 done (PR #1-#6) · E1 done (PR #7-#14, all merged)
 - E2: 01-app_config ✓ (PR #15) · 02-connectivity ✓ · 03-shell_tabs ✓ → both in PR #17 (merged)
 - **Branch:** `feat/shell-splash-welcome` (from develop)
-- E2 04-splash_welcome_gates: **task 01 ✓** · tasks 02-07 todo
+- E2 04-splash_welcome_gates: **task 01 ✓** · **task 02 ✓** · tasks 03-07 todo
 
 ## Next
-- E2 04 task 02 — Version comparison utility (domain, pure function)
+- E2 04 task 03 — SplashBloc (presentation, orchestrates flow)
 - Commit handoffs + progress, PR `feat/shell-tabs` → `develop`
 - Pull design pages (M2-01-Splash, M2-02-Directions, M8-33) before 04 implementation
 - Start E2 04-splash_welcome_gates
@@ -154,6 +154,7 @@ _Last updated: 2026-12-02 (E2 04 task 01 done)_
 - 2026-12-02 · app_shell 03-03 Navigation pattern — `/detail` placeholder sub-route under home branch, 2 push-navigation tests (back button + pop), 546 total
 - 2026-12-02 · app_shell 03-04 Gallery route cleanup — verification task; no code changes (gallery already outside shell, tests already in 03-02); 546 total
 - 2026-12-02 · app_shell 04-01 Packages + first-launch flag — `package_info_plus: ^10.2.2`, `FirstLaunchLocalDataSource` (bool flag in SharedPreferencesAsync, key `is_first_launch`, default `true`), DI lazySingleton, 4 tests (550 total)
+- 2026-12-02 · app_shell 04-02 Version comparison utility — `compareVersions(a, b)` pure function, splits on `.` compares as int, returns negative/0/positive, 5 tests (555 total)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — branch `feat/shell-splash-welcome`، task 01 (Packages + first-launch flag) خلص. المطلوب: commit task 01 لو لسه ما اتعملش، وبعدين ابدأ E2 04 task 02 (Version comparison utility).
+> كمّل من docs/progress.md — branch `feat/shell-splash-welcome`، task 02 (Version comparison utility) خلص. المطلوب: ابدأ E2 04 task 03 (SplashBloc).
