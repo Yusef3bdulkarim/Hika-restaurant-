@@ -24,6 +24,12 @@ class _AppState extends State<App> {
   final ThemeData _theme = HikaTheme.light();
 
   @override
+  void initState() {
+    super.initState();
+    sl<ConnectivityBloc>().add(const StartListening());
+  }
+
+  @override
   void dispose() {
     _router.dispose();
     super.dispose();
@@ -35,7 +41,7 @@ class _AppState extends State<App> {
       providers: [
         BlocProvider<AppConfigBloc>.value(value: sl<AppConfigBloc>()),
         BlocProvider<ConnectivityBloc>.value(
-          value: sl<ConnectivityBloc>()..add(const StartListening()),
+          value: sl<ConnectivityBloc>(),
         ),
       ],
       child: MaterialApp.router(

@@ -1,17 +1,17 @@
 # Progress
 
-_Last updated: 2026-12-02_
+_Last updated: 2026-12-02 (review fixes)_
 
 ## Now
 - **Epic:** E2 — `app_shell` — **planning done**, implementation next
 - E0 done (PR #1-#6) · E1 done (PR #7-#14, all merged)
 - E2 breakdown approved (`docs/plan/app_shell/00-breakdown.md`), all 5 decisions resolved
 - Sub-feature plans written: 01-app_config (5 tasks), 02-connectivity (2 tasks), 03-shell_tabs (4 tasks), 04-splash_welcome_gates (7 tasks)
-- **Current task:** E2 02 (connectivity) done — both tasks complete, ready for review + PR
-- Next: `@code-reviewer` on `git diff develop...HEAD` → PR to `develop`, then E2 03-shell_tabs
+- **Current task:** E2 02 (connectivity) done — review fixes applied, ready for PR to `develop`
+- Next: PR `feat/shell-connectivity` → `develop`, then E2 03-shell_tabs
 
 ## Next
-- `@code-reviewer` on `git diff develop...HEAD` → PR `feat/shell-connectivity` → `develop`
+- PR `feat/shell-connectivity` → `develop`
 - Then E2 03-shell_tabs (4 tasks)
 - Design pages (M2-01-Splash, M2-02-Directions, M8-33) need to be pulled before 04 implementation
 
@@ -148,6 +148,7 @@ _Last updated: 2026-12-02_
 - 2026-12-01 · app_shell 01 PR #15 merged → `develop`
 - 2026-12-02 · app_shell 02-01 Connectivity data source + ConnectivityBloc — `connectivity_plus ^7.3.2`, `ConnectivityDataSource`, `ConnectivityBloc` (sealed events/states), DI + App wiring, 7 tests (530 total)
 - 2026-12-02 · app_shell 02-02 Integration check — `app_test.dart` verifies both global Blocs accessible from widget tree
+- 2026-12-02 · app_shell 02-03 Review fixes — domain layer added (repository + use case), `emit.forEach` + `restartable()`, `StartListening` moved to `initState`, error handling, 7 new tests (537 total); `@code-reviewer` PASS after fixes
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: E2 02-connectivity. شوف `docs/plan/app_shell/02-connectivity.md` للتفاصيل. ابدأ branch `feat/shell-connectivity` من `develop`.
+> كمّل من docs/progress.md — التاسك الجاية: E2 03-shell_tabs. شوف `docs/plan/app_shell/03-shell_tabs.md` للتفاصيل. ابدأ branch `feat/shell-tabs` من `develop`.

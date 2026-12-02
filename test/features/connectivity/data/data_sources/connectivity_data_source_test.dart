@@ -49,5 +49,44 @@ void main() {
       controller.add([ConnectivityResult.mobile]);
       controller.close();
     });
+
+    test('should emit true when results contain none and wifi', () {
+      final controller = StreamController<List<ConnectivityResult>>();
+      when(() => mockConnectivity.onConnectivityChanged)
+          .thenAnswer((_) => controller.stream);
+
+      expect(dataSource.onlineStream, emits(true));
+
+      controller.add([ConnectivityResult.none, ConnectivityResult.wifi]);
+      controller.close();
+    });
+
+    test('should emit true when connectivity has ethernet', () {
+      final controller = StreamController<List<ConnectivityResult>>();
+      when(() => mockConnectivity.onConnectivityChanged)
+          .thenAnswer((_) => controller.stream);
+
+      expect(dataSource.onlineStream, emits(true));
+
+      controller.add([ConnectivityResult.ethernet]);
+      controller.close();
+    });
+
+    test('should follow connectivity changes in order', () {
+      final controller = StreamController<List<ConnectivityResult>>();
+      when(() => mockConnectivity.onConnectivityChanged)
+          .thenAnswer((_) => controller.stream);
+
+      expect(
+        dataSource.onlineStream,
+        emitsInOrder([true, false, true]),
+      );
+
+      controller
+        ..add([ConnectivityResult.wifi])
+        ..add([ConnectivityResult.none])
+        ..add([ConnectivityResult.mobile]);
+      controller.close();
+    });
   });
 }

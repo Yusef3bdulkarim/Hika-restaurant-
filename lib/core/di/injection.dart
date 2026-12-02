@@ -8,6 +8,9 @@ import '../../features/app_config/domain/repositories/app_config_repository.dart
 import '../../features/app_config/domain/usecases/get_app_config.dart';
 import '../../features/app_config/presentation/bloc/app_config_bloc.dart';
 import '../../features/connectivity/data/data_sources/connectivity_data_source.dart';
+import '../../features/connectivity/data/repositories/connectivity_repository_impl.dart';
+import '../../features/connectivity/domain/repositories/connectivity_repository.dart';
+import '../../features/connectivity/domain/usecases/observe_connectivity.dart';
 import '../../features/connectivity/presentation/bloc/connectivity_bloc.dart';
 import '../firebase/firestore_provider.dart';
 import '../storage/local_storage.dart';
@@ -29,6 +32,12 @@ void configureDependencies() {
     ..registerLazySingleton<AppConfigBloc>(() => AppConfigBloc(sl()))
     ..registerLazySingleton<ConnectivityDataSource>(
       () => ConnectivityDataSource(Connectivity()),
+    )
+    ..registerLazySingleton<ConnectivityRepository>(
+      () => ConnectivityRepositoryImpl(sl()),
+    )
+    ..registerLazySingleton<ObserveConnectivity>(
+      () => ObserveConnectivity(sl()),
     )
     ..registerLazySingleton<ConnectivityBloc>(
       () => ConnectivityBloc(sl()),

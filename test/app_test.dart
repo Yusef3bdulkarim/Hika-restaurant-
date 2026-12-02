@@ -33,10 +33,13 @@ class _MockConnectivityBloc extends Mock implements ConnectivityBloc {
 
 void main() {
   group('App', () {
+    late _MockConnectivityBloc mockConnectivityBloc;
+
     setUp(() {
+      mockConnectivityBloc = _MockConnectivityBloc();
       sl
         ..registerLazySingleton<AppConfigBloc>(_MockAppConfigBloc.new)
-        ..registerLazySingleton<ConnectivityBloc>(_MockConnectivityBloc.new);
+        ..registerLazySingleton<ConnectivityBloc>(() => mockConnectivityBloc);
     });
 
     tearDown(() => sl.reset());
@@ -76,6 +79,17 @@ void main() {
         final context = tester.element(find.byType(Scaffold));
         expect(context.read<AppConfigBloc>(), isA<AppConfigBloc>());
         expect(context.read<ConnectivityBloc>(), isA<ConnectivityBloc>());
+      },
+    );
+
+    testWidgets(
+      'should dispatch StartListening to ConnectivityBloc on start',
+      (tester) async {
+        await tester.pumpWidget(const App(flavor: Flavor.prod));
+        await tester.pumpAndSettle();
+
+        verify(() => mockConnectivityBloc.add(const StartListening()))
+            .called(1);
       },
     );
   });

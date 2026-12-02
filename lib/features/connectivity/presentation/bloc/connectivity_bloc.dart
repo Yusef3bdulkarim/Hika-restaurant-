@@ -1,46 +1,29 @@
-import 'dart:async';
-
+import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../data/data_sources/connectivity_data_source.dart';
+import '../../domain/usecases/observe_connectivity.dart';
 
 part 'connectivity_event.dart';
 part 'connectivity_state.dart';
 
 class ConnectivityBloc extends Bloc<ConnectivityEvent, ConnectivityState> {
-  ConnectivityBloc(this._dataSource) : super(const ConnectivityInitial()) {
-    on<StartListening>(_onStartListening);
-    on<_ConnectionChanged>(_onConnectionChanged);
+  ConnectivityBloc(this._observeConnectivity)
+      : super(const ConnectivityInitial()) {
+    on<StartListening>(_onStartListening, transformer: restartable());
   }
 
-  final ConnectivityDataSource _dataSource;
-  StreamSubscription<bool>? _subscription;
+  final ObserveConnectivity _observeConnectivity;
 
-  void _onStartListening(
+  Future<void> _onStartListening(
     StartListening event,
     Emitter<ConnectivityState> emit,
-  ) {
-    _subscription?.cancel();
-    _subscription = _dataSource.onlineStream.listen(
-      (online) => add(_ConnectionChanged(online: online)),
+  ) async {
+    await emit.forEach<bool>(
+      _observeConnectivity(),
+      onData: (online) =>
+          online ? const ConnectivityOnline() : const ConnectivityOffline(),
+      onError: (_, _) => const ConnectivityOffline(),
     );
-  }
-
-  void _onConnectionChanged(
-    _ConnectionChanged event,
-    Emitter<ConnectivityState> emit,
-  ) {
-    if (event.online) {
-      emit(const ConnectivityOnline());
-    } else {
-      emit(const ConnectivityOffline());
-    }
-  }
-
-  @override
-  Future<void> close() {
-    _subscription?.cancel();
-    return super.close();
   }
 }

@@ -10,12 +10,3 @@ sealed class ConnectivityEvent extends Equatable {
 final class StartListening extends ConnectivityEvent {
   const StartListening();
 }
-
-final class _ConnectionChanged extends ConnectivityEvent {
-  const _ConnectionChanged({required this.online});
-
-  final bool online;
-
-  @override
-  List<Object?> get props => [online];
-}
