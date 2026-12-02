@@ -24,5 +24,17 @@ void main() {
       expect(compareVersions('1.2.3', '1.2.4'), isNegative);
       expect(compareVersions('1.2.5', '1.2.4'), isPositive);
     });
+
+    test('should handle fewer than 3 segments by padding with zero', () {
+      expect(compareVersions('2', '2.0.0'), 0);
+      expect(compareVersions('1.2', '1.2.0'), 0);
+      expect(compareVersions('2', '1.9.9'), isPositive);
+      expect(compareVersions('1', '2'), isNegative);
+    });
+
+    test('should handle more than 3 segments', () {
+      expect(compareVersions('1.0.0.1', '1.0.0.0'), isPositive);
+      expect(compareVersions('1.0.0', '1.0.0.1'), isNegative);
+    });
   });
 }

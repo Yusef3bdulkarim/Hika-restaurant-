@@ -1,7 +1,10 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hika_app/features/app_config/data/data_sources/first_launch_local_data_source.dart';
+import 'package:hika_app/core/error/failure.dart';
+import 'package:hika_app/core/result/api_result.dart';
+import 'package:hika_app/core/usecase/usecase.dart';
 import 'package:hika_app/features/app_config/domain/entities/app_config.dart';
+import 'package:hika_app/features/app_config/domain/usecases/check_first_launch.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/app_config_bloc.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/splash_bloc.dart';
 import 'package:mocktail/mocktail.dart';
@@ -10,12 +13,11 @@ import 'package:package_info_plus/package_info_plus.dart';
 class MockAppConfigBloc extends MockBloc<AppConfigEvent, AppConfigState>
     implements AppConfigBloc {}
 
-class MockFirstLaunchLocalDataSource extends Mock
-    implements FirstLaunchLocalDataSource {}
+class MockCheckFirstLaunch extends Mock implements CheckFirstLaunch {}
 
 void main() {
   late MockAppConfigBloc mockAppConfigBloc;
-  late MockFirstLaunchLocalDataSource mockFirstLaunchDataSource;
+  late MockCheckFirstLaunch mockCheckFirstLaunch;
 
   AppConfig makeConfig({
     String min = '1.0.0',
@@ -37,18 +39,22 @@ void main() {
 
   SplashBloc buildBloc(String version) => SplashBloc(
         mockAppConfigBloc,
-        mockFirstLaunchDataSource,
+        mockCheckFirstLaunch,
         makePackageInfo(version),
       );
 
+  setUpAll(() {
+    registerFallbackValue(const NoParams());
+  });
+
   setUp(() {
     mockAppConfigBloc = MockAppConfigBloc();
-    mockFirstLaunchDataSource = MockFirstLaunchLocalDataSource();
+    mockCheckFirstLaunch = MockCheckFirstLaunch();
     when(() => mockAppConfigBloc.state).thenReturn(
       AppConfigLoaded(makeConfig()),
     );
-    when(() => mockFirstLaunchDataSource.isFirstLaunch())
-        .thenAnswer((_) async => false);
+    when(() => mockCheckFirstLaunch(any()))
+        .thenAnswer((_) async => const ApiSuccess(false));
   });
 
   group('SplashBloc', () {
@@ -89,8 +95,8 @@ void main() {
 
       blocTest<SplashBloc, SplashState>(
         'should navigate to welcome when first launch',
-        setUp: () => when(() => mockFirstLaunchDataSource.isFirstLaunch())
-            .thenAnswer((_) async => true),
+        setUp: () => when(() => mockCheckFirstLaunch(any()))
+            .thenAnswer((_) async => const ApiSuccess(true)),
         build: () => buildBloc('3.0.0'),
         act: (bloc) => bloc.add(const StartSplash()),
         expect: () => [const SplashNavigate(SplashRoute.welcome)],
@@ -111,6 +117,15 @@ void main() {
         build: () => buildBloc('0.9.0'),
         act: (bloc) => bloc.add(const StartSplash()),
         expect: () => [const SplashNavigate(SplashRoute.forceUpdate)],
+      );
+
+      blocTest<SplashBloc, SplashState>(
+        'should navigate to home when first launch check fails',
+        setUp: () => when(() => mockCheckFirstLaunch(any()))
+            .thenAnswer((_) async => const ApiFailure(CacheFailure())),
+        build: () => buildBloc('3.0.0'),
+        act: (bloc) => bloc.add(const StartSplash()),
+        expect: () => [const SplashNavigate(SplashRoute.home)],
       );
     });
 
@@ -134,12 +149,20 @@ void main() {
 
       blocTest<SplashBloc, SplashState>(
         'should navigate to welcome when dismissed and first launch',
-        setUp: () => when(
-          () => mockFirstLaunchDataSource.isFirstLaunch(),
-        ).thenAnswer((_) async => true),
+        setUp: () => when(() => mockCheckFirstLaunch(any()))
+            .thenAnswer((_) async => const ApiSuccess(true)),
         build: () => buildBloc('2.0.0'),
         act: (bloc) => bloc.add(const DismissOptionalUpdate()),
         expect: () => [const SplashNavigate(SplashRoute.welcome)],
+      );
+
+      blocTest<SplashBloc, SplashState>(
+        'should navigate to home when dismissed and first launch check fails',
+        setUp: () => when(() => mockCheckFirstLaunch(any()))
+            .thenAnswer((_) async => const ApiFailure(CacheFailure())),
+        build: () => buildBloc('2.0.0'),
+        act: (bloc) => bloc.add(const DismissOptionalUpdate()),
+        expect: () => [const SplashNavigate(SplashRoute.home)],
       );
     });
   });

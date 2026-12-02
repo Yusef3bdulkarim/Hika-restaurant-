@@ -13,6 +13,7 @@ Future<void> bootstrap(Flavor flavor) async {
   _registerFontLicenses();
   await Firebase.initializeApp(options: firebaseOptionsFor(flavor));
   configureDependencies();
+  await sl.allReady();
   runApp(App(flavor: flavor));
 }
 

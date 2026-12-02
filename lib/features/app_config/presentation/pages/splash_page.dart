@@ -59,7 +59,7 @@ class _SplashPageState extends State<SplashPage> {
 
   Future<void> _showOptionalUpdateDialog(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
-    final confirmed = await showHikaDialog(
+    await showHikaDialog(
       context,
       title: l10n.optionalUpdateTitle,
       message: l10n.optionalUpdateMessage,
@@ -67,8 +67,6 @@ class _SplashPageState extends State<SplashPage> {
       cancelLabel: l10n.optionalUpdateLater,
     );
     if (!context.mounted) return;
-    if (!confirmed) {
-      context.read<SplashBloc>().add(const DismissOptionalUpdate());
-    }
+    context.read<SplashBloc>().add(const DismissOptionalUpdate());
   }
 }

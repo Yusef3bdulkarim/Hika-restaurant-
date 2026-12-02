@@ -3,7 +3,9 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
-import '../../data/data_sources/first_launch_local_data_source.dart';
+import '../../../../core/result/api_result.dart';
+import '../../../../core/usecase/usecase.dart';
+import '../../domain/usecases/check_first_launch.dart';
 import '../../domain/utils/version_compare.dart';
 import 'app_config_bloc.dart';
 
@@ -13,7 +15,7 @@ part 'splash_state.dart';
 class SplashBloc extends Bloc<SplashEvent, SplashState> {
   SplashBloc(
     this._appConfigBloc,
-    this._firstLaunchDataSource,
+    this._checkFirstLaunch,
     this._packageInfo,
   ) : super(const SplashLoading()) {
     on<StartSplash>(_onStartSplash, transformer: droppable());
@@ -21,7 +23,7 @@ class SplashBloc extends Bloc<SplashEvent, SplashState> {
   }
 
   final AppConfigBloc _appConfigBloc;
-  final FirstLaunchLocalDataSource _firstLaunchDataSource;
+  final CheckFirstLaunch _checkFirstLaunch;
   final PackageInfo _packageInfo;
 
   Future<void> _onDismissOptionalUpdate(
@@ -38,8 +40,9 @@ class SplashBloc extends Bloc<SplashEvent, SplashState> {
       emit(const SplashNavigate(SplashRoute.maintenance));
       return;
     }
-    final isFirst = await _firstLaunchDataSource.isFirstLaunch();
-    emit(SplashNavigate(isFirst ? SplashRoute.welcome : SplashRoute.home));
+    emit(SplashNavigate(await _isFirstLaunch()
+        ? SplashRoute.welcome
+        : SplashRoute.home));
   }
 
   Future<void> _onStartSplash(
@@ -78,7 +81,16 @@ class SplashBloc extends Bloc<SplashEvent, SplashState> {
       return;
     }
 
-    final isFirst = await _firstLaunchDataSource.isFirstLaunch();
-    emit(SplashNavigate(isFirst ? SplashRoute.welcome : SplashRoute.home));
+    emit(SplashNavigate(await _isFirstLaunch()
+        ? SplashRoute.welcome
+        : SplashRoute.home));
+  }
+
+  Future<bool> _isFirstLaunch() async {
+    final result = await _checkFirstLaunch(const NoParams());
+    return switch (result) {
+      ApiSuccess(:final data) => data,
+      ApiFailure() => false,
+    };
   }
 }

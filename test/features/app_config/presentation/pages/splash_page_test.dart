@@ -164,10 +164,14 @@ void main() {
         );
       });
 
-      testWidgets('should dismiss dialog without navigating when confirmed',
+      testWidgets('should dispatch DismissOptionalUpdate when confirmed',
           (tester) async {
         final bloc = _MockStreamSplashBloc();
         addTearDown(bloc.close);
+        when(() => bloc.add(const DismissOptionalUpdate())).thenAnswer((_) {
+          bloc.emitState(const SplashNavigate(SplashRoute.home));
+        });
+
         final router = await _pump(tester, bloc);
 
         bloc.emitState(const SplashNavigate(SplashRoute.optionalUpdate));
@@ -176,10 +180,10 @@ void main() {
         await tester.tap(find.byType(HikaButton).first);
         await tester.pumpAndSettle();
 
-        expect(find.byType(Dialog), findsNothing);
+        verify(() => bloc.add(const DismissOptionalUpdate())).called(1);
         expect(
           router.routeInformationProvider.value.uri.path,
-          AppRoutes.splash,
+          AppRoutes.home,
         );
       });
     });
