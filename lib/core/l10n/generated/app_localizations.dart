@@ -343,6 +343,60 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'العودة للرئيسية'**
   String get notFoundGoHome;
+
+  /// Welcome screen headline — direction ج text 1.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكلة زي ما إنت عايزها'**
+  String get welcomeTitle;
+
+  /// Welcome screen supporting tagline.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيتزا وفطير طازج كل يوم'**
+  String get welcomeSubtitle;
+
+  /// Button on the welcome screen that starts the app.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ'**
+  String get welcomeStart;
+
+  /// Title on the force update screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'يجب تحديث التطبيق'**
+  String get forceUpdateTitle;
+
+  /// Body message on the force update screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الاصدار لا يعمل بعد الان الرجاء تحديث التطبيق للاستمرار'**
+  String get forceUpdateMessage;
+
+  /// Button on the force update screen that opens the store listing.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث التطبيق'**
+  String get forceUpdateButton;
+
+  /// Title on the maintenance screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'التطبيق في صيانة مؤقتة'**
+  String get maintenanceTitle;
+
+  /// Link button on the maintenance screen to call the restaurant.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصل بنا'**
+  String get maintenanceCall;
+
+  /// Return time label on the maintenance screen. time is a pre-formatted time string from the backend.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوقع العودة {time}'**
+  String maintenanceReturnTime(String time);
 }
 
 class _AppLocalizationsDelegate

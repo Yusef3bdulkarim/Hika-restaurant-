@@ -1,16 +1,16 @@
 # Progress
 
-_Last updated: 2026-12-02 (E2 04 task 04 done)_
+_Last updated: 2026-12-02 (E2 04 task 06 done)_
 
 ## Now
 - **Epic:** E2 — `app_shell`
 - E0 done (PR #1-#6) · E1 done (PR #7-#14, all merged)
 - E2: 01-app_config ✓ (PR #15) · 02-connectivity ✓ · 03-shell_tabs ✓ → both in PR #17 (merged)
 - **Branch:** `feat/shell-splash-welcome` (from develop)
-- E2 04-splash_welcome_gates: **task 01 ✓** · **task 02 ✓** · **task 03 ✓** · **task 04 ✓** · tasks 05-07 todo
+- E2 04-splash_welcome_gates: **task 01 ✓** · **task 02 ✓** · **task 03 ✓** · **task 04 ✓** · **task 05 ✓** · **task 06 ✓** · task 07 todo
 
 ## Next
-- E2 04 task 05 — Welcome screen UI
+- E2 04 task 07 — Optional update dialog + full wiring
 
 ## Notes for the next chat (E1 conventions so far)
 - Tokens: colors and text styles via `context.colors` / `context.textStyles` (ThemeExtension); spacing, radii, shadows and motion are `const` (`HikaSpacing`, `HikaRadii`, `HikaShadows`, `HikaMotion`)
@@ -97,7 +97,9 @@ _Last updated: 2026-12-02 (E2 04 task 04 done)_
 - 2026-11-28 · design_system 05-02 Check icon — `HikaIcons.check` (path from design, stroke 2.25), SVG parse test
 - 2026-11-28 · design_system 05-03 HikaChoiceChip — `HikaPressable` `checked` + `inMutuallyExclusiveGroup`, dashed painter (private), 48 / 64, gallery `Chips`; gallery test scrolls the page list by name
 - 2026-11-28 · design_system 05-04 HikaToggleChip — pill 48, check 16 when selected, `onTap` required (no disabled in design), gallery `Chips` wrap row
-- 2026-11-29 · design_system 05-05 HikaCheckRow — whole row on `HikaPressable`, `onChanged(!value)`, reason only when unavailable, semantics unchecked when sold out, gallery `Checks`
+- 2026-11-29 · design_system 05-05 HikaCheckRow — whole row on `Hika
+
+Pressable`, `onChanged(!value)`, reason only when unavailable, semantics unchecked when sold out, gallery `Checks`
 - 2026-11-29 · design_system 05-06 HikaRadioCard — `HikaPressable` radio semantics, 22 ring + 10 dot, icon 22 in 40 circle, `onTap` required, gallery `Checks` payment cards
 - 2026-11-29 · design_system 05-07 QtyStepper — compact 40 pill / 48 touch (Stack), large 52, trash at 1 when removable, live «الكمية n», 4 ARB keys, gallery `Quantity`
 - 2026-11-29 · design_system 05-08 HikaSegmented<T> — `AnimatedAlign` thumb (`base`, none with reduced motion), 52 touch per segment, re-tap ignored, gallery `Segmented` (tappable)
@@ -154,6 +156,8 @@ _Last updated: 2026-12-02 (E2 04 task 04 done)_
 - 2026-12-02 · app_shell 04-02 Version comparison utility — `compareVersions(a, b)` pure function, splits on `.` compares as int, returns negative/0/positive, 5 tests (555 total)
 - 2026-12-02 · app_shell 04-03 SplashBloc — `StartSplash` orchestrates: config → version gates → maintenance → first launch → `SplashNavigate(SplashRoute)`, `PackageInfo` as `registerSingletonAsync`, `await sl.allReady()` in bootstrap, 7 tests (562 total)
 - 2026-12-02 · app_shell 04-04 Splash screen UI — `SplashPage` (`StatefulWidget`, `initState` dispatches `StartSplash`, `BlocListener` navigates), `/splash` route in `createRouter`, `overrideInitialLocation` test seam, 3 widget tests (565 total)
+- 2026-12-02 · app_shell 04-05 Welcome screen — `WelcomeBloc` (`StartApp` → `markFirstLaunchDone` → `WelcomeNavigateHome`), `WelcomePage` (logo + branding text + start button), `/welcome` GoRoute, 3 ARB keys, `registerFactory<WelcomeBloc>`, 3 widget tests (568 total)
+- 2026-12-02 · app_shell 04-06 Force update + maintenance screens — `ForceUpdatePage` (`PopScope(canPop: false)`, illustration + title + message + update button), `MaintenancePage` (reads `AppConfigBloc`, optional message + return time, retry → splash, call link), `/force-update` + `/maintenance` GoRoutes, 6 ARB keys, 6 widget tests (574 total)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — branch `feat/shell-splash-welcome`، task 04 (Splash screen UI) خلص. المطلوب: ابدأ E2 04 task 05 (Welcome screen).
+> كمّل من docs/progress.md — branch `feat/shell-splash-welcome`، task 06 (Force update + maintenance screens) خلص. المطلوب: ابدأ E2 04 task 07 (Optional update dialog + full wiring).

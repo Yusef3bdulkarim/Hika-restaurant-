@@ -6,7 +6,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/app_config/presentation/bloc/splash_bloc.dart';
+import '../../features/app_config/presentation/bloc/welcome_bloc.dart';
+import '../../features/app_config/presentation/pages/force_update_page.dart';
+import '../../features/app_config/presentation/pages/maintenance_page.dart';
 import '../../features/app_config/presentation/pages/splash_page.dart';
+import '../../features/app_config/presentation/pages/welcome_page.dart';
 import '../config/flavor.dart';
 import '../dev/design_gallery/design_gallery_page.dart';
 import '../di/injection.dart';
@@ -30,6 +34,24 @@ GoRouter createRouter({required Flavor flavor, String? overrideInitialLocation})
           create: (_) => sl<SplashBloc>(),
           child: const SplashPage(),
         ),
+      ),
+      GoRoute(
+        path: AppRoutes.welcome,
+        name: AppRoutes.welcomeName,
+        builder: (context, state) => BlocProvider(
+          create: (_) => sl<WelcomeBloc>(),
+          child: const WelcomePage(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.forceUpdate,
+        name: AppRoutes.forceUpdateName,
+        builder: (context, state) => const ForceUpdatePage(),
+      ),
+      GoRoute(
+        path: AppRoutes.maintenance,
+        name: AppRoutes.maintenanceName,
+        builder: (context, state) => const MaintenancePage(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => ShellPage(shell: shell),

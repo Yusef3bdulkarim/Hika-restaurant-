@@ -225,5 +225,47 @@
   "notFoundGoHome": "العودة للرئيسية",
   "@notFoundGoHome": {
     "description": "Button on the 404 page that navigates back to the home tab."
+  },
+  "welcomeTitle": "أكلة زي ما إنت عايزها",
+  "@welcomeTitle": {
+    "description": "Welcome screen headline — direction ج text 1."
+  },
+  "welcomeSubtitle": "بيتزا وفطير طازج كل يوم",
+  "@welcomeSubtitle": {
+    "description": "Welcome screen supporting tagline."
+  },
+  "welcomeStart": "ابدأ",
+  "@welcomeStart": {
+    "description": "Button on the welcome screen that starts the app."
+  },
+  "forceUpdateTitle": "يجب تحديث التطبيق",
+  "@forceUpdateTitle": {
+    "description": "Title on the force update screen."
+  },
+  "forceUpdateMessage": "هذا الاصدار لا يعمل بعد الان الرجاء تحديث التطبيق للاستمرار",
+  "@forceUpdateMessage": {
+    "description": "Body message on the force update screen."
+  },
+  "forceUpdateButton": "تحديث التطبيق",
+  "@forceUpdateButton": {
+    "description": "Button on the force update screen that opens the store listing."
+  },
+  "maintenanceTitle": "التطبيق في صيانة مؤقتة",
+  "@maintenanceTitle": {
+    "description": "Title on the maintenance screen."
+  },
+  "maintenanceCall": "اتصل بنا",
+  "@maintenanceCall": {
+    "description": "Link button on the maintenance screen to call the restaurant."
+  },
+  "maintenanceReturnTime": "متوقع العودة {time}",
+  "@maintenanceReturnTime": {
+    "description": "Return time label on the maintenance screen. time is a pre-formatted time string from the backend.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "9:30 م"
+      }
+    }
   }
 }

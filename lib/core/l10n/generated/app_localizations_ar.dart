@@ -156,4 +156,34 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notFoundGoHome => 'العودة للرئيسية';
+
+  @override
+  String get welcomeTitle => 'أكلة زي ما إنت عايزها';
+
+  @override
+  String get welcomeSubtitle => 'بيتزا وفطير طازج كل يوم';
+
+  @override
+  String get welcomeStart => 'ابدأ';
+
+  @override
+  String get forceUpdateTitle => 'يجب تحديث التطبيق';
+
+  @override
+  String get forceUpdateMessage =>
+      'هذا الاصدار لا يعمل بعد الان الرجاء تحديث التطبيق للاستمرار';
+
+  @override
+  String get forceUpdateButton => 'تحديث التطبيق';
+
+  @override
+  String get maintenanceTitle => 'التطبيق في صيانة مؤقتة';
+
+  @override
+  String get maintenanceCall => 'اتصل بنا';
+
+  @override
+  String maintenanceReturnTime(String time) {
+    return 'متوقع العودة $time';
+  }
 }
