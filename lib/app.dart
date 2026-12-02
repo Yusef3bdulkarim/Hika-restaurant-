@@ -51,6 +51,16 @@ class _AppState extends State<App> {
         onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
         theme: _theme,
         routerConfig: _router,
+        builder: (context, child) {
+          return MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              textScaler: MediaQuery.textScalerOf(context).clamp(
+                maxScaleFactor: 1.3,
+              ),
+            ),
+            child: child!,
+          );
+        },
       ),
     );
   }

@@ -221,5 +221,9 @@
   "offlineTitle": "لا يوجد اتصال بالإنترنت",
   "@offlineTitle": {
     "description": "Title of the full-screen offline state (no saved data)."
+  },
+  "notFoundGoHome": "العودة للرئيسية",
+  "@notFoundGoHome": {
+    "description": "Button on the 404 page that navigates back to the home tab."
   }
 }
