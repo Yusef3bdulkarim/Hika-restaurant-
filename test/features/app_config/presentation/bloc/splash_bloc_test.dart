@@ -43,6 +43,15 @@ void main() {
         makePackageInfo(version),
       );
 
+  void givenConfigLoads(AppConfig config) => whenListen(
+        mockAppConfigBloc,
+        Stream<AppConfigState>.fromIterable([
+          const AppConfigLoading(),
+          AppConfigLoaded(config),
+        ]),
+        initialState: const AppConfigInitial(),
+      );
+
   setUpAll(() {
     registerFallbackValue(const NoParams());
   });
@@ -63,11 +72,10 @@ void main() {
     });
 
     group('StartSplash', () {
+      setUp(() => givenConfigLoads(makeConfig()));
+
       blocTest<SplashBloc, SplashState>(
         'should navigate to forceUpdate when app version below min',
-        setUp: () => when(() => mockAppConfigBloc.state).thenReturn(
-          AppConfigLoaded(makeConfig()),
-        ),
         build: () => buildBloc('0.9.0'),
         act: (bloc) => bloc.add(const StartSplash()),
         expect: () => [const SplashNavigate(SplashRoute.forceUpdate)],
@@ -75,9 +83,6 @@ void main() {
 
       blocTest<SplashBloc, SplashState>(
         'should navigate to optionalUpdate when app version below latest but above min',
-        setUp: () => when(() => mockAppConfigBloc.state).thenReturn(
-          AppConfigLoaded(makeConfig()),
-        ),
         build: () => buildBloc('2.0.0'),
         act: (bloc) => bloc.add(const StartSplash()),
         expect: () => [const SplashNavigate(SplashRoute.optionalUpdate)],
@@ -85,9 +90,7 @@ void main() {
 
       blocTest<SplashBloc, SplashState>(
         'should navigate to maintenance when isUnderMaintenance is true',
-        setUp: () => when(() => mockAppConfigBloc.state).thenReturn(
-          AppConfigLoaded(makeConfig(maintenance: true)),
-        ),
+        setUp: () => givenConfigLoads(makeConfig(maintenance: true)),
         build: () => buildBloc('3.0.0'),
         act: (bloc) => bloc.add(const StartSplash()),
         expect: () => [const SplashNavigate(SplashRoute.maintenance)],
@@ -111,9 +114,7 @@ void main() {
 
       blocTest<SplashBloc, SplashState>(
         'should navigate to forceUpdate before checking maintenance',
-        setUp: () => when(() => mockAppConfigBloc.state).thenReturn(
-          AppConfigLoaded(makeConfig(maintenance: true)),
-        ),
+        setUp: () => givenConfigLoads(makeConfig(maintenance: true)),
         build: () => buildBloc('0.9.0'),
         act: (bloc) => bloc.add(const StartSplash()),
         expect: () => [const SplashNavigate(SplashRoute.forceUpdate)],
@@ -126,6 +127,23 @@ void main() {
         build: () => buildBloc('3.0.0'),
         act: (bloc) => bloc.add(const StartSplash()),
         expect: () => [const SplashNavigate(SplashRoute.home)],
+      );
+
+      blocTest<SplashBloc, SplashState>(
+        'should reload config when StartSplash is added and config is already loaded',
+        setUp: () => whenListen(
+          mockAppConfigBloc,
+          Stream<AppConfigState>.fromIterable([
+            const AppConfigLoading(),
+            AppConfigLoaded(makeConfig()),
+          ]),
+          initialState: AppConfigLoaded(makeConfig(maintenance: true)),
+        ),
+        build: () => buildBloc('3.0.0'),
+        act: (bloc) => bloc.add(const StartSplash()),
+        expect: () => [const SplashNavigate(SplashRoute.home)],
+        verify: (_) =>
+            verify(() => mockAppConfigBloc.add(const LoadAppConfig())).called(1),
       );
     });
 

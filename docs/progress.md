@@ -1,16 +1,22 @@
 # Progress
 
-_Last updated: 2026-12-02 (E2 04 review fixes done)_
+_Last updated: 2026-12-03 (E2 04-09 F9 fix done)_
 
 ## Now
 - **Epic:** E2 — `app_shell`
 - E0 done (PR #1-#6) · E1 done (PR #7-#14, all merged)
 - E2: 01-app_config ✓ (PR #15) · 02-connectivity ✓ · 03-shell_tabs ✓ → both in PR #17 (merged)
 - **Branch:** `feat/shell-splash-welcome` (from develop)
-- E2 04-splash_welcome_gates: **all 7 tasks ✓** · **review fixes ✓** (594 tests, analyze clean)
+- E2 04-splash_welcome_gates: all 7 tasks ✓ · review fixes ✓ (`e5dce57`) · manual test done → 9 findings (F1-F9 below) → fix tasks before the PR
 
 ## Next
-- Manual test on device, then PR `feat/shell-splash-welcome` → `develop`
+- ✓ 2026-12-03 M2-00/01/02 + M8 design pages (21 files) pulled into `docs/brief/design/project/` (uncommitted)
+- Decided: F7 store links (`androidStoreUrl`, `iosStoreUrl`) + `restaurantPhone` → nullable fields in `config/app` · F5 → `flutter_native_splash` (dev_dependency)
+- Decided: welcome shows all 3 buttons, auth ones push a «قريبا» placeholder until E3 · optional update sheet line = fixed ARB line
+- ✓ Fix tasks `04-09` … `04-21` planned in `docs/plan/app_shell/04-splash_welcome_gates.md` (section «Fix round») — approved
+- ✓ 04-09 F9 retry reloads config
+- **Next task:** 04-10 Splash problem states + retry (F1, F6 logic) — Opus → then 11 … 21 → retest → `@code-reviewer` → PR to `develop`
+- Testing setup: phone over USB, `.vscode/launch.json` has Hika Dev / Prod (local only, gitignored). Change dev `config/app` with Firestore REST + `gcloud auth print-access-token` (send Arabic from a UTF-8 file)
 
 ## Notes for the next chat (E1 conventions so far)
 - Tokens: colors and text styles via `context.colors` / `context.textStyles` (ThemeExtension); spacing, radii, shadows and motion are `const` (`HikaSpacing`, `HikaRadii`, `HikaShadows`, `HikaMotion`)
@@ -24,11 +30,22 @@ _Last updated: 2026-12-02 (E2 04 review fixes done)_
 - Check tests with a mutation (break the code on purpose, the test must fail). Check that scripted edits (`sed` / `perl`) really changed the file: `dart format` reflows lines, and on Windows `\u` in `sed`/`perl` is the uppercase escape, so use `\x5C`
 - Workflow: one commit per task. When the user says «كمّل», Claude runs git
 
+## E2 04 manual test findings (all 8 cases run 2026-12-03 — next: split into fix tasks)
+- Cases: 1 ✓ first launch online · 2 ✓ second launch · 3 ❌ first launch offline (F1 confirmed) · 4 ✓ force update (logic + back blocked; F7 button) · 5 ✓ optional update (both buttons continue → welcome, flag unset since case 3) · 6 ❌ maintenance + message (page ✓, retry F9, call F7) · 7 ✓ maintenance no message (lines hidden, no gaps; check M8-33 for a default message) · 8 ✓ force + maintenance priority (force update wins)
+- F1 Bug: config load fails → splash goes home and skips the first-launch check (`splash_bloc.dart` config error branch) → welcome never shows offline
+- F2 Env: dev project had no Firestore → created 2026-12-02 (`europe-west1`, rules deployed, `config/app` = 1.0.0 / 1.0.0 / false). Prod most likely has none either
+- F3 Design: welcome, splash, force update, optional update, maintenance were not built from the design (M2 + M8 pages never pulled into `docs/brief/design/project/`); welcome texts are placeholders. Need `M2-01-Splash*`, `M2-02-Directions`, `M2-02-Welcome-C`, `M8-33*`
+- F4 UI (user confirmed): status bar is gray on every page outside the shell (splash, welcome, force update), home matches the background (pages outside the shell do not set the system bar style)
+- F5 UI (user confirmed): Android native launch screen is white with a black status bar → white-to-cream flash before the Flutter splash; match `launch_background.xml` (and iOS) to the splash
+- F6 Design states: `HO-00-States` lists 5 splash states — `M2-01-Splash`, `-Offline` (no net first time), `-Slow`, `-Error`, `-ToHome` (no net but cached data). Only the plain one is built. F1 must be fixed together with F6 (case 3 should show `M2-01-Splash-Offline`, not home)
+- F7 Bug: force update button does nothing (`onPressed: () {}`), same for optional dialog «حدث» and maintenance «اتصل بنا» (needs restaurant phone, likely in config) — needs store links in config + `url_launcher` (was in Known issues)
+- F8 Copy: missing hamza — force update «هذا الاصدار لا يعمل بعد الان» (الإصدار / الآن), optional dialog «يوجد اصدار احدث من التطبيق يمكنك تحميله الان» (إصدار / أحدث / الآن); hamza is not tashkeel. Recheck all E2 copy against the design
+- F9 Bug: maintenance «إعادة المحاولة» never reloads config — splash skips `LoadAppConfig` when `AppConfigBloc` is already `AppConfigLoaded` (`splash_bloc.dart:52`) → stays on maintenance with the old message after maintenance is turned off; only a full app restart gets out. Retry must force a fresh load
+
 ## Open decisions
 - Discovery: Telegram cost decision + iOS-later confirmation still marked pending in `00-discovery-notes.md`
 
 ## Known issues
-- Update buttons do nothing: `ForceUpdatePage` button is `onPressed: () {}` and the optional dialog «حدث» only continues the splash — needs store links (config) + `url_launcher` (review 04-08)
 - Commits 04-04 … 04-07 do not compile alone (splash state + welcome files landed in the 04-08 commit) — fine after merge, but `git bisect` skips them
 - Empty photo url (`''`) shows the failed tile with a useless retry — map `''` → `null` in the E3 menu DTO (review 07)
 - No text scale clamp: `HikaBottomNav` overflows at ≥ 150 % font — decide a clamp in E2 (review 07)
@@ -163,6 +180,7 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 
 - 2026-12-02 · app_shell 04-07 Optional update dialog + full wiring — `showHikaDialog` on `optionalUpdate` route, `DismissOptionalUpdate` event continues gate checks, 4 ARB keys, `_MockStreamSplashBloc` for dialog tests, full-flow smoke test, 7 new tests (581 total)
 - 2026-12-02 · app_shell 04-08 Review fixes — `@code-reviewer` PASS after fixes; domain layer for first launch (`FirstLaunchRepository` + `CheckFirstLaunch` + `MarkFirstLaunchDone` use cases), Blocs depend on use cases not data source, error handling (CacheFailure → default home), optional update confirm dispatches `DismissOptionalUpdate`, `compareVersions` handles <3 segments; 13 new tests (594 total)
+- 2026-12-03 · app_shell 04-09 Retry always reloads config (F9) — `StartSplash` always adds `LoadAppConfig` and waits with `emit.onEach` (no duplicate `SplashLoading`); tests stub a real load (`givenConfigLoads`) + F9 bug test (595 total)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — branch `feat/shell-splash-welcome`، E2 04 كل التاسكات + review fixes خلصوا (594 tests، analyze clean). الـ changes مش متعملها commit لسه. المطلوب: commit review fixes، manual test على الـ device، وبعدين PR to `develop`.
+> كمّل من docs/progress.md — branch `feat/shell-splash-welcome`، التاسك الجاية: 04-10 Splash problem states + retry (F1, F6 logic) من قسم «Fix round» في `docs/plan/app_shell/04-splash_welcome_gates.md`.

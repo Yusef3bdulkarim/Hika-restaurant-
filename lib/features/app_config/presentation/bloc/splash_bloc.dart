@@ -49,15 +49,14 @@ class SplashBloc extends Bloc<SplashEvent, SplashState> {
     StartSplash event,
     Emitter<SplashState> emit,
   ) async {
-    if (_appConfigBloc.state is! AppConfigLoaded) {
-      _appConfigBloc.add(const LoadAppConfig());
-      await emit.forEach<AppConfigState>(
-        _appConfigBloc.stream
-            .where((s) => s is AppConfigLoaded || s is AppConfigError)
-            .take(1),
-        onData: (_) => const SplashLoading(),
-      );
-    }
+    // Always load: a retry (e.g. from maintenance) must see the latest config.
+    _appConfigBloc.add(const LoadAppConfig());
+    await emit.onEach<AppConfigState>(
+      _appConfigBloc.stream
+          .where((s) => s is AppConfigLoaded || s is AppConfigError)
+          .take(1),
+      onData: (_) {},
+    );
 
     final configState = _appConfigBloc.state;
     if (configState is! AppConfigLoaded) {
