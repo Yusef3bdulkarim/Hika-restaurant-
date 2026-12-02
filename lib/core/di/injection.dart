@@ -3,6 +3,7 @@ import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../features/app_config/data/data_sources/app_config_remote_data_source.dart';
+import '../../features/app_config/data/data_sources/first_launch_local_data_source.dart';
 import '../../features/app_config/data/repositories/app_config_repository_impl.dart';
 import '../../features/app_config/domain/repositories/app_config_repository.dart';
 import '../../features/app_config/domain/usecases/get_app_config.dart';
@@ -22,6 +23,9 @@ void configureDependencies() {
     ..registerLazySingleton<FirestoreProvider>(FirestoreProvider.new)
     ..registerLazySingleton<SharedPreferencesAsync>(SharedPreferencesAsync.new)
     ..registerLazySingleton<LocalStorage>(() => LocalStorage(sl()))
+    ..registerLazySingleton<FirstLaunchLocalDataSource>(
+      () => FirstLaunchLocalDataSource(sl()),
+    )
     ..registerLazySingleton<AppConfigRemoteDataSource>(
       () => AppConfigRemoteDataSource(sl()),
     )

@@ -1,23 +1,16 @@
 # Progress
 
-_Last updated: 2026-12-02 (03-04 done)_
+_Last updated: 2026-12-02 (E2 04 task 01 done)_
 
 ## Now
 - **Epic:** E2 — `app_shell`
 - E0 done (PR #1-#6) · E1 done (PR #7-#14, all merged)
-- E2 breakdown approved (`docs/plan/app_shell/00-breakdown.md`), all 5 decisions resolved
-- Sub-feature plans written: 01-app_config (5 tasks), 02-connectivity (2 tasks), 03-shell_tabs (4 tasks), 04-splash_welcome_gates (7 tasks)
-- **Current sub-feature:** E2 03-shell_tabs — ALL 4 TASKS DONE, `@code-reviewer` PASS
-- **Branch:** `feat/shell-tabs` (from `develop`, merged `origin/feat/shell-connectivity` into it for ConnectivityBloc dependency)
-- **Done:** 03-01 · 03-02 · 03-03 · 03-04 — all committed
-- **Code review:** PASS (no findings). Two handoff files still untracked: `app_shell-03-02-shell_tabs.md`, `app_shell-03-04-gallery_route_cleanup.md`
-- **Next step:** manual check on device (5 tabs, offline bar, back button, gallery dev, not-found, 130% font) → commit handoffs + progress → PR `feat/shell-tabs` → `develop`
-- Note: `feat/shell-connectivity` PR to `develop` still pending — merged directly into this branch to unblock ShellPage (needs ConnectivityBloc for OfflineBar)
-- Known issue resolved: "HikaBottomNav overflows at >=150% font" — text scale clamped to 1.3 in task 03-01
-- Known issue resolved: "NotFoundPage has no way back home" — go-home button added in task 03-02
+- E2: 01-app_config ✓ (PR #15) · 02-connectivity ✓ · 03-shell_tabs ✓ → both in PR #17 (merged)
+- **Branch:** `feat/shell-splash-welcome` (from develop)
+- E2 04-splash_welcome_gates: **task 01 ✓** · tasks 02-07 todo
 
 ## Next
-- Manual check on device: 5 tabs, offline bar, back button, gallery (dev), not-found, 130% font
+- E2 04 task 02 — Version comparison utility (domain, pure function)
 - Commit handoffs + progress, PR `feat/shell-tabs` → `develop`
 - Pull design pages (M2-01-Splash, M2-02-Directions, M8-33) before 04 implementation
 - Start E2 04-splash_welcome_gates
