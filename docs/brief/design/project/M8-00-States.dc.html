@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>موديول 8 · جدول الحالات</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700&amp;family=Readex+Pro:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.st{width:1600px;height:1300px;box-sizing:border-box;padding:48px 56px;background:#FAF6F0;font-family:'Readex Pro',system-ui,sans-serif;color:#2B2523;direction:rtl;display:flex;flex-direction:column;gap:20px}
+.st h1{margin:0;font-family:'Baloo Bhaijaan 2',system-ui,sans-serif;font-size:32px;line-height:40px;font-weight:700}
+.st .sub{margin:4px 0 0;font-size:16px;line-height:24px;color:#6B5F58}
+.st table{width:100%;border-collapse:separate;border-spacing:0;background:#FFFFFF;border:1px solid #E8E0D6;border-radius:20px;overflow:hidden}
+.st th{padding:12px 16px;text-align:start;font-size:14px;font-weight:600;color:#6B5F58;background:#F3EDE5}
+.st td{padding:10px 16px;vertical-align:top;border-top:1px solid #E8E0D6;font-size:14px;line-height:22px}
+.st td.n{width:220px;font-weight:600}
+.st .chips{display:flex;flex-wrap:wrap;gap:6px}
+.st .c{padding:2px 10px;border-radius:999px;background:#F7E9EA;color:#5C1118;font-size:13px;font-weight:500;line-height:22px}
+.st td.no{width:500px;color:#6B5F58;font-size:13px;line-height:20px}
+.st td.no b{color:#2B2523;font-weight:600}
+</style>
+</helmet>
+<div class="st"><div><h1>موديول 8 · الحالات</h1><p class="sub">الحالات العامة اللي بتظهر فوق أي شاشة. كل حالة ليها فريم، والشاشات اللي بتتكرر فيها نفس الحالة متغطية في الموديولات من 3 لـ 7.</p></div><table><thead><tr><th>الشاشة / الجزء</th><th>الحالات المصممة (مطلوبة)</th><th>مش مناسبة، وليه</th></tr></thead><tbody><tr><td class="n">33 · التحديث</td><td><div class="chips"><span class="c">تحديث إجباري</span><span class="c">تحديث اختياري (Sheet)</span></div></td><td class="no"><b>اختياري ومعاه إجباري:</b> الإجباري بيكسب، والـ Sheet مابيظهرش.</td></tr><tr><td class="n">33 · الصيانة</td><td><div class="chips"><span class="c">صيانة</span><span class="c">صيانة وفيه طلب شغال</span></div></td><td class="no"><b>صيانة جزئية (الدفع بس مثلاً):</b> مش في البريف، فمالهاش فريم.</td></tr><tr><td class="n">33 · الاتصال</td><td><div class="chips"><span class="c">لا يوجد اتصال وفيه بيانات</span><span class="c">لا يوجد اتصال ولا بيانات</span><span class="c">الاتصال رجع</span></div></td><td class="no"><b>الفريمات:</b> نفس فريمات الرئيسية M3-08-Offline وM3-08-OfflineEmpty وM3-08-Refresh، فمالهاش فريم تاني هنا. <b>الشريط في كل شاشة:</b> نفس الشريط الرفيع بنص الشاشة نفسها، ومتصمم في كل موديول.</td></tr><tr><td class="n">33 · الأخطاء</td><td><div class="chips"><span class="c">خطأ غير متوقع</span><span class="c">الجلسة انتهت أثناء فعل</span></div></td><td class="no"><b>كود الخطأ:</b> مابيظهرش للعميل خالص، وبيتسجل في الـ Logs بس.</td></tr></tbody></table></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":1300}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

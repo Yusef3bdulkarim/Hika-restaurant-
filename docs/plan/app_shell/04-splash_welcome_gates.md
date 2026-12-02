@@ -132,6 +132,130 @@
 
 ---
 
+---
+
+# Fix round — manual test findings F1-F9 (2026-12-03)
+
+Findings are in `docs/progress.md`. Design pages: `M2-00-Flow`, `M2-00-States`, `M2-01-Routes`,
+`M2-01-Splash*`, `M2-02-Welcome*`, `M2-02-Directions`, `M8-00-States`, `M8-33-General` (+ `M8-33-*` wrappers).
+
+- **Decisions (user, 2026-12-03):**
+  - F7: `androidStoreUrl`, `iosStoreUrl`, `restaurantPhone` → nullable fields in `config/app` (admin changes them with no release)
+  - F5: `flutter_native_splash` as a dev_dependency (writes native files once, no Dart codegen)
+  - Welcome: all 3 buttons as in the design; «إنشاء حساب» and «تسجيل الدخول» push a «قريبا» placeholder until E3
+  - Optional update sheet: one fixed ARB line, not a config field
+- **Assumptions:**
+  1. Splash route order (`M2-01-Routes`): force update → maintenance → no net and no cache (first launch only) → home / welcome. Optional update sits after force update (existing flow, kept)
+  2. Config failure + **not** first launch → home (design: «الأولوية للكاش»). Config failure + first launch → `NetworkFailure` = `M2-01-Splash-Offline`, any other failure = `M2-01-Splash-Error`. Both have «إعادة المحاولة»
+  3. Slow: after 3 s of loading, splash shows spinner + «جار تجهيز القائمة» (no tashkeel / punctuation)
+  4. Splash brand look = `primary` background + white logo 148. Problem states = `background` + logo 56 on top + illustration + full-width retry
+  5. Copy is taken from the design, then cleaned (no tashkeel, no punctuation, hamza kept): e.g. «ساخن سريع هيكا», «هذا الإصدار لم يعد مدعوما ويستغرق التحديث دقيقة واحدة»
+  6. Existing `HikaIllustrations` (`offline`, `serverError`, `appUpdate`, `maintenance`) at `screen` 140 replace the design's 160 drawings on splash (same art family, existing token)
+- **Out of scope (deferred):** maintenance auto-refresh when it ends (design: «بتتحدث لوحدها»; needs a config listener → later) · `M8-33-MaintOrder` (active order card, E6) · `M2-01-Splash-Session` / `M8-33-Session` (E3) · `M2-01-Splash-ToHome` offline bar over cached menu (E4 menu cache) · `M2-01-AppIcon` (not a finding)
+
+## 09 — Retry always reloads config (F9)
+- **Layer:** presentation (Bloc)
+- **Goal:** `StartSplash` always dispatches `LoadAppConfig`, so maintenance «إعادة المحاولة» gets a fresh config.
+- **Touch:** `presentation/bloc/splash_bloc.dart` · `test/.../bloc/splash_bloc_test.dart`
+- **Do NOT touch:** pages, `AppConfigBloc`.
+- **Tests:** bug test first — `should reload config when StartSplash is added and config is already loaded` (fails before the fix).
+- **Done when:** analyze clean, tests pass.
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
+
+## 10 — Splash problem states + retry (F1, F6 logic)
+- **Layer:** presentation (Bloc)
+- **Goal:** config failure → home when not first launch; on first launch → `SplashProblem(offline | error)` by failure type. `RetrySplash` event restarts the flow.
+- **Touch:** `splash_bloc.dart`, `splash_event.dart`, `splash_state.dart` · `splash_bloc_test.dart`. `AppConfigError` must carry the `Failure` (check `app_config_state.dart`; add it if missing + its test)
+- **Do NOT touch:** pages (task 12).
+- **Tests:** bug test for F1 (`should emit offline problem when config fails with NetworkFailure on first launch`) · error problem on other failure · home when not first launch · retry reloads and navigates.
+- **Done when:** analyze clean, tests pass.
+- **Model:** Opus (flow logic) · **Owner:** Claude · **Status:** todo
+
+## 11 — Slow loading flag (F6)
+- **Layer:** presentation (Bloc)
+- **Goal:** `SplashLoading(isSlow: true)` after 3 s while still loading; timer cancelled on close / navigate.
+- **Touch:** `splash_bloc.dart`, `splash_state.dart` · `splash_bloc_test.dart` (`fake_async` via `flutter_test`, no new package)
+- **Done when:** analyze clean, tests pass (slow after 3 s, not slow when done before 3 s).
+- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+
+## 12 — Splash UI per design (F3, F6)
+- **Layer:** presentation
+- **Goal:** `M2-01-Splash` brand look, slow line, `-Offline` and `-Error` layouts with retry.
+- **Touch:** `pages/splash_page.dart` (+ private widgets), `app_ar.arb` (offline / error / slow copy) · `splash_page_test.dart`
+- **Do NOT touch:** Bloc, other pages.
+- **Check:** which `HikaLogoVariant` matches the white 148 logo and the 56 circle logo; if none, raise it before coding.
+- **Done when:** 4 states render per design, 360 / 430 px + 130 % font no overflow, analyze + tests pass.
+- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+
+## 13 — System bar style outside the shell (F4)
+- **Layer:** presentation / wiring
+- **Goal:** status bar matches each page: light icons on the red splash, dark icons on `background` pages (welcome, force update, maintenance, splash problem states). Transparent bar.
+- **Touch:** `AnnotatedRegion<SystemUiOverlayStyle>` on those pages (shared const styles in `core/theme/` if used in 2+ places) · page tests check the region value
+- **Done when:** user sees no gray bar on device; analyze + tests pass.
+- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+
+## 14 — Native launch screen (F5)
+- **Layer:** wiring (native)
+- **Goal:** native launch = `primary` background + logo, same as the Flutter splash → no white flash. Android ≤ 11, Android 12+ splash API, iOS.
+- **Touch:** `pubspec.yaml` (dev_dependency `flutter_native_splash` latest stable) · `flutter_native_splash.yaml` · generated files under `android/app/src/main/res/` and `ios/Runner/` · logo PNG in `assets/`
+- **Do NOT touch:** Dart code.
+- **Done when:** user sees red → red on device (dev flavor); `flutter test` still passes.
+- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+
+## 15 — Welcome per design (F3, F8)
+- **Layer:** presentation
+- **Goal:** `M2-02-Welcome-C` (direction ج, text 1): logo 56 top start, 72 px Baloo headline on 3 lines (last word `textPrimary`), 48 × 4 bar, line, 3 buttons. «المتابعة دون حساب» = current `StartApp` flow. «إنشاء حساب» / «تسجيل الدخول» → `push` a «قريبا» placeholder (`PlaceholderTabPage` or a route E3 replaces).
+- **Touch:** `pages/welcome_page.dart`, `app_ar.arb`, router (2 placeholder routes) · `welcome_page_test.dart`
+- **Check:** 72 px headline is not a token → one local style or a new `display` token (raise before coding).
+- **Done when:** matches design, 130 % font no overflow, analyze + tests pass.
+- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+
+## 16 — Config fields for store + phone (F7)
+- **Layer:** domain + data
+- **Goal:** `AppConfig` gets nullable `androidStoreUrl`, `iosStoreUrl`, `restaurantPhone`; `fromJson` reads them (type-checked); seed script writes them.
+- **Touch:** `domain/entities/app_config.dart` · `functions/scripts/seed-config.ts` · `app_config_test.dart`
+- **Done when:** analyze clean, tests pass (present / missing / wrong type).
+- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+
+## 17 — URL launcher service (F7)
+- **Layer:** data (core)
+- **Goal:** `url_launcher` (latest stable) behind a small `core/` service: open store url by platform, dial phone; returns `ApiResult`, failure when url is null or cannot launch.
+- **Touch:** `pubspec.yaml`, `lib/core/launcher/…`, `core/di/injection.dart`, Android `<queries>` (tel / https) + iOS `LSApplicationQueriesSchemes` · tests
+- **Done when:** analyze clean, tests pass.
+- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+
+## 18 — Force update page per design (F3, F7, F8)
+- **Layer:** presentation
+- **Goal:** `M8-33-General` force variant: illustration 140, «إصدار جديد من هيكا», message, full-width «تحديث التطبيق» opens the store; snackbar when it cannot open.
+- **Touch:** `pages/force_update_page.dart`, `app_ar.arb` · `force_update_page_test.dart`
+- **Done when:** button opens store on device, analyze + tests pass.
+- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+
+## 19 — Optional update as bottom sheet (F3, F7, F8)
+- **Layer:** presentation
+- **Goal:** `M8-33-Optional`: sheet with handle, «يتوفر إصدار جديد», fixed ARB line, «تحديث» (opens store) + «ليس الآن» (`DismissOptionalUpdate`). Back / drag down = «ليس الآن».
+- **Touch:** `pages/splash_page.dart`, `app_ar.arb` · `splash_page_test.dart`
+- **Check:** `showHikaBottomSheet` has a header with close button; the design has none → raise before changing the core sheet.
+- **Done when:** analyze + tests pass.
+- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+
+## 20 — Maintenance page per design (F3, F7, F8)
+- **Layer:** presentation
+- **Goal:** `M8-33-Maintenance`: illustration 140, «نعمل على تحسين التطبيق», admin message, blue return-time chip (`info` tokens, clock icon), primary «إعادة المحاولة», secondary «الاتصال بالمطعم» with phone icon (dials `restaurantPhone`; hidden when null).
+- **Touch:** `pages/maintenance_page.dart`, `app_ar.arb` · `maintenance_page_test.dart`
+- **Check:** `maintenanceReturnTime` is a `String` now; design shows a formatted time («حوالي 6:00 م») → keep string or move to `Timestamp` + `l10n.time()` (raise before coding).
+- **Done when:** call opens dialer on device, analyze + tests pass.
+- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+
+## 21 — Prod Firestore + config (F2)
+- **Layer:** ops
+- **Goal:** create Firestore in the prod project (`europe-west1`), deploy rules, seed `config/app` with the new fields.
+- **Owner:** User approves every prod step; Claude gives the commands. No code change.
+- **Status:** todo
+
+## Fix round — after all tasks
+- Re-run manual cases 1-8 + new: slow splash, first launch offline → retry, welcome placeholders, store + call buttons, native launch, status bar.
+
 ## After all tasks
 - `@code-reviewer` (`sonnet`) on `git diff develop...HEAD`.
 - Manual test on device/emulator:

@@ -332,7 +332,7 @@ new file mode 100644
 +      final bloc = ConnectivityBloc(mockDataSource);
 +      expect(bloc.state, const ConnectivityInitial());
 +      bloc.close();
-+    });
++    });ي
 +
 +    blocTest<ConnectivityBloc, ConnectivityState>(
 +      'should emit Online when stream says connected',
