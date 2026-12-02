@@ -1,19 +1,16 @@
 # Progress
 
-_Last updated: 2026-12-02 (E2 04 task 02 done)_
+_Last updated: 2026-12-02 (E2 04 task 04 done)_
 
 ## Now
 - **Epic:** E2 — `app_shell`
 - E0 done (PR #1-#6) · E1 done (PR #7-#14, all merged)
 - E2: 01-app_config ✓ (PR #15) · 02-connectivity ✓ · 03-shell_tabs ✓ → both in PR #17 (merged)
 - **Branch:** `feat/shell-splash-welcome` (from develop)
-- E2 04-splash_welcome_gates: **task 01 ✓** · **task 02 ✓** · tasks 03-07 todo
+- E2 04-splash_welcome_gates: **task 01 ✓** · **task 02 ✓** · **task 03 ✓** · **task 04 ✓** · tasks 05-07 todo
 
 ## Next
-- E2 04 task 03 — SplashBloc (presentation, orchestrates flow)
-- Commit handoffs + progress, PR `feat/shell-tabs` → `develop`
-- Pull design pages (M2-01-Splash, M2-02-Directions, M8-33) before 04 implementation
-- Start E2 04-splash_welcome_gates
+- E2 04 task 05 — Welcome screen UI
 
 ## Notes for the next chat (E1 conventions so far)
 - Tokens: colors and text styles via `context.colors` / `context.textStyles` (ThemeExtension); spacing, radii, shadows and motion are `const` (`HikaSpacing`, `HikaRadii`, `HikaShadows`, `HikaMotion`)
@@ -155,6 +152,8 @@ _Last updated: 2026-12-02 (E2 04 task 02 done)_
 - 2026-12-02 · app_shell 03-04 Gallery route cleanup — verification task; no code changes (gallery already outside shell, tests already in 03-02); 546 total
 - 2026-12-02 · app_shell 04-01 Packages + first-launch flag — `package_info_plus: ^10.2.2`, `FirstLaunchLocalDataSource` (bool flag in SharedPreferencesAsync, key `is_first_launch`, default `true`), DI lazySingleton, 4 tests (550 total)
 - 2026-12-02 · app_shell 04-02 Version comparison utility — `compareVersions(a, b)` pure function, splits on `.` compares as int, returns negative/0/positive, 5 tests (555 total)
+- 2026-12-02 · app_shell 04-03 SplashBloc — `StartSplash` orchestrates: config → version gates → maintenance → first launch → `SplashNavigate(SplashRoute)`, `PackageInfo` as `registerSingletonAsync`, `await sl.allReady()` in bootstrap, 7 tests (562 total)
+- 2026-12-02 · app_shell 04-04 Splash screen UI — `SplashPage` (`StatefulWidget`, `initState` dispatches `StartSplash`, `BlocListener` navigates), `/splash` route in `createRouter`, `overrideInitialLocation` test seam, 3 widget tests (565 total)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — branch `feat/shell-splash-welcome`، task 02 (Version comparison utility) خلص. المطلوب: ابدأ E2 04 task 03 (SplashBloc).
+> كمّل من docs/progress.md — branch `feat/shell-splash-welcome`، task 04 (Splash screen UI) خلص. المطلوب: ابدأ E2 04 task 05 (Welcome screen).

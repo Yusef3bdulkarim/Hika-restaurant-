@@ -76,7 +76,7 @@
 - **Do NOT touch:** `ShellPage`, tab pages, theme.
 - **Tests:** `should show HikaLogo when splash loads` · `should navigate to home when SplashBloc emits home` · `should navigate to forceUpdate when SplashBloc emits forceUpdate`.
 - **Done when:** analyze clean, tests pass, app opens on splash.
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 05 — Welcome screen
 

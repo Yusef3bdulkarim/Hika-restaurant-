@@ -29,7 +29,10 @@ class _MockConnectivityBloc extends Mock implements ConnectivityBloc {
 
 void main() {
   Future<GoRouter> pumpRouter(WidgetTester tester, Flavor flavor) async {
-    final router = createRouter(flavor: flavor);
+    final router = createRouter(
+      flavor: flavor,
+      overrideInitialLocation: AppRoutes.home,
+    );
     addTearDown(router.dispose);
     await tester.pumpWidget(
       BlocProvider<ConnectivityBloc>(

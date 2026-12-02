@@ -6,6 +6,7 @@ import 'package:hika_app/core/config/flavor.dart';
 import 'package:hika_app/core/di/injection.dart';
 import 'package:hika_app/core/router/shell_page.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/app_config_bloc.dart';
+import 'package:hika_app/features/app_config/presentation/bloc/splash_bloc.dart';
 import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bloc.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -31,6 +32,18 @@ class _MockConnectivityBloc extends Mock implements ConnectivityBloc {
   Future<void> close() async {}
 }
 
+class _MockSplashBloc extends Mock implements SplashBloc {
+  @override
+  SplashState get state => const SplashNavigate(SplashRoute.home);
+
+  @override
+  Stream<SplashState> get stream =>
+      Stream.value(const SplashNavigate(SplashRoute.home));
+
+  @override
+  Future<void> close() async {}
+}
+
 void main() {
   group('App', () {
     late _MockConnectivityBloc mockConnectivityBloc;
@@ -39,7 +52,8 @@ void main() {
       mockConnectivityBloc = _MockConnectivityBloc();
       sl
         ..registerLazySingleton<AppConfigBloc>(_MockAppConfigBloc.new)
-        ..registerLazySingleton<ConnectivityBloc>(() => mockConnectivityBloc);
+        ..registerLazySingleton<ConnectivityBloc>(() => mockConnectivityBloc)
+        ..registerFactory<SplashBloc>(_MockSplashBloc.new);
     });
 
     tearDown(() => sl.reset());

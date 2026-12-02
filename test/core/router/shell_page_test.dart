@@ -31,7 +31,10 @@ Future<GoRouter> pumpShell(
   WidgetTester tester,
   ConnectivityState connectivity,
 ) async {
-  final router = createRouter(flavor: Flavor.prod);
+  final router = createRouter(
+    flavor: Flavor.prod,
+    overrideInitialLocation: AppRoutes.home,
+  );
   addTearDown(router.dispose);
   await tester.pumpWidget(
     BlocProvider<ConnectivityBloc>(

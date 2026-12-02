@@ -2,10 +2,14 @@
 // push = detail pages opened on top of a tab (context.push — back button works)
 // goNamed = preferred for named shell-level destinations
 
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/app_config/presentation/bloc/splash_bloc.dart';
+import '../../features/app_config/presentation/pages/splash_page.dart';
 import '../config/flavor.dart';
 import '../dev/design_gallery/design_gallery_page.dart';
+import '../di/injection.dart';
 import '../l10n/generated/app_localizations.dart';
 import 'app_routes.dart';
 import 'not_found_page.dart';
@@ -13,11 +17,20 @@ import 'placeholder_tab_page.dart';
 import 'shell_page.dart';
 
 /// Called once by `App`, which owns and disposes the router.
-GoRouter createRouter({required Flavor flavor}) {
+/// [overrideInitialLocation] is for tests only: bypasses the splash screen.
+GoRouter createRouter({required Flavor flavor, String? overrideInitialLocation}) {
   final isDev = flavor == Flavor.dev;
   return GoRouter(
-    initialLocation: AppRoutes.home,
+    initialLocation: overrideInitialLocation ?? AppRoutes.splash,
     routes: [
+      GoRoute(
+        path: AppRoutes.splash,
+        name: AppRoutes.splashName,
+        builder: (context, state) => BlocProvider(
+          create: (_) => sl<SplashBloc>(),
+          child: const SplashPage(),
+        ),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => ShellPage(shell: shell),
         branches: [
