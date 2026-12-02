@@ -1,22 +1,92 @@
+// go = shell tab switch (context.go / context.goNamed)
+// push = detail pages opened on top of a tab (context.push — back button works)
+// goNamed = preferred for named shell-level destinations
+
 import 'package:go_router/go_router.dart';
 
 import '../config/flavor.dart';
 import '../dev/design_gallery/design_gallery_page.dart';
+import '../l10n/generated/app_localizations.dart';
 import 'app_routes.dart';
 import 'not_found_page.dart';
-import 'placeholder_page.dart';
+import 'placeholder_tab_page.dart';
+import 'shell_page.dart';
 
 /// Called once by `App`, which owns and disposes the router.
-/// Dev opens on the design gallery until E2 adds the splash; prod has no gallery route.
 GoRouter createRouter({required Flavor flavor}) {
   final isDev = flavor == Flavor.dev;
   return GoRouter(
-    initialLocation: isDev ? AppRoutes.devGallery : AppRoutes.home,
+    initialLocation: AppRoutes.home,
     routes: [
-      GoRoute(
-        path: AppRoutes.home,
-        name: AppRoutes.homeName,
-        builder: (context, state) => const PlaceholderPage(),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, shell) => ShellPage(shell: shell),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.home,
+                name: AppRoutes.homeName,
+                builder: (context, state) => PlaceholderTabPage(
+                  title: AppLocalizations.of(context).navHome,
+                ),
+                routes: [
+                  // Placeholder detail route — real feature sub-routes added in E3+.
+                  // Demonstrates the push pattern: context.push('/detail') shows back button.
+                  GoRoute(
+                    path: 'detail',
+                    builder: (context, state) => PlaceholderTabPage(
+                      title: AppLocalizations.of(context).navHome,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.menu,
+                name: AppRoutes.menuName,
+                builder: (context, state) => PlaceholderTabPage(
+                  title: AppLocalizations.of(context).navMenu,
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.cart,
+                name: AppRoutes.cartName,
+                builder: (context, state) => PlaceholderTabPage(
+                  title: AppLocalizations.of(context).navCart,
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.orders,
+                name: AppRoutes.ordersName,
+                builder: (context, state) => PlaceholderTabPage(
+                  title: AppLocalizations.of(context).navOrders,
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.account,
+                name: AppRoutes.accountName,
+                builder: (context, state) => PlaceholderTabPage(
+                  title: AppLocalizations.of(context).navAccount,
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
       if (isDev)
         GoRoute(

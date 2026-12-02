@@ -337,6 +337,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لا يوجد اتصال بالإنترنت'**
   String get offlineTitle;
+
+  /// Button on the 404 page that navigates back to the home tab.
+  ///
+  /// In ar, this message translates to:
+  /// **'العودة للرئيسية'**
+  String get notFoundGoHome;
 }
 
 class _AppLocalizationsDelegate

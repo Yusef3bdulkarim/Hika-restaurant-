@@ -153,4 +153,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get offlineTitle => 'لا يوجد اتصال بالإنترنت';
+
+  @override
+  String get notFoundGoHome => 'العودة للرئيسية';
 }

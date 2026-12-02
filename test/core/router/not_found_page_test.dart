@@ -1,0 +1,67 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:hika_app/core/config/flavor.dart';
+import 'package:hika_app/core/l10n/generated/app_localizations.dart';
+import 'package:hika_app/core/router/app_router.dart';
+import 'package:hika_app/core/router/app_routes.dart';
+import 'package:hika_app/core/router/not_found_page.dart';
+import 'package:hika_app/core/router/shell_page.dart';
+import 'package:hika_app/core/theme/hika_theme.dart';
+import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bloc.dart';
+import 'package:mocktail/mocktail.dart';
+
+class _MockConnectivityBloc extends Mock implements ConnectivityBloc {
+  @override
+  ConnectivityState get state => const ConnectivityInitial();
+
+  @override
+  Stream<ConnectivityState> get stream => const Stream.empty();
+
+  @override
+  Future<void> close() async {}
+}
+
+void main() {
+  Future<GoRouter> pumpRouter(WidgetTester tester) async {
+    final router = createRouter(flavor: Flavor.prod);
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      BlocProvider<ConnectivityBloc>(
+        create: (_) => _MockConnectivityBloc(),
+        child: MaterialApp.router(
+          locale: const Locale('ar'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: HikaTheme.light(),
+          routerConfig: router,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    return router;
+  }
+
+  group('NotFoundPage', () {
+    testWidgets('should navigate home when go-home button tapped', (
+      tester,
+    ) async {
+      final router = await pumpRouter(tester);
+
+      // Navigate to an unknown route to trigger NotFoundPage.
+      router.go('/unknown-path');
+      await tester.pumpAndSettle();
+
+      expect(find.byType(NotFoundPage), findsOneWidget);
+
+      // Tap the go-home button.
+      await tester.tap(find.text('العودة للرئيسية'));
+      await tester.pumpAndSettle();
+
+      expect(router.routeInformationProvider.value.uri.path, AppRoutes.home);
+      expect(find.byType(ShellPage), findsOneWidget);
+      expect(find.byType(NotFoundPage), findsNothing);
+    });
+  });
+}

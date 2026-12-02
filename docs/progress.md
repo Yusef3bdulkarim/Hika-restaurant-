@@ -1,19 +1,26 @@
 # Progress
 
-_Last updated: 2026-11-30_
+_Last updated: 2026-12-02 (03-04 done)_
 
 ## Now
-- **Epic:** E2 — `app_shell` — **planning done**, implementation next
+- **Epic:** E2 — `app_shell`
 - E0 done (PR #1-#6) · E1 done (PR #7-#14, all merged)
 - E2 breakdown approved (`docs/plan/app_shell/00-breakdown.md`), all 5 decisions resolved
 - Sub-feature plans written: 01-app_config (5 tasks), 02-connectivity (2 tasks), 03-shell_tabs (4 tasks), 04-splash_welcome_gates (7 tasks)
-- **Current task:** E2 01 (app_config) sub-feature done — PR to `develop` pending
-- All 5 tasks + review fixes committed
+- **Current sub-feature:** E2 03-shell_tabs — ALL 4 TASKS DONE, `@code-reviewer` PASS
+- **Branch:** `feat/shell-tabs` (from `develop`, merged `origin/feat/shell-connectivity` into it for ConnectivityBloc dependency)
+- **Done:** 03-01 · 03-02 · 03-03 · 03-04 — all committed
+- **Code review:** PASS (no findings). Two handoff files still untracked: `app_shell-03-02-shell_tabs.md`, `app_shell-03-04-gallery_route_cleanup.md`
+- **Next step:** manual check on device (5 tabs, offline bar, back button, gallery dev, not-found, 130% font) → commit handoffs + progress → PR `feat/shell-tabs` → `develop`
+- Note: `feat/shell-connectivity` PR to `develop` still pending — merged directly into this branch to unblock ShellPage (needs ConnectivityBloc for OfflineBar)
+- Known issue resolved: "HikaBottomNav overflows at >=150% font" — text scale clamped to 1.3 in task 03-01
+- Known issue resolved: "NotFoundPage has no way back home" — go-home button added in task 03-02
 
 ## Next
-- PR `feat/shell-app-config` → `develop`
-- Design pages (M2-01-Splash, M2-02-Directions, M8-33) need to be pulled before 04 implementation
-- Next sub-feature: 02-connectivity (2 tasks)
+- Manual check on device: 5 tabs, offline bar, back button, gallery (dev), not-found, 130% font
+- Commit handoffs + progress, PR `feat/shell-tabs` → `develop`
+- Pull design pages (M2-01-Splash, M2-02-Directions, M8-33) before 04 implementation
+- Start E2 04-splash_welcome_gates
 
 ## Notes for the next chat (E1 conventions so far)
 - Tokens: colors and text styles via `context.colors` / `context.textStyles` (ThemeExtension); spacing, radii, shadows and motion are `const` (`HikaSpacing`, `HikaRadii`, `HikaShadows`, `HikaMotion`)
@@ -145,6 +152,14 @@ _Last updated: 2026-11-30_
 - 2026-11-30 · app_shell 01-03 AppConfig entity + data source — `AppConfig` entity (5 fields, `fromJson`, `Equatable`), `AppConfigRemoteDataSource` reads `config/app`, mocktail for sealed Firestore classes, 5 tests
 - 2026-11-30 · app_shell 01-04 Repository + use case + AppConfigBloc — full vertical slice: `AppConfigRepositoryImpl` (3 catch clauses), `GetAppConfig` use case, `AppConfigBloc` (sealed events/states), DI wiring, `MultiBlocProvider` in `App`, 9 tests (521 total)
 - 2026-11-30 · app_shell 01-05 Firestore rules + seed data — `config/{docId}` public read, `seed-config.ts` Admin SDK script, 5 rules tests (14 total rules, 521 Flutter)
+- 2026-12-01 · app_shell 01 PR #15 merged → `develop`
+- 2026-12-02 · app_shell 02-01 Connectivity data source + ConnectivityBloc — `connectivity_plus ^7.3.2`, `ConnectivityDataSource`, `ConnectivityBloc` (sealed events/states), DI + App wiring, 7 tests (530 total)
+- 2026-12-02 · app_shell 02-02 Integration check — `app_test.dart` verifies both global Blocs accessible from widget tree
+- 2026-12-02 · app_shell 02-03 Review fixes — domain layer added (repository + use case), `emit.forEach` + `restartable()`, `StartListening` moved to `initState`, error handling, 7 new tests (537 total); `@code-reviewer` PASS after fixes
+- 2026-12-02 · app_shell 03-01 Text scale clamp — `builder:` on `MaterialApp.router` clamps to 1.3; test in `app_test.dart`
+- 2026-12-02 · app_shell 03-02 StatefulShellRoute + ShellPage — `StatefulShellRoute.indexedStack` 5 tabs, `ShellPage` (`HikaBottomNav` + `OfflineBar`), `PlaceholderTabPage`, `NotFoundPage` go-home button, `notFoundGoHome` ARB, 3 new test files (544 total)
+- 2026-12-02 · app_shell 03-03 Navigation pattern — `/detail` placeholder sub-route under home branch, 2 push-navigation tests (back button + pop), 546 total
+- 2026-12-02 · app_shell 03-04 Gallery route cleanup — verification task; no code changes (gallery already outside shell, tests already in 03-02); 546 total
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: code review على `git diff develop...HEAD` وبعدين PR لـ `develop`. شوف `docs/plan/app_shell/01-app_config.md` للتفاصيل. الأول commit الـ 01-05.
+> كمّل من docs/progress.md — الـ sub-feature E2 03-shell_tabs خلصت و code review PASS. المطلوب: manual check على الجهاز، commit الـ handoffs + progress، وبعدين PR `feat/shell-tabs` → `develop`. لما تخلص: ابدأ E2 04-splash_welcome_gates.
