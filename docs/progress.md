@@ -37,8 +37,9 @@ _Last updated: 2026-12-03 (E2 04-21 prod Firestore seeded)_
 - Retest note: `ForceUpdatePage` button is 48 (medium), design is 52 (large) like maintenance
 - ✓ 04-21 (ops, no code): prod `hika-279b8` — Firestore API enabled · `(default)` Native / Standard / `europe-west1` / delete protection ON · rules deployed (same as `firestore.rules`) · `config/app` seeded (1.0.0 / 1.0.0, no maintenance, `androidStoreUrl` = `com.hika.app`, `iosStoreUrl` + `restaurantPhone` null) · device check ✓ (Hika Prod first launch → splash → welcome) · F2 closed
 - The user's terminal is PowerShell 5.1: give commands as one line with `curl.exe` (plain `curl` = `Invoke-WebRequest`, `\` does not continue lines)
-- ✓ 04-22 code (uncommitted): `_SplashBrand` logo exactly centered (`_logoLift` removed) + test `should center the logo…` (failed before the fix) · analyze clean, 665 tests pass · review PASS · Handoff `docs/learning/app_shell-04-22-center-splash-logo.md` · device check pending (dev, cold start from icon: no jump)
-- **Next task:** device check 04-22 → commit → Fix round retest (plan) → `@code-reviewer` → PR to `develop`
+- ✓ 04-22: `_SplashBrand` logo exactly centered (`_logoLift` removed) + test `should center the logo…` (failed before the fix) · analyze clean, 665 tests pass · review PASS · Handoff `docs/learning/app_shell-04-22-center-splash-logo.md` · committed (`c7985ea`, `ced1b56`) · device check ✓ (no jump)
+- Retest: R1 ✓ R2 ✓ R3 ✓ R4 ✓ R5 skipped (no weak net) · R6 ✓ · R7 ✓ · R8 ✓ · R9 ✓ · R10 ✓ · R11 ✓ · R12 ✓ (130 %: splash, welcome, force, maintenance) — retest done · dev config reset to default
+- **Next task:** `@code-reviewer` (`sonnet`) on `git diff develop...HEAD` → PR to `develop`. Open: `ForceUpdatePage` button 48 vs design 52 (not visible on device, user did not flag)
 - `lib/core/firebase/firestore_provider.dart`, `app_config_repository_impl_test.dart`, `app_config_bloc_test.dart` show modified (line endings only, no content diff) — not part of any task, do not commit them
 - Testing setup: phone over USB, `.vscode/launch.json` has Hika Dev / Prod (local only, gitignored). Change dev `config/app` with Firestore REST + `gcloud auth print-access-token` (send Arabic from a UTF-8 file)
 

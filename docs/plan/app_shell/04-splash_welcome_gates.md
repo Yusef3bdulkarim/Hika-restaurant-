@@ -275,10 +275,27 @@ Findings are in `docs/progress.md`. Design pages: `M2-00-Flow`, `M2-00-States`, 
 - **Touch:** `pages/splash_page.dart` · `splash_page_test.dart`
 - **Tests:** `should center the logo on the screen when brand look is shown` (fails while the lift is there).
 - **Done when:** no jump on device (dev flavor, cold start from the icon), analyze + tests pass.
-- **Model:** Sonnet · **Owner:** Claude · **Status:** code done (2026-12-03) — device check pending
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done (2026-12-03) — device check ✓
 
 ## Fix round — after all tasks
 - Re-run manual cases 1-8 + new: slow splash, first launch offline → retry, welcome placeholders, store + call buttons, native launch, status bar.
+- **Status:** done 2026-12-03 — R1-R4 ✓, R5 skipped (no weak net), R6-R12 ✓
+- Setup: Hika Dev on the phone. Claude changes dev `config/app` (Firestore REST) before each case and resets it after. "Fresh" = clear app data (Settings → Apps → Hika Dev → Storage → Clear data).
+
+| # | Case | Config | Steps | Expected |
+|---|---|---|---|---|
+| R1 | First launch online (F3, F8) | default | fresh, online, open | native screen = splash (no white flash, no logo jump, F5/F10) → splash → welcome per `M2-02-Welcome-C`, 3 buttons, auth ones → «قريبا» page |
+| R2 | Second launch | default | close, open again | splash → tabs directly |
+| R3 | First launch offline (F1, F6) | default | fresh, airplane on, open | `Splash-Offline` with retry · net on → retry → welcome |
+| R4 | Offline with cache (F6 ToHome) | default | after R2, airplane on, open | goes home (cached config), offline bar shows |
+| R5 | Slow splash (F6) | default | fresh, weak net (or 2G), open | after 3 s the slow hint shows; continues when loaded. Skip if it cannot be reproduced |
+| R6 | Force update (F3, F7, F8) | `minSupportedVersion` 9.9.9 | open | page per design, button opens store, back blocked, hamza in copy. Check button height (48 now, design 52) |
+| R7 | Optional update (F7, F8) | `latestVersion` 9.9.9 | open | sheet, «حدث» opens store + sheet stays, «ليس الآن» / back / drag / scrim → continue |
+| R8 | Maintenance full (F7, F9) | maintenance on + message + return time + phone | open → call → turn maintenance off → retry | page per `M8-33`, call opens dialer, retry goes home without app restart |
+| R9 | Maintenance bare | maintenance on, no message, no time, no phone | open | no message / chip / call, no gaps |
+| R10 | Force + maintenance | both | open | force update wins |
+| R11 | Status bar (F4) | — | during R1, R3, R6, R8 | status bar matches page background on every page outside the shell |
+| R12 | Font 130 % | default | system font 130 %, R1 + R6 + R8 | no overflow |
 
 ## After all tasks
 - `@code-reviewer` (`sonnet`) on `git diff develop...HEAD`.
