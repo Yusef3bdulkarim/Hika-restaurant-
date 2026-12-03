@@ -316,7 +316,7 @@ Findings are in `docs/progress.md`. Design pages: `M2-00-Flow`, `M2-00-States`, 
 - **Goal:** `_onStartApp` handles the result with a `switch` (both cases emit `WelcomeNavigateHome`). A comment states the decision. Add the missing bloc test.
 - **Touch:** `bloc/welcome_bloc.dart` · new `test/.../bloc/welcome_bloc_test.dart`
 - **Tests:** `should mark first launch done and navigate home when start is pressed` · `should navigate home when marking first launch fails`
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done 2026-12-03
 
 ## 25 — Store host allowlist (R4, security)
 - **Layer:** core (`UrlLauncherService`)

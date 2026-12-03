@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-03 (E2 04-23 review + Handoff done)_
+_Last updated: 2026-12-03 (E2 04-24 review + Handoff done)_
 
 ## Now
 - **Epic:** E2 — `app_shell`
@@ -41,7 +41,9 @@ _Last updated: 2026-12-03 (E2 04-23 review + Handoff done)_
 - Retest: R1 ✓ R2 ✓ R3 ✓ R4 ✓ R5 skipped (no weak net) · R6 ✓ · R7 ✓ · R8 ✓ · R9 ✓ · R10 ✓ · R11 ✓ · R12 ✓ (130 %: splash, welcome, force, maintenance) — retest done · dev config reset to default
 - ✓ 2026-12-03 «Review fix round» plan approved with 2 changes (25: exact host match + test · 26: blank phone → `null` in `AppConfig.fromJson`, maintenance page untouched)
 - ✓ 04-23: `AppConfig._version` + `FormatException` (4 new tests, failed before the fix) · analyze clean · 669 tests pass · review PASS · Handoff `docs/learning/app_shell-04-23-validate-config-versions.md` · waiting for user commit
-- **Next task:** 04-24 WelcomeBloc tests + explicit failure behavior (after the 04-23 commit). Open: `ForceUpdatePage` button 48 vs design 52 (not visible on device, user did not flag)
+- ✓ 04-23 committed (`97fcd25`, `d1976ff`)
+- ✓ 04-24: `WelcomeBloc` handles the `MarkFirstLaunchDone` result with a `switch` (both → home, comment states the decision) + new `welcome_bloc_test.dart` (3 tests, mutation checked) · analyze clean · 672 tests pass · review PASS · Handoff `docs/learning/app_shell-04-24-welcome-bloc-failure.md` · waiting for user commit
+- **Next task:** 04-25 Store host allowlist (after the 04-24 commit). Open: `ForceUpdatePage` button 48 vs design 52 (not visible on device, user did not flag)
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
   - R2 Major: `WelcomeBloc` ignores the `MarkFirstLaunchDone` result + no `welcome_bloc_test.dart`. Decide the failure behavior + add bloc tests
