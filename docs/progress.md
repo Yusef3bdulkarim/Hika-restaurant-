@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-03 (E2 04-21 prod Firestore seeded)_
+_Last updated: 2026-12-03 (E2 04-23 review + Handoff done)_
 
 ## Now
 - **Epic:** E2 — `app_shell`
@@ -39,7 +39,19 @@ _Last updated: 2026-12-03 (E2 04-21 prod Firestore seeded)_
 - The user's terminal is PowerShell 5.1: give commands as one line with `curl.exe` (plain `curl` = `Invoke-WebRequest`, `\` does not continue lines)
 - ✓ 04-22: `_SplashBrand` logo exactly centered (`_logoLift` removed) + test `should center the logo…` (failed before the fix) · analyze clean, 665 tests pass · review PASS · Handoff `docs/learning/app_shell-04-22-center-splash-logo.md` · committed (`c7985ea`, `ced1b56`) · device check ✓ (no jump)
 - Retest: R1 ✓ R2 ✓ R3 ✓ R4 ✓ R5 skipped (no weak net) · R6 ✓ · R7 ✓ · R8 ✓ · R9 ✓ · R10 ✓ · R11 ✓ · R12 ✓ (130 %: splash, welcome, force, maintenance) — retest done · dev config reset to default
-- **Next task:** `@code-reviewer` (`sonnet`) on `git diff develop...HEAD` → PR to `develop`. Open: `ForceUpdatePage` button 48 vs design 52 (not visible on device, user did not flag)
+- ✓ 2026-12-03 «Review fix round» plan approved with 2 changes (25: exact host match + test · 26: blank phone → `null` in `AppConfig.fromJson`, maintenance page untouched)
+- ✓ 04-23: `AppConfig._version` + `FormatException` (4 new tests, failed before the fix) · analyze clean · 669 tests pass · review PASS · Handoff `docs/learning/app_shell-04-23-validate-config-versions.md` · waiting for user commit
+- **Next task:** 04-24 WelcomeBloc tests + explicit failure behavior (after the 04-23 commit). Open: `ForceUpdatePage` button 48 vs design 52 (not visible on device, user did not flag)
+- ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
+  - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
+  - R2 Major: `WelcomeBloc` ignores the `MarkFirstLaunchDone` result + no `welcome_bloc_test.dart`. Decide the failure behavior + add bloc tests
+  - R3 Minor: `_isFirstLaunch()` maps a failure → `false` (skips welcome); tested but undocumented
+  - R4 Minor (security): store URLs accept any https host → allowlist `play.google.com`, `apps.apple.com`, `itunes.apple.com`
+  - R5 Minor: maintenance call button shows for `""` phone; `-` / `()` rejected by `dial`
+  - R6 Minor: `SplashBloc` depends on `AppConfigBloc` + `PackageInfo` (not only use cases) — deliberate, document it
+  - R7 By design: config fails + not first launch → home (force update bypassed offline)
+  - R8 Nit: `ForceUpdatePage` button 48 vs 52 · R9 test gaps: `RetrySplash` that fails again, `openStore` when config not loaded
+  - User approved (2026-12-03): fix R1 R2 R4 R5, document R3 R6 · R2 failure → still go home · tasks 04-23 … 04-27 drafted (plan section «Review fix round») — draft, the user wants to discuss it in a new chat before approving
 - `lib/core/firebase/firestore_provider.dart`, `app_config_repository_impl_test.dart`, `app_config_bloc_test.dart` show modified (line endings only, no content diff) — not part of any task, do not commit them
 - Testing setup: phone over USB, `.vscode/launch.json` has Hika Dev / Prod (local only, gitignored). Change dev `config/app` with Firestore REST + `gcloud auth print-access-token` (send Arabic from a UTF-8 file)
 

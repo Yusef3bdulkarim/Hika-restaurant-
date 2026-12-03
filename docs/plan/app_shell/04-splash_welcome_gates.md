@@ -297,8 +297,51 @@ Findings are in `docs/progress.md`. Design pages: `M2-00-Flow`, `M2-00-States`, 
 | R11 | Status bar (F4) | — | during R1, R3, R6, R8 | status bar matches page background on every page outside the shell |
 | R12 | Font 130 % | default | system font 130 %, R1 + R6 + R8 | no overflow |
 
+# Review fix round — `@code-reviewer` findings (2026-12-03)
+
+**Status: approved 2026-12-03** with 2 changes: exact host match in 25, blank phone → `null` in `fromJson` in 26. `@code-reviewer` (sonnet) on `develop...HEAD`: PASS WITH NITS. The user approved fixing R1, R2, R4 and R5 before the PR, and documenting R3 and R6. Not fixed: R7 (by design), R8 (button 48 vs 52), R9 test gaps beyond the tasks below.
+
+## 23 — Validate config versions at the data boundary (R1)
+- **Layer:** domain (entity `fromJson`) + utils test
+- **Bug:** `compareVersions` uses `int.parse`. A malformed Firestore version (`""`, `1.2.0-beta`, `1.0.0+3`) throws inside the `StartSplash` handler, so the splash stays on loading with no retry.
+- **Goal:** `AppConfig.fromJson` throws `FormatException` when `minSupportedVersion` or `latestVersion` is not `^\d+(\.\d+)*$`. The repository already maps it to `ServerFailure`, so the splash shows its problem state with retry. `compareVersions` stays as is: it only gets validated input.
+- **Touch:** `domain/entities/app_config.dart` · `app_config_test.dart` (entity), `app_config_repository_impl_test.dart` (malformed → `ServerFailure`)
+- **Tests:** `should throw FormatException when minSupportedVersion is malformed` · same for `latestVersion` · `should return ServerFailure when a version is malformed`
+- **Done when:** a mutation (drop the check) fails the tests, analyze + tests pass.
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done 2026-12-03
+
+## 24 — WelcomeBloc tests + explicit failure behavior (R2)
+- **Layer:** presentation (bloc)
+- **Decision (user, 2026-12-03):** when `MarkFirstLaunchDone` fails, the app still goes home. Welcome shows again on the next launch, which is harmless. Not chosen: an error on the welcome page, because it would block the user over a local flag.
+- **Goal:** `_onStartApp` handles the result with a `switch` (both cases emit `WelcomeNavigateHome`). A comment states the decision. Add the missing bloc test.
+- **Touch:** `bloc/welcome_bloc.dart` · new `test/.../bloc/welcome_bloc_test.dart`
+- **Tests:** `should mark first launch done and navigate home when start is pressed` · `should navigate home when marking first launch fails`
+- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+
+## 25 — Store host allowlist (R4, security)
+- **Layer:** core (`UrlLauncherService`)
+- **Goal:** `openStore` accepts only `https` links to `play.google.com` (Android) or `apps.apple.com` / `itunes.apple.com` (iOS). Any other host → `LaunchFailure`, so a tampered or mis-edited config cannot send users to an arbitrary site. The host must match exactly (`==`), never `endsWith` / `contains`.
+- **Touch:** `core/launcher/url_launcher_service.dart` · `url_launcher_service_test.dart`
+- **Tests:** `should fail when the store host is not allowed` (Android + iOS) · `should fail when the host only starts with an allowed host` (`play.google.com.evil.com`) · existing valid-store tests stay green.
+- **Check:** prod / dev `config/app` `androidStoreUrl` already uses `play.google.com`.
+- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+
+## 26 — Phone normalize + blank phone → `null` (R5)
+- **Layer:** domain (entity `fromJson`) + core
+- **Decision (user, 2026-12-03):** `AppConfig.fromJson` maps a blank `restaurantPhone` (`""` or spaces only) to `null`. This cleans the value at the boundary, it does not validate it: the config still loads. The maintenance page stays as is (`phone != null`), and later users of the phone get a clean value. Not chosen: a blank check in `maintenance_page.dart` (logic in the UI).
+- **Goal:** `dial` strips spaces, `-`, `(` and `)` before the digit check. A phone with letters still shows the button and fails with the snackbar.
+- **Touch:** `domain/entities/app_config.dart`, `core/launcher/url_launcher_service.dart` · `app_config_test.dart`, `url_launcher_service_test.dart`
+- **Tests:** `should map a blank phone to null` · `should dial when the phone has dashes and brackets`
+- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+
+## 27 — Document deliberate splash choices (R3, R6)
+- **Layer:** presentation (comments only, no behavior change)
+- **Goal:** `splash_bloc.dart`: (R3) a comment on `_isFirstLaunch` saying that a read failure counts as "not first launch" and why, and a fix to the stale comment near the config-error branch. (R6) a class comment on why `SplashBloc` reads `AppConfigBloc` and `PackageInfo` directly: shared app-lifetime config state, and the app version is a platform fact, not a use case.
+- **Touch:** `bloc/splash_bloc.dart`
+- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+
 ## After all tasks
-- `@code-reviewer` (`sonnet`) on `git diff develop...HEAD`.
+- `@code-reviewer` (`sonnet`) on `git diff develop...HEAD`. Done 2026-12-03 (PASS WITH NITS), then the review fix round 23-27, then a re-review of the fix commits only.
 - Manual test on device/emulator:
   1. Splash → (force update blocks) → (maintenance blocks, retry) → (welcome on first launch) → tabs.
   2. Second launch: splash → tabs directly.
