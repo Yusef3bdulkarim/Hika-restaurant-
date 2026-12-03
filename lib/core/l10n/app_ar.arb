@@ -274,17 +274,21 @@
   "@storeOpenFailed": {
     "description": "Snackbar when the store page for an app update cannot be opened."
   },
-  "maintenanceTitle": "التطبيق في صيانة مؤقتة",
+  "maintenanceTitle": "نعمل على تحسين التطبيق",
   "@maintenanceTitle": {
     "description": "Title on the maintenance screen."
   },
-  "maintenanceCall": "اتصل بنا",
+  "maintenanceCall": "الاتصال بالمطعم",
   "@maintenanceCall": {
-    "description": "Link button on the maintenance screen to call the restaurant."
+    "description": "Secondary button on the maintenance screen that opens the dialer with the restaurant phone."
   },
-  "maintenanceReturnTime": "متوقع العودة {time}",
+  "callOpenFailed": "تعذر فتح الاتصال",
+  "@callOpenFailed": {
+    "description": "Snackbar when the dialer cannot be opened."
+  },
+  "maintenanceReturnTime": "موعد العودة حوالي {time}",
   "@maintenanceReturnTime": {
-    "description": "Return time label on the maintenance screen. time is a pre-formatted time string from the backend.",
+    "description": "Return time chip on the maintenance screen. time is the return time formatted with l10n.time().",
     "placeholders": {
       "time": {
         "type": "String",

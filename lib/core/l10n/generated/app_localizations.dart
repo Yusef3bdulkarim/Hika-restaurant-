@@ -419,19 +419,25 @@ abstract class AppLocalizations {
   /// Title on the maintenance screen.
   ///
   /// In ar, this message translates to:
-  /// **'التطبيق في صيانة مؤقتة'**
+  /// **'نعمل على تحسين التطبيق'**
   String get maintenanceTitle;
 
-  /// Link button on the maintenance screen to call the restaurant.
+  /// Secondary button on the maintenance screen that opens the dialer with the restaurant phone.
   ///
   /// In ar, this message translates to:
-  /// **'اتصل بنا'**
+  /// **'الاتصال بالمطعم'**
   String get maintenanceCall;
 
-  /// Return time label on the maintenance screen. time is a pre-formatted time string from the backend.
+  /// Snackbar when the dialer cannot be opened.
   ///
   /// In ar, this message translates to:
-  /// **'متوقع العودة {time}'**
+  /// **'تعذر فتح الاتصال'**
+  String get callOpenFailed;
+
+  /// Return time chip on the maintenance screen. time is the return time formatted with l10n.time().
+  ///
+  /// In ar, this message translates to:
+  /// **'موعد العودة حوالي {time}'**
   String maintenanceReturnTime(String time);
 
   /// Title of the optional update sheet (M8-33-General optional).

@@ -56,7 +56,8 @@ GoRouter createRouter({
       GoRoute(
         path: AppRoutes.maintenance,
         name: AppRoutes.maintenanceName,
-        builder: (context, state) => const MaintenancePage(),
+        builder: (context, state) =>
+            MaintenancePage(launcher: sl<UrlLauncherService>()),
       ),
       // Auth placeholders until E3.
       GoRoute(

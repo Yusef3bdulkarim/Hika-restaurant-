@@ -68,6 +68,13 @@ class ButtonsSection extends StatelessWidget {
             disabledReason: 'لا يوجد اتصال بالإنترنت بعد',
           ),
           gap,
+          HikaButton.secondary(
+            label: 'الاتصال بالمطعم',
+            size: HikaButtonSize.large,
+            icon: HikaIcons.phone,
+            onPressed: _noop,
+          ),
+          gap,
           HikaButton.text(label: 'تغيير العنوان', onPressed: _noop),
           HikaButton.text(label: 'تغيير العنوان', onPressed: null),
           HikaButton.text(

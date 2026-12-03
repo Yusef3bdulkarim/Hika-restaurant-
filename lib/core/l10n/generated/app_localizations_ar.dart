@@ -195,14 +195,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get storeOpenFailed => 'تعذر فتح المتجر';
 
   @override
-  String get maintenanceTitle => 'التطبيق في صيانة مؤقتة';
+  String get maintenanceTitle => 'نعمل على تحسين التطبيق';
 
   @override
-  String get maintenanceCall => 'اتصل بنا';
+  String get maintenanceCall => 'الاتصال بالمطعم';
+
+  @override
+  String get callOpenFailed => 'تعذر فتح الاتصال';
 
   @override
   String maintenanceReturnTime(String time) {
-    return 'متوقع العودة $time';
+    return 'موعد العودة حوالي $time';
   }
 
   @override
