@@ -222,7 +222,7 @@ Findings are in `docs/progress.md`. Design pages: `M2-00-Flow`, `M2-00-States`, 
 - **Goal:** `url_launcher` (latest stable) behind a small `core/` service: open store url by platform, dial phone; returns `ApiResult`, failure when url is null or cannot launch.
 - **Touch:** `pubspec.yaml`, `lib/core/launcher/…`, `core/di/injection.dart`, Android `<queries>` (tel / https) + iOS `LSApplicationQueriesSchemes` · tests
 - **Done when:** analyze clean, tests pass.
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 18 — Force update page per design (F3, F7, F8)
 - **Layer:** presentation
