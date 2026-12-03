@@ -8,6 +8,10 @@ void main() {
     'isUnderMaintenance': false,
     'maintenanceMessage': 'نرجع قريب',
     'maintenanceReturnTime': '2026-12-01T10:00:00Z',
+    'androidStoreUrl':
+        'https://play.google.com/store/apps/details?id=com.hika.app',
+    'iosStoreUrl': 'https://apps.apple.com/app/id123456789',
+    'restaurantPhone': '+201000000000',
   };
 
   group('AppConfig.fromJson', () {
@@ -19,18 +23,66 @@ void main() {
       expect(config.isUnderMaintenance, false);
       expect(config.maintenanceMessage, 'نرجع قريب');
       expect(config.maintenanceReturnTime, '2026-12-01T10:00:00Z');
+      expect(
+        config.androidStoreUrl,
+        'https://play.google.com/store/apps/details?id=com.hika.app',
+      );
+      expect(config.iosStoreUrl, 'https://apps.apple.com/app/id123456789');
+      expect(config.restaurantPhone, '+201000000000');
     });
 
-    test('should default optional fields to null when fromJson omits them',
-        () {
+    test('should default optional fields to null when fromJson omits them', () {
       final json = Map<String, dynamic>.of(completeJson)
         ..remove('maintenanceMessage')
-        ..remove('maintenanceReturnTime');
+        ..remove('maintenanceReturnTime')
+        ..remove('androidStoreUrl')
+        ..remove('iosStoreUrl')
+        ..remove('restaurantPhone');
 
       final config = AppConfig.fromJson(json);
 
       expect(config.maintenanceMessage, isNull);
       expect(config.maintenanceReturnTime, isNull);
+      expect(config.androidStoreUrl, isNull);
+      expect(config.iosStoreUrl, isNull);
+      expect(config.restaurantPhone, isNull);
+    });
+
+    test(
+      'should throw when fromJson has a store or phone field of wrong type',
+      () {
+        for (final field in [
+          'androidStoreUrl',
+          'iosStoreUrl',
+          'restaurantPhone',
+        ]) {
+          final json = Map<String, dynamic>.of(completeJson)..[field] = 201000;
+
+          expect(
+            () => AppConfig.fromJson(json),
+            throwsA(isA<TypeError>()),
+            reason: 'non-string $field should throw',
+          );
+        }
+      },
+    );
+
+    test('should not be equal when only the store or phone fields differ', () {
+      final config = AppConfig.fromJson(completeJson);
+
+      for (final field in [
+        'androidStoreUrl',
+        'iosStoreUrl',
+        'restaurantPhone',
+      ]) {
+        final json = Map<String, dynamic>.of(completeJson)..remove(field);
+
+        expect(
+          AppConfig.fromJson(json),
+          isNot(config),
+          reason: '$field must be in props',
+        );
+      }
     });
 
     test('should throw when fromJson missing required field', () {

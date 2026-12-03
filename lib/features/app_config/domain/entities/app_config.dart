@@ -7,6 +7,9 @@ final class AppConfig extends Equatable {
     required this.isUnderMaintenance,
     this.maintenanceMessage,
     this.maintenanceReturnTime,
+    this.androidStoreUrl,
+    this.iosStoreUrl,
+    this.restaurantPhone,
   });
 
   factory AppConfig.fromJson(Map<String, dynamic> json) {
@@ -16,6 +19,9 @@ final class AppConfig extends Equatable {
       isUnderMaintenance: json['isUnderMaintenance'] as bool,
       maintenanceMessage: json['maintenanceMessage'] as String?,
       maintenanceReturnTime: json['maintenanceReturnTime'] as String?,
+      androidStoreUrl: json['androidStoreUrl'] as String?,
+      iosStoreUrl: json['iosStoreUrl'] as String?,
+      restaurantPhone: json['restaurantPhone'] as String?,
     );
   }
 
@@ -24,6 +30,9 @@ final class AppConfig extends Equatable {
   final bool isUnderMaintenance;
   final String? maintenanceMessage;
   final String? maintenanceReturnTime;
+  final String? androidStoreUrl;
+  final String? iosStoreUrl;
+  final String? restaurantPhone;
 
   @override
   List<Object?> get props => [
@@ -32,5 +41,8 @@ final class AppConfig extends Equatable {
     isUnderMaintenance,
     maintenanceMessage,
     maintenanceReturnTime,
+    androidStoreUrl,
+    iosStoreUrl,
+    restaurantPhone,
   ];
 }
