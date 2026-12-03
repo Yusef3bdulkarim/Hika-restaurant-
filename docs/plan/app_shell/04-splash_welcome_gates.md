@@ -324,7 +324,7 @@ Findings are in `docs/progress.md`. Design pages: `M2-00-Flow`, `M2-00-States`, 
 - **Touch:** `core/launcher/url_launcher_service.dart` · `url_launcher_service_test.dart`
 - **Tests:** `should fail when the store host is not allowed` (Android + iOS) · `should fail when the host only starts with an allowed host` (`play.google.com.evil.com`) · existing valid-store tests stay green.
 - **Check:** prod / dev `config/app` `androidStoreUrl` already uses `play.google.com`.
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 26 — Phone normalize + blank phone → `null` (R5)
 - **Layer:** domain (entity `fromJson`) + core
