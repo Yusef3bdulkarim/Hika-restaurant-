@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-03 (E2 04-12 done)_
+_Last updated: 2026-12-03 (E2 04-14 done)_
 
 ## Now
 - **Epic:** E2 — `app_shell`
@@ -18,7 +18,9 @@ _Last updated: 2026-12-03 (E2 04-12 done)_
 - ✓ 04-10 Splash problem states + retry (F1 logic fixed; UI in 04-12)
 - ✓ 04-11 Slow loading flag (F6 logic; UI in 04-12)
 - ✓ 04-12 Splash UI per design (F3, F6 UI) — `HikaLogoBadge` gallery section deferred to 15 / 20 (first reuse)
-- **Next task:** 04-13 System bar style outside the shell (F4) → then 14 … 21 → retest → `@code-reviewer` → PR to `develop`
+- ✓ 04-13 System bar style outside the shell (F4) — device check pending
+- ✓ 04-14 Native launch screen (F5) — device check pending
+- **Next task:** 04-15 Welcome per design (F3, F8) → then 16 … 21 → retest → `@code-reviewer` → PR to `develop`
 - Testing setup: phone over USB, `.vscode/launch.json` has Hika Dev / Prod (local only, gitignored). Change dev `config/app` with Firestore REST + `gcloud auth print-access-token` (send Arabic from a UTF-8 file)
 
 ## Notes for the next chat (E1 conventions so far)
@@ -187,6 +189,8 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-03 · app_shell 04-10 Splash problem states + retry (F1, F6 logic) — `SplashProblem(offline | error)` on first-launch config failure, home when cached; `RetrySplash` (droppable) emits loading and reruns `_runFlow`; result read from the awaited stream (599 total)
 - 2026-12-03 · app_shell 04-11 Slow loading flag (F6 logic) — `SplashLoading(isSlow)` after `SplashBloc.slowAfter` (3 s); `Timer` in `_runFlow` cancelled in `finally`, guarded by `emit.isDone`; tests with `fake_async` (added as dev_dependency, not exported by `flutter_test`) (601 total)
 - 2026-12-03 · app_shell 04-12 Splash UI — brand (white logo 148 on `primary`), slow line (spinner + `splashSlow`, live region), offline / error views (`HikaLogoBadge` + illustration + retry → `RetrySplash`); `BlocBuilder` skips `SplashNavigate`; `HikaLogoBadge` in `core/widgets/hika_logo.dart` (user decision, ratio 0.7 = assumption); 3 ARB keys (615 total)
+- 2026-12-03 · app_shell 04-13 System bar style (F4) — `HikaSystemBars.onLight` / `.onPrimary` (status fields only, transparent, contrast off, like `AppBar`), `AnnotatedRegion` on splash (per state), welcome, force update, maintenance; `test/helpers/system_bars.dart` (620 total)
+- 2026-12-03 · app_shell 04-14 Native launch screen (F5) — `flutter_native_splash` 2.4.8 (dev), `primary` + white logo 148 dp (PNGs rendered from `logo_full.svg` in a throwaway test), Android 12 image 1152 px canvas, `LaunchTheme` status bar set by hand (tool resets it, note in `flutter_native_splash.yaml`), `Info.plist` reverted; apk dev build ✓ (620 total)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — branch `feat/shell-splash-welcome`، التاسك الجاية: 04-13 System bar style outside the shell (F4).
+> كمّل من docs/progress.md — branch `feat/shell-splash-welcome`، التاسك الجاية: 04-15 Welcome per design (F3, F8).

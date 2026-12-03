@@ -192,7 +192,7 @@ Findings are in `docs/progress.md`. Design pages: `M2-00-Flow`, `M2-00-States`, 
 - **Goal:** status bar matches each page: light icons on the red splash, dark icons on `background` pages (welcome, force update, maintenance, splash problem states). Transparent bar.
 - **Touch:** `AnnotatedRegion<SystemUiOverlayStyle>` on those pages (shared const styles in `core/theme/` if used in 2+ places) · page tests check the region value
 - **Done when:** user sees no gray bar on device; analyze + tests pass.
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 14 — Native launch screen (F5)
 - **Layer:** wiring (native)
@@ -200,7 +200,7 @@ Findings are in `docs/progress.md`. Design pages: `M2-00-Flow`, `M2-00-States`, 
 - **Touch:** `pubspec.yaml` (dev_dependency `flutter_native_splash` latest stable) · `flutter_native_splash.yaml` · generated files under `android/app/src/main/res/` and `ios/Runner/` · logo PNG in `assets/`
 - **Do NOT touch:** Dart code.
 - **Done when:** user sees red → red on device (dev flavor); `flutter test` still passes.
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 15 — Welcome per design (F3, F8)
 - **Layer:** presentation
