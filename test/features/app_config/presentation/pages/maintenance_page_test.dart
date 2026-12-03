@@ -31,7 +31,7 @@ class _MockAppConfigBloc extends Mock implements AppConfigBloc {
 
 AppConfig _makeConfig({
   String? maintenanceMessage,
-  String? maintenanceReturnTime,
+  DateTime? maintenanceReturnTime,
 }) {
   return AppConfig(
     minSupportedVersion: '1.0.0',
@@ -98,11 +98,13 @@ void main() {
 
     testWidgets('should show return time when available', (tester) async {
       final bloc = _MockAppConfigBloc(
-        AppConfigLoaded(_makeConfig(maintenanceReturnTime: '9:30 م')),
+        AppConfigLoaded(
+          _makeConfig(maintenanceReturnTime: DateTime(2026, 12, 1, 21, 30)),
+        ),
       );
       await _pump(tester, bloc);
 
-      expect(find.textContaining('9:30 م'), findsOneWidget);
+      expect(find.textContaining('9:30\u00A0م'), findsOneWidget);
     });
 
     testWidgets('should hide return time when null', (tester) async {

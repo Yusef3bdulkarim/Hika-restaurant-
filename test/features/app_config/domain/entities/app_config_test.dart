@@ -2,12 +2,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/features/app_config/domain/entities/app_config.dart';
 
 void main() {
-  const completeJson = <String, dynamic>{
+  final completeJson = <String, dynamic>{
     'minSupportedVersion': '1.0.0',
     'latestVersion': '1.2.0',
     'isUnderMaintenance': false,
     'maintenanceMessage': 'نرجع قريب',
-    'maintenanceReturnTime': '2026-12-01T10:00:00Z',
+    'maintenanceReturnTime': DateTime(2026, 12, 1, 10),
     'androidStoreUrl':
         'https://play.google.com/store/apps/details?id=com.hika.app',
     'iosStoreUrl': 'https://apps.apple.com/app/id123456789',
@@ -22,7 +22,7 @@ void main() {
       expect(config.latestVersion, '1.2.0');
       expect(config.isUnderMaintenance, false);
       expect(config.maintenanceMessage, 'نرجع قريب');
-      expect(config.maintenanceReturnTime, '2026-12-01T10:00:00Z');
+      expect(config.maintenanceReturnTime, DateTime(2026, 12, 1, 10));
       expect(
         config.androidStoreUrl,
         'https://play.google.com/store/apps/details?id=com.hika.app',
@@ -66,6 +66,23 @@ void main() {
         }
       },
     );
+
+    test(
+      'should throw when fromJson has a return time that is not a DateTime',
+      () {
+        final json = Map<String, dynamic>.of(completeJson)
+          ..['maintenanceReturnTime'] = '2026-12-01T10:00:00Z';
+
+        expect(() => AppConfig.fromJson(json), throwsA(isA<TypeError>()));
+      },
+    );
+
+    test('should not be equal when only the return time differs', () {
+      final json = Map<String, dynamic>.of(completeJson)
+        ..['maintenanceReturnTime'] = DateTime(2026, 12, 1, 11);
+
+      expect(AppConfig.fromJson(json), isNot(AppConfig.fromJson(completeJson)));
+    });
 
     test('should not be equal when only the store or phone fields differ', () {
       final config = AppConfig.fromJson(completeJson);

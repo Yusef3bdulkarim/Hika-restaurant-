@@ -7,6 +7,7 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/hika_spacing.dart';
 import '../../../../core/theme/hika_system_bars.dart';
 import '../../../../core/theme/theme_context.dart';
+import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/hika_button.dart';
 import '../../../../core/widgets/hika_illustration.dart';
 import '../../../../core/widgets/hika_link_button.dart';
@@ -59,7 +60,7 @@ class MaintenancePage extends StatelessWidget {
                         const SizedBox(height: HikaSpacing.sm),
                         Text(
                           l10n.maintenanceReturnTime(
-                            config!.maintenanceReturnTime!,
+                            l10n.time(config!.maintenanceReturnTime!),
                           ),
                           style: context.textStyles.bodySmall.copyWith(
                             color: context.colors.textSecondary,

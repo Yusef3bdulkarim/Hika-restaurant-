@@ -18,7 +18,7 @@ final class AppConfig extends Equatable {
       latestVersion: json['latestVersion'] as String,
       isUnderMaintenance: json['isUnderMaintenance'] as bool,
       maintenanceMessage: json['maintenanceMessage'] as String?,
-      maintenanceReturnTime: json['maintenanceReturnTime'] as String?,
+      maintenanceReturnTime: json['maintenanceReturnTime'] as DateTime?,
       androidStoreUrl: json['androidStoreUrl'] as String?,
       iosStoreUrl: json['iosStoreUrl'] as String?,
       restaurantPhone: json['restaurantPhone'] as String?,
@@ -29,7 +29,7 @@ final class AppConfig extends Equatable {
   final String latestVersion;
   final bool isUnderMaintenance;
   final String? maintenanceMessage;
-  final String? maintenanceReturnTime;
+  final DateTime? maintenanceReturnTime;
   final String? androidStoreUrl;
   final String? iosStoreUrl;
   final String? restaurantPhone;
