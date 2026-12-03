@@ -244,7 +244,7 @@ Findings are in `docs/progress.md`. Design pages: `M2-00-Flow`, `M2-00-States`, 
 - **Extra touch (from the decisions):** `core/widgets/hika_bottom_sheet.dart`, `core/widgets/hika_illustration.dart`, gallery sections, `force_update_page.dart`, `app_router.dart` (`SplashPage(launcher:)`) + their tests
 - **Split:** 19a core (sheet without title + `sheet` size + gallery) · 19b store helper + splash sheet + router + ARB
 - **Done when:** analyze + tests pass.
-- **Model:** Sonnet · **Owner:** Claude · **Status:** done (device check pending)
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 20 — Maintenance page per design (F3, F7, F8)
 - **Layer:** presentation
@@ -254,9 +254,12 @@ Findings are in `docs/progress.md`. Design pages: `M2-00-Flow`, `M2-00-States`, 
 - **Design copy (`M8-33-General` maintenance):** title «نعمل على تحسين التطبيق» · admin message (15, `textSecondary`) · chip «موعد العودة حوالي {time}» (min 32, pill, `info` bg / fg, 14 / 500, clock icon) · bottom, full width: primary «إعادة المحاولة» + secondary «الاتصال بالمطعم» with phone icon
 - **Decisions (user, 2026-12-03):**
   1. `maintenanceReturnTime` → Firestore `Timestamp`, `DateTime?` in the entity, shown with `l10n.time()` (not chosen: keep `String` = admin free text, format not guaranteed)
+  2. (2026-12-03) `HikaButton.secondary` gets an optional `icon` (core; `_ButtonBody` already draws it) + test + gallery row (not chosen: local button in the page = duplicated style; no icon = off design)
+  3. (2026-12-03) dial failure → error snackbar `callOpenFailed` «تعذر فتح الاتصال», same as `ForceUpdatePage` (not chosen: error line under the buttons; the page has its own `Scaffold`, so the snackbar shows)
+- **Extra touch (from the decisions):** `core/widgets/hika_button.dart`, gallery buttons section, `app_router.dart` (`MaintenancePage(launcher:)`) + `hika_button_test.dart`
 - **Split:** 20a data + domain (Timestamp → `DateTime?`, data source converts `Timestamp.toDate()` so domain stays free of `cloud_firestore`; wrong type fails loudly — check how the repository maps it) · 20b page per design + dialer + ARB
 - **Done when:** call opens dialer on device, analyze + tests pass.
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo (decision 1 approved)
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 21 — Prod Firestore + config (F2)
 - **Layer:** ops
