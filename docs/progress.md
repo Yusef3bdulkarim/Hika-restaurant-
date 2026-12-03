@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-03 (E2 04-27 done, waiting for commit)_
+_Last updated: 2026-12-03 (E2 04-28 done, waiting for commit)_
 
 ## Now
 - **Epic:** E2 — `app_shell`
@@ -50,7 +50,10 @@ _Last updated: 2026-12-03 (E2 04-27 done, waiting for commit)_
 - ✓ 04-26 review PASS · Handoff `docs/learning/app_shell-04-26-phone-normalize.md` · waiting for user commit
 - ✓ 04-26 committed (`7a288f0`, `a6b96d4`)
 - ✓ 04-27: 3 comments in `splash_bloc.dart` (R6 class doc · R3 `_isFirstLaunch` doc · stale error-branch comment fixed) · analyze clean · 679 tests pass · review PASS · Handoff `docs/learning/app_shell-04-27-document-splash-choices.md` · waiting for user commit
-- **Next task:** re-review of the fix commits only (`@code-reviewer` sonnet, 04-23 … 04-27) → manual test → PR to `develop`. Open: `ForceUpdatePage` button 48 vs design 52 (not visible on device, user did not flag)
+- ✓ 04-27 committed (`3035700`, `c8bce2b`)
+- ✓ 2026-12-03 re-review (`@code-reviewer` sonnet, `db89510..HEAD`): **PASS WITH NITS** · R1 R2 R4 R5 closed · 679 tests pass. Nits: N1 version regex allows huge digit runs → `int.parse` throws in `compareVersions` (splash stuck; admin-only input) · N2 non-blank phone with tab / nbsp fails dial · N3 welcome failure test has no `verify(markFirstLaunchDone)` · (N4 format nit was wrong: that file is formatted)
+- ✓ 04-28: N1 version part ≤ 9 digits (`\d{1,9}`) + N3 `verify` in welcome failure test · N2 skipped (user) · analyze clean · 681 tests pass · mutation checked · review PASS · Handoff `docs/learning/app_shell-04-28-re-review-nits.md` · waiting for user commit
+- **Next task:** manual test (plan «After all tasks») → PR to `develop`. Optional: `style` commit for 16 files `dart format` would change (older code). Open: `ForceUpdatePage` button 48 vs design 52
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
   - R2 Major: `WelcomeBloc` ignores the `MarkFirstLaunchDone` result + no `welcome_bloc_test.dart`. Decide the failure behavior + add bloc tests

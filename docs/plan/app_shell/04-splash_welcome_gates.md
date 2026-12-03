@@ -340,6 +340,14 @@ Findings are in `docs/progress.md`. Design pages: `M2-00-Flow`, `M2-00-States`, 
 - **Touch:** `bloc/splash_bloc.dart`
 - **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
+## 28 — Re-review nits N1 + N3
+- **Layer:** domain (entity `fromJson`) + presentation tests
+- **Decision (user, 2026-12-03):** fix N1 and N3 from the re-review, skip N2 (tab / nbsp in phone)
+- **Goal:** (N1) each version part has at most 9 digits, so `int.parse` in `compareVersions` can never overflow and leave the splash stuck. A longer part fails the config loudly like any malformed version. (N3) the welcome failure test also verifies `markFirstLaunchDone` was called
+- **Touch:** `domain/entities/app_config.dart` · `app_config_test.dart`, `welcome_bloc_test.dart`
+- **Tests:** `should throw FormatException when a $field part has more than 9 digits` · 9 digits added to the accept list · `verify` in the failure test
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
+
 ## After all tasks
 - `@code-reviewer` (`sonnet`) on `git diff develop...HEAD`. Done 2026-12-03 (PASS WITH NITS), then the review fix round 23-27, then a re-review of the fix commits only.
 - Manual test on device/emulator:
