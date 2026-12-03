@@ -265,7 +265,7 @@ Findings are in `docs/progress.md`. Design pages: `M2-00-Flow`, `M2-00-States`, 
 - **Layer:** ops
 - **Goal:** create Firestore in the prod project (`europe-west1`), deploy rules, seed `config/app` with the new fields.
 - **Owner:** User approves every prod step; Claude gives the commands. No code change.
-- **Status:** done (2026-12-03) — device check on Hika Prod pending
+- **Status:** done (2026-12-03) — device check ✓ (Hika Prod → splash → welcome)
 
 ## 22 — Center the splash logo to match the native launch screen (F10)
 - **Layer:** presentation
@@ -275,7 +275,7 @@ Findings are in `docs/progress.md`. Design pages: `M2-00-Flow`, `M2-00-States`, 
 - **Touch:** `pages/splash_page.dart` · `splash_page_test.dart`
 - **Tests:** `should center the logo on the screen when brand look is shown` (fails while the lift is there).
 - **Done when:** no jump on device (dev flavor, cold start from the icon), analyze + tests pass.
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** code done (2026-12-03) — device check pending
 
 ## Fix round — after all tasks
 - Re-run manual cases 1-8 + new: slow splash, first launch offline → retry, welcome placeholders, store + call buttons, native launch, status bar.
