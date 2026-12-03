@@ -53,4 +53,36 @@ void main() {
       expect(picture.excludeFromSemantics, isTrue);
     });
   });
+
+  group('HikaLogoBadge', () {
+    Future<void> pumpBadge(WidgetTester tester) => tester.pumpWidget(
+      MaterialApp(
+        theme: HikaTheme.light(),
+        home: const Center(child: HikaLogoBadge()),
+      ),
+    );
+
+    testWidgets('should draw a primary circle of 56 when no size is given', (
+      tester,
+    ) async {
+      await pumpBadge(tester);
+
+      final box = tester.widget<Container>(find.byType(Container));
+      final decoration = box.decoration! as BoxDecoration;
+      expect(tester.getSize(find.byType(HikaLogoBadge)), const Size(56, 56));
+      expect(decoration.shape, BoxShape.circle);
+      expect(decoration.color, HikaColors.light.primary);
+    });
+
+    testWidgets('should draw the full logo in onPrimary inside the circle', (
+      tester,
+    ) async {
+      await pumpBadge(tester);
+
+      final logo = tester.widget<HikaLogo>(find.byType(HikaLogo));
+      expect(logo.variant, HikaLogoVariant.full);
+      expect(logo.color, HikaColors.light.onPrimary);
+      expect(logo.width, 56 * HikaLogoBadge.logoRatio);
+    });
+  });
 }

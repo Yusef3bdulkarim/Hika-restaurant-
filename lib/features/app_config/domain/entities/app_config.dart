@@ -7,23 +7,49 @@ final class AppConfig extends Equatable {
     required this.isUnderMaintenance,
     this.maintenanceMessage,
     this.maintenanceReturnTime,
+    this.androidStoreUrl,
+    this.iosStoreUrl,
+    this.restaurantPhone,
   });
 
   factory AppConfig.fromJson(Map<String, dynamic> json) {
     return AppConfig(
-      minSupportedVersion: json['minSupportedVersion'] as String,
-      latestVersion: json['latestVersion'] as String,
+      minSupportedVersion: _version(json, 'minSupportedVersion'),
+      latestVersion: _version(json, 'latestVersion'),
       isUnderMaintenance: json['isUnderMaintenance'] as bool,
       maintenanceMessage: json['maintenanceMessage'] as String?,
-      maintenanceReturnTime: json['maintenanceReturnTime'] as String?,
+      maintenanceReturnTime: json['maintenanceReturnTime'] as DateTime?,
+      androidStoreUrl: json['androidStoreUrl'] as String?,
+      iosStoreUrl: json['iosStoreUrl'] as String?,
+      restaurantPhone: _phone(json['restaurantPhone'] as String?),
     );
   }
+
+  /// A blank phone means "no phone", so callers only check for `null`.
+  static String? _phone(String? value) =>
+      value == null || value.trim().isEmpty ? null : value;
+
+  /// Numeric parts only (`1`, `1.2`, `1.2.3`), so `compareVersions` can
+  /// trust its input. Up to 9 digits per part, so `int.parse` never
+  /// overflows. Anything else fails the whole config loudly.
+  static String _version(Map<String, dynamic> json, String key) {
+    final value = json[key] as String;
+    if (!_versionPattern.hasMatch(value)) {
+      throw FormatException('Invalid $key', value);
+    }
+    return value;
+  }
+
+  static final _versionPattern = RegExp(r'^\d{1,9}(\.\d{1,9})*$');
 
   final String minSupportedVersion;
   final String latestVersion;
   final bool isUnderMaintenance;
   final String? maintenanceMessage;
-  final String? maintenanceReturnTime;
+  final DateTime? maintenanceReturnTime;
+  final String? androidStoreUrl;
+  final String? iosStoreUrl;
+  final String? restaurantPhone;
 
   @override
   List<Object?> get props => [
@@ -32,5 +58,8 @@ final class AppConfig extends Equatable {
     isUnderMaintenance,
     maintenanceMessage,
     maintenanceReturnTime,
+    androidStoreUrl,
+    iosStoreUrl,
+    restaurantPhone,
   ];
 }

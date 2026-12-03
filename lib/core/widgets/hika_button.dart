@@ -32,6 +32,8 @@ enum HikaButtonSize {
 /// A null `onPressed` disables it. A [disabledReason] is then shown under it
 /// and read by screen readers as the button's hint.
 ///
+/// [HikaButton.secondary] and [HikaButton.danger] can lead with an [icon].
+///
 /// [isLoading] swaps the label for a spinner at the same width and ignores taps.
 /// [HikaButton.primary] can show a [price] (already formatted with `l10n.money`)
 /// after the label. A price change fades over [HikaMotion.base].
@@ -51,11 +53,11 @@ class HikaButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.size = HikaButtonSize.medium,
+    this.icon,
     this.isLoading = false,
     this.disabledReason,
     super.key,
   }) : variant = HikaButtonVariant.secondary,
-       icon = null,
        price = null;
 
   const HikaButton.text({

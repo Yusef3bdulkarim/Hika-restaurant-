@@ -29,7 +29,10 @@ class _MockConnectivityBloc extends Mock implements ConnectivityBloc {
 
 void main() {
   Future<GoRouter> pumpRouter(WidgetTester tester, Flavor flavor) async {
-    final router = createRouter(flavor: flavor);
+    final router = createRouter(
+      flavor: flavor,
+      overrideInitialLocation: AppRoutes.home,
+    );
     addTearDown(router.dispose);
     await tester.pumpWidget(
       BlocProvider<ConnectivityBloc>(
@@ -134,6 +137,30 @@ void main() {
 
       expect(router.routeInformationProvider.value.uri.path, AppRoutes.home);
       expect(find.bySemanticsLabel('رجوع'), findsNothing);
+    });
+
+    testWidgets('should show coming soon page when register is pushed', (
+      tester,
+    ) async {
+      final router = await pumpRouter(tester, Flavor.prod);
+
+      unawaited(router.push(AppRoutes.register));
+      await tester.pumpAndSettle();
+
+      expect(find.text('إنشاء حساب'), findsOneWidget);
+      expect(find.text('قريبا'), findsOneWidget);
+    });
+
+    testWidgets('should show coming soon page when login is pushed', (
+      tester,
+    ) async {
+      final router = await pumpRouter(tester, Flavor.prod);
+
+      unawaited(router.push(AppRoutes.login));
+      await tester.pumpAndSettle();
+
+      expect(find.text('تسجيل الدخول'), findsOneWidget);
+      expect(find.text('قريبا'), findsOneWidget);
     });
   });
 }

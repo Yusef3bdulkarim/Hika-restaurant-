@@ -343,6 +343,144 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'العودة للرئيسية'**
   String get notFoundGoHome;
+
+  /// Welcome headline, line 1 of 3 (M2-02-Welcome-C, direction ج text 1).
+  ///
+  /// In ar, this message translates to:
+  /// **'ساخن'**
+  String get welcomeHeadlineLine1;
+
+  /// Welcome headline, line 2 of 3.
+  ///
+  /// In ar, this message translates to:
+  /// **'سريع'**
+  String get welcomeHeadlineLine2;
+
+  /// Welcome headline, line 3 of 3 (drawn in the text color, not primary).
+  ///
+  /// In ar, this message translates to:
+  /// **'هيكا'**
+  String get welcomeHeadlineLine3;
+
+  /// Welcome screen line under the headline.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيتزا وفطير حتى باب البيت ونقاط مع كل طلب'**
+  String get welcomeLine;
+
+  /// Welcome primary button: opens sign up (placeholder until E3).
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء حساب'**
+  String get welcomeCreateAccount;
+
+  /// Welcome secondary button: opens log in (placeholder until E3).
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الدخول'**
+  String get welcomeLogin;
+
+  /// Welcome text button: continue as a guest to home.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتابعة دون حساب'**
+  String get welcomeGuest;
+
+  /// Body of a placeholder page whose feature is not built yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'قريبا'**
+  String get comingSoon;
+
+  /// Title on the force update screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'إصدار جديد من هيكا'**
+  String get forceUpdateTitle;
+
+  /// Body message on the force update screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الإصدار لم يعد مدعوما ويستغرق التحديث دقيقة واحدة'**
+  String get forceUpdateMessage;
+
+  /// Button on the force update screen that opens the store listing.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث التطبيق'**
+  String get forceUpdateButton;
+
+  /// Snackbar when the store page for an app update cannot be opened.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر فتح المتجر'**
+  String get storeOpenFailed;
+
+  /// Title on the maintenance screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'نعمل على تحسين التطبيق'**
+  String get maintenanceTitle;
+
+  /// Secondary button on the maintenance screen that opens the dialer with the restaurant phone.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاتصال بالمطعم'**
+  String get maintenanceCall;
+
+  /// Snackbar when the dialer cannot be opened.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر فتح الاتصال'**
+  String get callOpenFailed;
+
+  /// Return time chip on the maintenance screen. time is the return time formatted with l10n.time().
+  ///
+  /// In ar, this message translates to:
+  /// **'موعد العودة حوالي {time}'**
+  String maintenanceReturnTime(String time);
+
+  /// Title of the optional update sheet (M8-33-General optional).
+  ///
+  /// In ar, this message translates to:
+  /// **'يتوفر إصدار جديد'**
+  String get optionalUpdateTitle;
+
+  /// Fixed line under the optional update sheet title.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوجد إصدار أحدث من التطبيق يمكنك تحميله الآن'**
+  String get optionalUpdateMessage;
+
+  /// Optional update sheet button that opens the store and keeps the sheet open.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث'**
+  String get optionalUpdateButton;
+
+  /// Optional update sheet text button that closes it and continues.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليس الآن'**
+  String get optionalUpdateLater;
+
+  /// Line under the splash spinner when loading takes longer than usual.
+  ///
+  /// In ar, this message translates to:
+  /// **'جار تجهيز القائمة'**
+  String get splashSlow;
+
+  /// Message on the splash when the first launch has no internet (no saved data yet).
+  ///
+  /// In ar, this message translates to:
+  /// **'يحتاج التطبيق إلى اتصال بالإنترنت أول مرة لتحميل القائمة'**
+  String get splashOfflineMessage;
+
+  /// Title on the splash when the first launch fails for a reason other than no internet.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدثت مشكلة أثناء التشغيل'**
+  String get splashErrorTitle;
 }
 
 class _AppLocalizationsDelegate

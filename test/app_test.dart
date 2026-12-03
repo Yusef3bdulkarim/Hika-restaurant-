@@ -4,8 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/app.dart';
 import 'package:hika_app/core/config/flavor.dart';
 import 'package:hika_app/core/di/injection.dart';
+import 'package:hika_app/core/launcher/url_launcher_service.dart';
 import 'package:hika_app/core/router/shell_page.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/app_config_bloc.dart';
+import 'package:hika_app/features/app_config/presentation/bloc/splash_bloc.dart';
+import 'package:hika_app/features/app_config/presentation/pages/splash_page.dart';
 import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bloc.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -31,6 +34,20 @@ class _MockConnectivityBloc extends Mock implements ConnectivityBloc {
   Future<void> close() async {}
 }
 
+class _MockUrlLauncherService extends Mock implements UrlLauncherService {}
+
+class _MockSplashBloc extends Mock implements SplashBloc {
+  @override
+  SplashState get state => const SplashNavigate(SplashRoute.home);
+
+  @override
+  Stream<SplashState> get stream =>
+      Stream.value(const SplashNavigate(SplashRoute.home));
+
+  @override
+  Future<void> close() async {}
+}
+
 void main() {
   group('App', () {
     late _MockConnectivityBloc mockConnectivityBloc;
@@ -39,7 +56,11 @@ void main() {
       mockConnectivityBloc = _MockConnectivityBloc();
       sl
         ..registerLazySingleton<AppConfigBloc>(_MockAppConfigBloc.new)
-        ..registerLazySingleton<ConnectivityBloc>(() => mockConnectivityBloc);
+        ..registerLazySingleton<ConnectivityBloc>(() => mockConnectivityBloc)
+        ..registerFactory<SplashBloc>(_MockSplashBloc.new)
+        ..registerLazySingleton<UrlLauncherService>(
+          _MockUrlLauncherService.new,
+        );
     });
 
     tearDown(() => sl.reset());
@@ -105,6 +126,19 @@ void main() {
         final context = tester.element(find.byType(Scaffold).first);
         final scaler = MediaQuery.textScalerOf(context);
         expect(scaler, const TextScaler.linear(1.3));
+      },
+    );
+
+    testWidgets(
+      'should navigate from splash to home when no gates and not first launch',
+      (tester) async {
+        // MockSplashBloc emits SplashNavigate(home) immediately via stream.
+        // SplashPage listener fires, navigates to ShellPage at home route.
+        await tester.pumpWidget(const App(flavor: Flavor.prod));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(ShellPage), findsOneWidget);
+        expect(find.byType(SplashPage), findsNothing);
       },
     );
   });

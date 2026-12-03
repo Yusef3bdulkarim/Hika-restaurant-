@@ -432,6 +432,24 @@ void main() {
       expect((icon.icon, icon.color), (HikaIcons.trash, colors.errorFg));
     });
 
+    testWidgets('should show leading icon when secondary has an icon', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(
+        tester,
+        HikaButton.secondary(
+          label: label,
+          icon: HikaIcons.phone,
+          onPressed: noop,
+        ),
+      );
+
+      // Assert
+      final icon = tester.widget<HikaIcon>(find.byType(HikaIcon));
+      expect((icon.icon, icon.color), (HikaIcons.phone, colors.textPrimary));
+    });
+
     testWidgets('should call onPressed when tapped', (tester) async {
       // Arrange
       var taps = 0;

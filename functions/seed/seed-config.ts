@@ -13,6 +13,9 @@ const configData = {
   isUnderMaintenance: false,
   maintenanceMessage: null,
   maintenanceReturnTime: null,
+  androidStoreUrl: null,
+  iosStoreUrl: null,
+  restaurantPhone: null,
 };
 
 await db.doc('config/app').set(configData);

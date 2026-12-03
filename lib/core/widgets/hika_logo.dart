@@ -47,3 +47,33 @@ class HikaLogo extends StatelessWidget {
     );
   }
 }
+
+/// The app icon look: the white [HikaLogoVariant.full] logo on a `primary`
+/// circle (design `M2-01-Splash` problem states, `M2-02-Welcome`). Decorative
+/// unless [semanticLabel] is given.
+class HikaLogoBadge extends StatelessWidget {
+  const HikaLogoBadge({this.size = 56, this.semanticLabel, super.key});
+
+  /// Diameter of the circle.
+  final double size;
+  final String? semanticLabel;
+
+  /// Logo width ÷ circle size: the logo stays inside the app icon's safe zone.
+  static const logoRatio = 0.7;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(color: colors.primary, shape: BoxShape.circle),
+      child: HikaLogo(
+        width: size * logoRatio,
+        color: colors.onPrimary,
+        semanticLabel: semanticLabel,
+      ),
+    );
+  }
+}

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>1 · Splash</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700&amp;family=Readex+Pro:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 375px; height: 812px; position: relative; overflow: hidden; background: {{ bg }}; font-family: 'Readex Pro', system-ui, sans-serif; color: #2B2523; direction: rtl">
+
+<sc-if value="{{ isBrand }}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom: 40px">
+<img src="/_blob/b5a35bea03616ecb5303f4f9f4337e80" alt="هيكا" style="width: 148px; height: 148px">
+<sc-if value="{{ isSlow }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position: absolute; top: 520px; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; color: #FFFFFF">
+<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="#FFFFFF" stroke-opacity="0.3" stroke-width="2.5"></circle><path d="M21 12a9 9 0 0 0-9-9" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path></svg>
+<span style="font-size: 15px; font-weight: 500; line-height: 24px">جارٍ تجهيز القائمة...</span>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ isProblem }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; box-sizing: border-box; padding: 63px 24px 56px 24px; display: flex; flex-direction: column; align-items: center">
+<img src="/_blob/95823b2d7a7272f621b39fd4579efd05" alt="هيكا" style="width: 56px; height: 56px; border-radius: 999px">
+<div role="alert" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center">
+<sc-if value="{{ isOffline }}" hint-placeholder-val="{{ false }}">
+<svg width="160" height="160" viewBox="0 0 160 160" aria-hidden="true"><ellipse cx="80" cy="136" rx="56" ry="8" fill="#F3EDE5"></ellipse><path d="M50 108a20 20 0 0 1 3-40 28 28 0 0 1 54-7 22 22 0 0 1 6 47Z" fill="#F7E9EA" stroke="#5C1118" stroke-width="2.5" stroke-linejoin="round"></path><path d="M64 90a22 22 0 0 1 32 0M71 98a11 11 0 0 1 18 0" fill="none" stroke="#5C1118" stroke-width="2.5" stroke-linecap="round"></path><circle cx="80" cy="104" r="2.5" fill="#5C1118"></circle><path d="M46 46l68 76" stroke="#8E1B25" stroke-width="4" stroke-linecap="round"></path></svg>
+<h1 style="margin: 0; font-family: 'Baloo Bhaijaan 2', system-ui, sans-serif; font-size: 24px; font-weight: 700; line-height: 32px">لا يوجد اتصال بالإنترنت</h1>
+<p style="margin: 0; font-size: 15px; line-height: 24px; color: #6B5F58; text-wrap: balance">يحتاج التطبيق إلى اتصال بالإنترنت أول مرة لتحميل القائمة</p>
+</sc-if>
+<sc-if value="{{ isError }}" hint-placeholder-val="{{ false }}">
+<svg width="160" height="160" viewBox="0 0 160 160" aria-hidden="true"><ellipse cx="80" cy="136" rx="56" ry="8" fill="#F3EDE5"></ellipse><path d="M40 130V86a40 40 0 0 1 80 0v44Z" fill="#F7E9EA" stroke="#5C1118" stroke-width="2.5" stroke-linejoin="round"></path><path d="M62 130v-22a18 18 0 0 1 36 0v22" fill="#FFFFFF" stroke="#5C1118" stroke-width="2.5"></path><path d="M30 130h100" stroke="#5C1118" stroke-width="2.5" stroke-linecap="round"></path><path d="M74 72h12" stroke="#8E1B25" stroke-width="3" stroke-linecap="round"></path><circle cx="68" cy="34" r="6" fill="none" stroke="#CFC4B8" stroke-width="2.5"></circle><circle cx="84" cy="24" r="8" fill="none" stroke="#CFC4B8" stroke-width="2.5"></circle><circle cx="96" cy="38" r="5" fill="none" stroke="#CFC4B8" stroke-width="2.5"></circle></svg>
+<h1 style="margin: 0; font-family: 'Baloo Bhaijaan 2', system-ui, sans-serif; font-size: 24px; font-weight: 700; line-height: 32px">حدثت مشكلة أثناء التشغيل</h1>
+<p style="margin: 0; font-size: 15px; line-height: 24px; color: #6B5F58; text-wrap: balance">المشكلة من جهتنا، وغالباً تُحل بإعادة المحاولة بعد دقيقة</p>
+</sc-if>
+</div>
+<button style="align-self: stretch; height: 52px; border: 0; border-radius: 999px; background: #8E1B25; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">إعادة المحاولة</button>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["normal","slow","offline","error"],"default":"normal"},"$preview":{"width":375,"height":812}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const v = this.props.variant ?? 'normal';
+    const problem = v === 'offline' || v === 'error';
+    return {
+      bg: problem ? '#FAF6F0' : '#8E1B25',
+      isBrand: !problem,
+      isSlow: v === 'slow',
+      isProblem: problem,
+      isOffline: v === 'offline',
+      isError: v === 'error'
+    };
+  }
+}
+</script>
+</body>
+</html>

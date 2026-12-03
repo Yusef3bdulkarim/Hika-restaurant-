@@ -62,14 +62,42 @@ void main() {
       verify(() => mockDocRef.get()).called(1);
     });
 
+    test(
+      'should convert return time to DateTime when it is a Timestamp',
+      () async {
+        final returnTime = DateTime(2026, 12, 1, 21, 30);
+        when(() => mockDocRef.get()).thenAnswer((_) async => mockSnapshot);
+        when(() => mockSnapshot.exists).thenReturn(true);
+        when(() => mockSnapshot.data()).thenReturn({
+          ...configData,
+          'maintenanceReturnTime': Timestamp.fromDate(returnTime),
+        });
+
+        final result = await dataSource.getAppConfig();
+
+        expect(result, {...configData, 'maintenanceReturnTime': returnTime});
+      },
+    );
+
+    test(
+      'should pass return time on unchanged when it is not a Timestamp',
+      () async {
+        final data = {...configData, 'maintenanceReturnTime': '9:30'};
+        when(() => mockDocRef.get()).thenAnswer((_) async => mockSnapshot);
+        when(() => mockSnapshot.exists).thenReturn(true);
+        when(() => mockSnapshot.data()).thenReturn(data);
+
+        final result = await dataSource.getAppConfig();
+
+        expect(result, data);
+      },
+    );
+
     test('should throw ServerFailure when document does not exist', () async {
       when(() => mockDocRef.get()).thenAnswer((_) async => mockSnapshot);
       when(() => mockSnapshot.exists).thenReturn(false);
 
-      expect(
-        () => dataSource.getAppConfig(),
-        throwsA(isA<ServerFailure>()),
-      );
+      expect(() => dataSource.getAppConfig(), throwsA(isA<ServerFailure>()));
     });
   });
 }

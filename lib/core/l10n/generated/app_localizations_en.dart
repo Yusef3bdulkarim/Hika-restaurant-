@@ -156,4 +156,78 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notFoundGoHome => 'العودة للرئيسية';
+
+  @override
+  String get welcomeHeadlineLine1 => 'ساخن';
+
+  @override
+  String get welcomeHeadlineLine2 => 'سريع';
+
+  @override
+  String get welcomeHeadlineLine3 => 'هيكا';
+
+  @override
+  String get welcomeLine => 'بيتزا وفطير حتى باب البيت ونقاط مع كل طلب';
+
+  @override
+  String get welcomeCreateAccount => 'إنشاء حساب';
+
+  @override
+  String get welcomeLogin => 'تسجيل الدخول';
+
+  @override
+  String get welcomeGuest => 'المتابعة دون حساب';
+
+  @override
+  String get comingSoon => 'قريبا';
+
+  @override
+  String get forceUpdateTitle => 'إصدار جديد من هيكا';
+
+  @override
+  String get forceUpdateMessage =>
+      'هذا الإصدار لم يعد مدعوما ويستغرق التحديث دقيقة واحدة';
+
+  @override
+  String get forceUpdateButton => 'تحديث التطبيق';
+
+  @override
+  String get storeOpenFailed => 'تعذر فتح المتجر';
+
+  @override
+  String get maintenanceTitle => 'نعمل على تحسين التطبيق';
+
+  @override
+  String get maintenanceCall => 'الاتصال بالمطعم';
+
+  @override
+  String get callOpenFailed => 'تعذر فتح الاتصال';
+
+  @override
+  String maintenanceReturnTime(String time) {
+    return 'موعد العودة حوالي $time';
+  }
+
+  @override
+  String get optionalUpdateTitle => 'يتوفر إصدار جديد';
+
+  @override
+  String get optionalUpdateMessage =>
+      'يوجد إصدار أحدث من التطبيق يمكنك تحميله الآن';
+
+  @override
+  String get optionalUpdateButton => 'تحديث';
+
+  @override
+  String get optionalUpdateLater => 'ليس الآن';
+
+  @override
+  String get splashSlow => 'جار تجهيز القائمة';
+
+  @override
+  String get splashOfflineMessage =>
+      'يحتاج التطبيق إلى اتصال بالإنترنت أول مرة لتحميل القائمة';
+
+  @override
+  String get splashErrorTitle => 'حدثت مشكلة أثناء التشغيل';
 }
