@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-03 (E2 04-09 F9 fix done)_
+_Last updated: 2026-12-03 (E2 04-10 splash problem states done)_
 
 ## Now
 - **Epic:** E2 — `app_shell`
@@ -15,7 +15,8 @@ _Last updated: 2026-12-03 (E2 04-09 F9 fix done)_
 - Decided: welcome shows all 3 buttons, auth ones push a «قريبا» placeholder until E3 · optional update sheet line = fixed ARB line
 - ✓ Fix tasks `04-09` … `04-21` planned in `docs/plan/app_shell/04-splash_welcome_gates.md` (section «Fix round») — approved
 - ✓ 04-09 F9 retry reloads config
-- **Next task:** 04-10 Splash problem states + retry (F1, F6 logic) — Opus → then 11 … 21 → retest → `@code-reviewer` → PR to `develop`
+- ✓ 04-10 Splash problem states + retry (F1 logic fixed; UI in 04-12)
+- **Next task:** 04-11 Slow loading flag (F6) — Sonnet → then 12 … 21 → retest → `@code-reviewer` → PR to `develop`
 - Testing setup: phone over USB, `.vscode/launch.json` has Hika Dev / Prod (local only, gitignored). Change dev `config/app` with Firestore REST + `gcloud auth print-access-token` (send Arabic from a UTF-8 file)
 
 ## Notes for the next chat (E1 conventions so far)
@@ -181,6 +182,7 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-02 · app_shell 04-07 Optional update dialog + full wiring — `showHikaDialog` on `optionalUpdate` route, `DismissOptionalUpdate` event continues gate checks, 4 ARB keys, `_MockStreamSplashBloc` for dialog tests, full-flow smoke test, 7 new tests (581 total)
 - 2026-12-02 · app_shell 04-08 Review fixes — `@code-reviewer` PASS after fixes; domain layer for first launch (`FirstLaunchRepository` + `CheckFirstLaunch` + `MarkFirstLaunchDone` use cases), Blocs depend on use cases not data source, error handling (CacheFailure → default home), optional update confirm dispatches `DismissOptionalUpdate`, `compareVersions` handles <3 segments; 13 new tests (594 total)
 - 2026-12-03 · app_shell 04-09 Retry always reloads config (F9) — `StartSplash` always adds `LoadAppConfig` and waits with `emit.onEach` (no duplicate `SplashLoading`); tests stub a real load (`givenConfigLoads`) + F9 bug test (595 total)
+- 2026-12-03 · app_shell 04-10 Splash problem states + retry (F1, F6 logic) — `SplashProblem(offline | error)` on first-launch config failure, home when cached; `RetrySplash` (droppable) emits loading and reruns `_runFlow`; result read from the awaited stream (599 total)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — branch `feat/shell-splash-welcome`، التاسك الجاية: 04-10 Splash problem states + retry (F1, F6 logic) من قسم «Fix round» في `docs/plan/app_shell/04-splash_welcome_gates.md`.
+> كمّل من docs/progress.md — branch `feat/shell-splash-welcome`، التاسك الجاية: 04-11 Slow loading flag (F6) من قسم «Fix round» في `docs/plan/app_shell/04-splash_welcome_gates.md`.

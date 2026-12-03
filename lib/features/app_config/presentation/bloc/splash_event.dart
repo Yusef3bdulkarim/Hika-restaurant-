@@ -11,6 +11,10 @@ final class StartSplash extends SplashEvent {
   const StartSplash();
 }
 
+final class RetrySplash extends SplashEvent {
+  const RetrySplash();
+}
+
 final class DismissOptionalUpdate extends SplashEvent {
   const DismissOptionalUpdate();
 }

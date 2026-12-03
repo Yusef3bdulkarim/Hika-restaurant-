@@ -2,6 +2,9 @@ part of 'splash_bloc.dart';
 
 enum SplashRoute { forceUpdate, optionalUpdate, maintenance, welcome, home }
 
+/// Why the splash cannot continue on first launch (no cached data yet).
+enum SplashProblemKind { offline, error }
+
 sealed class SplashState extends Equatable {
   const SplashState();
 
@@ -11,6 +14,15 @@ sealed class SplashState extends Equatable {
 
 final class SplashLoading extends SplashState {
   const SplashLoading();
+}
+
+final class SplashProblem extends SplashState {
+  const SplashProblem(this.kind);
+
+  final SplashProblemKind kind;
+
+  @override
+  List<Object?> get props => [kind];
 }
 
 final class SplashNavigate extends SplashState {

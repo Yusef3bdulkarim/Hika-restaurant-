@@ -23,34 +23,33 @@ void main() {
     String min = '1.0.0',
     String latest = '3.0.0',
     bool maintenance = false,
-  }) =>
-      AppConfig(
-        minSupportedVersion: min,
-        latestVersion: latest,
-        isUnderMaintenance: maintenance,
-      );
+  }) => AppConfig(
+    minSupportedVersion: min,
+    latestVersion: latest,
+    isUnderMaintenance: maintenance,
+  );
 
   PackageInfo makePackageInfo(String version) => PackageInfo(
-        appName: 'hika',
-        packageName: 'com.hika.app.dev',
-        version: version,
-        buildNumber: '1',
-      );
+    appName: 'hika',
+    packageName: 'com.hika.app.dev',
+    version: version,
+    buildNumber: '1',
+  );
 
   SplashBloc buildBloc(String version) => SplashBloc(
-        mockAppConfigBloc,
-        mockCheckFirstLaunch,
-        makePackageInfo(version),
-      );
+    mockAppConfigBloc,
+    mockCheckFirstLaunch,
+    makePackageInfo(version),
+  );
 
   void givenConfigLoads(AppConfig config) => whenListen(
-        mockAppConfigBloc,
-        Stream<AppConfigState>.fromIterable([
-          const AppConfigLoading(),
-          AppConfigLoaded(config),
-        ]),
-        initialState: const AppConfigInitial(),
-      );
+    mockAppConfigBloc,
+    Stream<AppConfigState>.fromIterable([
+      const AppConfigLoading(),
+      AppConfigLoaded(config),
+    ]),
+    initialState: const AppConfigInitial(),
+  );
 
   setUpAll(() {
     registerFallbackValue(const NoParams());
@@ -59,9 +58,8 @@ void main() {
   setUp(() {
     mockAppConfigBloc = MockAppConfigBloc();
     mockCheckFirstLaunch = MockCheckFirstLaunch();
-    when(() => mockAppConfigBloc.state).thenReturn(
-      AppConfigLoaded(makeConfig()),
-    );
+    when(() => mockAppConfigBloc.state)
+        .thenReturn(AppConfigLoaded(makeConfig()));
     when(() => mockCheckFirstLaunch(any()))
         .thenAnswer((_) async => const ApiSuccess(false));
   });
@@ -98,8 +96,9 @@ void main() {
 
       blocTest<SplashBloc, SplashState>(
         'should navigate to welcome when first launch',
-        setUp: () => when(() => mockCheckFirstLaunch(any()))
-            .thenAnswer((_) async => const ApiSuccess(true)),
+        setUp: () =>
+            when(() => mockCheckFirstLaunch(any()))
+                .thenAnswer((_) async => const ApiSuccess(true)),
         build: () => buildBloc('3.0.0'),
         act: (bloc) => bloc.add(const StartSplash()),
         expect: () => [const SplashNavigate(SplashRoute.welcome)],
@@ -122,8 +121,9 @@ void main() {
 
       blocTest<SplashBloc, SplashState>(
         'should navigate to home when first launch check fails',
-        setUp: () => when(() => mockCheckFirstLaunch(any()))
-            .thenAnswer((_) async => const ApiFailure(CacheFailure())),
+        setUp: () =>
+            when(() => mockCheckFirstLaunch(any()))
+                .thenAnswer((_) async => const ApiFailure(CacheFailure())),
         build: () => buildBloc('3.0.0'),
         act: (bloc) => bloc.add(const StartSplash()),
         expect: () => [const SplashNavigate(SplashRoute.home)],
@@ -143,7 +143,70 @@ void main() {
         act: (bloc) => bloc.add(const StartSplash()),
         expect: () => [const SplashNavigate(SplashRoute.home)],
         verify: (_) =>
-            verify(() => mockAppConfigBloc.add(const LoadAppConfig())).called(1),
+            verify(() => mockAppConfigBloc.add(const LoadAppConfig()))
+                .called(1),
+      );
+    });
+
+    group('StartSplash when config fails', () {
+      void givenConfigFails(Failure failure) => whenListen(
+        mockAppConfigBloc,
+        Stream<AppConfigState>.fromIterable([
+          const AppConfigLoading(),
+          AppConfigError(failure),
+        ]),
+        initialState: const AppConfigInitial(),
+      );
+
+      void givenFirstLaunch() =>
+          when(() => mockCheckFirstLaunch(any()))
+              .thenAnswer((_) async => const ApiSuccess(true));
+
+      blocTest<SplashBloc, SplashState>(
+        'should emit offline problem when config fails with NetworkFailure on first launch',
+        setUp: () {
+          givenConfigFails(const NetworkFailure());
+          givenFirstLaunch();
+        },
+        build: () => buildBloc('3.0.0'),
+        act: (bloc) => bloc.add(const StartSplash()),
+        expect: () => [const SplashProblem(SplashProblemKind.offline)],
+      );
+
+      blocTest<SplashBloc, SplashState>(
+        'should emit error problem when config fails with another failure on first launch',
+        setUp: () {
+          givenConfigFails(const ServerFailure());
+          givenFirstLaunch();
+        },
+        build: () => buildBloc('3.0.0'),
+        act: (bloc) => bloc.add(const StartSplash()),
+        expect: () => [const SplashProblem(SplashProblemKind.error)],
+      );
+
+      blocTest<SplashBloc, SplashState>(
+        'should navigate to home when config fails and not first launch',
+        setUp: () => givenConfigFails(const NetworkFailure()),
+        build: () => buildBloc('3.0.0'),
+        act: (bloc) => bloc.add(const StartSplash()),
+        expect: () => [const SplashNavigate(SplashRoute.home)],
+      );
+    });
+
+    group('RetrySplash', () {
+      blocTest<SplashBloc, SplashState>(
+        'should reload config and navigate when retry succeeds',
+        setUp: () => givenConfigLoads(makeConfig()),
+        build: () => buildBloc('3.0.0'),
+        seed: () => const SplashProblem(SplashProblemKind.offline),
+        act: (bloc) => bloc.add(const RetrySplash()),
+        expect: () => [
+          const SplashLoading(),
+          const SplashNavigate(SplashRoute.home),
+        ],
+        verify: (_) =>
+            verify(() => mockAppConfigBloc.add(const LoadAppConfig()))
+                .called(1),
       );
     });
 
@@ -157,9 +220,9 @@ void main() {
 
       blocTest<SplashBloc, SplashState>(
         'should navigate to maintenance when dismissed and config has maintenance',
-        setUp: () => when(() => mockAppConfigBloc.state).thenReturn(
-          AppConfigLoaded(makeConfig(maintenance: true)),
-        ),
+        setUp: () =>
+            when(() => mockAppConfigBloc.state)
+                .thenReturn(AppConfigLoaded(makeConfig(maintenance: true))),
         build: () => buildBloc('2.0.0'),
         act: (bloc) => bloc.add(const DismissOptionalUpdate()),
         expect: () => [const SplashNavigate(SplashRoute.maintenance)],
@@ -167,8 +230,9 @@ void main() {
 
       blocTest<SplashBloc, SplashState>(
         'should navigate to welcome when dismissed and first launch',
-        setUp: () => when(() => mockCheckFirstLaunch(any()))
-            .thenAnswer((_) async => const ApiSuccess(true)),
+        setUp: () =>
+            when(() => mockCheckFirstLaunch(any()))
+                .thenAnswer((_) async => const ApiSuccess(true)),
         build: () => buildBloc('2.0.0'),
         act: (bloc) => bloc.add(const DismissOptionalUpdate()),
         expect: () => [const SplashNavigate(SplashRoute.welcome)],
@@ -176,8 +240,9 @@ void main() {
 
       blocTest<SplashBloc, SplashState>(
         'should navigate to home when dismissed and first launch check fails',
-        setUp: () => when(() => mockCheckFirstLaunch(any()))
-            .thenAnswer((_) async => const ApiFailure(CacheFailure())),
+        setUp: () =>
+            when(() => mockCheckFirstLaunch(any()))
+                .thenAnswer((_) async => const ApiFailure(CacheFailure())),
         build: () => buildBloc('2.0.0'),
         act: (bloc) => bloc.add(const DismissOptionalUpdate()),
         expect: () => [const SplashNavigate(SplashRoute.home)],

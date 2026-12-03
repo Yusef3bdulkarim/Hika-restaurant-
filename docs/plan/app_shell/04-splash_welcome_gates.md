@@ -169,7 +169,7 @@ Findings are in `docs/progress.md`. Design pages: `M2-00-Flow`, `M2-00-States`, 
 - **Do NOT touch:** pages (task 12).
 - **Tests:** bug test for F1 (`should emit offline problem when config fails with NetworkFailure on first launch`) · error problem on other failure · home when not first launch · retry reloads and navigates.
 - **Done when:** analyze clean, tests pass.
-- **Model:** Opus (flow logic) · **Owner:** Claude · **Status:** todo
+- **Model:** Opus (flow logic) · **Owner:** Claude · **Status:** done
 
 ## 11 — Slow loading flag (F6)
 - **Layer:** presentation (Bloc)

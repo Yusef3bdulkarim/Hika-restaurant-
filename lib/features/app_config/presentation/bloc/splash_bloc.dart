@@ -3,8 +3,10 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
+import '../../../../core/error/failure.dart';
 import '../../../../core/result/api_result.dart';
 import '../../../../core/usecase/usecase.dart';
+import '../../domain/entities/app_config.dart';
 import '../../domain/usecases/check_first_launch.dart';
 import '../../domain/utils/version_compare.dart';
 import 'app_config_bloc.dart';
@@ -13,13 +15,14 @@ part 'splash_event.dart';
 part 'splash_state.dart';
 
 class SplashBloc extends Bloc<SplashEvent, SplashState> {
-  SplashBloc(
-    this._appConfigBloc,
-    this._checkFirstLaunch,
-    this._packageInfo,
-  ) : super(const SplashLoading()) {
+  SplashBloc(this._appConfigBloc, this._checkFirstLaunch, this._packageInfo)
+    : super(const SplashLoading()) {
     on<StartSplash>(_onStartSplash, transformer: droppable());
-    on<DismissOptionalUpdate>(_onDismissOptionalUpdate, transformer: droppable());
+    on<RetrySplash>(_onRetrySplash, transformer: droppable());
+    on<DismissOptionalUpdate>(
+      _onDismissOptionalUpdate,
+      transformer: droppable(),
+    );
   }
 
   final AppConfigBloc _appConfigBloc;
@@ -40,31 +43,55 @@ class SplashBloc extends Bloc<SplashEvent, SplashState> {
       emit(const SplashNavigate(SplashRoute.maintenance));
       return;
     }
-    emit(SplashNavigate(await _isFirstLaunch()
-        ? SplashRoute.welcome
-        : SplashRoute.home));
+    emit(
+      SplashNavigate(
+        await _isFirstLaunch() ? SplashRoute.welcome : SplashRoute.home,
+      ),
+    );
   }
 
-  Future<void> _onStartSplash(
-    StartSplash event,
+  Future<void> _onStartSplash(StartSplash event, Emitter<SplashState> emit) =>
+      _runFlow(emit);
+
+  Future<void> _onRetrySplash(
+    RetrySplash event,
     Emitter<SplashState> emit,
   ) async {
+    emit(const SplashLoading());
+    await _runFlow(emit);
+  }
+
+  Future<void> _runFlow(Emitter<SplashState> emit) async {
     // Always load: a retry (e.g. from maintenance) must see the latest config.
     _appConfigBloc.add(const LoadAppConfig());
+    AppConfigState? result;
     await emit.onEach<AppConfigState>(
       _appConfigBloc.stream
           .where((s) => s is AppConfigLoaded || s is AppConfigError)
           .take(1),
-      onData: (_) {},
+      onData: (s) => result = s,
     );
 
-    final configState = _appConfigBloc.state;
-    if (configState is! AppConfigLoaded) {
-      emit(const SplashNavigate(SplashRoute.home));
-      return;
+    switch (result) {
+      case AppConfigLoaded(:final config):
+        await _routeForConfig(config, emit);
+      case AppConfigError(:final failure):
+        // Not first launch = cached data exists, so home wins over the error.
+        emit(
+          await _isFirstLaunch()
+              ? SplashProblem(_problemFor(failure))
+              : const SplashNavigate(SplashRoute.home),
+        );
+      case AppConfigInitial() || AppConfigLoading() || null:
+        // The stream closed before a result (bloc closed): nothing to emit.
+        return;
     }
+  }
 
-    final config = configState.config;
+  Future<void> _routeForConfig(
+    AppConfig config,
+    Emitter<SplashState> emit,
+  ) async {
     final appVersion = _packageInfo.version;
 
     if (compareVersions(appVersion, config.minSupportedVersion) < 0) {
@@ -80,10 +107,17 @@ class SplashBloc extends Bloc<SplashEvent, SplashState> {
       return;
     }
 
-    emit(SplashNavigate(await _isFirstLaunch()
-        ? SplashRoute.welcome
-        : SplashRoute.home));
+    emit(
+      SplashNavigate(
+        await _isFirstLaunch() ? SplashRoute.welcome : SplashRoute.home,
+      ),
+    );
   }
+
+  SplashProblemKind _problemFor(Failure failure) => switch (failure) {
+    NetworkFailure() => SplashProblemKind.offline,
+    _ => SplashProblemKind.error,
+  };
 
   Future<bool> _isFirstLaunch() async {
     final result = await _checkFirstLaunch(const NoParams());
