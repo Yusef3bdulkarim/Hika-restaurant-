@@ -50,6 +50,9 @@ void main() {
       },
       act: (bloc) => bloc.add(const StartApp()),
       expect: () => [const WelcomeNavigateHome()],
+      verify: (_) {
+        verify(() => mockMarkFirstLaunchDone(const NoParams())).called(1);
+      },
     );
   });
 }

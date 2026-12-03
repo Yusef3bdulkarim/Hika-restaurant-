@@ -114,6 +114,22 @@ void main() {
           );
         }
       });
+
+      test(
+        'should throw FormatException when a $field part has more than 9 digits',
+        () {
+          for (final version in ['1234567890', '1.9999999999999999999']) {
+            final json = Map<String, dynamic>.of(completeJson)
+              ..[field] = version;
+
+            expect(
+              () => AppConfig.fromJson(json),
+              throwsA(isA<FormatException>()),
+              reason: '"$version" should be rejected',
+            );
+          }
+        },
+      );
     }
 
     test('should map a blank phone to null when fromJson has one', () {
@@ -130,7 +146,13 @@ void main() {
     });
 
     test('should accept versions with one to many numeric parts', () {
-      for (final version in ['1', '1.0', '1.0.0', '10.20.30.4']) {
+      for (final version in [
+        '1',
+        '1.0',
+        '1.0.0',
+        '10.20.30.4',
+        '123456789.0',
+      ]) {
         final json = Map<String, dynamic>.of(completeJson)
           ..['minSupportedVersion'] = version
           ..['latestVersion'] = version;

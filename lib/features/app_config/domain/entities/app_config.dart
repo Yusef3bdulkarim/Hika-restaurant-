@@ -30,7 +30,8 @@ final class AppConfig extends Equatable {
       value == null || value.trim().isEmpty ? null : value;
 
   /// Numeric parts only (`1`, `1.2`, `1.2.3`), so `compareVersions` can
-  /// trust its input. Anything else fails the whole config loudly.
+  /// trust its input. Up to 9 digits per part, so `int.parse` never
+  /// overflows. Anything else fails the whole config loudly.
   static String _version(Map<String, dynamic> json, String key) {
     final value = json[key] as String;
     if (!_versionPattern.hasMatch(value)) {
@@ -39,7 +40,7 @@ final class AppConfig extends Equatable {
     return value;
   }
 
-  static final _versionPattern = RegExp(r'^\d+(\.\d+)*$');
+  static final _versionPattern = RegExp(r'^\d{1,9}(\.\d{1,9})*$');
 
   final String minSupportedVersion;
   final String latestVersion;
