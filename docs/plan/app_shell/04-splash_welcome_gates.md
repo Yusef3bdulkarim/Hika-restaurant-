@@ -338,7 +338,7 @@ Findings are in `docs/progress.md`. Design pages: `M2-00-Flow`, `M2-00-States`, 
 - **Layer:** presentation (comments only, no behavior change)
 - **Goal:** `splash_bloc.dart`: (R3) a comment on `_isFirstLaunch` saying that a read failure counts as "not first launch" and why, and a fix to the stale comment near the config-error branch. (R6) a class comment on why `SplashBloc` reads `AppConfigBloc` and `PackageInfo` directly: shared app-lifetime config state, and the app version is a platform fact, not a use case.
 - **Touch:** `bloc/splash_bloc.dart`
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## After all tasks
 - `@code-reviewer` (`sonnet`) on `git diff develop...HEAD`. Done 2026-12-03 (PASS WITH NITS), then the review fix round 23-27, then a re-review of the fix commits only.

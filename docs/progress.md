@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-03 (E2 04-26 done, waiting for commit)_
+_Last updated: 2026-12-03 (E2 04-27 done, waiting for commit)_
 
 ## Now
 - **Epic:** E2 — `app_shell`
@@ -48,7 +48,9 @@ _Last updated: 2026-12-03 (E2 04-26 done, waiting for commit)_
 - ✓ 04-25 committed (`63ccc8e`, `2b5778e` — docs landed first, fine)
 - 04-26 code (uncommitted): `AppConfig.fromJson` → `_phone()` maps `""` / spaces-only `restaurantPhone` to `null` · `dial` strips `[ ()-]` before the digit check · tests: `should map a blank phone to null when fromJson has one` (`''`, `'   '`) · `should dial when the phone has dashes and brackets` · analyze clean · 679 tests pass · mutations checked (separators → space only, no blank mapping, no `trim()` → each fails)
 - ✓ 04-26 review PASS · Handoff `docs/learning/app_shell-04-26-phone-normalize.md` · waiting for user commit
-- **Next task:** 04-27 (document splash choices R3 R6). Open: `ForceUpdatePage` button 48 vs design 52 (not visible on device, user did not flag)
+- ✓ 04-26 committed (`7a288f0`, `a6b96d4`)
+- ✓ 04-27: 3 comments in `splash_bloc.dart` (R6 class doc · R3 `_isFirstLaunch` doc · stale error-branch comment fixed) · analyze clean · 679 tests pass · review PASS · Handoff `docs/learning/app_shell-04-27-document-splash-choices.md` · waiting for user commit
+- **Next task:** re-review of the fix commits only (`@code-reviewer` sonnet, 04-23 … 04-27) → manual test → PR to `develop`. Open: `ForceUpdatePage` button 48 vs design 52 (not visible on device, user did not flag)
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
   - R2 Major: `WelcomeBloc` ignores the `MarkFirstLaunchDone` result + no `welcome_bloc_test.dart`. Decide the failure behavior + add bloc tests
