@@ -236,8 +236,15 @@ Findings are in `docs/progress.md`. Design pages: `M2-00-Flow`, `M2-00-States`, 
 - **Goal:** `M8-33-Optional`: sheet with handle, «يتوفر إصدار جديد», fixed ARB line, «تحديث» (opens store) + «ليس الآن» (`DismissOptionalUpdate`). Back / drag down = «ليس الآن».
 - **Touch:** `pages/splash_page.dart`, `app_ar.arb` · `splash_page_test.dart`
 - **Check:** `showHikaBottomSheet` has a header with close button; the design has none → raise before changing the core sheet.
+- **Decisions (user, 2026-12-03):**
+  1. `showHikaBottomSheet(title:)` becomes nullable: no title → no header row and no close button; the child draws its own title (not chosen: local sheet in the page = duplicated style; keep the header = off design)
+  2. `HikaIllustrationSize.sheet` (96) + gallery row (not chosen: `inline` 120 = 24 taller than the design)
+  3. «تحديث» opens the store and keeps the sheet open; open failure → `storeOpenFailed` line (error color, live region) under the buttons inside the sheet (not chosen: close and continue = a failure is hidden). Changed 2026-12-03 from a snackbar: the snackbar shows on the splash `Scaffold` under the sheet + scrim, and a `ScaffoldMessenger` + `Scaffold` inside the sheet crashes in its scroll view (unbounded height) or forces 90 % height around it
+  4. Shared store helper in `app_config/presentation`, used by `ForceUpdatePage` and the sheet (not chosen: copy the same lines)
+- **Extra touch (from the decisions):** `core/widgets/hika_bottom_sheet.dart`, `core/widgets/hika_illustration.dart`, gallery sections, `force_update_page.dart`, `app_router.dart` (`SplashPage(launcher:)`) + their tests
+- **Split:** 19a core (sheet without title + `sheet` size + gallery) · 19b store helper + splash sheet + router + ARB
 - **Done when:** analyze + tests pass.
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done (device check pending)
 
 ## 20 — Maintenance page per design (F3, F7, F8)
 - **Layer:** presentation

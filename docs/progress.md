@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-03 (E2 04-18 done)_
+_Last updated: 2026-12-03 (E2 04-19 reviewed + Handoff)_
 
 ## Now
 - **Epic:** E2 — `app_shell`
@@ -24,8 +24,12 @@ _Last updated: 2026-12-03 (E2 04-18 done)_
 - ✓ 04-16 Config fields for store + phone (F7)
 - ✓ 04-17 URL launcher service (F7)
 - ✓ 04-18 Force update page per design (F3, F7, F8) — `ForceUpdatePage(launcher:)` (router passes `sl<UrlLauncherService>()`), `storeOpenFailed`, 7 tests, device check ✓
-- **Next task:** 04-19 Optional update as bottom sheet → then 20 … 22 → retest → `@code-reviewer` → PR to `develop`. First check in 19: `showHikaBottomSheet` has a header with close button, design has none → raise before changing the core sheet
-- `lib/core/firebase/firestore_provider.dart` shows modified before 04-18 started (line endings only, no content diff) — not part of 04-18, do not commit it with the task
+- 04-19 decisions approved (4, see plan section 19) · split 19a / 19b
+- ✓ 04-19a (uncommitted): `showHikaBottomSheet(title:)` nullable (no header, no close) + 3 tests · `HikaIllustrationSize.sheet` (96) + test · gallery `Illustrations` sizes row · analyze clean, tests pass, mutation checked
+- ✓ 04-19b code (uncommitted): `openStore(context, launcher)` → `bool` in `app_config/presentation/utils/open_store.dart` (force page uses it) · `SplashPage(launcher:)` + router `sl<UrlLauncherService>()` · `_OptionalUpdateSheet` (StatefulWidget, `_openFailed` → error line, decision 3 changed: no snackbar, see plan 19) · every sheet exit → `DismissOptionalUpdate` · ARB title / line / «ليس الآن» (F8) · `app_test` registers a launcher mock · splash tests: dialog tests → 6 sheet tests · analyze clean, 653 tests pass, mutation checked
+- ✓ 04-19 review PASS (analyze clean, 653 tests) · Handoff `docs/learning/app_shell-04-19-optional-update-sheet.md`
+- **Next task:** commit 04-19 (user) → device check of the sheet (update opens store, later / back / drag continue, error line) → 20 … 22 → retest → `@code-reviewer` → PR to `develop`
+- `lib/core/firebase/firestore_provider.dart` + `app_config_remote_data_source.dart` show modified (line endings only, no content diff) — not part of any task, do not commit them
 - Testing setup: phone over USB, `.vscode/launch.json` has Hika Dev / Prod (local only, gitignored). Change dev `config/app` with Firestore REST + `gcloud auth print-access-token` (send Arabic from a UTF-8 file)
 
 ## Notes for the next chat (E1 conventions so far)
