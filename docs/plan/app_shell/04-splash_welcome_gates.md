@@ -215,7 +215,7 @@ Findings are in `docs/progress.md`. Design pages: `M2-00-Flow`, `M2-00-States`, 
 - **Goal:** `AppConfig` gets nullable `androidStoreUrl`, `iosStoreUrl`, `restaurantPhone`; `fromJson` reads them (type-checked); seed script writes them.
 - **Touch:** `domain/entities/app_config.dart` · `functions/scripts/seed-config.ts` · `app_config_test.dart`
 - **Done when:** analyze clean, tests pass (present / missing / wrong type).
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 17 — URL launcher service (F7)
 - **Layer:** data (core)
