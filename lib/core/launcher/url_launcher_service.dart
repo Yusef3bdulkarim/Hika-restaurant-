@@ -16,22 +16,27 @@ class UrlLauncherService {
   final LaunchUrl launch;
 
   /// Opens [androidUrl] on Android and [iosUrl] on iOS.
-  /// Only `https` links are accepted.
+  /// Only `https` links to the platform's official store host are accepted,
+  /// so a tampered config cannot send users to another site.
   Future<ApiResult<void>> openStore({
     required String? androidUrl,
     required String? iosUrl,
   }) {
-    final raw = switch (platform) {
-      TargetPlatform.android => androidUrl,
-      TargetPlatform.iOS => iosUrl,
-      _ => null,
+    final (raw, hosts) = switch (platform) {
+      TargetPlatform.android => (androidUrl, _androidStoreHosts),
+      TargetPlatform.iOS => (iosUrl, _iosStoreHosts),
+      _ => (null, const <String>{}),
     };
     final uri = raw == null ? null : Uri.tryParse(raw.trim());
-    if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) {
+    if (uri == null || uri.scheme != 'https' || !hosts.contains(uri.host)) {
       return Future.value(const ApiFailure(LaunchFailure()));
     }
     return _open(uri);
   }
+
+  // Exact host match: `endsWith` / `contains` would let look-alike hosts in.
+  static const _androidStoreHosts = {'play.google.com'};
+  static const _iosStoreHosts = {'apps.apple.com', 'itunes.apple.com'};
 
   /// Opens the dialer with [phone]. Digits with an optional leading `+`.
   Future<ApiResult<void>> dial(String? phone) {

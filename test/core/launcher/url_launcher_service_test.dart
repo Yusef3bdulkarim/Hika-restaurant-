@@ -77,6 +77,73 @@ void main() {
       expect(launch.calls, isEmpty);
     });
 
+    test(
+      'should fail without launching when android store host is not allowed',
+      () async {
+        final launch = _FakeLaunch();
+
+        final result = await _service(launch).openStore(
+          androidUrl: 'https://evil.com/store/apps/details?id=com.hika.app',
+          iosUrl: _ios,
+        );
+
+        expect(result, const ApiFailure<void>(LaunchFailure()));
+        expect(launch.calls, isEmpty);
+      },
+    );
+
+    test(
+      'should fail without launching when ios store host is not allowed',
+      () async {
+        final launch = _FakeLaunch();
+
+        final result = await _service(
+          launch,
+          platform: TargetPlatform.iOS,
+        ).openStore(androidUrl: _android, iosUrl: 'https://evil.com/app/id1');
+
+        expect(result, const ApiFailure<void>(LaunchFailure()));
+        expect(launch.calls, isEmpty);
+      },
+    );
+
+    test('should fail without launching when the host only starts with an allowed host', () async {
+      final launch = _FakeLaunch();
+
+      final result = await _service(launch).openStore(
+        androidUrl: 'https://play.google.com.evil.com/store/apps',
+        iosUrl: null,
+      );
+
+      expect(result, const ApiFailure<void>(LaunchFailure()));
+      expect(launch.calls, isEmpty);
+    });
+
+    test(
+      'should fail without launching when android gets an apple store url',
+      () async {
+        final launch = _FakeLaunch();
+
+        final result = await _service(launch)
+            .openStore(androidUrl: _ios, iosUrl: null);
+
+        expect(result, const ApiFailure<void>(LaunchFailure()));
+        expect(launch.calls, isEmpty);
+      },
+    );
+
+    test('should open ios url when host is itunes.apple.com', () async {
+      final launch = _FakeLaunch();
+      const itunes = 'https://itunes.apple.com/app/id123';
+
+      await _service(
+        launch,
+        platform: TargetPlatform.iOS,
+      ).openStore(androidUrl: null, iosUrl: itunes);
+
+      expect(launch.calls.single.$1, Uri.parse(itunes));
+    });
+
     test('should fail without launching when platform has no store', () async {
       final launch = _FakeLaunch();
 
