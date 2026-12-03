@@ -16,6 +16,11 @@ import 'app_config_bloc.dart';
 part 'splash_event.dart';
 part 'splash_state.dart';
 
+/// Depends on [AppConfigBloc] and [PackageInfo], not only on use cases, on
+/// purpose: the config is app-lifetime state shared with other screens, so
+/// the splash loads it through that one bloc and every screen sees the same
+/// result, and the app version is a platform fact with no business rule to
+/// wrap.
 class SplashBloc extends Bloc<SplashEvent, SplashState> {
   SplashBloc(this._appConfigBloc, this._checkFirstLaunch, this._packageInfo)
     : super(const SplashLoading()) {
@@ -94,7 +99,8 @@ class SplashBloc extends Bloc<SplashEvent, SplashState> {
       case AppConfigLoaded(:final config):
         await _routeForConfig(config, emit);
       case AppConfigError(:final failure):
-        // Not first launch = cached data exists, so home wins over the error.
+        // A returning user goes home instead of the error. This includes an
+        // unreadable first launch flag (see [_isFirstLaunch]).
         emit(
           await _isFirstLaunch()
               ? SplashProblem(_problemFor(failure))
@@ -137,6 +143,9 @@ class SplashBloc extends Bloc<SplashEvent, SplashState> {
     _ => SplashProblemKind.error,
   };
 
+  /// A failed read counts as "not first launch": skipping the optional
+  /// welcome for a new user is less harmful than showing it again to a
+  /// returning user, or showing a config error to them.
   Future<bool> _isFirstLaunch() async {
     final result = await _checkFirstLaunch(const NoParams());
     return switch (result) {
