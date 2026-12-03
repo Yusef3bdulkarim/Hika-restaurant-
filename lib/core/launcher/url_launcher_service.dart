@@ -38,15 +38,17 @@ class UrlLauncherService {
   static const _androidStoreHosts = {'play.google.com'};
   static const _iosStoreHosts = {'apps.apple.com', 'itunes.apple.com'};
 
-  /// Opens the dialer with [phone]. Digits with an optional leading `+`.
+  /// Opens the dialer with [phone]. Digits with an optional leading `+`;
+  /// spaces, `-`, `(` and `)` are stripped first.
   Future<ApiResult<void>> dial(String? phone) {
-    final number = phone?.replaceAll(' ', '');
+    final number = phone?.replaceAll(_phoneSeparators, '');
     if (number == null || !_phonePattern.hasMatch(number)) {
       return Future.value(const ApiFailure(LaunchFailure()));
     }
     return _open(Uri(scheme: 'tel', path: number));
   }
 
+  static final _phoneSeparators = RegExp(r'[ ()-]');
   static final _phonePattern = RegExp(r'^\+?\d+$');
 
   Future<ApiResult<void>> _open(Uri uri) async {

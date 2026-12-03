@@ -21,9 +21,13 @@ final class AppConfig extends Equatable {
       maintenanceReturnTime: json['maintenanceReturnTime'] as DateTime?,
       androidStoreUrl: json['androidStoreUrl'] as String?,
       iosStoreUrl: json['iosStoreUrl'] as String?,
-      restaurantPhone: json['restaurantPhone'] as String?,
+      restaurantPhone: _phone(json['restaurantPhone'] as String?),
     );
   }
+
+  /// A blank phone means "no phone", so callers only check for `null`.
+  static String? _phone(String? value) =>
+      value == null || value.trim().isEmpty ? null : value;
 
   /// Numeric parts only (`1`, `1.2`, `1.2.3`), so `compareVersions` can
   /// trust its input. Anything else fails the whole config loudly.

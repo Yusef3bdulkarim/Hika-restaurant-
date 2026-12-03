@@ -184,6 +184,15 @@ void main() {
       ]);
     });
 
+    test('should dial when the phone has dashes and brackets', () async {
+      final launch = _FakeLaunch();
+
+      final result = await _service(launch).dial('(+20) 100-123-4567');
+
+      expect(result, const ApiSuccess<void>(null));
+      expect(launch.calls.single.$1, Uri.parse('tel:+201001234567'));
+    });
+
     test('should fail without launching when phone is null', () async {
       final launch = _FakeLaunch();
 

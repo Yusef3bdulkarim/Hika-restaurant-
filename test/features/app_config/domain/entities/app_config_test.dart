@@ -116,6 +116,19 @@ void main() {
       });
     }
 
+    test('should map a blank phone to null when fromJson has one', () {
+      for (final phone in ['', '   ']) {
+        final json = Map<String, dynamic>.of(completeJson)
+          ..['restaurantPhone'] = phone;
+
+        expect(
+          AppConfig.fromJson(json).restaurantPhone,
+          isNull,
+          reason: '"$phone" should be null',
+        );
+      }
+    });
+
     test('should accept versions with one to many numeric parts', () {
       for (final version in ['1', '1.0', '1.0.0', '10.20.30.4']) {
         final json = Map<String, dynamic>.of(completeJson)
