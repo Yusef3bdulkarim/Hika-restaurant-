@@ -265,7 +265,7 @@ Findings are in `docs/progress.md`. Design pages: `M2-00-Flow`, `M2-00-States`, 
 - **Layer:** ops
 - **Goal:** create Firestore in the prod project (`europe-west1`), deploy rules, seed `config/app` with the new fields.
 - **Owner:** User approves every prod step; Claude gives the commands. No code change.
-- **Status:** todo
+- **Status:** done (2026-12-03) — device check on Hika Prod pending
 
 ## 22 — Center the splash logo to match the native launch screen (F10)
 - **Layer:** presentation

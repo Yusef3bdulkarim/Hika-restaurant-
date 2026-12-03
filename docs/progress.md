@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-03 (E2 04-20b reviewed + Handoff)_
+_Last updated: 2026-12-03 (E2 04-21 prod Firestore seeded)_
 
 ## Now
 - **Epic:** E2 — `app_shell`
@@ -33,9 +33,11 @@ _Last updated: 2026-12-03 (E2 04-20b reviewed + Handoff)_
 - ✓ 04-20a code (uncommitted): entity `maintenanceReturnTime` → `DateTime?` · data source maps `Timestamp` → `toDate()` (other types pass through → `fromJson` TypeError → repo `ServerFailure`, already tested) · page compiles with `l10n.time()` (design in 20b) · tests: entity +2, data source +2, page test uses `DateTime` · analyze clean, 657 tests pass · review PASS (mutation checked) · Handoff `docs/learning/app_shell-04-20a-return-time-datetime.md` · committed (`a5bd91b`, `3ec4f0f`)
 - Format only the touched files (`dart format <file>`), not whole folders — a folder run reflows untouched files (happened in 20a, restored with `git show HEAD:<file> > <file>`)
 - 04-20 decisions 2 + 3 approved: `HikaButton.secondary(icon:)` in core · dial failure → snackbar `callOpenFailed`
-- ✓ 04-20b code (uncommitted): page per `M8-33-General` maintenance (title, message, blue return-time chip, large retry + secondary call with phone icon, call hidden when no phone) · `MaintenancePage(launcher:)` + router · gallery row · ARB (title, call, chip, `callOpenFailed`) · tests: button +1, page 11 · analyze clean, 664 tests pass · review PASS (mutations: phone guard, snackbar, icon) · Handoff `docs/learning/app_shell-04-20b-maintenance-page.md` · device check ✓ (design, dialer opens, no phone → call hidden, retry reloads, maintenance off → home) · dev `config/app` back to no maintenance, no phone
+- ✓ 04-20b (committed `c0c9484`, `b8b26c4`): page per `M8-33-General` maintenance (title, message, blue return-time chip, large retry + secondary call with phone icon, call hidden when no phone) · `MaintenancePage(launcher:)` + router · gallery row · ARB (title, call, chip, `callOpenFailed`) · tests: button +1, page 11 · analyze clean, 664 tests pass · review PASS (mutations: phone guard, snackbar, icon) · Handoff `docs/learning/app_shell-04-20b-maintenance-page.md` · device check ✓ (design, dialer opens, no phone → call hidden, retry reloads, maintenance off → home) · dev `config/app` back to no maintenance, no phone
 - Retest note: `ForceUpdatePage` button is 48 (medium), design is 52 (large) like maintenance
-- **Next task:** 04-21 — Prod Firestore + config (F2, plan 21) → 22 → retest → `@code-reviewer` → PR to `develop`
+- ✓ 04-21 (ops, no code): prod `hika-279b8` — Firestore API enabled · `(default)` Native / Standard / `europe-west1` / delete protection ON · rules deployed (same as `firestore.rules`) · `config/app` seeded (1.0.0 / 1.0.0, no maintenance, `androidStoreUrl` = `com.hika.app`, `iosStoreUrl` + `restaurantPhone` null) · device check (Hika Prod → splash → welcome) pending
+- The user's terminal is PowerShell 5.1: give commands as one line with `curl.exe` (plain `curl` = `Invoke-WebRequest`, `\` does not continue lines)
+- **Next task:** 04-22 — Center the splash logo (F10, plan 22) → retest → `@code-reviewer` → PR to `develop`
 - `lib/core/firebase/firestore_provider.dart`, `app_config_repository_impl_test.dart`, `app_config_bloc_test.dart` show modified (line endings only, no content diff) — not part of any task, do not commit them
 - Testing setup: phone over USB, `.vscode/launch.json` has Hika Dev / Prod (local only, gitignored). Change dev `config/app` with Firestore REST + `gcloud auth print-access-token` (send Arabic from a UTF-8 file)
 
