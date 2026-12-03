@@ -27,8 +27,11 @@ enum HikaIllustrations {
   String get asset => 'assets/illustrations/ill_$_file.svg';
 }
 
-/// The two sizes in the design.
+/// The sizes in the design.
 enum HikaIllustrationSize {
+  /// Above the title inside a bottom sheet (`M8-33-Optional`).
+  sheet(96),
+
   /// Empty-state template inside a screen.
   inline(120),
 

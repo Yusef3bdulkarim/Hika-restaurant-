@@ -34,7 +34,7 @@ class LogoSection extends StatelessWidget {
   }
 }
 
-/// Every illustration at the inline size (120).
+/// Every illustration at the inline size (120), then one at every size.
 class IllustrationsSection extends StatelessWidget {
   const IllustrationsSection({super.key});
 
@@ -42,26 +42,52 @@ class IllustrationsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return GallerySection(
       title: 'Illustrations',
-      child: Wrap(
-        spacing: HikaSpacing.md,
-        runSpacing: HikaSpacing.md,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          for (final illustration in HikaIllustrations.values)
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                HikaIllustration(
-                  illustration,
-                  size: HikaIllustrationSize.inline,
+          Wrap(
+            spacing: HikaSpacing.md,
+            runSpacing: HikaSpacing.md,
+            children: [
+              for (final illustration in HikaIllustrations.values)
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    HikaIllustration(
+                      illustration,
+                      size: HikaIllustrationSize.inline,
+                    ),
+                    Text(
+                      illustration.name,
+                      style: context.textStyles.micro.copyWith(
+                        color: context.colors.textSecondary,
+                      ),
+                    ),
+                  ],
                 ),
-                Text(
-                  illustration.name,
-                  style: context.textStyles.micro.copyWith(
-                    color: context.colors.textSecondary,
-                  ),
+            ],
+          ),
+          const SizedBox(height: HikaSpacing.lg),
+          Wrap(
+            spacing: HikaSpacing.md,
+            runSpacing: HikaSpacing.md,
+            crossAxisAlignment: WrapCrossAlignment.end,
+            children: [
+              for (final size in HikaIllustrationSize.values)
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    HikaIllustration(HikaIllustrations.appUpdate, size: size),
+                    Text(
+                      '${size.name} ${size.dimension.toInt()}',
+                      style: context.textStyles.micro.copyWith(
+                        color: context.colors.textSecondary,
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+            ],
+          ),
         ],
       ),
     );

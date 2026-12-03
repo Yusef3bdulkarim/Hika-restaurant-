@@ -51,6 +51,11 @@ void main() {
     child: child ?? const SizedBox(height: 100, child: Text(body)),
   );
 
+  Future<Object?> showUntitled() => showHikaBottomSheet(
+    context,
+    child: const SizedBox(height: 100, child: Text(body)),
+  );
+
   // A body taller than the screen.
   const tallBody = Column(
     children: [Text(body), SizedBox(height: 2000), Text('آخر السطر')],
@@ -283,6 +288,56 @@ void main() {
       expect(closingAt190, isTrue);
       expect(tester.hasRunningAnimations, isFalse);
       expect(find.text(title), findsNothing);
+    });
+
+    testWidgets('should show no close button when the title is null', (
+      tester,
+    ) async {
+      // Arrange
+      final semantics = tester.ensureSemantics();
+      await pump(tester);
+
+      // Act
+      showUntitled().ignore();
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.text(body), findsOneWidget);
+      expect(find.bySemanticsLabel('إغلاق'), findsNothing);
+      semantics.dispose();
+    });
+
+    testWidgets('should put the body right under the handle when the title '
+        'is null', (tester) async {
+      // Arrange
+      await pump(tester);
+
+      // Act
+      showUntitled().ignore();
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(
+        tester.getTopLeft(find.text(body)).dy,
+        tester.getBottomLeft(handle()).dy,
+      );
+    });
+
+    testWidgets('should close when back is pressed and the title is null', (
+      tester,
+    ) async {
+      // Arrange
+      await pump(tester);
+      final result = showUntitled();
+      await tester.pumpAndSettle();
+
+      // Act
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.text(body), findsNothing);
+      expect(await result, isNull);
     });
 
     testWidgets('should not animate when animations are disabled', (

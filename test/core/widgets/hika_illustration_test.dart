@@ -41,6 +41,18 @@ void main() {
       expect((picture.width, picture.height), (120, 120));
     });
 
+    testWidgets('should render at 96 when size is sheet', (tester) async {
+      final picture = await pumpPicture(
+        tester,
+        const HikaIllustration(
+          HikaIllustrations.appUpdate,
+          size: HikaIllustrationSize.sheet,
+        ),
+      );
+
+      expect((picture.width, picture.height), (96, 96));
+    });
+
     testWidgets('should render at 140 when size is screen', (tester) async {
       final picture = await pumpPicture(
         tester,

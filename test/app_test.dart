@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/app.dart';
 import 'package:hika_app/core/config/flavor.dart';
 import 'package:hika_app/core/di/injection.dart';
+import 'package:hika_app/core/launcher/url_launcher_service.dart';
 import 'package:hika_app/core/router/shell_page.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/app_config_bloc.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/splash_bloc.dart';
@@ -33,6 +34,8 @@ class _MockConnectivityBloc extends Mock implements ConnectivityBloc {
   Future<void> close() async {}
 }
 
+class _MockUrlLauncherService extends Mock implements UrlLauncherService {}
+
 class _MockSplashBloc extends Mock implements SplashBloc {
   @override
   SplashState get state => const SplashNavigate(SplashRoute.home);
@@ -54,7 +57,10 @@ void main() {
       sl
         ..registerLazySingleton<AppConfigBloc>(_MockAppConfigBloc.new)
         ..registerLazySingleton<ConnectivityBloc>(() => mockConnectivityBloc)
-        ..registerFactory<SplashBloc>(_MockSplashBloc.new);
+        ..registerFactory<SplashBloc>(_MockSplashBloc.new)
+        ..registerLazySingleton<UrlLauncherService>(
+          _MockUrlLauncherService.new,
+        );
     });
 
     tearDown(() => sl.reset());

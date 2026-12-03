@@ -4,15 +4,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hika_app/core/error/failure.dart';
 import 'package:hika_app/core/l10n/generated/app_localizations.dart';
+import 'package:hika_app/core/launcher/url_launcher_service.dart';
+import 'package:hika_app/core/result/api_result.dart';
 import 'package:hika_app/core/router/app_routes.dart';
 import 'package:hika_app/core/theme/hika_colors.dart';
 import 'package:hika_app/core/theme/hika_system_bars.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
-import 'package:hika_app/core/widgets/hika_button.dart';
 import 'package:hika_app/core/widgets/hika_illustration.dart';
 import 'package:hika_app/core/widgets/hika_logo.dart';
 import 'package:hika_app/core/widgets/hika_spinner.dart';
+import 'package:hika_app/features/app_config/domain/entities/app_config.dart';
+import 'package:hika_app/features/app_config/presentation/bloc/app_config_bloc.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/splash_bloc.dart';
 import 'package:hika_app/features/app_config/presentation/pages/splash_page.dart';
 import 'package:mocktail/mocktail.dart';
@@ -52,7 +56,43 @@ class _MockStreamSplashBloc extends Mock implements SplashBloc {
   Future<void> close() async => _controller.close();
 }
 
-GoRouter _buildRouter(SplashBloc bloc) {
+class _MockAppConfigBloc extends Mock implements AppConfigBloc {
+  @override
+  AppConfigState get state => _loaded;
+
+  @override
+  Stream<AppConfigState> get stream => const Stream.empty();
+
+  @override
+  Future<void> close() async {}
+}
+
+class _MockUrlLauncherService extends Mock implements UrlLauncherService {}
+
+const _androidUrl =
+    'https://play.google.com/store/apps/details?id=com.hika.app';
+const _iosUrl = 'https://apps.apple.com/app/id1';
+
+const _loaded = AppConfigLoaded(
+  AppConfig(
+    minSupportedVersion: '1.0.0',
+    latestVersion: '2.0.0',
+    isUnderMaintenance: false,
+    androidStoreUrl: _androidUrl,
+    iosStoreUrl: _iosUrl,
+  ),
+);
+
+void _stubOpenStore(_MockUrlLauncherService launcher, ApiResult<void> result) {
+  when(
+    () => launcher.openStore(
+      androidUrl: any(named: 'androidUrl'),
+      iosUrl: any(named: 'iosUrl'),
+    ),
+  ).thenAnswer((_) async => result);
+}
+
+GoRouter _buildRouter(SplashBloc bloc, UrlLauncherService launcher) {
   return GoRouter(
     initialLocation: AppRoutes.splash,
     routes: [
@@ -60,7 +100,7 @@ GoRouter _buildRouter(SplashBloc bloc) {
         path: AppRoutes.splash,
         builder: (context, state) => BlocProvider<SplashBloc>.value(
           value: bloc,
-          child: const SplashPage(),
+          child: SplashPage(launcher: launcher),
         ),
       ),
       GoRoute(
@@ -89,20 +129,25 @@ Future<GoRouter> _pump(
   SplashBloc bloc, {
   bool settle = true,
   double textScale = 1,
+  UrlLauncherService? launcher,
 }) async {
-  final router = _buildRouter(bloc);
+  final router = _buildRouter(bloc, launcher ?? _MockUrlLauncherService());
   addTearDown(router.dispose);
+  // Above the router like in `App`: the sheet route reads it.
   await tester.pumpWidget(
-    MaterialApp.router(
-      locale: const Locale('ar'),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      theme: HikaTheme.light(),
-      routerConfig: router,
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context)
-            .copyWith(textScaler: TextScaler.linear(textScale)),
-        child: child!,
+    BlocProvider<AppConfigBloc>.value(
+      value: _MockAppConfigBloc(),
+      child: MaterialApp.router(
+        locale: const Locale('ar'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: HikaTheme.light(),
+        routerConfig: router,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(textScale)),
+          child: child!,
+        ),
       ),
     ),
   );
@@ -292,61 +337,122 @@ void main() {
       },
     );
 
-    group('optional update dialog', () {
-      testWidgets('should show dialog when optional update available', (
-        tester,
-      ) async {
-        final bloc = _MockStreamSplashBloc();
-        addTearDown(bloc.close);
-        await _pump(tester, bloc);
+    group('optional update sheet', () {
+      late _MockUrlLauncherService launcher;
 
-        bloc.emitState(const SplashNavigate(SplashRoute.optionalUpdate));
-        await tester.pumpAndSettle();
-
-        expect(find.byType(Dialog), findsOneWidget);
+      setUp(() {
+        launcher = _MockUrlLauncherService();
       });
 
-      testWidgets('should continue to home when dialog dismissed', (
-        tester,
-      ) async {
+      /// Pumps the splash, opens the sheet, and makes a dismiss go home.
+      Future<(_MockStreamSplashBloc, GoRouter)> openSheet(
+        WidgetTester tester, {
+        double textScale = 1,
+      }) async {
         final bloc = _MockStreamSplashBloc();
         addTearDown(bloc.close);
         when(() => bloc.add(const DismissOptionalUpdate())).thenAnswer((_) {
           bloc.emitState(const SplashNavigate(SplashRoute.home));
         });
-
-        final router = await _pump(tester, bloc);
-
+        final router = await _pump(
+          tester,
+          bloc,
+          launcher: launcher,
+          textScale: textScale,
+        );
         bloc.emitState(const SplashNavigate(SplashRoute.optionalUpdate));
         await tester.pumpAndSettle();
+        return (bloc, router);
+      }
 
-        await tester.tap(find.byType(HikaButton).last);
+      testWidgets('should show sheet copy when optional update is available', (
+        tester,
+      ) async {
+        await openSheet(tester);
+
+        final illustration = tester.widget<HikaIllustration>(
+          find.byType(HikaIllustration),
+        );
+        expect(find.byType(BottomSheet), findsOneWidget);
+        expect(illustration.illustration, HikaIllustrations.appUpdate);
+        expect(illustration.size, HikaIllustrationSize.sheet);
+        expect(find.text(l10n.optionalUpdateTitle), findsOneWidget);
+        expect(find.text(l10n.optionalUpdateMessage), findsOneWidget);
+        expect(find.text(l10n.optionalUpdateButton), findsOneWidget);
+        expect(find.text(l10n.optionalUpdateLater), findsOneWidget);
+        expect(find.text(l10n.storeOpenFailed), findsNothing);
+      });
+
+      testWidgets('should continue to home when later is tapped', (
+        tester,
+      ) async {
+        final (bloc, router) = await openSheet(tester);
+
+        await tester.tap(find.text(l10n.optionalUpdateLater));
         await tester.pumpAndSettle();
 
         verify(() => bloc.add(const DismissOptionalUpdate())).called(1);
         expect(router.routeInformationProvider.value.uri.path, AppRoutes.home);
       });
 
-      testWidgets('should dispatch DismissOptionalUpdate when confirmed', (
+      testWidgets('should continue to home when back is pressed', (
         tester,
       ) async {
-        final bloc = _MockStreamSplashBloc();
-        addTearDown(bloc.close);
-        when(() => bloc.add(const DismissOptionalUpdate())).thenAnswer((_) {
-          bloc.emitState(const SplashNavigate(SplashRoute.home));
-        });
+        final (bloc, router) = await openSheet(tester);
 
-        final router = await _pump(tester, bloc);
-
-        bloc.emitState(const SplashNavigate(SplashRoute.optionalUpdate));
-        await tester.pumpAndSettle();
-
-        await tester.tap(find.byType(HikaButton).first);
+        await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();
 
         verify(() => bloc.add(const DismissOptionalUpdate())).called(1);
         expect(router.routeInformationProvider.value.uri.path, AppRoutes.home);
       });
+
+      testWidgets(
+        'should open store with config links and keep sheet open when update is tapped',
+        (tester) async {
+          _stubOpenStore(launcher, const ApiSuccess(null));
+          final (bloc, _) = await openSheet(tester);
+
+          await tester.tap(find.text(l10n.optionalUpdateButton));
+          await tester.pumpAndSettle();
+
+          verify(
+            () => launcher.openStore(androidUrl: _androidUrl, iosUrl: _iosUrl),
+          ).called(1);
+          verifyNever(() => bloc.add(const DismissOptionalUpdate()));
+          expect(find.byType(BottomSheet), findsOneWidget);
+          expect(find.text(l10n.storeOpenFailed), findsNothing);
+        },
+      );
+
+      testWidgets('should show store error line when store cannot open', (
+        tester,
+      ) async {
+        _stubOpenStore(launcher, const ApiFailure(LaunchFailure()));
+        await openSheet(tester);
+
+        await tester.tap(find.text(l10n.optionalUpdateButton));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(BottomSheet), findsOneWidget);
+        expect(find.text(l10n.storeOpenFailed), findsOneWidget);
+      });
+
+      testWidgets(
+        'should not overflow when sheet shows with error at 360 px and 130 % font',
+        (tester) async {
+          tester.view.physicalSize = const Size(360, 640);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+          _stubOpenStore(launcher, const ApiFailure(LaunchFailure()));
+          await openSheet(tester, textScale: 1.3);
+
+          await tester.tap(find.text(l10n.optionalUpdateButton));
+          await tester.pumpAndSettle();
+
+          expect(tester.takeException(), isNull);
+        },
+      );
     });
   });
 }

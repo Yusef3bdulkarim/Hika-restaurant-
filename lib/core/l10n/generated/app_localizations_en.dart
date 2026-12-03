@@ -206,17 +206,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get optionalUpdateTitle => 'يوجد تحديث جديد';
+  String get optionalUpdateTitle => 'يتوفر إصدار جديد';
 
   @override
   String get optionalUpdateMessage =>
-      'يوجد اصدار احدث من التطبيق يمكنك تحميله الان';
+      'يوجد إصدار أحدث من التطبيق يمكنك تحميله الآن';
 
   @override
   String get optionalUpdateButton => 'تحديث';
 
   @override
-  String get optionalUpdateLater => 'لاحقا';
+  String get optionalUpdateLater => 'ليس الآن';
 
   @override
   String get splashSlow => 'جار تجهيز القائمة';

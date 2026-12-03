@@ -12,12 +12,15 @@ import 'hika_icon_button.dart';
 /// Shows a modal sheet with a handle, a [title], a close button and a
 /// scrolling [child] (design `HO-C-Overlays`).
 ///
+/// Without a [title] there is no header row and no close button: [child]
+/// draws its own title as a header (design `M8-33-Optional`).
+///
 /// It is at most 90 % of the screen high. [bottom] (usually a large
 /// `HikaButton`) stays fixed in a bar under the body. Closes by the close
 /// button, a drag down, a scrim tap or back, and returns what the sheet pops.
 Future<T?> showHikaBottomSheet<T>(
   BuildContext context, {
-  required String title,
+  String? title,
   required Widget child,
   Widget? bottom,
 }) => showModalBottomSheet<T>(
@@ -51,7 +54,7 @@ class _HikaBottomSheet extends StatelessWidget {
     required this.child,
   });
 
-  final String title;
+  final String? title;
   final Widget? bottom;
   final Widget child;
 
@@ -62,6 +65,7 @@ class _HikaBottomSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final bottom = this.bottom;
+    final title = this.title;
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -79,7 +83,7 @@ class _HikaBottomSheet extends StatelessWidget {
           children: [
             const SizedBox(height: HikaSpacing.sm),
             // Decorative: drag works on the whole sheet, and screen readers
-            // use the close button.
+            // use the close button or back.
             Center(
               child: Container(
                 width: _handleWidth,
@@ -90,30 +94,31 @@ class _HikaBottomSheet extends StatelessWidget {
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsetsDirectional.only(
-                start: HikaSpacing.lg,
-                end: HikaSpacing.xs,
-                top: HikaSpacing.sm,
-                bottom: HikaSpacing.xs,
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Semantics(
-                      header: true,
-                      namesRoute: true,
-                      child: Text(title, style: context.textStyles.h2),
+            if (title != null)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(
+                  start: HikaSpacing.lg,
+                  end: HikaSpacing.xs,
+                  top: HikaSpacing.sm,
+                  bottom: HikaSpacing.xs,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Semantics(
+                        header: true,
+                        namesRoute: true,
+                        child: Text(title, style: context.textStyles.h2),
+                      ),
                     ),
-                  ),
-                  HikaIconButton.bare(
-                    icon: HikaIcons.close,
-                    semanticLabel: AppLocalizations.of(context).sheetClose,
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-                ],
+                    HikaIconButton.bare(
+                      icon: HikaIcons.close,
+                      semanticLabel: AppLocalizations.of(context).sheetClose,
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                  ],
+                ),
               ),
-            ),
             Flexible(child: SingleChildScrollView(child: child)),
             if (bottom != null)
               Container(

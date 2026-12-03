@@ -36,7 +36,7 @@ GoRouter createRouter({
         name: AppRoutes.splashName,
         builder: (context, state) => BlocProvider(
           create: (_) => sl<SplashBloc>(),
-          child: const SplashPage(),
+          child: SplashPage(launcher: sl<UrlLauncherService>()),
         ),
       ),
       GoRoute(

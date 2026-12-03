@@ -292,21 +292,21 @@
       }
     }
   },
-  "optionalUpdateTitle": "يوجد تحديث جديد",
+  "optionalUpdateTitle": "يتوفر إصدار جديد",
   "@optionalUpdateTitle": {
-    "description": "Title of the optional update dialog."
+    "description": "Title of the optional update sheet (M8-33-General optional)."
   },
-  "optionalUpdateMessage": "يوجد اصدار احدث من التطبيق يمكنك تحميله الان",
+  "optionalUpdateMessage": "يوجد إصدار أحدث من التطبيق يمكنك تحميله الآن",
   "@optionalUpdateMessage": {
-    "description": "Body message of the optional update dialog."
+    "description": "Fixed line under the optional update sheet title."
   },
   "optionalUpdateButton": "تحديث",
   "@optionalUpdateButton": {
-    "description": "Confirm button in the optional update dialog that opens the store."
+    "description": "Optional update sheet button that opens the store and keeps the sheet open."
   },
-  "optionalUpdateLater": "لاحقا",
+  "optionalUpdateLater": "ليس الآن",
   "@optionalUpdateLater": {
-    "description": "Cancel button in the optional update dialog to skip the update."
+    "description": "Optional update sheet text button that closes it and continues."
   },
   "splashSlow": "جار تجهيز القائمة",
   "@splashSlow": {

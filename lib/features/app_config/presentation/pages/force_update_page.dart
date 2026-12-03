@@ -1,16 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/launcher/url_launcher_service.dart';
-import '../../../../core/result/api_result.dart';
 import '../../../../core/theme/hika_spacing.dart';
 import '../../../../core/theme/hika_system_bars.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/widgets/hika_button.dart';
 import '../../../../core/widgets/hika_illustration.dart';
 import '../../../../core/widgets/hika_snackbar.dart';
-import '../bloc/app_config_bloc.dart';
+import '../utils/open_store.dart';
 
 /// `M8-33-General` force variant: the installed version is no longer
 /// supported, so the only way forward is the store.
@@ -20,13 +18,8 @@ class ForceUpdatePage extends StatelessWidget {
   final UrlLauncherService launcher;
 
   Future<void> _openStore(BuildContext context) async {
-    final state = context.read<AppConfigBloc>().state;
-    final config = state is AppConfigLoaded ? state.config : null;
-    final result = await launcher.openStore(
-      androidUrl: config?.androidStoreUrl,
-      iosUrl: config?.iosStoreUrl,
-    );
-    if (result is ApiFailure && context.mounted) {
+    final opened = await openStore(context, launcher);
+    if (!opened && context.mounted) {
       showHikaSnackbar(
         context,
         AppLocalizations.of(context).storeOpenFailed,

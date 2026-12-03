@@ -5,19 +5,24 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/l10n/generated/app_localizations.dart';
+import '../../../../core/launcher/url_launcher_service.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/hika_spacing.dart';
 import '../../../../core/theme/hika_system_bars.dart';
 import '../../../../core/theme/theme_context.dart';
+import '../../../../core/widgets/hika_bottom_sheet.dart';
 import '../../../../core/widgets/hika_button.dart';
-import '../../../../core/widgets/hika_dialog.dart';
 import '../../../../core/widgets/hika_illustration.dart';
 import '../../../../core/widgets/hika_logo.dart';
 import '../../../../core/widgets/hika_spinner.dart';
 import '../bloc/splash_bloc.dart';
+import '../utils/open_store.dart';
 
 class SplashPage extends StatefulWidget {
-  const SplashPage({super.key});
+  const SplashPage({super.key, required this.launcher});
+
+  /// Opens the store from the optional update sheet.
+  final UrlLauncherService launcher;
 
   @override
   State<SplashPage> createState() => _SplashPageState();
@@ -61,21 +66,100 @@ class _SplashPageState extends State<SplashPage> {
       case SplashRoute.maintenance:
         context.go(AppRoutes.maintenance);
       case SplashRoute.optionalUpdate:
-        unawaited(_showOptionalUpdateDialog(context));
+        unawaited(_showOptionalUpdateSheet(context));
     }
   }
 
-  Future<void> _showOptionalUpdateDialog(BuildContext context) async {
-    final l10n = AppLocalizations.of(context);
-    await showHikaDialog(
+  /// Every way out of the sheet (later, back, drag down, scrim) continues
+  /// the gate checks; update keeps it open.
+  Future<void> _showOptionalUpdateSheet(BuildContext context) async {
+    await showHikaBottomSheet<void>(
       context,
-      title: l10n.optionalUpdateTitle,
-      message: l10n.optionalUpdateMessage,
-      actionLabel: l10n.optionalUpdateButton,
-      cancelLabel: l10n.optionalUpdateLater,
+      child: _OptionalUpdateSheet(launcher: widget.launcher),
     );
     if (!context.mounted) return;
     context.read<SplashBloc>().add(const DismissOptionalUpdate());
+  }
+}
+
+/// `M8-33-General` optional variant: update opens the store and keeps the
+/// sheet open; a failure shows a line under the buttons.
+class _OptionalUpdateSheet extends StatefulWidget {
+  const _OptionalUpdateSheet({required this.launcher});
+
+  final UrlLauncherService launcher;
+
+  @override
+  State<_OptionalUpdateSheet> createState() => _OptionalUpdateSheetState();
+}
+
+class _OptionalUpdateSheetState extends State<_OptionalUpdateSheet> {
+  bool _openFailed = false;
+
+  Future<void> _update() async {
+    final opened = await openStore(context, widget.launcher);
+    if (!mounted) return;
+    setState(() => _openFailed = !opened);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = context.colors;
+    final textStyles = context.textStyles;
+    return Padding(
+      padding: const EdgeInsets.all(HikaSpacing.lg),
+      child: Column(
+        children: [
+          const HikaIllustration(
+            HikaIllustrations.appUpdate,
+            size: HikaIllustrationSize.sheet,
+          ),
+          const SizedBox(height: HikaSpacing.md),
+          Semantics(
+            header: true,
+            namesRoute: true,
+            child: Text(
+              l10n.optionalUpdateTitle,
+              style: textStyles.h2,
+              textAlign: TextAlign.center,
+            ),
+          ),
+          const SizedBox(height: HikaSpacing.md),
+          Text(
+            l10n.optionalUpdateMessage,
+            style: textStyles.body.copyWith(color: colors.textSecondary),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: HikaSpacing.lg),
+          HikaButton.primary(
+            label: l10n.optionalUpdateButton,
+            size: HikaButtonSize.large,
+            onPressed: _update,
+          ),
+          const SizedBox(height: HikaSpacing.sm),
+          HikaButton.text(
+            label: l10n.optionalUpdateLater,
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+          Semantics(
+            liveRegion: true,
+            child: _openFailed
+                ? Padding(
+                    padding: const EdgeInsets.only(top: HikaSpacing.sm),
+                    child: Text(
+                      l10n.storeOpenFailed,
+                      style: textStyles.bodySmall.copyWith(
+                        color: colors.errorFg,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  )
+                : const SizedBox.shrink(),
+          ),
+        ],
+      ),
+    );
   }
 }
 

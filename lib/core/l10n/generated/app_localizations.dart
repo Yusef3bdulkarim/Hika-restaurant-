@@ -434,28 +434,28 @@ abstract class AppLocalizations {
   /// **'متوقع العودة {time}'**
   String maintenanceReturnTime(String time);
 
-  /// Title of the optional update dialog.
+  /// Title of the optional update sheet (M8-33-General optional).
   ///
   /// In ar, this message translates to:
-  /// **'يوجد تحديث جديد'**
+  /// **'يتوفر إصدار جديد'**
   String get optionalUpdateTitle;
 
-  /// Body message of the optional update dialog.
+  /// Fixed line under the optional update sheet title.
   ///
   /// In ar, this message translates to:
-  /// **'يوجد اصدار احدث من التطبيق يمكنك تحميله الان'**
+  /// **'يوجد إصدار أحدث من التطبيق يمكنك تحميله الآن'**
   String get optionalUpdateMessage;
 
-  /// Confirm button in the optional update dialog that opens the store.
+  /// Optional update sheet button that opens the store and keeps the sheet open.
   ///
   /// In ar, this message translates to:
   /// **'تحديث'**
   String get optionalUpdateButton;
 
-  /// Cancel button in the optional update dialog to skip the update.
+  /// Optional update sheet text button that closes it and continues.
   ///
   /// In ar, this message translates to:
-  /// **'لاحقا'**
+  /// **'ليس الآن'**
   String get optionalUpdateLater;
 
   /// Line under the splash spinner when loading takes longer than usual.
