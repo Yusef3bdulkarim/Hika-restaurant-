@@ -102,6 +102,30 @@ void main() {
       }
     });
 
+    for (final field in ['minSupportedVersion', 'latestVersion']) {
+      test('should throw FormatException when $field is malformed', () {
+        for (final version in ['', '1.2.0-beta', '1.0.0+3', '1..0', ' 1.0']) {
+          final json = Map<String, dynamic>.of(completeJson)..[field] = version;
+
+          expect(
+            () => AppConfig.fromJson(json),
+            throwsA(isA<FormatException>()),
+            reason: '"$version" should be rejected',
+          );
+        }
+      });
+    }
+
+    test('should accept versions with one to many numeric parts', () {
+      for (final version in ['1', '1.0', '1.0.0', '10.20.30.4']) {
+        final json = Map<String, dynamic>.of(completeJson)
+          ..['minSupportedVersion'] = version
+          ..['latestVersion'] = version;
+
+        expect(AppConfig.fromJson(json).latestVersion, version);
+      }
+    });
+
     test('should throw when fromJson missing required field', () {
       for (final field in [
         'minSupportedVersion',

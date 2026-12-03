@@ -85,5 +85,17 @@ void main() {
       final failure = (result as ApiFailure<AppConfig>).failure;
       expect(failure, isA<ServerFailure>());
     });
+
+    test('should return ServerFailure when a version is malformed', () async {
+      when(() => mockDataSource.getAppConfig()).thenAnswer(
+        (_) async => {...configJson, 'latestVersion': '1.2.0-beta'},
+      );
+
+      final result = await repository.getAppConfig();
+
+      expect(result, isA<ApiFailure<AppConfig>>());
+      final failure = (result as ApiFailure<AppConfig>).failure;
+      expect(failure, isA<ServerFailure>());
+    });
   });
 }

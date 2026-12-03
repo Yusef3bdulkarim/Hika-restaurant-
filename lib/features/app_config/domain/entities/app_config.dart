@@ -14,8 +14,8 @@ final class AppConfig extends Equatable {
 
   factory AppConfig.fromJson(Map<String, dynamic> json) {
     return AppConfig(
-      minSupportedVersion: json['minSupportedVersion'] as String,
-      latestVersion: json['latestVersion'] as String,
+      minSupportedVersion: _version(json, 'minSupportedVersion'),
+      latestVersion: _version(json, 'latestVersion'),
       isUnderMaintenance: json['isUnderMaintenance'] as bool,
       maintenanceMessage: json['maintenanceMessage'] as String?,
       maintenanceReturnTime: json['maintenanceReturnTime'] as DateTime?,
@@ -24,6 +24,18 @@ final class AppConfig extends Equatable {
       restaurantPhone: json['restaurantPhone'] as String?,
     );
   }
+
+  /// Numeric parts only (`1`, `1.2`, `1.2.3`), so `compareVersions` can
+  /// trust its input. Anything else fails the whole config loudly.
+  static String _version(Map<String, dynamic> json, String key) {
+    final value = json[key] as String;
+    if (!_versionPattern.hasMatch(value)) {
+      throw FormatException('Invalid $key', value);
+    }
+    return value;
+  }
+
+  static final _versionPattern = RegExp(r'^\d+(\.\d+)*$');
 
   final String minSupportedVersion;
   final String latestVersion;
