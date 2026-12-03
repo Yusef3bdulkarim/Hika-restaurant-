@@ -28,8 +28,12 @@ _Last updated: 2026-12-03 (E2 04-19 reviewed + Handoff)_
 - ✓ 04-19a (uncommitted): `showHikaBottomSheet(title:)` nullable (no header, no close) + 3 tests · `HikaIllustrationSize.sheet` (96) + test · gallery `Illustrations` sizes row · analyze clean, tests pass, mutation checked
 - ✓ 04-19b code (uncommitted): `openStore(context, launcher)` → `bool` in `app_config/presentation/utils/open_store.dart` (force page uses it) · `SplashPage(launcher:)` + router `sl<UrlLauncherService>()` · `_OptionalUpdateSheet` (StatefulWidget, `_openFailed` → error line, decision 3 changed: no snackbar, see plan 19) · every sheet exit → `DismissOptionalUpdate` · ARB title / line / «ليس الآن» (F8) · `app_test` registers a launcher mock · splash tests: dialog tests → 6 sheet tests · analyze clean, 653 tests pass, mutation checked
 - ✓ 04-19 review PASS (analyze clean, 653 tests) · Handoff `docs/learning/app_shell-04-19-optional-update-sheet.md`
-- **Next task:** commit 04-19 (user) → device check of the sheet (update opens store, later / back / drag continue, error line) → 20 … 22 → retest → `@code-reviewer` → PR to `develop`
-- `lib/core/firebase/firestore_provider.dart` + `app_config_remote_data_source.dart` show modified (line endings only, no content diff) — not part of any task, do not commit them
+- ✓ 04-19 committed (`b5f208e`, `4fe3faf`) · device check ✓ (store opens + sheet stays, later / back / drag / scrim continue, `http` link → error line) · dev `config/app` back to 1.0.0 / 1.0.0 + https `androidStoreUrl`
+- 04-20 decision 1 approved: `maintenanceReturnTime` → `Timestamp` / `DateTime?` + `l10n.time()` · split 20a (data + domain) / 20b (page per design + dialer) — see plan 20
+- ✓ 04-20a code (uncommitted): entity `maintenanceReturnTime` → `DateTime?` · data source maps `Timestamp` → `toDate()` (other types pass through → `fromJson` TypeError → repo `ServerFailure`, already tested) · page compiles with `l10n.time()` (design in 20b) · tests: entity +2, data source +2, page test uses `DateTime` · analyze clean, 657 tests pass · review PASS (mutation checked) · Handoff `docs/learning/app_shell-04-20a-return-time-datetime.md` · waiting for the user commit
+- Format only the touched files (`dart format <file>`), not whole folders — a folder run reflows untouched files (happened in 20a, restored with `git show HEAD:<file> > <file>`)
+- **Next task:** 04-20b — maintenance page per design + dialer + ARB (plan 20) → 21 … 22 → retest → `@code-reviewer` → PR to `develop`
+- `lib/core/firebase/firestore_provider.dart`, `app_config_repository_impl_test.dart`, `app_config_bloc_test.dart` show modified (line endings only, no content diff) — not part of any task, do not commit them
 - Testing setup: phone over USB, `.vscode/launch.json` has Hika Dev / Prod (local only, gitignored). Change dev `config/app` with Firestore REST + `gcloud auth print-access-token` (send Arabic from a UTF-8 file)
 
 ## Notes for the next chat (E1 conventions so far)

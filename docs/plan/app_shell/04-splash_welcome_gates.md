@@ -251,8 +251,12 @@ Findings are in `docs/progress.md`. Design pages: `M2-00-Flow`, `M2-00-States`, 
 - **Goal:** `M8-33-Maintenance`: illustration 140, «نعمل على تحسين التطبيق», admin message, blue return-time chip (`info` tokens, clock icon), primary «إعادة المحاولة», secondary «الاتصال بالمطعم» with phone icon (dials `restaurantPhone`; hidden when null).
 - **Touch:** `pages/maintenance_page.dart`, `app_ar.arb` · `maintenance_page_test.dart`
 - **Check:** `maintenanceReturnTime` is a `String` now; design shows a formatted time («حوالي 6:00 م») → keep string or move to `Timestamp` + `l10n.time()` (raise before coding).
+- **Design copy (`M8-33-General` maintenance):** title «نعمل على تحسين التطبيق» · admin message (15, `textSecondary`) · chip «موعد العودة حوالي {time}» (min 32, pill, `info` bg / fg, 14 / 500, clock icon) · bottom, full width: primary «إعادة المحاولة» + secondary «الاتصال بالمطعم» with phone icon
+- **Decisions (user, 2026-12-03):**
+  1. `maintenanceReturnTime` → Firestore `Timestamp`, `DateTime?` in the entity, shown with `l10n.time()` (not chosen: keep `String` = admin free text, format not guaranteed)
+- **Split:** 20a data + domain (Timestamp → `DateTime?`, data source converts `Timestamp.toDate()` so domain stays free of `cloud_firestore`; wrong type fails loudly — check how the repository maps it) · 20b page per design + dialer + ARB
 - **Done when:** call opens dialer on device, analyze + tests pass.
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** todo (decision 1 approved)
 
 ## 21 — Prod Firestore + config (F2)
 - **Layer:** ops
