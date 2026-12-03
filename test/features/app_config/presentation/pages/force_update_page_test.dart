@@ -3,9 +3,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hika_app/core/l10n/generated/app_localizations.dart';
 import 'package:hika_app/core/router/app_routes.dart';
+import 'package:hika_app/core/theme/hika_system_bars.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/core/widgets/hika_button.dart';
 import 'package:hika_app/features/app_config/presentation/pages/force_update_page.dart';
+
+import '../../../../helpers/system_bars.dart';
 
 GoRouter _buildRouter() {
   return GoRouter(
@@ -47,6 +50,14 @@ void main() {
 
       final popScope = tester.widget<PopScope>(find.byType(PopScope));
       expect(popScope.canPop, isFalse);
+    });
+
+    testWidgets('should ask for dark status bar icons when shown', (
+      tester,
+    ) async {
+      await _pump(tester);
+
+      expect(systemBarStyle(tester), HikaSystemBars.onLight);
     });
   });
 }

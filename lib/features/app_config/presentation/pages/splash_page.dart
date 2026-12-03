@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/hika_spacing.dart';
+import '../../../../core/theme/hika_system_bars.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/widgets/hika_button.dart';
 import '../../../../core/widgets/hika_dialog.dart';
@@ -95,23 +96,26 @@ class _SplashBrand extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    return Scaffold(
-      backgroundColor: colors.primary,
-      body: Stack(
-        children: [
-          Center(
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: _logoLift),
-              child: HikaLogo(
-                width: _logoWidth,
-                color: colors.onPrimary,
-                semanticLabel: AppLocalizations.of(context).appTitle,
+    return AnnotatedRegion(
+      value: HikaSystemBars.onPrimary,
+      child: Scaffold(
+        backgroundColor: colors.primary,
+        body: Stack(
+          children: [
+            Center(
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: _logoLift),
+                child: HikaLogo(
+                  width: _logoWidth,
+                  color: colors.onPrimary,
+                  semanticLabel: AppLocalizations.of(context).appTitle,
+                ),
               ),
             ),
-          ),
-          if (isSlow)
-            const Align(alignment: _slowAlignment, child: _SlowLine()),
-        ],
+            if (isSlow)
+              const Align(alignment: _slowAlignment, child: _SlowLine()),
+          ],
+        ),
       ),
     );
   }
@@ -170,56 +174,59 @@ class _SplashProblemView extends StatelessWidget {
       ),
     };
 
-    return Scaffold(
-      backgroundColor: colors.background,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            HikaSpacing.xl,
-            HikaSpacing.lg,
-            HikaSpacing.xl,
-            HikaSpacing.xl,
-          ),
-          child: Column(
-            children: [
-              const HikaLogoBadge(),
-              Expanded(
-                child: Center(
-                  child: SingleChildScrollView(
-                    child: Semantics(
-                      liveRegion: true,
-                      child: Column(
-                        children: [
-                          HikaIllustration(illustration),
-                          const SizedBox(height: HikaSpacing.md),
-                          Semantics(
-                            header: true,
-                            child: Text(
-                              title,
-                              style: textStyles.h1,
+    return AnnotatedRegion(
+      value: HikaSystemBars.onLight,
+      child: Scaffold(
+        backgroundColor: colors.background,
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              HikaSpacing.xl,
+              HikaSpacing.lg,
+              HikaSpacing.xl,
+              HikaSpacing.xl,
+            ),
+            child: Column(
+              children: [
+                const HikaLogoBadge(),
+                Expanded(
+                  child: Center(
+                    child: SingleChildScrollView(
+                      child: Semantics(
+                        liveRegion: true,
+                        child: Column(
+                          children: [
+                            HikaIllustration(illustration),
+                            const SizedBox(height: HikaSpacing.md),
+                            Semantics(
+                              header: true,
+                              child: Text(
+                                title,
+                                style: textStyles.h1,
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                            const SizedBox(height: HikaSpacing.md),
+                            Text(
+                              message,
+                              style: textStyles.body.copyWith(
+                                color: colors.textSecondary,
+                              ),
                               textAlign: TextAlign.center,
                             ),
-                          ),
-                          const SizedBox(height: HikaSpacing.md),
-                          Text(
-                            message,
-                            style: textStyles.body.copyWith(
-                              color: colors.textSecondary,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-              HikaButton.primary(
-                label: l10n.retry,
-                onPressed: () =>
-                    context.read<SplashBloc>().add(const RetrySplash()),
-              ),
-            ],
+                HikaButton.primary(
+                  label: l10n.retry,
+                  onPressed: () =>
+                      context.read<SplashBloc>().add(const RetrySplash()),
+                ),
+              ],
+            ),
           ),
         ),
       ),

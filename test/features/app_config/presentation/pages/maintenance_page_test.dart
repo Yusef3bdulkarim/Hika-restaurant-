@@ -4,12 +4,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hika_app/core/l10n/generated/app_localizations.dart';
 import 'package:hika_app/core/router/app_routes.dart';
+import 'package:hika_app/core/theme/hika_system_bars.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/core/widgets/hika_button.dart';
 import 'package:hika_app/features/app_config/domain/entities/app_config.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/app_config_bloc.dart';
 import 'package:hika_app/features/app_config/presentation/pages/maintenance_page.dart';
 import 'package:mocktail/mocktail.dart';
+
+import '../../../../helpers/system_bars.dart';
 
 class _MockAppConfigBloc extends Mock implements AppConfigBloc {
   _MockAppConfigBloc(this._state);
@@ -77,34 +80,25 @@ Future<GoRouter> _pump(WidgetTester tester, _MockAppConfigBloc bloc) async {
 void main() {
   group('MaintenancePage', () {
     testWidgets('should show retry button', (tester) async {
-      final bloc = _MockAppConfigBloc(
-        AppConfigLoaded(_makeConfig()),
-      );
+      final bloc = _MockAppConfigBloc(AppConfigLoaded(_makeConfig()));
       await _pump(tester, bloc);
 
       expect(find.byType(HikaButton), findsOneWidget);
     });
 
     testWidgets('should navigate to splash on retry', (tester) async {
-      final bloc = _MockAppConfigBloc(
-        AppConfigLoaded(_makeConfig()),
-      );
+      final bloc = _MockAppConfigBloc(AppConfigLoaded(_makeConfig()));
       final router = await _pump(tester, bloc);
 
       await tester.tap(find.byType(HikaButton));
       await tester.pumpAndSettle();
 
-      expect(
-        router.routeInformationProvider.value.uri.path,
-        AppRoutes.splash,
-      );
+      expect(router.routeInformationProvider.value.uri.path, AppRoutes.splash);
     });
 
     testWidgets('should show return time when available', (tester) async {
       final bloc = _MockAppConfigBloc(
-        AppConfigLoaded(
-          _makeConfig(maintenanceReturnTime: '9:30 م'),
-        ),
+        AppConfigLoaded(_makeConfig(maintenanceReturnTime: '9:30 م')),
       );
       await _pump(tester, bloc);
 
@@ -112,12 +106,18 @@ void main() {
     });
 
     testWidgets('should hide return time when null', (tester) async {
-      final bloc = _MockAppConfigBloc(
-        AppConfigLoaded(_makeConfig()),
-      );
+      final bloc = _MockAppConfigBloc(AppConfigLoaded(_makeConfig()));
       await _pump(tester, bloc);
 
       expect(find.textContaining('متوقع العودة'), findsNothing);
+    });
+
+    testWidgets('should ask for dark status bar icons when shown', (
+      tester,
+    ) async {
+      await _pump(tester, _MockAppConfigBloc(AppConfigLoaded(_makeConfig())));
+
+      expect(systemBarStyle(tester), HikaSystemBars.onLight);
     });
   });
 }

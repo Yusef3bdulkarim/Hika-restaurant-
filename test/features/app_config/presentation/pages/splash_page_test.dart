@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hika_app/core/l10n/generated/app_localizations.dart';
 import 'package:hika_app/core/router/app_routes.dart';
 import 'package:hika_app/core/theme/hika_colors.dart';
+import 'package:hika_app/core/theme/hika_system_bars.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/core/widgets/hika_button.dart';
 import 'package:hika_app/core/widgets/hika_illustration.dart';
@@ -15,6 +16,8 @@ import 'package:hika_app/core/widgets/hika_spinner.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/splash_bloc.dart';
 import 'package:hika_app/features/app_config/presentation/pages/splash_page.dart';
 import 'package:mocktail/mocktail.dart';
+
+import '../../../../helpers/system_bars.dart';
 
 class _MockSplashBloc extends Mock implements SplashBloc {
   _MockSplashBloc(this._state);
@@ -163,6 +166,14 @@ void main() {
         expect(find.text(l10n.splashSlow), findsOneWidget);
         expect(find.byType(HikaSpinner), findsOneWidget);
       });
+
+      testWidgets('should ask for light status bar icons when loading', (
+        tester,
+      ) async {
+        await _pump(tester, _MockSplashBloc(const SplashLoading()));
+
+        expect(systemBarStyle(tester), HikaSystemBars.onPrimary);
+      });
     });
 
     group('problem states', () {
@@ -214,6 +225,17 @@ void main() {
         await tester.pump();
 
         verify(() => bloc.add(const RetrySplash())).called(1);
+      });
+
+      testWidgets('should ask for dark status bar icons when problem shows', (
+        tester,
+      ) async {
+        await _pump(
+          tester,
+          _MockSplashBloc(const SplashProblem(SplashProblemKind.offline)),
+        );
+
+        expect(systemBarStyle(tester), HikaSystemBars.onLight);
       });
     });
 
