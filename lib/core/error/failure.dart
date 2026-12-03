@@ -30,6 +30,12 @@ final class NotFoundFailure extends Failure {
   const NotFoundFailure();
 }
 
+/// An external app (store, dialer) could not be opened, or there was no
+/// valid target to open.
+final class LaunchFailure extends Failure {
+  const LaunchFailure();
+}
+
 final class RateLimitFailure extends Failure {
   const RateLimitFailure({this.retryAfter});
 

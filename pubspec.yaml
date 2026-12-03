@@ -51,6 +51,7 @@ dependencies:
   flutter_cache_manager: ^3.5.0
   connectivity_plus: ^7.3.2
   package_info_plus: ^10.2.2
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:
