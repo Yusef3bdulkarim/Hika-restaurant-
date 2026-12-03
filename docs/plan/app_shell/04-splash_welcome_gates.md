@@ -229,7 +229,7 @@ Findings are in `docs/progress.md`. Design pages: `M2-00-Flow`, `M2-00-States`, 
 - **Goal:** `M8-33-General` force variant: illustration 140, «إصدار جديد من هيكا», message, full-width «تحديث التطبيق» opens the store; snackbar when it cannot open.
 - **Touch:** `pages/force_update_page.dart`, `app_ar.arb` · `force_update_page_test.dart`
 - **Done when:** button opens store on device, analyze + tests pass.
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 19 — Optional update as bottom sheet (F3, F7, F8)
 - **Layer:** presentation
@@ -252,6 +252,16 @@ Findings are in `docs/progress.md`. Design pages: `M2-00-Flow`, `M2-00-States`, 
 - **Goal:** create Firestore in the prod project (`europe-west1`), deploy rules, seed `config/app` with the new fields.
 - **Owner:** User approves every prod step; Claude gives the commands. No code change.
 - **Status:** todo
+
+## 22 — Center the splash logo to match the native launch screen (F10)
+- **Layer:** presentation
+- **Finding F10 (user, device, 2026-12-03):** the logo jumps between the native launch screen and the Flutter splash. Native centers it (`launch_background.xml` `gravity="center"`; Android 12 splash API always centers the icon). Flutter lifts it: `_SplashBrand` wraps the logo in `Padding(bottom: 40)` inside `Center` → logo center 20 dp above the screen center.
+- **Decision (user, 2026-12-03):** Flutter follows the native position (logo exactly centered); drop `_logoLift`. Not chosen: offset baked into the native PNG (breaks with the Android 12 icon mask and differs per system bar layout). Accepted: 20 dp off the `M2-01-Splash` frame.
+- **Goal:** logo centered on the screen; comment says it must match the native launch screen. Slow line keeps `Alignment(0, 0.39)`.
+- **Touch:** `pages/splash_page.dart` · `splash_page_test.dart`
+- **Tests:** `should center the logo on the screen when brand look is shown` (fails while the lift is there).
+- **Done when:** no jump on device (dev flavor, cold start from the icon), analyze + tests pass.
+- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
 
 ## Fix round — after all tasks
 - Re-run manual cases 1-8 + new: slow splash, first launch offline → retry, welcome placeholders, store + call buttons, native launch, status bar.

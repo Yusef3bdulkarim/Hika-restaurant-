@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-03 (E2 04-17 done)_
+_Last updated: 2026-12-03 (E2 04-18 done)_
 
 ## Now
 - **Epic:** E2 — `app_shell`
@@ -23,7 +23,9 @@ _Last updated: 2026-12-03 (E2 04-17 done)_
 - ✓ 04-15 Welcome per design (F3, F8) — `HikaLogoBadge` gallery section still open (do it in 20, or now if the user wants)
 - ✓ 04-16 Config fields for store + phone (F7)
 - ✓ 04-17 URL launcher service (F7)
-- **Next task:** 04-18 Force update page per design (F3, F7, F8) → then 19 … 21 → retest → `@code-reviewer` → PR to `develop`
+- ✓ 04-18 Force update page per design (F3, F7, F8) — `ForceUpdatePage(launcher:)` (router passes `sl<UrlLauncherService>()`), `storeOpenFailed`, 7 tests, device check ✓
+- **Next task:** 04-19 Optional update as bottom sheet → then 20 … 22 → retest → `@code-reviewer` → PR to `develop`. First check in 19: `showHikaBottomSheet` has a header with close button, design has none → raise before changing the core sheet
+- `lib/core/firebase/firestore_provider.dart` shows modified before 04-18 started (line endings only, no content diff) — not part of 04-18, do not commit it with the task
 - Testing setup: phone over USB, `.vscode/launch.json` has Hika Dev / Prod (local only, gitignored). Change dev `config/app` with Firestore REST + `gcloud auth print-access-token` (send Arabic from a UTF-8 file)
 
 ## Notes for the next chat (E1 conventions so far)
@@ -49,6 +51,8 @@ _Last updated: 2026-12-03 (E2 04-17 done)_
 - F7 Bug: force update button does nothing (`onPressed: () {}`), same for optional dialog «حدث» and maintenance «اتصل بنا» (needs restaurant phone, likely in config) — needs store links in config + `url_launcher` (was in Known issues)
 - F8 Copy: missing hamza — force update «هذا الاصدار لا يعمل بعد الان» (الإصدار / الآن), optional dialog «يوجد اصدار احدث من التطبيق يمكنك تحميله الان» (إصدار / أحدث / الآن); hamza is not tashkeel. Recheck all E2 copy against the design
 - F9 Bug: maintenance «إعادة المحاولة» never reloads config — splash skips `LoadAppConfig` when `AppConfigBloc` is already `AppConfigLoaded` (`splash_bloc.dart:52`) → stays on maintenance with the old message after maintenance is turned off; only a full app restart gets out. Retry must force a fresh load
+
+- F10 UI (user, device, 2026-12-03): logo jumps 20 dp up when the Flutter splash replaces the native launch screen — native centers it, `_SplashBrand` lifts it with `Padding(bottom: 40)` (`splash_page.dart`). Decided: center it in Flutter → task 04-22
 
 ## Open decisions
 - Discovery: Telegram cost decision + iOS-later confirmation still marked pending in `00-discovery-notes.md`
@@ -197,6 +201,7 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-03 · app_shell 04-15 Welcome per design (F3, F8) — `M2-02-Welcome-C`: `HikaLogoBadge` 56, 72/82 headline (local `display.copyWith`, user), 3 lines last `textPrimary`, bar 48 × 4, line `body` `textSecondary`, 3 buttons; `/register` + `/login` push `PlaceholderTabPage(message: «قريبا»)` (E3 swaps builders); `SliverFillRemaining` scrolls at 360 / 130 %; 8 ARB keys, old 3 removed (629 total)
 - 2026-12-03 · app_shell 04-16 Config fields (F7) — `AppConfig` + nullable `androidStoreUrl` / `iosStoreUrl` / `restaurantPhone` (`as String?`, wrong type throws), in `props`; seed writes `null`; seed path is `functions/seed/` (plan said `scripts/`) (631 total)
 - 2026-12-03 · app_shell 04-17 URL launcher service (F7) — `url_launcher ^6.3.3`, `core/launcher/UrlLauncherService` (`openStore` https-only by injected `TargetPlatform`, `dial` digits / leading `+`, spaces removed), new `LaunchFailure`, injected `launch` fn (no platform-interface mock), `externalApplication`, Android `<queries>` + iOS schemes; extra file `failure.dart` (642 total)
+- 2026-12-03 · app_shell 04-18 Force update page (F3, F7, F8) — `M8-33-General` force variant: content centered + scrolls, full-width «تحديث التطبيق» pinned at the bottom → `openStore` with config links (null when config not loaded → failure → snackbar `storeOpenFailed`), `launcher` constructor param (router passes it, 1 line outside plan), copy with hamza (646 total)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — branch `feat/shell-splash-welcome`، التاسك الجاية: 04-18 Force update page per design (F3, F7, F8).
+> كمّل من docs/progress.md — branch `feat/shell-splash-welcome`، التاسك الجاية: 04-19 Optional update as bottom sheet (F3, F7, F8).
