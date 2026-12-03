@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>5 · نسيت الباسورد</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700&amp;family=Readex+Pro:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 375px; height: 812px; position: relative; overflow: hidden; background: #FAF6F0; font-family: 'Readex Pro', system-ui, sans-serif; color: #2B2523; direction: rtl">
+
+<div style="position: absolute; top: 47px; left: 0; right: 0; height: 56px; display: flex; align-items: center; padding: 0 4px">
+<button aria-label="رجوع" style="width: 48px; height: 48px; padding: 0; border: 0; background: none; color: #2B2523; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"></path></svg></button>
+</div>
+
+<div style="position: absolute; top: 115px; left: 16px; right: 16px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h1 style="margin: 0; font-family: 'Baloo Bhaijaan 2', system-ui, sans-serif; font-size: 24px; font-weight: 700; line-height: 32px">نسيت كلمة المرور</h1>
+<p style="margin: 0; font-size: 15px; line-height: 24px; color: #6B5F58">سنرسل رابطاً لتغيير كلمة المرور إلى البريد الإلكتروني</p>
+</div>
+
+<label style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 14px; font-weight: 500; line-height: 20px">البريد الإلكتروني</span>
+<span style="height: 52px; box-sizing: border-box; display: flex; align-items: center; padding: 0 16px; background: #FFFFFF; border: {{ emailBorder }}; border-radius: 12px"><span dir="ltr" style="flex: 1; font-size: 15px; line-height: 24px">{{ emailVal }}</span></span>
+<sc-if value="{{ isInvalid }}" hint-placeholder-val="{{ false }}"><span role="alert" style="display: flex; gap: 6px; font-size: 13px; line-height: 20px; color: #C4161C"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex: none; margin-top: 2px"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5v5.5"></path><circle cx="12" cy="16.3" r="0.6" fill="currentColor"></circle></svg>صيغة البريد الإلكتروني غير صحيحة</span></sc-if>
+<sc-if value="{{ notInvalid }}" hint-placeholder-val="{{ true }}"><span style="font-size: 13px; line-height: 20px; color: #6B5F58">هذا هو البريد الإلكتروني المكتوب في تسجيل الدخول</span></sc-if>
+</label>
+
+<sc-if value="{{ isOffline }}" hint-placeholder-val="{{ false }}"><div role="alert" style="display: flex; gap: 10px; padding: 12px 16px; border-radius: 12px; background: #F3EDE5; font-size: 14px; font-weight: 500; line-height: 22px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><path d="M5 12.5a10 10 0 0 1 4-2.3M14.5 10.1A10 10 0 0 1 19 12.5M2.5 9a15 15 0 0 1 4.5-2.8M11 5.5A15 15 0 0 1 21.5 9M8.5 16a5 5 0 0 1 7 0M3.5 3.5l17 17"></path><circle cx="12" cy="19.5" r="0.9" fill="currentColor" stroke="none"></circle></svg>لا يوجد اتصال بالإنترنت. إرسال الرابط يحتاج إلى اتصال</div></sc-if>
+
+<sc-if value="{{ isLoading }}" hint-placeholder-val="{{ false }}"><button aria-busy="true" aria-label="إرسال الرابط، جارٍ التحميل" style="width: 100%; height: 52px; border: 0; border-radius: 999px; background: #8E1B25; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="2.5"></circle><path d="M21 12a9 9 0 0 0-9-9" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path></svg></button></sc-if>
+<sc-if value="{{ notLoading }}" hint-placeholder-val="{{ true }}"><button style="width: 100%; height: 52px; border: 0; border-radius: 999px; background: #8E1B25; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">إرسال الرابط</button></sc-if>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["filled","invalid","loading","offline"],"default":"filled"},"$preview":{"width":375,"height":812}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const v = this.props.variant ?? 'filled';
+    const inv = v === 'invalid';
+    return {
+      emailVal: inv ? 'ahmed@gmail' : 'ahmed@gmail.com',
+      emailBorder: inv ? '1.5px solid #C4161C' : '1px solid #8F8378',
+      isInvalid: inv,
+      notInvalid: !inv,
+      isOffline: v === 'offline',
+      isLoading: v === 'loading',
+      notLoading: v !== 'loading'
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,13 +1,13 @@
 # Progress
 
-_Last updated: 2026-12-03 (E2 04-28 done, waiting for commit)_
+_Last updated: 2026-12-03 (E2 done, M1 reached)_
 
 ## Now
-- **Epic:** E2 — `app_shell`
+- **Epic:** E3 — `auth` (not planned yet)
 - E0 done (PR #1-#6) · E1 done (PR #7-#14, all merged)
-- E2: 01-app_config ✓ (PR #15) · 02-connectivity ✓ · 03-shell_tabs ✓ → both in PR #17 (merged)
-- **Branch:** `feat/shell-splash-welcome` (from develop)
-- E2 04-splash_welcome_gates: all 7 tasks ✓ · review fixes ✓ (`e5dce57`) · manual test done → 9 findings (F1-F9 below) → fix tasks before the PR
+- E2 done 2026-12-03 (PR #15, #17, #18 merged) → **M1 Skeleton reached**
+- **Branch:** `develop` (feat/shell-splash-welcome merged)
+- E2 04-splash_welcome_gates: 7 tasks + fix round 04-09 … 04-28 ✓ · re-review PASS WITH NITS (N1 N3 fixed) · merged in PR #18
 
 ## Next
 - ✓ 2026-12-03 M2-00/01/02 + M8 design pages (21 files) pulled into `docs/brief/design/project/` (uncommitted)
@@ -53,7 +53,13 @@ _Last updated: 2026-12-03 (E2 04-28 done, waiting for commit)_
 - ✓ 04-27 committed (`3035700`, `c8bce2b`)
 - ✓ 2026-12-03 re-review (`@code-reviewer` sonnet, `db89510..HEAD`): **PASS WITH NITS** · R1 R2 R4 R5 closed · 679 tests pass. Nits: N1 version regex allows huge digit runs → `int.parse` throws in `compareVersions` (splash stuck; admin-only input) · N2 non-blank phone with tab / nbsp fails dial · N3 welcome failure test has no `verify(markFirstLaunchDone)` · (N4 format nit was wrong: that file is formatted)
 - ✓ 04-28: N1 version part ≤ 9 digits (`\d{1,9}`) + N3 `verify` in welcome failure test · N2 skipped (user) · analyze clean · 681 tests pass · mutation checked · review PASS · Handoff `docs/learning/app_shell-04-28-re-review-nits.md` · waiting for user commit
-- **Next task:** manual test (plan «After all tasks») → PR to `develop`. Optional: `style` commit for 16 files `dart format` would change (older code). Open: `ForceUpdatePage` button 48 vs design 52
+- ✓ 04-28 committed (`50a6d26`, `909cff9`) · PR #18 to `develop` opened (2026-12-03)
+- ✓ PR #18 merged 2026-12-03 (`2d67b16`) after the last manual check
+- ✓ 2026-12-03 E3 design pages pulled (28 files: `M2-03` … `M2-06W`, `M2-C-GuestSheet`, `M2-C-HomeBg`) into `docs/brief/design/project/` (uncommitted)
+- ✓ 2026-12-03 E3 decisions approved (user picked all recommended): callable `signIn` with lock · Firebase reset email + `M2-06W` on Hosting · callable `createAccount` (phone unique) · complete-profile page for Google / Apple
+- E3 breakdown **draft** → `docs/plan/auth/00-breakdown.md` (7 sub-features, ~33 tasks, 7 assumptions, 3 open questions) — waiting for user approval
+- **Next task:** approve E3 breakdown → plan `docs/plan/auth/01-auth_session.md` (branch `feat/auth-session` from `develop`)
+- (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
   - R2 Major: `WelcomeBloc` ignores the `MarkFirstLaunchDone` result + no `welcome_bloc_test.dart`. Decide the failure behavior + add bloc tests
@@ -243,4 +249,4 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-03 · app_shell 04-18 Force update page (F3, F7, F8) — `M8-33-General` force variant: content centered + scrolls, full-width «تحديث التطبيق» pinned at the bottom → `openStore` with config links (null when config not loaded → failure → snackbar `storeOpenFailed`), `launcher` constructor param (router passes it, 1 line outside plan), copy with hamza (646 total)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — branch `feat/shell-splash-welcome`، التاسك الجاية: 04-19 Optional update as bottom sheet (F3, F7, F8).
+> كمّل من docs/progress.md — التاسك الجاية: مراجعة E3 breakdown (`docs/plan/auth/00-breakdown.md`) وبعدها plan الـ sub-feature 01 `auth_session`.
