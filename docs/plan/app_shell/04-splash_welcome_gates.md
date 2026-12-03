@@ -332,7 +332,7 @@ Findings are in `docs/progress.md`. Design pages: `M2-00-Flow`, `M2-00-States`, 
 - **Goal:** `dial` strips spaces, `-`, `(` and `)` before the digit check. A phone with letters still shows the button and fails with the snackbar.
 - **Touch:** `domain/entities/app_config.dart`, `core/launcher/url_launcher_service.dart` · `app_config_test.dart`, `url_launcher_service_test.dart`
 - **Tests:** `should map a blank phone to null` · `should dial when the phone has dashes and brackets`
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 27 — Document deliberate splash choices (R3, R6)
 - **Layer:** presentation (comments only, no behavior change)
