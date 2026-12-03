@@ -208,7 +208,7 @@ Findings are in `docs/progress.md`. Design pages: `M2-00-Flow`, `M2-00-States`, 
 - **Touch:** `pages/welcome_page.dart`, `app_ar.arb`, router (2 placeholder routes) · `welcome_page_test.dart`
 - **Check:** 72 px headline is not a token → one local style or a new `display` token (raise before coding).
 - **Done when:** matches design, 130 % font no overflow, analyze + tests pass.
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 16 — Config fields for store + phone (F7)
 - **Layer:** domain + data
