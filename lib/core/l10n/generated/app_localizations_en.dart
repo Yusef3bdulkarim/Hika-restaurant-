@@ -158,13 +158,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notFoundGoHome => 'العودة للرئيسية';
 
   @override
-  String get welcomeTitle => 'أكلة زي ما إنت عايزها';
+  String get welcomeHeadlineLine1 => 'ساخن';
 
   @override
-  String get welcomeSubtitle => 'بيتزا وفطير طازج كل يوم';
+  String get welcomeHeadlineLine2 => 'سريع';
 
   @override
-  String get welcomeStart => 'ابدأ';
+  String get welcomeHeadlineLine3 => 'هيكا';
+
+  @override
+  String get welcomeLine => 'بيتزا وفطير حتى باب البيت ونقاط مع كل طلب';
+
+  @override
+  String get welcomeCreateAccount => 'إنشاء حساب';
+
+  @override
+  String get welcomeLogin => 'تسجيل الدخول';
+
+  @override
+  String get welcomeGuest => 'المتابعة دون حساب';
+
+  @override
+  String get comingSoon => 'قريبا';
 
   @override
   String get forceUpdateTitle => 'يجب تحديث التطبيق';

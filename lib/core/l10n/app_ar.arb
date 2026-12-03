@@ -226,17 +226,37 @@
   "@notFoundGoHome": {
     "description": "Button on the 404 page that navigates back to the home tab."
   },
-  "welcomeTitle": "أكلة زي ما إنت عايزها",
-  "@welcomeTitle": {
-    "description": "Welcome screen headline — direction ج text 1."
+  "welcomeHeadlineLine1": "ساخن",
+  "@welcomeHeadlineLine1": {
+    "description": "Welcome headline, line 1 of 3 (M2-02-Welcome-C, direction ج text 1)."
   },
-  "welcomeSubtitle": "بيتزا وفطير طازج كل يوم",
-  "@welcomeSubtitle": {
-    "description": "Welcome screen supporting tagline."
+  "welcomeHeadlineLine2": "سريع",
+  "@welcomeHeadlineLine2": {
+    "description": "Welcome headline, line 2 of 3."
   },
-  "welcomeStart": "ابدأ",
-  "@welcomeStart": {
-    "description": "Button on the welcome screen that starts the app."
+  "welcomeHeadlineLine3": "هيكا",
+  "@welcomeHeadlineLine3": {
+    "description": "Welcome headline, line 3 of 3 (drawn in the text color, not primary)."
+  },
+  "welcomeLine": "بيتزا وفطير حتى باب البيت ونقاط مع كل طلب",
+  "@welcomeLine": {
+    "description": "Welcome screen line under the headline."
+  },
+  "welcomeCreateAccount": "إنشاء حساب",
+  "@welcomeCreateAccount": {
+    "description": "Welcome primary button: opens sign up (placeholder until E3)."
+  },
+  "welcomeLogin": "تسجيل الدخول",
+  "@welcomeLogin": {
+    "description": "Welcome secondary button: opens log in (placeholder until E3)."
+  },
+  "welcomeGuest": "المتابعة دون حساب",
+  "@welcomeGuest": {
+    "description": "Welcome text button: continue as a guest to home."
+  },
+  "comingSoon": "قريبا",
+  "@comingSoon": {
+    "description": "Body of a placeholder page whose feature is not built yet."
   },
   "forceUpdateTitle": "يجب تحديث التطبيق",
   "@forceUpdateTitle": {

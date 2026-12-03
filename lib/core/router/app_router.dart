@@ -22,7 +22,10 @@ import 'shell_page.dart';
 
 /// Called once by `App`, which owns and disposes the router.
 /// [overrideInitialLocation] is for tests only: bypasses the splash screen.
-GoRouter createRouter({required Flavor flavor, String? overrideInitialLocation}) {
+GoRouter createRouter({
+  required Flavor flavor,
+  String? overrideInitialLocation,
+}) {
   final isDev = flavor == Flavor.dev;
   return GoRouter(
     initialLocation: overrideInitialLocation ?? AppRoutes.splash,
@@ -52,6 +55,29 @@ GoRouter createRouter({required Flavor flavor, String? overrideInitialLocation})
         path: AppRoutes.maintenance,
         name: AppRoutes.maintenanceName,
         builder: (context, state) => const MaintenancePage(),
+      ),
+      // Auth placeholders until E3.
+      GoRoute(
+        path: AppRoutes.register,
+        name: AppRoutes.registerName,
+        builder: (context, state) {
+          final l10n = AppLocalizations.of(context);
+          return PlaceholderTabPage(
+            title: l10n.welcomeCreateAccount,
+            message: l10n.comingSoon,
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.login,
+        name: AppRoutes.loginName,
+        builder: (context, state) {
+          final l10n = AppLocalizations.of(context);
+          return PlaceholderTabPage(
+            title: l10n.welcomeLogin,
+            message: l10n.comingSoon,
+          );
+        },
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => ShellPage(shell: shell),

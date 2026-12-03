@@ -344,23 +344,53 @@ abstract class AppLocalizations {
   /// **'العودة للرئيسية'**
   String get notFoundGoHome;
 
-  /// Welcome screen headline — direction ج text 1.
+  /// Welcome headline, line 1 of 3 (M2-02-Welcome-C, direction ج text 1).
   ///
   /// In ar, this message translates to:
-  /// **'أكلة زي ما إنت عايزها'**
-  String get welcomeTitle;
+  /// **'ساخن'**
+  String get welcomeHeadlineLine1;
 
-  /// Welcome screen supporting tagline.
+  /// Welcome headline, line 2 of 3.
   ///
   /// In ar, this message translates to:
-  /// **'بيتزا وفطير طازج كل يوم'**
-  String get welcomeSubtitle;
+  /// **'سريع'**
+  String get welcomeHeadlineLine2;
 
-  /// Button on the welcome screen that starts the app.
+  /// Welcome headline, line 3 of 3 (drawn in the text color, not primary).
   ///
   /// In ar, this message translates to:
-  /// **'ابدأ'**
-  String get welcomeStart;
+  /// **'هيكا'**
+  String get welcomeHeadlineLine3;
+
+  /// Welcome screen line under the headline.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيتزا وفطير حتى باب البيت ونقاط مع كل طلب'**
+  String get welcomeLine;
+
+  /// Welcome primary button: opens sign up (placeholder until E3).
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء حساب'**
+  String get welcomeCreateAccount;
+
+  /// Welcome secondary button: opens log in (placeholder until E3).
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الدخول'**
+  String get welcomeLogin;
+
+  /// Welcome text button: continue as a guest to home.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتابعة دون حساب'**
+  String get welcomeGuest;
+
+  /// Body of a placeholder page whose feature is not built yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'قريبا'**
+  String get comingSoon;
 
   /// Title on the force update screen.
   ///

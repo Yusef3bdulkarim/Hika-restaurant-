@@ -28,6 +28,13 @@ abstract final class AppRoutes {
   static const maintenance = '/maintenance';
   static const maintenanceName = 'maintenance';
 
+  // Auth (E3 replaces the placeholder pages, paths stay).
+  static const register = '/register';
+  static const registerName = 'register';
+
+  static const login = '/login';
+  static const loginName = 'login';
+
   /// Dev flavor only.
   static const devGallery = '/dev/gallery';
   static const devGalleryName = 'devGallery';
