@@ -182,14 +182,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get comingSoon => 'قريبا';
 
   @override
-  String get forceUpdateTitle => 'يجب تحديث التطبيق';
+  String get forceUpdateTitle => 'إصدار جديد من هيكا';
 
   @override
   String get forceUpdateMessage =>
-      'هذا الاصدار لا يعمل بعد الان الرجاء تحديث التطبيق للاستمرار';
+      'هذا الإصدار لم يعد مدعوما ويستغرق التحديث دقيقة واحدة';
 
   @override
   String get forceUpdateButton => 'تحديث التطبيق';
+
+  @override
+  String get storeOpenFailed => 'تعذر فتح المتجر';
 
   @override
   String get maintenanceTitle => 'التطبيق في صيانة مؤقتة';

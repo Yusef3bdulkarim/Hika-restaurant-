@@ -15,6 +15,7 @@ import '../config/flavor.dart';
 import '../dev/design_gallery/design_gallery_page.dart';
 import '../di/injection.dart';
 import '../l10n/generated/app_localizations.dart';
+import '../launcher/url_launcher_service.dart';
 import 'app_routes.dart';
 import 'not_found_page.dart';
 import 'placeholder_tab_page.dart';
@@ -49,7 +50,8 @@ GoRouter createRouter({
       GoRoute(
         path: AppRoutes.forceUpdate,
         name: AppRoutes.forceUpdateName,
-        builder: (context, state) => const ForceUpdatePage(),
+        builder: (context, state) =>
+            ForceUpdatePage(launcher: sl<UrlLauncherService>()),
       ),
       GoRoute(
         path: AppRoutes.maintenance,

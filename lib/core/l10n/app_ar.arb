@@ -258,17 +258,21 @@
   "@comingSoon": {
     "description": "Body of a placeholder page whose feature is not built yet."
   },
-  "forceUpdateTitle": "يجب تحديث التطبيق",
+  "forceUpdateTitle": "إصدار جديد من هيكا",
   "@forceUpdateTitle": {
     "description": "Title on the force update screen."
   },
-  "forceUpdateMessage": "هذا الاصدار لا يعمل بعد الان الرجاء تحديث التطبيق للاستمرار",
+  "forceUpdateMessage": "هذا الإصدار لم يعد مدعوما ويستغرق التحديث دقيقة واحدة",
   "@forceUpdateMessage": {
     "description": "Body message on the force update screen."
   },
   "forceUpdateButton": "تحديث التطبيق",
   "@forceUpdateButton": {
     "description": "Button on the force update screen that opens the store listing."
+  },
+  "storeOpenFailed": "تعذر فتح المتجر",
+  "@storeOpenFailed": {
+    "description": "Snackbar when the store page for an app update cannot be opened."
   },
   "maintenanceTitle": "التطبيق في صيانة مؤقتة",
   "@maintenanceTitle": {

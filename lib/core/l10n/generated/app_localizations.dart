@@ -395,13 +395,13 @@ abstract class AppLocalizations {
   /// Title on the force update screen.
   ///
   /// In ar, this message translates to:
-  /// **'يجب تحديث التطبيق'**
+  /// **'إصدار جديد من هيكا'**
   String get forceUpdateTitle;
 
   /// Body message on the force update screen.
   ///
   /// In ar, this message translates to:
-  /// **'هذا الاصدار لا يعمل بعد الان الرجاء تحديث التطبيق للاستمرار'**
+  /// **'هذا الإصدار لم يعد مدعوما ويستغرق التحديث دقيقة واحدة'**
   String get forceUpdateMessage;
 
   /// Button on the force update screen that opens the store listing.
@@ -409,6 +409,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تحديث التطبيق'**
   String get forceUpdateButton;
+
+  /// Snackbar when the store page for an app update cannot be opened.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر فتح المتجر'**
+  String get storeOpenFailed;
 
   /// Title on the maintenance screen.
   ///
