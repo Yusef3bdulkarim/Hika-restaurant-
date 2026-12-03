@@ -190,6 +190,16 @@ void main() {
         expect(logo.semanticLabel, l10n.appTitle);
       });
 
+      testWidgets(
+        'should center the logo on the screen when brand look is shown',
+        (tester) async {
+          await _pump(tester, _MockSplashBloc(const SplashLoading()));
+
+          final screenCenter = tester.getCenter(find.byType(Scaffold));
+          expect(tester.getCenter(find.byType(HikaLogo)), screenCenter);
+        },
+      );
+
       testWidgets('should hide slow line when loading is not slow', (
         tester,
       ) async {

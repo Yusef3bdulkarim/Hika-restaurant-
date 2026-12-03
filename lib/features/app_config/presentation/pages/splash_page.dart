@@ -171,9 +171,6 @@ class _SplashBrand extends StatelessWidget {
 
   static const _logoWidth = 148.0;
 
-  /// Design: the logo sits 40 above the center.
-  static const _logoLift = 40.0;
-
   /// Design: the slow line starts at 520 of 812.
   static const _slowAlignment = Alignment(0, 0.39);
 
@@ -186,14 +183,13 @@ class _SplashBrand extends StatelessWidget {
         backgroundColor: colors.primary,
         body: Stack(
           children: [
+            // Exactly centered to match the native launch screen, so the
+            // logo does not jump when this page replaces it.
             Center(
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: _logoLift),
-                child: HikaLogo(
-                  width: _logoWidth,
-                  color: colors.onPrimary,
-                  semanticLabel: AppLocalizations.of(context).appTitle,
-                ),
+              child: HikaLogo(
+                width: _logoWidth,
+                color: colors.onPrimary,
+                semanticLabel: AppLocalizations.of(context).appTitle,
               ),
             ),
             if (isSlow)
