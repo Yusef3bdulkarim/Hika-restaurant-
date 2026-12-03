@@ -421,6 +421,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لاحقا'**
   String get optionalUpdateLater;
+
+  /// Line under the splash spinner when loading takes longer than usual.
+  ///
+  /// In ar, this message translates to:
+  /// **'جار تجهيز القائمة'**
+  String get splashSlow;
+
+  /// Message on the splash when the first launch has no internet (no saved data yet).
+  ///
+  /// In ar, this message translates to:
+  /// **'يحتاج التطبيق إلى اتصال بالإنترنت أول مرة لتحميل القائمة'**
+  String get splashOfflineMessage;
+
+  /// Title on the splash when the first launch fails for a reason other than no internet.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدثت مشكلة أثناء التشغيل'**
+  String get splashErrorTitle;
 }
 
 class _AppLocalizationsDelegate

@@ -283,5 +283,17 @@
   "optionalUpdateLater": "لاحقا",
   "@optionalUpdateLater": {
     "description": "Cancel button in the optional update dialog to skip the update."
+  },
+  "splashSlow": "جار تجهيز القائمة",
+  "@splashSlow": {
+    "description": "Line under the splash spinner when loading takes longer than usual."
+  },
+  "splashOfflineMessage": "يحتاج التطبيق إلى اتصال بالإنترنت أول مرة لتحميل القائمة",
+  "@splashOfflineMessage": {
+    "description": "Message on the splash when the first launch has no internet (no saved data yet)."
+  },
+  "splashErrorTitle": "حدثت مشكلة أثناء التشغيل",
+  "@splashErrorTitle": {
+    "description": "Title on the splash when the first launch fails for a reason other than no internet."
   }
 }

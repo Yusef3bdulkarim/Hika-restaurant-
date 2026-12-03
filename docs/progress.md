@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-03 (E2 04-11 slow loading flag done)_
+_Last updated: 2026-12-03 (E2 04-12 done)_
 
 ## Now
 - **Epic:** E2 — `app_shell`
@@ -17,7 +17,8 @@ _Last updated: 2026-12-03 (E2 04-11 slow loading flag done)_
 - ✓ 04-09 F9 retry reloads config
 - ✓ 04-10 Splash problem states + retry (F1 logic fixed; UI in 04-12)
 - ✓ 04-11 Slow loading flag (F6 logic; UI in 04-12)
-- **Next task:** 04-12 Splash UI per design (F3, F6) → then 13 … 21 → retest → `@code-reviewer` → PR to `develop`
+- ✓ 04-12 Splash UI per design (F3, F6 UI) — `HikaLogoBadge` gallery section deferred to 15 / 20 (first reuse)
+- **Next task:** 04-13 System bar style outside the shell (F4) → then 14 … 21 → retest → `@code-reviewer` → PR to `develop`
 - Testing setup: phone over USB, `.vscode/launch.json` has Hika Dev / Prod (local only, gitignored). Change dev `config/app` with Firestore REST + `gcloud auth print-access-token` (send Arabic from a UTF-8 file)
 
 ## Notes for the next chat (E1 conventions so far)
@@ -185,6 +186,7 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-03 · app_shell 04-09 Retry always reloads config (F9) — `StartSplash` always adds `LoadAppConfig` and waits with `emit.onEach` (no duplicate `SplashLoading`); tests stub a real load (`givenConfigLoads`) + F9 bug test (595 total)
 - 2026-12-03 · app_shell 04-10 Splash problem states + retry (F1, F6 logic) — `SplashProblem(offline | error)` on first-launch config failure, home when cached; `RetrySplash` (droppable) emits loading and reruns `_runFlow`; result read from the awaited stream (599 total)
 - 2026-12-03 · app_shell 04-11 Slow loading flag (F6 logic) — `SplashLoading(isSlow)` after `SplashBloc.slowAfter` (3 s); `Timer` in `_runFlow` cancelled in `finally`, guarded by `emit.isDone`; tests with `fake_async` (added as dev_dependency, not exported by `flutter_test`) (601 total)
+- 2026-12-03 · app_shell 04-12 Splash UI — brand (white logo 148 on `primary`), slow line (spinner + `splashSlow`, live region), offline / error views (`HikaLogoBadge` + illustration + retry → `RetrySplash`); `BlocBuilder` skips `SplashNavigate`; `HikaLogoBadge` in `core/widgets/hika_logo.dart` (user decision, ratio 0.7 = assumption); 3 ARB keys (615 total)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — branch `feat/shell-splash-welcome`، التاسك الجاية: 04-12 Splash UI per design (F3, F6) من قسم «Fix round» في `docs/plan/app_shell/04-splash_welcome_gates.md`.
+> كمّل من docs/progress.md — branch `feat/shell-splash-welcome`، التاسك الجاية: 04-13 System bar style outside the shell (F4).

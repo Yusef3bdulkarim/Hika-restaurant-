@@ -199,4 +199,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get optionalUpdateLater => 'لاحقا';
+
+  @override
+  String get splashSlow => 'جار تجهيز القائمة';
+
+  @override
+  String get splashOfflineMessage =>
+      'يحتاج التطبيق إلى اتصال بالإنترنت أول مرة لتحميل القائمة';
+
+  @override
+  String get splashErrorTitle => 'حدثت مشكلة أثناء التشغيل';
 }

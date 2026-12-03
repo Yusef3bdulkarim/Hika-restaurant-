@@ -6,9 +6,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hika_app/core/l10n/generated/app_localizations.dart';
 import 'package:hika_app/core/router/app_routes.dart';
+import 'package:hika_app/core/theme/hika_colors.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/core/widgets/hika_button.dart';
+import 'package:hika_app/core/widgets/hika_illustration.dart';
 import 'package:hika_app/core/widgets/hika_logo.dart';
+import 'package:hika_app/core/widgets/hika_spinner.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/splash_bloc.dart';
 import 'package:hika_app/features/app_config/presentation/pages/splash_page.dart';
 import 'package:mocktail/mocktail.dart';
@@ -29,7 +32,8 @@ class _MockSplashBloc extends Mock implements SplashBloc {
 }
 
 class _MockStreamSplashBloc extends Mock implements SplashBloc {
-  _MockStreamSplashBloc() : _controller = StreamController<SplashState>.broadcast();
+  _MockStreamSplashBloc()
+    : _controller = StreamController<SplashState>.broadcast();
 
   final StreamController<SplashState> _controller;
 
@@ -76,7 +80,13 @@ GoRouter _buildRouter(SplashBloc bloc) {
   );
 }
 
-Future<GoRouter> _pump(WidgetTester tester, SplashBloc bloc) async {
+/// [settle] is false for the slow state: its spinner never settles.
+Future<GoRouter> _pump(
+  WidgetTester tester,
+  SplashBloc bloc, {
+  bool settle = true,
+  double textScale = 1,
+}) async {
   final router = _buildRouter(bloc);
   addTearDown(router.dispose);
   await tester.pumpWidget(
@@ -86,11 +96,23 @@ Future<GoRouter> _pump(WidgetTester tester, SplashBloc bloc) async {
       supportedLocales: AppLocalizations.supportedLocales,
       theme: HikaTheme.light(),
       routerConfig: router,
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: TextScaler.linear(textScale)),
+        child: child!,
+      ),
     ),
   );
-  await tester.pumpAndSettle();
+  if (settle) {
+    await tester.pumpAndSettle();
+  } else {
+    await tester.pump();
+  }
   return router;
 }
+
+Color? _scaffoldColor(WidgetTester tester) =>
+    tester.widget<Scaffold>(find.byType(Scaffold)).backgroundColor;
 
 void main() {
   setUpAll(() {
@@ -98,6 +120,8 @@ void main() {
   });
 
   group('SplashPage', () {
+    final l10n = lookupAppLocalizations(const Locale('ar'));
+
     testWidgets('should show HikaLogo when splash loads', (tester) async {
       final bloc = _MockSplashBloc(const SplashLoading());
       await _pump(tester, bloc);
@@ -105,32 +129,151 @@ void main() {
       expect(find.byType(HikaLogo), findsOneWidget);
     });
 
-    testWidgets('should navigate to home when SplashBloc emits home',
-        (tester) async {
+    group('brand look', () {
+      testWidgets('should show white logo 148 on primary when loading', (
+        tester,
+      ) async {
+        await _pump(tester, _MockSplashBloc(const SplashLoading()));
+
+        final logo = tester.widget<HikaLogo>(find.byType(HikaLogo));
+        expect(_scaffoldColor(tester), HikaColors.light.primary);
+        expect(logo.width, 148);
+        expect(logo.color, HikaColors.light.onPrimary);
+        expect(logo.semanticLabel, l10n.appTitle);
+      });
+
+      testWidgets('should hide slow line when loading is not slow', (
+        tester,
+      ) async {
+        await _pump(tester, _MockSplashBloc(const SplashLoading()));
+
+        expect(find.text(l10n.splashSlow), findsNothing);
+        expect(find.byType(HikaSpinner), findsNothing);
+      });
+
+      testWidgets('should show spinner and slow line when loading is slow', (
+        tester,
+      ) async {
+        await _pump(
+          tester,
+          _MockSplashBloc(const SplashLoading(isSlow: true)),
+          settle: false,
+        );
+
+        expect(find.text(l10n.splashSlow), findsOneWidget);
+        expect(find.byType(HikaSpinner), findsOneWidget);
+      });
+    });
+
+    group('problem states', () {
+      testWidgets('should show offline copy on background when offline', (
+        tester,
+      ) async {
+        await _pump(
+          tester,
+          _MockSplashBloc(const SplashProblem(SplashProblemKind.offline)),
+        );
+
+        final illustration = tester.widget<HikaIllustration>(
+          find.byType(HikaIllustration),
+        );
+        expect(_scaffoldColor(tester), HikaColors.light.background);
+        expect(find.byType(HikaLogoBadge), findsOneWidget);
+        expect(illustration.illustration, HikaIllustrations.offline);
+        expect(find.text(l10n.offlineTitle), findsOneWidget);
+        expect(find.text(l10n.splashOfflineMessage), findsOneWidget);
+        expect(find.text(l10n.retry), findsOneWidget);
+      });
+
+      testWidgets('should show error copy when problem is error', (
+        tester,
+      ) async {
+        await _pump(
+          tester,
+          _MockSplashBloc(const SplashProblem(SplashProblemKind.error)),
+        );
+
+        final illustration = tester.widget<HikaIllustration>(
+          find.byType(HikaIllustration),
+        );
+        expect(illustration.illustration, HikaIllustrations.serverError);
+        expect(find.text(l10n.splashErrorTitle), findsOneWidget);
+        expect(find.text(l10n.errorScreenMessage), findsOneWidget);
+        expect(find.text(l10n.retry), findsOneWidget);
+      });
+
+      testWidgets('should add RetrySplash when retry is tapped', (
+        tester,
+      ) async {
+        final bloc = _MockSplashBloc(
+          const SplashProblem(SplashProblemKind.offline),
+        );
+        await _pump(tester, bloc);
+
+        await tester.tap(find.text(l10n.retry));
+        await tester.pump();
+
+        verify(() => bloc.add(const RetrySplash())).called(1);
+      });
+    });
+
+    group('layout', () {
+      const states = <String, SplashState>{
+        'slow': SplashLoading(isSlow: true),
+        'offline': SplashProblem(SplashProblemKind.offline),
+        'error': SplashProblem(SplashProblemKind.error),
+      };
+      for (final width in [360.0, 430.0]) {
+        for (final MapEntry(key: name, value: state) in states.entries) {
+          testWidgets(
+            'should not overflow when $name at $width px and 130 % font',
+            (tester) async {
+              tester.view.physicalSize = Size(width, 640);
+              tester.view.devicePixelRatio = 1;
+              addTearDown(tester.view.reset);
+
+              await _pump(
+                tester,
+                _MockSplashBloc(state),
+                settle: false,
+                textScale: 1.3,
+              );
+
+              expect(tester.takeException(), isNull);
+            },
+          );
+        }
+      }
+    });
+
+    testWidgets('should navigate to home when SplashBloc emits home', (
+      tester,
+    ) async {
       final bloc = _MockSplashBloc(const SplashNavigate(SplashRoute.home));
       final router = await _pump(tester, bloc);
 
-      expect(
-        router.routeInformationProvider.value.uri.path,
-        AppRoutes.home,
-      );
+      expect(router.routeInformationProvider.value.uri.path, AppRoutes.home);
     });
 
-    testWidgets('should navigate to forceUpdate when SplashBloc emits forceUpdate',
-        (tester) async {
-      final bloc =
-          _MockSplashBloc(const SplashNavigate(SplashRoute.forceUpdate));
-      final router = await _pump(tester, bloc);
+    testWidgets(
+      'should navigate to forceUpdate when SplashBloc emits forceUpdate',
+      (tester) async {
+        final bloc = _MockSplashBloc(
+          const SplashNavigate(SplashRoute.forceUpdate),
+        );
+        final router = await _pump(tester, bloc);
 
-      expect(
-        router.routeInformationProvider.value.uri.path,
-        AppRoutes.forceUpdate,
-      );
-    });
+        expect(
+          router.routeInformationProvider.value.uri.path,
+          AppRoutes.forceUpdate,
+        );
+      },
+    );
 
     group('optional update dialog', () {
-      testWidgets('should show dialog when optional update available',
-          (tester) async {
+      testWidgets('should show dialog when optional update available', (
+        tester,
+      ) async {
         final bloc = _MockStreamSplashBloc();
         addTearDown(bloc.close);
         await _pump(tester, bloc);
@@ -141,8 +284,9 @@ void main() {
         expect(find.byType(Dialog), findsOneWidget);
       });
 
-      testWidgets('should continue to home when dialog dismissed',
-          (tester) async {
+      testWidgets('should continue to home when dialog dismissed', (
+        tester,
+      ) async {
         final bloc = _MockStreamSplashBloc();
         addTearDown(bloc.close);
         when(() => bloc.add(const DismissOptionalUpdate())).thenAnswer((_) {
@@ -158,14 +302,12 @@ void main() {
         await tester.pumpAndSettle();
 
         verify(() => bloc.add(const DismissOptionalUpdate())).called(1);
-        expect(
-          router.routeInformationProvider.value.uri.path,
-          AppRoutes.home,
-        );
+        expect(router.routeInformationProvider.value.uri.path, AppRoutes.home);
       });
 
-      testWidgets('should dispatch DismissOptionalUpdate when confirmed',
-          (tester) async {
+      testWidgets('should dispatch DismissOptionalUpdate when confirmed', (
+        tester,
+      ) async {
         final bloc = _MockStreamSplashBloc();
         addTearDown(bloc.close);
         when(() => bloc.add(const DismissOptionalUpdate())).thenAnswer((_) {
@@ -181,10 +323,7 @@ void main() {
         await tester.pumpAndSettle();
 
         verify(() => bloc.add(const DismissOptionalUpdate())).called(1);
-        expect(
-          router.routeInformationProvider.value.uri.path,
-          AppRoutes.home,
-        );
+        expect(router.routeInformationProvider.value.uri.path, AppRoutes.home);
       });
     });
   });
