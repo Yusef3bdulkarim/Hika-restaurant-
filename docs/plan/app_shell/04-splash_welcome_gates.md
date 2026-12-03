@@ -176,7 +176,7 @@ Findings are in `docs/progress.md`. Design pages: `M2-00-Flow`, `M2-00-States`, 
 - **Goal:** `SplashLoading(isSlow: true)` after 3 s while still loading; timer cancelled on close / navigate.
 - **Touch:** `splash_bloc.dart`, `splash_state.dart` · `splash_bloc_test.dart` (`fake_async` via `flutter_test`, no new package)
 - **Done when:** analyze clean, tests pass (slow after 3 s, not slow when done before 3 s).
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 12 — Splash UI per design (F3, F6)
 - **Layer:** presentation

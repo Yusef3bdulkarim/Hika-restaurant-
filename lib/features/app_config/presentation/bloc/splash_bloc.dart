@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -24,6 +26,9 @@ class SplashBloc extends Bloc<SplashEvent, SplashState> {
       transformer: droppable(),
     );
   }
+
+  /// Loading longer than this shows the slow hint on the splash.
+  static const slowAfter = Duration(seconds: 3);
 
   final AppConfigBloc _appConfigBloc;
   final CheckFirstLaunch _checkFirstLaunch;
@@ -62,6 +67,19 @@ class SplashBloc extends Bloc<SplashEvent, SplashState> {
   }
 
   Future<void> _runFlow(Emitter<SplashState> emit) async {
+    final slowTimer = Timer(slowAfter, () {
+      if (!emit.isDone && state is SplashLoading) {
+        emit(const SplashLoading(isSlow: true));
+      }
+    });
+    try {
+      await _loadAndRoute(emit);
+    } finally {
+      slowTimer.cancel();
+    }
+  }
+
+  Future<void> _loadAndRoute(Emitter<SplashState> emit) async {
     // Always load: a retry (e.g. from maintenance) must see the latest config.
     _appConfigBloc.add(const LoadAppConfig());
     AppConfigState? result;

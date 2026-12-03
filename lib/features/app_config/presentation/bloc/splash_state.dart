@@ -13,7 +13,13 @@ sealed class SplashState extends Equatable {
 }
 
 final class SplashLoading extends SplashState {
-  const SplashLoading();
+  const SplashLoading({this.isSlow = false});
+
+  /// True when loading takes longer than [SplashBloc.slowAfter].
+  final bool isSlow;
+
+  @override
+  List<Object?> get props => [isSlow];
 }
 
 final class SplashProblem extends SplashState {

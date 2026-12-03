@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/core/error/failure.dart';
 import 'package:hika_app/core/result/api_result.dart';
@@ -191,6 +194,58 @@ void main() {
         act: (bloc) => bloc.add(const StartSplash()),
         expect: () => [const SplashNavigate(SplashRoute.home)],
       );
+    });
+
+    group('slow loading', () {
+      // Runs the splash inside fake time; the caller decides when config ends.
+      void runWithFakeTime(
+        void Function(
+          FakeAsync async,
+          StreamController<AppConfigState> configStates,
+          List<SplashState> states,
+        )
+        body,
+      ) {
+        fakeAsync((async) {
+          final configStates = StreamController<AppConfigState>();
+          whenListen(
+            mockAppConfigBloc,
+            configStates.stream,
+            initialState: const AppConfigInitial(),
+          );
+          final bloc = buildBloc('3.0.0');
+          final states = <SplashState>[];
+          bloc.stream.listen(states.add);
+
+          bloc.add(const StartSplash());
+          body(async, configStates, states);
+
+          bloc.close();
+          configStates.close();
+          async.flushMicrotasks();
+        });
+      }
+
+      test(
+        'should emit slow loading when config is still loading after 3 s',
+        () {
+          runWithFakeTime((async, configStates, states) {
+            async.elapse(SplashBloc.slowAfter);
+
+            expect(states, [const SplashLoading(isSlow: true)]);
+          });
+        },
+      );
+
+      test('should not emit slow loading when config loads before 3 s', () {
+        runWithFakeTime((async, configStates, states) {
+          async.elapse(const Duration(seconds: 1));
+          configStates.add(AppConfigLoaded(makeConfig()));
+          async.elapse(SplashBloc.slowAfter);
+
+          expect(states, [const SplashNavigate(SplashRoute.home)]);
+        });
+      });
     });
 
     group('RetrySplash', () {
