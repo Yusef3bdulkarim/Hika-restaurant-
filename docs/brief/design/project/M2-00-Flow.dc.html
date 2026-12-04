@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>موديول 2 · مسار الضيف</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700&amp;family=Readex+Pro:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.fl{width:1700px;height:1000px;box-sizing:border-box;padding:48px 56px;background:#FAF6F0;font-family:'Readex Pro',system-ui,sans-serif;color:#2B2523;direction:rtl;display:flex;flex-direction:column;gap:28px}
+.fl h1{margin:0;font-family:'Baloo Bhaijaan 2',system-ui,sans-serif;font-size:32px;line-height:40px;font-weight:700}
+.fl .sub{margin:4px 0 0;font-size:16px;line-height:24px;color:#6B5F58}
+.fl .row{display:flex;align-items:flex-start;gap:0}
+.fl .ph{flex:none;display:flex;flex-direction:column;gap:12px;align-items:center}
+.fl .scr{width:281px;height:609px;position:relative;overflow:hidden;border-radius:24px;border:1px solid #E8E0D6;box-shadow:0 4px 16px rgba(43,37,35,.12);background:#FFFFFF}
+.fl .scr > div{position:absolute;top:0;left:0;width:375px;height:812px;transform:scale(.749);transform-origin:0 0}
+.fl .cap{font-size:15px;font-weight:600}
+.fl .cap span{display:block;font-weight:400;font-size:13px;color:#6B5F58;text-align:center}
+.fl .ar{flex:1;align-self:center;margin-top:-40px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 8px}
+.fl .ar b{font-size:13px;font-weight:600;color:#5C1118;background:#F7E9EA;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.fl .ar i{font-style:normal;font-size:12px;color:#6B5F58;text-align:center;line-height:18px}
+.fl .br{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.fl .br div{background:#FFFFFF;border:1px solid #E8E0D6;border-radius:12px;padding:14px 16px;font-size:14px;line-height:22px}
+.fl .br div b{display:block;font-weight:600;margin-bottom:2px}
+</style>
+</helmet>
+<div class="fl">
+<div><h1>مسار الضيف</h1><p class="sub">أول فتح للتطبيق لحد ما الحساب يتطلب. الضيف بيشوف المنيو والأسعار كاملة، والحساب بيتطلب بس عند حاجة محتاجة تتحفظ.</p></div>
+<div class="row">
+<div class="ph"><div class="scr"><div><dc-import name="M2-01-Splash" variant="normal" hint-size="375px,812px"></dc-import></div></div><div class="cap">1 · Splash<span>أقل من ثانيتين</span></div></div>
+<div class="ar"><b>أول مرة</b><svg width="72" height="16" viewBox="0 0 72 16" aria-hidden="true"><path d="M70 8H4m0 0 6-6M4 8l6 6" fill="none" stroke="#8E1B25" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><i>لو فيه جلسة، على الرئيسية على طول</i></div>
+<div class="ph"><div class="scr"><div><dc-import name="M2-02-Welcome" variant="normal" hint-size="375px,812px"></dc-import></div></div><div class="cap">2 · الترحيب<span>مرة واحدة بس</span></div></div>
+<div class="ar"><b>المتابعة دون حساب</b><svg width="72" height="16" viewBox="0 0 72 16" aria-hidden="true"><path d="M70 8H4m0 0 6-6M4 8l6 6" fill="none" stroke="#8E1B25" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><i>المرة الجاية Splash بتودّي على الرئيسية</i></div>
+<div class="ph"><div class="scr"><div><dc-import name="M2-C-HomeBg" variant="guest" hint-size="375px,812px"></dc-import></div></div><div class="cap">8 · الرئيسية كضيف<span>«أهلاً بك» وكارت إنشاء حساب</span></div></div>
+<div class="ar"><b>إتمام الطلب</b><svg width="72" height="16" viewBox="0 0 72 16" aria-hidden="true"><path d="M70 8H4m0 0 6-6M4 8l6 6" fill="none" stroke="#8E1B25" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><i>أو المفضلة، النقاط، طلباتي</i></div>
+<div class="ph"><div class="scr"><div><dc-import name="M2-GS-Checkout" hint-size="375px,812px"></dc-import></div></div><div class="cap">شيت الحساب<span>السلة بتفضل زي ما هي</span></div></div>
+</div>
+<div class="br">
+<div><b>إنشاء حساب</b>شاشة 4 ← نجاح ← نفس المكان اللي الشيت اتفتح منه، مع snackbar «حسابك جاهز».</div>
+<div><b>تسجيل الدخول</b>شاشة 3 ← نجاح ← نفس المكان. لو السلة فيها أصناف بتستبدل سلة الحساب القديمة.</div>
+<div><b>ليس الآن</b>الشيت بيقفل والضيف بيكمل تصفح. الشيت مش بيظهر تاني لنفس الزرار في نفس الجلسة إلا لو اتداس عليه.</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1700,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

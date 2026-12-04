@@ -1,0 +1,17 @@
+# Native launch screen = the Flutter splash brand look (`primary` + white logo
+# 148 dp), so there is no white flash before Flutter draws (finding F5).
+# Regenerate: dart run flutter_native_splash:create
+# After regenerating, set the LaunchTheme status bar again in
+# android/app/src/main/res/values*/styles.xml (the tool resets
+# windowDrawsSystemBarBackgrounds to false, which draws a black bar).
+flutter_native_splash:
+  color: "#8E1B25" # HikaColors.primary
+  # 148 dp logo at 4x.
+  image: assets/splash/splash_logo.png
+
+  android_12:
+    color: "#8E1B25"
+    # 288 dp canvas at 4x, logo 148 dp in the middle (inside the 192 dp mask).
+    image: assets/splash/splash_logo_android12.png
+
+  web: false

@@ -1,0 +1,327 @@
+{
+  "@@locale": "ar",
+  "appTitle": "هيكا",
+  "@appTitle": {
+    "description": "App name shown in the OS task switcher and the placeholder screen"
+  },
+  "routeNotFound": "الصفحة غير موجودة",
+  "@routeNotFound": {
+    "description": "Shown when the app is opened on an unknown route (e.g. a broken deep link)"
+  },
+  "moneyAmount": "{amount}\u00A0ج.م",
+  "@moneyAmount": {
+    "description": "An amount in Egyptian pounds. amount is pre-formatted (Western digits, thousands comma). Keep the non-breaking space so the unit never wraps alone.",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "220"
+      }
+    }
+  },
+  "timeAm": "{time}\u00A0ص",
+  "@timeAm": {
+    "description": "Clock time before noon, 12h (e.g. 9:30 ص). time is pre-formatted with Western digits. Non-breaking space keeps the period on the same line.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "9:30"
+      }
+    }
+  },
+  "timePm": "{time}\u00A0م",
+  "@timePm": {
+    "description": "Clock time from noon, 12h (e.g. 9:30 م). time is pre-formatted with Western digits. Non-breaking space keeps the period on the same line.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "9:30"
+      }
+    }
+  },
+  "buttonLoading": "{label} جار التحميل",
+  "@buttonLoading": {
+    "description": "Screen-reader label of a button while its action runs. label is the button's own text.",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "تأكيد الطلب"
+      }
+    }
+  },
+  "buttonWithPrice": "{label} {price}",
+  "@buttonWithPrice": {
+    "description": "Button text followed by a price, e.g. on the item details add button. price is already formatted with money().",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "إضافة إلى السلة"
+      },
+      "price": {
+        "type": "String",
+        "example": "220 ج.م"
+      }
+    }
+  },
+  "passwordShow": "إظهار كلمة المرور",
+  "@passwordShow": {
+    "description": "Screen-reader label of the eye button while the password is hidden."
+  },
+  "passwordHide": "إخفاء كلمة المرور",
+  "@passwordHide": {
+    "description": "Screen-reader label of the eye button while the password is shown."
+  },
+  "fieldCounter": "{count}/{max}",
+  "@fieldCounter": {
+    "description": "Character counter inside a multiline field, e.g. 0/150. Both numbers are pre-formatted with Western digits.",
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "example": "0"
+      },
+      "max": {
+        "type": "String",
+        "example": "150"
+      }
+    }
+  },
+  "searchClear": "مسح البحث",
+  "@searchClear": {
+    "description": "Screen-reader label of the clear button inside the search field."
+  },
+  "qtyIncrease": "زيادة الكمية",
+  "@qtyIncrease": {
+    "description": "Screen-reader label of the plus button in a quantity stepper."
+  },
+  "qtyDecrease": "تقليل الكمية",
+  "@qtyDecrease": {
+    "description": "Screen-reader label of the minus button in a quantity stepper."
+  },
+  "qtyRemove": "حذف من السلة",
+  "@qtyRemove": {
+    "description": "Screen-reader label of the trash button that replaces minus when the quantity is 1 and the item can be removed."
+  },
+  "qtyValue": "الكمية {count}",
+  "@qtyValue": {
+    "description": "Screen-reader text of the quantity stepper count, announced when it changes. count is pre-formatted with Western digits.",
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "example": "2"
+      }
+    }
+  },
+  "ratingStar1": "1 من 5 سيئ جدا",
+  "@ratingStar1": {
+    "description": "Screen-reader label of star 1 in the order rating."
+  },
+  "ratingStar2": "2 من 5 سيئ",
+  "@ratingStar2": {
+    "description": "Screen-reader label of star 2 in the order rating."
+  },
+  "ratingStar3": "3 من 5 مقبول",
+  "@ratingStar3": {
+    "description": "Screen-reader label of star 3 in the order rating."
+  },
+  "ratingStar4": "4 من 5 جيد",
+  "@ratingStar4": {
+    "description": "Screen-reader label of star 4 in the order rating."
+  },
+  "ratingStar5": "5 من 5 ممتاز",
+  "@ratingStar5": {
+    "description": "Screen-reader label of star 5 in the order rating."
+  },
+  "snackbarUndo": "تراجع",
+  "@snackbarUndo": {
+    "description": "Action on a snackbar that undoes what was just done (e.g. removing an item)."
+  },
+  "appBarBack": "رجوع",
+  "@appBarBack": {
+    "description": "Screen reader label of the back button in the app bar."
+  },
+  "navHome": "الرئيسية",
+  "@navHome": {
+    "description": "Bottom nav tab label: home."
+  },
+  "navMenu": "القائمة",
+  "@navMenu": {
+    "description": "Bottom nav tab label: the food menu."
+  },
+  "navCart": "السلة",
+  "@navCart": {
+    "description": "Bottom nav tab label: the cart."
+  },
+  "navOrders": "طلباتي",
+  "@navOrders": {
+    "description": "Bottom nav tab label: my orders."
+  },
+  "navAccount": "حسابي",
+  "@navAccount": {
+    "description": "Bottom nav tab label: my account."
+  },
+  "navCartItems": "{count, plural, =0{السلة فارغة} other{السلة {count} قطعة}}",
+  "@navCartItems": {
+    "description": "Screen reader label of the cart tab in the bottom nav, with the number of items (quantities, not lines).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "navOrdersActive": "طلباتي فيه طلب جار",
+  "@navOrdersActive": {
+    "description": "Screen reader label of the orders tab in the bottom nav while an order is not yet delivered or cancelled."
+  },
+  "sheetClose": "إغلاق",
+  "@sheetClose": {
+    "description": "Screen reader label of the close button in a bottom sheet header."
+  },
+  "loadingLabel": "جار التحميل",
+  "@loadingLabel": {
+    "description": "Screen reader label of a skeleton block shown while content loads."
+  },
+  "imageFailed": "تعذر تحميل الصورة",
+  "@imageFailed": {
+    "description": "Text on a menu photo tile when the photo failed to load."
+  },
+  "imageRetry": "إعادة التحميل",
+  "@imageRetry": {
+    "description": "Action text on a failed menu photo tile: tap to load the photo again."
+  },
+  "imageFailedLabel": "تعذر تحميل صورة {name} اضغط لإعادة التحميل",
+  "@imageFailedLabel": {
+    "description": "Screen reader label of a failed menu photo tile (a button that reloads the photo).",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "بيتزا تونة"
+      }
+    }
+  },
+  "stampOrderNumber": "رقم الطلب",
+  "@stampOrderNumber": {
+    "description": "Small label under the order number inside the Hika stamp (order confirmed screen)."
+  },
+  "stampAddedToBalance": "أضيف إلى رصيدك",
+  "@stampAddedToBalance": {
+    "description": "Small label under the cashback amount inside the green Hika stamp (order delivered)."
+  },
+  "retry": "إعادة المحاولة",
+  "@retry": {
+    "description": "Button that tries a failed load again."
+  },
+  "errorScreenTitle": "حدثت مشكلة من جهتنا",
+  "@errorScreenTitle": {
+    "description": "Default title of the full-screen server error state."
+  },
+  "errorScreenMessage": "المشكلة من جهتنا وغالبا تحل بإعادة المحاولة بعد دقيقة",
+  "@errorScreenMessage": {
+    "description": "Default message of the full-screen server error state."
+  },
+  "offlineTitle": "لا يوجد اتصال بالإنترنت",
+  "@offlineTitle": {
+    "description": "Title of the full-screen offline state (no saved data)."
+  },
+  "notFoundGoHome": "العودة للرئيسية",
+  "@notFoundGoHome": {
+    "description": "Button on the 404 page that navigates back to the home tab."
+  },
+  "welcomeHeadlineLine1": "ساخن",
+  "@welcomeHeadlineLine1": {
+    "description": "Welcome headline, line 1 of 3 (M2-02-Welcome-C, direction ج text 1)."
+  },
+  "welcomeHeadlineLine2": "سريع",
+  "@welcomeHeadlineLine2": {
+    "description": "Welcome headline, line 2 of 3."
+  },
+  "welcomeHeadlineLine3": "هيكا",
+  "@welcomeHeadlineLine3": {
+    "description": "Welcome headline, line 3 of 3 (drawn in the text color, not primary)."
+  },
+  "welcomeLine": "بيتزا وفطير حتى باب البيت ونقاط مع كل طلب",
+  "@welcomeLine": {
+    "description": "Welcome screen line under the headline."
+  },
+  "welcomeCreateAccount": "إنشاء حساب",
+  "@welcomeCreateAccount": {
+    "description": "Welcome primary button: opens sign up (placeholder until E3)."
+  },
+  "welcomeLogin": "تسجيل الدخول",
+  "@welcomeLogin": {
+    "description": "Welcome secondary button: opens log in (placeholder until E3)."
+  },
+  "welcomeGuest": "المتابعة دون حساب",
+  "@welcomeGuest": {
+    "description": "Welcome text button: continue as a guest to home."
+  },
+  "comingSoon": "قريبا",
+  "@comingSoon": {
+    "description": "Body of a placeholder page whose feature is not built yet."
+  },
+  "forceUpdateTitle": "إصدار جديد من هيكا",
+  "@forceUpdateTitle": {
+    "description": "Title on the force update screen."
+  },
+  "forceUpdateMessage": "هذا الإصدار لم يعد مدعوما ويستغرق التحديث دقيقة واحدة",
+  "@forceUpdateMessage": {
+    "description": "Body message on the force update screen."
+  },
+  "forceUpdateButton": "تحديث التطبيق",
+  "@forceUpdateButton": {
+    "description": "Button on the force update screen that opens the store listing."
+  },
+  "storeOpenFailed": "تعذر فتح المتجر",
+  "@storeOpenFailed": {
+    "description": "Snackbar when the store page for an app update cannot be opened."
+  },
+  "maintenanceTitle": "نعمل على تحسين التطبيق",
+  "@maintenanceTitle": {
+    "description": "Title on the maintenance screen."
+  },
+  "maintenanceCall": "الاتصال بالمطعم",
+  "@maintenanceCall": {
+    "description": "Secondary button on the maintenance screen that opens the dialer with the restaurant phone."
+  },
+  "callOpenFailed": "تعذر فتح الاتصال",
+  "@callOpenFailed": {
+    "description": "Snackbar when the dialer cannot be opened."
+  },
+  "maintenanceReturnTime": "موعد العودة حوالي {time}",
+  "@maintenanceReturnTime": {
+    "description": "Return time chip on the maintenance screen. time is the return time formatted with l10n.time().",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "9:30 م"
+      }
+    }
+  },
+  "optionalUpdateTitle": "يتوفر إصدار جديد",
+  "@optionalUpdateTitle": {
+    "description": "Title of the optional update sheet (M8-33-General optional)."
+  },
+  "optionalUpdateMessage": "يوجد إصدار أحدث من التطبيق يمكنك تحميله الآن",
+  "@optionalUpdateMessage": {
+    "description": "Fixed line under the optional update sheet title."
+  },
+  "optionalUpdateButton": "تحديث",
+  "@optionalUpdateButton": {
+    "description": "Optional update sheet button that opens the store and keeps the sheet open."
+  },
+  "optionalUpdateLater": "ليس الآن",
+  "@optionalUpdateLater": {
+    "description": "Optional update sheet text button that closes it and continues."
+  },
+  "splashSlow": "جار تجهيز القائمة",
+  "@splashSlow": {
+    "description": "Line under the splash spinner when loading takes longer than usual."
+  },
+  "splashOfflineMessage": "يحتاج التطبيق إلى اتصال بالإنترنت أول مرة لتحميل القائمة",
+  "@splashOfflineMessage": {
+    "description": "Message on the splash when the first launch has no internet (no saved data yet)."
+  },
+  "splashErrorTitle": "حدثت مشكلة أثناء التشغيل",
+  "@splashErrorTitle": {
+    "description": "Title on the splash when the first launch fails for a reason other than no internet."
+  }
+}
