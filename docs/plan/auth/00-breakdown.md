@@ -111,6 +111,8 @@ Rules tests: own doc readable, other user's doc denied, guest denied, any client
 ## Open questions (not blocking the first sub-feature)
 
 - App Check on callables (blocks scripted brute force on `signIn` / `createAccount`) — now or E11?
+  Review of 02 (2026-12-05): firm E11 item — `createAccount` also answers «phone exists» with no sign-in
+  and lets anyone claim a phone (no OTP). E10 admin needs a way to free a claimed phone
 - Terms + privacy links: real URLs, or a placeholder page until the content exists?
 - Reset page domain: default `hika-xxx.web.app` now, custom domain later?
 

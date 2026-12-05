@@ -43,6 +43,10 @@
 - B5 Password: 8-128 characters, not trimmed. Never logged, never stored by us (Auth keeps the hash)
 - B6 `createAccount` saying "email exists" leaks that an email is registered. The design needs it
   (`M2-04-Signup-Exists`). Enumeration protection still covers login and reset. App Check (later) slows scripts
+  - Same for the phone (review F4, accepted 2026-12-05): the pre-check answers «phone exists» with no
+    sign-in, and with no OTP anyone can claim any `01…` number and block its owner. The design needs the
+    phone-exists state. Mitigation: App Check on both callables = firm E11 item · E10 admin gets a way to
+    free a claimed phone
 - B7 `completeProfile` takes email + provider from the ID token (`token.email`,
   `token.firebase.sign_in_provider`: `password` / `google.com` / `apple.com`), never from the payload.
   No email in the token → `failed-precondition`
@@ -178,17 +182,80 @@ phone_index/{phone} uid
 - **Steps (user in console, Claude gives exact steps / commands):**
   - dev `hika-dev-3fb2e` → Blaze + budget alert
   - both projects: Email/Password provider enabled · **email enumeration protection ON**
+  - both projects: **password policy** min 8, max 128, mode **enforce** (review F3: the client SDK can
+    create a password user directly and then call `completeProfile`, skipping B5). Keep «sign-up» enabled
+    — turning it off also blocks the first Google / Apple sign-in
   - after `@code-reviewer` (opus) passes: `firebase deploy --only firestore:rules,functions -P dev` ·
     smoke check: call `createAccount` once on dev with `curl` (the app has no signup yet, 03) using a test
     account, then delete it · then the same deploy with `-P prod`
 - **Do NOT touch:** code (no file changes; only `docs/progress.md`)
 - **Done when:** both functions listed in the console in `europe-west1` for dev + prod · Rules live in both ·
-  enumeration protection shown ON in both · test account removed from dev
+  enumeration protection ON + password policy enforced in both · test account removed from dev
 - **Model:** Sonnet
 - **Owner:** Shared
 - **Status:** todo
 
 ---
 
-**Order:** 01 → 02 → 03 → 04 → 05 → `@code-reviewer` opus on `git diff develop...HEAD` → 06 → PR to `develop`.
-6 tasks (breakdown said 4: `saveProfile` split out to keep tasks < ~150 lines, ops got its own task).
+## Review fix round (`@code-reviewer` opus, 2026-12-05: PASS WITH NITS)
+
+Findings F1-F7 are in `docs/progress.md`. User approved: code fixes in 07 + 08 · F3 → task 06 (password
+policy) · F4 → B6 (accepted risk) + breakdown notes for E10 / E11.
+
+## 07 — `createAccount` keeps a saved profile + uid in logs (F1, F6, F7)
+
+- **Layer:** backend
+- **Goal:** a profile that was saved but reported as failed (lost commit response, or a retry that then sees
+  `already-exists profile`) must not delete its Auth user. Failure logs after `createUser` carry the uid.
+- **Touch:**
+  - `functions/src/auth/create-account.ts`: in the inner catch, read `users/{uid}` first — it exists →
+    return `{ uid }` (no delete; only this call can write that uid, it was created a moment ago); else
+    `deleteAuthUser(uid)` and throw `toHttpsError(error, { fn: 'createAccount', uid })`. If that read itself
+    fails → delete + rethrow as today (unknown state, the original error wins)
+  - `functions/test/functions/create-account.test.ts`
+- **Do NOT touch:** `save-profile.ts`, `errors.ts`, validators, other tests
+- **Done when:** new tests:
+  - should return the uid and keep the Auth user when `saveProfile` writes and then throws (mock wraps the
+    real `saveProfile`, then rejects)
+  - should rethrow the original error when deleting the Auth user fails (`vi.spyOn(getAuth(), 'deleteUser')`
+    rejects) · log holds `{ uid, code }` only
+  - should log the uid when saving the profile fails after the Auth user exists (F6)
+  - success test also checks the stored `name` and `email` · email with capitals + spaces is stored
+    trimmed + lower-cased in Auth and in `users`
+  - mutation: no `users/{uid}` read → the write-then-throw test fails · build, lint, `test:functions` clean
+- **Model:** Opus
+- **Owner:** Claude (stage 1)
+- **Status:** todo
+
+## 08 — Auth field errors + safe names (F2, F5, F7)
+
+- **Layer:** backend
+- **Goal:** Auth's own rejections come back as field errors, not `internal`. Names cannot carry invisible
+  or direction-control characters.
+- **Touch:**
+  - `functions/src/auth/create-account.ts` (`createAuthUser`): `auth/invalid-email` →
+    `invalid-argument {fields: ['email']}` · `auth/invalid-password` →
+    `invalid-argument {fields: ['password']}`. Map only codes that exist in the `firebase-admin` Auth error
+    list — check `auth/password-does-not-meet-requirements` there first; if the Admin SDK never returns it,
+    leave it out and say so in the Handoff
+  - `functions/src/auth/validators.ts` (`parseName`): `normalize('NFC')` then trim · reject any
+    `\p{Cc}` / `\p{Cf}` character (control, bidi override, zero-width). No inner-space collapse (not asked)
+  - `functions/test/functions/create-account.test.ts` (Auth codes via `vi.spyOn(getAuth(), 'createUser')`) ·
+    `functions/test/unit/validators.test.ts` · `functions/test/functions/complete-profile.test.ts`
+- **Do NOT touch:** `save-profile.ts`, `errors.ts`, Rules
+- **Done when:** tests:
+  - should fail with email / password fields when Auth rejects the email / password · no Auth user left
+  - name with `U+202E`, `U+0000`, `U+200B` → bad `name` · decomposed letters stored NFC-composed ·
+    Arabic name with a normal space still valid
+  - `completeProfile`: should fail with failed-precondition when the token email is empty (`''`)
+  - mutations: no `Cf` check, no Auth email map → each fails a test · build, lint, `test:unit`,
+    `test:functions` clean
+- **Model:** Opus
+- **Owner:** Claude (stage 1)
+- **Status:** todo
+
+---
+
+**Order:** 01 → 02 → 03 → 04 → 05 → 05b → `@code-reviewer` opus → 07 → 08 → 06 → PR to `develop`.
+8 tasks + 05b (breakdown said 4: `saveProfile` split out to keep tasks < ~150 lines, ops got its own task,
+07 / 08 from the review).

@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-05 (auth 02-05b shared errors.ts — done, waiting for commit)_
+_Last updated: 2026-12-05 (auth 02 @code-reviewer done — PASS WITH NITS, fix round to decide)_
 
 ## Now
 - **Epic:** E3 — `auth` · sub-feature 02 `auth_backend` (plan approved) · task 02-05b done (review PASS, uncommitted) · 01 `auth_session` done, PR #19 open
@@ -86,7 +86,17 @@ _Last updated: 2026-12-05 (auth 02-05b shared errors.ts — done, waiting for co
 - ✓ 02-05 second half: emulator lists `europe-west1-completeProfile` · mutations 5/5 killed (no auth check, no provider check, payload email, no email check, raw `internal` text) · review PASS · Handoff `docs/learning/auth-02-05-complete-profile.md`
 - Do not commit: `linux/` `macos/` `windows/` generated plugin files (changed by a `flutter pub get`, not part of any task)
 - ✓ 02-05b shared `functions/src/auth/errors.ts` (`errorCode`, `toHttpsError(error, { fn, uid? })`) · 6 unit tests · build, lint clean · `test:unit` 49, `test:functions` 21 pass · review PASS · Handoff `docs/learning/auth-02-05b-shared-errors.md`
-- **Next:** user commits 05b · then `@code-reviewer` (opus) on `git diff feat/auth-session...HEAD` (PR #19 not merged; 01 already reviewed) → 06 ops + deploy
+- ✓ 05b committed (`9181511`, `7613a39`)
+- ✓ 2026-12-05 `@code-reviewer` (opus) on `feat/auth-session...HEAD`: **PASS WITH NITS** · build, lint clean · unit 49, functions 21, rules pass. Findings:
+  - F1 Minor (likelihood unverified): commit succeeds but looks failed (lost response / retry → `already-exists profile`) → `createAccount` deletes the Auth user → `users` + `phone_index` orphaned, phone locked. Fix: re-read `users/{uid}` in the inner catch; profile with this uid → return success + test
+  - F2 Minor: Auth `invalid-email` / `invalid-password` / `password-does-not-meet-requirements` → `internal`. Fix: map to `invalid-argument {fields}` (or tighten email regex: no `..`, ASCII)
+  - F3 Minor (ops, 06): client `createUserWithEmailAndPassword` + `completeProfile` skips the 8-128 password rule (B5). Fix: Auth password policy min 8, enforce, both projects (keep sign-up on for Google / Apple)
+  - F4 Minor (product): phone lookup without auth + phone claim without OTP. Fix: add phone to B6 accepted risks · App Check firm in E11 · admin «free phone» note in E10
+  - F5 Minor: name allows control / bidi / zero-width chars. Fix: reject `[\p{Cc}\p{Cf}]`, `normalize('NFC')` + tests
+  - F6 Nit: `createAccount` inner catch logs no uid → pass `uid` to `toHttpsError`
+  - F7 test gaps: `deleteUser` failure (original error + log), success stores name / email, email trim + lowercase end to end, `completeProfile` empty token email
+- ✓ 2026-12-05 user approved the fix round: 07 (F1 F6 F7 createAccount) · 08 (F2 F5 F7 Auth codes + names) · F3 → 06 password policy · F4 → B6 + breakdown note (written in `docs/plan/auth/02-auth_backend.md`)
+- **Next:** 02-07 → 02-08 → 06 ops + deploy → PR
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
