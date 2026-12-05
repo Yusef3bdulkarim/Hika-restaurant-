@@ -102,7 +102,7 @@
   `mapFirebaseException`. Unknown error → `ServerFailure`. Details are parsed defensively (external input)
 - **Touch:** `data/repositories/auth_repository_impl.dart` · its test
 - **Done when:** one test per mapping above + unknown field key in details → `ServerFailure` · analyze clean
-- **Model:** Opus (auth) · **Owner:** Claude · **Status:** todo
+- **Model:** Opus (auth) · **Owner:** Claude · **Status:** done
 
 ## 06 — `SignupBloc`
 - **Layer:** presentation
