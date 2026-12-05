@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-05 (auth 03-05 done)_
+_Last updated: 2026-12-05 (auth 03-06 done)_
 
 ## Now
 - **Epic:** E3 — `auth` · sub-feature 03 `register` (plan approved, 11 tasks) · 01 + 02 merged (PR #19, #20)
@@ -132,7 +132,9 @@ _Last updated: 2026-12-05 (auth 03-05 done)_
 - ✓ 03-05 Repository error mapping (uncommitted): `AuthRepositoryImpl.createAccount` / `signIn` → `ApiResult`. `FirebaseFunctionsException`: `invalid-argument` + `details.fields` (non-empty list, every item a known `SignupField` name) → `ValidationFailure({field: 'invalid'})` · `already-exists` + known `details.field` → `{field: 'exists'}` · any other details shape → `ServerFailure` · other codes → `mapFirebaseException`. `signIn`: `FirebaseException` → `mapFirebaseException`. `Exception` / `Error` → `ServerFailure`. Details parsed with map/list patterns (no casts before checks). 23 new tests (26 in file), 3 guard mutations each caught · analyze clean · 785 tests pass (one earlier full run stopped at 37 s with 2 failures and exit 4, not reproduced on rerun — watch for flakiness). Test fix: `tearDown` now `unawaited(controller.close())` — awaiting close on a never-listened single-subscription stream hung every non-`watchSession` test
 - Note for 11 (R4): plugin docs say Apple reports network errors from callables as `unknown` (Android `unavailable`) → iOS offline would show the error alert, not offline. Check on device
 - ✓ 03-05 review PASS (scope = 2 planned files, analyze clean, 785 pass) · Handoff `docs/learning/auth-03-05-repository-error-mapping.md` · waiting for user commit. Do not commit `linux/` `macos/` `windows/` generated files or `devtools_options.yaml`
-- **Next:** 03-06 `SignupBloc` (Opus, stage 1)
+- ✓ 03-06 `SignupBloc` (uncommitted): `signup_bloc.dart` + `signup_event.dart` + `signup_state.dart` (part files) · `SignupState` one `final class` (`status`, `fieldErrors: Map<SignupField, SignupFieldError>`, `strength`, `accountCreated`) + `copyWith` · submit `droppable`, loading clears field errors · `ValidationFailure` string keys → enums via `asNameMap`; unknown key / code or empty map → `error` (not silent) · `NetworkFailure` → offline · else → error · edit on a field with no error emits nothing · 20 tests, 3 mutations caught (droppable, retry skip, unknown key) · analyze clean · 805 tests pass
+- ✓ 03-06 review PASS (scope = 4 planned files, analyze clean, 805 pass) · Handoff `docs/learning/auth-03-06-signup-bloc.md` · waiting for user commit. Do not commit `linux/` `macos/` `windows/` generated files or `devtools_options.yaml`. For 08: page sends `SignupFieldEdited(password)` + `SignupPasswordChanged` on each password keystroke
+- **Next:** 03-07 `PasswordStrengthMeter` widget (Sonnet)
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
@@ -345,6 +347,7 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-05 · auth 03-03 `cloud_functions` + `FunctionsProvider` — region `europe-west1`, emulator opt-in, 1 test (758 total)
 - 2026-12-05 · auth 03-04 Data source calls — `createAccount` callable + `signIn`, 4 tests (762 total)
 - 2026-12-05 · auth 03-05 Repository error mapping — `createAccount` / `signIn` → `ApiResult`, server `details` validated, 23 tests (785 total)
+- 2026-12-05 · auth 03-06 SignupBloc — create → sign in, retry signs in only, `droppable` submit, field errors / offline / error, strength, 20 tests (805 total)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: 03-06 SignupBloc
+> كمّل من docs/progress.md — التاسك الجاية: 03-07 PasswordStrengthMeter

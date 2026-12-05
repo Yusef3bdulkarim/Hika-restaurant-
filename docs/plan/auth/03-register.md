@@ -114,7 +114,7 @@
 - **Touch:** `presentation/bloc/signup_bloc.dart` + `signup_event.dart` + `signup_state.dart` · bloc test
 - **Done when:** `bloc_test` per path: success · validation · exists · offline · error · created + sign-in
   fails → retry calls only `SignInWithEmail` · edit clears one field error · strength levels · double submit dropped
-- **Model:** Opus · **Owner:** Claude (stage 1) · **Status:** todo
+- **Model:** Opus · **Owner:** Claude (stage 1) · **Status:** done
 
 ## 07 — `PasswordStrengthMeter` widget
 - **Layer:** presentation
