@@ -28,6 +28,7 @@ import '../../features/connectivity/domain/usecases/observe_connectivity.dart';
 import '../../features/connectivity/presentation/bloc/connectivity_bloc.dart';
 import '../firebase/firebase_auth_provider.dart';
 import '../firebase/firestore_provider.dart';
+import '../firebase/functions_provider.dart';
 import '../launcher/url_launcher_service.dart';
 import '../storage/local_storage.dart';
 
@@ -38,6 +39,7 @@ void configureDependencies() {
     ..registerSingletonAsync<PackageInfo>(() => PackageInfo.fromPlatform())
     ..registerLazySingleton<FirestoreProvider>(FirestoreProvider.new)
     ..registerLazySingleton<FirebaseAuthProvider>(FirebaseAuthProvider.new)
+    ..registerLazySingleton<FunctionsProvider>(FunctionsProvider.new)
     ..registerLazySingleton<UrlLauncherService>(
       () => UrlLauncherService(platform: defaultTargetPlatform),
     )
