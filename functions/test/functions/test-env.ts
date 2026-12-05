@@ -24,3 +24,15 @@ export async function clearFirestore(): Promise<void> {
     throw new Error(`Could not clear Firestore: ${String(response.status)}`);
   }
 }
+
+export async function clearAuth(): Promise<void> {
+  const authHost = process.env.FIREBASE_AUTH_EMULATOR_HOST;
+  if (authHost === undefined) {
+    throw new Error('Auth emulator env missing — run via `npm run test:functions`.');
+  }
+  const url = `http://${authHost}/emulator/v1/projects/${String(projectId)}/accounts`;
+  const response = await fetch(url, { method: 'DELETE' });
+  if (!response.ok) {
+    throw new Error(`Could not clear Auth: ${String(response.status)}`);
+  }
+}
