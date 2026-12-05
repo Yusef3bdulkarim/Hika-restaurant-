@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-05 (auth 01-07 review fix round done)_
+_Last updated: 2026-12-05 (auth 02 plan drafted)_
 
 ## Now
 - **Epic:** E3 — `auth` · sub-feature 01 `auth_session` (plan approved) · task 01-07 ✓ (waiting for commit) — all 7 tasks done
@@ -72,7 +72,9 @@ _Last updated: 2026-12-05 (auth 01-07 review fix round done)_
 - ✓ 2026-12-05 manual check on the phone: guest flows unchanged (first launch → welcome → home, relaunch → home, hot restart → home)
 - ✓ 2026-12-05 `@code-reviewer` (opus) on `origin/develop...HEAD` (local `develop` is stale — `git pull` it): **PASS WITH NITS** · 702 tests. Fixed in 01-07: F1 `AuthBloc` `onError` → `addError` + guest · F2 restart + after-error tests · F3 splash wait tests (guest, dismiss, never known) · F4 auth emulator only `!kReleaseMode` + `unawaited` · F8 `firebase_auth` next to `firebase_core`. F5 / F6 / F7 → Known issues
 - ✓ 01-07 review fix round: analyze clean, 708 tests pass · mutations (sequential, no addError, null → home, no wait) each fail a test · review PASS · Handoff `docs/learning/auth-01-07-review-fix-round.md` · waiting for commit
-- **Next:** PR `feat/auth-session` → `develop` (01-07 committed + pushed, manual check done). Then `02-auth_backend`
+- (old) PR `feat/auth-session` → `develop` (01-07 committed + pushed, manual check done). Then `02-auth_backend`
+- ✓ 2026-12-05 plan `docs/plan/auth/02-auth_backend.md` drafted (6 tasks). User decisions (all = recommended): `createAccount` = Auth first + compensate (orphan Auth user → `completeProfile` accepts `password` too) · dev → Blaze + deploy dev + prod in 06 · hand-written validators · `HttpsError` + `details` (`fields` / `field`). Region `europe-west1` (Firestore location, both projects). Breakdown row 02 → 6 tasks
+- **Next:** user approves the 02 plan · merge PR #19 → `git pull` `develop` → branch `feat/auth-backend` → task 02-01 Validators
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
@@ -274,4 +276,4 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-05 · auth 01-07 Review fix round — `@code-reviewer` opus PASS WITH NITS; `AuthBloc` reports stream errors (`addError`), auth emulator gated by `!kReleaseMode`, `firebase_auth` moved in pubspec, 3 auth bloc + 3 splash tests (708 total); F5-F7 → known issues
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — الخطوة الجاية: `@code-reviewer` opus على `git diff develop...HEAD` لـ `auth_session` ثم PR لـ `develop`
+> كمّل من docs/progress.md — التاسك الجاية: auth 02-01 Validators (بعد merge PR #19 وبرانش `feat/auth-backend`)

@@ -1,0 +1,177 @@
+# Auth / 02 — Auth backend
+
+- **Goal:** the server side of sign-up: callables `createAccount` and `completeProfile` that create
+  `users/{uid}` with a unique phone, Rules for `users` and `phone_index`, all tested on the emulator,
+  deployed to dev and prod.
+- **Branch:** `feat/auth-backend` (from `develop`, after PR #19 `feat/auth-session` is merged)
+- **API (new, both `onCall`, region `europe-west1`):**
+  - `createAccount({ name, email, phone, password })` → `{ uid }` · no auth needed
+  - `completeProfile({ name, phone })` → `{ uid }` · needs a signed-in user with no `users/{uid}`
+- **Out of scope:**
+  - Any Flutter code (`cloud_functions`, `FunctionsProvider`, mapping → 03) · social sign-in on the client (07)
+  - Edit profile / change phone / delete account (E10; they will need `phone_index` too, so a callable)
+  - App Check (open question in the breakdown, suggested for E11) · reset page on Hosting (05)
+- **Decision points for the user:** settled 2026-12-05 (below)
+
+## Decisions (user, 2026-12-05, all = the recommended option)
+
+1. **`createAccount` order = Auth first + compensate.** Auth is not part of a Firestore transaction, so a
+   true "one transaction" does not exist. Steps: validate → phone pre-check → `createUser` (Auth rejects a
+   used email) → transaction writes `phone_index` + `users` (rejects a phone taken in between) → if the
+   transaction fails, delete the Auth user and rethrow.
+   Alternative: reserve the phone first with a pre-made uid → more code, a reservation can stay stuck if
+   the function dies. Trade-off of the pick: if the function dies between `createUser` and the
+   transaction, an Auth user with no profile stays. That case is the same as a first Google sign-in, so
+   `completeProfile` (05) accepts `password` users too and the app (07) shows the complete-profile page.
+2. **Dev project → Blaze** (with a budget alert) so dev runs the same deployed functions as prod. Task 06
+   deploys Rules + Functions to dev, then prod.
+3. **Hand-written validators** in `functions/src/auth/validators.ts` — 4 fields, no new package (zod would
+   be one package for 4 checks).
+4. **Errors = `HttpsError` + `details`** (the standard callable contract):
+   - `invalid-argument` + `{ fields: ['name' | 'email' | 'phone' | 'password', ...] }` → 03 maps to
+     `ValidationFailure(fieldKeys)`
+   - `already-exists` + `{ field: 'email' | 'phone' | 'profile' }` → `-Exists` state in `M2-04`
+   - `unauthenticated` (completeProfile with no user) · `internal` for anything else (no raw error text out)
+
+## Assumptions (say if any is wrong)
+
+- B1 Region `europe-west1` = Firestore location in both projects (checked 2026-12-05) → lowest latency
+  between function and database
+- B2 Name: trimmed, 2-50 characters (A1 says min 2; max 50 is a guess)
+- B3 Email: trimmed + lower-cased, simple shape check, max 254. Auth decides the rest
+- B4 Phone: exactly `01` + 9 ASCII digits (11). The app turns Arabic-Indic digits into ASCII before the call (03)
+- B5 Password: 8-128 characters, not trimmed. Never logged, never stored by us (Auth keeps the hash)
+- B6 `createAccount` saying "email exists" leaks that an email is registered. The design needs it
+  (`M2-04-Signup-Exists`). Enumeration protection still covers login and reset. App Check (later) slows scripts
+- B7 `completeProfile` takes email + provider from the ID token (`token.email`,
+  `token.firebase.sign_in_provider`: `password` / `google.com` / `apple.com`), never from the payload.
+  No email in the token → `failed-precondition`
+- B8 Logs hold the uid only — no name, email, phone or password
+- B9 Handlers are plain async functions (`handleCreateAccount(data)`), `index.ts` only wraps them in
+  `onCall`. Tests call the handlers against the Auth + Firestore emulators (`emulators:exec` sets the
+  emulator hosts). No `firebase-functions-test` package
+
+## Firestore (from the breakdown, unchanged)
+
+```
+users/{uid}         name · email · phone · provider ("password" | "google" | "apple") · createdAt (server time)
+phone_index/{phone} uid
+```
+
+---
+
+## 01 — Validators
+
+- **Layer:** backend (pure TS)
+- **Goal:** one function turns an unknown payload into clean values or a list of bad field keys.
+- **Touch:**
+  - create `functions/src/auth/validators.ts`: `parseSignup(data: unknown)` and `parseProfile(data: unknown)`
+    → `{ ok: true, value } | { ok: false, fields: string[] }` (B2-B5; wrong type or missing = bad field)
+  - create `functions/test/unit/validators.test.ts`
+  - `functions/package.json`: script `test:unit` = `node scripts/vitest.mjs run test/unit` (no emulator)
+- **Do NOT touch:** `src/index.ts`, Rules, `test/rules/`
+- **Done when:** tests per field: valid, missing, wrong type, too short / too long, phone not `01`, phone
+  10 / 12 digits, phone with Arabic-Indic digits rejected, email trimmed + lower-cased, password not
+  trimmed, several bad fields reported together, non-object payload → all fields · `npm run build`,
+  `npm run lint`, `npm run test:unit` clean
+- **Model:** Sonnet
+- **Owner:** Claude (stage 1)
+- **Status:** todo
+
+## 02 — Rules for `users` + `phone_index`
+
+- **Layer:** backend (Rules)
+- **Goal:** a user reads only their own `users/{uid}`; no client writes there; `phone_index` closed.
+- **Touch:** `firestore.rules` (the block from the breakdown; `phone_index` stays under deny-all) ·
+  `functions/test/rules/firestore.rules.test.ts` (new `describe('users')`, `describe('phone_index')`)
+- **Do NOT touch:** the `config` rules and their tests, `storage.rules`
+- **Done when:** tests: own doc read ✓ · other user's doc ✗ · guest ✗ · own doc create / update / delete ✗ ·
+  list `users` ✗ · `phone_index` read / write as owner and as guest ✗ · config tests still pass ·
+  `npm run test:rules` clean
+- **Model:** Opus (security)
+- **Owner:** Claude (stage 1)
+- **Status:** todo
+
+## 03 — `saveProfile` transaction
+
+- **Layer:** backend
+- **Goal:** one shared step for both callables: write `phone_index/{phone}` + `users/{uid}` atomically.
+- **Touch:**
+  - create `functions/src/auth/save-profile.ts`: `saveProfile(uid, { name, email, phone, provider })` —
+    in a transaction: phone taken by another uid → `already-exists {field: 'phone'}`; `users/{uid}`
+    exists → `already-exists {field: 'profile'}`; else set both (`createdAt` = server timestamp)
+  - create `functions/test/functions/save-profile.test.ts` + a small setup (`initializeApp` with the
+    emulator project, clear Firestore between tests)
+  - `functions/package.json`: script `test:functions` =
+    `firebase emulators:exec --only auth,firestore "node scripts/vitest.mjs run test/functions"`
+- **Do NOT touch:** `src/index.ts`, Rules
+- **Done when:** tests: both docs written with the right fields · phone of another user → `already-exists`
+  phone and nothing written · profile exists → `already-exists` profile · same uid + same phone again →
+  `already-exists` profile (not phone) · build, lint, `test:functions` clean
+- **Model:** Opus
+- **Owner:** Claude
+- **Status:** todo
+
+## 04 — `createAccount` callable
+
+- **Layer:** backend
+- **Goal:** sign-up on the server per decision 1.
+- **Touch:**
+  - create `functions/src/auth/create-account.ts`: `handleCreateAccount(data)` — `parseSignup` →
+    `invalid-argument {fields}` · phone pre-check → `already-exists phone` (no Auth user made) ·
+    `getAuth().createUser({ email, password, displayName: name })`; `auth/email-already-exists` →
+    `already-exists email` · `saveProfile(uid, …, provider 'password')`; on error `deleteUser(uid)` then
+    rethrow · unknown errors → `internal` (log uid + error code only, B8) · returns `{ uid }`
+  - `functions/src/index.ts`: export `createAccount = onCall({ region: 'europe-west1' }, …)`
+  - create `functions/test/functions/create-account.test.ts`
+- **Do NOT touch:** Rules, validators (unless a test finds a bug — then say so in the Handoff)
+- **Done when:** tests: success → Auth user + both docs · bad payload → `invalid-argument` with the fields,
+  no Auth user · email used → `already-exists email` · phone used → `already-exists phone`, no Auth user ·
+  phone taken between pre-check and transaction (seed `phone_index` after the pre-check via a stubbed
+  step or by calling `saveProfile` directly) → Auth user deleted · build, lint, `test:functions` clean ·
+  `firebase emulators:start --only functions` lists `createAccount`
+- **Model:** Opus
+- **Owner:** Claude
+- **Status:** todo
+
+## 05 — `completeProfile` callable
+
+- **Layer:** backend
+- **Goal:** a signed-in user with no profile (Google / Apple, or a `createAccount` that died midway) adds
+  name + phone.
+- **Touch:**
+  - create `functions/src/auth/complete-profile.ts`: `handleCompleteProfile(data, auth)` — no auth →
+    `unauthenticated` · `parseProfile` → `invalid-argument` · provider map (`password` / `google.com` /
+    `apple.com`, anything else → `failed-precondition`) · no email in token → `failed-precondition` ·
+    `saveProfile` · returns `{ uid }`
+  - `functions/src/index.ts`: export `completeProfile`
+  - create `functions/test/functions/complete-profile.test.ts`
+- **Do NOT touch:** `create-account.ts`, Rules
+- **Done when:** tests: success per provider (stored `google` / `apple` / `password`) · no auth ·
+  bad payload · unknown provider · no email · phone used · profile exists · email in payload ignored ·
+  build, lint, `test:functions` clean
+- **Model:** Opus
+- **Owner:** Claude
+- **Status:** todo
+
+## 06 — Ops + deploy
+
+- **Layer:** ops
+- **Goal:** dev and prod run the new Rules and callables; enumeration protection on.
+- **Steps (user in console, Claude gives exact steps / commands):**
+  - dev `hika-dev-3fb2e` → Blaze + budget alert
+  - both projects: Email/Password provider enabled · **email enumeration protection ON**
+  - after `@code-reviewer` (opus) passes: `firebase deploy --only firestore:rules,functions -P dev` ·
+    smoke check: call `createAccount` once on dev with `curl` (the app has no signup yet, 03) using a test
+    account, then delete it · then the same deploy with `-P prod`
+- **Do NOT touch:** code (no file changes; only `docs/progress.md`)
+- **Done when:** both functions listed in the console in `europe-west1` for dev + prod · Rules live in both ·
+  enumeration protection shown ON in both · test account removed from dev
+- **Model:** Sonnet
+- **Owner:** Shared
+- **Status:** todo
+
+---
+
+**Order:** 01 → 02 → 03 → 04 → 05 → `@code-reviewer` opus on `git diff develop...HEAD` → 06 → PR to `develop`.
+6 tasks (breakdown said 4: `saveProfile` split out to keep tasks < ~150 lines, ops got its own task).
