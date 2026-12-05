@@ -1,9 +1,9 @@
 # Progress
 
-_Last updated: 2026-12-05 (auth 01-01 done)_
+_Last updated: 2026-12-05 (auth 01-02 done)_
 
 ## Now
-- **Epic:** E3 — `auth` · sub-feature 01 `auth_session` (plan approved) · task 01-01 ✓ (waiting for commit)
+- **Epic:** E3 — `auth` · sub-feature 01 `auth_session` (plan approved) · task 01-02 ✓ (waiting for commit)
 - E0 done (PR #1-#6) · E1 done (PR #7-#14, all merged)
 - E2 done 2026-12-03 (PR #15, #17, #18 merged) → **M1 Skeleton reached**
 - **Branch:** `feat/auth-session`
@@ -61,7 +61,10 @@ _Last updated: 2026-12-05 (auth 01-01 done)_
 - ✓ 2026-12-03 E3 breakdown **approved** after a review round (user picked all recommended): decision 1 → Firebase built-in throttling (`signInWithEmailAndPassword`, `too-many-requests` → locked; own lock was bypassable via the public Auth REST endpoint) · no custom tokens, no `login_attempts`, no `signIn` callable · `cloud_functions` + `FunctionsProvider` moved 01 → 03 (first use) · **iOS in scope**: set up everything that needs no Apple Developer account now (01 gets an iOS setup task); Apple sign-in stays in 07, account-bound parts wait · ~34 tasks
 - ✓ 2026-12-05 plan `docs/plan/auth/01-auth_session.md` drafted (6 tasks). User decisions: iOS = Firebase only (schemes wait for a Mac) · `AuthFailure` → 04, `signOut` → 06 (first use) · splash waits for `AuthBloc` (user's pick = recommendation). Breakdown rows 01 / 04 / 06 updated
 - ✓ 2026-12-05 auth 01-01 iOS Firebase options
-- **Next task:** 01-02 `firebase_auth` + `FirebaseAuthProvider`
+- 01-02 code (uncommitted): `firebase_auth ^7.1.0` added · `lib/core/firebase/firebase_auth_provider.dart` (`USE_EMULATOR` → `useAuthEmulator('localhost', 9099)`) · `registerLazySingleton<FirebaseAuthProvider>` in `injection.dart` · `test/core/firebase/firebase_auth_provider_test.dart` (1 test) · analyze clean · 684 tests pass · pub add also changed generated plugin registrants (macos, windows) — keep them, they belong to the package add. Note: `dart format` on `injection.dart` reflows an unrelated `ConnectivityBloc` line — do not format that file whole
+- ✓ 01-02 device run on the phone (dev flavor) — app opens (first Gradle build after `firebase_auth` was slow, ~minutes)
+- ✓ 01-02 review PASS (analyze clean, 684 tests) · Handoff `docs/learning/auth-01-02-firebase-auth-provider.md` · waiting for commit
+- **Next:** 01-03 `AppUser` + `AuthRepository` + `WatchSession` (`docs/plan/auth/01-auth_session.md`)
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
@@ -251,6 +254,7 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-03 · app_shell 04-17 URL launcher service (F7) — `url_launcher ^6.3.3`, `core/launcher/UrlLauncherService` (`openStore` https-only by injected `TargetPlatform`, `dial` digits / leading `+`, spaces removed), new `LaunchFailure`, injected `launch` fn (no platform-interface mock), `externalApplication`, Android `<queries>` + iOS schemes; extra file `failure.dart` (642 total)
 - 2026-12-03 · app_shell 04-18 Force update page (F3, F7, F8) — `M8-33-General` force variant: content centered + scrolls, full-width «تحديث التطبيق» pinned at the bottom → `openStore` with config links (null when config not loaded → failure → snackbar `storeOpenFailed`), `launcher` constructor param (router passes it, 1 line outside plan), copy with hamza (646 total)
 - 2026-12-05 · auth 01-01 iOS Firebase options — flutterfire `android,ios` per flavor (user), iOS apps `com.hika.app.dev` / `com.hika.app`, `pbxproj` bundle IDs, 2 iOS tests with `debugDefaultTargetPlatformOverride`; EOL-only `google-services.json` reverted, `firebase.json` re-indented, no plist (683 total)
+- 2026-12-05 · auth 01-02 `firebase_auth` + `FirebaseAuthProvider` — `firebase_auth ^7.1.0`, provider mirrors `FirestoreProvider` (emulator `localhost:9099` via `USE_EMULATOR`), lazy singleton in DI, generated registrants (macos, windows) kept, device run ✓ (684 total)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: 01-02 `firebase_auth` + `FirebaseAuthProvider` (`docs/plan/auth/01-auth_session.md`).
+> كمّل من docs/progress.md — التاسك الجاية: 01-03 `AppUser` + `AuthRepository` + `WatchSession` (`docs/plan/auth/01-auth_session.md`).

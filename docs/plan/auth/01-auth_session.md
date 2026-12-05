@@ -73,7 +73,7 @@
 - **Do NOT touch:** `FirestoreProvider`, `firebase_failure_mapper.dart`
 - **Done when:** provider test passes · `flutter run --flavor dev -t lib/main_dev.dart` starts on the phone ·
   analyze clean
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 03 — `AppUser` + `AuthRepository` + `WatchSession`
 
