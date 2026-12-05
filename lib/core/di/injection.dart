@@ -16,6 +16,10 @@ import '../../features/app_config/domain/usecases/mark_first_launch_done.dart';
 import '../../features/app_config/presentation/bloc/app_config_bloc.dart';
 import '../../features/app_config/presentation/bloc/splash_bloc.dart';
 import '../../features/app_config/presentation/bloc/welcome_bloc.dart';
+import '../../features/auth/data/data_sources/auth_remote_data_source.dart';
+import '../../features/auth/data/repositories/auth_repository_impl.dart';
+import '../../features/auth/domain/repositories/auth_repository.dart';
+import '../../features/auth/domain/usecases/watch_session.dart';
 import '../../features/connectivity/data/data_sources/connectivity_data_source.dart';
 import '../../features/connectivity/data/repositories/connectivity_repository_impl.dart';
 import '../../features/connectivity/domain/repositories/connectivity_repository.dart';
@@ -68,6 +72,11 @@ void configureDependencies() {
     ..registerLazySingleton<ConnectivityBloc>(
       () => ConnectivityBloc(sl()),
     )
+    ..registerLazySingleton<AuthRemoteDataSource>(
+      () => AuthRemoteDataSource(sl()),
+    )
+    ..registerLazySingleton<AuthRepository>(() => AuthRepositoryImpl(sl()))
+    ..registerLazySingleton<WatchSession>(() => WatchSession(sl()))
     ..registerFactory<SplashBloc>(
       () => SplashBloc(sl<AppConfigBloc>(), sl<CheckFirstLaunch>(), sl()),
     )
