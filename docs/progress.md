@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-05 (auth 02 @code-reviewer done — PASS WITH NITS, fix round to decide)_
+_Last updated: 2026-12-05 (auth 02-07 done, review PASS, uncommitted)_
 
 ## Now
 - **Epic:** E3 — `auth` · sub-feature 02 `auth_backend` (plan approved) · task 02-05b done (review PASS, uncommitted) · 01 `auth_session` done, PR #19 open
@@ -97,6 +97,9 @@ _Last updated: 2026-12-05 (auth 02 @code-reviewer done — PASS WITH NITS, fix r
   - F7 test gaps: `deleteUser` failure (original error + log), success stores name / email, email trim + lowercase end to end, `completeProfile` empty token email
 - ✓ 2026-12-05 user approved the fix round: 07 (F1 F6 F7 createAccount) · 08 (F2 F5 F7 Auth codes + names) · F3 → 06 password policy · F4 → B6 + breakdown note (written in `docs/plan/auth/02-auth_backend.md`)
 - **Next:** 02-07 → 02-08 → 06 ops + deploy → PR
+- 02-07 first half (uncommitted): `create-account.ts` inner catch → `profileExists(uid)` (read `users/{uid}`; read fails → log `{uid, code}` + `false`) → true: return `{ uid }` · else `deleteAuthUser` + `toHttpsError(error, { fn, uid })` · `create-account.test.ts`: `afterEach(vi.restoreAllMocks)`, `codedError` helper, success checks name + email, 4 new tests (email trim/lowercase, write-then-throw keeps user, uid in log, delete fails → original error + log) · build, lint clean · `test:functions` 25 pass
+- ✓ 02-07 second half: mutations 2/2 killed (no `users/{uid}` read → write-then-throw test fails · no `uid` → log test fails) · build, lint clean · `test:functions` 25 pass · review PASS · Handoff `docs/learning/auth-02-07-create-account-saved-profile.md` · waiting for user commit
+- **Next:** 02-08 Auth field errors + safe names (F2 F5 F7) — Opus, new chat
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests

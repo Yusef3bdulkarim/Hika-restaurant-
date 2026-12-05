@@ -225,7 +225,7 @@ policy) · F4 → B6 (accepted risk) + breakdown notes for E10 / E11.
   - mutation: no `users/{uid}` read → the write-then-throw test fails · build, lint, `test:functions` clean
 - **Model:** Opus
 - **Owner:** Claude (stage 1)
-- **Status:** todo
+- **Status:** done
 
 ## 08 — Auth field errors + safe names (F2, F5, F7)
 
