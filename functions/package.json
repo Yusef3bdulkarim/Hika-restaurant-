@@ -9,6 +9,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "lint": "eslint .",
+    "test:unit": "node scripts/vitest.mjs run test/unit",
     "test:rules": "firebase emulators:exec --only firestore,storage \"node scripts/vitest.mjs run test/rules\"",
     "seed:config": "node seed/seed-config.ts"
   },
