@@ -1,9 +1,9 @@
 # Progress
 
-_Last updated: 2026-12-03 (E2 done, M1 reached)_
+_Last updated: 2026-12-05 (E3 01 plan drafted)_
 
 ## Now
-- **Epic:** E3 — `auth` (not planned yet)
+- **Epic:** E3 — `auth` · sub-feature 01 `auth_session` (plan drafted, waiting for approval)
 - E0 done (PR #1-#6) · E1 done (PR #7-#14, all merged)
 - E2 done 2026-12-03 (PR #15, #17, #18 merged) → **M1 Skeleton reached**
 - **Branch:** `develop` (feat/shell-splash-welcome merged)
@@ -59,7 +59,8 @@ _Last updated: 2026-12-03 (E2 done, M1 reached)_
 - ✓ 2026-12-03 E3 decisions approved (user picked all recommended): callable `signIn` with lock · Firebase reset email + `M2-06W` on Hosting · callable `createAccount` (phone unique) · complete-profile page for Google / Apple
 - E3 breakdown **draft** → `docs/plan/auth/00-breakdown.md` (7 sub-features, ~33 tasks, 7 assumptions, 3 open questions) — waiting for user approval
 - ✓ 2026-12-03 E3 breakdown **approved** after a review round (user picked all recommended): decision 1 → Firebase built-in throttling (`signInWithEmailAndPassword`, `too-many-requests` → locked; own lock was bypassable via the public Auth REST endpoint) · no custom tokens, no `login_attempts`, no `signIn` callable · `cloud_functions` + `FunctionsProvider` moved 01 → 03 (first use) · **iOS in scope**: set up everything that needs no Apple Developer account now (01 gets an iOS setup task); Apple sign-in stays in 07, account-bound parts wait · ~34 tasks
-- **Next task:** plan `docs/plan/auth/01-auth_session.md` (branch `feat/auth-session` already exists)
+- ✓ 2026-12-05 plan `docs/plan/auth/01-auth_session.md` drafted (6 tasks). User decisions: iOS = Firebase only (schemes wait for a Mac) · `AuthFailure` → 04, `signOut` → 06 (first use) · splash waits for `AuthBloc` (user's pick = recommendation). Breakdown rows 01 / 04 / 06 updated
+- **Next task:** user approves `01-auth_session.md` → task 01-01 iOS Firebase options (branch `feat/auth-session`)
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
@@ -250,4 +251,4 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-03 · app_shell 04-18 Force update page (F3, F7, F8) — `M8-33-General` force variant: content centered + scrolls, full-width «تحديث التطبيق» pinned at the bottom → `openStore` with config links (null when config not loaded → failure → snackbar `storeOpenFailed`), `launcher` constructor param (router passes it, 1 line outside plan), copy with hamza (646 total)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: plan الـ sub-feature 01 `auth_session` → `docs/plan/auth/01-auth_session.md` (الـ breakdown approved).
+> كمّل من docs/progress.md — التاسك الجاية: 01-01 iOS Firebase options (`docs/plan/auth/01-auth_session.md`، بعد الـ approval).
