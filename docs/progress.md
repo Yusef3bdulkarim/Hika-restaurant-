@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-05 (auth 03-06 done)_
+_Last updated: 2026-12-05 (auth 03-07 done)_
 
 ## Now
 - **Epic:** E3 — `auth` · sub-feature 03 `register` (plan approved, 11 tasks) · 01 + 02 merged (PR #19, #20)
@@ -134,7 +134,9 @@ _Last updated: 2026-12-05 (auth 03-06 done)_
 - ✓ 03-05 review PASS (scope = 2 planned files, analyze clean, 785 pass) · Handoff `docs/learning/auth-03-05-repository-error-mapping.md` · waiting for user commit. Do not commit `linux/` `macos/` `windows/` generated files or `devtools_options.yaml`
 - ✓ 03-06 `SignupBloc` (uncommitted): `signup_bloc.dart` + `signup_event.dart` + `signup_state.dart` (part files) · `SignupState` one `final class` (`status`, `fieldErrors: Map<SignupField, SignupFieldError>`, `strength`, `accountCreated`) + `copyWith` · submit `droppable`, loading clears field errors · `ValidationFailure` string keys → enums via `asNameMap`; unknown key / code or empty map → `error` (not silent) · `NetworkFailure` → offline · else → error · edit on a field with no error emits nothing · 20 tests, 3 mutations caught (droppable, retry skip, unknown key) · analyze clean · 805 tests pass
 - ✓ 03-06 review PASS (scope = 4 planned files, analyze clean, 805 pass) · Handoff `docs/learning/auth-03-06-signup-bloc.md` · waiting for user commit. Do not commit `linux/` `macos/` `windows/` generated files or `devtools_options.yaml`. For 08: page sends `SignupFieldEdited(password)` + `SignupPasswordChanged` on each password keystroke
-- **Next:** 03-07 `PasswordStrengthMeter` widget (Sonnet)
+- ✓ 03-07 `PasswordStrengthMeter` (uncommitted): `features/auth/presentation/widgets/password_strength_meter.dart` takes `PasswordStrength` · 3 segments (fill `errorFg` weak / `textPrimary` medium + strong, track `border`) · label `captionStrong` min 48, slot kept on none · one semantics label «قوة كلمة المرور {level}» (new ARB key, assumption), none = silent · 4 ARB keys · 6 tests · analyze clean · 811 pass
+- ✓ 03-07 review PASS · Handoff `docs/learning/auth-03-07-password-strength-meter.md` · waiting for user commit. Do not commit `linux/` `macos/` `windows/` generated files or `devtools_options.yaml`
+- **Next:** 03-08 Signup page: form + field errors
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
@@ -348,6 +350,7 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-05 · auth 03-04 Data source calls — `createAccount` callable + `signIn`, 4 tests (762 total)
 - 2026-12-05 · auth 03-05 Repository error mapping — `createAccount` / `signIn` → `ApiResult`, server `details` validated, 23 tests (785 total)
 - 2026-12-05 · auth 03-06 SignupBloc — create → sign in, retry signs in only, `droppable` submit, field errors / offline / error, strength, 20 tests (805 total)
+- 2026-12-05 · auth 03-07 PasswordStrengthMeter — 3 segments + label from tokens, one semantics label, 6 tests (811 total)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: 03-07 PasswordStrengthMeter
+> كمّل من docs/progress.md — التاسك الجاية: 03-08 Signup page form + field errors

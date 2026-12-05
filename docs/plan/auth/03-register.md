@@ -122,7 +122,7 @@
   (weak = `error`, medium / strong = `textPrimary`, track = `border` token), one semantics label
 - **Touch:** `presentation/widgets/password_strength_meter.dart` · ARB (weak / medium / strong) · widget test
 - **Done when:** each level paints the right segments + label · none = no label · analyze clean
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 08 — Signup page: form + field errors
 - **Layer:** presentation
