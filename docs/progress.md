@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-05 (auth 03-01 done)_
+_Last updated: 2026-12-05 (auth 03-02 done)_
 
 ## Now
 - **Epic:** E3 — `auth` · sub-feature 03 `register` (plan approved, 11 tasks) · 01 + 02 merged (PR #19, #20)
@@ -126,7 +126,8 @@ _Last updated: 2026-12-05 (auth 03-01 done)_
 - ✓ 2026-12-05 PR #19 + #20 merged · `develop` pulled · `feat/auth-register` fast-forwarded to `de0a12c`
 - ✓ 2026-12-05 plan `docs/plan/auth/03-register.md` approved (11 tasks). User decisions (all = recommended): created but sign-in failed → retry signs in only (`CreateAccount` + `SignInWithEmail`, `accountCreated` in `SignupBloc`) · strength meter 3 levels (replaces A2) · terms / privacy URLs = nullable `config/app` fields. Breakdown row 03 updated
 - ✓ 03-01 Signup rules (uncommitted): `signup_rules.dart` — `validateSignup` → `Map<SignupField, SignupFieldError>`, `normalizePhone` (plan said `normalizeDigits`: digits → ASCII + spaces removed in one), `passwordStrength` (digit = `\p{Nd}`), 40 tests · analyze clean, 748 tests pass · Handoff `docs/learning/auth-03-01-signup-rules.md`
-- **Next:** 03-02 Repository contract + use cases (domain, Sonnet, new chat) — `CreateAccount` uses `normalizePhone`
+- ✓ 03-02 Repository contract + use cases (uncommitted): `SignupInput` record + `createAccount` / `signIn` in `AuthRepository` (impl = `UnimplementedError` stubs until 05) · `CreateAccount` (validate → `ValidationFailure` enum-name keys, no call → normalize) · `SignInWithEmail` normalizes the email (plan said forwards: retry with raw input must match the created account) · new `normalizeEmail` in `signup_rules.dart` · 9 tests · analyze clean, 757 tests pass · Handoff `docs/learning/auth-03-02-repository-contract-use-cases.md`
+- **Next:** 03-03 `cloud_functions` + `FunctionsProvider` (core, Sonnet, new chat) — do not commit `linux/` `macos/` `windows/` generated files
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
@@ -335,6 +336,7 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-05 · auth 02-05 completeProfile — `handleCompleteProfile(data, auth)`, email + provider from the token only (B7), provider allowlist, 11 tests, 5/5 mutations killed
 - 2026-12-05 · auth 02-05b Shared errors.ts — `errorCode` + `toHttpsError(error, { fn, uid? })` in one file, 6 unit tests, no behavior change
 - 2026-12-05 · auth 03-01 Signup rules — `validateSignup`, `normalizePhone`, `passwordStrength` mirror server validators, 40 tests (748 total)
+- 2026-12-05 · auth 03-02 Repository contract + use cases — `CreateAccount`, `SignInWithEmail`, `normalizeEmail`, 9 tests (757 total)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: 03-02 Repository contract + use cases (domain, Sonnet)
+> كمّل من docs/progress.md — التاسك الجاية: 03-03 cloud_functions + FunctionsProvider (core, Sonnet)

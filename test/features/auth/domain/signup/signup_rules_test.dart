@@ -255,6 +255,15 @@ void main() {
     });
   });
 
+  group('normalizeEmail', () {
+    test(
+      'should trim and lowercase when the email has spaces and capitals',
+      () {
+        expect(normalizeEmail('  Ali@Hika.COM\t'), 'ali@hika.com');
+      },
+    );
+  });
+
   group('passwordStrength', () {
     test('should return none when the password is empty', () {
       expect(passwordStrength(''), PasswordStrength.none);

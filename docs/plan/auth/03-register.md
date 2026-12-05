@@ -70,7 +70,7 @@
 - **Do NOT touch:** `watchSession`, `AuthBloc`
 - **Done when:** invalid input → `ValidationFailure`, repo never called · valid input → repo called with
   the normalized values · repo failure passes through · analyze clean
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 03 — `cloud_functions` + `FunctionsProvider` (core)
 - **Layer:** data (core)

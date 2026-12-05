@@ -51,6 +51,9 @@ Map<SignupField, SignupFieldError> validateSignup({
 String normalizePhone(String phone) =>
     _toAsciiDigits(phone).replaceAll(_whitespacePattern, '');
 
+/// Trimmed and lowercased, same as the server.
+String normalizeEmail(String email) => email.trim().toLowerCase();
+
 PasswordStrength passwordStrength(String password) {
   if (password.isEmpty) return PasswordStrength.none;
   if (password.length < _passwordMin) return PasswordStrength.weak;
@@ -68,7 +71,7 @@ SignupFieldError? _validateName(String value) {
 }
 
 bool _isValidEmail(String value) {
-  final email = value.trim().toLowerCase();
+  final email = normalizeEmail(value);
   return email.length <= _emailMax && _emailPattern.hasMatch(email);
 }
 
