@@ -323,5 +323,27 @@
   "splashErrorTitle": "حدثت مشكلة أثناء التشغيل",
   "@splashErrorTitle": {
     "description": "Title on the splash when the first launch fails for a reason other than no internet."
+  },
+  "passwordStrengthWeak": "ضعيف",
+  "@passwordStrengthWeak": {
+    "description": "Strength meter label under the signup password: shorter than 8 characters."
+  },
+  "passwordStrengthMedium": "متوسط",
+  "@passwordStrengthMedium": {
+    "description": "Strength meter label under the signup password: 8 or more characters, no digit."
+  },
+  "passwordStrengthStrong": "قوي",
+  "@passwordStrengthStrong": {
+    "description": "Strength meter label under the signup password: 8 or more characters with a digit."
+  },
+  "passwordStrength": "قوة كلمة المرور {level}",
+  "@passwordStrength": {
+    "description": "Screen-reader label of the strength meter. level is one of the three meter labels.",
+    "placeholders": {
+      "level": {
+        "type": "String",
+        "example": "ضعيف"
+      }
+    }
   }
 }

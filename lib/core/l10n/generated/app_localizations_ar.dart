@@ -230,4 +230,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get splashErrorTitle => 'حدثت مشكلة أثناء التشغيل';
+
+  @override
+  String get passwordStrengthWeak => 'ضعيف';
+
+  @override
+  String get passwordStrengthMedium => 'متوسط';
+
+  @override
+  String get passwordStrengthStrong => 'قوي';
+
+  @override
+  String passwordStrength(String level) {
+    return 'قوة كلمة المرور $level';
+  }
 }

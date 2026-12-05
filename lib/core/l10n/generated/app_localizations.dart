@@ -481,6 +481,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'حدثت مشكلة أثناء التشغيل'**
   String get splashErrorTitle;
+
+  /// Strength meter label under the signup password: shorter than 8 characters.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضعيف'**
+  String get passwordStrengthWeak;
+
+  /// Strength meter label under the signup password: 8 or more characters, no digit.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوسط'**
+  String get passwordStrengthMedium;
+
+  /// Strength meter label under the signup password: 8 or more characters with a digit.
+  ///
+  /// In ar, this message translates to:
+  /// **'قوي'**
+  String get passwordStrengthStrong;
+
+  /// Screen-reader label of the strength meter. level is one of the three meter labels.
+  ///
+  /// In ar, this message translates to:
+  /// **'قوة كلمة المرور {level}'**
+  String passwordStrength(String level);
 }
 
 class _AppLocalizationsDelegate
