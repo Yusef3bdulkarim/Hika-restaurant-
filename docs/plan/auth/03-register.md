@@ -81,7 +81,7 @@
   format the file whole) · `test/core/firebase/functions_provider_test.dart`
 - **Do NOT touch:** `linux/` `macos/` `windows/` generated files (do not commit)
 - **Done when:** test passes · app builds and opens on the phone (dev) · analyze clean
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 04 — Data source calls
 - **Layer:** data
@@ -91,7 +91,7 @@
   its test
 - **Do NOT touch:** `authStateChanges()`
 - **Done when:** tests: callable name + payload keys exact, sign-in forwards args, errors rethrown · analyze clean
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 05 — Repository error mapping
 - **Layer:** data

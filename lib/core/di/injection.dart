@@ -76,7 +76,7 @@ void configureDependencies() {
       () => ConnectivityBloc(sl()),
     )
     ..registerLazySingleton<AuthRemoteDataSource>(
-      () => AuthRemoteDataSource(sl()),
+      () => AuthRemoteDataSource(sl(), sl()),
     )
     ..registerLazySingleton<AuthRepository>(() => AuthRepositoryImpl(sl()))
     ..registerLazySingleton<WatchSession>(() => WatchSession(sl()))
