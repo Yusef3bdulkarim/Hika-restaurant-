@@ -47,6 +47,11 @@
     sign-in, and with no OTP anyone can claim any `01…` number and block its owner. The design needs the
     phone-exists state. Mitigation: App Check on both callables = firm E11 item · E10 admin gets a way to
     free a claimed phone
+  - No per-IP limit on sign-up through the callable (re-review R1): Admin `createUser` skips Auth's
+    per-IP sign-up quota, so a script can call `createAccount` in a loop. Now: `maxInstances: 10` on every
+    function (`setGlobalOptions`, task 09) caps the scaling cost. Later: App Check (E11)
+  - Email squatting before verification (re-review R4): anyone can sign up a victim's email with their own
+    phone, and the victim then sees «email exists». Fix: email verification + E10 admin «free phone»
 - B7 `completeProfile` takes email + provider from the ID token (`token.email`,
   `token.firebase.sign_in_provider`: `password` / `google.com` / `apple.com`), never from the payload.
   No email in the token → `failed-precondition`
@@ -271,7 +276,7 @@ policy) · F4 → B6 (accepted risk) + breakdown notes for E10 / E11.
   (`firebase deploy --only functions -P dev`) and `functions:list` still shows both · then 06 prod deploy
 - **Model:** Sonnet
 - **Owner:** Claude (stage 1)
-- **Status:** todo
+- **Status:** done
 
 ---
 

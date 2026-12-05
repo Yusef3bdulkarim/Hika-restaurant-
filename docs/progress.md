@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-05 (auth 06 dev deployed, 09 planned)_
+_Last updated: 2026-12-05 (auth 09 done, dev redeployed)_
 
 ## Now
 - **Epic:** E3 — `auth` · sub-feature 02 `auth_backend` (plan approved) · task 02-05b done (review PASS, uncommitted) · 01 `auth_session` done, PR #19 open
@@ -118,6 +118,8 @@ _Last updated: 2026-12-05 (auth 06 dev deployed, 09 planned)_
   - User decision R1: new small task **09** (`maxInstances: 10` + test + B6 notes for R1 + R4) before prod — written in plan. R2 / R3 → Known issues (not fixed)
 - **Next:** 02-09 instance cap (Sonnet, new chat) → redeploy dev → 06 prod deploy (`-P prod` + `functions:artifacts:setpolicy -P prod --location europe-west1 --force` + `functions:list`) → mark 06 done → PR to `develop`
   - Then: re-run `@code-reviewer` opus (07 + 08 changed code after the first pass) → deploy dev → smoke `createAccount` → delete test user → deploy prod
+- ✓ 02-09 instance cap: `setGlobalOptions({ region: 'europe-west1', maxInstances: 10 })` in `functions/src/index.ts` (region moved from each `onCall`) · `test/unit/index.test.ts` reads `fn.__endpoint` (4 tests) · mutation 1/1 killed · build, lint, `test:unit` 57, `test:functions` 29 pass · plan B6 + R1 / R4 notes · dev redeployed: `maxInstanceCount 10` on both (gcloud) · review PASS · Handoff `docs/learning/auth-02-09-instance-cap.md` · waiting for user commit
+- **Next:** commit 09 → 06 prod deploy (`firebase deploy --only firestore:rules,functions -P prod` + `functions:artifacts:setpolicy -P prod --location europe-west1 --force` + `functions:list`) → mark 06 done → PR to `develop`
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
@@ -327,4 +329,4 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-05 · auth 02-05b Shared errors.ts — `errorCode` + `toHttpsError(error, { fn, uid? })` in one file, 6 unit tests, no behavior change
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: auth 02-09 instance cap (`maxInstances`) ← redeploy dev ← 06 prod deploy ← PR
+> كمّل من docs/progress.md — التاسك الجاية: auth 06 prod deploy (بعد commit 09) ← PR
