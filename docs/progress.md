@@ -1,9 +1,9 @@
 # Progress
 
-_Last updated: 2026-12-05 (auth 02-05 completeProfile — done, waiting for commit)_
+_Last updated: 2026-12-05 (auth 02-05b shared errors.ts — done, waiting for commit)_
 
 ## Now
-- **Epic:** E3 — `auth` · sub-feature 02 `auth_backend` (plan approved) · task 02-05 done (review PASS, uncommitted) · 01 `auth_session` done, PR #19 open
+- **Epic:** E3 — `auth` · sub-feature 02 `auth_backend` (plan approved) · task 02-05b done (review PASS, uncommitted) · 01 `auth_session` done, PR #19 open
 - E0 done (PR #1-#6) · E1 done (PR #7-#14, all merged)
 - E2 done 2026-12-03 (PR #15, #17, #18 merged) → **M1 Skeleton reached**
 - **Branch:** `feat/auth-backend`
@@ -82,10 +82,11 @@ _Last updated: 2026-12-05 (auth 02-05 completeProfile — done, waiting for comm
 - ✓ 02-04 second half: emulator lists `europe-west1-createAccount` · mutations: no delete → 2 fail, no email map → 1 fails, no pre-check **survived** → phone test now asserts `saveProfile` not called → fails · lint clean · `test:functions` 10 pass · review PASS · Handoff `docs/learning/auth-02-04-create-account.md` · waiting for user commit
 - ✓ 02-04 committed (`015ee62`, `0091908`)
 - 02-05 first half (uncommitted): `functions/src/auth/complete-profile.ts` (`handleCompleteProfile(data, auth)`: no auth → `unauthenticated` → `parseProfile` → `invalid-argument {fields}` → provider map (`password` / `google.com` / `apple.com`, else `failed-precondition`) → no token email → `failed-precondition` → `saveProfile` · non-`HttpsError` → `internal`, log uid + code) · `CallerAuth` = small interface for `request.auth` (`AuthData` fits; tests pass a plain object) · `PROVIDERS` typed `Partial<Record>` (lint `no-unnecessary-condition`) · `src/index.ts` exports `completeProfile` · `complete-profile.test.ts` 11 tests · build, lint clean · `test:functions` 21 pass
-- Open: `toHttpsError` / `errorCode` now in 2 files (create-account + complete-profile). Plan says don't touch `create-account.ts`, so not shared yet → ask the user: move to `functions/src/auth/errors.ts`?
+- ✓ errors.ts question → user: move it (task 05b added to the plan)
 - ✓ 02-05 second half: emulator lists `europe-west1-completeProfile` · mutations 5/5 killed (no auth check, no provider check, payload email, no email check, raw `internal` text) · review PASS · Handoff `docs/learning/auth-02-05-complete-profile.md`
 - Do not commit: `linux/` `macos/` `windows/` generated plugin files (changed by a `flutter pub get`, not part of any task)
-- **Next:** user commits 02-05 · answer the `errors.ts` question · then `@code-reviewer` (opus) on `git diff develop...HEAD` → 06 ops + deploy
+- ✓ 02-05b shared `functions/src/auth/errors.ts` (`errorCode`, `toHttpsError(error, { fn, uid? })`) · 6 unit tests · build, lint clean · `test:unit` 49, `test:functions` 21 pass · review PASS · Handoff `docs/learning/auth-02-05b-shared-errors.md`
+- **Next:** user commits 05b · then `@code-reviewer` (opus) on `git diff feat/auth-session...HEAD` (PR #19 not merged; 01 already reviewed) → 06 ops + deploy
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
@@ -290,6 +291,7 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-05 · auth 02-02 Rules users + phone_index — `allow get` own profile, list + write closed, `phone_index` deny-all, 14 rules tests (28 total)
 - 2026-12-05 · auth 02-03 saveProfile transaction — `functions/src/auth/save-profile.ts`, profile-then-phone check, `HttpsError` + `details.field`, script `test:functions`, 4 tests
 - 2026-12-05 · auth 02-05 completeProfile — `handleCompleteProfile(data, auth)`, email + provider from the token only (B7), provider allowlist, 11 tests, 5/5 mutations killed
+- 2026-12-05 · auth 02-05b Shared errors.ts — `errorCode` + `toHttpsError(error, { fn, uid? })` in one file, 6 unit tests, no behavior change
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: auth 02 `@code-reviewer` (opus) على `git diff develop...HEAD` (بعد قرار `errors.ts`)
+> كمّل من docs/progress.md — التاسك الجاية: auth 02 `@code-reviewer` (opus) على `git diff feat/auth-session...HEAD` (PR #19 لسه مش merged)

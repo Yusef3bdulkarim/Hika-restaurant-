@@ -154,6 +154,23 @@ phone_index/{phone} uid
 - **Owner:** Claude
 - **Status:** done
 
+## 05b — Shared `errors.ts` (user, 2026-12-05)
+
+- **Layer:** backend
+- **Goal:** one copy of «HttpsError passes, anything else → `internal`, log the code only» (now in 2 files).
+- **Touch:**
+  - create `functions/src/auth/errors.ts`: `errorCode(error)` · `toHttpsError(error, context)` where
+    `context = { fn: string; uid?: string }` → logs `` `${fn} failed` `` with `{ uid, code }`
+  - `create-account.ts`, `complete-profile.ts`: use it, drop the local copies (no behavior change)
+  - create `functions/test/unit/errors.test.ts`
+- **Do NOT touch:** other `src` files, existing tests
+- **Done when:** unit tests: `HttpsError` passes as is · other error → `internal` with no raw text ·
+  logs fn + uid + code · `errorCode` for object with code / no code / non-object · build, lint,
+  `test:unit`, `test:functions` clean (existing 21 still pass)
+- **Model:** Opus
+- **Owner:** Claude
+- **Status:** done
+
 ## 06 — Ops + deploy
 
 - **Layer:** ops
