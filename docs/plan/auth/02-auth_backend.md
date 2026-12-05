@@ -252,7 +252,7 @@ policy) · F4 → B6 (accepted risk) + breakdown notes for E10 / E11.
     `test:functions` clean
 - **Model:** Opus
 - **Owner:** Claude (stage 1)
-- **Status:** todo
+- **Status:** done
 
 ---
 
