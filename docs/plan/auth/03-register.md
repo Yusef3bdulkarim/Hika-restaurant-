@@ -56,7 +56,7 @@
 - **Do NOT touch:** `functions/` (server rules stay the source of truth)
 - **Done when:** a test per rule and per edge (each field valid / short / long / wrong format, hidden char,
   `٠١٠١٢٣٤٥٦٧٨` → valid, spaces in phone, password with spaces kept, the 4 strength levels) · analyze clean
-- **Model:** Sonnet · **Owner:** Claude (stage 1) · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude (stage 1) · **Status:** done
 
 ## 02 — Repository contract + use cases (domain)
 - **Layer:** domain
