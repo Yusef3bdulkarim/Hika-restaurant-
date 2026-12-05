@@ -144,7 +144,7 @@
   `should go home when the optional update is dismissed and the user is signed in` ·
   `should still go to force update when signed in` · mutation checked (drop the session check → tests fail) ·
   manual: guest flows on the phone unchanged (first launch → welcome, then home) · analyze clean
-- **Model:** Opus (start-up order, global blocs) · **Owner:** Claude · **Status:** todo
+- **Model:** Opus (start-up order, global blocs) · **Owner:** Claude · **Status:** done
 
 ---
 

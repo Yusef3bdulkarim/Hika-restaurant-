@@ -1,9 +1,9 @@
 # Progress
 
-_Last updated: 2026-12-05 (auth 01-05 done)_
+_Last updated: 2026-12-05 (auth 01-06 done)_
 
 ## Now
-- **Epic:** E3 — `auth` · sub-feature 01 `auth_session` (plan approved) · task 01-05 ✓ (waiting for commit)
+- **Epic:** E3 — `auth` · sub-feature 01 `auth_session` (plan approved) · task 01-06 ✓ (waiting for commit) — all 6 tasks done
 - E0 done (PR #1-#6) · E1 done (PR #7-#14, all merged)
 - E2 done 2026-12-03 (PR #15, #17, #18 merged) → **M1 Skeleton reached**
 - **Branch:** `feat/auth-session`
@@ -68,7 +68,9 @@ _Last updated: 2026-12-05 (auth 01-05 done)_
 - ✓ 01-04 code: `AuthRemoteDataSource` (forwards `authStateChanges()`) · `AuthRepositoryImpl` (`User?` → `AppUser?`, errors pass through to 05) · DI lazy singletons (data source, `AuthRepository`, `WatchSession`) · 4 tests · analyze clean, 689 tests pass · review PASS (mutation: hardcoded uid → fails) · Handoff `docs/learning/auth-01-04-auth-data-repository-di.md` · waiting for commit
 - 01-05 code (uncommitted): `auth_bloc.dart` + `auth_event.dart` / `auth_state.dart` parts (`AuthUnknown` / `AuthGuest` / `AuthSignedIn(AppUser)`, `restartable()` + `emit.forEach`, `onError` → `AuthGuest` S4) · `registerLazySingleton<AuthBloc>` · `App`: `BlocProvider<AuthBloc>.value` + `AuthStarted` in `initState` · 5 bloc tests + 2 app tests · analyze clean, 696 tests pass. Note: `dart format` on `lib/app.dart` / `test/app_test.dart` reflows unrelated lines — do not format them whole
 - ✓ 01-05 review PASS (analyze clean, 696 tests; mutation: onError → Unknown, null → SignedIn, no `AuthStarted` → each fails a test) · Handoff `docs/learning/auth-01-05-auth-bloc.md` · waiting for commit
-- **Next:** 01-06 Splash routes by session (`docs/plan/auth/01-auth_session.md`)
+- ✓ 01-06 code: `SplashBloc` takes `AuthBloc` · `_entryRoute()` (signed in → home, guest → first-launch check) used by config route, config-error branch (only guest + first launch → problem) and `DismissOptionalUpdate` · `_knownSession()` waits past `AuthUnknown` (state first, then stream) · DI passes `sl<AuthBloc>()` · 6 tests (`session` group) · analyze clean, 702 tests pass · mutations: signed-in → first-launch check (4 fail), no wait (1), config error ignores session (1) — the dismiss test first passed for the wrong reason (config state `AppConfigInitial`), fixed · review PASS · Handoff `docs/learning/auth-01-06-splash-routes-by-session.md` · waiting for commit
+- Manual check pending: guest flows on the phone unchanged (first launch → welcome, then home)
+- **Next:** sub-feature 01 done → `@code-reviewer` **opus** on `git diff develop...HEAD` → PR to `develop`. Then `02-auth_backend`
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
@@ -262,6 +264,7 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-05 · auth 01-03 `AppUser` + `AuthRepository` + `WatchSession` — domain contract `Stream<AppUser?> watchSession()`, `AppUser(uid)` Equatable, thin use case like `ObserveConnectivity`, 1 stream test (685 total)
 - 2026-12-05 · auth 01-04 auth data source + repository + DI — `AuthRemoteDataSource`, `AuthRepositoryImpl` maps `User?` → `AppUser?`, 3 lazy singletons, 4 tests (689 total)
 - 2026-12-05 · auth 01-05 `AuthBloc` — `AuthUnknown` / `AuthGuest` / `AuthSignedIn`, `restartable()` + `emit.forEach`, error → guest (S4), lazy singleton + `BlocProvider.value` + `AuthStarted` in `App.initState`, 5 bloc + 2 app tests (696 total)
+- 2026-12-05 · auth 01-06 Splash routes by session — `SplashBloc` takes `AuthBloc`, `_entryRoute()` (signed in → home before the first-launch check) in all 3 paths, waits past `AuthUnknown`, 6 tests (702 total)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: 01-06 Splash routes by session (`docs/plan/auth/01-auth_session.md`).
+> كمّل من docs/progress.md — الخطوة الجاية: `@code-reviewer` opus على `git diff develop...HEAD` لـ `auth_session` ثم PR لـ `develop`
