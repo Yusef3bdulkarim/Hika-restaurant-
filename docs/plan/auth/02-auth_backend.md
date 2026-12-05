@@ -110,7 +110,7 @@ phone_index/{phone} uid
   `already-exists` profile (not phone) · build, lint, `test:functions` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
 
 ## 04 — `createAccount` callable
 
