@@ -198,7 +198,7 @@ phone_index/{phone} uid
   enumeration protection ON + password policy enforced in both · test account removed from dev
 - **Model:** Sonnet
 - **Owner:** Shared
-- **Status:** todo
+- **Status:** done (2026-12-05)
 
 ---
 
