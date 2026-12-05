@@ -83,6 +83,14 @@ describe('handleCompleteProfile', () => {
     expect(await docCount('users')).toBe(0);
   });
 
+  test('should fail with failed-precondition when the token email is empty', async () => {
+    await expect(handleCompleteProfile(profile, callerAuth('apple.com', ''))).rejects.toMatchObject({
+      code: 'failed-precondition',
+    });
+
+    expect(await docCount('users')).toBe(0);
+  });
+
   test('should fail with phone when the phone belongs to another user', async () => {
     await getFirestore().doc('phone_index/01012345678').set({ uid: 'someone' });
 

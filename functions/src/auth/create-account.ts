@@ -5,7 +5,7 @@ import { HttpsError } from 'firebase-functions/https';
 
 import { errorCode, toHttpsError } from './errors.js';
 import { saveProfile } from './save-profile.js';
-import { parseSignup } from './validators.js';
+import { type FieldKey, parseSignup } from './validators.js';
 
 // Email sign-up (plan auth/02, decision 1): Auth first, then the profile.
 // Auth is not part of a Firestore transaction, so a failed profile write
@@ -49,12 +49,24 @@ async function createAuthUser(email: string, password: string, name: string): Pr
     const user = await getAuth().createUser({ email, password, displayName: name });
     return user.uid;
   } catch (error) {
-    if (errorCode(error) === 'auth/email-already-exists') {
+    const code = errorCode(error);
+    if (code === 'auth/email-already-exists') {
       throw new HttpsError('already-exists', 'Email already in use.', { field: 'email' });
+    }
+    // Auth can reject what parseSignup let through (stricter email rules, a password policy).
+    const field = code === undefined ? undefined : AUTH_FIELD_ERRORS[code];
+    if (field !== undefined) {
+      throw new HttpsError('invalid-argument', 'Invalid fields.', { fields: [field] });
     }
     throw error;
   }
 }
+
+const AUTH_FIELD_ERRORS: Partial<Record<string, FieldKey>> = {
+  'auth/invalid-email': 'email',
+  'auth/invalid-password': 'password',
+  'auth/password-does-not-meet-requirements': 'password',
+};
 
 // A failed read leaves the state unknown: the caller deletes and the original error wins.
 async function profileExists(uid: string): Promise<boolean> {

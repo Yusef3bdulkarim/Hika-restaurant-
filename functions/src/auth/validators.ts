@@ -26,6 +26,8 @@ const PASSWORD_MAX = 128;
 // ASCII digits only: the app turns Arabic-Indic digits into ASCII before the call.
 const PHONE_PATTERN = /^01[0-9]{9}$/;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Control and format characters (bidi overrides, zero-width): invisible in the app.
+const HIDDEN_CHAR_PATTERN = /[\p{Cc}\p{Cf}]/u;
 
 export function parseSignup(data: unknown): ParseResult<SignupInput> {
   const payload = asRecord(data);
@@ -68,9 +70,11 @@ function asRecord(data: unknown): Record<string, unknown> {
   return data as Record<string, unknown>;
 }
 
+// NFC first: one name is always stored the same way, and the length counts composed letters.
 function parseName(value: unknown): string | null {
   if (typeof value !== 'string') return null;
-  const name = value.trim();
+  const name = value.normalize('NFC').trim();
+  if (HIDDEN_CHAR_PATTERN.test(name)) return null;
   return name.length >= NAME_MIN && name.length <= NAME_MAX ? name : null;
 }
 

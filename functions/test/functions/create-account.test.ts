@@ -80,6 +80,31 @@ describe('handleCreateAccount', () => {
     expect((await getFirestore().doc('phone_index/01012345678').get()).exists).toBe(false);
   });
 
+  test('should fail with email and create no Auth user when Auth rejects the email', async () => {
+    vi.spyOn(getAuth(), 'createUser').mockRejectedValueOnce(codedError('auth/invalid-email'));
+
+    await expect(handleCreateAccount(signup)).rejects.toMatchObject({
+      code: 'invalid-argument',
+      details: { fields: ['email'] },
+    });
+
+    expect(await authUserCount()).toBe(0);
+  });
+
+  test.each(['auth/invalid-password', 'auth/password-does-not-meet-requirements'])(
+    'should fail with password and create no Auth user when Auth rejects the password with %s',
+    async (code) => {
+      vi.spyOn(getAuth(), 'createUser').mockRejectedValueOnce(codedError(code));
+
+      await expect(handleCreateAccount(signup)).rejects.toMatchObject({
+        code: 'invalid-argument',
+        details: { fields: ['password'] },
+      });
+
+      expect(await authUserCount()).toBe(0);
+    },
+  );
+
   test('should fail with phone and create no Auth user when the phone is already used', async () => {
     await getFirestore().doc('phone_index/01012345678').set({ uid: 'someone' });
 

@@ -59,6 +59,23 @@ describe('parseSignup', () => {
 
       expect(result).toEqual({ ok: true, value: { ...validSignup, name: 'احمد علي' } });
     });
+
+    test.each([
+      ['U+202E right-to-left override', 'احمد‮علي'],
+      ['U+0000 null', 'احمد\u0000علي'],
+      ['U+200B zero-width space', 'احمد​علي'],
+    ])('should report name when it has %s', (_, name) => {
+      const result = parseSignup({ ...validSignup, name });
+
+      expect(result).toEqual({ ok: false, fields: ['name'] });
+    });
+
+    test('should return the NFC-composed name when letters are decomposed', () => {
+      // Alef + combining hamza above → precomposed «أ» (U+0623).
+      const result = parseSignup({ ...validSignup, name: 'أحمد علي' });
+
+      expect(result).toEqual({ ok: true, value: { ...validSignup, name: 'أحمد علي' } });
+    });
   });
 
   describe('email', () => {
