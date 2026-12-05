@@ -29,8 +29,14 @@ export async function handleCreateAccount(data: unknown): Promise<{ uid: string 
     try {
       await saveProfile(uid, { name, email, phone, provider: 'password' });
     } catch (error) {
+      // The write can succeed and still look failed (lost response, or a retry
+      // that sees `already-exists profile`). Only this call writes this new uid,
+      // so a stored profile means the sign-up worked: keep the Auth user.
+      if (await profileExists(uid)) {
+        return { uid };
+      }
       await deleteAuthUser(uid);
-      throw error;
+      throw toHttpsError(error, { fn: 'createAccount', uid });
     }
     return { uid };
   } catch (error) {
@@ -47,6 +53,16 @@ async function createAuthUser(email: string, password: string, name: string): Pr
       throw new HttpsError('already-exists', 'Email already in use.', { field: 'email' });
     }
     throw error;
+  }
+}
+
+// A failed read leaves the state unknown: the caller deletes and the original error wins.
+async function profileExists(uid: string): Promise<boolean> {
+  try {
+    return (await getFirestore().doc(`users/${uid}`).get()).exists;
+  } catch (error) {
+    logger.error('createAccount: could not read profile', { uid, code: errorCode(error) });
+    return false;
   }
 }
 

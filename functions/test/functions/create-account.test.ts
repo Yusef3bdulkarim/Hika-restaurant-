@@ -1,6 +1,7 @@
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
-import { beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
+import { logger } from 'firebase-functions';
+import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { handleCreateAccount } from '../../src/auth/create-account.js';
 import * as saveProfileModule from '../../src/auth/save-profile.js';
@@ -32,6 +33,16 @@ beforeEach(async () => {
   await Promise.all([clearFirestore(), clearAuth()]);
 });
 
+// Only vi.spyOn mocks are restored: the saveProfile vi.fn stays in place.
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+// An error with a code, as the Admin SDK throws.
+function codedError(code: string): Error {
+  return Object.assign(new Error('raw text'), { code });
+}
+
 describe('handleCreateAccount', () => {
   test('should create the Auth user and both docs when the payload is valid', async () => {
     const { uid } = await handleCreateAccount(signup);
@@ -41,6 +52,8 @@ describe('handleCreateAccount', () => {
     expect(user.displayName).toBe('احمد علي');
     const db = getFirestore();
     const profile = await db.doc(`users/${uid}`).get();
+    expect(profile.get('name')).toBe('احمد علي');
+    expect(profile.get('email')).toBe('ahmed@example.com');
     expect(profile.get('provider')).toBe('password');
     expect(profile.get('phone')).toBe('01012345678');
     expect((await db.doc('phone_index/01012345678').get()).data()).toEqual({ uid });
@@ -105,5 +118,56 @@ describe('handleCreateAccount', () => {
     });
 
     expect(await authUserCount()).toBe(0);
+  });
+
+  test('should store the email trimmed and lower-cased when it has capitals and spaces', async () => {
+    const { uid } = await handleCreateAccount({ ...signup, email: '  Ahmed@Example.COM ' });
+
+    expect((await getAuth().getUser(uid)).email).toBe('ahmed@example.com');
+    expect((await getFirestore().doc(`users/${uid}`).get()).get('email')).toBe('ahmed@example.com');
+  });
+
+  test('should return the uid and keep the Auth user when the profile is saved but the save still throws', async () => {
+    const actual = await vi.importActual<typeof saveProfileModule>('../../src/auth/save-profile.js');
+    vi.mocked(saveProfileModule.saveProfile).mockImplementationOnce(async (uid, profile) => {
+      await actual.saveProfile(uid, profile);
+      throw new Error('lost response');
+    });
+
+    const { uid } = await handleCreateAccount(signup);
+
+    expect((await getAuth().getUser(uid)).email).toBe('ahmed@example.com');
+    expect((await getFirestore().doc(`users/${uid}`).get()).exists).toBe(true);
+  });
+
+  test('should log the uid when saving the profile fails after the Auth user exists', async () => {
+    const logSpy = vi.spyOn(logger, 'error').mockImplementation(() => undefined);
+    let savedUid = '';
+    vi.mocked(saveProfileModule.saveProfile).mockImplementationOnce((uid) => {
+      savedUid = uid;
+      return Promise.reject(codedError('aborted'));
+    });
+
+    await expect(handleCreateAccount(signup)).rejects.toMatchObject({ code: 'internal' });
+
+    expect(logSpy).toHaveBeenCalledWith('createAccount failed', { uid: savedUid, code: 'aborted' });
+  });
+
+  test('should rethrow the original error when deleting the Auth user fails', async () => {
+    const logSpy = vi.spyOn(logger, 'error').mockImplementation(() => undefined);
+    vi.spyOn(getAuth(), 'deleteUser').mockRejectedValueOnce(codedError('auth/internal-error'));
+    vi.mocked(saveProfileModule.saveProfile).mockRejectedValueOnce(codedError('aborted'));
+
+    await expect(handleCreateAccount(signup)).rejects.toMatchObject({
+      code: 'internal',
+      message: 'Internal error.',
+    });
+
+    const { users } = await getAuth().listUsers();
+    expect(users).toHaveLength(1);
+    expect(logSpy).toHaveBeenCalledWith('createAccount: could not delete Auth user', {
+      uid: users[0].uid,
+      code: 'auth/internal-error',
+    });
   });
 });
