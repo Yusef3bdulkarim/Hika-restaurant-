@@ -254,8 +254,27 @@ policy) · F4 → B6 (accepted risk) + breakdown notes for E10 / E11.
 - **Owner:** Claude (stage 1)
 - **Status:** done
 
+## 09 — Instance cap on the callables (re-review R1, user 2026-12-05)
+
+- **Layer:** backend
+- **Goal:** a script calling `createAccount` in a loop cannot scale instances (and cost) without limit.
+  Admin `createUser` skips Auth's per-IP sign-up quota, and the 5 USD budget only alerts
+- **Touch:**
+  - `functions/src/index.ts`: `maxInstances: 10` on both callables (one shared options object, or
+    `setGlobalOptions` — pick in the task, say why in the Handoff)
+  - one test that reads the cap from the exported functions (check first how `firebase-functions` exposes
+    it on the `onCall` result; do not invent a property)
+  - this plan, B6: add «no per-IP limit on sign-up through the callable → `maxInstances` now, App Check E11»
+    + R4 email squatting (victim email + attacker phone; fix = email verification + E10 «free phone»)
+- **Do NOT touch:** handlers, validators, Rules
+- **Done when:** test passes · build, lint, `test:unit`, `test:functions` clean · redeploy dev
+  (`firebase deploy --only functions -P dev`) and `functions:list` still shows both · then 06 prod deploy
+- **Model:** Sonnet
+- **Owner:** Claude (stage 1)
+- **Status:** todo
+
 ---
 
-**Order:** 01 → 02 → 03 → 04 → 05 → 05b → `@code-reviewer` opus → 07 → 08 → 06 → PR to `develop`.
+**Order:** 01 → 02 → 03 → 04 → 05 → 05b → `@code-reviewer` opus → 07 → 08 → 06 (dev) → 09 → 06 (prod) → PR to `develop`.
 8 tasks + 05b (breakdown said 4: `saveProfile` split out to keep tasks < ~150 lines, ops got its own task,
 07 / 08 from the review).

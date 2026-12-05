@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-05 (auth 02-08 done, waiting for commit)_
+_Last updated: 2026-12-05 (auth 06 dev deployed, 09 planned)_
 
 ## Now
 - **Epic:** E3 — `auth` · sub-feature 02 `auth_backend` (plan approved) · task 02-05b done (review PASS, uncommitted) · 01 `auth_session` done, PR #19 open
@@ -102,8 +102,22 @@ _Last updated: 2026-12-05 (auth 02-08 done, waiting for commit)_
 - **Next:** 02-08 Auth field errors + safe names (F2 F5 F7) — Opus, new chat
 - ✓ 02-07 committed (`386a571`, `c4e6f29`)
 - 02-08 first half (uncommitted): `create-account.ts` `createAuthUser` → `AUTH_FIELD_ERRORS` map (`auth/invalid-email` → `email` · `auth/invalid-password` + `auth/password-does-not-meet-requirements` → `password`, all 3 exist in `firebase-admin` `AuthClientErrorCode`; the last one is mapped from backend `PASSWORD_DOES_NOT_MEET_REQUIREMENTS`) → `invalid-argument {fields: [field]}` · `validators.ts` `parseName`: `normalize('NFC').trim()` then reject `/[\p{Cc}\p{Cf}]/u` (checked after trim) · tests: validators +4 (U+202E / U+0000 / U+200B, decomposed `ا` + U+0654 → `أ`; Arabic name with a space already covered by the «every field valid» test) · create-account +3 (Auth email, 2 password codes, 0 Auth users) · complete-profile +1 (token email `''`) · build, lint clean · `test:unit` 53, `test:functions` 29 pass
-- ✓ 02-08 second half: mutations 3/3 killed (no `Cf` → 2 fail · no NFC → 1 · no Auth email map → 1) · build, lint clean · `test:unit` 53, `test:functions` 29 pass · review PASS · Handoff `docs/learning/auth-02-08-auth-field-errors-safe-names.md` · plan 08 done · waiting for user commit
+- ✓ 02-08 second half: mutations 3/3 killed (no `Cf` → 2 fail · no NFC → 1 · no Auth email map → 1) · build, lint clean · `test:unit` 53, `test:functions` 29 pass · review PASS · Handoff `docs/learning/auth-02-08-auth-field-errors-safe-names.md` · plan 08 done · committed (`7cdefc8`, `b75bc44`)
 - **Next:** 02-06 ops + deploy (password policy F3 in both projects, dev → Blaze, deploy dev + prod) → PR
+- 02-06 started 2026-12-05 — state check (CLI 15.11.0, gcloud): **both** projects were `billingEnabled: False` (plan assumed prod was Blaze → prod must go Blaze too) · Cloud Functions API not enabled in either (first deploy enables it) · Identity Toolkit `admin/v2 …/config` → `CONFIGURATION_NOT_FOUND` in both = Authentication never «Get started» → no providers, no policy yet
+  - Done by Claude (user approved, CLI): both projects linked to billing account `01BE58-9F45D3-F57F97` → Blaze · budget 5 USD, alerts 50/90/100 %: prod `hika-279b8` new, dev already had «Firebase Project hika-dev-3fb2e» (duplicate deleted) · `billingbudgets` API enabled on dev (gcloud quota project) · dev Auth via Identity Toolkit `PATCH admin/v2 …/config`: Email/Password ON · `enableImprovedEmailPrivacy` true · password policy ENFORCE 8-128 · sign-up still enabled (read back ✓)
+  - Prod Auth PATCH → `CONFIGURATION_NOT_FOUND` until the user clicked **Get started** in the prod console → re-run PATCH 200 · same config as dev (read back ✓)
+  - ✓ Console part of 06 done in both projects
+  - ✓ `@code-reviewer` opus re-review (scope `firebase.json firestore.rules functions/`): **PASS WITH NITS**, nothing blocks deploy · F1 F2 F5 F6 F7 verified · build, lint, unit 53, functions 29, rules pass. Findings:
+    - R1 Minor: `createAccount` is unauthenticated with no `maxInstances` and Admin `createUser` skips Auth's per-IP sign-up quota → scripted mass sign-up + scaling cost (budget only alerts). Fix: `setGlobalOptions({ region, maxInstances: 10 })` + note under B6
+    - R2 Nit: `firebase.json` functions ignore misses `seed` (harmless upload) · `lib/` not cleaned before `tsc`
+    - R3 Nit: `PROVIDERS[...]` / `AUTH_FIELD_ERRORS[...]` see prototype keys (not exploitable) → `Object.hasOwn` or `Map`
+    - R4 Product note: email squatting before verification (attacker signs up a victim's email with own phone) → next to B6 / F4, email verification + E10 «free phone»
+  - ✓ Deploy dev: `firebase deploy --only firestore:rules,functions -P dev` → rules released · `createAccount` + `completeProfile` v2 callable, `europe-west1`, nodejs24, 256 MB · deploy exit = error only for missing artifact cleanup policy → `functions:artifacts:setpolicy --location europe-west1 --force` (1 day)
+  - ✓ Smoke dev: `createAccount` → `{uid}`, `users` has `createdAt,email,name,phone,provider`, `phone_index` has `uid` · 2nd call same phone → `ALREADY_EXISTS {field: phone}`, no Auth user created · test Auth user + both docs deleted (lookup 0, docs 404)
+  - User decision R1: new small task **09** (`maxInstances: 10` + test + B6 notes for R1 + R4) before prod — written in plan. R2 / R3 → Known issues (not fixed)
+- **Next:** 02-09 instance cap (Sonnet, new chat) → redeploy dev → 06 prod deploy (`-P prod` + `functions:artifacts:setpolicy -P prod --location europe-west1 --force` + `functions:list`) → mark 06 done → PR to `develop`
+  - Then: re-run `@code-reviewer` opus (07 + 08 changed code after the first pass) → deploy dev → smoke `createAccount` → delete test user → deploy prod
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
@@ -148,6 +162,8 @@ _Last updated: 2026-12-05 (auth 02-08 done, waiting for commit)_
 - Discovery: Telegram cost decision + iOS-later confirmation still marked pending in `00-discovery-notes.md`
 
 ## Known issues
+- auth 02 re-review R2: `firebase.json` functions `ignore` misses `seed` (harmless upload) · `functions/lib/` not cleaned before `tsc` (stale files would deploy)
+- auth 02 re-review R3: `PROVIDERS[...]` / `AUTH_FIELD_ERRORS[...]` lookups see prototype keys (not exploitable today) → `Object.hasOwn` or `Map` when touched
 - `npm run test:rules` fails with "port 8080 taken" while a dev emulator (`emulators:start`) is running — stop it first (02-02)
 - Commits 04-04 … 04-07 do not compile alone (splash state + welcome files landed in the 04-08 commit) — fine after merge, but `git bisect` skips them
 - Empty photo url (`''`) shows the failed tile with a useless retry — map `''` → `null` in the E3 menu DTO (review 07)
@@ -311,4 +327,4 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-05 · auth 02-05b Shared errors.ts — `errorCode` + `toHttpsError(error, { fn, uid? })` in one file, 6 unit tests, no behavior change
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: auth 02 `@code-reviewer` (opus) على `git diff feat/auth-session...HEAD` (PR #19 لسه مش merged)
+> كمّل من docs/progress.md — التاسك الجاية: auth 02-09 instance cap (`maxInstances`) ← redeploy dev ← 06 prod deploy ← PR
