@@ -152,7 +152,7 @@ phone_index/{phone} uid
   build, lint, `test:functions` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
 
 ## 06 — Ops + deploy
 
