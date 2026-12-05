@@ -104,7 +104,7 @@
 - **Do NOT touch:** domain files (03), splash
 - **Done when:** `should emit AppUser with the uid when Firebase has a user` · `should emit null when Firebase
   has no user` · `should follow sign-in then sign-out in order` pass · analyze clean
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 05 — `AuthBloc` (global)
 
