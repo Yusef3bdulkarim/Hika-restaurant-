@@ -58,7 +58,7 @@
 - **Done when:** `should return ios options when platform is iOS` (dev + prod, `debugDefaultTargetPlatformOverride`)
   pass · Android tests unchanged and passing · known issue "iOS: Firebase options not generated" closed in
   `docs/progress.md` (rewrite it as "iOS schemes / flavors need a Mac") · analyze clean
-- **Model:** Sonnet · **Owner:** Shared (user: console + `flutterfire`; Claude: pbxproj, tests) · **Status:** todo
+- **Model:** Sonnet · **Owner:** Shared (user: console + `flutterfire`; Claude: pbxproj, tests) · **Status:** done
 
 ## 02 — `firebase_auth` + `FirebaseAuthProvider`
 

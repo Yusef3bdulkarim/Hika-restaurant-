@@ -1,12 +1,12 @@
 # Progress
 
-_Last updated: 2026-12-05 (E3 01 plan drafted)_
+_Last updated: 2026-12-05 (auth 01-01 done)_
 
 ## Now
-- **Epic:** E3 — `auth` · sub-feature 01 `auth_session` (plan drafted, waiting for approval)
+- **Epic:** E3 — `auth` · sub-feature 01 `auth_session` (plan approved) · task 01-01 ✓ (waiting for commit)
 - E0 done (PR #1-#6) · E1 done (PR #7-#14, all merged)
 - E2 done 2026-12-03 (PR #15, #17, #18 merged) → **M1 Skeleton reached**
-- **Branch:** `develop` (feat/shell-splash-welcome merged)
+- **Branch:** `feat/auth-session`
 - E2 04-splash_welcome_gates: 7 tasks + fix round 04-09 … 04-28 ✓ · re-review PASS WITH NITS (N1 N3 fixed) · merged in PR #18
 
 ## Next
@@ -60,7 +60,8 @@ _Last updated: 2026-12-05 (E3 01 plan drafted)_
 - E3 breakdown **draft** → `docs/plan/auth/00-breakdown.md` (7 sub-features, ~33 tasks, 7 assumptions, 3 open questions) — waiting for user approval
 - ✓ 2026-12-03 E3 breakdown **approved** after a review round (user picked all recommended): decision 1 → Firebase built-in throttling (`signInWithEmailAndPassword`, `too-many-requests` → locked; own lock was bypassable via the public Auth REST endpoint) · no custom tokens, no `login_attempts`, no `signIn` callable · `cloud_functions` + `FunctionsProvider` moved 01 → 03 (first use) · **iOS in scope**: set up everything that needs no Apple Developer account now (01 gets an iOS setup task); Apple sign-in stays in 07, account-bound parts wait · ~34 tasks
 - ✓ 2026-12-05 plan `docs/plan/auth/01-auth_session.md` drafted (6 tasks). User decisions: iOS = Firebase only (schemes wait for a Mac) · `AuthFailure` → 04, `signOut` → 06 (first use) · splash waits for `AuthBloc` (user's pick = recommendation). Breakdown rows 01 / 04 / 06 updated
-- **Next task:** user approves `01-auth_session.md` → task 01-01 iOS Firebase options (branch `feat/auth-session`)
+- ✓ 2026-12-05 auth 01-01 iOS Firebase options
+- **Next task:** 01-02 `firebase_auth` + `FirebaseAuthProvider`
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
@@ -110,7 +111,7 @@ _Last updated: 2026-12-05 (E3 01 plan drafted)_
 - No text scale clamp: `HikaBottomNav` overflows at ≥ 150 % font — decide a clamp in E2 (review 07)
 - `go_router` pages opened with `context.go` have no route below → `HikaAppBar` shows no back; use `push` or a shell-aware back in E2 (review 07)
 - `ApiSuccess` / `ApiFailure` have no value equality — add `Equatable` when the first repository test needs `expect(result, ApiSuccess(x))` (review 02)
-- iOS: Firebase options not generated — `firebaseOptionsFor` throws `UnsupportedError` on iOS; run `flutterfire configure --platforms=ios` per flavor before any iOS build
+- iOS schemes / flavors need a Mac — `pbxproj` has `com.hika.app` for all build configs; the dev scheme (`com.hika.app.dev`, matches the dev Firebase iOS app) waits for Xcode. No `GoogleService-Info.plist` (options come from Dart)
 - Emulators need Java 21+ — JDK 25 (Temurin) installed, first on PATH; Flutter still uses Android Studio JBR 21
 - Lower-case drive path (`f:\`, how VS Code opens the folder) breaks tools: Vitest (fixed by `functions/scripts/vitest.mjs`) and `flutter pub get` sometimes deletes `lib/core/l10n/generated/*` → run `flutter gen-l10n`. Better: open the folder as `F:\work\hika\hika_app`
 - `functions/package.json` `overrides` pins `@grpc/grpc-js ^1.14.7` under `@firebase/firestore` — remove when `firebase` ships a fixed version
@@ -249,6 +250,7 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-03 · app_shell 04-16 Config fields (F7) — `AppConfig` + nullable `androidStoreUrl` / `iosStoreUrl` / `restaurantPhone` (`as String?`, wrong type throws), in `props`; seed writes `null`; seed path is `functions/seed/` (plan said `scripts/`) (631 total)
 - 2026-12-03 · app_shell 04-17 URL launcher service (F7) — `url_launcher ^6.3.3`, `core/launcher/UrlLauncherService` (`openStore` https-only by injected `TargetPlatform`, `dial` digits / leading `+`, spaces removed), new `LaunchFailure`, injected `launch` fn (no platform-interface mock), `externalApplication`, Android `<queries>` + iOS schemes; extra file `failure.dart` (642 total)
 - 2026-12-03 · app_shell 04-18 Force update page (F3, F7, F8) — `M8-33-General` force variant: content centered + scrolls, full-width «تحديث التطبيق» pinned at the bottom → `openStore` with config links (null when config not loaded → failure → snackbar `storeOpenFailed`), `launcher` constructor param (router passes it, 1 line outside plan), copy with hamza (646 total)
+- 2026-12-05 · auth 01-01 iOS Firebase options — flutterfire `android,ios` per flavor (user), iOS apps `com.hika.app.dev` / `com.hika.app`, `pbxproj` bundle IDs, 2 iOS tests with `debugDefaultTargetPlatformOverride`; EOL-only `google-services.json` reverted, `firebase.json` re-indented, no plist (683 total)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: 01-01 iOS Firebase options (`docs/plan/auth/01-auth_session.md`، بعد الـ approval).
+> كمّل من docs/progress.md — التاسك الجاية: 01-02 `firebase_auth` + `FirebaseAuthProvider` (`docs/plan/auth/01-auth_session.md`).

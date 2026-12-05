@@ -26,10 +26,7 @@ class DefaultFirebaseOptions {
       case TargetPlatform.android:
         return android;
       case TargetPlatform.iOS:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for ios - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return ios;
       case TargetPlatform.macOS:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for macos - '
@@ -58,5 +55,13 @@ class DefaultFirebaseOptions {
     messagingSenderId: '168960226009',
     projectId: 'hika-dev-3fb2e',
     storageBucket: 'hika-dev-3fb2e.firebasestorage.app',
+  );
+  static const FirebaseOptions ios = FirebaseOptions(
+    apiKey: 'AIzaSyCKTR9zGDLI4l4nd84T941S-c1gKaWLi-4',
+    appId: '1:168960226009:ios:7cdbba74295913000704c8',
+    messagingSenderId: '168960226009',
+    projectId: 'hika-dev-3fb2e',
+    storageBucket: 'hika-dev-3fb2e.firebasestorage.app',
+    iosBundleId: 'com.hika.app.dev',
   );
 }
