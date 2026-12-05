@@ -8,6 +8,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import '../../../../core/error/failure.dart';
 import '../../../../core/result/api_result.dart';
 import '../../../../core/usecase/usecase.dart';
+import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../domain/entities/app_config.dart';
 import '../../domain/usecases/check_first_launch.dart';
 import '../../domain/utils/version_compare.dart';
@@ -16,14 +17,18 @@ import 'app_config_bloc.dart';
 part 'splash_event.dart';
 part 'splash_state.dart';
 
-/// Depends on [AppConfigBloc] and [PackageInfo], not only on use cases, on
-/// purpose: the config is app-lifetime state shared with other screens, so
-/// the splash loads it through that one bloc and every screen sees the same
-/// result, and the app version is a platform fact with no business rule to
-/// wrap.
+/// Depends on [AppConfigBloc], [AuthBloc] and [PackageInfo], not only on use
+/// cases, on purpose: the config and the session are app-lifetime state
+/// shared with other screens, so the splash reads them through those global
+/// blocs and every screen sees the same result, and the app version is a
+/// platform fact with no business rule to wrap.
 class SplashBloc extends Bloc<SplashEvent, SplashState> {
-  SplashBloc(this._appConfigBloc, this._checkFirstLaunch, this._packageInfo)
-    : super(const SplashLoading()) {
+  SplashBloc(
+    this._appConfigBloc,
+    this._authBloc,
+    this._checkFirstLaunch,
+    this._packageInfo,
+  ) : super(const SplashLoading()) {
     on<StartSplash>(_onStartSplash, transformer: droppable());
     on<RetrySplash>(_onRetrySplash, transformer: droppable());
     on<DismissOptionalUpdate>(
@@ -36,6 +41,7 @@ class SplashBloc extends Bloc<SplashEvent, SplashState> {
   static const slowAfter = Duration(seconds: 3);
 
   final AppConfigBloc _appConfigBloc;
+  final AuthBloc _authBloc;
   final CheckFirstLaunch _checkFirstLaunch;
   final PackageInfo _packageInfo;
 
@@ -53,11 +59,7 @@ class SplashBloc extends Bloc<SplashEvent, SplashState> {
       emit(const SplashNavigate(SplashRoute.maintenance));
       return;
     }
-    emit(
-      SplashNavigate(
-        await _isFirstLaunch() ? SplashRoute.welcome : SplashRoute.home,
-      ),
-    );
+    await _emitEntryRoute(emit);
   }
 
   Future<void> _onStartSplash(StartSplash event, Emitter<SplashState> emit) =>
@@ -99,10 +101,13 @@ class SplashBloc extends Bloc<SplashEvent, SplashState> {
       case AppConfigLoaded(:final config):
         await _routeForConfig(config, emit);
       case AppConfigError(:final failure):
-        // A returning user goes home instead of the error. This includes an
-        // unreadable first launch flag (see [_isFirstLaunch]).
+        // Only a guest on first launch (the welcome route) sees the error. A
+        // signed-in or returning user goes home, including on an unreadable
+        // first launch flag (see [_isFirstLaunch]).
+        final route = await _entryRoute(emit);
+        if (route == null) return;
         emit(
-          await _isFirstLaunch()
+          route == SplashRoute.welcome
               ? SplashProblem(_problemFor(failure))
               : const SplashNavigate(SplashRoute.home),
         );
@@ -130,12 +135,39 @@ class SplashBloc extends Bloc<SplashEvent, SplashState> {
       emit(const SplashNavigate(SplashRoute.maintenance));
       return;
     }
+    await _emitEntryRoute(emit);
+  }
 
-    emit(
-      SplashNavigate(
+  Future<void> _emitEntryRoute(Emitter<SplashState> emit) async {
+    final route = await _entryRoute(emit);
+    if (route != null) emit(SplashNavigate(route));
+  }
+
+  /// Where the app starts after the gates: a signed-in user goes home even
+  /// on first launch (iOS keeps the Firebase user after a reinstall), a
+  /// guest sees the welcome on first launch. `null` when the bloc closed
+  /// before the session was known.
+  Future<SplashRoute?> _entryRoute(Emitter<SplashState> emit) async {
+    return switch (await _knownSession(emit)) {
+      AuthSignedIn() => SplashRoute.home,
+      AuthGuest() =>
         await _isFirstLaunch() ? SplashRoute.welcome : SplashRoute.home,
-      ),
+      AuthUnknown() || null => null,
+    };
+  }
+
+  /// The current session, or the first one after [AuthUnknown]. No timeout:
+  /// Firebase reports the session right after start, and the slow hint
+  /// covers a slow start.
+  Future<AuthState?> _knownSession(Emitter<SplashState> emit) async {
+    final current = _authBloc.state;
+    if (current is! AuthUnknown) return current;
+    AuthState? result;
+    await emit.onEach<AuthState>(
+      _authBloc.stream.where((s) => s is! AuthUnknown).take(1),
+      onData: (s) => result = s,
     );
+    return result;
   }
 
   SplashProblemKind _problemFor(Failure failure) => switch (failure) {

@@ -80,7 +80,12 @@ void configureDependencies() {
     ..registerLazySingleton<WatchSession>(() => WatchSession(sl()))
     ..registerLazySingleton<AuthBloc>(() => AuthBloc(sl()))
     ..registerFactory<SplashBloc>(
-      () => SplashBloc(sl<AppConfigBloc>(), sl<CheckFirstLaunch>(), sl()),
+      () => SplashBloc(
+        sl<AppConfigBloc>(),
+        sl<AuthBloc>(),
+        sl<CheckFirstLaunch>(),
+        sl(),
+      ),
     )
     ..registerFactory<WelcomeBloc>(
       () => WelcomeBloc(sl<MarkFirstLaunchDone>()),
