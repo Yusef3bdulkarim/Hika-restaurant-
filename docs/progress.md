@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-05 (auth 02 plan drafted)_
+_Last updated: 2026-12-05 (auth 02 plan approved)_
 
 ## Now
 - **Epic:** E3 — `auth` · sub-feature 01 `auth_session` (plan approved) · task 01-07 ✓ (waiting for commit) — all 7 tasks done
@@ -74,7 +74,8 @@ _Last updated: 2026-12-05 (auth 02 plan drafted)_
 - ✓ 01-07 review fix round: analyze clean, 708 tests pass · mutations (sequential, no addError, null → home, no wait) each fail a test · review PASS · Handoff `docs/learning/auth-01-07-review-fix-round.md` · waiting for commit
 - (old) PR `feat/auth-session` → `develop` (01-07 committed + pushed, manual check done). Then `02-auth_backend`
 - ✓ 2026-12-05 plan `docs/plan/auth/02-auth_backend.md` drafted (6 tasks). User decisions (all = recommended): `createAccount` = Auth first + compensate (orphan Auth user → `completeProfile` accepts `password` too) · dev → Blaze + deploy dev + prod in 06 · hand-written validators · `HttpsError` + `details` (`fields` / `field`). Region `europe-west1` (Firestore location, both projects). Breakdown row 02 → 6 tasks
-- **Next:** user approves the 02 plan · merge PR #19 → `git pull` `develop` → branch `feat/auth-backend` → task 02-01 Validators
+- ✓ 2026-12-05 02 plan approved as is (assumptions B1-B9 accepted)
+- **Next:** merge PR #19 → `git pull` `develop` → branch `feat/auth-backend` → task 02-01 Validators
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
