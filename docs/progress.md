@@ -1,12 +1,12 @@
 # Progress
 
-_Last updated: 2026-12-05 (auth 02 plan approved)_
+_Last updated: 2026-12-05 (auth 02-01 validators)_
 
 ## Now
-- **Epic:** E3 — `auth` · sub-feature 01 `auth_session` (plan approved) · task 01-07 ✓ (waiting for commit) — all 7 tasks done
+- **Epic:** E3 — `auth` · sub-feature 02 `auth_backend` (plan approved) · task 02-01 ✓ (waiting for commit) · 01 `auth_session` done, PR #19 open
 - E0 done (PR #1-#6) · E1 done (PR #7-#14, all merged)
 - E2 done 2026-12-03 (PR #15, #17, #18 merged) → **M1 Skeleton reached**
-- **Branch:** `feat/auth-session`
+- **Branch:** `feat/auth-backend`
 - E2 04-splash_welcome_gates: 7 tasks + fix round 04-09 … 04-28 ✓ · re-review PASS WITH NITS (N1 N3 fixed) · merged in PR #18
 
 ## Next
@@ -75,7 +75,8 @@ _Last updated: 2026-12-05 (auth 02 plan approved)_
 - (old) PR `feat/auth-session` → `develop` (01-07 committed + pushed, manual check done). Then `02-auth_backend`
 - ✓ 2026-12-05 plan `docs/plan/auth/02-auth_backend.md` drafted (6 tasks). User decisions (all = recommended): `createAccount` = Auth first + compensate (orphan Auth user → `completeProfile` accepts `password` too) · dev → Blaze + deploy dev + prod in 06 · hand-written validators · `HttpsError` + `details` (`fields` / `field`). Region `europe-west1` (Firestore location, both projects). Breakdown row 02 → 6 tasks
 - ✓ 2026-12-05 02 plan approved as is (assumptions B1-B9 accepted)
-- **Next:** merge PR #19 → `git pull` `develop` → branch `feat/auth-backend` → task 02-01 Validators
+- ✓ 2026-12-05 02-01 Validators (branch `feat/auth-backend` made from `feat/auth-session`, PR #19 still open — fine once #19 merges)
+- **Next:** commit 02-01 → task 02-02 Rules for `users` + `phone_index` (Opus, security)
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
@@ -275,6 +276,7 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-05 · auth 01-05 `AuthBloc` — `AuthUnknown` / `AuthGuest` / `AuthSignedIn`, `restartable()` + `emit.forEach`, error → guest (S4), lazy singleton + `BlocProvider.value` + `AuthStarted` in `App.initState`, 5 bloc + 2 app tests (696 total)
 - 2026-12-05 · auth 01-06 Splash routes by session — `SplashBloc` takes `AuthBloc`, `_entryRoute()` (signed in → home before the first-launch check) in all 3 paths, waits past `AuthUnknown`, 6 tests (702 total)
 - 2026-12-05 · auth 01-07 Review fix round — `@code-reviewer` opus PASS WITH NITS; `AuthBloc` reports stream errors (`addError`), auth emulator gated by `!kReleaseMode`, `firebase_auth` moved in pubspec, 3 auth bloc + 3 splash tests (708 total); F5-F7 → known issues
+- 2026-12-05 · auth 02-01 Validators — `functions/src/auth/validators.ts` (`parseSignup` / `parseProfile` → `{ ok, value } | { ok, fields }`, `FieldKey` type, `String.length` since lint bans string spread), script `test:unit`, 43 unit tests
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: auth 02-01 Validators (بعد merge PR #19 وبرانش `feat/auth-backend`)
+> كمّل من docs/progress.md — التاسك الجاية: auth 02-02 Rules for `users` + `phone_index`

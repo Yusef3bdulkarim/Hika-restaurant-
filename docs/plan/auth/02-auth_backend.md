@@ -76,7 +76,7 @@ phone_index/{phone} uid
   `npm run lint`, `npm run test:unit` clean
 - **Model:** Sonnet
 - **Owner:** Claude (stage 1)
-- **Status:** todo
+- **Status:** done
 
 ## 02 — Rules for `users` + `phone_index`
 
