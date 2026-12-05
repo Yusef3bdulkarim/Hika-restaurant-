@@ -146,6 +146,26 @@
   manual: guest flows on the phone unchanged (first launch → welcome, then home) · analyze clean
 - **Model:** Opus (start-up order, global blocs) · **Owner:** Claude · **Status:** done
 
+## 07 — Fix round after `@code-reviewer` (PASS WITH NITS, 2026-12-05)
+
+- **Layer:** presentation + core
+- **Goal:** fix review findings 1-4 and 8. Findings 5 (`AuthFailure` mapping → 04), 6 (no splash timeout, S1)
+  and 7 (iOS dev bundle ID, needs a Mac) go to known issues in `docs/progress.md`
+- **Touch:**
+  - `lib/features/auth/presentation/bloc/auth_bloc.dart`: `onError` reports with `addError`, then `AuthGuest` (F1)
+  - `test/features/auth/presentation/bloc/auth_bloc_test.dart`: F1 + F2 tests
+  - `test/features/app_config/presentation/bloc/splash_bloc_test.dart`: F3 tests
+  - `lib/core/firebase/firebase_auth_provider.dart`: emulator only when `!kReleaseMode`, `unawaited` (F4)
+  - `pubspec.yaml`: `firebase_auth` next to `firebase_core` (F8)
+- **Do NOT touch:** `FirestoreProvider` (same F4 issue, outside this branch → known issue)
+- **Done when:** `should report the error when the session stream fails` ·
+  `should only follow the latest session stream when AuthStarted is added again` ·
+  `should keep following the session after a stream error` ·
+  `should go welcome when auth turns guest on first launch` ·
+  `should wait for the session when the optional update is dismissed` ·
+  `should emit nothing when the session never becomes known` · analyze clean · all tests pass
+- **Model:** Opus · **Owner:** Claude (stage 1) · **Status:** done
+
 ---
 
 ## After all tasks

@@ -1,9 +1,9 @@
 # Progress
 
-_Last updated: 2026-12-05 (auth 01-06 done)_
+_Last updated: 2026-12-05 (auth 01-07 review fix round done)_
 
 ## Now
-- **Epic:** E3 — `auth` · sub-feature 01 `auth_session` (plan approved) · task 01-06 ✓ (waiting for commit) — all 6 tasks done
+- **Epic:** E3 — `auth` · sub-feature 01 `auth_session` (plan approved) · task 01-07 ✓ (waiting for commit) — all 7 tasks done
 - E0 done (PR #1-#6) · E1 done (PR #7-#14, all merged)
 - E2 done 2026-12-03 (PR #15, #17, #18 merged) → **M1 Skeleton reached**
 - **Branch:** `feat/auth-session`
@@ -70,7 +70,9 @@ _Last updated: 2026-12-05 (auth 01-06 done)_
 - ✓ 01-05 review PASS (analyze clean, 696 tests; mutation: onError → Unknown, null → SignedIn, no `AuthStarted` → each fails a test) · Handoff `docs/learning/auth-01-05-auth-bloc.md` · waiting for commit
 - ✓ 01-06 code: `SplashBloc` takes `AuthBloc` · `_entryRoute()` (signed in → home, guest → first-launch check) used by config route, config-error branch (only guest + first launch → problem) and `DismissOptionalUpdate` · `_knownSession()` waits past `AuthUnknown` (state first, then stream) · DI passes `sl<AuthBloc>()` · 6 tests (`session` group) · analyze clean, 702 tests pass · mutations: signed-in → first-launch check (4 fail), no wait (1), config error ignores session (1) — the dismiss test first passed for the wrong reason (config state `AppConfigInitial`), fixed · review PASS · Handoff `docs/learning/auth-01-06-splash-routes-by-session.md` · waiting for commit
 - Manual check pending: guest flows on the phone unchanged (first launch → welcome, then home)
-- **Next:** sub-feature 01 done → `@code-reviewer` **opus** on `git diff develop...HEAD` → PR to `develop`. Then `02-auth_backend`
+- ✓ 2026-12-05 `@code-reviewer` (opus) on `origin/develop...HEAD` (local `develop` is stale — `git pull` it): **PASS WITH NITS** · 702 tests. Fixed in 01-07: F1 `AuthBloc` `onError` → `addError` + guest · F2 restart + after-error tests · F3 splash wait tests (guest, dismiss, never known) · F4 auth emulator only `!kReleaseMode` + `unawaited` · F8 `firebase_auth` next to `firebase_core`. F5 / F6 / F7 → Known issues
+- ✓ 01-07 review fix round: analyze clean, 708 tests pass · mutations (sequential, no addError, null → home, no wait) each fail a test · review PASS · Handoff `docs/learning/auth-01-07-review-fix-round.md` · waiting for commit
+- **Next:** commit 01-07 → push → PR `feat/auth-session` → `develop`. Then `02-auth_backend`
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
@@ -128,6 +130,10 @@ _Last updated: 2026-12-05 (auth 01-06 done)_
 - Plain `flutter run` fails (no `lib/main.dart`) — always `--flavor dev -t lib/main_dev.dart`
 - `NotFoundPage` has no way back home — add a "go home" action in E2 (splash/shell) or E11 (deep links)
 - `showHikaBottomSheet` ignores keyboard insets — add `viewInsets` padding when the first sheet with a text field comes (06-07). Its 90 % cap is also read once at open (stale on rotation) — fix both together (review 06)
+- Auth stream errors reach `AuthBloc` as raw `FirebaseAuthException` — map to `AuthFailure` in the repository in auth 04 (review F5)
+- Splash waits for the session with no timeout — if `AuthBloc` stays `AuthUnknown`, the splash shows the slow hint forever (S1, low risk). Revisit if it shows up (review F6)
+- iOS dev build runs as `com.hika.app` while the dev Firebase iOS app is `com.hika.app.dev` → Firebase warnings, auth rejected if the key is bundle-restricted. Needs the Mac scheme; also restrict both iOS API keys to their bundle IDs in GCP (review F7)
+- `FirestoreProvider` turns on the emulator from `USE_EMULATOR` alone — add `!kReleaseMode` + `unawaited` like `FirebaseAuthProvider` (review F4 follow-up)
 - `docs/brief/*.md.crdownload` — files have the Chrome partial-download extension
 
 ## Learning stages
@@ -265,6 +271,7 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-05 · auth 01-04 auth data source + repository + DI — `AuthRemoteDataSource`, `AuthRepositoryImpl` maps `User?` → `AppUser?`, 3 lazy singletons, 4 tests (689 total)
 - 2026-12-05 · auth 01-05 `AuthBloc` — `AuthUnknown` / `AuthGuest` / `AuthSignedIn`, `restartable()` + `emit.forEach`, error → guest (S4), lazy singleton + `BlocProvider.value` + `AuthStarted` in `App.initState`, 5 bloc + 2 app tests (696 total)
 - 2026-12-05 · auth 01-06 Splash routes by session — `SplashBloc` takes `AuthBloc`, `_entryRoute()` (signed in → home before the first-launch check) in all 3 paths, waits past `AuthUnknown`, 6 tests (702 total)
+- 2026-12-05 · auth 01-07 Review fix round — `@code-reviewer` opus PASS WITH NITS; `AuthBloc` reports stream errors (`addError`), auth emulator gated by `!kReleaseMode`, `firebase_auth` moved in pubspec, 3 auth bloc + 3 splash tests (708 total); F5-F7 → known issues
 
 ## Starter message for a new chat
 > كمّل من docs/progress.md — الخطوة الجاية: `@code-reviewer` opus على `git diff develop...HEAD` لـ `auth_session` ثم PR لـ `develop`
