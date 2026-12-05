@@ -78,5 +78,57 @@ void main() {
       },
       expect: () => [const AuthGuest()],
     );
+
+    final authError = Exception('auth error');
+
+    blocTest<AuthBloc, AuthState>(
+      'should report the error when the session stream fails',
+      build: () => AuthBloc(mockWatchSession),
+      act: (bloc) {
+        bloc.add(const AuthStarted());
+        sessionController.addError(authError);
+      },
+      errors: () => [authError],
+    );
+
+    blocTest<AuthBloc, AuthState>(
+      'should keep following the session after a stream error',
+      build: () => AuthBloc(mockWatchSession),
+      act: (bloc) {
+        bloc.add(const AuthStarted());
+        sessionController
+          ..addError(authError)
+          ..add(user);
+      },
+      expect: () => [const AuthGuest(), const AuthSignedIn(user)],
+    );
+
+    group('restart', () {
+      late StreamController<AppUser?> latestController;
+
+      setUp(() {
+        latestController = StreamController<AppUser?>();
+        final streams = [sessionController.stream, latestController.stream];
+        when(() => mockWatchSession()).thenAnswer((_) => streams.removeAt(0));
+      });
+
+      tearDown(() {
+        latestController.close();
+      });
+
+      blocTest<AuthBloc, AuthState>(
+        'should only follow the latest session stream when AuthStarted is added again',
+        build: () => AuthBloc(mockWatchSession),
+        act: (bloc) async {
+          bloc.add(const AuthStarted());
+          await Future<void>.delayed(Duration.zero);
+          bloc.add(const AuthStarted());
+          await Future<void>.delayed(Duration.zero);
+          sessionController.add(const AppUser(uid: 'old'));
+          latestController.add(user);
+        },
+        expect: () => [const AuthSignedIn(user)],
+      );
+    });
   });
 }

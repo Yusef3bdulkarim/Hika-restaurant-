@@ -352,6 +352,49 @@ void main() {
       );
 
       blocTest<SplashBloc, SplashState>(
+        'should go welcome when auth turns guest on first launch',
+        setUp: () => whenListen(
+          mockAuthBloc,
+          Stream<AuthState>.fromIterable([
+            const AuthUnknown(),
+            const AuthGuest(),
+          ]),
+          initialState: const AuthUnknown(),
+        ),
+        build: () => buildBloc('3.0.0'),
+        act: (bloc) => bloc.add(const StartSplash()),
+        expect: () => [const SplashNavigate(SplashRoute.welcome)],
+      );
+
+      blocTest<SplashBloc, SplashState>(
+        'should wait for the session when the optional update is dismissed',
+        setUp: () {
+          whenListen(
+            mockAuthBloc,
+            Stream<AuthState>.fromIterable([const AuthUnknown(), signedIn]),
+            initialState: const AuthUnknown(),
+          );
+          when(() => mockAppConfigBloc.state)
+              .thenReturn(AppConfigLoaded(makeConfig()));
+        },
+        build: () => buildBloc('2.0.0'),
+        act: (bloc) => bloc.add(const DismissOptionalUpdate()),
+        expect: () => [const SplashNavigate(SplashRoute.home)],
+      );
+
+      blocTest<SplashBloc, SplashState>(
+        'should emit nothing when the session never becomes known',
+        setUp: () => whenListen(
+          mockAuthBloc,
+          const Stream<AuthState>.empty(),
+          initialState: const AuthUnknown(),
+        ),
+        build: () => buildBloc('3.0.0'),
+        act: (bloc) => bloc.add(const StartSplash()),
+        expect: () => <SplashState>[],
+      );
+
+      blocTest<SplashBloc, SplashState>(
         'should go home when config fails and the user is signed in',
         setUp: () {
           givenSignedIn();

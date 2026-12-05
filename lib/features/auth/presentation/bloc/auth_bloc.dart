@@ -26,7 +26,11 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       },
       // Firebase keeps the user on disk, so the next start restores it.
       // Guest browsing is the safe fallback and never blocks the splash.
-      onError: (_, _) => const AuthGuest(),
+      // The error is still reported so it is not lost.
+      onError: (error, stackTrace) {
+        addError(error, stackTrace);
+        return const AuthGuest();
+      },
     );
   }
 }
