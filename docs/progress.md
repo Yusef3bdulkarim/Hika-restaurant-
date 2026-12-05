@@ -1,12 +1,12 @@
 # Progress
 
-_Last updated: 2026-12-05 (auth 01-07 review fix round done)_
+_Last updated: 2026-12-05 (auth 06 done, prod deployed)_
 
 ## Now
-- **Epic:** E3 — `auth` · sub-feature 01 `auth_session` (plan approved) · task 01-07 ✓ (waiting for commit) — all 7 tasks done
+- **Epic:** E3 — `auth` · sub-feature 02 `auth_backend` (plan approved) · task 02-05b done (review PASS, uncommitted) · 01 `auth_session` done, PR #19 open
 - E0 done (PR #1-#6) · E1 done (PR #7-#14, all merged)
 - E2 done 2026-12-03 (PR #15, #17, #18 merged) → **M1 Skeleton reached**
-- **Branch:** `feat/auth-session`
+- **Branch:** `feat/auth-backend`
 - E2 04-splash_welcome_gates: 7 tasks + fix round 04-09 … 04-28 ✓ · re-review PASS WITH NITS (N1 N3 fixed) · merged in PR #18
 
 ## Next
@@ -72,7 +72,58 @@ _Last updated: 2026-12-05 (auth 01-07 review fix round done)_
 - ✓ 2026-12-05 manual check on the phone: guest flows unchanged (first launch → welcome → home, relaunch → home, hot restart → home)
 - ✓ 2026-12-05 `@code-reviewer` (opus) on `origin/develop...HEAD` (local `develop` is stale — `git pull` it): **PASS WITH NITS** · 702 tests. Fixed in 01-07: F1 `AuthBloc` `onError` → `addError` + guest · F2 restart + after-error tests · F3 splash wait tests (guest, dismiss, never known) · F4 auth emulator only `!kReleaseMode` + `unawaited` · F8 `firebase_auth` next to `firebase_core`. F5 / F6 / F7 → Known issues
 - ✓ 01-07 review fix round: analyze clean, 708 tests pass · mutations (sequential, no addError, null → home, no wait) each fail a test · review PASS · Handoff `docs/learning/auth-01-07-review-fix-round.md` · waiting for commit
-- **Next:** PR `feat/auth-session` → `develop` (01-07 committed + pushed, manual check done). Then `02-auth_backend`
+- (old) PR `feat/auth-session` → `develop` (01-07 committed + pushed, manual check done). Then `02-auth_backend`
+- ✓ 2026-12-05 plan `docs/plan/auth/02-auth_backend.md` drafted (6 tasks). User decisions (all = recommended): `createAccount` = Auth first + compensate (orphan Auth user → `completeProfile` accepts `password` too) · dev → Blaze + deploy dev + prod in 06 · hand-written validators · `HttpsError` + `details` (`fields` / `field`). Region `europe-west1` (Firestore location, both projects). Breakdown row 02 → 6 tasks
+- ✓ 2026-12-05 02 plan approved as is (assumptions B1-B9 accepted)
+- ✓ 2026-12-05 02-01 Validators (branch `feat/auth-backend` made from `feat/auth-session`, PR #19 still open — fine once #19 merges)
+- ✓ 2026-12-05 02-02 Rules: `users/{uid}` = `get` own only (stricter than breakdown `read`: no list / query), writes closed · `phone_index` via deny-all · 14 new rules tests, 28 pass · mutations (get→read, no uid check, client write) each fail a test · Handoff `docs/learning/auth-02-02-rules-users-phone-index.md`
+- ✓ 2026-12-05 02-03 `saveProfile`: transaction (`getAll` → profile check, then phone → `HttpsError already-exists {field}`) · `test:functions` script (auth + firestore emulators) · 4 tests · mutations (checks swapped, no phone check) each fail a test · dev emulator stopped by Claude (user OK) to free 8080 → `npm run seed:config` after restart · Handoff `docs/learning/auth-02-03-save-profile-transaction.md`
+- 02-04 code (uncommitted): `functions/src/auth/create-account.ts` (`handleCreateAccount`: parse → phone pre-check → `createUser` (`auth/email-already-exists` → `already-exists email`) → `saveProfile`, on error `deleteUser` (delete failure logged, original error kept) → non-`HttpsError` → `internal`) · `src/index.ts` exports `createAccount` (`onCall`, `europe-west1`) · `test/functions/test-env.ts` + `clearAuth()` (not in the Touch list, needed to reset the Auth emulator) · `create-account.test.ts` 6 tests (race test via `vi.mock` wrapping the real `saveProfile`) · build, lint clean · `test:functions` 10 pass
+- ✓ 02-04 second half: emulator lists `europe-west1-createAccount` · mutations: no delete → 2 fail, no email map → 1 fails, no pre-check **survived** → phone test now asserts `saveProfile` not called → fails · lint clean · `test:functions` 10 pass · review PASS · Handoff `docs/learning/auth-02-04-create-account.md` · waiting for user commit
+- ✓ 02-04 committed (`015ee62`, `0091908`)
+- 02-05 first half (uncommitted): `functions/src/auth/complete-profile.ts` (`handleCompleteProfile(data, auth)`: no auth → `unauthenticated` → `parseProfile` → `invalid-argument {fields}` → provider map (`password` / `google.com` / `apple.com`, else `failed-precondition`) → no token email → `failed-precondition` → `saveProfile` · non-`HttpsError` → `internal`, log uid + code) · `CallerAuth` = small interface for `request.auth` (`AuthData` fits; tests pass a plain object) · `PROVIDERS` typed `Partial<Record>` (lint `no-unnecessary-condition`) · `src/index.ts` exports `completeProfile` · `complete-profile.test.ts` 11 tests · build, lint clean · `test:functions` 21 pass
+- ✓ errors.ts question → user: move it (task 05b added to the plan)
+- ✓ 02-05 second half: emulator lists `europe-west1-completeProfile` · mutations 5/5 killed (no auth check, no provider check, payload email, no email check, raw `internal` text) · review PASS · Handoff `docs/learning/auth-02-05-complete-profile.md`
+- Do not commit: `linux/` `macos/` `windows/` generated plugin files (changed by a `flutter pub get`, not part of any task)
+- ✓ 02-05b shared `functions/src/auth/errors.ts` (`errorCode`, `toHttpsError(error, { fn, uid? })`) · 6 unit tests · build, lint clean · `test:unit` 49, `test:functions` 21 pass · review PASS · Handoff `docs/learning/auth-02-05b-shared-errors.md`
+- ✓ 05b committed (`9181511`, `7613a39`)
+- ✓ 2026-12-05 `@code-reviewer` (opus) on `feat/auth-session...HEAD`: **PASS WITH NITS** · build, lint clean · unit 49, functions 21, rules pass. Findings:
+  - F1 Minor (likelihood unverified): commit succeeds but looks failed (lost response / retry → `already-exists profile`) → `createAccount` deletes the Auth user → `users` + `phone_index` orphaned, phone locked. Fix: re-read `users/{uid}` in the inner catch; profile with this uid → return success + test
+  - F2 Minor: Auth `invalid-email` / `invalid-password` / `password-does-not-meet-requirements` → `internal`. Fix: map to `invalid-argument {fields}` (or tighten email regex: no `..`, ASCII)
+  - F3 Minor (ops, 06): client `createUserWithEmailAndPassword` + `completeProfile` skips the 8-128 password rule (B5). Fix: Auth password policy min 8, enforce, both projects (keep sign-up on for Google / Apple)
+  - F4 Minor (product): phone lookup without auth + phone claim without OTP. Fix: add phone to B6 accepted risks · App Check firm in E11 · admin «free phone» note in E10
+  - F5 Minor: name allows control / bidi / zero-width chars. Fix: reject `[\p{Cc}\p{Cf}]`, `normalize('NFC')` + tests
+  - F6 Nit: `createAccount` inner catch logs no uid → pass `uid` to `toHttpsError`
+  - F7 test gaps: `deleteUser` failure (original error + log), success stores name / email, email trim + lowercase end to end, `completeProfile` empty token email
+- ✓ 2026-12-05 user approved the fix round: 07 (F1 F6 F7 createAccount) · 08 (F2 F5 F7 Auth codes + names) · F3 → 06 password policy · F4 → B6 + breakdown note (written in `docs/plan/auth/02-auth_backend.md`)
+- **Next:** 02-07 → 02-08 → 06 ops + deploy → PR
+- 02-07 first half (uncommitted): `create-account.ts` inner catch → `profileExists(uid)` (read `users/{uid}`; read fails → log `{uid, code}` + `false`) → true: return `{ uid }` · else `deleteAuthUser` + `toHttpsError(error, { fn, uid })` · `create-account.test.ts`: `afterEach(vi.restoreAllMocks)`, `codedError` helper, success checks name + email, 4 new tests (email trim/lowercase, write-then-throw keeps user, uid in log, delete fails → original error + log) · build, lint clean · `test:functions` 25 pass
+- ✓ 02-07 second half: mutations 2/2 killed (no `users/{uid}` read → write-then-throw test fails · no `uid` → log test fails) · build, lint clean · `test:functions` 25 pass · review PASS · Handoff `docs/learning/auth-02-07-create-account-saved-profile.md` · waiting for user commit
+- **Next:** 02-08 Auth field errors + safe names (F2 F5 F7) — Opus, new chat
+- ✓ 02-07 committed (`386a571`, `c4e6f29`)
+- 02-08 first half (uncommitted): `create-account.ts` `createAuthUser` → `AUTH_FIELD_ERRORS` map (`auth/invalid-email` → `email` · `auth/invalid-password` + `auth/password-does-not-meet-requirements` → `password`, all 3 exist in `firebase-admin` `AuthClientErrorCode`; the last one is mapped from backend `PASSWORD_DOES_NOT_MEET_REQUIREMENTS`) → `invalid-argument {fields: [field]}` · `validators.ts` `parseName`: `normalize('NFC').trim()` then reject `/[\p{Cc}\p{Cf}]/u` (checked after trim) · tests: validators +4 (U+202E / U+0000 / U+200B, decomposed `ا` + U+0654 → `أ`; Arabic name with a space already covered by the «every field valid» test) · create-account +3 (Auth email, 2 password codes, 0 Auth users) · complete-profile +1 (token email `''`) · build, lint clean · `test:unit` 53, `test:functions` 29 pass
+- ✓ 02-08 second half: mutations 3/3 killed (no `Cf` → 2 fail · no NFC → 1 · no Auth email map → 1) · build, lint clean · `test:unit` 53, `test:functions` 29 pass · review PASS · Handoff `docs/learning/auth-02-08-auth-field-errors-safe-names.md` · plan 08 done · committed (`7cdefc8`, `b75bc44`)
+- **Next:** 02-06 ops + deploy (password policy F3 in both projects, dev → Blaze, deploy dev + prod) → PR
+- 02-06 started 2026-12-05 — state check (CLI 15.11.0, gcloud): **both** projects were `billingEnabled: False` (plan assumed prod was Blaze → prod must go Blaze too) · Cloud Functions API not enabled in either (first deploy enables it) · Identity Toolkit `admin/v2 …/config` → `CONFIGURATION_NOT_FOUND` in both = Authentication never «Get started» → no providers, no policy yet
+  - Done by Claude (user approved, CLI): both projects linked to billing account `01BE58-9F45D3-F57F97` → Blaze · budget 5 USD, alerts 50/90/100 %: prod `hika-279b8` new, dev already had «Firebase Project hika-dev-3fb2e» (duplicate deleted) · `billingbudgets` API enabled on dev (gcloud quota project) · dev Auth via Identity Toolkit `PATCH admin/v2 …/config`: Email/Password ON · `enableImprovedEmailPrivacy` true · password policy ENFORCE 8-128 · sign-up still enabled (read back ✓)
+  - Prod Auth PATCH → `CONFIGURATION_NOT_FOUND` until the user clicked **Get started** in the prod console → re-run PATCH 200 · same config as dev (read back ✓)
+  - ✓ Console part of 06 done in both projects
+  - ✓ `@code-reviewer` opus re-review (scope `firebase.json firestore.rules functions/`): **PASS WITH NITS**, nothing blocks deploy · F1 F2 F5 F6 F7 verified · build, lint, unit 53, functions 29, rules pass. Findings:
+    - R1 Minor: `createAccount` is unauthenticated with no `maxInstances` and Admin `createUser` skips Auth's per-IP sign-up quota → scripted mass sign-up + scaling cost (budget only alerts). Fix: `setGlobalOptions({ region, maxInstances: 10 })` + note under B6
+    - R2 Nit: `firebase.json` functions ignore misses `seed` (harmless upload) · `lib/` not cleaned before `tsc`
+    - R3 Nit: `PROVIDERS[...]` / `AUTH_FIELD_ERRORS[...]` see prototype keys (not exploitable) → `Object.hasOwn` or `Map`
+    - R4 Product note: email squatting before verification (attacker signs up a victim's email with own phone) → next to B6 / F4, email verification + E10 «free phone»
+  - ✓ Deploy dev: `firebase deploy --only firestore:rules,functions -P dev` → rules released · `createAccount` + `completeProfile` v2 callable, `europe-west1`, nodejs24, 256 MB · deploy exit = error only for missing artifact cleanup policy → `functions:artifacts:setpolicy --location europe-west1 --force` (1 day)
+  - ✓ Smoke dev: `createAccount` → `{uid}`, `users` has `createdAt,email,name,phone,provider`, `phone_index` has `uid` · 2nd call same phone → `ALREADY_EXISTS {field: phone}`, no Auth user created · test Auth user + both docs deleted (lookup 0, docs 404)
+  - User decision R1: new small task **09** (`maxInstances: 10` + test + B6 notes for R1 + R4) before prod — written in plan. R2 / R3 → Known issues (not fixed)
+- **Next:** 02-09 instance cap (Sonnet, new chat) → redeploy dev → 06 prod deploy (`-P prod` + `functions:artifacts:setpolicy -P prod --location europe-west1 --force` + `functions:list`) → mark 06 done → PR to `develop`
+  - Then: re-run `@code-reviewer` opus (07 + 08 changed code after the first pass) → deploy dev → smoke `createAccount` → delete test user → deploy prod
+- ✓ 02-09 instance cap: `setGlobalOptions({ region: 'europe-west1', maxInstances: 10 })` in `functions/src/index.ts` (region moved from each `onCall`) · `test/unit/index.test.ts` reads `fn.__endpoint` (4 tests) · mutation 1/1 killed · build, lint, `test:unit` 57, `test:functions` 29 pass · plan B6 + R1 / R4 notes · dev redeployed: `maxInstanceCount 10` on both (gcloud) · review PASS · Handoff `docs/learning/auth-02-09-instance-cap.md` · waiting for user commit
+- **Next:** commit 09 → 06 prod deploy (`firebase deploy --only firestore:rules,functions -P prod` + `functions:artifacts:setpolicy -P prod --location europe-west1 --force` + `functions:list`) → mark 06 done → PR to `develop`
+- ✓ 02-06 prod deploy: build, lint, `test:unit` 57 pass · prod Firestore `(default)` `europe-west1` exists · `firebase deploy --only firestore:rules,functions -P prod` → rules released, `createAccount` + `completeProfile` created (v2 callable, `europe-west1`, nodejs24, 256 MB; first deploy enabled `run`, `eventarc`, `firebaseextensions` APIs) · same cleanup-policy error as dev → `functions:artifacts:setpolicy -P prod --location europe-west1 --force` (1 day) · `functions:list -P prod` ✓ · `maxScale 10` on both (gcloud) · no prod smoke (no test data in prod) · **06 done → sub-feature 02 all tasks done**
+- **Next:** commit docs → PR `feat/auth-backend` → `develop` (manual flow = dev smoke, no signup UI until 03) → auth 03
+- ✓ 2026-12-05 PR #20 `feat/auth-backend` → `develop` open (mergeable, branch pushed). Stacked on PR #19 → merge #19 first, then #20
+- **Next:** user merges #19 → #20 → `git pull` `develop` → branch `feat/auth-register` → plan `docs/plan/auth/03-register.md` (Opus, Plan Mode, new chat)
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
@@ -117,6 +168,9 @@ _Last updated: 2026-12-05 (auth 01-07 review fix round done)_
 - Discovery: Telegram cost decision + iOS-later confirmation still marked pending in `00-discovery-notes.md`
 
 ## Known issues
+- auth 02 re-review R2: `firebase.json` functions `ignore` misses `seed` (harmless upload) · `functions/lib/` not cleaned before `tsc` (stale files would deploy)
+- auth 02 re-review R3: `PROVIDERS[...]` / `AUTH_FIELD_ERRORS[...]` lookups see prototype keys (not exploitable today) → `Object.hasOwn` or `Map` when touched
+- `npm run test:rules` fails with "port 8080 taken" while a dev emulator (`emulators:start`) is running — stop it first (02-02)
 - Commits 04-04 … 04-07 do not compile alone (splash state + welcome files landed in the 04-08 commit) — fine after merge, but `git bisect` skips them
 - Empty photo url (`''`) shows the failed tile with a useless retry — map `''` → `null` in the E3 menu DTO (review 07)
 - No text scale clamp: `HikaBottomNav` overflows at ≥ 150 % font — decide a clamp in E2 (review 07)
@@ -272,6 +326,11 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-05 · auth 01-05 `AuthBloc` — `AuthUnknown` / `AuthGuest` / `AuthSignedIn`, `restartable()` + `emit.forEach`, error → guest (S4), lazy singleton + `BlocProvider.value` + `AuthStarted` in `App.initState`, 5 bloc + 2 app tests (696 total)
 - 2026-12-05 · auth 01-06 Splash routes by session — `SplashBloc` takes `AuthBloc`, `_entryRoute()` (signed in → home before the first-launch check) in all 3 paths, waits past `AuthUnknown`, 6 tests (702 total)
 - 2026-12-05 · auth 01-07 Review fix round — `@code-reviewer` opus PASS WITH NITS; `AuthBloc` reports stream errors (`addError`), auth emulator gated by `!kReleaseMode`, `firebase_auth` moved in pubspec, 3 auth bloc + 3 splash tests (708 total); F5-F7 → known issues
+- 2026-12-05 · auth 02-01 Validators — `functions/src/auth/validators.ts` (`parseSignup` / `parseProfile` → `{ ok, value } | { ok, fields }`, `FieldKey` type, `String.length` since lint bans string spread), script `test:unit`, 43 unit tests
+- 2026-12-05 · auth 02-02 Rules users + phone_index — `allow get` own profile, list + write closed, `phone_index` deny-all, 14 rules tests (28 total)
+- 2026-12-05 · auth 02-03 saveProfile transaction — `functions/src/auth/save-profile.ts`, profile-then-phone check, `HttpsError` + `details.field`, script `test:functions`, 4 tests
+- 2026-12-05 · auth 02-05 completeProfile — `handleCompleteProfile(data, auth)`, email + provider from the token only (B7), provider allowlist, 11 tests, 5/5 mutations killed
+- 2026-12-05 · auth 02-05b Shared errors.ts — `errorCode` + `toHttpsError(error, { fn, uid? })` in one file, 6 unit tests, no behavior change
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — الخطوة الجاية: `@code-reviewer` opus على `git diff develop...HEAD` لـ `auth_session` ثم PR لـ `develop`
+> كمّل من docs/progress.md — التاسك الجاية: plan auth 03 `register` (Plan Mode) → `docs/plan/auth/03-register.md`
