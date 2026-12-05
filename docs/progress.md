@@ -122,6 +122,8 @@ _Last updated: 2026-12-05 (auth 06 done, prod deployed)_
 - **Next:** commit 09 → 06 prod deploy (`firebase deploy --only firestore:rules,functions -P prod` + `functions:artifacts:setpolicy -P prod --location europe-west1 --force` + `functions:list`) → mark 06 done → PR to `develop`
 - ✓ 02-06 prod deploy: build, lint, `test:unit` 57 pass · prod Firestore `(default)` `europe-west1` exists · `firebase deploy --only firestore:rules,functions -P prod` → rules released, `createAccount` + `completeProfile` created (v2 callable, `europe-west1`, nodejs24, 256 MB; first deploy enabled `run`, `eventarc`, `firebaseextensions` APIs) · same cleanup-policy error as dev → `functions:artifacts:setpolicy -P prod --location europe-west1 --force` (1 day) · `functions:list -P prod` ✓ · `maxScale 10` on both (gcloud) · no prod smoke (no test data in prod) · **06 done → sub-feature 02 all tasks done**
 - **Next:** commit docs → PR `feat/auth-backend` → `develop` (manual flow = dev smoke, no signup UI until 03) → auth 03
+- ✓ 2026-12-05 PR #20 `feat/auth-backend` → `develop` open (mergeable, branch pushed). Stacked on PR #19 → merge #19 first, then #20
+- **Next:** user merges #19 → #20 → `git pull` `develop` → branch `feat/auth-register` → plan `docs/plan/auth/03-register.md` (Opus, Plan Mode, new chat)
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
@@ -331,4 +333,4 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-05 · auth 02-05b Shared errors.ts — `errorCode` + `toHttpsError(error, { fn, uid? })` in one file, 6 unit tests, no behavior change
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: PR `feat/auth-backend` → `develop` ثم auth 03
+> كمّل من docs/progress.md — التاسك الجاية: plan auth 03 `register` (Plan Mode) → `docs/plan/auth/03-register.md`
