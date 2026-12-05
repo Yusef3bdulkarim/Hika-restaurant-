@@ -1,6 +1,6 @@
-import { logger } from 'firebase-functions';
 import { HttpsError } from 'firebase-functions/https';
 
+import { toHttpsError } from './errors.js';
 import { type Provider, saveProfile } from './save-profile.js';
 import { parseProfile } from './validators.js';
 
@@ -49,17 +49,6 @@ export async function handleCompleteProfile(
     await saveProfile(uid, { name: parsed.value.name, email, phone: parsed.value.phone, provider });
     return { uid };
   } catch (error) {
-    throw toHttpsError(error, uid);
+    throw toHttpsError(error, { fn: 'completeProfile', uid });
   }
-}
-
-// HttpsError passes through; anything else becomes `internal` with no raw text.
-function toHttpsError(error: unknown, uid: string): HttpsError {
-  if (error instanceof HttpsError) {
-    return error;
-  }
-  const code =
-    typeof error === 'object' && error !== null && 'code' in error ? String(error.code) : undefined;
-  logger.error('completeProfile failed', { uid, code });
-  return new HttpsError('internal', 'Internal error.');
 }

@@ -3,6 +3,7 @@ import { getFirestore } from 'firebase-admin/firestore';
 import { logger } from 'firebase-functions';
 import { HttpsError } from 'firebase-functions/https';
 
+import { errorCode, toHttpsError } from './errors.js';
 import { saveProfile } from './save-profile.js';
 import { parseSignup } from './validators.js';
 
@@ -33,7 +34,7 @@ export async function handleCreateAccount(data: unknown): Promise<{ uid: string 
     }
     return { uid };
   } catch (error) {
-    throw toHttpsError(error);
+    throw toHttpsError(error, { fn: 'createAccount' });
   }
 }
 
@@ -57,20 +58,4 @@ async function deleteAuthUser(uid: string): Promise<void> {
   } catch (error) {
     logger.error('createAccount: could not delete Auth user', { uid, code: errorCode(error) });
   }
-}
-
-// HttpsError passes through; anything else becomes `internal` with no raw text.
-function toHttpsError(error: unknown): HttpsError {
-  if (error instanceof HttpsError) {
-    return error;
-  }
-  logger.error('createAccount failed', { code: errorCode(error) });
-  return new HttpsError('internal', 'Internal error.');
-}
-
-function errorCode(error: unknown): string | undefined {
-  if (typeof error === 'object' && error !== null && 'code' in error) {
-    return String(error.code);
-  }
-  return undefined;
 }
