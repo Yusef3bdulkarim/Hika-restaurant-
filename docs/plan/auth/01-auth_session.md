@@ -88,7 +88,7 @@
 - **Do NOT touch:** anything outside `features/auth/domain` + its test
 - **Done when:** `should forward the repository session stream when called` passes · no `package:flutter`
   import under `domain/` · analyze clean
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 04 — Auth data source + repository + DI
 
