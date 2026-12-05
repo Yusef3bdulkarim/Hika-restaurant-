@@ -1,6 +1,6 @@
 # E3 — Auth · Breakdown
 
-_Status: **approved** · 2026-12-03 (review round: decision 1 changed, Functions moved to 03, iOS in scope) · 2026-12-05 (01 planning): `AuthFailure` → 04, `signOut` → 06, iOS = Firebase only · 2026-12-05 (02 planning): 02 = 6 tasks (`saveProfile` + ops split out)_
+_Status: **approved** · 2026-12-03 (review round: decision 1 changed, Functions moved to 03, iOS in scope) · 2026-12-05 (01 planning): `AuthFailure` → 04, `signOut` → 06, iOS = Firebase only · 2026-12-05 (02 planning): 02 = 6 tasks (`saveProfile` + ops split out) · 2026-12-05 (03 planning): 03 = 11 tasks, A2 replaced, terms answered_
 Based on `00-roadmap.md` (E3 row), `00-architecture.md` (Auth, Failure, global Blocs),
 `00-project-overview.md` (Auth, global states), `HO-00-Decisions` (module 2 + security), `HO-00-States`,
 `M2-00-Flow` (guest path).
@@ -46,7 +46,7 @@ Not designed (Claude builds from tokens): Google / Apple buttons + their states,
 |---|---|---|---|---|---|
 | 01 | `auth_session` | `feat/auth-session` | iOS Firebase options only (iOS apps in both projects, `flutterfire configure` per flavor, bundle IDs; schemes wait for a Mac; closes the `UnsupportedError` known issue); add `firebase_auth`; `FirebaseAuth` provider (emulator opt-in like Firestore); `AppUser` entity + `AuthRepository` (`watchSession`); `AuthBloc` global (`AuthUnknown` / `AuthGuest` / `AuthSignedIn`); splash reads the session (`M2-01-Splash-Session`: session → home, skips welcome); tests | E2 | 6 |
 | 02 | `auth_backend` | `feat/auth-backend` | Functions (TypeScript): `createAccount`, `completeProfile`; shared validators (name, email, phone `01` + 11, password ≥ 8); `users/{uid}` + `phone_index` schema; Rules (own user doc read, everything else server-only) + Rules tests; Vitest unit tests on the emulator; email enumeration protection ON, dev + prod (ops) | 01 | 6 |
-| 03 | `register` | `feat/auth-register` | Add `cloud_functions` + `FunctionsProvider` (emulator opt-in) + `FirebaseFunctionsException` mapping (first use, moved from 01); `RegisterUser` use case (→ `createAccount` → `signInWithEmailAndPassword`); `SignupBloc` (`droppable` submit, field errors, strength meter from password length + digit); signup page per `M2-04` (all 8 states, offline keeps data); success → pop to origin + snackbar «حسابك جاهز»; welcome «إنشاء حساب» swaps the placeholder; ARB; tests | 01, 02 | 6 |
+| 03 | `register` | `feat/auth-register` | Add `cloud_functions` + `FunctionsProvider` (emulator opt-in) + `FirebaseFunctionsException` mapping (first use, moved from 01); `CreateAccount` + `SignInWithEmail` use cases (retry after a failed sign-in only signs in, 03 decision 1); `SignupBloc` (`droppable` submit, field errors, 3-level strength meter); signup page per `M2-04` (all 8 states, offline keeps data); success → home + snackbar «حسابك جاهز» (origin in 06); terms / privacy links from config; welcome «إنشاء حساب» swaps the placeholder; ARB; tests | 01, 02 | 11 |
 | 04 | `login` | `feat/auth-login` | `AuthFailure(reason)` + `FirebaseAuthException` mapping (first use, moved from 01); `SignIn` use case (`signInWithEmailAndPassword`; `invalid-credential` → wrong, `too-many-requests` → locked); `LoginBloc` (`droppable`); login page per `M2-03` (wrong / locked / offline / error); forgot link; signup link; welcome «تسجيل الدخول» swaps the placeholder; back to origin on success; ARB; tests | 01, 02 | 4 |
 | 05 | `password_reset` | `feat/auth-reset` | `SendResetLink` use case; forgot page `M2-05`; sent page `M2-06` (60 s countdown, open mail app via `UrlLauncherService`, limit state, back to login); web page `M2-06W` on Hosting (Firebase JS SDK: `verifyPasswordResetCode` / `confirmPasswordReset`, 4 states, RTL, tokens copied); `firebase.json` hosting + email template action URL (ops, dev + prod) | 04 | 5 |
 | 06 | `guest_session` | `feat/auth-guest-session` | `signOut` in `AuthRepository` + `AuthBloc` (first use, moved from 01: A5 needs user sign-out vs session lost); `showGuestSheet(variant)` per `M2-C-GuestSheet` (5 variants); `requireAccount(context, variant)` helper for later epics; session-lost sheet per `M8-33-Session` (signed-in → guest without a user sign-out, e.g. account disabled / token revoked); route helper "return to origin after auth"; ARB; tests | 03, 04 | 4 |
@@ -101,7 +101,7 @@ Rules tests: own doc readable, other user's doc denied, guest denied, any client
 ## Assumptions (say if any is wrong)
 
 - A1 Name min 2 characters («الاسم قصير جدا» on 1 char in the design)
-- A2 Strength meter: < 8 = weak (1 red segment); ≥ 8 = strong (3 segments); the design shows only these two
+- A2 (replaced 2026-12-05 by 03 decision 2: 3 levels — < 8 weak · ≥ 8 no digit medium · ≥ 8 + digit strong)
 - A3 (dropped: no own lock counter after decision 1)
 - A4 Login error copy is the same for unknown email and wrong password (`M2-03-Login-Wrong`)
 - A5 Session lost = `AuthSignedIn` → no user while the app did not call sign-out; the sheet shows once
@@ -113,7 +113,8 @@ Rules tests: own doc readable, other user's doc denied, guest denied, any client
 - App Check on callables (blocks scripted brute force on `signIn` / `createAccount`) — now or E11?
   Review of 02 (2026-12-05): firm E11 item — `createAccount` also answers «phone exists» with no sign-in
   and lets anyone claim a phone (no OTP). E10 admin needs a way to free a claimed phone
-- Terms + privacy links: real URLs, or a placeholder page until the content exists?
+- ✓ Terms + privacy links (answered 2026-12-05, 03 decision 3): nullable `termsUrl` / `privacyUrl` in
+  `config/app`; no URL → plain text
 - Reset page domain: default `hika-xxx.web.app` now, custom domain later?
 
 ## Review

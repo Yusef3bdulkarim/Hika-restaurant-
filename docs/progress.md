@@ -1,12 +1,12 @@
 # Progress
 
-_Last updated: 2026-12-05 (auth 06 done, prod deployed)_
+_Last updated: 2026-12-05 (auth 03 plan approved)_
 
 ## Now
-- **Epic:** E3 — `auth` · sub-feature 02 `auth_backend` (plan approved) · task 02-05b done (review PASS, uncommitted) · 01 `auth_session` done, PR #19 open
+- **Epic:** E3 — `auth` · sub-feature 03 `register` (plan approved, 11 tasks) · 01 + 02 merged (PR #19, #20)
 - E0 done (PR #1-#6) · E1 done (PR #7-#14, all merged)
 - E2 done 2026-12-03 (PR #15, #17, #18 merged) → **M1 Skeleton reached**
-- **Branch:** `feat/auth-backend`
+- **Branch:** `feat/auth-register` (from `develop` at `de0a12c`)
 - E2 04-splash_welcome_gates: 7 tasks + fix round 04-09 … 04-28 ✓ · re-review PASS WITH NITS (N1 N3 fixed) · merged in PR #18
 
 ## Next
@@ -123,7 +123,9 @@ _Last updated: 2026-12-05 (auth 06 done, prod deployed)_
 - ✓ 02-06 prod deploy: build, lint, `test:unit` 57 pass · prod Firestore `(default)` `europe-west1` exists · `firebase deploy --only firestore:rules,functions -P prod` → rules released, `createAccount` + `completeProfile` created (v2 callable, `europe-west1`, nodejs24, 256 MB; first deploy enabled `run`, `eventarc`, `firebaseextensions` APIs) · same cleanup-policy error as dev → `functions:artifacts:setpolicy -P prod --location europe-west1 --force` (1 day) · `functions:list -P prod` ✓ · `maxScale 10` on both (gcloud) · no prod smoke (no test data in prod) · **06 done → sub-feature 02 all tasks done**
 - **Next:** commit docs → PR `feat/auth-backend` → `develop` (manual flow = dev smoke, no signup UI until 03) → auth 03
 - ✓ 2026-12-05 PR #20 `feat/auth-backend` → `develop` open (mergeable, branch pushed). Stacked on PR #19 → merge #19 first, then #20
-- **Next:** user merges #19 → #20 → `git pull` `develop` → branch `feat/auth-register` → plan `docs/plan/auth/03-register.md` (Opus, Plan Mode, new chat)
+- ✓ 2026-12-05 PR #19 + #20 merged · `develop` pulled · `feat/auth-register` fast-forwarded to `de0a12c`
+- ✓ 2026-12-05 plan `docs/plan/auth/03-register.md` approved (11 tasks). User decisions (all = recommended): created but sign-in failed → retry signs in only (`CreateAccount` + `SignInWithEmail`, `accountCreated` in `SignupBloc`) · strength meter 3 levels (replaces A2) · terms / privacy URLs = nullable `config/app` fields. Breakdown row 03 updated
+- **Next:** 03-01 Signup rules (domain, Sonnet, new chat)
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
