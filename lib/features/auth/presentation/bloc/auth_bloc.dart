@@ -1,0 +1,36 @@
+import 'package:bloc_concurrency/bloc_concurrency.dart';
+import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../domain/entities/app_user.dart';
+import '../../domain/usecases/watch_session.dart';
+
+part 'auth_event.dart';
+part 'auth_state.dart';
+
+/// App-wide session state. Registered as a lazy singleton and started once
+/// from `App`.
+class AuthBloc extends Bloc<AuthEvent, AuthState> {
+  AuthBloc(this._watchSession) : super(const AuthUnknown()) {
+    on<AuthStarted>(_onStarted, transformer: restartable());
+  }
+
+  final WatchSession _watchSession;
+
+  Future<void> _onStarted(AuthStarted event, Emitter<AuthState> emit) async {
+    await emit.forEach<AppUser?>(
+      _watchSession(),
+      onData: (user) => switch (user) {
+        final AppUser user => AuthSignedIn(user),
+        null => const AuthGuest(),
+      },
+      // Firebase keeps the user on disk, so the next start restores it.
+      // Guest browsing is the safe fallback and never blocks the splash.
+      // The error is still reported so it is not lost.
+      onError: (error, stackTrace) {
+        addError(error, stackTrace);
+        return const AuthGuest();
+      },
+    );
+  }
+}

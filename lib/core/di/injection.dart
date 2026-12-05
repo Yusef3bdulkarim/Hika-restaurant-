@@ -16,11 +16,17 @@ import '../../features/app_config/domain/usecases/mark_first_launch_done.dart';
 import '../../features/app_config/presentation/bloc/app_config_bloc.dart';
 import '../../features/app_config/presentation/bloc/splash_bloc.dart';
 import '../../features/app_config/presentation/bloc/welcome_bloc.dart';
+import '../../features/auth/data/data_sources/auth_remote_data_source.dart';
+import '../../features/auth/data/repositories/auth_repository_impl.dart';
+import '../../features/auth/domain/repositories/auth_repository.dart';
+import '../../features/auth/domain/usecases/watch_session.dart';
+import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../features/connectivity/data/data_sources/connectivity_data_source.dart';
 import '../../features/connectivity/data/repositories/connectivity_repository_impl.dart';
 import '../../features/connectivity/domain/repositories/connectivity_repository.dart';
 import '../../features/connectivity/domain/usecases/observe_connectivity.dart';
 import '../../features/connectivity/presentation/bloc/connectivity_bloc.dart';
+import '../firebase/firebase_auth_provider.dart';
 import '../firebase/firestore_provider.dart';
 import '../launcher/url_launcher_service.dart';
 import '../storage/local_storage.dart';
@@ -31,6 +37,7 @@ void configureDependencies() {
   sl
     ..registerSingletonAsync<PackageInfo>(() => PackageInfo.fromPlatform())
     ..registerLazySingleton<FirestoreProvider>(FirestoreProvider.new)
+    ..registerLazySingleton<FirebaseAuthProvider>(FirebaseAuthProvider.new)
     ..registerLazySingleton<UrlLauncherService>(
       () => UrlLauncherService(platform: defaultTargetPlatform),
     )
@@ -66,8 +73,19 @@ void configureDependencies() {
     ..registerLazySingleton<ConnectivityBloc>(
       () => ConnectivityBloc(sl()),
     )
+    ..registerLazySingleton<AuthRemoteDataSource>(
+      () => AuthRemoteDataSource(sl()),
+    )
+    ..registerLazySingleton<AuthRepository>(() => AuthRepositoryImpl(sl()))
+    ..registerLazySingleton<WatchSession>(() => WatchSession(sl()))
+    ..registerLazySingleton<AuthBloc>(() => AuthBloc(sl()))
     ..registerFactory<SplashBloc>(
-      () => SplashBloc(sl<AppConfigBloc>(), sl<CheckFirstLaunch>(), sl()),
+      () => SplashBloc(
+        sl<AppConfigBloc>(),
+        sl<AuthBloc>(),
+        sl<CheckFirstLaunch>(),
+        sl(),
+      ),
     )
     ..registerFactory<WelcomeBloc>(
       () => WelcomeBloc(sl<MarkFirstLaunchDone>()),

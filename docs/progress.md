@@ -1,13 +1,13 @@
 # Progress
 
-_Last updated: 2026-12-03 (E2 04-28 done, waiting for commit)_
+_Last updated: 2026-12-05 (auth 01-07 review fix round done)_
 
 ## Now
-- **Epic:** E2 — `app_shell`
+- **Epic:** E3 — `auth` · sub-feature 01 `auth_session` (plan approved) · task 01-07 ✓ (waiting for commit) — all 7 tasks done
 - E0 done (PR #1-#6) · E1 done (PR #7-#14, all merged)
-- E2: 01-app_config ✓ (PR #15) · 02-connectivity ✓ · 03-shell_tabs ✓ → both in PR #17 (merged)
-- **Branch:** `feat/shell-splash-welcome` (from develop)
-- E2 04-splash_welcome_gates: all 7 tasks ✓ · review fixes ✓ (`e5dce57`) · manual test done → 9 findings (F1-F9 below) → fix tasks before the PR
+- E2 done 2026-12-03 (PR #15, #17, #18 merged) → **M1 Skeleton reached**
+- **Branch:** `feat/auth-session`
+- E2 04-splash_welcome_gates: 7 tasks + fix round 04-09 … 04-28 ✓ · re-review PASS WITH NITS (N1 N3 fixed) · merged in PR #18
 
 ## Next
 - ✓ 2026-12-03 M2-00/01/02 + M8 design pages (21 files) pulled into `docs/brief/design/project/` (uncommitted)
@@ -53,7 +53,27 @@ _Last updated: 2026-12-03 (E2 04-28 done, waiting for commit)_
 - ✓ 04-27 committed (`3035700`, `c8bce2b`)
 - ✓ 2026-12-03 re-review (`@code-reviewer` sonnet, `db89510..HEAD`): **PASS WITH NITS** · R1 R2 R4 R5 closed · 679 tests pass. Nits: N1 version regex allows huge digit runs → `int.parse` throws in `compareVersions` (splash stuck; admin-only input) · N2 non-blank phone with tab / nbsp fails dial · N3 welcome failure test has no `verify(markFirstLaunchDone)` · (N4 format nit was wrong: that file is formatted)
 - ✓ 04-28: N1 version part ≤ 9 digits (`\d{1,9}`) + N3 `verify` in welcome failure test · N2 skipped (user) · analyze clean · 681 tests pass · mutation checked · review PASS · Handoff `docs/learning/app_shell-04-28-re-review-nits.md` · waiting for user commit
-- **Next task:** manual test (plan «After all tasks») → PR to `develop`. Optional: `style` commit for 16 files `dart format` would change (older code). Open: `ForceUpdatePage` button 48 vs design 52
+- ✓ 04-28 committed (`50a6d26`, `909cff9`) · PR #18 to `develop` opened (2026-12-03)
+- ✓ PR #18 merged 2026-12-03 (`2d67b16`) after the last manual check
+- ✓ 2026-12-03 E3 design pages pulled (28 files: `M2-03` … `M2-06W`, `M2-C-GuestSheet`, `M2-C-HomeBg`) into `docs/brief/design/project/` (uncommitted)
+- ✓ 2026-12-03 E3 decisions approved (user picked all recommended): callable `signIn` with lock · Firebase reset email + `M2-06W` on Hosting · callable `createAccount` (phone unique) · complete-profile page for Google / Apple
+- E3 breakdown **draft** → `docs/plan/auth/00-breakdown.md` (7 sub-features, ~33 tasks, 7 assumptions, 3 open questions) — waiting for user approval
+- ✓ 2026-12-03 E3 breakdown **approved** after a review round (user picked all recommended): decision 1 → Firebase built-in throttling (`signInWithEmailAndPassword`, `too-many-requests` → locked; own lock was bypassable via the public Auth REST endpoint) · no custom tokens, no `login_attempts`, no `signIn` callable · `cloud_functions` + `FunctionsProvider` moved 01 → 03 (first use) · **iOS in scope**: set up everything that needs no Apple Developer account now (01 gets an iOS setup task); Apple sign-in stays in 07, account-bound parts wait · ~34 tasks
+- ✓ 2026-12-05 plan `docs/plan/auth/01-auth_session.md` drafted (6 tasks). User decisions: iOS = Firebase only (schemes wait for a Mac) · `AuthFailure` → 04, `signOut` → 06 (first use) · splash waits for `AuthBloc` (user's pick = recommendation). Breakdown rows 01 / 04 / 06 updated
+- ✓ 2026-12-05 auth 01-01 iOS Firebase options
+- 01-02 code (uncommitted): `firebase_auth ^7.1.0` added · `lib/core/firebase/firebase_auth_provider.dart` (`USE_EMULATOR` → `useAuthEmulator('localhost', 9099)`) · `registerLazySingleton<FirebaseAuthProvider>` in `injection.dart` · `test/core/firebase/firebase_auth_provider_test.dart` (1 test) · analyze clean · 684 tests pass · pub add also changed generated plugin registrants (macos, windows) — keep them, they belong to the package add. Note: `dart format` on `injection.dart` reflows an unrelated `ConnectivityBloc` line — do not format that file whole
+- ✓ 01-02 device run on the phone (dev flavor) — app opens (first Gradle build after `firebase_auth` was slow, ~minutes)
+- ✓ 01-02 review PASS (analyze clean, 684 tests) · Handoff `docs/learning/auth-01-02-firebase-auth-provider.md` · waiting for commit
+- ✓ 01-03 review PASS (analyze clean, 685 tests) · Handoff `docs/learning/auth-01-03-app-user-watch-session.md` · waiting for commit
+- ✓ 01-04 code: `AuthRemoteDataSource` (forwards `authStateChanges()`) · `AuthRepositoryImpl` (`User?` → `AppUser?`, errors pass through to 05) · DI lazy singletons (data source, `AuthRepository`, `WatchSession`) · 4 tests · analyze clean, 689 tests pass · review PASS (mutation: hardcoded uid → fails) · Handoff `docs/learning/auth-01-04-auth-data-repository-di.md` · waiting for commit
+- 01-05 code (uncommitted): `auth_bloc.dart` + `auth_event.dart` / `auth_state.dart` parts (`AuthUnknown` / `AuthGuest` / `AuthSignedIn(AppUser)`, `restartable()` + `emit.forEach`, `onError` → `AuthGuest` S4) · `registerLazySingleton<AuthBloc>` · `App`: `BlocProvider<AuthBloc>.value` + `AuthStarted` in `initState` · 5 bloc tests + 2 app tests · analyze clean, 696 tests pass. Note: `dart format` on `lib/app.dart` / `test/app_test.dart` reflows unrelated lines — do not format them whole
+- ✓ 01-05 review PASS (analyze clean, 696 tests; mutation: onError → Unknown, null → SignedIn, no `AuthStarted` → each fails a test) · Handoff `docs/learning/auth-01-05-auth-bloc.md` · waiting for commit
+- ✓ 01-06 code: `SplashBloc` takes `AuthBloc` · `_entryRoute()` (signed in → home, guest → first-launch check) used by config route, config-error branch (only guest + first launch → problem) and `DismissOptionalUpdate` · `_knownSession()` waits past `AuthUnknown` (state first, then stream) · DI passes `sl<AuthBloc>()` · 6 tests (`session` group) · analyze clean, 702 tests pass · mutations: signed-in → first-launch check (4 fail), no wait (1), config error ignores session (1) — the dismiss test first passed for the wrong reason (config state `AppConfigInitial`), fixed · review PASS · Handoff `docs/learning/auth-01-06-splash-routes-by-session.md` · waiting for commit
+- ✓ 2026-12-05 manual check on the phone: guest flows unchanged (first launch → welcome → home, relaunch → home, hot restart → home)
+- ✓ 2026-12-05 `@code-reviewer` (opus) on `origin/develop...HEAD` (local `develop` is stale — `git pull` it): **PASS WITH NITS** · 702 tests. Fixed in 01-07: F1 `AuthBloc` `onError` → `addError` + guest · F2 restart + after-error tests · F3 splash wait tests (guest, dismiss, never known) · F4 auth emulator only `!kReleaseMode` + `unawaited` · F8 `firebase_auth` next to `firebase_core`. F5 / F6 / F7 → Known issues
+- ✓ 01-07 review fix round: analyze clean, 708 tests pass · mutations (sequential, no addError, null → home, no wait) each fail a test · review PASS · Handoff `docs/learning/auth-01-07-review-fix-round.md` · waiting for commit
+- **Next:** PR `feat/auth-session` → `develop` (01-07 committed + pushed, manual check done). Then `02-auth_backend`
+- (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
   - R2 Major: `WelcomeBloc` ignores the `MarkFirstLaunchDone` result + no `welcome_bloc_test.dart`. Decide the failure behavior + add bloc tests
@@ -102,7 +122,7 @@ _Last updated: 2026-12-03 (E2 04-28 done, waiting for commit)_
 - No text scale clamp: `HikaBottomNav` overflows at ≥ 150 % font — decide a clamp in E2 (review 07)
 - `go_router` pages opened with `context.go` have no route below → `HikaAppBar` shows no back; use `push` or a shell-aware back in E2 (review 07)
 - `ApiSuccess` / `ApiFailure` have no value equality — add `Equatable` when the first repository test needs `expect(result, ApiSuccess(x))` (review 02)
-- iOS: Firebase options not generated — `firebaseOptionsFor` throws `UnsupportedError` on iOS; run `flutterfire configure --platforms=ios` per flavor before any iOS build
+- iOS schemes / flavors need a Mac — `pbxproj` has `com.hika.app` for all build configs; the dev scheme (`com.hika.app.dev`, matches the dev Firebase iOS app) waits for Xcode. No `GoogleService-Info.plist` (options come from Dart)
 - Emulators need Java 21+ — JDK 25 (Temurin) installed, first on PATH; Flutter still uses Android Studio JBR 21
 - Lower-case drive path (`f:\`, how VS Code opens the folder) breaks tools: Vitest (fixed by `functions/scripts/vitest.mjs`) and `flutter pub get` sometimes deletes `lib/core/l10n/generated/*` → run `flutter gen-l10n`. Better: open the folder as `F:\work\hika\hika_app`
 - `functions/package.json` `overrides` pins `@grpc/grpc-js ^1.14.7` under `@firebase/firestore` — remove when `firebase` ships a fixed version
@@ -110,6 +130,10 @@ _Last updated: 2026-12-03 (E2 04-28 done, waiting for commit)_
 - Plain `flutter run` fails (no `lib/main.dart`) — always `--flavor dev -t lib/main_dev.dart`
 - `NotFoundPage` has no way back home — add a "go home" action in E2 (splash/shell) or E11 (deep links)
 - `showHikaBottomSheet` ignores keyboard insets — add `viewInsets` padding when the first sheet with a text field comes (06-07). Its 90 % cap is also read once at open (stale on rotation) — fix both together (review 06)
+- Auth stream errors reach `AuthBloc` as raw `FirebaseAuthException` — map to `AuthFailure` in the repository in auth 04 (review F5)
+- Splash waits for the session with no timeout — if `AuthBloc` stays `AuthUnknown`, the splash shows the slow hint forever (S1, low risk). Revisit if it shows up (review F6)
+- iOS dev build runs as `com.hika.app` while the dev Firebase iOS app is `com.hika.app.dev` → Firebase warnings, auth rejected if the key is bundle-restricted. Needs the Mac scheme; also restrict both iOS API keys to their bundle IDs in GCP (review F7)
+- `FirestoreProvider` turns on the emulator from `USE_EMULATOR` alone — add `!kReleaseMode` + `unawaited` like `FirebaseAuthProvider` (review F4 follow-up)
 - `docs/brief/*.md.crdownload` — files have the Chrome partial-download extension
 
 ## Learning stages
@@ -241,6 +265,13 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-03 · app_shell 04-16 Config fields (F7) — `AppConfig` + nullable `androidStoreUrl` / `iosStoreUrl` / `restaurantPhone` (`as String?`, wrong type throws), in `props`; seed writes `null`; seed path is `functions/seed/` (plan said `scripts/`) (631 total)
 - 2026-12-03 · app_shell 04-17 URL launcher service (F7) — `url_launcher ^6.3.3`, `core/launcher/UrlLauncherService` (`openStore` https-only by injected `TargetPlatform`, `dial` digits / leading `+`, spaces removed), new `LaunchFailure`, injected `launch` fn (no platform-interface mock), `externalApplication`, Android `<queries>` + iOS schemes; extra file `failure.dart` (642 total)
 - 2026-12-03 · app_shell 04-18 Force update page (F3, F7, F8) — `M8-33-General` force variant: content centered + scrolls, full-width «تحديث التطبيق» pinned at the bottom → `openStore` with config links (null when config not loaded → failure → snackbar `storeOpenFailed`), `launcher` constructor param (router passes it, 1 line outside plan), copy with hamza (646 total)
+- 2026-12-05 · auth 01-01 iOS Firebase options — flutterfire `android,ios` per flavor (user), iOS apps `com.hika.app.dev` / `com.hika.app`, `pbxproj` bundle IDs, 2 iOS tests with `debugDefaultTargetPlatformOverride`; EOL-only `google-services.json` reverted, `firebase.json` re-indented, no plist (683 total)
+- 2026-12-05 · auth 01-02 `firebase_auth` + `FirebaseAuthProvider` — `firebase_auth ^7.1.0`, provider mirrors `FirestoreProvider` (emulator `localhost:9099` via `USE_EMULATOR`), lazy singleton in DI, generated registrants (macos, windows) kept, device run ✓ (684 total)
+- 2026-12-05 · auth 01-03 `AppUser` + `AuthRepository` + `WatchSession` — domain contract `Stream<AppUser?> watchSession()`, `AppUser(uid)` Equatable, thin use case like `ObserveConnectivity`, 1 stream test (685 total)
+- 2026-12-05 · auth 01-04 auth data source + repository + DI — `AuthRemoteDataSource`, `AuthRepositoryImpl` maps `User?` → `AppUser?`, 3 lazy singletons, 4 tests (689 total)
+- 2026-12-05 · auth 01-05 `AuthBloc` — `AuthUnknown` / `AuthGuest` / `AuthSignedIn`, `restartable()` + `emit.forEach`, error → guest (S4), lazy singleton + `BlocProvider.value` + `AuthStarted` in `App.initState`, 5 bloc + 2 app tests (696 total)
+- 2026-12-05 · auth 01-06 Splash routes by session — `SplashBloc` takes `AuthBloc`, `_entryRoute()` (signed in → home before the first-launch check) in all 3 paths, waits past `AuthUnknown`, 6 tests (702 total)
+- 2026-12-05 · auth 01-07 Review fix round — `@code-reviewer` opus PASS WITH NITS; `AuthBloc` reports stream errors (`addError`), auth emulator gated by `!kReleaseMode`, `firebase_auth` moved in pubspec, 3 auth bloc + 3 splash tests (708 total); F5-F7 → known issues
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — branch `feat/shell-splash-welcome`، التاسك الجاية: 04-19 Optional update as bottom sheet (F3, F7, F8).
+> كمّل من docs/progress.md — الخطوة الجاية: `@code-reviewer` opus على `git diff develop...HEAD` لـ `auth_session` ثم PR لـ `develop`

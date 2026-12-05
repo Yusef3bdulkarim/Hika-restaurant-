@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>3 · تسجيل الدخول</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700&amp;family=Readex+Pro:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 375px; height: 812px; position: relative; overflow: hidden; background: #FAF6F0; font-family: 'Readex Pro', system-ui, sans-serif; color: #2B2523; direction: rtl">
+
+<div style="position: absolute; top: 47px; left: 0; right: 0; height: 56px; display: flex; align-items: center; padding: 0 4px">
+<button aria-label="رجوع" style="width: 48px; height: 48px; padding: 0; border: 0; background: none; color: #2B2523; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"></path></svg></button>
+</div>
+
+<div style="position: absolute; top: 111px; left: 16px; right: 16px; display: flex; flex-direction: column; gap: 20px">
+<h1 style="margin: 0; font-family: 'Baloo Bhaijaan 2', system-ui, sans-serif; font-size: 24px; font-weight: 700; line-height: 32px">تسجيل الدخول</h1>
+
+<label style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 14px; font-weight: 500; line-height: 20px">البريد الإلكتروني</span>
+<span style="height: 52px; box-sizing: border-box; display: flex; align-items: center; padding: 0 16px; background: #FFFFFF; border: 1px solid #8F8378; border-radius: 12px">
+<sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ true }}"><span dir="ltr" style="flex: 1; font-size: 15px; line-height: 24px; color: #6B5F58">ahmed@gmail.com</span></sc-if>
+<sc-if value="{{ hasValues }}" hint-placeholder-val="{{ false }}"><span dir="ltr" style="flex: 1; font-size: 15px; line-height: 24px">ahmed@gmail.com</span></sc-if>
+</span>
+</label>
+
+<div style="display: flex; flex-direction: column; gap: 4px">
+<label style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 14px; font-weight: 500; line-height: 20px">كلمة المرور</span>
+<span style="height: 52px; box-sizing: border-box; display: flex; align-items: center; padding: 0 16px 0 2px; background: #FFFFFF; border: 1px solid #8F8378; border-radius: 12px">
+<sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ true }}"><span style="flex: 1"></span></sc-if>
+<sc-if value="{{ hasValues }}" hint-placeholder-val="{{ false }}"><span dir="ltr" style="flex: 1; font-size: 18px; letter-spacing: 2px; line-height: 24px">••••••••••</span></sc-if>
+<button aria-label="إظهار كلمة المرور" style="flex: none; width: 48px; height: 48px; padding: 0; border: 0; background: none; color: #6B5F58; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.8 12S6 5.5 12 5.5 21.2 12 21.2 12 18 18.5 12 18.5 2.8 12 2.8 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
+</span>
+</label>
+<sc-if value="{{ notLocked }}" hint-placeholder-val="{{ true }}"><button style="align-self: flex-end; height: 48px; padding: 0 4px; border: 0; background: none; color: #5C1118; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer">نسيت كلمة المرور؟</button></sc-if>
+</div>
+
+<sc-if value="{{ isWrong }}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="display: flex; gap: 10px; padding: 14px 16px; border-radius: 12px; background: #FDECEC; color: #C4161C; font-size: 14px; font-weight: 500; line-height: 22px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5v5.5"></path><circle cx="12" cy="16.3" r="0.6" fill="currentColor"></circle></svg>البريد الإلكتروني أو كلمة المرور غير صحيحة</div>
+</sc-if>
+<sc-if value="{{ isLocked }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div role="alert" style="display: flex; gap: 10px; padding: 14px 16px; border-radius: 12px; background: #FDECEC; color: #C4161C; font-size: 14px; font-weight: 500; line-height: 22px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><rect x="5" y="10.5" width="14" height="10" rx="2"></rect><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"></path></svg>محاولات كثيرة. يمكن تسجيل الدخول مرة أخرى بعد 5 دقائق</div>
+<button style="height: 48px; border: 1px solid #CFC4B8; border-radius: 999px; background: #FFFFFF; color: #2B2523; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">نسيت كلمة المرور؟</button>
+</div>
+</sc-if>
+<sc-if value="{{ isOffline }}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="display: flex; gap: 10px; padding: 14px 16px; border-radius: 12px; background: #F3EDE5; color: #2B2523; font-size: 14px; font-weight: 500; line-height: 22px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><path d="M5 12.5a10 10 0 0 1 4-2.3M14.5 10.1A10 10 0 0 1 19 12.5M2.5 9a15 15 0 0 1 4.5-2.8M11 5.5A15 15 0 0 1 21.5 9M8.5 16a5 5 0 0 1 7 0M3.5 3.5l17 17"></path><circle cx="12" cy="19.5" r="0.9" fill="currentColor" stroke="none"></circle></svg>لا يوجد اتصال بالإنترنت. تسجيل الدخول يحتاج إلى اتصال</div>
+</sc-if>
+<sc-if value="{{ isError }}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="display: flex; gap: 10px; padding: 14px 16px; border-radius: 12px; background: #FDECEC; color: #C4161C; font-size: 14px; font-weight: 500; line-height: 22px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5v5.5"></path><circle cx="12" cy="16.3" r="0.6" fill="currentColor"></circle></svg>تعذّر تسجيل الدخول بسبب مشكلة من جهتنا. غالباً تُحل بإعادة المحاولة بعد دقيقة</div>
+</sc-if>
+
+<div style="display: flex; flex-direction: column; gap: 6px">
+<sc-if value="{{ btnOn }}" hint-placeholder-val="{{ false }}"><button style="width: 100%; height: 52px; border: 0; border-radius: 999px; background: #8E1B25; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">تسجيل الدخول</button></sc-if>
+<sc-if value="{{ isLoading }}" hint-placeholder-val="{{ false }}"><button aria-busy="true" aria-label="تسجيل الدخول، جارٍ التحميل" style="width: 100%; height: 52px; border: 0; border-radius: 999px; background: #8E1B25; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="2.5"></circle><path d="M21 12a9 9 0 0 0-9-9" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path></svg></button></sc-if>
+<sc-if value="{{ btnOff }}" hint-placeholder-val="{{ true }}"><button disabled="" style="width: 100%; height: 52px; border: 0; border-radius: 999px; background: #F3EDE5; color: #A69B92; font-family: inherit; font-size: 15px; font-weight: 600">تسجيل الدخول</button></sc-if>
+<sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ true }}"></sc-if>
+</div>
+
+<div style="display: flex; align-items: center; justify-content: center; gap: 2px; font-size: 14px; color: #6B5F58"><button style="height: 48px; padding: 0 6px; border: 0; background: none; color: #5C1118; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer">إنشاء حساب</button></div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["empty","filled","loading","wrong","locked","offline","error"],"default":"empty"},"$preview":{"width":375,"height":812}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const v = this.props.variant ?? 'empty';
+    return {
+      isEmpty: v === 'empty',
+      hasValues: v !== 'empty',
+      isWrong: v === 'wrong',
+      isLocked: v === 'locked',
+      notLocked: v !== 'locked',
+      isOffline: v === 'offline',
+      isError: v === 'error',
+      isLoading: v === 'loading',
+      btnOn: v === 'filled' || v === 'wrong' || v === 'error',
+      btnOff: v === 'empty' || v === 'locked' || v === 'offline'
+    };
+  }
+}
+</script>
+</body>
+</html>

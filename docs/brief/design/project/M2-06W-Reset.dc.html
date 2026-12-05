@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>6W · صفحة تغيير الباسورد (ويب)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700&amp;family=Readex+Pro:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 375px; height: 812px; position: relative; overflow: hidden; background: #FAF6F0; font-family: 'Readex Pro', system-ui, sans-serif; color: #2B2523; direction: rtl">
+
+<div aria-hidden="true" style="position: absolute; top: 0; left: 0; right: 0; height: 96px; box-sizing: border-box; padding: 50px 12px 8px; background: #F3EDE5; border-bottom: 1px solid #E8E0D6">
+<div style="height: 38px; border-radius: 999px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; color: #6B5F58"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"></rect><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"></path></svg>رابط موقع هيكا · مكان مؤقت</div>
+</div>
+
+<div style="position: absolute; top: 128px; left: 24px; right: 24px; display: flex; flex-direction: column; gap: 24px">
+<img src="/_blob/95823b2d7a7272f621b39fd4579efd05" alt="هيكا" style="width: 72px; height: 72px; border-radius: 999px; align-self: center">
+
+<sc-if value="{{ isForm }}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 8px; text-align: center">
+<h1 style="margin: 0; font-family: 'Baloo Bhaijaan 2', system-ui, sans-serif; font-size: 24px; font-weight: 700; line-height: 32px">كلمة مرور جديدة</h1>
+<p style="margin: 0; font-size: 15px; line-height: 24px; color: #6B5F58">للحساب <span dir="ltr" style="color: #2B2523; font-weight: 500">ahmed@gmail.com</span></p>
+</div>
+<label style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 14px; font-weight: 500; line-height: 20px">كلمة المرور الجديدة</span>
+<span style="height: 52px; box-sizing: border-box; display: flex; align-items: center; padding: 0 16px 0 2px; background: #FFFFFF; border: {{ passBorder }}; border-radius: 12px"><span dir="ltr" style="flex: 1; font-size: 18px; letter-spacing: 2px; line-height: 24px">{{ passVal }}</span><button aria-label="إظهار كلمة المرور" style="flex: none; width: 48px; height: 48px; padding: 0; border: 0; background: none; color: #6B5F58; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.8 12S6 5.5 12 5.5 21.2 12 21.2 12 18 18.5 12 18.5 2.8 12 2.8 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg></button></span>
+<span style="display: flex; gap: 6px; font-size: 13px; line-height: 20px; color: {{ hintColor }}"><sc-if value="{{ isShort }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex: none; margin-top: 2px"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5v5.5"></path><circle cx="12" cy="16.3" r="0.6" fill="currentColor"></circle></svg></sc-if>يجب ألا تقل كلمة المرور عن 8 أحرف</span>
+</label>
+<button style="width: 100%; height: 52px; border: 0; border-radius: 999px; background: #8E1B25; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">حفظ كلمة المرور</button>
+</div></sc-if>
+
+<sc-if value="{{ isSuccess }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center">
+<svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="44" fill="#F7E9EA"></circle><rect x="30" y="44" width="36" height="26" rx="6" fill="#FFFFFF" stroke="#8E1B25" stroke-width="3"></rect><path d="M37 44v-6a11 11 0 0 1 22 0v6" fill="none" stroke="#8E1B25" stroke-width="3" stroke-linecap="round"></path><path d="m41 57 5 5 9-9" fill="none" stroke="#5C1118" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h1 style="margin: 0; font-family: 'Baloo Bhaijaan 2', system-ui, sans-serif; font-size: 24px; font-weight: 700; line-height: 32px">تم تغيير كلمة المرور</h1>
+<p style="margin: 0; font-size: 15px; line-height: 24px; color: #6B5F58">يمكن تسجيل الدخول الآن بكلمة المرور الجديدة</p>
+</div>
+<button style="width: 100%; height: 52px; border: 0; border-radius: 999px; background: #8E1B25; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">فتح التطبيق</button>
+</div></sc-if>
+
+<sc-if value="{{ isExpired }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center">
+<svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="44" fill="#F3EDE5"></circle><circle cx="48" cy="50" r="22" fill="#FFFFFF" stroke="#6B5F58" stroke-width="3"></circle><path d="M48 38v12l8 5" fill="none" stroke="#6B5F58" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path><path d="M44 24h8" stroke="#6B5F58" stroke-width="3" stroke-linecap="round"></path></svg>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h1 style="margin: 0; font-family: 'Baloo Bhaijaan 2', system-ui, sans-serif; font-size: 24px; font-weight: 700; line-height: 32px">انتهت صلاحية هذا الرابط</h1>
+<p style="margin: 0; font-size: 15px; line-height: 24px; color: #6B5F58">رابط تغيير كلمة المرور يعمل مرة واحدة ولمدة محدودة. يمكن طلب رابط جديد من التطبيق</p>
+</div>
+<button style="width: 100%; height: 52px; border: 1px solid #CFC4B8; border-radius: 999px; background: #FFFFFF; color: #2B2523; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">فتح التطبيق</button>
+</div></sc-if>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["base","short","success","expired"],"default":"base"},"$preview":{"width":375,"height":812}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const v = this.props.variant ?? 'base';
+    const short = v === 'short';
+    return {
+      isForm: v === 'base' || short,
+      isShort: short,
+      passVal: short ? '•••••' : '••••••••••',
+      passBorder: short ? '1.5px solid #C4161C' : '1px solid #8F8378',
+      hintColor: short ? '#C4161C' : '#6B5F58',
+      isSuccess: v === 'success',
+      isExpired: v === 'expired'
+    };
+  }
+}
+</script>
+</body>
+</html>

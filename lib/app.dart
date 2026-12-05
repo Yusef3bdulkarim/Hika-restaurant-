@@ -8,6 +8,7 @@ import 'core/l10n/generated/app_localizations.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/hika_theme.dart';
 import 'features/app_config/presentation/bloc/app_config_bloc.dart';
+import 'features/auth/presentation/bloc/auth_bloc.dart';
 import 'features/connectivity/presentation/bloc/connectivity_bloc.dart';
 
 class App extends StatefulWidget {
@@ -27,6 +28,7 @@ class _AppState extends State<App> {
   void initState() {
     super.initState();
     sl<ConnectivityBloc>().add(const StartListening());
+    sl<AuthBloc>().add(const AuthStarted());
   }
 
   @override
@@ -43,6 +45,7 @@ class _AppState extends State<App> {
         BlocProvider<ConnectivityBloc>.value(
           value: sl<ConnectivityBloc>(),
         ),
+        BlocProvider<AuthBloc>.value(value: sl<AuthBloc>()),
       ],
       child: MaterialApp.router(
         locale: const Locale('ar'),

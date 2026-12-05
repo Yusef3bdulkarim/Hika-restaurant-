@@ -19,13 +19,15 @@
         "lib/core/firebase/firebase_options_dev.dart": {
           "projectId": "hika-dev-3fb2e",
           "configurations": {
-            "android": "1:168960226009:android:0df62f0054a1ce230704c8"
+            "android": "1:168960226009:android:0df62f0054a1ce230704c8",
+            "ios": "1:168960226009:ios:7cdbba74295913000704c8"
           }
         },
         "lib/core/firebase/firebase_options_prod.dart": {
           "projectId": "hika-279b8",
           "configurations": {
-            "android": "1:425827701928:android:dab5d1eea1292d06d41e9d"
+            "android": "1:425827701928:android:dab5d1eea1292d06d41e9d",
+            "ios": "1:425827701928:ios:7a7cdd00abe24d8dd41e9d"
           }
         }
       }
