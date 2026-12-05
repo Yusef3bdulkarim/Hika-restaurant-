@@ -132,7 +132,7 @@ phone_index/{phone} uid
   `firebase emulators:start --only functions` lists `createAccount`
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
 
 ## 05 — `completeProfile` callable
 
