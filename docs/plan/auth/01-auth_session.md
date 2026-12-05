@@ -122,7 +122,7 @@
 - **Done when:** `should start as AuthUnknown` · `should emit AuthSignedIn when the session has a user` ·
   `should emit AuthGuest when the session is null` · `should follow session changes in order` ·
   `should emit AuthGuest when the session stream fails` · app test pass · analyze clean
-- **Model:** Sonnet · **Owner:** Claude (Bloc stage 1) · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude (Bloc stage 1) · **Status:** done
 
 ## 06 — Splash routes by session
 
