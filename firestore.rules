@@ -8,6 +8,14 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Own profile only. Writes go through callables (Admin SDK). get, not read: no list / query.
+    match /users/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow list, write: if false;
+    }
+
+    // phone_index/{phone}: server only, closed by the deny-all below.
+
     match /{document=**} {
       allow read, write: if false;
     }

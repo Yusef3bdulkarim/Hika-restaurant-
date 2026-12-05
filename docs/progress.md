@@ -1,9 +1,9 @@
 # Progress
 
-_Last updated: 2026-12-05 (auth 02-01 validators)_
+_Last updated: 2026-12-05 (auth 02-02 rules users + phone_index)_
 
 ## Now
-- **Epic:** E3 — `auth` · sub-feature 02 `auth_backend` (plan approved) · task 02-01 ✓ (waiting for commit) · 01 `auth_session` done, PR #19 open
+- **Epic:** E3 — `auth` · sub-feature 02 `auth_backend` (plan approved) · task 02-02 ✓ (waiting for commit) · 01 `auth_session` done, PR #19 open
 - E0 done (PR #1-#6) · E1 done (PR #7-#14, all merged)
 - E2 done 2026-12-03 (PR #15, #17, #18 merged) → **M1 Skeleton reached**
 - **Branch:** `feat/auth-backend`
@@ -76,7 +76,8 @@ _Last updated: 2026-12-05 (auth 02-01 validators)_
 - ✓ 2026-12-05 plan `docs/plan/auth/02-auth_backend.md` drafted (6 tasks). User decisions (all = recommended): `createAccount` = Auth first + compensate (orphan Auth user → `completeProfile` accepts `password` too) · dev → Blaze + deploy dev + prod in 06 · hand-written validators · `HttpsError` + `details` (`fields` / `field`). Region `europe-west1` (Firestore location, both projects). Breakdown row 02 → 6 tasks
 - ✓ 2026-12-05 02 plan approved as is (assumptions B1-B9 accepted)
 - ✓ 2026-12-05 02-01 Validators (branch `feat/auth-backend` made from `feat/auth-session`, PR #19 still open — fine once #19 merges)
-- **Next:** commit 02-01 → task 02-02 Rules for `users` + `phone_index` (Opus, security)
+- ✓ 2026-12-05 02-02 Rules: `users/{uid}` = `get` own only (stricter than breakdown `read`: no list / query), writes closed · `phone_index` via deny-all · 14 new rules tests, 28 pass · mutations (get→read, no uid check, client write) each fail a test · Handoff `docs/learning/auth-02-02-rules-users-phone-index.md`
+- **Next:** commit 02-02 → task 02-03 `saveProfile` transaction (Opus)
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
@@ -121,6 +122,7 @@ _Last updated: 2026-12-05 (auth 02-01 validators)_
 - Discovery: Telegram cost decision + iOS-later confirmation still marked pending in `00-discovery-notes.md`
 
 ## Known issues
+- `npm run test:rules` fails with "port 8080 taken" while a dev emulator (`emulators:start`) is running — stop it first (02-02)
 - Commits 04-04 … 04-07 do not compile alone (splash state + welcome files landed in the 04-08 commit) — fine after merge, but `git bisect` skips them
 - Empty photo url (`''`) shows the failed tile with a useless retry — map `''` → `null` in the E3 menu DTO (review 07)
 - No text scale clamp: `HikaBottomNav` overflows at ≥ 150 % font — decide a clamp in E2 (review 07)
@@ -277,6 +279,7 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-05 · auth 01-06 Splash routes by session — `SplashBloc` takes `AuthBloc`, `_entryRoute()` (signed in → home before the first-launch check) in all 3 paths, waits past `AuthUnknown`, 6 tests (702 total)
 - 2026-12-05 · auth 01-07 Review fix round — `@code-reviewer` opus PASS WITH NITS; `AuthBloc` reports stream errors (`addError`), auth emulator gated by `!kReleaseMode`, `firebase_auth` moved in pubspec, 3 auth bloc + 3 splash tests (708 total); F5-F7 → known issues
 - 2026-12-05 · auth 02-01 Validators — `functions/src/auth/validators.ts` (`parseSignup` / `parseProfile` → `{ ok, value } | { ok, fields }`, `FieldKey` type, `String.length` since lint bans string spread), script `test:unit`, 43 unit tests
+- 2026-12-05 · auth 02-02 Rules users + phone_index — `allow get` own profile, list + write closed, `phone_index` deny-all, 14 rules tests (28 total)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: auth 02-02 Rules for `users` + `phone_index`
+> كمّل من docs/progress.md — التاسك الجاية: auth 02-03 `saveProfile` transaction

@@ -90,7 +90,7 @@ phone_index/{phone} uid
   `npm run test:rules` clean
 - **Model:** Opus (security)
 - **Owner:** Claude (stage 1)
-- **Status:** todo
+- **Status:** done
 
 ## 03 — `saveProfile` transaction
 
