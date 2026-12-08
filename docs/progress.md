@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-08 (auth 03-09 done)_
+_Last updated: 2026-12-08 (auth 03-10a done)_
 
 ## Now
 - **Epic:** E3 — `auth` · sub-feature 03 `register` (plan approved, 11 tasks) · 01 + 02 merged (PR #19, #20)
@@ -144,7 +144,8 @@ _Last updated: 2026-12-08 (auth 03-09 done)_
 - 03-09 half 1 ✓ (uncommitted): `signup_page.dart` — `BlocListener` (status → success only) → `showHikaSnackbar(success tone)` + `goNamed(home)` · `_IgnoreWhileLoading` (`IgnorePointer` around the form) + `unfocus()` on submit = fields read-only while loading · button `isLoading` · `BlocSelector<status>` block: offline `InlineAlert` neutral + `HikaIcons.offline`, error `InlineAlert` error, both above the button (design order) · `_EmailSection` replaces the email `_ErrorSelector`: `exists` → `HikaLinkButton(padding 0)` «تسجيل الدخول» under the error → `pushNamed(login)` · 4 ARB keys (`signupEmailExistsLogin`, `signupOffline`, `signupError`, `signupSuccess`) · analyze clean · 23 old page tests + ARB test pass. Diff looks big: wrapping re-indented the tree
   - Assumptions for the Handoff: read-only = `IgnorePointer` + unfocus, not `enabled: false` (design loading keeps fields normal; `HikaPasswordField` has no `enabled`; no core change) · login link is its own row under the error (48 touch target), not inline in the error line like the design (`HikaTextField.errorText` is a String) · error alert has no action: the button is the retry · success snackbar = success tone (design shows an icon) · alerts stay until the next submit (edit does not clear status)
   - ✓ Half 2: `signup_page_test.dart` → `_pump` uses `GoRouter` (stub home / login) + group `SignupPage states` (11 tests: spinner, tap ignored while loading, unfocus on submit, no alert idle, offline, error, retry after offline sends same input, login link exists / hidden on invalid, link → login, success → home + snackbar) · mutations 5/5 killed · analyze clean · 844 pass · review PASS · Handoff `docs/learning/auth-03-09-signup-page-states.md` · waiting for user commit. 03-08 Handoff + `CLAUDE.md` still uncommitted (`docs` commit). Do not commit `linux/` `macos/` `windows/` generated files or `devtools_options.yaml`
-- Next: 03-10 Terms + privacy links (Sonnet, new chat; split 10a / 10b if > ~150 lines)
+- ✓ 03-10a Config links + `openWebPage` (uncommitted): `AppConfig.termsUrl` / `privacyUrl` (blank → null, `_phone` renamed `_nonBlank`) · `UrlLauncherService.openWebPage(String?)` (trim, https + non-empty host, else `LaunchFailure`, `externalApplication`) · emulator seed both `null` · 7 entity + 6 launcher test changes, 4 mutations caught · analyze clean · 851 pass · review PASS · Handoff `docs/learning/auth-03-10a-config-links-open-web-page.md` · waiting for user commit. Ops (user, before 11): add `termsUrl: null`, `privacyUrl: null` to dev + prod `config/app`. Do not commit `linux/` `macos/` `windows/` generated files or `devtools_options.yaml`
+- Next: 03-10b signup page terms line → links only when URL exists (`TapGestureRecognizer` disposed, or `HikaLinkButton`), tap → `openWebPage`, failure → snackbar · page gets config + launcher (decide how: `AppConfigBloc` select vs constructor) · page tests: no link when null, link shown, tap opens, failure snackbar
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
@@ -360,6 +361,8 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-05 · auth 03-06 SignupBloc — create → sign in, retry signs in only, `droppable` submit, field errors / offline / error, strength, 20 tests (805 total)
 - 2026-12-05 · auth 03-07 PasswordStrengthMeter — 3 segments + label from tokens, one semantics label, 6 tests (811 total)
 - 2026-12-08 · auth 03-08 Signup page form — 4 fields, per-field `BlocSelector` errors, button enabled when all filled, meter + hint, 23 tests (833 total)
+- 2026-12-08 · auth 03-09 Signup page states — loading / offline / error / email exists → login / success → home + snackbar, 11 tests (844 total)
+- 2026-12-08 · auth 03-10a Config links + openWebPage — `termsUrl` / `privacyUrl` blank → null, https + host only, 851 total
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: 03-09 half 2 (signup page states tests + review + Handoff)
+> كمّل من docs/progress.md — التاسك الجاية: 03-10b signup page terms + privacy links
