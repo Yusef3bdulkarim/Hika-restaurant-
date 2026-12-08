@@ -22,7 +22,7 @@ const PROVIDERS: Readonly<Partial<Record<string, Provider>>> = {
   'apple.com': 'apple',
 };
 
-// A signed-in user with no profile adds name + phone. Email and provider come
+// A signed-in user with no profile adds first name, last name + phone. Email and provider come
 // from the ID token, never from the payload (B7). Logs hold the uid only (B8).
 export async function handleCompleteProfile(
   data: unknown,
@@ -46,7 +46,8 @@ export async function handleCompleteProfile(
 
   const { uid } = auth;
   try {
-    await saveProfile(uid, { name: parsed.value.name, email, phone: parsed.value.phone, provider });
+    const { firstName, lastName, phone } = parsed.value;
+    await saveProfile(uid, { firstName, lastName, email, phone, provider });
     return { uid };
   } catch (error) {
     throw toHttpsError(error, { fn: 'completeProfile', uid });

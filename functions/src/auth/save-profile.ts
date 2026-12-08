@@ -6,7 +6,8 @@ import { HttpsError } from 'firebase-functions/https';
 export type Provider = 'password' | 'google' | 'apple';
 
 export interface ProfileData {
-  name: string;
+  firstName: string;
+  lastName: string;
   email: string;
   phone: string;
   provider: Provider;

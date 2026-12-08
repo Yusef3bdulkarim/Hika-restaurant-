@@ -11,7 +11,7 @@ vi.mock('../../src/auth/save-profile.js', async (importOriginal) => {
   return { ...actual, saveProfile: vi.fn(actual.saveProfile) };
 });
 
-const profile = { name: 'احمد علي', phone: '01012345678' };
+const profile = { firstName: 'احمد', lastName: 'علي', phone: '01012345678' };
 
 function callerAuth(signInProvider: string, email?: string): CallerAuth {
   return { uid: 'user-1', token: { email, firebase: { sign_in_provider: signInProvider } } };
@@ -41,7 +41,9 @@ describe('handleCompleteProfile', () => {
     expect(result).toEqual({ uid: 'user-1' });
     const db = getFirestore();
     const user = await db.doc('users/user-1').get();
-    expect(user.get('name')).toBe('احمد علي');
+    expect(user.get('firstName')).toBe('احمد');
+    expect(user.get('lastName')).toBe('علي');
+    expect(user.get('name')).toBeUndefined();
     expect(user.get('email')).toBe('ahmed@example.com');
     expect(user.get('phone')).toBe('01012345678');
     expect(user.get('provider')).toBe(stored);
@@ -58,10 +60,10 @@ describe('handleCompleteProfile', () => {
 
   test('should fail with the bad fields when the payload is invalid', async () => {
     await expect(
-      handleCompleteProfile({ name: 'a', phone: '123' }, callerAuth('google.com', 'ahmed@example.com')),
+      handleCompleteProfile({ firstName: 'a', lastName: 'علي', phone: '123' }, callerAuth('google.com', 'ahmed@example.com')),
     ).rejects.toMatchObject({
       code: 'invalid-argument',
-      details: { fields: ['name', 'phone'] },
+      details: { fields: ['firstName', 'phone'] },
     });
 
     expect(await docCount('users')).toBe(0);

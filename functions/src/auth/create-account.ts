@@ -15,7 +15,7 @@ export async function handleCreateAccount(data: unknown): Promise<{ uid: string 
   if (!parsed.ok) {
     throw new HttpsError('invalid-argument', 'Invalid fields.', { fields: parsed.fields });
   }
-  const { name, email, phone, password } = parsed.value;
+  const { firstName, lastName, email, phone, password } = parsed.value;
 
   try {
     // Checked before createUser so one call reports every taken field and a used
@@ -26,9 +26,9 @@ export async function handleCreateAccount(data: unknown): Promise<{ uid: string 
       throw new HttpsError('already-exists', 'Fields already in use.', { fields: taken });
     }
 
-    const uid = await createAuthUser(email, password, name);
+    const uid = await createAuthUser(email, password, `${firstName} ${lastName}`);
     try {
-      await saveProfile(uid, { name, email, phone, provider: 'password' });
+      await saveProfile(uid, { firstName, lastName, email, phone, provider: 'password' });
     } catch (error) {
       // The write can succeed and still look failed (lost response, or a retry
       // that sees `already-exists profile`). Only this call writes this new uid,
@@ -45,9 +45,13 @@ export async function handleCreateAccount(data: unknown): Promise<{ uid: string 
   }
 }
 
-async function createAuthUser(email: string, password: string, name: string): Promise<string> {
+async function createAuthUser(
+  email: string,
+  password: string,
+  displayName: string,
+): Promise<string> {
   try {
-    const user = await getAuth().createUser({ email, password, displayName: name });
+    const user = await getAuth().createUser({ email, password, displayName });
     return user.uid;
   } catch (error) {
     const code = errorCode(error);

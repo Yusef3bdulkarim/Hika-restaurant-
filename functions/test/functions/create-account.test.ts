@@ -14,7 +14,8 @@ vi.mock('../../src/auth/save-profile.js', async (importOriginal) => {
 });
 
 const signup = {
-  name: 'احمد علي',
+  firstName: 'احمد',
+  lastName: 'علي',
   email: 'ahmed@example.com',
   phone: '01012345678',
   password: 'secret123',
@@ -52,7 +53,9 @@ describe('handleCreateAccount', () => {
     expect(user.displayName).toBe('احمد علي');
     const db = getFirestore();
     const profile = await db.doc(`users/${uid}`).get();
-    expect(profile.get('name')).toBe('احمد علي');
+    expect(profile.get('firstName')).toBe('احمد');
+    expect(profile.get('lastName')).toBe('علي');
+    expect(profile.get('name')).toBeUndefined();
     expect(profile.get('email')).toBe('ahmed@example.com');
     expect(profile.get('provider')).toBe('password');
     expect(profile.get('phone')).toBe('01012345678');
@@ -60,9 +63,9 @@ describe('handleCreateAccount', () => {
   });
 
   test('should fail with the bad fields and create no Auth user when the payload is invalid', async () => {
-    await expect(handleCreateAccount({ ...signup, name: 'a', password: 'short' })).rejects.toMatchObject({
+    await expect(handleCreateAccount({ ...signup, lastName: 'a', password: 'short' })).rejects.toMatchObject({
       code: 'invalid-argument',
-      details: { fields: ['name', 'password'] },
+      details: { fields: ['lastName', 'password'] },
     });
 
     expect(await authUserCount()).toBe(0);

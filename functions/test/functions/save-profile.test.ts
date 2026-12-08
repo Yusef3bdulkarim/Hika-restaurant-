@@ -5,7 +5,8 @@ import { saveProfile, type ProfileData } from '../../src/auth/save-profile.js';
 import { clearFirestore, initTestApp } from './test-env.js';
 
 const profile: ProfileData = {
-  name: 'احمد علي',
+  firstName: 'احمد',
+  lastName: 'علي',
   email: 'ahmed@example.com',
   phone: '01012345678',
   provider: 'password',
