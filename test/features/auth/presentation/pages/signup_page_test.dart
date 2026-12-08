@@ -34,6 +34,7 @@ const _offline =
 const _error =
     'تعذر إنشاء الحساب بسبب مشكلة من جهتنا غالبا تحل بإعادة المحاولة بعد دقيقة';
 const _success = 'حسابك جاهز تبدأ نقاطك مع أول طلب';
+const _emailExists = 'يوجد حساب بهذا البريد الإلكتروني';
 const _loginLink = 'تسجيل الدخول';
 const _termsWord = 'الشروط';
 const _privacyWord = 'سياسة الخصوصية';
@@ -75,7 +76,7 @@ Future<void> _tapWord(WidgetTester tester, String word) async {
   await tester.pumpAndSettle();
 }
 
-/// Signup page at `/register`, with stub home and login pages to land on.
+/// Signup page at `/register`, with a stub home page to land on.
 /// Config defaults to not loaded (no terms / privacy links).
 Future<void> _pump(
   WidgetTester tester,
@@ -107,11 +108,6 @@ Future<void> _pump(
         path: AppRoutes.home,
         name: AppRoutes.homeName,
         builder: (context, state) => const Scaffold(key: Key('home')),
-      ),
-      GoRoute(
-        path: AppRoutes.login,
-        name: AppRoutes.loginName,
-        builder: (context, state) => const Scaffold(key: Key('login')),
       ),
     ],
   );
@@ -498,9 +494,8 @@ void main() {
       ).called(2);
     });
 
-    testWidgets('should show the login link when the email exists', (
-      tester,
-    ) async {
+    testWidgets('should show the message without a login link when the '
+        'email exists', (tester) async {
       // Arrange
       when(() => bloc.state).thenReturn(
         const SignupState(
@@ -512,43 +507,8 @@ void main() {
       await _pump(tester, bloc);
 
       // Assert
-      expect(find.text(_loginLink), findsOneWidget);
-    });
-
-    testWidgets('should hide the login link when the email is invalid', (
-      tester,
-    ) async {
-      // Arrange
-      when(() => bloc.state).thenReturn(
-        const SignupState(
-          fieldErrors: {SignupField.email: SignupFieldError.invalid},
-        ),
-      );
-
-      // Act
-      await _pump(tester, bloc);
-
-      // Assert
+      expect(find.text(_emailExists), findsOneWidget);
       expect(find.text(_loginLink), findsNothing);
-    });
-
-    testWidgets('should open login when the login link is tapped', (
-      tester,
-    ) async {
-      // Arrange
-      when(() => bloc.state).thenReturn(
-        const SignupState(
-          fieldErrors: {SignupField.email: SignupFieldError.exists},
-        ),
-      );
-      await _pump(tester, bloc);
-
-      // Act
-      await tester.tap(find.text(_loginLink));
-      await tester.pumpAndSettle();
-
-      // Assert
-      expect(find.byKey(const Key('login')), findsOneWidget);
     });
 
     testWidgets('should go home with the snackbar when signup succeeds', (

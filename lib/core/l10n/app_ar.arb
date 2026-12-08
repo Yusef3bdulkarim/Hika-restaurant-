@@ -444,10 +444,6 @@
   "@signupPasswordTooLong": {
     "description": "Signup password error: more than 128 characters (not designed)."
   },
-  "signupEmailExistsLogin": "تسجيل الدخول",
-  "@signupEmailExistsLogin": {
-    "description": "Link under the email-exists error, opens the login page."
-  },
   "signupOffline": "لا يوجد اتصال بالإنترنت إنشاء الحساب يحتاج إلى اتصال وستبقى البيانات المكتوبة كما هي",
   "@signupOffline": {
     "description": "Signup alert when submit failed for no connection; the typed data stays."

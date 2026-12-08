@@ -315,9 +315,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get signupPasswordTooLong => 'كلمة المرور طويلة جدا';
 
   @override
-  String get signupEmailExistsLogin => 'تسجيل الدخول';
-
-  @override
   String get signupOffline =>
       'لا يوجد اتصال بالإنترنت إنشاء الحساب يحتاج إلى اتصال وستبقى البيانات المكتوبة كما هي';
 

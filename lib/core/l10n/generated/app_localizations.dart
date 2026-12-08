@@ -638,12 +638,6 @@ abstract class AppLocalizations {
   /// **'كلمة المرور طويلة جدا'**
   String get signupPasswordTooLong;
 
-  /// Link under the email-exists error, opens the login page.
-  ///
-  /// In ar, this message translates to:
-  /// **'تسجيل الدخول'**
-  String get signupEmailExistsLogin;
-
   /// Signup alert when submit failed for no connection; the typed data stays.
   ///
   /// In ar, this message translates to:

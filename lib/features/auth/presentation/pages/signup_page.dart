@@ -12,7 +12,6 @@ import '../../../../core/theme/theme_context.dart';
 import '../../../../core/widgets/hika_app_bar.dart';
 import '../../../../core/widgets/hika_button.dart';
 import '../../../../core/widgets/hika_icon.dart';
-import '../../../../core/widgets/hika_link_button.dart';
 import '../../../../core/widgets/hika_password_field.dart';
 import '../../../../core/widgets/hika_snackbar.dart';
 import '../../../../core/widgets/hika_text_field.dart';
@@ -138,9 +137,19 @@ class _SignupPageState extends State<SignupPage> {
                         onChanged: (_) => _edited(SignupField.name),
                       ),
                     ),
-                    _EmailSection(
-                      controller: _email,
-                      onChanged: (_) => _edited(SignupField.email),
+                    _ErrorSelector(
+                      field: SignupField.email,
+                      builder: (errorText) => HikaTextField(
+                        label: l10n.signupEmailLabel,
+                        placeholder: l10n.signupEmailPlaceholder,
+                        controller: _email,
+                        errorText: errorText,
+                        ltr: true,
+                        keyboardType: TextInputType.emailAddress,
+                        textInputAction: TextInputAction.next,
+                        autofillHints: const [AutofillHints.email],
+                        onChanged: (_) => _edited(SignupField.email),
+                      ),
                     ),
                     _ErrorSelector(
                       field: SignupField.phone,
@@ -225,47 +234,6 @@ class _IgnoreWhileLoading extends StatelessWidget {
       selector: (state) => state.status == SignupStatus.loading,
       builder: (context, loading) =>
           IgnorePointer(ignoring: loading, child: child),
-    );
-  }
-}
-
-/// Email field. When the server says the email is used, a «تسجيل الدخول»
-/// link under the error opens the login page (design `-Exists`).
-class _EmailSection extends StatelessWidget {
-  const _EmailSection({required this.controller, required this.onChanged});
-
-  final TextEditingController controller;
-  final ValueChanged<String> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return BlocSelector<SignupBloc, SignupState, SignupFieldError?>(
-      selector: (state) => state.fieldErrors[SignupField.email],
-      builder: (context, error) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          HikaTextField(
-            label: l10n.signupEmailLabel,
-            placeholder: l10n.signupEmailPlaceholder,
-            controller: controller,
-            errorText: error == null
-                ? null
-                : _errorText(l10n, SignupField.email, error),
-            ltr: true,
-            keyboardType: TextInputType.emailAddress,
-            textInputAction: TextInputAction.next,
-            autofillHints: const [AutofillHints.email],
-            onChanged: onChanged,
-          ),
-          if (error == SignupFieldError.exists)
-            HikaLinkButton(
-              label: l10n.signupEmailExistsLogin,
-              onPressed: () => context.pushNamed(AppRoutes.loginName),
-              padding: 0,
-            ),
-        ],
-      ),
     );
   }
 }
