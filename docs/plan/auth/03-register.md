@@ -143,7 +143,7 @@
   `showHikaSnackbar` «حسابك جاهز تبدأ نقاطك مع أول طلب»
 - **Touch:** `signup_page.dart` · ARB · page test
 - **Done when:** a test per state · typed text survives offline → retry · analyze clean
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 10 — Terms + privacy links
 - **Layer:** data + presentation

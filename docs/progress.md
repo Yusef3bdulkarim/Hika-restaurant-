@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-05 (auth 03-07 done)_
+_Last updated: 2026-12-08 (auth 03-09 done)_
 
 ## Now
 - **Epic:** E3 — `auth` · sub-feature 03 `register` (plan approved, 11 tasks) · 01 + 02 merged (PR #19, #20)
@@ -136,7 +136,15 @@ _Last updated: 2026-12-05 (auth 03-07 done)_
 - ✓ 03-06 review PASS (scope = 4 planned files, analyze clean, 805 pass) · Handoff `docs/learning/auth-03-06-signup-bloc.md` · waiting for user commit. Do not commit `linux/` `macos/` `windows/` generated files or `devtools_options.yaml`. For 08: page sends `SignupFieldEdited(password)` + `SignupPasswordChanged` on each password keystroke
 - ✓ 03-07 `PasswordStrengthMeter` (uncommitted): `features/auth/presentation/widgets/password_strength_meter.dart` takes `PasswordStrength` · 3 segments (fill `errorFg` weak / `textPrimary` medium + strong, track `border`) · label `captionStrong` min 48, slot kept on none · one semantics label «قوة كلمة المرور {level}» (new ARB key, assumption), none = silent · 4 ARB keys · 6 tests · analyze clean · 811 pass
 - ✓ 03-07 review PASS · Handoff `docs/learning/auth-03-07-password-strength-meter.md` · waiting for user commit. Do not commit `linux/` `macos/` `windows/` generated files or `devtools_options.yaml`
-- **Next:** 03-08 Signup page: form + field errors
+- 03-08 half 1 ✓ (uncommitted): `features/auth/presentation/pages/signup_page.dart` (form, field errors via `BlocSelector` per field, button enabled when all 4 non-empty via `ListenableBuilder`, `AutofillGroup`, meter + hint, terms plain text) · 22 ARB keys (`signup*`) · `HikaAppBar.title` now optional (design = back only, `h1` in body) · analyze clean
+  - Assumptions to put in the Handoff: page sends **raw** input (use cases normalize, plan said "trimmed") · no focus nodes (`TextInputAction.next` moves focus; `HikaTextField` has no `focusNode`) · password error shows under the field (frame API), hint hidden while error — design has red hint under the meter · `exists` on name / password → their invalid message · `signupTerms` has `{terms}` `{privacy}` placeholders ready for 10 · «بـ 01» keeps the tatweel (not tashkeel)
+  - ✓ Half 2: `signup_page_test.dart` (22 tests) + `HikaAppBar` no-title test · ARB email exception (user decision: emails allowed like numbers → `app_ar_text_test` regex + `CLAUDE.md`) · analyze clean · 833 pass
+- ✓ 03-08 review PASS · Handoff `docs/learning/auth-03-08-signup-page-form.md` · waiting for user commit. Do not commit `linux/` `macos/` `windows/` generated files or `devtools_options.yaml`. `CLAUDE.md` change goes in its own `docs` commit
+- Next: 03-09 Signup page states + success (loading, offline, error, email exists → login link, success → home + snackbar)
+- 03-09 half 1 ✓ (uncommitted): `signup_page.dart` — `BlocListener` (status → success only) → `showHikaSnackbar(success tone)` + `goNamed(home)` · `_IgnoreWhileLoading` (`IgnorePointer` around the form) + `unfocus()` on submit = fields read-only while loading · button `isLoading` · `BlocSelector<status>` block: offline `InlineAlert` neutral + `HikaIcons.offline`, error `InlineAlert` error, both above the button (design order) · `_EmailSection` replaces the email `_ErrorSelector`: `exists` → `HikaLinkButton(padding 0)` «تسجيل الدخول» under the error → `pushNamed(login)` · 4 ARB keys (`signupEmailExistsLogin`, `signupOffline`, `signupError`, `signupSuccess`) · analyze clean · 23 old page tests + ARB test pass. Diff looks big: wrapping re-indented the tree
+  - Assumptions for the Handoff: read-only = `IgnorePointer` + unfocus, not `enabled: false` (design loading keeps fields normal; `HikaPasswordField` has no `enabled`; no core change) · login link is its own row under the error (48 touch target), not inline in the error line like the design (`HikaTextField.errorText` is a String) · error alert has no action: the button is the retry · success snackbar = success tone (design shows an icon) · alerts stay until the next submit (edit does not clear status)
+  - ✓ Half 2: `signup_page_test.dart` → `_pump` uses `GoRouter` (stub home / login) + group `SignupPage states` (11 tests: spinner, tap ignored while loading, unfocus on submit, no alert idle, offline, error, retry after offline sends same input, login link exists / hidden on invalid, link → login, success → home + snackbar) · mutations 5/5 killed · analyze clean · 844 pass · review PASS · Handoff `docs/learning/auth-03-09-signup-page-states.md` · waiting for user commit. 03-08 Handoff + `CLAUDE.md` still uncommitted (`docs` commit). Do not commit `linux/` `macos/` `windows/` generated files or `devtools_options.yaml`
+- Next: 03-10 Terms + privacy links (Sonnet, new chat; split 10a / 10b if > ~150 lines)
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
@@ -351,6 +359,7 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-05 · auth 03-05 Repository error mapping — `createAccount` / `signIn` → `ApiResult`, server `details` validated, 23 tests (785 total)
 - 2026-12-05 · auth 03-06 SignupBloc — create → sign in, retry signs in only, `droppable` submit, field errors / offline / error, strength, 20 tests (805 total)
 - 2026-12-05 · auth 03-07 PasswordStrengthMeter — 3 segments + label from tokens, one semantics label, 6 tests (811 total)
+- 2026-12-08 · auth 03-08 Signup page form — 4 fields, per-field `BlocSelector` errors, button enabled when all filled, meter + hint, 23 tests (833 total)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: 03-08 Signup page form + field errors
+> كمّل من docs/progress.md — التاسك الجاية: 03-09 half 2 (signup page states tests + review + Handoff)
