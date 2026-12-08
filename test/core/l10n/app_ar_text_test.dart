@@ -4,7 +4,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 // App-text rule (CLAUDE.md): no tashkeel and no punctuation in Arabic UI text.
-// Allowed: the currency `ج.م`, number / time formatting and `{placeholders}`.
+// Allowed: the currency `ج.م`, number / time formatting, email addresses and
+// `{placeholders}`.
 void main() {
   final arb = jsonDecode(
     File('lib/core/l10n/app_ar.arb').readAsStringSync(),
@@ -18,6 +19,7 @@ void main() {
 
   String checked(String value) => value
       .replaceAll('ج.م', '')
+      .replaceAll(RegExp(r'[^\s@]+@[^\s@]+\.[^\s@]+'), '')
       .replaceAll(RegExp(r'\{[^}]*\}'), '')
       .replaceAll(RegExp(r'\d[\d,.:]*\d'), '');
 

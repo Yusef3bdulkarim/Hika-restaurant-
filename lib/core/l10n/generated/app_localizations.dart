@@ -505,6 +505,132 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'قوة كلمة المرور {level}'**
   String passwordStrength(String level);
+
+  /// Signup page title (M2-04-Signup).
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء حساب'**
+  String get signupTitle;
+
+  /// Signup name field label.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم'**
+  String get signupNameLabel;
+
+  /// Signup name field example.
+  ///
+  /// In ar, this message translates to:
+  /// **'أحمد محمد'**
+  String get signupNamePlaceholder;
+
+  /// Signup email field label.
+  ///
+  /// In ar, this message translates to:
+  /// **'البريد الإلكتروني'**
+  String get signupEmailLabel;
+
+  /// Signup email field example (shown LTR).
+  ///
+  /// In ar, this message translates to:
+  /// **'ahmed@gmail.com'**
+  String get signupEmailPlaceholder;
+
+  /// Signup phone field label.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الهاتف'**
+  String get signupPhoneLabel;
+
+  /// Signup phone field example (shown LTR).
+  ///
+  /// In ar, this message translates to:
+  /// **'01012345678'**
+  String get signupPhonePlaceholder;
+
+  /// Signup password field label.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة المرور'**
+  String get signupPasswordLabel;
+
+  /// Hint under the signup strength meter, hidden while the password has an error.
+  ///
+  /// In ar, this message translates to:
+  /// **'8 أحرف على الأقل وإضافة رقم تجعلها أقوى'**
+  String get signupPasswordHint;
+
+  /// Signup primary button, disabled until all four fields have text.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء حساب'**
+  String get signupSubmit;
+
+  /// Line under the signup button. terms and privacy are the two link words (links come in auth 03-10).
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء الحساب يعني الموافقة على {terms} و{privacy}'**
+  String signupTerms(String terms, String privacy);
+
+  /// Terms link word inside signupTerms.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشروط'**
+  String get signupTermsLink;
+
+  /// Privacy link word inside signupTerms.
+  ///
+  /// In ar, this message translates to:
+  /// **'سياسة الخصوصية'**
+  String get signupPrivacyLink;
+
+  /// Signup name error: fewer than 2 characters after trimming.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم قصير جدا'**
+  String get signupNameTooShort;
+
+  /// Signup name error: longer than 50 characters or has hidden characters (not designed).
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم غير صالح'**
+  String get signupNameInvalid;
+
+  /// Signup email error: not a valid email.
+  ///
+  /// In ar, this message translates to:
+  /// **'صيغة البريد الإلكتروني غير صحيحة'**
+  String get signupEmailInvalid;
+
+  /// Signup email error from the server: the email is already used.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوجد حساب بهذا البريد الإلكتروني'**
+  String get signupEmailExists;
+
+  /// Signup phone error: not 11 digits starting with 01.
+  ///
+  /// In ar, this message translates to:
+  /// **'يجب أن يتكون رقم الهاتف من 11 رقما ويبدأ بـ 01'**
+  String get signupPhoneInvalid;
+
+  /// Signup phone error from the server: the phone is already used.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوجد حساب بهذا الرقم'**
+  String get signupPhoneExists;
+
+  /// Signup password error: fewer than 8 characters.
+  ///
+  /// In ar, this message translates to:
+  /// **'يجب ألا تقل كلمة المرور عن 8 أحرف'**
+  String get signupPasswordTooShort;
+
+  /// Signup password error: more than 128 characters (not designed).
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة المرور طويلة جدا'**
+  String get signupPasswordTooLong;
 }
 
 class _AppLocalizationsDelegate

@@ -244,4 +244,70 @@ class AppLocalizationsAr extends AppLocalizations {
   String passwordStrength(String level) {
     return 'قوة كلمة المرور $level';
   }
+
+  @override
+  String get signupTitle => 'إنشاء حساب';
+
+  @override
+  String get signupNameLabel => 'الاسم';
+
+  @override
+  String get signupNamePlaceholder => 'أحمد محمد';
+
+  @override
+  String get signupEmailLabel => 'البريد الإلكتروني';
+
+  @override
+  String get signupEmailPlaceholder => 'ahmed@gmail.com';
+
+  @override
+  String get signupPhoneLabel => 'رقم الهاتف';
+
+  @override
+  String get signupPhonePlaceholder => '01012345678';
+
+  @override
+  String get signupPasswordLabel => 'كلمة المرور';
+
+  @override
+  String get signupPasswordHint => '8 أحرف على الأقل وإضافة رقم تجعلها أقوى';
+
+  @override
+  String get signupSubmit => 'إنشاء حساب';
+
+  @override
+  String signupTerms(String terms, String privacy) {
+    return 'إنشاء الحساب يعني الموافقة على $terms و$privacy';
+  }
+
+  @override
+  String get signupTermsLink => 'الشروط';
+
+  @override
+  String get signupPrivacyLink => 'سياسة الخصوصية';
+
+  @override
+  String get signupNameTooShort => 'الاسم قصير جدا';
+
+  @override
+  String get signupNameInvalid => 'الاسم غير صالح';
+
+  @override
+  String get signupEmailInvalid => 'صيغة البريد الإلكتروني غير صحيحة';
+
+  @override
+  String get signupEmailExists => 'يوجد حساب بهذا البريد الإلكتروني';
+
+  @override
+  String get signupPhoneInvalid =>
+      'يجب أن يتكون رقم الهاتف من 11 رقما ويبدأ بـ 01';
+
+  @override
+  String get signupPhoneExists => 'يوجد حساب بهذا الرقم';
+
+  @override
+  String get signupPasswordTooShort => 'يجب ألا تقل كلمة المرور عن 8 أحرف';
+
+  @override
+  String get signupPasswordTooLong => 'كلمة المرور طويلة جدا';
 }

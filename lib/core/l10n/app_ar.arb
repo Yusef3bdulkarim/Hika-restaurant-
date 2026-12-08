@@ -345,5 +345,99 @@
         "example": "ضعيف"
       }
     }
+  },
+  "signupTitle": "إنشاء حساب",
+  "@signupTitle": {
+    "description": "Signup page title (M2-04-Signup)."
+  },
+  "signupNameLabel": "الاسم",
+  "@signupNameLabel": {
+    "description": "Signup name field label."
+  },
+  "signupNamePlaceholder": "أحمد محمد",
+  "@signupNamePlaceholder": {
+    "description": "Signup name field example."
+  },
+  "signupEmailLabel": "البريد الإلكتروني",
+  "@signupEmailLabel": {
+    "description": "Signup email field label."
+  },
+  "signupEmailPlaceholder": "ahmed@gmail.com",
+  "@signupEmailPlaceholder": {
+    "description": "Signup email field example (shown LTR)."
+  },
+  "signupPhoneLabel": "رقم الهاتف",
+  "@signupPhoneLabel": {
+    "description": "Signup phone field label."
+  },
+  "signupPhonePlaceholder": "01012345678",
+  "@signupPhonePlaceholder": {
+    "description": "Signup phone field example (shown LTR)."
+  },
+  "signupPasswordLabel": "كلمة المرور",
+  "@signupPasswordLabel": {
+    "description": "Signup password field label."
+  },
+  "signupPasswordHint": "8 أحرف على الأقل وإضافة رقم تجعلها أقوى",
+  "@signupPasswordHint": {
+    "description": "Hint under the signup strength meter, hidden while the password has an error."
+  },
+  "signupSubmit": "إنشاء حساب",
+  "@signupSubmit": {
+    "description": "Signup primary button, disabled until all four fields have text."
+  },
+  "signupTerms": "إنشاء الحساب يعني الموافقة على {terms} و{privacy}",
+  "@signupTerms": {
+    "description": "Line under the signup button. terms and privacy are the two link words (links come in auth 03-10).",
+    "placeholders": {
+      "terms": {
+        "type": "String",
+        "example": "الشروط"
+      },
+      "privacy": {
+        "type": "String",
+        "example": "سياسة الخصوصية"
+      }
+    }
+  },
+  "signupTermsLink": "الشروط",
+  "@signupTermsLink": {
+    "description": "Terms link word inside signupTerms."
+  },
+  "signupPrivacyLink": "سياسة الخصوصية",
+  "@signupPrivacyLink": {
+    "description": "Privacy link word inside signupTerms."
+  },
+  "signupNameTooShort": "الاسم قصير جدا",
+  "@signupNameTooShort": {
+    "description": "Signup name error: fewer than 2 characters after trimming."
+  },
+  "signupNameInvalid": "الاسم غير صالح",
+  "@signupNameInvalid": {
+    "description": "Signup name error: longer than 50 characters or has hidden characters (not designed)."
+  },
+  "signupEmailInvalid": "صيغة البريد الإلكتروني غير صحيحة",
+  "@signupEmailInvalid": {
+    "description": "Signup email error: not a valid email."
+  },
+  "signupEmailExists": "يوجد حساب بهذا البريد الإلكتروني",
+  "@signupEmailExists": {
+    "description": "Signup email error from the server: the email is already used."
+  },
+  "signupPhoneInvalid": "يجب أن يتكون رقم الهاتف من 11 رقما ويبدأ بـ 01",
+  "@signupPhoneInvalid": {
+    "description": "Signup phone error: not 11 digits starting with 01."
+  },
+  "signupPhoneExists": "يوجد حساب بهذا الرقم",
+  "@signupPhoneExists": {
+    "description": "Signup phone error from the server: the phone is already used."
+  },
+  "signupPasswordTooShort": "يجب ألا تقل كلمة المرور عن 8 أحرف",
+  "@signupPasswordTooShort": {
+    "description": "Signup password error: fewer than 8 characters."
+  },
+  "signupPasswordTooLong": "كلمة المرور طويلة جدا",
+  "@signupPasswordTooLong": {
+    "description": "Signup password error: more than 128 characters (not designed)."
   }
 }
