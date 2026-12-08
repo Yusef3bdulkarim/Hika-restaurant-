@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hika_app/core/l10n/generated/app_localizations.dart';
+import 'package:hika_app/core/router/app_routes.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/core/widgets/hika_button.dart';
 import 'package:hika_app/features/auth/domain/signup/signup_rules.dart';
@@ -15,26 +19,61 @@ class _MockSignupBloc extends MockBloc<SignupEvent, SignupState>
 
 const _hint = '8 أحرف على الأقل وإضافة رقم تجعلها أقوى';
 
+const _offline =
+    'لا يوجد اتصال بالإنترنت إنشاء الحساب يحتاج إلى اتصال وستبقى البيانات المكتوبة كما هي';
+const _error =
+    'تعذر إنشاء الحساب بسبب مشكلة من جهتنا غالبا تحل بإعادة المحاولة بعد دقيقة';
+const _success = 'حسابك جاهز تبدأ نقاطك مع أول طلب';
+const _loginLink = 'تسجيل الدخول';
+
+/// Signup page at `/register`, with stub home and login pages to land on.
 Future<void> _pump(WidgetTester tester, SignupBloc bloc) {
+  final router = GoRouter(
+    initialLocation: AppRoutes.register,
+    routes: [
+      GoRoute(
+        path: AppRoutes.register,
+        name: AppRoutes.registerName,
+        builder: (context, state) => BlocProvider<SignupBloc>.value(
+          value: bloc,
+          child: const SignupPage(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.home,
+        name: AppRoutes.homeName,
+        builder: (context, state) => const Scaffold(key: Key('home')),
+      ),
+      GoRoute(
+        path: AppRoutes.login,
+        name: AppRoutes.loginName,
+        builder: (context, state) => const Scaffold(key: Key('login')),
+      ),
+    ],
+  );
+  addTearDown(router.dispose);
   return tester.pumpWidget(
-    MaterialApp(
+    MaterialApp.router(
       theme: HikaTheme.light(),
       locale: const Locale('ar'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: BlocProvider<SignupBloc>.value(
-        value: bloc,
-        child: const SignupPage(),
-      ),
+      routerConfig: router,
     ),
   );
 }
 
+HikaButton _button(WidgetTester tester) =>
+    tester.widget<HikaButton>(find.byType(HikaButton));
+
+bool _anyFieldFocused(WidgetTester tester) => tester
+    .widgetList<EditableText>(find.byType(EditableText))
+    .any((e) => e.focusNode.hasFocus);
+
 /// The four inputs in form order: name, email, phone, password.
 Finder _input(SignupField field) => find.byType(TextField).at(field.index);
 
-VoidCallback? _onSubmit(WidgetTester tester) =>
-    tester.widget<HikaButton>(find.byType(HikaButton)).onPressed;
+VoidCallback? _onSubmit(WidgetTester tester) => _button(tester).onPressed;
 
 Future<void> _fillAll(WidgetTester tester) async {
   await tester.enterText(_input(SignupField.name), ' أحمد ');
@@ -280,5 +319,192 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+  });
+
+  group('SignupPage states', () {
+    testWidgets('should show the spinner when loading', (tester) async {
+      // Arrange
+      when(() => bloc.state)
+          .thenReturn(const SignupState(status: SignupStatus.loading));
+
+      // Act
+      await _pump(tester, bloc);
+
+      // Assert
+      expect(_button(tester).isLoading, isTrue);
+    });
+
+    testWidgets('should not focus a field when tapped while loading', (
+      tester,
+    ) async {
+      // Arrange
+      when(() => bloc.state)
+          .thenReturn(const SignupState(status: SignupStatus.loading));
+      await _pump(tester, bloc);
+
+      // Act
+      await tester.tap(_input(SignupField.name), warnIfMissed: false);
+      await tester.pump();
+
+      // Assert
+      expect(_anyFieldFocused(tester), isFalse);
+    });
+
+    testWidgets('should close the keyboard when the button is tapped', (
+      tester,
+    ) async {
+      // Arrange
+      await _pump(tester, bloc);
+      await _fillAll(tester);
+      expect(_anyFieldFocused(tester), isTrue);
+
+      // Act
+      await tester.tap(find.byType(HikaButton));
+      await tester.pump();
+
+      // Assert
+      expect(_anyFieldFocused(tester), isFalse);
+    });
+
+    testWidgets('should show no alert when idle', (tester) async {
+      // Arrange + Act
+      await _pump(tester, bloc);
+
+      // Assert
+      expect(find.text(_offline), findsNothing);
+      expect(find.text(_error), findsNothing);
+    });
+
+    testWidgets('should show the offline alert when offline', (tester) async {
+      // Arrange
+      when(() => bloc.state)
+          .thenReturn(const SignupState(status: SignupStatus.offline));
+
+      // Act
+      await _pump(tester, bloc);
+
+      // Assert
+      expect(find.text(_offline), findsOneWidget);
+      expect(find.text(_error), findsNothing);
+    });
+
+    testWidgets('should show the error alert when the status is error', (
+      tester,
+    ) async {
+      // Arrange
+      when(() => bloc.state)
+          .thenReturn(const SignupState(status: SignupStatus.error));
+
+      // Act
+      await _pump(tester, bloc);
+
+      // Assert
+      expect(find.text(_error), findsOneWidget);
+      expect(find.text(_offline), findsNothing);
+    });
+
+    testWidgets('should send the same input again when retried after offline', (
+      tester,
+    ) async {
+      // Arrange
+      final states = StreamController<SignupState>();
+      addTearDown(states.close);
+      whenListen(bloc, states.stream, initialState: const SignupState());
+      await _pump(tester, bloc);
+      await _fillAll(tester);
+      await tester.tap(find.byType(HikaButton));
+      states.add(const SignupState(status: SignupStatus.offline));
+      await tester.pump();
+
+      // Act: the alert pushed the button down
+      await tester.ensureVisible(find.byType(HikaButton));
+      await tester.tap(find.byType(HikaButton));
+      await tester.pump();
+
+      // Assert
+      verify(
+        () => bloc.add(
+          const SignupSubmitted((
+            name: ' أحمد ',
+            email: 'A@B.com ',
+            phone: '٠١٠ 12345678',
+            password: 'secret12',
+          )),
+        ),
+      ).called(2);
+    });
+
+    testWidgets('should show the login link when the email exists', (
+      tester,
+    ) async {
+      // Arrange
+      when(() => bloc.state).thenReturn(
+        const SignupState(
+          fieldErrors: {SignupField.email: SignupFieldError.exists},
+        ),
+      );
+
+      // Act
+      await _pump(tester, bloc);
+
+      // Assert
+      expect(find.text(_loginLink), findsOneWidget);
+    });
+
+    testWidgets('should hide the login link when the email is invalid', (
+      tester,
+    ) async {
+      // Arrange
+      when(() => bloc.state).thenReturn(
+        const SignupState(
+          fieldErrors: {SignupField.email: SignupFieldError.invalid},
+        ),
+      );
+
+      // Act
+      await _pump(tester, bloc);
+
+      // Assert
+      expect(find.text(_loginLink), findsNothing);
+    });
+
+    testWidgets('should open login when the login link is tapped', (
+      tester,
+    ) async {
+      // Arrange
+      when(() => bloc.state).thenReturn(
+        const SignupState(
+          fieldErrors: {SignupField.email: SignupFieldError.exists},
+        ),
+      );
+      await _pump(tester, bloc);
+
+      // Act
+      await tester.tap(find.text(_loginLink));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.byKey(const Key('login')), findsOneWidget);
+    });
+
+    testWidgets('should go home with the snackbar when signup succeeds', (
+      tester,
+    ) async {
+      // Arrange
+      whenListen(
+        bloc,
+        Stream.value(const SignupState(status: SignupStatus.success)),
+        initialState: const SignupState(status: SignupStatus.loading),
+      );
+      await _pump(tester, bloc);
+
+      // Act
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.byKey(const Key('home')), findsOneWidget);
+      expect(find.byType(SignupPage), findsNothing);
+      expect(find.text(_success), findsOneWidget);
+    });
   });
 }

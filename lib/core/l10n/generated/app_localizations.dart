@@ -631,6 +631,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'كلمة المرور طويلة جدا'**
   String get signupPasswordTooLong;
+
+  /// Link under the email-exists error, opens the login page.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الدخول'**
+  String get signupEmailExistsLogin;
+
+  /// Signup alert when submit failed for no connection; the typed data stays.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد اتصال بالإنترنت إنشاء الحساب يحتاج إلى اتصال وستبقى البيانات المكتوبة كما هي'**
+  String get signupOffline;
+
+  /// Signup alert when the server or anything else failed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر إنشاء الحساب بسبب مشكلة من جهتنا غالبا تحل بإعادة المحاولة بعد دقيقة'**
+  String get signupError;
+
+  /// Snackbar on home after the account is made and signed in.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابك جاهز تبدأ نقاطك مع أول طلب'**
+  String get signupSuccess;
 }
 
 class _AppLocalizationsDelegate

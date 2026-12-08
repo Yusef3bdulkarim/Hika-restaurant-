@@ -1,13 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/l10n/generated/app_localizations.dart';
+import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/hika_spacing.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/widgets/hika_app_bar.dart';
 import '../../../../core/widgets/hika_button.dart';
+import '../../../../core/widgets/hika_icon.dart';
+import '../../../../core/widgets/hika_link_button.dart';
 import '../../../../core/widgets/hika_password_field.dart';
+import '../../../../core/widgets/hika_snackbar.dart';
 import '../../../../core/widgets/hika_text_field.dart';
+import '../../../../core/widgets/inline_alert.dart';
 import '../../domain/signup/signup_rules.dart';
 import '../bloc/signup_bloc.dart';
 import '../widgets/password_strength_meter.dart';
@@ -16,6 +22,8 @@ import '../widgets/password_strength_meter.dart';
 ///
 /// Field errors come from the Bloc and show on submit only; typing in a field
 /// clears its error. The button stays disabled until all four fields have text.
+/// While loading the form ignores input; offline and error show an alert above
+/// the button and keep the typed data. Success goes home with a snackbar.
 class SignupPage extends StatefulWidget {
   const SignupPage({super.key});
 
@@ -55,109 +63,201 @@ class _SignupPageState extends State<SignupPage> {
   }
 
   // Raw values: the use cases validate and normalize them.
-  void _submit() => context.read<SignupBloc>().add(
-    SignupSubmitted((
-      name: _name.text,
-      email: _email.text,
-      phone: _phone.text,
-      password: _password.text,
-    )),
-  );
+  void _submit() {
+    // Closes the keyboard: with the form ignoring taps, the fields are
+    // read-only until the result.
+    FocusScope.of(context).unfocus();
+    context.read<SignupBloc>().add(
+      SignupSubmitted((
+        name: _name.text,
+        email: _email.text,
+        phone: _phone.text,
+        password: _password.text,
+      )),
+    );
+  }
+
+  void _onSuccess(BuildContext context, SignupState _) {
+    showHikaSnackbar(
+      context,
+      AppLocalizations.of(context).signupSuccess,
+      tone: HikaSnackbarTone.success,
+    );
+    context.goNamed(AppRoutes.homeName);
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = context.colors;
     final textStyles = context.textStyles;
-    return Scaffold(
-      backgroundColor: colors.background,
-      appBar: const HikaAppBar(),
-      body: SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(
-            HikaSpacing.screenMargin,
-            HikaSpacing.xs,
-            HikaSpacing.screenMargin,
-            HikaSpacing.xl,
-          ),
-          child: AutofillGroup(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: _gap,
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text(l10n.signupTitle, style: textStyles.h1),
-                ),
-                _ErrorSelector(
-                  field: SignupField.name,
-                  builder: (errorText) => HikaTextField(
-                    label: l10n.signupNameLabel,
-                    placeholder: l10n.signupNamePlaceholder,
-                    controller: _name,
-                    errorText: errorText,
-                    keyboardType: TextInputType.name,
-                    textInputAction: TextInputAction.next,
-                    autofillHints: const [AutofillHints.name],
-                    onChanged: (_) => _edited(SignupField.name),
-                  ),
-                ),
-                _ErrorSelector(
-                  field: SignupField.email,
-                  builder: (errorText) => HikaTextField(
-                    label: l10n.signupEmailLabel,
-                    placeholder: l10n.signupEmailPlaceholder,
-                    controller: _email,
-                    errorText: errorText,
-                    ltr: true,
-                    keyboardType: TextInputType.emailAddress,
-                    textInputAction: TextInputAction.next,
-                    autofillHints: const [AutofillHints.email],
-                    onChanged: (_) => _edited(SignupField.email),
-                  ),
-                ),
-                _ErrorSelector(
-                  field: SignupField.phone,
-                  builder: (errorText) => HikaTextField(
-                    label: l10n.signupPhoneLabel,
-                    placeholder: l10n.signupPhonePlaceholder,
-                    controller: _phone,
-                    errorText: errorText,
-                    ltr: true,
-                    keyboardType: TextInputType.phone,
-                    textInputAction: TextInputAction.next,
-                    autofillHints: const [AutofillHints.telephoneNumber],
-                    onChanged: (_) => _edited(SignupField.phone),
-                  ),
-                ),
-                _PasswordSection(
-                  controller: _password,
-                  onChanged: _passwordChanged,
-                ),
-                Padding(
-                  // Design: 2 more above the button than between the fields.
-                  padding: const EdgeInsets.only(top: 2),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: HikaSpacing.sm,
-                    children: [
-                      ListenableBuilder(
-                        listenable: _fields,
-                        builder: (context, _) => HikaButton.primary(
-                          label: l10n.signupSubmit,
-                          size: HikaButtonSize.large,
-                          onPressed: _allFilled ? _submit : null,
-                        ),
+    return BlocListener<SignupBloc, SignupState>(
+      listenWhen: (previous, current) =>
+          previous.status != current.status &&
+          current.status == SignupStatus.success,
+      listener: _onSuccess,
+      child: Scaffold(
+        backgroundColor: colors.background,
+        appBar: const HikaAppBar(),
+        body: SafeArea(
+          top: false,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(
+              HikaSpacing.screenMargin,
+              HikaSpacing.xs,
+              HikaSpacing.screenMargin,
+              HikaSpacing.xl,
+            ),
+            child: _IgnoreWhileLoading(
+              child: AutofillGroup(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: _gap,
+                  children: [
+                    Semantics(
+                      header: true,
+                      child: Text(l10n.signupTitle, style: textStyles.h1),
+                    ),
+                    _ErrorSelector(
+                      field: SignupField.name,
+                      builder: (errorText) => HikaTextField(
+                        label: l10n.signupNameLabel,
+                        placeholder: l10n.signupNamePlaceholder,
+                        controller: _name,
+                        errorText: errorText,
+                        keyboardType: TextInputType.name,
+                        textInputAction: TextInputAction.next,
+                        autofillHints: const [AutofillHints.name],
+                        onChanged: (_) => _edited(SignupField.name),
                       ),
-                      const _TermsLine(),
-                    ],
-                  ),
+                    ),
+                    _EmailSection(
+                      controller: _email,
+                      onChanged: (_) => _edited(SignupField.email),
+                    ),
+                    _ErrorSelector(
+                      field: SignupField.phone,
+                      builder: (errorText) => HikaTextField(
+                        label: l10n.signupPhoneLabel,
+                        placeholder: l10n.signupPhonePlaceholder,
+                        controller: _phone,
+                        errorText: errorText,
+                        ltr: true,
+                        keyboardType: TextInputType.phone,
+                        textInputAction: TextInputAction.next,
+                        autofillHints: const [AutofillHints.telephoneNumber],
+                        onChanged: (_) => _edited(SignupField.phone),
+                      ),
+                    ),
+                    _PasswordSection(
+                      controller: _password,
+                      onChanged: _passwordChanged,
+                    ),
+                    BlocSelector<SignupBloc, SignupState, SignupStatus>(
+                      selector: (state) => state.status,
+                      builder: (context, status) => Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: _gap,
+                        children: [
+                          if (status == SignupStatus.offline)
+                            InlineAlert(
+                              tone: InlineAlertTone.neutral,
+                              icon: HikaIcons.offline,
+                              title: l10n.signupOffline,
+                            ),
+                          if (status == SignupStatus.error)
+                            InlineAlert(
+                              tone: InlineAlertTone.error,
+                              title: l10n.signupError,
+                            ),
+                          Padding(
+                            // Design: 2 more above the button than between the
+                            // fields.
+                            padding: const EdgeInsets.only(top: 2),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              spacing: HikaSpacing.sm,
+                              children: [
+                                ListenableBuilder(
+                                  listenable: _fields,
+                                  builder: (context, _) => HikaButton.primary(
+                                    label: l10n.signupSubmit,
+                                    size: HikaButtonSize.large,
+                                    isLoading: status == SignupStatus.loading,
+                                    onPressed: _allFilled ? _submit : null,
+                                  ),
+                                ),
+                                const _TermsLine(),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Ignores taps on [child] while the Bloc is loading. [child] is built once
+/// by the caller, so only the [IgnorePointer] rebuilds.
+class _IgnoreWhileLoading extends StatelessWidget {
+  const _IgnoreWhileLoading({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocSelector<SignupBloc, SignupState, bool>(
+      selector: (state) => state.status == SignupStatus.loading,
+      builder: (context, loading) =>
+          IgnorePointer(ignoring: loading, child: child),
+    );
+  }
+}
+
+/// Email field. When the server says the email is used, a «تسجيل الدخول»
+/// link under the error opens the login page (design `-Exists`).
+class _EmailSection extends StatelessWidget {
+  const _EmailSection({required this.controller, required this.onChanged});
+
+  final TextEditingController controller;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return BlocSelector<SignupBloc, SignupState, SignupFieldError?>(
+      selector: (state) => state.fieldErrors[SignupField.email],
+      builder: (context, error) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          HikaTextField(
+            label: l10n.signupEmailLabel,
+            placeholder: l10n.signupEmailPlaceholder,
+            controller: controller,
+            errorText: error == null
+                ? null
+                : _errorText(l10n, SignupField.email, error),
+            ltr: true,
+            keyboardType: TextInputType.emailAddress,
+            textInputAction: TextInputAction.next,
+            autofillHints: const [AutofillHints.email],
+            onChanged: onChanged,
+          ),
+          if (error == SignupFieldError.exists)
+            HikaLinkButton(
+              label: l10n.signupEmailExistsLogin,
+              onPressed: () => context.pushNamed(AppRoutes.loginName),
+              padding: 0,
+            ),
+        ],
       ),
     );
   }
