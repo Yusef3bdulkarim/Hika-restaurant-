@@ -1,18 +1,24 @@
 import 'dart:async';
 
+import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hika_app/core/config/flavor.dart';
 import 'package:hika_app/core/dev/design_gallery/design_gallery_page.dart';
+import 'package:hika_app/core/di/injection.dart';
 import 'package:hika_app/core/l10n/generated/app_localizations.dart';
+import 'package:hika_app/core/launcher/url_launcher_service.dart';
 import 'package:hika_app/core/router/app_router.dart';
 import 'package:hika_app/core/router/app_routes.dart';
 import 'package:hika_app/core/router/not_found_page.dart';
 import 'package:hika_app/core/router/placeholder_tab_page.dart';
 import 'package:hika_app/core/router/shell_page.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
+import 'package:hika_app/features/app_config/presentation/bloc/app_config_bloc.dart';
+import 'package:hika_app/features/auth/presentation/bloc/signup_bloc.dart';
+import 'package:hika_app/features/auth/presentation/pages/signup_page.dart';
 import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bloc.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -27,6 +33,22 @@ class _MockConnectivityBloc extends Mock implements ConnectivityBloc {
   Future<void> close() async {}
 }
 
+class _MockSignupBloc extends MockBloc<SignupEvent, SignupState>
+    implements SignupBloc {
+  _MockSignupBloc() {
+    when(() => state).thenReturn(const SignupState());
+  }
+}
+
+class _MockAppConfigBloc extends MockBloc<AppConfigEvent, AppConfigState>
+    implements AppConfigBloc {
+  _MockAppConfigBloc() {
+    when(() => state).thenReturn(const AppConfigInitial());
+  }
+}
+
+class _MockUrlLauncherService extends Mock implements UrlLauncherService {}
+
 void main() {
   Future<GoRouter> pumpRouter(WidgetTester tester, Flavor flavor) async {
     final router = createRouter(
@@ -35,8 +57,13 @@ void main() {
     );
     addTearDown(router.dispose);
     await tester.pumpWidget(
-      BlocProvider<ConnectivityBloc>(
-        create: (_) => _MockConnectivityBloc(),
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<ConnectivityBloc>(
+            create: (_) => _MockConnectivityBloc(),
+          ),
+          BlocProvider<AppConfigBloc>(create: (_) => _MockAppConfigBloc()),
+        ],
         child: MaterialApp.router(
           locale: const Locale('ar'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -139,16 +166,22 @@ void main() {
       expect(find.bySemanticsLabel('رجوع'), findsNothing);
     });
 
-    testWidgets('should show coming soon page when register is pushed', (
+    testWidgets('should show signup page when register is pushed', (
       tester,
     ) async {
+      sl
+        ..registerFactory<SignupBloc>(_MockSignupBloc.new)
+        ..registerLazySingleton<UrlLauncherService>(
+          _MockUrlLauncherService.new,
+        );
+      addTearDown(sl.reset);
       final router = await pumpRouter(tester, Flavor.prod);
 
       unawaited(router.push(AppRoutes.register));
       await tester.pumpAndSettle();
 
-      expect(find.text('إنشاء حساب'), findsOneWidget);
-      expect(find.text('قريبا'), findsOneWidget);
+      expect(find.byType(SignupPage), findsOneWidget);
+      expect(find.text('قريبا'), findsNothing);
     });
 
     testWidgets('should show coming soon page when login is pushed', (
