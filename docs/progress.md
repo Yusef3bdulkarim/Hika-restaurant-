@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-08 (auth 03-10b done, waiting for user commit)_
+_Last updated: 2026-12-08 (auth 03-11 done, waiting for user commit; register fix round to plan)_
 
 ## Now
 - **Epic:** E3 — `auth` · sub-feature 03 `register` (plan approved, 11 tasks) · 01 + 02 merged (PR #19, #20)
@@ -148,6 +148,15 @@ _Last updated: 2026-12-08 (auth 03-10b done, waiting for user commit)_
 - 03-10b half 1 ✓ (uncommitted): `signup_page.dart` → `SignupPage({required launcher})` (same pattern as `ForceUpdatePage`; router wiring stays for 11) · `_TermsLine` = `StatefulWidget`, 2 `TapGestureRecognizer` disposed · URLs from `BlocSelector<AppConfigBloc, …, ({terms, privacy})>` (not loaded → both null) · sentence split on `\u0001` / `\u0002` slot chars passed to `signupTerms` (keeps translator word order) · URL → `captionSemibold` `primaryDeep` (design 13/600 #5C1118), no URL → plain word, same style as the line · tap → `openWebPage`, `ApiFailure` → error snackbar · ARB `signupLinkOpenFailed` «تعذر فتح الصفحة» + `signupTerms` description updated · test `_pump` gets `configState` (default `AppConfigInitial`) + `launcher` (default mock), `MultiBlocProvider` · analyze clean · 34 page + ARB tests pass
   - Assumptions for the Handoff: inline links (design) not `HikaLinkButton` → touch target = word height (~20), below 48 (trade-off: design + one sentence vs a11y; `HikaLinkButton` would break the sentence) · plain word without URL keeps the line style (a colored word that does nothing would mislead) · links show only after config loaded (it always is past splash)
   - ✓ Half 2: group `SignupPage terms links` (6 tests: no link not loaded · no link null URLs · terms only · tap terms → `openWebPage(termsUrl)` · tap privacy → `openWebPage(privacyUrl)` · failure → snackbar), real taps via `tester.tapOnText(find.textRange.ofSubstring(...))` · mutations 5/5 killed · analyze clean · 857 pass · review PASS · Handoff `docs/learning/auth-03-10b-signup-terms-links.md` · waiting for user commit. Do not commit `linux/` `macos/` `windows/` generated files or `devtools_options.yaml`
+- ✓ 03-10b committed (`1a2f82d`, `5010eba`)
+- 03-11 half 1 ✓ (uncommitted): `injection.dart` → `CreateAccount` + `SignInWithEmail` lazy, `SignupBloc` factory · `app_router.dart` `/register` → `BlocProvider(create: sl<SignupBloc>)` + `SignupPage(launcher: sl<UrlLauncherService>())`, register placeholder gone (login placeholder stays until auth 04) · `app_router_test.dart`: `pumpRouter` gets `AppConfigBloc` mock (`MultiBlocProvider`), register test → `SignupPage` shown (registers `SignupBloc` + launcher mocks in `sl`, `addTearDown(sl.reset)`) · no DI resolve test for `SignupBloc` (chain reaches `FirebaseAuth.instance`, needs Firebase) → the phone check covers it · analyze clean · 857 pass
+  - Config ops not checked (Firestore read blocked in this chat): a missing `termsUrl` / `privacyUrl` parses to `null` (no crash) → the links show as plain words. User still adds `termsUrl: null`, `privacyUrl: null` to dev + prod `config/app`
+  - ✓ Half 2: phone (RMX2001, dev) all plan 11 «Done when» steps passed · airplane → offline alert, data kept (R4: exact code not logged, it is one of the mapped `unavailable` / `network-request-failed`) · analyze clean · 857 pass · review PASS · Handoff `docs/learning/auth-03-11-wiring.md` · waiting for user commit. Do not commit `linux/` `macos/` `windows/` generated files or `devtools_options.yaml`
+  - **User feedback → register fix round (plan in a new Opus Plan Mode chat, after the 03-11 commit; tasks go in `docs/plan/auth/03-register.md`):**
+    1. Email + phone both taken → show both errors at once. Server `functions/src/auth/create-account.ts` checks phone first and throws one `already-exists` field → return both (e.g. `details.fields`) + client mapping
+    2. Google / Apple → no change, already sub-feature 07 `social_login`
+    3. Name → 2 side-by-side fields (first + last), stored as `firstName` + `lastName` in `users/{uid}` (decided) → server validators + entity + bloc + UI + ARB
+    4. Remove the «تسجيل الدخول» link under the email-exists error (decided: remove, not redirect)
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
@@ -366,6 +375,7 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-08 · auth 03-09 Signup page states — loading / offline / error / email exists → login / success → home + snackbar, 11 tests (844 total)
 - 2026-12-08 · auth 03-10a Config links + openWebPage — `termsUrl` / `privacyUrl` blank → null, https + host only, 851 total
 - 2026-12-08 · auth 03-10b Signup terms links — inline `TextSpan` links from config, null URL → plain word, failure → snackbar, 6 tests (857 total)
+- 2026-12-08 · auth 03-11 Wiring + device check — `SignupBloc` factory + use cases in DI, `/register` → `SignupPage`, phone check passed (857 total)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: 03-11 Wiring + device check (half 1)
+> كمّل من docs/progress.md — التاسك الجاية: تخطيط fix round لـ register (Opus · Plan Mode) — 4 نقاط من تجربة الموبايل
