@@ -64,20 +64,19 @@ final Set<String> _fieldKeys = {for (final f in SignupField.values) f.name};
 /// [ServerFailure] (never a partial or guessed field error).
 Failure _mapCreateAccountError(FirebaseFunctionsException e) =>
     switch (e.code) {
-      'invalid-argument' => switch (e.details) {
-        {'fields': final List<Object?> fields}
-            when fields.isNotEmpty &&
-                fields.every((f) => f is String && _fieldKeys.contains(f)) =>
-          ValidationFailure({
-            for (final f in fields.cast<String>())
-              f: SignupFieldError.invalid.name,
-          }),
-        _ => const ServerFailure(),
-      },
-      'already-exists' => switch (e.details) {
-        {'field': final String field} when _fieldKeys.contains(field) =>
-          ValidationFailure({field: SignupFieldError.exists.name}),
-        _ => const ServerFailure(),
-      },
+      'invalid-argument' => _fieldsFailure(e.details, SignupFieldError.invalid),
+      'already-exists' => _fieldsFailure(e.details, SignupFieldError.exists),
       _ => mapFirebaseException(e),
+    };
+
+/// `{fields: [..]}` with known keys only → every field gets [error].
+Failure _fieldsFailure(Object? details, SignupFieldError error) =>
+    switch (details) {
+      {'fields': final List<Object?> fields}
+          when fields.isNotEmpty &&
+              fields.every((f) => f is String && _fieldKeys.contains(f)) =>
+        ValidationFailure({
+          for (final f in fields.cast<String>()) f: error.name,
+        }),
+      _ => const ServerFailure(),
     };

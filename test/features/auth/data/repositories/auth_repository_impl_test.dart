@@ -184,19 +184,16 @@ void main() {
         },
       );
 
-      test(
-        'should return ServerFailure when invalid-argument fields is not a list',
-        () async {
-          // Arrange
-          stubCallableError('invalid-argument', details: {'fields': 'email'});
+      test('should return ServerFailure when invalid-argument fields is not a list', () async {
+        // Arrange
+        stubCallableError('invalid-argument', details: {'fields': 'email'});
 
-          // Act
-          final result = await act();
+        // Act
+        final result = await act();
 
-          // Assert
-          expect(result, const ApiFailure<void>(ServerFailure()));
-        },
-      );
+        // Assert
+        expect(result, const ApiFailure<void>(ServerFailure()));
+      });
 
       test(
         'should return ServerFailure when invalid-argument fields is empty',
@@ -215,49 +212,48 @@ void main() {
         },
       );
 
+      test('should return ServerFailure when invalid-argument fields has a non string', () async {
+        // Arrange
+        stubCallableError(
+          'invalid-argument',
+          details: {
+            'fields': ['email', 1],
+          },
+        );
+
+        // Act
+        final result = await act();
+
+        // Assert
+        expect(result, const ApiFailure<void>(ServerFailure()));
+      });
+
+      test('should return ServerFailure when invalid-argument has an unknown field key', () async {
+        // Arrange
+        stubCallableError(
+          'invalid-argument',
+          details: {
+            'fields': ['email', 'birthday'],
+          },
+        );
+
+        // Act
+        final result = await act();
+
+        // Assert
+        expect(result, const ApiFailure<void>(ServerFailure()));
+      });
+
       test(
-        'should return ServerFailure when invalid-argument fields has a non string',
+        'should return email exists when already-exists fields names the email',
         () async {
           // Arrange
           stubCallableError(
-            'invalid-argument',
+            'already-exists',
             details: {
-              'fields': ['email', 1],
+              'fields': ['email'],
             },
           );
-
-          // Act
-          final result = await act();
-
-          // Assert
-          expect(result, const ApiFailure<void>(ServerFailure()));
-        },
-      );
-
-      test(
-        'should return ServerFailure when invalid-argument has an unknown field key',
-        () async {
-          // Arrange
-          stubCallableError(
-            'invalid-argument',
-            details: {
-              'fields': ['email', 'birthday'],
-            },
-          );
-
-          // Act
-          final result = await act();
-
-          // Assert
-          expect(result, const ApiFailure<void>(ServerFailure()));
-        },
-      );
-
-      test(
-        'should return email exists when already-exists names the email',
-        () async {
-          // Arrange
-          stubCallableError('already-exists', details: {'field': 'email'});
 
           // Act
           final result = await act();
@@ -271,10 +267,15 @@ void main() {
       );
 
       test(
-        'should return phone exists when already-exists names the phone',
+        'should return phone exists when already-exists fields names the phone',
         () async {
           // Arrange
-          stubCallableError('already-exists', details: {'field': 'phone'});
+          stubCallableError(
+            'already-exists',
+            details: {
+              'fields': ['phone'],
+            },
+          );
 
           // Act
           final result = await act();
@@ -286,6 +287,27 @@ void main() {
           );
         },
       );
+
+      test('should return both exists errors when already-exists fields names email and phone', () async {
+        // Arrange
+        stubCallableError(
+          'already-exists',
+          details: {
+            'fields': ['email', 'phone'],
+          },
+        );
+
+        // Act
+        final result = await act();
+
+        // Assert
+        expect(
+          result,
+          const ApiFailure<void>(
+            ValidationFailure({'email': 'exists', 'phone': 'exists'}),
+          ),
+        );
+      });
 
       test(
         'should return ServerFailure when already-exists has no details',
@@ -301,11 +323,22 @@ void main() {
         },
       );
 
+      test('should return ServerFailure when already-exists uses the old single field shape', () async {
+        // Arrange
+        stubCallableError('already-exists', details: {'field': 'email'});
+
+        // Act
+        final result = await act();
+
+        // Assert
+        expect(result, const ApiFailure<void>(ServerFailure()));
+      });
+
       test(
-        'should return ServerFailure when already-exists field is not a string',
+        'should return ServerFailure when already-exists fields is empty',
         () async {
           // Arrange
-          stubCallableError('already-exists', details: {'field': 1});
+          stubCallableError('already-exists', details: {'fields': <Object?>[]});
 
           // Act
           final result = await act();
@@ -315,19 +348,37 @@ void main() {
         },
       );
 
-      test(
-        'should return ServerFailure when already-exists has an unknown field key',
-        () async {
-          // Arrange
-          stubCallableError('already-exists', details: {'field': 'profile'});
+      test('should return ServerFailure when already-exists fields has a non string', () async {
+        // Arrange
+        stubCallableError(
+          'already-exists',
+          details: {
+            'fields': ['email', 1],
+          },
+        );
 
-          // Act
-          final result = await act();
+        // Act
+        final result = await act();
 
-          // Assert
-          expect(result, const ApiFailure<void>(ServerFailure()));
-        },
-      );
+        // Assert
+        expect(result, const ApiFailure<void>(ServerFailure()));
+      });
+
+      test('should return ServerFailure when already-exists fields has the profile key', () async {
+        // Arrange
+        stubCallableError(
+          'already-exists',
+          details: {
+            'fields': ['profile'],
+          },
+        );
+
+        // Act
+        final result = await act();
+
+        // Assert
+        expect(result, const ApiFailure<void>(ServerFailure()));
+      });
 
       test(
         'should return NetworkFailure when the callable is unavailable',

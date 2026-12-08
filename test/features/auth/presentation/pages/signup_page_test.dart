@@ -310,6 +310,27 @@ void main() {
       expect(find.text('يوجد حساب بهذا البريد الإلكتروني'), findsOneWidget);
     });
 
+    testWidgets('should show both messages when the email and phone exist', (
+      tester,
+    ) async {
+      // Arrange
+      when(() => bloc.state).thenReturn(
+        const SignupState(
+          fieldErrors: {
+            SignupField.email: SignupFieldError.exists,
+            SignupField.phone: SignupFieldError.exists,
+          },
+        ),
+      );
+
+      // Act
+      await _pump(tester, bloc);
+
+      // Assert
+      expect(find.text(_emailExists), findsOneWidget);
+      expect(find.text('يوجد حساب بهذا الرقم'), findsOneWidget);
+    });
+
     testWidgets('should show the hint when the password has no error', (
       tester,
     ) async {
