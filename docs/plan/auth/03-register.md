@@ -153,7 +153,7 @@
 - **Touch:** `app_config/domain/entities/app_config.dart` · `core/launcher/url_launcher_service.dart` ·
   `signup_page.dart` · tests (entity, launcher, page)
 - **Done when:** tests: null / blank / http / https · link shown only with a URL · tap opens it · analyze clean
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 - **Note:** if > ~150 lines split 10a (data) / 10b (page)
 
 ## 11 — Wiring + device check
