@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-08 (auth 03-11 done, waiting for user commit; register fix round to plan)_
+_Last updated: 2026-12-09 (fix round 12-19 approved; 03-12 done, waiting for commit)_
 
 ## Now
 - **Epic:** E3 — `auth` · sub-feature 03 `register` (plan approved, 11 tasks) · 01 + 02 merged (PR #19, #20)
@@ -157,6 +157,11 @@ _Last updated: 2026-12-08 (auth 03-11 done, waiting for user commit; register fi
     2. Google / Apple → no change, already sub-feature 07 `social_login`
     3. Name → 2 side-by-side fields (first + last), stored as `firstName` + `lastName` in `users/{uid}` (decided) → server validators + entity + bloc + UI + ARB
     4. Remove the «تسجيل الدخول» link under the email-exists error (decided: remove, not redirect)
+  - ✓ 03-11 committed (`c5570bb`, `e196f93`)
+  - ✓ 2026-12-09 fix round planned → `docs/plan/auth/03-register.md` section «Fix round», tasks 12-19 (draft, waiting for user approval). User decisions: `already-exists {fields: [..]}` in every callable · `completeProfile` splits the name too · each part 2-50 · labels «الاسم الأول» «الاسم الأخير» · F5 (new): floating label in **all** app fields, every placeholder removed
+  - ✓ 2026-12-09 fix round 12-19 **approved** by the user
+  - ✓ 03-12 (uncommitted): email field → `_ErrorSelector` (`_EmailSection` + link gone) · ARB `signupEmailExistsLogin` removed · test: 3 link tests → 1 (`should show the message without a login link when the email exists`), login stub route removed · analyze clean · 855 pass · review PASS · Handoff `docs/learning/auth-03-12-remove-email-exists-login-link.md` · waiting for user commit. Do not commit `linux/` `macos/` `windows/` generated files or `devtools_options.yaml`
+  - **Next:** 03-13 Server: report every taken field (Opus, new chat)
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
@@ -376,6 +381,7 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-08 · auth 03-10a Config links + openWebPage — `termsUrl` / `privacyUrl` blank → null, https + host only, 851 total
 - 2026-12-08 · auth 03-10b Signup terms links — inline `TextSpan` links from config, null URL → plain word, failure → snackbar, 6 tests (857 total)
 - 2026-12-08 · auth 03-11 Wiring + device check — `SignupBloc` factory + use cases in DI, `/register` → `SignupPage`, phone check passed (857 total)
+- 2026-12-09 · auth 03-12 Remove the email-exists login link — email via `_ErrorSelector`, ARB key removed, 3 tests → 1 (855 total)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: تخطيط fix round لـ register (Opus · Plan Mode) — 4 نقاط من تجربة الموبايل
+> كمّل من docs/progress.md — التاسك الجاية: auth 03-13 Server: report every taken field (Opus)

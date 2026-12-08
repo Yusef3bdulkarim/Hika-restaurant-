@@ -166,5 +166,119 @@
   offline alert, data kept (record the error code, R4) · delete the test users after
 - **Model:** Sonnet · **Owner:** Claude · **Status:** todo
 
+## Fix round (user phone test, 2026-12-08)
+
+**Feedback:** F1 email + phone both taken → show both errors · F2 Google / Apple → no change (07) ·
+F3 name → first + last side by side, stored as `firstName` + `lastName` · F4 remove the «تسجيل الدخول»
+link under email exists · F5 (new) no example text inside fields: the label sits inside and floats onto
+the border when the user types
+
+**Decisions (user, 2026-12-08):**
+1. `already-exists` → `details.fields: [..]` (list) in **every** callable (`createAccount`,
+   `saveProfile`, `completeProfile`), same shape as `invalid-argument`. `profile` stays a key there.
+   Replaces R5 «the server returns one»
+2. `completeProfile` gets `firstName` + `lastName` now too: every `users/{uid}` has the same shape
+3. Each name part: trimmed, 2-50, no hidden chars (same rule as today, per part). NFC on the server
+4. Labels «الاسم الأول» · «الاسم الأخير»
+5. F5 = **all app fields** (core change, not a signup flag). Every `placeholder` goes, phone and email
+   too. Deviates from `M1-Inputs` (label above + example inside) on the user's request
+
+**Order:** 12 (tiny, alone) → 13-14 (F1 server → client) → 15-16 (F3 server → client) → 17 (F5 core) →
+18 (F3 page, on the new fields) → 19 (deploy + phone). Server tasks run on the emulator tests; dev
+functions are deployed once in 19, so the phone build stays on the old contract until then
+
+## 12 — Remove the login link under email exists (F4)
+- **Layer:** presentation
+- **Goal:** `_EmailSection` → plain `_ErrorSelector` like the other fields; ARB `signupEmailExistsLogin`
+  removed. The «exists» message stays
+- **Touch:** `signup_page.dart` · `app_ar.arb` · `signup_page_test.dart`
+- **Done when:** email exists → message, no link (test) · analyze clean · all tests pass
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done (2026-12-09)
+
+## 13 — Server: report every taken field (F1, decision 1)
+- **Layer:** server (`functions/`)
+- **Goal:** `handleCreateAccount` checks phone (`phone_index`) and email (`getAuth().getUserByEmail`,
+  `auth/user-not-found` = free, any other error → rethrown → `internal`) **in parallel, before**
+  `createUser` → any taken → `already-exists {fields: [...]}` in a fixed order (`email`, `phone`).
+  Race paths keep working with the new shape: `createUser` email exists → `{fields: ['email']}` ·
+  `saveProfile` → `{fields: ['phone']}` / `{fields: ['profile']}` (`completeProfile` gets it from there)
+- **Touch:** `src/auth/create-account.ts` · `src/auth/save-profile.ts` · `test/functions/create-account.test.ts` ·
+  `save-profile.test.ts` · `complete-profile.test.ts`
+- **Do NOT touch:** validators (15), the Flutter app
+- **Done when:** emulator tests: both taken → `['email', 'phone']`, no Auth user created · email only ·
+  phone only · `getUserByEmail` failure → `internal` · race paths use `fields` · no test still expects
+  `field` · `npm test` + lint clean
+- **Model:** Opus (auth) · **Owner:** Claude · **Status:** todo
+
+## 14 — Client: map `already-exists {fields}` (F1)
+- **Layer:** data
+- **Goal:** `_mapCreateAccountError`: `already-exists` + non-empty `fields` of known keys →
+  `ValidationFailure({each: 'exists'})`. Old `{field}` shape, empty list, unknown key (incl. `profile`)
+  → `ServerFailure`. Bloc + page already handle many field errors
+- **Touch:** `auth_repository_impl.dart` · its test · `signup_page_test.dart` (one test: both messages show)
+- **Done when:** one test per mapping above · analyze clean · all tests pass
+- **Model:** Opus (auth) · **Owner:** Claude · **Status:** todo
+
+## 15 — Server: `firstName` + `lastName` (F3, decisions 2-3)
+- **Layer:** server (`functions/`)
+- **Goal:** `FieldKey` = `firstName | lastName | email | phone | password` (`name` gone) ·
+  `parseSignup` / `parseProfile` read both (same `parseName` rule each) · `ProfileData` + stored doc
+  = `firstName`, `lastName` · Auth `displayName` = `` `${firstName} ${lastName}` `` · `completeProfile` passes both
+- **Touch:** `validators.ts` · `create-account.ts` · `save-profile.ts` · `complete-profile.ts` · their tests ·
+  `test/rules/firestore.rules.test.ts` only if its seed docs use `name`
+- **Done when:** validator tests per part (short / long / hidden char / NFC / wrong type / missing) · stored
+  doc has both and no `name` · displayName joined · `npm test` + lint clean
+- **Model:** Opus (auth) · **Owner:** Claude · **Status:** todo
+- **Note:** if > ~150 lines split 15a (validators) / 15b (handlers + profile)
+
+## 16 — Client: `firstName` + `lastName` (domain + data, F3)
+- **Layer:** domain + data
+- **Goal:** `SignupField {firstName, lastName, email, phone, password}` · `validateSignup` + `SignupInput`
+  take both · `CreateAccount` trims both · data source payload keys `firstName`, `lastName` (server
+  `FieldKey` names, so the repository key set follows the enum)
+- **Touch:** `signup_rules.dart` · `auth_repository.dart` · `create_account.dart` ·
+  `auth_remote_data_source.dart` · `auth_repository_impl.dart` · their tests · `signup_page.dart` /
+  bloc test only as far as needed to compile (the UI comes in 18)
+- **Done when:** rule tests per part · use case sends trimmed parts · payload keys exact · analyze clean ·
+  all tests pass
+- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Note:** if > ~150 lines split 16a (domain) / 16b (data)
+
+## 17 — Floating label in all fields (F5, decision 5)
+- **Layer:** presentation (core)
+- **Goal:** `HikaFieldFrame` no longer draws the label above; `hikaFieldDecoration` gets `labelText` with
+  `FloatingLabelBehavior.auto` (inside when empty, on the border when focused or filled). Label colors
+  from tokens: idle `textSecondary`, focused `primary`, error `errorFg`, disabled as today. `placeholder`
+  parameter removed from text / password / multiline / dropdown (search field untouched: no label) and
+  from every caller (gallery, signup) + their ARB keys. Screen reader still reads the label once
+- **Touch:** `core/widgets/hika_field_parts.dart` · `hika_text_field.dart` · `hika_password_field.dart` ·
+  `hika_multiline_field.dart` · `hika_dropdown_field.dart` · design gallery · `signup_page.dart` · ARB ·
+  core widget tests
+- **Done when:** tests: label inside when empty, floats on focus / text, error color, no placeholder
+  param left · signup page still has no overflow at 360 px / 130 % · gallery shows all states · analyze
+  clean · all tests pass
+- **Model:** Opus (design-system change) · **Owner:** Claude · **Status:** todo
+- **Note:** if > ~150 lines split 17a (frame + text / password) / 17b (multiline / dropdown + gallery)
+
+## 18 — Signup page: first + last name side by side (F3, decision 4)
+- **Layer:** presentation
+- **Goal:** one `Row` of 2 `Expanded` fields (first on the start side = right in RTL), gap from tokens,
+  each with its own error line · 2 controllers + autofill (`givenName`, `familyName`) · ARB:
+  `signupFirstNameLabel` «الاسم الأول», `signupLastNameLabel` «الاسم الأخير», tooShort / invalid per part
+  (4 keys replace `signupName*`). Button enabled when all 5 fields are filled
+- **Touch:** `signup_page.dart` · `app_ar.arb` · `signup_page_test.dart`
+- **Done when:** tests: each part's errors · editing one clears only its error · submit sends both ·
+  button rule with 5 fields · no overflow at 360 px / 130 % with both errors showing · analyze clean
+- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+
+## 19 — Deploy dev functions + phone check
+- **Layer:** ops
+- **Goal:** deploy `createAccount` + `completeProfile` to dev (user runs the command) · phone (dev):
+  F1 same email + same phone → both messages · F3 two fields, Firestore `users/{uid}` has `firstName` +
+  `lastName`, Auth displayName joined · F4 no link · F5 labels float in signup and gallery · delete the test
+  users after. Prod deploy waits for the PR
+- **Done when:** all checks pass · analyze clean · all tests pass
+- **Model:** Sonnet · **Owner:** user + Claude · **Status:** todo
+
 ## After all tasks
 `@code-reviewer` **opus** on `git diff develop...HEAD` → fix round if needed → manual flow → PR to `develop`.
