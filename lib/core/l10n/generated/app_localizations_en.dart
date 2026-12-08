@@ -287,6 +287,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signupPrivacyLink => 'سياسة الخصوصية';
 
   @override
+  String get signupLinkOpenFailed => 'تعذر فتح الصفحة';
+
+  @override
   String get signupNameTooShort => 'الاسم قصير جدا';
 
   @override

@@ -1,8 +1,11 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/l10n/generated/app_localizations.dart';
+import '../../../../core/launcher/url_launcher_service.dart';
+import '../../../../core/result/api_result.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/hika_spacing.dart';
 import '../../../../core/theme/theme_context.dart';
@@ -14,6 +17,7 @@ import '../../../../core/widgets/hika_password_field.dart';
 import '../../../../core/widgets/hika_snackbar.dart';
 import '../../../../core/widgets/hika_text_field.dart';
 import '../../../../core/widgets/inline_alert.dart';
+import '../../../app_config/presentation/bloc/app_config_bloc.dart';
 import '../../domain/signup/signup_rules.dart';
 import '../bloc/signup_bloc.dart';
 import '../widgets/password_strength_meter.dart';
@@ -25,7 +29,10 @@ import '../widgets/password_strength_meter.dart';
 /// While loading the form ignores input; offline and error show an alert above
 /// the button and keep the typed data. Success goes home with a snackbar.
 class SignupPage extends StatefulWidget {
-  const SignupPage({super.key});
+  const SignupPage({super.key, required this.launcher});
+
+  /// Opens the terms and privacy pages.
+  final UrlLauncherService launcher;
 
   @override
   State<SignupPage> createState() => _SignupPageState();
@@ -187,7 +194,7 @@ class _SignupPageState extends State<SignupPage> {
                                     onPressed: _allFilled ? _submit : null,
                                   ),
                                 ),
-                                const _TermsLine(),
+                                _TermsLine(launcher: widget.launcher),
                               ],
                             ),
                           ),
@@ -328,19 +335,103 @@ class _PasswordSection extends StatelessWidget {
   }
 }
 
-/// Plain text here; the two words become links in auth 03-10.
-class _TermsLine extends StatelessWidget {
-  const _TermsLine();
+/// «الشروط» and «سياسة الخصوصية» inside the sentence. Each word is a link only
+/// when the config has its URL; without one it stays plain text. A page that
+/// cannot open shows a snackbar.
+class _TermsLine extends StatefulWidget {
+  const _TermsLine({required this.launcher});
+
+  final UrlLauncherService launcher;
+
+  @override
+  State<_TermsLine> createState() => _TermsLineState();
+}
+
+class _TermsLineState extends State<_TermsLine> {
+  final _termsTap = TapGestureRecognizer();
+  final _privacyTap = TapGestureRecognizer();
+
+  // Stand-ins for the two words: splitting the translated sentence on them
+  // keeps the translator's word order.
+  static const _termsSlot = '\u0001';
+  static const _privacySlot = '\u0002';
+  static final _slots = RegExp('[$_termsSlot$_privacySlot]');
+
+  @override
+  void dispose() {
+    _termsTap.dispose();
+    _privacyTap.dispose();
+    super.dispose();
+  }
+
+  Future<void> _open(String url) async {
+    final result = await widget.launcher.openWebPage(url);
+    if (result is ApiFailure && mounted) {
+      showHikaSnackbar(
+        context,
+        AppLocalizations.of(context).signupLinkOpenFailed,
+        tone: HikaSnackbarTone.error,
+      );
+    }
+  }
+
+  InlineSpan _word(String text, String? url, TapGestureRecognizer tap) {
+    if (url == null) return TextSpan(text: text);
+    return TextSpan(
+      text: text,
+      style: context.textStyles.captionSemibold.copyWith(
+        color: context.colors.primaryDeep,
+      ),
+      recognizer: tap..onTap = () => _open(url),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Text(
-      l10n.signupTerms(l10n.signupTermsLink, l10n.signupPrivacyLink),
-      textAlign: TextAlign.center,
-      style: context.textStyles.caption.copyWith(
-        color: context.colors.textSecondary,
-      ),
+    return BlocSelector<
+      AppConfigBloc,
+      AppConfigState,
+      ({String? terms, String? privacy})
+    >(
+      selector: (state) => switch (state) {
+        AppConfigLoaded(:final config) => (
+          terms: config.termsUrl,
+          privacy: config.privacyUrl,
+        ),
+        _ => (terms: null, privacy: null),
+      },
+      builder: (context, urls) {
+        final spans = <InlineSpan>[];
+        l10n
+            .signupTerms(_termsSlot, _privacySlot)
+            .splitMapJoin(
+              _slots,
+              onMatch: (match) {
+                spans.add(
+                  match[0] == _termsSlot
+                      ? _word(l10n.signupTermsLink, urls.terms, _termsTap)
+                      : _word(
+                          l10n.signupPrivacyLink,
+                          urls.privacy,
+                          _privacyTap,
+                        ),
+                );
+                return '';
+              },
+              onNonMatch: (text) {
+                if (text.isNotEmpty) spans.add(TextSpan(text: text));
+                return '';
+              },
+            );
+        return Text.rich(
+          TextSpan(children: spans),
+          textAlign: TextAlign.center,
+          style: context.textStyles.caption.copyWith(
+            color: context.colors.textSecondary,
+          ),
+        );
+      },
     );
   }
 }

@@ -5,10 +5,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hika_app/core/error/failure.dart';
 import 'package:hika_app/core/l10n/generated/app_localizations.dart';
+import 'package:hika_app/core/launcher/url_launcher_service.dart';
+import 'package:hika_app/core/result/api_result.dart';
 import 'package:hika_app/core/router/app_routes.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/core/widgets/hika_button.dart';
+import 'package:hika_app/features/app_config/domain/entities/app_config.dart';
+import 'package:hika_app/features/app_config/presentation/bloc/app_config_bloc.dart';
 import 'package:hika_app/features/auth/domain/signup/signup_rules.dart';
 import 'package:hika_app/features/auth/presentation/bloc/signup_bloc.dart';
 import 'package:hika_app/features/auth/presentation/pages/signup_page.dart';
@@ -16,6 +21,11 @@ import 'package:mocktail/mocktail.dart';
 
 class _MockSignupBloc extends MockBloc<SignupEvent, SignupState>
     implements SignupBloc {}
+
+class _MockAppConfigBloc extends MockBloc<AppConfigEvent, AppConfigState>
+    implements AppConfigBloc {}
+
+class _MockUrlLauncherService extends Mock implements UrlLauncherService {}
 
 const _hint = '8 أحرف على الأقل وإضافة رقم تجعلها أقوى';
 
@@ -25,18 +35,72 @@ const _error =
     'تعذر إنشاء الحساب بسبب مشكلة من جهتنا غالبا تحل بإعادة المحاولة بعد دقيقة';
 const _success = 'حسابك جاهز تبدأ نقاطك مع أول طلب';
 const _loginLink = 'تسجيل الدخول';
+const _termsWord = 'الشروط';
+const _privacyWord = 'سياسة الخصوصية';
+const _linkFailed = 'تعذر فتح الصفحة';
+const _termsUrl = 'https://hika.example/terms';
+const _privacyUrl = 'https://hika.example/privacy';
+
+AppConfigLoaded _configWith({String? terms, String? privacy}) =>
+    AppConfigLoaded(
+      AppConfig(
+        minSupportedVersion: '1.0.0',
+        latestVersion: '1.0.0',
+        isUnderMaintenance: false,
+        termsUrl: terms,
+        privacyUrl: privacy,
+      ),
+    );
+
+/// The rich text line that holds the terms sentence.
+Finder get _termsLine => find.byWidgetPredicate(
+  (w) => w is RichText && w.text.toPlainText().contains(_privacyWord),
+);
+
+/// The span showing [word] inside the terms line.
+TextSpan _span(WidgetTester tester, String word) {
+  TextSpan? found;
+  tester.widget<RichText>(_termsLine).text.visitChildren((span) {
+    if (span is TextSpan && span.text == word) found = span;
+    return found == null;
+  });
+  return found!;
+}
+
+/// Scrolls the terms line into view, then taps [word] inside it.
+Future<void> _tapWord(WidgetTester tester, String word) async {
+  await tester.ensureVisible(_termsLine);
+  await tester.pumpAndSettle();
+  await tester.tapOnText(find.textRange.ofSubstring(word));
+  await tester.pumpAndSettle();
+}
 
 /// Signup page at `/register`, with stub home and login pages to land on.
-Future<void> _pump(WidgetTester tester, SignupBloc bloc) {
+/// Config defaults to not loaded (no terms / privacy links).
+Future<void> _pump(
+  WidgetTester tester,
+  SignupBloc bloc, {
+  AppConfigState configState = const AppConfigInitial(),
+  UrlLauncherService? launcher,
+}) {
+  final configBloc = _MockAppConfigBloc();
+  whenListen(
+    configBloc,
+    const Stream<AppConfigState>.empty(),
+    initialState: configState,
+  );
   final router = GoRouter(
     initialLocation: AppRoutes.register,
     routes: [
       GoRoute(
         path: AppRoutes.register,
         name: AppRoutes.registerName,
-        builder: (context, state) => BlocProvider<SignupBloc>.value(
-          value: bloc,
-          child: const SignupPage(),
+        builder: (context, state) => MultiBlocProvider(
+          providers: [
+            BlocProvider<AppConfigBloc>.value(value: configBloc),
+            BlocProvider<SignupBloc>.value(value: bloc),
+          ],
+          child: SignupPage(launcher: launcher ?? _MockUrlLauncherService()),
         ),
       ),
       GoRoute(
@@ -505,6 +569,111 @@ void main() {
       expect(find.byKey(const Key('home')), findsOneWidget);
       expect(find.byType(SignupPage), findsNothing);
       expect(find.text(_success), findsOneWidget);
+    });
+  });
+
+  group('SignupPage terms links', () {
+    late _MockUrlLauncherService launcher;
+
+    setUp(() {
+      launcher = _MockUrlLauncherService();
+      when(() => launcher.openWebPage(any()))
+          .thenAnswer((_) async => const ApiSuccess(null));
+    });
+
+    testWidgets('should show no link when the config is not loaded', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await _pump(tester, bloc, launcher: launcher);
+
+      // Assert
+      expect(_span(tester, _termsWord).recognizer, isNull);
+      expect(_span(tester, _privacyWord).recognizer, isNull);
+    });
+
+    testWidgets('should show no link when both URLs are null', (tester) async {
+      // Arrange + Act
+      await _pump(tester, bloc, configState: _configWith(), launcher: launcher);
+
+      // Assert
+      expect(_span(tester, _termsWord).recognizer, isNull);
+      expect(_span(tester, _privacyWord).recognizer, isNull);
+    });
+
+    testWidgets('should link only terms when only termsUrl is set', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await _pump(
+        tester,
+        bloc,
+        configState: _configWith(terms: _termsUrl),
+        launcher: launcher,
+      );
+
+      // Assert
+      expect(_span(tester, _termsWord).recognizer, isNotNull);
+      expect(_span(tester, _privacyWord).recognizer, isNull);
+    });
+
+    testWidgets('should open termsUrl when the terms word is tapped', (
+      tester,
+    ) async {
+      // Arrange
+      await _pump(
+        tester,
+        bloc,
+        configState: _configWith(terms: _termsUrl, privacy: _privacyUrl),
+        launcher: launcher,
+      );
+
+      // Act
+      await _tapWord(tester, _termsWord);
+
+      // Assert
+      verify(() => launcher.openWebPage(_termsUrl)).called(1);
+      verifyNoMoreInteractions(launcher);
+      expect(find.text(_linkFailed), findsNothing);
+    });
+
+    testWidgets('should open privacyUrl when the privacy words are tapped', (
+      tester,
+    ) async {
+      // Arrange
+      await _pump(
+        tester,
+        bloc,
+        configState: _configWith(terms: _termsUrl, privacy: _privacyUrl),
+        launcher: launcher,
+      );
+
+      // Act
+      await _tapWord(tester, _privacyWord);
+
+      // Assert
+      verify(() => launcher.openWebPage(_privacyUrl)).called(1);
+      verifyNoMoreInteractions(launcher);
+    });
+
+    testWidgets('should show the error snackbar when the page cannot open', (
+      tester,
+    ) async {
+      // Arrange
+      when(() => launcher.openWebPage(any()))
+          .thenAnswer((_) async => const ApiFailure(LaunchFailure()));
+      await _pump(
+        tester,
+        bloc,
+        configState: _configWith(terms: _termsUrl),
+        launcher: launcher,
+      );
+
+      // Act
+      await _tapWord(tester, _termsWord);
+
+      // Assert
+      expect(find.text(_linkFailed), findsOneWidget);
     });
   });
 }

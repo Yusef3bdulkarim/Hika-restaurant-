@@ -388,7 +388,7 @@
   },
   "signupTerms": "إنشاء الحساب يعني الموافقة على {terms} و{privacy}",
   "@signupTerms": {
-    "description": "Line under the signup button. terms and privacy are the two link words (links come in auth 03-10).",
+    "description": "Line under the signup button. terms and privacy are the two link words; each is a link only when its URL is in the config.",
     "placeholders": {
       "terms": {
         "type": "String",
@@ -407,6 +407,10 @@
   "signupPrivacyLink": "سياسة الخصوصية",
   "@signupPrivacyLink": {
     "description": "Privacy link word inside signupTerms."
+  },
+  "signupLinkOpenFailed": "تعذر فتح الصفحة",
+  "@signupLinkOpenFailed": {
+    "description": "Snackbar when the terms or privacy page cannot be opened."
   },
   "signupNameTooShort": "الاسم قصير جدا",
   "@signupNameTooShort": {

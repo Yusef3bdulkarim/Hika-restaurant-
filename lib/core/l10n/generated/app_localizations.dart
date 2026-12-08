@@ -566,7 +566,7 @@ abstract class AppLocalizations {
   /// **'إنشاء حساب'**
   String get signupSubmit;
 
-  /// Line under the signup button. terms and privacy are the two link words (links come in auth 03-10).
+  /// Line under the signup button. terms and privacy are the two link words; each is a link only when its URL is in the config.
   ///
   /// In ar, this message translates to:
   /// **'إنشاء الحساب يعني الموافقة على {terms} و{privacy}'**
@@ -583,6 +583,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'سياسة الخصوصية'**
   String get signupPrivacyLink;
+
+  /// Snackbar when the terms or privacy page cannot be opened.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر فتح الصفحة'**
+  String get signupLinkOpenFailed;
 
   /// Signup name error: fewer than 2 characters after trimming.
   ///
