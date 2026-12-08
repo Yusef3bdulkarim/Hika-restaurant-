@@ -228,7 +228,7 @@ functions are deployed once in 19, so the phone build stays on the old contract 
   `test/rules/firestore.rules.test.ts` only if its seed docs use `name`
 - **Done when:** validator tests per part (short / long / hidden char / NFC / wrong type / missing) · stored
   doc has both and no `name` · displayName joined · `npm test` + lint clean
-- **Model:** Opus (auth) · **Owner:** Claude · **Status:** todo
+- **Model:** Opus (auth) · **Owner:** Claude · **Status:** done (2026-12-09)
 - **Note:** if > ~150 lines split 15a (validators) / 15b (handlers + profile)
 
 ## 16 — Client: `firstName` + `lastName` (domain + data, F3)

@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-09 (03-14 done, waiting for commit)_
+_Last updated: 2026-12-09 (03-15 done)_
 
 ## Now
 - **Epic:** E3 — `auth` · sub-feature 03 `register` (plan approved, 11 tasks) · 01 + 02 merged (PR #19, #20)
@@ -168,7 +168,11 @@ _Last updated: 2026-12-09 (03-14 done, waiting for commit)_
   - ✓ 03-13 committed (`269353d`, `ab1894b`)
   - 03-14 half 1 ✓ (uncommitted): `_mapCreateAccountError` → shared `_fieldsFailure(details, error)` for `invalid-argument` + `already-exists` (`{fields: [..]}`, non-empty, known keys only, else `ServerFailure`) · repo tests: 5 old `{field}` tests → 8 (email · phone · both · no details · old `{field}` shape · empty · non-string · `profile`) · `signup_page_test` + 1 (both messages show) · analyze clean · 859 pass · mutations 2/2 killed (exists → invalid, empty list allowed)
   - ✓ 03-14 half 2: review PASS (1 nit noted, not fixed: phone message literal twice in `signup_page_test`) · analyze clean · 859 pass · Handoff `docs/learning/auth-03-14-client-taken-fields.md` · plan 14 done · waiting for user commit
-  - **Next:** 03-15 Server `firstName` + `lastName` (Opus, auth). Do not commit `linux/` `macos/` `windows/` generated files or `devtools_options.yaml`
+  - ✓ 03-14 committed (`4eff074`, `261f435`)
+  - 03-15 half 1 ✓ (uncommitted): `validators.ts` → `FieldKey` = `firstName | lastName | email | phone | password` (`name` gone) · `parseSignup` / `parseProfile` read both parts with the same `parseName`, field order firstName, lastName, … · `ProfileData` → `firstName` + `lastName` · `createAccount` → `displayName` = first + space + last (`createAuthUser` param renamed `displayName`) · `completeProfile` passes both · `validators.test.ts`: name block → `describe.each([firstName, lastName])` (missing, wrong type, short, long, 2 / 50, trim, 3 hidden chars, NFC) + old `name` key ignored → both reported + all-bad / bad-payload lists + `parseProfile` per part · hidden chars + decomposed letters now written as `\u` escapes (were literal invisible chars) · build + lint clean · 69 unit pass · mutations 3/3 killed (lastName reads firstName, lastName not reported, profile skips lastName null)
+  - ✓ 03-15 half 2: emulator tests → `firstName` + `lastName` (create-account: stored both + `name` undefined, displayName joined, invalid → `['lastName', 'password']` · save-profile fixture · complete-profile: stored both + `name` undefined, invalid → `['firstName', 'phone']` · rules seed `aliceProfile`) · `firestore.rules` untouched (never reads the name) · lint + build clean · 69 unit + 33 functions + 28 rules pass · Flutter analyze clean, 859 pass · mutations 2/2 killed (displayName = firstName only, completeProfile lastName = firstName) · review PASS · Handoff `docs/learning/auth-03-15-server-first-last-name.md` · plan 15 done · waiting for user commit
+  - Known: client still sends `name` (`auth_remote_data_source.dart:27`) → signup against the new functions fails until 16. Safe: dev functions deploy only in 19
+  - **Next:** 03-16 Client `firstName` + `lastName` (domain + data, Sonnet). Do not commit `linux/` `macos/` `windows/` generated files or `devtools_options.yaml`
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
@@ -393,4 +397,4 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-09 · auth 03-14 Client taken fields — shared `_fieldsFailure` for `invalid-argument` + `already-exists {fields}`, both exists messages show (859 total)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: auth 03-15 server firstName + lastName (Opus)
+> كمّل من docs/progress.md — التاسك الجاية: auth 03-16 Client firstName + lastName (domain + data) (Sonnet)
