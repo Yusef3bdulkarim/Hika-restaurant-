@@ -18,11 +18,12 @@ export async function handleCreateAccount(data: unknown): Promise<{ uid: string 
   const { name, email, phone, password } = parsed.value;
 
   try {
-    // Cheap check so a used phone does not create (and then delete) an Auth user.
-    // saveProfile checks again inside its transaction.
-    const phoneSnap = await getFirestore().doc(`phone_index/${phone}`).get();
-    if (phoneSnap.exists) {
-      throw new HttpsError('already-exists', 'Phone already in use.', { field: 'phone' });
+    // Checked before createUser so one call reports every taken field and a used
+    // phone never creates (and then deletes) an Auth user. Not atomic with the
+    // writes: createUser and saveProfile check again (race paths).
+    const taken = await takenFields(email, phone);
+    if (taken.length > 0) {
+      throw new HttpsError('already-exists', 'Fields already in use.', { fields: taken });
     }
 
     const uid = await createAuthUser(email, password, name);
@@ -51,12 +52,43 @@ async function createAuthUser(email: string, password: string, name: string): Pr
   } catch (error) {
     const code = errorCode(error);
     if (code === 'auth/email-already-exists') {
-      throw new HttpsError('already-exists', 'Email already in use.', { field: 'email' });
+      throw new HttpsError('already-exists', 'Email already in use.', { fields: ['email'] });
     }
     // Auth can reject what parseSignup let through (stricter email rules, a password policy).
     const field = code === undefined ? undefined : AUTH_FIELD_ERRORS[code];
     if (field !== undefined) {
       throw new HttpsError('invalid-argument', 'Invalid fields.', { fields: [field] });
+    }
+    throw error;
+  }
+}
+
+// Fixed order (email, phone) so the client always gets the same list.
+async function takenFields(email: string, phone: string): Promise<FieldKey[]> {
+  const [emailTaken, phoneSnap] = await Promise.all([
+    isEmailTaken(email),
+    getFirestore().doc(`phone_index/${phone}`).get(),
+  ]);
+  const fields: FieldKey[] = [];
+  if (emailTaken) {
+    fields.push('email');
+  }
+  if (phoneSnap.exists) {
+    fields.push('phone');
+  }
+  return fields;
+}
+
+// `auth/invalid-email` = Auth is stricter than parseSignup: not taken here,
+// createUser then reports it as `invalid-argument email`. Any other error is rethrown.
+async function isEmailTaken(email: string): Promise<boolean> {
+  try {
+    await getAuth().getUserByEmail(email);
+    return true;
+  } catch (error) {
+    const code = errorCode(error);
+    if (code === 'auth/user-not-found' || code === 'auth/invalid-email') {
+      return false;
     }
     throw error;
   }

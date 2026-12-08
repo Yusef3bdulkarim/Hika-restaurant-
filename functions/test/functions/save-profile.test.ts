@@ -37,7 +37,7 @@ describe('saveProfile', () => {
 
     await expect(saveProfile('bob', { ...profile, email: 'bob@example.com' })).rejects.toMatchObject({
       code: 'already-exists',
-      details: { field: 'phone' },
+      details: { fields: ['phone'] },
     });
 
     const db = getFirestore();
@@ -50,7 +50,7 @@ describe('saveProfile', () => {
 
     await expect(saveProfile('alice', { ...profile, phone: '01198765432' })).rejects.toMatchObject({
       code: 'already-exists',
-      details: { field: 'profile' },
+      details: { fields: ['profile'] },
     });
 
     const db = getFirestore();
@@ -63,7 +63,7 @@ describe('saveProfile', () => {
 
     await expect(saveProfile('alice', profile)).rejects.toMatchObject({
       code: 'already-exists',
-      details: { field: 'profile' },
+      details: { fields: ['profile'] },
     });
   });
 });

@@ -68,16 +68,70 @@ describe('handleCreateAccount', () => {
     expect(await authUserCount()).toBe(0);
   });
 
-  test('should fail with email when the email is already used', async () => {
+  test('should fail with email and never call createUser when only the email is already used', async () => {
     await getAuth().createUser({ email: 'ahmed@example.com', password: 'other1234' });
+    const createSpy = vi.spyOn(getAuth(), 'createUser');
 
     await expect(handleCreateAccount(signup)).rejects.toMatchObject({
       code: 'already-exists',
-      details: { field: 'email' },
+      details: { fields: ['email'] },
+    });
+
+    expect(createSpy).not.toHaveBeenCalled();
+    expect(await authUserCount()).toBe(1);
+    expect((await getFirestore().doc('phone_index/01012345678').get()).exists).toBe(false);
+  });
+
+  test('should fail with email then phone and create no Auth user when both are already used', async () => {
+    await getAuth().createUser({ email: 'ahmed@example.com', password: 'other1234' });
+    await getFirestore().doc('phone_index/01012345678').set({ uid: 'someone' });
+    const createSpy = vi.spyOn(getAuth(), 'createUser');
+
+    await expect(handleCreateAccount(signup)).rejects.toMatchObject({
+      code: 'already-exists',
+      details: { fields: ['email', 'phone'] },
+    });
+
+    expect(createSpy).not.toHaveBeenCalled();
+    expect(saveProfileModule.saveProfile).not.toHaveBeenCalled();
+    expect(await authUserCount()).toBe(1);
+  });
+
+  test('should fail with internal and create no Auth user when the email lookup fails', async () => {
+    const logSpy = vi.spyOn(logger, 'error').mockImplementation(() => undefined);
+    vi.spyOn(getAuth(), 'getUserByEmail').mockRejectedValueOnce(codedError('auth/internal-error'));
+
+    await expect(handleCreateAccount(signup)).rejects.toMatchObject({
+      code: 'internal',
+      message: 'Internal error.',
+    });
+
+    expect(await authUserCount()).toBe(0);
+    expect(logSpy).toHaveBeenCalledWith('createAccount failed', { uid: undefined, code: 'auth/internal-error' });
+  });
+
+  test('should fail with email when the email is taken after the pre-check', async () => {
+    await getAuth().createUser({ email: 'ahmed@example.com', password: 'other1234' });
+    vi.spyOn(getAuth(), 'getUserByEmail').mockRejectedValueOnce(codedError('auth/user-not-found'));
+
+    await expect(handleCreateAccount(signup)).rejects.toMatchObject({
+      code: 'already-exists',
+      details: { fields: ['email'] },
     });
 
     expect(await authUserCount()).toBe(1);
-    expect((await getFirestore().doc('phone_index/01012345678').get()).exists).toBe(false);
+  });
+
+  test('should fail with email as invalid when the email lookup rejects the email', async () => {
+    vi.spyOn(getAuth(), 'getUserByEmail').mockRejectedValueOnce(codedError('auth/invalid-email'));
+    vi.spyOn(getAuth(), 'createUser').mockRejectedValueOnce(codedError('auth/invalid-email'));
+
+    await expect(handleCreateAccount(signup)).rejects.toMatchObject({
+      code: 'invalid-argument',
+      details: { fields: ['email'] },
+    });
+
+    expect(await authUserCount()).toBe(0);
   });
 
   test('should fail with email and create no Auth user when Auth rejects the email', async () => {
@@ -105,12 +159,12 @@ describe('handleCreateAccount', () => {
     },
   );
 
-  test('should fail with phone and create no Auth user when the phone is already used', async () => {
+  test('should fail with phone and create no Auth user when only the phone is already used', async () => {
     await getFirestore().doc('phone_index/01012345678').set({ uid: 'someone' });
 
     await expect(handleCreateAccount(signup)).rejects.toMatchObject({
       code: 'already-exists',
-      details: { field: 'phone' },
+      details: { fields: ['phone'] },
     });
 
     // No Auth user was ever made: create + delete would also leave 0 users.
@@ -127,7 +181,7 @@ describe('handleCreateAccount', () => {
 
     await expect(handleCreateAccount(signup)).rejects.toMatchObject({
       code: 'already-exists',
-      details: { field: 'phone' },
+      details: { fields: ['phone'] },
     });
 
     expect(saveProfileModule.saveProfile).toHaveBeenCalledOnce();

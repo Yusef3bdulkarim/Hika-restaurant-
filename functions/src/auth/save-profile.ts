@@ -25,10 +25,10 @@ export async function saveProfile(uid: string, profile: ProfileData): Promise<vo
   await db.runTransaction(async (tx) => {
     const [userSnap, phoneSnap] = await tx.getAll(userRef, phoneRef);
     if (userSnap.exists) {
-      throw new HttpsError('already-exists', 'Profile already exists.', { field: 'profile' });
+      throw new HttpsError('already-exists', 'Profile already exists.', { fields: ['profile'] });
     }
     if (phoneSnap.exists) {
-      throw new HttpsError('already-exists', 'Phone already in use.', { field: 'phone' });
+      throw new HttpsError('already-exists', 'Phone already in use.', { fields: ['phone'] });
     }
     tx.set(phoneRef, { uid });
     tx.set(userRef, { ...profile, createdAt: FieldValue.serverTimestamp() });

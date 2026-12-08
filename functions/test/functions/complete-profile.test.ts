@@ -96,7 +96,7 @@ describe('handleCompleteProfile', () => {
 
     await expect(
       handleCompleteProfile(profile, callerAuth('google.com', 'ahmed@example.com')),
-    ).rejects.toMatchObject({ code: 'already-exists', details: { field: 'phone' } });
+    ).rejects.toMatchObject({ code: 'already-exists', details: { fields: ['phone'] } });
 
     expect(await docCount('users')).toBe(0);
   });
@@ -107,7 +107,7 @@ describe('handleCompleteProfile', () => {
 
     await expect(
       handleCompleteProfile({ ...profile, phone: '01099999999' }, auth),
-    ).rejects.toMatchObject({ code: 'already-exists', details: { field: 'profile' } });
+    ).rejects.toMatchObject({ code: 'already-exists', details: { fields: ['profile'] } });
 
     expect(await docCount('phone_index')).toBe(1);
   });
