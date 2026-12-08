@@ -12,6 +12,8 @@ void main() {
         'https://play.google.com/store/apps/details?id=com.hika.app',
     'iosStoreUrl': 'https://apps.apple.com/app/id123456789',
     'restaurantPhone': '+201000000000',
+    'termsUrl': 'https://hika.app/terms',
+    'privacyUrl': 'https://hika.app/privacy',
   };
 
   group('AppConfig.fromJson', () {
@@ -29,6 +31,8 @@ void main() {
       );
       expect(config.iosStoreUrl, 'https://apps.apple.com/app/id123456789');
       expect(config.restaurantPhone, '+201000000000');
+      expect(config.termsUrl, 'https://hika.app/terms');
+      expect(config.privacyUrl, 'https://hika.app/privacy');
     });
 
     test('should default optional fields to null when fromJson omits them', () {
@@ -37,7 +41,9 @@ void main() {
         ..remove('maintenanceReturnTime')
         ..remove('androidStoreUrl')
         ..remove('iosStoreUrl')
-        ..remove('restaurantPhone');
+        ..remove('restaurantPhone')
+        ..remove('termsUrl')
+        ..remove('privacyUrl');
 
       final config = AppConfig.fromJson(json);
 
@@ -46,15 +52,19 @@ void main() {
       expect(config.androidStoreUrl, isNull);
       expect(config.iosStoreUrl, isNull);
       expect(config.restaurantPhone, isNull);
+      expect(config.termsUrl, isNull);
+      expect(config.privacyUrl, isNull);
     });
 
     test(
-      'should throw when fromJson has a store or phone field of wrong type',
+      'should throw when fromJson has an optional link or phone of wrong type',
       () {
         for (final field in [
           'androidStoreUrl',
           'iosStoreUrl',
           'restaurantPhone',
+          'termsUrl',
+          'privacyUrl',
         ]) {
           final json = Map<String, dynamic>.of(completeJson)..[field] = 201000;
 
@@ -84,13 +94,15 @@ void main() {
       expect(AppConfig.fromJson(json), isNot(AppConfig.fromJson(completeJson)));
     });
 
-    test('should not be equal when only the store or phone fields differ', () {
+    test('should not be equal when only a link or phone field differs', () {
       final config = AppConfig.fromJson(completeJson);
 
       for (final field in [
         'androidStoreUrl',
         'iosStoreUrl',
         'restaurantPhone',
+        'termsUrl',
+        'privacyUrl',
       ]) {
         final json = Map<String, dynamic>.of(completeJson)..remove(field);
 
@@ -144,6 +156,22 @@ void main() {
         );
       }
     });
+
+    test(
+      'should map a blank terms or privacy url to null when fromJson has one',
+      () {
+        for (final url in ['', '   ']) {
+          final json = Map<String, dynamic>.of(completeJson)
+            ..['termsUrl'] = url
+            ..['privacyUrl'] = url;
+
+          final config = AppConfig.fromJson(json);
+
+          expect(config.termsUrl, isNull, reason: '"$url" should be null');
+          expect(config.privacyUrl, isNull, reason: '"$url" should be null');
+        }
+      },
+    );
 
     test('should accept versions with one to many numeric parts', () {
       for (final version in [

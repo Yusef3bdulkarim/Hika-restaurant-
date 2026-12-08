@@ -10,6 +10,8 @@ final class AppConfig extends Equatable {
     this.androidStoreUrl,
     this.iosStoreUrl,
     this.restaurantPhone,
+    this.termsUrl,
+    this.privacyUrl,
   });
 
   factory AppConfig.fromJson(Map<String, dynamic> json) {
@@ -21,12 +23,14 @@ final class AppConfig extends Equatable {
       maintenanceReturnTime: json['maintenanceReturnTime'] as DateTime?,
       androidStoreUrl: json['androidStoreUrl'] as String?,
       iosStoreUrl: json['iosStoreUrl'] as String?,
-      restaurantPhone: _phone(json['restaurantPhone'] as String?),
+      restaurantPhone: _nonBlank(json['restaurantPhone'] as String?),
+      termsUrl: _nonBlank(json['termsUrl'] as String?),
+      privacyUrl: _nonBlank(json['privacyUrl'] as String?),
     );
   }
 
-  /// A blank phone means "no phone", so callers only check for `null`.
-  static String? _phone(String? value) =>
+  /// A blank value means "not set", so callers only check for `null`.
+  static String? _nonBlank(String? value) =>
       value == null || value.trim().isEmpty ? null : value;
 
   /// Numeric parts only (`1`, `1.2`, `1.2.3`), so `compareVersions` can
@@ -50,6 +54,8 @@ final class AppConfig extends Equatable {
   final String? androidStoreUrl;
   final String? iosStoreUrl;
   final String? restaurantPhone;
+  final String? termsUrl;
+  final String? privacyUrl;
 
   @override
   List<Object?> get props => [
@@ -61,5 +67,7 @@ final class AppConfig extends Equatable {
     androidStoreUrl,
     iosStoreUrl,
     restaurantPhone,
+    termsUrl,
+    privacyUrl,
   ];
 }
