@@ -208,7 +208,7 @@ functions are deployed once in 19, so the phone build stays on the old contract 
 - **Done when:** emulator tests: both taken → `['email', 'phone']`, no Auth user created · email only ·
   phone only · `getUserByEmail` failure → `internal` · race paths use `fields` · no test still expects
   `field` · `npm test` + lint clean
-- **Model:** Opus (auth) · **Owner:** Claude · **Status:** todo
+- **Model:** Opus (auth) · **Owner:** Claude · **Status:** done (2026-12-09)
 
 ## 14 — Client: map `already-exists {fields}` (F1)
 - **Layer:** data

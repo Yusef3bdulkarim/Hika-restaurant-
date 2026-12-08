@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-09 (fix round 12-19 approved; 03-12 done, waiting for commit)_
+_Last updated: 2026-12-09 (03-13 done, waiting for commit)_
 
 ## Now
 - **Epic:** E3 — `auth` · sub-feature 03 `register` (plan approved, 11 tasks) · 01 + 02 merged (PR #19, #20)
@@ -161,7 +161,11 @@ _Last updated: 2026-12-09 (fix round 12-19 approved; 03-12 done, waiting for com
   - ✓ 2026-12-09 fix round planned → `docs/plan/auth/03-register.md` section «Fix round», tasks 12-19 (draft, waiting for user approval). User decisions: `already-exists {fields: [..]}` in every callable · `completeProfile` splits the name too · each part 2-50 · labels «الاسم الأول» «الاسم الأخير» · F5 (new): floating label in **all** app fields, every placeholder removed
   - ✓ 2026-12-09 fix round 12-19 **approved** by the user
   - ✓ 03-12 (uncommitted): email field → `_ErrorSelector` (`_EmailSection` + link gone) · ARB `signupEmailExistsLogin` removed · test: 3 link tests → 1 (`should show the message without a login link when the email exists`), login stub route removed · analyze clean · 855 pass · review PASS · Handoff `docs/learning/auth-03-12-remove-email-exists-login-link.md` · waiting for user commit. Do not commit `linux/` `macos/` `windows/` generated files or `devtools_options.yaml`
-  - **Next:** 03-13 Server: report every taken field (Opus, new chat)
+  - ✓ 03-12 committed (`3ec1de9`, `ed7c14c`)
+  - 03-13 half 1 ✓ (uncommitted): `create-account.ts` → `takenFields(email, phone)` = `getUserByEmail` + `phone_index` read in `Promise.all` before `createUser` → `already-exists {fields}` order email, phone · race `createUser` email → `{fields: ['email']}` · `save-profile.ts` → `{fields: ['phone']}` / `{fields: ['profile']}` · tests: create-account 3 updated + 4 new (both taken, lookup failure → internal, email race, lookup `invalid-email`), save-profile 3 + complete-profile 2 → `fields` · 33 functions + 57 unit pass · lint + build clean · mutations 3/3 killed (order, no email check, invalid-email rethrown)
+    - Assumptions for the Handoff: `getUserByEmail` → `auth/invalid-email` = not taken (deviates from plan «any other error → internal»): Auth can be stricter than `parseSignup`, `createUser` then reports `invalid-argument email` as before, instead of a new `internal` · message `Fields already in use.` · `test/unit/errors.test.ts:29` keeps `{field: 'phone'}` as a pass-through sample (shape-agnostic test, not in Touch)
+  - ✓ 03-13 half 2: review PASS (fixed 1 nit: lost space in `AUTH_FIELD_ERRORS: Partial`) · lint + build clean · 33 functions + 57 unit pass · Handoff `docs/learning/auth-03-13-server-taken-fields.md` · waiting for user commit. Do not commit `linux/` `macos/` `windows/` generated files or `devtools_options.yaml`
+  - **Next:** 03-14 Client: map `already-exists {fields}` (after the 03-13 commit)
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
@@ -382,6 +386,7 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-08 · auth 03-10b Signup terms links — inline `TextSpan` links from config, null URL → plain word, failure → snackbar, 6 tests (857 total)
 - 2026-12-08 · auth 03-11 Wiring + device check — `SignupBloc` factory + use cases in DI, `/register` → `SignupPage`, phone check passed (857 total)
 - 2026-12-09 · auth 03-12 Remove the email-exists login link — email via `_ErrorSelector`, ARB key removed, 3 tests → 1 (855 total)
+- 2026-12-09 · auth 03-13 Server taken fields — email + phone checked in parallel before `createUser`, `already-exists {fields}` in every callable, 33 functions tests
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: auth 03-13 Server: report every taken field (Opus)
+> كمّل من docs/progress.md — التاسك الجاية: auth 03-14 Client map already-exists fields (Opus)
