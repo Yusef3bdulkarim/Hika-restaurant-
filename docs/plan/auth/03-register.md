@@ -217,7 +217,7 @@ functions are deployed once in 19, so the phone build stays on the old contract 
   → `ServerFailure`. Bloc + page already handle many field errors
 - **Touch:** `auth_repository_impl.dart` · its test · `signup_page_test.dart` (one test: both messages show)
 - **Done when:** one test per mapping above · analyze clean · all tests pass
-- **Model:** Opus (auth) · **Owner:** Claude · **Status:** todo
+- **Model:** Opus (auth) · **Owner:** Claude · **Status:** done
 
 ## 15 — Server: `firstName` + `lastName` (F3, decisions 2-3)
 - **Layer:** server (`functions/`)
