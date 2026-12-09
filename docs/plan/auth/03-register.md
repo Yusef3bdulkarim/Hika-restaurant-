@@ -448,7 +448,7 @@ _Status: **approved** by the user (2026-12-09)_
   fresh install → splash → welcome (guest button only) → home · restart → home · no crash in the log
 - **Done when:** dev functions list = `completeProfile` only · Email/Password OFF, Google ON (read back) ·
   phone check passed · analyze clean · all tests pass
-- **Model:** Sonnet · **Owner:** user + Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** user + Claude · **Status:** done (2026-12-09)
 - **Note:** prod (`hika-279b8`) gets the same 3 steps after the PR is merged (prod has `createAccount`
   from 02)
 
