@@ -24,7 +24,7 @@ import '../widgets/password_strength_meter.dart';
 /// Signup form (design `M2-04-Signup`). Needs a [SignupBloc] above it.
 ///
 /// Field errors come from the Bloc and show on submit only; typing in a field
-/// clears its error. The button stays disabled until all four fields have text.
+/// clears its error. The button stays disabled until all five fields have text.
 /// While loading the form ignores input; offline and error show an alert above
 /// the button and keep the typed data. Success goes home with a snackbar.
 class SignupPage extends StatefulWidget {
@@ -38,12 +38,13 @@ class SignupPage extends StatefulWidget {
 }
 
 class _SignupPageState extends State<SignupPage> {
-  final _name = TextEditingController();
+  final _firstName = TextEditingController();
+  final _lastName = TextEditingController();
   final _email = TextEditingController();
   final _phone = TextEditingController();
   final _password = TextEditingController();
 
-  late final _controllers = [_name, _email, _phone, _password];
+  late final _controllers = [_firstName, _lastName, _email, _phone, _password];
   late final _fields = Listenable.merge(_controllers);
 
   /// Design gap between the form rows.
@@ -53,7 +54,8 @@ class _SignupPageState extends State<SignupPage> {
 
   @override
   void dispose() {
-    _name.dispose();
+    _firstName.dispose();
+    _lastName.dispose();
     _email.dispose();
     _phone.dispose();
     _password.dispose();
@@ -75,8 +77,8 @@ class _SignupPageState extends State<SignupPage> {
     FocusScope.of(context).unfocus();
     context.read<SignupBloc>().add(
       SignupSubmitted((
-        firstName: _name.text,
-        lastName: '',
+        firstName: _firstName.text,
+        lastName: _lastName.text,
         email: _email.text,
         phone: _phone.text,
         password: _password.text,
@@ -125,17 +127,41 @@ class _SignupPageState extends State<SignupPage> {
                       header: true,
                       child: Text(l10n.signupTitle, style: textStyles.h1),
                     ),
-                    _ErrorSelector(
-                      field: SignupField.firstName,
-                      builder: (errorText) => HikaTextField(
-                        label: l10n.signupNameLabel,
-                        controller: _name,
-                        errorText: errorText,
-                        keyboardType: TextInputType.name,
-                        textInputAction: TextInputAction.next,
-                        autofillHints: const [AutofillHints.name],
-                        onChanged: (_) => _edited(SignupField.firstName),
-                      ),
+                    // First name on the start side (right in RTL). Top
+                    // aligned: one part's error must not move the other.
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: HikaSpacing.md,
+                      children: [
+                        Expanded(
+                          child: _ErrorSelector(
+                            field: SignupField.firstName,
+                            builder: (errorText) => HikaTextField(
+                              label: l10n.signupFirstNameLabel,
+                              controller: _firstName,
+                              errorText: errorText,
+                              keyboardType: TextInputType.name,
+                              textInputAction: TextInputAction.next,
+                              autofillHints: const [AutofillHints.givenName],
+                              onChanged: (_) => _edited(SignupField.firstName),
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: _ErrorSelector(
+                            field: SignupField.lastName,
+                            builder: (errorText) => HikaTextField(
+                              label: l10n.signupLastNameLabel,
+                              controller: _lastName,
+                              errorText: errorText,
+                              keyboardType: TextInputType.name,
+                              textInputAction: TextInputAction.next,
+                              autofillHints: const [AutofillHints.familyName],
+                              onChanged: (_) => _edited(SignupField.lastName),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                     _ErrorSelector(
                       field: SignupField.email,
@@ -409,9 +435,12 @@ String _errorText(
   SignupField field,
   SignupFieldError error,
 ) => switch ((field, error)) {
-  (SignupField.firstName || SignupField.lastName, SignupFieldError.tooShort) =>
-    l10n.signupNameTooShort,
-  (SignupField.firstName || SignupField.lastName, _) => l10n.signupNameInvalid,
+  (SignupField.firstName, SignupFieldError.tooShort) =>
+    l10n.signupFirstNameTooShort,
+  (SignupField.firstName, _) => l10n.signupFirstNameInvalid,
+  (SignupField.lastName, SignupFieldError.tooShort) =>
+    l10n.signupLastNameTooShort,
+  (SignupField.lastName, _) => l10n.signupLastNameInvalid,
   (SignupField.email, SignupFieldError.exists) => l10n.signupEmailExists,
   (SignupField.email, _) => l10n.signupEmailInvalid,
   (SignupField.phone, SignupFieldError.exists) => l10n.signupPhoneExists,

@@ -249,7 +249,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get signupTitle => 'إنشاء حساب';
 
   @override
-  String get signupNameLabel => 'الاسم';
+  String get signupFirstNameLabel => 'الاسم الأول';
+
+  @override
+  String get signupLastNameLabel => 'الاسم الأخير';
 
   @override
   String get signupEmailLabel => 'البريد الإلكتروني';
@@ -281,10 +284,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get signupLinkOpenFailed => 'تعذر فتح الصفحة';
 
   @override
-  String get signupNameTooShort => 'الاسم قصير جدا';
+  String get signupFirstNameTooShort => 'الاسم الأول قصير جدا';
 
   @override
-  String get signupNameInvalid => 'الاسم غير صالح';
+  String get signupFirstNameInvalid => 'الاسم الأول غير صالح';
+
+  @override
+  String get signupLastNameTooShort => 'الاسم الأخير قصير جدا';
+
+  @override
+  String get signupLastNameInvalid => 'الاسم الأخير غير صالح';
 
   @override
   String get signupEmailInvalid => 'صيغة البريد الإلكتروني غير صحيحة';

@@ -512,11 +512,17 @@ abstract class AppLocalizations {
   /// **'إنشاء حساب'**
   String get signupTitle;
 
-  /// Signup name field label.
+  /// Signup first name field label (start side of the name row).
   ///
   /// In ar, this message translates to:
-  /// **'الاسم'**
-  String get signupNameLabel;
+  /// **'الاسم الأول'**
+  String get signupFirstNameLabel;
+
+  /// Signup last name field label (end side of the name row).
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم الأخير'**
+  String get signupLastNameLabel;
 
   /// Signup email field label.
   ///
@@ -572,17 +578,29 @@ abstract class AppLocalizations {
   /// **'تعذر فتح الصفحة'**
   String get signupLinkOpenFailed;
 
-  /// Signup name error: fewer than 2 characters after trimming.
+  /// Signup first name error: fewer than 2 characters after trimming.
   ///
   /// In ar, this message translates to:
-  /// **'الاسم قصير جدا'**
-  String get signupNameTooShort;
+  /// **'الاسم الأول قصير جدا'**
+  String get signupFirstNameTooShort;
 
-  /// Signup name error: longer than 50 characters or has hidden characters (not designed).
+  /// Signup first name error: longer than 50 characters or has hidden characters (not designed).
   ///
   /// In ar, this message translates to:
-  /// **'الاسم غير صالح'**
-  String get signupNameInvalid;
+  /// **'الاسم الأول غير صالح'**
+  String get signupFirstNameInvalid;
+
+  /// Signup last name error: fewer than 2 characters after trimming.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم الأخير قصير جدا'**
+  String get signupLastNameTooShort;
+
+  /// Signup last name error: longer than 50 characters or has hidden characters (not designed).
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم الأخير غير صالح'**
+  String get signupLastNameInvalid;
 
   /// Signup email error: not a valid email.
   ///

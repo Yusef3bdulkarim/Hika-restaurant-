@@ -12,6 +12,7 @@ import 'package:hika_app/core/result/api_result.dart';
 import 'package:hika_app/core/router/app_routes.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/core/widgets/hika_button.dart';
+import 'package:hika_app/core/widgets/hika_text_field.dart';
 import 'package:hika_app/features/app_config/domain/entities/app_config.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/app_config_bloc.dart';
 import 'package:hika_app/features/auth/domain/signup/signup_rules.dart';
@@ -130,22 +131,22 @@ bool _anyFieldFocused(WidgetTester tester) => tester
     .widgetList<EditableText>(find.byType(EditableText))
     .any((e) => e.focusNode.hasFocus);
 
-/// The four inputs in form order: one name field (first name), email, phone,
-/// password.
-const _formOrder = [
-  SignupField.firstName,
-  SignupField.email,
-  SignupField.phone,
-  SignupField.password,
-];
+/// The five inputs follow [SignupField] order: first name, last name, email,
+/// phone, password.
+Finder _input(SignupField field) => find.byType(TextField).at(field.index);
 
-Finder _input(SignupField field) =>
-    find.byType(TextField).at(_formOrder.indexOf(field));
+/// The [HikaTextField] of a name part: first name is the first one.
+Finder _nameField(SignupField part) =>
+    find.byType(HikaTextField).at(part == SignupField.firstName ? 0 : 1);
+
+const _firstTooShort = 'الاسم الأول قصير جدا';
+const _lastTooShort = 'الاسم الأخير قصير جدا';
 
 VoidCallback? _onSubmit(WidgetTester tester) => _button(tester).onPressed;
 
 Future<void> _fillAll(WidgetTester tester) async {
   await tester.enterText(_input(SignupField.firstName), ' أحمد ');
+  await tester.enterText(_input(SignupField.lastName), 'علي ');
   await tester.enterText(_input(SignupField.email), 'A@B.com ');
   await tester.enterText(_input(SignupField.phone), '٠١٠ 12345678');
   await tester.enterText(_input(SignupField.password), 'secret12');
@@ -165,23 +166,24 @@ void main() {
   });
 
   group('SignupPage', () {
-    testWidgets('should disable the button when a field is empty', (
-      tester,
-    ) async {
-      // Arrange
-      await _pump(tester, bloc);
+    for (final empty in SignupField.values) {
+      testWidgets('should disable the button when ${empty.name} is empty', (
+        tester,
+      ) async {
+        // Arrange
+        await _pump(tester, bloc);
+        await _fillAll(tester);
 
-      // Act: three of four filled
-      await tester.enterText(_input(SignupField.firstName), 'أحمد');
-      await tester.enterText(_input(SignupField.email), 'a@b.com');
-      await tester.enterText(_input(SignupField.phone), '01012345678');
-      await tester.pump();
+        // Act: four of five filled
+        await tester.enterText(_input(empty), '');
+        await tester.pump();
 
-      // Assert
-      expect(_onSubmit(tester), isNull);
-    });
+        // Assert
+        expect(_onSubmit(tester), isNull);
+      });
+    }
 
-    testWidgets('should enable the button when all four fields have text', (
+    testWidgets('should enable the button when all five fields have text', (
       tester,
     ) async {
       // Arrange
@@ -210,7 +212,7 @@ void main() {
         () => bloc.add(
           const SignupSubmitted((
             firstName: ' أحمد ',
-            lastName: '',
+            lastName: 'علي ',
             email: 'A@B.com ',
             phone: '٠١٠ 12345678',
             password: 'secret12',
@@ -221,12 +223,12 @@ void main() {
 
     for (final field in [
       SignupField.firstName,
+      SignupField.lastName,
       SignupField.email,
       SignupField.phone,
     ]) {
-      testWidgets('should send field edited when typing in ${field.name}', (
-        tester,
-      ) async {
+      testWidgets('should send field edited only for ${field.name} when '
+          'typing in it', (tester) async {
         // Arrange
         await _pump(tester, bloc);
 
@@ -234,7 +236,9 @@ void main() {
         await tester.enterText(_input(field), 'x');
 
         // Assert
-        verify(() => bloc.add(SignupFieldEdited(field))).called(1);
+        expect(verify(() => bloc.add(captureAny())).captured, [
+          SignupFieldEdited(field),
+        ]);
       });
     }
 
@@ -256,9 +260,12 @@ void main() {
     );
 
     const errorTexts = [
-      (SignupField.firstName, SignupFieldError.tooShort, 'الاسم قصير جدا'),
-      (SignupField.firstName, SignupFieldError.invalid, 'الاسم غير صالح'),
-      (SignupField.firstName, SignupFieldError.exists, 'الاسم غير صالح'),
+      (SignupField.firstName, SignupFieldError.tooShort, _firstTooShort),
+      (SignupField.firstName, SignupFieldError.invalid, 'الاسم الأول غير صالح'),
+      (SignupField.firstName, SignupFieldError.exists, 'الاسم الأول غير صالح'),
+      (SignupField.lastName, SignupFieldError.tooShort, _lastTooShort),
+      (SignupField.lastName, SignupFieldError.invalid, 'الاسم الأخير غير صالح'),
+      (SignupField.lastName, SignupFieldError.exists, 'الاسم الأخير غير صالح'),
       (
         SignupField.email,
         SignupFieldError.invalid,
@@ -297,6 +304,47 @@ void main() {
         expect(find.text(text), findsOneWidget);
       });
     }
+
+    testWidgets('should put the first name on the right in RTL', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await _pump(tester, bloc);
+
+      // Assert
+      final first = tester.getCenter(_input(SignupField.firstName));
+      final last = tester.getCenter(_input(SignupField.lastName));
+      expect(first.dx, greaterThan(last.dx));
+      expect(first.dy, last.dy);
+    });
+
+    testWidgets('should show each name error under its own field', (
+      tester,
+    ) async {
+      // Arrange
+      when(() => bloc.state).thenReturn(
+        const SignupState(
+          fieldErrors: {
+            SignupField.firstName: SignupFieldError.tooShort,
+            SignupField.lastName: SignupFieldError.tooShort,
+          },
+        ),
+      );
+
+      // Act
+      await _pump(tester, bloc);
+
+      // Assert
+      for (final (part, text) in [
+        (SignupField.firstName, _firstTooShort),
+        (SignupField.lastName, _lastTooShort),
+      ]) {
+        expect(
+          find.descendant(of: _nameField(part), matching: find.text(text)),
+          findsOneWidget,
+        );
+      }
+    });
 
     testWidgets('should show an error when the state emits it later', (
       tester,
@@ -395,6 +443,7 @@ void main() {
           const SignupState(
             fieldErrors: {
               SignupField.firstName: SignupFieldError.tooShort,
+              SignupField.lastName: SignupFieldError.invalid,
               SignupField.email: SignupFieldError.exists,
               SignupField.phone: SignupFieldError.invalid,
               SignupField.password: SignupFieldError.tooShort,
@@ -517,7 +566,7 @@ void main() {
         () => bloc.add(
           const SignupSubmitted((
             firstName: ' أحمد ',
-            lastName: '',
+            lastName: 'علي ',
             email: 'A@B.com ',
             phone: '٠١٠ 12345678',
             password: 'secret12',
