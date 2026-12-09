@@ -1,12 +1,12 @@
 # Progress
 
-_Last updated: 2026-12-09 (26 done, waiting for user commit · next: manual flow → PR)_
+_Last updated: 2026-12-09 (04 welcome plan approved · next: task 04-01)_
 
 ## Now
-- **Epic:** E3 — `auth` · sub-feature 03 `register` (plan approved, 11 tasks) · 01 + 02 merged (PR #19, #20)
+- **Epic:** E3 — `auth` · sub-feature 04 `welcome` (plan **approved**, 3 tasks) · 01 + 02 + 03 merged (PR #19, #20, #21)
 - E0 done (PR #1-#6) · E1 done (PR #7-#14, all merged)
 - E2 done 2026-12-03 (PR #15, #17, #18 merged) → **M1 Skeleton reached**
-- **Branch:** `feat/auth-register` (from `develop` at `de0a12c`)
+- **Branch:** `feat/auth-welcome` (from `develop` at `0adb75d`)
 - E2 04-splash_welcome_gates: 7 tasks + fix round 04-09 … 04-28 ✓ · re-review PASS WITH NITS (N1 N3 fixed) · merged in PR #18
 
 ## Next
@@ -241,7 +241,8 @@ _Last updated: 2026-12-09 (26 done, waiting for user commit · next: manual flow
   - ✓ 2026-12-09 prod ops (`hika-279b8`): Auth users 0, `users` 0, `phone_index` 0 → nothing to delete · `firebase deploy --only functions --project prod --force` → `createAccount` deleted · Email/Password OFF via `PATCH admin/v2 …/config` (read back: `enabled` absent) · dev redeployed (26 validator) · `functions:list` both = `completeProfile` (`europe-west1`) only
   - ✓ 2026-12-09 user turned Google ON in prod Console → read back: `google.com` enabled with a client · the Console step turned Email back ON (as in dev) → PATCH OFF again, read back `enabled` absent. Before Google sign-in works in the app (06): SHA fingerprints + re-download `google-services.json` dev + prod (both have empty `oauth_client`)
   - ✓ 2026-12-09 `00-project-overview.md` → Google / Apple (Guest role · Auth feature · Backend line), wording approved by the user
-  - **Next:** commit docs on `develop` → sub-feature 04 welcome plan (Opus, Plan Mode, new chat) → prod ops + dev functions redeploy → docs (`00-project-overview.md` → Google / Apple)
+  - ✓ 2026-12-09 plan 04 welcome **draft** → `docs/plan/auth/04-welcome.md` (01 core `onPrimaryMuted` + `HikaButton.inverse` · 02 backdrop + intro · 03 pinned «يلا نطلب» + device check). ✓ **approved** 2026-12-09: D1 (a) `HikaButton.inverse` in core · D2 (a) token `onPrimaryMuted` · D3 (a) headline fixed + shrink to fit · A1-A6 not objected
+  - **Next:** task 04-01 (Sonnet, new chat)
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
@@ -468,4 +469,4 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-09 · auth 03-25 Ops dev — test users deleted, `createAccount` gone from dev, Email/Password OFF + Google ON, phone check passed (740 total)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: 26 half 2 (review + commit)
+> كمّل من docs/progress.md — التاسك الجاية: 04-01 core onPrimaryMuted + HikaButton.inverse
