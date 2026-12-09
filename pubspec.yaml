@@ -90,6 +90,7 @@ flutter:
     # OFL license texts, registered with LicenseRegistry in bootstrap.dart
     - assets/fonts/OFL-BalooBhaijaan2.txt
     - assets/fonts/OFL-ReadexPro.txt
+    - assets/brand/
     - assets/icons/
     - assets/illustrations/
     - assets/logo/

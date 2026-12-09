@@ -311,5 +311,61 @@
   "splashErrorTitle": "حدثت مشكلة أثناء التشغيل",
   "@splashErrorTitle": {
     "description": "Title on the splash when the first launch fails for a reason other than no internet."
+  },
+  "authTitle": "سجل دخولك",
+  "@authTitle": {
+    "description": "Auth screen title, also the screen's dialog label."
+  },
+  "authSubtitleGeneral": "سجل دخولك عشان تستمتع بكل مميزات هيكا",
+  "@authSubtitleGeneral": {
+    "description": "Auth screen subtitle when no specific reason opened it (cart add, account tab)."
+  },
+  "authSubtitleCheckout": "سجل دخولك عشان تكمل طلبك",
+  "@authSubtitleCheckout": {
+    "description": "Auth screen subtitle when opened from checkout."
+  },
+  "authSubtitleFavorites": "سجل دخولك عشان تحفظ أكلاتك المفضلة",
+  "@authSubtitleFavorites": {
+    "description": "Auth screen subtitle when opened from favorites."
+  },
+  "authSubtitleOrders": "سجل دخولك عشان تتابع طلباتك",
+  "@authSubtitleOrders": {
+    "description": "Auth screen subtitle when opened from orders."
+  },
+  "authSubtitleLoyalty": "سجل دخولك عشان تجمع نقاطك",
+  "@authSubtitleLoyalty": {
+    "description": "Auth screen subtitle when opened from loyalty points."
+  },
+  "authGoogleButton": "المتابعة باستخدام Google",
+  "@authGoogleButton": {
+    "description": "Google sign-in button label. Google is a brand name, kept in Latin letters."
+  },
+  "authSigningIn": "جار تسجيل الدخول",
+  "@authSigningIn": {
+    "description": "Google button label while sign-in runs."
+  },
+  "authTermsPrefix": "بالمتابعة أنت توافق على",
+  "@authTermsPrefix": {
+    "description": "Start of the terms line under the sign-in buttons, before the terms link."
+  },
+  "authTermsLink": "الشروط والأحكام",
+  "@authTermsLink": {
+    "description": "Link in the terms line that opens the terms page."
+  },
+  "authTermsJoin": "و",
+  "@authTermsJoin": {
+    "description": "The word and between the two links of the terms line, written joined to the next link."
+  },
+  "authPrivacyLink": "سياسة الخصوصية",
+  "@authPrivacyLink": {
+    "description": "Link in the terms line that opens the privacy page."
+  },
+  "authSecure": "تسجيل الدخول آمن",
+  "@authSecure": {
+    "description": "Line with a shield icon at the bottom of the auth card."
+  },
+  "authLinkOpenFailed": "تعذر فتح الصفحة",
+  "@authLinkOpenFailed": {
+    "description": "Snackbar when the terms or privacy page cannot be opened."
   }
 }

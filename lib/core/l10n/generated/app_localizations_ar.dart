@@ -221,4 +221,46 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get splashErrorTitle => 'حدثت مشكلة أثناء التشغيل';
+
+  @override
+  String get authTitle => 'سجل دخولك';
+
+  @override
+  String get authSubtitleGeneral => 'سجل دخولك عشان تستمتع بكل مميزات هيكا';
+
+  @override
+  String get authSubtitleCheckout => 'سجل دخولك عشان تكمل طلبك';
+
+  @override
+  String get authSubtitleFavorites => 'سجل دخولك عشان تحفظ أكلاتك المفضلة';
+
+  @override
+  String get authSubtitleOrders => 'سجل دخولك عشان تتابع طلباتك';
+
+  @override
+  String get authSubtitleLoyalty => 'سجل دخولك عشان تجمع نقاطك';
+
+  @override
+  String get authGoogleButton => 'المتابعة باستخدام Google';
+
+  @override
+  String get authSigningIn => 'جار تسجيل الدخول';
+
+  @override
+  String get authTermsPrefix => 'بالمتابعة أنت توافق على';
+
+  @override
+  String get authTermsLink => 'الشروط والأحكام';
+
+  @override
+  String get authTermsJoin => 'و';
+
+  @override
+  String get authPrivacyLink => 'سياسة الخصوصية';
+
+  @override
+  String get authSecure => 'تسجيل الدخول آمن';
+
+  @override
+  String get authLinkOpenFailed => 'تعذر فتح الصفحة';
 }
