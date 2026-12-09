@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-09 (05 `profile_session` plan approved · next: branch + task 05-01)_
+_Last updated: 2026-12-09 (05-01 done, waiting for commit · next: 05-02)_
 
 ## Now
 - **Epic:** E3 — `auth` · next sub-feature 05 `profile_session` (no plan yet) · 01 + 02 + 03 + 04 merged (PR #19, #20, #21, #22)
@@ -257,7 +257,9 @@ _Last updated: 2026-12-09 (05 `profile_session` plan approved · next: branch + 
   - ✓ PR #22 merged into `develop` (`9b4407b`) → sub-feature 04 welcome done
   - 2026-12-09 plan 05 `profile_session` draft → `docs/plan/auth/05-profile_session.md` (3 tasks; A1-A7)
   - ✓ 2026-12-09 plan 05 **approved**: D1 (a) `signOut` + `AuthProfileCompleted` + splash → `/phone` moved to 07 (breakdown rows 05 / 07 updated, 05 = 3 tasks, 07 = 5) · D2 (a) profile read `Source.server` · splash sends needs phone → home until 07
-  - **Next:** user pulls `develop` + creates `feat/auth-profile-session` + commits plan docs → task 05-01 Profile read (Sonnet)
+  - ✓ branch `feat/auth-profile-session` · plan committed (`fb23738`)
+  - ✓ 05-01 Profile read (uncommitted): `ProfileRepository.hasProfile(uid)` → `ApiResult<bool>` · `ProfileRemoteDataSource.profileExists` = `users/{uid}` `get(Source.server)` → `exists`, errors pass through · `ProfileRepositoryImpl` (`FirebaseException` → mapper, other → `ServerFailure`) · DI 2 lazy singletons · 10 tests · analyze clean · 766 pass · mutations 3/3 killed · review PASS (1 nit fixed: test name had no `when`) · `dart format` reflowed the `ConnectivityBloc` DI line again → reverted · waiting for user commit. Do not commit `android/build/`, `linux/` `macos/` `windows/` generated files or `devtools_options.yaml`
+  - **Next:** 05-02 Session carries the profile (Opus)
   - **Next:** sub-feature 05 `profile_session` plan (Opus, Plan Mode, new chat)
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):

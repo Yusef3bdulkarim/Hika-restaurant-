@@ -78,7 +78,8 @@ failure as is.
 - **Done when:** analyze clean · all tests pass · mutations killed: `Source.server` removed · wrong collection / uid
 - **Model:** Sonnet
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done 2026-12-09 — 10 tests (data source 4, repository 6: +1 `Error` → `ServerFailure`) · 766 pass ·
+  mutations 3/3 killed (`serverAndCache`, collection, uid)
 
 ## 02 — Session carries the profile
 - **Layer:** domain + data + wiring
