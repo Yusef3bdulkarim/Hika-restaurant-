@@ -435,7 +435,7 @@ _Status: **approved** by the user (2026-12-09)_
 - **Done when:** lint + build clean · unit + functions + rules tests pass · `lib/` (built JS) has no
   `create-account` · mutations killed: name max 100 → 50 · `name` written as `null` when missing · `password`
   provider allowed again
-- **Model:** Opus (auth = security) · **Owner:** Claude · **Status:** todo
+- **Model:** Opus (auth = security) · **Owner:** Claude · **Status:** done (2026-12-09)
 - **Note:** if > ~150 lines (not counting deleted files), split 24a (validators + save) / 24b (complete
   profile + index)
 
