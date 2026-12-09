@@ -10,3 +10,9 @@ sealed class AuthEvent extends Equatable {
 final class AuthStarted extends AuthEvent {
   const AuthStarted();
 }
+
+/// The phone step finished (`users/{uid}` saved). The session stream does not
+/// change on its own, so the page tells the bloc.
+final class AuthProfileCompleted extends AuthEvent {
+  const AuthProfileCompleted();
+}

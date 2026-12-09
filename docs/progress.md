@@ -1,9 +1,9 @@
 # Progress
 
-_Last updated: 2026-12-10 (07-02 done · next: 07-03 session order + profile completed)_
+_Last updated: 2026-12-10 (07-03 done, waiting for commit · next: 07-04 PhoneBloc)_
 
 ## Now
-- **Epic:** E3 — `auth` · sub-feature 07 `phone_screen` (plan **approved** `docs/plan/auth/07-phone_screen.md`, 8 tasks, 07-01 + 07-02 done) · 01 … 06 merged (PR #19 … #24)
+- **Epic:** E3 — `auth` · sub-feature 07 `phone_screen` (plan **approved** `docs/plan/auth/07-phone_screen.md`, 8 tasks, 07-01 + 07-02 done, 07-03 done uncommitted) · 01 … 06 merged (PR #19 … #24)
 - E0 done (PR #1-#6) · E1 done (PR #7-#14, all merged)
 - E2 done 2026-12-03 (PR #15, #17, #18 merged) → **M1 Skeleton reached**
 - **Branch:** `feat/auth-phone` (from `develop` at `9cd15ae`)
@@ -302,7 +302,10 @@ _Last updated: 2026-12-10 (07-02 done · next: 07-03 session order + profile com
   - ✓ 07-01 committed (`63456d9`)
   - ◐ 07-02 half 1 (uncommitted, code only): `ProfileRemoteDataSource(firestore, functions)` + `completeProfile(phone)` → `httpsCallable('completeProfile').call<void>({'phone': phone})` · `ProfileRepository.completeProfile` → `ApiResult<void>` · impl: `FirebaseFunctionsException` → `_mapCompleteProfileError` (`switch (e.code)` + `when` on `_fields(details)` map pattern `{'fields': List}`): `already-exists` + `profile` → success (D2) · `already-exists` + `phone` → `ValidationFailure({phone: taken})` · `invalid-argument` + `phone` → `{phone: invalid}` · else `mapFirebaseException` (no / bad details → `ServerFailure`); then `FirebaseException` → mapper · `Exception` / `Error` → `ServerFailure` · new `CompleteProfile implements UseCase<void, String>` (`!isValidPhone` → `ValidationFailure({phone: invalid})`, no call · else `normalizePhone`) · DI: data source `(sl(), sl())` + `CompleteProfile` lazy · existing data source test gets a `_MockFunctionsProvider` (constructor only) · analyze clean · auth + DI tests 114 pass. `dart format` on `injection.dart` reflowed 2 unrelated lines again → restored by hand (do not format that file)
   - ✓ 07-02 half 2 tests: data source +3 (callable name · exact payload `{phone}` · error passes through; `HttpsCallable` / `HttpsCallableResult` mocked) · repository +13 (success · profile exists → success · taken · invalid · no details / details not a map / `fields` not a list / `invalid-argument` other field → `ServerFailure` · `unavailable` → `NetworkFailure` · unknown code · plain `FirebaseException` · `Exception` · `Error`; `_callableError` helper with `// ignore: invalid_use_of_protected_member`) · new `complete_profile_test.dart` 4 (valid · Arabic-Indic + spaces → ASCII · invalid → no repo call · failure passes through) · server shape checked (`{fields: [...]}` in `save-profile.ts` / `complete-profile.ts`) · analyze clean · 869 pass · mutations 3/3 killed (`profile` → error · no normalize · `taken` ↔ `invalid`) · review PASS · waiting for user commit
-  - **Next:** 07-03 session order + profile completed (Opus, new chat) — D3: `stream_transform` `switchMap` in `WatchSession` + `AuthProfileCompleted`
+  - ✓ 07-02 committed (`43bd557`)
+  - ◐ 2026-12-10 07-03 half 1 (uncommitted, code only): `stream_transform: ^2.1.2` direct (latest, `tools.dart.dev`, lock was 2.1.2 transitive) · `WatchSession` → `watchUid().switchMap((uid) => Stream.fromFuture(_toUser(uid)))` (doc updated) · `AuthProfileCompleted` event · `AuthBloc` `_onProfileCompleted` (default transformer): `if (state case AuthNeedsPhone(:final user))` → `AuthSignedIn(AppUser(uid, hasProfile: true))`, else nothing · pub get + gen-l10n · analyze clean · auth session tests: 14 pass, 1 fails **as expected** — `watch_session_test` «should keep the session order when a profile read is slow» checks the old `asyncMap` behavior
+  - ✓ 07-03 half 2 tests: `watch_session_test` old order test replaced by group «slow profile read» (`watchUid` from a `StreamController`, uid-1 read on a `Completer`): sign out before the read ends → only `null` · uid-2 before the read ends → only uid-2 · `auth_bloc_test` group `AuthProfileCompleted` +3 (seed needs phone → signed in with `hasProfile: true` · guest → nothing · signed in → nothing) · `dart format` on `watch_session.dart` + its test · analyze clean · 873 pass · mutations 2/2 killed (back to `asyncMap` → both stale tests fail · no emit in handler → needs phone test fails) · review PASS. Nit: «signed in → nothing» cannot tell a re-emit of the same state apart (bloc drops equal states), the observable result is the same
+  - **Next:** user commits 07-03 (`feat(auth): drop stale profile reads and complete the session`), then 07-04 PhoneBloc (new chat)
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
@@ -548,6 +551,7 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-09 · auth 06-08 Review fix — `@code-reviewer` opus PASS WITH NITS; system back on `AuthPage` pops `false` (not `null`), F2 → Known issues (839 total)
 - 2026-12-10 · auth 07-01 Sign out — data source Google then Firebase, `AuthRepository.signOut`, `SignOut` use case, 10 tests (849 total)
 - 2026-12-10 · auth 07-02 Complete profile — callable `completeProfile({phone})`, repo maps `{fields}` (profile exists → success, phone taken / invalid), `CompleteProfile` checks + normalizes, 20 tests, mutations 3/3 killed (869 total)
+- 2026-12-10 · auth 07-03 Session order + profile completed — `WatchSession` `switchMap` drops stale profile reads (`stream_transform` direct), `AuthProfileCompleted` turns needs phone into signed in, 5 tests, mutations 2/2 killed (873 total)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: 07-03 session order + profile completed (Opus)
+> كمّل من docs/progress.md — التاسك الجاية: 07-04 PhoneBloc

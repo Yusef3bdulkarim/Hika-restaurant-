@@ -131,6 +131,32 @@ void main() {
       expect: () => [const AuthGuest(), const AuthSignedIn(user)],
     );
 
+    group('AuthProfileCompleted', () {
+      blocTest<AuthBloc, AuthState>(
+        'should emit AuthSignedIn with a profile when the user needs the phone step',
+        build: () => AuthBloc(mockWatchSession),
+        seed: () => const AuthNeedsPhone(userWithoutProfile),
+        act: (bloc) => bloc.add(const AuthProfileCompleted()),
+        expect: () => [const AuthSignedIn(user)],
+      );
+
+      blocTest<AuthBloc, AuthState>(
+        'should emit nothing when the user is a guest',
+        build: () => AuthBloc(mockWatchSession),
+        seed: () => const AuthGuest(),
+        act: (bloc) => bloc.add(const AuthProfileCompleted()),
+        expect: () => <AuthState>[],
+      );
+
+      blocTest<AuthBloc, AuthState>(
+        'should emit nothing when the user is already signed in',
+        build: () => AuthBloc(mockWatchSession),
+        seed: () => const AuthSignedIn(user),
+        act: (bloc) => bloc.add(const AuthProfileCompleted()),
+        expect: () => <AuthState>[],
+      );
+    });
+
     group('restart', () {
       late StreamController<AppUser?> latestController;
 

@@ -13,6 +13,7 @@ part 'auth_state.dart';
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
   AuthBloc(this._watchSession) : super(const AuthUnknown()) {
     on<AuthStarted>(_onStarted, transformer: restartable());
+    on<AuthProfileCompleted>(_onProfileCompleted);
   }
 
   final WatchSession _watchSession;
@@ -33,5 +34,16 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         return const AuthGuest();
       },
     );
+  }
+
+  /// Only a user who still needs the phone step can complete it; in any other
+  /// state the event is stale and ignored.
+  void _onProfileCompleted(
+    AuthProfileCompleted event,
+    Emitter<AuthState> emit,
+  ) {
+    if (state case AuthNeedsPhone(:final user)) {
+      emit(AuthSignedIn(AppUser(uid: user.uid, hasProfile: true)));
+    }
   }
 }

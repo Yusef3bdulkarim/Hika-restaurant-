@@ -142,7 +142,7 @@ AuthBloc: AuthProfileCompleted → AuthNeedsPhone(user) becomes AuthSignedIn(use
 - **Done when:** tests above pass · mutation: back to `asyncMap` → the stale test fails · analyze clean
 - **Model:** Opus (auth)
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done 2026-12-10 (review PASS, waiting for commit)
 
 ## 04 — PhoneBloc (presentation)
 - **Layer:** presentation
