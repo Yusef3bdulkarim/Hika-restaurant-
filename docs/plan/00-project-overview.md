@@ -20,13 +20,13 @@ delivery or pickup, pay cash or by transfer, track orders and earn loyalty point
 ## 3. Users & roles
 | Role | Can |
 |---|---|
-| Guest | Browse menu, offers, search, build a cart. Any account action → guest login sheet (5 variants) |
+| Guest | Browse home + menu, offers, search. Any account action (cart add, favorite, checkout, orders, account tab, loyalty) → full Auth screen |
 | Customer | Everything: order, pay, track, rate, wallet, addresses, favorites, notifications, settings |
 | Restaurant owner / staff (outside app) | Review receipts, update order status, refunds, edit menu/config — via **Firebase console** in v1, separate admin panel later. Gets **Telegram alerts** for new orders and receipts |
 
 ## 4. Features (v1)
 - **Onboarding:** splash with routing (first launch / guest / session / deep link), welcome — direction **ج · تايبوجرافي**, text option **1** (M2-02-Directions).
-- **Auth:** **Google Sign-In + Sign in with Apple** + email & password. Google/Apple buttons and their states are not in the design — built by Claude from the existing tokens/components. Email flow — register, login, forgot password (link, valid 1h, resend after 60s, max 5/h; never reveals if email exists), change password, logout, delete account (3 steps). Lock 5 min after 10 wrong attempts. Password ≥ 8, no symbol rules. No OTP. Guest cart replaces old account cart after login.
+- **Auth:** **Google Sign-In** (Android + iOS) + **Sign in with Apple** (iOS only). One full Auth screen (`M2-07-Auth`), no guest sheet. After the first sign-in → phone screen (`M2-08-Phone`): Egyptian mobile (`01` + 9 digits), no OTP, unique per account, the driver calls it. Back on the phone screen = sign out → guest. Name comes from the provider; if missing (Apple), it is saved without a name and added later in the account settings. One account per email. No email / password. Logout and delete account (3 steps) in account settings. Guest cart replaces old account cart after login.
 - **Menu:** categories, item details (sizes, addons, flavors with counters — same flavor allowed twice, max per item), notes, quantity; combos with swappable slots (price diff); sold-out items ("نفد اليوم، ويعود غداً") + 3 similar items.
 - **Home:** active order card (closest to delivery, "+1 more", stays 1h after delivery with rate CTA), loyalty card, banners (max 5, auto 5s), categories, previous order, offers, best sellers, new. One operational alert at a time: closed → last call → kitchen busy.
 - **Search:** on the locally cached menu; recent + popular searches; live from 2 chars.
@@ -51,7 +51,7 @@ must be covered. Feature ↔ screen map: `docs/brief/03_features_roadmap.md`.
 
 ## 6. Backend & integrations
 - **Firebase** project `Hika` (user's account, Blaze plan + budget alert).
-  - Auth (email/password, Google, Apple), Firestore, Storage (receipt images), FCM, Cloud Functions (**TypeScript, in this repo**).
+  - Auth (Google, Apple), Firestore, Storage (receipt images), FCM, Cloud Functions (**TypeScript, in this repo**).
 - **Server-side (trusted) logic in Cloud Functions:** price calculation, promo validation, points & tiers, order creation, order status rules, holds/timeouts, staff Telegram alerts, push notifications.
 - **Admin-controlled config** (`AppConfig`, never hard-coded): points rates per tier, point value, tier thresholds, balance expiry (90d), min balance use (15), zones + fees + times, distance tiers, min order per zone, free delivery, promo codes, opening hours (11:00 ص – 3:00 ص), open/closed, maintenance message, min supported version, transfer hold (1h), review minutes, banners, offers, FAQ, about, max addresses (5), admin text lengths.
 - **Telegram bot** → staff group: new order · receipt uploaded · customer cancelled · bad rating ·
