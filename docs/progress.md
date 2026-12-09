@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-09 (03-16 done, waiting for commit)_
+_Last updated: 2026-12-09 (03-17 done, waiting for commit)_
 
 ## Now
 - **Epic:** E3 — `auth` · sub-feature 03 `register` (plan approved, 11 tasks) · 01 + 02 merged (PR #19, #20)
@@ -177,7 +177,14 @@ _Last updated: 2026-12-09 (03-16 done, waiting for commit)_
     - Interim until 18 (only to compile, state in the Handoff): page keeps one name field = `firstName`, submits `lastName: ''` → signup always gets `lastName tooShort` with no field to show it (flow already broken vs deployed functions until 19) · `_errorText` maps `firstName || lastName` → the name messages (final, 18 keeps it) · `signup_page_test` `_input` uses a `_formOrder` list (4 fields) instead of `field.index` → back to `field.index` in 18 · page error-text rows only for `firstName` (lastName rows in 18)
     - Diff ~200 lines (lib ~43, rest test reshaping) → not split into 16a / 16b
   - ✓ 03-16 half 2: review PASS · analyze clean · 870 pass · Handoff `docs/learning/auth-03-16-client-first-last-name.md` · plan 16 done · waiting for user commit. Do not commit `linux/` `macos/` `windows/` generated files or `devtools_options.yaml`
-  - **Next:** commit 16 → 03-17 floating label in all fields (Opus, new chat)
+  - ✓ 03-16 committed (`3d6cde6`, `810d30c`)
+  - 03-17 half 1 ✓ (uncommitted, Opus): `hikaFieldDecoration` → `required label` → `labelText` + `FloatingLabelBehavior.auto`, one `WidgetStateTextStyle` (body) for `labelStyle` + `floatingLabelStyle`: disabled `textSecondary` · error `errorFg` (wins over focus, from `hasError` since the frame draws the error, `WidgetState.error` never set) · focused `primary` · idle `textSecondary` · `placeholder` + `ltr` params gone from the decoration (`ltr` only fed `hintTextDirection`) · `HikaFieldFrame` → no `label` / `enabled`, no `MergeSemantics` (the `TextField` reads its decoration label once) · `placeholder` removed from text / multiline / dropdown + gallery (4) + signup (3) + ARB `signup{Name,Email,Phone}Placeholder` · multiline `.copyWith(alignLabelWithHint: true)` (resting label on the first line) · search field untouched
+    - Found + fixed: empty dropdown was 28 high (the placeholder gave it its line) → child is always `Text(value ?? '')`, `isEmpty` still `value == null`
+    - Field height stays 52 (floating label on the outline border adds no height). Semantics dump: text field node label = label once · dropdown button `label` / `label\nvalue`
+    - Tests: text field group `label` (9: inside when empty, floats on focus, floats with text, no hint, 5 colors) + semantics finder → `find.bySemanticsLabel` (exact label = read once) · password floats with text · multiline label above the middle when empty · dropdown rests when null, floats with value, 52 high when null (replaces the placeholder test) · analyze clean · 882 pass (incl. signup 360 / 130 % + gallery overflow) · mutations 5/5 killed (focused color, error color, `always` float, no `alignLabelWithHint`, dropdown null child)
+    - Diff: lib ~130 lines (+ generated l10n), tests ~200 → one commit, no 17a / 17b split
+  - ✓ 03-17 half 2: review PASS (fixed 1 nit: 128-char doc line in `hika_dropdown_field.dart`) · analyze clean · 882 pass · Handoff `docs/learning/auth-03-17-floating-label.md` · plan 17 done · waiting for user commit. Do not commit `linux/` `macos/` `windows/` generated files or `devtools_options.yaml`
+  - **Next:** 03-18 Signup first + last name side by side (Sonnet, new chat). Optional: device look at the gallery fields before commit
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
@@ -402,6 +409,7 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-09 · auth 03-14 Client taken fields — shared `_fieldsFailure` for `invalid-argument` + `already-exists {fields}`, both exists messages show (859 total)
 - 2026-12-09 · auth 03-15 Server first + last name — `FieldKey` `firstName` / `lastName`, same `parseName` per part, `displayName` joined, 69 unit + 33 functions
 - 2026-12-09 · auth 03-16 Client first + last name — `SignupField` = server keys, both parts validated, trimmed and sent, page interim `lastName: ''` until 18 (870 total)
+- 2026-12-09 · auth 03-17 Floating label in all fields — `labelText` + `auto` float, label colors by state (error wins over focus), no placeholder anywhere, frame label + `MergeSemantics` gone, dropdown empty `Text` keeps 52 (882 total)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: auth 03-17 floating label in all fields (Opus)
+> كمّل من docs/progress.md — التاسك الجاية: auth 03-18 Signup first + last name side by side (Sonnet)

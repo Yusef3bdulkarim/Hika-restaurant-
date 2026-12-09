@@ -257,7 +257,7 @@ functions are deployed once in 19, so the phone build stays on the old contract 
 - **Done when:** tests: label inside when empty, floats on focus / text, error color, no placeholder
   param left · signup page still has no overflow at 360 px / 130 % · gallery shows all states · analyze
   clean · all tests pass
-- **Model:** Opus (design-system change) · **Owner:** Claude · **Status:** todo
+- **Model:** Opus (design-system change) · **Owner:** Claude · **Status:** done
 - **Note:** if > ~150 lines split 17a (frame + text / password) / 17b (multiline / dropdown + gallery)
 
 ## 18 — Signup page: first + last name side by side (F3, decision 4)
