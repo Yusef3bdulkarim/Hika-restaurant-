@@ -1,9 +1,9 @@
 # Progress
 
-_Last updated: 2026-12-09 (06-02 data source done · next: 06-03 contract + use case)_
+_Last updated: 2026-12-09 (06-03 contract + use case done · next: 06-04 `SignInBloc`)_
 
 ## Now
-- **Epic:** E3 — `auth` · sub-feature 06 `google_auth` (plan approved, 7 tasks, 01-02 done, next 06-03) · 01 … 05 merged (PR #19, #20, #21, #22, #23)
+- **Epic:** E3 — `auth` · sub-feature 06 `google_auth` (plan approved, 7 tasks, 01-03 done, next 06-04) · 01 … 05 merged (PR #19, #20, #21, #22, #23)
 - E0 done (PR #1-#6) · E1 done (PR #7-#14, all merged)
 - E2 done 2026-12-03 (PR #15, #17, #18 merged) → **M1 Skeleton reached**
 - **Branch:** `feat/auth-google` (from `develop` at `e2d2459`)
@@ -514,6 +514,8 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-09 · auth 05-04 Review fix round — `@code-reviewer` opus PASS WITH NITS; R1 / R2 → breakdown rows 07 / 08 + Known issues, docs fixed, 1 test renamed (775 total)
 - 2026-12-09 · auth 05 merged (PR #23, `e2d2459`)
 - 2026-12-09 · auth 06-01 Ops Google client setup — debug SHA on both Android apps, `google-services.json` with Android / web / iOS clients, `iosClientId`, `Info.plist` URL schemes (775 total)
+- 2026-12-09 · auth 06-02 Google sign-in data source — `google_sign_in ^7.2.0`, `GoogleSignInProvider.ensureInitialized` (iOS `clientId`, failed init retried), ID token → `signInWithCredential`, null token → `invalid-credential` (A5 confirmed) (781 total)
+- 2026-12-09 · auth 06-03 Sign-in contract + use case — `CancelledFailure` in core, `AuthRepository.signInWithGoogle()` → `ApiResult<void>` (`canceled` / `interrupted` → cancelled · other Google codes → server · `FirebaseAuthException` → `mapFirebaseException`, so `too-many-requests` → `RateLimitFailure` · `account-exists…` → server until 09), `SignInWithGoogle` lazy singleton, 11 tests, mutations killed (792 total)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: 06-02 Google sign-in data source
+> كمّل من docs/progress.md — التاسك الجاية: 06-04 `SignInBloc`

@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+import 'package:hika_app/core/error/failure.dart';
+import 'package:hika_app/core/result/api_result.dart';
 import 'package:hika_app/features/auth/data/data_sources/auth_remote_data_source.dart';
 import 'package:hika_app/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:mocktail/mocktail.dart';
@@ -68,6 +71,126 @@ void main() {
           ..add(null)
           ..add(user)
           ..add(null);
+      });
+    });
+
+    group('signInWithGoogle', () {
+      void givenSignInThrows(Object error) {
+        when(() => mockDataSource.signInWithGoogle()).thenThrow(error);
+      }
+
+      test('should return success when the data source signs in', () async {
+        // Arrange
+        when(() => mockDataSource.signInWithGoogle()).thenAnswer((_) async {});
+
+        // Act
+        final result = await repository.signInWithGoogle();
+
+        // Assert
+        expect(result, const ApiSuccess<void>(null));
+        verify(() => mockDataSource.signInWithGoogle()).called(1);
+      });
+
+      for (final code in [
+        GoogleSignInExceptionCode.canceled,
+        GoogleSignInExceptionCode.interrupted,
+      ]) {
+        test(
+          'should return CancelledFailure when Google sign-in is ${code.name}',
+          () async {
+            // Arrange
+            givenSignInThrows(GoogleSignInException(code: code));
+
+            // Act
+            final result = await repository.signInWithGoogle();
+
+            // Assert
+            expect(result, const ApiFailure<void>(CancelledFailure()));
+          },
+        );
+      }
+
+      test('should return ServerFailure when Google sign-in fails with another code', () async {
+        // Arrange
+        givenSignInThrows(
+          const GoogleSignInException(
+            code: GoogleSignInExceptionCode.clientConfigurationError,
+          ),
+        );
+
+        // Act
+        final result = await repository.signInWithGoogle();
+
+        // Assert
+        expect(result, const ApiFailure<void>(ServerFailure()));
+      });
+
+      test(
+        'should return NetworkFailure when Firebase reports no network',
+        () async {
+          // Arrange
+          givenSignInThrows(
+            FirebaseAuthException(code: 'network-request-failed'),
+          );
+
+          // Act
+          final result = await repository.signInWithGoogle();
+
+          // Assert
+          expect(result, const ApiFailure<void>(NetworkFailure()));
+        },
+      );
+
+      test('should return RateLimitFailure when Firebase reports too many requests', () async {
+        // Arrange
+        givenSignInThrows(FirebaseAuthException(code: 'too-many-requests'));
+
+        // Act
+        final result = await repository.signInWithGoogle();
+
+        // Assert
+        expect(result, const ApiFailure<void>(RateLimitFailure()));
+      });
+
+      test('should return ServerFailure when the account exists with another '
+          'provider', () async {
+        // Arrange
+        givenSignInThrows(
+          FirebaseAuthException(
+            code: 'account-exists-with-different-credential',
+          ),
+        );
+
+        // Act
+        final result = await repository.signInWithGoogle();
+
+        // Assert
+        expect(result, const ApiFailure<void>(ServerFailure()));
+      });
+
+      test(
+        'should return ServerFailure when an unknown exception is thrown',
+        () async {
+          // Arrange
+          givenSignInThrows(Exception('boom'));
+
+          // Act
+          final result = await repository.signInWithGoogle();
+
+          // Assert
+          expect(result, const ApiFailure<void>(ServerFailure()));
+        },
+      );
+
+      test('should return ServerFailure when an Error is thrown', () async {
+        // Arrange
+        givenSignInThrows(StateError('boom'));
+
+        // Act
+        final result = await repository.signInWithGoogle();
+
+        // Assert
+        expect(result, const ApiFailure<void>(ServerFailure()));
       });
     });
   });

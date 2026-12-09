@@ -36,6 +36,12 @@ final class LaunchFailure extends Failure {
   const LaunchFailure();
 }
 
+/// The user closed a flow on purpose (e.g. the Google account chooser).
+/// Not an error: presentation shows no message.
+final class CancelledFailure extends Failure {
+  const CancelledFailure();
+}
+
 final class RateLimitFailure extends Failure {
   const RateLimitFailure({this.retryAfter});
 

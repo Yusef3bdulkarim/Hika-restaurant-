@@ -136,7 +136,7 @@ Close reuses `sheetClose` «إغلاق»
 - **Done when:** analyze clean · all tests pass · mutations killed: `canceled` → `ServerFailure` · network → `ServerFailure`
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done 2026-12-09 (`too-many-requests` → `RateLimitFailure` via `mapFirebaseException`: 04 maps it to `error`)
 
 ## 04 — `SignInBloc`
 - **Layer:** presentation
