@@ -8,10 +8,11 @@ Fill Project Context at the start of each app. -->
 - **App:** Hika customer app (Flutter, Android + iOS). Arabic only, full RTL, strings as l10n keys. Admin panel = later phase
 - **App text:** no tashkeel (no shadda, tanween, harakat: «تعذر» not «تعذّر», «جدا» not «جداً») and no punctuation
   (، . ؟ ! : ; « » ( ) [ ] · …) in any user-facing Arabic string (ARB, gallery samples, test strings).
-  Exceptions: the currency `ج.م`, and number / time formatting (`25,000`, `13.50`, `9:30`)
+  Exceptions: the currency `ج.م`, number / time formatting (`25,000`, `13.50`, `9:30`),
+  and email addresses (`ahmed@gmail.com`)
 - **API Base URL:** TBD (backend not decided)
 - **API Docs:** TBD
-- **Auth:** Email + password (guest browsing allowed). Provider TBD with backend
+- **Auth:** Google / Apple sign-in + phone (guest browsing allowed). Firebase Auth + callable completeProfile
 - **Brief:** `docs/brief/` (design brief source: Claude Design artifact)
 
 ---
@@ -52,51 +53,31 @@ Fill Project Context at the start of each app. -->
   Small tasks (< ~150 diff lines), ordered domain → data → presentation → wiring
 
 **Per task (Sonnet by default, Opus for sensitive or complex tasks):**
-1. Implement only what the task says, touching only its listed files. Tests follow the current learning stage
+1. Implement only what the task says, touching only its listed files. I write the code and all its tests
 2. Run `dart analyze` and `flutter test`
-3. Run `/flutter-code-review`
-4. Write the Handoff → `docs/learning/{epic}-NN-TT-{task}.md` from `docs/templates/handoff-template.md`,
-   ending with a `## Diff` section that holds the task's code + test diff (no docs, no generated files)
-5. Update `docs/progress.md`
-6. Give the git instructions for the current Git stage
+3. Run `/flutter-code-review` (review only — no Handoff)
+4. Update `docs/progress.md`
+5. Give the git commands (commit message included)
 
 **Task is done when:** only planned files changed · analyze clean · tests written and all passing ·
 null/empty/loading/error covered · no print, dead code, unused imports or TODO ·
-Handoff + progress updated · user reviewed and committed
+progress updated · user reviewed and committed
 
 **Sub-feature is done when:** all tasks done · `@code-reviewer` passes on `git diff develop...HEAD`
 (`opus` for auth/security, `sonnet` otherwise) · user ran the flow manually · PR to `develop`.
 `@code-reviewer` is mandatory before merging `develop` → `main`.
 
-**Bugs:** use `@debugger`; it writes the root cause into the Handoff.
+**Bugs:** use `@debugger`; it writes the root cause into `docs/progress.md`.
+
+**No Learning Mode** (dropped 2026-12-09): no Handoffs, no `docs/learning/` files, no quiz, no stages.
 
 ---
 
-## C) Learning Mode
-
-The user is growing to senior level. Teaching happens through written Handoffs (explained later by
-Gemini), not long chat messages.
-
-- Handoff = short bullets: assumptions · decisions + alternatives + why + trade-off · thinking steps ·
-  principles/patterns used and when they would be overkill · 3-5 quiz questions
-- Big architectural decisions: ask the user what they would do first, then compare
-- Stages are tracked in `docs/progress.md`; follow them:
-
-| Stage | Tests | Bloc | Git |
-|---|---|---|---|
-| 1 | I write all tests | I write the whole Bloc | Full commands + one-line meaning each |
-| 2 | I write test names with empty bodies; user fills them | I design events/states; user writes handlers | Commit message + hint only |
-| 3 | User writes all; I review missing cases | User designs and writes; I review | "Commit now" only |
-
-- I advance a stage when the user is ready; the user can ask to stay longer
-
----
-
-## D) Git
+## C) Git
 - `main` (releases) ← `develop` ← `feat/{name}` (branch from `develop`, PR back to `develop`)
 - One commit per task; Conventional Commits `type(scope): summary`; no AI attribution
 - The user runs git. If the user says "كمّل", I take over
 
-## E) Context Handoff
+## D) Context Handoff
 On 60% context or `handoff`: update `docs/progress.md` (current task, next task, open decisions,
 known issues) and give the starter message: "كمّل من docs/progress.md — التاسك الجاية: ..."

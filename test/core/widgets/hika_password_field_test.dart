@@ -44,6 +44,22 @@ void main() {
   Finder toggle() => find.byType(HikaPressable);
 
   group('HikaPasswordField', () {
+    testWidgets('should float the label onto the border when it has text', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(tester);
+
+      // Assert
+      expect(
+        tester.getCenter(find.text(label)).dy,
+        moreOrLessEquals(
+          tester.getTopLeft(find.byType(TextField)).dy,
+          epsilon: 1,
+        ),
+      );
+    });
+
     testWidgets('should obscure text by default', (tester) async {
       // Arrange + Act
       await pump(tester);

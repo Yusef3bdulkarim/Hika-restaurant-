@@ -24,7 +24,8 @@ void main() {
     repository = AuthRepositoryImpl(mockDataSource);
   });
 
-  tearDown(() => controller.close());
+  // Not awaited: close() never completes when no test listened to the stream.
+  tearDown(() => unawaited(controller.close()));
 
   _MockUser userWithUid(String uid) {
     final user = _MockUser();

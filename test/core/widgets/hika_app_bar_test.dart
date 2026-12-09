@@ -211,6 +211,15 @@ void main() {
       expect(phone.right, lessThan(tester.getRect(find.text(title)).left));
     });
 
+    testWidgets('should show no title when none is given', (tester) async {
+      // Arrange + Act
+      await pump(tester, const HikaAppBar(), canPop: true);
+
+      // Assert
+      expect(tester.widget<AppBar>(find.byType(AppBar)).title, isNull);
+      expect(tester.getSize(find.byType(HikaAppBar)).height, 56);
+    });
+
     testWidgets('should mark the title as a header', (tester) async {
       // Arrange
       final semantics = tester.ensureSemantics();

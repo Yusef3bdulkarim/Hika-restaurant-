@@ -9,13 +9,13 @@ import 'hika_icon_button.dart';
 /// The 56 app bar (design `M1-Navigation`) on Material `AppBar`, so `Scaffold`
 /// lays it out and the status bar style follows its color.
 ///
-/// Back comes first, only when the route can pop. The [title] is one line in
-/// `title`, read as a header. [actions] (usually `HikaIconButton.bare`) sit at
-/// the end, 4 apart.
+/// Back comes first, only when the route can pop. The optional [title] is one
+/// line in `title`, read as a header; leave it out when the page shows its own
+/// heading. [actions] (usually `HikaIconButton.bare`) sit at the end, 4 apart.
 class HikaAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const HikaAppBar({required this.title, this.actions = const [], super.key});
+  const HikaAppBar({this.title, this.actions = const [], super.key});
 
-  final String title;
+  final String? title;
   final List<Widget> actions;
 
   static const height = 56.0;
@@ -51,7 +51,10 @@ class HikaAppBar extends StatelessWidget implements PreferredSizeWidget {
           : null,
       titleSpacing: canPop ? HikaSpacing.xs : HikaSpacing.screenMargin,
       titleTextStyle: context.textStyles.title.copyWith(color: c.textPrimary),
-      title: Text(title),
+      title: switch (title) {
+        final title? => Text(title),
+        null => null,
+      },
       actionsPadding: const EdgeInsetsDirectional.only(end: HikaSpacing.xs),
       actions: [
         for (final (i, action) in actions.indexed) ...[

@@ -59,29 +59,6 @@ GoRouter createRouter({
         builder: (context, state) =>
             MaintenancePage(launcher: sl<UrlLauncherService>()),
       ),
-      // Auth placeholders until E3.
-      GoRoute(
-        path: AppRoutes.register,
-        name: AppRoutes.registerName,
-        builder: (context, state) {
-          final l10n = AppLocalizations.of(context);
-          return PlaceholderTabPage(
-            title: l10n.welcomeCreateAccount,
-            message: l10n.comingSoon,
-          );
-        },
-      ),
-      GoRoute(
-        path: AppRoutes.login,
-        name: AppRoutes.loginName,
-        builder: (context, state) {
-          final l10n = AppLocalizations.of(context);
-          return PlaceholderTabPage(
-            title: l10n.welcomeLogin,
-            message: l10n.comingSoon,
-          );
-        },
-      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => ShellPage(shell: shell),
         branches: [

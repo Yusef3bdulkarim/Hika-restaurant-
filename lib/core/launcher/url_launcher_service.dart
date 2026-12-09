@@ -7,7 +7,8 @@ import '../result/api_result.dart';
 /// Same shape as `launchUrl` from `url_launcher`; a seam for tests.
 typedef LaunchUrl = Future<bool> Function(Uri url, {LaunchMode mode});
 
-/// Opens external apps: the store page for this platform and the dialer.
+/// Opens external apps: the store page for this platform, the dialer and
+/// web pages.
 /// Targets come from remote config, so they are validated before launch.
 class UrlLauncherService {
   const UrlLauncherService({required this.platform, this.launch = launchUrl});
@@ -46,6 +47,16 @@ class UrlLauncherService {
       return Future.value(const ApiFailure(LaunchFailure()));
     }
     return _open(Uri(scheme: 'tel', path: number));
+  }
+
+  /// Opens [url] in the browser. Only `https` links with a host are
+  /// accepted, so a tampered config cannot open other schemes.
+  Future<ApiResult<void>> openWebPage(String? url) {
+    final uri = url == null ? null : Uri.tryParse(url.trim());
+    if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) {
+      return Future.value(const ApiFailure(LaunchFailure()));
+    }
+    return _open(uri);
   }
 
   static final _phoneSeparators = RegExp(r'[ ()-]');

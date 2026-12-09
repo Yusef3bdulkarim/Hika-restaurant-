@@ -8,7 +8,7 @@ const profile: ProfileData = {
   name: 'احمد علي',
   email: 'ahmed@example.com',
   phone: '01012345678',
-  provider: 'password',
+  provider: 'google',
 };
 
 beforeAll(() => {
@@ -32,12 +32,20 @@ describe('saveProfile', () => {
     expect(phone.data()).toEqual({ uid: 'alice' });
   });
 
+  test('should write no name key when the profile has no name', async () => {
+    await saveProfile('alice', { ...profile, name: undefined });
+
+    const user = await getFirestore().doc('users/alice').get();
+    expect(user.data()).not.toHaveProperty('name');
+    expect(user.get('phone')).toBe('01012345678');
+  });
+
   test('should fail with phone and write nothing when another user has the phone', async () => {
     await saveProfile('alice', profile);
 
     await expect(saveProfile('bob', { ...profile, email: 'bob@example.com' })).rejects.toMatchObject({
       code: 'already-exists',
-      details: { field: 'phone' },
+      details: { fields: ['phone'] },
     });
 
     const db = getFirestore();
@@ -50,7 +58,7 @@ describe('saveProfile', () => {
 
     await expect(saveProfile('alice', { ...profile, phone: '01198765432' })).rejects.toMatchObject({
       code: 'already-exists',
-      details: { field: 'profile' },
+      details: { fields: ['profile'] },
     });
 
     const db = getFirestore();
@@ -63,7 +71,7 @@ describe('saveProfile', () => {
 
     await expect(saveProfile('alice', profile)).rejects.toMatchObject({
       code: 'already-exists',
-      details: { field: 'profile' },
+      details: { fields: ['profile'] },
     });
   });
 });

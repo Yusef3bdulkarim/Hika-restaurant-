@@ -9,7 +9,6 @@ import 'package:hika_app/core/widgets/hika_icon.dart';
 void main() {
   const label = 'المنطقة أو القرية';
   const value = 'سيدي سالم';
-  const placeholder = 'اختر المنطقة';
 
   Future<void> pump(
     WidgetTester tester, {
@@ -30,7 +29,6 @@ void main() {
               HikaDropdownField(
                 label: label,
                 value: value,
-                placeholder: placeholder,
                 onTap: onTap,
                 errorText: errorText,
               ),
@@ -69,16 +67,48 @@ void main() {
       );
     });
 
-    testWidgets('should show placeholder when value is null', (tester) async {
+    testWidgets('should rest the label inside when value is null', (
+      tester,
+    ) async {
       // Arrange + Act
       await pump(tester, value: null, onTap: () {});
 
       // Assert
-      expect(find.text(placeholder), findsOneWidget);
       expect(
         tester.widget<InputDecorator>(find.byType(InputDecorator)).isEmpty,
         isTrue,
       );
+      expect(
+        tester.getCenter(find.text(label)).dy,
+        moreOrLessEquals(
+          tester.getCenter(find.byType(InputDecorator)).dy,
+          epsilon: 1,
+        ),
+      );
+    });
+
+    testWidgets('should float the label onto the border when value is given', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(tester, onTap: () {});
+
+      // Assert
+      expect(
+        tester.getCenter(find.text(label)).dy,
+        moreOrLessEquals(
+          tester.getTopLeft(find.byType(InputDecorator)).dy,
+          epsilon: 1,
+        ),
+      );
+    });
+
+    testWidgets('should be 52 high when value is null', (tester) async {
+      // Arrange + Act
+      await pump(tester, value: null, onTap: () {});
+
+      // Assert
+      expect(tester.getSize(find.byType(InputDecorator)).height, 52);
     });
 
     testWidgets('should expose dropdown as one button with label and value', (

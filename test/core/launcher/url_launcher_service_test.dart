@@ -217,4 +217,68 @@ void main() {
       expect(result, const ApiFailure<void>(LaunchFailure()));
     });
   });
+
+  group('UrlLauncherService.openWebPage', () {
+    const terms = 'https://hika.app/terms';
+
+    test('should open the trimmed url when it is https', () async {
+      final launch = _FakeLaunch();
+
+      final result = await _service(launch).openWebPage(' $terms ');
+
+      expect(result, const ApiSuccess<void>(null));
+      expect(launch.calls, [
+        (Uri.parse(terms), LaunchMode.externalApplication),
+      ]);
+    });
+
+    test('should fail without launching when url is null', () async {
+      final launch = _FakeLaunch();
+
+      final result = await _service(launch).openWebPage(null);
+
+      expect(result, const ApiFailure<void>(LaunchFailure()));
+      expect(launch.calls, isEmpty);
+    });
+
+    test('should fail without launching when url is blank', () async {
+      final launch = _FakeLaunch();
+
+      final result = await _service(launch).openWebPage('   ');
+
+      expect(result, const ApiFailure<void>(LaunchFailure()));
+      expect(launch.calls, isEmpty);
+    });
+
+    test('should fail without launching when url is not https', () async {
+      for (final url in [
+        'http://hika.app/terms',
+        'javascript:alert(1)',
+        'tel:0100',
+      ]) {
+        final launch = _FakeLaunch();
+
+        final result = await _service(launch).openWebPage(url);
+
+        expect(result, const ApiFailure<void>(LaunchFailure()), reason: url);
+        expect(launch.calls, isEmpty, reason: url);
+      }
+    });
+
+    test('should fail without launching when https url has no host', () async {
+      final launch = _FakeLaunch();
+
+      final result = await _service(launch).openWebPage('https:///terms');
+
+      expect(result, const ApiFailure<void>(LaunchFailure()));
+      expect(launch.calls, isEmpty);
+    });
+
+    test('should fail when launch returns false', () async {
+      final result = await _service(_FakeLaunch(result: false))
+          .openWebPage(terms);
+
+      expect(result, const ApiFailure<void>(LaunchFailure()));
+    });
+  });
 }

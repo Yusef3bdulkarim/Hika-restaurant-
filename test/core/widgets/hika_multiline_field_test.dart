@@ -39,6 +39,19 @@ void main() {
       );
 
   group('HikaMultilineField', () {
+    testWidgets('should rest the label on the first line when empty', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(tester);
+
+      // Assert: inside the field, above its middle.
+      final field = tester.getRect(find.byType(TextField));
+      final labelY = tester.getCenter(find.text(label)).dy;
+      expect(labelY, greaterThan(field.top));
+      expect(labelY, lessThan(field.center.dy));
+    });
+
     testWidgets('should show 0/max when empty', (tester) async {
       // Arrange + Act
       await pump(tester);

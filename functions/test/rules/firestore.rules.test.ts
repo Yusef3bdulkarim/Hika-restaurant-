@@ -54,10 +54,10 @@ describe('firestore.rules (config)', () => {
 });
 
 const aliceProfile = {
-  name: 'Alice',
+  name: 'Alice Smith',
   email: 'alice@example.com',
   phone: '01012345678',
-  provider: 'password',
+  provider: 'google',
 };
 
 async function seed(path: string, data: Record<string, unknown>): Promise<void> {

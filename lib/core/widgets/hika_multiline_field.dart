@@ -16,7 +16,6 @@ class HikaMultilineField extends StatelessWidget {
     required this.label,
     required this.controller,
     required this.maxLength,
-    this.placeholder,
     this.helperText,
     this.errorText,
     this.onChanged,
@@ -26,7 +25,6 @@ class HikaMultilineField extends StatelessWidget {
   final String label;
   final TextEditingController controller;
   final int maxLength;
-  final String? placeholder;
   final String? helperText;
   final String? errorText;
   final ValueChanged<String>? onChanged;
@@ -44,8 +42,6 @@ class HikaMultilineField extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
 
     return HikaFieldFrame(
-      label: label,
-      enabled: true,
       errorText: errorText,
       helperText: helperText,
       field: Stack(
@@ -64,13 +60,14 @@ class HikaMultilineField extends StatelessWidget {
             cursorWidth: 1.5,
             decoration: hikaFieldDecoration(
               context,
+              label: label,
               enabled: true,
               hasError: errorText != null,
-              placeholder: placeholder,
               top: _top,
               // Leaves room for the counter inside the border.
               bottom: _counterBottom + _counterHeight,
-            ),
+              // The resting label sits on the first line, not in the middle.
+            ).copyWith(alignLabelWithHint: true),
           ),
           PositionedDirectional(
             start: HikaSpacing.lg,

@@ -16,6 +16,8 @@ const configData = {
   androidStoreUrl: null,
   iosStoreUrl: null,
   restaurantPhone: null,
+  termsUrl: null,
+  privacyUrl: null,
 };
 
 await db.doc('config/app').set(configData);

@@ -368,29 +368,11 @@ abstract class AppLocalizations {
   /// **'بيتزا وفطير حتى باب البيت ونقاط مع كل طلب'**
   String get welcomeLine;
 
-  /// Welcome primary button: opens sign up (placeholder until E3).
-  ///
-  /// In ar, this message translates to:
-  /// **'إنشاء حساب'**
-  String get welcomeCreateAccount;
-
-  /// Welcome secondary button: opens log in (placeholder until E3).
-  ///
-  /// In ar, this message translates to:
-  /// **'تسجيل الدخول'**
-  String get welcomeLogin;
-
   /// Welcome text button: continue as a guest to home.
   ///
   /// In ar, this message translates to:
   /// **'المتابعة دون حساب'**
   String get welcomeGuest;
-
-  /// Body of a placeholder page whose feature is not built yet.
-  ///
-  /// In ar, this message translates to:
-  /// **'قريبا'**
-  String get comingSoon;
 
   /// Title on the force update screen.
   ///

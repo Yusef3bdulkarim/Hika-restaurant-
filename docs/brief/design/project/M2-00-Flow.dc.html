@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<title>موديول 2 · مسار الضيف</title>
+<title>موديول 2 · مسار الضيف والدخول</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -16,8 +16,8 @@ body{margin:0}
 .fl .sub{margin:4px 0 0;font-size:16px;line-height:24px;color:#6B5F58}
 .fl .row{display:flex;align-items:flex-start;gap:0}
 .fl .ph{flex:none;display:flex;flex-direction:column;gap:12px;align-items:center}
-.fl .scr{width:281px;height:609px;position:relative;overflow:hidden;border-radius:24px;border:1px solid #E8E0D6;box-shadow:0 4px 16px rgba(43,37,35,.12);background:#FFFFFF}
-.fl .scr > div{position:absolute;top:0;left:0;width:375px;height:812px;transform:scale(.749);transform-origin:0 0}
+.fl .scr{width:230px;height:498px;position:relative;overflow:hidden;border-radius:24px;border:1px solid #E8E0D6;box-shadow:0 4px 16px rgba(43,37,35,.12);background:#FFFFFF}
+.fl .scr > div{position:absolute;top:0;left:0;transform-origin:0 0}
 .fl .cap{font-size:15px;font-weight:600}
 .fl .cap span{display:block;font-weight:400;font-size:13px;color:#6B5F58;text-align:center}
 .fl .ar{flex:1;align-self:center;margin-top:-40px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 8px}
@@ -28,23 +28,7 @@ body{margin:0}
 .fl .br div b{display:block;font-weight:600;margin-bottom:2px}
 </style>
 </helmet>
-<div class="fl">
-<div><h1>مسار الضيف</h1><p class="sub">أول فتح للتطبيق لحد ما الحساب يتطلب. الضيف بيشوف المنيو والأسعار كاملة، والحساب بيتطلب بس عند حاجة محتاجة تتحفظ.</p></div>
-<div class="row">
-<div class="ph"><div class="scr"><div><dc-import name="M2-01-Splash" variant="normal" hint-size="375px,812px"></dc-import></div></div><div class="cap">1 · Splash<span>أقل من ثانيتين</span></div></div>
-<div class="ar"><b>أول مرة</b><svg width="72" height="16" viewBox="0 0 72 16" aria-hidden="true"><path d="M70 8H4m0 0 6-6M4 8l6 6" fill="none" stroke="#8E1B25" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><i>لو فيه جلسة، على الرئيسية على طول</i></div>
-<div class="ph"><div class="scr"><div><dc-import name="M2-02-Welcome" variant="normal" hint-size="375px,812px"></dc-import></div></div><div class="cap">2 · الترحيب<span>مرة واحدة بس</span></div></div>
-<div class="ar"><b>المتابعة دون حساب</b><svg width="72" height="16" viewBox="0 0 72 16" aria-hidden="true"><path d="M70 8H4m0 0 6-6M4 8l6 6" fill="none" stroke="#8E1B25" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><i>المرة الجاية Splash بتودّي على الرئيسية</i></div>
-<div class="ph"><div class="scr"><div><dc-import name="M2-C-HomeBg" variant="guest" hint-size="375px,812px"></dc-import></div></div><div class="cap">8 · الرئيسية كضيف<span>«أهلاً بك» وكارت إنشاء حساب</span></div></div>
-<div class="ar"><b>إتمام الطلب</b><svg width="72" height="16" viewBox="0 0 72 16" aria-hidden="true"><path d="M70 8H4m0 0 6-6M4 8l6 6" fill="none" stroke="#8E1B25" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><i>أو المفضلة، النقاط، طلباتي</i></div>
-<div class="ph"><div class="scr"><div><dc-import name="M2-GS-Checkout" hint-size="375px,812px"></dc-import></div></div><div class="cap">شيت الحساب<span>السلة بتفضل زي ما هي</span></div></div>
-</div>
-<div class="br">
-<div><b>إنشاء حساب</b>شاشة 4 ← نجاح ← نفس المكان اللي الشيت اتفتح منه، مع snackbar «حسابك جاهز».</div>
-<div><b>تسجيل الدخول</b>شاشة 3 ← نجاح ← نفس المكان. لو السلة فيها أصناف بتستبدل سلة الحساب القديمة.</div>
-<div><b>ليس الآن</b>الشيت بيقفل والضيف بيكمل تصفح. الشيت مش بيظهر تاني لنفس الزرار في نفس الجلسة إلا لو اتداس عليه.</div>
-</div>
-</div>
+<div class="fl"><div><h1>مسار الضيف والدخول</h1><p class="sub">الضيف بيتصفح الرئيسية والمنيو براحته. أي حاجة محتاجة حساب بتفتح شاشة دخول واحدة، والدخول بـ Google أو Apple بس.</p></div><div class="row"><div class="ph"><div class="scr" style="height: 498px"><div style="width: 375px; height: 812px; transform: scale(0.6133)"><dc-import name="M2-01-Splash" variant="normal" hint-size="375px,812px"></dc-import></div></div><div class="cap">1 · Splash<span>المرة الجاية بتودّي على الرئيسية على طول</span></div></div><div class="ar"><b>أول مرة</b><svg width="72" height="16" viewBox="0 0 72 16" aria-hidden="true"><path d="M70 8H4m0 0 6-6M4 8l6 6" fill="none" stroke="#8E1B25" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><i>بعد كده Splash ثم الرئيسية</i></div><div class="ph"><div class="scr" style="height: 511px"><div style="width: 360px; height: 800px; transform: scale(0.6389)"><dc-import name="M2-02-Welcome-E1"  hint-size="360px,800px"></dc-import></div></div><div class="cap">2 · الترحيب<span>مرة واحدة بس</span></div></div><div class="ar"><b>يلا نطلب</b><svg width="72" height="16" viewBox="0 0 72 16" aria-hidden="true"><path d="M70 8H4m0 0 6-6M4 8l6 6" fill="none" stroke="#8E1B25" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><i>بيدخل كضيف</i></div><div class="ph"><div class="scr" style="height: 498px"><div style="width: 375px; height: 812px; transform: scale(0.6133)"><dc-import name="M2-C-HomeBg" variant="guest" hint-size="375px,812px"></dc-import></div></div><div class="cap">8 · الرئيسية كضيف<span>المنيو والأسعار كاملة</span></div></div><div class="ar"><b>حاجة محتاجة حساب</b><svg width="72" height="16" viewBox="0 0 72 16" aria-hidden="true"><path d="M70 8H4m0 0 6-6M4 8l6 6" fill="none" stroke="#8E1B25" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><i>إضافة للسلة، المفضلة، إتمام الطلب، طلباتي، حسابي، النقاط</i></div><div class="ph"><div class="scr" style="height: 511px"><div style="width: 360px; height: 800px; transform: scale(0.6389)"><dc-import name="M2-07-Auth-Checkout"  hint-size="360px,800px"></dc-import></div></div><div class="cap">الدخول<span>العنوان الفرعي حسب السبب</span></div></div><div class="ar"><b>حساب جديد</b><svg width="72" height="16" viewBox="0 0 72 16" aria-hidden="true"><path d="M70 8H4m0 0 6-6M4 8l6 6" fill="none" stroke="#8E1B25" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><i>الحساب الموجود بيرجع على طول</i></div><div class="ph"><div class="scr" style="height: 511px"><div style="width: 360px; height: 800px; transform: scale(0.6389)"><dc-import name="M2-08-Phone-Ready"  hint-size="360px,800px"></dc-import></div></div><div class="cap">رقم الموبايل<span>للحساب الجديد بس</span></div></div></div><div class="br"><div><b>حساب موجود</b>Google أو Apple ← بيرجع للشاشة اللي جه منها، والحاجة اللي كان عايزها بتكمل (مثلاً الصنف بيتضاف للسلة).</div><div><b>حساب جديد</b>Google أو Apple ← رقم الموبايل ← بيرجع للشاشة اللي جه منها ومعاه snackbar «حسابك جاهز تبدأ نقاطك مع أول طلب».</div><div><b>إغلاق أو رجوع</b>X في شاشة الدخول أو رجوع في شاشة الموبايل ← بيرجع ضيف في نفس المكان، من غير Dialog. السلة بتفضل زي ما هي.</div></div></div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1700,"height":1000}}'>
 class Component extends DCLogic {

@@ -9,7 +9,7 @@ import '../../widgets/hika_text_field.dart';
 import 'gallery_section.dart';
 
 /// Every field state from `M1-Inputs`: empty, filled, error, disabled, LTR with helper,
-/// password, multiline with counter (empty and error), dropdown (value, placeholder,
+/// password, multiline with counter (empty and error), dropdown (value, empty,
 /// disabled), search (empty, typed, disabled with a reason).
 /// Texts are the design's Arabic examples.
 class InputsSection extends StatefulWidget {
@@ -61,11 +61,7 @@ class _InputsSectionState extends State<InputsSection> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          HikaTextField(
-            label: 'الاسم',
-            controller: _empty,
-            placeholder: 'أحمد محمد',
-          ),
+          HikaTextField(label: 'الاسم', controller: _empty),
           gap,
           HikaTextField(label: 'الاسم', controller: _filled),
           gap,
@@ -88,7 +84,6 @@ class _InputsSectionState extends State<InputsSection> {
           HikaTextField(
             label: 'رقم الهاتف',
             controller: _phone,
-            placeholder: '01012345678',
             ltr: true,
             keyboardType: TextInputType.phone,
             helperText: 'يتصل المندوب بهذا الرقم إذا لم يجد المكان',
@@ -104,7 +99,6 @@ class _InputsSectionState extends State<InputsSection> {
             label: 'وصف المكان وأقرب علامة مميزة',
             controller: _description,
             maxLength: 150,
-            placeholder: 'البيت المجاور لمسجد النور البوابة الخضراء',
           ),
           gap,
           HikaMultilineField(
@@ -118,7 +112,6 @@ class _InputsSectionState extends State<InputsSection> {
           HikaDropdownField(
             label: 'المنطقة أو القرية',
             value: _area,
-            placeholder: 'اختر المنطقة',
             onTap: () =>
                 setState(() => _area = _area == null ? 'سيدي سالم' : null),
           ),

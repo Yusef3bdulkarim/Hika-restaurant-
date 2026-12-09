@@ -242,21 +242,9 @@
   "@welcomeLine": {
     "description": "Welcome screen line under the headline."
   },
-  "welcomeCreateAccount": "إنشاء حساب",
-  "@welcomeCreateAccount": {
-    "description": "Welcome primary button: opens sign up (placeholder until E3)."
-  },
-  "welcomeLogin": "تسجيل الدخول",
-  "@welcomeLogin": {
-    "description": "Welcome secondary button: opens log in (placeholder until E3)."
-  },
   "welcomeGuest": "المتابعة دون حساب",
   "@welcomeGuest": {
     "description": "Welcome text button: continue as a guest to home."
-  },
-  "comingSoon": "قريبا",
-  "@comingSoon": {
-    "description": "Body of a placeholder page whose feature is not built yet."
   },
   "forceUpdateTitle": "إصدار جديد من هيكا",
   "@forceUpdateTitle": {

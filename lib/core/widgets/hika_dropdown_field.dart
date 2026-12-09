@@ -9,15 +9,15 @@ import 'hika_pressable.dart';
 /// A field that opens a picker (design `M1-Inputs`): the field look with a
 /// chevron at the end. The whole field is one button.
 ///
-/// It only shows [value] (or [placeholder] while [value] is null) and calls
-/// [onTap]. The caller opens the picker and passes the chosen value back.
+/// It only shows [value] and calls [onTap]. While [value] is null the [label]
+/// sits inside the field; with a value it floats onto the border. The caller
+/// opens the picker and passes the chosen value back.
 /// A null [onTap] disables it.
 class HikaDropdownField extends StatelessWidget {
   const HikaDropdownField({
     required this.label,
     required this.value,
     required this.onTap,
-    this.placeholder,
     this.errorText,
     super.key,
   });
@@ -25,7 +25,6 @@ class HikaDropdownField extends StatelessWidget {
   final String label;
   final String? value;
   final VoidCallback? onTap;
-  final String? placeholder;
   final String? errorText;
 
   static const _chevronSize = 20.0;
@@ -36,8 +35,6 @@ class HikaDropdownField extends StatelessWidget {
     final value = this.value;
 
     return HikaFieldFrame(
-      label: label,
-      enabled: enabled,
       errorText: errorText,
       helperText: null,
       field: HikaPressable(
@@ -46,9 +43,9 @@ class HikaDropdownField extends StatelessWidget {
           isEmpty: value == null,
           decoration: hikaFieldDecoration(
             context,
+            label: label,
             enabled: enabled,
             hasError: errorText != null,
-            placeholder: placeholder,
             top: hikaFieldVerticalPadding,
             bottom: hikaFieldVerticalPadding,
             end: HikaSpacing.sm,
@@ -63,14 +60,13 @@ class HikaDropdownField extends StatelessWidget {
               ),
             ),
           ).copyWith(enabled: enabled),
-          child: value == null
-              ? null
-              : Text(
-                  value,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: hikaFieldTextStyle(context, enabled: enabled),
-                ),
+          // An empty line while there is no value keeps the field 52 high.
+          child: Text(
+            value ?? '',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: hikaFieldTextStyle(context, enabled: enabled),
+          ),
         ),
       ),
     );

@@ -26,9 +26,9 @@ describe('errorCode', () => {
 describe('toHttpsError', () => {
   test('should return the same error when it is already an HttpsError', () => {
     const logSpy = vi.spyOn(logger, 'error').mockImplementation(() => undefined);
-    const original = new HttpsError('already-exists', 'Phone already in use.', { field: 'phone' });
+    const original = new HttpsError('already-exists', 'Phone already in use.', { fields: ['phone'] });
 
-    const result = toHttpsError(original, { fn: 'createAccount' });
+    const result = toHttpsError(original, { fn: 'completeProfile' });
 
     expect(result).toBe(original);
     expect(logSpy).not.toHaveBeenCalled();
@@ -37,7 +37,7 @@ describe('toHttpsError', () => {
   test('should return internal with no raw text when the error is not an HttpsError', () => {
     vi.spyOn(logger, 'error').mockImplementation(() => undefined);
 
-    const result = toHttpsError(new Error('secret detail'), { fn: 'createAccount' });
+    const result = toHttpsError(new Error('secret detail'), { fn: 'completeProfile' });
 
     expect(result.code).toBe('internal');
     expect(result.message).toBe('Internal error.');

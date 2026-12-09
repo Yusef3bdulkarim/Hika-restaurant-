@@ -170,16 +170,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get welcomeLine => 'بيتزا وفطير حتى باب البيت ونقاط مع كل طلب';
 
   @override
-  String get welcomeCreateAccount => 'إنشاء حساب';
-
-  @override
-  String get welcomeLogin => 'تسجيل الدخول';
-
-  @override
   String get welcomeGuest => 'المتابعة دون حساب';
-
-  @override
-  String get comingSoon => 'قريبا';
 
   @override
   String get forceUpdateTitle => 'إصدار جديد من هيكا';
