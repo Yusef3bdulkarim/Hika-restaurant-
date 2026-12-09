@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-09 (05-01 done, waiting for commit · next: 05-02)_
+_Last updated: 2026-12-09 (05-02 done, waiting for commit · next: 05-03)_
 
 ## Now
 - **Epic:** E3 — `auth` · next sub-feature 05 `profile_session` (no plan yet) · 01 + 02 + 03 + 04 merged (PR #19, #20, #21, #22)
@@ -259,8 +259,9 @@ _Last updated: 2026-12-09 (05-01 done, waiting for commit · next: 05-02)_
   - ✓ 2026-12-09 plan 05 **approved**: D1 (a) `signOut` + `AuthProfileCompleted` + splash → `/phone` moved to 07 (breakdown rows 05 / 07 updated, 05 = 3 tasks, 07 = 5) · D2 (a) profile read `Source.server` · splash sends needs phone → home until 07
   - ✓ branch `feat/auth-profile-session` · plan committed (`fb23738`)
   - ✓ 05-01 Profile read (uncommitted): `ProfileRepository.hasProfile(uid)` → `ApiResult<bool>` · `ProfileRemoteDataSource.profileExists` = `users/{uid}` `get(Source.server)` → `exists`, errors pass through · `ProfileRepositoryImpl` (`FirebaseException` → mapper, other → `ServerFailure`) · DI 2 lazy singletons · 10 tests · analyze clean · 766 pass · mutations 3/3 killed · review PASS (1 nit fixed: test name had no `when`) · `dart format` reflowed the `ConnectivityBloc` DI line again → reverted · waiting for user commit. Do not commit `android/build/`, `linux/` `macos/` `windows/` generated files or `devtools_options.yaml`
-  - **Next:** 05-02 Session carries the profile (Opus)
-  - **Next:** sub-feature 05 `profile_session` plan (Opus, Plan Mode, new chat)
+  - ✓ 05-01 committed (`f701325`, `398907b`)
+  - ✓ 05-02 Session carries the profile (uncommitted): `AppUser(uid, hasProfile)` (both required) · `AuthRepository.watchSession()` → `watchUid()` (`Stream<String?>`) · `WatchSession(auth, profile)` = `watchUid().asyncMap`: `null` → `null` (no read) · uid → `hasProfile` → `switch` (failure → `true`, D3 doc) · DI `WatchSession(sl(), sl())` · watch_session 5 tests (guest no read · true · false · failure → true · slow read keeps order) · `watchUid` 3 tests · bloc + splash tests compile only · analyze clean · 770 pass · mutations 2/2 killed (failure → `false`, read for guest) · review PASS · `dart format` only on the new test file · waiting for user commit
+  - **Next:** 05-03 `AuthNeedsPhone` + splash (Opus)
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
@@ -490,4 +491,4 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-09 · auth 04-03 Pinned «يلا نطلب» — scroll area in `Expanded`, `HikaButton.inverse` large pinned under it (24 / 12 / 24 / 24), ARB `welcomeGuest` value, pinned-on-scroll tests (756 total)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: plan الـ sub-feature 05 `profile_session` (Plan Mode)
+> كمّل من docs/progress.md — التاسك الجاية: 05-03 `AuthNeedsPhone` + splash

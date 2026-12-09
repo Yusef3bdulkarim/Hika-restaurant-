@@ -102,7 +102,7 @@ failure as is.
   (read called for a guest)
 - **Model:** Opus (auth session)
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done 2026-12-09 — 5 use case tests + 3 `watchUid` · 770 pass · mutations 2/2 killed
 
 ## 03 — `AuthNeedsPhone` + splash
 - **Layer:** presentation
