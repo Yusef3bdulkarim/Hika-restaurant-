@@ -1,9 +1,9 @@
 # Progress
 
-_Last updated: 2026-12-09 (04 welcome review PASS WITH NITS · next: PR to `develop`)_
+_Last updated: 2026-12-09 (04 welcome merged, PR #22 · next: 05 `profile_session` plan)_
 
 ## Now
-- **Epic:** E3 — `auth` · sub-feature 04 `welcome` (plan **approved**, 3 tasks) · 01 + 02 + 03 merged (PR #19, #20, #21)
+- **Epic:** E3 — `auth` · next sub-feature 05 `profile_session` (no plan yet) · 01 + 02 + 03 + 04 merged (PR #19, #20, #21, #22)
 - E0 done (PR #1-#6) · E1 done (PR #7-#14, all merged)
 - E2 done 2026-12-03 (PR #15, #17, #18 merged) → **M1 Skeleton reached**
 - **Branch:** `feat/auth-welcome` (from `develop` at `0adb75d`)
@@ -253,7 +253,9 @@ _Last updated: 2026-12-09 (04 welcome review PASS WITH NITS · next: PR to `deve
   - Deviation: pinned + scroll test at 640 high, not 360 × 800 (at 800 + 130 % the intro fits, nothing scrolls; 800 no-overflow tests kept)
   - ✓ 04-03 committed (`833058d`, `4e11686`) · device check ✓ (RMX2001, Hika Dev, fresh install: welcome per design + logo below status bar, «يلا نطلب» pinned on scroll, → home, relaunch → home)
   - ✓ 2026-12-09 `@code-reviewer` (opus, `develop...HEAD`): **PASS WITH NITS** · analyze clean · 756 pass. Nits: N1 branch also carries 2 docs commits not on `develop` (`0adb75d` overview → Google / Apple, `d97179a` plan approved; base is `ca11942`) → say so in the PR body · N2 header label = 3 ARB words joined in code (fine per A1; one key would need approval) · N3 `welcome_page_test.dart` has no AAA comments (old file style)
-  - **Next:** user decides on N2 / N3 → push + PR to `develop` → manual flow → merge
+  - N2 / N3 kept as is · ✓ manual flow passed (user) · ✓ PR #22 opened to `develop`
+  - ✓ PR #22 merged into `develop` (`9b4407b`) → sub-feature 04 welcome done
+  - **Next:** sub-feature 05 `profile_session` plan (Opus, Plan Mode, new chat)
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
@@ -483,4 +485,4 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-09 · auth 04-03 Pinned «يلا نطلب» — scroll area in `Expanded`, `HikaButton.inverse` large pinned under it (24 / 12 / 24 / 24), ARB `welcomeGuest` value, pinned-on-scroll tests (756 total)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: 04-03 device check ثم `@code-reviewer` opus
+> كمّل من docs/progress.md — التاسك الجاية: plan الـ sub-feature 05 `profile_session` (Plan Mode)
