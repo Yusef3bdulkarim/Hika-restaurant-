@@ -171,6 +171,19 @@ Close reuses `sheetClose` «إغلاق»
 - **Done when:** analyze clean · ARB guard test passes · all tests pass
 - **Model:** Sonnet
 - **Owner:** Claude
+- **Status:** done 2026-12-09 (terms link rows stay 48 high, design line 24 — user) · `_LogoRing` → core in 05b
+
+## 05b — Logo ring in core
+- **Layer:** presentation (core widget)
+- **Goal:** one logo-with-ring widget instead of the two local `_LogoRing` copies (welcome: 56 / ring 4 /
+  `primaryPressed` · auth: 72 / ring 6 / `primaryDeep`) — user decision 2026-12-09
+- **Touch:** `lib/core/widgets/hika_logo.dart` — `HikaLogoBadge` gets ring width + ring color (no ring by default) ·
+  `welcome_page.dart` + `auth_page.dart` drop `_LogoRing` · `test/core/widgets/hika_logo_test.dart` (ring drawn,
+  no ring by default, takes no layout space)
+- **Do NOT touch:** logo sizes, colors or layout of either page
+- **Done when:** analyze clean · all tests pass (welcome + auth unchanged) · mutation killed: ring color ignored
+- **Model:** Sonnet
+- **Owner:** Claude
 - **Status:** todo
 
 ## 06 — Page states + route + DI

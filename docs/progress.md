@@ -1,9 +1,9 @@
 # Progress
 
-_Last updated: 2026-12-09 (06-04 `SignInBloc` done · next: 06-05 Auth page)_
+_Last updated: 2026-12-09 (06-05 Auth page done, waiting for commit · next: 06-05b logo ring in core)_
 
 ## Now
-- **Epic:** E3 — `auth` · sub-feature 06 `google_auth` (plan approved, 7 tasks, 01-04 done, next 06-05) · 01 … 05 merged (PR #19, #20, #21, #22, #23)
+- **Epic:** E3 — `auth` · sub-feature 06 `google_auth` (plan approved, 8 tasks incl. 05b, 01-05 done, next 05b) · 01 … 05 merged (PR #19, #20, #21, #22, #23)
 - E0 done (PR #1-#6) · E1 done (PR #7-#14, all merged)
 - E2 done 2026-12-03 (PR #15, #17, #18 merged) → **M1 Skeleton reached**
 - **Branch:** `feat/auth-google` (from `develop` at `e2d2459`)
@@ -281,6 +281,11 @@ _Last updated: 2026-12-09 (06-04 `SignInBloc` done · next: 06-05 Auth page)_
   - **Next:** 06-03 sign-in contract + failures + use case (Opus, new chat)
   - ✓ 06-04 `SignInBloc` (uncommitted): `sign_in_bloc.dart` + `sign_in_event.dart` + `sign_in_state.dart` (part files) · `SignInWithGooglePressed` `droppable` · sealed `SignInIdle` / `SignInLoading` / `SignInFailed(SignInError offline | error)` / `SignInSucceeded` · `CancelledFailure` → idle · `NetworkFailure` → offline · else (server, `RateLimitFailure`, …) → error · 8 tests · mutations killed: `droppable` removed · cancelled → error · analyze clean · 800 pass · review PASS. DI is task 06. Do not commit `linux/` `macos/` `windows/` generated files, `android/build/` or `devtools_options.yaml`
   - **Next:** 06-05 Auth page layout + reasons + links (Sonnet, new chat)
+  - ◐ 06-05 half 1 (uncommitted, code only, analyze clean, tests not run): `AuthReason` enum + `fromQuery` · `auth_page.dart` (`AuthPage(reason:, launcher:)`, `primaryDeep` + `_CirclesPainter` anchored top right / bottom left, X = `HikaPressable` white 48 → `Navigator.pop(false)` (bare icon button is dark only), card, `_LogoRing` 72 + 6 ring, title 28/38 `namesRoute`, subtitle by reason, `_GoogleButton` brand colors, `_TermsLine` = `Wrap` + 48-high links (`openWebPage` with `termsUrl` / `privacyUrl` from `AppConfigBloc`, failure → error snackbar `authLinkOpenFailed`), `_SecureLine`) · `assets/brand/google_g.svg` (copied from design) + `pubspec` · `shieldCheck` icon (regular from design, fill drawn like `success_fill`) · 13 ARB keys in `app_ar.arb` only (`app_en.arb` holds just the locale) · l10n regenerated from PowerShell (clean diff) · `_GoogleButton(onPressed: () {})` until 06 wires `SignInBloc`
+  - ✓ 06-05 half 2: `auth_reason_test.dart` (8: each name · null · unknown · case) · `auth_page_test.dart` (14: subtitle per reason · close pops `false` · terms / privacy → `openWebPage(config URL)` · not loaded → `openWebPage(null)` · failure → snackbar · 360×800 + 430×932 × 100 / 130 % no overflow) · analyze clean · 822 pass · mutations 6/6 killed (close → `true`, terms → privacy URL, no snackbar, checkout → general subtitle, unknown → checkout, not loaded → `''`) · review PASS · waiting for user commit. Do not commit `linux/` `macos/` `windows/` generated files, `android/build/` or `devtools_options.yaml`
+  - User decisions: terms link rows stay 48 high (design 24) · `_LogoRing` → core as new task **05b** (plan updated)
+  - Interim until 06: `_GoogleButton(onPressed: () {})` + `authSigningIn` key unused
+  - **Next:** 06-05b logo ring in core (Sonnet, new chat) → 06-06 page states + route + DI
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
@@ -519,6 +524,7 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-09 · auth 06-02 Google sign-in data source — `google_sign_in ^7.2.0`, `GoogleSignInProvider.ensureInitialized` (iOS `clientId`, failed init retried), ID token → `signInWithCredential`, null token → `invalid-credential` (A5 confirmed) (781 total)
 - 2026-12-09 · auth 06-03 Sign-in contract + use case — `CancelledFailure` in core, `AuthRepository.signInWithGoogle()` → `ApiResult<void>` (`canceled` / `interrupted` → cancelled · other Google codes → server · `FirebaseAuthException` → `mapFirebaseException`, so `too-many-requests` → `RateLimitFailure` · `account-exists…` → server until 09), `SignInWithGoogle` lazy singleton, 11 tests, mutations killed (792 total)
 - 2026-12-09 · auth 06-04 SignInBloc — `droppable` Google press, sealed idle / loading / failed (offline · error) / succeeded, cancelled → idle, 8 tests, mutations killed (800 total)
+- 2026-12-09 · auth 06-05 Auth page — `AuthReason.fromQuery`, `AuthPage` per `M2-07` (deep red + circles, card, logo ring, subtitle per reason, Google button brand colors, terms links → `openWebPage`, secure line), `shieldCheck` icon, `google_g.svg`, 13 ARB keys, 22 tests, mutations 6/6 killed (822 total)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: 06-05 Auth page (layout + reasons + links)
+> كمّل من docs/progress.md — التاسك الجاية: 06-05b Logo ring in core
