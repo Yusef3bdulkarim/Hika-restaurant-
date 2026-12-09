@@ -170,16 +170,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get welcomeLine => 'بيتزا وفطير حتى باب البيت ونقاط مع كل طلب';
 
   @override
-  String get welcomeCreateAccount => 'إنشاء حساب';
-
-  @override
-  String get welcomeLogin => 'تسجيل الدخول';
-
-  @override
   String get welcomeGuest => 'المتابعة دون حساب';
-
-  @override
-  String get comingSoon => 'قريبا';
 
   @override
   String get forceUpdateTitle => 'إصدار جديد من هيكا';
@@ -230,98 +221,4 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get splashErrorTitle => 'حدثت مشكلة أثناء التشغيل';
-
-  @override
-  String get passwordStrengthWeak => 'ضعيف';
-
-  @override
-  String get passwordStrengthMedium => 'متوسط';
-
-  @override
-  String get passwordStrengthStrong => 'قوي';
-
-  @override
-  String passwordStrength(String level) {
-    return 'قوة كلمة المرور $level';
-  }
-
-  @override
-  String get signupTitle => 'إنشاء حساب';
-
-  @override
-  String get signupFirstNameLabel => 'الاسم الأول';
-
-  @override
-  String get signupLastNameLabel => 'الاسم الأخير';
-
-  @override
-  String get signupEmailLabel => 'البريد الإلكتروني';
-
-  @override
-  String get signupPhoneLabel => 'رقم الهاتف';
-
-  @override
-  String get signupPasswordLabel => 'كلمة المرور';
-
-  @override
-  String get signupPasswordHint => '8 أحرف على الأقل وإضافة رقم تجعلها أقوى';
-
-  @override
-  String get signupSubmit => 'إنشاء حساب';
-
-  @override
-  String signupTerms(String terms, String privacy) {
-    return 'إنشاء الحساب يعني الموافقة على $terms و$privacy';
-  }
-
-  @override
-  String get signupTermsLink => 'الشروط';
-
-  @override
-  String get signupPrivacyLink => 'سياسة الخصوصية';
-
-  @override
-  String get signupLinkOpenFailed => 'تعذر فتح الصفحة';
-
-  @override
-  String get signupFirstNameTooShort => 'الاسم الأول قصير جدا';
-
-  @override
-  String get signupFirstNameInvalid => 'الاسم الأول غير صالح';
-
-  @override
-  String get signupLastNameTooShort => 'الاسم الأخير قصير جدا';
-
-  @override
-  String get signupLastNameInvalid => 'الاسم الأخير غير صالح';
-
-  @override
-  String get signupEmailInvalid => 'صيغة البريد الإلكتروني غير صحيحة';
-
-  @override
-  String get signupEmailExists => 'يوجد حساب بهذا البريد الإلكتروني';
-
-  @override
-  String get signupPhoneInvalid =>
-      'يجب أن يتكون رقم الهاتف من 11 رقما ويبدأ بـ 01';
-
-  @override
-  String get signupPhoneExists => 'يوجد حساب بهذا الرقم';
-
-  @override
-  String get signupPasswordTooShort => 'يجب ألا تقل كلمة المرور عن 8 أحرف';
-
-  @override
-  String get signupPasswordTooLong => 'كلمة المرور طويلة جدا';
-
-  @override
-  String get signupOffline =>
-      'لا يوجد اتصال بالإنترنت إنشاء الحساب يحتاج إلى اتصال وستبقى البيانات المكتوبة كما هي';
-
-  @override
-  String get signupError =>
-      'تعذر إنشاء الحساب بسبب مشكلة من جهتنا غالبا تحل بإعادة المحاولة بعد دقيقة';
-
-  @override
-  String get signupSuccess => 'حسابك جاهز تبدأ نقاطك مع أول طلب';
 }

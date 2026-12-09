@@ -11,8 +11,6 @@ import '../../features/app_config/presentation/pages/force_update_page.dart';
 import '../../features/app_config/presentation/pages/maintenance_page.dart';
 import '../../features/app_config/presentation/pages/splash_page.dart';
 import '../../features/app_config/presentation/pages/welcome_page.dart';
-import '../../features/auth/presentation/bloc/signup_bloc.dart';
-import '../../features/auth/presentation/pages/signup_page.dart';
 import '../config/flavor.dart';
 import '../dev/design_gallery/design_gallery_page.dart';
 import '../di/injection.dart';
@@ -60,26 +58,6 @@ GoRouter createRouter({
         name: AppRoutes.maintenanceName,
         builder: (context, state) =>
             MaintenancePage(launcher: sl<UrlLauncherService>()),
-      ),
-      GoRoute(
-        path: AppRoutes.register,
-        name: AppRoutes.registerName,
-        builder: (context, state) => BlocProvider(
-          create: (_) => sl<SignupBloc>(),
-          child: SignupPage(launcher: sl<UrlLauncherService>()),
-        ),
-      ),
-      // Login placeholder until auth 04.
-      GoRoute(
-        path: AppRoutes.login,
-        name: AppRoutes.loginName,
-        builder: (context, state) {
-          final l10n = AppLocalizations.of(context);
-          return PlaceholderTabPage(
-            title: l10n.welcomeLogin,
-            message: l10n.comingSoon,
-          );
-        },
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => ShellPage(shell: shell),

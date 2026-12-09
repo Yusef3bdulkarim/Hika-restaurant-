@@ -48,14 +48,6 @@ GoRouter _buildRouter(_MockWelcomeBloc bloc) {
         path: AppRoutes.home,
         builder: (context, state) => const Scaffold(key: Key('home')),
       ),
-      GoRoute(
-        path: AppRoutes.register,
-        builder: (context, state) => const Scaffold(key: Key('register')),
-      ),
-      GoRoute(
-        path: AppRoutes.login,
-        builder: (context, state) => const Scaffold(key: Key('login')),
-      ),
     ],
   );
 }
@@ -91,7 +83,7 @@ void main() {
   });
 
   group('WelcomePage', () {
-    testWidgets('should show logo headline line and three buttons', (
+    testWidgets('should show logo headline line and only the guest button', (
       tester,
     ) async {
       await _pump(tester, _MockWelcomeBloc(const WelcomeInitial()));
@@ -102,9 +94,9 @@ void main() {
         find.text('بيتزا وفطير حتى باب البيت ونقاط مع كل طلب'),
         findsOneWidget,
       );
-      expect(find.text(_createAccount), findsOneWidget);
-      expect(find.text(_login), findsOneWidget);
       expect(find.text(_guest), findsOneWidget);
+      expect(find.text(_createAccount), findsNothing);
+      expect(find.text(_login), findsNothing);
     });
 
     testWidgets('should mark headline as a header for screen readers', (
@@ -148,30 +140,6 @@ void main() {
       await tester.pump();
 
       verify(() => bloc.add(const StartApp())).called(1);
-    });
-
-    testWidgets('should push register page when create account is tapped', (
-      tester,
-    ) async {
-      final bloc = _MockWelcomeBloc(const WelcomeInitial());
-      await _pump(tester, bloc);
-
-      await tester.tap(find.text(_createAccount));
-      await tester.pumpAndSettle();
-
-      expect(find.byKey(const Key('register')), findsOneWidget);
-      verifyNever(() => bloc.add(any()));
-    });
-
-    testWidgets('should push login page when login is tapped', (tester) async {
-      final bloc = _MockWelcomeBloc(const WelcomeInitial());
-      await _pump(tester, bloc);
-
-      await tester.tap(find.text(_login));
-      await tester.pumpAndSettle();
-
-      expect(find.byKey(const Key('login')), findsOneWidget);
-      verifyNever(() => bloc.add(any()));
     });
 
     for (final width in [360.0, 430.0]) {

@@ -23,7 +23,6 @@ import '../../features/auth/domain/usecases/create_account.dart';
 import '../../features/auth/domain/usecases/sign_in_with_email.dart';
 import '../../features/auth/domain/usecases/watch_session.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
-import '../../features/auth/presentation/bloc/signup_bloc.dart';
 import '../../features/connectivity/data/data_sources/connectivity_data_source.dart';
 import '../../features/connectivity/data/repositories/connectivity_repository_impl.dart';
 import '../../features/connectivity/domain/repositories/connectivity_repository.dart';
@@ -96,8 +95,5 @@ void configureDependencies() {
     )
     ..registerFactory<WelcomeBloc>(
       () => WelcomeBloc(sl<MarkFirstLaunchDone>()),
-    )
-    ..registerFactory<SignupBloc>(
-      () => SignupBloc(sl<CreateAccount>(), sl<SignInWithEmail>()),
     );
 }

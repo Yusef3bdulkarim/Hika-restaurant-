@@ -242,21 +242,9 @@
   "@welcomeLine": {
     "description": "Welcome screen line under the headline."
   },
-  "welcomeCreateAccount": "إنشاء حساب",
-  "@welcomeCreateAccount": {
-    "description": "Welcome primary button: opens sign up (placeholder until E3)."
-  },
-  "welcomeLogin": "تسجيل الدخول",
-  "@welcomeLogin": {
-    "description": "Welcome secondary button: opens log in (placeholder until E3)."
-  },
   "welcomeGuest": "المتابعة دون حساب",
   "@welcomeGuest": {
     "description": "Welcome text button: continue as a guest to home."
-  },
-  "comingSoon": "قريبا",
-  "@comingSoon": {
-    "description": "Body of a placeholder page whose feature is not built yet."
   },
   "forceUpdateTitle": "إصدار جديد من هيكا",
   "@forceUpdateTitle": {
@@ -323,137 +311,5 @@
   "splashErrorTitle": "حدثت مشكلة أثناء التشغيل",
   "@splashErrorTitle": {
     "description": "Title on the splash when the first launch fails for a reason other than no internet."
-  },
-  "passwordStrengthWeak": "ضعيف",
-  "@passwordStrengthWeak": {
-    "description": "Strength meter label under the signup password: shorter than 8 characters."
-  },
-  "passwordStrengthMedium": "متوسط",
-  "@passwordStrengthMedium": {
-    "description": "Strength meter label under the signup password: 8 or more characters, no digit."
-  },
-  "passwordStrengthStrong": "قوي",
-  "@passwordStrengthStrong": {
-    "description": "Strength meter label under the signup password: 8 or more characters with a digit."
-  },
-  "passwordStrength": "قوة كلمة المرور {level}",
-  "@passwordStrength": {
-    "description": "Screen-reader label of the strength meter. level is one of the three meter labels.",
-    "placeholders": {
-      "level": {
-        "type": "String",
-        "example": "ضعيف"
-      }
-    }
-  },
-  "signupTitle": "إنشاء حساب",
-  "@signupTitle": {
-    "description": "Signup page title (M2-04-Signup)."
-  },
-  "signupFirstNameLabel": "الاسم الأول",
-  "@signupFirstNameLabel": {
-    "description": "Signup first name field label (start side of the name row)."
-  },
-  "signupLastNameLabel": "الاسم الأخير",
-  "@signupLastNameLabel": {
-    "description": "Signup last name field label (end side of the name row)."
-  },
-  "signupEmailLabel": "البريد الإلكتروني",
-  "@signupEmailLabel": {
-    "description": "Signup email field label."
-  },
-  "signupPhoneLabel": "رقم الهاتف",
-  "@signupPhoneLabel": {
-    "description": "Signup phone field label."
-  },
-  "signupPasswordLabel": "كلمة المرور",
-  "@signupPasswordLabel": {
-    "description": "Signup password field label."
-  },
-  "signupPasswordHint": "8 أحرف على الأقل وإضافة رقم تجعلها أقوى",
-  "@signupPasswordHint": {
-    "description": "Hint under the signup strength meter, hidden while the password has an error."
-  },
-  "signupSubmit": "إنشاء حساب",
-  "@signupSubmit": {
-    "description": "Signup primary button, disabled until all four fields have text."
-  },
-  "signupTerms": "إنشاء الحساب يعني الموافقة على {terms} و{privacy}",
-  "@signupTerms": {
-    "description": "Line under the signup button. terms and privacy are the two link words; each is a link only when its URL is in the config.",
-    "placeholders": {
-      "terms": {
-        "type": "String",
-        "example": "الشروط"
-      },
-      "privacy": {
-        "type": "String",
-        "example": "سياسة الخصوصية"
-      }
-    }
-  },
-  "signupTermsLink": "الشروط",
-  "@signupTermsLink": {
-    "description": "Terms link word inside signupTerms."
-  },
-  "signupPrivacyLink": "سياسة الخصوصية",
-  "@signupPrivacyLink": {
-    "description": "Privacy link word inside signupTerms."
-  },
-  "signupLinkOpenFailed": "تعذر فتح الصفحة",
-  "@signupLinkOpenFailed": {
-    "description": "Snackbar when the terms or privacy page cannot be opened."
-  },
-  "signupFirstNameTooShort": "الاسم الأول قصير جدا",
-  "@signupFirstNameTooShort": {
-    "description": "Signup first name error: fewer than 2 characters after trimming."
-  },
-  "signupFirstNameInvalid": "الاسم الأول غير صالح",
-  "@signupFirstNameInvalid": {
-    "description": "Signup first name error: longer than 50 characters or has hidden characters (not designed)."
-  },
-  "signupLastNameTooShort": "الاسم الأخير قصير جدا",
-  "@signupLastNameTooShort": {
-    "description": "Signup last name error: fewer than 2 characters after trimming."
-  },
-  "signupLastNameInvalid": "الاسم الأخير غير صالح",
-  "@signupLastNameInvalid": {
-    "description": "Signup last name error: longer than 50 characters or has hidden characters (not designed)."
-  },
-  "signupEmailInvalid": "صيغة البريد الإلكتروني غير صحيحة",
-  "@signupEmailInvalid": {
-    "description": "Signup email error: not a valid email."
-  },
-  "signupEmailExists": "يوجد حساب بهذا البريد الإلكتروني",
-  "@signupEmailExists": {
-    "description": "Signup email error from the server: the email is already used."
-  },
-  "signupPhoneInvalid": "يجب أن يتكون رقم الهاتف من 11 رقما ويبدأ بـ 01",
-  "@signupPhoneInvalid": {
-    "description": "Signup phone error: not 11 digits starting with 01."
-  },
-  "signupPhoneExists": "يوجد حساب بهذا الرقم",
-  "@signupPhoneExists": {
-    "description": "Signup phone error from the server: the phone is already used."
-  },
-  "signupPasswordTooShort": "يجب ألا تقل كلمة المرور عن 8 أحرف",
-  "@signupPasswordTooShort": {
-    "description": "Signup password error: fewer than 8 characters."
-  },
-  "signupPasswordTooLong": "كلمة المرور طويلة جدا",
-  "@signupPasswordTooLong": {
-    "description": "Signup password error: more than 128 characters (not designed)."
-  },
-  "signupOffline": "لا يوجد اتصال بالإنترنت إنشاء الحساب يحتاج إلى اتصال وستبقى البيانات المكتوبة كما هي",
-  "@signupOffline": {
-    "description": "Signup alert when submit failed for no connection; the typed data stays."
-  },
-  "signupError": "تعذر إنشاء الحساب بسبب مشكلة من جهتنا غالبا تحل بإعادة المحاولة بعد دقيقة",
-  "@signupError": {
-    "description": "Signup alert when the server or anything else failed."
-  },
-  "signupSuccess": "حسابك جاهز تبدأ نقاطك مع أول طلب",
-  "@signupSuccess": {
-    "description": "Snackbar on home after the account is made and signed in."
   }
 }

@@ -133,27 +133,11 @@ class _Actions extends StatelessWidget {
         HikaSpacing.screenMargin,
         HikaSpacing.sm,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          HikaButton.primary(
-            label: l10n.welcomeCreateAccount,
-            onPressed: () => context.push(AppRoutes.register),
-          ),
-          const SizedBox(height: HikaSpacing.sm),
-          HikaButton.secondary(
-            label: l10n.welcomeLogin,
-            onPressed: () => context.push(AppRoutes.login),
-          ),
-          const SizedBox(height: HikaSpacing.sm),
-          Center(
-            child: HikaButton.text(
-              label: l10n.welcomeGuest,
-              onPressed: () =>
-                  context.read<WelcomeBloc>().add(const StartApp()),
-            ),
-          ),
-        ],
+      child: Center(
+        child: HikaButton.text(
+          label: l10n.welcomeGuest,
+          onPressed: () => context.read<WelcomeBloc>().add(const StartApp()),
+        ),
       ),
     );
   }
