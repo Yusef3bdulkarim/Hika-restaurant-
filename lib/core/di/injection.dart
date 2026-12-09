@@ -88,7 +88,7 @@ void configureDependencies() {
     ..registerLazySingleton<ProfileRepository>(
       () => ProfileRepositoryImpl(sl()),
     )
-    ..registerLazySingleton<WatchSession>(() => WatchSession(sl()))
+    ..registerLazySingleton<WatchSession>(() => WatchSession(sl(), sl()))
     ..registerLazySingleton<AuthBloc>(() => AuthBloc(sl()))
     ..registerFactory<SplashBloc>(
       () => SplashBloc(

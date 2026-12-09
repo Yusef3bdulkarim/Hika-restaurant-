@@ -27,7 +27,7 @@ void main() {
   late MockAuthBloc mockAuthBloc;
   late MockCheckFirstLaunch mockCheckFirstLaunch;
 
-  const signedIn = AuthSignedIn(AppUser(uid: 'uid-1'));
+  const signedIn = AuthSignedIn(AppUser(uid: 'uid-1', hasProfile: true));
 
   AppConfig makeConfig({
     String min = '1.0.0',

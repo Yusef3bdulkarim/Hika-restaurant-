@@ -13,7 +13,7 @@ void main() {
   late _MockWatchSession mockWatchSession;
   late StreamController<AppUser?> sessionController;
 
-  const user = AppUser(uid: 'uid-1');
+  const user = AppUser(uid: 'uid-1', hasProfile: true);
 
   setUp(() {
     mockWatchSession = _MockWatchSession();
@@ -124,7 +124,7 @@ void main() {
           await Future<void>.delayed(Duration.zero);
           bloc.add(const AuthStarted());
           await Future<void>.delayed(Duration.zero);
-          sessionController.add(const AppUser(uid: 'old'));
+          sessionController.add(const AppUser(uid: 'old', hasProfile: true));
           latestController.add(user);
         },
         expect: () => [const AuthSignedIn(user)],
