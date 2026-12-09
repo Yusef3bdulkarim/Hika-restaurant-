@@ -83,7 +83,7 @@ _Status: **approved** · 2026-12-09 (D1-D3 = (a), A1-A6 not objected)_
   no overflow at 360 × 800 and 430 × 932, 100 % + 130 % · analyze clean · all pass
 - **Model:** Sonnet
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done 2026-12-09
 
 ## 03 — Welcome: pinned «يلا نطلب» button
 - **Layer:** presentation
@@ -100,7 +100,7 @@ _Status: **approved** · 2026-12-09 (D1-D3 = (a), A1-A6 not objected)_
   home, relaunch → home
 - **Model:** Sonnet
 - **Owner:** Claude + User (device check)
-- **Status:** todo
+- **Status:** code done 2026-12-09 (review PASS) · device check pending. Scroll + pinned test runs at 640 high, not 800: at 360 × 800 + 130 % the intro fits, nothing scrolls (800 no-overflow tests kept)
 
 ---
 

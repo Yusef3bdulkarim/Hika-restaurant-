@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-09 (04-02 review PASS, waiting for commit · next: 04-03)_
+_Last updated: 2026-12-09 (04-03 review PASS, waiting for commit · next: 04-03 device check)_
 
 ## Now
 - **Epic:** E3 — `auth` · sub-feature 04 `welcome` (plan **approved**, 3 tasks) · 01 + 02 + 03 merged (PR #19, #20, #21)
@@ -248,7 +248,10 @@ _Last updated: 2026-12-09 (04-02 review PASS, waiting for commit · next: 04-03)
   - 04-02 code (uncommitted): `welcome_page.dart` → `primary` bg + `HikaSystemBars.onPrimary` · `_Backdrop` (`CustomPaint` `_RingsPainter`: 206 fill `primaryPressed`, 262 / 318 rings `background` at 12 / 7 %, center 46.5 %, `ExcludeSemantics`, full page under the status bar via `Stack`) · `_LogoRing` (4 dp `primaryPressed` `BoxShadow` spread, no layout space) · `_Headline` (3 `Align` + `FittedBox(scaleDown)` lines start / center / end, 96/104 ×2 `primaryTint` + 120/128 `onPrimary`, `noScaling`, one `Semantics(header)` label = 3 ARB words joined + `ExcludeSemantics`) · `_Line` (`IntrinsicHeight` row, 6 dp `primaryTint` bar, gap 14, `bodyStrong` 17/28 `onPrimaryMuted`) · padding 48 / 24 / 24 inside `SafeArea`, spacers `SizedBox(16)` + `Spacer` · body = `Column[Expanded(_Intro), _Actions]` · `_Actions` untouched (text button now primary-on-primary until 03) · tests: 14 (bg, bars, header once, size equal 100 / 130 %, line color, 360×800 + 430×932 × 100 / 130 %, old 640 scroll tests kept) · analyze clean · 755 pass · mutations: no `noScaling` / no `ExcludeSemantics` / line color / bars → each fails a test
   - Assumption to confirm on device: top padding 48 is below the status bar (`SafeArea`); design frame has no status bar, so the logo may sit ~24 lower than the design
   - ✓ 04-02 review PASS (analyze clean, 755 tests; `bodyStrong` = Readex w500 as planned) · waiting for commit
-  - **Next:** 04-03 pinned «يلا نطلب» (`_Actions` → `HikaButton.inverse`, ARB `welcomeGuest` value) + device check
+  - ✓ 04-02 committed (`1e9e97c`, `456c37d`)
+  - 04-03 code (uncommitted): body = `SafeArea(Column[Expanded(CustomScrollView(SliverFillRemaining(_Intro))), _Actions])` · `_Actions` = `HikaButton.inverse` large, padding 24 / 12 / 24 / 24 · ARB `welcomeGuest` → «يلا نطلب» + `gen-l10n` · tests: label / inverse / large (1 new) · the 2 old 640 «reach guest button» tests → «pinned when the intro scrolls» (offset > 0, button rect same, tap → `StartApp`) · analyze clean · 756 pass · mutation (button back inside the scroll) fails both pinned tests · review PASS
+  - Deviation: pinned + scroll test at 640 high, not 360 × 800 (at 800 + 130 % the intro fits, nothing scrolls; 800 no-overflow tests kept)
+  - **Next:** user commits 04-03 → device check (RMX2001, Hika Dev, fresh install): welcome looks like the design (+ logo 48 below status bar, see 04-02 assumption), «يلا نطلب» → home, relaunch → home · then `@code-reviewer` **opus** on `develop...HEAD` → PR
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
@@ -475,6 +478,7 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-09 · auth 03-25 Ops dev — test users deleted, `createAccount` gone from dev, Email/Password OFF + Google ON, phone check passed (740 total)
 - 2026-12-09 · auth 04-01 `onPrimaryMuted` + `HikaButton.inverse` — token `#E8E0D6` + swatch, inverse = `surface` bg / `primary` text / pressed `primaryTint` / full width / no reason, gallery rows on `primary`, 8 tests (748 total)
 - 2026-12-09 · auth 04-02 Welcome backdrop + intro — `primary` page + `onPrimary` bars, `CustomPaint` rings, logo ring, 3-line headline (`noScaling` + `scaleDown`, one header label), line with bar in `onPrimaryMuted` (755 total)
+- 2026-12-09 · auth 04-03 Pinned «يلا نطلب» — scroll area in `Expanded`, `HikaButton.inverse` large pinned under it (24 / 12 / 24 / 24), ARB `welcomeGuest` value, pinned-on-scroll tests (756 total)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: 04-03 Pinned «يلا نطلب»
+> كمّل من docs/progress.md — التاسك الجاية: 04-03 device check ثم `@code-reviewer` opus
