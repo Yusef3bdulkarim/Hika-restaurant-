@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../theme/hika_spacing.dart';
+import '../../theme/theme_context.dart';
 import '../../widgets/hika_button.dart';
 import '../../widgets/hika_icon.dart';
 import '../../widgets/hika_icon_button.dart';
@@ -102,6 +103,8 @@ class ButtonsSection extends StatelessWidget {
           gap,
           HikaButton.dangerTonal(label: 'حذف العنوان', onPressed: null),
           gap,
+          _InverseButtons(),
+          gap,
           Wrap(
             children: [
               HikaIconButton.neutral(
@@ -138,6 +141,42 @@ class ButtonsSection extends StatelessWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// [HikaButton.inverse] lives on a `primary` page, so it is shown on one.
+class _InverseButtons extends StatelessWidget {
+  const _InverseButtons();
+
+  static void _noop() {}
+
+  @override
+  Widget build(BuildContext context) {
+    const gap = SizedBox(height: HikaSpacing.md);
+    return ColoredBox(
+      color: context.colors.primary,
+      child: const Padding(
+        padding: EdgeInsets.all(HikaSpacing.lg),
+        child: Column(
+          children: [
+            HikaButton.inverse(
+              label: 'يلا نطلب',
+              size: HikaButtonSize.large,
+              onPressed: _noop,
+            ),
+            gap,
+            HikaButton.inverse(label: 'يلا نطلب', onPressed: null),
+            gap,
+            HikaButton.inverse(
+              label: 'يلا نطلب',
+              size: HikaButtonSize.large,
+              onPressed: _noop,
+              isLoading: true,
+            ),
+          ],
+        ),
       ),
     );
   }

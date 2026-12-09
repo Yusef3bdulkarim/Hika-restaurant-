@@ -9,7 +9,14 @@ import 'hika_icon.dart';
 import 'hika_pressable.dart';
 import 'hika_spinner.dart';
 
-enum HikaButtonVariant { primary, secondary, text, danger, dangerTonal }
+enum HikaButtonVariant {
+  primary,
+  secondary,
+  text,
+  danger,
+  dangerTonal,
+  inverse,
+}
 
 /// Height: [large] 52 for fixed bottom buttons, [medium] 48 everywhere else.
 enum HikaButtonSize {
@@ -24,9 +31,11 @@ enum HikaButtonSize {
 
 /// The app's text button (design `M1-Buttons`).
 ///
-/// - [HikaButton.primary], [HikaButton.secondary] and [HikaButton.dangerTonal]
-///   fill the width they get. [HikaButton.dangerTonal] is the destructive action
-///   of a dialog (design `HO-C-Overlays`).
+/// - [HikaButton.primary], [HikaButton.secondary], [HikaButton.dangerTonal] and
+///   [HikaButton.inverse] fill the width they get. [HikaButton.dangerTonal] is
+///   the destructive action of a dialog (design `HO-C-Overlays`).
+///   [HikaButton.inverse] is the main action on a `primary` page (design
+///   `M2-02-Welcome-F`).
 /// - [HikaButton.text] and [HikaButton.danger] hug their label and are always 48.
 ///
 /// A null `onPressed` disables it. A [disabledReason] is then shown under it
@@ -93,6 +102,18 @@ class HikaButton extends StatelessWidget {
        icon = null,
        price = null;
 
+  const HikaButton.inverse({
+    required this.label,
+    required this.onPressed,
+    this.size = HikaButtonSize.medium,
+    this.isLoading = false,
+    super.key,
+  }) : variant = HikaButtonVariant.inverse,
+       icon = null,
+       price = null,
+       // The reason text is textSecondary, unreadable on a primary page.
+       disabledReason = null;
+
   final String label;
   final VoidCallback? onPressed;
   final HikaButtonVariant variant;
@@ -107,7 +128,8 @@ class HikaButton extends StatelessWidget {
   bool get _fillsWidth =>
       variant == HikaButtonVariant.primary ||
       variant == HikaButtonVariant.secondary ||
-      variant == HikaButtonVariant.dangerTonal;
+      variant == HikaButtonVariant.dangerTonal ||
+      variant == HikaButtonVariant.inverse;
 
   @override
   Widget build(BuildContext context) {
@@ -302,6 +324,14 @@ class _ButtonStyle {
       HikaButtonVariant.dangerTonal => _ButtonStyle(
         background: c.errorBg,
         foreground: c.errorFg,
+      ),
+      HikaButtonVariant.inverse when !enabled => _ButtonStyle(
+        background: c.surfaceMuted,
+        foreground: c.textDisabled,
+      ),
+      HikaButtonVariant.inverse => _ButtonStyle(
+        background: pressed ? c.primaryTint : c.surface,
+        foreground: c.primary,
       ),
     };
   }
