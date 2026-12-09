@@ -106,7 +106,15 @@ class _CloseGuard extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocSelector<SignInBloc, SignInState, bool>(
       selector: _isLoading,
-      builder: (context, loading) => PopScope(canPop: !loading, child: child),
+      // System back pops `false` like the X (route contract), never `null`.
+      builder: (context, loading) => PopScope<bool>(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (didPop || loading) return;
+          Navigator.of(context).pop(false);
+        },
+        child: child,
+      ),
     );
   }
 }

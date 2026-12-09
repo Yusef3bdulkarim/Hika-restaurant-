@@ -396,7 +396,7 @@ void main() {
       expect(results, isEmpty);
     });
 
-    testWidgets('should close when system back is used while idle', (
+    testWidgets('should pop false when system back is used while idle', (
       tester,
     ) async {
       // Arrange
@@ -408,7 +408,7 @@ void main() {
 
       // Assert
       expect(find.byType(AuthPage), findsNothing);
-      expect(results, [null]);
+      expect(results, [false]);
     });
 
     testWidgets('should pop true when the sign-in succeeds', (tester) async {
