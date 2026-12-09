@@ -294,7 +294,8 @@ _Last updated: 2026-12-09 (06 review PASS WITH NITS · 06-08 F1 fixed · next: c
   - Dev gallery has no in-app entry: open it with `adb shell am start -n com.hika.app.dev/com.hika.app.MainActivity -a android.intent.action.VIEW -d "https://hika.app/dev/gallery"` (app already running). A 2nd `flutter run` can crash the Gradle daemon (out of RAM, `-Xmx8G`) — the installed APK is enough for a device check
   - ✓ 2026-12-09 `@code-reviewer` **opus** on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 839 pass. F1 Minor: system back while idle popped `null` (contract = `false`) → user: fix the code → task 08 · F2 Nit: `GoogleSignInProvider` retry breaks if `initialize` throws sync (not reachable, 7.2.0 is `async`) → user: Known issue · F3 Nit: stale starter message → fixed
   - ✓ 06-08 (uncommitted): `_CloseGuard` → `PopScope<bool>(canPop: false)` + `onPopInvokedWithResult` pops `false` when not loading · idle back test expects `[false]` · analyze clean · 839 pass · mutations 2/2 killed · review PASS. Do not commit `linux/` `macos/` `windows/` generated files, `android/build/` or `devtools_options.yaml`
-  - **Next:** user commits 06-08 → user runs the flow (system back on Auth closes, X closes, sign-in still works) → push → PR `feat/auth-google` → `develop`. Then sub-feature 07
+  - ✓ 06-08 committed (`0c62ad0`, `154737f`) · flow checked on device by the user · PR #24 `feat/auth-google` → `develop` opened (2026-12-09)
+  - **Next:** merge PR #24 → pull `develop` → plan sub-feature 07 `phone_screen` (Opus, Plan Mode, new chat)
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
@@ -540,4 +541,4 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-09 · auth 06-08 Review fix — `@code-reviewer` opus PASS WITH NITS; system back on `AuthPage` pops `false` (not `null`), F2 → Known issues (839 total)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: commit 06-08 ثم PR `feat/auth-google` → `develop`
+> كمّل من docs/progress.md — التاسك الجاية: plan sub-feature 07 `phone_screen` (بعد merge PR #24)
