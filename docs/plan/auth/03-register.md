@@ -269,7 +269,7 @@ functions are deployed once in 19, so the phone build stays on the old contract 
 - **Touch:** `signup_page.dart` · `app_ar.arb` · `signup_page_test.dart`
 - **Done when:** tests: each part's errors · editing one clears only its error · submit sends both ·
   button rule with 5 fields · no overflow at 360 px / 130 % with both errors showing · analyze clean
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done (2026-12-09)
 
 ## 19 — Deploy dev functions + phone check
 - **Layer:** ops

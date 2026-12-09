@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-09 (03-17 done, waiting for commit)_
+_Last updated: 2026-12-09 (03-18 done, waiting for commit · 19 next)_
 
 ## Now
 - **Epic:** E3 — `auth` · sub-feature 03 `register` (plan approved, 11 tasks) · 01 + 02 merged (PR #19, #20)
@@ -184,7 +184,12 @@ _Last updated: 2026-12-09 (03-17 done, waiting for commit)_
     - Tests: text field group `label` (9: inside when empty, floats on focus, floats with text, no hint, 5 colors) + semantics finder → `find.bySemanticsLabel` (exact label = read once) · password floats with text · multiline label above the middle when empty · dropdown rests when null, floats with value, 52 high when null (replaces the placeholder test) · analyze clean · 882 pass (incl. signup 360 / 130 % + gallery overflow) · mutations 5/5 killed (focused color, error color, `always` float, no `alignLabelWithHint`, dropdown null child)
     - Diff: lib ~130 lines (+ generated l10n), tests ~200 → one commit, no 17a / 17b split
   - ✓ 03-17 half 2: review PASS (fixed 1 nit: 128-char doc line in `hika_dropdown_field.dart`) · analyze clean · 882 pass · Handoff `docs/learning/auth-03-17-floating-label.md` · plan 17 done · waiting for user commit. Do not commit `linux/` `macos/` `windows/` generated files or `devtools_options.yaml`
-  - **Next:** 03-18 Signup first + last name side by side (Sonnet, new chat). Optional: device look at the gallery fields before commit
+  - ✓ 03-17 committed (`3378a21`, `af74c3c`)
+  - 03-18 half 1 ✓ (uncommitted): name row = `Row` (`crossAxisAlignment.start`, `spacing: HikaSpacing.md`) of 2 `Expanded` `_ErrorSelector` + `HikaTextField` (first = first child = right in RTL) · `_firstName` + `_lastName` controllers (5 in `_controllers`, both disposed) · autofill `givenName` / `familyName` · submit sends `_lastName.text` (interim `''` gone) · `_errorText` per part · ARB: `signupNameLabel` / `TooShort` / `Invalid` → `signup{First,Last}Name{Label,TooShort,Invalid}` (6 keys, messages «الاسم الأول قصير جدا» etc.) · tests: `_formOrder` gone → `field.index` · button disabled loop over all 5 fields (replaces 1 test) · field edited loop + `lastName`, now asserts only that field's event (`captured == [SignupFieldEdited(field)]`) · error rows + 3 lastName · new: first name on the right in RTL + same row · new: each name error under its own `HikaTextField` · overflow test + `lastName` invalid · submit / retry send `lastName: 'علي '` · analyze clean · 892 pass · mutations 4/4 killed (submit lastName = firstName, lastName edit sends firstName, last tooShort shows first text, button ignores lastName)
+    - Assumptions for the Handoff: horizontal gap `HikaSpacing.md` (12) — plan says «from tokens», design has no 2-field row; vertical `_gap` 14 kept · error messages name the part («الاسم الأول …») since two errors can show side by side · `exists` on a name part still shows its own invalid message
+    - Diff: lib ~70 (+ generated l10n), tests ~115 → one commit
+  - ✓ 03-18 half 2: review PASS (no fixes) · analyze clean · 892 pass · Handoff `docs/learning/auth-03-18-name-side-by-side.md` · plan 18 done · waiting for user commit. Do not commit `linux/` `macos/` `windows/` generated files or `devtools_options.yaml`
+  - **Next:** 03-19 Deploy dev functions + phone check (user runs deploy · checks F1 F3 F4 F5 · delete test users after) → then `@code-reviewer` opus on `develop...HEAD` → PR
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
@@ -410,6 +415,7 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-09 · auth 03-15 Server first + last name — `FieldKey` `firstName` / `lastName`, same `parseName` per part, `displayName` joined, 69 unit + 33 functions
 - 2026-12-09 · auth 03-16 Client first + last name — `SignupField` = server keys, both parts validated, trimmed and sent, page interim `lastName: ''` until 18 (870 total)
 - 2026-12-09 · auth 03-17 Floating label in all fields — `labelText` + `auto` float, label colors by state (error wins over focus), no placeholder anywhere, frame label + `MergeSemantics` gone, dropdown empty `Text` keeps 52 (882 total)
+- 2026-12-09 · auth 03-18 Name side by side — `Row` of 2 `Expanded` fields (first on the right in RTL, top aligned), 2 controllers + autofill, per-part ARB errors, submit sends `lastName` (892 total)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: auth 03-18 Signup first + last name side by side (Sonnet)
+> كمّل من docs/progress.md — التاسك الجاية: auth 03-19 deploy dev functions + phone check (Sonnet)
