@@ -5,9 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/launcher/url_launcher_service.dart';
 import '../../../../core/result/api_result.dart';
-import '../../../../core/theme/hika_radii.dart';
 import '../../../../core/theme/hika_spacing.dart';
-import '../../../../core/theme/hika_system_bars.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/widgets/hika_icon.dart';
 import '../../../../core/widgets/hika_logo.dart';
@@ -19,6 +17,7 @@ import '../../../app_config/domain/entities/app_config.dart';
 import '../../../app_config/presentation/bloc/app_config_bloc.dart';
 import '../../domain/entities/auth_reason.dart';
 import '../bloc/sign_in_bloc.dart';
+import '../widgets/auth_dark_frame.dart';
 
 /// Sign-in screen (`M2-07-Auth`): a card on a deep red page. The subtitle
 /// follows [reason]; X closes it with `false`, a sign-in with `true`.
@@ -30,64 +29,15 @@ class AuthPage extends StatelessWidget {
   final AuthReason reason;
   final UrlLauncherService launcher;
 
-  /// Design values (360 × 800), measured from the safe area top.
-  static const _sideMargin = 20.0;
-  static const _contentTop = 64.0;
-  static const _closeTop = 4.0;
-  static const _closeStart = 8.0;
-
   @override
   Widget build(BuildContext context) {
     return BlocListener<SignInBloc, SignInState>(
       listenWhen: (_, state) => state is SignInSucceeded,
       listener: (context, _) => Navigator.of(context).pop(true),
-      child: _CloseGuard(child: _buildPage(context)),
-    );
-  }
-
-  Widget _buildPage(BuildContext context) {
-    return AnnotatedRegion(
-      value: HikaSystemBars.onPrimary,
-      child: Scaffold(
-        backgroundColor: context.colors.primaryDeep,
-        body: Stack(
-          children: [
-            const Positioned.fill(child: _Backdrop()),
-            SafeArea(
-              child: Stack(
-                children: [
-                  Positioned.fill(
-                    child: LayoutBuilder(
-                      builder: (context, constraints) => SingleChildScrollView(
-                        padding: const EdgeInsets.fromLTRB(
-                          _sideMargin,
-                          _contentTop,
-                          _sideMargin,
-                          HikaSpacing.xxl,
-                        ),
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            minHeight:
-                                constraints.maxHeight -
-                                _contentTop -
-                                HikaSpacing.xxl,
-                          ),
-                          child: Center(
-                            child: _Card(reason: reason, launcher: launcher),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const PositionedDirectional(
-                    top: _closeTop,
-                    start: _closeStart,
-                    child: _CloseButton(),
-                  ),
-                ],
-              ),
-            ),
-          ],
+      child: _CloseGuard(
+        child: AuthDarkFrame(
+          topButton: const _CloseButton(),
+          card: _Card(reason: reason, launcher: launcher),
         ),
       ),
     );
@@ -119,66 +69,6 @@ class _CloseGuard extends StatelessWidget {
   }
 }
 
-/// Two circle groups from the design: top start and bottom end.
-class _Backdrop extends StatelessWidget {
-  const _Backdrop();
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    return ExcludeSemantics(
-      child: CustomPaint(
-        painter: _CirclesPainter(
-          outer: colors.primaryPressed,
-          inner: colors.primary,
-        ),
-      ),
-    );
-  }
-}
-
-class _CirclesPainter extends CustomPainter {
-  const _CirclesPainter({required this.outer, required this.inner});
-
-  final Color outer;
-  final Color inner;
-
-  /// Design values (360 × 800). Radii stay fixed; each group keeps its
-  /// distance from its own corner (top right, bottom left).
-  static const _topFromRight = 30.0;
-  static const _topY = 96.0;
-  static const _topOuterRadius = 190.0;
-  static const _topInnerRadius = 118.0;
-  static const _bottomX = 20.0;
-  static const _bottomFromBottom = 80.0;
-  static const _bottomRadius = 210.0;
-  static const _bottomRingRadius = 290.0;
-  static const _ringWidth = 2.0;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final top = Offset(size.width - _topFromRight, _topY);
-    final bottom = Offset(_bottomX, size.height - _bottomFromBottom);
-    final fill = Paint()..color = outer;
-    canvas
-      ..drawCircle(top, _topOuterRadius, fill)
-      ..drawCircle(top, _topInnerRadius, Paint()..color = inner)
-      ..drawCircle(bottom, _bottomRadius, fill)
-      ..drawCircle(
-        bottom,
-        _bottomRingRadius,
-        Paint()
-          ..color = outer
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = _ringWidth,
-      );
-  }
-
-  @override
-  bool shouldRepaint(_CirclesPainter oldDelegate) =>
-      oldDelegate.outer != outer || oldDelegate.inner != inner;
-}
-
 /// White X, 48 × 48: closes the screen with `false`. Off while loading.
 class _CloseButton extends StatelessWidget {
   const _CloseButton();
@@ -186,15 +76,10 @@ class _CloseButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final loading = context.select((SignInBloc bloc) => _isLoading(bloc.state));
-    return HikaPressable(
+    return AuthDarkIconButton(
+      icon: HikaIcons.close,
       semanticLabel: AppLocalizations.of(context).sheetClose,
       onTap: loading ? null : () => Navigator.of(context).pop(false),
-      builder: (context, _) => SizedBox.square(
-        dimension: HikaSpacing.minTouchTarget,
-        child: Center(
-          child: HikaIcon(HikaIcons.close, color: context.colors.onPrimary),
-        ),
-      ),
     );
   }
 }
@@ -206,8 +91,6 @@ class _Card extends StatelessWidget {
   final UrlLauncherService launcher;
 
   /// Design values, kept local (no matching tokens).
-  static const _padding = EdgeInsets.fromLTRB(24, 28, 24, 24);
-  static const _borderAlpha = 0.18;
   static const _logoSize = 72.0;
   static const _logoRingWidth = 6.0;
   static const _logoGap = 18.0;
@@ -216,39 +99,28 @@ class _Card extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.primaryPressed,
-        borderRadius: BorderRadius.circular(HikaRadii.lg),
-        border: Border.all(
-          color: colors.background.withValues(alpha: _borderAlpha),
-        ),
-      ),
-      child: Padding(
-        padding: _padding,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(
-              child: HikaLogoBadge(
-                size: _logoSize,
-                ring: (width: _logoRingWidth, color: colors.primaryDeep),
-              ),
+    return AuthDarkCard(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Center(
+            child: HikaLogoBadge(
+              size: _logoSize,
+              ring: (width: _logoRingWidth, color: context.colors.primaryDeep),
             ),
-            const SizedBox(height: _logoGap),
-            const _Title(),
-            const SizedBox(height: _subtitleGap),
-            _Subtitle(reason: reason),
-            const SizedBox(height: HikaSpacing.xl),
-            const _SignInAlert(),
-            const _GoogleButton(),
-            const SizedBox(height: _termsGap),
-            _TermsLine(launcher: launcher),
-            const _SecureLine(),
-          ],
-        ),
+          ),
+          const SizedBox(height: _logoGap),
+          const _Title(),
+          const SizedBox(height: _subtitleGap),
+          _Subtitle(reason: reason),
+          const SizedBox(height: HikaSpacing.xl),
+          const _SignInAlert(),
+          const _GoogleButton(),
+          const SizedBox(height: _termsGap),
+          _TermsLine(launcher: launcher),
+          const _SecureLine(),
+        ],
       ),
     );
   }
