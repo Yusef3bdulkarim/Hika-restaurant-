@@ -215,6 +215,17 @@ Close reuses `sheetClose` «إغلاق»
 - **Owner:** Shared
 - **Status:** done 2026-12-09 (all checks passed on RMX2001 · test user deleted from dev Auth, no `users/{uid}`)
 
+## 08 — Review fix: system back pops `false`
+- **Layer:** presentation
+- **Goal:** `@code-reviewer` opus F1 — system back while idle popped `null`; the route contract (A2,
+  `AppRoutes.auth`) is `true` after a sign-in, else `false`
+- **Touch:** `lib/features/auth/presentation/pages/auth_page.dart` (`_CloseGuard`: `PopScope<bool>(canPop: false)`,
+  `onPopInvokedWithResult` pops `false` when not loading) · `test/features/auth/presentation/pages/auth_page_test.dart`
+  (idle back test expects `[false]`)
+- **Model:** Opus
+- **Owner:** Claude
+- **Status:** done 2026-12-09 (839 pass · mutations 2/2 killed: back while loading closes · back pops `null`)
+
 ## Done (sub-feature)
 
 All tasks done · `@code-reviewer` **opus** on `git diff develop...HEAD` · task 07 passed · PR to `develop`
