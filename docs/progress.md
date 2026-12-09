@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-09 (04 welcome merged, PR #22 · next: 05 `profile_session` plan)_
+_Last updated: 2026-12-09 (05 `profile_session` plan approved · next: branch + task 05-01)_
 
 ## Now
 - **Epic:** E3 — `auth` · next sub-feature 05 `profile_session` (no plan yet) · 01 + 02 + 03 + 04 merged (PR #19, #20, #21, #22)
@@ -255,6 +255,9 @@ _Last updated: 2026-12-09 (04 welcome merged, PR #22 · next: 05 `profile_sessio
   - ✓ 2026-12-09 `@code-reviewer` (opus, `develop...HEAD`): **PASS WITH NITS** · analyze clean · 756 pass. Nits: N1 branch also carries 2 docs commits not on `develop` (`0adb75d` overview → Google / Apple, `d97179a` plan approved; base is `ca11942`) → say so in the PR body · N2 header label = 3 ARB words joined in code (fine per A1; one key would need approval) · N3 `welcome_page_test.dart` has no AAA comments (old file style)
   - N2 / N3 kept as is · ✓ manual flow passed (user) · ✓ PR #22 opened to `develop`
   - ✓ PR #22 merged into `develop` (`9b4407b`) → sub-feature 04 welcome done
+  - 2026-12-09 plan 05 `profile_session` draft → `docs/plan/auth/05-profile_session.md` (3 tasks; A1-A7)
+  - ✓ 2026-12-09 plan 05 **approved**: D1 (a) `signOut` + `AuthProfileCompleted` + splash → `/phone` moved to 07 (breakdown rows 05 / 07 updated, 05 = 3 tasks, 07 = 5) · D2 (a) profile read `Source.server` · splash sends needs phone → home until 07
+  - **Next:** user pulls `develop` + creates `feat/auth-profile-session` + commits plan docs → task 05-01 Profile read (Sonnet)
   - **Next:** sub-feature 05 `profile_session` plan (Opus, Plan Mode, new chat)
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
