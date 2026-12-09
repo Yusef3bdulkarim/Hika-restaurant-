@@ -117,7 +117,7 @@ Close reuses `sheetClose` «إغلاق»
   every call · token not passed
 - **Model:** Opus (auth)
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done 2026-12-09 (A5 confirmed in plugin source · failed init not cached, retried next call)
 
 ## 03 — Sign-in contract + failures + use case
 - **Layer:** domain + data + wiring

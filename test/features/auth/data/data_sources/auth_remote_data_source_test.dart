@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:hika_app/core/firebase/firebase_auth_provider.dart';
+import 'package:hika_app/core/firebase/google_sign_in_provider.dart';
 import 'package:hika_app/features/auth/data/data_sources/auth_remote_data_source.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -12,17 +14,49 @@ class _MockFirebaseAuth extends Mock implements FirebaseAuth {}
 
 class _MockUser extends Mock implements User {}
 
+class _MockUserCredential extends Mock implements UserCredential {}
+
+class _MockGoogleSignIn extends Mock implements GoogleSignIn {}
+
+class _MockGoogleSignInAccount extends Mock implements GoogleSignInAccount {}
+
+class _FakeAuthCredential extends Fake implements AuthCredential {}
+
+const _clientId = 'ios-client-id';
+const _idToken = 'google-id-token';
+
 void main() {
   late _MockFirebaseAuthProvider mockProvider;
   late _MockFirebaseAuth mockAuth;
+  late _MockGoogleSignIn mockGoogleSignIn;
+  late _MockGoogleSignInAccount mockAccount;
   late AuthRemoteDataSource dataSource;
+
+  setUpAll(() => registerFallbackValue(_FakeAuthCredential()));
 
   setUp(() {
     mockProvider = _MockFirebaseAuthProvider();
     mockAuth = _MockFirebaseAuth();
+    mockGoogleSignIn = _MockGoogleSignIn();
+    mockAccount = _MockGoogleSignInAccount();
     when(() => mockProvider.instance).thenReturn(mockAuth);
-    dataSource = AuthRemoteDataSource(mockProvider);
+    // The real provider: its run-once init is part of the behavior under test.
+    dataSource = AuthRemoteDataSource(
+      mockProvider,
+      GoogleSignInProvider(mockGoogleSignIn, clientId: _clientId),
+    );
   });
+
+  void arrangeGoogleSuccess({String? idToken = _idToken}) {
+    when(() => mockGoogleSignIn.initialize(clientId: any(named: 'clientId')))
+        .thenAnswer((_) async {});
+    when(() => mockGoogleSignIn.authenticate())
+        .thenAnswer((_) async => mockAccount);
+    when(() => mockAccount.authentication)
+        .thenReturn(GoogleSignInAuthentication(idToken: idToken));
+    when(() => mockAuth.signInWithCredential(any()))
+        .thenAnswer((_) async => _MockUserCredential());
+  }
 
   group('AuthRemoteDataSource', () {
     group('authStateChanges', () {
@@ -43,6 +77,127 @@ void main() {
           ..add(null)
           ..close();
       });
+    });
+
+    group('signInWithGoogle', () {
+      test('should sign Firebase in with the Google ID token when Google returns one', () async {
+        // Arrange
+        arrangeGoogleSuccess();
+
+        // Act
+        await dataSource.signInWithGoogle();
+
+        // Assert
+        final credential =
+            verify(() => mockAuth.signInWithCredential(captureAny()))
+                    .captured
+                    .single
+                as OAuthCredential;
+        expect(credential.providerId, GoogleAuthProvider.PROVIDER_ID);
+        expect(credential.idToken, _idToken);
+      });
+
+      test(
+        'should initialize Google once with the client ID when called twice',
+        () async {
+          // Arrange
+          arrangeGoogleSuccess();
+
+          // Act
+          await dataSource.signInWithGoogle();
+          await dataSource.signInWithGoogle();
+
+          // Assert
+          verify(() => mockGoogleSignIn.initialize(clientId: _clientId))
+              .called(1);
+          verify(() => mockGoogleSignIn.authenticate()).called(2);
+        },
+      );
+
+      test(
+        'should initialize Google again when the first initialization failed',
+        () async {
+          // Arrange
+          arrangeGoogleSuccess();
+          var calls = 0;
+          when(
+            () => mockGoogleSignIn.initialize(clientId: any(named: 'clientId')),
+          ).thenAnswer((_) async {
+            calls++;
+            if (calls == 1) throw Exception('init failed');
+          });
+
+          // Act
+          await expectLater(dataSource.signInWithGoogle(), throwsException);
+          await dataSource.signInWithGoogle();
+
+          // Assert
+          verify(() => mockGoogleSignIn.initialize(clientId: _clientId))
+              .called(2);
+          verify(() => mockAuth.signInWithCredential(any())).called(1);
+        },
+      );
+
+      test(
+        'should rethrow the GoogleSignInException when the user cancels',
+        () async {
+          // Arrange
+          arrangeGoogleSuccess();
+          const exception = GoogleSignInException(
+            code: GoogleSignInExceptionCode.canceled,
+          );
+          when(() => mockGoogleSignIn.authenticate()).thenThrow(exception);
+
+          // Act
+          final call = dataSource.signInWithGoogle();
+
+          // Assert
+          await expectLater(call, throwsA(same(exception)));
+          verifyNever(() => mockAuth.signInWithCredential(any()));
+        },
+      );
+
+      test(
+        'should throw invalid-credential when Google returns no ID token',
+        () async {
+          // Arrange
+          arrangeGoogleSuccess(idToken: null);
+
+          // Act
+          final call = dataSource.signInWithGoogle();
+
+          // Assert
+          await expectLater(
+            call,
+            throwsA(
+              isA<FirebaseAuthException>().having(
+                (e) => e.code,
+                'code',
+                'invalid-credential',
+              ),
+            ),
+          );
+          verifyNever(() => mockAuth.signInWithCredential(any()));
+        },
+      );
+
+      test(
+        'should rethrow the FirebaseAuthException when Firebase sign-in fails',
+        () async {
+          // Arrange
+          arrangeGoogleSuccess();
+          final exception = FirebaseAuthException(
+            code: 'network-request-failed',
+          );
+          when(() => mockAuth.signInWithCredential(any())).thenThrow(exception);
+
+          // Act
+          final call = dataSource.signInWithGoogle();
+
+          // Assert
+          await expectLater(call, throwsA(same(exception)));
+        },
+      );
     });
   });
 }

@@ -1,9 +1,9 @@
 # Progress
 
-_Last updated: 2026-12-09 (06-01 ops done · next: 06-02 data source)_
+_Last updated: 2026-12-09 (06-02 data source done · next: 06-03 contract + use case)_
 
 ## Now
-- **Epic:** E3 — `auth` · sub-feature 06 `google_auth` (plan approved, 7 tasks, 01 done, next 06-02) · 01 … 05 merged (PR #19, #20, #21, #22, #23)
+- **Epic:** E3 — `auth` · sub-feature 06 `google_auth` (plan approved, 7 tasks, 01-02 done, next 06-03) · 01 … 05 merged (PR #19, #20, #21, #22, #23)
 - E0 done (PR #1-#6) · E1 done (PR #7-#14, all merged)
 - E2 done 2026-12-03 (PR #15, #17, #18 merged) → **M1 Skeleton reached**
 - **Branch:** `feat/auth-google` (from `develop` at `e2d2459`)
@@ -277,6 +277,8 @@ _Last updated: 2026-12-09 (06-01 ops done · next: 06-02 data source)_
   - **Next:** user makes `feat/auth-google`, commits progress + plan · then 06-01 ops (Sonnet, Shared: SHA print + flutterfire + `Info.plist` URL schemes)
   - ✓ 06-01 ops (uncommitted): debug keystore SHA-1 + SHA-256 added by Claude (`firebase apps:android:sha:create`) to both Android apps, read back ✓ · user ran flutterfire `android,ios` per flavor → `iosClientId` in both options · `firebase.json` came back minified (same JSON) → restored · `google-services.json` dev + prod re-downloaded after the SHA (`firebase apps:sdkconfig`, no 2nd flutterfire) → type 1 (Android + SHA-1) · type 3 (web) · type 2 (iOS) clients · `Info.plist` `CFBundleURLTypes` with both reversed iOS client IDs (A6) · analyze clean · 775 pass. Do not commit `linux/` `macos/` `windows/` generated files or `devtools_options.yaml`
   - **Next:** 06-02 Google sign-in data source (Opus, new chat) — check A5 (`default_web_client_id`) in the plugin source first
+  - ✓ 06-02 data source (uncommitted): A5 checked → `google_sign_in_android` 7.2.20 `init` = `serverClientId ?? getGoogleServicesJsonServerClientId()` (`default_web_client_id`), gms plugin applied, type-3 client in both JSON → no flavor constant · `google_sign_in: ^7.2.0` · `GoogleSignInProvider(GoogleSignIn.instance, clientId:)` in `core/firebase` (DI: iOS → `Firebase.app().options.iosClientId`, else `null`) · `ensureInitialized()` caches the init `Future`; a failed init is dropped so the next tap retries (not in plan, added: else one failure blocks sign-in until restart) · `AuthRemoteDataSource.signInWithGoogle()` init → `authenticate()` → `idToken` (null → `FirebaseAuthException('invalid-credential')`) → `signInWithCredential(GoogleAuthProvider.credential(idToken:))` · 6 tests (real provider + mocked `GoogleSignIn`) · analyze clean · 781 pass · mutations killed: init every call · token not passed · failed init cached · review PASS. `flutter pub add` from Git Bash deleted the generated l10n files (gen-l10n) → regenerated, EOL-only → `git checkout`. Do not commit `linux/` `macos/` `windows/` generated files or `devtools_options.yaml`
+  - **Next:** 06-03 sign-in contract + failures + use case (Opus, new chat)
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests

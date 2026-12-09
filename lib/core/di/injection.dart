@@ -1,6 +1,8 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -32,6 +34,7 @@ import '../../features/connectivity/presentation/bloc/connectivity_bloc.dart';
 import '../firebase/firebase_auth_provider.dart';
 import '../firebase/firestore_provider.dart';
 import '../firebase/functions_provider.dart';
+import '../firebase/google_sign_in_provider.dart';
 import '../launcher/url_launcher_service.dart';
 import '../storage/local_storage.dart';
 
@@ -43,6 +46,14 @@ void configureDependencies() {
     ..registerLazySingleton<FirestoreProvider>(FirestoreProvider.new)
     ..registerLazySingleton<FirebaseAuthProvider>(FirebaseAuthProvider.new)
     ..registerLazySingleton<FunctionsProvider>(FunctionsProvider.new)
+    ..registerLazySingleton<GoogleSignInProvider>(
+      () => GoogleSignInProvider(
+        GoogleSignIn.instance,
+        clientId: defaultTargetPlatform == TargetPlatform.iOS
+            ? Firebase.app().options.iosClientId
+            : null,
+      ),
+    )
     ..registerLazySingleton<UrlLauncherService>(
       () => UrlLauncherService(platform: defaultTargetPlatform),
     )
@@ -79,7 +90,7 @@ void configureDependencies() {
       () => ConnectivityBloc(sl()),
     )
     ..registerLazySingleton<AuthRemoteDataSource>(
-      () => AuthRemoteDataSource(sl()),
+      () => AuthRemoteDataSource(sl(), sl()),
     )
     ..registerLazySingleton<AuthRepository>(() => AuthRepositoryImpl(sl()))
     ..registerLazySingleton<ProfileRemoteDataSource>(
