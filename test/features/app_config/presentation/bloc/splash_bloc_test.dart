@@ -28,6 +28,7 @@ void main() {
   late MockCheckFirstLaunch mockCheckFirstLaunch;
 
   const signedIn = AuthSignedIn(AppUser(uid: 'uid-1', hasProfile: true));
+  const needsPhone = AuthNeedsPhone(AppUser(uid: 'uid-1', hasProfile: false));
 
   AppConfig makeConfig({
     String min = '1.0.0',
@@ -430,6 +431,44 @@ void main() {
         build: () => buildBloc('0.9.0'),
         act: (bloc) => bloc.add(const StartSplash()),
         expect: () => [const SplashNavigate(SplashRoute.forceUpdate)],
+      );
+
+      blocTest<SplashBloc, SplashState>(
+        'should go home not welcome when the user needs a phone on first launch',
+        setUp: () => when(() => mockAuthBloc.state).thenReturn(needsPhone),
+        build: () => buildBloc('3.0.0'),
+        act: (bloc) => bloc.add(const StartSplash()),
+        expect: () => [const SplashNavigate(SplashRoute.home)],
+      );
+
+      blocTest<SplashBloc, SplashState>(
+        'should go home when config fails and the user needs a phone on first launch',
+        setUp: () {
+          when(() => mockAuthBloc.state).thenReturn(needsPhone);
+          whenListen(
+            mockAppConfigBloc,
+            Stream<AppConfigState>.fromIterable([
+              const AppConfigLoading(),
+              const AppConfigError(NetworkFailure()),
+            ]),
+            initialState: const AppConfigInitial(),
+          );
+        },
+        build: () => buildBloc('3.0.0'),
+        act: (bloc) => bloc.add(const StartSplash()),
+        expect: () => [const SplashNavigate(SplashRoute.home)],
+      );
+
+      blocTest<SplashBloc, SplashState>(
+        'should go home when auth turns needs phone after unknown on first launch',
+        setUp: () => whenListen(
+          mockAuthBloc,
+          Stream<AuthState>.fromIterable([const AuthUnknown(), needsPhone]),
+          initialState: const AuthUnknown(),
+        ),
+        build: () => buildBloc('3.0.0'),
+        act: (bloc) => bloc.add(const StartSplash()),
+        expect: () => [const SplashNavigate(SplashRoute.home)],
       );
     });
   });

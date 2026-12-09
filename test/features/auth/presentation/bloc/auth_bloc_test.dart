@@ -14,6 +14,7 @@ void main() {
   late StreamController<AppUser?> sessionController;
 
   const user = AppUser(uid: 'uid-1', hasProfile: true);
+  const userWithoutProfile = AppUser(uid: 'uid-1', hasProfile: false);
 
   setUp(() {
     mockWatchSession = _MockWatchSession();
@@ -50,6 +51,33 @@ void main() {
         sessionController.add(null);
       },
       expect: () => [const AuthGuest()],
+    );
+
+    blocTest<AuthBloc, AuthState>(
+      'should emit AuthNeedsPhone when the user has no profile',
+      build: () => AuthBloc(mockWatchSession),
+      act: (bloc) {
+        bloc.add(const AuthStarted());
+        sessionController.add(userWithoutProfile);
+      },
+      expect: () => [const AuthNeedsPhone(userWithoutProfile)],
+    );
+
+    blocTest<AuthBloc, AuthState>(
+      'should emit signed in then needs phone then guest when the profile goes missing then the user signs out',
+      build: () => AuthBloc(mockWatchSession),
+      act: (bloc) {
+        bloc.add(const AuthStarted());
+        sessionController
+          ..add(user)
+          ..add(userWithoutProfile)
+          ..add(null);
+      },
+      expect: () => [
+        const AuthSignedIn(user),
+        const AuthNeedsPhone(userWithoutProfile),
+        const AuthGuest(),
+      ],
     );
 
     blocTest<AuthBloc, AuthState>(
