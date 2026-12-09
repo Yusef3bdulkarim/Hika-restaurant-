@@ -123,7 +123,7 @@ failure as is.
   phone → welcome check
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done 2026-12-09 — auth bloc 2 + splash 3 tests · 775 pass · mutations 2/2 killed
 
 D1 = (a): `signOut`, `AuthProfileCompleted` and the splash → `/phone` arm moved to 07 (breakdown updated).
 
