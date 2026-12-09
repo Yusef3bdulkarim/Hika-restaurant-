@@ -1,6 +1,8 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -22,8 +24,10 @@ import '../../features/auth/data/repositories/auth_repository_impl.dart';
 import '../../features/auth/data/repositories/profile_repository_impl.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
 import '../../features/auth/domain/repositories/profile_repository.dart';
+import '../../features/auth/domain/usecases/sign_in_with_google.dart';
 import '../../features/auth/domain/usecases/watch_session.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
+import '../../features/auth/presentation/bloc/sign_in_bloc.dart';
 import '../../features/connectivity/data/data_sources/connectivity_data_source.dart';
 import '../../features/connectivity/data/repositories/connectivity_repository_impl.dart';
 import '../../features/connectivity/domain/repositories/connectivity_repository.dart';
@@ -32,6 +36,7 @@ import '../../features/connectivity/presentation/bloc/connectivity_bloc.dart';
 import '../firebase/firebase_auth_provider.dart';
 import '../firebase/firestore_provider.dart';
 import '../firebase/functions_provider.dart';
+import '../firebase/google_sign_in_provider.dart';
 import '../launcher/url_launcher_service.dart';
 import '../storage/local_storage.dart';
 
@@ -43,6 +48,14 @@ void configureDependencies() {
     ..registerLazySingleton<FirestoreProvider>(FirestoreProvider.new)
     ..registerLazySingleton<FirebaseAuthProvider>(FirebaseAuthProvider.new)
     ..registerLazySingleton<FunctionsProvider>(FunctionsProvider.new)
+    ..registerLazySingleton<GoogleSignInProvider>(
+      () => GoogleSignInProvider(
+        GoogleSignIn.instance,
+        clientId: defaultTargetPlatform == TargetPlatform.iOS
+            ? Firebase.app().options.iosClientId
+            : null,
+      ),
+    )
     ..registerLazySingleton<UrlLauncherService>(
       () => UrlLauncherService(platform: defaultTargetPlatform),
     )
@@ -79,7 +92,7 @@ void configureDependencies() {
       () => ConnectivityBloc(sl()),
     )
     ..registerLazySingleton<AuthRemoteDataSource>(
-      () => AuthRemoteDataSource(sl()),
+      () => AuthRemoteDataSource(sl(), sl()),
     )
     ..registerLazySingleton<AuthRepository>(() => AuthRepositoryImpl(sl()))
     ..registerLazySingleton<ProfileRemoteDataSource>(
@@ -89,6 +102,7 @@ void configureDependencies() {
       () => ProfileRepositoryImpl(sl()),
     )
     ..registerLazySingleton<WatchSession>(() => WatchSession(sl(), sl()))
+    ..registerLazySingleton<SignInWithGoogle>(() => SignInWithGoogle(sl()))
     ..registerLazySingleton<AuthBloc>(() => AuthBloc(sl()))
     ..registerFactory<SplashBloc>(
       () => SplashBloc(
@@ -100,5 +114,6 @@ void configureDependencies() {
     )
     ..registerFactory<WelcomeBloc>(
       () => WelcomeBloc(sl<MarkFirstLaunchDone>()),
-    );
+    )
+    ..registerFactory<SignInBloc>(() => SignInBloc(sl<SignInWithGoogle>()));
 }

@@ -2,6 +2,7 @@
 // push = detail pages opened on top of a tab (context.push — back button works)
 // goNamed = preferred for named shell-level destinations
 
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -11,6 +12,9 @@ import '../../features/app_config/presentation/pages/force_update_page.dart';
 import '../../features/app_config/presentation/pages/maintenance_page.dart';
 import '../../features/app_config/presentation/pages/splash_page.dart';
 import '../../features/app_config/presentation/pages/welcome_page.dart';
+import '../../features/auth/domain/entities/auth_reason.dart';
+import '../../features/auth/presentation/bloc/sign_in_bloc.dart';
+import '../../features/auth/presentation/pages/auth_page.dart';
 import '../config/flavor.dart';
 import '../dev/design_gallery/design_gallery_page.dart';
 import '../di/injection.dart';
@@ -58,6 +62,21 @@ GoRouter createRouter({
         name: AppRoutes.maintenanceName,
         builder: (context, state) =>
             MaintenancePage(launcher: sl<UrlLauncherService>()),
+      ),
+      GoRoute(
+        path: AppRoutes.auth,
+        name: AppRoutes.authName,
+        pageBuilder: (context, state) => MaterialPage(
+          key: state.pageKey,
+          fullscreenDialog: true,
+          child: BlocProvider(
+            create: (_) => sl<SignInBloc>(),
+            child: AuthPage(
+              reason: AuthReason.fromQuery(state.uri.queryParameters['reason']),
+              launcher: sl<UrlLauncherService>(),
+            ),
+          ),
+        ),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => ShellPage(shell: shell),

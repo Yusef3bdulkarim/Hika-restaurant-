@@ -463,6 +463,102 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'حدثت مشكلة أثناء التشغيل'**
   String get splashErrorTitle;
+
+  /// Auth screen title, also the screen's dialog label.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل دخولك'**
+  String get authTitle;
+
+  /// Auth screen subtitle when no specific reason opened it (cart add, account tab).
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل دخولك عشان تستمتع بكل مميزات هيكا'**
+  String get authSubtitleGeneral;
+
+  /// Auth screen subtitle when opened from checkout.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل دخولك عشان تكمل طلبك'**
+  String get authSubtitleCheckout;
+
+  /// Auth screen subtitle when opened from favorites.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل دخولك عشان تحفظ أكلاتك المفضلة'**
+  String get authSubtitleFavorites;
+
+  /// Auth screen subtitle when opened from orders.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل دخولك عشان تتابع طلباتك'**
+  String get authSubtitleOrders;
+
+  /// Auth screen subtitle when opened from loyalty points.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل دخولك عشان تجمع نقاطك'**
+  String get authSubtitleLoyalty;
+
+  /// Google sign-in button label. Google is a brand name, kept in Latin letters.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتابعة باستخدام Google'**
+  String get authGoogleButton;
+
+  /// Screen-reader label of the Google button while sign-in runs.
+  ///
+  /// In ar, this message translates to:
+  /// **'جار تسجيل الدخول'**
+  String get authSigningIn;
+
+  /// Start of the terms line under the sign-in buttons, before the terms link.
+  ///
+  /// In ar, this message translates to:
+  /// **'بالمتابعة أنت توافق على'**
+  String get authTermsPrefix;
+
+  /// Link in the terms line that opens the terms page.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشروط والأحكام'**
+  String get authTermsLink;
+
+  /// The word and between the two links of the terms line, written joined to the next link.
+  ///
+  /// In ar, this message translates to:
+  /// **'و'**
+  String get authTermsJoin;
+
+  /// Link in the terms line that opens the privacy page.
+  ///
+  /// In ar, this message translates to:
+  /// **'سياسة الخصوصية'**
+  String get authPrivacyLink;
+
+  /// Line with a shield icon at the bottom of the auth card.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الدخول آمن'**
+  String get authSecure;
+
+  /// Snackbar when the terms or privacy page cannot be opened.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر فتح الصفحة'**
+  String get authLinkOpenFailed;
+
+  /// Warning above the Google button when sign-in failed for no network.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش انترنت جرب تاني'**
+  String get authOffline;
+
+  /// Error above the Google button when sign-in failed for any other reason.
+  ///
+  /// In ar, this message translates to:
+  /// **'حصلت مشكلة جرب تاني'**
+  String get authError;
 }
 
 class _AppLocalizationsDelegate

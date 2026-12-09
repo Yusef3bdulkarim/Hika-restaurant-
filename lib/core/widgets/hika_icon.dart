@@ -55,6 +55,7 @@ enum HikaIcons {
   search('search'),
   seeAll('see_all', directional: true),
   settings('settings'),
+  shieldCheck('shield_check'),
   star('star'),
   success('success'),
   tier('tier'),

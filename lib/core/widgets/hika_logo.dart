@@ -52,10 +52,20 @@ class HikaLogo extends StatelessWidget {
 /// circle (design `M2-01-Splash` problem states, `M2-02-Welcome`). Decorative
 /// unless [semanticLabel] is given.
 class HikaLogoBadge extends StatelessWidget {
-  const HikaLogoBadge({this.size = 56, this.semanticLabel, super.key});
+  const HikaLogoBadge({
+    this.size = 56,
+    this.ring,
+    this.semanticLabel,
+    super.key,
+  });
 
   /// Diameter of the circle.
   final double size;
+
+  /// Ring around the circle (design `M2-02-Welcome`, `M2-07-Auth`). It takes
+  /// no layout space. No ring when null.
+  final ({double width, Color color})? ring;
+
   final String? semanticLabel;
 
   /// Logo width ÷ circle size: the logo stays inside the app icon's safe zone.
@@ -68,7 +78,16 @@ class HikaLogoBadge extends StatelessWidget {
       width: size,
       height: size,
       alignment: Alignment.center,
-      decoration: BoxDecoration(color: colors.primary, shape: BoxShape.circle),
+      decoration: BoxDecoration(
+        color: colors.primary,
+        shape: BoxShape.circle,
+        boxShadow: switch (ring) {
+          null => null,
+          (:final width, :final color) => [
+            BoxShadow(color: color, spreadRadius: width),
+          ],
+        },
+      ),
       child: HikaLogo(
         width: size * logoRatio,
         color: colors.onPrimary,

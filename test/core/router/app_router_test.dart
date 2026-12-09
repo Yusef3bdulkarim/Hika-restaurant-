@@ -1,18 +1,23 @@
 import 'dart:async';
 
+import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hika_app/core/config/flavor.dart';
 import 'package:hika_app/core/dev/design_gallery/design_gallery_page.dart';
+import 'package:hika_app/core/di/injection.dart';
 import 'package:hika_app/core/l10n/generated/app_localizations.dart';
+import 'package:hika_app/core/launcher/url_launcher_service.dart';
 import 'package:hika_app/core/router/app_router.dart';
 import 'package:hika_app/core/router/app_routes.dart';
 import 'package:hika_app/core/router/not_found_page.dart';
 import 'package:hika_app/core/router/placeholder_tab_page.dart';
 import 'package:hika_app/core/router/shell_page.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
+import 'package:hika_app/features/auth/presentation/bloc/sign_in_bloc.dart';
+import 'package:hika_app/features/auth/presentation/pages/auth_page.dart';
 import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bloc.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -26,6 +31,11 @@ class _MockConnectivityBloc extends Mock implements ConnectivityBloc {
   @override
   Future<void> close() async {}
 }
+
+class _MockSignInBloc extends MockBloc<SignInEvent, SignInState>
+    implements SignInBloc {}
+
+class _MockUrlLauncherService extends Mock implements UrlLauncherService {}
 
 void main() {
   Future<GoRouter> pumpRouter(WidgetTester tester, Flavor flavor) async {
@@ -137,6 +147,60 @@ void main() {
 
       expect(router.routeInformationProvider.value.uri.path, AppRoutes.home);
       expect(find.bySemanticsLabel('رجوع'), findsNothing);
+    });
+  });
+
+  group('createRouter auth', () {
+    const general = 'سجل دخولك عشان تستمتع بكل مميزات هيكا';
+    const orders = 'سجل دخولك عشان تتابع طلباتك';
+
+    setUp(() {
+      sl
+        ..registerFactory<SignInBloc>(() {
+          final bloc = _MockSignInBloc();
+          whenListen(
+            bloc,
+            const Stream<SignInState>.empty(),
+            initialState: const SignInIdle(),
+          );
+          return bloc;
+        })
+        ..registerLazySingleton<UrlLauncherService>(
+          _MockUrlLauncherService.new,
+        );
+    });
+
+    tearDown(() => sl.reset());
+
+    testWidgets('should show the orders subtitle when the reason is orders', (
+      tester,
+    ) async {
+      // Arrange
+      final router = await pumpRouter(tester, Flavor.prod);
+
+      // Act
+      unawaited(router.push('${AppRoutes.auth}?reason=orders'));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.byType(AuthPage), findsOneWidget);
+      expect(find.text(orders), findsOneWidget);
+    });
+
+    testWidgets('should show the general subtitle when the reason is unknown', (
+      tester,
+    ) async {
+      // Arrange
+      final router = await pumpRouter(tester, Flavor.prod);
+
+      // Act
+      unawaited(router.push('${AppRoutes.auth}?reason=bad'));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.byType(AuthPage), findsOneWidget);
+      expect(find.text(general), findsOneWidget);
+      expect(find.text(orders), findsNothing);
     });
   });
 }

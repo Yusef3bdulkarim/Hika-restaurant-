@@ -54,6 +54,7 @@ dependencies:
   package_info_plus: ^10.2.2
   url_launcher: ^6.3.3
   cloud_functions: ^7.1.0
+  google_sign_in: ^7.2.0
 
 dev_dependencies:
   flutter_test:
@@ -89,6 +90,7 @@ flutter:
     # OFL license texts, registered with LicenseRegistry in bootstrap.dart
     - assets/fonts/OFL-BalooBhaijaan2.txt
     - assets/fonts/OFL-ReadexPro.txt
+    - assets/brand/
     - assets/icons/
     - assets/illustrations/
     - assets/logo/

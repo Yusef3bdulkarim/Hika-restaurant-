@@ -71,5 +71,17 @@
 		<string>https</string>
 		<string>tel</string>
 	</array>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.168960226009-39bm9es3si6m3qphbadlcok99rkssoos</string>
+				<string>com.googleusercontent.apps.425827701928-3csjiugmco67cbq5fgo0epgfkii5mrpv</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>

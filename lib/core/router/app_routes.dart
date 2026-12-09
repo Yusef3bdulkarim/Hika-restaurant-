@@ -28,6 +28,11 @@ abstract final class AppRoutes {
   static const maintenance = '/maintenance';
   static const maintenanceName = 'maintenance';
 
+  /// Sign-in screen, opened with `push`. Optional `?reason=` picks the
+  /// subtitle (`AuthReason`). Pops `true` after a sign-in, else `false`.
+  static const auth = '/auth';
+  static const authName = 'auth';
+
   /// Dev flavor only.
   static const devGallery = '/dev/gallery';
   static const devGalleryName = 'devGallery';

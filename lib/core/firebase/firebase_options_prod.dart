@@ -62,6 +62,7 @@ class DefaultFirebaseOptions {
     messagingSenderId: '425827701928',
     projectId: 'hika-279b8',
     storageBucket: 'hika-279b8.firebasestorage.app',
+    iosClientId: '425827701928-3csjiugmco67cbq5fgo0epgfkii5mrpv.apps.googleusercontent.com',
     iosBundleId: 'com.hika.app',
   );
 }

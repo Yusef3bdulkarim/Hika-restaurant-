@@ -7,6 +7,7 @@ import 'package:hika_app/core/theme/hika_theme.dart';
 void main() {
   group('DesignGalleryPage', () {
     const sections = [
+      'Screens',
       'Colors',
       'Type',
       'Spacing',
