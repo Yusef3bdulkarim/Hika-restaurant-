@@ -129,7 +129,6 @@ class _SignupPageState extends State<SignupPage> {
                       field: SignupField.firstName,
                       builder: (errorText) => HikaTextField(
                         label: l10n.signupNameLabel,
-                        placeholder: l10n.signupNamePlaceholder,
                         controller: _name,
                         errorText: errorText,
                         keyboardType: TextInputType.name,
@@ -142,7 +141,6 @@ class _SignupPageState extends State<SignupPage> {
                       field: SignupField.email,
                       builder: (errorText) => HikaTextField(
                         label: l10n.signupEmailLabel,
-                        placeholder: l10n.signupEmailPlaceholder,
                         controller: _email,
                         errorText: errorText,
                         ltr: true,
@@ -156,7 +154,6 @@ class _SignupPageState extends State<SignupPage> {
                       field: SignupField.phone,
                       builder: (errorText) => HikaTextField(
                         label: l10n.signupPhoneLabel,
-                        placeholder: l10n.signupPhonePlaceholder,
                         controller: _phone,
                         errorText: errorText,
                         ltr: true,

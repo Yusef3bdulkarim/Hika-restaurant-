@@ -354,25 +354,13 @@
   "@signupNameLabel": {
     "description": "Signup name field label."
   },
-  "signupNamePlaceholder": "أحمد محمد",
-  "@signupNamePlaceholder": {
-    "description": "Signup name field example."
-  },
   "signupEmailLabel": "البريد الإلكتروني",
   "@signupEmailLabel": {
     "description": "Signup email field label."
   },
-  "signupEmailPlaceholder": "ahmed@gmail.com",
-  "@signupEmailPlaceholder": {
-    "description": "Signup email field example (shown LTR)."
-  },
   "signupPhoneLabel": "رقم الهاتف",
   "@signupPhoneLabel": {
     "description": "Signup phone field label."
-  },
-  "signupPhonePlaceholder": "01012345678",
-  "@signupPhonePlaceholder": {
-    "description": "Signup phone field example (shown LTR)."
   },
   "signupPasswordLabel": "كلمة المرور",
   "@signupPasswordLabel": {

@@ -65,8 +65,6 @@ class _HikaPasswordFieldState extends State<HikaPasswordField> {
     );
 
     return HikaFieldFrame(
-      label: widget.label,
-      enabled: true,
       errorText: widget.errorText,
       helperText: widget.helperText,
       field: TextField(
@@ -84,9 +82,9 @@ class _HikaPasswordFieldState extends State<HikaPasswordField> {
         cursorWidth: 1.5,
         decoration: hikaFieldDecoration(
           context,
+          label: widget.label,
           enabled: true,
           hasError: widget.errorText != null,
-          ltr: true,
           top: hikaFieldVerticalPadding,
           bottom: hikaFieldVerticalPadding,
           end: 0,

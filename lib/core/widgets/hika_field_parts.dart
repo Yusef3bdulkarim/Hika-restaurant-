@@ -8,19 +8,16 @@ import 'hika_icon.dart';
 // Shared by HikaTextField, HikaPasswordField and HikaMultilineField (design `M1-Inputs`).
 // Screens use those fields, not these parts.
 
-/// Label above the [field], then the error (announced) or the helper under it.
+/// The [field] (its label sits inside it), then the error (announced) or the
+/// helper under it.
 class HikaFieldFrame extends StatelessWidget {
   const HikaFieldFrame({
-    required this.label,
-    required this.enabled,
     required this.errorText,
     required this.helperText,
     required this.field,
     super.key,
   });
 
-  final String label;
-  final bool enabled;
   final String? errorText;
   final String? helperText;
   final Widget field;
@@ -38,23 +35,7 @@ class HikaFieldFrame extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // One node for the screen reader: "label, text field".
-        MergeSemantics(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                label,
-                style: styles.label.copyWith(
-                  color: enabled ? colors.textPrimary : colors.textSecondary,
-                ),
-              ),
-              const SizedBox(height: HikaSpacing.inline),
-              field,
-            ],
-          ),
-        ),
+        field,
         if (errorText != null) ...[
           const SizedBox(height: HikaSpacing.inline),
           Semantics(
@@ -103,20 +84,39 @@ TextStyle hikaFieldTextStyle(BuildContext context, {required bool enabled}) =>
       color: enabled ? context.colors.textPrimary : context.colors.textDisabled,
     );
 
-/// Borders, fill, placeholder and the disabled lock for every state.
+/// Borders, fill, the floating [label] and the disabled lock for every state.
+/// The label rests inside the empty field and floats onto the border when the
+/// field is focused or filled. There is no placeholder.
 /// [top] / [bottom] / [end] set the inner padding (start is 16, or the lock when disabled).
 InputDecoration hikaFieldDecoration(
   BuildContext context, {
+  required String label,
   required bool enabled,
   required bool hasError,
   required double top,
   required double bottom,
   double end = HikaSpacing.lg,
-  String? placeholder,
-  bool ltr = false,
   Widget? suffixIcon,
 }) {
   final colors = context.colors;
+  final body = context.textStyles.body;
+
+  // HikaFieldFrame draws the error, not the decoration, so WidgetState.error
+  // is never set: [hasError] decides the error color.
+  final labelStyle = WidgetStateTextStyle.resolveWith(
+    (states) => body.copyWith(
+      color: switch ((
+        enabled,
+        hasError,
+        states.contains(WidgetState.focused),
+      )) {
+        (false, _, _) => colors.textSecondary,
+        (true, true, _) => colors.errorFg,
+        (true, false, true) => colors.primary,
+        (true, false, false) => colors.textSecondary,
+      },
+    ),
+  );
 
   OutlineInputBorder border(Color color, {double width = 1}) =>
       OutlineInputBorder(
@@ -125,9 +125,10 @@ InputDecoration hikaFieldDecoration(
       );
 
   return InputDecoration(
-    hintText: placeholder,
-    hintStyle: context.textStyles.body.copyWith(color: colors.textSecondary),
-    hintTextDirection: ltr ? TextDirection.ltr : null,
+    labelText: label,
+    labelStyle: labelStyle,
+    floatingLabelStyle: labelStyle,
+    floatingLabelBehavior: FloatingLabelBehavior.auto,
     filled: true,
     fillColor: enabled ? colors.surface : colors.surfaceMuted,
     isDense: true,

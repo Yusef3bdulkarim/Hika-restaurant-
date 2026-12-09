@@ -252,19 +252,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signupNameLabel => 'الاسم';
 
   @override
-  String get signupNamePlaceholder => 'أحمد محمد';
-
-  @override
   String get signupEmailLabel => 'البريد الإلكتروني';
 
   @override
-  String get signupEmailPlaceholder => 'ahmed@gmail.com';
-
-  @override
   String get signupPhoneLabel => 'رقم الهاتف';
-
-  @override
-  String get signupPhonePlaceholder => '01012345678';
 
   @override
   String get signupPasswordLabel => 'كلمة المرور';

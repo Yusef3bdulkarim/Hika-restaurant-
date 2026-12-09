@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/core/theme/hika_colors.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
@@ -49,16 +50,126 @@ void main() {
   InputDecoration decoration(WidgetTester tester) =>
       tester.widget<TextField>(find.byType(TextField)).decoration!;
 
-  group('HikaTextField', () {
-    testWidgets('should show label above the field', (tester) async {
-      // Arrange + Act
-      await pump(tester, field());
+  double labelCenterY(WidgetTester tester) =>
+      tester.getCenter(find.text(label)).dy;
 
-      // Assert
-      expect(
-        tester.getBottomLeft(find.text(label)).dy,
-        lessThanOrEqualTo(tester.getTopLeft(find.byType(TextField)).dy),
-      );
+  Color? labelColor(WidgetTester tester) =>
+      tester.renderObject<RenderParagraph>(find.text(label)).text.style?.color;
+
+  Future<void> focus(WidgetTester tester) async {
+    await tester.tap(find.byType(TextField));
+    await tester.pumpAndSettle();
+  }
+
+  group('HikaTextField', () {
+    group('label', () {
+      testWidgets('should sit inside the field when it is empty', (
+        tester,
+      ) async {
+        // Arrange + Act
+        await pump(tester, field());
+
+        // Assert
+        expect(
+          labelCenterY(tester),
+          moreOrLessEquals(
+            tester.getCenter(find.byType(TextField)).dy,
+            epsilon: 1,
+          ),
+        );
+      });
+
+      testWidgets('should float onto the border when focused', (tester) async {
+        // Arrange
+        await pump(tester, field());
+
+        // Act
+        await focus(tester);
+
+        // Assert
+        expect(
+          labelCenterY(tester),
+          moreOrLessEquals(
+            tester.getTopLeft(find.byType(TextField)).dy,
+            epsilon: 1,
+          ),
+        );
+      });
+
+      testWidgets('should stay on the border when the field has text', (
+        tester,
+      ) async {
+        // Arrange
+        controller.text = '01012345678';
+
+        // Act
+        await pump(tester, field());
+
+        // Assert
+        expect(
+          labelCenterY(tester),
+          moreOrLessEquals(
+            tester.getTopLeft(find.byType(TextField)).dy,
+            epsilon: 1,
+          ),
+        );
+      });
+
+      testWidgets('should have no placeholder', (tester) async {
+        // Arrange + Act
+        await pump(tester, field());
+
+        // Assert
+        expect(decoration(tester).hintText, isNull);
+      });
+
+      testWidgets('should be secondary when idle', (tester) async {
+        // Arrange + Act
+        await pump(tester, field());
+
+        // Assert
+        expect(labelColor(tester), colors.textSecondary);
+      });
+
+      testWidgets('should be primary when focused', (tester) async {
+        // Arrange
+        await pump(tester, field());
+
+        // Act
+        await focus(tester);
+
+        // Assert
+        expect(labelColor(tester), colors.primary);
+      });
+
+      testWidgets('should be error when errorText is given', (tester) async {
+        // Arrange + Act
+        await pump(tester, field(errorText: error));
+
+        // Assert
+        expect(labelColor(tester), colors.errorFg);
+      });
+
+      testWidgets('should stay error when focused with an error', (
+        tester,
+      ) async {
+        // Arrange
+        await pump(tester, field(errorText: error));
+
+        // Act
+        await focus(tester);
+
+        // Assert
+        expect(labelColor(tester), colors.errorFg);
+      });
+
+      testWidgets('should be secondary when disabled', (tester) async {
+        // Arrange + Act
+        await pump(tester, field(enabled: false));
+
+        // Assert
+        expect(labelColor(tester), colors.textSecondary);
+      });
     });
 
     testWidgets('should be 52 high', (tester) async {
@@ -161,16 +272,18 @@ void main() {
       semantics.dispose();
     });
 
-    testWidgets('should read label with the text field', (tester) async {
+    testWidgets('should read the label once with the text field', (
+      tester,
+    ) async {
       // Arrange
       final semantics = tester.ensureSemantics();
 
       // Act
       await pump(tester, field());
 
-      // Assert
+      // Assert: the exact label, so a second copy would fail it.
       expect(
-        tester.getSemantics(find.byType(TextField)),
+        tester.getSemantics(find.bySemanticsLabel(label)),
         isSemantics(label: label, isTextField: true),
       );
       semantics.dispose();

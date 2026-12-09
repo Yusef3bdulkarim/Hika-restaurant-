@@ -518,35 +518,17 @@ abstract class AppLocalizations {
   /// **'الاسم'**
   String get signupNameLabel;
 
-  /// Signup name field example.
-  ///
-  /// In ar, this message translates to:
-  /// **'أحمد محمد'**
-  String get signupNamePlaceholder;
-
   /// Signup email field label.
   ///
   /// In ar, this message translates to:
   /// **'البريد الإلكتروني'**
   String get signupEmailLabel;
 
-  /// Signup email field example (shown LTR).
-  ///
-  /// In ar, this message translates to:
-  /// **'ahmed@gmail.com'**
-  String get signupEmailPlaceholder;
-
   /// Signup phone field label.
   ///
   /// In ar, this message translates to:
   /// **'رقم الهاتف'**
   String get signupPhoneLabel;
-
-  /// Signup phone field example (shown LTR).
-  ///
-  /// In ar, this message translates to:
-  /// **'01012345678'**
-  String get signupPhonePlaceholder;
 
   /// Signup password field label.
   ///
