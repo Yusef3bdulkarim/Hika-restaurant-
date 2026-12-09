@@ -96,7 +96,7 @@ Close reuses `sheetClose` «إغلاق»
   all tests pass · Known issue added: release / Play App Signing SHA needed before store release
 - **Model:** Sonnet
 - **Owner:** Shared (Console + flutterfire = User; SHA print, plist, checks = Claude)
-- **Status:** todo
+- **Status:** done 2026-12-09 (SHA added by Claude via CLI, `google-services.json` re-downloaded via `apps:sdkconfig`)
 
 ## 02 — Google sign-in data source
 - **Layer:** data + wiring

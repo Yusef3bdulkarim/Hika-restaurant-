@@ -1,12 +1,12 @@
 # Progress
 
-_Last updated: 2026-12-09 (plan 06 `google_auth` approved · next: 06-01 ops)_
+_Last updated: 2026-12-09 (06-01 ops done · next: 06-02 data source)_
 
 ## Now
-- **Epic:** E3 — `auth` · sub-feature 06 `google_auth` (plan approved, 7 tasks, next 06-01) · 01 … 05 merged (PR #19, #20, #21, #22, #23)
+- **Epic:** E3 — `auth` · sub-feature 06 `google_auth` (plan approved, 7 tasks, 01 done, next 06-02) · 01 … 05 merged (PR #19, #20, #21, #22, #23)
 - E0 done (PR #1-#6) · E1 done (PR #7-#14, all merged)
 - E2 done 2026-12-03 (PR #15, #17, #18 merged) → **M1 Skeleton reached**
-- **Branch:** `develop` at `e2d2459` (06 branch `feat/auth-google` not made yet)
+- **Branch:** `feat/auth-google` (from `develop` at `e2d2459`)
 - E2 04-splash_welcome_gates: 7 tasks + fix round 04-09 … 04-28 ✓ · re-review PASS WITH NITS (N1 N3 fixed) · merged in PR #18
 
 ## Next
@@ -275,6 +275,8 @@ _Last updated: 2026-12-09 (plan 06 `google_auth` approved · next: 06-01 ops)_
   - **Next:** plan 06 `google_auth` (Opus, Plan Mode, new chat) → `docs/plan/auth/06-google_auth.md`. This progress update is uncommitted on `develop` → commit it on `feat/auth-google` (`docs(auth): profile session merged`)
   - 2026-12-09 plan 06 `google_auth` **draft** → `docs/plan/auth/06-google_auth.md` (7 tasks: ops · data source · contract + use case · `SignInBloc` · page · states + route · device check). User: D1 (a) dev gallery «Auth» row · D2 (a) OtherProvider → 09 · D3 (a) 7 tasks · breakdown rows 06 / 09 updated (total 28). A1-A11 approved → plan **approved**. `google_sign_in` latest = 7.2.0
   - **Next:** user makes `feat/auth-google`, commits progress + plan · then 06-01 ops (Sonnet, Shared: SHA print + flutterfire + `Info.plist` URL schemes)
+  - ✓ 06-01 ops (uncommitted): debug keystore SHA-1 + SHA-256 added by Claude (`firebase apps:android:sha:create`) to both Android apps, read back ✓ · user ran flutterfire `android,ios` per flavor → `iosClientId` in both options · `firebase.json` came back minified (same JSON) → restored · `google-services.json` dev + prod re-downloaded after the SHA (`firebase apps:sdkconfig`, no 2nd flutterfire) → type 1 (Android + SHA-1) · type 3 (web) · type 2 (iOS) clients · `Info.plist` `CFBundleURLTypes` with both reversed iOS client IDs (A6) · analyze clean · 775 pass. Do not commit `linux/` `macos/` `windows/` generated files or `devtools_options.yaml`
+  - **Next:** 06-02 Google sign-in data source (Opus, new chat) — check A5 (`default_web_client_id`) in the plugin source first
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
@@ -342,6 +344,7 @@ _Last updated: 2026-12-09 (plan 06 `google_auth` approved · next: 06-01 ops)_
 - iOS dev build runs as `com.hika.app` while the dev Firebase iOS app is `com.hika.app.dev` → Firebase warnings, auth rejected if the key is bundle-restricted. Needs the Mac scheme; also restrict both iOS API keys to their bundle IDs in GCP (review F7)
 - `FirestoreProvider` turns on the emulator from `USE_EMULATOR` alone — add `!kReleaseMode` + `unawaited` like `FirebaseAuthProvider` (review F4 follow-up)
 - `docs/brief/*.md.crdownload` — files have the Chrome partial-download extension
+- Google sign-in on Android knows only the debug keystore SHA — add the release keystore and Play App Signing SHA-1 / SHA-256 to both Firebase Android apps and re-download `google-services.json` before store release (06-01)
 
 ## Learning stages
 Dropped 2026-12-09 (user): no Learning Mode, no Handoffs. Claude writes all code + tests, gives the git commands.
@@ -508,6 +511,7 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-09 · auth 05-03 `AuthNeedsPhone` + splash — needs phone → home until 07, 5 tests (775 total)
 - 2026-12-09 · auth 05-04 Review fix round — `@code-reviewer` opus PASS WITH NITS; R1 / R2 → breakdown rows 07 / 08 + Known issues, docs fixed, 1 test renamed (775 total)
 - 2026-12-09 · auth 05 merged (PR #23, `e2d2459`)
+- 2026-12-09 · auth 06-01 Ops Google client setup — debug SHA on both Android apps, `google-services.json` with Android / web / iOS clients, `iosClientId`, `Info.plist` URL schemes (775 total)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: 06-01 ops Google client setup
+> كمّل من docs/progress.md — التاسك الجاية: 06-02 Google sign-in data source

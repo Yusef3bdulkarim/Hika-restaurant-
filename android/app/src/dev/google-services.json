@@ -12,7 +12,20 @@
           "package_name": "com.hika.app.dev"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "168960226009-p3g77gdkc49lmmak3glgg1da4gvjlsji.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.hika.app.dev",
+            "certificate_hash": "1029f839d70451b11718b01fb97f3e083a710fb2"
+          }
+        },
+        {
+          "client_id": "168960226009-3d0bg3v9h0hbhj78oso5logibq45ubrs.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyAXCPomLL6KtS1r_w2FMd4ml8WAedxsF5o"
@@ -20,7 +33,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "168960226009-3d0bg3v9h0hbhj78oso5logibq45ubrs.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "168960226009-39bm9es3si6m3qphbadlcok99rkssoos.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.hika.app.dev"
+              }
+            }
+          ]
         }
       }
     }
