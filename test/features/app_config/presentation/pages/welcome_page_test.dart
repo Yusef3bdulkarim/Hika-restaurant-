@@ -7,6 +7,7 @@ import 'package:hika_app/core/router/app_routes.dart';
 import 'package:hika_app/core/theme/hika_colors.dart';
 import 'package:hika_app/core/theme/hika_system_bars.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
+import 'package:hika_app/core/widgets/hika_button.dart';
 import 'package:hika_app/core/widgets/hika_logo.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/welcome_bloc.dart';
 import 'package:hika_app/features/app_config/presentation/pages/welcome_page.dart';
@@ -36,7 +37,7 @@ const _headlineLabel = 'ساخن سريع هيكا';
 const _line = 'بيتزا وفطير حتى باب البيت ونقاط مع كل طلب';
 const _createAccount = 'إنشاء حساب';
 const _login = 'تسجيل الدخول';
-const _guest = 'المتابعة دون حساب';
+const _guest = 'يلا نطلب';
 
 GoRouter _buildRouter(_MockWelcomeBloc bloc) {
   return GoRouter(
@@ -216,22 +217,40 @@ void main() {
       }
     }
 
+    testWidgets('should show one large inverse guest button when shown', (
+      tester,
+    ) async {
+      await _pump(tester, _MockWelcomeBloc(const WelcomeInitial()));
+
+      final button = tester.widget<HikaButton>(find.byType(HikaButton));
+      expect(button.label, _guest);
+      expect(button.variant, HikaButtonVariant.inverse);
+      expect(button.size, HikaButtonSize.large);
+    });
+
     for (final width in [360.0, 430.0]) {
       testWidgets(
-        'should not overflow and reach guest button at $width px and 130 % font',
+        'should keep the guest button pinned when the intro scrolls at '
+        '$width px and 130 % font',
         (tester) async {
           _setScreen(tester, Size(width, 640));
-
           final bloc = _MockWelcomeBloc(const WelcomeInitial());
           when(() => bloc.add(any())).thenReturn(null);
           await _pump(tester, bloc, textScale: 1.3);
+          final scrollable = find.byType(Scrollable);
+          final before = tester.getRect(find.byType(HikaButton));
 
-          await tester.ensureVisible(find.text(_guest));
+          await tester.drag(scrollable, const Offset(0, -300));
           await tester.pumpAndSettle();
           await tester.tap(find.text(_guest));
           await tester.pump();
 
           expect(tester.takeException(), isNull);
+          expect(
+            tester.state<ScrollableState>(scrollable).position.pixels,
+            greaterThan(0),
+          );
+          expect(tester.getRect(find.byType(HikaButton)), before);
           verify(() => bloc.add(const StartApp())).called(1);
         },
       );

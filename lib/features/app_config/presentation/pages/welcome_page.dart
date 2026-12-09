@@ -32,20 +32,22 @@ class WelcomePage extends StatelessWidget {
             children: [
               Positioned.fill(child: _Backdrop()),
               SafeArea(
-                // Scrolls only when the content is taller than the screen
-                // (small phones, large font); otherwise the buttons sit at the bottom.
-                child: CustomScrollView(
-                  slivers: [
-                    SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Expanded(child: _Intro()),
-                          _Actions(),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      // Scrolls only when the intro is taller than the space
+                      // above the button (small phones, large font).
+                      child: CustomScrollView(
+                        slivers: [
+                          SliverFillRemaining(
+                            hasScrollBody: false,
+                            child: _Intro(),
+                          ),
                         ],
                       ),
                     ),
+                    _Actions(),
                   ],
                 ),
               ),
@@ -297,6 +299,7 @@ class _Line extends StatelessWidget {
   }
 }
 
+/// White pill button pinned under the scroll area: home as a guest.
 class _Actions extends StatelessWidget {
   const _Actions();
 
@@ -305,16 +308,15 @@ class _Actions extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        HikaSpacing.screenMargin,
-        0,
-        HikaSpacing.screenMargin,
-        HikaSpacing.sm,
+        HikaSpacing.xl,
+        HikaSpacing.md,
+        HikaSpacing.xl,
+        HikaSpacing.xl,
       ),
-      child: Center(
-        child: HikaButton.text(
-          label: l10n.welcomeGuest,
-          onPressed: () => context.read<WelcomeBloc>().add(const StartApp()),
-        ),
+      child: HikaButton.inverse(
+        label: l10n.welcomeGuest,
+        size: HikaButtonSize.large,
+        onPressed: () => context.read<WelcomeBloc>().add(const StartApp()),
       ),
     );
   }

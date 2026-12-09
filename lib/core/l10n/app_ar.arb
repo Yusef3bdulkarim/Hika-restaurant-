@@ -242,9 +242,9 @@
   "@welcomeLine": {
     "description": "Welcome screen line under the headline."
   },
-  "welcomeGuest": "المتابعة دون حساب",
+  "welcomeGuest": "يلا نطلب",
   "@welcomeGuest": {
-    "description": "Welcome text button: continue as a guest to home."
+    "description": "Welcome main button pinned at the bottom: continue as a guest to home."
   },
   "forceUpdateTitle": "إصدار جديد من هيكا",
   "@forceUpdateTitle": {
