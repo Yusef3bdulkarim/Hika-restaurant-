@@ -278,7 +278,181 @@ functions are deployed once in 19, so the phone build stays on the old contract 
   `lastName`, Auth displayName joined · F4 no link · F5 labels float in signup and gallery · delete the test
   users after. Prod deploy waits for the PR
 - **Done when:** all checks pass · analyze clean · all tests pass
+- **Model:** Sonnet · **Owner:** user + Claude · **Status:** dropped (pivot, 2026-12-09) → replaced by 25
+- **Note:** the deploy can run any time (20-21 are client only); the phone check runs after 21 so it
+  covers 20-21 too
+
+## Fix round 2 (user request, 2026-12-09)
+
+**Decisions (user, 2026-12-09):** order of sub-features stays (Google / Apple in 07) · confirm password
+mismatch shows on submit, like every other field · terms line stays a line under the button (sign-in
+wrap, same as Uber / Airbnb / talabat), new wording, both links underlined + more visible color
+
+## 20 — Confirm password + remove the password hint
+- **Layer:** domain + presentation
+- **Goal:** new field «تأكيد كلمة المرور» under the strength meter (`HikaPasswordField`, autofill
+  `newPassword`, `TextInputAction.done`; password field → `next`) · rule: not equal to the password →
+  `mismatch` error «كلمتا المرور غير متطابقتين», checked on submit in `validateSignup`, cleared when the
+  field is edited (same as the others) · client only: not sent to the server · button enabled when all 6
+  fields are filled · `signupPasswordHint` text + ARB key removed (strength meter stays)
+- **Touch:** `signup_rules.dart` (`SignupField.confirmPassword`, `SignupFieldError.mismatch`) ·
+  `auth_repository.dart` (`SignupInput.confirmPassword`) · `create_account.dart` · `signup_page.dart` ·
+  `app_ar.arb` · their tests
+- **Open point for the task:** `SignupField` names = server `FieldKey`, and the repository key set
+  follows the enum → `confirmPassword` becomes a key the server never sends (harmless). Check
+  `auth_repository_impl.dart` and keep the server key set exact if it is cheap
+- **Done when:** rule tests (equal · different · empty confirm · not trimmed) · use case does not call the
+  data source on mismatch · payload has no confirm key · page: error under the confirm field, edit
+  clears it, button rule with 6 fields, no hint text · no overflow at 360 px / 130 % · analyze clean · all
+  tests pass
+- **Model:** Sonnet · **Owner:** Claude · **Status:** dropped (pivot, 2026-12-09; half 1 was coded, never committed)
+- **Note:** if > ~150 lines split 20a (domain) / 20b (page + ARB)
+
+## 21 — Terms line: new wording + clearer links
+- **Layer:** presentation
+- **Goal:** `signupTerms` → «بالمتابعة أنت توافق على {terms} و{privacy}» · `signupTermsLink` → «الشروط
+  والأحكام» · `signupPrivacyLink` stays «سياسة الخصوصية» · link words: `TextDecoration.underline` +
+  color `primary` (was `primaryDeep`), still semibold · plain text when the URL is missing (no underline,
+  so it does not look tappable) · place stays under the button, centered, caption, `textSecondary`
+- **Touch:** `signup_page.dart` (`_TermsLine._word`) · `app_ar.arb` · `signup_page_test.dart`
+- **Done when:** tests: link word underlined + `primary` when its URL exists · plain when missing ·
+  taps still open the right URL · no overflow at 360 px / 130 % · analyze clean · all tests pass
+- **Model:** Sonnet · **Owner:** Claude · **Status:** dropped (pivot, 2026-12-09) → the terms line moves to
+  the Auth page (06, breakdown A7)
+
+---
+
+## Pivot cleanup (new auth flow, 2026-12-09)
+
+_Status: **approved** by the user (2026-12-09)_
+
+- **Goal:** the branch holds no email / password sign-up anymore, only what the Google / Apple flow
+  reuses. Server: `createAccount` gone, `completeProfile` = phone from the payload + name from the ID token.
+  Dev Firebase: Email/Password OFF, Google ON
+- **Branch:** `feat/auth-register` (D1 a) → PR to `develop` after 25
+- **API:** callable `completeProfile` (`europe-west1`) `{phone}` → `{uid}`. Errors: `unauthenticated` ·
+  `invalid-argument {fields: ['phone']}` · `already-exists {fields: ['phone' | 'profile']}` ·
+  `failed-precondition` (provider not `google.com` / `apple.com`, or no email) · `internal`.
+  Not called by the app until 07
+- **Out of scope:** `AuthBloc` profile state + splash (05) · Google sign-in + Auth page (06) · phone page
+  (07) · welcome redesign (04) · Apple (09)
+- **Decisions (user, 2026-12-09, all = recommended):**
+  1. Branch: keep `feat/auth-register` and clean it (D1 a)
+  2. One optional `name` from the ID token `name` claim, no name on the Phone screen (D2 a)
+  3. Token name rule: NFC + trimmed, 2-**100** chars, no hidden chars. Anything else → the profile is saved
+     **without** `name` (no error: the name is optional)
+  4. Welcome «إنشاء حساب» + «تسجيل الدخول» buttons removed here, guest button stays until 04
+  5. Handoff `## Diff`: a deleted file = one line `deleted: path (N lines)`; edits in kept files in full
+
+### What stays / goes (net vs `develop` after 25)
+
+| Stays (used later) | Goes |
+|---|---|
+| `cloud_functions` + `FunctionsProvider` + test (07) | `signup_page`, `SignupBloc` + event + state, `PasswordStrengthMeter` + their tests |
+| `UrlLauncherService.openWebPage` + `AppConfig.termsUrl` / `privacyUrl` (06) | `CreateAccount`, `SignInWithEmail`, `SignupInput`, `signup_rules.dart` + tests |
+| floating labels in all fields (17) · `HikaAppBar` optional title | repo `createAccount` / `signIn` + `_mapCreateAccountError` / `_fieldsFailure` |
+| `normalizePhone` + phone check → `domain/profile/phone_rules.dart` (07) | data source `createAccount` / `signIn` |
+| server `{fields}` error shape, `saveProfile`, `phone_index`, `errors.ts` | routes `/register` + `/login`, welcome 2 buttons, ARB `signup*` + `welcomeCreateAccount` / `welcomeLogin` |
+| | server `createAccount`, `parseSignup`, email / password validators, provider `password` |
+
+### Assumptions (say if any is wrong)
+
+- P1 Kept code with no caller until 06 / 07 (`FunctionsProvider` in DI, `openWebPage`, `termsUrl`,
+  `phone_rules.dart`) is not dead code: it is tested and the breakdown names its user. Re-adding it later
+  from git history would cost more than keeping it
+- P2 The client `{fields}` mapper goes with `createAccount` (private, analyzer flags it unused). 07 writes the
+  `completeProfile` mapping (`phone` / `profile` only), using git history as the reference
+- P3 `name` missing → the `users/{uid}` doc has no `name` key (not `null`). A Dart reader uses `as String?`
+- P4 The `name` claim exists when the Firebase user has a `displayName` (Google always sets it). Apple: 09
+  sets `displayName` and refreshes the ID token before `completeProfile`
+- P5 Order is top-down (presentation → domain / data → server), the reverse of a build: each task removes
+  the callers first, so every commit compiles and all tests pass
+- P6 Dev test users from the email sign-up (provider `password`) are deleted in 25: they could never use
+  the app again (Email/Password OFF) and would block their phones in `phone_index`
+
+---
+
+## 22 — Drop 03-20 + remove the signup page and its routes
+- **Layer:** presentation + wiring
+- **Goal:** start from the last commit (03-20 code thrown away), then nothing in the app opens or builds the
+  signup page
+- **Steps:** (1) user runs `git restore` on the 03-20 code files only (`lib/`, `test/`, ARB + generated
+  l10n; not `docs/`, not `linux/` `macos/` `windows/`) · (2) delete `signup_page.dart`, `signup_bloc.dart`,
+  `signup_event.dart`, `signup_state.dart`, `password_strength_meter.dart` + their 3 tests · (3) `app_router.dart`:
+  `/register` + `/login` routes gone · `app_routes.dart`: `register*` + `login*` gone · `injection.dart`:
+  `SignupBloc` factory gone · (4) `welcome_page.dart` `_Actions`: only the guest button (same spacing
+  tokens) · (5) ARB: every `signup*` key + `welcomeCreateAccount` + `welcomeLogin` gone, `flutter gen-l10n`
+- **Touch:** the files above · `app_ar.arb` + generated l10n · `app_router_test.dart` (register + login tests
+  and `SignupBloc` mock gone) · `welcome_page_test.dart` (2 push tests + register / login stub routes gone,
+  «3 buttons» test → guest only)
+- **Do NOT touch:** domain / data of auth (23) · `CreateAccount` / `SignInWithEmail` DI lines (23) ·
+  `functions/` · welcome design (04)
+- **Done when:** `grep` finds no `Signup`, `PasswordStrength`, `AppRoutes.register`, `AppRoutes.login`,
+  `welcomeCreateAccount`, `welcomeLogin` under `lib/` + `test/` · welcome test: guest button shown, the 2
+  texts absent, guest tap still adds `StartApp` · no overflow at 360 px / 130 % (existing welcome test) ·
+  analyze clean · all tests pass
+- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+
+## 23 — Remove email / password from auth domain + data, move the phone rules
+- **Layer:** domain + data + wiring
+- **Goal:** `AuthRepository` = `watchSession` only; phone rules live on for 07
+- **Steps:** new `lib/features/auth/domain/profile/phone_rules.dart` = `normalizePhone` (as today) +
+  `isValidPhone(String raw)` (normalizes, then `^01[0-9]{9}$`) · delete `signup_rules.dart`,
+  `create_account.dart`, `sign_in_with_email.dart` + tests · `auth_repository.dart`: `SignupInput`,
+  `createAccount`, `signIn` gone · `auth_repository_impl.dart`: both methods + `_fieldKeys` /
+  `_mapCreateAccountError` / `_fieldsFailure` gone · `auth_remote_data_source.dart`: both calls +
+  `FunctionsProvider` param gone · `injection.dart`: `CreateAccount` + `SignInWithEmail` gone, data source
+  gets one arg (`FunctionsProvider` stays registered, P1)
+- **Touch:** the files above · `phone_rules_test.dart` (new, phone cases moved from `signup_rules_test`:
+  valid · Arabic-Indic + Persian digits · spaces · wrong start · 10 / 12 digits · letters · empty) ·
+  `auth_repository_impl_test.dart` + `auth_remote_data_source_test.dart` (only `watchSession` /
+  `authStateChanges` tests left)
+- **Do NOT touch:** `AuthBloc`, `WatchSession`, `AppUser` (05) · `functions/`
+- **Done when:** `grep` finds no `createAccount`, `SignInWithEmail`, `signInWithEmailAndPassword`,
+  `SignupInput`, `signup_rules` under `lib/` + `test/` · phone rules tests pass with a mutation check
+  (pattern `01` → `0`, no digit mapping) · analyze clean · all tests pass
+- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+
+## 24 — Server: delete `createAccount`, `completeProfile` = phone + token name
+- **Layer:** functions (data boundary)
+- **Goal:** the only auth callable takes `{phone}`; name + email + provider come from the ID token
+- **Steps:**
+  - delete `create-account.ts` + `create-account.test.ts` · `index.ts`: export + import gone
+  - `validators.ts`: `FieldKey` = `'phone'` · `ProfileInput` = `{phone}` · `parseProfile` reads `phone`
+    only (other keys ignored) · `parseSignup`, `SignupInput`, email / password parts gone · `parseName` →
+    exported `parseTokenName(value: unknown): string | null` (NFC, trim, 2-100, no `[\p{Cc}\p{Cf}]`)
+  - `save-profile.ts`: `Provider` = `'google' | 'apple'` · `ProfileData` = `{name?, email, phone,
+    provider}` · `name` key written only when defined (P3)
+  - `complete-profile.ts`: `CallerAuth.token.name?: unknown` · `PROVIDERS` without `password` ·
+    `name = parseTokenName(auth.token.name)` · `saveProfile(uid, {email, phone, provider, ...name})`
+- **Touch:** the files above · tests: `validators.test.ts` (`parseProfile`: valid · missing · wrong type ·
+  bad pattern · old `firstName` ignored · `parseTokenName`: trim · NFC · 2 + 100 ok · 1 + 101 → null · hidden
+  char → null · not a string → null) · `complete-profile.test.ts` (stores the token name · no claim → no
+  `name` key · bad claim → saved, no `name` key · payload `name` ignored · provider `password` →
+  `failed-precondition` · bad phone → `{fields: ['phone']}`) · `save-profile.test.ts` + rules test seed →
+  `name`, provider `google` · `index.test.ts` → `completeProfile` only
+- **Do NOT touch:** `firestore.rules` (never reads profile fields) · `errors.ts` · `seed/`
+- **Done when:** lint + build clean · unit + functions + rules tests pass · `lib/` (built JS) has no
+  `create-account` · mutations killed: name max 100 → 50 · `name` written as `null` when missing · `password`
+  provider allowed again
+- **Model:** Opus (auth = security) · **Owner:** Claude · **Status:** todo
+- **Note:** if > ~150 lines (not counting deleted files), split 24a (validators + save) / 24b (complete
+  profile + index)
+
+## 25 — Ops: dev deploy + Auth providers + device check
+- **Layer:** ops
+- **Goal:** dev Firebase matches the code
+- **Steps:** (1) list dev test users first (Auth + `users` + `phone_index`), user confirms, delete them
+  (P6) · (2) user deploys `--only functions` to dev; the CLI asks to delete `createAccount` → yes · (3) dev
+  Auth: Email/Password OFF, Google ON (support email = the project owner's choice) · (4) phone (dev):
+  fresh install → splash → welcome (guest button only) → home · restart → home · no crash in the log
+- **Done when:** dev functions list = `completeProfile` only · Email/Password OFF, Google ON (read back) ·
+  phone check passed · analyze clean · all tests pass
 - **Model:** Sonnet · **Owner:** user + Claude · **Status:** todo
+- **Note:** prod (`hika-279b8`) gets the same 3 steps after the PR is merged (prod has `createAccount`
+  from 02)
 
 ## After all tasks
-`@code-reviewer` **opus** on `git diff develop...HEAD` → fix round if needed → manual flow → PR to `develop`.
+`@code-reviewer` **opus** on `git diff develop...HEAD` → fix round if needed → manual flow (task 25) → PR
+to `develop` → prod ops (25 note) · docs: `CLAUDE.md` «Auth» line + `docs/plan/00-project-overview.md` →
+Google / Apple (user approves the wording)
