@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-09 (03-25 done · next: `@code-reviewer` opus on the branch)_
+_Last updated: 2026-12-09 (`@code-reviewer` opus PASS WITH NITS · next: 26 Review fixes)_
 
 ## Now
 - **Epic:** E3 — `auth` · sub-feature 03 `register` (plan approved, 11 tasks) · 01 + 02 merged (PR #19, #20)
@@ -223,7 +223,16 @@ _Last updated: 2026-12-09 (03-25 done · next: `@code-reviewer` opus on the bran
   - ✓ 03-24 committed (`9dd4b7b`, `164aba5`)
   - ✓ 03-25 ops (dev `hika-dev-3fb2e`, no code): (1) 3 test users (all provider `password`) listed, user confirmed, deleted from Auth (`accounts:batchDelete`) + `users/{uid}` + `phone_index/{phone}` → read back: Auth 0, both collections empty · (2) user ran `firebase deploy --only functions --project dev`, `createAccount` deleted → `functions:list` = `completeProfile` (`europe-west1`) only · (3) user turned Google ON in the Console (OAuth client set); Email/Password was still ON after the Console step → Claude `PATCH admin/v2 …/config?updateMask=signIn.email.enabled` (user approved) → read back: email `enabled` absent (= false), `google.com` enabled · (4) phone check (RMX2001, Hika Dev) passed: fresh install → splash → welcome (guest only) → home · restart → home · no crash · analyze clean · 740 pass · first build failed on a corrupt Gradle cache entry (`~/.gradle/caches/9.3.1/groovy-dsl/4b40…`, NPE + a misleading «AGP 9 new DSL» hint) → daemon stopped, entry deleted, build ✓ (no project change). Do not commit `android/build/`, `linux/` `macos/` `windows/` generated files or `devtools_options.yaml`
   - Prod (`hika-279b8`) gets the same 3 ops steps **after** the PR is merged (prod still has `createAccount` + Email/Password ON)
-  - **Next:** `@code-reviewer` **opus** on `git diff develop...HEAD` (new chat, Opus) → fix round if needed → manual flow → PR to `develop` → prod ops → docs (`CLAUDE.md` «Auth» line + `00-project-overview.md` → Google / Apple, user approves the wording)
+  - ✓ 2026-12-09 `@code-reviewer` (opus) on `origin/develop...HEAD` (no `docs/`): **PASS WITH NITS** · analyze clean · 740 pass · functions lint + build clean · unit 36 · functions 21 · rules 28 pass. Findings (1, 3, 5 spot-checked in code):
+    - R1 minor: `app_router_test.dart` keeps signup-only scaffolding (`_MockAppConfigBloc`, `bloc_test` + `app_config_bloc` imports, `MultiBlocProvider`) → back to the `develop` version (one `BlocProvider<ConnectivityBloc>`)
+    - R2 minor: `CLAUDE.md` «Auth» line still says email + password → change in this PR (user approves wording)
+    - N3 nit: `functions/test/unit/errors.test.ts` uses `fn: 'createAccount'` + old `{field: 'phone'}` → `completeProfile` + `{fields: ['phone']}`
+    - N4 nit: `complete-profile.test.ts:55-56` `firstName` / `lastName` absence asserts can never fail → remove
+    - N5 nit: `HIDDEN_CHAR_PATTERN` misses U+2028 / U+2029 → add `\p{Zl}\p{Zp}` + 1 test (optional)
+    - N6 nit: `hika_field_parts.dart:131` `floatingLabelBehavior: auto` = default → remove
+    - I7 info (not new): no `email_verified` check (defense in depth) · phone enumeration via `already-exists` + no App Check → consider `enforceAppCheck` in 07
+  - ✓ 2026-12-09 user approved: fix R1 R2 N3 N4 N5 N6 in task 26 (plan section «Review fix round»), `CLAUDE.md` wording approved · I7 → Known issues
+  - **Next:** 26 Review fixes (Opus, new chat) → manual flow → PR to `develop` → prod ops + dev functions redeploy → docs (`00-project-overview.md` → Google / Apple)
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
@@ -268,6 +277,7 @@ _Last updated: 2026-12-09 (03-25 done · next: `@code-reviewer` opus on the bran
 - Discovery: Telegram cost decision + iOS-later confirmation still marked pending in `00-discovery-notes.md`
 
 ## Known issues
+- auth 03 review I7 (revisit in 07): `completeProfile` has no `token.email_verified` check (always true for Google / Apple today; check Apple private relay first) · a signed-in caller can probe registered phones via `already-exists {fields: ['phone']}` (stops at the first free phone) + no App Check → consider `enforceAppCheck` when the app calls it
 - auth 02 re-review R2: `firebase.json` functions `ignore` misses `seed` (harmless upload) · `functions/lib/` not cleaned before `tsc` (stale files would deploy)
 - auth 02 re-review R3: `PROVIDERS[...]` / `AUTH_FIELD_ERRORS[...]` lookups see prototype keys (not exploitable today) → `Object.hasOwn` or `Map` when touched
 - `npm run test:rules` fails with "port 8080 taken" while a dev emulator (`emulators:start`) is running — stop it first (02-02)
@@ -453,4 +463,4 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-09 · auth 03-25 Ops dev — test users deleted, `createAccount` gone from dev, Email/Password OFF + Google ON, phone check passed (740 total)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: `@code-reviewer` opus على `feat/auth-register` (Opus)
+> كمّل من docs/progress.md — التاسك الجاية: 26 Review fixes (Opus)

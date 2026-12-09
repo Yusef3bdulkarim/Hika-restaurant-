@@ -452,7 +452,45 @@ _Status: **approved** by the user (2026-12-09)_
 - **Note:** prod (`hika-279b8`) gets the same 3 steps after the PR is merged (prod has `createAccount`
   from 02)
 
+## Review fix round (`@code-reviewer` opus, 2026-12-09)
+
+_Status: **approved** by the user (2026-12-09)_
+
+Review verdict: **PASS WITH NITS** (no blocker). User decision: fix R1 R2 N3 N4 N5 N6 in one task (26);
+I7 (no `email_verified` check · phone enumeration via `already-exists` + no App Check) → Known issues,
+revisit in 07.
+
+## 26 — Review fixes (test leftovers, hidden line breaks in the token name, `CLAUDE.md`)
+- **Layer:** functions (data boundary) + test + core widget + docs
+- **Goal:** no signup leftovers in tests, the token name rejects line / paragraph separators, project rules
+  say Google / Apple
+- **Steps:**
+  - R1 `test/core/router/app_router_test.dart`: back to the `develop` shape: one
+    `BlocProvider<ConnectivityBloc>`, `_MockAppConfigBloc` + `bloc_test` + `app_config_bloc` imports gone
+    (check the `develop` file with `git show origin/develop:test/core/router/app_router_test.dart`)
+  - R2 `CLAUDE.md` «Auth» line → `Google / Apple sign-in + phone (guest browsing allowed). Firebase Auth +
+    callable completeProfile` (wording approved by the user)
+  - N3 `functions/test/unit/errors.test.ts`: `fn: 'createAccount'` → `'completeProfile'` (2 places) ·
+    `{ field: 'phone' }` → `{ fields: ['phone'] }`
+  - N4 `functions/test/functions/complete-profile.test.ts`: the 2 `not.toHaveProperty('firstName' |
+    'lastName')` lines gone (can never fail; `validators.test.ts` covers the old keys)
+  - N5 `functions/src/auth/validators.ts`: `HIDDEN_CHAR_PATTERN` → `/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u` ·
+    `validators.test.ts` `parseTokenName`: U+2028 + U+2029 inside the name → `null` (written as `\u`
+    escapes, never literal chars)
+  - N6 `lib/core/widgets/hika_field_parts.dart`: `floatingLabelBehavior: FloatingLabelBehavior.auto`
+    gone (it is the default)
+- **Touch:** only the 7 files above
+- **Do NOT touch:** `complete-profile.ts`, `save-profile.ts`, `firestore.rules` · `email_verified` /
+  App Check (I7, 07) · `docs/plan/00-project-overview.md` (after the PR, see below)
+- **Done when:** `grep` finds no `createAccount` under `functions/src` + `functions/test` and no
+  `AppConfigBloc` in `app_router_test.dart` · Flutter analyze clean, all tests pass · functions lint +
+  build clean · unit + functions + rules tests pass · mutation killed: pattern back to `[\p{Cc}\p{Cf}]` →
+  the new test fails · router + field widget tests unchanged in count except removed scaffolding
+- **Model:** Opus (auth validator) · **Owner:** Claude · **Status:** todo
+- **Note:** no deploy in 26: the dev functions get the new validator with the prod ops after the merge
+  (25 note), or earlier if the user asks
+
 ## After all tasks
-`@code-reviewer` **opus** on `git diff develop...HEAD` → fix round if needed → manual flow (task 25) → PR
-to `develop` → prod ops (25 note) · docs: `CLAUDE.md` «Auth» line + `docs/plan/00-project-overview.md` →
-Google / Apple (user approves the wording)
+`@code-reviewer` **opus** on `git diff develop...HEAD` ✓ (PASS WITH NITS, 2026-12-09) → fix round 26 →
+manual flow (task 25) → PR to `develop` → prod ops (25 note) + dev functions redeploy (26 validator) · docs:
+`docs/plan/00-project-overview.md` → Google / Apple (user approves the wording; `CLAUDE.md` moved to 26)
