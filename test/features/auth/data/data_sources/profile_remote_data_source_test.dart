@@ -1,12 +1,23 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/core/firebase/firestore_provider.dart';
+import 'package:hika_app/core/firebase/functions_provider.dart';
 import 'package:hika_app/features/auth/data/data_sources/profile_remote_data_source.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockFirestoreProvider extends Mock implements FirestoreProvider {}
 
 class _MockFirebaseFirestore extends Mock implements FirebaseFirestore {}
+
+class _MockFunctionsProvider extends Mock implements FunctionsProvider {}
+
+class _MockFirebaseFunctions extends Mock implements FirebaseFunctions {}
+
+class _MockHttpsCallable extends Mock implements HttpsCallable {}
+
+class _MockHttpsCallableResult extends Mock
+    implements HttpsCallableResult<void> {}
 
 // cloud_firestore v7 marks these as sealed, but mocktail mocks work at runtime.
 // ignore: subtype_of_sealed_class
@@ -27,6 +38,8 @@ void main() {
   late _MockFirebaseFirestore mockFirestore;
   late _MockDocumentReference mockDocRef;
   late _MockDocumentSnapshot mockSnapshot;
+  late _MockFirebaseFunctions mockFunctions;
+  late _MockHttpsCallable mockCallable;
   late ProfileRemoteDataSource dataSource;
 
   setUpAll(() {
@@ -45,7 +58,16 @@ void main() {
     when(() => mockCollection.doc(uid)).thenReturn(mockDocRef);
     when(() => mockDocRef.get(any())).thenAnswer((_) async => mockSnapshot);
 
-    dataSource = ProfileRemoteDataSource(mockProvider);
+    final mockFunctionsProvider = _MockFunctionsProvider();
+    mockFunctions = _MockFirebaseFunctions();
+    mockCallable = _MockHttpsCallable();
+
+    when(() => mockFunctionsProvider.instance).thenReturn(mockFunctions);
+    when(() => mockFunctions.httpsCallable(any())).thenReturn(mockCallable);
+    when(() => mockCallable.call<void>(any<Object?>()))
+        .thenAnswer((_) async => _MockHttpsCallableResult());
+
+    dataSource = ProfileRemoteDataSource(mockProvider, mockFunctionsProvider);
   });
 
   group('profileExists', () {
@@ -85,6 +107,35 @@ void main() {
       when(() => mockDocRef.get(any())).thenThrow(error);
 
       expect(() => dataSource.profileExists(uid), throwsA(same(error)));
+    });
+  });
+
+  group('completeProfile', () {
+    const phone = '01012345678';
+
+    test('should call completeProfile when saving the profile', () async {
+      await dataSource.completeProfile(phone);
+
+      verify(() => mockFunctions.httpsCallable('completeProfile')).called(1);
+    });
+
+    test('should send only the phone when saving the profile', () async {
+      await dataSource.completeProfile(phone);
+
+      final payload = verify(
+        () => mockCallable.call<void>(captureAny<Object?>()),
+      ).captured.single;
+      expect(payload, {'phone': phone});
+    });
+
+    test('should pass the error through when the call fails', () async {
+      final error = FirebaseException(
+        plugin: 'firebase_functions',
+        code: 'already-exists',
+      );
+      when(() => mockCallable.call<void>(any<Object?>())).thenThrow(error);
+
+      expect(() => dataSource.completeProfile(phone), throwsA(same(error)));
     });
   });
 }

@@ -1,3 +1,4 @@
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/core/error/failure.dart';
@@ -7,6 +8,12 @@ import 'package:hika_app/features/auth/data/repositories/profile_repository_impl
 import 'package:mocktail/mocktail.dart';
 
 class _MockDataSource extends Mock implements ProfileRemoteDataSource {}
+
+/// A callable error as the plugin builds it from an `HttpsError`.
+FirebaseFunctionsException _callableError(String code, [Object? details]) =>
+    // The constructor is protected: only the plugin builds it in the app.
+    // ignore: invalid_use_of_protected_member
+    FirebaseFunctionsException(message: code, code: code, details: details);
 
 void main() {
   const uid = 'user-1';
@@ -78,6 +85,167 @@ void main() {
       final result = await repository.hasProfile(uid);
 
       expect(result, const ApiFailure<bool>(ServerFailure()));
+    });
+  });
+
+  group('completeProfile', () {
+    const phone = '01012345678';
+
+    void stubError(Object error) =>
+        when(() => mockDataSource.completeProfile(phone)).thenThrow(error);
+
+    test('should return success when the profile is saved', () async {
+      when(() => mockDataSource.completeProfile(phone))
+          .thenAnswer((_) async {});
+
+      final result = await repository.completeProfile(phone);
+
+      expect(result, const ApiSuccess<void>(null));
+      verify(() => mockDataSource.completeProfile(phone)).called(1);
+    });
+
+    test('should return success when the profile already exists', () async {
+      stubError(
+        _callableError('already-exists', {
+          'fields': ['profile'],
+        }),
+      );
+
+      final result = await repository.completeProfile(phone);
+
+      expect(result, const ApiSuccess<void>(null));
+    });
+
+    test(
+      'should return a taken phone failure when the phone already exists',
+      () async {
+        stubError(
+          _callableError('already-exists', {
+            'fields': ['phone'],
+          }),
+        );
+
+        final result = await repository.completeProfile(phone);
+
+        expect(
+          result,
+          const ApiFailure<void>(ValidationFailure({'phone': 'taken'})),
+        );
+      },
+    );
+
+    test(
+      'should return an invalid phone failure when the server rejects it',
+      () async {
+        stubError(
+          _callableError('invalid-argument', {
+            'fields': ['phone'],
+          }),
+        );
+
+        final result = await repository.completeProfile(phone);
+
+        expect(
+          result,
+          const ApiFailure<void>(ValidationFailure({'phone': 'invalid'})),
+        );
+      },
+    );
+
+    test(
+      'should return ServerFailure when already-exists has no details',
+      () async {
+        stubError(_callableError('already-exists'));
+
+        final result = await repository.completeProfile(phone);
+
+        expect(result, const ApiFailure<void>(ServerFailure()));
+      },
+    );
+
+    test(
+      'should return ServerFailure when the details are not a map',
+      () async {
+        stubError(_callableError('already-exists', 'phone'));
+
+        final result = await repository.completeProfile(phone);
+
+        expect(result, const ApiFailure<void>(ServerFailure()));
+      },
+    );
+
+    test(
+      'should return ServerFailure when the details fields are not a list',
+      () async {
+        stubError(_callableError('already-exists', {'fields': 'phone'}));
+
+        final result = await repository.completeProfile(phone);
+
+        expect(result, const ApiFailure<void>(ServerFailure()));
+      },
+    );
+
+    test(
+      'should return ServerFailure when invalid-argument names another field',
+      () async {
+        stubError(
+          _callableError('invalid-argument', {
+            'fields': ['name'],
+          }),
+        );
+
+        final result = await repository.completeProfile(phone);
+
+        expect(result, const ApiFailure<void>(ServerFailure()));
+      },
+    );
+
+    test('should return NetworkFailure when the call is offline', () async {
+      stubError(_callableError('unavailable'));
+
+      final result = await repository.completeProfile(phone);
+
+      expect(result, const ApiFailure<void>(NetworkFailure()));
+    });
+
+    test('should return ServerFailure when the code is unknown', () async {
+      stubError(_callableError('failed-precondition'));
+
+      final result = await repository.completeProfile(phone);
+
+      expect(result, const ApiFailure<void>(ServerFailure()));
+    });
+
+    test(
+      'should map a FirebaseException when it is not a callable error',
+      () async {
+        stubError(
+          FirebaseException(plugin: 'firebase_auth', code: 'unavailable'),
+        );
+
+        final result = await repository.completeProfile(phone);
+
+        expect(result, const ApiFailure<void>(NetworkFailure()));
+      },
+    );
+
+    test(
+      'should return ServerFailure when an unknown exception is thrown',
+      () async {
+        stubError(Exception('unknown'));
+
+        final result = await repository.completeProfile(phone);
+
+        expect(result, const ApiFailure<void>(ServerFailure()));
+      },
+    );
+
+    test('should return ServerFailure when an error is thrown', () async {
+      stubError(StateError('bad state'));
+
+      final result = await repository.completeProfile(phone);
+
+      expect(result, const ApiFailure<void>(ServerFailure()));
     });
   });
 }

@@ -1,9 +1,9 @@
 # Progress
 
-_Last updated: 2026-12-10 (07-01 sign out done, waiting for commit · next: 07-02 complete profile)_
+_Last updated: 2026-12-10 (07-02 done · next: 07-03 session order + profile completed)_
 
 ## Now
-- **Epic:** E3 — `auth` · sub-feature 07 `phone_screen` (plan **approved** `docs/plan/auth/07-phone_screen.md`, 8 tasks, 07-01 done, next 07-02) · 01 … 06 merged (PR #19 … #24)
+- **Epic:** E3 — `auth` · sub-feature 07 `phone_screen` (plan **approved** `docs/plan/auth/07-phone_screen.md`, 8 tasks, 07-01 + 07-02 done) · 01 … 06 merged (PR #19 … #24)
 - E0 done (PR #1-#6) · E1 done (PR #7-#14, all merged)
 - E2 done 2026-12-03 (PR #15, #17, #18 merged) → **M1 Skeleton reached**
 - **Branch:** `feat/auth-phone` (from `develop` at `9cd15ae`)
@@ -299,7 +299,10 @@ _Last updated: 2026-12-10 (07-01 sign out done, waiting for commit · next: 07-0
   - ✓ 2026-12-09 plan 07 draft written. Found: `go_router` 18.1.4 `pushReplacement` / `replace` drop the old route's completer → Auth must push `/phone` on top and pop itself (D1)
   - ✓ 2026-12-09 plan 07 **approved** (D1-D4 = (a), A1-A14 approved) · breakdown row 07 → 8 tasks
   - ✓ 2026-12-10 07-01 sign out (uncommitted): `AuthRemoteDataSource.signOut` (`ensureInitialized` → Google `signOut` → Firebase `signOut`, errors pass through) · `AuthRepository.signOut` → `ApiResult<void>` (same catch chain as sign-in) · `SignOut` use case · DI lazy · tests: data source 3 (order · Google fails → Firebase not called · Firebase error rethrown) · repo 5 · use case 2 · analyze clean · 849 pass · mutations 3/3 killed (order swap · no Google signOut · Firebase not mapped) · review PASS. Nit: a Google `canceled` on sign-out → `CancelledFailure` (silent), not reachable (no UI in `signOut`). Do not commit `linux/` `macos/` `windows/` generated files, `android/build/` or `devtools_options.yaml`
-  - **Next:** commit 07-01 → 07-02 complete profile (**Opus**, new chat)
+  - ✓ 07-01 committed (`63456d9`)
+  - ◐ 07-02 half 1 (uncommitted, code only): `ProfileRemoteDataSource(firestore, functions)` + `completeProfile(phone)` → `httpsCallable('completeProfile').call<void>({'phone': phone})` · `ProfileRepository.completeProfile` → `ApiResult<void>` · impl: `FirebaseFunctionsException` → `_mapCompleteProfileError` (`switch (e.code)` + `when` on `_fields(details)` map pattern `{'fields': List}`): `already-exists` + `profile` → success (D2) · `already-exists` + `phone` → `ValidationFailure({phone: taken})` · `invalid-argument` + `phone` → `{phone: invalid}` · else `mapFirebaseException` (no / bad details → `ServerFailure`); then `FirebaseException` → mapper · `Exception` / `Error` → `ServerFailure` · new `CompleteProfile implements UseCase<void, String>` (`!isValidPhone` → `ValidationFailure({phone: invalid})`, no call · else `normalizePhone`) · DI: data source `(sl(), sl())` + `CompleteProfile` lazy · existing data source test gets a `_MockFunctionsProvider` (constructor only) · analyze clean · auth + DI tests 114 pass. `dart format` on `injection.dart` reflowed 2 unrelated lines again → restored by hand (do not format that file)
+  - ✓ 07-02 half 2 tests: data source +3 (callable name · exact payload `{phone}` · error passes through; `HttpsCallable` / `HttpsCallableResult` mocked) · repository +13 (success · profile exists → success · taken · invalid · no details / details not a map / `fields` not a list / `invalid-argument` other field → `ServerFailure` · `unavailable` → `NetworkFailure` · unknown code · plain `FirebaseException` · `Exception` · `Error`; `_callableError` helper with `// ignore: invalid_use_of_protected_member`) · new `complete_profile_test.dart` 4 (valid · Arabic-Indic + spaces → ASCII · invalid → no repo call · failure passes through) · server shape checked (`{fields: [...]}` in `save-profile.ts` / `complete-profile.ts`) · analyze clean · 869 pass · mutations 3/3 killed (`profile` → error · no normalize · `taken` ↔ `invalid`) · review PASS · waiting for user commit
+  - **Next:** 07-03 session order + profile completed (Opus, new chat) — D3: `stream_transform` `switchMap` in `WatchSession` + `AuthProfileCompleted`
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
@@ -543,6 +546,8 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-09 · auth 06-05b Logo ring in core — `HikaLogoBadge.ring` record (width + color, no layout space), welcome + auth drop local `_LogoRing`, 3 tests (825 total)
 - 2026-12-09 · auth 06-06 Page states + route + DI — `SignInBloc` drives the page (spinner, X + back blocked while loading, offline / error alert, success pops `true`), `/auth?reason=` full-screen dialog, `registerFactory<SignInBloc>`, gallery «Screens» → Auth, 2 ARB keys, 14 tests, mutations 5/5 killed (839 total)
 - 2026-12-09 · auth 06-08 Review fix — `@code-reviewer` opus PASS WITH NITS; system back on `AuthPage` pops `false` (not `null`), F2 → Known issues (839 total)
+- 2026-12-10 · auth 07-01 Sign out — data source Google then Firebase, `AuthRepository.signOut`, `SignOut` use case, 10 tests (849 total)
+- 2026-12-10 · auth 07-02 Complete profile — callable `completeProfile({phone})`, repo maps `{fields}` (profile exists → success, phone taken / invalid), `CompleteProfile` checks + normalizes, 20 tests, mutations 3/3 killed (869 total)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: plan sub-feature 07 `phone_screen` (بعد merge PR #24)
+> كمّل من docs/progress.md — التاسك الجاية: 07-03 session order + profile completed (Opus)

@@ -128,7 +128,7 @@ AuthBloc: AuthProfileCompleted → AuthNeedsPhone(user) becomes AuthSignedIn(use
   test · analyze clean
 - **Model:** Opus (auth)
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done 2026-12-10 (review PASS, waiting for commit)
 
 ## 03 — Session order + profile completed (domain + presentation bloc)
 - **Layer:** domain → presentation (global bloc)

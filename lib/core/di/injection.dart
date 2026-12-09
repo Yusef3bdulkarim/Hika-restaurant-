@@ -24,6 +24,7 @@ import '../../features/auth/data/repositories/auth_repository_impl.dart';
 import '../../features/auth/data/repositories/profile_repository_impl.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
 import '../../features/auth/domain/repositories/profile_repository.dart';
+import '../../features/auth/domain/usecases/complete_profile.dart';
 import '../../features/auth/domain/usecases/sign_in_with_google.dart';
 import '../../features/auth/domain/usecases/sign_out.dart';
 import '../../features/auth/domain/usecases/watch_session.dart';
@@ -97,7 +98,7 @@ void configureDependencies() {
     )
     ..registerLazySingleton<AuthRepository>(() => AuthRepositoryImpl(sl()))
     ..registerLazySingleton<ProfileRemoteDataSource>(
-      () => ProfileRemoteDataSource(sl()),
+      () => ProfileRemoteDataSource(sl(), sl()),
     )
     ..registerLazySingleton<ProfileRepository>(
       () => ProfileRepositoryImpl(sl()),
@@ -105,6 +106,7 @@ void configureDependencies() {
     ..registerLazySingleton<WatchSession>(() => WatchSession(sl(), sl()))
     ..registerLazySingleton<SignInWithGoogle>(() => SignInWithGoogle(sl()))
     ..registerLazySingleton<SignOut>(() => SignOut(sl()))
+    ..registerLazySingleton<CompleteProfile>(() => CompleteProfile(sl()))
     ..registerLazySingleton<AuthBloc>(() => AuthBloc(sl()))
     ..registerFactory<SplashBloc>(
       () => SplashBloc(
