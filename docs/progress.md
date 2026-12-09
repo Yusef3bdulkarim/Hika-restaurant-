@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-09 (04-01 done, waiting for commit · next: task 04-02)_
+_Last updated: 2026-12-09 (04-02 review PASS, waiting for commit · next: 04-03)_
 
 ## Now
 - **Epic:** E3 — `auth` · sub-feature 04 `welcome` (plan **approved**, 3 tasks) · 01 + 02 + 03 merged (PR #19, #20, #21)
@@ -244,7 +244,11 @@ _Last updated: 2026-12-09 (04-01 done, waiting for commit · next: task 04-02)_
   - ✓ 2026-12-09 plan 04 welcome **draft** → `docs/plan/auth/04-welcome.md` (01 core `onPrimaryMuted` + `HikaButton.inverse` · 02 backdrop + intro · 03 pinned «يلا نطلب» + device check). ✓ **approved** 2026-12-09: D1 (a) `HikaButton.inverse` in core · D2 (a) token `onPrimaryMuted` · D3 (a) headline fixed + shrink to fit · A1-A6 not objected
   - ✓ 04-01 code (uncommitted): token `onPrimaryMuted` `#E8E0D6` (+ gallery swatch) · `HikaButton.inverse` (`surface` / `primary` text, pressed `primaryTint`, disabled = `primary` disabled, fills width, no `disabledReason`) · gallery inverse rows on a `primary` box in `control_sections.dart` (plan named `design_gallery_page.dart`, wrong file) · 8 tests · analyze clean · 748 tests pass · mutation (no pressed color) fails a test · review PASS · waiting for commit
   - Note: plain `flutter test` crashed the test VM (JIT crash in an unrelated file, hung) — `flutter test -j 4` runs clean
-  - **Next:** task 04-02 Welcome backdrop + intro (Sonnet, new chat)
+  - ✓ 04-01 committed (`31a11a7`, `94a1b66`)
+  - 04-02 code (uncommitted): `welcome_page.dart` → `primary` bg + `HikaSystemBars.onPrimary` · `_Backdrop` (`CustomPaint` `_RingsPainter`: 206 fill `primaryPressed`, 262 / 318 rings `background` at 12 / 7 %, center 46.5 %, `ExcludeSemantics`, full page under the status bar via `Stack`) · `_LogoRing` (4 dp `primaryPressed` `BoxShadow` spread, no layout space) · `_Headline` (3 `Align` + `FittedBox(scaleDown)` lines start / center / end, 96/104 ×2 `primaryTint` + 120/128 `onPrimary`, `noScaling`, one `Semantics(header)` label = 3 ARB words joined + `ExcludeSemantics`) · `_Line` (`IntrinsicHeight` row, 6 dp `primaryTint` bar, gap 14, `bodyStrong` 17/28 `onPrimaryMuted`) · padding 48 / 24 / 24 inside `SafeArea`, spacers `SizedBox(16)` + `Spacer` · body = `Column[Expanded(_Intro), _Actions]` · `_Actions` untouched (text button now primary-on-primary until 03) · tests: 14 (bg, bars, header once, size equal 100 / 130 %, line color, 360×800 + 430×932 × 100 / 130 %, old 640 scroll tests kept) · analyze clean · 755 pass · mutations: no `noScaling` / no `ExcludeSemantics` / line color / bars → each fails a test
+  - Assumption to confirm on device: top padding 48 is below the status bar (`SafeArea`); design frame has no status bar, so the logo may sit ~24 lower than the design
+  - ✓ 04-02 review PASS (analyze clean, 755 tests; `bodyStrong` = Readex w500 as planned) · waiting for commit
+  - **Next:** 04-03 pinned «يلا نطلب» (`_Actions` → `HikaButton.inverse`, ARB `welcomeGuest` value) + device check
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
@@ -470,6 +474,7 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-09 · auth 03-18 Name side by side — `Row` of 2 `Expanded` fields (first on the right in RTL, top aligned), 2 controllers + autofill, per-part ARB errors, submit sends `lastName` (892 total)
 - 2026-12-09 · auth 03-25 Ops dev — test users deleted, `createAccount` gone from dev, Email/Password OFF + Google ON, phone check passed (740 total)
 - 2026-12-09 · auth 04-01 `onPrimaryMuted` + `HikaButton.inverse` — token `#E8E0D6` + swatch, inverse = `surface` bg / `primary` text / pressed `primaryTint` / full width / no reason, gallery rows on `primary`, 8 tests (748 total)
+- 2026-12-09 · auth 04-02 Welcome backdrop + intro — `primary` page + `onPrimary` bars, `CustomPaint` rings, logo ring, 3-line headline (`noScaling` + `scaleDown`, one header label), line with bar in `onPrimaryMuted` (755 total)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: 04-02 Welcome backdrop + intro
+> كمّل من docs/progress.md — التاسك الجاية: 04-03 Pinned «يلا نطلب»
