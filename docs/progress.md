@@ -1,9 +1,9 @@
 # Progress
 
-_Last updated: 2026-12-10 (07-03 done, waiting for commit · next: 07-04 PhoneBloc)_
+_Last updated: 2026-12-10 (07-04 done, waiting for commit · next: 07-05)_
 
 ## Now
-- **Epic:** E3 — `auth` · sub-feature 07 `phone_screen` (plan **approved** `docs/plan/auth/07-phone_screen.md`, 8 tasks, 07-01 + 07-02 done, 07-03 done uncommitted) · 01 … 06 merged (PR #19 … #24)
+- **Epic:** E3 — `auth` · sub-feature 07 `phone_screen` (plan **approved** `docs/plan/auth/07-phone_screen.md`, 8 tasks, 07-01 … 07-04 done, 07-04 waiting for commit) · 01 … 06 merged (PR #19 … #24)
 - E0 done (PR #1-#6) · E1 done (PR #7-#14, all merged)
 - E2 done 2026-12-03 (PR #15, #17, #18 merged) → **M1 Skeleton reached**
 - **Branch:** `feat/auth-phone` (from `develop` at `9cd15ae`)
@@ -305,7 +305,10 @@ _Last updated: 2026-12-10 (07-03 done, waiting for commit · next: 07-04 PhoneBl
   - ✓ 07-02 committed (`43bd557`)
   - ◐ 2026-12-10 07-03 half 1 (uncommitted, code only): `stream_transform: ^2.1.2` direct (latest, `tools.dart.dev`, lock was 2.1.2 transitive) · `WatchSession` → `watchUid().switchMap((uid) => Stream.fromFuture(_toUser(uid)))` (doc updated) · `AuthProfileCompleted` event · `AuthBloc` `_onProfileCompleted` (default transformer): `if (state case AuthNeedsPhone(:final user))` → `AuthSignedIn(AppUser(uid, hasProfile: true))`, else nothing · pub get + gen-l10n · analyze clean · auth session tests: 14 pass, 1 fails **as expected** — `watch_session_test` «should keep the session order when a profile read is slow» checks the old `asyncMap` behavior
   - ✓ 07-03 half 2 tests: `watch_session_test` old order test replaced by group «slow profile read» (`watchUid` from a `StreamController`, uid-1 read on a `Completer`): sign out before the read ends → only `null` · uid-2 before the read ends → only uid-2 · `auth_bloc_test` group `AuthProfileCompleted` +3 (seed needs phone → signed in with `hasProfile: true` · guest → nothing · signed in → nothing) · `dart format` on `watch_session.dart` + its test · analyze clean · 873 pass · mutations 2/2 killed (back to `asyncMap` → both stale tests fail · no emit in handler → needs phone test fails) · review PASS. Nit: «signed in → nothing» cannot tell a re-emit of the same state apart (bloc drops equal states), the observable result is the same
-  - **Next:** user commits 07-03 (`feat(auth): drop stale profile reads and complete the session`), then 07-04 PhoneBloc (new chat)
+  - ✓ 07-03 committed (`5f21d32`)
+  - ◐ 2026-12-10 07-04 half 1 (uncommitted, code only): new `phone_bloc.dart` + `phone_event.dart` + `phone_state.dart` · `PhoneBloc(CompleteProfile, SignOut)` · `PhoneEdited` (own handler: only `PhoneFailed` → `PhoneIdle`, else nothing) · `PhoneSubmitted(raw)` + `PhoneBackPressed` extend a private sealed `_PhoneAction` → one `on<_PhoneAction>` with `droppable()` (save and back cannot run together) · save: `PhoneSaving` → `PhoneSaved` / `PhoneFailed` (`ValidationFailure {phone: invalid}` → invalid · `{phone: taken}` → taken · `NetworkFailure` → offline · else error) · back: `PhoneSigningOut` → `PhoneSignedOut` / any failure → `PhoneFailed(error)` · format + analyze clean · no DI (task 07)
+  - ✓ 07-04 half 2: new `phone_bloc_test.dart` 15 tests (initial idle · submit: saved · invalid · taken · other field → error · offline · server → error · 2nd submit dropped · back dropped while saving (`Completer`) · edit: failed → idle · saving → nothing · saved → nothing · back: signed out · failure → error · submit dropped while signing out) · analyze clean · 888 pass · mutations 4/4 killed (no `droppable` · taken ↔ invalid · edit from any state · offline → error) · review PASS · plan 04 done · waiting for user commit. Do not commit `linux/` `macos/` `windows/` generated files, `android/build/` or `devtools_options.yaml`
+  - **Next:** 07-05 shared dark frame (new chat)
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
@@ -554,4 +557,4 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-10 · auth 07-03 Session order + profile completed — `WatchSession` `switchMap` drops stale profile reads (`stream_transform` direct), `AuthProfileCompleted` turns needs phone into signed in, 5 tests, mutations 2/2 killed (873 total)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: 07-04 PhoneBloc
+> كمّل من docs/progress.md — التاسك الجاية: 07-04 half 2 (PhoneBloc tests)

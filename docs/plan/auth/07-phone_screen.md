@@ -156,7 +156,7 @@ AuthBloc: AuthProfileCompleted → AuthNeedsPhone(user) becomes AuthSignedIn(use
   idle · back → signing out → signed out · back failure → error · submit while saving dropped · analyze clean
 - **Model:** Sonnet
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done 2026-12-10 (review PASS, waiting for commit)
 
 ## 05 — Shared dark frame (presentation refactor)
 - **Layer:** presentation
