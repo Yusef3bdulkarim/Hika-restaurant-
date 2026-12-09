@@ -42,6 +42,7 @@ class ColorsSection extends StatelessWidget {
     ('textSecondary', c.textSecondary),
     ('textDisabled', c.textDisabled),
     ('onPrimary', c.onPrimary),
+    ('onPrimaryMuted', c.onPrimaryMuted),
     ('scrim', c.scrim),
     ('successFg', c.successFg),
     ('successBg', c.successBg),

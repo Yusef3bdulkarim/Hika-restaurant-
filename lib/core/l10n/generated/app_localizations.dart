@@ -368,10 +368,10 @@ abstract class AppLocalizations {
   /// **'بيتزا وفطير حتى باب البيت ونقاط مع كل طلب'**
   String get welcomeLine;
 
-  /// Welcome text button: continue as a guest to home.
+  /// Welcome main button pinned at the bottom: continue as a guest to home.
   ///
   /// In ar, this message translates to:
-  /// **'المتابعة دون حساب'**
+  /// **'يلا نطلب'**
   String get welcomeGuest;
 
   /// Title on the force update screen.

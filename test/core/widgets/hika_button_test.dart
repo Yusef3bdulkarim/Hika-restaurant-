@@ -282,6 +282,64 @@ void main() {
       expect(tester.getSize(body()).height, 52);
     });
 
+    testWidgets('should use surface and primary text when variant is inverse', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(tester, HikaButton.inverse(label: label, onPressed: noop));
+
+      // Assert
+      expect(
+        (decoration(tester).color, labelColor(tester)),
+        (colors.surface, colors.primary),
+      );
+    });
+
+    testWidgets('should use tint background when inverse is pressed', (
+      tester,
+    ) async {
+      // Arrange
+      await pump(tester, HikaButton.inverse(label: label, onPressed: noop));
+
+      // Act
+      await tester.startGesture(tester.getCenter(body()));
+      await tester.pump();
+
+      // Assert
+      expect(decoration(tester).color, colors.primaryTint);
+    });
+
+    testWidgets('should use disabled colors when inverse is disabled', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(
+        tester,
+        const HikaButton.inverse(label: label, onPressed: null),
+      );
+
+      // Assert
+      expect(
+        (decoration(tester).color, labelColor(tester)),
+        (colors.surfaceMuted, colors.textDisabled),
+      );
+    });
+
+    testWidgets('should be 52 high when inverse size is large', (tester) async {
+      // Arrange + Act
+      await pump(
+        tester,
+        HikaButton.inverse(
+          label: label,
+          size: HikaButtonSize.large,
+          onPressed: noop,
+        ),
+      );
+
+      // Assert
+      expect(tester.getSize(body()).height, 52);
+    });
+
     testWidgets('should center reason when primary is disabled', (
       tester,
     ) async {
@@ -405,6 +463,16 @@ void main() {
     ) async {
       // Arrange + Act
       await pump(tester, HikaButton.dangerTonal(label: label, onPressed: noop));
+
+      // Assert
+      expect(tester.getSize(body()).width, width);
+    });
+
+    testWidgets('should fill the width when variant is inverse', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(tester, HikaButton.inverse(label: label, onPressed: noop));
 
       // Assert
       expect(tester.getSize(body()).width, width);

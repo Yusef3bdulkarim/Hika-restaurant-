@@ -22,6 +22,7 @@ class HikaColors extends ThemeExtension<HikaColors> {
     required this.textSecondary,
     required this.textDisabled,
     required this.onPrimary,
+    required this.onPrimaryMuted,
     required this.scrim,
     required this.successFg,
     required this.successBg,
@@ -59,6 +60,7 @@ class HikaColors extends ThemeExtension<HikaColors> {
     textSecondary: Color(0xFF6B5F58),
     textDisabled: Color(0xFFA69B92),
     onPrimary: Color(0xFFFFFFFF),
+    onPrimaryMuted: Color(0xFFE8E0D6),
     scrim: Color(0x802B2523),
     successFg: Color(0xFF1F4D36),
     successBg: Color(0xFFE9F2EC),
@@ -100,6 +102,9 @@ class HikaColors extends ThemeExtension<HikaColors> {
   final Color textSecondary;
   final Color textDisabled;
   final Color onPrimary;
+
+  /// Secondary text on [primary] or [primaryDeep].
+  final Color onPrimaryMuted;
 
   /// Behind sheets and dialogs: textPrimary at 50 %.
   final Color scrim;
@@ -143,6 +148,7 @@ class HikaColors extends ThemeExtension<HikaColors> {
     Color? textSecondary,
     Color? textDisabled,
     Color? onPrimary,
+    Color? onPrimaryMuted,
     Color? scrim,
     Color? successFg,
     Color? successBg,
@@ -178,6 +184,7 @@ class HikaColors extends ThemeExtension<HikaColors> {
     textSecondary: textSecondary ?? this.textSecondary,
     textDisabled: textDisabled ?? this.textDisabled,
     onPrimary: onPrimary ?? this.onPrimary,
+    onPrimaryMuted: onPrimaryMuted ?? this.onPrimaryMuted,
     scrim: scrim ?? this.scrim,
     successFg: successFg ?? this.successFg,
     successBg: successBg ?? this.successBg,
@@ -219,6 +226,7 @@ class HikaColors extends ThemeExtension<HikaColors> {
       textSecondary: mix(textSecondary, other.textSecondary),
       textDisabled: mix(textDisabled, other.textDisabled),
       onPrimary: mix(onPrimary, other.onPrimary),
+      onPrimaryMuted: mix(onPrimaryMuted, other.onPrimaryMuted),
       scrim: mix(scrim, other.scrim),
       successFg: mix(successFg, other.successFg),
       successBg: mix(successBg, other.successBg),

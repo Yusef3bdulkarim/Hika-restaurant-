@@ -1,12 +1,12 @@
 # Progress
 
-_Last updated: 2026-12-09 (26 done, waiting for user commit · next: manual flow → PR)_
+_Last updated: 2026-12-09 (04 welcome review PASS WITH NITS · next: PR to `develop`)_
 
 ## Now
-- **Epic:** E3 — `auth` · sub-feature 03 `register` (plan approved, 11 tasks) · 01 + 02 merged (PR #19, #20)
+- **Epic:** E3 — `auth` · sub-feature 04 `welcome` (plan **approved**, 3 tasks) · 01 + 02 + 03 merged (PR #19, #20, #21)
 - E0 done (PR #1-#6) · E1 done (PR #7-#14, all merged)
 - E2 done 2026-12-03 (PR #15, #17, #18 merged) → **M1 Skeleton reached**
-- **Branch:** `feat/auth-register` (from `develop` at `de0a12c`)
+- **Branch:** `feat/auth-welcome` (from `develop` at `0adb75d`)
 - E2 04-splash_welcome_gates: 7 tasks + fix round 04-09 … 04-28 ✓ · re-review PASS WITH NITS (N1 N3 fixed) · merged in PR #18
 
 ## Next
@@ -237,7 +237,23 @@ _Last updated: 2026-12-09 (26 done, waiting for user commit · next: manual flow
     - Remaining (half 2): `/flutter-code-review` (review only) → plan 26 status done → git commands. Do not commit `android/build/`, `linux/` `macos/` `windows/` generated files or `devtools_options.yaml`
   - ✓ 03-26 half 2: review PASS (no fixes) · analyze clean · 740 pass · functions lint + build clean · unit 38 pass · 0 hidden chars in `validators*.ts` · no `createAccount` in `functions/src` + `test` · router test vs `develop` = only the 2 register / login tests removed · plan 26 done · no Handoff (Learning Mode dropped) · waiting for user commit. Do not commit `android/build/`, `linux/` `macos/` `windows/` generated files or `devtools_options.yaml`
   - ✓ 03-26 committed (`5d54745`, `44b005f`) · ✓ manual flow passed (fresh install → welcome guest only → home · relaunch → home · fields · no crash) · PR body written, branch not pushed yet
-  - **Next:** user pushes + opens PR to `develop` → merge → prod ops (25 note) + dev functions redeploy (26 validator) → docs `00-project-overview.md` → Google / Apple → prod ops + dev functions redeploy → docs (`00-project-overview.md` → Google / Apple)
+  - ✓ PR #21 merged 2026-12-09 (`ca11942`) · local `develop` pulled
+  - ✓ 2026-12-09 prod ops (`hika-279b8`): Auth users 0, `users` 0, `phone_index` 0 → nothing to delete · `firebase deploy --only functions --project prod --force` → `createAccount` deleted · Email/Password OFF via `PATCH admin/v2 …/config` (read back: `enabled` absent) · dev redeployed (26 validator) · `functions:list` both = `completeProfile` (`europe-west1`) only
+  - ✓ 2026-12-09 user turned Google ON in prod Console → read back: `google.com` enabled with a client · the Console step turned Email back ON (as in dev) → PATCH OFF again, read back `enabled` absent. Before Google sign-in works in the app (06): SHA fingerprints + re-download `google-services.json` dev + prod (both have empty `oauth_client`)
+  - ✓ 2026-12-09 `00-project-overview.md` → Google / Apple (Guest role · Auth feature · Backend line), wording approved by the user
+  - ✓ 2026-12-09 plan 04 welcome **draft** → `docs/plan/auth/04-welcome.md` (01 core `onPrimaryMuted` + `HikaButton.inverse` · 02 backdrop + intro · 03 pinned «يلا نطلب» + device check). ✓ **approved** 2026-12-09: D1 (a) `HikaButton.inverse` in core · D2 (a) token `onPrimaryMuted` · D3 (a) headline fixed + shrink to fit · A1-A6 not objected
+  - ✓ 04-01 code (uncommitted): token `onPrimaryMuted` `#E8E0D6` (+ gallery swatch) · `HikaButton.inverse` (`surface` / `primary` text, pressed `primaryTint`, disabled = `primary` disabled, fills width, no `disabledReason`) · gallery inverse rows on a `primary` box in `control_sections.dart` (plan named `design_gallery_page.dart`, wrong file) · 8 tests · analyze clean · 748 tests pass · mutation (no pressed color) fails a test · review PASS · waiting for commit
+  - Note: plain `flutter test` crashed the test VM (JIT crash in an unrelated file, hung) — `flutter test -j 4` runs clean
+  - ✓ 04-01 committed (`31a11a7`, `94a1b66`)
+  - 04-02 code (uncommitted): `welcome_page.dart` → `primary` bg + `HikaSystemBars.onPrimary` · `_Backdrop` (`CustomPaint` `_RingsPainter`: 206 fill `primaryPressed`, 262 / 318 rings `background` at 12 / 7 %, center 46.5 %, `ExcludeSemantics`, full page under the status bar via `Stack`) · `_LogoRing` (4 dp `primaryPressed` `BoxShadow` spread, no layout space) · `_Headline` (3 `Align` + `FittedBox(scaleDown)` lines start / center / end, 96/104 ×2 `primaryTint` + 120/128 `onPrimary`, `noScaling`, one `Semantics(header)` label = 3 ARB words joined + `ExcludeSemantics`) · `_Line` (`IntrinsicHeight` row, 6 dp `primaryTint` bar, gap 14, `bodyStrong` 17/28 `onPrimaryMuted`) · padding 48 / 24 / 24 inside `SafeArea`, spacers `SizedBox(16)` + `Spacer` · body = `Column[Expanded(_Intro), _Actions]` · `_Actions` untouched (text button now primary-on-primary until 03) · tests: 14 (bg, bars, header once, size equal 100 / 130 %, line color, 360×800 + 430×932 × 100 / 130 %, old 640 scroll tests kept) · analyze clean · 755 pass · mutations: no `noScaling` / no `ExcludeSemantics` / line color / bars → each fails a test
+  - Assumption to confirm on device: top padding 48 is below the status bar (`SafeArea`); design frame has no status bar, so the logo may sit ~24 lower than the design
+  - ✓ 04-02 review PASS (analyze clean, 755 tests; `bodyStrong` = Readex w500 as planned) · waiting for commit
+  - ✓ 04-02 committed (`1e9e97c`, `456c37d`)
+  - 04-03 code (uncommitted): body = `SafeArea(Column[Expanded(CustomScrollView(SliverFillRemaining(_Intro))), _Actions])` · `_Actions` = `HikaButton.inverse` large, padding 24 / 12 / 24 / 24 · ARB `welcomeGuest` → «يلا نطلب» + `gen-l10n` · tests: label / inverse / large (1 new) · the 2 old 640 «reach guest button» tests → «pinned when the intro scrolls» (offset > 0, button rect same, tap → `StartApp`) · analyze clean · 756 pass · mutation (button back inside the scroll) fails both pinned tests · review PASS
+  - Deviation: pinned + scroll test at 640 high, not 360 × 800 (at 800 + 130 % the intro fits, nothing scrolls; 800 no-overflow tests kept)
+  - ✓ 04-03 committed (`833058d`, `4e11686`) · device check ✓ (RMX2001, Hika Dev, fresh install: welcome per design + logo below status bar, «يلا نطلب» pinned on scroll, → home, relaunch → home)
+  - ✓ 2026-12-09 `@code-reviewer` (opus, `develop...HEAD`): **PASS WITH NITS** · analyze clean · 756 pass. Nits: N1 branch also carries 2 docs commits not on `develop` (`0adb75d` overview → Google / Apple, `d97179a` plan approved; base is `ca11942`) → say so in the PR body · N2 header label = 3 ARB words joined in code (fine per A1; one key would need approval) · N3 `welcome_page_test.dart` has no AAA comments (old file style)
+  - **Next:** user decides on N2 / N3 → push + PR to `develop` → manual flow → merge
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
@@ -462,6 +478,9 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-09 · auth 03-17 Floating label in all fields — `labelText` + `auto` float, label colors by state (error wins over focus), no placeholder anywhere, frame label + `MergeSemantics` gone, dropdown empty `Text` keeps 52 (882 total)
 - 2026-12-09 · auth 03-18 Name side by side — `Row` of 2 `Expanded` fields (first on the right in RTL, top aligned), 2 controllers + autofill, per-part ARB errors, submit sends `lastName` (892 total)
 - 2026-12-09 · auth 03-25 Ops dev — test users deleted, `createAccount` gone from dev, Email/Password OFF + Google ON, phone check passed (740 total)
+- 2026-12-09 · auth 04-01 `onPrimaryMuted` + `HikaButton.inverse` — token `#E8E0D6` + swatch, inverse = `surface` bg / `primary` text / pressed `primaryTint` / full width / no reason, gallery rows on `primary`, 8 tests (748 total)
+- 2026-12-09 · auth 04-02 Welcome backdrop + intro — `primary` page + `onPrimary` bars, `CustomPaint` rings, logo ring, 3-line headline (`noScaling` + `scaleDown`, one header label), line with bar in `onPrimaryMuted` (755 total)
+- 2026-12-09 · auth 04-03 Pinned «يلا نطلب» — scroll area in `Expanded`, `HikaButton.inverse` large pinned under it (24 / 12 / 24 / 24), ARB `welcomeGuest` value, pinned-on-scroll tests (756 total)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: 26 half 2 (review + commit)
+> كمّل من docs/progress.md — التاسك الجاية: 04-03 device check ثم `@code-reviewer` opus
