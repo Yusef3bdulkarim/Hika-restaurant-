@@ -1,9 +1,9 @@
 # Progress
 
-_Last updated: 2026-12-10 (07-04 done, waiting for commit · next: 07-05)_
+_Last updated: 2026-12-10 (07-05 done, waiting for commit · next: 07-06)_
 
 ## Now
-- **Epic:** E3 — `auth` · sub-feature 07 `phone_screen` (plan **approved** `docs/plan/auth/07-phone_screen.md`, 8 tasks, 07-01 … 07-04 done, 07-04 waiting for commit) · 01 … 06 merged (PR #19 … #24)
+- **Epic:** E3 — `auth` · sub-feature 07 `phone_screen` (plan **approved** `docs/plan/auth/07-phone_screen.md`, 8 tasks, 07-01 … 07-05 done, 07-05 waiting for commit) · 01 … 06 merged (PR #19 … #24)
 - E0 done (PR #1-#6) · E1 done (PR #7-#14, all merged)
 - E2 done 2026-12-03 (PR #15, #17, #18 merged) → **M1 Skeleton reached**
 - **Branch:** `feat/auth-phone` (from `develop` at `9cd15ae`)
@@ -308,7 +308,9 @@ _Last updated: 2026-12-10 (07-04 done, waiting for commit · next: 07-05)_
   - ✓ 07-03 committed (`5f21d32`)
   - ◐ 2026-12-10 07-04 half 1 (uncommitted, code only): new `phone_bloc.dart` + `phone_event.dart` + `phone_state.dart` · `PhoneBloc(CompleteProfile, SignOut)` · `PhoneEdited` (own handler: only `PhoneFailed` → `PhoneIdle`, else nothing) · `PhoneSubmitted(raw)` + `PhoneBackPressed` extend a private sealed `_PhoneAction` → one `on<_PhoneAction>` with `droppable()` (save and back cannot run together) · save: `PhoneSaving` → `PhoneSaved` / `PhoneFailed` (`ValidationFailure {phone: invalid}` → invalid · `{phone: taken}` → taken · `NetworkFailure` → offline · else error) · back: `PhoneSigningOut` → `PhoneSignedOut` / any failure → `PhoneFailed(error)` · format + analyze clean · no DI (task 07)
   - ✓ 07-04 half 2: new `phone_bloc_test.dart` 15 tests (initial idle · submit: saved · invalid · taken · other field → error · offline · server → error · 2nd submit dropped · back dropped while saving (`Completer`) · edit: failed → idle · saving → nothing · saved → nothing · back: signed out · failure → error · submit dropped while signing out) · analyze clean · 888 pass · mutations 4/4 killed (no `droppable` · taken ↔ invalid · edit from any state · offline → error) · review PASS · plan 04 done · waiting for user commit. Do not commit `linux/` `macos/` `windows/` generated files, `android/build/` or `devtools_options.yaml`
-  - **Next:** 07-05 shared dark frame (new chat)
+  - ✓ 07-04 committed (`657ffb4`)
+  - ✓ 2026-12-10 07-05 shared dark frame (uncommitted): new `features/auth/presentation/widgets/auth_dark_frame.dart` — `AuthDarkFrame(topButton, card)` (system bars, `primaryDeep` scaffold, `_Backdrop` + `_CirclesPainter`, safe area scroll, centered card, button at top 4 / start 8) · `AuthDarkIconButton(icon, semanticLabel, onTap)` (white icon 48, off when `onTap` null) · `AuthDarkCard(child)` (shell: `primaryPressed`, `lg`, border 0.18, padding 28/24/24) · `AuthPage` uses all 3, logo / title / content stay in the page · values moved as is (`M2-08` uses the same frame: back at top 28 start 8, content top 88, same card) · same look checked with temporary goldens (360 × 800, 430 × 932, 360 × 560) before / after → identical; a 1 px button move fails them; goldens deleted (no device screenshot) · `auth_page_test.dart` unchanged, 29 pass · analyze clean · 888 pass · review PASS (nit fixed: inlined `_buildPage`)
+  - **Next:** 07-06 phone page (new chat). Use `AuthDarkFrame` + `AuthDarkIconButton(HikaIcons.back, appBarBack)` + `AuthDarkCard`; logo badge + 28/38 title are the same as Auth → move them to the frame file at this second use
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
@@ -555,6 +557,8 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-10 · auth 07-01 Sign out — data source Google then Firebase, `AuthRepository.signOut`, `SignOut` use case, 10 tests (849 total)
 - 2026-12-10 · auth 07-02 Complete profile — callable `completeProfile({phone})`, repo maps `{fields}` (profile exists → success, phone taken / invalid), `CompleteProfile` checks + normalizes, 20 tests, mutations 3/3 killed (869 total)
 - 2026-12-10 · auth 07-03 Session order + profile completed — `WatchSession` `switchMap` drops stale profile reads (`stream_transform` direct), `AuthProfileCompleted` turns needs phone into signed in, 5 tests, mutations 2/2 killed (873 total)
+- 2026-12-10 · auth 07-04 PhoneBloc — save + back in one `droppable` group, idle / saving / signing out / failed (invalid · taken · offline · error) / saved / signed out, 15 tests, mutations 4/4 killed (888 total)
+- 2026-12-10 · auth 07-05 Shared dark frame — `AuthDarkFrame` + `AuthDarkIconButton` + `AuthDarkCard` moved out of `AuthPage` as is, same pixels (temporary goldens) (888 total)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: 07-04 half 2 (PhoneBloc tests)
+> كمّل من docs/progress.md — التاسك الجاية: 07-06 phone page

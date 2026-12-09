@@ -167,7 +167,7 @@ AuthBloc: AuthProfileCompleted → AuthNeedsPhone(user) becomes AuthSignedIn(use
   (screenshot before / after) · analyze clean
 - **Model:** Sonnet
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done 2026-12-10 (same pixels checked with temporary goldens, review PASS, waiting for commit)
 
 ## 06 — Phone page (presentation)
 - **Layer:** presentation
