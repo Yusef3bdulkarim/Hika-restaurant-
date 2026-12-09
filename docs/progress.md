@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-09 (03-15 done)_
+_Last updated: 2026-12-09 (03-16 done, waiting for commit)_
 
 ## Now
 - **Epic:** E3 — `auth` · sub-feature 03 `register` (plan approved, 11 tasks) · 01 + 02 merged (PR #19, #20)
@@ -172,7 +172,12 @@ _Last updated: 2026-12-09 (03-15 done)_
   - 03-15 half 1 ✓ (uncommitted): `validators.ts` → `FieldKey` = `firstName | lastName | email | phone | password` (`name` gone) · `parseSignup` / `parseProfile` read both parts with the same `parseName`, field order firstName, lastName, … · `ProfileData` → `firstName` + `lastName` · `createAccount` → `displayName` = first + space + last (`createAuthUser` param renamed `displayName`) · `completeProfile` passes both · `validators.test.ts`: name block → `describe.each([firstName, lastName])` (missing, wrong type, short, long, 2 / 50, trim, 3 hidden chars, NFC) + old `name` key ignored → both reported + all-bad / bad-payload lists + `parseProfile` per part · hidden chars + decomposed letters now written as `\u` escapes (were literal invisible chars) · build + lint clean · 69 unit pass · mutations 3/3 killed (lastName reads firstName, lastName not reported, profile skips lastName null)
   - ✓ 03-15 half 2: emulator tests → `firstName` + `lastName` (create-account: stored both + `name` undefined, displayName joined, invalid → `['lastName', 'password']` · save-profile fixture · complete-profile: stored both + `name` undefined, invalid → `['firstName', 'phone']` · rules seed `aliceProfile`) · `firestore.rules` untouched (never reads the name) · lint + build clean · 69 unit + 33 functions + 28 rules pass · Flutter analyze clean, 859 pass · mutations 2/2 killed (displayName = firstName only, completeProfile lastName = firstName) · review PASS · Handoff `docs/learning/auth-03-15-server-first-last-name.md` · plan 15 done · waiting for user commit
   - Known: client still sends `name` (`auth_remote_data_source.dart:27`) → signup against the new functions fails until 16. Safe: dev functions deploy only in 19
-  - **Next:** 03-16 Client `firstName` + `lastName` (domain + data, Sonnet). Do not commit `linux/` `macos/` `windows/` generated files or `devtools_options.yaml`
+  - ✓ 03-15 committed (`7fcad75`, `df693f8`)
+  - 03-16 half 1 ✓ (uncommitted, Opus): `SignupField` = `firstName, lastName, email, phone, password` (server `FieldKey` names, so repo `_fieldKeys` follows) · `validateSignup` + `SignupInput` take both, same `_validateName` per part · `CreateAccount` trims both · data source payload `firstName` + `lastName` (`name` gone) · repo passes both · tests: rules name group → `for` over both parts (9 each) + all-empty lists both · use case (invalid both parts, trimmed both) · data source exact payload · repo pass-through + 2 new (`invalid-argument {fields: [firstName, lastName]}` → both invalid · old `name` key → `ServerFailure`) · bloc test → `lastName` / `firstName` · analyze clean · 870 pass · mutations 4/4 killed (lastName validated with firstName, lastName not trimmed, payload lastName = firstName, repo lastName = firstName)
+    - Interim until 18 (only to compile, state in the Handoff): page keeps one name field = `firstName`, submits `lastName: ''` → signup always gets `lastName tooShort` with no field to show it (flow already broken vs deployed functions until 19) · `_errorText` maps `firstName || lastName` → the name messages (final, 18 keeps it) · `signup_page_test` `_input` uses a `_formOrder` list (4 fields) instead of `field.index` → back to `field.index` in 18 · page error-text rows only for `firstName` (lastName rows in 18)
+    - Diff ~200 lines (lib ~43, rest test reshaping) → not split into 16a / 16b
+  - ✓ 03-16 half 2: review PASS · analyze clean · 870 pass · Handoff `docs/learning/auth-03-16-client-first-last-name.md` · plan 16 done · waiting for user commit. Do not commit `linux/` `macos/` `windows/` generated files or `devtools_options.yaml`
+  - **Next:** commit 16 → 03-17 floating label in all fields (Opus, new chat)
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
@@ -395,6 +400,8 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-09 · auth 03-12 Remove the email-exists login link — email via `_ErrorSelector`, ARB key removed, 3 tests → 1 (855 total)
 - 2026-12-09 · auth 03-13 Server taken fields — email + phone checked in parallel before `createUser`, `already-exists {fields}` in every callable, 33 functions tests
 - 2026-12-09 · auth 03-14 Client taken fields — shared `_fieldsFailure` for `invalid-argument` + `already-exists {fields}`, both exists messages show (859 total)
+- 2026-12-09 · auth 03-15 Server first + last name — `FieldKey` `firstName` / `lastName`, same `parseName` per part, `displayName` joined, 69 unit + 33 functions
+- 2026-12-09 · auth 03-16 Client first + last name — `SignupField` = server keys, both parts validated, trimmed and sent, page interim `lastName: ''` until 18 (870 total)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: auth 03-16 Client firstName + lastName (domain + data) (Sonnet)
+> كمّل من docs/progress.md — التاسك الجاية: auth 03-17 floating label in all fields (Opus)

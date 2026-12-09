@@ -241,7 +241,7 @@ functions are deployed once in 19, so the phone build stays on the old contract 
   bloc test only as far as needed to compile (the UI comes in 18)
 - **Done when:** rule tests per part · use case sends trimmed parts · payload keys exact · analyze clean ·
   all tests pass
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done (2026-12-09)
 - **Note:** if > ~150 lines split 16a (domain) / 16b (data)
 
 ## 17 — Floating label in all fields (F5, decision 5)
