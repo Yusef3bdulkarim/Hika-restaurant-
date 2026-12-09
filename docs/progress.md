@@ -1,9 +1,9 @@
 # Progress
 
-_Last updated: 2026-12-09 (06-05b logo ring in core done, waiting for commit · next: 06-06 page states + route + DI)_
+_Last updated: 2026-12-09 (06-06 done, uncommitted · next: 06-07 device check)_
 
 ## Now
-- **Epic:** E3 — `auth` · sub-feature 06 `google_auth` (plan approved, 8 tasks incl. 05b, 01-05b done, next 06) · 01 … 05 merged (PR #19, #20, #21, #22, #23)
+- **Epic:** E3 — `auth` · sub-feature 06 `google_auth` (plan approved, 8 tasks incl. 05b, 01-06 done, next 07) · 01 … 05 merged (PR #19, #20, #21, #22, #23)
 - E0 done (PR #1-#6) · E1 done (PR #7-#14, all merged)
 - E2 done 2026-12-03 (PR #15, #17, #18 merged) → **M1 Skeleton reached**
 - **Branch:** `feat/auth-google` (from `develop` at `e2d2459`)
@@ -287,6 +287,10 @@ _Last updated: 2026-12-09 (06-05b logo ring in core done, waiting for commit · 
   - Interim until 06: `_GoogleButton(onPressed: () {})` + `authSigningIn` key unused
   - ✓ 06-05b (uncommitted): `HikaLogoBadge(ring: ({double width, Color color})?)` — one record so a width without a color cannot happen · ring = `BoxShadow` spread on the same circle (no layout space), null → no shadow · welcome (56, 4, `primaryPressed`) + auth (72, 6, `primaryDeep`) drop `_LogoRing` · 3 tests (no ring · width + color · size kept) · analyze clean · 825 pass · mutation killed (ring color ignored) · review PASS · waiting for user commit. Do not commit `linux/` `macos/` `windows/` generated files, `android/build/` or `devtools_options.yaml`
   - **Next:** 06-06 page states + route + DI (Sonnet, new chat)
+  - ◐ 06-06 half 1 (uncommitted, code only, analyze clean, tests not run): `AuthPage` reads `SignInBloc` from context (router gives `BlocProvider`, same as splash / welcome — plan said provider in the page) · `BlocListener` `SignInSucceeded` → `Navigator.pop(true)` · `_CloseGuard` (`BlocSelector` → `PopScope(canPop: !loading)`) · X `onTap: null` while loading · `_SignInAlert` (`context.select`): offline → `InlineAlert.warning` + `HikaIcons.offline`, error → `InlineAlert.error`, 12 gap above the button, nothing otherwise · `_GoogleButton` (`context.select`): tap → `SignInWithGooglePressed`, loading → `HikaSpinner` 20 `#1F1F1F` in place of the «G» (design track `#E8E0D6`, ours = 20 % of the arc color), visible label stays (design), `semanticLabel` = `authSigningIn` (ARB description updated), taps off · `/auth` top level `pageBuilder` `MaterialPage(fullscreenDialog: true)` + `AuthReason.fromQuery(queryParameters['reason'])` + `AppRoutes.auth` / `authName` · DI `registerFactory<SignInBloc>` · gallery: `_ScreensSection` «Screens» first, `ListTile` «Auth» → `context.push(AppRoutes.auth)` · ARB `authOffline` · `authError` · l10n regenerated from PowerShell. `dart format` reflowed 2 unrelated DI lines → reverted by hand
+  - ✓ 06-06 half 2: `auth_page_test.dart` gets `MockBloc` `SignInBloc` (`whenListen` idle + `StreamController` states, `MultiBlocProvider` above `MaterialApp`; spinner never settles → `_emit` = add + 2 × `pump`) · 12 new page tests (tap → event · loading spinner + busy label · taps ignored · X blocked · system back blocked · idle back closes · success pops `true` · no alert idle · offline warning · error alert · alert hides on loading · offline alert at 360 × 800 130 % no overflow) · router 2 (`?reason=orders` · `?reason=bad` → general; mock `SignInBloc` + `UrlLauncherService` in `sl`, `sl.reset`; no `AppConfigBloc` needed, it is read on tap only) · gallery sections `'Screens'` first · DI test lists no factories → untouched · analyze clean · 839 pass · mutations 5/5 killed (`canPop: true` · no pop on success · offline → error tone · X on while loading · reason ignored in router) · review PASS · waiting for user commit. Do not commit `linux/` `macos/` `windows/` generated files, `android/build/`, `android/.kotlin/` or `devtools_options.yaml`
+  - Review nit (not fixed, user decides): system back while idle pops `null`, not `false` — `AppRoutes.auth` doc says «else `false`». Callers should check `== true`
+  - **Next:** 06-07 device check (Android dev, Shared, new chat)
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
@@ -527,6 +531,7 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-09 · auth 06-04 SignInBloc — `droppable` Google press, sealed idle / loading / failed (offline · error) / succeeded, cancelled → idle, 8 tests, mutations killed (800 total)
 - 2026-12-09 · auth 06-05 Auth page — `AuthReason.fromQuery`, `AuthPage` per `M2-07` (deep red + circles, card, logo ring, subtitle per reason, Google button brand colors, terms links → `openWebPage`, secure line), `shieldCheck` icon, `google_g.svg`, 13 ARB keys, 22 tests, mutations 6/6 killed (822 total)
 - 2026-12-09 · auth 06-05b Logo ring in core — `HikaLogoBadge.ring` record (width + color, no layout space), welcome + auth drop local `_LogoRing`, 3 tests (825 total)
+- 2026-12-09 · auth 06-06 Page states + route + DI — `SignInBloc` drives the page (spinner, X + back blocked while loading, offline / error alert, success pops `true`), `/auth?reason=` full-screen dialog, `registerFactory<SignInBloc>`, gallery «Screens» → Auth, 2 ARB keys, 14 tests, mutations 5/5 killed (839 total)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: 06-06 Page states + route + DI
+> كمّل من docs/progress.md — التاسك الجاية: 06-07 device check (Android dev)

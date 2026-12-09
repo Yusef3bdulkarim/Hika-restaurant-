@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,9 +9,12 @@ import 'package:hika_app/core/l10n/generated/app_localizations.dart';
 import 'package:hika_app/core/launcher/url_launcher_service.dart';
 import 'package:hika_app/core/result/api_result.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
+import 'package:hika_app/core/widgets/hika_spinner.dart';
+import 'package:hika_app/core/widgets/inline_alert.dart';
 import 'package:hika_app/features/app_config/domain/entities/app_config.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/app_config_bloc.dart';
 import 'package:hika_app/features/auth/domain/entities/auth_reason.dart';
+import 'package:hika_app/features/auth/presentation/bloc/sign_in_bloc.dart';
 import 'package:hika_app/features/auth/presentation/pages/auth_page.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -28,6 +34,9 @@ class _MockAppConfigBloc extends Mock implements AppConfigBloc {
 }
 
 class _MockUrlLauncherService extends Mock implements UrlLauncherService {}
+
+class _MockSignInBloc extends MockBloc<SignInEvent, SignInState>
+    implements SignInBloc {}
 
 const _termsUrl = 'https://hika.app/terms';
 const _privacyUrl = 'https://hika.app/privacy';
@@ -54,7 +63,27 @@ const _close = 'إغلاق';
 const _termsLink = 'الشروط والأحكام';
 const _privacyLink = 'سياسة الخصوصية';
 const _linkOpenFailed = 'تعذر فتح الصفحة';
+const _googleButton = 'المتابعة باستخدام Google';
+const _signingIn = 'جار تسجيل الدخول';
+const _offline = 'مفيش انترنت جرب تاني';
+const _error = 'حصلت مشكلة جرب تاني';
 const _openKey = Key('open-auth');
+
+/// A [SignInBloc] that starts idle, then emits what [states] sends.
+_MockSignInBloc _signInBloc([
+  Stream<SignInState> states = const Stream.empty(),
+]) {
+  final bloc = _MockSignInBloc();
+  whenListen(bloc, states, initialState: const SignInIdle());
+  return bloc;
+}
+
+/// A source of [SignInBloc] states, closed after the test.
+StreamController<SignInState> _states() {
+  final controller = StreamController<SignInState>();
+  addTearDown(controller.close);
+  return controller;
+}
 
 /// Pumps a host page with a button that pushes [AuthPage]; the popped
 /// value lands in the returned list.
@@ -63,6 +92,7 @@ Future<List<bool?>> _pump(
   AuthReason reason = AuthReason.general,
   AppConfigState configState = _loaded,
   UrlLauncherService? launcher,
+  SignInBloc? signInBloc,
   double textScale = 1,
 }) async {
   final results = <bool?>[];
@@ -71,8 +101,13 @@ Future<List<bool?>> _pump(
     launcher: launcher ?? _MockUrlLauncherService(),
   );
   await tester.pumpWidget(
-    BlocProvider<AppConfigBloc>.value(
-      value: _MockAppConfigBloc(configState),
+    MultiBlocProvider(
+      providers: [
+        BlocProvider<AppConfigBloc>.value(
+          value: _MockAppConfigBloc(configState),
+        ),
+        BlocProvider<SignInBloc>.value(value: signInBloc ?? _signInBloc()),
+      ],
       child: MaterialApp(
         locale: const Locale('ar'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -118,7 +153,21 @@ void _stubOpenWebPage(
   when(() => launcher.openWebPage(any())).thenAnswer((_) async => result);
 }
 
+/// Emits [state]: the first pump delivers it, the second rebuilds. No
+/// settle: the spinner never stops.
+Future<void> _emit(
+  WidgetTester tester,
+  StreamController<SignInState> states,
+  SignInState state,
+) async {
+  states.add(state);
+  await tester.pump();
+  await tester.pump();
+}
+
 void main() {
+  setUpAll(() => registerFallbackValue(const SignInWithGooglePressed()));
+
   group('AuthPage', () {
     for (final MapEntry(key: reason, value: subtitle) in _subtitles.entries) {
       testWidgets('should show the ${reason.name} subtitle when the reason is '
@@ -240,5 +289,200 @@ void main() {
         });
       }
     }
+
+    testWidgets('should not overflow when the offline alert shows at 360 x '
+        '800 and 130 % font', (tester) async {
+      // Arrange
+      _setScreen(tester, const Size(360, 800));
+      final states = _states();
+      await _pump(
+        tester,
+        signInBloc: _signInBloc(states.stream),
+        textScale: 1.3,
+      );
+
+      // Act
+      await _emit(tester, states, const SignInFailed(SignInError.offline));
+
+      // Assert
+      expect(tester.takeException(), isNull);
+      expect(find.byType(InlineAlert), findsOneWidget);
+    });
+  });
+
+  group('AuthPage sign-in', () {
+    testWidgets('should send SignInWithGooglePressed when Google is tapped', (
+      tester,
+    ) async {
+      // Arrange
+      final bloc = _signInBloc();
+      await _pump(tester, signInBloc: bloc);
+
+      // Act
+      await tester.tap(find.text(_googleButton));
+      await tester.pump();
+
+      // Assert
+      verify(() => bloc.add(const SignInWithGooglePressed())).called(1);
+    });
+
+    testWidgets('should show the spinner and the busy label when loading', (
+      tester,
+    ) async {
+      // Arrange
+      final states = _states();
+      await _pump(tester, signInBloc: _signInBloc(states.stream));
+
+      // Act
+      await _emit(tester, states, const SignInLoading());
+
+      // Assert
+      expect(find.byType(HikaSpinner), findsOneWidget);
+      expect(find.bySemanticsLabel(_signingIn), findsOneWidget);
+    });
+
+    testWidgets('should ignore Google taps when loading', (tester) async {
+      // Arrange
+      final states = _states();
+      final bloc = _signInBloc(states.stream);
+      await _pump(tester, signInBloc: bloc);
+      await _emit(tester, states, const SignInLoading());
+
+      // Act
+      await tester.tap(find.text(_googleButton));
+      await tester.pump();
+
+      // Assert
+      verifyNever(() => bloc.add(any()));
+    });
+
+    testWidgets('should stay open when close is tapped while loading', (
+      tester,
+    ) async {
+      // Arrange
+      final states = _states();
+      final results = await _pump(
+        tester,
+        signInBloc: _signInBloc(states.stream),
+      );
+      await _emit(tester, states, const SignInLoading());
+
+      // Act
+      await tester.tap(find.bySemanticsLabel(_close));
+      await tester.pump(const Duration(seconds: 1));
+
+      // Assert
+      expect(find.byType(AuthPage), findsOneWidget);
+      expect(results, isEmpty);
+    });
+
+    testWidgets('should stay open when system back is used while loading', (
+      tester,
+    ) async {
+      // Arrange
+      final states = _states();
+      final results = await _pump(
+        tester,
+        signInBloc: _signInBloc(states.stream),
+      );
+      await _emit(tester, states, const SignInLoading());
+
+      // Act
+      await tester.binding.handlePopRoute();
+      await tester.pump(const Duration(seconds: 1));
+
+      // Assert
+      expect(find.byType(AuthPage), findsOneWidget);
+      expect(results, isEmpty);
+    });
+
+    testWidgets('should close when system back is used while idle', (
+      tester,
+    ) async {
+      // Arrange
+      final results = await _pump(tester);
+
+      // Act
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.byType(AuthPage), findsNothing);
+      expect(results, [null]);
+    });
+
+    testWidgets('should pop true when the sign-in succeeds', (tester) async {
+      // Arrange
+      final states = _states();
+      final results = await _pump(
+        tester,
+        signInBloc: _signInBloc(states.stream),
+      );
+
+      // Act
+      states.add(const SignInSucceeded());
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.byType(AuthPage), findsNothing);
+      expect(results, [true]);
+    });
+  });
+
+  group('AuthPage alert', () {
+    testWidgets('should show no alert when idle', (tester) async {
+      // Act
+      await _pump(tester);
+
+      // Assert
+      expect(find.byType(InlineAlert), findsNothing);
+    });
+
+    testWidgets('should show the offline warning when offline', (tester) async {
+      // Arrange
+      final states = _states();
+      await _pump(tester, signInBloc: _signInBloc(states.stream));
+
+      // Act
+      await _emit(tester, states, const SignInFailed(SignInError.offline));
+
+      // Assert
+      final alert = tester.widget<InlineAlert>(find.byType(InlineAlert));
+      expect(alert.tone, InlineAlertTone.warning);
+      expect(find.text(_offline), findsOneWidget);
+      expect(find.text(_error), findsNothing);
+    });
+
+    testWidgets('should show the error alert when the sign-in fails', (
+      tester,
+    ) async {
+      // Arrange
+      final states = _states();
+      await _pump(tester, signInBloc: _signInBloc(states.stream));
+
+      // Act
+      await _emit(tester, states, const SignInFailed(SignInError.error));
+
+      // Assert
+      final alert = tester.widget<InlineAlert>(find.byType(InlineAlert));
+      expect(alert.tone, InlineAlertTone.error);
+      expect(find.text(_error), findsOneWidget);
+      expect(find.text(_offline), findsNothing);
+    });
+
+    testWidgets('should hide the alert when a new sign-in starts', (
+      tester,
+    ) async {
+      // Arrange
+      final states = _states();
+      await _pump(tester, signInBloc: _signInBloc(states.stream));
+      await _emit(tester, states, const SignInFailed(SignInError.error));
+
+      // Act
+      await _emit(tester, states, const SignInLoading());
+
+      // Assert
+      expect(find.byType(InlineAlert), findsNothing);
+    });
   });
 }

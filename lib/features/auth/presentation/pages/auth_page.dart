@@ -13,12 +13,17 @@ import '../../../../core/widgets/hika_icon.dart';
 import '../../../../core/widgets/hika_logo.dart';
 import '../../../../core/widgets/hika_pressable.dart';
 import '../../../../core/widgets/hika_snackbar.dart';
+import '../../../../core/widgets/hika_spinner.dart';
+import '../../../../core/widgets/inline_alert.dart';
 import '../../../app_config/domain/entities/app_config.dart';
 import '../../../app_config/presentation/bloc/app_config_bloc.dart';
 import '../../domain/entities/auth_reason.dart';
+import '../bloc/sign_in_bloc.dart';
 
 /// Sign-in screen (`M2-07-Auth`): a card on a deep red page. The subtitle
-/// follows [reason]; X closes it with `false`.
+/// follows [reason]; X closes it with `false`, a sign-in with `true`.
+/// While [SignInBloc] is loading the page cannot close, so it never closes
+/// under a running sign-in. Needs a [SignInBloc] above it.
 class AuthPage extends StatelessWidget {
   const AuthPage({super.key, required this.reason, required this.launcher});
 
@@ -33,6 +38,14 @@ class AuthPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return BlocListener<SignInBloc, SignInState>(
+      listenWhen: (_, state) => state is SignInSucceeded,
+      listener: (context, _) => Navigator.of(context).pop(true),
+      child: _CloseGuard(child: _buildPage(context)),
+    );
+  }
+
+  Widget _buildPage(BuildContext context) {
     return AnnotatedRegion(
       value: HikaSystemBars.onPrimary,
       child: Scaffold(
@@ -77,6 +90,23 @@ class AuthPage extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+bool _isLoading(SignInState state) => state is SignInLoading;
+
+/// Blocks system back while a sign-in runs.
+class _CloseGuard extends StatelessWidget {
+  const _CloseGuard({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocSelector<SignInBloc, SignInState, bool>(
+      selector: _isLoading,
+      builder: (context, loading) => PopScope(canPop: !loading, child: child),
     );
   }
 }
@@ -141,15 +171,16 @@ class _CirclesPainter extends CustomPainter {
       oldDelegate.outer != outer || oldDelegate.inner != inner;
 }
 
-/// White X, 48 × 48: closes the screen with `false`.
+/// White X, 48 × 48: closes the screen with `false`. Off while loading.
 class _CloseButton extends StatelessWidget {
   const _CloseButton();
 
   @override
   Widget build(BuildContext context) {
+    final loading = context.select((SignInBloc bloc) => _isLoading(bloc.state));
     return HikaPressable(
       semanticLabel: AppLocalizations.of(context).sheetClose,
-      onTap: () => Navigator.of(context).pop(false),
+      onTap: loading ? null : () => Navigator.of(context).pop(false),
       builder: (context, _) => SizedBox.square(
         dimension: HikaSpacing.minTouchTarget,
         child: Center(
@@ -203,8 +234,8 @@ class _Card extends StatelessWidget {
             const SizedBox(height: _subtitleGap),
             _Subtitle(reason: reason),
             const SizedBox(height: HikaSpacing.xl),
-            // Wired to SignInBloc in task 06.
-            _GoogleButton(onPressed: () {}),
+            const _SignInAlert(),
+            const _GoogleButton(),
             const SizedBox(height: _termsGap),
             _TermsLine(launcher: launcher),
             const _SecureLine(),
@@ -265,12 +296,43 @@ class _Subtitle extends StatelessWidget {
   }
 }
 
-/// Google's own button look (white, gray border, dark text, color «G»), so
-/// its colors are fixed here instead of theme tokens.
-class _GoogleButton extends StatelessWidget {
-  const _GoogleButton({required this.onPressed});
+/// Offline (warning) or error alert above the Google button after a failed
+/// sign-in. Nothing in any other state.
+class _SignInAlert extends StatelessWidget {
+  const _SignInAlert();
 
-  final VoidCallback onPressed;
+  @override
+  Widget build(BuildContext context) {
+    final error = context.select(
+      (SignInBloc bloc) => switch (bloc.state) {
+        SignInFailed(:final error) => error,
+        _ => null,
+      },
+    );
+    if (error == null) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: HikaSpacing.md),
+      child: switch (error) {
+        SignInError.offline => InlineAlert(
+          tone: InlineAlertTone.warning,
+          icon: HikaIcons.offline,
+          title: l10n.authOffline,
+        ),
+        SignInError.error => InlineAlert(
+          tone: InlineAlertTone.error,
+          title: l10n.authError,
+        ),
+      },
+    );
+  }
+}
+
+/// Google's own button look (white, gray border, dark text, color «G»), so
+/// its colors are fixed here instead of theme tokens. While loading, the «G»
+/// turns into a spinner and taps are ignored.
+class _GoogleButton extends StatelessWidget {
+  const _GoogleButton();
 
   static const _background = Color(0xFFFFFFFF);
   static const _border = Color(0xFF747775);
@@ -283,8 +345,15 @@ class _GoogleButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = context.textStyles.bodySemibold;
+    final loading = context.select((SignInBloc bloc) => _isLoading(bloc.state));
     return HikaPressable(
-      onTap: onPressed,
+      onTap: loading
+          ? null
+          : () =>
+                context.read<SignInBloc>().add(const SignInWithGooglePressed()),
+      semanticLabel: loading
+          ? AppLocalizations.of(context).authSigningIn
+          : null,
       builder: (context, _) => Container(
         constraints: const BoxConstraints(minHeight: _minHeight),
         padding: const EdgeInsets.symmetric(
@@ -298,12 +367,15 @@ class _GoogleButton extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            SvgPicture.asset(
-              'assets/brand/google_g.svg',
-              width: _logoSize,
-              height: _logoSize,
-              excludeFromSemantics: true,
-            ),
+            if (loading)
+              const HikaSpinner(size: _logoSize, color: _foreground)
+            else
+              SvgPicture.asset(
+                'assets/brand/google_g.svg',
+                width: _logoSize,
+                height: _logoSize,
+                excludeFromSemantics: true,
+              ),
             const SizedBox(width: _gap),
             Flexible(
               child: Text(

@@ -506,7 +506,7 @@ abstract class AppLocalizations {
   /// **'المتابعة باستخدام Google'**
   String get authGoogleButton;
 
-  /// Google button label while sign-in runs.
+  /// Screen-reader label of the Google button while sign-in runs.
   ///
   /// In ar, this message translates to:
   /// **'جار تسجيل الدخول'**
@@ -547,6 +547,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تعذر فتح الصفحة'**
   String get authLinkOpenFailed;
+
+  /// Warning above the Google button when sign-in failed for no network.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش انترنت جرب تاني'**
+  String get authOffline;
+
+  /// Error above the Google button when sign-in failed for any other reason.
+  ///
+  /// In ar, this message translates to:
+  /// **'حصلت مشكلة جرب تاني'**
+  String get authError;
 }
 
 class _AppLocalizationsDelegate

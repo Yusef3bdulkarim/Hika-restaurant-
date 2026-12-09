@@ -342,7 +342,7 @@
   },
   "authSigningIn": "جار تسجيل الدخول",
   "@authSigningIn": {
-    "description": "Google button label while sign-in runs."
+    "description": "Screen-reader label of the Google button while sign-in runs."
   },
   "authTermsPrefix": "بالمتابعة أنت توافق على",
   "@authTermsPrefix": {
@@ -367,5 +367,13 @@
   "authLinkOpenFailed": "تعذر فتح الصفحة",
   "@authLinkOpenFailed": {
     "description": "Snackbar when the terms or privacy page cannot be opened."
+  },
+  "authOffline": "مفيش انترنت جرب تاني",
+  "@authOffline": {
+    "description": "Warning above the Google button when sign-in failed for no network."
+  },
+  "authError": "حصلت مشكلة جرب تاني",
+  "@authError": {
+    "description": "Error above the Google button when sign-in failed for any other reason."
   }
 }

@@ -263,4 +263,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authLinkOpenFailed => 'تعذر فتح الصفحة';
+
+  @override
+  String get authOffline => 'مفيش انترنت جرب تاني';
+
+  @override
+  String get authError => 'حصلت مشكلة جرب تاني';
 }
