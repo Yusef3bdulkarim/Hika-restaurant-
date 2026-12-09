@@ -16,8 +16,9 @@ const NAME_MIN = 2;
 const NAME_MAX = 100;
 // ASCII digits only: the app turns Arabic-Indic digits into ASCII before the call.
 const PHONE_PATTERN = /^01[0-9]{9}$/;
-// Control and format characters (bidi overrides, zero-width): invisible in the app.
-const HIDDEN_CHAR_PATTERN = /[\p{Cc}\p{Cf}]/u;
+// Control, format and line / paragraph separator characters (bidi overrides, zero-width,
+// U+2028 / U+2029): invisible or break the line in the app.
+const HIDDEN_CHAR_PATTERN = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
 
 // Reads `phone` only: name, email and provider come from the ID token, never from the payload.
 export function parseProfile(data: unknown): ParseResult<ProfileInput> {

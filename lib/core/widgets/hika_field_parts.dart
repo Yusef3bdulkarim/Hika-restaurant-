@@ -128,7 +128,6 @@ InputDecoration hikaFieldDecoration(
     labelText: label,
     labelStyle: labelStyle,
     floatingLabelStyle: labelStyle,
-    floatingLabelBehavior: FloatingLabelBehavior.auto,
     filled: true,
     fillColor: enabled ? colors.surface : colors.surfaceMuted,
     isDense: true,

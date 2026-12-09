@@ -84,6 +84,8 @@ describe('parseTokenName', () => {
     ['U+202E right-to-left override', 'احمد\u202Eعلي'],
     ['U+0000 null', 'احمد\u0000علي'],
     ['U+200B zero-width space', 'احمد\u200Bعلي'],
+    ['U+2028 line separator', 'احمد\u2028علي'],
+    ['U+2029 paragraph separator', 'احمد\u2029علي'],
   ])('should return null when the name has %s', (_, name) => {
     expect(parseTokenName(name)).toBeNull();
   });

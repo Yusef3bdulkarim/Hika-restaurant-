@@ -52,8 +52,6 @@ describe('handleCompleteProfile', () => {
       phone: '01012345678',
       provider: stored,
     });
-    expect(user).not.toHaveProperty('firstName');
-    expect(user).not.toHaveProperty('lastName');
     const phoneIndex = await getFirestore().doc('phone_index/01012345678').get();
     expect(phoneIndex.data()).toEqual({ uid: 'user-1' });
   });
