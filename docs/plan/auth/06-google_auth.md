@@ -203,7 +203,7 @@ Close reuses `sheetClose` «إغلاق»
 - **Done when:** analyze clean · all tests pass · mutations killed: `PopScope` removed · success not popping
 - **Model:** Sonnet
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done 2026-12-09 (`SignInBloc` from the router `BlocProvider`, not the page)
 
 ## 07 — Device check (Android dev)
 - **Layer:** wiring (manual, no code unless a bug is found)
@@ -213,7 +213,7 @@ Close reuses `sheetClose` «إغلاق»
   message · airplane mode → offline alert (A4) · 130 % font. Test user deleted after (Auth only, no `users/{uid}`)
 - **Model:** Sonnet
 - **Owner:** Shared
-- **Status:** todo
+- **Status:** done 2026-12-09 (all checks passed on RMX2001 · test user deleted from dev Auth, no `users/{uid}`)
 
 ## Done (sub-feature)
 
