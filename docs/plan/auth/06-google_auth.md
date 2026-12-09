@@ -184,7 +184,7 @@ Close reuses `sheetClose` «إغلاق»
 - **Done when:** analyze clean · all tests pass (welcome + auth unchanged) · mutation killed: ring color ignored
 - **Model:** Sonnet
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done 2026-12-09 (ring = one record `({width, color})?`)
 
 ## 06 — Page states + route + DI
 - **Layer:** presentation + wiring

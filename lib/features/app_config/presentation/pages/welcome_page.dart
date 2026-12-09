@@ -123,11 +123,12 @@ class _Intro extends StatelessWidget {
 
   /// Smallest gap kept by each flexible spacer.
   static const _minGap = HikaSpacing.lg;
+  static const _logoRingWidth = 4.0;
 
   @override
   Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.fromLTRB(
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
         HikaSpacing.xl,
         HikaSpacing.xxxl,
         HikaSpacing.xl,
@@ -136,38 +137,17 @@ class _Intro extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _LogoRing(),
-          SizedBox(height: _minGap),
-          Spacer(),
-          _Headline(),
-          SizedBox(height: _minGap),
-          Spacer(),
-          _Line(),
-        ],
-      ),
-    );
-  }
-}
-
-/// Logo badge with a 4 dp `primaryPressed` ring that takes no layout space.
-class _LogoRing extends StatelessWidget {
-  const _LogoRing();
-
-  static const _ringWidth = 4.0;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        boxShadow: [
-          BoxShadow(
-            color: context.colors.primaryPressed,
-            spreadRadius: _ringWidth,
+          HikaLogoBadge(
+            ring: (width: _logoRingWidth, color: context.colors.primaryPressed),
           ),
+          const SizedBox(height: _minGap),
+          const Spacer(),
+          const _Headline(),
+          const SizedBox(height: _minGap),
+          const Spacer(),
+          const _Line(),
         ],
       ),
-      child: const HikaLogoBadge(),
     );
   }
 }

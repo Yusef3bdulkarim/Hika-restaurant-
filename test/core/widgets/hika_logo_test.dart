@@ -55,12 +55,21 @@ void main() {
   });
 
   group('HikaLogoBadge', () {
-    Future<void> pumpBadge(WidgetTester tester) => tester.pumpWidget(
+    Future<void> pumpBadge(
+      WidgetTester tester, [
+      HikaLogoBadge badge = const HikaLogoBadge(),
+    ]) => tester.pumpWidget(
       MaterialApp(
         theme: HikaTheme.light(),
-        home: const Center(child: HikaLogoBadge()),
+        home: Center(child: badge),
       ),
     );
+
+    BoxDecoration decorationOf(WidgetTester tester) =>
+        tester.widget<Container>(find.byType(Container)).decoration!
+            as BoxDecoration;
+
+    const ringColor = Color(0xFF123456);
 
     testWidgets('should draw a primary circle of 56 when no size is given', (
       tester,
@@ -83,6 +92,34 @@ void main() {
       expect(logo.variant, HikaLogoVariant.full);
       expect(logo.color, HikaColors.light.onPrimary);
       expect(logo.width, 56 * HikaLogoBadge.logoRatio);
+    });
+
+    testWidgets('should draw no ring when no ring is given', (tester) async {
+      await pumpBadge(tester);
+
+      expect(decorationOf(tester).boxShadow, isNull);
+    });
+
+    testWidgets('should draw the ring in its width and color when given', (
+      tester,
+    ) async {
+      await pumpBadge(
+        tester,
+        const HikaLogoBadge(ring: (width: 6, color: ringColor)),
+      );
+
+      expect(decorationOf(tester).boxShadow, const [
+        BoxShadow(color: ringColor, spreadRadius: 6),
+      ]);
+    });
+
+    testWidgets('should keep its size when a ring is given', (tester) async {
+      await pumpBadge(
+        tester,
+        const HikaLogoBadge(size: 72, ring: (width: 6, color: ringColor)),
+      );
+
+      expect(tester.getSize(find.byType(HikaLogoBadge)), const Size(72, 72));
     });
   });
 }

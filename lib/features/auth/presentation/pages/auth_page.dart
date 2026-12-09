@@ -169,6 +169,8 @@ class _Card extends StatelessWidget {
   /// Design values, kept local (no matching tokens).
   static const _padding = EdgeInsets.fromLTRB(24, 28, 24, 24);
   static const _borderAlpha = 0.18;
+  static const _logoSize = 72.0;
+  static const _logoRingWidth = 6.0;
   static const _logoGap = 18.0;
   static const _subtitleGap = 6.0;
   static const _termsGap = 20.0;
@@ -190,7 +192,12 @@ class _Card extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Center(child: _LogoRing()),
+            Center(
+              child: HikaLogoBadge(
+                size: _logoSize,
+                ring: (width: _logoRingWidth, color: colors.primaryDeep),
+              ),
+            ),
             const SizedBox(height: _logoGap),
             const _Title(),
             const SizedBox(height: _subtitleGap),
@@ -204,27 +211,6 @@ class _Card extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-/// 72 logo badge with a 6 dp `primaryDeep` ring that takes no layout space.
-class _LogoRing extends StatelessWidget {
-  const _LogoRing();
-
-  static const _size = 72.0;
-  static const _ringWidth = 6.0;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        boxShadow: [
-          BoxShadow(color: context.colors.primaryDeep, spreadRadius: _ringWidth),
-        ],
-      ),
-      child: const HikaLogoBadge(size: _size),
     );
   }
 }

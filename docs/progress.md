@@ -1,9 +1,9 @@
 # Progress
 
-_Last updated: 2026-12-09 (06-05 Auth page done, waiting for commit · next: 06-05b logo ring in core)_
+_Last updated: 2026-12-09 (06-05b logo ring in core done, waiting for commit · next: 06-06 page states + route + DI)_
 
 ## Now
-- **Epic:** E3 — `auth` · sub-feature 06 `google_auth` (plan approved, 8 tasks incl. 05b, 01-05 done, next 05b) · 01 … 05 merged (PR #19, #20, #21, #22, #23)
+- **Epic:** E3 — `auth` · sub-feature 06 `google_auth` (plan approved, 8 tasks incl. 05b, 01-05b done, next 06) · 01 … 05 merged (PR #19, #20, #21, #22, #23)
 - E0 done (PR #1-#6) · E1 done (PR #7-#14, all merged)
 - E2 done 2026-12-03 (PR #15, #17, #18 merged) → **M1 Skeleton reached**
 - **Branch:** `feat/auth-google` (from `develop` at `e2d2459`)
@@ -285,7 +285,8 @@ _Last updated: 2026-12-09 (06-05 Auth page done, waiting for commit · next: 06-
   - ✓ 06-05 half 2: `auth_reason_test.dart` (8: each name · null · unknown · case) · `auth_page_test.dart` (14: subtitle per reason · close pops `false` · terms / privacy → `openWebPage(config URL)` · not loaded → `openWebPage(null)` · failure → snackbar · 360×800 + 430×932 × 100 / 130 % no overflow) · analyze clean · 822 pass · mutations 6/6 killed (close → `true`, terms → privacy URL, no snackbar, checkout → general subtitle, unknown → checkout, not loaded → `''`) · review PASS · waiting for user commit. Do not commit `linux/` `macos/` `windows/` generated files, `android/build/` or `devtools_options.yaml`
   - User decisions: terms link rows stay 48 high (design 24) · `_LogoRing` → core as new task **05b** (plan updated)
   - Interim until 06: `_GoogleButton(onPressed: () {})` + `authSigningIn` key unused
-  - **Next:** 06-05b logo ring in core (Sonnet, new chat) → 06-06 page states + route + DI
+  - ✓ 06-05b (uncommitted): `HikaLogoBadge(ring: ({double width, Color color})?)` — one record so a width without a color cannot happen · ring = `BoxShadow` spread on the same circle (no layout space), null → no shadow · welcome (56, 4, `primaryPressed`) + auth (72, 6, `primaryDeep`) drop `_LogoRing` · 3 tests (no ring · width + color · size kept) · analyze clean · 825 pass · mutation killed (ring color ignored) · review PASS · waiting for user commit. Do not commit `linux/` `macos/` `windows/` generated files, `android/build/` or `devtools_options.yaml`
+  - **Next:** 06-06 page states + route + DI (Sonnet, new chat)
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
@@ -525,6 +526,7 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-09 · auth 06-03 Sign-in contract + use case — `CancelledFailure` in core, `AuthRepository.signInWithGoogle()` → `ApiResult<void>` (`canceled` / `interrupted` → cancelled · other Google codes → server · `FirebaseAuthException` → `mapFirebaseException`, so `too-many-requests` → `RateLimitFailure` · `account-exists…` → server until 09), `SignInWithGoogle` lazy singleton, 11 tests, mutations killed (792 total)
 - 2026-12-09 · auth 06-04 SignInBloc — `droppable` Google press, sealed idle / loading / failed (offline · error) / succeeded, cancelled → idle, 8 tests, mutations killed (800 total)
 - 2026-12-09 · auth 06-05 Auth page — `AuthReason.fromQuery`, `AuthPage` per `M2-07` (deep red + circles, card, logo ring, subtitle per reason, Google button brand colors, terms links → `openWebPage`, secure line), `shieldCheck` icon, `google_g.svg`, 13 ARB keys, 22 tests, mutations 6/6 killed (822 total)
+- 2026-12-09 · auth 06-05b Logo ring in core — `HikaLogoBadge.ring` record (width + color, no layout space), welcome + auth drop local `_LogoRing`, 3 tests (825 total)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: 06-05b Logo ring in core
+> كمّل من docs/progress.md — التاسك الجاية: 06-06 Page states + route + DI
