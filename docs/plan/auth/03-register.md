@@ -411,7 +411,7 @@ _Status: **approved** by the user (2026-12-09)_
 - **Done when:** `grep` finds no `createAccount`, `SignInWithEmail`, `signInWithEmailAndPassword`,
   `SignupInput`, `signup_rules` under `lib/` + `test/` · phone rules tests pass with a mutation check
   (pattern `01` → `0`, no digit mapping) · analyze clean · all tests pass
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done (2026-12-09)
 
 ## 24 — Server: delete `createAccount`, `completeProfile` = phone + token name
 - **Layer:** functions (data boundary)
