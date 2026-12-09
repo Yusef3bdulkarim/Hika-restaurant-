@@ -110,7 +110,7 @@ AuthBloc: AuthProfileCompleted → AuthNeedsPhone(user) becomes AuthSignedIn(use
   `FirebaseAuthException` → mapped, other → `ServerFailure` · use case passes through · analyze clean, all pass
 - **Model:** Sonnet
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done (2026-12-10)
 
 ## 02 — Complete profile (domain + data)
 - **Layer:** data → domain

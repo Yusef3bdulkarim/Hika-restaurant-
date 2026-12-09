@@ -30,4 +30,12 @@ class AuthRemoteDataSource {
       GoogleAuthProvider.credential(idToken: idToken),
     );
   }
+
+  /// Signs out of Google first, then Firebase: a Google failure leaves the
+  /// user fully signed in, never half. Errors pass through untouched.
+  Future<void> signOut() async {
+    await _googleProvider.ensureInitialized();
+    await _googleProvider.instance.signOut();
+    await _authProvider.instance.signOut();
+  }
 }

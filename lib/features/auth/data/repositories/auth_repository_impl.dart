@@ -32,6 +32,22 @@ class AuthRepositoryImpl implements AuthRepository {
     }
   }
 
+  @override
+  Future<ApiResult<void>> signOut() async {
+    try {
+      await _dataSource.signOut();
+      return const ApiSuccess(null);
+    } on GoogleSignInException catch (e) {
+      return ApiFailure(_mapGoogleException(e));
+    } on FirebaseAuthException catch (e) {
+      return ApiFailure(mapFirebaseException(e));
+    } on Exception {
+      return const ApiFailure(ServerFailure());
+    } on Error {
+      return const ApiFailure(ServerFailure());
+    }
+  }
+
   /// `canceled`: the user closed the chooser · `interrupted`: the flow was
   /// cut off (e.g. app sent to background) — both end quietly, no message.
   Failure _mapGoogleException(GoogleSignInException e) => switch (e.code) {

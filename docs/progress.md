@@ -1,9 +1,9 @@
 # Progress
 
-_Last updated: 2026-12-09 (PR #24 merged · plan 07 phone_screen approved · next: 07-01 sign out)_
+_Last updated: 2026-12-10 (07-01 sign out done, waiting for commit · next: 07-02 complete profile)_
 
 ## Now
-- **Epic:** E3 — `auth` · sub-feature 07 `phone_screen` (plan **approved** `docs/plan/auth/07-phone_screen.md`, 8 tasks, next 07-01) · 01 … 06 merged (PR #19 … #24)
+- **Epic:** E3 — `auth` · sub-feature 07 `phone_screen` (plan **approved** `docs/plan/auth/07-phone_screen.md`, 8 tasks, 07-01 done, next 07-02) · 01 … 06 merged (PR #19 … #24)
 - E0 done (PR #1-#6) · E1 done (PR #7-#14, all merged)
 - E2 done 2026-12-03 (PR #15, #17, #18 merged) → **M1 Skeleton reached**
 - **Branch:** `feat/auth-phone` (from `develop` at `9cd15ae`)
@@ -298,7 +298,8 @@ _Last updated: 2026-12-09 (PR #24 merged · plan 07 phone_screen approved · nex
   - ✓ PR #24 merged (`9cd15ae`) → sub-feature 06 done · branch `feat/auth-phone` from `develop`
   - ✓ 2026-12-09 plan 07 draft written. Found: `go_router` 18.1.4 `pushReplacement` / `replace` drop the old route's completer → Auth must push `/phone` on top and pop itself (D1)
   - ✓ 2026-12-09 plan 07 **approved** (D1-D4 = (a), A1-A14 approved) · breakdown row 07 → 8 tasks
-  - **Next:** commit plan → 07-01 sign out (Sonnet, new chat)
+  - ✓ 2026-12-10 07-01 sign out (uncommitted): `AuthRemoteDataSource.signOut` (`ensureInitialized` → Google `signOut` → Firebase `signOut`, errors pass through) · `AuthRepository.signOut` → `ApiResult<void>` (same catch chain as sign-in) · `SignOut` use case · DI lazy · tests: data source 3 (order · Google fails → Firebase not called · Firebase error rethrown) · repo 5 · use case 2 · analyze clean · 849 pass · mutations 3/3 killed (order swap · no Google signOut · Firebase not mapped) · review PASS. Nit: a Google `canceled` on sign-out → `CancelledFailure` (silent), not reachable (no UI in `signOut`). Do not commit `linux/` `macos/` `windows/` generated files, `android/build/` or `devtools_options.yaml`
+  - **Next:** commit 07-01 → 07-02 complete profile (**Opus**, new chat)
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests

@@ -199,5 +199,65 @@ void main() {
         },
       );
     });
+
+    group('signOut', () {
+      void arrangeSignOutSuccess() {
+        when(() => mockGoogleSignIn.initialize(clientId: any(named: 'clientId')))
+            .thenAnswer((_) async {});
+        when(() => mockGoogleSignIn.signOut()).thenAnswer((_) async {});
+        when(() => mockAuth.signOut()).thenAnswer((_) async {});
+      }
+
+      test(
+        'should sign out of Google before Firebase when called',
+        () async {
+          // Arrange
+          arrangeSignOutSuccess();
+
+          // Act
+          await dataSource.signOut();
+
+          // Assert
+          verifyInOrder([
+            () => mockGoogleSignIn.initialize(clientId: _clientId),
+            () => mockGoogleSignIn.signOut(),
+            () => mockAuth.signOut(),
+          ]);
+        },
+      );
+
+      test(
+        'should rethrow and keep Firebase signed in when Google sign-out fails',
+        () async {
+          // Arrange
+          arrangeSignOutSuccess();
+          final exception = Exception('google sign-out failed');
+          when(() => mockGoogleSignIn.signOut()).thenThrow(exception);
+
+          // Act
+          final call = dataSource.signOut();
+
+          // Assert
+          await expectLater(call, throwsA(same(exception)));
+          verifyNever(() => mockAuth.signOut());
+        },
+      );
+
+      test(
+        'should rethrow the FirebaseAuthException when Firebase sign-out fails',
+        () async {
+          // Arrange
+          arrangeSignOutSuccess();
+          final exception = FirebaseAuthException(code: 'internal-error');
+          when(() => mockAuth.signOut()).thenThrow(exception);
+
+          // Act
+          final call = dataSource.signOut();
+
+          // Assert
+          await expectLater(call, throwsA(same(exception)));
+        },
+      );
+    });
   });
 }

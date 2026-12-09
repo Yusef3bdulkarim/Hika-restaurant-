@@ -8,4 +8,8 @@ abstract interface class AuthRepository {
   /// Signs in with a Google account. The new session arrives through
   /// [watchUid]. A closed account chooser → `CancelledFailure`.
   Future<ApiResult<void>> signInWithGoogle();
+
+  /// Signs out of Google and Firebase. The guest session arrives through
+  /// [watchUid].
+  Future<ApiResult<void>> signOut();
 }

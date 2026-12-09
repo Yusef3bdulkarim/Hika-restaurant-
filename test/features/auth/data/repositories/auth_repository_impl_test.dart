@@ -193,5 +193,82 @@ void main() {
         expect(result, const ApiFailure<void>(ServerFailure()));
       });
     });
+
+    group('signOut', () {
+      void givenSignOutThrows(Object error) {
+        when(() => mockDataSource.signOut()).thenThrow(error);
+      }
+
+      test('should return success when the data source signs out', () async {
+        // Arrange
+        when(() => mockDataSource.signOut()).thenAnswer((_) async {});
+
+        // Act
+        final result = await repository.signOut();
+
+        // Assert
+        expect(result, const ApiSuccess<void>(null));
+        verify(() => mockDataSource.signOut()).called(1);
+      });
+
+      test(
+        'should return ServerFailure when Google sign-out fails',
+        () async {
+          // Arrange
+          givenSignOutThrows(
+            const GoogleSignInException(
+              code: GoogleSignInExceptionCode.clientConfigurationError,
+            ),
+          );
+
+          // Act
+          final result = await repository.signOut();
+
+          // Assert
+          expect(result, const ApiFailure<void>(ServerFailure()));
+        },
+      );
+
+      test(
+        'should return NetworkFailure when Firebase reports no network',
+        () async {
+          // Arrange
+          givenSignOutThrows(
+            FirebaseAuthException(code: 'network-request-failed'),
+          );
+
+          // Act
+          final result = await repository.signOut();
+
+          // Assert
+          expect(result, const ApiFailure<void>(NetworkFailure()));
+        },
+      );
+
+      test(
+        'should return ServerFailure when an unknown exception is thrown',
+        () async {
+          // Arrange
+          givenSignOutThrows(Exception('boom'));
+
+          // Act
+          final result = await repository.signOut();
+
+          // Assert
+          expect(result, const ApiFailure<void>(ServerFailure()));
+        },
+      );
+
+      test('should return ServerFailure when an Error is thrown', () async {
+        // Arrange
+        givenSignOutThrows(StateError('boom'));
+
+        // Act
+        final result = await repository.signOut();
+
+        // Assert
+        expect(result, const ApiFailure<void>(ServerFailure()));
+      });
+    });
   });
 }

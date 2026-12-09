@@ -25,6 +25,7 @@ import '../../features/auth/data/repositories/profile_repository_impl.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
 import '../../features/auth/domain/repositories/profile_repository.dart';
 import '../../features/auth/domain/usecases/sign_in_with_google.dart';
+import '../../features/auth/domain/usecases/sign_out.dart';
 import '../../features/auth/domain/usecases/watch_session.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../features/auth/presentation/bloc/sign_in_bloc.dart';
@@ -103,6 +104,7 @@ void configureDependencies() {
     )
     ..registerLazySingleton<WatchSession>(() => WatchSession(sl(), sl()))
     ..registerLazySingleton<SignInWithGoogle>(() => SignInWithGoogle(sl()))
+    ..registerLazySingleton<SignOut>(() => SignOut(sl()))
     ..registerLazySingleton<AuthBloc>(() => AuthBloc(sl()))
     ..registerFactory<SplashBloc>(
       () => SplashBloc(
