@@ -151,7 +151,7 @@ Close reuses `sheetClose` «إغلاق»
 - **Done when:** analyze clean · all tests pass · mutations killed: `droppable` removed · cancelled → error
 - **Model:** Sonnet
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done 2026-12-09 (8 tests, incl. rate limit → error)
 
 ## 05 — Auth page (layout + reasons + links)
 - **Layer:** presentation
