@@ -54,11 +54,10 @@ describe('firestore.rules (config)', () => {
 });
 
 const aliceProfile = {
-  firstName: 'Alice',
-  lastName: 'Smith',
+  name: 'Alice Smith',
   email: 'alice@example.com',
   phone: '01012345678',
-  provider: 'password',
+  provider: 'google',
 };
 
 async function seed(path: string, data: Record<string, unknown>): Promise<void> {
@@ -93,7 +92,7 @@ describe('firestore.rules (users)', () => {
   test('should deny create on own profile when signed in', async () => {
     const db = testEnv.authenticatedContext('bob').firestore();
 
-    await assertFails(db.doc('users/bob').set({ ...aliceProfile, firstName: 'Bob' }));
+    await assertFails(db.doc('users/bob').set({ ...aliceProfile, name: 'Bob' }));
   });
 
   test('should deny update on own profile when signed in', async () => {

@@ -5,11 +5,10 @@ import { saveProfile, type ProfileData } from '../../src/auth/save-profile.js';
 import { clearFirestore, initTestApp } from './test-env.js';
 
 const profile: ProfileData = {
-  firstName: 'احمد',
-  lastName: 'علي',
+  name: 'احمد علي',
   email: 'ahmed@example.com',
   phone: '01012345678',
-  provider: 'password',
+  provider: 'google',
 };
 
 beforeAll(() => {
@@ -31,6 +30,14 @@ describe('saveProfile', () => {
     expect(fields).toEqual(profile);
     expect(createdAt).toBeInstanceOf(Timestamp);
     expect(phone.data()).toEqual({ uid: 'alice' });
+  });
+
+  test('should write no name key when the profile has no name', async () => {
+    await saveProfile('alice', { ...profile, name: undefined });
+
+    const user = await getFirestore().doc('users/alice').get();
+    expect(user.data()).not.toHaveProperty('name');
+    expect(user.get('phone')).toBe('01012345678');
   });
 
   test('should fail with phone and write nothing when another user has the phone', async () => {
