@@ -19,8 +19,6 @@ import '../../features/app_config/presentation/bloc/welcome_bloc.dart';
 import '../../features/auth/data/data_sources/auth_remote_data_source.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
-import '../../features/auth/domain/usecases/create_account.dart';
-import '../../features/auth/domain/usecases/sign_in_with_email.dart';
 import '../../features/auth/domain/usecases/watch_session.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../features/connectivity/data/data_sources/connectivity_data_source.dart';
@@ -78,12 +76,10 @@ void configureDependencies() {
       () => ConnectivityBloc(sl()),
     )
     ..registerLazySingleton<AuthRemoteDataSource>(
-      () => AuthRemoteDataSource(sl(), sl()),
+      () => AuthRemoteDataSource(sl()),
     )
     ..registerLazySingleton<AuthRepository>(() => AuthRepositoryImpl(sl()))
     ..registerLazySingleton<WatchSession>(() => WatchSession(sl()))
-    ..registerLazySingleton<CreateAccount>(() => CreateAccount(sl()))
-    ..registerLazySingleton<SignInWithEmail>(() => SignInWithEmail(sl()))
     ..registerLazySingleton<AuthBloc>(() => AuthBloc(sl()))
     ..registerFactory<SplashBloc>(
       () => SplashBloc(
