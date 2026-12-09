@@ -1,12 +1,12 @@
 # Progress
 
-_Last updated: 2026-12-09 (06 review PASS WITH NITS · 06-08 F1 fixed · next: commit + PR)_
+_Last updated: 2026-12-09 (PR #24 merged · plan 07 phone_screen approved · next: 07-01 sign out)_
 
 ## Now
-- **Epic:** E3 — `auth` · sub-feature 06 `google_auth` (plan approved, 9 tasks incl. 05b + 08, all done, review passed, next commit 06-08 + PR) · 01 … 05 merged (PR #19, #20, #21, #22, #23)
+- **Epic:** E3 — `auth` · sub-feature 07 `phone_screen` (plan **approved** `docs/plan/auth/07-phone_screen.md`, 8 tasks, next 07-01) · 01 … 06 merged (PR #19 … #24)
 - E0 done (PR #1-#6) · E1 done (PR #7-#14, all merged)
 - E2 done 2026-12-03 (PR #15, #17, #18 merged) → **M1 Skeleton reached**
-- **Branch:** `feat/auth-google` (from `develop` at `e2d2459`)
+- **Branch:** `feat/auth-phone` (from `develop` at `9cd15ae`)
 - E2 04-splash_welcome_gates: 7 tasks + fix round 04-09 … 04-28 ✓ · re-review PASS WITH NITS (N1 N3 fixed) · merged in PR #18
 
 ## Next
@@ -295,7 +295,10 @@ _Last updated: 2026-12-09 (06 review PASS WITH NITS · 06-08 F1 fixed · next: c
   - ✓ 2026-12-09 `@code-reviewer` **opus** on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 839 pass. F1 Minor: system back while idle popped `null` (contract = `false`) → user: fix the code → task 08 · F2 Nit: `GoogleSignInProvider` retry breaks if `initialize` throws sync (not reachable, 7.2.0 is `async`) → user: Known issue · F3 Nit: stale starter message → fixed
   - ✓ 06-08 (uncommitted): `_CloseGuard` → `PopScope<bool>(canPop: false)` + `onPopInvokedWithResult` pops `false` when not loading · idle back test expects `[false]` · analyze clean · 839 pass · mutations 2/2 killed · review PASS. Do not commit `linux/` `macos/` `windows/` generated files, `android/build/` or `devtools_options.yaml`
   - ✓ 06-08 committed (`0c62ad0`, `154737f`) · flow checked on device by the user · PR #24 `feat/auth-google` → `develop` opened (2026-12-09)
-  - **Next:** merge PR #24 → pull `develop` → plan sub-feature 07 `phone_screen` (Opus, Plan Mode, new chat)
+  - ✓ PR #24 merged (`9cd15ae`) → sub-feature 06 done · branch `feat/auth-phone` from `develop`
+  - ✓ 2026-12-09 plan 07 draft written. Found: `go_router` 18.1.4 `pushReplacement` / `replace` drop the old route's completer → Auth must push `/phone` on top and pop itself (D1)
+  - ✓ 2026-12-09 plan 07 **approved** (D1-D4 = (a), A1-A14 approved) · breakdown row 07 → 8 tasks
+  - **Next:** commit plan → 07-01 sign out (Sonnet, new chat)
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
