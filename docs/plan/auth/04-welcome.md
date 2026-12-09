@@ -63,7 +63,9 @@ _Status: **approved** · 2026-12-09 (D1-D3 = (a), A1-A6 not objected)_
   (pressed color) kills a test
 - **Model:** Sonnet
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done 2026-12-09 — gallery rows went to `control_sections.dart` (buttons) + `token_sections.dart`
+  (swatch), not `design_gallery_page.dart`; no new section, so its test is unchanged. `inverse` has no
+  `disabledReason` (reason text is `textSecondary`, unreadable on `primary`)
 
 ## 02 — Welcome: backdrop + intro per design
 - **Layer:** presentation
