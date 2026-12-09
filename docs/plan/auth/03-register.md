@@ -391,7 +391,7 @@ _Status: **approved** by the user (2026-12-09)_
   `welcomeCreateAccount`, `welcomeLogin` under `lib/` + `test/` · welcome test: guest button shown, the 2
   texts absent, guest tap still adds `StartApp` · no overflow at 360 px / 130 % (existing welcome test) ·
   analyze clean · all tests pass
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done (2026-12-09)
 
 ## 23 — Remove email / password from auth domain + data, move the phone rules
 - **Layer:** domain + data + wiring

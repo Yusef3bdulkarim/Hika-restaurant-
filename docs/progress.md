@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-09 (breakdown v2 + pivot cleanup plan 22-25 approved · next: 22 · 03-20 dropped, uncommitted)_
+_Last updated: 2026-12-09 (03-22 done, waiting for user commit · next: 23)_
 
 ## Now
 - **Epic:** E3 — `auth` · sub-feature 03 `register` (plan approved, 11 tasks) · 01 + 02 merged (PR #19, #20)
@@ -210,7 +210,10 @@ _Last updated: 2026-12-09 (breakdown v2 + pivot cleanup plan 22-25 approved · n
   - E3 breakdown **v2 draft** → `docs/plan/auth/00-breakdown.md` (03 = pivot cleanup · 04 welcome · 05 profile_session · 06 google_auth · 07 phone_screen · 08 account_gate · 09 apple_auth blocked on the Apple account; ~25 tasks; decisions D1-D4, assumptions A1-A8) — waiting for user approval
   - ✓ 2026-12-09 breakdown v2 **approved**: D1-D4 all (a) (keep branch · one optional token `name` · profile read fails → signed in · session lost sheet in 08). A1-A8 not objected
   - ✓ 2026-12-09 plan «Pivot cleanup» → `docs/plan/auth/03-register.md` tasks 22-25 (**approved** by the user 2026-12-09). User: welcome 2 buttons removed in 03 · token name 2-100, bad → saved without a name · Handoff diff lists deleted files by name only. Old 19 / 20 / 21 marked dropped. `AuthBloc` profile state stays in 05 (not 03)
-  - **Next:** 22 (Sonnet; step 1 = user runs `git restore` on the 03-20 code files only, not `docs/`)
+  - 03-22 half 1 ✓ (uncommitted): user ran `git restore` on the 03-20 code (lib + test clean, `docs/` kept) · deleted 8 files (lines for the Handoff): `signup_page.dart` 451 · `signup_bloc.dart` 94 · `signup_event.dart` 38 · `signup_state.dart` 35 · `password_strength_meter.dart` 88 · `signup_bloc_test.dart` 321 · `signup_page_test.dart` 720 · `password_strength_meter_test.dart` 124 (empty `auth/presentation/pages` + `widgets` dirs gone) · `app_router.dart`: `/register` + `/login` routes + 2 imports gone · `app_routes.dart`: `register*` / `login*` gone · `injection.dart`: `SignupBloc` factory + import gone (`CreateAccount` / `SignInWithEmail` lines stay for 23) · `welcome_page.dart` `_Actions`: `Padding` (same tokens) → `Center(HikaButton.text guest)`, 2 buttons + their `SizedBox`es gone · ARB: 26 `signup*` + 4 `passwordStrength*` (meter-only labels, not in the plan list) + `welcomeCreateAccount` / `welcomeLogin` gone, `gen-l10n` · tests: router (register + login tests, `_MockSignupBloc`, `_MockUrlLauncherService`, `sl` + launcher imports gone) · welcome («3 buttons» → «only the guest button» with the 2 texts `findsNothing`, 2 push tests + stub routes gone) · analyze clean · 815 pass
+    - Assumptions for the Handoff: done-when grep for `Signup` / `PasswordStrength` scoped to presentation + wiring — the domain `PasswordStrength` enum, `SignupInput`, `signup_rules` stay until 23 (plan says do not touch domain / data) · `comingSoon` ARB key kept though it now has no caller (generic placeholder, not in the plan list) — ask the user: drop in 22 or keep for 05-08 · `dart format` reflowed 2 unrelated spots (`ConnectivityBloc` DI line, `selection_sections.dart`) → reverted (carry-over `style` commit)
+  - ✓ 03-22 half 2: user decision `comingSoon` → deleted in 22 (no caller left) + `gen-l10n` · review PASS · analyze clean · 815 pass (one run printed a VM stack dump from the test runner, rerun exit 0 — runner hiccup, watch for it) · mutation check skipped (absence test is a plain `findsNothing`) · Handoff `docs/learning/auth-03-22-remove-signup-page.md` · plan 22 done · waiting for user commit. Do not commit `linux/` `macos/` `windows/` generated files or `devtools_options.yaml`
+  - **Next:** 23 (Sonnet)
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
@@ -439,4 +442,4 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-09 · auth 03-18 Name side by side — `Row` of 2 `Expanded` fields (first on the right in RTL, top aligned), 2 controllers + autofill, per-part ARB errors, submit sends `lastName` (892 total)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: 03-22 Drop 03-20 + remove the signup page (Sonnet)
+> كمّل من docs/progress.md — التاسك الجاية: 03-23 half 1 (Sonnet)
