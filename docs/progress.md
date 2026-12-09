@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-09 (04-03 review PASS, waiting for commit · next: 04-03 device check)_
+_Last updated: 2026-12-09 (04 welcome review PASS WITH NITS · next: PR to `develop`)_
 
 ## Now
 - **Epic:** E3 — `auth` · sub-feature 04 `welcome` (plan **approved**, 3 tasks) · 01 + 02 + 03 merged (PR #19, #20, #21)
@@ -251,7 +251,9 @@ _Last updated: 2026-12-09 (04-03 review PASS, waiting for commit · next: 04-03 
   - ✓ 04-02 committed (`1e9e97c`, `456c37d`)
   - 04-03 code (uncommitted): body = `SafeArea(Column[Expanded(CustomScrollView(SliverFillRemaining(_Intro))), _Actions])` · `_Actions` = `HikaButton.inverse` large, padding 24 / 12 / 24 / 24 · ARB `welcomeGuest` → «يلا نطلب» + `gen-l10n` · tests: label / inverse / large (1 new) · the 2 old 640 «reach guest button» tests → «pinned when the intro scrolls» (offset > 0, button rect same, tap → `StartApp`) · analyze clean · 756 pass · mutation (button back inside the scroll) fails both pinned tests · review PASS
   - Deviation: pinned + scroll test at 640 high, not 360 × 800 (at 800 + 130 % the intro fits, nothing scrolls; 800 no-overflow tests kept)
-  - **Next:** user commits 04-03 → device check (RMX2001, Hika Dev, fresh install): welcome looks like the design (+ logo 48 below status bar, see 04-02 assumption), «يلا نطلب» → home, relaunch → home · then `@code-reviewer` **opus** on `develop...HEAD` → PR
+  - ✓ 04-03 committed (`833058d`, `4e11686`) · device check ✓ (RMX2001, Hika Dev, fresh install: welcome per design + logo below status bar, «يلا نطلب» pinned on scroll, → home, relaunch → home)
+  - ✓ 2026-12-09 `@code-reviewer` (opus, `develop...HEAD`): **PASS WITH NITS** · analyze clean · 756 pass. Nits: N1 branch also carries 2 docs commits not on `develop` (`0adb75d` overview → Google / Apple, `d97179a` plan approved; base is `ca11942`) → say so in the PR body · N2 header label = 3 ARB words joined in code (fine per A1; one key would need approval) · N3 `welcome_page_test.dart` has no AAA comments (old file style)
+  - **Next:** user decides on N2 / N3 → push + PR to `develop` → manual flow → merge
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
