@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hika_app/core/l10n/generated/app_localizations.dart';
 import 'package:hika_app/core/router/app_routes.dart';
+import 'package:hika_app/core/theme/hika_colors.dart';
 import 'package:hika_app/core/theme/hika_system_bars.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/core/widgets/hika_logo.dart';
@@ -28,7 +29,11 @@ class _MockWelcomeBloc extends Mock implements WelcomeBloc {
   Future<void> close() async {}
 }
 
-const _headline = 'ساخن\nسريع\nهيكا';
+const _hot = 'ساخن';
+const _fast = 'سريع';
+const _hika = 'هيكا';
+const _headlineLabel = 'ساخن سريع هيكا';
+const _line = 'بيتزا وفطير حتى باب البيت ونقاط مع كل طلب';
 const _createAccount = 'إنشاء حساب';
 const _login = 'تسجيل الدخول';
 const _guest = 'المتابعة دون حساب';
@@ -77,6 +82,12 @@ Future<GoRouter> _pump(
   return router;
 }
 
+void _setScreen(WidgetTester tester, Size size) {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+}
+
 void main() {
   setUpAll(() {
     registerFallbackValue(const StartApp());
@@ -89,35 +100,78 @@ void main() {
       await _pump(tester, _MockWelcomeBloc(const WelcomeInitial()));
 
       expect(find.byType(HikaLogoBadge), findsOneWidget);
-      expect(find.text(_headline), findsOneWidget);
-      expect(
-        find.text('بيتزا وفطير حتى باب البيت ونقاط مع كل طلب'),
-        findsOneWidget,
-      );
+      expect(find.text(_hot), findsOneWidget);
+      expect(find.text(_fast), findsOneWidget);
+      expect(find.text(_hika), findsOneWidget);
+      expect(find.text(_line), findsOneWidget);
       expect(find.text(_guest), findsOneWidget);
       expect(find.text(_createAccount), findsNothing);
       expect(find.text(_login), findsNothing);
     });
 
-    testWidgets('should mark headline as a header for screen readers', (
+    testWidgets('should paint the page primary when shown', (tester) async {
+      await _pump(tester, _MockWelcomeBloc(const WelcomeInitial()));
+
+      final scaffold = tester.widget<Scaffold>(
+        find.descendant(
+          of: find.byType(WelcomePage),
+          matching: find.byType(Scaffold),
+        ),
+      );
+      expect(scaffold.backgroundColor, HikaColors.light.primary);
+    });
+
+    testWidgets('should ask for light status bar icons when shown', (
       tester,
     ) async {
+      await _pump(tester, _MockWelcomeBloc(const WelcomeInitial()));
+
+      expect(systemBarStyle(tester), HikaSystemBars.onPrimary);
+    });
+
+    testWidgets('should read the headline once as one header', (tester) async {
       final handle = tester.ensureSemantics();
       await _pump(tester, _MockWelcomeBloc(const WelcomeInitial()));
 
       expect(
-        tester.getSemantics(find.text(_headline)),
-        matchesSemantics(label: _headline, isHeader: true),
+        tester.getSemantics(find.bySemanticsLabel(_headlineLabel)),
+        matchesSemantics(label: _headlineLabel, isHeader: true),
       );
+      expect(find.bySemanticsLabel(_hot), findsNothing);
+      expect(find.bySemanticsLabel(_fast), findsNothing);
+      expect(find.bySemanticsLabel(_hika), findsNothing);
       handle.dispose();
     });
 
-    testWidgets('should ask for dark status bar icons when shown', (
+    testWidgets('should keep the headline size when the font is 130 %', (
+      tester,
+    ) async {
+      await _pump(tester, _MockWelcomeBloc(const WelcomeInitial()));
+      final normal = [
+        for (final word in [_hot, _fast, _hika])
+          tester.getSize(find.text(word)),
+      ];
+
+      await _pump(
+        tester,
+        _MockWelcomeBloc(const WelcomeInitial()),
+        textScale: 1.3,
+      );
+      final large = [
+        for (final word in [_hot, _fast, _hika])
+          tester.getSize(find.text(word)),
+      ];
+
+      expect(large, normal);
+    });
+
+    testWidgets('should color the line onPrimaryMuted when shown', (
       tester,
     ) async {
       await _pump(tester, _MockWelcomeBloc(const WelcomeInitial()));
 
-      expect(systemBarStyle(tester), HikaSystemBars.onLight);
+      final text = tester.widget<Text>(find.text(_line));
+      expect(text.style?.color, HikaColors.light.onPrimaryMuted);
     });
 
     testWidgets('should navigate to home when WelcomeBloc emits home', (
@@ -142,13 +196,31 @@ void main() {
       verify(() => bloc.add(const StartApp())).called(1);
     });
 
+    for (final size in const [Size(360, 800), Size(430, 932)]) {
+      for (final scale in const [1.0, 1.3]) {
+        testWidgets(
+          'should not overflow when the screen is '
+          '${size.width.toInt()} x ${size.height.toInt()} at ${(scale * 100).round()} % font',
+          (tester) async {
+            _setScreen(tester, size);
+
+            await _pump(
+              tester,
+              _MockWelcomeBloc(const WelcomeInitial()),
+              textScale: scale,
+            );
+
+            expect(tester.takeException(), isNull);
+          },
+        );
+      }
+    }
+
     for (final width in [360.0, 430.0]) {
       testWidgets(
         'should not overflow and reach guest button at $width px and 130 % font',
         (tester) async {
-          tester.view.physicalSize = Size(width, 640);
-          tester.view.devicePixelRatio = 1;
-          addTearDown(tester.view.reset);
+          _setScreen(tester, Size(width, 640));
 
           final bloc = _MockWelcomeBloc(const WelcomeInitial());
           when(() => bloc.add(any())).thenReturn(null);
