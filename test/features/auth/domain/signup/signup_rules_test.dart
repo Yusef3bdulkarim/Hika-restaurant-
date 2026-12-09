@@ -1,18 +1,33 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/features/auth/domain/signup/signup_rules.dart';
 
-const _validName = 'احمد علي';
+const _validFirstName = 'احمد';
+const _validLastName = 'علي';
 const _validEmail = 'ahmed@hika.com';
 const _validPhone = '01012345678';
 const _validPassword = 'pass1234';
 
 Map<SignupField, SignupFieldError> _validate({
-  String name = _validName,
+  String firstName = _validFirstName,
+  String lastName = _validLastName,
   String email = _validEmail,
   String phone = _validPhone,
   String password = _validPassword,
-}) =>
-    validateSignup(name: name, email: email, phone: phone, password: password);
+}) => validateSignup(
+  firstName: firstName,
+  lastName: lastName,
+  email: email,
+  phone: phone,
+  password: password,
+);
+
+/// Puts [value] in the given name part, the other part stays valid.
+Map<SignupField, SignupFieldError> _validateNamePart(
+  SignupField part,
+  String value,
+) => part == SignupField.firstName
+    ? _validate(firstName: value)
+    : _validate(lastName: value);
 
 void main() {
   group('validateSignup', () {
@@ -25,10 +40,17 @@ void main() {
     test(
       'should return an error for every field when all fields are empty',
       () {
-        final errors = _validate(name: '', email: '', phone: '', password: '');
+        final errors = _validate(
+          firstName: '',
+          lastName: '',
+          email: '',
+          phone: '',
+          password: '',
+        );
 
         expect(errors, {
-          SignupField.name: SignupFieldError.tooShort,
+          SignupField.firstName: SignupFieldError.tooShort,
+          SignupField.lastName: SignupFieldError.tooShort,
           SignupField.email: SignupFieldError.invalid,
           SignupField.phone: SignupFieldError.invalid,
           SignupField.password: SignupFieldError.tooShort,
@@ -36,61 +58,72 @@ void main() {
       },
     );
 
-    group('name', () {
-      test('should accept the name when it has exactly 2 letters', () {
-        final errors = _validate(name: 'اب');
+    for (final part in [SignupField.firstName, SignupField.lastName]) {
+      group(part.name, () {
+        test('should accept the part when it has exactly 2 letters', () {
+          final errors = _validateNamePart(part, 'اب');
 
-        expect(errors, isEmpty);
+          expect(errors, isEmpty);
+        });
+
+        test('should return tooShort when the part has 1 letter', () {
+          final errors = _validateNamePart(part, 'ا');
+
+          expect(errors, {part: SignupFieldError.tooShort});
+        });
+
+        test('should return tooShort when the part is 1 letter after trimming spaces', () {
+          final errors = _validateNamePart(part, '  ا  ');
+
+          expect(errors, {part: SignupFieldError.tooShort});
+        });
+
+        test('should accept the part when it has exactly 50 letters', () {
+          final errors = _validateNamePart(part, 'ا' * 50);
+
+          expect(errors, isEmpty);
+        });
+
+        test(
+          'should accept the part when spaces around it bring it over 50',
+          () {
+            final errors = _validateNamePart(part, '  ${'ا' * 50}  ');
+
+            expect(errors, isEmpty);
+          },
+        );
+
+        test('should return invalid when the part has 51 letters', () {
+          final errors = _validateNamePart(part, 'ا' * 51);
+
+          expect(errors, {part: SignupFieldError.invalid});
+        });
+
+        test('should return invalid when the part has a zero width space', () {
+          final errors = _validateNamePart(
+            part,
+            'احمد${String.fromCharCode(0x200B)}علي',
+          );
+
+          expect(errors, {part: SignupFieldError.invalid});
+        });
+
+        test('should return invalid when the part has a bidi override', () {
+          final errors = _validateNamePart(
+            part,
+            'احمد${String.fromCharCode(0x202E)}علي',
+          );
+
+          expect(errors, {part: SignupFieldError.invalid});
+        });
+
+        test('should return invalid when the part has a control character', () {
+          final errors = _validateNamePart(part, 'احمد\u0000علي');
+
+          expect(errors, {part: SignupFieldError.invalid});
+        });
       });
-
-      test('should return tooShort when the name has 1 letter', () {
-        final errors = _validate(name: 'ا');
-
-        expect(errors, {SignupField.name: SignupFieldError.tooShort});
-      });
-
-      test('should return tooShort when the name is only 2 letters after trimming spaces', () {
-        final errors = _validate(name: '  ا  ');
-
-        expect(errors, {SignupField.name: SignupFieldError.tooShort});
-      });
-
-      test('should accept the name when it has exactly 50 letters', () {
-        final errors = _validate(name: 'ا' * 50);
-
-        expect(errors, isEmpty);
-      });
-
-      test('should accept the name when spaces around it bring it over 50', () {
-        final errors = _validate(name: '  ${'ا' * 50}  ');
-
-        expect(errors, isEmpty);
-      });
-
-      test('should return invalid when the name has 51 letters', () {
-        final errors = _validate(name: 'ا' * 51);
-
-        expect(errors, {SignupField.name: SignupFieldError.invalid});
-      });
-
-      test('should return invalid when the name has a zero width space', () {
-        final errors = _validate(name: 'احمد${String.fromCharCode(0x200B)}علي');
-
-        expect(errors, {SignupField.name: SignupFieldError.invalid});
-      });
-
-      test('should return invalid when the name has a bidi override', () {
-        final errors = _validate(name: 'احمد${String.fromCharCode(0x202E)}علي');
-
-        expect(errors, {SignupField.name: SignupFieldError.invalid});
-      });
-
-      test('should return invalid when the name has a control character', () {
-        final errors = _validate(name: 'احمد\u0000علي');
-
-        expect(errors, {SignupField.name: SignupFieldError.invalid});
-      });
-    });
+    }
 
     group('email', () {
       test(

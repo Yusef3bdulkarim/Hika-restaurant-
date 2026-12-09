@@ -16,7 +16,8 @@ class _MockAuthRemoteDataSource extends Mock implements AuthRemoteDataSource {}
 class _MockUser extends Mock implements User {}
 
 const SignupInput _input = (
-  name: 'Ahmed',
+  firstName: 'Ahmed',
+  lastName: 'Ali',
   email: 'ahmed@example.com',
   phone: '01012345678',
   password: 'secret123',
@@ -89,7 +90,8 @@ void main() {
       void stubCreateAccountSucceeds() {
         when(
           () => mockDataSource.createAccount(
-            name: any(named: 'name'),
+            firstName: any(named: 'firstName'),
+            lastName: any(named: 'lastName'),
             email: any(named: 'email'),
             phone: any(named: 'phone'),
             password: any(named: 'password'),
@@ -100,7 +102,8 @@ void main() {
       void stubCreateAccountThrows(Object error) {
         when(
           () => mockDataSource.createAccount(
-            name: any(named: 'name'),
+            firstName: any(named: 'firstName'),
+            lastName: any(named: 'lastName'),
             email: any(named: 'email'),
             phone: any(named: 'phone'),
             password: any(named: 'password'),
@@ -138,7 +141,8 @@ void main() {
         // Assert
         verify(
           () => mockDataSource.createAccount(
-            name: 'Ahmed',
+            firstName: 'Ahmed',
+            lastName: 'Ali',
             email: 'ahmed@example.com',
             phone: '01012345678',
             password: 'secret123',
@@ -167,6 +171,48 @@ void main() {
               ValidationFailure({'email': 'invalid', 'phone': 'invalid'}),
             ),
           );
+        },
+      );
+
+      test('should return invalid for both name parts when invalid-argument '
+          'fields has firstName and lastName', () async {
+        // Arrange
+        stubCallableError(
+          'invalid-argument',
+          details: {
+            'fields': ['firstName', 'lastName'],
+          },
+        );
+
+        // Act
+        final result = await act();
+
+        // Assert
+        expect(
+          result,
+          const ApiFailure<void>(
+            ValidationFailure({'firstName': 'invalid', 'lastName': 'invalid'}),
+          ),
+        );
+      });
+
+      test(
+        'should return ServerFailure when invalid-argument fields has the old '
+        'name key',
+        () async {
+          // Arrange
+          stubCallableError(
+            'invalid-argument',
+            details: {
+              'fields': ['name'],
+            },
+          );
+
+          // Act
+          final result = await act();
+
+          // Assert
+          expect(result, const ApiFailure<void>(ServerFailure()));
         },
       );
 

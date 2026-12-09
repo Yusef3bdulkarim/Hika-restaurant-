@@ -75,7 +75,8 @@ class _SignupPageState extends State<SignupPage> {
     FocusScope.of(context).unfocus();
     context.read<SignupBloc>().add(
       SignupSubmitted((
-        name: _name.text,
+        firstName: _name.text,
+        lastName: '',
         email: _email.text,
         phone: _phone.text,
         password: _password.text,
@@ -125,7 +126,7 @@ class _SignupPageState extends State<SignupPage> {
                       child: Text(l10n.signupTitle, style: textStyles.h1),
                     ),
                     _ErrorSelector(
-                      field: SignupField.name,
+                      field: SignupField.firstName,
                       builder: (errorText) => HikaTextField(
                         label: l10n.signupNameLabel,
                         placeholder: l10n.signupNamePlaceholder,
@@ -134,7 +135,7 @@ class _SignupPageState extends State<SignupPage> {
                         keyboardType: TextInputType.name,
                         textInputAction: TextInputAction.next,
                         autofillHints: const [AutofillHints.name],
-                        onChanged: (_) => _edited(SignupField.name),
+                        onChanged: (_) => _edited(SignupField.firstName),
                       ),
                     ),
                     _ErrorSelector(
@@ -411,8 +412,9 @@ String _errorText(
   SignupField field,
   SignupFieldError error,
 ) => switch ((field, error)) {
-  (SignupField.name, SignupFieldError.tooShort) => l10n.signupNameTooShort,
-  (SignupField.name, _) => l10n.signupNameInvalid,
+  (SignupField.firstName || SignupField.lastName, SignupFieldError.tooShort) =>
+    l10n.signupNameTooShort,
+  (SignupField.firstName || SignupField.lastName, _) => l10n.signupNameInvalid,
   (SignupField.email, SignupFieldError.exists) => l10n.signupEmailExists,
   (SignupField.email, _) => l10n.signupEmailInvalid,
   (SignupField.phone, SignupFieldError.exists) => l10n.signupPhoneExists,

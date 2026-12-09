@@ -130,13 +130,22 @@ bool _anyFieldFocused(WidgetTester tester) => tester
     .widgetList<EditableText>(find.byType(EditableText))
     .any((e) => e.focusNode.hasFocus);
 
-/// The four inputs in form order: name, email, phone, password.
-Finder _input(SignupField field) => find.byType(TextField).at(field.index);
+/// The four inputs in form order: one name field (first name), email, phone,
+/// password.
+const _formOrder = [
+  SignupField.firstName,
+  SignupField.email,
+  SignupField.phone,
+  SignupField.password,
+];
+
+Finder _input(SignupField field) =>
+    find.byType(TextField).at(_formOrder.indexOf(field));
 
 VoidCallback? _onSubmit(WidgetTester tester) => _button(tester).onPressed;
 
 Future<void> _fillAll(WidgetTester tester) async {
-  await tester.enterText(_input(SignupField.name), ' أحمد ');
+  await tester.enterText(_input(SignupField.firstName), ' أحمد ');
   await tester.enterText(_input(SignupField.email), 'A@B.com ');
   await tester.enterText(_input(SignupField.phone), '٠١٠ 12345678');
   await tester.enterText(_input(SignupField.password), 'secret12');
@@ -147,7 +156,7 @@ void main() {
   late _MockSignupBloc bloc;
 
   setUpAll(() {
-    registerFallbackValue(const SignupFieldEdited(SignupField.name));
+    registerFallbackValue(const SignupFieldEdited(SignupField.firstName));
   });
 
   setUp(() {
@@ -163,7 +172,7 @@ void main() {
       await _pump(tester, bloc);
 
       // Act: three of four filled
-      await tester.enterText(_input(SignupField.name), 'أحمد');
+      await tester.enterText(_input(SignupField.firstName), 'أحمد');
       await tester.enterText(_input(SignupField.email), 'a@b.com');
       await tester.enterText(_input(SignupField.phone), '01012345678');
       await tester.pump();
@@ -200,7 +209,8 @@ void main() {
       verify(
         () => bloc.add(
           const SignupSubmitted((
-            name: ' أحمد ',
+            firstName: ' أحمد ',
+            lastName: '',
             email: 'A@B.com ',
             phone: '٠١٠ 12345678',
             password: 'secret12',
@@ -210,7 +220,7 @@ void main() {
     });
 
     for (final field in [
-      SignupField.name,
+      SignupField.firstName,
       SignupField.email,
       SignupField.phone,
     ]) {
@@ -246,9 +256,9 @@ void main() {
     );
 
     const errorTexts = [
-      (SignupField.name, SignupFieldError.tooShort, 'الاسم قصير جدا'),
-      (SignupField.name, SignupFieldError.invalid, 'الاسم غير صالح'),
-      (SignupField.name, SignupFieldError.exists, 'الاسم غير صالح'),
+      (SignupField.firstName, SignupFieldError.tooShort, 'الاسم قصير جدا'),
+      (SignupField.firstName, SignupFieldError.invalid, 'الاسم غير صالح'),
+      (SignupField.firstName, SignupFieldError.exists, 'الاسم غير صالح'),
       (
         SignupField.email,
         SignupFieldError.invalid,
@@ -384,7 +394,7 @@ void main() {
         when(() => bloc.state).thenReturn(
           const SignupState(
             fieldErrors: {
-              SignupField.name: SignupFieldError.tooShort,
+              SignupField.firstName: SignupFieldError.tooShort,
               SignupField.email: SignupFieldError.exists,
               SignupField.phone: SignupFieldError.invalid,
               SignupField.password: SignupFieldError.tooShort,
@@ -424,7 +434,7 @@ void main() {
       await _pump(tester, bloc);
 
       // Act
-      await tester.tap(_input(SignupField.name), warnIfMissed: false);
+      await tester.tap(_input(SignupField.firstName), warnIfMissed: false);
       await tester.pump();
 
       // Assert
@@ -506,7 +516,8 @@ void main() {
       verify(
         () => bloc.add(
           const SignupSubmitted((
-            name: ' أحمد ',
+            firstName: ' أحمد ',
+            lastName: '',
             email: 'A@B.com ',
             phone: '٠١٠ 12345678',
             password: 'secret12',

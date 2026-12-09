@@ -68,7 +68,8 @@ void main() {
 
     group('createAccount', () {
       Future<void> act() => dataSource.createAccount(
-        name: 'Ahmed',
+        firstName: 'Ahmed',
+        lastName: 'Ali',
         email: 'a@b.co',
         phone: '01012345678',
         password: 'secret123',
@@ -87,7 +88,8 @@ void main() {
         verify(() => mockFunctions.httpsCallable('createAccount')).called(1);
         verify(
           () => mockCallable.call<void>(<String, String>{
-            'name': 'Ahmed',
+            'firstName': 'Ahmed',
+            'lastName': 'Ali',
             'email': 'a@b.co',
             'phone': '01012345678',
             'password': 'secret123',

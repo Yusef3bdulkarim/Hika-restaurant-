@@ -8,7 +8,8 @@ import 'package:mocktail/mocktail.dart';
 class _MockAuthRepository extends Mock implements AuthRepository {}
 
 const SignupInput _validInput = (
-  name: 'Ali Hassan',
+  firstName: 'Ali',
+  lastName: 'Hassan',
   email: 'ali@hika.com',
   phone: '01012345678',
   password: 'pass1234',
@@ -30,7 +31,8 @@ void main() {
         'invalid', () async {
       // Arrange
       const input = (
-        name: 'A',
+        firstName: 'A',
+        lastName: 'H',
         email: 'not-an-email',
         phone: '01012345678',
         password: 'short',
@@ -44,7 +46,8 @@ void main() {
         result,
         const ApiFailure<void>(
           ValidationFailure({
-            'name': 'tooShort',
+            'firstName': 'tooShort',
+            'lastName': 'tooShort',
             'email': 'invalid',
             'password': 'tooShort',
           }),
@@ -54,7 +57,13 @@ void main() {
 
     test('should not call the repository when the input is invalid', () async {
       // Act
-      await useCase((name: '', email: '', phone: '', password: ''));
+      await useCase((
+        firstName: '',
+        lastName: '',
+        email: '',
+        phone: '',
+        password: '',
+      ));
 
       // Assert
       verifyNever(() => mockRepository.createAccount(any()));
@@ -65,7 +74,8 @@ void main() {
       when(() => mockRepository.createAccount(any()))
           .thenAnswer((_) async => const ApiSuccess<void>(null));
       const input = (
-        name: '  Ali Hassan ',
+        firstName: '  Ali ',
+        lastName: ' Hassan  ',
         email: ' Ali@Hika.COM ',
         phone: '٠١٠ ١٢٣٤ ٥٦٧٨',
         password: ' pass 1234 ',
@@ -77,7 +87,8 @@ void main() {
       // Assert
       verify(
         () => mockRepository.createAccount((
-          name: 'Ali Hassan',
+          firstName: 'Ali',
+          lastName: 'Hassan',
           email: 'ali@hika.com',
           phone: '01012345678',
           password: ' pass 1234 ',

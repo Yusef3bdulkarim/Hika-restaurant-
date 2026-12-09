@@ -4,7 +4,8 @@ import '../entities/app_user.dart';
 /// Signup form values. Raw from the form, or normalized when passed to
 /// [AuthRepository.createAccount].
 typedef SignupInput = ({
-  String name,
+  String firstName,
+  String lastName,
   String email,
   String phone,
   String password,

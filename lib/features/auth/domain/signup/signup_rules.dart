@@ -2,7 +2,8 @@
 // The server stays the source of truth: these only give early feedback.
 // Lengths are UTF-16 units (String.length), same as the server.
 
-enum SignupField { name, email, phone, password }
+// Names match the server `FieldKey`: they are the payload and error keys.
+enum SignupField { firstName, lastName, email, phone, password }
 
 enum SignupFieldError { tooShort, invalid, exists }
 
@@ -28,14 +29,17 @@ const _asciiZero = 0x0030;
 /// Returns the errors per field; an empty map means the input is valid.
 /// Never returns [SignupFieldError.exists]: only the server knows that.
 Map<SignupField, SignupFieldError> validateSignup({
-  required String name,
+  required String firstName,
+  required String lastName,
   required String email,
   required String phone,
   required String password,
 }) {
   final errors = <SignupField, SignupFieldError>{};
-  final nameError = _validateName(name);
-  if (nameError != null) errors[SignupField.name] = nameError;
+  final firstNameError = _validateName(firstName);
+  if (firstNameError != null) errors[SignupField.firstName] = firstNameError;
+  final lastNameError = _validateName(lastName);
+  if (lastNameError != null) errors[SignupField.lastName] = lastNameError;
   if (!_isValidEmail(email)) {
     errors[SignupField.email] = SignupFieldError.invalid;
   }
@@ -61,6 +65,7 @@ PasswordStrength passwordStrength(String password) {
   return PasswordStrength.strong;
 }
 
+// One name part (first or last).
 SignupFieldError? _validateName(String value) {
   final name = value.trim();
   if (name.length < _nameMin) return SignupFieldError.tooShort;

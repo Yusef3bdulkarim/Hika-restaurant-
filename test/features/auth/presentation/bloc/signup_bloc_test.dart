@@ -16,7 +16,8 @@ class _MockCreateAccount extends Mock implements CreateAccount {}
 class _MockSignInWithEmail extends Mock implements SignInWithEmail {}
 
 const SignupInput _input = (
-  name: 'Ali Hassan',
+  firstName: 'Ali',
+  lastName: 'Hassan',
   email: ' Ali@Hika.com ',
   phone: '01012345678',
   password: 'pass1234',
@@ -84,7 +85,7 @@ void main() {
         'should show field errors and not sign in when the input is invalid',
         setUp: () => stubCreate(
           const ApiFailure(
-            ValidationFailure({'name': 'tooShort', 'email': 'invalid'}),
+            ValidationFailure({'lastName': 'tooShort', 'email': 'invalid'}),
           ),
         ),
         build: buildBloc,
@@ -93,7 +94,7 @@ void main() {
           _loading,
           SignupState(
             fieldErrors: {
-              SignupField.name: SignupFieldError.tooShort,
+              SignupField.lastName: SignupFieldError.tooShort,
               SignupField.email: SignupFieldError.invalid,
             },
           ),
@@ -288,7 +289,7 @@ void main() {
         seed: () => const SignupState(
           fieldErrors: {SignupField.phone: SignupFieldError.invalid},
         ),
-        act: (bloc) => bloc.add(const SignupFieldEdited(SignupField.name)),
+        act: (bloc) => bloc.add(const SignupFieldEdited(SignupField.firstName)),
         expect: () => const <SignupState>[],
       );
     });

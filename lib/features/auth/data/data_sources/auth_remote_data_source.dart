@@ -16,7 +16,8 @@ class AuthRemoteDataSource {
   /// Calls the `createAccount` callable. Throws `FirebaseFunctionsException`
   /// on failure (mapped by the repository).
   Future<void> createAccount({
-    required String name,
+    required String firstName,
+    required String lastName,
     required String email,
     required String phone,
     required String password,
@@ -24,7 +25,8 @@ class AuthRemoteDataSource {
     // Keys must match `parseSignup` in `functions/src/auth/validators.ts`.
     await _functionsProvider.instance.httpsCallable('createAccount').call<void>(
       <String, String>{
-        'name': name,
+        'firstName': firstName,
+        'lastName': lastName,
         'email': email,
         'phone': phone,
         'password': password,

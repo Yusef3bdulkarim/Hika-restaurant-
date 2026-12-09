@@ -15,7 +15,8 @@ class CreateAccount implements UseCase<void, SignupInput> {
   @override
   Future<ApiResult<void>> call(SignupInput params) async {
     final errors = validateSignup(
-      name: params.name,
+      firstName: params.firstName,
+      lastName: params.lastName,
       email: params.email,
       phone: params.phone,
       password: params.password,
@@ -29,7 +30,8 @@ class CreateAccount implements UseCase<void, SignupInput> {
       );
     }
     return _repository.createAccount((
-      name: params.name.trim(),
+      firstName: params.firstName.trim(),
+      lastName: params.lastName.trim(),
       email: normalizeEmail(params.email),
       phone: normalizePhone(params.phone),
       password: params.password,

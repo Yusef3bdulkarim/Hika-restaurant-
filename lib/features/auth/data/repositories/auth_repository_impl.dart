@@ -23,7 +23,8 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<ApiResult<void>> createAccount(SignupInput input) async {
     try {
       await _dataSource.createAccount(
-        name: input.name,
+        firstName: input.firstName,
+        lastName: input.lastName,
         email: input.email,
         phone: input.phone,
         password: input.password,
