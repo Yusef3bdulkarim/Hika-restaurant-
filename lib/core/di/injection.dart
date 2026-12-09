@@ -17,8 +17,11 @@ import '../../features/app_config/presentation/bloc/app_config_bloc.dart';
 import '../../features/app_config/presentation/bloc/splash_bloc.dart';
 import '../../features/app_config/presentation/bloc/welcome_bloc.dart';
 import '../../features/auth/data/data_sources/auth_remote_data_source.dart';
+import '../../features/auth/data/data_sources/profile_remote_data_source.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
+import '../../features/auth/data/repositories/profile_repository_impl.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
+import '../../features/auth/domain/repositories/profile_repository.dart';
 import '../../features/auth/domain/usecases/watch_session.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../features/connectivity/data/data_sources/connectivity_data_source.dart';
@@ -79,7 +82,13 @@ void configureDependencies() {
       () => AuthRemoteDataSource(sl()),
     )
     ..registerLazySingleton<AuthRepository>(() => AuthRepositoryImpl(sl()))
-    ..registerLazySingleton<WatchSession>(() => WatchSession(sl()))
+    ..registerLazySingleton<ProfileRemoteDataSource>(
+      () => ProfileRemoteDataSource(sl()),
+    )
+    ..registerLazySingleton<ProfileRepository>(
+      () => ProfileRepositoryImpl(sl()),
+    )
+    ..registerLazySingleton<WatchSession>(() => WatchSession(sl(), sl()))
     ..registerLazySingleton<AuthBloc>(() => AuthBloc(sl()))
     ..registerFactory<SplashBloc>(
       () => SplashBloc(

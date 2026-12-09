@@ -4,7 +4,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/features/auth/data/data_sources/auth_remote_data_source.dart';
 import 'package:hika_app/features/auth/data/repositories/auth_repository_impl.dart';
-import 'package:hika_app/features/auth/domain/entities/app_user.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockAuthRemoteDataSource extends Mock implements AuthRemoteDataSource {}
@@ -34,22 +33,22 @@ void main() {
   }
 
   group('AuthRepositoryImpl', () {
-    group('watchSession', () {
-      test('should emit AppUser with the uid when Firebase has a user', () {
+    group('watchUid', () {
+      test('should emit the uid when Firebase has a user', () {
         // Arrange
         final user = userWithUid('uid-1');
 
         // Act
-        final stream = repository.watchSession();
+        final stream = repository.watchUid();
 
         // Assert
-        expect(stream, emits(const AppUser(uid: 'uid-1')));
+        expect(stream, emits('uid-1'));
         controller.add(user);
       });
 
       test('should emit null when Firebase has no user', () {
         // Act
-        final stream = repository.watchSession();
+        final stream = repository.watchUid();
 
         // Assert
         expect(stream, emits(isNull));
@@ -61,10 +60,10 @@ void main() {
         final user = userWithUid('uid-1');
 
         // Act
-        final stream = repository.watchSession();
+        final stream = repository.watchUid();
 
         // Assert
-        expect(stream, emitsInOrder([null, const AppUser(uid: 'uid-1'), null]));
+        expect(stream, emitsInOrder([null, 'uid-1', null]));
         controller
           ..add(null)
           ..add(user)

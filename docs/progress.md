@@ -1,12 +1,12 @@
 # Progress
 
-_Last updated: 2026-12-09 (04 welcome review PASS WITH NITS · next: PR to `develop`)_
+_Last updated: 2026-12-09 (05 review PASS WITH NITS · 05-04 fix round done, waiting for commit · next: manual check + PR)_
 
 ## Now
-- **Epic:** E3 — `auth` · sub-feature 04 `welcome` (plan **approved**, 3 tasks) · 01 + 02 + 03 merged (PR #19, #20, #21)
+- **Epic:** E3 — `auth` · sub-feature 05 `profile_session` (plan `docs/plan/auth/05-profile_session.md`, 05-01 … 05-04 done) · 01 + 02 + 03 + 04 merged (PR #19, #20, #21, #22)
 - E0 done (PR #1-#6) · E1 done (PR #7-#14, all merged)
 - E2 done 2026-12-03 (PR #15, #17, #18 merged) → **M1 Skeleton reached**
-- **Branch:** `feat/auth-welcome` (from `develop` at `0adb75d`)
+- **Branch:** `feat/auth-profile-session` (from `develop` at `b0c3219`)
 - E2 04-splash_welcome_gates: 7 tasks + fix round 04-09 … 04-28 ✓ · re-review PASS WITH NITS (N1 N3 fixed) · merged in PR #18
 
 ## Next
@@ -253,7 +253,24 @@ _Last updated: 2026-12-09 (04 welcome review PASS WITH NITS · next: PR to `deve
   - Deviation: pinned + scroll test at 640 high, not 360 × 800 (at 800 + 130 % the intro fits, nothing scrolls; 800 no-overflow tests kept)
   - ✓ 04-03 committed (`833058d`, `4e11686`) · device check ✓ (RMX2001, Hika Dev, fresh install: welcome per design + logo below status bar, «يلا نطلب» pinned on scroll, → home, relaunch → home)
   - ✓ 2026-12-09 `@code-reviewer` (opus, `develop...HEAD`): **PASS WITH NITS** · analyze clean · 756 pass. Nits: N1 branch also carries 2 docs commits not on `develop` (`0adb75d` overview → Google / Apple, `d97179a` plan approved; base is `ca11942`) → say so in the PR body · N2 header label = 3 ARB words joined in code (fine per A1; one key would need approval) · N3 `welcome_page_test.dart` has no AAA comments (old file style)
-  - **Next:** user decides on N2 / N3 → push + PR to `develop` → manual flow → merge
+  - N2 / N3 kept as is · ✓ manual flow passed (user) · ✓ PR #22 opened to `develop`
+  - ✓ PR #22 merged into `develop` (`9b4407b`) → sub-feature 04 welcome done
+  - 2026-12-09 plan 05 `profile_session` draft → `docs/plan/auth/05-profile_session.md` (3 tasks; A1-A7)
+  - ✓ 2026-12-09 plan 05 **approved**: D1 (a) `signOut` + `AuthProfileCompleted` + splash → `/phone` moved to 07 (breakdown rows 05 / 07 updated, 05 = 3 tasks, 07 = 5) · D2 (a) profile read `Source.server` · splash sends needs phone → home until 07
+  - ✓ branch `feat/auth-profile-session` · plan committed (`fb23738`)
+  - ✓ 05-01 Profile read (uncommitted): `ProfileRepository.hasProfile(uid)` → `ApiResult<bool>` · `ProfileRemoteDataSource.profileExists` = `users/{uid}` `get(Source.server)` → `exists`, errors pass through · `ProfileRepositoryImpl` (`FirebaseException` → mapper, other → `ServerFailure`) · DI 2 lazy singletons · 10 tests · analyze clean · 766 pass · mutations 3/3 killed · review PASS (1 nit fixed: test name had no `when`) · `dart format` reflowed the `ConnectivityBloc` DI line again → reverted · waiting for user commit. Do not commit `android/build/`, `linux/` `macos/` `windows/` generated files or `devtools_options.yaml`
+  - ✓ 05-01 committed (`f701325`, `398907b`)
+  - ✓ 05-02 Session carries the profile (uncommitted): `AppUser(uid, hasProfile)` (both required) · `AuthRepository.watchSession()` → `watchUid()` (`Stream<String?>`) · `WatchSession(auth, profile)` = `watchUid().asyncMap`: `null` → `null` (no read) · uid → `hasProfile` → `switch` (failure → `true`, D3 doc) · DI `WatchSession(sl(), sl())` · watch_session 5 tests (guest no read · true · false · failure → true · slow read keeps order) · `watchUid` 3 tests · bloc + splash tests compile only · analyze clean · 770 pass · mutations 2/2 killed (failure → `false`, read for guest) · review PASS · `dart format` only on the new test file · waiting for user commit
+  - ✓ 05-02 committed (`bfe4c14`, `85b7565`)
+  - ✓ 05-03 `AuthNeedsPhone` + splash (uncommitted): `AuthNeedsPhone(AppUser)` state · `AuthBloc.onData` = `null` → guest · `hasProfile` → `AuthSignedIn` · else → `AuthNeedsPhone` · splash `_entryRoute`: `AuthSignedIn() || AuthNeedsPhone()` → home (D1 (a), 07 changes the needs phone arm) + doc comments · tests: auth bloc 2 (needs phone · signed in → needs phone → guest) · splash 3 (needs phone on first launch → home · + config error → home · unknown → needs phone → home) · analyze clean · 775 pass · mutations 2/2 killed · review PASS (2 nits fixed: comment wrap, test name)
+  - ✓ 05-03 committed (`9e2631f`, `fa9809f`)
+  - ✓ 2026-12-09 `@code-reviewer` (opus, `origin/develop...HEAD`): **PASS WITH NITS** · analyze clean · 775 pass. Findings:
+    - R1 Minor: D3 fail-open is silent — profile read fails (offline, `permission-denied`, bug → `ServerFailure`) → `AuthSignedIn` for the whole session, no re-read, no report → breakdown row 08 + Known issues
+    - R2 Minor: `asyncMap` keeps order but never cancels — a slow read delays a later sign-out (stale `take(1)` in splash, no effect today) · signed-in splash waits on a network read (~10 s offline) → breakdown row 07 + Known issues
+    - R3 / R4 Nits: progress «Now» stale · breakdown row 05 said `watchSession` → fixed in 05-04
+    - R5 Nit: auth bloc test name described an impossible session → renamed in 05-04
+  - ✓ 05-04 review fix round (user approved): docs + 1 test rename, no `lib/` change · waiting for user commit
+  - **Next:** manual check (fresh install → welcome → home · relaunch → home) → PR to `develop`
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
@@ -316,7 +333,8 @@ _Last updated: 2026-12-09 (04 welcome review PASS WITH NITS · next: PR to `deve
 - `NotFoundPage` has no way back home — add a "go home" action in E2 (splash/shell) or E11 (deep links)
 - `showHikaBottomSheet` ignores keyboard insets — add `viewInsets` padding when the first sheet with a text field comes (06-07). Its 90 % cap is also read once at open (stale on rotation) — fix both together (review 06)
 - Auth stream errors reach `AuthBloc` as raw `FirebaseAuthException` — map to `AuthFailure` in the repository in auth 04 (review F5)
-- Splash waits for the session with no timeout — if `AuthBloc` stays `AuthUnknown`, the splash shows the slow hint forever (S1, low risk). Revisit if it shows up (review F6)
+- Splash waits for the session with no timeout — if `AuthBloc` stays `AuthUnknown`, the splash shows the slow hint forever (S1, low risk). Revisit if it shows up (review F6). Since 05 a signed-in user's splash also waits on the server profile read (up to ~10 s offline before `unavailable`), and a slow read delays later auth events (`asyncMap`, no cancel) → fix in 07 (review 05 R2)
+- Profile read failure → «has profile» (D3, fail-open) with no re-read and no report — client `hasProfile` is a UX gate only; every profile-needing callable must check `users/{uid}` on the server · re-read in 08 · report non-network failures once crash reporting exists (E11) (review 05 R1)
 - iOS dev build runs as `com.hika.app` while the dev Firebase iOS app is `com.hika.app.dev` → Firebase warnings, auth rejected if the key is bundle-restricted. Needs the Mac scheme; also restrict both iOS API keys to their bundle IDs in GCP (review F7)
 - `FirestoreProvider` turns on the emulator from `USE_EMULATOR` alone — add `!kReleaseMode` + `unawaited` like `FirebaseAuthProvider` (review F4 follow-up)
 - `docs/brief/*.md.crdownload` — files have the Chrome partial-download extension
@@ -481,6 +499,10 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-09 · auth 04-01 `onPrimaryMuted` + `HikaButton.inverse` — token `#E8E0D6` + swatch, inverse = `surface` bg / `primary` text / pressed `primaryTint` / full width / no reason, gallery rows on `primary`, 8 tests (748 total)
 - 2026-12-09 · auth 04-02 Welcome backdrop + intro — `primary` page + `onPrimary` bars, `CustomPaint` rings, logo ring, 3-line headline (`noScaling` + `scaleDown`, one header label), line with bar in `onPrimaryMuted` (755 total)
 - 2026-12-09 · auth 04-03 Pinned «يلا نطلب» — scroll area in `Expanded`, `HikaButton.inverse` large pinned under it (24 / 12 / 24 / 24), ARB `welcomeGuest` value, pinned-on-scroll tests (756 total)
+- 2026-12-09 · auth 05-01 Profile read — `ProfileRepository.hasProfile(uid)`, `users/{uid}` `get(Source.server)` → `exists`, 10 tests (766 total)
+- 2026-12-09 · auth 05-02 Session carries the profile — `AppUser(uid, hasProfile)`, `watchUid()` + `WatchSession.asyncMap`, failure → `true` (D3), 8 tests (770 total)
+- 2026-12-09 · auth 05-03 `AuthNeedsPhone` + splash — needs phone → home until 07, 5 tests (775 total)
+- 2026-12-09 · auth 05-04 Review fix round — `@code-reviewer` opus PASS WITH NITS; R1 / R2 → breakdown rows 07 / 08 + Known issues, docs fixed, 1 test renamed (775 total)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: 04-03 device check ثم `@code-reviewer` opus
+> كمّل من docs/progress.md — الجاي: manual check على sub-feature 05 ثم PR

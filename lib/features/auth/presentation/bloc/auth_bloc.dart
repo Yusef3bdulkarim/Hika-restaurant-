@@ -21,8 +21,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     await emit.forEach<AppUser?>(
       _watchSession(),
       onData: (user) => switch (user) {
-        final AppUser user => AuthSignedIn(user),
         null => const AuthGuest(),
+        AppUser(hasProfile: true) => AuthSignedIn(user),
+        AppUser(hasProfile: false) => AuthNeedsPhone(user),
       },
       // Firebase keeps the user on disk, so the next start restores it.
       // Guest browsing is the safe fallback and never blocks the splash.
