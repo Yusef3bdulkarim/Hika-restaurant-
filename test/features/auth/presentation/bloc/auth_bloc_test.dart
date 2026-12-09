@@ -64,7 +64,7 @@ void main() {
     );
 
     blocTest<AuthBloc, AuthState>(
-      'should emit signed in then needs phone then guest when the profile goes missing then the user signs out',
+      'should emit signed in then needs phone then guest when the session changes in that order',
       build: () => AuthBloc(mockWatchSession),
       act: (bloc) {
         bloc.add(const AuthStarted());
