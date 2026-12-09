@@ -15,7 +15,7 @@
 - **Do NOT touch:** files or areas off-limits
 - **Done when:** concrete checks (tests that must pass, behavior)
 - **Model:** Sonnet | Opus
-- **Owner:** Claude | User | Shared (per learning stage)
+- **Owner:** Claude | User | Shared
 - **Status:** todo | done
 
 <!-- Repeat per task. Keep each task under ~150 diff lines; split if bigger. -->

@@ -486,7 +486,7 @@ revisit in 07.
   `AppConfigBloc` in `app_router_test.dart` · Flutter analyze clean, all tests pass · functions lint +
   build clean · unit + functions + rules tests pass · mutation killed: pattern back to `[\p{Cc}\p{Cf}]` →
   the new test fails · router + field widget tests unchanged in count except removed scaffolding
-- **Model:** Opus (auth validator) · **Owner:** Claude · **Status:** todo
+- **Model:** Opus (auth validator) · **Owner:** Claude · **Status:** done
 - **Note:** no deploy in 26: the dev functions get the new validator with the prod ops after the merge
   (25 note), or earlier if the user asks
 

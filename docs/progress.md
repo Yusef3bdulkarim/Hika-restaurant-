@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-09 (`@code-reviewer` opus PASS WITH NITS · next: 26 Review fixes)_
+_Last updated: 2026-12-09 (26 done, waiting for user commit · next: manual flow → PR)_
 
 ## Now
 - **Epic:** E3 — `auth` · sub-feature 03 `register` (plan approved, 11 tasks) · 01 + 02 merged (PR #19, #20)
@@ -232,7 +232,11 @@ _Last updated: 2026-12-09 (`@code-reviewer` opus PASS WITH NITS · next: 26 Revi
     - N6 nit: `hika_field_parts.dart:131` `floatingLabelBehavior: auto` = default → remove
     - I7 info (not new): no `email_verified` check (defense in depth) · phone enumeration via `already-exists` + no App Check → consider `enforceAppCheck` in 07
   - ✓ 2026-12-09 user approved: fix R1 R2 N3 N4 N5 N6 in task 26 (plan section «Review fix round»), `CLAUDE.md` wording approved · I7 → Known issues
-  - **Next:** 26 Review fixes (Opus, new chat) → manual flow → PR to `develop` → prod ops + dev functions redeploy → docs (`00-project-overview.md` → Google / Apple)
+  - 03-26 half 1 ✓ (uncommitted, Opus, 7 files only): R1 `app_router_test.dart` = `develop` shape (one `BlocProvider<ConnectivityBloc>`, `_MockAppConfigBloc` + `bloc_test` + `app_config_bloc` imports gone; vs `develop` only the 2 register / login tests removed) · R2 `CLAUDE.md` Auth line → approved wording · N3 `errors.test.ts` `fn: 'completeProfile'` ×2 + `{ fields: ['phone'] }` · N4 `complete-profile.test.ts` 2 `firstName` / `lastName` asserts gone · N5 `validators.ts` `HIDDEN_CHAR_PATTERN` + `\p{Zl}\p{Zp}` (comment updated) · `validators.test.ts` +2 rows U+2028 / U+2029 as `\u` escapes (inserted by a node script: the Edit tool turns `\u` into literal chars; file checked = 0 literal hidden chars) · N6 `hika_field_parts.dart` `floatingLabelBehavior: auto` gone · greps: no `createAccount` in `functions/src` + `functions/test`, no `AppConfigBloc` in router test · functions lint + build clean · unit 38 · functions 21 · rules 28 pass · mutation killed (pattern back to `[\p{Cc}\p{Cf}]` → the 2 new rows fail, file restored) · Flutter analyze clean · 740 pass
+    - User changed `CLAUDE.md` in the same window (Learning Mode dropped: no Handoff, no stages) → kept as is, it goes in the same docs commit as R2
+    - Remaining (half 2): `/flutter-code-review` (review only) → plan 26 status done → git commands. Do not commit `android/build/`, `linux/` `macos/` `windows/` generated files or `devtools_options.yaml`
+  - ✓ 03-26 half 2: review PASS (no fixes) · analyze clean · 740 pass · functions lint + build clean · unit 38 pass · 0 hidden chars in `validators*.ts` · no `createAccount` in `functions/src` + `test` · router test vs `develop` = only the 2 register / login tests removed · plan 26 done · no Handoff (Learning Mode dropped) · waiting for user commit. Do not commit `android/build/`, `linux/` `macos/` `windows/` generated files or `devtools_options.yaml`
+  - **Next:** user commits 26 → manual flow → PR to `develop` → prod ops + dev functions redeploy → docs (`00-project-overview.md` → Google / Apple)
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
 - ✓ 2026-12-03 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** · analyze clean · 665 tests pass. Findings (R1-R2 verified in code):
   - R1 Major: `compareVersions` uses `int.parse` with no guard → a malformed Firestore version (`""`, `1.2.0-beta`) throws in the `StartSplash` handler → stuck on splash, no retry. Fix: validate versions in `AppConfig.fromJson` (→ `ServerFailure` → `SplashProblem`) + tests
@@ -301,11 +305,7 @@ _Last updated: 2026-12-09 (`@code-reviewer` opus PASS WITH NITS · next: 26 Revi
 - `docs/brief/*.md.crdownload` — files have the Chrome partial-download extension
 
 ## Learning stages
-| Skill | Stage (1-3) | Notes |
-|---|---|---|
-| Tests | 1 | |
-| Bloc | 1 | |
-| Git | 1 | |
+Dropped 2026-12-09 (user): no Learning Mode, no Handoffs. Claude writes all code + tests, gives the git commands.
 
 ## Done log
 - 2026-11-27 · foundation 01-01 Strict lints — `analysis_options.yaml`
@@ -463,4 +463,4 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-09 · auth 03-25 Ops dev — test users deleted, `createAccount` gone from dev, Email/Password OFF + Google ON, phone check passed (740 total)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: 26 Review fixes (Opus)
+> كمّل من docs/progress.md — التاسك الجاية: 26 half 2 (review + commit)
