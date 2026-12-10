@@ -162,7 +162,7 @@ Session lost:
   for orders · (6) double tap a gated tab → one Auth screen · cleanup: test users + `users/{uid}` + `phone_index`
 - **Model:** Sonnet
 - **Owner:** Shared (user runs, Claude checks data + cleans up)
-- **Status:** steps 1-3 pass 2026-12-10 · 4-6 pending (user, after the token refresh)
+- **Status:** done 2026-12-10 · steps 1-3, 5, 6 pass · step 4 not seen on device (session dropped while nobody watched, closed by user decision, covered by tests) · cleanup done
 
 ## 07 — Review fixes (`@code-reviewer` PASS WITH NITS, 2026-12-10)
 - **Layer:** data (test + doc) · presentation (doc) · shell (test)
