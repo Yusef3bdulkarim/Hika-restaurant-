@@ -94,7 +94,7 @@ Session lost:
   (no `null` → `false`, no in-flight guard, wrong route for needs phone) each fail a test · analyze clean
 - **Model:** Opus (auth)
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done (2026-12-10)
 
 ## 02 — Gated tabs
 - **Layer:** presentation (shell)
