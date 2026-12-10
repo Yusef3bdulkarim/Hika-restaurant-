@@ -1,9 +1,9 @@
 # Progress
 
-_Last updated: 2026-12-10 (E1 08 page transitions · 08-06 done · all tasks done)_
+_Last updated: 2026-12-10 (E1 08 page transitions · review PASS WITH NITS · PR to develop)_
 
 ## Now
-- **Now:** E1 `design_system` · sub-feature 08 `page_transitions` (plan **approved** `docs/plan/design_system/08-page_transitions.md`, 6 tasks, D1 + D2 = (a)) · 01 … 06 done · next `@code-reviewer` (sonnet) on `develop...HEAD` → PR to `develop`
+- **Now:** E1 `design_system` · sub-feature 08 `page_transitions` (plan **approved** `docs/plan/design_system/08-page_transitions.md`, 6 tasks, D1 + D2 = (a)) · 01 … 06 done · `@code-reviewer` PASS WITH NITS · next: push + PR `feat/page-transitions` → `develop`, then E4 `menu`
 - E3 `auth` 01 … 08 merged (PR #19 … #26) · 09 Apple waits for the Apple Developer account
 - E0 done (PR #1-#6) · E1 done (PR #7-#14, all merged)
 - E2 done 2026-12-03 (PR #15, #17, #18 merged) → **M1 Skeleton reached**
@@ -377,7 +377,8 @@ _Last updated: 2026-12-10 (E1 08 page transitions · 08-06 done · all tasks don
   - ✓ 08-04: `lib/core/router/fade_page.dart` (`fadePage(state, child)` → `CustomTransitionPage<void>`: key `state.pageKey`, `slowIn` / `slowOut`, `FadeTransition` with `easeOutCubic` like the builder) · `transitionDuration` = package default 300 → kept with `// ignore: avoid_redundant_argument_values` so the token drives it · 5 tests (real `GoRouter`: key, durations, mid `go` fade no slide on android + iOS, end opacity 1) · analyze clean · 1024 tests pass · mutations 2/2 killed (slide added, key removed) · review PASS (nit: `_curve` repeated in builder + `fade_page`, left as is) · waiting for user commit
   - ✓ 08-05 router wiring committed (`c30f55d`, `8c9498e`)
   - ✓ 2026-12-10 08-06 device check (RMX2001, Hika Dev, `flutter run --flavor dev -t lib/main_dev.dart`, install 6 s, no hang): user reports all pass · clear data → splash → welcome → home fade, no slide · guest → account tab → Auth up from the bottom, X → down · Google new account → Phone up from the bottom · «Remove animations» on → fade only · push slide has no screen yet → tests only, recheck in E4 · Claude Design prompt (`M1-Type` «الحركة» → «انتقال الصفحات»: push, from the bottom, screen switch fade, tabs none, curve, reduced motion, platform note) pasted by the user · cleanup ✓ (Auth user `BWXn…` via `accounts:batchDelete` + `users/{uid}` + `phone_index/01228310988`) → read back: Auth 0, Firestore only `config/app` · plan 08 all tasks done
-  - **Next:** `@code-reviewer` (sonnet) on `git diff develop...HEAD` → push → PR `feat/page-transitions` → `develop`
+  - ✓ 2026-12-10 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** (analyze clean, 1031 pass) · 6 minor / nit findings, no fix round (user approved): #1 Android predictive back lost → Known issues · #2 desktop falls back to the default builder (mobile only, no change) · #3 detail / Auth / Phone `MaterialPage` has no `name` (add when an observer exists) · #4 `ignore` in `fade_page` kept · #5 no router-level pop test on `/detail` (optional) · #6 `_pageOpacity` test helper in 2 files (ok)
+  - **Next:** push → PR `feat/page-transitions` → `develop` → merge → E4 `menu`
   - Decided 2026-12-10 (after 07 PR, new sub-feature from `develop`): page transitions via one `HikaPageTransitionsBuilder` in `lib/core/theme/` set in `HikaTheme.pageTransitionsTheme`, **Android only** (iOS keeps Cupertino + swipe back) · `push` → slide in from the start side (RTL) a short distance + fade, `slowIn` 300 / `slowOut` 200 · `fullscreenDialog` (Auth, Phone) → up from the bottom + fade · top-level `go` (splash → welcome → home) → fade only via `CustomTransitionPage` · tabs no animation · reduced motion → fade only · no new package · give the user a Claude Design prompt to add it to the Motion page
   - (old) 07-06 half 2 scope: new `test/features/auth/presentation/pages/phone_page_test.dart` per plan «Done when» (empty → off · text → on · each error message + field invalid semantics · saving → busy, field read-only, back blocked (top + system) · signing out → back spinner · edit → `PhoneEdited` · submit button + keyboard done → `PhoneSubmitted(raw)` · saved → `AuthProfileCompleted` + pop `true` + snackbar · signed out → pop `false` · no route below → `go` home (GoRouter) · 130 % font at 360 wide no overflow) + `AuthDarkIconButton` busy test if `auth_page_test` does not cover it · mutations · `/flutter-code-review` · then commit. Mock `PhoneBloc` + `AuthBloc` with `MockBloc` (see `auth_page_test.dart` setup)
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
@@ -452,6 +453,7 @@ _Last updated: 2026-12-10 (E1 08 page transitions · 08-06 done · all tasks don
 - Account gate guard (`_open` in `account_gate.dart`) clears only when Auth / Phone pops — a `go()` over them (deep link, redirect) leaves it set and every later `requireAccount` hangs until restart. Not reachable today; nothing may `go()` over Auth / Phone. Fix: clear on route removal (review 08 #2)
 - Session lost while the gate's Phone page is open → the sheet shows above Phone and «تسجيل الدخول» returns the open gate Future (nothing happens), Save then fails. Rare (accepted by A9) (review 08 #4)
 - Session lost UI (snackbar at startup / sheet later) never seen on a real device — 08-06 step 4 closed without it (see 08-06 note). Recheck when a test account gets disabled in a later device check
+- Android predictive back: `HikaPageTransitionsBuilder` replaces Flutter's default Android builder, so the system back gesture pops without the live predictive animation (back still works). Recheck on Android 14+ in E4 with the push slide (page transitions review #1)
 - A lost guest stays on the cart / orders / account tab (placeholders today) — E7 / E10 build a guest state for these tabs or switch to home on loss (review 08 #5)
 - Google sign-in on Android knows only the debug keystore SHA — add the release keystore and Play App Signing SHA-1 / SHA-256 to both Firebase Android apps and re-download `google-services.json` before store release (06-01)
 
@@ -654,6 +656,7 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-10 · design_system 08-04 Fade page — `fadePage(state, child)`: `CustomTransitionPage`, key `state.pageKey`, `slowIn` / `slowOut`, fade only on both platforms, 5 tests, mutations 2/2 killed (1024 total)
 - 2026-12-10 · design_system 08-05 Router wiring — splash, welcome, force update, maintenance and the shell use `fadePage` · `/home/detail` → `MaterialPage` (user approved: `builder` gives a `NoTransitionPage` under go_router 18) · 7 tests (5 fade, detail slide, Auth rises), mutations 3/3 killed (1031 total)
 - 2026-12-10 · design_system 08-06 Device check — fade, Auth / Phone from the bottom, reduced motion → fade pass on RMX2001 · push slide waits for E4 · Motion page prompt sent to Claude Design · dev test data deleted
+- 2026-12-10 · design_system 08 review — `@code-reviewer` (sonnet) PASS WITH NITS, no fix round · predictive back → Known issues
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: page transitions `@code-reviewer` على `develop...HEAD` ثم PR لـ `develop`
+> كمّل من docs/progress.md — التاسك الجاية: بعد merge الـ PR بتاع page transitions ابدأ E4 `menu` breakdown
