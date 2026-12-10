@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -55,6 +57,9 @@ bool _isBusy(SignInState state) =>
 /// whichever comes first. A session of any other uid (an older one still
 /// held) is not the new user, so it waits. Runs once: the phone step later
 /// turns [AuthNeedsPhone] into [AuthSignedIn], which must not pop again.
+/// If the new user does not show up within [_HandOffState._timeout], it tells
+/// [SignInBloc], which ends the wait with an error, so the page never stays
+/// busy forever.
 class _HandOff extends StatefulWidget {
   const _HandOff({required this.child});
 
@@ -65,22 +70,39 @@ class _HandOff extends StatefulWidget {
 }
 
 class _HandOffState extends State<_HandOff> {
+  static const _timeout = Duration(seconds: 20);
+
   bool _done = false;
+  Timer? _timer;
+
+  void _onSucceeded() {
+    _timer?.cancel();
+    _timer = Timer(
+      _timeout,
+      () => context.read<SignInBloc>().add(const SignInHandOffTimedOut()),
+    );
+    _tryLeave();
+  }
 
   void _tryLeave() {
     if (_done) return;
     if (context.read<SignInBloc>().state case SignInSucceeded(:final uid)) {
       switch (context.read<AuthBloc>().state) {
         case AuthSignedIn(:final user) when user.uid == uid:
-          _done = true;
+          _leave();
           Navigator.of(context).pop(true);
         case AuthNeedsPhone(:final user) when user.uid == uid:
-          _done = true;
+          _leave();
           _openPhone();
         case AuthSignedIn() || AuthNeedsPhone() || AuthUnknown() || AuthGuest():
           return;
       }
     }
+  }
+
+  void _leave() {
+    _done = true;
+    _timer?.cancel();
   }
 
   /// The phone page pops `true` or `false` (A13); `null` (closed some other
@@ -92,12 +114,18 @@ class _HandOffState extends State<_HandOff> {
   }
 
   @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return MultiBlocListener(
       listeners: [
         BlocListener<SignInBloc, SignInState>(
           listenWhen: (_, state) => state is SignInSucceeded,
-          listener: (_, _) => _tryLeave(),
+          listener: (_, _) => _onSucceeded(),
         ),
         BlocListener<AuthBloc, AuthState>(listener: (_, _) => _tryLeave()),
       ],

@@ -139,5 +139,38 @@ void main() {
         },
       );
     });
+
+    group('SignInHandOffTimedOut', () {
+      blocTest<SignInBloc, SignInState>(
+        'should emit error when the sign-in succeeded',
+        build: () => SignInBloc(mockSignInWithGoogle),
+        seed: () => const SignInSucceeded('uid-1'),
+        act: (bloc) => bloc.add(const SignInHandOffTimedOut()),
+        expect: () => const [SignInFailed(SignInError.error)],
+      );
+
+      blocTest<SignInBloc, SignInState>(
+        'should emit nothing when idle',
+        build: () => SignInBloc(mockSignInWithGoogle),
+        act: (bloc) => bloc.add(const SignInHandOffTimedOut()),
+        expect: () => const <SignInState>[],
+      );
+
+      blocTest<SignInBloc, SignInState>(
+        'should emit nothing when loading',
+        build: () => SignInBloc(mockSignInWithGoogle),
+        seed: () => const SignInLoading(),
+        act: (bloc) => bloc.add(const SignInHandOffTimedOut()),
+        expect: () => const <SignInState>[],
+      );
+
+      blocTest<SignInBloc, SignInState>(
+        'should emit nothing when the sign-in already failed',
+        build: () => SignInBloc(mockSignInWithGoogle),
+        seed: () => const SignInFailed(SignInError.offline),
+        act: (bloc) => bloc.add(const SignInHandOffTimedOut()),
+        expect: () => const <SignInState>[],
+      );
+    });
   });
 }

@@ -270,7 +270,7 @@ when the `AuthBloc` uid = the signed-in uid · nits F4 F5 F6 F7 all fixed. Findi
 - **Done when:** tests pass · analyze clean · all pass · mutation: no timer → timeout test fails
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
 
 ## 13 — Phone page nits (F4 + F7 rest)
 - **Layer:** presentation

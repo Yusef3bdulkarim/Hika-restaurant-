@@ -717,6 +717,149 @@ void main() {
     });
   });
 
+  group('AuthPage hand-off timeout', () {
+    const timeout = Duration(seconds: 20);
+    const justBefore = Duration(seconds: 19);
+    const timedOut = SignInHandOffTimedOut();
+
+    /// Pumps the page with both blocs fed by test controllers. Like the real
+    /// [SignInBloc], the sign-in bloc answers [SignInHandOffTimedOut] with the
+    /// error state.
+    Future<
+      ({
+        List<bool?> results,
+        _MockSignInBloc bloc,
+        StreamController<SignInState> signIn,
+        StreamController<AuthState> auth,
+      })
+    >
+    pumpTimeout(WidgetTester tester) async {
+      final signIn = _states();
+      final auth = StreamController<AuthState>();
+      addTearDown(auth.close);
+      final bloc = _signInBloc(signIn.stream);
+      when(() => bloc.add(timedOut))
+          .thenAnswer((_) => signIn.add(const SignInFailed(SignInError.error)));
+      final results = await _pump(
+        tester,
+        signInBloc: bloc,
+        authBloc: _authBloc(auth.stream),
+      );
+      return (results: results, bloc: bloc, signIn: signIn, auth: auth);
+    }
+
+    testWidgets('should not send SignInHandOffTimedOut when 19 s passed after '
+        'the sign-in succeeded', (tester) async {
+      // Arrange
+      final (results: _, :bloc, :signIn, auth: _) = await pumpTimeout(tester);
+      await _emit(tester, signIn, const SignInSucceeded('u1'));
+
+      // Act
+      await tester.pump(justBefore);
+
+      // Assert
+      verifyNever(() => bloc.add(timedOut));
+      expect(find.bySemanticsLabel(_signingIn), findsOneWidget);
+    });
+
+    testWidgets('should send SignInHandOffTimedOut when the new user is not '
+        'known 20 s after the sign-in succeeded', (tester) async {
+      // Arrange
+      final (results: _, :bloc, :signIn, auth: _) = await pumpTimeout(tester);
+      await _emit(tester, signIn, const SignInSucceeded('u1'));
+
+      // Act
+      await tester.pump(timeout);
+
+      // Assert
+      verify(() => bloc.add(timedOut)).called(1);
+    });
+
+    testWidgets('should show the error alert and pop false on close when the '
+        'hand-off timed out', (tester) async {
+      // Arrange
+      final (:results, :bloc, :signIn, auth: _) = await pumpTimeout(tester);
+      await _emit(tester, signIn, const SignInSucceeded('u1'));
+      await tester.pump(timeout);
+      await tester.pump();
+      expect(find.text(_error), findsOneWidget);
+
+      // Act
+      await tester.tap(find.bySemanticsLabel(_close));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.byType(AuthPage), findsNothing);
+      expect(results, [false]);
+    });
+
+    testWidgets('should not send SignInHandOffTimedOut when the page popped '
+        'true before 20 s', (tester) async {
+      // Arrange
+      final (:results, :bloc, :signIn, :auth) = await pumpTimeout(tester);
+      await _emit(tester, signIn, const SignInSucceeded('u1'));
+      auth.add(_signedIn);
+      await tester.pumpAndSettle();
+      expect(results, [true]);
+
+      // Act
+      await tester.pump(timeout);
+
+      // Assert
+      verifyNever(() => bloc.add(timedOut));
+    });
+
+    testWidgets('should not send SignInHandOffTimedOut when the phone page '
+        'opened before 20 s', (tester) async {
+      // Arrange
+      final (:results, :bloc, :signIn, :auth) = await pumpTimeout(tester);
+      await _emit(tester, signIn, const SignInSucceeded('u1'));
+      auth.add(_needsPhone);
+      await tester.pumpAndSettle();
+
+      // Act
+      await tester.pump(timeout);
+
+      // Assert
+      verifyNever(() => bloc.add(timedOut));
+      expect(find.byType(_FakePhonePage), findsOneWidget);
+      expect(results, isEmpty);
+    });
+
+    testWidgets('should not send SignInHandOffTimedOut when the page is '
+        'disposed before 20 s', (tester) async {
+      // Arrange
+      final (results: _, :bloc, :signIn, auth: _) = await pumpTimeout(tester);
+      await _emit(tester, signIn, const SignInSucceeded('u1'));
+
+      // Act
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(timeout);
+
+      // Assert
+      verifyNever(() => bloc.add(timedOut));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('should start a new 20 s wait when the sign-in succeeds again '
+        'after a timeout', (tester) async {
+      // Arrange
+      final (results: _, :bloc, :signIn, auth: _) = await pumpTimeout(tester);
+      await _emit(tester, signIn, const SignInSucceeded('u1'));
+      await tester.pump(timeout);
+      await tester.pump();
+      verify(() => bloc.add(timedOut)).called(1);
+      await _emit(tester, signIn, const SignInLoading());
+      await _emit(tester, signIn, const SignInSucceeded('u1'));
+
+      // Act
+      await tester.pump(timeout);
+
+      // Assert
+      verify(() => bloc.add(timedOut)).called(1);
+    });
+  });
+
   group('AuthPage alert', () {
     testWidgets('should show no alert when idle', (tester) async {
       // Act
