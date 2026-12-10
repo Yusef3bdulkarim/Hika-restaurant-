@@ -162,4 +162,18 @@ Session lost:
   for orders · (6) double tap a gated tab → one Auth screen · cleanup: test users + `users/{uid}` + `phone_index`
 - **Model:** Sonnet
 - **Owner:** Shared (user runs, Claude checks data + cleans up)
-- **Status:** todo
+- **Status:** steps 1-3 pass 2026-12-10 · 4-6 pending (user, after the token refresh)
+
+## 07 — Review fixes (`@code-reviewer` PASS WITH NITS, 2026-12-10)
+- **Layer:** data (test + doc) · presentation (doc) · shell (test)
+- **Goal:** cover the riskiest lines in CI and write down the hidden contracts
+- **Files:** `test/features/auth/data/repositories/auth_repository_impl_test.dart` (null sent while `signOut`
+  runs → not lost) · `test/core/router/shell_page_test.dart` (two taps on a gated tab in one frame → one Auth) · `lib/features/auth/data/repositories/auth_repository_impl.dart` (doc: one subscriber,
+  `_signOutAsked` is shared) · `lib/features/auth/presentation/account_gate.dart` (doc: nothing may `go()` over
+  Auth / Phone, the guard clears only on pop)
+- **Known issues (progress, no code):** gate guard stuck after a `go()` over Auth / Phone · sheet «تسجيل الدخول»
+  does nothing while the gate's Phone is open · lost guest stays on a gated tab (E7 / E10 build a guest state)
+- **Done when:** both tests pass, and fail with the mutation (flag set after the await · no guard) · analyze clean
+- **Model:** Sonnet
+- **Owner:** Claude
+- **Status:** done 2026-12-10
