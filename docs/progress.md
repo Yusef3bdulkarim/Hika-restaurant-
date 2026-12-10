@@ -1,9 +1,9 @@
 # Progress
 
-_Last updated: 2026-12-10 (E1 08 page transitions · 08-04 done)_
+_Last updated: 2026-12-10 (E1 08 page transitions · 08-05 done)_
 
 ## Now
-- **Now:** E1 `design_system` · sub-feature 08 `page_transitions` (plan **approved** `docs/plan/design_system/08-page_transitions.md`, 6 tasks, D1 + D2 = (a)) · 01 02 03 04 done · next 05 router wiring
+- **Now:** E1 `design_system` · sub-feature 08 `page_transitions` (plan **approved** `docs/plan/design_system/08-page_transitions.md`, 6 tasks, D1 + D2 = (a)) · 01 … 05 done (05 waiting for commit) · next 06 device check + design page
 - E3 `auth` 01 … 08 merged (PR #19 … #26) · 09 Apple waits for the Apple Developer account
 - E0 done (PR #1-#6) · E1 done (PR #7-#14, all merged)
 - E2 done 2026-12-03 (PR #15, #17, #18 merged) → **M1 Skeleton reached**
@@ -422,6 +422,7 @@ _Last updated: 2026-12-10 (E1 08 page transitions · 08-04 done)_
 - Discovery: Telegram cost decision + iOS-later confirmation still marked pending in `00-discovery-notes.md`
 
 ## Known issues
+- go_router 18 detects the app type with `material_ui`'s `MaterialApp`, not `flutter/material`'s → every `builder:` route is a `NoTransitionPage` (no motion, theme builder unused). Today: shell tabs, `NotFoundPage`, dev gallery. **E4+: every pushed detail route must use `pageBuilder: MaterialPage(key: state.pageKey, …)`** (like `/home/detail`, 08-05) or it opens with no motion
 - auth 03 review I7 (revisit in 07): `completeProfile` has no `token.email_verified` check (always true for Google / Apple today; check Apple private relay first) · a signed-in caller can probe registered phones via `already-exists {fields: ['phone']}` (stops at the first free phone) + no App Check → consider `enforceAppCheck` when the app calls it
 - auth 02 re-review R2: `firebase.json` functions `ignore` misses `seed` (harmless upload) · `functions/lib/` not cleaned before `tsc` (stale files would deploy)
 - auth 02 re-review R3: `PROVIDERS[...]` / `AUTH_FIELD_ERRORS[...]` lookups see prototype keys (not exploitable today) → `Object.hasOwn` or `Map` when touched
@@ -649,6 +650,7 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-10 · design_system 08-02 Page builder full screen dialog — `fullscreenDialog` rises 10 % of the height + fade, reduced motion → fade only, 3 tests, mutations 2/2 killed (1017 total)
 - 2026-12-10 · design_system 08-03 Theme wiring — `pageTransitionsTheme`: android → `HikaPageTransitionsBuilder`, iOS → `CupertinoPageTransitionsBuilder` (import from `cupertino.dart`), 2 tests, mutation killed (1019 total)
 - 2026-12-10 · design_system 08-04 Fade page — `fadePage(state, child)`: `CustomTransitionPage`, key `state.pageKey`, `slowIn` / `slowOut`, fade only on both platforms, 5 tests, mutations 2/2 killed (1024 total)
+- 2026-12-10 · design_system 08-05 Router wiring — splash, welcome, force update, maintenance and the shell use `fadePage` · `/home/detail` → `MaterialPage` (user approved: `builder` gives a `NoTransitionPage` under go_router 18) · 7 tests (5 fade, detail slide, Auth rises), mutations 3/3 killed (1031 total)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: page transitions 08-05 (router wiring)
+> كمّل من docs/progress.md — التاسك الجاية: page transitions 08-06 (device check + design page)

@@ -111,7 +111,8 @@ theme builder (checked in `material/page.dart`), so the tokens drive the route t
   `builder`) killed
 - **Model:** Sonnet
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done · also touched the `/home/detail` branch route (user approved): go_router 18 makes every
+  `builder:` route a `NoTransitionPage` (it looks for `material_ui`'s `MaterialApp`), so detail → `MaterialPage`
 
 ## 06 — Device check + design page
 - **Layer:** —
