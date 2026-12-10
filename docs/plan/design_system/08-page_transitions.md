@@ -1,6 +1,6 @@
 # E1 Design system / 08 — Page transitions
 
-_Status: **draft** · 2026-12-10 · D1 = (a), D2 = (a) picked by the user · waiting for plan approval_
+_Status: **approved** 2026-12-10 · D1 = (a), D2 = (a) picked by the user_
 
 - **Goal:** one page motion for the whole app on Android, built from the motion tokens. Pushed pages slide a short
   distance + fade, Auth / Phone come up from the bottom, top-level `go` (splash → welcome → home) fades.
@@ -66,7 +66,7 @@ theme builder (checked in `material/page.dart`), so the tokens drive the route t
   reduced motion → no offset, fade only · analyze clean · mutations (wrong direction, no reduced check) killed
 - **Model:** Sonnet
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
 
 ## 02 — Builder: full screen dialog
 - **Layer:** presentation (core theme)

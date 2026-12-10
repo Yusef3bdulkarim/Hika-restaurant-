@@ -1,9 +1,9 @@
 # Progress
 
-_Last updated: 2026-12-10 (E3 08 merged PR #26 · E1 08 page transitions plan draft)_
+_Last updated: 2026-12-10 (E1 08 page transitions plan approved · 08-01 done)_
 
 ## Now
-- **Now:** E1 `design_system` · sub-feature 08 `page_transitions` (plan **draft** `docs/plan/design_system/08-page_transitions.md`, 6 tasks, D1 + D2 = (a), approval pending)
+- **Now:** E1 `design_system` · sub-feature 08 `page_transitions` (plan **approved** `docs/plan/design_system/08-page_transitions.md`, 6 tasks, D1 + D2 = (a)) · 01 done · next 02 full screen dialog
 - E3 `auth` 01 … 08 merged (PR #19 … #26) · 09 Apple waits for the Apple Developer account
 - E0 done (PR #1-#6) · E1 done (PR #7-#14, all merged)
 - E2 done 2026-12-03 (PR #15, #17, #18 merged) → **M1 Skeleton reached**
@@ -370,7 +370,9 @@ _Last updated: 2026-12-10 (E3 08 merged PR #26 · E1 08 page transitions plan dr
   - ✓ 08-06 docs committed (`ae5e7d5`) · branch pushed · PR #26 → `develop` opened
   - ✓ 2026-12-10 PR #26 merged by Claude (user OK, merge commit `26dfeda`) · local `develop` = `origin/develop` · `feat/page-transitions` (made in the last chat from `feat/auth-gate`) fast-forwarded to `26dfeda`
   - ✓ 2026-12-10 plan `docs/plan/design_system/08-page_transitions.md` **draft** (6 tasks) + breakdown row 08 · user picked D1 = (a) RTL push from the left + D2 = (a) top-level fade on iOS too · plan approval pending · checked: Flutter 3.47 `MaterialRouteTransitionMixin` reads durations from the theme builder
-  - **Next:** user approves plan 08 → task 01 builder push + reduced motion (Sonnet, new chat)
+  - ✓ 2026-12-10 plan 08 approved as is (A1-A4 accepted)
+  - ✓ 08-01: `lib/core/theme/hika_page_transitions_builder.dart` (`HikaPageTransitionsBuilder`: `slowIn` / `slowOut`, `easeOutCubic`, `SlideTransition(textDirection:)` 10 % from the end side + fade, reduced motion → fade only) · 5 tests · analyze clean · 1014 tests pass · mutations 3/3 killed (direction, no reduced check, durations) · review PASS · waiting for user commit
+  - **Next:** 08-02 full screen dialog (Sonnet, new chat)
   - Decided 2026-12-10 (after 07 PR, new sub-feature from `develop`): page transitions via one `HikaPageTransitionsBuilder` in `lib/core/theme/` set in `HikaTheme.pageTransitionsTheme`, **Android only** (iOS keeps Cupertino + swipe back) · `push` → slide in from the start side (RTL) a short distance + fade, `slowIn` 300 / `slowOut` 200 · `fullscreenDialog` (Auth, Phone) → up from the bottom + fade · top-level `go` (splash → welcome → home) → fade only via `CustomTransitionPage` · tabs no animation · reduced motion → fade only · no new package · give the user a Claude Design prompt to add it to the Motion page
   - (old) 07-06 half 2 scope: new `test/features/auth/presentation/pages/phone_page_test.dart` per plan «Done when» (empty → off · text → on · each error message + field invalid semantics · saving → busy, field read-only, back blocked (top + system) · signing out → back spinner · edit → `PhoneEdited` · submit button + keyboard done → `PhoneSubmitted(raw)` · saved → `AuthProfileCompleted` + pop `true` + snackbar · signed out → pop `false` · no route below → `go` home (GoRouter) · 130 % font at 360 wide no overflow) + `AuthDarkIconButton` busy test if `auth_page_test` does not cover it · mutations · `/flutter-code-review` · then commit. Mock `PhoneBloc` + `AuthBloc` with `MockBloc` (see `auth_page_test.dart` setup)
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
@@ -640,6 +642,7 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-10 · auth 08-05 Session lost UI — sheet `showSessionLostSheet` (lock, «تسجيل الدخول» → gate, «لاحقا») + ARB · shell: lost at first build → snackbar with sign in action, later → sheet, each sends seen once, 10 tests, mutations 6/6 killed (1007 total)
 - 2026-12-10 · auth 08-07 Review fixes — test: drop while `signOut` runs → not lost · shell test: two taps in one frame → one Auth · doc: `watchUid` one subscriber, gate guard clears only on pop · 3 known issues, 2 tests, mutations 2/2 killed (1009 total)
 - 2026-12-10 · auth 08-06 Device check — gate, Google + Phone, relaunch, orders subtitle, double tap pass on RMX2001 · session lost UI not seen on device (closed by user) · dev test data deleted
+- 2026-12-10 · design_system 08-01 Page builder push — `HikaPageTransitionsBuilder` (`slowIn` / `slowOut`, 10 % slide from the end side + fade, reduced motion → fade only), 5 tests, mutations 3/3 killed (1014 total)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: page transitions 08-01 (builder push + reduced motion) بعد موافقة الـ plan
+> كمّل من docs/progress.md — التاسك الجاية: page transitions 08-02 (builder full screen dialog)
