@@ -38,11 +38,13 @@ Future<NavigatorState> _pumpApp(
 
 Future<void> _pushToMiddle(
   WidgetTester tester,
-  NavigatorState navigator,
-) async {
+  NavigatorState navigator, {
+  bool fullscreenDialog = false,
+}) async {
   unawaited(
     navigator.push(
       MaterialPageRoute<void>(
+        fullscreenDialog: fullscreenDialog,
         builder: (_) => const SizedBox.expand(key: _pageKey),
       ),
     ),
@@ -53,6 +55,9 @@ Future<void> _pushToMiddle(
 
 double _pageX(WidgetTester tester) =>
     tester.getTopLeft(find.byKey(_pageKey)).dx;
+
+double _pageY(WidgetTester tester) =>
+    tester.getTopLeft(find.byKey(_pageKey)).dy;
 
 double _pageOpacity(WidgetTester tester) => tester
     .widget<FadeTransition>(
@@ -133,6 +138,58 @@ void main() {
       // Assert
       expect(_pageX(tester), 0);
       expect(_pageOpacity(tester), allOf(greaterThan(0), lessThan(1)));
+    });
+
+    group('full screen dialog', () {
+      testWidgets(
+        'should raise the page from the bottom and fade it when pushed',
+        (tester) async {
+          // Arrange
+          final navigator = await _pumpApp(tester);
+
+          // Act
+          await _pushToMiddle(tester, navigator, fullscreenDialog: true);
+
+          // Assert
+          expect(_pageX(tester), 0);
+          expect(_pageY(tester), greaterThan(0));
+          expect(_pageOpacity(tester), allOf(greaterThan(0), lessThan(1)));
+        },
+      );
+
+      testWidgets('should only fade the page when reduced motion is on', (
+        tester,
+      ) async {
+        // Arrange
+        final navigator = await _pumpApp(tester, reduceMotion: true);
+
+        // Act
+        await _pushToMiddle(tester, navigator, fullscreenDialog: true);
+
+        // Assert
+        expect(_pageX(tester), 0);
+        expect(_pageY(tester), 0);
+        expect(_pageOpacity(tester), allOf(greaterThan(0), lessThan(1)));
+      });
+
+      testWidgets('should move the page down and fade it out when popped', (
+        tester,
+      ) async {
+        // Arrange
+        final navigator = await _pumpApp(tester);
+        await _pushToMiddle(tester, navigator, fullscreenDialog: true);
+        await tester.pumpAndSettle();
+
+        // Act
+        navigator.pop();
+        await tester.pump();
+        await tester.pump(HikaMotion.slowOut ~/ 2);
+
+        // Assert
+        expect(_pageX(tester), 0);
+        expect(_pageY(tester), greaterThan(0));
+        expect(_pageOpacity(tester), allOf(greaterThan(0), lessThan(1)));
+      });
     });
   });
 }

@@ -77,7 +77,7 @@ theme builder (checked in `material/page.dart`), so the tokens drive the route t
   mutation (dialog check removed) killed
 - **Model:** Sonnet
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
 
 ## 03 — Theme wiring
 - **Layer:** wiring
