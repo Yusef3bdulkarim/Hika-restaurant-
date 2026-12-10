@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-10 (07 re-review fix: 07-14 done, uncommitted · next PR to `develop`)_
+_Last updated: 2026-12-10 (07 done: PR #25 open → `develop`)_
 
 ## Now
 - **Epic:** E3 — `auth` · sub-feature 07 `phone_screen` (plan **approved** `docs/plan/auth/07-phone_screen.md`, 8 tasks, 07-01 … 07-06 done + committed, 07-07 half 1 committed (`6d71982`), half 2 done (uncommitted)) · 01 … 06 merged (PR #19 … #24)
@@ -348,7 +348,8 @@ _Last updated: 2026-12-10 (07 re-review fix: 07-14 done, uncommitted · next PR 
     - G2 Nit (known): `auth_repository_impl_test.dart:229` «ServerFailure when Google sign-out fails» unreachable from the real data source → rename / drop later
   - ✓ user picked G1 fix now (keep uid in the page) + G2 rename → plan task 14 written (section «Re-review fix»), waiting for approval
   - ✓ 2026-12-10 07-14 (uncommitted): `auth_page.dart` `_HandOffState` keeps `_uid` (set on `SignInSucceeded`, cleared on `SignInLoading`; listener now fires on both) · `_tryLeave` matches the `AuthBloc` user against `_uid`, no longer reads the `SignInBloc` state → a late session after the 20 s timeout still leaves · doc updated · `auth_page_test` group `hand-off timeout` +3 (timed out, then needs phone → `/phone` · timed out, then signed in → pops `true` · timed out, retry loading, then old uid → stays busy) · G2: repo test renamed «data source sign-out throws a GoogleSignInException» (body unchanged) · analyze clean · 960 pass · mutations 3/3 killed (old `_tryLeave` → tests 1 + 2 fail · no clear on loading → test 3 fails; test 3 passes with the old code, it guards the clear) · review PASS (no fixes) · plan 14 done · waiting for user commit. Do not commit `linux/` `macos/` `windows/` generated files, `android/build/` or `devtools_options.yaml`
-  - **Next:** commit 07-14 → PR to `develop`
+  - ✓ 07-14 committed (`71075e2`) · branch pushed · PR #25 → `develop` opened
+  - **Next:** user merges PR #25 → then the page transitions sub-feature (decided below) or 08
   - Decided 2026-12-10 (after 07 PR, new sub-feature from `develop`): page transitions via one `HikaPageTransitionsBuilder` in `lib/core/theme/` set in `HikaTheme.pageTransitionsTheme`, **Android only** (iOS keeps Cupertino + swipe back) · `push` → slide in from the start side (RTL) a short distance + fade, `slowIn` 300 / `slowOut` 200 · `fullscreenDialog` (Auth, Phone) → up from the bottom + fade · top-level `go` (splash → welcome → home) → fade only via `CustomTransitionPage` · tabs no animation · reduced motion → fade only · no new package · give the user a Claude Design prompt to add it to the Motion page
   - (old) 07-06 half 2 scope: new `test/features/auth/presentation/pages/phone_page_test.dart` per plan «Done when» (empty → off · text → on · each error message + field invalid semantics · saving → busy, field read-only, back blocked (top + system) · signing out → back spinner · edit → `PhoneEdited` · submit button + keyboard done → `PhoneSubmitted(raw)` · saved → `AuthProfileCompleted` + pop `true` + snackbar · signed out → pop `false` · no route below → `go` home (GoRouter) · 130 % font at 360 wide no overflow) + `AuthDarkIconButton` busy test if `auth_page_test` does not cover it · mutations · `/flutter-code-review` · then commit. Mock `PhoneBloc` + `AuthBloc` with `MockBloc` (see `auth_page_test.dart` setup)
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
@@ -609,4 +610,4 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-10 · auth 07-14 Late session after the timeout — Auth page keeps the succeeded uid (cleared on a new attempt), a late session of it still leaves, repo test renamed (G2), 3 tests, mutations 3/3 killed (960 total)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: PR `feat/auth-phone` → `develop` (07 phone_screen)
+> كمّل من docs/progress.md — التاسك الجاية: بعد merge PR #25 — خطة الـ sub-feature الجاية (Opus, Plan Mode)
