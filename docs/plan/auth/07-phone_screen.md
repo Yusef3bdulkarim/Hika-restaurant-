@@ -210,3 +210,78 @@ AuthBloc: AuthProfileCompleted → AuthNeedsPhone(user) becomes AuthSignedIn(use
 - **Model:** Opus
 - **Owner:** Shared
 - **Status:** done (2026-12-10)
+
+## Review fix round (`@code-reviewer` opus 2026-12-10, PASS WITH NITS)
+User decisions (all = recommended): F1 Google sign-out best effort (changes A6: Google failure no longer
+blocks) · report the Google error with `FlutterError.reportError` · F2 hand-off timeout 20 s (the first pick,
+`AuthGuest` → error, cannot work: `AuthGuest` has no props, an equal state is never emitted) · F3 leave only
+when the `AuthBloc` uid = the signed-in uid · nits F4 F5 F6 F7 all fixed. Findings text: `docs/progress.md`.
+
+## 09 — Google sign-out best effort (F1 F5 F6)
+- **Layer:** data
+- **Goal:** back on Phone always signs out of Firebase, even when Google fails
+- **Touch:** `features/auth/data/data_sources/auth_remote_data_source.dart` (`signOut`: `ensureInitialized` +
+  Google `signOut` in try / catch → `FlutterError.reportError(FlutterErrorDetails(exception, stack, library:
+  'auth'))`, then Firebase `signOut` always; Firebase errors still pass through · doc reworded, F5) ·
+  `test/.../auth_remote_data_source_test.dart` (Google fails → Firebase still called + error reported ·
+  init fails → same · Firebase error rethrown stays) · `dart format` on that test + `auth_repository_impl_test.dart` (F6)
+- **Do NOT touch:** repository, use case, `PhoneBloc`
+- **Done when:** tests pass (old «Google fails → Firebase not called» test replaced) · analyze clean · all pass ·
+  mutation: no Firebase call after a Google failure → fails · no report → fails
+- **Model:** Opus (auth)
+- **Owner:** Claude
+- **Status:** done
+
+## 10 — Sign-in returns the uid (F3, domain + data)
+- **Layer:** domain + data
+- **Goal:** the Auth page can tell the new user from an old session
+- **Touch:** `auth_remote_data_source.dart` (`signInWithGoogle` → `Future<String>` uid from the credential;
+  `user == null` → `FirebaseAuthException(invalid-credential)`) · `domain/repositories/auth_repository.dart` +
+  `data/repositories/auth_repository_impl.dart` (`ApiResult<String>`) · `domain/usecases/sign_in_with_google.dart`
+  (`UseCase<String, NoParams>`) · their 3 tests (uid passed up · null user → failure)
+- **Do NOT touch:** presentation (`SignInBloc` keeps compiling: `ApiSuccess()` pattern ignores the value)
+- **Done when:** tests pass · analyze clean · all pass
+- **Model:** Opus
+- **Owner:** Claude
+- **Status:** todo
+
+## 11 — Hand-off checks the uid (F3 + F7 auth page)
+- **Layer:** presentation
+- **Goal:** a stale `AuthSignedIn` / `AuthNeedsPhone` of another uid never ends the hand-off
+- **Touch:** `sign_in_state.dart` (`SignInSucceeded(uid)` + props) · `sign_in_bloc.dart` · `auth_page.dart`
+  (`_tryLeave`: `AuthSignedIn(:user)` / `AuthNeedsPhone(:user)` with `user.uid == succeeded.uid`, else wait) ·
+  tests: sign-in bloc (uid in state) · auth page: old uid signed in → stays busy, then new uid needs phone →
+  `/phone` · needs phone **before** succeeded → `/phone` · phone route returns `null` → pop `false`
+- **Do NOT touch:** domain, data, `AuthBloc`
+- **Done when:** tests pass · analyze clean · all pass · mutation: no uid check → stale test fails
+- **Model:** Opus (navigation + auth)
+- **Owner:** Claude
+- **Status:** todo
+
+## 12 — Hand-off timeout (F2)
+- **Layer:** presentation
+- **Goal:** the Auth page never stays busy forever after a succeeded sign-in
+- **Touch:** `sign_in_event.dart` (`SignInHandOffTimedOut`) · `sign_in_bloc.dart` (own handler: only
+  `SignInSucceeded` → `SignInFailed(error)`, else nothing) · `auth_page.dart` (`_HandOff`: `Timer` 20 s
+  started on `SignInSucceeded`, cancelled on leave and in `dispose`, fires → event) · tests: bloc (succeeded →
+  failed error · idle / loading → nothing) · page (20 s no session → error alert + close works · leaves before
+  20 s → no event · disposed → no event)
+- **Do NOT touch:** domain, data, `AuthBloc`
+- **Done when:** tests pass · analyze clean · all pass · mutation: no timer → timeout test fails
+- **Model:** Opus
+- **Owner:** Claude
+- **Status:** todo
+
+## 13 — Phone page nits (F4 + F7 rest)
+- **Layer:** presentation
+- **Goal:** save looks off while signing out · small test gaps closed
+- **Touch:** `phone_page.dart` (`_SaveButton`: `onPressed: null` while `PhoneSigningOut`) · `phone_page_test.dart`
+  (signing out → save off · split «saved → pop `true` + snackbar» into 2 tests) · `auth_bloc_test.dart`
+  (`AuthUnknown` + `AuthProfileCompleted` → nothing)
+- **Do NOT touch:** domain, data
+- **Done when:** tests pass · analyze clean · all pass
+- **Model:** Sonnet
+- **Owner:** Claude
+- **Status:** todo
+
+Then: short device check (back on Phone → guest · gallery → Auth while signed in → other account → Phone) → PR.
