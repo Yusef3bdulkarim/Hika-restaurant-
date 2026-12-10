@@ -24,7 +24,6 @@
 
 <div style="position: absolute; top: 111px; left: 0; right: 0; display: flex; flex-direction: column">
 
-<sc-if value="{{ isOffline }}" hint-placeholder-val="{{ false }}"><div role="status" style="margin: 4px 16px 4px; padding: 8px 14px; border-radius: 12px; background: #2B2523; color: #FFFFFF; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; line-height: 20px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M5 12.5a10 10 0 0 1 4-2.3M14.5 10.1A10 10 0 0 1 19 12.5M2.5 9a15 15 0 0 1 4.5-2.8M11 5.5A15 15 0 0 1 21.5 9M8.5 16a5 5 0 0 1 7 0M3.5 3.5l17 17"></path><circle cx="12" cy="19.5" r="0.9" fill="currentColor" stroke="none"></circle></svg>لا يوجد اتصال بالإنترنت</div></sc-if>
 
 <sc-if value="{{ showRecent }}" hint-placeholder-val="{{ true }}">
 <div style="padding: 12px 16px 0">
@@ -115,11 +114,11 @@
 
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["recent","first","typing","category","noresults","loading","offline"],"default":"recent"},"$preview":{"width":375,"height":812}}'>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["recent","first","typing","category","noresults","loading"],"default":"recent"},"$preview":{"width":375,"height":812}}'>
 class Component extends DCLogic {
   renderVals() {
     const v = this.props.variant ?? 'recent';
-    const Q = { recent: '', first: '', typing: 'فرا', category: 'بيتز', noresults: 'برجر', loading: 'فرا', offline: 'فرا' };
+    const Q = { recent: '', first: '', typing: 'فرا', category: 'بيتز', noresults: 'برجر', loading: 'فرا' };
     const q = Q[v] ?? '';
     const empty = q === '';
     return {
@@ -130,13 +129,12 @@ class Component extends DCLogic {
       fieldBorder: (v === 'typing' || v === 'recent' || v === 'first' || v === 'loading') ? '1.5px solid #8E1B25' : '1px solid #8F8378',
       showRecent: v === 'recent',
       showSuggest: v === 'recent' || v === 'first',
-      showResults: v === 'typing' || v === 'category' || v === 'offline',
-      resFra: v === 'typing' || v === 'offline',
+      showResults: v === 'typing' || v === 'category',
+      resFra: v === 'typing',
       resPizza: v === 'category',
       showCatRow: v === 'category',
       isLoading: v === 'loading',
       isNoResults: v === 'noresults',
-      isOffline: v === 'offline',
       showKeyboard: v === 'recent' || v === 'first' || v === 'typing' || v === 'loading'
     };
   }

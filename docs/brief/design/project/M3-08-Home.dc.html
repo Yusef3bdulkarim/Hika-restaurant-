@@ -17,7 +17,6 @@
 
 <div style="position: absolute; left: 0; right: 0; top: {{ contentTop }}px; display: flex; flex-direction: column">
 
-<sc-if value="{{ isOffline }}" hint-placeholder-val="{{ false }}"><div role="status" style="margin: 0 16px 4px; padding: 8px 14px; border-radius: 12px; background: #2B2523; color: #FFFFFF; display: flex; align-items: center; gap: 8px; font-size: calc(13px * var(--k)); font-weight: 500; line-height: 1.5"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M5 12.5a10 10 0 0 1 4-2.3M14.5 10.1A10 10 0 0 1 19 12.5M2.5 9a15 15 0 0 1 4.5-2.8M11 5.5A15 15 0 0 1 21.5 9M8.5 16a5 5 0 0 1 7 0M3.5 3.5l17 17"></path><circle cx="12" cy="19.5" r="0.9" fill="currentColor" stroke="none"></circle></svg>لا يوجد اتصال بالإنترنت. هذه آخر نسخة محفوظة من القائمة</div></sc-if>
 
 <div style="display: flex; align-items: center; gap: 12px; padding: 8px 16px 0">
 <img src="/_blob/95823b2d7a7272f621b39fd4579efd05" alt="هيكا" style="flex: none; width: 44px; height: 44px; border-radius: 999px">
@@ -226,7 +225,7 @@
 
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"user":{"editor":"enum","options":["returning","new","guest"],"default":"returning"},"order":{"editor":"enum","options":["none","preparing","review","scheduled","rejected","multi","delivered"],"default":"none"},"notice":{"editor":"enum","options":["none","closed","lastcall","busy"],"default":"none"},"data":{"editor":"enum","options":["ok","skeleton","refresh","offline","offlineempty","error","blockfail"],"default":"ok"},"scroll":{"editor":"enum","options":["top","scrolled"],"default":"top"},"overlay":{"editor":"enum","options":["none","added","reorder","partial","perm"],"default":"none"},"font":{"editor":"enum","options":["normal","large"],"default":"normal"},"full":{"editor":"enum","options":["no","yes"],"default":"no"},"$preview":{"width":375,"height":812}}'>
+<script type="text/x-dc" data-dc-script data-props='{"user":{"editor":"enum","options":["returning","new","guest"],"default":"returning"},"order":{"editor":"enum","options":["none","preparing","review","scheduled","rejected","multi","delivered"],"default":"none"},"notice":{"editor":"enum","options":["none","closed","lastcall","busy"],"default":"none"},"data":{"editor":"enum","options":["ok","skeleton","refresh","offlineempty","error","blockfail"],"default":"ok"},"scroll":{"editor":"enum","options":["top","scrolled"],"default":"top"},"overlay":{"editor":"enum","options":["none","added","reorder","partial","perm"],"default":"none"},"font":{"editor":"enum","options":["normal","large"],"default":"normal"},"full":{"editor":"enum","options":["no","yes"],"default":"no"},"$preview":{"width":375,"height":812}}'>
 class Component extends DCLogic {
   renderVals() {
     const p = this.props;
@@ -234,7 +233,7 @@ class Component extends DCLogic {
     const data = p.data ?? 'ok', scroll = p.scroll ?? 'top', overlay = p.overlay ?? 'none';
     const full = (p.full ?? 'no') === 'yes';
     const guest = user === 'guest';
-    const content = data === 'ok' || data === 'refresh' || data === 'offline' || data === 'blockfail';
+    const content = data === 'ok' || data === 'refresh' || data === 'blockfail';
     const hasOrder = order !== 'none' && !guest && content;
     const W = '#FFFFFF', TRACK = '#E8E0D6', G = '#2E7D4F', R = '#8E1B25', B = '#1A5FD0', E = '#C4161C';
     const O = {
@@ -271,8 +270,7 @@ class Component extends DCLogic {
       showContent: content,
       showBanner: data !== 'blockfail', showDots: true,
       isReturning: user === 'returning', isNew: user === 'new', isGuest: guest,
-      isSkeleton: data === 'skeleton', isRefresh: data === 'refresh', isOffline: data === 'offline',
-      isOfflineEmpty: data === 'offlineempty', isError: data === 'error',
+      isSkeleton: data === 'skeleton', isRefresh: data === 'refresh', isOfflineEmpty: data === 'offlineempty', isError: data === 'error',
       isScrolled: scrolled,
       snackAdded: overlay === 'added', snackPartial: overlay === 'partial',
       isReorder: overlay === 'reorder', isPerm: overlay === 'perm',
