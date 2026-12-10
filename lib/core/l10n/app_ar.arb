@@ -403,5 +403,21 @@
   "phoneDone": "حسابك جاهز تبدأ نقاطك مع أول طلب",
   "@phoneDone": {
     "description": "Success snackbar after the phone number is saved."
+  },
+  "sessionLostTitle": "يلزم تسجيل الدخول مرة أخرى",
+  "@sessionLostTitle": {
+    "description": "Title of the session lost sheet and text of the session lost snackbar, shown once when Firebase signed the user out on its own."
+  },
+  "sessionLostBody": "السلة كما هي وبعد الدخول تكمل من نفس المكان",
+  "@sessionLostBody": {
+    "description": "Body of the session lost sheet."
+  },
+  "sessionLostSignIn": "تسجيل الدخول",
+  "@sessionLostSignIn": {
+    "description": "Session lost sheet button and snackbar action; opens the sign in screen."
+  },
+  "sessionLostLater": "لاحقا",
+  "@sessionLostLater": {
+    "description": "Session lost sheet button that closes the sheet."
   }
 }
