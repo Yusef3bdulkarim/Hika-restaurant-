@@ -16,3 +16,8 @@ final class AuthStarted extends AuthEvent {
 final class AuthProfileCompleted extends AuthEvent {
   const AuthProfileCompleted();
 }
+
+/// The lost session was shown to the user, so it is shown only once.
+final class AuthSessionLostSeen extends AuthEvent {
+  const AuthSessionLostSeen();
+}

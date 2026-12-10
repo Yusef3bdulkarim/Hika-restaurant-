@@ -55,6 +55,21 @@ void main() {
     );
 
     blocTest<AuthBloc, AuthState>(
+      'should emit AuthGuest with sessionLost when the session was lost',
+      build: () => AuthBloc(mockWatchSession),
+      act: (bloc) {
+        bloc.add(const AuthStarted());
+        sessionController
+          ..add(const SessionUser(user))
+          ..add(const SessionGuest(lost: true));
+      },
+      expect: () => [
+        const AuthSignedIn(user),
+        const AuthGuest(sessionLost: true),
+      ],
+    );
+
+    blocTest<AuthBloc, AuthState>(
       'should emit AuthNeedsPhone when the user has no profile',
       build: () => AuthBloc(mockWatchSession),
       act: (bloc) {
@@ -161,6 +176,68 @@ void main() {
         build: () => AuthBloc(mockWatchSession),
         seed: () => const AuthSignedIn(user),
         act: (bloc) => bloc.add(const AuthProfileCompleted()),
+        expect: () => <AuthState>[],
+      );
+    });
+
+    group('AuthSessionLostSeen', () {
+      blocTest<AuthBloc, AuthState>(
+        'should emit AuthGuest without sessionLost when the session was lost',
+        build: () => AuthBloc(mockWatchSession),
+        seed: () => const AuthGuest(sessionLost: true),
+        act: (bloc) => bloc.add(const AuthSessionLostSeen()),
+        expect: () => [const AuthGuest()],
+      );
+
+      blocTest<AuthBloc, AuthState>(
+        'should show the next lost session when an earlier one was seen',
+        build: () => AuthBloc(mockWatchSession),
+        act: (bloc) async {
+          bloc.add(const AuthStarted());
+          sessionController.add(const SessionGuest(lost: true));
+          await Future<void>.delayed(Duration.zero);
+          bloc.add(const AuthSessionLostSeen());
+          await Future<void>.delayed(Duration.zero);
+          sessionController
+            ..add(const SessionUser(user))
+            ..add(const SessionGuest(lost: true));
+        },
+        expect: () => [
+          const AuthGuest(sessionLost: true),
+          const AuthGuest(),
+          const AuthSignedIn(user),
+          const AuthGuest(sessionLost: true),
+        ],
+      );
+
+      blocTest<AuthBloc, AuthState>(
+        'should emit nothing when the user is a guest without a lost session',
+        build: () => AuthBloc(mockWatchSession),
+        seed: () => const AuthGuest(),
+        act: (bloc) => bloc.add(const AuthSessionLostSeen()),
+        expect: () => <AuthState>[],
+      );
+
+      blocTest<AuthBloc, AuthState>(
+        'should emit nothing when the session is unknown',
+        build: () => AuthBloc(mockWatchSession),
+        act: (bloc) => bloc.add(const AuthSessionLostSeen()),
+        expect: () => <AuthState>[],
+      );
+
+      blocTest<AuthBloc, AuthState>(
+        'should emit nothing when the user is signed in',
+        build: () => AuthBloc(mockWatchSession),
+        seed: () => const AuthSignedIn(user),
+        act: (bloc) => bloc.add(const AuthSessionLostSeen()),
+        expect: () => <AuthState>[],
+      );
+
+      blocTest<AuthBloc, AuthState>(
+        'should emit nothing when the user needs the phone step',
+        build: () => AuthBloc(mockWatchSession),
+        seed: () => const AuthNeedsPhone(userWithoutProfile),
+        act: (bloc) => bloc.add(const AuthSessionLostSeen()),
         expect: () => <AuthState>[],
       );
     });

@@ -15,6 +15,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   AuthBloc(this._watchSession) : super(const AuthUnknown()) {
     on<AuthStarted>(_onStarted, transformer: restartable());
     on<AuthProfileCompleted>(_onProfileCompleted);
+    on<AuthSessionLostSeen>(_onSessionLostSeen);
   }
 
   final WatchSession _watchSession;
@@ -23,7 +24,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     await emit.forEach<Session>(
       _watchSession(),
       onData: (session) => switch (session) {
-        SessionGuest() => const AuthGuest(),
+        SessionGuest(:final lost) => AuthGuest(sessionLost: lost),
         SessionUser(:final user) when user.hasProfile => AuthSignedIn(user),
         SessionUser(:final user) => AuthNeedsPhone(user),
       },
@@ -46,5 +47,11 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     if (state case AuthNeedsPhone(:final user)) {
       emit(AuthSignedIn(AppUser(uid: user.uid, hasProfile: true)));
     }
+  }
+
+  /// Only a lost session is cleared; in any other state the event is stale
+  /// and ignored.
+  void _onSessionLostSeen(AuthSessionLostSeen event, Emitter<AuthState> emit) {
+    if (state case AuthGuest(sessionLost: true)) emit(const AuthGuest());
   }
 }

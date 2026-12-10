@@ -136,7 +136,7 @@ Session lost:
   ignored) fails a test · analyze clean
 - **Model:** Opus (auth)
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done (2026-12-10)
 
 ## 05 — Session lost UI
 - **Layer:** presentation
