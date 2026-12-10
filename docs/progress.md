@@ -1,12 +1,13 @@
 # Progress
 
-_Last updated: 2026-12-10 (08 all tasks done, next: PR to `develop`)_
+_Last updated: 2026-12-10 (E3 08 merged PR #26 · E1 08 page transitions plan draft)_
 
 ## Now
-- **Epic:** E3 — `auth` · sub-feature 08 `account_gate` (plan **approved** `docs/plan/auth/08-account_gate.md`, 6 tasks, 08-01 … 08-04 done, 08-05 done (05a + 05b), 08-06 done, 08-07 done → all tasks done, PR to `develop` next) · 01 … 07 merged (PR #19 … #25)
+- **Now:** E1 `design_system` · sub-feature 08 `page_transitions` (plan **draft** `docs/plan/design_system/08-page_transitions.md`, 6 tasks, D1 + D2 = (a), approval pending)
+- E3 `auth` 01 … 08 merged (PR #19 … #26) · 09 Apple waits for the Apple Developer account
 - E0 done (PR #1-#6) · E1 done (PR #7-#14, all merged)
 - E2 done 2026-12-03 (PR #15, #17, #18 merged) → **M1 Skeleton reached**
-- **Branch:** `feat/auth-gate` (from `develop` at `8e2f0b6`)
+- **Branch:** `feat/page-transitions` (fast-forwarded to `develop` at `26dfeda`)
 - E2 04-splash_welcome_gates: 7 tasks + fix round 04-09 … 04-28 ✓ · re-review PASS WITH NITS (N1 N3 fixed) · merged in PR #18
 
 ## Next
@@ -366,7 +367,10 @@ _Last updated: 2026-12-10 (08 all tasks done, next: PR to `develop`)_
   - ✓ 2026-12-10 20:17-20:25 08-06 steps 4-6 (phone over USB, app launched by Claude via adb, no reinstall): **step 4 not seen** — the app process had started at 20:17:18 before the phone was connected (user did not open it), and the Firebase Auth store was already empty (`<map />`) → Firebase signed the disabled user out by itself, but nobody saw whether the snackbar / sheet showed; a relaunch cannot show it again (lost lives in memory only). User declined a re-run (enable → sign in → disable → wait for the token refresh) and closed the step; logic covered by repository / bloc / shell / sheet tests · **step 5 ✓** orders tab as guest → Auth subtitle «سجل دخولك عشان تتابع طلباتك» (screenshot) · **step 6 ✓** double tap account tab → one Auth, X → home (screenshot + one activity) · cleanup ✓ (Auth user `zSHZ…` via `accounts:batchDelete` + `users/{uid}` + `phone_index/01045856572`) → read back: Auth 0, Firestore only `config/app` · plan 08-06 done
   - ✓ 2026-12-10 `@code-reviewer` (opus) on `develop...HEAD`: **PASS WITH NITS** (analyze clean, 1007 pass) · 6 minor findings → fix task 08-07 (user approved)
   - ✓ 2026-12-10 08-07 (uncommitted): `auth_repository_impl_test` +1 (null sent while `signOut` runs → not lost) · `shell_page_test` +1 (two taps on a gated tab in one frame → one Auth) · doc lines: `watchUid` one subscriber (#3), gate guard clears only on pop, no `go()` over Auth / Phone (#2) · Known issues +3 (#2 #4 #5) · analyze clean · 1009 pass · mutations 2/2 killed (flag set after the await · no guard) · review PASS · waiting for user commit
-  - **Next:** user commits the 08-06 docs → push → PR `feat/auth-gate` → `develop` (`@code-reviewer` opus already PASS WITH NITS, fixes in 08-07) → merge → page transitions sub-feature from `develop`
+  - ✓ 08-06 docs committed (`ae5e7d5`) · branch pushed · PR #26 → `develop` opened
+  - ✓ 2026-12-10 PR #26 merged by Claude (user OK, merge commit `26dfeda`) · local `develop` = `origin/develop` · `feat/page-transitions` (made in the last chat from `feat/auth-gate`) fast-forwarded to `26dfeda`
+  - ✓ 2026-12-10 plan `docs/plan/design_system/08-page_transitions.md` **draft** (6 tasks) + breakdown row 08 · user picked D1 = (a) RTL push from the left + D2 = (a) top-level fade on iOS too · plan approval pending · checked: Flutter 3.47 `MaterialRouteTransitionMixin` reads durations from the theme builder
+  - **Next:** user approves plan 08 → task 01 builder push + reduced motion (Sonnet, new chat)
   - Decided 2026-12-10 (after 07 PR, new sub-feature from `develop`): page transitions via one `HikaPageTransitionsBuilder` in `lib/core/theme/` set in `HikaTheme.pageTransitionsTheme`, **Android only** (iOS keeps Cupertino + swipe back) · `push` → slide in from the start side (RTL) a short distance + fade, `slowIn` 300 / `slowOut` 200 · `fullscreenDialog` (Auth, Phone) → up from the bottom + fade · top-level `go` (splash → welcome → home) → fade only via `CustomTransitionPage` · tabs no animation · reduced motion → fade only · no new package · give the user a Claude Design prompt to add it to the Motion page
   - (old) 07-06 half 2 scope: new `test/features/auth/presentation/pages/phone_page_test.dart` per plan «Done when» (empty → off · text → on · each error message + field invalid semantics · saving → busy, field read-only, back blocked (top + system) · signing out → back spinner · edit → `PhoneEdited` · submit button + keyboard done → `PhoneSubmitted(raw)` · saved → `AuthProfileCompleted` + pop `true` + snackbar · signed out → pop `false` · no route below → `go` home (GoRouter) · 130 % font at 360 wide no overflow) + `AuthDarkIconButton` busy test if `auth_page_test` does not cover it · mutations · `/flutter-code-review` · then commit. Mock `PhoneBloc` + `AuthBloc` with `MockBloc` (see `auth_page_test.dart` setup)
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
@@ -638,4 +642,4 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-10 · auth 08-06 Device check — gate, Google + Phone, relaunch, orders subtitle, double tap pass on RMX2001 · session lost UI not seen on device (closed by user) · dev test data deleted
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: PR لـ develop على feat/auth-gate (sub-feature 08 account_gate)، وبعدها sub-feature الـ page transitions
+> كمّل من docs/progress.md — التاسك الجاية: page transitions 08-01 (builder push + reduced motion) بعد موافقة الـ plan
