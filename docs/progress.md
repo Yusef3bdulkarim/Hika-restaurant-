@@ -1,12 +1,12 @@
 # Progress
 
-_Last updated: 2026-12-10 (07 merged: PR #25 → `develop` at `8e2f0b6`)_
+_Last updated: 2026-12-10 (08 plan draft written, waiting for approval)_
 
 ## Now
-- **Epic:** E3 — `auth` · sub-feature 07 `phone_screen` (plan **approved** `docs/plan/auth/07-phone_screen.md`, 8 tasks, 07-01 … 07-06 done + committed, 07-07 half 1 committed (`6d71982`), half 2 done (uncommitted)) · 01 … 06 merged (PR #19 … #24)
+- **Epic:** E3 — `auth` · sub-feature 08 `account_gate` (plan **approved** `docs/plan/auth/08-account_gate.md`, 6 tasks, 08-01 next) · 01 … 07 merged (PR #19 … #25)
 - E0 done (PR #1-#6) · E1 done (PR #7-#14, all merged)
 - E2 done 2026-12-03 (PR #15, #17, #18 merged) → **M1 Skeleton reached**
-- **Branch:** `feat/auth-phone` (from `develop` at `9cd15ae`)
+- **Branch:** `feat/auth-gate` (from `develop` at `8e2f0b6`)
 - E2 04-splash_welcome_gates: 7 tasks + fix round 04-09 … 04-28 ✓ · re-review PASS WITH NITS (N1 N3 fixed) · merged in PR #18
 
 ## Next
@@ -350,7 +350,8 @@ _Last updated: 2026-12-10 (07 merged: PR #25 → `develop` at `8e2f0b6`)_
   - ✓ 2026-12-10 07-14 (uncommitted): `auth_page.dart` `_HandOffState` keeps `_uid` (set on `SignInSucceeded`, cleared on `SignInLoading`; listener now fires on both) · `_tryLeave` matches the `AuthBloc` user against `_uid`, no longer reads the `SignInBloc` state → a late session after the 20 s timeout still leaves · doc updated · `auth_page_test` group `hand-off timeout` +3 (timed out, then needs phone → `/phone` · timed out, then signed in → pops `true` · timed out, retry loading, then old uid → stays busy) · G2: repo test renamed «data source sign-out throws a GoogleSignInException» (body unchanged) · analyze clean · 960 pass · mutations 3/3 killed (old `_tryLeave` → tests 1 + 2 fail · no clear on loading → test 3 fails; test 3 passes with the old code, it guards the clear) · review PASS (no fixes) · plan 14 done · waiting for user commit. Do not commit `linux/` `macos/` `windows/` generated files, `android/build/` or `devtools_options.yaml`
   - ✓ 07-14 committed (`71075e2`) · branch pushed · PR #25 → `develop` opened
   - ✓ PR #25 merged (`8e2f0b6`) → sub-feature 07 done
-  - **Next:** plan the next sub-feature (Opus, Plan Mode): page transitions (decided below) or 08 · branch from `develop` (`git checkout develop && git pull`)
+  - ✓ 2026-12-10 08 `account_gate` plan **draft** → `docs/plan/auth/08-account_gate.md` (6 tasks: gate · gated tabs · lost signal · lost state · lost UI · device check). Session lost = a guest value the repository did not ask for (Firebase gives no reason). ✓ approved 2026-12-10: D1 (a) snackbar at startup + sheet later · D2 (a) no client re-read, server + E7 · D3 (a) cart + orders + account gated · D4 (a) 6 tasks · A1-A12 not objected (yet)
+  - **Next:** 08-01 account gate (Opus, new chat). Page transitions sub-feature after 08
   - Decided 2026-12-10 (after 07 PR, new sub-feature from `develop`): page transitions via one `HikaPageTransitionsBuilder` in `lib/core/theme/` set in `HikaTheme.pageTransitionsTheme`, **Android only** (iOS keeps Cupertino + swipe back) · `push` → slide in from the start side (RTL) a short distance + fade, `slowIn` 300 / `slowOut` 200 · `fullscreenDialog` (Auth, Phone) → up from the bottom + fade · top-level `go` (splash → welcome → home) → fade only via `CustomTransitionPage` · tabs no animation · reduced motion → fade only · no new package · give the user a Claude Design prompt to add it to the Motion page
   - (old) 07-06 half 2 scope: new `test/features/auth/presentation/pages/phone_page_test.dart` per plan «Done when» (empty → off · text → on · each error message + field invalid semantics · saving → busy, field read-only, back blocked (top + system) · signing out → back spinner · edit → `PhoneEdited` · submit button + keyboard done → `PhoneSubmitted(raw)` · saved → `AuthProfileCompleted` + pop `true` + snackbar · signed out → pop `false` · no route below → `go` home (GoRouter) · 130 % font at 360 wide no overflow) + `AuthDarkIconButton` busy test if `auth_page_test` does not cover it · mutations · `/flutter-code-review` · then commit. Mock `PhoneBloc` + `AuthBloc` with `MockBloc` (see `auth_page_test.dart` setup)
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
@@ -416,7 +417,7 @@ _Last updated: 2026-12-10 (07 merged: PR #25 → `develop` at `8e2f0b6`)_
 - `showHikaBottomSheet` ignores keyboard insets — add `viewInsets` padding when the first sheet with a text field comes (06-07). Its 90 % cap is also read once at open (stale on rotation) — fix both together (review 06)
 - Auth stream errors reach `AuthBloc` as raw `FirebaseAuthException` — map to `AuthFailure` in the repository in auth 04 (review F5)
 - Splash waits for the session with no timeout — if `AuthBloc` stays `AuthUnknown`, the splash shows the slow hint forever (S1, low risk). Revisit if it shows up (review F6). Since 05 a signed-in user's splash also waits on the server profile read (up to ~10 s offline before `unavailable`), and a slow read delays later auth events (`asyncMap`, no cancel) → fix in 07 (review 05 R2)
-- Profile read failure → «has profile» (D3, fail-open) with no re-read and no report — client `hasProfile` is a UX gate only; every profile-needing callable must check `users/{uid}` on the server · re-read in 08 · report non-network failures once crash reporting exists (E11) (review 05 R1)
+- Profile read failure → «has profile» (D3, fail-open) with no re-read and no report — client `hasProfile` is a UX gate only; every profile-needing callable must check `users/{uid}` on the server · no client re-read (plan 08 D2) → E7 maps the order call's «no profile» refusal → `/phone` · report non-network failures once crash reporting exists (E11) (review 05 R1)
 - iOS dev build runs as `com.hika.app` while the dev Firebase iOS app is `com.hika.app.dev` → Firebase warnings, auth rejected if the key is bundle-restricted. Needs the Mac scheme; also restrict both iOS API keys to their bundle IDs in GCP (review F7)
 - `FirestoreProvider` turns on the emulator from `USE_EMULATOR` alone — add `!kReleaseMode` + `unawaited` like `FirebaseAuthProvider` (review F4 follow-up)
 - `docs/brief/*.md.crdownload` — files have the Chrome partial-download extension
@@ -611,4 +612,4 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-10 · auth 07-14 Late session after the timeout — Auth page keeps the succeeded uid (cleared on a new attempt), a late session of it still leaves, repo test renamed (G2), 3 tests, mutations 3/3 killed (960 total)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: خطة الـ sub-feature الجاية (page transitions او 08) (Opus, Plan Mode)
+> كمّل من docs/progress.md — التاسك الجاية: 08-01 account gate على feat/auth-gate (Opus)
