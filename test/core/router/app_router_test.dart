@@ -16,6 +16,7 @@ import 'package:hika_app/core/router/not_found_page.dart';
 import 'package:hika_app/core/router/placeholder_tab_page.dart';
 import 'package:hika_app/core/router/shell_page.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
+import 'package:hika_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:hika_app/features/auth/presentation/bloc/phone_bloc.dart';
 import 'package:hika_app/features/auth/presentation/bloc/sign_in_bloc.dart';
 import 'package:hika_app/features/auth/presentation/pages/auth_page.dart';
@@ -40,6 +41,20 @@ class _MockSignInBloc extends MockBloc<SignInEvent, SignInState>
 class _MockPhoneBloc extends MockBloc<PhoneEvent, PhoneState>
     implements PhoneBloc {}
 
+class _MockAuthBloc extends MockBloc<AuthEvent, AuthState>
+    implements AuthBloc {}
+
+/// App-wide in the app (`App`); the auth and phone pages need it above them.
+_MockAuthBloc _guestAuthBloc() {
+  final bloc = _MockAuthBloc();
+  whenListen(
+    bloc,
+    const Stream<AuthState>.empty(),
+    initialState: const AuthGuest(),
+  );
+  return bloc;
+}
+
 class _MockUrlLauncherService extends Mock implements UrlLauncherService {}
 
 void main() {
@@ -50,8 +65,13 @@ void main() {
     );
     addTearDown(router.dispose);
     await tester.pumpWidget(
-      BlocProvider<ConnectivityBloc>(
-        create: (_) => _MockConnectivityBloc(),
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<ConnectivityBloc>(
+            create: (_) => _MockConnectivityBloc(),
+          ),
+          BlocProvider<AuthBloc>.value(value: _guestAuthBloc()),
+        ],
         child: MaterialApp.router(
           locale: const Locale('ar'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,

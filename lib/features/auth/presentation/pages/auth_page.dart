@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/launcher/url_launcher_service.dart';
 import '../../../../core/result/api_result.dart';
+import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/hika_spacing.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/widgets/hika_icon.dart';
@@ -15,13 +17,16 @@ import '../../../../core/widgets/inline_alert.dart';
 import '../../../app_config/domain/entities/app_config.dart';
 import '../../../app_config/presentation/bloc/app_config_bloc.dart';
 import '../../domain/entities/auth_reason.dart';
+import '../bloc/auth_bloc.dart';
 import '../bloc/sign_in_bloc.dart';
 import '../widgets/auth_dark_frame.dart';
 
 /// Sign-in screen (`M2-07-Auth`): a card on a deep red page. The subtitle
-/// follows [reason]; X closes it with `false`, a sign-in with `true`.
-/// While [SignInBloc] is loading the page cannot close, so it never closes
-/// under a running sign-in. Needs a [SignInBloc] above it.
+/// follows [reason]; X closes it with `false`. After a sign-in it waits for
+/// [AuthBloc]: a user with a profile closes it with `true`, a user without
+/// one gets the phone step on top and the page closes with its result.
+/// While busy the page cannot close, so it never closes under a running
+/// sign-in. Needs a [SignInBloc] and an [AuthBloc] above it.
 class AuthPage extends StatelessWidget {
   const AuthPage({super.key, required this.reason, required this.launcher});
 
@@ -30,9 +35,7 @@ class AuthPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<SignInBloc, SignInState>(
-      listenWhen: (_, state) => state is SignInSucceeded,
-      listener: (context, _) => Navigator.of(context).pop(true),
+    return _HandOff(
       child: _CloseGuard(
         child: AuthDarkFrame(
           topButton: const _CloseButton(),
@@ -43,9 +46,64 @@ class AuthPage extends StatelessWidget {
   }
 }
 
-bool _isLoading(SignInState state) => state is SignInLoading;
+/// Busy from the tap until the page leaves: a succeeded sign-in always
+/// leaves (A8), so the page never turns idle in between.
+bool _isBusy(SignInState state) =>
+    state is SignInLoading || state is SignInSucceeded;
 
-/// Blocks system back while a sign-in runs.
+/// Leaves once the sign-in succeeded and [AuthBloc] knows the new user,
+/// whichever comes first. Runs once: the phone step later turns
+/// [AuthNeedsPhone] into [AuthSignedIn], which must not pop again.
+class _HandOff extends StatefulWidget {
+  const _HandOff({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_HandOff> createState() => _HandOffState();
+}
+
+class _HandOffState extends State<_HandOff> {
+  bool _done = false;
+
+  void _tryLeave() {
+    if (_done || context.read<SignInBloc>().state is! SignInSucceeded) return;
+    switch (context.read<AuthBloc>().state) {
+      case AuthSignedIn():
+        _done = true;
+        Navigator.of(context).pop(true);
+      case AuthNeedsPhone():
+        _done = true;
+        _openPhone();
+      case AuthUnknown() || AuthGuest():
+        return;
+    }
+  }
+
+  /// The phone page pops `true` or `false` (A13); `null` (closed some other
+  /// way) counts as not saved.
+  Future<void> _openPhone() async {
+    final saved = await context.push<bool>(AppRoutes.phone);
+    if (!mounted) return;
+    Navigator.of(context).pop(saved ?? false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<SignInBloc, SignInState>(
+          listenWhen: (_, state) => state is SignInSucceeded,
+          listener: (_, _) => _tryLeave(),
+        ),
+        BlocListener<AuthBloc, AuthState>(listener: (_, _) => _tryLeave()),
+      ],
+      child: widget.child,
+    );
+  }
+}
+
+/// Blocks system back while busy.
 class _CloseGuard extends StatelessWidget {
   const _CloseGuard({required this.child});
 
@@ -54,12 +112,12 @@ class _CloseGuard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocSelector<SignInBloc, SignInState, bool>(
-      selector: _isLoading,
+      selector: _isBusy,
       // System back pops `false` like the X (route contract), never `null`.
-      builder: (context, loading) => PopScope<bool>(
+      builder: (context, busy) => PopScope<bool>(
         canPop: false,
         onPopInvokedWithResult: (didPop, _) {
-          if (didPop || loading) return;
+          if (didPop || busy) return;
           Navigator.of(context).pop(false);
         },
         child: child,
@@ -68,17 +126,17 @@ class _CloseGuard extends StatelessWidget {
   }
 }
 
-/// White X, 48 × 48: closes the screen with `false`. Off while loading.
+/// White X, 48 × 48: closes the screen with `false`. Off while busy.
 class _CloseButton extends StatelessWidget {
   const _CloseButton();
 
   @override
   Widget build(BuildContext context) {
-    final loading = context.select((SignInBloc bloc) => _isLoading(bloc.state));
+    final busy = context.select((SignInBloc bloc) => _isBusy(bloc.state));
     return AuthDarkIconButton(
       icon: HikaIcons.close,
       semanticLabel: AppLocalizations.of(context).sheetClose,
-      onTap: loading ? null : () => Navigator.of(context).pop(false),
+      onTap: busy ? null : () => Navigator.of(context).pop(false),
     );
   }
 }
@@ -176,7 +234,7 @@ class _SignInAlert extends StatelessWidget {
 }
 
 /// Google's own button look (white, gray border, dark text, color «G»), so
-/// its colors are fixed here instead of theme tokens. While loading, the «G»
+/// its colors are fixed here instead of theme tokens. While busy, the «G»
 /// turns into a spinner and taps are ignored.
 class _GoogleButton extends StatelessWidget {
   const _GoogleButton();
@@ -192,15 +250,13 @@ class _GoogleButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = context.textStyles.bodySemibold;
-    final loading = context.select((SignInBloc bloc) => _isLoading(bloc.state));
+    final busy = context.select((SignInBloc bloc) => _isBusy(bloc.state));
     return HikaPressable(
-      onTap: loading
+      onTap: busy
           ? null
           : () =>
                 context.read<SignInBloc>().add(const SignInWithGooglePressed()),
-      semanticLabel: loading
-          ? AppLocalizations.of(context).authSigningIn
-          : null,
+      semanticLabel: busy ? AppLocalizations.of(context).authSigningIn : null,
       builder: (context, _) => Container(
         constraints: const BoxConstraints(minHeight: _minHeight),
         padding: const EdgeInsets.symmetric(
@@ -214,7 +270,7 @@ class _GoogleButton extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            if (loading)
+            if (busy)
               const HikaSpinner(size: _logoSize, color: _foreground)
             else
               SvgPicture.asset(
