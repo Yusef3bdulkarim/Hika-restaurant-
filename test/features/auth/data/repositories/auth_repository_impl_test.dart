@@ -45,16 +45,16 @@ void main() {
         final stream = repository.watchUid();
 
         // Assert
-        expect(stream, emits('uid-1'));
+        expect(stream, emits((uid: 'uid-1', lost: false)));
         controller.add(user);
       });
 
-      test('should emit null when Firebase has no user', () {
+      test('should emit a guest not lost when the first value has no user', () {
         // Act
         final stream = repository.watchUid();
 
         // Assert
-        expect(stream, emits(isNull));
+        expect(stream, emits((uid: null, lost: false)));
         controller.add(null);
       });
 
@@ -66,11 +66,111 @@ void main() {
         final stream = repository.watchUid();
 
         // Assert
-        expect(stream, emitsInOrder([null, 'uid-1', null]));
+        expect(
+          stream,
+          emitsInOrder([
+            (uid: null, lost: false),
+            (uid: 'uid-1', lost: false),
+            (uid: null, lost: true),
+          ]),
+        );
         controller
           ..add(null)
           ..add(user)
           ..add(null);
+      });
+
+      group('session lost', () {
+        late List<({String? uid, bool lost})> values;
+
+        setUp(() {
+          values = [];
+          repository.watchUid().listen(values.add);
+        });
+
+        Future<void> send(User? user) async {
+          controller.add(user);
+          await Future<void>.delayed(Duration.zero);
+        }
+
+        test('should mark the guest as lost when the user drops without a sign-out', () async {
+          // Arrange
+          await send(userWithUid('uid-1'));
+
+          // Act
+          await send(null);
+
+          // Assert
+          expect(values.last, (uid: null, lost: true));
+        });
+
+        test(
+          'should not mark the guest as lost when the app signed out',
+          () async {
+            // Arrange
+            when(() => mockDataSource.signOut()).thenAnswer((_) async {});
+            await send(userWithUid('uid-1'));
+            await repository.signOut();
+
+            // Act
+            await send(null);
+
+            // Assert
+            expect(values.last, (uid: null, lost: false));
+          },
+        );
+
+        test(
+          'should mark the next drop as lost when the sign-out failed',
+          () async {
+            // Arrange
+            when(() => mockDataSource.signOut()).thenThrow(Exception('boom'));
+            await send(userWithUid('uid-1'));
+            await repository.signOut();
+
+            // Act
+            await send(null);
+
+            // Assert
+            expect(values.last, (uid: null, lost: true));
+          },
+        );
+
+        test(
+          'should mark a drop as lost when it comes after the asked sign-out',
+          () async {
+            // Arrange
+            when(() => mockDataSource.signOut()).thenAnswer((_) async {});
+            await send(userWithUid('uid-1'));
+            await repository.signOut();
+            await send(null);
+            await send(userWithUid('uid-1'));
+
+            // Act
+            await send(null);
+
+            // Assert
+            expect(values.last, (uid: null, lost: true));
+          },
+        );
+
+        test(
+          'should mark a later drop as lost when the sign-out was asked as a '
+          'guest',
+          () async {
+            // Arrange
+            when(() => mockDataSource.signOut()).thenAnswer((_) async {});
+            await send(null);
+            await repository.signOut();
+            await send(userWithUid('uid-1'));
+
+            // Act
+            await send(null);
+
+            // Assert
+            expect(values.last, (uid: null, lost: true));
+          },
+        );
       });
     });
 

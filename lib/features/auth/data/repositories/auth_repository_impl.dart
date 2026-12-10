@@ -12,9 +12,24 @@ class AuthRepositoryImpl implements AuthRepository {
 
   final AuthRemoteDataSource _dataSource;
 
+  /// Set by [signOut] until the session stream sends its next value, so that
+  /// value is not counted as lost. Cleared by any value, not only a guest one:
+  /// a sign-out asked while already a guest must not hide a later drop.
+  bool _signOutAsked = false;
+
+  /// Each call follows its own last uid, so the first value of a new
+  /// subscription is never lost.
   @override
-  Stream<String?> watchUid() =>
-      _dataSource.authStateChanges().map((user) => user?.uid);
+  Stream<({String? uid, bool lost})> watchUid() {
+    String? lastUid;
+    return _dataSource.authStateChanges().map((user) {
+      final uid = user?.uid;
+      final lost = uid == null && lastUid != null && !_signOutAsked;
+      lastUid = uid;
+      _signOutAsked = false;
+      return (uid: uid, lost: lost);
+    });
+  }
 
   @override
   Future<ApiResult<String>> signInWithGoogle() async {
@@ -33,6 +48,14 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<ApiResult<void>> signOut() async {
+    _signOutAsked = true;
+    final result = await _signOut();
+    // Firebase did not sign out, so the next drop is not ours.
+    if (result is ApiFailure) _signOutAsked = false;
+    return result;
+  }
+
+  Future<ApiResult<void>> _signOut() async {
     try {
       await _dataSource.signOut();
       return const ApiSuccess(null);

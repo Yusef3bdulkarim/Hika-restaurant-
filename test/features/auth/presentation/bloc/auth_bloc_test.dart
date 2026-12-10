@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/features/auth/domain/entities/app_user.dart';
+import 'package:hika_app/features/auth/domain/entities/session.dart';
 import 'package:hika_app/features/auth/domain/usecases/watch_session.dart';
 import 'package:hika_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:mocktail/mocktail.dart';
@@ -11,14 +12,14 @@ class _MockWatchSession extends Mock implements WatchSession {}
 
 void main() {
   late _MockWatchSession mockWatchSession;
-  late StreamController<AppUser?> sessionController;
+  late StreamController<Session> sessionController;
 
   const user = AppUser(uid: 'uid-1', hasProfile: true);
   const userWithoutProfile = AppUser(uid: 'uid-1', hasProfile: false);
 
   setUp(() {
     mockWatchSession = _MockWatchSession();
-    sessionController = StreamController<AppUser?>();
+    sessionController = StreamController<Session>();
     when(() => mockWatchSession()).thenAnswer((_) => sessionController.stream);
   });
 
@@ -38,7 +39,7 @@ void main() {
       build: () => AuthBloc(mockWatchSession),
       act: (bloc) {
         bloc.add(const AuthStarted());
-        sessionController.add(user);
+        sessionController.add(const SessionUser(user));
       },
       expect: () => [const AuthSignedIn(user)],
     );
@@ -48,7 +49,7 @@ void main() {
       build: () => AuthBloc(mockWatchSession),
       act: (bloc) {
         bloc.add(const AuthStarted());
-        sessionController.add(null);
+        sessionController.add(const SessionGuest());
       },
       expect: () => [const AuthGuest()],
     );
@@ -58,7 +59,7 @@ void main() {
       build: () => AuthBloc(mockWatchSession),
       act: (bloc) {
         bloc.add(const AuthStarted());
-        sessionController.add(userWithoutProfile);
+        sessionController.add(const SessionUser(userWithoutProfile));
       },
       expect: () => [const AuthNeedsPhone(userWithoutProfile)],
     );
@@ -69,9 +70,9 @@ void main() {
       act: (bloc) {
         bloc.add(const AuthStarted());
         sessionController
-          ..add(user)
-          ..add(userWithoutProfile)
-          ..add(null);
+          ..add(const SessionUser(user))
+          ..add(const SessionUser(userWithoutProfile))
+          ..add(const SessionGuest());
       },
       expect: () => [
         const AuthSignedIn(user),
@@ -86,9 +87,9 @@ void main() {
       act: (bloc) {
         bloc.add(const AuthStarted());
         sessionController
-          ..add(null)
-          ..add(user)
-          ..add(null);
+          ..add(const SessionGuest())
+          ..add(const SessionUser(user))
+          ..add(const SessionGuest());
       },
       expect: () => [
         const AuthGuest(),
@@ -126,7 +127,7 @@ void main() {
         bloc.add(const AuthStarted());
         sessionController
           ..addError(authError)
-          ..add(user);
+          ..add(const SessionUser(user));
       },
       expect: () => [const AuthGuest(), const AuthSignedIn(user)],
     );
@@ -165,10 +166,10 @@ void main() {
     });
 
     group('restart', () {
-      late StreamController<AppUser?> latestController;
+      late StreamController<Session> latestController;
 
       setUp(() {
-        latestController = StreamController<AppUser?>();
+        latestController = StreamController<Session>();
         final streams = [sessionController.stream, latestController.stream];
         when(() => mockWatchSession()).thenAnswer((_) => streams.removeAt(0));
       });
@@ -185,8 +186,10 @@ void main() {
           await Future<void>.delayed(Duration.zero);
           bloc.add(const AuthStarted());
           await Future<void>.delayed(Duration.zero);
-          sessionController.add(const AppUser(uid: 'old', hasProfile: true));
-          latestController.add(user);
+          sessionController.add(
+            const SessionUser(AppUser(uid: 'old', hasProfile: true)),
+          );
+          latestController.add(const SessionUser(user));
         },
         expect: () => [const AuthSignedIn(user)],
       );

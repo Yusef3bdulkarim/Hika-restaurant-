@@ -123,7 +123,7 @@ Session lost:
   · analyze clean
 - **Model:** Opus (auth)
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done (2026-12-10) · flag cleared by any next value (not only a guest one, see progress)
 
 ## 04 — Session lost state (AuthBloc)
 - **Layer:** presentation (global bloc)

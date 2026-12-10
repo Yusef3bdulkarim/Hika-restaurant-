@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../domain/entities/app_user.dart';
+import '../../domain/entities/session.dart';
 import '../../domain/usecases/watch_session.dart';
 
 part 'auth_event.dart';
@@ -19,12 +20,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final WatchSession _watchSession;
 
   Future<void> _onStarted(AuthStarted event, Emitter<AuthState> emit) async {
-    await emit.forEach<AppUser?>(
+    await emit.forEach<Session>(
       _watchSession(),
-      onData: (user) => switch (user) {
-        null => const AuthGuest(),
-        AppUser(hasProfile: true) => AuthSignedIn(user),
-        AppUser(hasProfile: false) => AuthNeedsPhone(user),
+      onData: (session) => switch (session) {
+        SessionGuest() => const AuthGuest(),
+        SessionUser(:final user) when user.hasProfile => AuthSignedIn(user),
+        SessionUser(:final user) => AuthNeedsPhone(user),
       },
       // Firebase keeps the user on disk, so the next start restores it.
       // Guest browsing is the safe fallback and never blocks the splash.
