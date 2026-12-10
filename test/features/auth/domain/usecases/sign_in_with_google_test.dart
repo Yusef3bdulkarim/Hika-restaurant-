@@ -18,16 +18,16 @@ void main() {
   });
 
   group('SignInWithGoogle', () {
-    test('should return success when the repository signs in', () async {
+    test('should return the uid when the repository signs in', () async {
       // Arrange
       when(() => mockRepository.signInWithGoogle())
-          .thenAnswer((_) async => const ApiSuccess(null));
+          .thenAnswer((_) async => const ApiSuccess('uid-1'));
 
       // Act
       final result = await useCase(const NoParams());
 
       // Assert
-      expect(result, const ApiSuccess<void>(null));
+      expect(result, const ApiSuccess('uid-1'));
       verify(() => mockRepository.signInWithGoogle()).called(1);
     });
 
@@ -40,7 +40,7 @@ void main() {
       final result = await useCase(const NoParams());
 
       // Assert
-      expect(result, const ApiFailure<void>(CancelledFailure()));
+      expect(result, const ApiFailure<String>(CancelledFailure()));
     });
   });
 }

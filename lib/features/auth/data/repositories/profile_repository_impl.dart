@@ -1,3 +1,4 @@
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_core/firebase_core.dart';
 
 import '../../../../core/error/failure.dart';
@@ -23,4 +24,45 @@ class ProfileRepositoryImpl implements ProfileRepository {
       return const ApiFailure(ServerFailure());
     }
   }
+
+  @override
+  Future<ApiResult<void>> completeProfile(String phone) async {
+    try {
+      await _dataSource.completeProfile(phone);
+      return const ApiSuccess(null);
+    } on FirebaseFunctionsException catch (e) {
+      return _mapCompleteProfileError(e);
+    } on FirebaseException catch (e) {
+      return ApiFailure(mapFirebaseException(e));
+    } on Exception {
+      return const ApiFailure(ServerFailure());
+    } on Error {
+      return const ApiFailure(ServerFailure());
+    }
+  }
+
+  /// `already-exists {fields: ['profile']}`: the profile was saved before
+  /// (e.g. the first answer was lost) → success (plan 07 D2). Field errors
+  /// without `details.fields` → [ServerFailure] through the mapper.
+  ApiResult<void> _mapCompleteProfileError(FirebaseFunctionsException e) {
+    final fields = _fields(e.details);
+    return switch (e.code) {
+      'already-exists' when fields.contains('profile') => const ApiSuccess(
+        null,
+      ),
+      'already-exists' when fields.contains('phone') => const ApiFailure(
+        ValidationFailure({'phone': 'taken'}),
+      ),
+      'invalid-argument' when fields.contains('phone') => const ApiFailure(
+        ValidationFailure({'phone': 'invalid'}),
+      ),
+      _ => ApiFailure(mapFirebaseException(e)),
+    };
+  }
+
+  /// `details.fields` of a callable error, or empty when missing or malformed.
+  List<Object?> _fields(Object? details) => switch (details) {
+    {'fields': final List<Object?> fields} => fields,
+    _ => const [],
+  };
 }

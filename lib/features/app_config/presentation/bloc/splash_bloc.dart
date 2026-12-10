@@ -102,15 +102,15 @@ class SplashBloc extends Bloc<SplashEvent, SplashState> {
         await _routeForConfig(config, emit);
       case AppConfigError(:final failure):
         // Only a guest on first launch (the welcome route) sees the error. A
-        // signed-in user (with or without a profile) or a returning guest goes
-        // home, including on an unreadable first launch flag (see
-        // [_isFirstLaunch]).
+        // user without a profile still goes to the phone step, a signed-in
+        // user or a returning guest goes home, including on an unreadable
+        // first launch flag (see [_isFirstLaunch]).
         final route = await _entryRoute(emit);
         if (route == null) return;
         emit(
           route == SplashRoute.welcome
               ? SplashProblem(_problemFor(failure))
-              : const SplashNavigate(SplashRoute.home),
+              : SplashNavigate(route),
         );
       case AppConfigInitial() || AppConfigLoading() || null:
         // The stream closed before a result (bloc closed): nothing to emit.
@@ -147,11 +147,12 @@ class SplashBloc extends Bloc<SplashEvent, SplashState> {
   /// Where the app starts after the gates: a signed-in user goes home even
   /// on first launch (iOS keeps the Firebase user after a reinstall), a
   /// guest sees the welcome on first launch. A user without a profile never
-  /// sees the welcome; they go home for now, until the phone step exists.
+  /// sees the welcome; they go to the phone step.
   /// `null` when the bloc closed before the session was known.
   Future<SplashRoute?> _entryRoute(Emitter<SplashState> emit) async {
     return switch (await _knownSession(emit)) {
-      AuthSignedIn() || AuthNeedsPhone() => SplashRoute.home,
+      AuthSignedIn() => SplashRoute.home,
+      AuthNeedsPhone() => SplashRoute.phone,
       AuthGuest() =>
         await _isFirstLaunch() ? SplashRoute.welcome : SplashRoute.home,
       AuthUnknown() || null => null,

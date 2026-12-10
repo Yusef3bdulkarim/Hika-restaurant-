@@ -313,6 +313,14 @@ void main() {
         act: (bloc) => bloc.add(const DismissOptionalUpdate()),
         expect: () => [const SplashNavigate(SplashRoute.home)],
       );
+
+      blocTest<SplashBloc, SplashState>(
+        'should navigate to phone when dismissed and the user needs a phone',
+        setUp: () => when(() => mockAuthBloc.state).thenReturn(needsPhone),
+        build: () => buildBloc('2.0.0'),
+        act: (bloc) => bloc.add(const DismissOptionalUpdate()),
+        expect: () => [const SplashNavigate(SplashRoute.phone)],
+      );
     });
 
     group('session', () {
@@ -434,15 +442,15 @@ void main() {
       );
 
       blocTest<SplashBloc, SplashState>(
-        'should go home not welcome when the user needs a phone on first launch',
+        'should go to phone not welcome when the user needs a phone on first launch',
         setUp: () => when(() => mockAuthBloc.state).thenReturn(needsPhone),
         build: () => buildBloc('3.0.0'),
         act: (bloc) => bloc.add(const StartSplash()),
-        expect: () => [const SplashNavigate(SplashRoute.home)],
+        expect: () => [const SplashNavigate(SplashRoute.phone)],
       );
 
       blocTest<SplashBloc, SplashState>(
-        'should go home when config fails and the user needs a phone on first launch',
+        'should go to phone when config fails and the user needs a phone on first launch',
         setUp: () {
           when(() => mockAuthBloc.state).thenReturn(needsPhone);
           whenListen(
@@ -456,11 +464,11 @@ void main() {
         },
         build: () => buildBloc('3.0.0'),
         act: (bloc) => bloc.add(const StartSplash()),
-        expect: () => [const SplashNavigate(SplashRoute.home)],
+        expect: () => [const SplashNavigate(SplashRoute.phone)],
       );
 
       blocTest<SplashBloc, SplashState>(
-        'should go home when auth turns needs phone after unknown on first launch',
+        'should go to phone when auth turns needs phone after unknown on first launch',
         setUp: () => whenListen(
           mockAuthBloc,
           Stream<AuthState>.fromIterable([const AuthUnknown(), needsPhone]),
@@ -468,7 +476,7 @@ void main() {
         ),
         build: () => buildBloc('3.0.0'),
         act: (bloc) => bloc.add(const StartSplash()),
-        expect: () => [const SplashNavigate(SplashRoute.home)],
+        expect: () => [const SplashNavigate(SplashRoute.phone)],
       );
     });
   });

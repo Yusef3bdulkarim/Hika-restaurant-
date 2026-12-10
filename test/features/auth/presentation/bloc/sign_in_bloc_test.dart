@@ -22,7 +22,7 @@ void main() {
     mockSignInWithGoogle = _MockSignInWithGoogle();
   });
 
-  void stubResult(ApiResult<void> result) {
+  void stubResult(ApiResult<String> result) {
     when(() => mockSignInWithGoogle(any())).thenAnswer((_) async => result);
   }
 
@@ -39,11 +39,11 @@ void main() {
       blocTest<SignInBloc, SignInState>(
         'should emit loading then succeeded when sign-in succeeds',
         build: () {
-          stubResult(const ApiSuccess<void>(null));
+          stubResult(const ApiSuccess('uid-1'));
           return SignInBloc(mockSignInWithGoogle);
         },
         act: (bloc) => bloc.add(const SignInWithGooglePressed()),
-        expect: () => const [SignInLoading(), SignInSucceeded()],
+        expect: () => const [SignInLoading(), SignInSucceeded('uid-1')],
         verify: (_) {
           verify(() => mockSignInWithGoogle(any())).called(1);
         },
@@ -52,7 +52,7 @@ void main() {
       blocTest<SignInBloc, SignInState>(
         'should emit loading then idle when the user cancels',
         build: () {
-          stubResult(const ApiFailure<void>(CancelledFailure()));
+          stubResult(const ApiFailure<String>(CancelledFailure()));
           return SignInBloc(mockSignInWithGoogle);
         },
         act: (bloc) => bloc.add(const SignInWithGooglePressed()),
@@ -62,7 +62,7 @@ void main() {
       blocTest<SignInBloc, SignInState>(
         'should emit loading then offline when the network fails',
         build: () {
-          stubResult(const ApiFailure<void>(NetworkFailure()));
+          stubResult(const ApiFailure<String>(NetworkFailure()));
           return SignInBloc(mockSignInWithGoogle);
         },
         act: (bloc) => bloc.add(const SignInWithGooglePressed()),
@@ -75,7 +75,7 @@ void main() {
       blocTest<SignInBloc, SignInState>(
         'should emit loading then error when the server fails',
         build: () {
-          stubResult(const ApiFailure<void>(ServerFailure()));
+          stubResult(const ApiFailure<String>(ServerFailure()));
           return SignInBloc(mockSignInWithGoogle);
         },
         act: (bloc) => bloc.add(const SignInWithGooglePressed()),
@@ -85,7 +85,7 @@ void main() {
       blocTest<SignInBloc, SignInState>(
         'should emit loading then error when sign-in is rate limited',
         build: () {
-          stubResult(const ApiFailure<void>(RateLimitFailure()));
+          stubResult(const ApiFailure<String>(RateLimitFailure()));
           return SignInBloc(mockSignInWithGoogle);
         },
         act: (bloc) => bloc.add(const SignInWithGooglePressed()),
@@ -95,10 +95,10 @@ void main() {
       blocTest<SignInBloc, SignInState>(
         'should ignore a second tap when a sign-in is still loading',
         build: () {
-          final pending = Completer<ApiResult<void>>();
+          final pending = Completer<ApiResult<String>>();
           when(() => mockSignInWithGoogle(any()))
               .thenAnswer((_) => pending.future);
-          addTearDown(() => pending.complete(const ApiSuccess<void>(null)));
+          addTearDown(() => pending.complete(const ApiSuccess('uid-1')));
           return SignInBloc(mockSignInWithGoogle);
         },
         act: (bloc) async {
@@ -116,8 +116,8 @@ void main() {
         'should sign in again when the user retries after a failure',
         build: () {
           final results = [
-            const ApiFailure<void>(NetworkFailure()),
-            const ApiSuccess<void>(null),
+            const ApiFailure<String>(NetworkFailure()),
+            const ApiSuccess('uid-1'),
           ];
           when(() => mockSignInWithGoogle(any()))
               .thenAnswer((_) async => results.removeAt(0));
@@ -132,11 +132,44 @@ void main() {
           SignInLoading(),
           SignInFailed(SignInError.offline),
           SignInLoading(),
-          SignInSucceeded(),
+          SignInSucceeded('uid-1'),
         ],
         verify: (_) {
           verify(() => mockSignInWithGoogle(any())).called(2);
         },
+      );
+    });
+
+    group('SignInHandOffTimedOut', () {
+      blocTest<SignInBloc, SignInState>(
+        'should emit error when the sign-in succeeded',
+        build: () => SignInBloc(mockSignInWithGoogle),
+        seed: () => const SignInSucceeded('uid-1'),
+        act: (bloc) => bloc.add(const SignInHandOffTimedOut()),
+        expect: () => const [SignInFailed(SignInError.error)],
+      );
+
+      blocTest<SignInBloc, SignInState>(
+        'should emit nothing when idle',
+        build: () => SignInBloc(mockSignInWithGoogle),
+        act: (bloc) => bloc.add(const SignInHandOffTimedOut()),
+        expect: () => const <SignInState>[],
+      );
+
+      blocTest<SignInBloc, SignInState>(
+        'should emit nothing when loading',
+        build: () => SignInBloc(mockSignInWithGoogle),
+        seed: () => const SignInLoading(),
+        act: (bloc) => bloc.add(const SignInHandOffTimedOut()),
+        expect: () => const <SignInState>[],
+      );
+
+      blocTest<SignInBloc, SignInState>(
+        'should emit nothing when the sign-in already failed',
+        build: () => SignInBloc(mockSignInWithGoogle),
+        seed: () => const SignInFailed(SignInError.offline),
+        act: (bloc) => bloc.add(const SignInHandOffTimedOut()),
+        expect: () => const <SignInState>[],
       );
     });
   });

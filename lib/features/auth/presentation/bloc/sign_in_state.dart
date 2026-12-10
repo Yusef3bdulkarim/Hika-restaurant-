@@ -27,6 +27,13 @@ final class SignInFailed extends SignInState {
   List<Object?> get props => [error];
 }
 
+/// [uid] is the user this attempt signed in, so the page can tell it apart
+/// from an older session `AuthBloc` may still hold.
 final class SignInSucceeded extends SignInState {
-  const SignInSucceeded();
+  const SignInSucceeded(this.uid);
+
+  final String uid;
+
+  @override
+  List<Object?> get props => [uid];
 }

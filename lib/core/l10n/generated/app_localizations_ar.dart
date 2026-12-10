@@ -269,4 +269,26 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get authError => 'حصلت مشكلة جرب تاني';
+
+  @override
+  String get phoneTitle => 'رقم موبايلك';
+
+  @override
+  String get phoneSubtitle =>
+      'هنستخدم الرقم ده عشان المندوب يكلمك لما يوصل طلبك';
+
+  @override
+  String get phoneLabel => 'رقم الموبايل';
+
+  @override
+  String get phoneSave => 'حفظ ومتابعة';
+
+  @override
+  String get phoneInvalid => 'الرقم لازم يبدأ بـ 01 ويكون 11 رقم';
+
+  @override
+  String get phoneTaken => 'الرقم ده مسجل بحساب تاني';
+
+  @override
+  String get phoneDone => 'حسابك جاهز تبدأ نقاطك مع أول طلب';
 }

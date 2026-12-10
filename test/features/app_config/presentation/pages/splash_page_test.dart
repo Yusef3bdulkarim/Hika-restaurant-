@@ -119,6 +119,10 @@ GoRouter _buildRouter(SplashBloc bloc, UrlLauncherService launcher) {
         path: AppRoutes.welcome,
         builder: (context, state) => const Scaffold(key: Key('welcome')),
       ),
+      GoRoute(
+        path: AppRoutes.phone,
+        builder: (context, state) => const Scaffold(key: Key('phone')),
+      ),
     ],
   );
 }
@@ -330,6 +334,15 @@ void main() {
       final router = await _pump(tester, bloc);
 
       expect(router.routeInformationProvider.value.uri.path, AppRoutes.home);
+    });
+
+    testWidgets('should navigate to phone when SplashBloc emits phone', (
+      tester,
+    ) async {
+      final bloc = _MockSplashBloc(const SplashNavigate(SplashRoute.phone));
+      final router = await _pump(tester, bloc);
+
+      expect(router.routeInformationProvider.value.uri.path, AppRoutes.phone);
     });
 
     testWidgets(

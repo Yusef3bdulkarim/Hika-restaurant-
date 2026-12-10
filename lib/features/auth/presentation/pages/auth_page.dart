@@ -1,16 +1,17 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/launcher/url_launcher_service.dart';
 import '../../../../core/result/api_result.dart';
-import '../../../../core/theme/hika_radii.dart';
+import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/hika_spacing.dart';
-import '../../../../core/theme/hika_system_bars.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/widgets/hika_icon.dart';
-import '../../../../core/widgets/hika_logo.dart';
 import '../../../../core/widgets/hika_pressable.dart';
 import '../../../../core/widgets/hika_snackbar.dart';
 import '../../../../core/widgets/hika_spinner.dart';
@@ -18,85 +19,140 @@ import '../../../../core/widgets/inline_alert.dart';
 import '../../../app_config/domain/entities/app_config.dart';
 import '../../../app_config/presentation/bloc/app_config_bloc.dart';
 import '../../domain/entities/auth_reason.dart';
+import '../bloc/auth_bloc.dart';
 import '../bloc/sign_in_bloc.dart';
+import '../widgets/auth_dark_frame.dart';
 
 /// Sign-in screen (`M2-07-Auth`): a card on a deep red page. The subtitle
-/// follows [reason]; X closes it with `false`, a sign-in with `true`.
-/// While [SignInBloc] is loading the page cannot close, so it never closes
-/// under a running sign-in. Needs a [SignInBloc] above it.
+/// follows [reason]; X closes it with `false`. After a sign-in it waits for
+/// [AuthBloc]: a user with a profile closes it with `true`, a user without
+/// one gets the phone step on top and the page closes with its result.
+/// While busy the page cannot close, so it never closes under a running
+/// sign-in. Needs a [SignInBloc] and an [AuthBloc] above it.
 class AuthPage extends StatelessWidget {
   const AuthPage({super.key, required this.reason, required this.launcher});
 
   final AuthReason reason;
   final UrlLauncherService launcher;
 
-  /// Design values (360 × 800), measured from the safe area top.
-  static const _sideMargin = 20.0;
-  static const _contentTop = 64.0;
-  static const _closeTop = 4.0;
-  static const _closeStart = 8.0;
-
   @override
   Widget build(BuildContext context) {
-    return BlocListener<SignInBloc, SignInState>(
-      listenWhen: (_, state) => state is SignInSucceeded,
-      listener: (context, _) => Navigator.of(context).pop(true),
-      child: _CloseGuard(child: _buildPage(context)),
-    );
-  }
-
-  Widget _buildPage(BuildContext context) {
-    return AnnotatedRegion(
-      value: HikaSystemBars.onPrimary,
-      child: Scaffold(
-        backgroundColor: context.colors.primaryDeep,
-        body: Stack(
-          children: [
-            const Positioned.fill(child: _Backdrop()),
-            SafeArea(
-              child: Stack(
-                children: [
-                  Positioned.fill(
-                    child: LayoutBuilder(
-                      builder: (context, constraints) => SingleChildScrollView(
-                        padding: const EdgeInsets.fromLTRB(
-                          _sideMargin,
-                          _contentTop,
-                          _sideMargin,
-                          HikaSpacing.xxl,
-                        ),
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            minHeight:
-                                constraints.maxHeight -
-                                _contentTop -
-                                HikaSpacing.xxl,
-                          ),
-                          child: Center(
-                            child: _Card(reason: reason, launcher: launcher),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const PositionedDirectional(
-                    top: _closeTop,
-                    start: _closeStart,
-                    child: _CloseButton(),
-                  ),
-                ],
-              ),
-            ),
-          ],
+    return _HandOff(
+      child: _CloseGuard(
+        child: AuthDarkFrame(
+          topButton: const _CloseButton(),
+          card: _Card(reason: reason, launcher: launcher),
         ),
       ),
     );
   }
 }
 
-bool _isLoading(SignInState state) => state is SignInLoading;
+/// Busy from the tap until the page leaves: a succeeded sign-in always
+/// leaves (A8), so the page never turns idle in between.
+bool _isBusy(SignInState state) =>
+    state is SignInLoading || state is SignInSucceeded;
 
-/// Blocks system back while a sign-in runs.
+/// Leaves once the sign-in succeeded and [AuthBloc] knows the new user,
+/// whichever comes first. A session of any other uid (an older one still
+/// held) is not the new user, so it waits. Runs once: the phone step later
+/// turns [AuthNeedsPhone] into [AuthSignedIn], which must not pop again.
+/// If the new user does not show up within [_HandOffState._timeout], it tells
+/// [SignInBloc], which ends the wait with an error, so the page never stays
+/// busy forever. The uid is kept after that, so a late session of it still
+/// leaves and the page never shows an error while signed in. A new attempt
+/// clears it.
+class _HandOff extends StatefulWidget {
+  const _HandOff({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_HandOff> createState() => _HandOffState();
+}
+
+class _HandOffState extends State<_HandOff> {
+  static const _timeout = Duration(seconds: 20);
+
+  bool _done = false;
+  Timer? _timer;
+
+  /// The uid of the last succeeded sign-in; null until one succeeds and
+  /// again once a new attempt starts.
+  String? _uid;
+
+  void _onSignInChanged(SignInState state) {
+    switch (state) {
+      case SignInLoading():
+        _uid = null;
+      case SignInSucceeded(:final uid):
+        _onSucceeded(uid);
+      case SignInIdle() || SignInFailed():
+        return;
+    }
+  }
+
+  void _onSucceeded(String uid) {
+    _uid = uid;
+    _timer?.cancel();
+    _timer = Timer(
+      _timeout,
+      () => context.read<SignInBloc>().add(const SignInHandOffTimedOut()),
+    );
+    _tryLeave();
+  }
+
+  void _tryLeave() {
+    final uid = _uid;
+    if (_done || uid == null) return;
+    switch (context.read<AuthBloc>().state) {
+      case AuthSignedIn(:final user) when user.uid == uid:
+        _leave();
+        Navigator.of(context).pop(true);
+      case AuthNeedsPhone(:final user) when user.uid == uid:
+        _leave();
+        _openPhone();
+      case AuthSignedIn() || AuthNeedsPhone() || AuthUnknown() || AuthGuest():
+        return;
+    }
+  }
+
+  void _leave() {
+    _done = true;
+    _timer?.cancel();
+  }
+
+  /// The phone page pops `true` or `false` (A13); `null` (closed some other
+  /// way) counts as not saved.
+  Future<void> _openPhone() async {
+    final saved = await context.push<bool>(AppRoutes.phone);
+    if (!mounted) return;
+    Navigator.of(context).pop(saved ?? false);
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<SignInBloc, SignInState>(
+          listenWhen: (_, state) =>
+              state is SignInLoading || state is SignInSucceeded,
+          listener: (_, state) => _onSignInChanged(state),
+        ),
+        BlocListener<AuthBloc, AuthState>(listener: (_, _) => _tryLeave()),
+      ],
+      child: widget.child,
+    );
+  }
+}
+
+/// Blocks system back while busy.
 class _CloseGuard extends StatelessWidget {
   const _CloseGuard({required this.child});
 
@@ -105,12 +161,12 @@ class _CloseGuard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocSelector<SignInBloc, SignInState, bool>(
-      selector: _isLoading,
+      selector: _isBusy,
       // System back pops `false` like the X (route contract), never `null`.
-      builder: (context, loading) => PopScope<bool>(
+      builder: (context, busy) => PopScope<bool>(
         canPop: false,
         onPopInvokedWithResult: (didPop, _) {
-          if (didPop || loading) return;
+          if (didPop || busy) return;
           Navigator.of(context).pop(false);
         },
         child: child,
@@ -119,82 +175,17 @@ class _CloseGuard extends StatelessWidget {
   }
 }
 
-/// Two circle groups from the design: top start and bottom end.
-class _Backdrop extends StatelessWidget {
-  const _Backdrop();
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    return ExcludeSemantics(
-      child: CustomPaint(
-        painter: _CirclesPainter(
-          outer: colors.primaryPressed,
-          inner: colors.primary,
-        ),
-      ),
-    );
-  }
-}
-
-class _CirclesPainter extends CustomPainter {
-  const _CirclesPainter({required this.outer, required this.inner});
-
-  final Color outer;
-  final Color inner;
-
-  /// Design values (360 × 800). Radii stay fixed; each group keeps its
-  /// distance from its own corner (top right, bottom left).
-  static const _topFromRight = 30.0;
-  static const _topY = 96.0;
-  static const _topOuterRadius = 190.0;
-  static const _topInnerRadius = 118.0;
-  static const _bottomX = 20.0;
-  static const _bottomFromBottom = 80.0;
-  static const _bottomRadius = 210.0;
-  static const _bottomRingRadius = 290.0;
-  static const _ringWidth = 2.0;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final top = Offset(size.width - _topFromRight, _topY);
-    final bottom = Offset(_bottomX, size.height - _bottomFromBottom);
-    final fill = Paint()..color = outer;
-    canvas
-      ..drawCircle(top, _topOuterRadius, fill)
-      ..drawCircle(top, _topInnerRadius, Paint()..color = inner)
-      ..drawCircle(bottom, _bottomRadius, fill)
-      ..drawCircle(
-        bottom,
-        _bottomRingRadius,
-        Paint()
-          ..color = outer
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = _ringWidth,
-      );
-  }
-
-  @override
-  bool shouldRepaint(_CirclesPainter oldDelegate) =>
-      oldDelegate.outer != outer || oldDelegate.inner != inner;
-}
-
-/// White X, 48 × 48: closes the screen with `false`. Off while loading.
+/// White X, 48 × 48: closes the screen with `false`. Off while busy.
 class _CloseButton extends StatelessWidget {
   const _CloseButton();
 
   @override
   Widget build(BuildContext context) {
-    final loading = context.select((SignInBloc bloc) => _isLoading(bloc.state));
-    return HikaPressable(
+    final busy = context.select((SignInBloc bloc) => _isBusy(bloc.state));
+    return AuthDarkIconButton(
+      icon: HikaIcons.close,
       semanticLabel: AppLocalizations.of(context).sheetClose,
-      onTap: loading ? null : () => Navigator.of(context).pop(false),
-      builder: (context, _) => SizedBox.square(
-        dimension: HikaSpacing.minTouchTarget,
-        child: Center(
-          child: HikaIcon(HikaIcons.close, color: context.colors.onPrimary),
-        ),
-      ),
+      onTap: busy ? null : () => Navigator.of(context).pop(false),
     );
   }
 }
@@ -206,74 +197,29 @@ class _Card extends StatelessWidget {
   final UrlLauncherService launcher;
 
   /// Design values, kept local (no matching tokens).
-  static const _padding = EdgeInsets.fromLTRB(24, 28, 24, 24);
-  static const _borderAlpha = 0.18;
-  static const _logoSize = 72.0;
-  static const _logoRingWidth = 6.0;
   static const _logoGap = 18.0;
   static const _subtitleGap = 6.0;
   static const _termsGap = 20.0;
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.primaryPressed,
-        borderRadius: BorderRadius.circular(HikaRadii.lg),
-        border: Border.all(
-          color: colors.background.withValues(alpha: _borderAlpha),
-        ),
-      ),
-      child: Padding(
-        padding: _padding,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(
-              child: HikaLogoBadge(
-                size: _logoSize,
-                ring: (width: _logoRingWidth, color: colors.primaryDeep),
-              ),
-            ),
-            const SizedBox(height: _logoGap),
-            const _Title(),
-            const SizedBox(height: _subtitleGap),
-            _Subtitle(reason: reason),
-            const SizedBox(height: HikaSpacing.xl),
-            const _SignInAlert(),
-            const _GoogleButton(),
-            const SizedBox(height: _termsGap),
-            _TermsLine(launcher: launcher),
-            const _SecureLine(),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// `h1` font at the design's 28 / 38. Names the route for screen readers.
-class _Title extends StatelessWidget {
-  const _Title();
-
-  static const _fontSize = 28.0;
-  static const _lineHeight = 38.0;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      header: true,
-      namesRoute: true,
-      child: Text(
-        AppLocalizations.of(context).authTitle,
-        textAlign: TextAlign.center,
-        style: context.textStyles.h1.copyWith(
-          fontSize: _fontSize,
-          height: _lineHeight / _fontSize,
-          color: context.colors.onPrimary,
-        ),
+    return AuthDarkCard(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const AuthDarkLogo(),
+          const SizedBox(height: _logoGap),
+          AuthDarkTitle(AppLocalizations.of(context).authTitle),
+          const SizedBox(height: _subtitleGap),
+          _Subtitle(reason: reason),
+          const SizedBox(height: HikaSpacing.xl),
+          const _SignInAlert(),
+          const _GoogleButton(),
+          const SizedBox(height: _termsGap),
+          _TermsLine(launcher: launcher),
+          const _SecureLine(),
+        ],
       ),
     );
   }
@@ -337,7 +283,7 @@ class _SignInAlert extends StatelessWidget {
 }
 
 /// Google's own button look (white, gray border, dark text, color «G»), so
-/// its colors are fixed here instead of theme tokens. While loading, the «G»
+/// its colors are fixed here instead of theme tokens. While busy, the «G»
 /// turns into a spinner and taps are ignored.
 class _GoogleButton extends StatelessWidget {
   const _GoogleButton();
@@ -353,15 +299,13 @@ class _GoogleButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = context.textStyles.bodySemibold;
-    final loading = context.select((SignInBloc bloc) => _isLoading(bloc.state));
+    final busy = context.select((SignInBloc bloc) => _isBusy(bloc.state));
     return HikaPressable(
-      onTap: loading
+      onTap: busy
           ? null
           : () =>
                 context.read<SignInBloc>().add(const SignInWithGooglePressed()),
-      semanticLabel: loading
-          ? AppLocalizations.of(context).authSigningIn
-          : null,
+      semanticLabel: busy ? AppLocalizations.of(context).authSigningIn : null,
       builder: (context, _) => Container(
         constraints: const BoxConstraints(minHeight: _minHeight),
         padding: const EdgeInsets.symmetric(
@@ -375,7 +319,7 @@ class _GoogleButton extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            if (loading)
+            if (busy)
               const HikaSpinner(size: _logoSize, color: _foreground)
             else
               SvgPicture.asset(

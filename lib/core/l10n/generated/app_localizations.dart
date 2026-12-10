@@ -559,6 +559,48 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'حصلت مشكلة جرب تاني'**
   String get authError;
+
+  /// Title of the phone screen shown once after the first sign-in.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم موبايلك'**
+  String get phoneTitle;
+
+  /// Line under the phone screen title that says why the number is needed.
+  ///
+  /// In ar, this message translates to:
+  /// **'هنستخدم الرقم ده عشان المندوب يكلمك لما يوصل طلبك'**
+  String get phoneSubtitle;
+
+  /// Label of the phone number field.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الموبايل'**
+  String get phoneLabel;
+
+  /// Button that saves the phone number and finishes the account.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ ومتابعة'**
+  String get phoneSave;
+
+  /// Error under the phone field when the number is not an Egyptian mobile number.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم لازم يبدأ بـ 01 ويكون 11 رقم'**
+  String get phoneInvalid;
+
+  /// Error under the phone field when another account already uses the number.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم ده مسجل بحساب تاني'**
+  String get phoneTaken;
+
+  /// Success snackbar after the phone number is saved.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابك جاهز تبدأ نقاطك مع أول طلب'**
+  String get phoneDone;
 }
 
 class _AppLocalizationsDelegate

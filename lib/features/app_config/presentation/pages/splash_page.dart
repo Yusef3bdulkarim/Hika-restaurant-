@@ -61,6 +61,8 @@ class _SplashPageState extends State<SplashPage> {
         context.go(AppRoutes.home);
       case SplashRoute.welcome:
         context.go(AppRoutes.welcome);
+      case SplashRoute.phone:
+        context.go(AppRoutes.phone);
       case SplashRoute.forceUpdate:
         context.go(AppRoutes.forceUpdate);
       case SplashRoute.maintenance:

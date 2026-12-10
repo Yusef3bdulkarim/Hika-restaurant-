@@ -90,23 +90,55 @@ void main() {
       },
     );
 
-    test('should keep the session order when a profile read is slow', () async {
-      // Arrange
-      final slowRead = Completer<ApiResult<bool>>();
-      givenUids(['uid-1', null]);
-      when(() => mockProfileRepository.hasProfile('uid-1'))
-          .thenAnswer((_) => slowRead.future);
+    group('slow profile read', () {
+      late StreamController<String?> uids;
+      late Completer<ApiResult<bool>> slowRead;
 
-      // Act
-      final values = useCase().toList();
-      await Future<void>.delayed(Duration.zero);
-      slowRead.complete(const ApiSuccess(false));
+      setUp(() {
+        uids = StreamController<String?>();
+        slowRead = Completer<ApiResult<bool>>();
+        when(() => mockAuthRepository.watchUid())
+            .thenAnswer((_) => uids.stream);
+        when(() => mockProfileRepository.hasProfile('uid-1'))
+            .thenAnswer((_) => slowRead.future);
+      });
 
-      // Assert
-      expect(await values, [
-        const AppUser(uid: 'uid-1', hasProfile: false),
-        null,
-      ]);
+      test(
+        'should emit only null when the user signs out before the read ends',
+        () async {
+          // Arrange
+          final values = useCase().toList();
+
+          // Act
+          uids.add('uid-1');
+          await Future<void>.delayed(Duration.zero);
+          uids.add(null);
+          await Future<void>.delayed(Duration.zero);
+          slowRead.complete(const ApiSuccess(false));
+          await uids.close();
+
+          // Assert
+          expect(await values, [null]);
+        },
+      );
+
+      test('should emit only the newer user when the uid changes before the read ends', () async {
+        // Arrange
+        when(() => mockProfileRepository.hasProfile('uid-2'))
+            .thenAnswer((_) async => const ApiSuccess(true));
+        final values = useCase().toList();
+
+        // Act
+        uids.add('uid-1');
+        await Future<void>.delayed(Duration.zero);
+        uids.add('uid-2');
+        await Future<void>.delayed(Duration.zero);
+        slowRead.complete(const ApiSuccess(false));
+        await uids.close();
+
+        // Assert
+        expect(await values, [const AppUser(uid: 'uid-2', hasProfile: true)]);
+      });
     });
   });
 }

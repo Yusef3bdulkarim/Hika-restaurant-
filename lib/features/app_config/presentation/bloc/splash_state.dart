@@ -1,6 +1,13 @@
 part of 'splash_bloc.dart';
 
-enum SplashRoute { forceUpdate, optionalUpdate, maintenance, welcome, home }
+enum SplashRoute {
+  forceUpdate,
+  optionalUpdate,
+  maintenance,
+  welcome,
+  phone,
+  home,
+}
 
 /// Why the splash cannot continue on first launch (no cached data yet).
 enum SplashProblemKind { offline, error }

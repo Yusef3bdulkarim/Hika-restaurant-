@@ -15,6 +15,7 @@ part 'sign_in_state.dart';
 class SignInBloc extends Bloc<SignInEvent, SignInState> {
   SignInBloc(this._signInWithGoogle) : super(const SignInIdle()) {
     on<SignInWithGooglePressed>(_onGooglePressed, transformer: droppable());
+    on<SignInHandOffTimedOut>(_onHandOffTimedOut);
   }
 
   final SignInWithGoogle _signInWithGoogle;
@@ -26,9 +27,19 @@ class SignInBloc extends Bloc<SignInEvent, SignInState> {
     emit(const SignInLoading());
     final result = await _signInWithGoogle(const NoParams());
     emit(switch (result) {
-      ApiSuccess() => const SignInSucceeded(),
+      ApiSuccess(:final data) => SignInSucceeded(data),
       ApiFailure(:final failure) => _stateFor(failure),
     });
+  }
+
+  /// Only a succeeded attempt can time out: it turns into the error state, so
+  /// the page is no longer busy and the user can close it or try again. In
+  /// any other state the attempt already ended, so it changes nothing.
+  void _onHandOffTimedOut(
+    SignInHandOffTimedOut event,
+    Emitter<SignInState> emit,
+  ) {
+    if (state is SignInSucceeded) emit(const SignInFailed(SignInError.error));
   }
 
   SignInState _stateFor(Failure failure) => switch (failure) {

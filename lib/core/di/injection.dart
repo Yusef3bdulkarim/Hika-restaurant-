@@ -24,9 +24,12 @@ import '../../features/auth/data/repositories/auth_repository_impl.dart';
 import '../../features/auth/data/repositories/profile_repository_impl.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
 import '../../features/auth/domain/repositories/profile_repository.dart';
+import '../../features/auth/domain/usecases/complete_profile.dart';
 import '../../features/auth/domain/usecases/sign_in_with_google.dart';
+import '../../features/auth/domain/usecases/sign_out.dart';
 import '../../features/auth/domain/usecases/watch_session.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
+import '../../features/auth/presentation/bloc/phone_bloc.dart';
 import '../../features/auth/presentation/bloc/sign_in_bloc.dart';
 import '../../features/connectivity/data/data_sources/connectivity_data_source.dart';
 import '../../features/connectivity/data/repositories/connectivity_repository_impl.dart';
@@ -96,13 +99,15 @@ void configureDependencies() {
     )
     ..registerLazySingleton<AuthRepository>(() => AuthRepositoryImpl(sl()))
     ..registerLazySingleton<ProfileRemoteDataSource>(
-      () => ProfileRemoteDataSource(sl()),
+      () => ProfileRemoteDataSource(sl(), sl()),
     )
     ..registerLazySingleton<ProfileRepository>(
       () => ProfileRepositoryImpl(sl()),
     )
     ..registerLazySingleton<WatchSession>(() => WatchSession(sl(), sl()))
     ..registerLazySingleton<SignInWithGoogle>(() => SignInWithGoogle(sl()))
+    ..registerLazySingleton<SignOut>(() => SignOut(sl()))
+    ..registerLazySingleton<CompleteProfile>(() => CompleteProfile(sl()))
     ..registerLazySingleton<AuthBloc>(() => AuthBloc(sl()))
     ..registerFactory<SplashBloc>(
       () => SplashBloc(
@@ -115,5 +120,8 @@ void configureDependencies() {
     ..registerFactory<WelcomeBloc>(
       () => WelcomeBloc(sl<MarkFirstLaunchDone>()),
     )
-    ..registerFactory<SignInBloc>(() => SignInBloc(sl<SignInWithGoogle>()));
+    ..registerFactory<SignInBloc>(() => SignInBloc(sl<SignInWithGoogle>()))
+    ..registerFactory<PhoneBloc>(
+      () => PhoneBloc(sl<CompleteProfile>(), sl<SignOut>()),
+    );
 }

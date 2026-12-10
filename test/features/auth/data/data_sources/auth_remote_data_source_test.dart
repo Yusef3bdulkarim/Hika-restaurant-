@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:hika_app/core/firebase/firebase_auth_provider.dart';
@@ -24,6 +25,7 @@ class _FakeAuthCredential extends Fake implements AuthCredential {}
 
 const _clientId = 'ios-client-id';
 const _idToken = 'google-id-token';
+const _uid = 'uid-1';
 
 void main() {
   late _MockFirebaseAuthProvider mockProvider;
@@ -47,7 +49,15 @@ void main() {
     );
   });
 
-  void arrangeGoogleSuccess({String? idToken = _idToken}) {
+  /// [withUser] `false` → Firebase returns a credential with no user.
+  void arrangeGoogleSuccess({
+    String? idToken = _idToken,
+    bool withUser = true,
+  }) {
+    final user = _MockUser();
+    when(() => user.uid).thenReturn(_uid);
+    final credential = _MockUserCredential();
+    when(() => credential.user).thenReturn(withUser ? user : null);
     when(() => mockGoogleSignIn.initialize(clientId: any(named: 'clientId')))
         .thenAnswer((_) async {});
     when(() => mockGoogleSignIn.authenticate())
@@ -55,7 +65,7 @@ void main() {
     when(() => mockAccount.authentication)
         .thenReturn(GoogleSignInAuthentication(idToken: idToken));
     when(() => mockAuth.signInWithCredential(any()))
-        .thenAnswer((_) async => _MockUserCredential());
+        .thenAnswer((_) async => credential);
   }
 
   group('AuthRemoteDataSource', () {
@@ -96,6 +106,40 @@ void main() {
         expect(credential.providerId, GoogleAuthProvider.PROVIDER_ID);
         expect(credential.idToken, _idToken);
       });
+
+      test('should return the uid when Firebase signs the user in', () async {
+        // Arrange
+        arrangeGoogleSuccess();
+
+        // Act
+        final uid = await dataSource.signInWithGoogle();
+
+        // Assert
+        expect(uid, _uid);
+      });
+
+      test(
+        'should throw invalid-credential when Firebase returns no user',
+        () async {
+          // Arrange
+          arrangeGoogleSuccess(withUser: false);
+
+          // Act
+          final call = dataSource.signInWithGoogle();
+
+          // Assert
+          await expectLater(
+            call,
+            throwsA(
+              isA<FirebaseAuthException>().having(
+                (e) => e.code,
+                'code',
+                'invalid-credential',
+              ),
+            ),
+          );
+        },
+      );
 
       test(
         'should initialize Google once with the client ID when called twice',
@@ -193,6 +237,97 @@ void main() {
 
           // Act
           final call = dataSource.signInWithGoogle();
+
+          // Assert
+          await expectLater(call, throwsA(same(exception)));
+        },
+      );
+    });
+
+    group('signOut', () {
+      void arrangeSignOutSuccess() {
+        when(
+          () => mockGoogleSignIn.initialize(clientId: any(named: 'clientId')),
+        ).thenAnswer((_) async {});
+        when(() => mockGoogleSignIn.signOut()).thenAnswer((_) async {});
+        when(() => mockAuth.signOut()).thenAnswer((_) async {});
+      }
+
+      test('should sign out of Google before Firebase when called', () async {
+        // Arrange
+        arrangeSignOutSuccess();
+
+        // Act
+        await dataSource.signOut();
+
+        // Assert
+        verifyInOrder([
+          () => mockGoogleSignIn.initialize(clientId: _clientId),
+          () => mockGoogleSignIn.signOut(),
+          () => mockAuth.signOut(),
+        ]);
+      });
+
+      List<FlutterErrorDetails> captureReportedErrors() {
+        final reported = <FlutterErrorDetails>[];
+        final original = FlutterError.onError;
+        FlutterError.onError = reported.add;
+        addTearDown(() => FlutterError.onError = original);
+        return reported;
+      }
+
+      test(
+        'should still sign out of Firebase when Google sign-out fails',
+        () async {
+          // Arrange
+          arrangeSignOutSuccess();
+          final reported = captureReportedErrors();
+          final exception = Exception('google sign-out failed');
+          when(() => mockGoogleSignIn.signOut()).thenThrow(exception);
+
+          // Act
+          await dataSource.signOut();
+
+          // Assert
+          verify(() => mockAuth.signOut()).called(1);
+          expect(reported, hasLength(1));
+          expect(reported.single.exception, same(exception));
+          expect(reported.single.library, 'auth');
+        },
+      );
+
+      test(
+        'should still sign out of Firebase when Google init fails',
+        () async {
+          // Arrange
+          arrangeSignOutSuccess();
+          final reported = captureReportedErrors();
+          final exception = Exception('google init failed');
+          when(
+            () => mockGoogleSignIn.initialize(clientId: any(named: 'clientId')),
+          ).thenThrow(exception);
+
+          // Act
+          await dataSource.signOut();
+
+          // Assert
+          verifyNever(() => mockGoogleSignIn.signOut());
+          verify(() => mockAuth.signOut()).called(1);
+          expect(reported, hasLength(1));
+          expect(reported.single.exception, same(exception));
+        },
+      );
+
+      test(
+        'should rethrow the FirebaseAuthException when Firebase sign-out fails',
+        () async {
+          // Arrange
+          arrangeSignOutSuccess();
+          final exception = FirebaseAuthException(code: 'internal-error');
+          when(() => mockAuth.signOut()).thenThrow(exception);
+
+          // Act
+          final call = dataSource.signOut();
 
           // Assert
           await expectLater(call, throwsA(same(exception)));
