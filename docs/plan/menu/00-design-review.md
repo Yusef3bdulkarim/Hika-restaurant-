@@ -251,7 +251,54 @@ Three small fixes, everything else stays:
 3. M4-11-Menu: the drinks «مياه معدنية» and «كانز» show the placeholder «[السعر]». Put sample prices, for example 10 ج.م and 20 ج.م.
 ```
 
-## Sources
+---
+
+## M4-13 Meal · current design
+
+Source: `docs/brief/design/project/M4-13-Meal.dc.html` (6 variants: default, sheet, defaultout, mealout, loading, error). Same version as the latest pull (`1796940753-e3b7`), not touched by the M4-12 / offline prompts.
+
+- **Old look** (before the M4-12 redesign): white hero 211 px, main product photo + 2 beige placeholder circles «بطاطس» «صوص», white round back button, no favorite, no collapsed bar
+- Name «وجبة الفرد» · composition «صاروخ + بطاطس + صوص» · price 160 + struck 180 + «توفير 20 ج.م» · photo line
+- **«مكونات الوجبة»**: one row per slot (الصاروخ / البطاطس / الصوص) with the current pick + «تغيير» → bottom sheet «اختيار الصاروخ» with radios: «بدون فرق في السعر» · «+30 ج.م» · «نفد اليوم» · sub line «اختيار صنف أرخص لا يغيّر السعر»
+- Fixed slot: «البيتزا · ثابتة في الوجبة», no «تغيير»
+- Default out (`defaultout`): the default is swapped for a same-price one + notice «نفد صاروخ الفراخ، فاخترنا صاروخ ميكس فراخ»
+- Meal out (`mealout`): badge + disabled bar «نفدت اليوم», nothing else to pick
+- Notes for the kitchen (open text field) · quantity stepper 44 px · «إضافة إلى السلة · 160 ج.م»
+- Loading · error · no offline variant (fits the new offline policy)
+- Menu (M4-11): the meal `+` opens this page («اختيار مكونات وجبة الفرد»), deviation from the M4-11 prompt
+
+## Proposals · M4-13 (to discuss)
+
+| # | Change | My pick | Decision |
+|---|---|---|---|
+| R1 | **Look**: still the old white style, different from the new M4-12 | same language as M4-12: cream stage hero under the status bar, sheet with rounded top, collapsed bar in the stage color, favorite button, floating bottom bar, stepper 48 px, label and total split, notes as one row that opens | |
+| R2 | **Hero**: main photo + placeholder circles | a composition of the component cutouts on the stage (main big, sides smaller around it) that updates when a component is swapped | |
+| R3 | **Swap UI**: row + «تغيير» → bottom sheet with radios | keep (the rocket slot has 10 options, too long inline) · rows get small cutout thumbs · price difference always shown | |
+| R4 | **Edit from cart**: no variant (M4-12 has one) | add `edit` variant with «حفظ التعديل» + total | |
+| R5 | **Meal out**: dead end | photo in full color (same as M4-12) · add «وجبات أخرى» row with other meals (like the 3 similar items) | |
+| R6 | **Menu meal `+`** opens this page (deviation) | accept: a meal has choices → opens the page (same rule as P2) | |
+| R7 | **Copy**: «الصورة للتوضيح، … قليلاً» · «يغيّر» · «جارٍ» · «تعذّر» · «البيتزا · ثابتة في الوجبة» · «بيتزا ميكس لحوم · متوسط» · «نفد صاروخ الفراخ، فاخترنا …» · «إضافة إلى السلة · 160» | fix all (must) · «+» in «صاروخ + بطاطس + صوص» stays (not in the rule list) | |
+
+**M4-13** (user approved all picks R1-R7, 2026-12-11). R6 needs no design change (menu already opens the meal page).
+
+### Claude Design prompt · M4-13
+
+```
+Redesign screen 13 «تفاصيل الوجبة» (M4-13-Meal) and all its variants in the same look as the new screen 12 «تفاصيل الصنف» (M4-12-Item). Keep the Hika tokens, fonts, components and RTL.
+
+1. Same page frame as M4-12: warm cream stage hero that runs up under the status bar, no white area · back and favorite as round buttons on the stage (48 px tap target) · content on a sheet with rounded top corners overlapping the stage · when scrolled, the compact top bar in the stage color with a small thumb, the name and favorite · the line «الصورة للتوضيح وقد يختلف الشكل قليلا» under the hero.
+2. Hero: a composition of the meal's component cutouts (top-down, transparent PNG) on the stage. The main item big, the sides smaller around it, each with a soft contact shadow. No beige placeholder circles. When a component is swapped, its cutout in the hero changes (show it in the «defaultout» variant with the replacement rocket).
+3. Title block: name in the display font, «صاروخ + بطاطس + صوص», the meal price, the struck old price and «توفير 20 ج.م».
+4. «مكونات الوجبة»: one row per component with a small cutout thumb, the slot name, the current pick and «تغيير». Keep the bottom sheet for swapping (radios, «بدون فرق في السعر», «+30 ج.م», «نفد اليوم», sub line «اختيار صنف أرخص لا يغير السعر»), restyled in the new look with small cutout thumbs. A fixed component has no «تغيير» and the sub label «ثابتة في الوجبة».
+5. Kitchen notes: one row «ملاحظات للمطبخ» that opens the text field when tapped (140 characters with counter), same as M4-12.
+6. Floating bottom bar like M4-12: quantity stepper with 48 px − and + buttons, add button with «إضافة إلى السلة» at the start and the total «160 ج.م» at the other end.
+7. New variant «edit» (opened from the cart): same page with the current picks and «حفظ التعديل» with the total.
+8. «mealout»: the photos stay in full color (no grayscale, full opacity), badge «نفدت اليوم», line «نفدت اليوم وتعود غدا», no bottom bar, and a row «وجبات أخرى» with 2 or 3 other meal cards (cutout photo, name, price, + button) like the similar items in M4-12.
+9. «defaultout»: keep the auto swap and the notice, copy «نفد صاروخ الفراخ فاخترنا صاروخ ميكس فراخ بدلا منه».
+10. «loading» (skeleton in the new layout) and «error» («تعذر تحميل الوجبة» + «إعادة المحاولة») in the new look. No offline variant: the meal opens from the saved menu with no banner.
+
+Copy rule: no tashkeel and no punctuation in any Arabic text (no ، . ؟ ! : · ( ) « »), including aria labels. Exceptions: ج.م, numbers, and «+» between meal components. Examples: «جار تحميل الوجبة» · «بيتزا ميكس لحوم متوسط» (no «·») · «البيتزا» with sub label «ثابتة في الوجبة».
+```
 
 - [Baymard · Food delivery UX benchmark 2026](https://baymard.com/research-articles/food-delivery-and-takeout-ux-benchmark-2026)
 - [Baymard · Food delivery quantitative insights 2026](https://baymard.com/research-articles/food-delivery-and-takeout-quantitative-ux-insights-2026)
