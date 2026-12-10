@@ -15,7 +15,15 @@ import 'package:hika_app/core/router/app_routes.dart';
 import 'package:hika_app/core/router/not_found_page.dart';
 import 'package:hika_app/core/router/placeholder_tab_page.dart';
 import 'package:hika_app/core/router/shell_page.dart';
+import 'package:hika_app/core/theme/hika_motion.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
+import 'package:hika_app/features/app_config/presentation/bloc/app_config_bloc.dart';
+import 'package:hika_app/features/app_config/presentation/bloc/splash_bloc.dart';
+import 'package:hika_app/features/app_config/presentation/bloc/welcome_bloc.dart';
+import 'package:hika_app/features/app_config/presentation/pages/force_update_page.dart';
+import 'package:hika_app/features/app_config/presentation/pages/maintenance_page.dart';
+import 'package:hika_app/features/app_config/presentation/pages/splash_page.dart';
+import 'package:hika_app/features/app_config/presentation/pages/welcome_page.dart';
 import 'package:hika_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:hika_app/features/auth/presentation/bloc/phone_bloc.dart';
 import 'package:hika_app/features/auth/presentation/bloc/sign_in_bloc.dart';
@@ -57,11 +65,48 @@ _MockAuthBloc _guestAuthBloc() {
 
 class _MockUrlLauncherService extends Mock implements UrlLauncherService {}
 
+class _MockSplashBloc extends MockBloc<SplashEvent, SplashState>
+    implements SplashBloc {}
+
+class _MockWelcomeBloc extends MockBloc<WelcomeEvent, WelcomeState>
+    implements WelcomeBloc {}
+
+class _MockAppConfigBloc extends MockBloc<AppConfigEvent, AppConfigState>
+    implements AppConfigBloc {}
+
+/// App-wide in the app (`App`); the maintenance page reads it.
+_MockAppConfigBloc _initialAppConfigBloc() {
+  final bloc = _MockAppConfigBloc();
+  whenListen(
+    bloc,
+    const Stream<AppConfigState>.empty(),
+    initialState: const AppConfigInitial(),
+  );
+  return bloc;
+}
+
+/// Pumps halfway through the route transition started by the last navigation.
+Future<void> _pumpToMiddle(WidgetTester tester) async {
+  await tester.pump();
+  await tester.pump(HikaMotion.slowIn ~/ 2);
+}
+
+/// True when some `FadeTransition` above [finder] is partly faded in.
+bool _isFading(WidgetTester tester, Finder finder) => tester
+    .widgetList<FadeTransition>(
+      find.ancestor(of: finder, matching: find.byType(FadeTransition)),
+    )
+    .any((fade) => fade.opacity.value > 0 && fade.opacity.value < 1);
+
 void main() {
-  Future<GoRouter> pumpRouter(WidgetTester tester, Flavor flavor) async {
+  Future<GoRouter> pumpRouter(
+    WidgetTester tester,
+    Flavor flavor, {
+    String initialLocation = AppRoutes.home,
+  }) async {
     final router = createRouter(
       flavor: flavor,
-      overrideInitialLocation: AppRoutes.home,
+      overrideInitialLocation: initialLocation,
     );
     addTearDown(router.dispose);
     await tester.pumpWidget(
@@ -71,6 +116,7 @@ void main() {
             create: (_) => _MockConnectivityBloc(),
           ),
           BlocProvider<AuthBloc>.value(value: _guestAuthBloc()),
+          BlocProvider<AppConfigBloc>.value(value: _initialAppConfigBloc()),
         ],
         child: MaterialApp.router(
           locale: const Locale('ar'),
@@ -256,6 +302,103 @@ void main() {
 
       // Assert
       expect(find.byType(PhonePage), findsOneWidget);
+    });
+  });
+
+  group('createRouter transitions', () {
+    setUp(() {
+      sl
+        ..registerFactory<SplashBloc>(() {
+          final bloc = _MockSplashBloc();
+          whenListen(
+            bloc,
+            const Stream<SplashState>.empty(),
+            initialState: const SplashLoading(),
+          );
+          return bloc;
+        })
+        ..registerFactory<WelcomeBloc>(() {
+          final bloc = _MockWelcomeBloc();
+          whenListen(
+            bloc,
+            const Stream<WelcomeState>.empty(),
+            initialState: const WelcomeInitial(),
+          );
+          return bloc;
+        })
+        ..registerFactory<SignInBloc>(() {
+          final bloc = _MockSignInBloc();
+          whenListen(
+            bloc,
+            const Stream<SignInState>.empty(),
+            initialState: const SignInIdle(),
+          );
+          return bloc;
+        })
+        ..registerLazySingleton<UrlLauncherService>(
+          _MockUrlLauncherService.new,
+        );
+    });
+
+    tearDown(() => sl.reset());
+
+    for (final (from, to, page) in [
+      (AppRoutes.home, AppRoutes.splash, SplashPage),
+      (AppRoutes.splash, AppRoutes.welcome, WelcomePage),
+      (AppRoutes.welcome, AppRoutes.home, ShellPage),
+      (AppRoutes.home, AppRoutes.forceUpdate, ForceUpdatePage),
+      (AppRoutes.home, AppRoutes.maintenance, MaintenancePage),
+    ]) {
+      testWidgets('should fade with no slide when going from $from to $to', (
+        tester,
+      ) async {
+        // Arrange
+        final router = await pumpRouter(
+          tester,
+          Flavor.prod,
+          initialLocation: from,
+        );
+
+        // Act
+        router.go(to);
+        await _pumpToMiddle(tester);
+
+        // Assert
+        expect(tester.getTopLeft(find.byType(page)), Offset.zero);
+        expect(_isFading(tester, find.byType(page)), isTrue);
+      });
+    }
+
+    testWidgets('should slide in from the left when a detail page is pushed', (
+      tester,
+    ) async {
+      // Arrange
+      final router = await pumpRouter(tester, Flavor.prod);
+
+      // Act
+      unawaited(router.push('/detail'));
+      await _pumpToMiddle(tester);
+
+      // Assert
+      final detail = tester.getTopLeft(find.byType(PlaceholderTabPage).last);
+      expect(detail.dx, lessThan(0));
+      expect(detail.dy, 0);
+    });
+
+    testWidgets('should rise from the bottom when auth is pushed', (
+      tester,
+    ) async {
+      // Arrange
+      final router = await pumpRouter(tester, Flavor.prod);
+
+      // Act
+      unawaited(router.push(AppRoutes.auth));
+      await _pumpToMiddle(tester);
+
+      // Assert
+      final auth = tester.getTopLeft(find.byType(AuthPage));
+      expect(auth.dx, 0);
+      expect(auth.dy, greaterThan(0));
     });
   });
 }

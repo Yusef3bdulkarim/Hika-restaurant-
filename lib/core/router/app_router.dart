@@ -23,6 +23,7 @@ import '../di/injection.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../launcher/url_launcher_service.dart';
 import 'app_routes.dart';
+import 'fade_page.dart';
 import 'not_found_page.dart';
 import 'placeholder_tab_page.dart';
 import 'shell_page.dart';
@@ -40,30 +41,40 @@ GoRouter createRouter({
       GoRoute(
         path: AppRoutes.splash,
         name: AppRoutes.splashName,
-        builder: (context, state) => BlocProvider(
-          create: (_) => sl<SplashBloc>(),
-          child: SplashPage(launcher: sl<UrlLauncherService>()),
+        pageBuilder: (context, state) => fadePage(
+          state,
+          BlocProvider(
+            create: (_) => sl<SplashBloc>(),
+            child: SplashPage(launcher: sl<UrlLauncherService>()),
+          ),
         ),
       ),
       GoRoute(
         path: AppRoutes.welcome,
         name: AppRoutes.welcomeName,
-        builder: (context, state) => BlocProvider(
-          create: (_) => sl<WelcomeBloc>(),
-          child: const WelcomePage(),
+        pageBuilder: (context, state) => fadePage(
+          state,
+          BlocProvider(
+            create: (_) => sl<WelcomeBloc>(),
+            child: const WelcomePage(),
+          ),
         ),
       ),
       GoRoute(
         path: AppRoutes.forceUpdate,
         name: AppRoutes.forceUpdateName,
-        builder: (context, state) =>
-            ForceUpdatePage(launcher: sl<UrlLauncherService>()),
+        pageBuilder: (context, state) => fadePage(
+          state,
+          ForceUpdatePage(launcher: sl<UrlLauncherService>()),
+        ),
       ),
       GoRoute(
         path: AppRoutes.maintenance,
         name: AppRoutes.maintenanceName,
-        builder: (context, state) =>
-            MaintenancePage(launcher: sl<UrlLauncherService>()),
+        pageBuilder: (context, state) => fadePage(
+          state,
+          MaintenancePage(launcher: sl<UrlLauncherService>()),
+        ),
       ),
       GoRoute(
         path: AppRoutes.auth,
@@ -93,7 +104,8 @@ GoRouter createRouter({
         ),
       ),
       StatefulShellRoute.indexedStack(
-        builder: (context, state, shell) => ShellPage(shell: shell),
+        pageBuilder: (context, state, shell) =>
+            fadePage(state, ShellPage(shell: shell)),
         branches: [
           StatefulShellBranch(
             routes: [
@@ -106,10 +118,17 @@ GoRouter createRouter({
                 routes: [
                   // Placeholder detail route — real feature sub-routes added in E3+.
                   // Demonstrates the push pattern: context.push('/detail') shows back button.
+                  // go_router 18 detects the app type with material_ui's
+                  // MaterialApp, not flutter/material's, so a `builder` route
+                  // gets a NoTransitionPage. A MaterialPage gets the theme
+                  // page transition.
                   GoRoute(
                     path: 'detail',
-                    builder: (context, state) => PlaceholderTabPage(
-                      title: AppLocalizations.of(context).navHome,
+                    pageBuilder: (context, state) => MaterialPage(
+                      key: state.pageKey,
+                      child: PlaceholderTabPage(
+                        title: AppLocalizations.of(context).navHome,
+                      ),
                     ),
                   ),
                 ],
