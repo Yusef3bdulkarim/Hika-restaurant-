@@ -1,9 +1,9 @@
 # Progress
 
-_Last updated: 2026-12-10 (08-01 done, waiting for user commit)_
+_Last updated: 2026-12-10 (08-02 done, waiting for user commit)_
 
 ## Now
-- **Epic:** E3 — `auth` · sub-feature 08 `account_gate` (plan **approved** `docs/plan/auth/08-account_gate.md`, 6 tasks, 08-01 done, 08-02 next) · 01 … 07 merged (PR #19 … #25)
+- **Epic:** E3 — `auth` · sub-feature 08 `account_gate` (plan **approved** `docs/plan/auth/08-account_gate.md`, 6 tasks, 08-01 + 08-02 done, 08-03 next) · 01 … 07 merged (PR #19 … #25)
 - E0 done (PR #1-#6) · E1 done (PR #7-#14, all merged)
 - E2 done 2026-12-03 (PR #15, #17, #18 merged) → **M1 Skeleton reached**
 - **Branch:** `feat/auth-gate` (from `develop` at `8e2f0b6`)
@@ -352,7 +352,9 @@ _Last updated: 2026-12-10 (08-01 done, waiting for user commit)_
   - ✓ PR #25 merged (`8e2f0b6`) → sub-feature 07 done
   - ✓ 2026-12-10 08 `account_gate` plan **draft** → `docs/plan/auth/08-account_gate.md` (6 tasks: gate · gated tabs · lost signal · lost state · lost UI · device check). Session lost = a guest value the repository did not ask for (Firebase gives no reason). ✓ approved 2026-12-10: D1 (a) snackbar at startup + sheet later · D2 (a) no client re-read, server + E7 · D3 (a) cart + orders + account gated · D4 (a) 6 tasks · A1-A12 not objected (yet)
   - ✓ 2026-12-10 08-01 (uncommitted): new `features/auth/presentation/account_gate.dart` → `Future<bool> requireAccount(context, reason)`: signed in → `true` · unknown → `false` · guest → `push('/auth')` (`?reason=` unless `general`) · needs phone → `push('/phone')` · popped `null` → `false` · in-flight Future kept per `GoRouter` in an `Expando` (2nd call → same Future, cleared in `finally` when the route closes) · new `account_gate_test.dart` 15 tests (mock `AuthBloc`, `GoRouter` with stub `/auth` `/phone` pages) · analyze clean · 975 pass · mutations 4/4 killed (`?? true` · no in-flight guard · needs phone → `/auth` · no clear) · review PASS (no fixes) · plan 01 done · waiting for user commit. Do not commit `linux/` `macos/` `windows/` generated files, `android/build/` or `devtools_options.yaml`
-  - **Next:** 08-02 gated tabs (Sonnet, new chat). Page transitions sub-feature after 08
+  - ✓ 08-01 committed (`50d34db`)
+  - ✓ 2026-12-10 08-02 (uncommitted): `shell_page.dart` → `_gatedTabs` map (cart → `general` · orders → `orders` · account → `general`) + `_onTabTap`: gated tab → `requireAccount`, `false` → return, else `goBranch` (active tab reset unchanged) · `shell_page_test.dart` new group «gated tabs» 8 tests (own `GoRouter` with stub `/auth` `/phone` + 5 branches with a `child` sub-route, mock `AuthBloc`) · analyze clean · 983 pass · mutations 2/2 killed (gate skipped · switch on `false`) · review PASS · plan 02 done · waiting for user commit
+  - **Next:** 08-03 session lost signal (Opus, new chat). Page transitions sub-feature after 08
   - Decided 2026-12-10 (after 07 PR, new sub-feature from `develop`): page transitions via one `HikaPageTransitionsBuilder` in `lib/core/theme/` set in `HikaTheme.pageTransitionsTheme`, **Android only** (iOS keeps Cupertino + swipe back) · `push` → slide in from the start side (RTL) a short distance + fade, `slowIn` 300 / `slowOut` 200 · `fullscreenDialog` (Auth, Phone) → up from the bottom + fade · top-level `go` (splash → welcome → home) → fade only via `CustomTransitionPage` · tabs no animation · reduced motion → fade only · no new package · give the user a Claude Design prompt to add it to the Motion page
   - (old) 07-06 half 2 scope: new `test/features/auth/presentation/pages/phone_page_test.dart` per plan «Done when» (empty → off · text → on · each error message + field invalid semantics · saving → busy, field read-only, back blocked (top + system) · signing out → back spinner · edit → `PhoneEdited` · submit button + keyboard done → `PhoneSubmitted(raw)` · saved → `AuthProfileCompleted` + pop `true` + snackbar · signed out → pop `false` · no route below → `go` home (GoRouter) · 130 % font at 360 wide no overflow) + `AuthDarkIconButton` busy test if `auth_page_test` does not cover it · mutations · `/flutter-code-review` · then commit. Mock `PhoneBloc` + `AuthBloc` with `MockBloc` (see `auth_page_test.dart` setup)
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
@@ -611,6 +613,8 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-10 · auth 07-11 Hand-off checks the uid — `SignInSucceeded(uid)`, Auth page leaves only for a session of that uid (older session waits), 5 tests, mutations 3/3 killed (943 total)
 - 2026-12-10 · auth 07-12 Hand-off timeout — `SignInHandOffTimedOut` (succeeded → error), Auth page 20 s timer (cancelled on leave / dispose), 11 tests, mutations 5/5 killed (954 total)
 - 2026-12-10 · auth 07-14 Late session after the timeout — Auth page keeps the succeeded uid (cleared on a new attempt), a late session of it still leaves, repo test renamed (G2), 3 tests, mutations 3/3 killed (960 total)
+- 2026-12-10 · auth 08-01 Account gate — `requireAccount(context, reason)`: signed in → `true`, guest → `/auth?reason=`, needs phone → `/phone`, `null` → `false`, one in-flight route per router, 15 tests, mutations 4/4 killed (975 total)
+- 2026-12-10 · auth 08-02 Gated tabs — cart / orders / account go through `requireAccount` (orders → `orders` reason), switch only on `true`, 8 tests, mutations 2/2 killed (983 total)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: 08-02 gated tabs على feat/auth-gate (Sonnet)
+> كمّل من docs/progress.md — التاسك الجاية: 08-03 session lost signal على feat/auth-gate (Opus)

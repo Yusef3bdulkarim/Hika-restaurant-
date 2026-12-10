@@ -107,7 +107,7 @@ Session lost:
   works · mutations (gate skipped, switch on `false`) fail a test · analyze clean
 - **Model:** Sonnet
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done (2026-12-10)
 
 ## 03 — Session lost signal (data + domain)
 - **Layer:** data → domain
