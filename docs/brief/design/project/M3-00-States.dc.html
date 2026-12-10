@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>موديول 3 · جدول الحالات</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700&amp;family=Readex+Pro:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.st{width:1600px;height:1240px;box-sizing:border-box;padding:48px 56px;background:#FAF6F0;font-family:'Readex Pro',system-ui,sans-serif;color:#2B2523;direction:rtl;display:flex;flex-direction:column;gap:24px}
+.st h1{margin:0;font-family:'Baloo Bhaijaan 2',system-ui,sans-serif;font-size:32px;line-height:40px;font-weight:700}
+.st .sub{margin:4px 0 0;font-size:16px;line-height:24px;color:#6B5F58}
+.st table{width:100%;border-collapse:separate;border-spacing:0;background:#FFFFFF;border:1px solid #E8E0D6;border-radius:20px;overflow:hidden}
+.st th{padding:12px 16px;text-align:start;font-size:14px;font-weight:600;color:#6B5F58;background:#F3EDE5}
+.st td{padding:11px 16px;vertical-align:top;border-top:1px solid #E8E0D6;font-size:14px;line-height:22px}
+.st td.n{width:230px;font-weight:600}
+.st .chips{display:flex;flex-wrap:wrap;gap:6px}
+.st .c{padding:2px 10px;border-radius:999px;background:#F7E9EA;color:#5C1118;font-size:13px;font-weight:500;line-height:22px}
+.st td.no{width:470px;color:#6B5F58;font-size:13px;line-height:20px}
+.st td.no b{color:#2B2523;font-weight:600}
+</style>
+</helmet>
+<div class="st">
+<div><h1>موديول 3 · الحالات</h1><p class="sub">كل حالة مطلوبة ليها فريم لوحده باسم «رقم · الشاشة · الحالة». حالات البلوكات اللي جوه الصفحة (الولاء، البانرات، الطلب الحالي) متجمعة في لوحة البلوكات جنب الجدول.</p></div>
+<table>
+<thead><tr><th>الشاشة / الجزء</th><th>الحالات المصممة (مطلوبة)</th><th>مش مناسبة، وليه</th></tr></thead>
+<tbody>
+<tr><td class="n">8 · الهيدر</td><td><div class="chips"><span class="c">مفتوح</span><span class="c">مغلق</span><span class="c">فيه إشعار جديد</span><span class="c">زائر</span><span class="c">أثناء التمرير</span></div></td><td class="no">كل الحالات مناسبة.</td></tr>
+<tr><td class="n">8 · الطلب الحالي</td><td><div class="chips"><span class="c">جارٍ التحضير</span><span class="c">الدفع قيد المراجعة</span><span class="c">مجدول</span><span class="c">الإيصال مرفوض</span><span class="c">أكثر من طلب</span></div><span class="c">تم التوصيل (ساعة)</span></td><td class="no"><b>تم التوصيل:</b> الكارت بيفضل ساعة بعد التوصيل ومعاه «تقييم الطلب»، وبعدها بيختفي.</td></tr>
+<tr><td class="n">8 · كارت الولاء</td><td><div class="chips"><span class="c">برونزي</span><span class="c">فضي</span><span class="c">ذهبي</span><span class="c">أعلى مستوى</span><span class="c">الرصيد أقل من الحد</span><span class="c">أول مرة</span><span class="c">زائر</span><span class="c">تحميل</span></div></td><td class="no"><b>خطأ:</b> البلوك بيختفي زي أي بلوك فشل.</td></tr>
+<tr><td class="n">8 · البانرات</td><td><div class="chips"><span class="c">3 بانرات بنقاط</span><span class="c">بانر واحد بدون نقاط</span><span class="c">تحميل</span></div></td><td class="no"><b>فاضي:</b> البلوك بيختفي.</td></tr>
+<tr><td class="n">8 · الأقسام</td><td><div class="chips"><span class="c">عادي</span><span class="c">قسم نفد بالكامل</span><span class="c">تحميل</span></div></td><td class="no"><b>فاضي:</b> مش وارد، القائمة من غير أقسام معناها مفيش قائمة (حالة الخطأ).</td></tr>
+<tr><td class="n">8 · طلبك السابق</td><td><div class="chips"><span class="c">عادي</span><span class="c">السلة فيها أصناف</span><span class="c">صنف غير متاح</span></div></td><td class="no"><b>زائر وحساب جديد:</b> البلوك مش بيظهر لأن مفيش طلب سابق.</td></tr>
+<tr><td class="n">8 · العروض، الأكثر طلباً، جديدنا</td><td><div class="chips"><span class="c">كومبو وخصم</span><span class="c">عرض ينتهي خلال 24 ساعة</span><span class="c">تحميل</span></div></td><td class="no"><b>فاضي:</b> البلوك بيختفي.</td></tr>
+<tr><td class="n">8 · التشغيل</td><td><div class="chips"><span class="c">مغلق</span><span class="c">قرب آخر طلب</span><span class="c">المطبخ مزدحم</span></div></td><td class="no">تنبيه واحد بس في نفس الوقت بالترتيب ده.</td></tr>
+<tr><td class="n">8 · العميل</td><td><div class="chips"><span class="c">زائر</span><span class="c">حساب جديد</span><span class="c">له طلبات سابقة</span><span class="c">عنده طلب جارٍ</span><span class="c">السلة فيها أصناف</span></div></td><td class="no">كل الحالات مناسبة.</td></tr>
+<tr><td class="n">8 · البيانات</td><td><div class="chips"><span class="c">تحميل أول مرة</span><span class="c">تحديث بالسحب</span><span class="c">لا يوجد اتصال وفيه بيانات</span><span class="c">لا يوجد اتصال ولا بيانات</span><span class="c">خطأ سيرفر</span><span class="c">بلوك فشل</span><span class="c">بعد إضافة صنف</span><span class="c">خط 130%</span></div></td><td class="no">كل الحالات مناسبة.</td></tr>
+<tr><td class="n">9 · البحث</td><td><div class="chips"><span class="c">قبل الكتابة</span><span class="c">أول مرة</span><span class="c">نتائج «فرا»</span><span class="c">قسم مطابق</span><span class="c">لا توجد نتائج</span><span class="c">جارٍ التحميل</span><span class="c">لا يوجد اتصال</span></div></td><td class="no"><b>خطأ سيرفر:</b> البحث شغال على نسخة القائمة اللي على الموبايل، فمفيش طلب سيرفر يفشل. لو القائمة نفسها مش موجودة بيظهر خطأ الرئيسية.</td></tr>
+<tr><td class="n">10 · الإشعارات</td><td><div class="chips"><span class="c">القائمة (مقروء وغير مقروء)</span><span class="c">زائر</span><span class="c">فارغة</span><span class="c">جارٍ التحميل</span><span class="c">لا يوجد اتصال</span><span class="c">خطأ</span><span class="c">شيت الإذن</span></div></td><td class="no">كل الحالات مناسبة.</td></tr>
+</tbody>
+</table>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":1240}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

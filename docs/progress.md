@@ -1,13 +1,17 @@
 # Progress
 
-_Last updated: 2026-12-10 (E1 08 page transitions · review PASS WITH NITS · PR to develop)_
+_Last updated: 2026-12-10 (E1 08 merged PR #27 · E4 `menu` breakdown started)_
 
 ## Now
-- **Now:** E1 `design_system` · sub-feature 08 `page_transitions` (plan **approved** `docs/plan/design_system/08-page_transitions.md`, 6 tasks, D1 + D2 = (a)) · 01 … 06 done · `@code-reviewer` PASS WITH NITS · next: push + PR `feat/page-transitions` → `develop`, then E4 `menu`
+- **Now:** E4 `menu` · epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/menu/00-breakdown.md`
+  - ✓ 2026-12-10 E4 design pages pulled (74 files, sha256 checked, uncommitted) into `docs/brief/design/project/`: `M3-00-States` · `M3-08-*` Home (main `M3-08-Home` + `M3-08-Blocks`, 24 states incl. `Order*` / `Reorder*` = E8 Home v2) · `M3-09-*` Search (7) · `M4-00-States` · `M4-11-*` Menu (13) · `M4-12-*` Item (17) · `M4-13-*` Meal / combo (6) · `M4-14-*` Offers (7). State files (~800 B) only point at the main page. Not pulled: `M3-10-*` notifications (E11)
+  - ✓ Also refreshed (changed upstream): `M1-Type` (Motion page with page transitions) · `M2-00-States`. Upstream no longer has `M2-02-Welcome`, `-B`, `-C` (local copies kept, old directions)
+  - Breakdown inputs: `00-project-overview.md`, `00-architecture.md`, `00-discovery-notes.md`, roadmap E4 row, brief `03_features_roadmap` §3-6 (menu / home / search / offers), the pages above, `auth/00-breakdown.md` as the format example. Known issue to plan for: pushed detail routes need `pageBuilder: MaterialPage` (go_router 18) + recheck the push slide and predictive back on device
+- E1 08 `page_transitions` merged (PR #27, `741c54f`)
 - E3 `auth` 01 … 08 merged (PR #19 … #26) · 09 Apple waits for the Apple Developer account
 - E0 done (PR #1-#6) · E1 done (PR #7-#14, all merged)
 - E2 done 2026-12-03 (PR #15, #17, #18 merged) → **M1 Skeleton reached**
-- **Branch:** `feat/page-transitions` (fast-forwarded to `develop` at `26dfeda`)
+- **Branch:** `develop` (`741c54f`)
 - E2 04-splash_welcome_gates: 7 tasks + fix round 04-09 … 04-28 ✓ · re-review PASS WITH NITS (N1 N3 fixed) · merged in PR #18
 
 ## Next
@@ -378,7 +382,7 @@ _Last updated: 2026-12-10 (E1 08 page transitions · review PASS WITH NITS · PR
   - ✓ 08-05 router wiring committed (`c30f55d`, `8c9498e`)
   - ✓ 2026-12-10 08-06 device check (RMX2001, Hika Dev, `flutter run --flavor dev -t lib/main_dev.dart`, install 6 s, no hang): user reports all pass · clear data → splash → welcome → home fade, no slide · guest → account tab → Auth up from the bottom, X → down · Google new account → Phone up from the bottom · «Remove animations» on → fade only · push slide has no screen yet → tests only, recheck in E4 · Claude Design prompt (`M1-Type` «الحركة» → «انتقال الصفحات»: push, from the bottom, screen switch fade, tabs none, curve, reduced motion, platform note) pasted by the user · cleanup ✓ (Auth user `BWXn…` via `accounts:batchDelete` + `users/{uid}` + `phone_index/01228310988`) → read back: Auth 0, Firestore only `config/app` · plan 08 all tasks done
   - ✓ 2026-12-10 `@code-reviewer` (sonnet) on `develop...HEAD`: **PASS WITH NITS** (analyze clean, 1031 pass) · 6 minor / nit findings, no fix round (user approved): #1 Android predictive back lost → Known issues · #2 desktop falls back to the default builder (mobile only, no change) · #3 detail / Auth / Phone `MaterialPage` has no `name` (add when an observer exists) · #4 `ignore` in `fade_page` kept · #5 no router-level pop test on `/detail` (optional) · #6 `_pageOpacity` test helper in 2 files (ok)
-  - **Next:** push → PR `feat/page-transitions` → `develop` → merge → E4 `menu`
+  - ✓ PR #27 merged 2026-12-10 (`741c54f`) · local `develop` at `741c54f`
   - Decided 2026-12-10 (after 07 PR, new sub-feature from `develop`): page transitions via one `HikaPageTransitionsBuilder` in `lib/core/theme/` set in `HikaTheme.pageTransitionsTheme`, **Android only** (iOS keeps Cupertino + swipe back) · `push` → slide in from the start side (RTL) a short distance + fade, `slowIn` 300 / `slowOut` 200 · `fullscreenDialog` (Auth, Phone) → up from the bottom + fade · top-level `go` (splash → welcome → home) → fade only via `CustomTransitionPage` · tabs no animation · reduced motion → fade only · no new package · give the user a Claude Design prompt to add it to the Motion page
   - (old) 07-06 half 2 scope: new `test/features/auth/presentation/pages/phone_page_test.dart` per plan «Done when» (empty → off · text → on · each error message + field invalid semantics · saving → busy, field read-only, back blocked (top + system) · signing out → back spinner · edit → `PhoneEdited` · submit button + keyboard done → `PhoneSubmitted(raw)` · saved → `AuthProfileCompleted` + pop `true` + snackbar · signed out → pop `false` · no route below → `go` home (GoRouter) · 130 % font at 360 wide no overflow) + `AuthDarkIconButton` busy test if `auth_page_test` does not cover it · mutations · `/flutter-code-review` · then commit. Mock `PhoneBloc` + `AuthBloc` with `MockBloc` (see `auth_page_test.dart` setup)
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
@@ -657,6 +661,7 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-10 · design_system 08-05 Router wiring — splash, welcome, force update, maintenance and the shell use `fadePage` · `/home/detail` → `MaterialPage` (user approved: `builder` gives a `NoTransitionPage` under go_router 18) · 7 tests (5 fade, detail slide, Auth rises), mutations 3/3 killed (1031 total)
 - 2026-12-10 · design_system 08-06 Device check — fade, Auth / Phone from the bottom, reduced motion → fade pass on RMX2001 · push slide waits for E4 · Motion page prompt sent to Claude Design · dev test data deleted
 - 2026-12-10 · design_system 08 review — `@code-reviewer` (sonnet) PASS WITH NITS, no fix round · predictive back → Known issues
+- 2026-12-10 · design_system 08 merged — PR #27 (`741c54f`)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: بعد merge الـ PR بتاع page transitions ابدأ E4 `menu` breakdown
+> كمّل من docs/progress.md — التاسك الجاية: E4 `menu` breakdown (Opus, Plan Mode) → `docs/plan/menu/00-breakdown.md` · صفحات الديزاين اتسحبت خلاص (M3-08 / M3-09 / M4-11 … M4-14)
