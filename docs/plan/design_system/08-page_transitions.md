@@ -88,7 +88,7 @@ theme builder (checked in `material/page.dart`), so the tokens drive the route t
   `CupertinoPageTransitionsBuilder` · full suite passes (existing route tests may need `pumpAndSettle`)
 - **Model:** Sonnet
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
 
 ## 04 — Fade page
 - **Layer:** presentation (core router)

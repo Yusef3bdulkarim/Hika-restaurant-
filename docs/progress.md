@@ -1,9 +1,9 @@
 # Progress
 
-_Last updated: 2026-12-10 (E1 08 page transitions · 08-02 done)_
+_Last updated: 2026-12-10 (E1 08 page transitions · 08-03 done)_
 
 ## Now
-- **Now:** E1 `design_system` · sub-feature 08 `page_transitions` (plan **approved** `docs/plan/design_system/08-page_transitions.md`, 6 tasks, D1 + D2 = (a)) · 01 02 done · next 03 theme wiring
+- **Now:** E1 `design_system` · sub-feature 08 `page_transitions` (plan **approved** `docs/plan/design_system/08-page_transitions.md`, 6 tasks, D1 + D2 = (a)) · 01 02 03 done · next 04 fade page
 - E3 `auth` 01 … 08 merged (PR #19 … #26) · 09 Apple waits for the Apple Developer account
 - E0 done (PR #1-#6) · E1 done (PR #7-#14, all merged)
 - E2 done 2026-12-03 (PR #15, #17, #18 merged) → **M1 Skeleton reached**
@@ -373,7 +373,8 @@ _Last updated: 2026-12-10 (E1 08 page transitions · 08-02 done)_
   - ✓ 2026-12-10 plan 08 approved as is (A1-A4 accepted)
   - ✓ 08-01: `lib/core/theme/hika_page_transitions_builder.dart` (`HikaPageTransitionsBuilder`: `slowIn` / `slowOut`, `easeOutCubic`, `SlideTransition(textDirection:)` 10 % from the end side + fade, reduced motion → fade only) · 5 tests · analyze clean · 1014 tests pass · mutations 3/3 killed (direction, no reduced check, durations) · review PASS · waiting for user commit
   - ✓ 08-02: `fullscreenDialog` → `_rise` (0, 10 % of the height, same `_slideDistance`) + fade, checked after reduced motion · 3 tests (push up, reduced → fade only, pop goes down) · analyze clean · 1017 tests pass · mutations 2/2 killed (no dialog check, no reduced check) · review PASS · assumption: rise distance = 10 % of the height (plan gave none; same short distance as the push) · waiting for user commit
-  - **Next:** 08-03 theme wiring (Sonnet, new chat)
+  - ✓ 08-03: `HikaTheme.light()` → `pageTransitionsTheme` (android → `HikaPageTransitionsBuilder`, iOS → `CupertinoPageTransitionsBuilder`) · Flutter 3.47 no longer exports `CupertinoPageTransitionsBuilder` from `material.dart` → `import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;` · 2 tests · analyze clean · 1019 tests pass (no existing route test needed a change) · mutation (builders swapped) killed · review PASS · waiting for user commit
+  - **Next:** 08-04 fade page (Sonnet, new chat)
   - Decided 2026-12-10 (after 07 PR, new sub-feature from `develop`): page transitions via one `HikaPageTransitionsBuilder` in `lib/core/theme/` set in `HikaTheme.pageTransitionsTheme`, **Android only** (iOS keeps Cupertino + swipe back) · `push` → slide in from the start side (RTL) a short distance + fade, `slowIn` 300 / `slowOut` 200 · `fullscreenDialog` (Auth, Phone) → up from the bottom + fade · top-level `go` (splash → welcome → home) → fade only via `CustomTransitionPage` · tabs no animation · reduced motion → fade only · no new package · give the user a Claude Design prompt to add it to the Motion page
   - (old) 07-06 half 2 scope: new `test/features/auth/presentation/pages/phone_page_test.dart` per plan «Done when» (empty → off · text → on · each error message + field invalid semantics · saving → busy, field read-only, back blocked (top + system) · signing out → back spinner · edit → `PhoneEdited` · submit button + keyboard done → `PhoneSubmitted(raw)` · saved → `AuthProfileCompleted` + pop `true` + snackbar · signed out → pop `false` · no route below → `go` home (GoRouter) · 130 % font at 360 wide no overflow) + `AuthDarkIconButton` busy test if `auth_page_test` does not cover it · mutations · `/flutter-code-review` · then commit. Mock `PhoneBloc` + `AuthBloc` with `MockBloc` (see `auth_page_test.dart` setup)
 - (old) E3 `auth` epic breakdown (Opus, Plan Mode, new chat) → `docs/plan/auth/00-breakdown.md`. `@code-reviewer` opus is mandatory for E3. Carry over: `style` commit for 16 files `dart format` would change · `ForceUpdatePage` button 48 vs design 52 · 2 files with line-ending-only changes (`firestore_provider.dart`, `app_config_bloc_test.dart`) → `git checkout -- <file>` to drop
@@ -645,6 +646,7 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-10 · auth 08-06 Device check — gate, Google + Phone, relaunch, orders subtitle, double tap pass on RMX2001 · session lost UI not seen on device (closed by user) · dev test data deleted
 - 2026-12-10 · design_system 08-01 Page builder push — `HikaPageTransitionsBuilder` (`slowIn` / `slowOut`, 10 % slide from the end side + fade, reduced motion → fade only), 5 tests, mutations 3/3 killed (1014 total)
 - 2026-12-10 · design_system 08-02 Page builder full screen dialog — `fullscreenDialog` rises 10 % of the height + fade, reduced motion → fade only, 3 tests, mutations 2/2 killed (1017 total)
+- 2026-12-10 · design_system 08-03 Theme wiring — `pageTransitionsTheme`: android → `HikaPageTransitionsBuilder`, iOS → `CupertinoPageTransitionsBuilder` (import from `cupertino.dart`), 2 tests, mutation killed (1019 total)
 
 ## Starter message for a new chat
-> كمّل من docs/progress.md — التاسك الجاية: page transitions 08-03 (theme wiring)
+> كمّل من docs/progress.md — التاسك الجاية: page transitions 08-04 (fade page)
