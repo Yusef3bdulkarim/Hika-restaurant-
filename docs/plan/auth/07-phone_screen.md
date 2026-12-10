@@ -209,4 +209,4 @@ AuthBloc: AuthProfileCompleted → AuthNeedsPhone(user) becomes AuthSignedIn(use
 - **Done when:** all steps pass · then `@code-reviewer` opus on `develop...HEAD` → PR
 - **Model:** Opus
 - **Owner:** Shared
-- **Status:** todo
+- **Status:** done (2026-12-10)
