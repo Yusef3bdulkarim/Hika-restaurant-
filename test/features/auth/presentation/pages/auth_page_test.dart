@@ -858,6 +858,62 @@ void main() {
       // Assert
       verify(() => bloc.add(timedOut)).called(1);
     });
+
+    testWidgets('should push the phone page when the user needs a phone after '
+        'the hand-off timed out', (tester) async {
+      // Arrange
+      final (:results, bloc: _, :signIn, :auth) = await pumpTimeout(tester);
+      await _emit(tester, signIn, const SignInSucceeded('u1'));
+      await tester.pump(timeout);
+      await tester.pump();
+      expect(find.text(_error), findsOneWidget);
+
+      // Act
+      auth.add(_needsPhone);
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.byType(_FakePhonePage), findsOneWidget);
+      expect(results, isEmpty);
+    });
+
+    testWidgets('should pop true when the user is signed in after the hand-off '
+        'timed out', (tester) async {
+      // Arrange
+      final (:results, bloc: _, :signIn, :auth) = await pumpTimeout(tester);
+      await _emit(tester, signIn, const SignInSucceeded('u1'));
+      await tester.pump(timeout);
+      await tester.pump();
+      expect(find.text(_error), findsOneWidget);
+
+      // Act
+      auth.add(_signedIn);
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.byType(AuthPage), findsNothing);
+      expect(results, [true]);
+    });
+
+    testWidgets('should stay open with the busy button when the timed out '
+        'user shows up after a new sign-in started', (tester) async {
+      // Arrange
+      final (:results, bloc: _, :signIn, :auth) = await pumpTimeout(tester);
+      await _emit(tester, signIn, const SignInSucceeded('u1'));
+      await tester.pump(timeout);
+      await tester.pump();
+      await _emit(tester, signIn, const SignInLoading());
+
+      // Act
+      auth.add(_needsPhone);
+      await tester.pump(const Duration(seconds: 1));
+
+      // Assert
+      expect(find.byType(AuthPage), findsOneWidget);
+      expect(find.byType(_FakePhonePage), findsNothing);
+      expect(find.bySemanticsLabel(_signingIn), findsOneWidget);
+      expect(results, isEmpty);
+    });
   });
 
   group('AuthPage alert', () {

@@ -226,7 +226,8 @@ void main() {
         verify(() => mockDataSource.signOut()).called(1);
       });
 
-      test('should return ServerFailure when Google sign-out fails', () async {
+      test('should return ServerFailure when the data source sign-out throws '
+          'a GoogleSignInException', () async {
         // Arrange
         givenSignOutThrows(
           const GoogleSignInException(

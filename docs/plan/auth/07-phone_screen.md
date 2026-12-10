@@ -285,3 +285,25 @@ when the `AuthBloc` uid = the signed-in uid · nits F4 F5 F6 F7 all fixed. Findi
 - **Status:** done
 
 Then: short device check (back on Phone → guest · gallery → Auth while signed in → other account → Phone) → PR.
+
+## Re-review fix (`@code-reviewer` opus re-review 2026-12-10, PASS WITH NITS)
+User decisions: G1 fix now (keep the uid in the page) · G2 rename the test. Findings text: `docs/progress.md`.
+
+## 14 — Late session after the hand-off timeout (G1 + G2)
+- **Layer:** presentation (+ one data test name)
+- **Goal:** a session for the signed-in uid that arrives after the 20 s timeout still leaves the Auth page
+  (signed in → pop `true` · needs phone → push `/phone`), so the page never shows an error while signed in
+- **Touch:** `auth_page.dart` `_HandOffState` (`String? _uid` set in `_onSucceeded` from `SignInSucceeded`,
+  cleared when a new attempt starts (`SignInLoading`) · `_tryLeave` matches the `AuthBloc` user against `_uid`
+  instead of reading the current `SignInBloc` state · the `SignInBloc` listener also fires on `SignInLoading`
+  to clear it · doc updated) · `auth_page_test.dart` group `hand-off timeout` (timed out, then same uid needs
+  phone → `/phone` · timed out, then same uid signed in → pops `true` · timed out, retry starts (loading),
+  then old uid session → stays) · `auth_repository_impl_test.dart:229` rename «Google sign-out fails» → a
+  generic data source sign-out failure (body unchanged)
+- **Do NOT touch:** `SignInBloc`, domain, data `lib/`
+- **Done when:** tests pass (each new test fails with the old `_tryLeave`) · analyze clean · all pass
+- **Model:** Sonnet
+- **Owner:** Claude
+- **Status:** done
+
+Then: PR (no new device check: the timeout path cannot be forced on a device without a code change).

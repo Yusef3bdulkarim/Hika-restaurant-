@@ -59,7 +59,9 @@ bool _isBusy(SignInState state) =>
 /// turns [AuthNeedsPhone] into [AuthSignedIn], which must not pop again.
 /// If the new user does not show up within [_HandOffState._timeout], it tells
 /// [SignInBloc], which ends the wait with an error, so the page never stays
-/// busy forever.
+/// busy forever. The uid is kept after that, so a late session of it still
+/// leaves and the page never shows an error while signed in. A new attempt
+/// clears it.
 class _HandOff extends StatefulWidget {
   const _HandOff({required this.child});
 
@@ -75,7 +77,23 @@ class _HandOffState extends State<_HandOff> {
   bool _done = false;
   Timer? _timer;
 
-  void _onSucceeded() {
+  /// The uid of the last succeeded sign-in; null until one succeeds and
+  /// again once a new attempt starts.
+  String? _uid;
+
+  void _onSignInChanged(SignInState state) {
+    switch (state) {
+      case SignInLoading():
+        _uid = null;
+      case SignInSucceeded(:final uid):
+        _onSucceeded(uid);
+      case SignInIdle() || SignInFailed():
+        return;
+    }
+  }
+
+  void _onSucceeded(String uid) {
+    _uid = uid;
     _timer?.cancel();
     _timer = Timer(
       _timeout,
@@ -85,18 +103,17 @@ class _HandOffState extends State<_HandOff> {
   }
 
   void _tryLeave() {
-    if (_done) return;
-    if (context.read<SignInBloc>().state case SignInSucceeded(:final uid)) {
-      switch (context.read<AuthBloc>().state) {
-        case AuthSignedIn(:final user) when user.uid == uid:
-          _leave();
-          Navigator.of(context).pop(true);
-        case AuthNeedsPhone(:final user) when user.uid == uid:
-          _leave();
-          _openPhone();
-        case AuthSignedIn() || AuthNeedsPhone() || AuthUnknown() || AuthGuest():
-          return;
-      }
+    final uid = _uid;
+    if (_done || uid == null) return;
+    switch (context.read<AuthBloc>().state) {
+      case AuthSignedIn(:final user) when user.uid == uid:
+        _leave();
+        Navigator.of(context).pop(true);
+      case AuthNeedsPhone(:final user) when user.uid == uid:
+        _leave();
+        _openPhone();
+      case AuthSignedIn() || AuthNeedsPhone() || AuthUnknown() || AuthGuest():
+        return;
     }
   }
 
@@ -124,8 +141,9 @@ class _HandOffState extends State<_HandOff> {
     return MultiBlocListener(
       listeners: [
         BlocListener<SignInBloc, SignInState>(
-          listenWhen: (_, state) => state is SignInSucceeded,
-          listener: (_, _) => _onSucceeded(),
+          listenWhen: (_, state) =>
+              state is SignInLoading || state is SignInSucceeded,
+          listener: (_, state) => _onSignInChanged(state),
         ),
         BlocListener<AuthBloc, AuthState>(listener: (_, _) => _tryLeave()),
       ],
