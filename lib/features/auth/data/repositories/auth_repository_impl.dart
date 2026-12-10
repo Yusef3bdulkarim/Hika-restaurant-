@@ -19,6 +19,10 @@ class AuthRepositoryImpl implements AuthRepository {
 
   /// Each call follows its own last uid, so the first value of a new
   /// subscription is never lost.
+  ///
+  /// One subscriber at a time: [_signOutAsked] is shared, and the first
+  /// subscription to see the asked sign-out clears it, so a second one
+  /// would count that drop as lost.
   @override
   Stream<({String? uid, bool lost})> watchUid() {
     String? lastUid;

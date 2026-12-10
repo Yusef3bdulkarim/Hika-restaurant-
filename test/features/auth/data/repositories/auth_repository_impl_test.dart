@@ -121,6 +121,24 @@ void main() {
         );
 
         test(
+          'should not mark the guest as lost when the drop comes while the '
+          'sign-out runs',
+          () async {
+            // Arrange
+            when(() => mockDataSource.signOut()).thenAnswer((_) async {
+              await send(null);
+            });
+            await send(userWithUid('uid-1'));
+
+            // Act
+            await repository.signOut();
+
+            // Assert
+            expect(values.last, (uid: null, lost: false));
+          },
+        );
+
+        test(
           'should mark the next drop as lost when the sign-out failed',
           () async {
             // Arrange

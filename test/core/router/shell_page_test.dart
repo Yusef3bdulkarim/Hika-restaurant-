@@ -115,6 +115,21 @@ void main() {
       });
     }
 
+    testWidgets('should open one Auth when a guest taps a gated tab twice in '
+        'one frame', (tester) async {
+      await _pumpGated(tester, _authBloc(const AuthGuest()));
+      final tab = find.descendant(
+        of: find.byType(HikaBottomNav),
+        matching: find.text('طلباتي'),
+      );
+
+      await tester.tap(tab);
+      await tester.tap(tab);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(_StubPage, skipOffstage: false), findsOneWidget);
+    });
+
     testWidgets('should switch to the tab when Auth returns true', (
       tester,
     ) async {

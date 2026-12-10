@@ -21,6 +21,10 @@ final _open = Expando<Future<bool>>('requireAccount');
 /// A route closed with no value counts as `false`. A call while a route it
 /// opened is still open gets that call's Future, so a double tap opens one
 /// screen. The gate shows no message itself.
+///
+/// The guard clears only when the route pops: a `go()` that removes the open
+/// Auth or Phone route without a pop leaves it set, and every later call gets
+/// a Future that never completes. Nothing may `go()` over Auth or Phone.
 Future<bool> requireAccount(BuildContext context, AuthReason reason) {
   final router = GoRouter.of(context);
   final open = _open[router];
