@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 
 import '../../../../core/firebase/firebase_auth_provider.dart';
 import '../../../../core/firebase/google_sign_in_provider.dart';
@@ -31,11 +32,19 @@ class AuthRemoteDataSource {
     );
   }
 
-  /// Signs out of Google first, then Firebase: a Google failure leaves the
-  /// user fully signed in, never half. Errors pass through untouched.
+  /// Signs out of Google first (best effort), then always Firebase. A Google
+  /// failure (init or sign-out) is only reported, never thrown: it must not
+  /// keep the user signed in to Firebase. Firebase errors pass through
+  /// untouched.
   Future<void> signOut() async {
-    await _googleProvider.ensureInitialized();
-    await _googleProvider.instance.signOut();
+    try {
+      await _googleProvider.ensureInitialized();
+      await _googleProvider.instance.signOut();
+    } catch (error, stack) {
+      FlutterError.reportError(
+        FlutterErrorDetails(exception: error, stack: stack, library: 'auth'),
+      );
+    }
     await _authProvider.instance.signOut();
   }
 }

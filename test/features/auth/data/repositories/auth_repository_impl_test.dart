@@ -211,23 +211,20 @@ void main() {
         verify(() => mockDataSource.signOut()).called(1);
       });
 
-      test(
-        'should return ServerFailure when Google sign-out fails',
-        () async {
-          // Arrange
-          givenSignOutThrows(
-            const GoogleSignInException(
-              code: GoogleSignInExceptionCode.clientConfigurationError,
-            ),
-          );
+      test('should return ServerFailure when Google sign-out fails', () async {
+        // Arrange
+        givenSignOutThrows(
+          const GoogleSignInException(
+            code: GoogleSignInExceptionCode.clientConfigurationError,
+          ),
+        );
 
-          // Act
-          final result = await repository.signOut();
+        // Act
+        final result = await repository.signOut();
 
-          // Assert
-          expect(result, const ApiFailure<void>(ServerFailure()));
-        },
-      );
+        // Assert
+        expect(result, const ApiFailure<void>(ServerFailure()));
+      });
 
       test(
         'should return NetworkFailure when Firebase reports no network',

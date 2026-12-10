@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:hika_app/core/firebase/firebase_auth_provider.dart';
@@ -202,44 +203,75 @@ void main() {
 
     group('signOut', () {
       void arrangeSignOutSuccess() {
-        when(() => mockGoogleSignIn.initialize(clientId: any(named: 'clientId')))
-            .thenAnswer((_) async {});
+        when(
+          () => mockGoogleSignIn.initialize(clientId: any(named: 'clientId')),
+        ).thenAnswer((_) async {});
         when(() => mockGoogleSignIn.signOut()).thenAnswer((_) async {});
         when(() => mockAuth.signOut()).thenAnswer((_) async {});
       }
 
+      test('should sign out of Google before Firebase when called', () async {
+        // Arrange
+        arrangeSignOutSuccess();
+
+        // Act
+        await dataSource.signOut();
+
+        // Assert
+        verifyInOrder([
+          () => mockGoogleSignIn.initialize(clientId: _clientId),
+          () => mockGoogleSignIn.signOut(),
+          () => mockAuth.signOut(),
+        ]);
+      });
+
+      List<FlutterErrorDetails> captureReportedErrors() {
+        final reported = <FlutterErrorDetails>[];
+        final original = FlutterError.onError;
+        FlutterError.onError = reported.add;
+        addTearDown(() => FlutterError.onError = original);
+        return reported;
+      }
+
       test(
-        'should sign out of Google before Firebase when called',
+        'should still sign out of Firebase when Google sign-out fails',
         () async {
           // Arrange
           arrangeSignOutSuccess();
+          final reported = captureReportedErrors();
+          final exception = Exception('google sign-out failed');
+          when(() => mockGoogleSignIn.signOut()).thenThrow(exception);
 
           // Act
           await dataSource.signOut();
 
           // Assert
-          verifyInOrder([
-            () => mockGoogleSignIn.initialize(clientId: _clientId),
-            () => mockGoogleSignIn.signOut(),
-            () => mockAuth.signOut(),
-          ]);
+          verify(() => mockAuth.signOut()).called(1);
+          expect(reported, hasLength(1));
+          expect(reported.single.exception, same(exception));
+          expect(reported.single.library, 'auth');
         },
       );
 
       test(
-        'should rethrow and keep Firebase signed in when Google sign-out fails',
+        'should still sign out of Firebase when Google init fails',
         () async {
           // Arrange
           arrangeSignOutSuccess();
-          final exception = Exception('google sign-out failed');
-          when(() => mockGoogleSignIn.signOut()).thenThrow(exception);
+          final reported = captureReportedErrors();
+          final exception = Exception('google init failed');
+          when(
+            () => mockGoogleSignIn.initialize(clientId: any(named: 'clientId')),
+          ).thenThrow(exception);
 
           // Act
-          final call = dataSource.signOut();
+          await dataSource.signOut();
 
           // Assert
-          await expectLater(call, throwsA(same(exception)));
-          verifyNever(() => mockAuth.signOut());
+          verifyNever(() => mockGoogleSignIn.signOut());
+          verify(() => mockAuth.signOut()).called(1);
+          expect(reported, hasLength(1));
+          expect(reported.single.exception, same(exception));
         },
       );
 
