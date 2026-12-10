@@ -375,5 +375,33 @@
   "authError": "حصلت مشكلة جرب تاني",
   "@authError": {
     "description": "Error above the Google button when sign-in failed for any other reason."
+  },
+  "phoneTitle": "رقم موبايلك",
+  "@phoneTitle": {
+    "description": "Title of the phone screen shown once after the first sign-in."
+  },
+  "phoneSubtitle": "هنستخدم الرقم ده عشان المندوب يكلمك لما يوصل طلبك",
+  "@phoneSubtitle": {
+    "description": "Line under the phone screen title that says why the number is needed."
+  },
+  "phoneLabel": "رقم الموبايل",
+  "@phoneLabel": {
+    "description": "Label of the phone number field."
+  },
+  "phoneSave": "حفظ ومتابعة",
+  "@phoneSave": {
+    "description": "Button that saves the phone number and finishes the account."
+  },
+  "phoneInvalid": "الرقم لازم يبدأ بـ 01 ويكون 11 رقم",
+  "@phoneInvalid": {
+    "description": "Error under the phone field when the number is not an Egyptian mobile number."
+  },
+  "phoneTaken": "الرقم ده مسجل بحساب تاني",
+  "@phoneTaken": {
+    "description": "Error under the phone field when another account already uses the number."
+  },
+  "phoneDone": "حسابك جاهز تبدأ نقاطك مع أول طلب",
+  "@phoneDone": {
+    "description": "Success snackbar after the phone number is saved."
   }
 }

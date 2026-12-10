@@ -8,7 +8,6 @@ import '../../../../core/result/api_result.dart';
 import '../../../../core/theme/hika_spacing.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/widgets/hika_icon.dart';
-import '../../../../core/widgets/hika_logo.dart';
 import '../../../../core/widgets/hika_pressable.dart';
 import '../../../../core/widgets/hika_snackbar.dart';
 import '../../../../core/widgets/hika_spinner.dart';
@@ -91,8 +90,6 @@ class _Card extends StatelessWidget {
   final UrlLauncherService launcher;
 
   /// Design values, kept local (no matching tokens).
-  static const _logoSize = 72.0;
-  static const _logoRingWidth = 6.0;
   static const _logoGap = 18.0;
   static const _subtitleGap = 6.0;
   static const _termsGap = 20.0;
@@ -104,14 +101,9 @@ class _Card extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Center(
-            child: HikaLogoBadge(
-              size: _logoSize,
-              ring: (width: _logoRingWidth, color: context.colors.primaryDeep),
-            ),
-          ),
+          const AuthDarkLogo(),
           const SizedBox(height: _logoGap),
-          const _Title(),
+          AuthDarkTitle(AppLocalizations.of(context).authTitle),
           const SizedBox(height: _subtitleGap),
           _Subtitle(reason: reason),
           const SizedBox(height: HikaSpacing.xl),
@@ -121,31 +113,6 @@ class _Card extends StatelessWidget {
           _TermsLine(launcher: launcher),
           const _SecureLine(),
         ],
-      ),
-    );
-  }
-}
-
-/// `h1` font at the design's 28 / 38. Names the route for screen readers.
-class _Title extends StatelessWidget {
-  const _Title();
-
-  static const _fontSize = 28.0;
-  static const _lineHeight = 38.0;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      header: true,
-      namesRoute: true,
-      child: Text(
-        AppLocalizations.of(context).authTitle,
-        textAlign: TextAlign.center,
-        style: context.textStyles.h1.copyWith(
-          fontSize: _fontSize,
-          height: _lineHeight / _fontSize,
-          color: context.colors.onPrimary,
-        ),
       ),
     );
   }

@@ -320,8 +320,12 @@ void main() {
 
       // Assert
       expect(
-        (decoration(tester).color, labelColor(tester)),
-        (colors.surfaceMuted, colors.textDisabled),
+        (decoration(tester).color, labelColor(tester), side(tester).color),
+        (
+          colors.primaryDeep,
+          colors.textDisabled,
+          colors.background.withValues(alpha: 0.18),
+        ),
       );
     });
 

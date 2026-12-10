@@ -267,6 +267,9 @@ class _ButtonBody extends StatelessWidget {
   }
 }
 
+/// Border alpha of a disabled [HikaButton.inverse] (design `M2-08-Phone`).
+const _inverseDisabledBorderAlpha = 0.18;
+
 /// Colors for one variant in one state (table in `04-buttons_inputs.md`).
 class _ButtonStyle {
   const _ButtonStyle({
@@ -325,9 +328,11 @@ class _ButtonStyle {
         background: c.errorBg,
         foreground: c.errorFg,
       ),
+      // Dark and outlined so it reads as off on the primary page (`M2-08`).
       HikaButtonVariant.inverse when !enabled => _ButtonStyle(
-        background: c.surfaceMuted,
+        background: c.primaryDeep,
         foreground: c.textDisabled,
+        border: c.background.withValues(alpha: _inverseDisabledBorderAlpha),
       ),
       HikaButtonVariant.inverse => _ButtonStyle(
         background: pressed ? c.primaryTint : c.surface,

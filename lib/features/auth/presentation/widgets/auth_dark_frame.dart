@@ -5,7 +5,9 @@ import '../../../../core/theme/hika_spacing.dart';
 import '../../../../core/theme/hika_system_bars.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/widgets/hika_icon.dart';
+import '../../../../core/widgets/hika_logo.dart';
 import '../../../../core/widgets/hika_pressable.dart';
+import '../../../../core/widgets/hika_spinner.dart';
 
 /// The deep red page shared by the auth screens (`M2-07`, `M2-08`): two
 /// circle groups behind a [card] centered in a scroll view, and a
@@ -71,27 +73,41 @@ class AuthDarkFrame extends StatelessWidget {
 }
 
 /// White [icon], 48 × 48, for [AuthDarkFrame.topButton]. Off when [onTap]
-/// is null.
+/// is null. [busy] shows a spinner in place of the icon and ignores taps.
 class AuthDarkIconButton extends StatelessWidget {
   const AuthDarkIconButton({
     super.key,
     required this.icon,
     required this.semanticLabel,
     required this.onTap,
+    this.busy = false,
   });
 
   final HikaIcons icon;
   final String semanticLabel;
   final VoidCallback? onTap;
+  final bool busy;
+
+  static const _iconSize = 24.0;
+  static const _spinnerTrackOpacity = 0.3;
 
   @override
   Widget build(BuildContext context) {
+    final color = context.colors.onPrimary;
     return HikaPressable(
       semanticLabel: semanticLabel,
-      onTap: onTap,
+      onTap: busy ? null : onTap,
       builder: (context, _) => SizedBox.square(
         dimension: HikaSpacing.minTouchTarget,
-        child: Center(child: HikaIcon(icon, color: context.colors.onPrimary)),
+        child: Center(
+          child: busy
+              ? HikaSpinner(
+                  size: _iconSize,
+                  color: color,
+                  trackOpacity: _spinnerTrackOpacity,
+                )
+              : HikaIcon(icon, color: color),
+        ),
       ),
     );
   }
@@ -119,6 +135,53 @@ class AuthDarkCard extends StatelessWidget {
         ),
       ),
       child: Padding(padding: _padding, child: child),
+    );
+  }
+}
+
+/// The logo badge at the top of [AuthDarkCard], ringed in the page color.
+class AuthDarkLogo extends StatelessWidget {
+  const AuthDarkLogo({super.key});
+
+  /// Design values, kept local (no matching tokens).
+  static const _size = 72.0;
+  static const _ringWidth = 6.0;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: HikaLogoBadge(
+        size: _size,
+        ring: (width: _ringWidth, color: context.colors.primaryDeep),
+      ),
+    );
+  }
+}
+
+/// The card title: `h1` font at the design's 28 / 38. Names the route for
+/// screen readers.
+class AuthDarkTitle extends StatelessWidget {
+  const AuthDarkTitle(this.text, {super.key});
+
+  final String text;
+
+  static const _fontSize = 28.0;
+  static const _lineHeight = 38.0;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      header: true,
+      namesRoute: true,
+      child: Text(
+        text,
+        textAlign: TextAlign.center,
+        style: context.textStyles.h1.copyWith(
+          fontSize: _fontSize,
+          height: _lineHeight / _fontSize,
+          color: context.colors.onPrimary,
+        ),
+      ),
     );
   }
 }
