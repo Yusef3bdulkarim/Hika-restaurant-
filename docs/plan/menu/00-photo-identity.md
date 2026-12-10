@@ -40,7 +40,13 @@ _Started 2026-12-11. Inserted before the rest of the E4 design review (M4-14, M3
    - **A cream paper** (center `FCF9F4` → edge `ECE2D4`, very light grain): closest to the app background `FAF6F0`, the hero melts into the page
    - **B warm stone** (center `F4EEE6` → edge `DDD1C2`, light stone mottling): `surfaceMuted` family, reads as a real counter top
    - **C terracotta clay** (center `ECD6C8` → edge `D0AC98`): strongest identity, separates from the page, tints whites (mozzarella) a little pink
-3. ⏳ Photo guide for the restaurant (shot list, angle per type, distance, light, plain surface, phone settings) → `docs/brief/photo-guide.md`
+3. ✓ 2026-12-11 Photo guide → `docs/brief/photo-guide.md` (Egyptian Arabic, for the restaurant staff) · shareable page (private until the user shares it): https://claude.ai/artifact/TAhwKm1Z6Qf9BZyZFNpg3Z · all 6 assumptions **approved** by the user:
+   - Drinks (and anything not in D2) → 45°
+   - Window light from the **left** of the item, every photo (matches the plate falloff from the top left)
+   - Surface: plain **light grey** (or light beige) matte board, same every time (also the grey card for white balance)
+   - No plate for pizza / feteer / crepe / rockets / sandwiches / drinks · meals on the **same tray** every time
+   - Items with sizes: shoot the **medium** only · pizza / feteer cut as served · 3 shots per item, we pick
+   - Send as WhatsApp **Document** or Google Drive (no compression)
 4. ⏳ Test shoot: user sends 3 photos (1 pizza top-down, 1 rocket 45°, 1 meal 45°) → process → check
 5. ⏳ Claude Design prompt: replace the cutout-on-stage direction in M4-11 / M4-12 / M4-13 (and Home / Search / Offers cards) with the new photo identity
 6. Then continue the design review: M4-14 Offers → M3-09 Search → M3-08 Home
