@@ -1,3 +1,4 @@
+import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,9 +7,12 @@ import 'package:hika_app/core/config/flavor.dart';
 import 'package:hika_app/core/l10n/generated/app_localizations.dart';
 import 'package:hika_app/core/router/app_router.dart';
 import 'package:hika_app/core/router/app_routes.dart';
+import 'package:hika_app/core/router/shell_page.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/core/widgets/hika_bottom_nav.dart';
 import 'package:hika_app/core/widgets/offline_bar.dart';
+import 'package:hika_app/features/auth/domain/entities/app_user.dart';
+import 'package:hika_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bloc.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -83,4 +87,189 @@ void main() {
       expect(find.byType(HikaBottomNav), findsOneWidget);
     });
   });
+
+  group('ShellPage gated tabs', () {
+    final gated = [
+      (tab: 'السلة', location: AppRoutes.auth),
+      (tab: 'طلباتي', location: '${AppRoutes.auth}?reason=orders'),
+      (tab: 'حسابي', location: AppRoutes.auth),
+    ];
+
+    for (final (:tab, :location) in gated) {
+      testWidgets('should open $location and keep the tab when a guest taps '
+          '$tab', (tester) async {
+        final router = await _pumpGated(tester, const AuthGuest());
+
+        await _tapTab(tester, tab);
+
+        expect(find.text(location), findsOneWidget);
+        expect(find.byType(_StubPage), findsOneWidget);
+        expect(_path(router), AppRoutes.home);
+      });
+    }
+
+    testWidgets('should switch to the tab when Auth returns true', (
+      tester,
+    ) async {
+      final router = await _pumpGated(tester, const AuthGuest());
+      await _tapTab(tester, 'حسابي');
+
+      await tester.tap(find.byKey(_trueKey));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(_StubPage), findsNothing);
+      expect(_path(router), AppRoutes.account);
+    });
+
+    testWidgets('should stay on the tab when Auth returns false', (
+      tester,
+    ) async {
+      final router = await _pumpGated(tester, const AuthGuest());
+      await _tapTab(tester, 'حسابي');
+
+      await tester.tap(find.byKey(_falseKey));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(_StubPage), findsNothing);
+      expect(_path(router), AppRoutes.home);
+    });
+
+    testWidgets('should switch at once when signed in taps a gated tab', (
+      tester,
+    ) async {
+      final router = await _pumpGated(tester, _signedIn);
+
+      await _tapTab(tester, 'طلباتي');
+
+      expect(find.byType(_StubPage), findsNothing);
+      expect(_path(router), AppRoutes.orders);
+    });
+
+    testWidgets('should switch without Auth when a guest taps an open tab', (
+      tester,
+    ) async {
+      final router = await _pumpGated(tester, const AuthGuest());
+
+      await _tapTab(tester, 'القائمة');
+
+      expect(find.byType(_StubPage), findsNothing);
+      expect(_path(router), AppRoutes.menu);
+    });
+
+    testWidgets('should reset a gated tab to its first page when signed in '
+        'taps it while active', (tester) async {
+      final router = await _pumpGated(tester, _signedIn);
+      router.go('${AppRoutes.account}/$_child');
+      await tester.pumpAndSettle();
+
+      await _tapTab(tester, 'حسابي');
+
+      expect(_path(router), AppRoutes.account);
+    });
+  });
 }
+
+class _MockAuthBloc extends MockBloc<AuthEvent, AuthState>
+    implements AuthBloc {}
+
+const _signedIn = AuthSignedIn(AppUser(uid: 'u1', hasProfile: true));
+
+const _trueKey = Key('pop-true');
+const _falseKey = Key('pop-false');
+const _child = 'child';
+
+/// Stub for `/auth` and `/phone`: shows its location, pops `true` / `false`.
+class _StubPage extends StatelessWidget {
+  const _StubPage(this.location);
+
+  final String location;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Column(
+        children: [
+          Text(location),
+          TextButton(
+            key: _trueKey,
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const SizedBox.square(dimension: 48),
+          ),
+          TextButton(
+            key: _falseKey,
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const SizedBox.square(dimension: 48),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+StatefulShellBranch _branch(String path) => StatefulShellBranch(
+  routes: [
+    GoRoute(
+      path: path,
+      builder: (_, _) => Text('page $path'),
+      routes: [GoRoute(path: _child, builder: (_, _) => const Text(_child))],
+    ),
+  ],
+);
+
+/// Pumps [ShellPage] in a router with stub `/auth` + `/phone` pages and [auth]
+/// in a mock [AuthBloc]; starts on home.
+Future<GoRouter> _pumpGated(WidgetTester tester, AuthState auth) async {
+  final authBloc = _MockAuthBloc();
+  whenListen(authBloc, const Stream<AuthState>.empty(), initialState: auth);
+  final router = GoRouter(
+    routes: [
+      for (final path in [AppRoutes.auth, AppRoutes.phone])
+        GoRoute(
+          path: path,
+          builder: (_, state) => _StubPage(state.uri.toString()),
+        ),
+      StatefulShellRoute.indexedStack(
+        builder: (_, _, shell) => ShellPage(shell: shell),
+        branches: [
+          for (final path in [
+            AppRoutes.home,
+            AppRoutes.menu,
+            AppRoutes.cart,
+            AppRoutes.orders,
+            AppRoutes.account,
+          ])
+            _branch(path),
+        ],
+      ),
+    ],
+  );
+  addTearDown(router.dispose);
+  await tester.pumpWidget(
+    MultiBlocProvider(
+      providers: [
+        BlocProvider<ConnectivityBloc>(
+          create: (_) => _MockConnectivityBloc(const ConnectivityOnline()),
+        ),
+        BlocProvider<AuthBloc>.value(value: authBloc),
+      ],
+      child: MaterialApp.router(
+        locale: const Locale('ar'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: HikaTheme.light(),
+        routerConfig: router,
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return router;
+}
+
+Future<void> _tapTab(WidgetTester tester, String label) async {
+  await tester.tap(
+    find.descendant(of: find.byType(HikaBottomNav), matching: find.text(label)),
+  );
+  await tester.pumpAndSettle();
+}
+
+String _path(GoRouter router) => router.routeInformationProvider.value.uri.path;
