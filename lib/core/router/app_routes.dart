@@ -33,6 +33,11 @@ abstract final class AppRoutes {
   static const auth = '/auth';
   static const authName = 'auth';
 
+  /// Phone step for a signed-in user without a profile. Pops `true` after a
+  /// save, `false` after a sign-out; goes home when no route is below.
+  static const phone = '/phone';
+  static const phoneName = 'phone';
+
   /// Dev flavor only.
   static const devGallery = '/dev/gallery';
   static const devGalleryName = 'devGallery';

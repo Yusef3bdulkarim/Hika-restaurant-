@@ -196,7 +196,7 @@ AuthBloc: AuthProfileCompleted → AuthNeedsPhone(user) becomes AuthSignedIn(use
 - **Done when:** tests above pass · analyze clean · all pass
 - **Model:** Opus (navigation + auth)
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** half 1 done 2026-12-10 (route, DI, splash + tests) · half 2 todo (Auth hand-off + tests)
 
 ## 08 — Device check + ops
 - **Layer:** —
