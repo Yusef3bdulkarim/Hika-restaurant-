@@ -141,6 +141,13 @@ void main() {
       );
 
       blocTest<AuthBloc, AuthState>(
+        'should emit nothing when the session is unknown',
+        build: () => AuthBloc(mockWatchSession),
+        act: (bloc) => bloc.add(const AuthProfileCompleted()),
+        expect: () => <AuthState>[],
+      );
+
+      blocTest<AuthBloc, AuthState>(
         'should emit nothing when the user is a guest',
         build: () => AuthBloc(mockWatchSession),
         seed: () => const AuthGuest(),

@@ -254,6 +254,22 @@ void main() {
       // Assert
       expect(_saveButton(tester).isLoading, isTrue);
     });
+
+    testWidgets('should be off when signing out with text in the field', (
+      tester,
+    ) async {
+      // Arrange
+      final states = _states();
+      await _pump(tester, phoneBloc: _phoneBloc(states.stream));
+      await tester.enterText(find.byType(TextField), _phone);
+      await tester.pump();
+
+      // Act
+      await _emit(tester, states, const PhoneSigningOut());
+
+      // Assert
+      expect(_saveButton(tester).onPressed, isNull);
+    });
   });
 
   group('PhonePage field', () {
@@ -564,9 +580,7 @@ void main() {
       verify(() => authBloc.add(const AuthProfileCompleted())).called(1);
     });
 
-    testWidgets('should pop true and show the done snackbar when saved', (
-      tester,
-    ) async {
+    testWidgets('should pop true when saved', (tester) async {
       // Arrange
       final states = _states();
       final results = await _pump(tester, phoneBloc: _phoneBloc(states.stream));
@@ -578,6 +592,18 @@ void main() {
       // Assert
       expect(find.byType(PhonePage), findsNothing);
       expect(results, [true]);
+    });
+
+    testWidgets('should show the done snackbar when saved', (tester) async {
+      // Arrange
+      final states = _states();
+      await _pump(tester, phoneBloc: _phoneBloc(states.stream));
+
+      // Act
+      states.add(const PhoneSaved());
+      await tester.pumpAndSettle();
+
+      // Assert
       expect(find.text(_done), findsOneWidget);
     });
 

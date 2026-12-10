@@ -315,7 +315,7 @@ class _PhoneAlert extends StatelessWidget {
 }
 
 /// Off while the field is empty; any text enables it and the rules run on
-/// tap. A spinner while saving.
+/// tap. A spinner while saving, off while signing out.
 class _SaveButton extends StatelessWidget {
   const _SaveButton({required this.controller});
 
@@ -323,16 +323,14 @@ class _SaveButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final saving = context.select(
-      (PhoneBloc bloc) => bloc.state is PhoneSaving,
-    );
+    final state = context.select((PhoneBloc bloc) => bloc.state);
     return ValueListenableBuilder<TextEditingValue>(
       valueListenable: controller,
       builder: (context, value, _) => HikaButton.inverse(
         label: AppLocalizations.of(context).phoneSave,
         size: HikaButtonSize.large,
-        isLoading: saving,
-        onPressed: value.text.isEmpty
+        isLoading: state is PhoneSaving,
+        onPressed: value.text.isEmpty || state is PhoneSigningOut
             ? null
             : () => _submit(context, value.text),
       ),

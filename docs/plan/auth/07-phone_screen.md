@@ -282,6 +282,6 @@ when the `AuthBloc` uid = the signed-in uid · nits F4 F5 F6 F7 all fixed. Findi
 - **Done when:** tests pass · analyze clean · all pass
 - **Model:** Sonnet
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
 
 Then: short device check (back on Phone → guest · gallery → Auth while signed in → other account → Phone) → PR.
