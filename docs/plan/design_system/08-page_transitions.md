@@ -124,4 +124,4 @@ theme builder (checked in `material/page.dart`), so the tokens drive the route t
   user pastes the Claude Design prompt into the design project
 - **Model:** Sonnet
 - **Owner:** Shared
-- **Status:** todo
+- **Status:** done · all checks pass on RMX2001 · push slide recheck in E4 · design prompt pasted
