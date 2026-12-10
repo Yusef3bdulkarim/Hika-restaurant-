@@ -180,7 +180,7 @@ AuthBloc: AuthProfileCompleted → AuthNeedsPhone(user) becomes AuthSignedIn(use
   out → leaves `false` · no route below → `go` home · 130 % font at 360 wide: no overflow · analyze clean
 - **Model:** Sonnet
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** half 1 done 2026-12-10 (code; also touched by user decision: `hika_button.dart` + test (inverse disabled per `M2-08`), `auth_dark_frame.dart` (`AuthDarkLogo`, `AuthDarkTitle`, `busy`), `auth_page.dart` (uses them)) · half 2 done 2026-12-10 (36 page tests, `onSubmitted` busy check removed: unreachable, a read-only field has no keyboard connection)
 
 ## 07 — Wiring (router, splash, Auth hand-off, DI)
 - **Layer:** wiring
