@@ -25,6 +25,7 @@ class _FakeAuthCredential extends Fake implements AuthCredential {}
 
 const _clientId = 'ios-client-id';
 const _idToken = 'google-id-token';
+const _uid = 'uid-1';
 
 void main() {
   late _MockFirebaseAuthProvider mockProvider;
@@ -48,7 +49,15 @@ void main() {
     );
   });
 
-  void arrangeGoogleSuccess({String? idToken = _idToken}) {
+  /// [withUser] `false` → Firebase returns a credential with no user.
+  void arrangeGoogleSuccess({
+    String? idToken = _idToken,
+    bool withUser = true,
+  }) {
+    final user = _MockUser();
+    when(() => user.uid).thenReturn(_uid);
+    final credential = _MockUserCredential();
+    when(() => credential.user).thenReturn(withUser ? user : null);
     when(() => mockGoogleSignIn.initialize(clientId: any(named: 'clientId')))
         .thenAnswer((_) async {});
     when(() => mockGoogleSignIn.authenticate())
@@ -56,7 +65,7 @@ void main() {
     when(() => mockAccount.authentication)
         .thenReturn(GoogleSignInAuthentication(idToken: idToken));
     when(() => mockAuth.signInWithCredential(any()))
-        .thenAnswer((_) async => _MockUserCredential());
+        .thenAnswer((_) async => credential);
   }
 
   group('AuthRemoteDataSource', () {
@@ -97,6 +106,40 @@ void main() {
         expect(credential.providerId, GoogleAuthProvider.PROVIDER_ID);
         expect(credential.idToken, _idToken);
       });
+
+      test('should return the uid when Firebase signs the user in', () async {
+        // Arrange
+        arrangeGoogleSuccess();
+
+        // Act
+        final uid = await dataSource.signInWithGoogle();
+
+        // Assert
+        expect(uid, _uid);
+      });
+
+      test(
+        'should throw invalid-credential when Firebase returns no user',
+        () async {
+          // Arrange
+          arrangeGoogleSuccess(withUser: false);
+
+          // Act
+          final call = dataSource.signInWithGoogle();
+
+          // Assert
+          await expectLater(
+            call,
+            throwsA(
+              isA<FirebaseAuthException>().having(
+                (e) => e.code,
+                'code',
+                'invalid-credential',
+              ),
+            ),
+          );
+        },
+      );
 
       test(
         'should initialize Google once with the client ID when called twice',

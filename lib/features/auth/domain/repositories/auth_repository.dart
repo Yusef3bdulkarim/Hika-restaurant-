@@ -5,9 +5,10 @@ abstract interface class AuthRepository {
   /// change.
   Stream<String?> watchUid();
 
-  /// Signs in with a Google account. The new session arrives through
-  /// [watchUid]. A closed account chooser → `CancelledFailure`.
-  Future<ApiResult<void>> signInWithGoogle();
+  /// Signs in with a Google account and returns the signed-in uid. The new
+  /// session still arrives through [watchUid]. A closed account chooser →
+  /// `CancelledFailure`.
+  Future<ApiResult<String>> signInWithGoogle();
 
   /// Signs out of Google and Firebase. The guest session arrives through
   /// [watchUid].

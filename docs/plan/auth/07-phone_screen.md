@@ -243,7 +243,7 @@ when the `AuthBloc` uid = the signed-in uid · nits F4 F5 F6 F7 all fixed. Findi
 - **Done when:** tests pass · analyze clean · all pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done (extra: `sign_in_bloc_test.dart` stubs retyped to `ApiResult<String>`, types only, to compile)
 
 ## 11 — Hand-off checks the uid (F3 + F7 auth page)
 - **Layer:** presentation

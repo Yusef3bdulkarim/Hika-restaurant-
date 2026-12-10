@@ -79,17 +79,32 @@ void main() {
         when(() => mockDataSource.signInWithGoogle()).thenThrow(error);
       }
 
-      test('should return success when the data source signs in', () async {
+      test('should return the uid when the data source signs in', () async {
         // Arrange
-        when(() => mockDataSource.signInWithGoogle()).thenAnswer((_) async {});
+        when(() => mockDataSource.signInWithGoogle())
+            .thenAnswer((_) async => 'uid-1');
 
         // Act
         final result = await repository.signInWithGoogle();
 
         // Assert
-        expect(result, const ApiSuccess<void>(null));
+        expect(result, const ApiSuccess('uid-1'));
         verify(() => mockDataSource.signInWithGoogle()).called(1);
       });
+
+      test(
+        'should return ServerFailure when Firebase returns no user',
+        () async {
+          // Arrange
+          givenSignInThrows(FirebaseAuthException(code: 'invalid-credential'));
+
+          // Act
+          final result = await repository.signInWithGoogle();
+
+          // Assert
+          expect(result, const ApiFailure<String>(ServerFailure()));
+        },
+      );
 
       for (final code in [
         GoogleSignInExceptionCode.canceled,
@@ -105,7 +120,7 @@ void main() {
             final result = await repository.signInWithGoogle();
 
             // Assert
-            expect(result, const ApiFailure<void>(CancelledFailure()));
+            expect(result, const ApiFailure<String>(CancelledFailure()));
           },
         );
       }
@@ -122,7 +137,7 @@ void main() {
         final result = await repository.signInWithGoogle();
 
         // Assert
-        expect(result, const ApiFailure<void>(ServerFailure()));
+        expect(result, const ApiFailure<String>(ServerFailure()));
       });
 
       test(
@@ -137,7 +152,7 @@ void main() {
           final result = await repository.signInWithGoogle();
 
           // Assert
-          expect(result, const ApiFailure<void>(NetworkFailure()));
+          expect(result, const ApiFailure<String>(NetworkFailure()));
         },
       );
 
@@ -149,7 +164,7 @@ void main() {
         final result = await repository.signInWithGoogle();
 
         // Assert
-        expect(result, const ApiFailure<void>(RateLimitFailure()));
+        expect(result, const ApiFailure<String>(RateLimitFailure()));
       });
 
       test('should return ServerFailure when the account exists with another '
@@ -165,7 +180,7 @@ void main() {
         final result = await repository.signInWithGoogle();
 
         // Assert
-        expect(result, const ApiFailure<void>(ServerFailure()));
+        expect(result, const ApiFailure<String>(ServerFailure()));
       });
 
       test(
@@ -178,7 +193,7 @@ void main() {
           final result = await repository.signInWithGoogle();
 
           // Assert
-          expect(result, const ApiFailure<void>(ServerFailure()));
+          expect(result, const ApiFailure<String>(ServerFailure()));
         },
       );
 
@@ -190,7 +205,7 @@ void main() {
         final result = await repository.signInWithGoogle();
 
         // Assert
-        expect(result, const ApiFailure<void>(ServerFailure()));
+        expect(result, const ApiFailure<String>(ServerFailure()));
       });
     });
 

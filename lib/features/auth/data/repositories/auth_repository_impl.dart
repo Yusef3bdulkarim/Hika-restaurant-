@@ -17,10 +17,9 @@ class AuthRepositoryImpl implements AuthRepository {
       _dataSource.authStateChanges().map((user) => user?.uid);
 
   @override
-  Future<ApiResult<void>> signInWithGoogle() async {
+  Future<ApiResult<String>> signInWithGoogle() async {
     try {
-      await _dataSource.signInWithGoogle();
-      return const ApiSuccess(null);
+      return ApiSuccess(await _dataSource.signInWithGoogle());
     } on GoogleSignInException catch (e) {
       return ApiFailure(_mapGoogleException(e));
     } on FirebaseAuthException catch (e) {
