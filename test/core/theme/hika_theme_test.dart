@@ -1,7 +1,9 @@
+import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/core/theme/hika_colors.dart';
 import 'package:hika_app/core/theme/hika_fonts.dart';
+import 'package:hika_app/core/theme/hika_page_transitions_builder.dart';
 import 'package:hika_app/core/theme/hika_text_styles.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/core/theme/theme_context.dart';
@@ -110,6 +112,34 @@ void main() {
           // Assert
           expect(style.fontFamily, HikaFonts.readex);
           expect(style.color, HikaColors.light.onPrimary);
+        },
+      );
+
+      test(
+        'should use HikaPageTransitionsBuilder when platform is android',
+        () {
+          // Act
+          final builders = HikaTheme.light().pageTransitionsTheme.builders;
+
+          // Assert
+          expect(
+            builders[TargetPlatform.android],
+            isA<HikaPageTransitionsBuilder>(),
+          );
+        },
+      );
+
+      test(
+        'should use CupertinoPageTransitionsBuilder when platform is iOS',
+        () {
+          // Act
+          final builders = HikaTheme.light().pageTransitionsTheme.builders;
+
+          // Assert
+          expect(
+            builders[TargetPlatform.iOS],
+            isA<CupertinoPageTransitionsBuilder>(),
+          );
         },
       );
     });
