@@ -99,7 +99,7 @@ theme builder (checked in `material/page.dart`), so the tokens drive the route t
   same on Android and iOS (D2)
 - **Model:** Sonnet
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
 
 ## 05 — Router wiring
 - **Layer:** wiring
