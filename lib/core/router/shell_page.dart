@@ -4,9 +4,12 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/auth/domain/entities/auth_reason.dart';
 import '../../features/auth/presentation/account_gate.dart';
+import '../../features/auth/presentation/bloc/auth_bloc.dart';
+import '../../features/auth/presentation/widgets/session_lost_sheet.dart';
 import '../../features/connectivity/presentation/bloc/connectivity_bloc.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../widgets/hika_bottom_nav.dart';
+import '../widgets/hika_snackbar.dart';
 import '../widgets/offline_bar.dart';
 
 /// Tabs that need an account, with the reason the Auth page shows a guest.
@@ -20,7 +23,9 @@ const _gatedTabs = {
 /// [OfflineBar] that appears above the nav when connectivity is lost.
 ///
 /// A gated tab goes through [requireAccount] first and switches only when it
-/// returns `true`.
+/// returns `true`. A lost session is shown once: a snackbar when it was
+/// already lost as the shell first builds, the session lost sheet when it
+/// happens later.
 class ShellPage extends StatelessWidget {
   const ShellPage({required this.shell, super.key});
 
@@ -28,26 +33,28 @@ class ShellPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Column(
-        children: [
-          Expanded(child: shell),
-          BlocBuilder<ConnectivityBloc, ConnectivityState>(
-            buildWhen: (prev, curr) => prev != curr,
-            builder: (context, state) {
-              if (state is ConnectivityOffline) {
-                return OfflineBar(
-                  message: AppLocalizations.of(context).offlineTitle,
-                );
-              }
-              return const SizedBox.shrink();
-            },
-          ),
-          HikaBottomNav(
-            currentTab: HikaNavTab.values[shell.currentIndex],
-            onTap: (tab) => _onTabTap(context, tab),
-          ),
-        ],
+    return _SessionLostListener(
+      child: Scaffold(
+        body: Column(
+          children: [
+            Expanded(child: shell),
+            BlocBuilder<ConnectivityBloc, ConnectivityState>(
+              buildWhen: (prev, curr) => prev != curr,
+              builder: (context, state) {
+                if (state is ConnectivityOffline) {
+                  return OfflineBar(
+                    message: AppLocalizations.of(context).offlineTitle,
+                  );
+                }
+                return const SizedBox.shrink();
+              },
+            ),
+            HikaBottomNav(
+              currentTab: HikaNavTab.values[shell.currentIndex],
+              onTap: (tab) => _onTabTap(context, tab),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -60,6 +67,59 @@ class ShellPage extends StatelessWidget {
       index,
       // Tapping the active tab resets to the branch's initial route.
       initialLocation: index == shell.currentIndex,
+    );
+  }
+}
+
+/// Shows a lost session once, then sends [AuthSessionLostSeen]: lost as the
+/// shell first builds (found during the splash) → snackbar with a sign in
+/// action · lost later → [showSessionLostSheet].
+class _SessionLostListener extends StatefulWidget {
+  const _SessionLostListener({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_SessionLostListener> createState() => _SessionLostListenerState();
+}
+
+class _SessionLostListenerState extends State<_SessionLostListener> {
+  @override
+  void initState() {
+    super.initState();
+    final bloc = context.read<AuthBloc>();
+    if (!_isLost(bloc.state)) return;
+    bloc.add(const AuthSessionLostSeen());
+    // A snackbar cannot be shown while the first frame builds.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _showSnackbar();
+    });
+  }
+
+  static bool _isLost(AuthState state) =>
+      state is AuthGuest && state.sessionLost;
+
+  void _showSnackbar() {
+    final l10n = AppLocalizations.of(context);
+    showHikaSnackbar(
+      context,
+      l10n.sessionLostTitle,
+      actionLabel: l10n.sessionLostSignIn,
+      onAction: () {
+        if (mounted) requireAccount(context, AuthReason.general);
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocListener<AuthBloc, AuthState>(
+      listenWhen: (_, curr) => _isLost(curr),
+      listener: (context, _) {
+        context.read<AuthBloc>().add(const AuthSessionLostSeen());
+        showSessionLostSheet(context);
+      },
+      child: widget.child,
     );
   }
 }

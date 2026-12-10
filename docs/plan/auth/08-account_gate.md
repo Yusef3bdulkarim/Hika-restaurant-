@@ -151,7 +151,7 @@ Session lost:
   analyze clean · ARB rule (no tashkeel / punctuation) checked
 - **Model:** Sonnet
 - **Owner:** Claude
-- **Status:** in progress — 05a (sheet + ARB) done 2026-12-10 · 05b (shell wiring) next
+- **Status:** done 2026-12-10 (05a sheet + ARB · 05b shell wiring)
 
 ## 06 — Device check
 - **Layer:** wiring (manual)

@@ -1,3 +1,4 @@
+import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +10,7 @@ import 'package:hika_app/core/router/app_routes.dart';
 import 'package:hika_app/core/router/not_found_page.dart';
 import 'package:hika_app/core/router/shell_page.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
+import 'package:hika_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bloc.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -23,6 +25,9 @@ class _MockConnectivityBloc extends Mock implements ConnectivityBloc {
   Future<void> close() async {}
 }
 
+class _MockAuthBloc extends MockBloc<AuthEvent, AuthState>
+    implements AuthBloc {}
+
 void main() {
   Future<GoRouter> pumpRouter(WidgetTester tester) async {
     final router = createRouter(
@@ -30,9 +35,20 @@ void main() {
       overrideInitialLocation: AppRoutes.home,
     );
     addTearDown(router.dispose);
+    final authBloc = _MockAuthBloc();
+    whenListen(
+      authBloc,
+      const Stream<AuthState>.empty(),
+      initialState: const AuthGuest(),
+    );
     await tester.pumpWidget(
-      BlocProvider<ConnectivityBloc>(
-        create: (_) => _MockConnectivityBloc(),
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<ConnectivityBloc>(
+            create: (_) => _MockConnectivityBloc(),
+          ),
+          BlocProvider<AuthBloc>.value(value: authBloc),
+        ],
         child: MaterialApp.router(
           locale: const Locale('ar'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,

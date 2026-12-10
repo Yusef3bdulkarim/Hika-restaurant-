@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -41,8 +43,13 @@ Future<GoRouter> pumpShell(
   );
   addTearDown(router.dispose);
   await tester.pumpWidget(
-    BlocProvider<ConnectivityBloc>(
-      create: (_) => _MockConnectivityBloc(connectivity),
+    MultiBlocProvider(
+      providers: [
+        BlocProvider<ConnectivityBloc>(
+          create: (_) => _MockConnectivityBloc(connectivity),
+        ),
+        BlocProvider<AuthBloc>.value(value: _authBloc(const AuthGuest())),
+      ],
       child: MaterialApp.router(
         locale: const Locale('ar'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -98,7 +105,7 @@ void main() {
     for (final (:tab, :location) in gated) {
       testWidgets('should open $location and keep the tab when a guest taps '
           '$tab', (tester) async {
-        final router = await _pumpGated(tester, const AuthGuest());
+        final router = await _pumpGated(tester, _authBloc(const AuthGuest()));
 
         await _tapTab(tester, tab);
 
@@ -111,7 +118,7 @@ void main() {
     testWidgets('should switch to the tab when Auth returns true', (
       tester,
     ) async {
-      final router = await _pumpGated(tester, const AuthGuest());
+      final router = await _pumpGated(tester, _authBloc(const AuthGuest()));
       await _tapTab(tester, 'حسابي');
 
       await tester.tap(find.byKey(_trueKey));
@@ -124,7 +131,7 @@ void main() {
     testWidgets('should stay on the tab when Auth returns false', (
       tester,
     ) async {
-      final router = await _pumpGated(tester, const AuthGuest());
+      final router = await _pumpGated(tester, _authBloc(const AuthGuest()));
       await _tapTab(tester, 'حسابي');
 
       await tester.tap(find.byKey(_falseKey));
@@ -137,7 +144,7 @@ void main() {
     testWidgets('should switch at once when signed in taps a gated tab', (
       tester,
     ) async {
-      final router = await _pumpGated(tester, _signedIn);
+      final router = await _pumpGated(tester, _authBloc(_signedIn));
 
       await _tapTab(tester, 'طلباتي');
 
@@ -148,7 +155,7 @@ void main() {
     testWidgets('should switch without Auth when a guest taps an open tab', (
       tester,
     ) async {
-      final router = await _pumpGated(tester, const AuthGuest());
+      final router = await _pumpGated(tester, _authBloc(const AuthGuest()));
 
       await _tapTab(tester, 'القائمة');
 
@@ -158,7 +165,7 @@ void main() {
 
     testWidgets('should reset a gated tab to its first page when signed in '
         'taps it while active', (tester) async {
-      final router = await _pumpGated(tester, _signedIn);
+      final router = await _pumpGated(tester, _authBloc(_signedIn));
       router.go('${AppRoutes.account}/$_child');
       await tester.pumpAndSettle();
 
@@ -167,12 +174,84 @@ void main() {
       expect(_path(router), AppRoutes.account);
     });
   });
+
+  group('ShellPage session lost', () {
+    testWidgets('should show the snackbar, no sheet and send seen when the '
+        'session is lost at first build', (tester) async {
+      final bloc = _authBloc(_lost);
+
+      await _pumpGated(tester, bloc);
+
+      expect(_snackbarTitle, findsOneWidget);
+      expect(_sheetBody, findsNothing);
+      verify(() => bloc.add(const AuthSessionLostSeen())).called(1);
+    });
+
+    testWidgets('should open Auth when the snackbar action is tapped', (
+      tester,
+    ) async {
+      await _pumpGated(tester, _authBloc(_lost));
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(SnackBar),
+          matching: find.text('تسجيل الدخول'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text(AppRoutes.auth), findsOneWidget);
+    });
+
+    testWidgets('should show the sheet once, no snackbar and send seen when '
+        'the session is lost later', (tester) async {
+      final changes = StreamController<AuthState>();
+      addTearDown(changes.close);
+      final bloc = _authBloc(_signedIn, changes.stream);
+      await _pumpGated(tester, bloc);
+
+      changes.add(_lost);
+      await tester.pumpAndSettle();
+
+      expect(_sheetBody, findsOneWidget);
+      expect(find.byType(SnackBar), findsNothing);
+      verify(() => bloc.add(const AuthSessionLostSeen())).called(1);
+    });
+
+    testWidgets('should show nothing and not send seen when a guest was not '
+        'lost', (tester) async {
+      final bloc = _authBloc(const AuthGuest());
+
+      await _pumpGated(tester, bloc);
+
+      expect(find.byType(SnackBar), findsNothing);
+      expect(_sheetBody, findsNothing);
+      verifyNever(() => bloc.add(const AuthSessionLostSeen()));
+    });
+  });
 }
 
 class _MockAuthBloc extends MockBloc<AuthEvent, AuthState>
     implements AuthBloc {}
 
 const _signedIn = AuthSignedIn(AppUser(uid: 'u1', hasProfile: true));
+const _lost = AuthGuest(sessionLost: true);
+
+final _snackbarTitle = find.descendant(
+  of: find.byType(SnackBar),
+  matching: find.text('يلزم تسجيل الدخول مرة أخرى'),
+);
+final _sheetBody = find.text('السلة كما هي وبعد الدخول تكمل من نفس المكان');
+
+/// A mock [AuthBloc] that starts in [initial], then emits [changes].
+_MockAuthBloc _authBloc(
+  AuthState initial, [
+  Stream<AuthState> changes = const Stream.empty(),
+]) {
+  final bloc = _MockAuthBloc();
+  whenListen(bloc, changes, initialState: initial);
+  return bloc;
+}
 
 const _trueKey = Key('pop-true');
 const _falseKey = Key('pop-false');
@@ -216,11 +295,9 @@ StatefulShellBranch _branch(String path) => StatefulShellBranch(
   ],
 );
 
-/// Pumps [ShellPage] in a router with stub `/auth` + `/phone` pages and [auth]
-/// in a mock [AuthBloc]; starts on home.
-Future<GoRouter> _pumpGated(WidgetTester tester, AuthState auth) async {
-  final authBloc = _MockAuthBloc();
-  whenListen(authBloc, const Stream<AuthState>.empty(), initialState: auth);
+/// Pumps [ShellPage] in a router with stub `/auth` + `/phone` pages and
+/// [authBloc]; starts on home.
+Future<GoRouter> _pumpGated(WidgetTester tester, AuthBloc authBloc) async {
   final router = GoRouter(
     routes: [
       for (final path in [AppRoutes.auth, AppRoutes.phone])
