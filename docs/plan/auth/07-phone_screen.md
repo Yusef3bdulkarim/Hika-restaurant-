@@ -256,7 +256,7 @@ when the `AuthBloc` uid = the signed-in uid · nits F4 F5 F6 F7 all fixed. Findi
 - **Done when:** tests pass · analyze clean · all pass · mutation: no uid check → stale test fails
 - **Model:** Opus (navigation + auth)
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
 
 ## 12 — Hand-off timeout (F2)
 - **Layer:** presentation

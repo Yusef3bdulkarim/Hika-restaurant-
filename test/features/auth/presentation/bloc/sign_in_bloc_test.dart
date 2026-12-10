@@ -43,7 +43,7 @@ void main() {
           return SignInBloc(mockSignInWithGoogle);
         },
         act: (bloc) => bloc.add(const SignInWithGooglePressed()),
-        expect: () => const [SignInLoading(), SignInSucceeded()],
+        expect: () => const [SignInLoading(), SignInSucceeded('uid-1')],
         verify: (_) {
           verify(() => mockSignInWithGoogle(any())).called(1);
         },
@@ -132,7 +132,7 @@ void main() {
           SignInLoading(),
           SignInFailed(SignInError.offline),
           SignInLoading(),
-          SignInSucceeded(),
+          SignInSucceeded('uid-1'),
         ],
         verify: (_) {
           verify(() => mockSignInWithGoogle(any())).called(2);

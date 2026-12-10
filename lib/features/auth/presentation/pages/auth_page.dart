@@ -52,8 +52,9 @@ bool _isBusy(SignInState state) =>
     state is SignInLoading || state is SignInSucceeded;
 
 /// Leaves once the sign-in succeeded and [AuthBloc] knows the new user,
-/// whichever comes first. Runs once: the phone step later turns
-/// [AuthNeedsPhone] into [AuthSignedIn], which must not pop again.
+/// whichever comes first. A session of any other uid (an older one still
+/// held) is not the new user, so it waits. Runs once: the phone step later
+/// turns [AuthNeedsPhone] into [AuthSignedIn], which must not pop again.
 class _HandOff extends StatefulWidget {
   const _HandOff({required this.child});
 
@@ -67,16 +68,18 @@ class _HandOffState extends State<_HandOff> {
   bool _done = false;
 
   void _tryLeave() {
-    if (_done || context.read<SignInBloc>().state is! SignInSucceeded) return;
-    switch (context.read<AuthBloc>().state) {
-      case AuthSignedIn():
-        _done = true;
-        Navigator.of(context).pop(true);
-      case AuthNeedsPhone():
-        _done = true;
-        _openPhone();
-      case AuthUnknown() || AuthGuest():
-        return;
+    if (_done) return;
+    if (context.read<SignInBloc>().state case SignInSucceeded(:final uid)) {
+      switch (context.read<AuthBloc>().state) {
+        case AuthSignedIn(:final user) when user.uid == uid:
+          _done = true;
+          Navigator.of(context).pop(true);
+        case AuthNeedsPhone(:final user) when user.uid == uid:
+          _done = true;
+          _openPhone();
+        case AuthSignedIn() || AuthNeedsPhone() || AuthUnknown() || AuthGuest():
+          return;
+      }
     }
   }
 

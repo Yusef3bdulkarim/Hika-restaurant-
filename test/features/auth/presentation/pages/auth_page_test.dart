@@ -47,6 +47,8 @@ class _MockAuthBloc extends MockBloc<AuthEvent, AuthState>
 
 const _signedIn = AuthSignedIn(AppUser(uid: 'u1', hasProfile: true));
 const _needsPhone = AuthNeedsPhone(AppUser(uid: 'u1', hasProfile: false));
+const _oldSignedIn = AuthSignedIn(AppUser(uid: 'u0', hasProfile: true));
+const _oldNeedsPhone = AuthNeedsPhone(AppUser(uid: 'u0', hasProfile: false));
 
 const _termsUrl = 'https://hika.app/terms';
 const _privacyUrl = 'https://hika.app/privacy';
@@ -80,6 +82,7 @@ const _error = 'حصلت مشكلة جرب تاني';
 const _openKey = Key('open-auth');
 const _phoneSavedKey = Key('phone-saved');
 const _phoneSignedOutKey = Key('phone-signed-out');
+const _phoneClosedKey = Key('phone-closed');
 
 /// A [SignInBloc] that starts idle, then emits what [states] sends.
 _MockSignInBloc _signInBloc([
@@ -104,7 +107,8 @@ _MockAuthBloc _authBloc([Stream<AuthState> states = const Stream.empty()]) {
   return bloc;
 }
 
-/// Stands in for the phone page: one button pops `true`, one `false`.
+/// Stands in for the phone page: one button pops `true`, one `false`, one
+/// pops with no value.
 class _FakePhonePage extends StatelessWidget {
   const _FakePhonePage();
 
@@ -121,6 +125,11 @@ class _FakePhonePage extends StatelessWidget {
           TextButton(
             key: _phoneSignedOutKey,
             onPressed: () => Navigator.of(context).pop(false),
+            child: const SizedBox.square(dimension: 48),
+          ),
+          TextButton(
+            key: _phoneClosedKey,
+            onPressed: () => Navigator.of(context).pop(),
             child: const SizedBox.square(dimension: 48),
           ),
         ],
@@ -497,7 +506,7 @@ void main() {
       await tester.pump();
 
       // Act
-      signIn.add(const SignInSucceeded());
+      signIn.add(const SignInSucceeded('u1'));
       await tester.pumpAndSettle();
 
       // Assert
@@ -509,7 +518,7 @@ void main() {
         'sign-in succeeds', (tester) async {
       // Arrange
       final (:results, :signIn, :auth) = await pumpHandOff(tester);
-      await _emit(tester, signIn, const SignInSucceeded());
+      await _emit(tester, signIn, const SignInSucceeded('u1'));
 
       // Act
       auth.add(_signedIn);
@@ -526,7 +535,7 @@ void main() {
       final (:results, :signIn, auth: _) = await pumpHandOff(tester);
 
       // Act
-      await _emit(tester, signIn, const SignInSucceeded());
+      await _emit(tester, signIn, const SignInSucceeded('u1'));
       await tester.pump(const Duration(seconds: 1));
 
       // Assert
@@ -539,7 +548,7 @@ void main() {
         'succeeded', (tester) async {
       // Arrange
       final (:results, :signIn, auth: _) = await pumpHandOff(tester);
-      await _emit(tester, signIn, const SignInSucceeded());
+      await _emit(tester, signIn, const SignInSucceeded('u1'));
 
       // Act
       await tester.tap(find.bySemanticsLabel(_close));
@@ -555,7 +564,76 @@ void main() {
     ) async {
       // Arrange
       final (:results, :signIn, :auth) = await pumpHandOff(tester);
-      await _emit(tester, signIn, const SignInSucceeded());
+      await _emit(tester, signIn, const SignInSucceeded('u1'));
+
+      // Act
+      auth.add(_needsPhone);
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.byType(_FakePhonePage), findsOneWidget);
+      expect(results, isEmpty);
+    });
+
+    testWidgets('should push the phone page when the user needs a phone '
+        'before the sign-in succeeds', (tester) async {
+      // Arrange
+      final (:results, :signIn, :auth) = await pumpHandOff(tester);
+      auth.add(_needsPhone);
+      await tester.pump();
+
+      // Act
+      signIn.add(const SignInSucceeded('u1'));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.byType(_FakePhonePage), findsOneWidget);
+      expect(results, isEmpty);
+    });
+
+    testWidgets('should stay open with the busy button when an older user is '
+        'still signed in', (tester) async {
+      // Arrange
+      final (:results, :signIn, :auth) = await pumpHandOff(tester);
+      auth.add(_oldSignedIn);
+      await tester.pump();
+
+      // Act
+      await _emit(tester, signIn, const SignInSucceeded('u1'));
+      await tester.pump(const Duration(seconds: 1));
+
+      // Assert
+      expect(find.byType(AuthPage), findsOneWidget);
+      expect(find.byType(_FakePhonePage), findsNothing);
+      expect(find.bySemanticsLabel(_signingIn), findsOneWidget);
+      expect(results, isEmpty);
+    });
+
+    testWidgets('should stay open with the busy button when an older user '
+        'still needs a phone', (tester) async {
+      // Arrange
+      final (:results, :signIn, :auth) = await pumpHandOff(tester);
+      auth.add(_oldNeedsPhone);
+      await tester.pump();
+
+      // Act
+      await _emit(tester, signIn, const SignInSucceeded('u1'));
+      await tester.pump(const Duration(seconds: 1));
+
+      // Assert
+      expect(find.byType(AuthPage), findsOneWidget);
+      expect(find.byType(_FakePhonePage), findsNothing);
+      expect(find.bySemanticsLabel(_signingIn), findsOneWidget);
+      expect(results, isEmpty);
+    });
+
+    testWidgets('should push the phone page when the new user needs a phone '
+        'after an older user was signed in', (tester) async {
+      // Arrange
+      final (:results, :signIn, :auth) = await pumpHandOff(tester);
+      auth.add(_oldSignedIn);
+      await tester.pump();
+      await _emit(tester, signIn, const SignInSucceeded('u1'));
 
       // Act
       auth.add(_needsPhone);
@@ -569,7 +647,7 @@ void main() {
     testWidgets('should pop true when the phone page saves', (tester) async {
       // Arrange
       final (:results, :signIn, :auth) = await pumpHandOff(tester);
-      await _emit(tester, signIn, const SignInSucceeded());
+      await _emit(tester, signIn, const SignInSucceeded('u1'));
       auth.add(_needsPhone);
       await tester.pumpAndSettle();
 
@@ -588,7 +666,7 @@ void main() {
     ) async {
       // Arrange
       final (:results, :signIn, :auth) = await pumpHandOff(tester);
-      await _emit(tester, signIn, const SignInSucceeded());
+      await _emit(tester, signIn, const SignInSucceeded('u1'));
       auth.add(_needsPhone);
       await tester.pumpAndSettle();
 
@@ -602,11 +680,30 @@ void main() {
       expect(results, [false]);
     });
 
+    testWidgets('should pop false when the phone page closes with no value', (
+      tester,
+    ) async {
+      // Arrange
+      final (:results, :signIn, :auth) = await pumpHandOff(tester);
+      await _emit(tester, signIn, const SignInSucceeded('u1'));
+      auth.add(_needsPhone);
+      await tester.pumpAndSettle();
+
+      // Act
+      await tester.tap(find.byKey(_phoneClosedKey));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.byType(_FakePhonePage), findsNothing);
+      expect(find.byType(AuthPage), findsNothing);
+      expect(results, [false]);
+    });
+
     testWidgets('should keep the phone page open when the phone step signs '
         'the user in', (tester) async {
       // Arrange
       final (:results, :signIn, :auth) = await pumpHandOff(tester);
-      await _emit(tester, signIn, const SignInSucceeded());
+      await _emit(tester, signIn, const SignInSucceeded('u1'));
       auth.add(_needsPhone);
       await tester.pumpAndSettle();
 

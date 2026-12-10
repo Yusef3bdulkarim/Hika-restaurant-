@@ -26,7 +26,7 @@ class SignInBloc extends Bloc<SignInEvent, SignInState> {
     emit(const SignInLoading());
     final result = await _signInWithGoogle(const NoParams());
     emit(switch (result) {
-      ApiSuccess() => const SignInSucceeded(),
+      ApiSuccess(:final data) => SignInSucceeded(data),
       ApiFailure(:final failure) => _stateFor(failure),
     });
   }
