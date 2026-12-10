@@ -601,6 +601,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'حسابك جاهز تبدأ نقاطك مع أول طلب'**
   String get phoneDone;
+
+  /// Title of the session lost sheet and text of the session lost snackbar, shown once when Firebase signed the user out on its own.
+  ///
+  /// In ar, this message translates to:
+  /// **'يلزم تسجيل الدخول مرة أخرى'**
+  String get sessionLostTitle;
+
+  /// Body of the session lost sheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'السلة كما هي وبعد الدخول تكمل من نفس المكان'**
+  String get sessionLostBody;
+
+  /// Session lost sheet button and snackbar action; opens the sign in screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الدخول'**
+  String get sessionLostSignIn;
+
+  /// Session lost sheet button that closes the sheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لاحقا'**
+  String get sessionLostLater;
 }
 
 class _AppLocalizationsDelegate

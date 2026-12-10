@@ -2,30 +2,33 @@ import 'package:stream_transform/stream_transform.dart';
 
 import '../../../../core/result/api_result.dart';
 import '../entities/app_user.dart';
+import '../entities/session.dart';
 import '../repositories/auth_repository.dart';
 import '../repositories/profile_repository.dart';
 
-/// Emits the signed-in user with whether they have a profile, or `null` for a
-/// guest, on every session change. A newer session value drops the profile
-/// read of an older one, so a slow read never lands after a sign-out.
+/// Emits the signed-in user with whether they have a profile, or a guest (lost
+/// when the app did not ask for the sign-out), on every session change. A
+/// newer session value drops the profile read of an older one, so a slow read
+/// never lands after a sign-out.
 class WatchSession {
   WatchSession(this._authRepository, this._profileRepository);
 
   final AuthRepository _authRepository;
   final ProfileRepository _profileRepository;
 
-  Stream<AppUser?> call() => _authRepository.watchUid().switchMap(
-    (uid) => Stream.fromFuture(_toUser(uid)),
+  Stream<Session> call() => _authRepository.watchUid().switchMap(
+    (change) => Stream.fromFuture(_toSession(change)),
   );
 
   /// A failed profile read counts as "has a profile": the user is never sent
   /// to the phone screen because of a network error (D3).
-  Future<AppUser?> _toUser(String? uid) async {
-    if (uid == null) return null;
+  Future<Session> _toSession(({String? uid, bool lost}) change) async {
+    final uid = change.uid;
+    if (uid == null) return SessionGuest(lost: change.lost);
     final hasProfile = switch (await _profileRepository.hasProfile(uid)) {
       ApiSuccess(:final data) => data,
       ApiFailure() => true,
     };
-    return AppUser(uid: uid, hasProfile: hasProfile);
+    return SessionUser(AppUser(uid: uid, hasProfile: hasProfile));
   }
 }

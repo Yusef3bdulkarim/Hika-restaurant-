@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,9 +9,12 @@ import 'package:hika_app/core/config/flavor.dart';
 import 'package:hika_app/core/l10n/generated/app_localizations.dart';
 import 'package:hika_app/core/router/app_router.dart';
 import 'package:hika_app/core/router/app_routes.dart';
+import 'package:hika_app/core/router/shell_page.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/core/widgets/hika_bottom_nav.dart';
 import 'package:hika_app/core/widgets/offline_bar.dart';
+import 'package:hika_app/features/auth/domain/entities/app_user.dart';
+import 'package:hika_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bloc.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -37,8 +43,13 @@ Future<GoRouter> pumpShell(
   );
   addTearDown(router.dispose);
   await tester.pumpWidget(
-    BlocProvider<ConnectivityBloc>(
-      create: (_) => _MockConnectivityBloc(connectivity),
+    MultiBlocProvider(
+      providers: [
+        BlocProvider<ConnectivityBloc>(
+          create: (_) => _MockConnectivityBloc(connectivity),
+        ),
+        BlocProvider<AuthBloc>.value(value: _authBloc(const AuthGuest())),
+      ],
       child: MaterialApp.router(
         locale: const Locale('ar'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -83,4 +94,274 @@ void main() {
       expect(find.byType(HikaBottomNav), findsOneWidget);
     });
   });
+
+  group('ShellPage gated tabs', () {
+    final gated = [
+      (tab: 'السلة', location: AppRoutes.auth),
+      (tab: 'طلباتي', location: '${AppRoutes.auth}?reason=orders'),
+      (tab: 'حسابي', location: AppRoutes.auth),
+    ];
+
+    for (final (:tab, :location) in gated) {
+      testWidgets('should open $location and keep the tab when a guest taps '
+          '$tab', (tester) async {
+        final router = await _pumpGated(tester, _authBloc(const AuthGuest()));
+
+        await _tapTab(tester, tab);
+
+        expect(find.text(location), findsOneWidget);
+        expect(find.byType(_StubPage), findsOneWidget);
+        expect(_path(router), AppRoutes.home);
+      });
+    }
+
+    testWidgets('should open one Auth when a guest taps a gated tab twice in '
+        'one frame', (tester) async {
+      await _pumpGated(tester, _authBloc(const AuthGuest()));
+      final tab = find.descendant(
+        of: find.byType(HikaBottomNav),
+        matching: find.text('طلباتي'),
+      );
+
+      await tester.tap(tab);
+      await tester.tap(tab);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(_StubPage, skipOffstage: false), findsOneWidget);
+    });
+
+    testWidgets('should switch to the tab when Auth returns true', (
+      tester,
+    ) async {
+      final router = await _pumpGated(tester, _authBloc(const AuthGuest()));
+      await _tapTab(tester, 'حسابي');
+
+      await tester.tap(find.byKey(_trueKey));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(_StubPage), findsNothing);
+      expect(_path(router), AppRoutes.account);
+    });
+
+    testWidgets('should stay on the tab when Auth returns false', (
+      tester,
+    ) async {
+      final router = await _pumpGated(tester, _authBloc(const AuthGuest()));
+      await _tapTab(tester, 'حسابي');
+
+      await tester.tap(find.byKey(_falseKey));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(_StubPage), findsNothing);
+      expect(_path(router), AppRoutes.home);
+    });
+
+    testWidgets('should switch at once when signed in taps a gated tab', (
+      tester,
+    ) async {
+      final router = await _pumpGated(tester, _authBloc(_signedIn));
+
+      await _tapTab(tester, 'طلباتي');
+
+      expect(find.byType(_StubPage), findsNothing);
+      expect(_path(router), AppRoutes.orders);
+    });
+
+    testWidgets('should switch without Auth when a guest taps an open tab', (
+      tester,
+    ) async {
+      final router = await _pumpGated(tester, _authBloc(const AuthGuest()));
+
+      await _tapTab(tester, 'القائمة');
+
+      expect(find.byType(_StubPage), findsNothing);
+      expect(_path(router), AppRoutes.menu);
+    });
+
+    testWidgets('should reset a gated tab to its first page when signed in '
+        'taps it while active', (tester) async {
+      final router = await _pumpGated(tester, _authBloc(_signedIn));
+      router.go('${AppRoutes.account}/$_child');
+      await tester.pumpAndSettle();
+
+      await _tapTab(tester, 'حسابي');
+
+      expect(_path(router), AppRoutes.account);
+    });
+  });
+
+  group('ShellPage session lost', () {
+    testWidgets('should show the snackbar, no sheet and send seen when the '
+        'session is lost at first build', (tester) async {
+      final bloc = _authBloc(_lost);
+
+      await _pumpGated(tester, bloc);
+
+      expect(_snackbarTitle, findsOneWidget);
+      expect(_sheetBody, findsNothing);
+      verify(() => bloc.add(const AuthSessionLostSeen())).called(1);
+    });
+
+    testWidgets('should open Auth when the snackbar action is tapped', (
+      tester,
+    ) async {
+      await _pumpGated(tester, _authBloc(_lost));
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(SnackBar),
+          matching: find.text('تسجيل الدخول'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text(AppRoutes.auth), findsOneWidget);
+    });
+
+    testWidgets('should show the sheet once, no snackbar and send seen when '
+        'the session is lost later', (tester) async {
+      final changes = StreamController<AuthState>();
+      addTearDown(changes.close);
+      final bloc = _authBloc(_signedIn, changes.stream);
+      await _pumpGated(tester, bloc);
+
+      changes.add(_lost);
+      await tester.pumpAndSettle();
+
+      expect(_sheetBody, findsOneWidget);
+      expect(find.byType(SnackBar), findsNothing);
+      verify(() => bloc.add(const AuthSessionLostSeen())).called(1);
+    });
+
+    testWidgets('should show nothing and not send seen when a guest was not '
+        'lost', (tester) async {
+      final bloc = _authBloc(const AuthGuest());
+
+      await _pumpGated(tester, bloc);
+
+      expect(find.byType(SnackBar), findsNothing);
+      expect(_sheetBody, findsNothing);
+      verifyNever(() => bloc.add(const AuthSessionLostSeen()));
+    });
+  });
 }
+
+class _MockAuthBloc extends MockBloc<AuthEvent, AuthState>
+    implements AuthBloc {}
+
+const _signedIn = AuthSignedIn(AppUser(uid: 'u1', hasProfile: true));
+const _lost = AuthGuest(sessionLost: true);
+
+final _snackbarTitle = find.descendant(
+  of: find.byType(SnackBar),
+  matching: find.text('يلزم تسجيل الدخول مرة أخرى'),
+);
+final _sheetBody = find.text('السلة كما هي وبعد الدخول تكمل من نفس المكان');
+
+/// A mock [AuthBloc] that starts in [initial], then emits [changes].
+_MockAuthBloc _authBloc(
+  AuthState initial, [
+  Stream<AuthState> changes = const Stream.empty(),
+]) {
+  final bloc = _MockAuthBloc();
+  whenListen(bloc, changes, initialState: initial);
+  return bloc;
+}
+
+const _trueKey = Key('pop-true');
+const _falseKey = Key('pop-false');
+const _child = 'child';
+
+/// Stub for `/auth` and `/phone`: shows its location, pops `true` / `false`.
+class _StubPage extends StatelessWidget {
+  const _StubPage(this.location);
+
+  final String location;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Column(
+        children: [
+          Text(location),
+          TextButton(
+            key: _trueKey,
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const SizedBox.square(dimension: 48),
+          ),
+          TextButton(
+            key: _falseKey,
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const SizedBox.square(dimension: 48),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+StatefulShellBranch _branch(String path) => StatefulShellBranch(
+  routes: [
+    GoRoute(
+      path: path,
+      builder: (_, _) => Text('page $path'),
+      routes: [GoRoute(path: _child, builder: (_, _) => const Text(_child))],
+    ),
+  ],
+);
+
+/// Pumps [ShellPage] in a router with stub `/auth` + `/phone` pages and
+/// [authBloc]; starts on home.
+Future<GoRouter> _pumpGated(WidgetTester tester, AuthBloc authBloc) async {
+  final router = GoRouter(
+    routes: [
+      for (final path in [AppRoutes.auth, AppRoutes.phone])
+        GoRoute(
+          path: path,
+          builder: (_, state) => _StubPage(state.uri.toString()),
+        ),
+      StatefulShellRoute.indexedStack(
+        builder: (_, _, shell) => ShellPage(shell: shell),
+        branches: [
+          for (final path in [
+            AppRoutes.home,
+            AppRoutes.menu,
+            AppRoutes.cart,
+            AppRoutes.orders,
+            AppRoutes.account,
+          ])
+            _branch(path),
+        ],
+      ),
+    ],
+  );
+  addTearDown(router.dispose);
+  await tester.pumpWidget(
+    MultiBlocProvider(
+      providers: [
+        BlocProvider<ConnectivityBloc>(
+          create: (_) => _MockConnectivityBloc(const ConnectivityOnline()),
+        ),
+        BlocProvider<AuthBloc>.value(value: authBloc),
+      ],
+      child: MaterialApp.router(
+        locale: const Locale('ar'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: HikaTheme.light(),
+        routerConfig: router,
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return router;
+}
+
+Future<void> _tapTab(WidgetTester tester, String label) async {
+  await tester.tap(
+    find.descendant(of: find.byType(HikaBottomNav), matching: find.text(label)),
+  );
+  await tester.pumpAndSettle();
+}
+
+String _path(GoRouter router) => router.routeInformationProvider.value.uri.path;

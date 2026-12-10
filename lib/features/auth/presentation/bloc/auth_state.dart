@@ -12,8 +12,15 @@ final class AuthUnknown extends AuthState {
   const AuthUnknown();
 }
 
+/// No signed-in user. [sessionLost] is `true` when Firebase dropped the
+/// session on its own; it stays until [AuthSessionLostSeen] says it was shown.
 final class AuthGuest extends AuthState {
-  const AuthGuest();
+  const AuthGuest({this.sessionLost = false});
+
+  final bool sessionLost;
+
+  @override
+  List<Object?> get props => [sessionLost];
 }
 
 final class AuthSignedIn extends AuthState {

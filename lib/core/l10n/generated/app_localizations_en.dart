@@ -291,4 +291,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get phoneDone => 'حسابك جاهز تبدأ نقاطك مع أول طلب';
+
+  @override
+  String get sessionLostTitle => 'يلزم تسجيل الدخول مرة أخرى';
+
+  @override
+  String get sessionLostBody => 'السلة كما هي وبعد الدخول تكمل من نفس المكان';
+
+  @override
+  String get sessionLostSignIn => 'تسجيل الدخول';
+
+  @override
+  String get sessionLostLater => 'لاحقا';
 }

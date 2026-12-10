@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/core/error/failure.dart';
 import 'package:hika_app/core/result/api_result.dart';
 import 'package:hika_app/features/auth/domain/entities/app_user.dart';
+import 'package:hika_app/features/auth/domain/entities/session.dart';
 import 'package:hika_app/features/auth/domain/repositories/auth_repository.dart';
 import 'package:hika_app/features/auth/domain/repositories/profile_repository.dart';
 import 'package:hika_app/features/auth/domain/usecases/watch_session.dart';
@@ -24,45 +25,33 @@ void main() {
     useCase = WatchSession(mockAuthRepository, mockProfileRepository);
   });
 
-  void givenUids(List<String?> uids) {
+  void givenChanges(List<({String? uid, bool lost})> changes) {
     when(() => mockAuthRepository.watchUid())
-        .thenAnswer((_) => Stream.fromIterable(uids));
+        .thenAnswer((_) => Stream.fromIterable(changes));
   }
 
   group('WatchSession', () {
     test(
-      'should emit null without a profile read when the user is a guest',
+      'should emit a guest not lost without a profile read when the user is a '
+      'guest',
       () async {
         // Arrange
-        givenUids([null]);
+        givenChanges([(uid: null, lost: false)]);
 
         // Act
         final values = await useCase().toList();
 
         // Assert
-        expect(values, [null]);
+        expect(values, [const SessionGuest()]);
         verifyNever(() => mockProfileRepository.hasProfile(any()));
       },
     );
 
-    test('should emit a user with a profile when the profile exists', () async {
-      // Arrange
-      givenUids(['uid-1']);
-      when(() => mockProfileRepository.hasProfile('uid-1'))
-          .thenAnswer((_) async => const ApiSuccess(true));
-
-      // Act
-      final values = await useCase().toList();
-
-      // Assert
-      expect(values, [const AppUser(uid: 'uid-1', hasProfile: true)]);
-    });
-
     test(
-      'should emit a user without a profile when the profile is missing',
+      'should emit a lost guest when the user without a profile drops',
       () async {
         // Arrange
-        givenUids(['uid-1']);
+        givenChanges([(uid: 'uid-1', lost: false), (uid: null, lost: true)]);
         when(() => mockProfileRepository.hasProfile('uid-1'))
             .thenAnswer((_) async => const ApiSuccess(false));
 
@@ -70,7 +59,43 @@ void main() {
         final values = await useCase().toList();
 
         // Assert
-        expect(values, [const AppUser(uid: 'uid-1', hasProfile: false)]);
+        expect(values, [
+          const SessionUser(AppUser(uid: 'uid-1', hasProfile: false)),
+          const SessionGuest(lost: true),
+        ]);
+      },
+    );
+
+    test('should emit a user with a profile when the profile exists', () async {
+      // Arrange
+      givenChanges([(uid: 'uid-1', lost: false)]);
+      when(() => mockProfileRepository.hasProfile('uid-1'))
+          .thenAnswer((_) async => const ApiSuccess(true));
+
+      // Act
+      final values = await useCase().toList();
+
+      // Assert
+      expect(values, [
+        const SessionUser(AppUser(uid: 'uid-1', hasProfile: true)),
+      ]);
+    });
+
+    test(
+      'should emit a user without a profile when the profile is missing',
+      () async {
+        // Arrange
+        givenChanges([(uid: 'uid-1', lost: false)]);
+        when(() => mockProfileRepository.hasProfile('uid-1'))
+            .thenAnswer((_) async => const ApiSuccess(false));
+
+        // Act
+        final values = await useCase().toList();
+
+        // Assert
+        expect(values, [
+          const SessionUser(AppUser(uid: 'uid-1', hasProfile: false)),
+        ]);
       },
     );
 
@@ -78,7 +103,7 @@ void main() {
       'should emit a user with a profile when the profile read fails',
       () async {
         // Arrange
-        givenUids(['uid-1']);
+        givenChanges([(uid: 'uid-1', lost: false)]);
         when(() => mockProfileRepository.hasProfile('uid-1'))
             .thenAnswer((_) async => const ApiFailure(NetworkFailure()));
 
@@ -86,16 +111,18 @@ void main() {
         final values = await useCase().toList();
 
         // Assert
-        expect(values, [const AppUser(uid: 'uid-1', hasProfile: true)]);
+        expect(values, [
+          const SessionUser(AppUser(uid: 'uid-1', hasProfile: true)),
+        ]);
       },
     );
 
     group('slow profile read', () {
-      late StreamController<String?> uids;
+      late StreamController<({String? uid, bool lost})> uids;
       late Completer<ApiResult<bool>> slowRead;
 
       setUp(() {
-        uids = StreamController<String?>();
+        uids = StreamController<({String? uid, bool lost})>();
         slowRead = Completer<ApiResult<bool>>();
         when(() => mockAuthRepository.watchUid())
             .thenAnswer((_) => uids.stream);
@@ -110,15 +137,15 @@ void main() {
           final values = useCase().toList();
 
           // Act
-          uids.add('uid-1');
+          uids.add((uid: 'uid-1', lost: false));
           await Future<void>.delayed(Duration.zero);
-          uids.add(null);
+          uids.add((uid: null, lost: false));
           await Future<void>.delayed(Duration.zero);
           slowRead.complete(const ApiSuccess(false));
           await uids.close();
 
           // Assert
-          expect(await values, [null]);
+          expect(await values, [const SessionGuest()]);
         },
       );
 
@@ -129,15 +156,17 @@ void main() {
         final values = useCase().toList();
 
         // Act
-        uids.add('uid-1');
+        uids.add((uid: 'uid-1', lost: false));
         await Future<void>.delayed(Duration.zero);
-        uids.add('uid-2');
+        uids.add((uid: 'uid-2', lost: false));
         await Future<void>.delayed(Duration.zero);
         slowRead.complete(const ApiSuccess(false));
         await uids.close();
 
         // Assert
-        expect(await values, [const AppUser(uid: 'uid-2', hasProfile: true)]);
+        expect(await values, [
+          const SessionUser(AppUser(uid: 'uid-2', hasProfile: true)),
+        ]);
       });
     });
   });

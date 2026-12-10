@@ -342,6 +342,19 @@ void main() {
       );
 
       blocTest<SplashBloc, SplashState>(
+        'should go home when the session was lost and not first launch',
+        setUp: () {
+          when(() => mockAuthBloc.state)
+              .thenReturn(const AuthGuest(sessionLost: true));
+          when(() => mockCheckFirstLaunch(any()))
+              .thenAnswer((_) async => const ApiSuccess(false));
+        },
+        build: () => buildBloc('3.0.0'),
+        act: (bloc) => bloc.add(const StartSplash()),
+        expect: () => [const SplashNavigate(SplashRoute.home)],
+      );
+
+      blocTest<SplashBloc, SplashState>(
         'should go welcome when guest on first launch',
         build: () => buildBloc('3.0.0'),
         act: (bloc) => bloc.add(const StartSplash()),
