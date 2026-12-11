@@ -282,7 +282,7 @@ combos/{id}            name · imageUrl? · price · oldPrice? · order · activ
   app (dev, no emulator) gets the menu. **Prod:** rules + function deploy with the E4 release, prod data waits for the
   restaurant (A4)
 - **Done when:** the steps above checked, noted in `docs/progress.md`.
-- **Model:** Sonnet · **Owner:** Shared (user approves each deploy) · **Status:** todo
+- **Model:** Sonnet · **Owner:** Shared (user approves each deploy) · **Status:** done (dev app run by the user pending)
 
 ---
 
