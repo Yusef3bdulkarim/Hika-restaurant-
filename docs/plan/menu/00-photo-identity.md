@@ -49,4 +49,4 @@ _Started 2026-12-11. Inserted before the rest of the E4 design review (M4-14, M3
    - Send as WhatsApp **Document** or Google Drive (no compression)
 4. ⏳ Test shoot: user sends 3 photos (1 pizza top-down, 1 rocket 45°, 1 meal 45°) → process → check
 5. ⏳ Claude Design prompt: replace the cutout-on-stage direction in M4-11 / M4-12 / M4-13 (and Home / Search / Offers cards) with the new photo identity
-6. Then continue the design review: M4-14 Offers → M3-09 Search → M3-08 Home
+6. Continue the design review: M4-14 Offers → M3-09 Search → M3-08 Home · **started early (user, 2026-12-11) while waiting for the photos**: layout / flow / copy only, photo look comes from step 5

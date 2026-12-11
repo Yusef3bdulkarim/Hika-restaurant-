@@ -2,7 +2,7 @@
 
 _Started 2026-12-10. Step 1 of E4: agree design changes here → Claude Design prompt → re-pull → breakdown._
 
-Order: **M4-11 Menu** (now) → M4-12 Item → M4-13 Meal → M4-14 Offers → M3-09 Search → M3-08 Home.
+Order: M4-11 Menu ✓ → M4-12 Item ✓ → M4-13 Meal (prompt run, visual review after the photo identity) → M4-14 Offers ✓ → M3-09 Search ✓ → **M3-08 Home** (next).
 
 ---
 
@@ -299,6 +299,233 @@ Redesign screen 13 «تفاصيل الوجبة» (M4-13-Meal) and all its varian
 
 Copy rule: no tashkeel and no punctuation in any Arabic text (no ، . ؟ ! : · ( ) « »), including aria labels. Exceptions: ج.م, numbers, and «+» between meal components. Examples: «جار تحميل الوجبة» · «بيتزا ميكس لحوم متوسط» (no «·») · «البيتزا» with sub label «ثابتة في الوجبة».
 ```
+
+---
+
+## M4-14 Offers · current design
+
+Source: `docs/brief/design/project/M4-14-Offers.dc.html` (6 variants: list, used, expiring, empty, loading, error). Reviewed for layout / flow / copy only (user, 2026-12-11); card photos follow the photo identity later (step 5).
+
+- Pushed page: back + title «العروض» · only entry = Home offers block «عرض الكل»
+- **«أكواد الخصم»**: one ticket card · ticket icon · «خصم 20%» · «حتى 50 ج.م · للطلبات من 200 ج.م» · «حتى 31 أكتوبر» · code `HIKA20` (LTR) · button «استخدام الكود»
+- `used`: the button turns into a status «سيُطبق في السلة» with a check (code is validated in the cart, overview: works offline)
+- `expiring`: orange clock + «حتى 25 أكتوبر»
+- **«الوجبات»**: 2 meal cards in the **old look** (photo + beige placeholder circles «بطاطس» «صوص»), «توفير 20 ج.م», price + struck old price, components joined with «+», whole card is a link, no `+` button
+- **«أصناف بخصم»**: one list row (بيتزا تونة, «خصم 20%», «يبدأ من 120» + struck 150), description with commas, `+` labelled «إضافة بيتزا تونة»
+- `empty`: «لا توجد عروض اليوم» · «تظهر العروض الجديدة هنا، ويصلك إشعار بها» · «تصفح القائمة» · «تفعيل إشعارات العروض»
+- `loading` skeleton · `error` «تعذّر تحميل العروض» + «نعمل على حل المشكلة» + «إعادة المحاولة» · no offline variant (fits the offline policy)
+- Not in the design: guest taps «استخدام الكود» · two codes (one active at a time) · sold-out offer item
+
+## Proposals · M4-14 (to discuss)
+
+| # | Change | My pick | Decision |
+|---|---|---|---|
+| S1 | **Copy** breaks the app text rule: «سيُطبق» · «تعذّر» · «جارٍ» · «·» in the conditions line · commas in the tuna description and in the empty sub line | fix all (must) | |
+| S2 | **Cards are out of date** vs the reviewed Menu (M4-11): meal cards still have placeholder circles and «+» lists, the item row is the old one | reuse the Menu components as they are now: meal card = Menu meals card (components joined with «و», `+` opens the meal page), item row = Menu list row. Photos follow the photo identity later | |
+| S3 | **`+` on a discounted sized item** («إضافة بيتزا تونة») adds from the list, against P2 | same rule as Menu: sized item → opens the item page («اختيار حجم بيتزا تونة») · direct add only for simple items | |
+| S4 | **Code conditions line** «حتى 50 ج.م · للطلبات من 200 ج.م» | two short lines: «خصم حتى 50 ج.م» and «للطلبات من 200 ج.م» | |
+| S5 | **One code per cart** (overview: new replaces old) not shown | show 2 codes in the sample · only one can be «سيطبق في السلة» · tapping another code moves the status to it + snackbar «تم استبدال الكود السابق» | |
+| S6 | **Guest taps «استخدام الكود»** (not in the design; the code lives in the cart = account action) | open the same guest sheet as favorite (M4-12 `GuestFav`) · new variant `guestcode` | |
+| S7 | **Expiring** shows a date in orange («حتى 25 أكتوبر») | relative words when 3 days or less: «ينتهي اليوم» · «ينتهي غدا» · «ينتهي خلال 3 أيام», orange + clock · otherwise the date stays | |
+| S8 | **Empty**: «تفعيل إشعارات العروض» | show it only when offer notifications are off (switch in settings, E11) · otherwise only «تصفح القائمة» · no design change | |
+| S9 | **Partial content** (no codes today, or no discounted items) | hide the empty section with its title · no new variant | |
+| S10 | **Sold-out offer** (meal or item) | same as Menu: stays faded at the end of its section with «نفد اليوم» / «نفدت اليوم» · no new variant | |
+
+**M4-14** (user approved all picks S1-S10, 2026-12-11). S8 S9 S10 are behavior only (no design change, not in the prompt).
+
+### Claude Design prompt · M4-14
+
+```
+Update screen 14 «العروض» (M4-14-Offers) and all its variants. Keep the page frame (back + title «العروض»), the section order (أكواد الخصم, الوجبات, أصناف بخصم), the Hika tokens, fonts and RTL. Keep the current product photos for now. Change only this:
+
+1. Cards: use the components of the current screen 11 «القائمة» (M4-11-Menu) as they are now, no local copies.
+   - «الوجبات»: the Menu meals card, components joined with «و» («صاروخ فراخ وباكيت بطاطس وصوص رانش»), no beige placeholder circles, with the + button that opens the meal page (aria label «اختيار مكونات وجبة الفرد»)
+   - «أصناف بخصم»: the Menu list row with the «خصم 20%» badge, «يبدأ من 120 ج.م» and the struck 150 ج.م, description «تونة وزيتون وبصل وفلفل ألوان وموتزاريلا»
+2. A discounted item with sizes (بيتزا تونة): the + button opens the item page, it does not add to the cart (aria label «اختيار حجم بيتزا تونة»), same rule as the Menu.
+3. Code card conditions: two short lines instead of one line with «·»: «خصم حتى 50 ج.م» and «للطلبات من 200 ج.م».
+4. Show 2 code cards in the sample (HIKA20 and a second one, for example FETEER15 «خصم 15 ج.م» «للطلبات من 150 ج.م»). Only one code can be active for the cart:
+   - «list»: both show «استخدام الكود»
+   - «used»: HIKA20 shows the check status «سيطبق في السلة», the other code keeps «استخدام الكود»
+   - new variant «replaced»: the user tapped the second code after HIKA20, the status moved to the second code, HIKA20 is back to «استخدام الكود», and a snackbar «تم استبدال الكود السابق»
+5. New variant «guestcode»: a guest taps «استخدام الكود» and the same guest sheet as M4-12 «GuestFav» opens over the page.
+6. «expiring»: when 3 days or less are left, show relative words in orange with the clock icon: «ينتهي اليوم» · «ينتهي غدا» · «ينتهي خلال 3 أيام». Show «ينتهي غدا» on HIKA20 in this variant. Codes with more time keep the date «حتى 31 أكتوبر».
+7. «empty», «loading» and «error» keep their layout with the copy fixes below. No offline variant: the page opens from saved data with no banner.
+
+Copy rule: no tashkeel and no punctuation in any Arabic text (no ، . ؟ ! : · ( ) « »), including aria labels. Exceptions: ج.م, numbers, percentages, dates, and code names in Latin letters. Fixes: «سيطبق في السلة» · «تعذر تحميل العروض» · «جار تحميل العروض» · empty sub line «تظهر العروض الجديدة هنا ويصلك إشعار بها».
+```
+
+### Result · M4-14 (checked 2026-12-11, version `1796944221-77ae`, not copied to the repo yet)
+
+- ✓ copy clean · 2 codes (HIKA20, FETEER15) · `replaced` + snackbar · `expiring` «ينتهي غدا» · tuna `+` → «اختيار حجم» · conditions on 2 lines · `guestcode` opens `M2-07-Auth` (OK: no code specific auth variant)
+- ✗ **meal photos** (user): the card photo area is a white 132 px band with a small 112 px contained image (وجبة الفرد) or a circle crop (كومبو السهرة). Our identity is one whole-meal photo at 45° on a tray on the stone background (wide rectangle) → looks pasted / gets cut
+- ✗ `+` on «كومبو السهرة» labelled «إضافة كومبو السهرة»
+
+**Meal card fix** (user approved T1-T5, 2026-12-11):
+- T1 photo full bleed at the top of the card, fixed **3:2**, cover, no white band, no border line · stone is part of the photo · «توفير» + `+` on the photo
+- T2 Offers meals = vertical list of full-width cards (photo 343 × 229) instead of the carousel
+- T3 same card in the Menu meals carousel (280 × 187) and the Home offers block → one 3:2 export (add `card` 3:2 to `tool/hika_photo` later, see photo identity)
+- T4 until the real photos: stone gradient `F4EEE6` → `DDD1C2` in the photo area, current photo on it, no circle crop
+- T5 aria «اختيار مكونات كومبو السهرة»
+
+### Claude Design prompt · M4-14 meal card fix (superseded by the full redesign below, not run)
+
+```
+Fix the meal card photo. Change the meal card component once and use it in screen 14 «العروض» (M4-14-Offers), the «الوجبات» carousel in screen 11 «القائمة» (M4-11-Menu) and the offers block in screen 8 «الرئيسية» (M3-08-Home). Keep everything else on these screens as it is.
+
+Why: every meal photo will be one photo of the whole meal on a tray, shot at 45 degrees, already on the Hika warm stone background. It is a wide rectangle, not a cutout, so it must not sit small on white or be cropped into a circle.
+
+1. Photo: fills the whole top of the card edge to edge, fixed 3:2 ratio, object fit cover, rounded only by the card's top corners. No white band around it and no border line under it. The «توفير 20 ج.م» badge and the + button sit on top of the photo in their current corners (keep the white ring on the + so it reads on the photo).
+2. Until the real photos exist: fill the photo area with the stone background, a soft gradient from F4EEE6 at the top left to DDD1C2 at the bottom right, and place the current sample photo on it covering the area. No circle crop, no small centered image.
+3. Offers screen: show «الوجبات» as a vertical list of full-width cards (343 px wide, photo 343 × 229) instead of the horizontal carousel. Same card content below the photo: name, components joined with «و», price and struck old price.
+4. Menu screen and Home offers block: keep the horizontal carousel with 280 px cards, photo 280 × 187 (same 3:2).
+5. The + on «كومبو السهرة» opens the meal page like «وجبة الفرد»: aria label «اختيار مكونات كومبو السهرة».
+
+Apply to all variants of the three screens that show meal cards (including M4-14 used, replaced, expiring). Copy rule stays: no tashkeel and no punctuation in Arabic text, exceptions ج.م and numbers.
+```
+
+## M4-14 Offers · full redesign (user, 2026-12-11)
+
+User asked for a full redesign of the Offers page and the meal card «like the big apps». Research found only the deal mechanics (McDonald's: one deal at a time, «Add Deal to Mobile Order» → customize → bag, used / expired deals disappear · Domino's: deals under «My Deals», 2026 redesign criticised for hard coupon use), no visual teardown → the picks below follow common big app patterns, not a study.
+
+Approved (user, 2026-12-11, all picks):
+- U1 **«عرض اليوم»** hero at the top: full-width card, photo 343 × 229 on stone, name in the display font, price + struck old price + «توفير 30 ج.م», countdown «ينتهي خلال 02:14:30» when it ends within 24 h, button «اطلبها» · **picked by the admin** (no pick → section hidden)
+- U2 sticky chips «الكل» «الوجبات» «أصناف بخصم» «أكواد الخصم» → scroll to the section (like the Menu tabs)
+- U3 codes = horizontal row of compact tickets (code, discount, condition, «استخدام») · used / replaced / expiring states kept
+- U4 **new meal card**: 3:2 full-bleed photo with «توفير» on it · name · components in one line · big price + struck old price · text button «اطلبها» (opens the meal page) instead of the small `+` · Offers = full-width vertical list · Menu meals carousel + Home offers block = the same card at 280 px
+- U5 discounted items = 2-column grid: square top-down photo + «خصم 20%» badge, name, «يبدأ من» + struck price, `+`
+- U6 order: عرض اليوم → أكواد الخصم → الوجبات → أصناف بخصم
+- U7 empty / loading / error / `guestcode` kept, in the new look
+
+### Claude Design prompt · M4-14 full redesign (superseded by the ticket wallet below, not run)
+
+```
+Redesign screen 14 «العروض» (M4-14-Offers) and all its variants, and redesign the meal card used on this screen, in the «الوجبات» carousel of screen 11 «القائمة» (M4-11-Menu) and in the offers block of screen 8 «الرئيسية» (M3-08-Home). Make it feel like the offers pages of big food apps: big appetizing photos, clear savings, one clear action per offer. Keep the Hika tokens, fonts and RTL. Keep the page as a pushed page with back + title «العروض».
+
+Photo identity (all product photos): every meal photo is one photo of the whole meal on a tray, shot at 45 degrees, already on the Hika warm stone background. Pizza, feteer and crepe are top-down on the same stone. Until the real photos exist, fill every photo area with the stone gradient (F4EEE6 at the top left to DDD1C2 at the bottom right) and place the current sample photo on it covering the area. No white bands, no small centered images, no circle crops.
+
+1. Sticky chips under the header: «الكل» «الوجبات» «أصناف بخصم» «أكواد الخصم». Tapping a chip scrolls to its section, the active chip follows the scroll (same behavior as the Menu tabs).
+2. Section order: «عرض اليوم», «أكواد الخصم», «الوجبات», «أصناف بخصم».
+3. «عرض اليوم» (one offer picked by the restaurant): a large full-width card. Photo 343 × 229 (3:2) filling the top of the card, «توفير 30 ج.م» badge on the photo. Below: the name in the display font, the components in one line joined with «و», the price large with the struck old price, and a full text button «اطلبها» that opens the meal page. When it ends within 24 hours show «ينتهي خلال 02:14:30» with a clock icon (same countdown as the Home offers block). Use «كومبو السهرة» as the sample.
+4. «أكواد الخصم»: a horizontal row of compact ticket cards (HIKA20 and FETEER15). Each ticket: the discount («خصم 20%» or «خصم 15 ج.م»), the condition line («خصم حتى 50 ج.م» «للطلبات من 200 ج.م»), the code in Latin letters and a small button «استخدام». Keep the states: «used» (check + «سيطبق في السلة» on HIKA20), «replaced» (status moved to FETEER15 + snackbar «تم استبدال الكود السابق»), «expiring» («ينتهي غدا» in orange with the clock icon on HIKA20).
+5. New meal card (one component): photo at 3:2 filling the whole top of the card edge to edge, «توفير 20 ج.م» badge on the photo corner. Below: name, components in one line joined with «و» (ellipsis if long), the price large with the struck old price, and a text button «اطلبها» at the end of the price row that opens the meal page (aria label «اطلب وجبة الفرد»). No small + button on meal cards.
+   - Offers screen: «الوجبات» is a vertical list of full-width cards (343 px wide, photo 343 × 229)
+   - Menu «الوجبات» carousel and Home offers block: the same card at 280 px wide (photo 280 × 187)
+6. «أصناف بخصم»: a 2-column grid of compact cards. Square photo (top-down on stone) with the «خصم 20%» badge, name, «يبدأ من 120 ج.م» with the struck 150 ج.م, and the + button on the photo corner. A sized item's + opens the item page (aria label «اختيار حجم بيتزا تونة»). Show 2 to 4 sample items.
+7. Keep these variants in the new look: «empty» («لا توجد عروض اليوم», sub line «تظهر العروض الجديدة هنا ويصلك إشعار بها», «تصفح القائمة», «تفعيل إشعارات العروض»), «loading» (skeleton of the new layout: chips, hero card, ticket row, meal cards), «error» («تعذر تحميل العروض», «نعمل على حل المشكلة», «إعادة المحاولة»), «guestcode» (unchanged). No offline variant.
+
+Copy rule: no tashkeel and no punctuation in any Arabic text (no ، . ؟ ! : · ( ) « »), including aria labels. Exceptions: ج.م, numbers, percentages, times, dates and code names in Latin letters.
+```
+
+## M4-14 Offers · ticket wallet (user, 2026-12-11, replaces U1-U7)
+
+User: a completely different Offers design, **no meals on the Offers page** (meals live in the Menu «الوجبات» section). Picked (AskUserQuestion, 2026-12-11):
+- Direction **ticket wallet**: every offer is a full-width ticket · stub on the end side with the discount value big in brand red · perforation line · body = code or item photo + condition + end date + one button · codes and discounted items in one family · soonest ending first
+- Extras (all 4): free delivery strip (only when the admin turns free delivery on, value from `AppConfig`) · «ينتهي قريبا» group first (3 days or less, orange) · row «فعل إشعارات العروض» at the end (only when offer notifications are off) · filter chips «الكل» «أكواد» «أصناف»
+
+Follow-ups (not in this prompt):
+- Overview says Offers = codes + combos + discounted items → update `00-project-overview.md` (combos leave Offers) when the breakdown is written
+- Home offers block (combos + tuna) → decide in the M3-08 review
+- Menu meal card photo (white band) → photo identity step 5 prompt
+
+### Claude Design prompt · M4-14 ticket wallet
+
+```
+Redesign screen 14 «العروض» (M4-14-Offers) from scratch as a ticket wallet. Remove the meals from this screen completely (meals stay only in the Menu). Do not change any other screen. Keep the Hika tokens, fonts and RTL, and keep it as a pushed page with back + title «العروض».
+
+1. Ticket: every offer is one full-width ticket card. On the end side (left in RTL) a stub with the discount value big in the display font, white on the brand red: «20%» with «خصم» under it, or «15» with «ج.م» under it. Between the stub and the body a dashed perforation line with two half circle notches cut into the top and bottom edges. Codes and discounted items use the same ticket so they read as one family.
+   - Code ticket body: «على كل الطلب», the conditions on two short lines («خصم حتى 50 ج.م» «للطلبات من 200 ج.م»), the code in Latin letters in a dashed box, the end date «حتى 31 أكتوبر», and the button «استخدام»
+   - Item ticket body: a square photo thumb (top-down product on the warm stone background, gradient F4EEE6 to DDD1C2 until real photos), the name, «يبدأ من 120 ج.م» with the struck 150 ج.م, the end date, and the button «اطلبه». An item with sizes opens the item page (aria label «اختيار حجم بيتزا تونة»). A simple fixed price item uses «إضافة» which adds it directly and then turns into the − 1 + stepper, same as the Menu
+   - Sold-out item ticket: faded, «نفد اليوم», no button, placed at the end of the list
+2. Filter chips under the header: «الكل» «أكواد» «أصناف». They filter the list (not scroll).
+3. Free delivery strip at the top of the list, only when the restaurant turns free delivery on: a slim full-width strip with a delivery icon «توصيل مجاني للطلبات من 300 ج.م». It is information only, not a ticket, no button.
+4. Order: a group «ينتهي قريبا» first (offers ending in 3 days or less, end text in orange with a clock icon: «ينتهي اليوم» «ينتهي غدا» «ينتهي خلال 3 أيام»), then a group «كل العروض» sorted by the nearest end date. Hide a group when it is empty.
+5. At the end of the list, only when offer notifications are off: a row with a bell icon «فعل إشعارات العروض» and sub line «يوصلك كل عرض جديد», with a small button «تفعيل».
+6. Sample content: HIKA20 code (ends tomorrow, so it is in «ينتهي قريبا»), بيتزا تونة 20% item, FETEER15 code «خصم 15 ج.م» «للطلبات من 150 ج.م», a feteer item with a discount, and one sold-out item.
+7. Variants:
+   - «list»: everything above with the free delivery strip
+   - «used»: HIKA20 shows a check and «سيطبق في السلة» instead of its button
+   - «replaced»: the user tapped FETEER15 after HIKA20, the status moved to FETEER15, HIKA20 is back to «استخدام», snackbar «تم استبدال الكود السابق»
+   - «codes»: the «أكواد» chip active, only code tickets, no free delivery strip
+   - «filterempty»: the «أصناف» chip active with no discounted items today: a small message «لا توجد أصناف بخصم الآن» and the button «عرض كل العروض»
+   - «empty»: no offers at all: «لا توجد عروض اليوم», «تظهر العروض الجديدة هنا ويصلك إشعار بها», «تصفح القائمة», «تفعيل إشعارات العروض»
+   - «loading»: skeleton of chips and 3 tickets · «error»: «تعذر تحميل العروض», «نعمل على حل المشكلة», «إعادة المحاولة» · «guestcode»: unchanged
+   - Remove the old «expiring» variant (the «ينتهي قريبا» group replaces it). No offline variant.
+
+Copy rule: no tashkeel and no punctuation in any Arabic text (no ، . ؟ ! : · ( ) « »), including aria labels. Exceptions: ج.م, numbers, percentages, dates and code names in Latin letters.
+```
+
+### Result · M4-14 ticket wallet (re-pulled 2026-12-11, version `1796946419-d4bd`, sha256 checked, uncommitted)
+
+- Files: `M4-14-Offers` (variants list, used, replaced, codes, filterempty, empty, loading, error) + state pages `Codes` `FilterEmpty` `GuestCode` `Replaced` `Used` `Empty` `Error` `Loading` · `M4-14-Expiring` deleted (variant removed upstream)
+- ✓ no meals · tickets with red stub («20%» «خصم» / «15» «ج.م»), dashed perforation · chips الكل / أكواد / أصناف (`aria-checked` on the right chip per variant) · free delivery strip (hidden in `codes`) · «ينتهي قريبا» (HIKA20 «ينتهي غدا») then «كل العروض» by end date · sold-out بيتزا جمبري last, faded 0.55, «نفد اليوم», no button · sized items «اطلبه» with aria «اختيار حجم …» · notifications row at the end · used / replaced (+ snackbar) / filterempty / empty / loading / error ✓ · discount math OK (200 → 170, 180 → 153 at 15%)
+- ✓ copy clean (no tashkeel, no punctuation, aria labels too)
+- Nit (no prompt needed): FETEER15 body repeats «خصم 15 ج.م» that the stub already shows → in code, show the cap line only for percentage codes
+- Visual check (notches, stub look) by the user in Claude Design
+
+## M3-09 Search · current design
+
+Source: `docs/brief/design/project/M3-09-Search.dc.html` (6 variants: recent, first, typing, category, noresults, loading · no offline variant, fits the offline policy). Reviewed for layout / flow / copy only (user, 2026-12-11); photos follow the photo identity later (step 5). Overview: search runs on the locally cached menu, recent + popular searches, live from 2 chars.
+
+- Pushed page from the Home search pill: back + pill field «البحث في القائمة» + clear button «مسح النص» · keyboard open on entry
+- `recent`: «عمليات البحث الأخيرة» + «مسح الكل» · 5 chips, each with its own × · then «الأكثر بحثاً» (6 chips with a trend icon) · then «الأقسام» (5 circles, crepe = placeholder)
+- `first`: same without the recent section
+- `typing` «فرا»: list rows (88 px boxed thumb, name with the match in bold, price, `+`) · صاروخ فراخ, باستا فراخ, حواوشي فراخ sold out last (faded, «نفد اليوم»)
+- `category` «بيتز»: a red tinted row «جميع أصناف البيتزا (13)» → then 3 pizzas («يبدأ من», tuna discounted) · a small label «كومبو» + كومبو السهرة row (circle photo crop, components with commas, match in the components) · بيتزا بسطرمة sold out last
+- `noresults` «برجر»: illustration · «لا توجد نتائج لـ «برجر»» · «هذه أكثر الأصناف طلباً» · 3 best seller cards (156 px) · button «عرض القائمة كاملة»
+- `loading`: 3 row skeletons
+- Not in the design: menu not loaded at all (error / no cache) · 1 char typed · guest `+`
+
+## Proposals · M3-09 (to discuss)
+
+| # | Change | My pick | Decision |
+|---|---|---|---|
+| V1 | **Copy** breaks the app text rule: «الأكثر بحثاً» · «طلباً» · «جارٍ البحث» · «لا توجد نتائج لـ «برجر»» · «(13)» · commas in the combo components and in the sold-out aria labels | fix all (must) · no results title «لم نجد برجر في القائمة» · sub «جرب كلمة أخرى أو اختر من الأكثر طلبا» · category row «كل أصناف البيتزا» + sub «13 صنفا» | |
+| V2 | **Result rows are the old look** (88 px boxed thumb, no badges) vs the reviewed Menu list row | reuse the Menu list row as it is now (96 px thumb, «خصم» / «جديد» badge, price, `+` or stepper), only the match highlight is added | |
+| V3 | **`+` on sized items** (3 pizzas, and the no results cards) says «إضافة … إلى السلة», against P2 | same rule as Menu: sized → opens the item page («اختيار حجم بيتزا تونة») · direct add + stepper only for simple items (صاروخ فراخ) | |
+| V4 | **Meals in results**: label «كومبو», circle photo crop, `+` «إضافة كومبو السهرة» | label «الوجبات» (Menu naming) · meal row = list row with a square cover thumb (45° tray photo on stone, no circle) · components joined with «و» · `+` opens the meal page («اختيار مكونات كومبو السهرة», R6) | |
+| V5 | **«الأكثر بحثاً»** needs search analytics we do not have (no backend, no tracking of queries) | rename to «الأكثر طلبا» and use the same best seller data as Home and Menu (admin flag) · chip tap opens the item page directly · keeps the trend icon | |
+| V6 | **Results order** is not defined (category row, items, meals, sold out) | category row first (only when the query matches a category name) → items → «الوجبات» group → sold-out items last, faded · no section title for items | |
+| V7 | **Match highlight** = bold on part of an Arabic word («<b>فرا</b>خ») · a weight change in the middle of a word can break Arabic letter joining in Flutter (unverified, to check on device) | highlight with the brand color, same weight · if joining still breaks on device, drop the highlight (code decision, no new design) | |
+| V8 | **Menu not available** (first launch offline or menu load error): no variant | 2 new variants that reuse the Menu components: `offlineempty` and `error` («تعذر تحميل القائمة» + «إعادة المحاولة») · `loading` stays only for the first load (search itself is local, no skeleton per key) | |
+| V9 | **Recent searches** behavior not defined | behavior only: save when the user opens a result or taps the keyboard search key · newest first · no duplicates · max 8 · chip tap runs the search · stored locally (`shared_preferences`) | |
+| V10 | **Typing rules** not shown | behavior only: results from 2 chars (1 char keeps the recent / popular view) · ignore tashkeel and spaces at the ends · treat أ إ آ as ا, ة as ه, ى as ي · match name and meal components | |
+
+V9 V10 are behavior only (no design change, not in the prompt).
+
+**M3-09** (user approved all picks V1-V10, 2026-12-11).
+
+### Claude Design prompt · M3-09
+
+```
+Update screen 9 «البحث» (M3-09-Search) and all its variants. Keep the page frame (back + pill search field + clear button «مسح النص»), the recent searches chips, the «الأقسام» row, the Hika tokens, fonts and RTL, and the current product photos for now. Do not change any other screen. Change only this:
+
+1. Result rows: use the list row of the current screen 11 «القائمة» (M4-11-Menu) as it is now, no local copy (96 px thumb, «خصم 20%» or «جديد» badge, price or «يبدأ من» with the struck old price, + button or stepper). The only addition is the match highlight in point 6.
+2. + button rule, same as the Menu: an item with sizes opens the item page and does not add to the cart (aria label «اختيار حجم بيتزا تونة»). Direct add, then the − 1 + stepper, only for simple fixed price items (aria label «إضافة صاروخ فراخ»). Apply this to the result rows and to the best seller cards in «noresults».
+3. Meals in results: group title «الوجبات» instead of «كومبو». A meal row is the same list row with a square thumb that covers the whole thumb area (the meal photo on the warm stone background, gradient F4EEE6 at the top left to DDD1C2 at the bottom right until real photos), no circle crop. Components joined with «و»: «بيتزا ميكس لحوم متوسط وبطاطس بالجبن وصوص رانش». The + opens the meal page (aria label «اختيار مكونات كومبو السهرة»).
+4. Results order: the category row first (only when the query matches a category name), then the items with no section title, then the «الوجبات» group, then sold-out items last, faded with «نفد اليوم». In «category» the row reads «كل أصناف البيتزا» with a sub line «13 صنفا», no parentheses.
+5. Rename «الأكثر بحثا» to «الأكثر طلبا» and keep the trend icon. Its chips are the best selling items and tapping a chip opens the item page.
+6. Match highlight: the matched part of the name or of the meal components in the brand red, with the same font weight as the rest of the word (not bold).
+7. «noresults»: title «لم نجد برجر في القائمة», sub line «جرب كلمة أخرى أو اختر من الأكثر طلبا». Keep the illustration, the best seller cards and the button «عرض القائمة كاملة».
+8. Two new variants for when the menu itself is not available, reusing the Menu states as they are, with the search field still visible above them:
+   - «offlineempty»: the menu was never loaded and there is no connection: «لا يوجد اتصال بالإنترنت» and «ستظهر القائمة عند عودة الاتصال», same as the Menu offline empty state
+   - «error»: «تعذر تحميل القائمة», «نعمل على حل المشكلة», «إعادة المحاولة», same as the Menu error state
+   «loading» stays only for the first menu load (3 row skeletons, aria label «جار تحميل القائمة»). No offline variant.
+
+Copy rule: no tashkeel and no punctuation in any Arabic text (no ، . ؟ ! : · ( ) « »), including aria labels (for example «حواوشي فراخ نفد اليوم»). Exceptions: ج.م and numbers.
+```
+
+### Result · M3-09 (re-pulled 2026-12-11, version `1796947312-d107`, sha256 checked, uncommitted)
+
+- Files: `M3-09-Search` (variants recent, first, typing, category, noresults, loading, offlineempty, error) · `-Loading` `-Typing` changed · new `-Error` `-OfflineEmpty` · `M3-00-States` updated (designer notes for the new rules) · `Category` `First` `NoResults` unchanged
+- ✓ rows = Menu list row (96 px thumb, «خصم 20%» «جديد» «الأكثر طلبا» badges, descriptions with «و», stepper on باستا فراخ in the cart)
+- ✓ sized `+` → «اختيار حجم …» (results and noresults cards) · simple → «إضافة صاروخ فراخ»
+- ✓ «الوجبات» group, square cover thumb on the stone gradient, no circle · components with «و» · `+` → «اختيار مكونات …»
+- ✓ order: category row → items → «الوجبات» → sold out last (حواوشي فراخ, بيتزا بيبروني, faded) in both `typing` and `category`
+- ✓ «الأكثر طلبا» chips with the trend icon · highlight = color `#8E1B25`, same weight · noresults copy · category row «كل أصناف البيتزا» + «13 صنفا»
+- ✓ `offlineempty` and `error` = Menu copy + 120 px illustration + «إعادة المحاولة», search field kept, no keyboard · `loading` aria «جار تحميل القائمة»
+- ✓ copy clean (no tashkeel, no punctuation, aria labels too; only the page title «9 · البحث» and the keyboard placeholder, both not app text)
+- Nit (no prompt needed): the category row highlights «البيتز» for the query «بيتز» → in code highlight only the matched part
+- → **M3-09 done** (user visual check pending)
 
 - [Baymard · Food delivery UX benchmark 2026](https://baymard.com/research-articles/food-delivery-and-takeout-ux-benchmark-2026)
 - [Baymard · Food delivery quantitative insights 2026](https://baymard.com/research-articles/food-delivery-and-takeout-quantitative-ux-insights-2026)
