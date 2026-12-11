@@ -162,11 +162,52 @@ describe('firestore.rules (phone_index)', () => {
   });
 });
 
+const menuCollections = ['menu_categories', 'menu_items', 'combos'] as const;
+
+const contexts = [
+  { name: 'unauthenticated', firestore: () => testEnv.unauthenticatedContext().firestore() },
+  { name: 'signed in', firestore: () => testEnv.authenticatedContext('alice').firestore() },
+] as const;
+
+describe('firestore.rules (menu)', () => {
+  for (const collection of menuCollections) {
+    describe(collection, () => {
+      beforeEach(async () => {
+        await seed(`${collection}/doc1`, { active: true });
+      });
+
+      for (const context of contexts) {
+        test(`should allow get on a ${collection} doc when ${context.name}`, async () => {
+          await assertSucceeds(context.firestore().doc(`${collection}/doc1`).get());
+        });
+
+        test(`should allow list on ${collection} when ${context.name}`, async () => {
+          await assertSucceeds(
+            context.firestore().collection(collection).where('active', '==', true).get(),
+          );
+        });
+
+        test(`should deny create on ${collection} when ${context.name}`, async () => {
+          await assertFails(context.firestore().doc(`${collection}/doc2`).set({ active: true }));
+        });
+
+        test(`should deny update on ${collection} when ${context.name}`, async () => {
+          await assertFails(context.firestore().doc(`${collection}/doc1`).update({ active: false }));
+        });
+
+        test(`should deny delete on ${collection} when ${context.name}`, async () => {
+          await assertFails(context.firestore().doc(`${collection}/doc1`).delete());
+        });
+      }
+    });
+  }
+});
+
 describe('firestore.rules (deny-all)', () => {
   test('should deny read when user is unauthenticated', async () => {
     const db = testEnv.unauthenticatedContext().firestore();
 
-    await assertFails(db.doc('menu_items/any').get());
+    await assertFails(db.doc('orders/any').get());
   });
 
   test('should deny read when user is authenticated', async () => {
@@ -190,6 +231,6 @@ describe('firestore.rules (deny-all)', () => {
   test('should deny list when user is authenticated', async () => {
     const db = testEnv.authenticatedContext('alice').firestore();
 
-    await assertFails(db.collection('menu_items').get());
+    await assertFails(db.collection('orders').get());
   });
 });

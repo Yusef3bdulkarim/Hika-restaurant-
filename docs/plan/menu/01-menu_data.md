@@ -233,7 +233,7 @@ combos/{id}            name · imageUrl? · price · oldPrice? · order · activ
 - **Do NOT touch:** `users`, `config` rules, other collections.
 - **Tests (per collection):** get + list allowed for guest and signed-in · create / update / delete denied for both
 - **Done when:** `npm run test:rules` passes, lint clean.
-- **Model:** Opus · **Owner:** Claude · **Status:** todo
+- **Model:** Opus · **Owner:** Claude · **Status:** done
 
 ## 11 — Seed script
 
