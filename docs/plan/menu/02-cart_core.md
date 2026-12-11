@@ -121,7 +121,7 @@ screen, edit, promo validation and price summary stay in E5.
   size) and a promo code · absent `size` / `note` / `promoCode` → null · missing required field throws · unknown
   `type` throws · qty 0 in storage throws
 - **Done when:** analyze clean · tests pass
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 05 — Data source + repository
 
