@@ -188,7 +188,7 @@ combos/{id}            name · imageUrl? · price · oldPrice? · order · activ
   `should set fromCache when any snapshot is from cache` · `should convert endsAt Timestamp to DateTime` ·
   `should pass doc ids with the data` · `should forward a snapshot error`
 - **Done when:** analyze clean, tests pass.
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 08 — Repository: shared live stream
 
