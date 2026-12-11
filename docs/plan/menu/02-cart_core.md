@@ -108,7 +108,7 @@ screen, edit, promo validation and price summary stay in E5.
 - **Tests:** saves the new cart and returns it · returns `capped` from the domain · passes a save failure up
   unchanged · `LoadCart` passes the repository result
 - **Done when:** analyze clean · tests pass · no `package:flutter` import under `domain/`
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 04 — Cart JSON
 
