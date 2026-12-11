@@ -48,21 +48,14 @@ List<ItemSize> _sizes(Map<String, dynamic> json) {
   final sizes = [
     for (final size in readOptionalList(json, 'sizes'))
       ItemSize(
-        key: _sizeKey(size['key'] as String),
+        key: readSizeKey(size, 'key'),
         price: readInt(size, 'price'),
         soldOut: size['soldOut'] as bool,
       ),
   ];
   if (sizes.isEmpty) throw const FormatException('Empty sizes');
-  _requireUnique(sizes.map((size) => size.key), 'size key');
+  requireUnique(sizes.map((size) => size.key), 'size key');
   return sizes;
-}
-
-SizeKey _sizeKey(String value) {
-  for (final key in SizeKey.values) {
-    if (key.name == value) return key;
-  }
-  throw FormatException('Unknown size key', value);
 }
 
 List<Addon> _addons(Map<String, dynamic> json) {
@@ -74,7 +67,7 @@ List<Addon> _addons(Map<String, dynamic> json) {
         price: readInt(addon, 'price'),
       ),
   ];
-  _requireUnique(addons.map((addon) => addon.id), 'addon id');
+  requireUnique(addons.map((addon) => addon.id), 'addon id');
   return addons;
 }
 
@@ -107,11 +100,4 @@ ItemDiscount? _discount(Map<String, dynamic> json) {
   }
   // The data source turns the Firestore Timestamp into a DateTime.
   return ItemDiscount(percent: percent, endsAt: discount['endsAt'] as DateTime);
-}
-
-void _requireUnique(Iterable<Object> values, String label) {
-  final seen = <Object>{};
-  for (final value in values) {
-    if (!seen.add(value)) throw FormatException('Duplicate $label', value);
-  }
 }

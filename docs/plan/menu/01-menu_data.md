@@ -153,7 +153,7 @@ combos/{id}            name · imageUrl? · price · oldPrice? · order · activ
   `defaultItemId` not in options throws · default `priceDiff` ≠ 0 throws · fixed slot with 2 options throws ·
   negative `priceDiff` throws · duplicate `itemId` in a slot throws
 - **Done when:** analyze clean, tests pass.
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 06 — Menu assembly
 
