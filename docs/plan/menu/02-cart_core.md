@@ -134,7 +134,7 @@ screen, edit, promo validation and price summary stay in E5.
 - **Tests:** empty when nothing stored · the stored cart when valid · bad JSON → removed + `CacheFailure` ·
   remove fails → still `CacheFailure` · read / write exception → `CacheFailure` · writes under `cart_{uid}`
 - **Done when:** analyze clean · tests pass
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 06 — CartBloc
 
