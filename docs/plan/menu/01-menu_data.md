@@ -138,7 +138,7 @@ combos/{id}            name · imageUrl? · price · oldPrice? · order · activ
   neither throws · unknown or duplicate size key throws · percent 0 / 100 throws · flavors `count` 0 or empty
   options throws · duplicate add-on id throws · missing `soldOut` throws · empty name throws · absent optionals → null / empty
 - **Done when:** analyze clean, tests pass.
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 05 — Meal parsing
 
