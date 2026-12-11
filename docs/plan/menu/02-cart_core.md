@@ -79,7 +79,7 @@ screen, edit, promo validation and price summary stay in E5.
   key for another size / add-on / flavor count / note / pick · note «  » counts as no note · item and meal with
   the same id get different keys · each `ArgumentError` case
 - **Done when:** analyze clean · tests pass
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 02 — Cart
 
