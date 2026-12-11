@@ -12,7 +12,8 @@
     "test:unit": "node scripts/vitest.mjs run test/unit",
     "test:rules": "firebase emulators:exec --only firestore,storage \"node scripts/vitest.mjs run test/rules\"",
     "test:functions": "firebase emulators:exec --only auth,firestore \"node scripts/vitest.mjs run test/functions\"",
-    "seed:config": "node seed/seed-config.ts"
+    "seed:config": "node seed/seed-config.ts",
+    "seed:menu": "node seed/seed-menu.ts"
   },
   "dependencies": {
     "firebase-admin": "^14.5.1",
