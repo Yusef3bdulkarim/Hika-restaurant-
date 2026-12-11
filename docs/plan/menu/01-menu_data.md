@@ -104,7 +104,7 @@ combos/{id}            name · imageUrl? · price · oldPrice? · order · activ
   `isSoldOut` (flag · all sizes out · one size left) · `opensDetails` (sizes · flavors · add-ons only · fixed) ·
   `soldOutLast` keeps order inside each group
 - **Done when:** analyze clean, tests pass.
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 03 — Repository contract + use cases
 
