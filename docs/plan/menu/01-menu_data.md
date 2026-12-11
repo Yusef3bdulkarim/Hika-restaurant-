@@ -220,7 +220,7 @@ combos/{id}            name · imageUrl? · price · oldPrice? · order · activ
 - **Do NOT touch:** router, Blocs, pages.
 - **Tests:** `should resolve WatchMenu and StartMenuSync` · `should return the same MenuRepository each time`
 - **Done when:** analyze clean, all tests pass, app starts on device (dev) with no error.
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done (device start check by the user pending)
 
 ## 10 — Firestore rules
 

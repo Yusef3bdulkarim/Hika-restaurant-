@@ -1,6 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/core/di/injection.dart';
+import 'package:hika_app/core/firebase/firestore_provider.dart';
 import 'package:hika_app/core/storage/local_storage.dart';
+import 'package:hika_app/features/menu/domain/repositories/menu_repository.dart';
+import 'package:hika_app/features/menu/domain/usecases/start_menu_sync.dart';
+import 'package:hika_app/features/menu/domain/usecases/watch_menu.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -32,5 +37,36 @@ void main() {
         expect(sl<LocalStorage>(), same(sl<LocalStorage>()));
       },
     );
+
+    group('menu', () {
+      // The real provider needs an initialized Firebase app.
+      Future<void> configureWithFakeFirestore() async {
+        configureDependencies();
+        await sl.allReady();
+        sl
+          ..unregister<FirestoreProvider>()
+          ..registerLazySingleton<FirestoreProvider>(
+            _MockFirestoreProvider.new,
+          );
+      }
+
+      test('should resolve WatchMenu and StartMenuSync', () async {
+        await configureWithFakeFirestore();
+
+        expect(sl<WatchMenu>(), isA<WatchMenu>());
+        expect(sl<StartMenuSync>(), isA<StartMenuSync>());
+      });
+
+      test(
+        'should return the same MenuRepository when resolved twice',
+        () async {
+          await configureWithFakeFirestore();
+
+          expect(sl<MenuRepository>(), same(sl<MenuRepository>()));
+        },
+      );
+    });
   });
 }
+
+class _MockFirestoreProvider extends Mock implements FirestoreProvider {}
