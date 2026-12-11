@@ -61,9 +61,10 @@ class MenuRepositoryImpl implements MenuRepository {
     _ => const ServerFailure(),
   };
 
-  // Metadata-only snapshot changes can repeat the same value: skip it.
+  // Metadata-only snapshot changes can repeat the same menu: skip it.
+  // A failure is always emitted, so a retry that fails again is seen.
   void _emit(ApiResult<Menu> result) {
-    if (result == _latest) return;
+    if (result is ApiSuccess<Menu> && result == _latest) return;
     _latest = result;
     _controller.add(result);
   }

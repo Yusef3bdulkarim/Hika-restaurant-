@@ -286,6 +286,33 @@ combos/{id}            name · imageUrl? · price · oldPrice? · order · activ
 
 ---
 
-**Order:** 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 09 · 10 / 11 / 12 any time after 04 · 13 last.
-**13 tasks** (breakdown said ~7: parsing, assembly and backend split to keep each task small).
+## Review fix (`@code-reviewer` opus, 2026-12-11: PASS WITH NITS)
+
+User decision (2026-12-11): fix #1 + #2 in task 14 · #3-#6 accepted, not fixed:
+- #3 no rules test that sub-collections stay closed (`menu_items/doc1/private/x`)
+- #4 `resetSoldOut` 500-write batch limit is only a comment
+- #5 `allow read: if true` also exposes `active == false` docs (matches the plan)
+- #6 `functions/seed/` not in `firebase.json` functions `ignore`
+
+**Note for the 03 plan:** after an empty-cache `NetworkFailure` the listener is still alive and `startSync()` is a
+no-op → retry should keep watching, not reset to loading.
+
+## 14 — Review fix: repeated failures + restart test
+
+- **Layer:** data
+- **Goal:** a retry that fails the same way still reaches the UI (#1), and the restart test proves values flow
+  after the restart (#2).
+- **Touch:**
+  - `menu_repository_impl.dart`: `_emit` skips only an `ApiSuccess` equal to `_latest`; failures are always emitted
+  - `menu_repository_impl_test.dart`: new test `should emit the failure again when the restarted listener fails the
+    same way` (written first, fails before the fix) · restart test also pushes `_fullRaw` on `sources[1]` and expects
+    `[ServerFailure, _fullMenu]` on a subscriber attached before the error
+- **Do NOT touch:** data source, mapper, use cases, DI.
+- **Done when:** analyze clean, all tests pass.
+- **Model:** Opus · **Owner:** Claude · **Status:** done
+
+---
+
+**Order:** 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 09 · 10 / 11 / 12 any time after 04 · 13 last · 14 after the review.
+**14 tasks** (breakdown said ~7: parsing, assembly and backend split to keep each task small; 14 = review fix).
 **Review:** `@code-reviewer` **opus** on `git diff develop...HEAD` before the PR (breakdown).

@@ -83,13 +83,33 @@ void main() {
     });
 
     test('should listen again when called after a stream error', () async {
+      final values = await collect();
       repository.startSync();
       sources.single.addError(Exception('boom'));
       await pumpEventQueue();
 
       repository.startSync();
+      sources[1].add(_fullRaw);
+      await pumpEventQueue();
 
       verify(() => dataSource.watchMenu()).called(2);
+      expect(values, [const ApiFailure<Menu>(ServerFailure()), _fullMenu]);
+    });
+
+    test('should emit the failure again when the restarted listener fails the same way', () async {
+      final values = await collect();
+      repository.startSync();
+      sources.single.addError(Exception('boom'));
+      await pumpEventQueue();
+
+      repository.startSync();
+      sources[1].addError(Exception('boom'));
+      await pumpEventQueue();
+
+      expect(values, [
+        const ApiFailure<Menu>(ServerFailure()),
+        const ApiFailure<Menu>(ServerFailure()),
+      ]);
     });
   });
 
