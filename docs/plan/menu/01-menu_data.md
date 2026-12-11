@@ -80,7 +80,7 @@ combos/{id}            name · imageUrl? · price · oldPrice? · order · activ
 - **Tests:** `itemById` → `should return the item when the id is in any category` · `should return null when the
   id is unknown` · `isEmpty` → `should be true when there are no categories and no meals`
 - **Done when:** analyze clean, tests pass, no `package:flutter` import.
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 02 — Display rules
 
