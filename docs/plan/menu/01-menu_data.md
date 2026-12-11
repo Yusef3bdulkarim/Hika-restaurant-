@@ -205,7 +205,7 @@ combos/{id}            name · imageUrl? · price · oldPrice? · order · activ
   empty from server → success · error → mapped failure · after error `startSync` listens again · late subscriber gets
   latest at once · two subscribers get the same value · nothing emitted before `startSync`
 - **Done when:** analyze clean, tests pass.
-- **Model:** Opus · **Owner:** Claude · **Status:** todo
+- **Model:** Opus · **Owner:** Claude · **Status:** done
 
 ## 09 — Wiring + preload
 
