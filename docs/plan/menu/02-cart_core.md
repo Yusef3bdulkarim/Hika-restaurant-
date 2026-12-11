@@ -93,7 +93,7 @@ screen, edit, promo validation and price summary stay in E5.
   → `capped: true` · already 20 → cart unchanged + capped · `withQty` 0 removes · unknown key unchanged ·
   `pieces` sums quantities · promo trimmed / blank → null / replaced
 - **Done when:** analyze clean · tests pass
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 03 — Contract + use cases
 
