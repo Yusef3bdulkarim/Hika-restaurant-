@@ -1,0 +1,40 @@
+part of 'cart_bloc.dart';
+
+/// One-time message from the last cart action. Each notice carries a growing
+/// [seq], so the same notice twice in a row is still a new state.
+sealed class CartNotice extends Equatable {
+  const CartNotice(this.seq);
+
+  final int seq;
+
+  @override
+  List<Object?> get props => [seq];
+}
+
+final class CartAddedNotice extends CartNotice {
+  const CartAddedNotice(super.seq);
+}
+
+/// The add went past the max per line, the line was cut down to it.
+final class CartCappedNotice extends CartNotice {
+  const CartCappedNotice(super.seq);
+}
+
+/// The change was not saved, the cart stayed as it was.
+final class CartSaveFailedNotice extends CartNotice {
+  const CartSaveFailedNotice(super.seq);
+}
+
+final class CartState extends Equatable {
+  const CartState({this.uid, this.cart = Cart.empty, this.notice});
+
+  /// The account the cart belongs to. Null means no cart can be saved.
+  final String? uid;
+  final Cart cart;
+
+  /// Set by the action that produced this state, null otherwise.
+  final CartNotice? notice;
+
+  @override
+  List<Object?> get props => [uid, cart, notice];
+}

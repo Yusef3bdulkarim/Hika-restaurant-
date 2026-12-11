@@ -152,7 +152,7 @@ screen, edit, promo validation and price summary stay in E5.
 - **Tests:** one per branch above · add after `CartUserChanged` waits for the load (sequential) · two equal
   adds give two notices
 - **Done when:** analyze clean · tests pass · Bloc depends only on use cases
-- **Model:** Opus (money path) · **Owner:** Claude · **Status:** todo
+- **Model:** Opus (money path) · **Owner:** Claude · **Status:** done
 
 ## 07 — Wiring + badge count
 
