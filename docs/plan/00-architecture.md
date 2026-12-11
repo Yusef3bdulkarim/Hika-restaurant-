@@ -59,7 +59,9 @@ firestore.rules · storage.rules · firebase.json · firestore.indexes.json
 - **Bloc only** (no Cubit). Events & states are `sealed class`es (+ `equatable`). Blocs depend only on use cases.
 - `bloc_concurrency`: `droppable` on submits (login, place order, upload), `restartable` on search typing.
 - **Global Blocs** (singletons, provided above the router): `AuthBloc` (session), `CartBloc` (persisted), `AppConfigBloc`, `ConnectivityBloc`. Screen Blocs: `registerFactory`, created with the page.
-- **Screen states** follow the design's states table: `initial / loading / success / refreshing / empty / offlineCached / offlineEmpty / error`. Shared state widgets in `core/widgets` (Skeleton, Empty, OfflineBar, OfflineFullScreen, InlineError, ErrorFullScreen).
+- **Screen states** follow the design's states table: `initial / loading / success / refreshing / empty / offlineCached / offlineEmpty / error`. Shared state widgets in `core/widgets` (Skeleton, Empty, OfflineFullScreen, InlineError, ErrorFullScreen).
+- **Offline policy (2026-12-10):** `offlineCached` stays an internal state only — no banner; the shell `OfflineBar` is removed in E4 03. «No connection» shows at a server action or as `offlineEmpty`.
+- **`CartBloc`** is global from E4 (`cart_core`, E4 02): lines, local save, piece badge. E5 adds the cart screen, edit, promo validation and summary.
 
 ## 4. Data & errors
 - Data sources wrap Firebase SDKs (`cloud_firestore`, `firebase_auth`, `cloud_functions`, `firebase_storage`). **No Dio** — there is no REST API.
@@ -70,7 +72,7 @@ firestore.rules · storage.rules · firebase.json · firestore.indexes.json
 
 ## 5. Backend (Firebase)
 - **Auth:** email/password, Google, Apple. Login lock (10 attempts → 5 min) and reset-link limits (60 s, 5/h) enforced server-side.
-- **Firestore (high level):** `config/app` · `menu_categories` · `menu_items` · `combos` · `banners` · `offers` · `users/{uid}` (+ `addresses`, `favorites`, `notifications`, `wallet_transactions`) · `orders/{orderId}` · `promo_codes` (server-only). Exact schema per epic.
+- **Firestore (high level):** `config/app` · `menu_categories` · `menu_items` · `combos` · `banners` · `offers` · `users/{uid}` (+ `addresses`, `favorites`, `notifications`, `wallet_transactions`) · `orders/{orderId}` · `promo_codes` (client reads only docs with `public == true`, for Offers; validation server-only). Exact schema per epic.
 - **Cloud Functions (TypeScript, Node, `functions/`):** callable APIs from D1 + triggers (order status → push + Telegram) + scheduled jobs (hold expiry, late/review-overdue flags, scheduled-order reminders, balance expiry, daily summary).
 - **Storage:** `receipts/{uid}/{orderId}/…`, image compressed on device before upload; Rules: owner write once per attempt, size/type limits.
 - **Push:** FCM, deep links routed by go_router.
