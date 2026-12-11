@@ -171,7 +171,7 @@ combos/{id}            name · imageUrl? · price · oldPrice? · order · activ
   dropped · sized item option without `sizeKey` dropped · default option dropped → meal out · slot emptied → meal out ·
   bad meal doc left out
 - **Done when:** analyze clean, tests pass.
-- **Model:** Opus · **Owner:** Claude · **Status:** todo
+- **Model:** Opus · **Owner:** Claude · **Status:** done
 
 ## 07 — Remote data source
 
