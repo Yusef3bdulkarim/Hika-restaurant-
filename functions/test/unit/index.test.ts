@@ -2,16 +2,32 @@ import { describe, expect, test } from 'vitest';
 
 import * as functions from '../../src/index.js';
 
-describe('exported callables', () => {
-  test('should export only completeProfile when deployed', () => {
-    expect(Object.keys(functions)).toEqual(['completeProfile']);
+describe('exported functions', () => {
+  test('should export completeProfile and resetSoldOut when deployed', () => {
+    expect(Object.keys(functions)).toEqual(['completeProfile', 'resetSoldOut']);
   });
+});
 
+describe('completeProfile', () => {
   test('should cap completeProfile at 10 instances when deployed', () => {
     expect(functions.completeProfile.__endpoint.maxInstances).toBe(10);
   });
 
   test('should deploy completeProfile to europe-west1 when deployed', () => {
     expect(functions.completeProfile.__endpoint.region).toEqual(['europe-west1']);
+  });
+});
+
+describe('resetSoldOut', () => {
+  test('should run at 03:00 every day when deployed', () => {
+    expect(functions.resetSoldOut.__endpoint.scheduleTrigger?.schedule).toBe('0 3 * * *');
+  });
+
+  test('should use the Cairo time zone when deployed', () => {
+    expect(functions.resetSoldOut.__endpoint.scheduleTrigger?.timeZone).toBe('Africa/Cairo');
+  });
+
+  test('should deploy resetSoldOut to europe-west1 when deployed', () => {
+    expect(functions.resetSoldOut.__endpoint.region).toEqual(['europe-west1']);
   });
 });

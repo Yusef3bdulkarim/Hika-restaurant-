@@ -253,7 +253,7 @@ combos/{id}            name · imageUrl? · price · oldPrice? · order · activ
 - **Tests:** none (dev tool, like `seed-config`); check = run on the Emulator and every doc parses in the app (no doc
   left out, task 06 rules)
 - **Done when:** lint clean, `npm run seed:menu` fills the Emulator, the app with `USE_EMULATOR=true` gets a full `Menu`.
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done (app run with `USE_EMULATOR=true` by the user pending)
 
 ## 12 — Nightly sold-out reset
 
@@ -269,7 +269,9 @@ combos/{id}            name · imageUrl? · price · oldPrice? · order · activ
 - **Tests:** item flag cleared · one size cleared, others kept as is · meal flag cleared · docs with nothing sold out
   not written (`updateTime` unchanged) · other fields kept · endpoint schedule `0 3 * * *` `Africa/Cairo`
 - **Done when:** build, lint, `test:unit`, `test:functions` pass.
-- **Model:** Opus · **Owner:** Claude · **Status:** todo
+- **Deviation:** an unchanged write keeps `updateTime`, so the «not written» check uses the returned count of
+  cleared docs instead; the scheduled function logs it (`logger.info`).
+- **Model:** Opus · **Owner:** Claude · **Status:** done
 
 ## 13 — Ops: deploy dev + seed dev
 
