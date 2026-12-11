@@ -120,7 +120,7 @@ combos/{id}            name · imageUrl? · price · oldPrice? · order · activ
 - **Do NOT touch:** data layer, DI.
 - **Tests:** `should call startSync on the repository when called` · `should forward the repository stream when called`
 - **Done when:** analyze clean, tests pass.
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 04 — Category + item parsing
 
