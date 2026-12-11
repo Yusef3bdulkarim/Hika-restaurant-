@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,9 +12,13 @@ import 'package:hika_app/core/router/shell_page.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/app_config_bloc.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/splash_bloc.dart';
 import 'package:hika_app/features/app_config/presentation/pages/splash_page.dart';
+import 'package:hika_app/features/auth/domain/entities/app_user.dart';
 import 'package:hika_app/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bloc.dart';
 import 'package:mocktail/mocktail.dart';
+
+import 'helpers/mock_cart_bloc.dart';
 
 class _MockAppConfigBloc extends Mock implements AppConfigBloc {
   @override
@@ -72,6 +79,7 @@ void main() {
         ..registerLazySingleton<AuthBloc>(() => mockAuthBloc)
         ..registerLazySingleton<AppConfigBloc>(_MockAppConfigBloc.new)
         ..registerLazySingleton<ConnectivityBloc>(() => mockConnectivityBloc)
+        ..registerLazySingleton<CartBloc>(mockCartBloc)
         ..registerFactory<SplashBloc>(_MockSplashBloc.new)
         ..registerLazySingleton<UrlLauncherService>(
           _MockUrlLauncherService.new,
@@ -133,6 +141,14 @@ void main() {
       expect(context.read<AuthBloc>(), isA<AuthBloc>());
     });
 
+    testWidgets('should provide CartBloc when app starts', (tester) async {
+      await tester.pumpWidget(const App(flavor: Flavor.prod));
+      await tester.pumpAndSettle();
+
+      final context = tester.element(find.byType(ShellPage));
+      expect(context.read<CartBloc>(), isA<CartBloc>());
+    });
+
     testWidgets(
       'should dispatch AuthStarted to AuthBloc on start',
       (tester) async {
@@ -175,4 +191,79 @@ void main() {
       },
     );
   });
+
+  group('App cart account', () {
+    late StreamController<AuthState> authChanges;
+    late MockCartBloc cartBloc;
+
+    setUpAll(() => registerFallbackValue(const CartUserChanged(null)));
+
+    setUp(() {
+      authChanges = StreamController<AuthState>();
+      final authBloc = _MockStreamAuthBloc();
+      whenListen(
+        authBloc,
+        authChanges.stream,
+        initialState: const AuthUnknown(),
+      );
+      cartBloc = mockCartBloc();
+      sl
+        ..registerLazySingleton<AuthBloc>(() => authBloc)
+        ..registerLazySingleton<AppConfigBloc>(_MockAppConfigBloc.new)
+        ..registerLazySingleton<ConnectivityBloc>(_MockConnectivityBloc.new)
+        ..registerLazySingleton<CartBloc>(() => cartBloc)
+        ..registerFactory<SplashBloc>(_MockSplashBloc.new)
+        ..registerLazySingleton<UrlLauncherService>(
+          _MockUrlLauncherService.new,
+        );
+    });
+
+    tearDown(() async {
+      await authChanges.close();
+      await sl.reset();
+    });
+
+    Future<void> emitAuth(WidgetTester tester, AuthState state) async {
+      await tester.pumpWidget(const App(flavor: Flavor.prod));
+      await tester.pumpAndSettle();
+      authChanges.add(state);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('should send the uid to CartBloc when the user signs in', (
+      tester,
+    ) async {
+      await emitAuth(tester, _signedIn);
+
+      verify(() => cartBloc.add(const CartUserChanged('u1'))).called(1);
+    });
+
+    testWidgets('should send null to CartBloc when the user is a guest', (
+      tester,
+    ) async {
+      await emitAuth(tester, const AuthGuest());
+
+      verify(() => cartBloc.add(const CartUserChanged(null))).called(1);
+    });
+
+    testWidgets('should send null to CartBloc when the phone step is not '
+        'done', (tester) async {
+      await emitAuth(tester, const AuthNeedsPhone(_user));
+
+      verify(() => cartBloc.add(const CartUserChanged(null))).called(1);
+    });
+
+    testWidgets('should send nothing to CartBloc when the session is '
+        'unknown', (tester) async {
+      await emitAuth(tester, const AuthUnknown());
+
+      verifyNever(() => cartBloc.add(any()));
+    });
+  });
 }
+
+class _MockStreamAuthBloc extends MockBloc<AuthEvent, AuthState>
+    implements AuthBloc {}
+
+const _user = AppUser(uid: 'u1', hasProfile: true);
+const _signedIn = AuthSignedIn(_user);

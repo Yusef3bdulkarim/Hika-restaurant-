@@ -166,7 +166,7 @@ screen, edit, promo validation and price summary stay in E5.
 - **Do NOT touch:** `HikaBottomNav` (08)
 - **Tests:** registrations resolve · sign in sends the uid, sign out sends null · badge shows the pieces
 - **Done when:** analyze clean · all tests pass
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 08 — Badge pulse
 

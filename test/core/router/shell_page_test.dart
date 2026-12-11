@@ -15,8 +15,13 @@ import 'package:hika_app/core/widgets/hika_bottom_nav.dart';
 import 'package:hika_app/core/widgets/offline_bar.dart';
 import 'package:hika_app/features/auth/domain/entities/app_user.dart';
 import 'package:hika_app/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:hika_app/features/cart/domain/entities/cart.dart';
+import 'package:hika_app/features/cart/domain/entities/cart_line.dart';
+import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bloc.dart';
 import 'package:mocktail/mocktail.dart';
+
+import '../../helpers/mock_cart_bloc.dart';
 
 class _MockConnectivityBloc extends Mock implements ConnectivityBloc {
   _MockConnectivityBloc(this._state);
@@ -49,6 +54,7 @@ Future<GoRouter> pumpShell(
           create: (_) => _MockConnectivityBloc(connectivity),
         ),
         BlocProvider<AuthBloc>.value(value: _authBloc(const AuthGuest())),
+        BlocProvider<CartBloc>.value(value: mockCartBloc()),
       ],
       child: MaterialApp.router(
         locale: const Locale('ar'),
@@ -190,6 +196,42 @@ void main() {
     });
   });
 
+  group('ShellPage cart badge', () {
+    testWidgets('should show 0 on the cart tab when the cart is empty', (
+      tester,
+    ) async {
+      await _pumpGated(tester, _authBloc(_signedIn));
+
+      expect(_cartCount(tester), 0);
+    });
+
+    testWidgets('should show the pieces on the cart tab when the cart has '
+        'lines', (tester) async {
+      final cart = mockCartBloc(initial: _cartWith([2, 3]));
+
+      await _pumpGated(tester, _authBloc(_signedIn), cartBloc: cart);
+
+      expect(_cartCount(tester), 5);
+    });
+
+    testWidgets('should update the cart tab when the pieces change', (
+      tester,
+    ) async {
+      final changes = StreamController<CartState>();
+      addTearDown(changes.close);
+      final cart = mockCartBloc(
+        initial: _cartWith([1]),
+        changes: changes.stream,
+      );
+      await _pumpGated(tester, _authBloc(_signedIn), cartBloc: cart);
+
+      changes.add(_cartWith([1, 4]));
+      await tester.pumpAndSettle();
+
+      expect(_cartCount(tester), 5);
+    });
+  });
+
   group('ShellPage session lost', () {
     testWidgets('should show the snackbar, no sheet and send seen when the '
         'session is lost at first build', (tester) async {
@@ -310,9 +352,13 @@ StatefulShellBranch _branch(String path) => StatefulShellBranch(
   ],
 );
 
-/// Pumps [ShellPage] in a router with stub `/auth` + `/phone` pages and
-/// [authBloc]; starts on home.
-Future<GoRouter> _pumpGated(WidgetTester tester, AuthBloc authBloc) async {
+/// Pumps [ShellPage] in a router with stub `/auth` + `/phone` pages,
+/// [authBloc] and [cartBloc] (empty when null); starts on home.
+Future<GoRouter> _pumpGated(
+  WidgetTester tester,
+  AuthBloc authBloc, {
+  CartBloc? cartBloc,
+}) async {
   final router = GoRouter(
     routes: [
       for (final path in [AppRoutes.auth, AppRoutes.phone])
@@ -343,6 +389,7 @@ Future<GoRouter> _pumpGated(WidgetTester tester, AuthBloc authBloc) async {
           create: (_) => _MockConnectivityBloc(const ConnectivityOnline()),
         ),
         BlocProvider<AuthBloc>.value(value: authBloc),
+        BlocProvider<CartBloc>.value(value: cartBloc ?? mockCartBloc()),
       ],
       child: MaterialApp.router(
         locale: const Locale('ar'),
@@ -365,3 +412,17 @@ Future<void> _tapTab(WidgetTester tester, String label) async {
 }
 
 String _path(GoRouter router) => router.routeInformationProvider.value.uri.path;
+
+int _cartCount(WidgetTester tester) =>
+    tester.widget<HikaBottomNav>(find.byType(HikaBottomNav)).cartCount;
+
+/// A signed-in cart state with one item line per quantity in [qtys].
+CartState _cartWith(List<int> qtys) => CartState(
+  uid: 'u1',
+  cart: Cart(
+    lines: [
+      for (final (i, qty) in qtys.indexed)
+        ItemLine(itemId: 'item$i', name: 'بيتزا', qty: qty, unitPrice: 100),
+    ],
+  ),
+);

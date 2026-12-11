@@ -31,6 +31,14 @@ import '../../features/auth/domain/usecases/watch_session.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../features/auth/presentation/bloc/phone_bloc.dart';
 import '../../features/auth/presentation/bloc/sign_in_bloc.dart';
+import '../../features/cart/data/data_sources/cart_local_data_source.dart';
+import '../../features/cart/data/repositories/cart_repository_impl.dart';
+import '../../features/cart/domain/repositories/cart_repository.dart';
+import '../../features/cart/domain/usecases/add_to_cart.dart';
+import '../../features/cart/domain/usecases/change_line_qty.dart';
+import '../../features/cart/domain/usecases/load_cart.dart';
+import '../../features/cart/domain/usecases/set_promo_code.dart';
+import '../../features/cart/presentation/bloc/cart_bloc.dart';
 import '../../features/connectivity/data/data_sources/connectivity_data_source.dart';
 import '../../features/connectivity/data/repositories/connectivity_repository_impl.dart';
 import '../../features/connectivity/domain/repositories/connectivity_repository.dart';
@@ -120,6 +128,15 @@ void configureDependencies() {
     ..registerLazySingleton<MenuRepository>(() => MenuRepositoryImpl(sl()))
     ..registerLazySingleton<StartMenuSync>(() => StartMenuSync(sl()))
     ..registerLazySingleton<WatchMenu>(() => WatchMenu(sl()))
+    ..registerLazySingleton<CartLocalDataSource>(
+      () => CartLocalDataSource(sl()),
+    )
+    ..registerLazySingleton<CartRepository>(() => CartRepositoryImpl(sl()))
+    ..registerLazySingleton<LoadCart>(() => LoadCart(sl()))
+    ..registerLazySingleton<AddToCart>(() => AddToCart(sl()))
+    ..registerLazySingleton<ChangeLineQty>(() => ChangeLineQty(sl()))
+    ..registerLazySingleton<SetPromoCode>(() => SetPromoCode(sl()))
+    ..registerLazySingleton<CartBloc>(() => CartBloc(sl(), sl(), sl(), sl()))
     ..registerFactory<SplashBloc>(
       () => SplashBloc(
         sl<AppConfigBloc>(),

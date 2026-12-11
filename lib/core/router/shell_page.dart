@@ -6,6 +6,7 @@ import '../../features/auth/domain/entities/auth_reason.dart';
 import '../../features/auth/presentation/account_gate.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../features/auth/presentation/widgets/session_lost_sheet.dart';
+import '../../features/cart/presentation/bloc/cart_bloc.dart';
 import '../../features/connectivity/presentation/bloc/connectivity_bloc.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../widgets/hika_bottom_nav.dart';
@@ -20,7 +21,8 @@ const _gatedTabs = {
 };
 
 /// The root shell: wraps the 5-tab navigator with [HikaBottomNav] and an
-/// [OfflineBar] that appears above the nav when connectivity is lost.
+/// [OfflineBar] that appears above the nav when connectivity is lost. The
+/// cart tab shows the pieces in [CartBloc].
 ///
 /// A gated tab goes through [requireAccount] first and switches only when it
 /// returns `true`. A lost session is shown once: a snackbar when it was
@@ -49,9 +51,13 @@ class ShellPage extends StatelessWidget {
                 return const SizedBox.shrink();
               },
             ),
-            HikaBottomNav(
-              currentTab: HikaNavTab.values[shell.currentIndex],
-              onTap: (tab) => _onTabTap(context, tab),
+            BlocSelector<CartBloc, CartState, int>(
+              selector: (state) => state.cart.pieces,
+              builder: (context, pieces) => HikaBottomNav(
+                currentTab: HikaNavTab.values[shell.currentIndex],
+                onTap: (tab) => _onTabTap(context, tab),
+                cartCount: pieces,
+              ),
             ),
           ],
         ),
