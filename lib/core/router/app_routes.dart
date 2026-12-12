@@ -38,6 +38,16 @@ abstract final class AppRoutes {
   static const phone = '/phone';
   static const phoneName = 'phone';
 
+  /// Item details, opened with `push` over the shell (no bottom nav).
+  /// `:id` is the menu item id.
+  static const item = '/item/:id';
+  static const itemName = 'item';
+
+  /// Meal details, opened with `push` over the shell (no bottom nav).
+  /// `:id` is the meal id.
+  static const meal = '/meal/:id';
+  static const mealName = 'meal';
+
   /// Dev flavor only.
   static const devGallery = '/dev/gallery';
   static const devGalleryName = 'devGallery';

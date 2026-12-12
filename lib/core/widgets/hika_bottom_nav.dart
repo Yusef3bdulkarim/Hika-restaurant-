@@ -40,7 +40,7 @@ enum HikaNavTab {
 /// [cartCount] (items, not lines) shows on the cart tab above 0 and pulses
 /// when it goes up for the same [cartOwner] (no pulse with reduced motion).
 /// [hasActiveOrder] puts a dot on the orders tab. Both are read in the tab
-/// label.
+/// label. [cartTabKey] goes on the cart tab's icon pill.
 class HikaBottomNav extends StatefulWidget {
   const HikaBottomNav({
     required this.currentTab,
@@ -48,6 +48,7 @@ class HikaBottomNav extends StatefulWidget {
     this.cartCount = 0,
     this.cartOwner,
     this.hasActiveOrder = false,
+    this.cartTabKey,
     super.key,
   }) : assert(cartCount >= 0, 'cartCount is an item count');
 
@@ -59,6 +60,9 @@ class HikaBottomNav extends StatefulWidget {
   /// loaded cart, not an add, so it does not pulse.
   final Object? cartOwner;
   final bool hasActiveOrder;
+
+  /// Finds the cart tab on screen: an item added from a list flies to it.
+  final Key? cartTabKey;
 
   @override
   State<HikaBottomNav> createState() => _HikaBottomNavState();
@@ -174,6 +178,7 @@ class _HikaBottomNavState extends State<HikaBottomNav>
       active: active,
       marker: marker,
       spokenLabel: spokenLabel,
+      pillKey: tab == HikaNavTab.cart ? widget.cartTabKey : null,
       onTap: () => widget.onTap(tab),
     );
   }
@@ -221,11 +226,15 @@ class _Tab extends StatelessWidget {
     required this.active,
     required this.marker,
     required this.spokenLabel,
+    required this.pillKey,
     required this.onTap,
   });
 
   final HikaNavTab tab;
   final bool active;
+
+  /// On the icon pill.
+  final Key? pillKey;
 
   /// The count or the dot, positioned on the pill, hidden from screen readers
   /// (the [spokenLabel] says it).
@@ -252,6 +261,7 @@ class _Tab extends StatelessWidget {
           spacing: HikaSpacing.xs,
           children: [
             Container(
+              key: pillKey,
               width: _pillSize.width,
               height: _pillSize.height,
               decoration: BoxDecoration(

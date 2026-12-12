@@ -10,6 +10,7 @@ import 'package:hika_app/core/dev/design_gallery/design_gallery_page.dart';
 import 'package:hika_app/core/di/injection.dart';
 import 'package:hika_app/core/l10n/generated/app_localizations.dart';
 import 'package:hika_app/core/launcher/url_launcher_service.dart';
+import 'package:hika_app/core/presentation/view_status.dart';
 import 'package:hika_app/core/router/app_router.dart';
 import 'package:hika_app/core/router/app_routes.dart';
 import 'package:hika_app/core/router/not_found_page.dart';
@@ -17,6 +18,7 @@ import 'package:hika_app/core/router/placeholder_tab_page.dart';
 import 'package:hika_app/core/router/shell_page.dart';
 import 'package:hika_app/core/theme/hika_motion.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
+import 'package:hika_app/core/widgets/hika_bottom_nav.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/app_config_bloc.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/splash_bloc.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/welcome_bloc.dart';
@@ -31,9 +33,12 @@ import 'package:hika_app/features/auth/presentation/pages/auth_page.dart';
 import 'package:hika_app/features/auth/presentation/pages/phone_page.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bloc.dart';
+import 'package:hika_app/features/menu/presentation/bloc/menu_bloc.dart';
+import 'package:hika_app/features/menu/presentation/pages/menu_page.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/mock_cart_bloc.dart';
+import '../../helpers/mock_menu_bloc.dart';
 
 class _MockConnectivityBloc extends Mock implements ConnectivityBloc {
   @override
@@ -101,7 +106,17 @@ bool _isFading(WidgetTester tester, Finder finder) => tester
     )
     .any((fade) => fade.opacity.value > 0 && fade.opacity.value < 1);
 
+/// A menu state that draws no animation: the loading shimmer never settles.
+const _settledMenu = MenuState(status: ViewStatus.empty);
+
 void main() {
+  // The menu tab gets its MenuBloc from sl.
+  setUp(
+    () =>
+        sl.registerFactory<MenuBloc>(() => mockMenuBloc(initial: _settledMenu)),
+  );
+  tearDown(() => sl.reset());
+
   Future<GoRouter> pumpRouter(
     WidgetTester tester,
     Flavor flavor, {
@@ -144,15 +159,20 @@ void main() {
       expect(find.text('الرئيسية'), findsWidgets);
     });
 
-    testWidgets('should show menu tab when navigating to /menu', (
+    testWidgets('should show the started menu page when navigating to /menu', (
       tester,
     ) async {
+      final menuBloc = mockMenuBloc(initial: _settledMenu);
+      sl
+        ..unregister<MenuBloc>()
+        ..registerFactory<MenuBloc>(() => menuBloc);
       final router = await pumpRouter(tester, Flavor.prod);
 
       router.go(AppRoutes.menu);
       await tester.pumpAndSettle();
 
-      expect(find.text('القائمة'), findsWidgets);
+      expect(find.byType(MenuPage), findsOneWidget);
+      verify(() => menuBloc.add(const MenuStarted())).called(1);
     });
 
     testWidgets('should keep home state when switching to menu and back', (
@@ -223,6 +243,47 @@ void main() {
       expect(router.routeInformationProvider.value.uri.path, AppRoutes.home);
       expect(find.bySemanticsLabel('رجوع'), findsNothing);
     });
+
+    for (final name in [AppRoutes.itemName, AppRoutes.mealName]) {
+      testWidgets(
+        'should cover the bottom nav when $name is pushed from menu',
+        (tester) async {
+          // Arrange
+          final router = await pumpRouter(tester, Flavor.prod);
+          router.go(AppRoutes.menu);
+          await tester.pumpAndSettle();
+
+          // Act
+          unawaited(router.pushNamed(name, pathParameters: {'id': 'x1'}));
+          await tester.pumpAndSettle();
+
+          // Assert
+          expect(router.state.uri.path, '/$name/x1');
+          expect(find.byType(HikaBottomNav), findsNothing);
+          expect(find.byType(MenuPage), findsNothing);
+        },
+      );
+
+      testWidgets('should return to menu when back is tapped on $name', (
+        tester,
+      ) async {
+        // Arrange
+        final router = await pumpRouter(tester, Flavor.prod);
+        router.go(AppRoutes.menu);
+        await tester.pumpAndSettle();
+        unawaited(router.pushNamed(name, pathParameters: {'id': 'x1'}));
+        await tester.pumpAndSettle();
+
+        // Act
+        await tester.tap(find.bySemanticsLabel('رجوع'));
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(router.state.uri.path, AppRoutes.menu);
+        expect(find.byType(MenuPage), findsOneWidget);
+        expect(find.byType(HikaBottomNav), findsOneWidget);
+      });
+    }
   });
 
   group('createRouter auth', () {

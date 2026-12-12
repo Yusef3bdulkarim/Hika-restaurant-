@@ -1,0 +1,172 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hika_app/core/l10n/generated/app_localizations.dart';
+import 'package:hika_app/core/theme/hika_theme.dart';
+import 'package:hika_app/core/widgets/inline_alert.dart';
+import 'package:hika_app/features/app_config/domain/entities/app_config.dart';
+import 'package:hika_app/features/app_config/domain/entities/opening_hours.dart';
+import 'package:hika_app/features/app_config/presentation/bloc/app_config_bloc.dart';
+import 'package:hika_app/features/menu/presentation/widgets/closed_banner.dart';
+
+import '../../../../helpers/mock_app_config_bloc.dart';
+
+/// 11:00 → 03:00, crossing midnight.
+const _hours = OpeningHours(opens: 11 * 60, closes: 3 * 60);
+
+AppConfigState _loaded({OpeningHours? hours, bool closedNow = false}) =>
+    AppConfigLoaded(
+      AppConfig(
+        minSupportedVersion: '1.0.0',
+        latestVersion: '1.0.0',
+        isUnderMaintenance: false,
+        openingHours: hours,
+        closedNow: closedNow,
+      ),
+    );
+
+void main() {
+  final l10n = lookupAppLocalizations(const Locale('ar'));
+
+  /// The time the banner reads; tests move it before a timer tick.
+  late DateTime now;
+
+  setUp(() => now = DateTime(2026, 12, 12, 10));
+
+  Future<void> pump(WidgetTester tester, AppConfigState config) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: HikaTheme.light(),
+        locale: const Locale('ar'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: BlocProvider<AppConfigBloc>.value(
+            value: mockAppConfigBloc(initial: config),
+            child: ClosedBanner(clock: () => now),
+          ),
+        ),
+      ),
+    );
+  }
+
+  String opensAt(String clock) =>
+      '${l10n.menuClosedOpensAt(clock)}\n${l10n.menuClosedOrderLater}';
+
+  group('ClosedBanner', () {
+    testWidgets('should show nothing when the restaurant is open', (
+      tester,
+    ) async {
+      // Arrange
+      now = DateTime(2026, 12, 12, 12);
+
+      // Act
+      await pump(tester, _loaded(hours: _hours));
+
+      // Assert
+      expect(find.byType(InlineAlert), findsNothing);
+    });
+
+    testWidgets('should show the title and the opens at line when closed '
+        'by the hours', (tester) async {
+      // Arrange + Act
+      await pump(tester, _loaded(hours: _hours));
+
+      // Assert
+      expect(find.text(l10n.menuClosedTitle), findsOneWidget);
+      expect(find.text(opensAt(l10n.timeAm('11:00'))), findsOneWidget);
+    });
+
+    testWidgets('should show the pm time when it opens after noon', (
+      tester,
+    ) async {
+      // Arrange
+      const hours = OpeningHours(opens: 13 * 60, closes: 23 * 60);
+
+      // Act
+      await pump(tester, _loaded(hours: hours));
+
+      // Assert
+      expect(find.text(opensAt(l10n.timePm('1:00'))), findsOneWidget);
+    });
+
+    testWidgets('should show the banner without the opens at line when '
+        'closed by hand in the hours', (tester) async {
+      // Arrange
+      now = DateTime(2026, 12, 12, 12);
+
+      // Act
+      await pump(tester, _loaded(hours: _hours, closedNow: true));
+
+      // Assert
+      expect(find.text(l10n.menuClosedTitle), findsOneWidget);
+      expect(find.text(l10n.menuClosedOrderLater), findsOneWidget);
+    });
+
+    testWidgets('should show the banner when closed by hand with no hours', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(tester, _loaded(closedNow: true));
+
+      // Assert
+      expect(find.text(l10n.menuClosedTitle), findsOneWidget);
+      expect(find.text(l10n.menuClosedOrderLater), findsOneWidget);
+    });
+
+    testWidgets('should show nothing when there are no hours and it is not '
+        'closed by hand', (tester) async {
+      // Arrange + Act
+      await pump(tester, _loaded());
+
+      // Assert
+      expect(find.byType(InlineAlert), findsNothing);
+    });
+
+    for (final config in const <AppConfigState>[
+      AppConfigInitial(),
+      AppConfigLoading(),
+    ]) {
+      testWidgets('should show nothing when the config is '
+          '${config.runtimeType}', (tester) async {
+        // Arrange + Act
+        await pump(tester, config);
+
+        // Assert
+        expect(find.byType(InlineAlert), findsNothing);
+      });
+    }
+
+    testWidgets('should hide the banner on the minute tick when it opens', (
+      tester,
+    ) async {
+      // Arrange
+      now = DateTime(2026, 12, 12, 10, 59);
+      await pump(tester, _loaded(hours: _hours));
+      expect(find.byType(InlineAlert), findsOneWidget);
+
+      // Act
+      now = DateTime(2026, 12, 12, 11);
+      await tester.pump(const Duration(minutes: 1));
+
+      // Assert
+      expect(find.byType(InlineAlert), findsNothing);
+    });
+
+    testWidgets('should show the banner on the minute tick when it closes', (
+      tester,
+    ) async {
+      // Arrange
+      now = DateTime(2026, 12, 13, 2, 59);
+      await pump(tester, _loaded(hours: _hours));
+      expect(find.byType(InlineAlert), findsNothing);
+
+      // Act
+      now = DateTime(2026, 12, 13, 3);
+      await tester.pump(const Duration(minutes: 1));
+
+      // Assert
+      expect(find.text(opensAt(l10n.timeAm('11:00'))), findsOneWidget);
+    });
+  });
+}

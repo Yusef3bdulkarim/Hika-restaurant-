@@ -626,18 +626,6 @@ abstract class AppLocalizations {
   /// **'لاحقا'**
   String get sessionLostLater;
 
-  /// Snackbar after a line is added to the cart.
-  ///
-  /// In ar, this message translates to:
-  /// **'تمت الإضافة إلى السلة'**
-  String get cartAdded;
-
-  /// Action of the added to cart snackbar; opens the cart tab.
-  ///
-  /// In ar, this message translates to:
-  /// **'عرض السلة'**
-  String get cartView;
-
   /// Snackbar when an add would pass the max quantity of one cart line; the line was set to the max.
   ///
   /// In ar, this message translates to:
@@ -649,6 +637,168 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تعذر تحديث السلة'**
   String get cartSaveFailed;
+
+  /// Price of an item with several sizes: the lowest size. price is a formatted amount (moneyAmount).
+  ///
+  /// In ar, this message translates to:
+  /// **'يبدأ من {price}'**
+  String menuStartsFrom(String price);
+
+  /// Screen reader text for the struck old price before a discount. price is a formatted amount (moneyAmount).
+  ///
+  /// In ar, this message translates to:
+  /// **'بدلا من {price}'**
+  String menuOldPriceLabel(String price);
+
+  /// Shown in place of the price on a sold out item; it is back tomorrow.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفد اليوم'**
+  String get menuSoldOutToday;
+
+  /// Badge on an item with an active discount.
+  ///
+  /// In ar, this message translates to:
+  /// **'خصم {percent}%'**
+  String menuBadgeDiscount(int percent);
+
+  /// Badge on a new item.
+  ///
+  /// In ar, this message translates to:
+  /// **'جديد'**
+  String get menuBadgeNew;
+
+  /// Badge on a best seller item.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأكثر طلبا'**
+  String get menuBadgeBestSeller;
+
+  /// Badge on a meal card: what the meal saves against its old price. price is a formatted amount (moneyAmount).
+  ///
+  /// In ar, this message translates to:
+  /// **'توفير {price}'**
+  String menuMealSaving(String price);
+
+  /// Shown in place of the price on a sold out meal (feminine form of menuSoldOutToday); it is back tomorrow.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفدت اليوم'**
+  String get menuMealSoldOutToday;
+
+  /// Joins the meal components on a meal card, one pair at a time: «صاروخ فراخ وباكيت بطاطس وصوص رانش».
+  ///
+  /// In ar, this message translates to:
+  /// **'{first} و{next}'**
+  String menuMealComponentsJoin(String first, String next);
+
+  /// Title of the meals carousel section on the Menu screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوجبات'**
+  String get menuSectionMeals;
+
+  /// Title of the best sellers row section on the Menu screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأكثر طلبا'**
+  String get menuSectionBestSellers;
+
+  /// Number of meals next to the meals section title on the Menu screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{وجبة واحدة} two{وجبتان} few{{count} وجبات} many{{count} وجبة} other{{count} وجبة}}'**
+  String menuMealsCount(int count);
+
+  /// Number of items next to a category title on the Menu screen, sold out items included.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{صنف واحد} two{صنفان} few{{count} أصناف} many{{count} صنفا} other{{count} صنف}}'**
+  String menuItemsCount(int count);
+
+  /// Line under a category title when every item in it is sold out; they are back tomorrow.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفدت أصناف هذا القسم اليوم'**
+  String get menuCategorySoldOut;
+
+  /// Title of the Menu screen when the menu could not be loaded for a server reason and none is saved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل القائمة'**
+  String get menuErrorTitle;
+
+  /// Line under the Menu error title, above the retry button.
+  ///
+  /// In ar, this message translates to:
+  /// **'نعمل على حل المشكلة'**
+  String get menuErrorMessage;
+
+  /// Line under the no internet title on the Menu screen when no menu is saved yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستظهر القائمة عند عودة الاتصال'**
+  String get menuOfflineMessage;
+
+  /// Title of the Menu screen when the menu loaded but has no items.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد أصناف الآن'**
+  String get menuEmptyTitle;
+
+  /// Line under the empty Menu title; items show up here once the restaurant adds them.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستظهر الأصناف هنا عند إضافتها'**
+  String get menuEmptyMessage;
+
+  /// Screen reader label of the Menu plus button on an item with more than one size; it opens the item page.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار حجم {name}'**
+  String menuChooseSize(String name);
+
+  /// Screen reader label of the Menu plus button on a one size item with flavors to pick; it opens the item page.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار نكهات {name}'**
+  String menuChooseFlavors(String name);
+
+  /// Screen reader label of the Menu plus button on a meal; it opens the meal page.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار مكونات {name}'**
+  String menuChooseMealParts(String name);
+
+  /// Screen reader label of the Menu plus button on a simple item; it adds one to the cart.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة {name}'**
+  String menuAddItem(String name);
+
+  /// Screen reader label of the Menu row stepper group: how many of this item are in the cart.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمية {name} في السلة'**
+  String menuQtyInCart(String name);
+
+  /// Title of the Menu banner shown while the restaurant is closed (outside opening hours or closed by hand).
+  ///
+  /// In ar, this message translates to:
+  /// **'مغلق الآن'**
+  String get menuClosedTitle;
+
+  /// Closed banner line: when the restaurant opens next. time is already formatted with its period (e.g. 11:00 ص). Not shown when the owner closed by hand.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفتح {time}'**
+  String menuClosedOpensAt(String time);
+
+  /// Closed banner line: the user can still order for later.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكن الطلب لوقت لاحق'**
+  String get menuClosedOrderLater;
 }
 
 class _AppLocalizationsDelegate

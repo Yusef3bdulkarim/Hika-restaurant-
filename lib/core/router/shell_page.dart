@@ -8,11 +8,10 @@ import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../features/auth/presentation/widgets/session_lost_sheet.dart';
 import '../../features/cart/domain/entities/cart_line.dart';
 import '../../features/cart/presentation/bloc/cart_bloc.dart';
-import '../../features/connectivity/presentation/bloc/connectivity_bloc.dart';
+import '../../features/cart/presentation/fly_to_cart.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../widgets/hika_bottom_nav.dart';
 import '../widgets/hika_snackbar.dart';
-import '../widgets/offline_bar.dart';
 
 /// Tabs that need an account, with the reason the Auth page shows a guest.
 const _gatedTabs = {
@@ -21,10 +20,11 @@ const _gatedTabs = {
   HikaNavTab.account: AuthReason.general,
 };
 
-/// The root shell: wraps the 5-tab navigator with [HikaBottomNav] and an
-/// [OfflineBar] that appears above the nav when connectivity is lost. The
-/// cart tab shows the pieces in [CartBloc], and each new [CartNotice] shows
-/// its snackbar here, once for the whole app.
+/// The root shell: wraps the 5-tab navigator with [HikaBottomNav]. It shows
+/// no offline bar (offline policy: each page shows its own offline state).
+/// The cart tab shows the pieces in [CartBloc] and carries [cartTabKey] (the
+/// [flyToCart] target), and each new [CartNotice] shows its snackbar here,
+/// once for the whole app.
 ///
 /// A gated tab goes through [requireAccount] first and switches only when it
 /// returns `true`. A lost session is shown once: a snackbar when it was
@@ -46,17 +46,6 @@ class ShellPage extends StatelessWidget {
           body: Column(
             children: [
               Expanded(child: shell),
-              BlocBuilder<ConnectivityBloc, ConnectivityState>(
-                buildWhen: (prev, curr) => prev != curr,
-                builder: (context, state) {
-                  if (state is ConnectivityOffline) {
-                    return OfflineBar(
-                      message: AppLocalizations.of(context).offlineTitle,
-                    );
-                  }
-                  return const SizedBox.shrink();
-                },
-              ),
               BlocSelector<CartBloc, CartState, (int, String?)>(
                 selector: (state) => (state.cart.pieces, state.uid),
                 builder: (context, cart) => HikaBottomNav(
@@ -64,6 +53,7 @@ class ShellPage extends StatelessWidget {
                   onTap: (tab) => _onTabTap(context, tab),
                   cartCount: cart.$1,
                   cartOwner: cart.$2,
+                  cartTabKey: cartTabKey,
                 ),
               ),
             ],
@@ -76,15 +66,6 @@ class ShellPage extends StatelessWidget {
   void _showCartNotice(BuildContext context, CartNotice notice) {
     final l10n = AppLocalizations.of(context);
     switch (notice) {
-      case CartAddedNotice():
-        showHikaSnackbar(
-          context,
-          l10n.cartAdded,
-          actionLabel: l10n.cartView,
-          onAction: () {
-            if (context.mounted) _onTabTap(context, HikaNavTab.cart);
-          },
-        );
       case CartCappedNotice():
         showHikaSnackbar(context, l10n.cartQtyCapped(maxLineQty));
       case CartSaveFailedNotice():

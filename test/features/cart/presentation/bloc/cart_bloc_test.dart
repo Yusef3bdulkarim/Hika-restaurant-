@@ -144,20 +144,14 @@ void main() {
 
     group('CartLineAdded', () {
       blocTest<CartBloc, CartState>(
-        'should emit the saved cart with an added notice when the add succeeds',
+        'should emit the saved cart with no notice when the add succeeds',
         build: () {
           stubAdd(ApiSuccess((cart: addedCart, capped: false)));
           return buildBloc();
         },
         seed: () => seeded,
         act: (bloc) => bloc.add(CartLineAdded(line)),
-        expect: () => [
-          CartState(
-            uid: uid,
-            cart: addedCart,
-            notice: const CartAddedNotice(1),
-          ),
-        ],
+        expect: () => [CartState(uid: uid, cart: addedCart)],
         verify: (_) => verify(
           () => mockAddToCart((uid: uid, cart: storedCart, line: line)),
         ).called(1),
@@ -206,9 +200,9 @@ void main() {
       );
 
       blocTest<CartBloc, CartState>(
-        'should emit two notices when the same add is sent twice',
+        'should emit two notices when the same capped add is sent twice',
         build: () {
-          stubAdd(ApiSuccess((cart: addedCart, capped: false)));
+          stubAdd(ApiSuccess((cart: addedCart, capped: true)));
           return buildBloc();
         },
         seed: () => seeded,
@@ -219,12 +213,12 @@ void main() {
           CartState(
             uid: uid,
             cart: addedCart,
-            notice: const CartAddedNotice(1),
+            notice: const CartCappedNotice(1),
           ),
           CartState(
             uid: uid,
             cart: addedCart,
-            notice: const CartAddedNotice(2),
+            notice: const CartCappedNotice(2),
           ),
         ],
       );
@@ -246,14 +240,7 @@ void main() {
           await Future<void>.delayed(Duration.zero);
           load.complete(ApiSuccess(storedCart));
         },
-        expect: () => [
-          seeded,
-          CartState(
-            uid: uid,
-            cart: addedCart,
-            notice: const CartAddedNotice(1),
-          ),
-        ],
+        expect: () => [seeded, CartState(uid: uid, cart: addedCart)],
         verify: (_) => verify(
           () => mockAddToCart((uid: uid, cart: storedCart, line: line)),
         ).called(1),
@@ -268,13 +255,7 @@ void main() {
         },
         seed: () => loadFailed,
         act: (bloc) => bloc.add(CartLineAdded(line)),
-        expect: () => [
-          CartState(
-            uid: uid,
-            cart: addedCart,
-            notice: const CartAddedNotice(1),
-          ),
-        ],
+        expect: () => [CartState(uid: uid, cart: addedCart)],
         verify: (_) {
           verify(() => mockLoadCart(uid)).called(1);
           verify(() => mockAddToCart((uid: uid, cart: storedCart, line: line)))

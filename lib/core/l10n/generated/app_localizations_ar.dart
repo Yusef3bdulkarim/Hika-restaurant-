@@ -305,16 +305,135 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sessionLostLater => 'لاحقا';
 
   @override
-  String get cartAdded => 'تمت الإضافة إلى السلة';
-
-  @override
-  String get cartView => 'عرض السلة';
-
-  @override
   String cartQtyCapped(int max) {
     return 'الحد الأقصى $max من نفس الصنف';
   }
 
   @override
   String get cartSaveFailed => 'تعذر تحديث السلة';
+
+  @override
+  String menuStartsFrom(String price) {
+    return 'يبدأ من $price';
+  }
+
+  @override
+  String menuOldPriceLabel(String price) {
+    return 'بدلا من $price';
+  }
+
+  @override
+  String get menuSoldOutToday => 'نفد اليوم';
+
+  @override
+  String menuBadgeDiscount(int percent) {
+    return 'خصم $percent%';
+  }
+
+  @override
+  String get menuBadgeNew => 'جديد';
+
+  @override
+  String get menuBadgeBestSeller => 'الأكثر طلبا';
+
+  @override
+  String menuMealSaving(String price) {
+    return 'توفير $price';
+  }
+
+  @override
+  String get menuMealSoldOutToday => 'نفدت اليوم';
+
+  @override
+  String menuMealComponentsJoin(String first, String next) {
+    return '$first و$next';
+  }
+
+  @override
+  String get menuSectionMeals => 'الوجبات';
+
+  @override
+  String get menuSectionBestSellers => 'الأكثر طلبا';
+
+  @override
+  String menuMealsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count وجبة',
+      many: '$count وجبة',
+      few: '$count وجبات',
+      two: 'وجبتان',
+      one: 'وجبة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String menuItemsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صنف',
+      many: '$count صنفا',
+      few: '$count أصناف',
+      two: 'صنفان',
+      one: 'صنف واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get menuCategorySoldOut => 'نفدت أصناف هذا القسم اليوم';
+
+  @override
+  String get menuErrorTitle => 'تعذر تحميل القائمة';
+
+  @override
+  String get menuErrorMessage => 'نعمل على حل المشكلة';
+
+  @override
+  String get menuOfflineMessage => 'ستظهر القائمة عند عودة الاتصال';
+
+  @override
+  String get menuEmptyTitle => 'لا توجد أصناف الآن';
+
+  @override
+  String get menuEmptyMessage => 'ستظهر الأصناف هنا عند إضافتها';
+
+  @override
+  String menuChooseSize(String name) {
+    return 'اختيار حجم $name';
+  }
+
+  @override
+  String menuChooseFlavors(String name) {
+    return 'اختيار نكهات $name';
+  }
+
+  @override
+  String menuChooseMealParts(String name) {
+    return 'اختيار مكونات $name';
+  }
+
+  @override
+  String menuAddItem(String name) {
+    return 'إضافة $name';
+  }
+
+  @override
+  String menuQtyInCart(String name) {
+    return 'كمية $name في السلة';
+  }
+
+  @override
+  String get menuClosedTitle => 'مغلق الآن';
+
+  @override
+  String menuClosedOpensAt(String time) {
+    return 'نفتح $time';
+  }
+
+  @override
+  String get menuClosedOrderLater => 'يمكن الطلب لوقت لاحق';
 }

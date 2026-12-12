@@ -111,6 +111,40 @@ void main() {
         const ApiFailure<Menu>(ServerFailure()),
       ]);
     });
+
+    test(
+      'should emit the failure again when called while the listener lives',
+      () async {
+        final values = await collect();
+        repository.startSync();
+        sources.single.add(_raw(fromCache: true));
+        await pumpEventQueue();
+
+        repository.startSync();
+        await pumpEventQueue();
+
+        verify(() => dataSource.watchMenu()).called(1);
+        expect(values, [
+          const ApiFailure<Menu>(NetworkFailure()),
+          const ApiFailure<Menu>(NetworkFailure()),
+        ]);
+      },
+    );
+
+    test(
+      'should emit nothing when called while the listener lives with a menu',
+      () async {
+        final values = await collect();
+        repository.startSync();
+        sources.single.add(_fullRaw);
+        await pumpEventQueue();
+
+        repository.startSync();
+        await pumpEventQueue();
+
+        expect(values, [_fullMenu]);
+      },
+    );
   });
 
   group('watchMenu', () {

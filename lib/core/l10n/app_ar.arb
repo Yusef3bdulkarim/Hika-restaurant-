@@ -420,14 +420,6 @@
   "@sessionLostLater": {
     "description": "Session lost sheet button that closes the sheet."
   },
-  "cartAdded": "تمت الإضافة إلى السلة",
-  "@cartAdded": {
-    "description": "Snackbar after a line is added to the cart."
-  },
-  "cartView": "عرض السلة",
-  "@cartView": {
-    "description": "Action of the added to cart snackbar; opens the cart tab."
-  },
   "cartQtyCapped": "الحد الأقصى {max} من نفس الصنف",
   "@cartQtyCapped": {
     "description": "Snackbar when an add would pass the max quantity of one cart line; the line was set to the max.",
@@ -441,5 +433,195 @@
   "cartSaveFailed": "تعذر تحديث السلة",
   "@cartSaveFailed": {
     "description": "Error snackbar when a cart change could not be saved; the cart stayed as it was."
+  },
+  "menuStartsFrom": "يبدأ من {price}",
+  "@menuStartsFrom": {
+    "description": "Price of an item with several sizes: the lowest size. price is a formatted amount (moneyAmount).",
+    "placeholders": {
+      "price": {
+        "type": "String",
+        "example": "130 ج.م"
+      }
+    }
+  },
+  "menuOldPriceLabel": "بدلا من {price}",
+  "@menuOldPriceLabel": {
+    "description": "Screen reader text for the struck old price before a discount. price is a formatted amount (moneyAmount).",
+    "placeholders": {
+      "price": {
+        "type": "String",
+        "example": "150 ج.م"
+      }
+    }
+  },
+  "menuSoldOutToday": "نفد اليوم",
+  "@menuSoldOutToday": {
+    "description": "Shown in place of the price on a sold out item; it is back tomorrow."
+  },
+  "menuBadgeDiscount": "خصم {percent}%",
+  "@menuBadgeDiscount": {
+    "description": "Badge on an item with an active discount.",
+    "placeholders": {
+      "percent": {
+        "type": "int",
+        "example": "20"
+      }
+    }
+  },
+  "menuBadgeNew": "جديد",
+  "@menuBadgeNew": {
+    "description": "Badge on a new item."
+  },
+  "menuBadgeBestSeller": "الأكثر طلبا",
+  "@menuBadgeBestSeller": {
+    "description": "Badge on a best seller item."
+  },
+  "menuMealSaving": "توفير {price}",
+  "@menuMealSaving": {
+    "description": "Badge on a meal card: what the meal saves against its old price. price is a formatted amount (moneyAmount).",
+    "placeholders": {
+      "price": {
+        "type": "String",
+        "example": "20 ج.م"
+      }
+    }
+  },
+  "menuMealSoldOutToday": "نفدت اليوم",
+  "@menuMealSoldOutToday": {
+    "description": "Shown in place of the price on a sold out meal (feminine form of menuSoldOutToday); it is back tomorrow."
+  },
+  "menuMealComponentsJoin": "{first} و{next}",
+  "@menuMealComponentsJoin": {
+    "description": "Joins the meal components on a meal card, one pair at a time: «صاروخ فراخ وباكيت بطاطس وصوص رانش».",
+    "placeholders": {
+      "first": {
+        "type": "String",
+        "example": "صاروخ فراخ"
+      },
+      "next": {
+        "type": "String",
+        "example": "باكيت بطاطس"
+      }
+    }
+  },
+  "menuSectionMeals": "الوجبات",
+  "@menuSectionMeals": {
+    "description": "Title of the meals carousel section on the Menu screen."
+  },
+  "menuSectionBestSellers": "الأكثر طلبا",
+  "@menuSectionBestSellers": {
+    "description": "Title of the best sellers row section on the Menu screen."
+  },
+  "menuMealsCount": "{count, plural, one{وجبة واحدة} two{وجبتان} few{{count} وجبات} many{{count} وجبة} other{{count} وجبة}}",
+  "@menuMealsCount": {
+    "description": "Number of meals next to the meals section title on the Menu screen.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "menuItemsCount": "{count, plural, one{صنف واحد} two{صنفان} few{{count} أصناف} many{{count} صنفا} other{{count} صنف}}",
+  "@menuItemsCount": {
+    "description": "Number of items next to a category title on the Menu screen, sold out items included.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "13"
+      }
+    }
+  },
+  "menuCategorySoldOut": "نفدت أصناف هذا القسم اليوم",
+  "@menuCategorySoldOut": {
+    "description": "Line under a category title when every item in it is sold out; they are back tomorrow."
+  },
+  "menuErrorTitle": "تعذر تحميل القائمة",
+  "@menuErrorTitle": {
+    "description": "Title of the Menu screen when the menu could not be loaded for a server reason and none is saved."
+  },
+  "menuErrorMessage": "نعمل على حل المشكلة",
+  "@menuErrorMessage": {
+    "description": "Line under the Menu error title, above the retry button."
+  },
+  "menuOfflineMessage": "ستظهر القائمة عند عودة الاتصال",
+  "@menuOfflineMessage": {
+    "description": "Line under the no internet title on the Menu screen when no menu is saved yet."
+  },
+  "menuEmptyTitle": "لا توجد أصناف الآن",
+  "@menuEmptyTitle": {
+    "description": "Title of the Menu screen when the menu loaded but has no items."
+  },
+  "menuEmptyMessage": "ستظهر الأصناف هنا عند إضافتها",
+  "@menuEmptyMessage": {
+    "description": "Line under the empty Menu title; items show up here once the restaurant adds them."
+  },
+  "menuChooseSize": "اختيار حجم {name}",
+  "@menuChooseSize": {
+    "description": "Screen reader label of the Menu plus button on an item with more than one size; it opens the item page.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "بيتزا تونة"
+      }
+    }
+  },
+  "menuChooseFlavors": "اختيار نكهات {name}",
+  "@menuChooseFlavors": {
+    "description": "Screen reader label of the Menu plus button on a one size item with flavors to pick; it opens the item page.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "فطير حلو فور سيزون"
+      }
+    }
+  },
+  "menuChooseMealParts": "اختيار مكونات {name}",
+  "@menuChooseMealParts": {
+    "description": "Screen reader label of the Menu plus button on a meal; it opens the meal page.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "وجبة الفرد"
+      }
+    }
+  },
+  "menuAddItem": "إضافة {name}",
+  "@menuAddItem": {
+    "description": "Screen reader label of the Menu plus button on a simple item; it adds one to the cart.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "كريب بطاطس"
+      }
+    }
+  },
+  "menuQtyInCart": "كمية {name} في السلة",
+  "@menuQtyInCart": {
+    "description": "Screen reader label of the Menu row stepper group: how many of this item are in the cart.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "كريب بانيه"
+      }
+    }
+  },
+  "menuClosedTitle": "مغلق الآن",
+  "@menuClosedTitle": {
+    "description": "Title of the Menu banner shown while the restaurant is closed (outside opening hours or closed by hand)."
+  },
+  "menuClosedOpensAt": "نفتح {time}",
+  "@menuClosedOpensAt": {
+    "description": "Closed banner line: when the restaurant opens next. time is already formatted with its period (e.g. 11:00 ص). Not shown when the owner closed by hand.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "11:00 ص"
+      }
+    }
+  },
+  "menuClosedOrderLater": "يمكن الطلب لوقت لاحق",
+  "@menuClosedOrderLater": {
+    "description": "Closed banner line: the user can still order for later."
   }
 }

@@ -11,10 +11,6 @@ sealed class CartNotice extends Equatable {
   List<Object?> get props => [seq];
 }
 
-final class CartAddedNotice extends CartNotice {
-  const CartAddedNotice(super.seq);
-}
-
 /// The add went past the max per line, the line was cut down to it.
 final class CartCappedNotice extends CartNotice {
   const CartCappedNotice(super.seq);

@@ -83,7 +83,8 @@ class CartBloc extends Bloc<CartEvent, CartState> {
           CartState(
             uid: uid,
             cart: cart,
-            notice: capped ? CartCappedNotice(++_seq) : CartAddedNotice(++_seq),
+            // A plain add shows no message: the fly and the badge pulse say it.
+            notice: capped ? CartCappedNotice(++_seq) : null,
           ),
         );
       case ApiFailure():

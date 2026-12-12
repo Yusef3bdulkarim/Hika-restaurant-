@@ -27,6 +27,12 @@ final class Cart extends Equatable {
 
   bool get isEmpty => lines.isEmpty;
 
+  /// The quantity of the line with [key], 0 when there is none.
+  int qtyOf(String key) {
+    final index = _indexOf(key);
+    return index == -1 ? 0 : lines[index].qty;
+  }
+
   /// Adds [line]. A line with the same key is merged in its position: the
   /// quantities are summed up to [maxLineQty] and the newer price is taken.
   CartAdd add(CartLine line) {

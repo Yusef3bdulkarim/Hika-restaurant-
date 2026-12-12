@@ -6,7 +6,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hika_app/core/config/flavor.dart';
+import 'package:hika_app/core/di/injection.dart';
 import 'package:hika_app/core/l10n/generated/app_localizations.dart';
+import 'package:hika_app/core/presentation/view_status.dart';
 import 'package:hika_app/core/router/app_router.dart';
 import 'package:hika_app/core/router/app_routes.dart';
 import 'package:hika_app/core/router/shell_page.dart';
@@ -15,15 +17,19 @@ import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/core/widgets/hika_badge.dart';
 import 'package:hika_app/core/widgets/hika_bottom_nav.dart';
 import 'package:hika_app/core/widgets/offline_bar.dart';
+import 'package:hika_app/features/app_config/presentation/bloc/app_config_bloc.dart';
 import 'package:hika_app/features/auth/domain/entities/app_user.dart';
 import 'package:hika_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:hika_app/features/cart/domain/entities/cart.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_line.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bloc.dart';
+import 'package:hika_app/features/menu/presentation/bloc/menu_bloc.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../helpers/mock_app_config_bloc.dart';
 import '../../helpers/mock_cart_bloc.dart';
+import '../../helpers/mock_menu_bloc.dart';
 
 class _MockConnectivityBloc extends Mock implements ConnectivityBloc {
   _MockConnectivityBloc(this._state);
@@ -57,6 +63,8 @@ Future<GoRouter> pumpShell(
         ),
         BlocProvider<AuthBloc>.value(value: _authBloc(const AuthGuest())),
         BlocProvider<CartBloc>.value(value: mockCartBloc()),
+        // The menu tab's closed banner reads it.
+        BlocProvider<AppConfigBloc>.value(value: mockAppConfigBloc()),
       ],
       child: MaterialApp.router(
         locale: const Locale('ar'),
@@ -71,22 +79,24 @@ Future<GoRouter> pumpShell(
   return router;
 }
 
+/// A menu state that draws no animation: the loading shimmer never settles.
+const _settledMenu = MenuState(status: ViewStatus.empty);
+
 void main() {
+  // The menu tab gets its MenuBloc from sl.
+  setUp(
+    () =>
+        sl.registerFactory<MenuBloc>(() => mockMenuBloc(initial: _settledMenu)),
+  );
+  tearDown(() => sl.reset());
+
   group('ShellPage', () {
-    testWidgets('should hide OfflineBar when ConnectivityBloc is online', (
-      tester,
-    ) async {
-      await pumpShell(tester, const ConnectivityOnline());
-
-      expect(find.byType(OfflineBar), findsNothing);
-    });
-
-    testWidgets('should show OfflineBar when ConnectivityBloc is offline', (
+    testWidgets('should show no OfflineBar when ConnectivityBloc is offline', (
       tester,
     ) async {
       await pumpShell(tester, const ConnectivityOffline());
 
-      expect(find.byType(OfflineBar), findsOneWidget);
+      expect(find.byType(OfflineBar), findsNothing);
     });
 
     testWidgets('should highlight correct tab when switching tabs', (
@@ -269,7 +279,6 @@ void main() {
 
   group('ShellPage cart notices', () {
     final notices = [
-      (notice: const CartAddedNotice(1), text: 'تمت الإضافة إلى السلة'),
       (notice: const CartCappedNotice(1), text: 'الحد الأقصى 20 من نفس الصنف'),
       (notice: const CartSaveFailedNotice(1), text: 'تعذر تحديث السلة'),
     ];
@@ -293,20 +302,20 @@ void main() {
         'notice', (tester) async {
       // Arrange
       final changes = await _pumpCartChanges(tester);
-      changes.add(_cartWith([1], notice: const CartAddedNotice(1)));
+      changes.add(_cartWith([1], notice: const CartCappedNotice(1)));
       await tester.pumpAndSettle();
       await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
 
       // Act
-      changes.add(_cartWith([1, 2], notice: const CartAddedNotice(1)));
+      changes.add(_cartWith([1, 2], notice: const CartCappedNotice(1)));
       await tester.pumpAndSettle();
 
       // Assert
       expect(find.byType(SnackBar), findsNothing);
     });
 
-    testWidgets('should show nothing when the new state has no notice', (
+    testWidgets('should show no snackbar when a line is added with no notice', (
       tester,
     ) async {
       // Arrange
@@ -319,29 +328,6 @@ void main() {
       // Assert
       expect(find.byType(SnackBar), findsNothing);
     });
-
-    testWidgets(
-      'should open the cart tab when the view cart action is tapped',
-      (tester) async {
-        // Arrange
-        final changes = StreamController<CartState>();
-        addTearDown(changes.close);
-        final router = await _pumpGated(
-          tester,
-          _authBloc(_signedIn),
-          cartBloc: mockCartBloc(changes: changes.stream),
-        );
-        changes.add(_cartWith([1], notice: const CartAddedNotice(1)));
-        await tester.pumpAndSettle();
-
-        // Act
-        await tester.tap(_inSnackbar('عرض السلة'));
-        await tester.pumpAndSettle();
-
-        // Assert
-        expect(_path(router), AppRoutes.cart);
-      },
-    );
   });
 
   group('ShellPage session lost', () {
@@ -497,9 +483,6 @@ Future<GoRouter> _pumpGated(
   await tester.pumpWidget(
     MultiBlocProvider(
       providers: [
-        BlocProvider<ConnectivityBloc>(
-          create: (_) => _MockConnectivityBloc(const ConnectivityOnline()),
-        ),
         BlocProvider<AuthBloc>.value(value: authBloc),
         BlocProvider<CartBloc>.value(value: cartBloc ?? mockCartBloc()),
       ],

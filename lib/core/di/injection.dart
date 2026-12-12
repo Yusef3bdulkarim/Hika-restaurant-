@@ -49,6 +49,7 @@ import '../../features/menu/data/repositories/menu_repository_impl.dart';
 import '../../features/menu/domain/repositories/menu_repository.dart';
 import '../../features/menu/domain/usecases/start_menu_sync.dart';
 import '../../features/menu/domain/usecases/watch_menu.dart';
+import '../../features/menu/presentation/bloc/menu_bloc.dart';
 import '../firebase/firebase_auth_provider.dart';
 import '../firebase/firestore_provider.dart';
 import '../firebase/functions_provider.dart';
@@ -151,5 +152,8 @@ void configureDependencies() {
     ..registerFactory<SignInBloc>(() => SignInBloc(sl<SignInWithGoogle>()))
     ..registerFactory<PhoneBloc>(
       () => PhoneBloc(sl<CompleteProfile>(), sl<SignOut>()),
+    )
+    ..registerFactory<MenuBloc>(
+      () => MenuBloc(sl<WatchMenu>(), sl<StartMenuSync>()),
     );
 }
