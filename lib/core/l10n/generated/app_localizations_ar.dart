@@ -317,4 +317,28 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get cartSaveFailed => 'تعذر تحديث السلة';
+
+  @override
+  String menuStartsFrom(String price) {
+    return 'يبدأ من $price';
+  }
+
+  @override
+  String menuOldPriceLabel(String price) {
+    return 'بدلا من $price';
+  }
+
+  @override
+  String get menuSoldOutToday => 'نفد اليوم';
+
+  @override
+  String menuBadgeDiscount(int percent) {
+    return 'خصم $percent%';
+  }
+
+  @override
+  String get menuBadgeNew => 'جديد';
+
+  @override
+  String get menuBadgeBestSeller => 'الأكثر طلبا';
 }

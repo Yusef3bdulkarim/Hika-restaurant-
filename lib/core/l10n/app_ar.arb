@@ -441,5 +441,47 @@
   "cartSaveFailed": "تعذر تحديث السلة",
   "@cartSaveFailed": {
     "description": "Error snackbar when a cart change could not be saved; the cart stayed as it was."
+  },
+  "menuStartsFrom": "يبدأ من {price}",
+  "@menuStartsFrom": {
+    "description": "Price of an item with several sizes: the lowest size. price is a formatted amount (moneyAmount).",
+    "placeholders": {
+      "price": {
+        "type": "String",
+        "example": "130 ج.م"
+      }
+    }
+  },
+  "menuOldPriceLabel": "بدلا من {price}",
+  "@menuOldPriceLabel": {
+    "description": "Screen reader text for the struck old price before a discount. price is a formatted amount (moneyAmount).",
+    "placeholders": {
+      "price": {
+        "type": "String",
+        "example": "150 ج.م"
+      }
+    }
+  },
+  "menuSoldOutToday": "نفد اليوم",
+  "@menuSoldOutToday": {
+    "description": "Shown in place of the price on a sold out item; it is back tomorrow."
+  },
+  "menuBadgeDiscount": "خصم {percent}%",
+  "@menuBadgeDiscount": {
+    "description": "Badge on an item with an active discount.",
+    "placeholders": {
+      "percent": {
+        "type": "int",
+        "example": "20"
+      }
+    }
+  },
+  "menuBadgeNew": "جديد",
+  "@menuBadgeNew": {
+    "description": "Badge on a new item."
+  },
+  "menuBadgeBestSeller": "الأكثر طلبا",
+  "@menuBadgeBestSeller": {
+    "description": "Badge on a best seller item."
   }
 }

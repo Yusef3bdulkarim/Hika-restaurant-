@@ -649,6 +649,42 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تعذر تحديث السلة'**
   String get cartSaveFailed;
+
+  /// Price of an item with several sizes: the lowest size. price is a formatted amount (moneyAmount).
+  ///
+  /// In ar, this message translates to:
+  /// **'يبدأ من {price}'**
+  String menuStartsFrom(String price);
+
+  /// Screen reader text for the struck old price before a discount. price is a formatted amount (moneyAmount).
+  ///
+  /// In ar, this message translates to:
+  /// **'بدلا من {price}'**
+  String menuOldPriceLabel(String price);
+
+  /// Shown in place of the price on a sold out item; it is back tomorrow.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفد اليوم'**
+  String get menuSoldOutToday;
+
+  /// Badge on an item with an active discount.
+  ///
+  /// In ar, this message translates to:
+  /// **'خصم {percent}%'**
+  String menuBadgeDiscount(int percent);
+
+  /// Badge on a new item.
+  ///
+  /// In ar, this message translates to:
+  /// **'جديد'**
+  String get menuBadgeNew;
+
+  /// Badge on a best seller item.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأكثر طلبا'**
+  String get menuBadgeBestSeller;
 }
 
 class _AppLocalizationsDelegate
