@@ -36,6 +36,11 @@ import '../../features/connectivity/data/repositories/connectivity_repository_im
 import '../../features/connectivity/domain/repositories/connectivity_repository.dart';
 import '../../features/connectivity/domain/usecases/observe_connectivity.dart';
 import '../../features/connectivity/presentation/bloc/connectivity_bloc.dart';
+import '../../features/menu/data/data_sources/menu_remote_data_source.dart';
+import '../../features/menu/data/repositories/menu_repository_impl.dart';
+import '../../features/menu/domain/repositories/menu_repository.dart';
+import '../../features/menu/domain/usecases/start_menu_sync.dart';
+import '../../features/menu/domain/usecases/watch_menu.dart';
 import '../firebase/firebase_auth_provider.dart';
 import '../firebase/firestore_provider.dart';
 import '../firebase/functions_provider.dart';
@@ -109,6 +114,12 @@ void configureDependencies() {
     ..registerLazySingleton<SignOut>(() => SignOut(sl()))
     ..registerLazySingleton<CompleteProfile>(() => CompleteProfile(sl()))
     ..registerLazySingleton<AuthBloc>(() => AuthBloc(sl()))
+    ..registerLazySingleton<MenuRemoteDataSource>(
+      () => MenuRemoteDataSource(sl()),
+    )
+    ..registerLazySingleton<MenuRepository>(() => MenuRepositoryImpl(sl()))
+    ..registerLazySingleton<StartMenuSync>(() => StartMenuSync(sl()))
+    ..registerLazySingleton<WatchMenu>(() => WatchMenu(sl()))
     ..registerFactory<SplashBloc>(
       () => SplashBloc(
         sl<AppConfigBloc>(),

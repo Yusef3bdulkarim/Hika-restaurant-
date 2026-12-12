@@ -7,6 +7,7 @@ import 'app.dart';
 import 'core/config/flavor.dart';
 import 'core/di/injection.dart';
 import 'core/firebase/firebase_options.dart';
+import 'features/menu/domain/usecases/start_menu_sync.dart';
 
 Future<void> bootstrap(Flavor flavor) async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -14,6 +15,7 @@ Future<void> bootstrap(Flavor flavor) async {
   await Firebase.initializeApp(options: firebaseOptionsFor(flavor));
   configureDependencies();
   await sl.allReady();
+  sl<StartMenuSync>()();
   runApp(App(flavor: flavor));
 }
 

@@ -14,7 +14,7 @@ delivery or pickup, pay cash or by transfer, track orders and earn loyalty point
 - **Light theme only** (no dark mode in v1). Strict design tokens — no color/spacing/radius outside them.
 - Numbers always Western digits; currency `220 ج.م` (non-breaking space); 12h time `9:30 م`.
 - Supports font scale 130%, min touch target 48, reduced motion → fade only.
-- Offline is part of the design: cached menu, cart persisted locally, offline states on every data screen.
+- Offline is part of the design: cached menu, cart persisted locally. **Offline policy (2026-12-10):** no «no connection» / «last saved copy» banner on screens that work from the cache (no global offline bar either); «لا يوجد اتصال» only at an action that needs the server now, or on a screen with no cache at all (offline empty). Adding to the cart works offline.
 - No deadline.
 
 ## 3. Users & roles
@@ -30,7 +30,7 @@ delivery or pickup, pay cash or by transfer, track orders and earn loyalty point
 - **Menu:** categories, item details (sizes, addons, flavors with counters — same flavor allowed twice, max per item), notes, quantity; combos with swappable slots (price diff); sold-out items ("نفد اليوم، ويعود غداً") + 3 similar items.
 - **Home:** active order card (closest to delivery, "+1 more", stays 1h after delivery with rate CTA), loyalty card, banners (max 5, auto 5s), categories, previous order, offers, best sellers, new. One operational alert at a time: closed → last call → kitchen busy.
 - **Search:** on the locally cached menu; recent + popular searches; live from 2 chars.
-- **Offers:** promo codes, combos, discounted items. "Use code" works offline; validated in cart.
+- **Offers:** ticket wallet of promo codes + discounted items (meals live in the Menu only, 2026-12-11). "Use code" works offline; validated in cart.
 - **Cart:** lines (addons inline, price inclusive), one promo code (new replaces old), use wallet balance (off by default, min 15 ج.م), clear price summary, min order per zone, sold-out lines faded and excluded. **Cart badge counts pieces**, not lines.
 - **Address:** zone + place description + optional GPS + optional details; max 5 (admin value); warning if GPS > 3 km from the zone (does not block saving).
 - **Delivery fee:** by GPS distance tier if location shared (priority), else by zone. **Out of range** (past last tier): order continues, cash only, no fee shown, restaurant agrees fee by phone. Changing address re-prices fee/min/code with a snackbar. Free delivery: admin toggle, threshold after promo, off at start.

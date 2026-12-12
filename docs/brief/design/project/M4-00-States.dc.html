@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>موديول 4 · جدول الحالات</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700&amp;family=Readex+Pro:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.st{width:1600px;height:1240px;box-sizing:border-box;padding:48px 56px;background:#FAF6F0;font-family:'Readex Pro',system-ui,sans-serif;color:#2B2523;direction:rtl;display:flex;flex-direction:column;gap:24px}
+.st h1{margin:0;font-family:'Baloo Bhaijaan 2',system-ui,sans-serif;font-size:32px;line-height:40px;font-weight:700}
+.st .sub{margin:4px 0 0;font-size:16px;line-height:24px;color:#6B5F58}
+.st table{width:100%;border-collapse:separate;border-spacing:0;background:#FFFFFF;border:1px solid #E8E0D6;border-radius:20px;overflow:hidden}
+.st th{padding:12px 16px;text-align:start;font-size:14px;font-weight:600;color:#6B5F58;background:#F3EDE5}
+.st td{padding:11px 16px;vertical-align:top;border-top:1px solid #E8E0D6;font-size:14px;line-height:22px}
+.st td.n{width:230px;font-weight:600}
+.st .chips{display:flex;flex-wrap:wrap;gap:6px}
+.st .c{padding:2px 10px;border-radius:999px;background:#F7E9EA;color:#5C1118;font-size:13px;font-weight:500;line-height:22px}
+.st td.no{width:480px;color:#6B5F58;font-size:13px;line-height:20px}
+.st td.no b{color:#2B2523;font-weight:600}
+</style>
+</helmet>
+<div class="st">
+<div><h1>موديول 4 · الحالات</h1><p class="sub">كل حالة مطلوبة ليها فريم لوحده باسم «رقم · الشاشة · الحالة». بيانات المنيو والأسعار من البريف زي ما هي، والأوصاف أمثلة لحد ما المطعم يبعتها.</p></div>
+<table>
+<thead><tr><th>الشاشة / الجزء</th><th>الحالات المصممة (مطلوبة)</th><th>مش مناسبة، وليه</th></tr></thead>
+<tbody>
+<tr><td class="n">11 · القائمة: المحتوى</td><td><div class="chips"><span class="c">أول القائمة (الوجبات والأكثر طلبا)</span><span class="c">على البيتزا</span><span class="c">على الكريب وصنف اتضاف</span><span class="c">إضافة مباشرة على الكريب</span><span class="c">صنف نفد في آخر القسم</span><span class="c">قسم نفد</span></div></td><td class="no"><b>مفيش وجبات:</b> التاب والقسم بيختفوا، فمفيش فريم مستقل ليها. <b>زرار +:</b> في البيتزا والفطير والوجبات (أي صنف فيه حجم أو اختيار إجباري) بيفتح صفحة الصنف. الإضافة المباشرة (الطيران للسلة ثم − 1 +) للأصناف اللي سعرها ثابت بس. <b>نفد اليوم:</b> الصنف بينزل آخر قسمه. <b>الشارات:</b> شارة واحدة بس في الصف، والأولوية للخصم ثم «جديد» ثم «الأكثر طلبا».</td></tr>
+<tr><td class="n">11 · القائمة: التشغيل والبيانات</td><td><div class="chips"><span class="c">المطعم مغلق</span><span class="c">تحميل</span><span class="c">لا يوجد اتصال ولا بيانات</span><span class="c">خطأ في السيرفر</span></div></td><td class="no"><b>مفيش نت وفيه بيانات:</b> مفيش رسالة، الشاشة شغالة عادي من البيانات المحفوظة. <b>الإضافة للسلة:</b> شغالة من غير نت، فمفيش حالة فشل. <b>فاضي:</b> قائمة من غير أصناف = خطأ في السيرفر. <b>130%:</b> متغطي في فريم تفاصيل الصنف لأنها أكتر شاشة فيها أرقام بتلف.</td></tr>
+<tr><td class="n">12 · تفاصيل الصنف: الأنواع</td><td><div class="chips"><span class="c">بيتزا بحجم وإضافة</span><span class="c">فور سيزون ونكهات ناقصة</span><span class="c">فور سيزون والحد الأقصى</span><span class="c">صاروخ من غير أحجام</span><span class="c">بعد السكرول والملاحظات مفتوحة</span><span class="c">حجم نفد اليوم</span></div></td><td class="no"><b>الصور:</b> صورة المنتج مقصوصة من غير خلفية (PNG شفاف) على مسرح كريمي أغمق من خلفية التطبيق، ومفيش أي جزء أبيض فوق. <b>الحجم:</b> كارت لكل حجم والبيتزا بتكبر معاه، والحجم اللي مش موجود للصنف ما بيظهرش. <b>النكهات:</b> عداد لكل نكهة والنكهة ممكن تتكرر، والدايرة الربع بتتملي مع كل نكهة.</td></tr>
+<tr><td class="n">12 · تفاصيل الصنف: الحالات</td><td><div class="chips"><span class="c">تعديل من السلة</span><span class="c">نفد</span><span class="c">الصنف اتشال</span><span class="c">زائر ضغط المفضلة</span><span class="c">تحميل</span><span class="c">خطأ</span><span class="c">خط 130%</span></div></td><td class="no"><b>لا يوجد اتصال وفشل الإضافة:</b> اتشالوا. الصنف بيفتح من القائمة المحفوظة من غير بانر، والإضافة للسلة شغالة من غير نت. <b>زائر ضغط المفضلة:</b> بيفتح شاشة الدخول بسبب المفضلة زي باقي حاجات الحساب.</td></tr>
+<tr><td class="n">13 · تفاصيل الوجبة</td><td><div class="chips"><span class="c">عادي</span><span class="c">Sheet اختيار الصاروخ</span><span class="c">الصنف الافتراضي نفد</span><span class="c">الوجبة نفدت</span><span class="c">تحميل</span><span class="c">خطأ</span></div></td><td class="no"><b>لا يوجد اتصال:</b> نفس سلوك تفاصيل الصنف. <b>زائر:</b> مفيش مفضلة في الوجبة، فمفيش فرق.</td></tr>
+<tr><td class="n">14 · العروض</td><td><div class="chips"><span class="c">القائمة</span><span class="c">بعد استخدام الكود</span><span class="c">كود ينتهي قريباً</span><span class="c">لا توجد عروض</span><span class="c">تحميل</span><span class="c">خطأ</span></div></td><td class="no"><b>مفيش نت وفيه بيانات:</b> مفيش رسالة، الشاشة شغالة عادي من البيانات المحفوظة. <b>قسم فاضي:</b> بيختفي لوحده، والصفحة كلها فاضية = «لا توجد عروض اليوم».</td></tr>
+</tbody>
+</table>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":1240}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

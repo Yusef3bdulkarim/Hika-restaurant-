@@ -14,6 +14,22 @@ service cloud.firestore {
       allow list, write: if false;
     }
 
+    // Menu: public read (guest browsing), writes from the admin side only (Admin SDK).
+    match /menu_categories/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /menu_items/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /combos/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
+
     // phone_index/{phone}: server only, closed by the deny-all below.
 
     match /{document=**} {

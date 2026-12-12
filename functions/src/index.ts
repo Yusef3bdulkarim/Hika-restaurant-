@@ -1,8 +1,11 @@
 import { initializeApp } from 'firebase-admin/app';
-import { setGlobalOptions } from 'firebase-functions';
+import { getFirestore } from 'firebase-admin/firestore';
+import { logger, setGlobalOptions } from 'firebase-functions';
 import { onCall } from 'firebase-functions/https';
+import { onSchedule } from 'firebase-functions/scheduler';
 
 import { handleCompleteProfile } from './auth/complete-profile.js';
+import { resetSoldOut as clearSoldOut } from './menu/reset-sold-out.js';
 
 // Admin SDK for all functions. Functions are exported from here as epics add them.
 initializeApp();
@@ -15,3 +18,9 @@ setGlobalOptions({ region: 'europe-west1', maxInstances: 10 });
 export const completeProfile = onCall((request) =>
   handleCompleteProfile(request.data, request.auth),
 );
+
+// Every night at 03:00 Cairo time (plan menu/01, D3). The count shows the run in the function logs.
+export const resetSoldOut = onSchedule({ schedule: '0 3 * * *', timeZone: 'Africa/Cairo' }, async () => {
+  const cleared = await clearSoldOut(getFirestore());
+  logger.info('resetSoldOut done', { cleared });
+});

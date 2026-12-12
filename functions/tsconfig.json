@@ -10,7 +10,8 @@
     "types": ["node"],
     "lib": ["es2024"],
     "skipLibCheck": true,
-    "noEmit": true
+    "noEmit": true,
+    "rewriteRelativeImportExtensions": true
   },
   "include": ["src", "test", "seed", "vitest.config.ts"]
 }
