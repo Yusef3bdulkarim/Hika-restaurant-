@@ -1,6 +1,6 @@
 # Menu / 04 — Item details
 
-_Status: **approved** · 2026-12-13 · I1-I4 = recommended (user) · assumptions 1-9 to confirm on the first task._
+_Status: **approved** · 2026-12-13 · I1-I4 = recommended (user) · assumptions 1-9 confirmed (user, 2026-12-13)._
 
 ## Context
 
@@ -29,7 +29,7 @@ to the cart, and adds the favorite heart (`users/{uid}/favorites/{itemId}`).
 - **I4 Similar items** = the first 3 available items of the same category, in category order, not the item
   itself · none → the row is hidden
 
-## Assumptions (confirm on the first task)
+## Assumptions (confirmed 2026-12-13)
 
 1. **Preselected size (Q5):** medium when the item has it and it is not sold out, else the first available size
    in small → large order. Fixed price → no size
@@ -87,7 +87,7 @@ to the cart, and adds the favorite heart (`users/{uid}/favorites/{itemId}`).
   rejected · add-on on / off · flavor + at the max does nothing · flavor − to 0 drops the key · note cut at 140 ·
   qty clamps at 1 and 20
 - **Done when:** analyze clean · tests green · no Flutter import
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ### 02 — Price and cart line
 - **Layer:** domain
