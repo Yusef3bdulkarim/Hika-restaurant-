@@ -22,7 +22,13 @@ class MenuRepositoryImpl implements MenuRepository {
 
   @override
   void startSync() {
-    if (_subscription != null) return;
+    if (_subscription != null) {
+      // A retry while the listener lives (empty cache offline) gets the
+      // failure again, so the screen does not wait on a value that may not come.
+      final latest = _latest;
+      if (latest is ApiFailure<Menu>) _controller.add(latest);
+      return;
+    }
     _subscription = _dataSource.watchMenu().listen(
       (raw) => _emit(_toResult(raw)),
       onError: (Object error) {
