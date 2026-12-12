@@ -625,6 +625,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لاحقا'**
   String get sessionLostLater;
+
+  /// Snackbar after a line is added to the cart.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت الإضافة إلى السلة'**
+  String get cartAdded;
+
+  /// Action of the added to cart snackbar; opens the cart tab.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض السلة'**
+  String get cartView;
+
+  /// Snackbar when an add would pass the max quantity of one cart line; the line was set to the max.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحد الأقصى {max} من نفس الصنف'**
+  String cartQtyCapped(int max);
+
+  /// Error snackbar when a cart change could not be saved; the cart stayed as it was.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحديث السلة'**
+  String get cartSaveFailed;
 }
 
 class _AppLocalizationsDelegate

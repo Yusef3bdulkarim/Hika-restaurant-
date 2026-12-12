@@ -193,7 +193,7 @@ screen, edit, promo validation and price summary stay in E5.
 - **Tests:** each notice shows its snackbar once · «عرض السلة» opens the cart tab · guest who cancels the gate →
   no event, `false` · signed in → event sent, `true`
 - **Done when:** analyze clean · all tests pass · strings without tashkeel or punctuation
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ---
 

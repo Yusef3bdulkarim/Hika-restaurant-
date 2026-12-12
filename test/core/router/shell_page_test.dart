@@ -232,6 +232,83 @@ void main() {
     });
   });
 
+  group('ShellPage cart notices', () {
+    final notices = [
+      (notice: const CartAddedNotice(1), text: 'تمت الإضافة إلى السلة'),
+      (notice: const CartCappedNotice(1), text: 'الحد الأقصى 20 من نفس الصنف'),
+      (notice: const CartSaveFailedNotice(1), text: 'تعذر تحديث السلة'),
+    ];
+
+    for (final (:notice, :text) in notices) {
+      testWidgets('should show the $text snackbar when the cart gets '
+          '${notice.runtimeType}', (tester) async {
+        // Arrange
+        final changes = await _pumpCartChanges(tester);
+
+        // Act
+        changes.add(_cartWith([1], notice: notice));
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(_inSnackbar(text), findsOneWidget);
+      });
+    }
+
+    testWidgets('should not show it again when a later state keeps the same '
+        'notice', (tester) async {
+      // Arrange
+      final changes = await _pumpCartChanges(tester);
+      changes.add(_cartWith([1], notice: const CartAddedNotice(1)));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+
+      // Act
+      changes.add(_cartWith([1, 2], notice: const CartAddedNotice(1)));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('should show nothing when the new state has no notice', (
+      tester,
+    ) async {
+      // Arrange
+      final changes = await _pumpCartChanges(tester);
+
+      // Act
+      changes.add(_cartWith([1]));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets(
+      'should open the cart tab when the view cart action is tapped',
+      (tester) async {
+        // Arrange
+        final changes = StreamController<CartState>();
+        addTearDown(changes.close);
+        final router = await _pumpGated(
+          tester,
+          _authBloc(_signedIn),
+          cartBloc: mockCartBloc(changes: changes.stream),
+        );
+        changes.add(_cartWith([1], notice: const CartAddedNotice(1)));
+        await tester.pumpAndSettle();
+
+        // Act
+        await tester.tap(_inSnackbar('عرض السلة'));
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(_path(router), AppRoutes.cart);
+      },
+    );
+  });
+
   group('ShellPage session lost', () {
     testWidgets('should show the snackbar, no sheet and send seen when the '
         'session is lost at first build', (tester) async {
@@ -417,7 +494,7 @@ int _cartCount(WidgetTester tester) =>
     tester.widget<HikaBottomNav>(find.byType(HikaBottomNav)).cartCount;
 
 /// A signed-in cart state with one item line per quantity in [qtys].
-CartState _cartWith(List<int> qtys) => CartState(
+CartState _cartWith(List<int> qtys, {CartNotice? notice}) => CartState(
   uid: 'u1',
   cart: Cart(
     lines: [
@@ -425,4 +502,22 @@ CartState _cartWith(List<int> qtys) => CartState(
         ItemLine(itemId: 'item$i', name: 'بيتزا', qty: qty, unitPrice: 100),
     ],
   ),
+  notice: notice,
 );
+
+/// Pumps the shell signed in with an empty cart; returns the cart changes.
+Future<StreamController<CartState>> _pumpCartChanges(
+  WidgetTester tester,
+) async {
+  final changes = StreamController<CartState>();
+  addTearDown(changes.close);
+  await _pumpGated(
+    tester,
+    _authBloc(_signedIn),
+    cartBloc: mockCartBloc(changes: changes.stream),
+  );
+  return changes;
+}
+
+Finder _inSnackbar(String text) =>
+    find.descendant(of: find.byType(SnackBar), matching: find.text(text));

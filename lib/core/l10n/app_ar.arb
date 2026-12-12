@@ -419,5 +419,27 @@
   "sessionLostLater": "لاحقا",
   "@sessionLostLater": {
     "description": "Session lost sheet button that closes the sheet."
+  },
+  "cartAdded": "تمت الإضافة إلى السلة",
+  "@cartAdded": {
+    "description": "Snackbar after a line is added to the cart."
+  },
+  "cartView": "عرض السلة",
+  "@cartView": {
+    "description": "Action of the added to cart snackbar; opens the cart tab."
+  },
+  "cartQtyCapped": "الحد الأقصى {max} من نفس الصنف",
+  "@cartQtyCapped": {
+    "description": "Snackbar when an add would pass the max quantity of one cart line; the line was set to the max.",
+    "placeholders": {
+      "max": {
+        "type": "int",
+        "example": "20"
+      }
+    }
+  },
+  "cartSaveFailed": "تعذر تحديث السلة",
+  "@cartSaveFailed": {
+    "description": "Error snackbar when a cart change could not be saved; the cart stayed as it was."
   }
 }
