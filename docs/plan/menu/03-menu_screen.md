@@ -208,7 +208,7 @@ the removal of the shell `OfflineBar` (offline policy).
   `closedNow: false` (console) · run on device: browse, tabs, quick add as guest → gate → add → fly + pulse +
   snackbar, stepper, sized `+` and meal `+` → placeholder with push slide, predictive back, closed banner (set
   `closedNow: true`, restart) · Claude updates `docs/progress.md`
-- **Model:** — · **Owner:** User + Claude · **Status:** todo
+- **Model:** — · **Owner:** User + Claude · **Status:** done (2026-12-13)
 
 ### 15 — Smooth tab scroll to a far section
 _Added 2026-12-13 (user, from the 03-14 device run): a tab tap to a far section (e.g. «الوجبات» → the last
@@ -229,6 +229,38 @@ category) stutters, then snaps at the end._
   in the first frame (still animates) · existing tab-scroll tests stay green
 - **Done when:** analyze clean · tests green · user checks on device in `--profile`
 - **Model:** Sonnet · **Owner:** Claude · **Status:** done (device check in 03-14 half 2)
+
+### 16 — No snackbar on add
+_Added 2026-12-13 (user, from the 03-14 device run): the fly + badge pulse already confirm an add, the
+«تمت الإضافة إلى السلة» snackbar goes._
+- **Layer:** presentation (cart bloc + shell)
+- **Goal:** a successful add shows no snackbar · the capped snackbar and the save failed error stay
+- **Do:** `CartBloc` add success → `notice: capped ? CartCappedNotice(++_seq) : null` · `CartAddedNotice`
+  class removed · `shell_page.dart` `_showCartNotice` → `CartAddedNotice` case gone · ARB `cartAdded` +
+  `cartView` removed (no other user) + gen-l10n · badge pulse untouched (it follows the count, not the notice)
+- **Touch:** `cart_bloc.dart` · `cart_state.dart` · `shell_page.dart` · `app_ar.arb` (+ generated) ·
+  `test/features/cart/presentation/bloc/cart_bloc_test.dart` · `test/core/router/shell_page_test.dart`
+- **Tests:** add → state has no notice · add past the max → `CartCappedNotice` (stays) · shell: add → no
+  snackbar · capped → capped snackbar (stays) · save failed → error snackbar (stays)
+- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+
+### 17 — «الأكثر طلبا» under the «الوجبات» tab
+_Added 2026-12-13 (user, from the 03-14 device run): «الأكثر طلبا» has no tab of its own, it sits under
+«الوجبات»._
+- **Layer:** domain + presentation
+- **Goal:** tabs = «الوجبات» then categories · under «الوجبات»: meals row, then the «الأكثر طلبا» header +
+  row as today · scrolling over either row keeps «الوجبات» active
+- **Do:** `MealsSection` gets `bestSellers` (may be empty) · `menuSections` → meals present: one
+  `MealsSection(meals, bestSellers)`, no `BestSellersSection` · no meals but best sellers → `BestSellersSection`
+  with its own tab as today (user) · nothing in both → neither · `_MealsSection` adds the best sellers header +
+  row after the meals row when not empty (the row widget shared with `_BestSellersSection`)
+- **Touch:** `menu_sections.dart` · `menu_page.dart` · `test/features/menu/domain/utils/menu_sections_test.dart` ·
+  `test/features/menu/presentation/pages/menu_page_test.dart`
+- **Tests:** domain: meals + best sellers → one `MealsSection` with both, no `BestSellersSection` · meals, no
+  best sellers → `MealsSection` with empty list · no meals → `BestSellersSection` · sold out best sellers still
+  left out · page: no «الأكثر طلبا» tab when meals exist · «الأكثر طلبا» header + card under «الوجبات» · tab
+  «الوجبات» stays active over the best sellers row · no meals → «الأكثر طلبا» tab shows
+- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
 
 ## Verification
 
