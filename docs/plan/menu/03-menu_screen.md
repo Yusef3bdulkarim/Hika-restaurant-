@@ -242,7 +242,7 @@ _Added 2026-12-13 (user, from the 03-14 device run): the fly + badge pulse alrea
   `test/features/cart/presentation/bloc/cart_bloc_test.dart` · `test/core/router/shell_page_test.dart`
 - **Tests:** add → state has no notice · add past the max → `CartCappedNotice` (stays) · shell: add → no
   snackbar · capped → capped snackbar (stays) · save failed → error snackbar (stays)
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ### 17 — «الأكثر طلبا» under the «الوجبات» tab
 _Added 2026-12-13 (user, from the 03-14 device run): «الأكثر طلبا» has no tab of its own, it sits under
@@ -260,7 +260,7 @@ _Added 2026-12-13 (user, from the 03-14 device run): «الأكثر طلبا» h
   best sellers → `MealsSection` with empty list · no meals → `BestSellersSection` · sold out best sellers still
   left out · page: no «الأكثر طلبا» tab when meals exist · «الأكثر طلبا» header + card under «الوجبات» · tab
   «الوجبات» stays active over the best sellers row · no meals → «الأكثر طلبا» tab shows
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## Verification
 

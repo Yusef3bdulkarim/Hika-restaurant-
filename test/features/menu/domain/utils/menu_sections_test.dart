@@ -29,7 +29,7 @@ Meal _meal(String id, {bool soldOut = false}) =>
 
 void main() {
   group('menuSections', () {
-    test('should return meals then best sellers then each category when all have content', () {
+    test('should return meals with the best sellers then each category when all have content', () {
       // Arrange
       final best = _item('b', isBestSeller: true);
       final pizza = _category('pizza', [best]);
@@ -42,11 +42,61 @@ void main() {
 
       // Assert
       expect(result, [
-        MealsSection([meal]),
-        BestSellersSection([best]),
+        MealsSection([meal], [best]),
         CategorySection(category: pizza, items: [best]),
         CategorySection(category: drinks, items: drinks.items),
       ]);
+    });
+
+    test('should leave out the best sellers section when there are meals', () {
+      // Arrange
+      final menu = Menu(
+        categories: [
+          _category('pizza', [_item('p', isBestSeller: true)]),
+        ],
+        meals: [_meal('m')],
+      );
+
+      // Act
+      final result = menuSections(menu);
+
+      // Assert
+      expect(result.whereType<BestSellersSection>(), isEmpty);
+    });
+
+    test('should return a best sellers section when there are no meals', () {
+      // Arrange
+      final best = _item('b', isBestSeller: true);
+      final menu = Menu(
+        categories: [
+          _category('pizza', [best]),
+        ],
+        meals: const [],
+      );
+
+      // Act
+      final result = menuSections(menu);
+
+      // Assert
+      expect(result.first, BestSellersSection([best]));
+    });
+
+    test('should leave a sold out best seller out of the meals section when there are meals', () {
+      // Arrange
+      final available = _item('a', isBestSeller: true);
+      final soldOut = _item('s', isBestSeller: true, soldOut: true);
+      final menu = Menu(
+        categories: [
+          _category('pizza', [soldOut, available]),
+        ],
+        meals: [_meal('m')],
+      );
+
+      // Act
+      final result = menuSections(menu);
+
+      // Assert
+      expect(result.whereType<MealsSection>().single.bestSellers, [available]);
     });
 
     test('should return no sections when the menu is empty', () {
@@ -76,24 +126,21 @@ void main() {
       expect(result.whereType<MealsSection>(), isEmpty);
     });
 
-    test(
-      'should leave out the best sellers section when no item is a best seller',
-      () {
-        // Arrange
-        final menu = Menu(
-          categories: [
-            _category('pizza', [_item('p')]),
-          ],
-          meals: [_meal('m')],
-        );
+    test('should give the meals section no best sellers when no item is a best seller', () {
+      // Arrange
+      final menu = Menu(
+        categories: [
+          _category('pizza', [_item('p')]),
+        ],
+        meals: [_meal('m')],
+      );
 
-        // Act
-        final result = menuSections(menu);
+      // Act
+      final result = menuSections(menu);
 
-        // Assert
-        expect(result.whereType<BestSellersSection>(), isEmpty);
-      },
-    );
+      // Assert
+      expect(result.whereType<MealsSection>().single.bestSellers, isEmpty);
+    });
 
     test('should leave out the best sellers section when every best seller is sold out', () {
       // Arrange
@@ -188,7 +235,7 @@ void main() {
       final result = menuSections(menu);
 
       // Assert
-      expect(result.single, MealsSection([a, c, b, d]));
+      expect(result.single, MealsSection([a, c, b, d], const []));
     });
 
     test('should leave out a category when it has no items', () {

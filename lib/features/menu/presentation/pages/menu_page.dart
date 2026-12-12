@@ -329,6 +329,7 @@ class _MenuContentState extends State<_MenuContent>
                 switch (section) {
                   MealsSection() => _MealsSection(
                     section,
+                    now: now,
                     key: _keyFor(section),
                   ),
                   BestSellersSection() => _BestSellersSection(
@@ -350,15 +351,19 @@ class _MenuContentState extends State<_MenuContent>
   }
 }
 
+/// The meals row, then the best sellers header and row when there are any.
+/// One sliver with one key, so the «الوجبات» tab stays active over both rows.
 class _MealsSection extends StatelessWidget {
-  const _MealsSection(this.section, {super.key});
+  const _MealsSection(this.section, {required this.now, super.key});
 
   final MealsSection section;
+  final DateTime now;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final meals = section.meals;
+    final bestSellers = section.bestSellers;
     return SliverMainAxisGroup(
       slivers: [
         SliverToBoxAdapter(
@@ -385,6 +390,14 @@ class _MealsSection extends StatelessWidget {
             ],
           ),
         ),
+        if (bestSellers.isNotEmpty) ...[
+          SliverToBoxAdapter(
+            child: MenuSectionHeader(title: l10n.menuSectionBestSellers),
+          ),
+          SliverToBoxAdapter(
+            child: _BestSellersRow(items: bestSellers, now: now),
+          ),
+        ],
       ],
     );
   }
@@ -406,19 +419,32 @@ class _BestSellersSection extends StatelessWidget {
           ),
         ),
         SliverToBoxAdapter(
-          child: _CardRow(
-            children: [
-              for (final item in section.items)
-                BestSellerCard(
-                  key: ValueKey(item.id),
-                  item: item,
-                  now: now,
-                  trailing: _itemTrailing(context, item, now),
-                  onTap: () => _openItem(context, item),
-                ),
-            ],
-          ),
+          child: _BestSellersRow(items: section.items, now: now),
         ),
+      ],
+    );
+  }
+}
+
+/// The best seller cards, under «الوجبات» or in their own section.
+class _BestSellersRow extends StatelessWidget {
+  const _BestSellersRow({required this.items, required this.now});
+
+  final List<MenuItem> items;
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    return _CardRow(
+      children: [
+        for (final item in items)
+          BestSellerCard(
+            key: ValueKey(item.id),
+            item: item,
+            now: now,
+            trailing: _itemTrailing(context, item, now),
+            onTap: () => _openItem(context, item),
+          ),
       ],
     );
   }

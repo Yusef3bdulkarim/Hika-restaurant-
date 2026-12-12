@@ -66,7 +66,7 @@ List<MenuSection> _tabsMenu() => [
 /// Meals, then a long category many screens tall, then a last one: the last
 /// tab is far from the first.
 List<MenuSection> _farMenu() => [
-  MealsSection([_meal('m1')]),
+  MealsSection([_meal('m1')], const []),
   _category('بيتزا', _items(40, prefix: 'p')),
   _category('حلو', _items(20, prefix: 'h')),
 ];
@@ -299,7 +299,7 @@ void main() {
         // Arrange
         useTallScreen(tester);
         final state = _content([
-          MealsSection([_meal('m1')]),
+          MealsSection([_meal('m1')], const []),
           BestSellersSection([_item('b1')]),
           _category('بيتزا', [_item('p1')]),
           _category('فطير', [_item('f1')]),
@@ -322,7 +322,7 @@ void main() {
         // Arrange
         useTallScreen(tester);
         final state = _content([
-          MealsSection([_meal('m1'), _meal('m2')]),
+          MealsSection([_meal('m1'), _meal('m2')], const []),
           BestSellersSection([_item('b1'), _item('b2'), _item('b3')]),
           _category('بيتزا', [_item('p1'), _item('p2')]),
         ]);
@@ -434,7 +434,7 @@ void main() {
           'has content', (tester) async {
         // Arrange
         final state = _content([
-          MealsSection([_meal('m1')]),
+          MealsSection([_meal('m1')], const []),
           BestSellersSection([_item('b1')]),
           _category('بيتزا', [_item('p1')]),
         ]);
@@ -726,7 +726,9 @@ void main() {
         ) async {
           // Arrange
           final state = _content([
-            MealsSection([for (var i = 0; i < count; i++) _meal('m$i')]),
+            MealsSection([
+              for (var i = 0; i < count; i++) _meal('m$i'),
+            ], const []),
           ]);
 
           // Act
@@ -756,6 +758,96 @@ void main() {
           find.descendant(of: header, matching: find.byType(Text)),
           findsOneWidget,
         );
+      });
+    });
+
+    group('best sellers under meals', () {
+      List<String> tabLabels(WidgetTester tester) => [
+        for (final t in tester.widgetList<Text>(
+          find.descendant(of: find.byType(TabBar), matching: find.byType(Text)),
+        ))
+          t.data!,
+      ];
+
+      /// Meals with best sellers under them, then a category taller than the
+      /// screen, so the best sellers header can reach the top of the list.
+      List<MenuSection> mealsWithBestSellers() => [
+        MealsSection([_meal('m1')], [_item('b1')]),
+        _category('بيتزا', _items(20, prefix: 'p')),
+      ];
+
+      testWidgets('should show no الأكثر طلبا tab when the meals section has '
+          'best sellers', (tester) async {
+        // Act
+        await pump(tester, _content(mealsWithBestSellers()));
+
+        // Assert
+        expect(tabLabels(tester), ['الوجبات', 'بيتزا']);
+      });
+
+      testWidgets('should show the الأكثر طلبا header and card under the meals '
+          'when the meals section has best sellers', (tester) async {
+        // Arrange
+        useTallScreen(tester);
+
+        // Act
+        await pump(tester, _content(mealsWithBestSellers()));
+
+        // Assert
+        expect(headerTitles(tester), ['الوجبات', 'الأكثر طلبا', 'بيتزا']);
+        expect(find.byType(MealCard), findsOneWidget);
+        expect(
+          find.byWidgetPredicate(
+            (w) => w is BestSellerCard && w.key == const ValueKey('b1'),
+          ),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('should show no الأكثر طلبا header when the meals section '
+          'has no best sellers', (tester) async {
+        // Act
+        await pump(
+          tester,
+          _content([
+            MealsSection([_meal('m1')], const []),
+            _category('بيتزا', [_item('p1')]),
+          ]),
+        );
+
+        // Assert
+        expect(headerTitles(tester), ['الوجبات', 'بيتزا']);
+        expect(find.byType(BestSellerCard), findsNothing);
+      });
+
+      testWidgets('should keep الوجبات active when the best sellers row is at '
+          'the top', (tester) async {
+        // Arrange
+        await pump(tester, _content(mealsWithBestSellers()));
+
+        // Act
+        await dragList(tester, -(sectionGap(tester, 'الأكثر طلبا') + 10));
+
+        // Assert
+        expect(sectionGap(tester, 'الأكثر طلبا'), lessThan(0));
+        expect(sectionGap(tester, 'بيتزا'), greaterThan(0));
+        expect(tabsOf(tester).index, 0);
+      });
+
+      testWidgets('should show a الأكثر طلبا tab when there are no meals', (
+        tester,
+      ) async {
+        // Act
+        await pump(
+          tester,
+          _content([
+            BestSellersSection([_item('b1')]),
+            _category('بيتزا', [_item('p1')]),
+          ]),
+        );
+
+        // Assert
+        expect(tabLabels(tester), ['الأكثر طلبا', 'بيتزا']);
       });
     });
 
@@ -1007,7 +1099,7 @@ void main() {
       ) async {
         // Arrange
         final router = await pumpRouted(tester, [
-          MealsSection([_meal('m1')]),
+          MealsSection([_meal('m1')], const []),
         ]);
 
         // Act
@@ -1026,7 +1118,7 @@ void main() {
       ) async {
         // Arrange
         final router = await pumpRouted(tester, [
-          MealsSection([_meal('m1')]),
+          MealsSection([_meal('m1')], const []),
         ]);
 
         // Act

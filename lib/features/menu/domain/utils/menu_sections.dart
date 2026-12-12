@@ -10,17 +10,22 @@ sealed class MenuSection extends Equatable {
   const MenuSection();
 }
 
-/// Every meal, sold out last.
+/// Every meal, sold out last, then the best sellers shown under the meals
+/// with no tab of their own. [bestSellers] may be empty.
 final class MealsSection extends MenuSection {
-  const MealsSection(this.meals);
+  const MealsSection(this.meals, this.bestSellers);
 
   final List<Meal> meals;
 
+  /// Best seller items that are not sold out, in category order.
+  final List<MenuItem> bestSellers;
+
   @override
-  List<Object> get props => [meals];
+  List<Object> get props => [meals, bestSellers];
 }
 
-/// Best seller items that are not sold out, in category order.
+/// Best seller items that are not sold out, in category order. Has its own
+/// tab only when there are no meals; otherwise they sit in [MealsSection].
 final class BestSellersSection extends MenuSection {
   const BestSellersSection(this.items);
 
@@ -43,7 +48,8 @@ final class CategorySection extends MenuSection {
   List<Object> get props => [category, items];
 }
 
-/// The sections in screen order: meals, best sellers, then each category.
+/// The sections in screen order: meals (with the best sellers under them),
+/// then each category. With no meals the best sellers get their own section.
 /// A section with nothing to show is left out.
 List<MenuSection> menuSections(Menu menu) {
   final meals = [
@@ -55,8 +61,10 @@ List<MenuSection> menuSections(Menu menu) {
       ...category.items.where((i) => i.isBestSeller && !i.isSoldOut),
   ];
   return [
-    if (meals.isNotEmpty) MealsSection(meals),
-    if (bestSellers.isNotEmpty) BestSellersSection(bestSellers),
+    if (meals.isNotEmpty)
+      MealsSection(meals, bestSellers)
+    else if (bestSellers.isNotEmpty)
+      BestSellersSection(bestSellers),
     for (final category in menu.categories)
       if (category.items.isNotEmpty)
         CategorySection(category: category, items: soldOutLast(category.items)),
