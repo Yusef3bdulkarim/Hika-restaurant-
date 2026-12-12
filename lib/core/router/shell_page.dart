@@ -57,12 +57,13 @@ class ShellPage extends StatelessWidget {
                   return const SizedBox.shrink();
                 },
               ),
-              BlocSelector<CartBloc, CartState, int>(
-                selector: (state) => state.cart.pieces,
-                builder: (context, pieces) => HikaBottomNav(
+              BlocSelector<CartBloc, CartState, (int, String?)>(
+                selector: (state) => (state.cart.pieces, state.uid),
+                builder: (context, cart) => HikaBottomNav(
                   currentTab: HikaNavTab.values[shell.currentIndex],
                   onTap: (tab) => _onTabTap(context, tab),
-                  cartCount: pieces,
+                  cartCount: cart.$1,
+                  cartOwner: cart.$2,
                 ),
               ),
             ],

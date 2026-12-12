@@ -174,11 +174,12 @@ screen, edit, promo validation and price summary stay in E5.
 - **Goal:** the cart badge pulses when the count goes up.
 - **Touch:** `lib/core/widgets/hika_bottom_nav.dart` (cart marker becomes a small stateful pulse: scale 1.15 +
   5 px `primaryTint` ring, assumption 6) · `test/core/widgets/hika_bottom_nav_test.dart` · gallery sample in
-  `navigation_sections.dart` if it shows the count
+  `navigation_sections.dart` if it shows the count · `lib/core/router/shell_page.dart` + its test (passes the uid
+  as `cartOwner`, added 2026-12-12, user approved)
 - **Tests:** pulses when the count goes up · no pulse when it goes down or stays · no pulse with
-  `disableAnimations`
+  `disableAnimations` · no pulse when it goes up with a new `cartOwner` (a load)
 - **Done when:** analyze clean · tests pass
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## 09 — Add feedback + gated add
 

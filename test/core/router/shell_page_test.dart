@@ -10,7 +10,9 @@ import 'package:hika_app/core/l10n/generated/app_localizations.dart';
 import 'package:hika_app/core/router/app_router.dart';
 import 'package:hika_app/core/router/app_routes.dart';
 import 'package:hika_app/core/router/shell_page.dart';
+import 'package:hika_app/core/theme/hika_motion.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
+import 'package:hika_app/core/widgets/hika_badge.dart';
 import 'package:hika_app/core/widgets/hika_bottom_nav.dart';
 import 'package:hika_app/core/widgets/offline_bar.dart';
 import 'package:hika_app/features/auth/domain/entities/app_user.dart';
@@ -229,6 +231,39 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(_cartCount(tester), 5);
+    });
+
+    testWidgets('should pulse the cart tab when an add raises the pieces', (
+      tester,
+    ) async {
+      // Arrange
+      final changes = StreamController<CartState>();
+      addTearDown(changes.close);
+      final cart = mockCartBloc(
+        initial: _cartWith([1]),
+        changes: changes.stream,
+      );
+      await _pumpGated(tester, _authBloc(_signedIn), cartBloc: cart);
+
+      // Act
+      changes.add(_cartWith([1, 2]));
+      await _pumpToPulsePeak(tester);
+
+      // Assert
+      expect(_badgeScale(tester), greaterThan(1));
+    });
+
+    testWidgets('should not pulse the cart tab when a load for a new account '
+        'raises the pieces', (tester) async {
+      // Arrange
+      final changes = await _pumpCartChanges(tester);
+
+      // Act
+      changes.add(_cartWith([3]));
+      await _pumpToPulsePeak(tester);
+
+      // Assert
+      expect(_badgeScale(tester), 1);
     });
   });
 
@@ -492,6 +527,26 @@ String _path(GoRouter router) => router.routeInformationProvider.value.uri.path;
 
 int _cartCount(WidgetTester tester) =>
     tester.widget<HikaBottomNav>(find.byType(HikaBottomNav)).cartCount;
+
+/// Delivers a cart change, builds it, then stops at the badge pulse peak.
+Future<void> _pumpToPulsePeak(WidgetTester tester) async {
+  await tester.pump();
+  await tester.pump();
+  await tester.pump(HikaMotion.moment ~/ 2);
+}
+
+/// The scale the pulse puts on the cart count.
+double _badgeScale(WidgetTester tester) => tester
+    .widget<Transform>(
+      find
+          .ancestor(
+            of: find.byType(HikaCountBadge),
+            matching: find.byType(Transform),
+          )
+          .first,
+    )
+    .transform
+    .getMaxScaleOnAxis();
 
 /// A signed-in cart state with one item line per quantity in [qtys].
 CartState _cartWith(List<int> qtys, {CartNotice? notice}) => CartState(
