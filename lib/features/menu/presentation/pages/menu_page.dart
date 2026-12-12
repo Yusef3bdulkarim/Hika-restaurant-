@@ -1,16 +1,25 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/presentation/view_status.dart';
+import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/hika_motion.dart';
 import '../../../../core/theme/hika_spacing.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/widgets/hika_app_bar.dart';
+import '../../../../core/widgets/hika_icon.dart';
+import '../../../../core/widgets/hika_icon_button.dart';
 import '../../../../core/widgets/hika_illustration.dart';
 import '../../../../core/widgets/hika_tabs.dart';
 import '../../../../core/widgets/state_views.dart';
+import '../../domain/entities/meal.dart';
+import '../../domain/entities/menu_item.dart';
+import '../../domain/utils/menu_item_display.dart';
 import '../../domain/utils/menu_sections.dart';
 import '../bloc/menu_bloc.dart';
 import '../widgets/best_seller_card.dart';
@@ -337,7 +346,17 @@ class _MealsSection extends StatelessWidget {
           child: _CardRow(
             children: [
               for (final meal in meals)
-                MealCard(key: ValueKey(meal.id), meal: meal),
+                MealCard(
+                  key: ValueKey(meal.id),
+                  meal: meal,
+                  // A meal has parts to pick, so its `+` opens the page too.
+                  trailing: HikaIconButton.tint(
+                    icon: HikaIcons.plus,
+                    semanticLabel: l10n.menuChooseMealParts(meal.name),
+                    onPressed: () => _openMeal(context, meal),
+                  ),
+                  onTap: () => _openMeal(context, meal),
+                ),
             ],
           ),
         ),
@@ -365,7 +384,13 @@ class _BestSellersSection extends StatelessWidget {
           child: _CardRow(
             children: [
               for (final item in section.items)
-                BestSellerCard(key: ValueKey(item.id), item: item, now: now),
+                BestSellerCard(
+                  key: ValueKey(item.id),
+                  item: item,
+                  now: now,
+                  trailing: _itemTrailing(context, item),
+                  onTap: () => _openItem(context, item),
+                ),
             ],
           ),
         ),
@@ -399,8 +424,13 @@ class _CategorySection extends StatelessWidget {
         ),
         SliverList.builder(
           itemCount: items.length,
-          itemBuilder: (context, i) =>
-              MenuItemRow(key: ValueKey(items[i].id), item: items[i], now: now),
+          itemBuilder: (context, i) => MenuItemRow(
+            key: ValueKey(items[i].id),
+            item: items[i],
+            now: now,
+            trailing: _itemTrailing(context, items[i]),
+            onTap: () => _openItem(context, items[i]),
+          ),
         ),
       ],
     );
@@ -434,4 +464,26 @@ class _CardRow extends StatelessWidget {
       ),
     );
   }
+}
+
+void _openItem(BuildContext context, MenuItem item) => unawaited(
+  context.pushNamed(AppRoutes.itemName, pathParameters: {'id': item.id}),
+);
+
+void _openMeal(BuildContext context, Meal meal) => unawaited(
+  context.pushNamed(AppRoutes.mealName, pathParameters: {'id': meal.id}),
+);
+
+/// The `+` on an item with sizes or flavors to pick: opens the item page
+/// (P2). A simple item gets none here.
+Widget? _itemTrailing(BuildContext context, MenuItem item) {
+  if (!item.opensDetails) return null;
+  final l10n = AppLocalizations.of(context);
+  return HikaIconButton.tint(
+    icon: HikaIcons.plus,
+    semanticLabel: item.sizes.length > 1
+        ? l10n.menuChooseSize(item.name)
+        : l10n.menuChooseFlavors(item.name),
+    onPressed: () => _openItem(context, item),
+  );
 }

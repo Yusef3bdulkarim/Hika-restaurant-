@@ -157,7 +157,7 @@ the removal of the shell `OfflineBar` (offline policy).
 - **Do NOT touch:** the home `detail` sample route
 - **Done when:** widget tests: row tap → `/item/i1` · sized `+` → item page, no `CartLineAdded` · meal `+` →
   `/meal/m1` · pushed page has no bottom nav · analyze clean
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ### 10 — Quick add + row stepper
 - **Layer:** domain + presentation

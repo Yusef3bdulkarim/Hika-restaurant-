@@ -563,5 +563,35 @@
   "menuEmptyMessage": "ستظهر الأصناف هنا عند إضافتها",
   "@menuEmptyMessage": {
     "description": "Line under the empty Menu title; items show up here once the restaurant adds them."
+  },
+  "menuChooseSize": "اختيار حجم {name}",
+  "@menuChooseSize": {
+    "description": "Screen reader label of the Menu plus button on an item with more than one size; it opens the item page.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "بيتزا تونة"
+      }
+    }
+  },
+  "menuChooseFlavors": "اختيار نكهات {name}",
+  "@menuChooseFlavors": {
+    "description": "Screen reader label of the Menu plus button on a one size item with flavors to pick; it opens the item page.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "فطير حلو فور سيزون"
+      }
+    }
+  },
+  "menuChooseMealParts": "اختيار مكونات {name}",
+  "@menuChooseMealParts": {
+    "description": "Screen reader label of the Menu plus button on a meal; it opens the meal page.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "وجبة الفرد"
+      }
+    }
   }
 }

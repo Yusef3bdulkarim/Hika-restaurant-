@@ -3,10 +3,15 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hika_app/core/l10n/generated/app_localizations.dart';
 import 'package:hika_app/core/presentation/view_status.dart';
+import 'package:hika_app/core/router/app_routes.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
+import 'package:hika_app/core/utils/formatters.dart';
 import 'package:hika_app/core/widgets/hika_button.dart';
+import 'package:hika_app/core/widgets/hika_icon_button.dart';
+import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:hika_app/features/menu/domain/entities/meal.dart';
 import 'package:hika_app/features/menu/domain/entities/menu.dart';
 import 'package:hika_app/features/menu/domain/entities/menu_item.dart';
@@ -20,6 +25,7 @@ import 'package:hika_app/features/menu/presentation/widgets/menu_section_header.
 import 'package:hika_app/features/menu/presentation/widgets/menu_skeleton.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../helpers/mock_cart_bloc.dart';
 import '../../../../helpers/mock_menu_bloc.dart';
 
 MenuItem _item(String id, {bool soldOut = false}) => MenuItem(
@@ -679,6 +685,258 @@ void main() {
 
         // Assert
         expect(find.text(l10n.menuCategorySoldOut), findsNothing);
+      });
+    });
+
+    group('opening details', () {
+      setUpAll(() => registerFallbackValue(const CartUserChanged(null)));
+
+      /// Pumps [MenuPage] at `/` of a router whose item and meal pages show
+      /// the pushed id, over [cart], and returns the router.
+      Future<GoRouter> pumpRouted(
+        WidgetTester tester,
+        List<MenuSection> sections, {
+        CartBloc? cart,
+      }) async {
+        useTallScreen(tester);
+        final router = GoRouter(
+          routes: [
+            GoRoute(
+              path: '/',
+              builder: (context, state) => BlocProvider<MenuBloc>.value(
+                value: mockMenuBloc(initial: _content(sections)),
+                child: const MenuPage(),
+              ),
+            ),
+            GoRoute(
+              path: AppRoutes.item,
+              name: AppRoutes.itemName,
+              builder: (context, state) =>
+                  Text('item ${state.pathParameters['id']}'),
+            ),
+            GoRoute(
+              path: AppRoutes.meal,
+              name: AppRoutes.mealName,
+              builder: (context, state) =>
+                  Text('meal ${state.pathParameters['id']}'),
+            ),
+          ],
+        );
+        addTearDown(router.dispose);
+        await tester.pumpWidget(
+          BlocProvider<CartBloc>.value(
+            value: cart ?? mockCartBloc(),
+            child: MaterialApp.router(
+              theme: HikaTheme.light(),
+              locale: const Locale('ar'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              routerConfig: router,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        return router;
+      }
+
+      String pathOf(GoRouter router) => router.state.uri.path;
+
+      Finder plusIn(String id) => find.descendant(
+        of: find.byKey(ValueKey(id)),
+        matching: find.byType(HikaIconButton),
+      );
+
+      const sized = MenuItem(
+        id: 'i1',
+        categoryId: 'cat',
+        name: 'صنف i1',
+        sizes: [
+          ItemSize(key: SizeKey.small, price: 100, soldOut: false),
+          ItemSize(key: SizeKey.large, price: 140, soldOut: false),
+        ],
+        isBestSeller: false,
+        isNew: false,
+        soldOut: false,
+      );
+
+      const flavored = MenuItem(
+        id: 'i2',
+        categoryId: 'cat',
+        name: 'صنف i2',
+        price: 100,
+        flavors: FlavorGroup(
+          count: 2,
+          options: [
+            FlavorOption(id: 'f1', name: 'فراولة'),
+            FlavorOption(id: 'f2', name: 'مانجو'),
+          ],
+        ),
+        isBestSeller: false,
+        isNew: false,
+        soldOut: false,
+      );
+
+      testWidgets('should push /item/i1 when the row is tapped', (
+        tester,
+      ) async {
+        // Arrange
+        final router = await pumpRouted(tester, [
+          _category('بيتزا', [_item('i1')]),
+        ]);
+
+        // Act
+        await tester.tap(find.byKey(const ValueKey('i1')));
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(pathOf(router), '/item/i1');
+        expect(find.text('item i1'), findsOneWidget);
+      });
+
+      testWidgets('should push the item page when a sold out row is tapped', (
+        tester,
+      ) async {
+        // Arrange
+        final router = await pumpRouted(tester, [
+          _category('بيتزا', [_item('i1', soldOut: true)]),
+        ]);
+
+        // Act
+        await tester.tap(find.byKey(const ValueKey('i1')));
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(pathOf(router), '/item/i1');
+      });
+
+      testWidgets('should push /item/b1 when a best seller card is tapped', (
+        tester,
+      ) async {
+        // Arrange
+        final router = await pumpRouted(tester, [
+          BestSellersSection([_item('b1')]),
+        ]);
+
+        // Act
+        await tester.tap(find.byKey(const ValueKey('b1')));
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(pathOf(router), '/item/b1');
+      });
+
+      testWidgets('should push the item page and add no cart line when the '
+          'sized plus is tapped', (tester) async {
+        // Arrange
+        final cart = mockCartBloc();
+        final router = await pumpRouted(tester, [
+          _category('بيتزا', [sized]),
+        ], cart: cart);
+
+        // Act
+        await tester.tap(find.bySemanticsLabel(l10n.menuChooseSize('صنف i1')));
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(pathOf(router), '/item/i1');
+        verifyNever(() => cart.add(any(that: isA<CartLineAdded>())));
+      });
+
+      testWidgets('should label the plus choose flavors when a one size item '
+          'has flavors', (tester) async {
+        // Arrange + Act
+        await pumpRouted(tester, [
+          _category('حلو', [flavored]),
+        ]);
+
+        // Assert
+        expect(
+          find.bySemanticsLabel(l10n.menuChooseFlavors('صنف i2')),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('should push /item/i2 when the flavors plus is tapped', (
+        tester,
+      ) async {
+        // Arrange
+        final router = await pumpRouted(tester, [
+          _category('حلو', [flavored]),
+        ]);
+
+        // Act
+        await tester.tap(plusIn('i2'));
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(pathOf(router), '/item/i2');
+      });
+
+      testWidgets('should show no plus when the item is simple', (
+        tester,
+      ) async {
+        // Arrange + Act
+        await pumpRouted(tester, [
+          _category('بيتزا', [_item('i1')]),
+          BestSellersSection([_item('b1')]),
+        ]);
+
+        // Assert
+        expect(plusIn('i1'), findsNothing);
+        expect(plusIn('b1'), findsNothing);
+      });
+
+      testWidgets('should push /meal/m1 when the meal plus is tapped', (
+        tester,
+      ) async {
+        // Arrange
+        final router = await pumpRouted(tester, [
+          MealsSection([_meal('m1')]),
+        ]);
+
+        // Act
+        await tester.tap(
+          find.bySemanticsLabel(l10n.menuChooseMealParts('وجبة m1')),
+        );
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(pathOf(router), '/meal/m1');
+        expect(find.text('meal m1'), findsOneWidget);
+      });
+
+      testWidgets('should push /meal/m1 when the meal card is tapped', (
+        tester,
+      ) async {
+        // Arrange
+        final router = await pumpRouted(tester, [
+          MealsSection([_meal('m1')]),
+        ]);
+
+        // Act
+        await tester.tap(find.text('وجبة m1').last);
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(pathOf(router), '/meal/m1');
+      });
+
+      testWidgets('should push /item/i1 when a screen reader taps the row', (
+        tester,
+      ) async {
+        // Arrange
+        final router = await pumpRouted(tester, [
+          _category('بيتزا', [_item('i1')]),
+        ]);
+
+        // Act
+        tester.semantics.tap(
+          find.semantics.byLabel(['صنف i1', l10n.money(100)].join('\n')),
+        );
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(pathOf(router), '/item/i1');
       });
     });
   });

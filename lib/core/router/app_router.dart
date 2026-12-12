@@ -105,6 +105,28 @@ GoRouter createRouter({
           ),
         ),
       ),
+      // Top level, so a push from a tab covers the bottom nav. Placeholders
+      // until the item (04) and meal (05) pages.
+      GoRoute(
+        path: AppRoutes.item,
+        name: AppRoutes.itemName,
+        pageBuilder: (context, state) => MaterialPage(
+          key: state.pageKey,
+          child: PlaceholderTabPage(
+            title: AppLocalizations.of(context).navMenu,
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.meal,
+        name: AppRoutes.mealName,
+        pageBuilder: (context, state) => MaterialPage(
+          key: state.pageKey,
+          child: PlaceholderTabPage(
+            title: AppLocalizations.of(context).navMenu,
+          ),
+        ),
+      ),
       StatefulShellRoute.indexedStack(
         pageBuilder: (context, state, shell) =>
             fadePage(state, ShellPage(shell: shell)),

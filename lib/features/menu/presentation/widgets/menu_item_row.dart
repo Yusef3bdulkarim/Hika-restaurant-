@@ -16,11 +16,13 @@ import '../../domain/utils/menu_item_display.dart';
 /// [trailing] (the `+` or the stepper) sits on the thumb's bottom end corner,
 /// up to [HikaSpacing.md] past it; hidden when the item is sold out.
 /// Screen readers hear the row as one label; [trailing] stays its own node.
+/// [onTap] (open the item page) takes taps on the whole row but [trailing].
 class MenuItemRow extends StatelessWidget {
   const MenuItemRow({
     required this.item,
     required this.now,
     this.trailing,
+    this.onTap,
     super.key,
   });
 
@@ -29,6 +31,7 @@ class MenuItemRow extends StatelessWidget {
   /// Decides the discount and the badge.
   final DateTime now;
   final Widget? trailing;
+  final VoidCallback? onTap;
 
   static const thumbSize = 96.0;
   static const _thumbInset = 6.0;
@@ -66,37 +69,45 @@ class MenuItemRow extends StatelessWidget {
       // Keeps [trailing] out of the label, as its own node.
       explicitChildNodes: true,
       label: label,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: c.surface,
-          border: Border(bottom: BorderSide(color: c.border)),
-        ),
-        child: Padding(
-          // The bottom padding gives way to the overhang under the thumb.
-          padding: const EdgeInsetsDirectional.fromSTEB(
-            HikaSpacing.lg,
-            HikaSpacing.lg,
-            HikaSpacing.lg,
-            HikaSpacing.lg - _overhang,
+      button: onTap != null,
+      onTap: onTap,
+      child: GestureDetector(
+        // The tap action comes from the Semantics above.
+        excludeFromSemantics: true,
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: c.surface,
+            border: Border(bottom: BorderSide(color: c.border)),
           ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _thumb(trailing),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: _overhang),
-                  child: ExcludeSemantics(
-                    child: _details(
-                      context,
-                      badge: badge,
-                      priceText: priceText,
-                      oldPrice: oldPrice,
+          child: Padding(
+            // The bottom padding gives way to the overhang under the thumb.
+            padding: const EdgeInsetsDirectional.fromSTEB(
+              HikaSpacing.lg,
+              HikaSpacing.lg,
+              HikaSpacing.lg,
+              HikaSpacing.lg - _overhang,
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _thumb(trailing),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: _overhang),
+                    child: ExcludeSemantics(
+                      child: _details(
+                        context,
+                        badge: badge,
+                        priceText: priceText,
+                        oldPrice: oldPrice,
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

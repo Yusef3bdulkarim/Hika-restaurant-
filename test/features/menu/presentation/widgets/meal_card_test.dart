@@ -59,19 +59,23 @@ void main() {
   const trailingKey = Key('trailing');
   final saving = 'توفير ${l10n.money(20)}';
 
-  Future<void> pump(WidgetTester tester, Meal meal, {Widget? trailing}) =>
-      tester.pumpWidget(
-        MaterialApp(
-          theme: HikaTheme.light(),
-          locale: const Locale('ar'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Align(
-            alignment: Alignment.topCenter,
-            child: MealCard(meal: meal, trailing: trailing),
-          ),
-        ),
-      );
+  Future<void> pump(
+    WidgetTester tester,
+    Meal meal, {
+    Widget? trailing,
+    VoidCallback? onTap,
+  }) => tester.pumpWidget(
+    MaterialApp(
+      theme: HikaTheme.light(),
+      locale: const Locale('ar'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Align(
+        alignment: Alignment.topCenter,
+        child: MealCard(meal: meal, trailing: trailing, onTap: onTap),
+      ),
+    ),
+  );
 
   /// With no photo the band shows the name too, and it comes first in the
   /// tree, so the title is the last match.
@@ -406,6 +410,82 @@ void main() {
         expect(
           find.bySemanticsLabel([_name, l10n.money(160)].join('\n')),
           findsOneWidget,
+        );
+        semantics.dispose();
+      });
+    });
+
+    group('tap', () {
+      final label = [_name, l10n.money(160)].join('\n');
+      Meal plain() => _meal(oldPrice: null, slots: const []);
+
+      testWidgets('should call onTap once when the card is tapped', (
+        tester,
+      ) async {
+        // Arrange
+        var taps = 0;
+        await pump(tester, plain(), onTap: () => taps++);
+
+        // Act
+        await tester.tap(title());
+
+        // Assert
+        expect(taps, 1);
+      });
+
+      testWidgets('should not call onTap when trailing is tapped', (
+        tester,
+      ) async {
+        // Arrange
+        var taps = 0;
+        await pump(
+          tester,
+          plain(),
+          trailing: GestureDetector(
+            key: trailingKey,
+            behavior: HitTestBehavior.opaque,
+            onTap: () {},
+            child: const SizedBox.square(dimension: 40),
+          ),
+          onTap: () => taps++,
+        );
+
+        // Act
+        await tester.tap(find.byKey(trailingKey));
+
+        // Assert
+        expect(taps, 0);
+      });
+
+      testWidgets('should read as a button with a tap action when onTap is '
+          'given', (tester) async {
+        // Arrange
+        final semantics = tester.ensureSemantics();
+
+        // Act
+        await pump(tester, plain(), onTap: () {});
+
+        // Assert
+        expect(
+          tester.getSemantics(find.bySemanticsLabel(label)),
+          isSemantics(label: label, isButton: true, hasTapAction: true),
+        );
+        semantics.dispose();
+      });
+
+      testWidgets('should read as no button when onTap is null', (
+        tester,
+      ) async {
+        // Arrange
+        final semantics = tester.ensureSemantics();
+
+        // Act
+        await pump(tester, plain());
+
+        // Assert
+        expect(
+          tester.getSemantics(find.bySemanticsLabel(label)),
+          isSemantics(label: label, isButton: false, hasTapAction: false),
         );
         semantics.dispose();
       });

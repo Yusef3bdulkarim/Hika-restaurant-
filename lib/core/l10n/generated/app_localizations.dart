@@ -763,6 +763,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ستظهر الأصناف هنا عند إضافتها'**
   String get menuEmptyMessage;
+
+  /// Screen reader label of the Menu plus button on an item with more than one size; it opens the item page.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار حجم {name}'**
+  String menuChooseSize(String name);
+
+  /// Screen reader label of the Menu plus button on a one size item with flavors to pick; it opens the item page.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار نكهات {name}'**
+  String menuChooseFlavors(String name);
+
+  /// Screen reader label of the Menu plus button on a meal; it opens the meal page.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار مكونات {name}'**
+  String menuChooseMealParts(String name);
 }
 
 class _AppLocalizationsDelegate

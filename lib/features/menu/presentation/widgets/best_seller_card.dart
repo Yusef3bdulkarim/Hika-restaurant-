@@ -13,11 +13,13 @@ import '../../domain/utils/menu_item_display.dart';
 /// sold out look.
 ///
 /// Screen readers hear the card as one label; [trailing] stays its own node.
+/// [onTap] (open the item page) takes taps on the whole card but [trailing].
 class BestSellerCard extends StatelessWidget {
   const BestSellerCard({
     required this.item,
     required this.now,
     this.trailing,
+    this.onTap,
     super.key,
   });
 
@@ -26,6 +28,7 @@ class BestSellerCard extends StatelessWidget {
   /// Decides the discounted price.
   final DateTime now;
   final Widget? trailing;
+  final VoidCallback? onTap;
 
   static const size = 132.0;
   static const _photoInset = 8.0;
@@ -46,53 +49,57 @@ class BestSellerCard extends StatelessWidget {
       // Keeps [trailing] out of the label, as its own node.
       explicitChildNodes: true,
       label: [item.name, priceText].join('\n'),
-      child: SizedBox(
-        width: size,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: _gap,
-          children: [
-            SizedBox.square(
-              dimension: size,
-              child: Stack(
-                children: [
-                  Positioned.fill(
-                    child: ExcludeSemantics(
-                      child: HikaNetworkImage(
-                        url: item.imageUrl,
-                        name: item.name,
-                        inset: _photoInset,
+      button: onTap != null,
+      onTap: onTap,
+      child: GestureDetector(
+        // The tap action comes from the Semantics above.
+        excludeFromSemantics: true,
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: SizedBox(
+          width: size,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: _gap,
+            children: [
+              SizedBox.square(
+                dimension: size,
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      child: ExcludeSemantics(
+                        child: HikaNetworkImage(
+                          url: item.imageUrl,
+                          name: item.name,
+                          inset: _photoInset,
+                        ),
                       ),
                     ),
-                  ),
-                  if (trailing != null)
-                    PositionedDirectional(
-                      bottom: 0,
-                      end: 0,
-                      child: trailing,
+                    if (trailing != null)
+                      PositionedDirectional(bottom: 0, end: 0, child: trailing),
+                  ],
+                ),
+              ),
+              ExcludeSemantics(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: _gap,
+                  children: [
+                    Text(
+                      item.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.bodySemibold.copyWith(color: c.textPrimary),
                     ),
-                ],
+                    Text(
+                      priceText,
+                      style: t.price.copyWith(color: c.textPrimary),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            ExcludeSemantics(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: _gap,
-                children: [
-                  Text(
-                    item.name,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: t.bodySemibold.copyWith(color: c.textPrimary),
-                  ),
-                  Text(
-                    priceText,
-                    style: t.price.copyWith(color: c.textPrimary),
-                  ),
-                ],
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -406,4 +406,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get menuEmptyMessage => 'ستظهر الأصناف هنا عند إضافتها';
+
+  @override
+  String menuChooseSize(String name) {
+    return 'اختيار حجم $name';
+  }
+
+  @override
+  String menuChooseFlavors(String name) {
+    return 'اختيار نكهات $name';
+  }
+
+  @override
+  String menuChooseMealParts(String name) {
+    return 'اختيار مكونات $name';
+  }
 }

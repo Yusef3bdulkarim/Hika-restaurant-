@@ -17,12 +17,14 @@ import '../../domain/utils/meal_display.dart';
 ///
 /// [trailing] (the `+`) sits on the photo's bottom end corner; hidden when
 /// the meal is sold out. Screen readers hear the card as one label;
-/// [trailing] stays its own node.
+/// [trailing] stays its own node. [onTap] (open the meal page) takes taps on
+/// the whole card but [trailing].
 class MealCard extends StatelessWidget {
-  const MealCard({required this.meal, this.trailing, super.key});
+  const MealCard({required this.meal, this.trailing, this.onTap, super.key});
 
   final Meal meal;
   final Widget? trailing;
+  final VoidCallback? onTap;
 
   static const width = 280.0;
   static const photoHeight = 132.0;
@@ -63,28 +65,36 @@ class MealCard extends StatelessWidget {
       // Keeps [trailing] out of the label, as its own node.
       explicitChildNodes: true,
       label: label,
-      child: Container(
-        width: width,
-        clipBehavior: Clip.antiAlias,
-        decoration: ShapeDecoration(color: c.surface, shape: shape),
-        // The border on top, over the photo's edge.
-        foregroundDecoration: ShapeDecoration(
-          shape: shape.copyWith(side: BorderSide(color: c.border)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _photo(context, saving: saving),
-            ExcludeSemantics(
-              child: _details(
-                context,
-                components: components,
-                price: price,
-                oldPrice: oldPrice,
+      button: onTap != null,
+      onTap: onTap,
+      child: GestureDetector(
+        // The tap action comes from the Semantics above.
+        excludeFromSemantics: true,
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Container(
+          width: width,
+          clipBehavior: Clip.antiAlias,
+          decoration: ShapeDecoration(color: c.surface, shape: shape),
+          // The border on top, over the photo's edge.
+          foregroundDecoration: ShapeDecoration(
+            shape: shape.copyWith(side: BorderSide(color: c.border)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _photo(context, saving: saving),
+              ExcludeSemantics(
+                child: _details(
+                  context,
+                  components: components,
+                  price: price,
+                  oldPrice: oldPrice,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

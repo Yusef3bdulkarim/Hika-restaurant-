@@ -18,6 +18,7 @@ import 'package:hika_app/core/router/placeholder_tab_page.dart';
 import 'package:hika_app/core/router/shell_page.dart';
 import 'package:hika_app/core/theme/hika_motion.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
+import 'package:hika_app/core/widgets/hika_bottom_nav.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/app_config_bloc.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/splash_bloc.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/welcome_bloc.dart';
@@ -242,6 +243,47 @@ void main() {
       expect(router.routeInformationProvider.value.uri.path, AppRoutes.home);
       expect(find.bySemanticsLabel('رجوع'), findsNothing);
     });
+
+    for (final name in [AppRoutes.itemName, AppRoutes.mealName]) {
+      testWidgets(
+        'should cover the bottom nav when $name is pushed from menu',
+        (tester) async {
+          // Arrange
+          final router = await pumpRouter(tester, Flavor.prod);
+          router.go(AppRoutes.menu);
+          await tester.pumpAndSettle();
+
+          // Act
+          unawaited(router.pushNamed(name, pathParameters: {'id': 'x1'}));
+          await tester.pumpAndSettle();
+
+          // Assert
+          expect(router.state.uri.path, '/$name/x1');
+          expect(find.byType(HikaBottomNav), findsNothing);
+          expect(find.byType(MenuPage), findsNothing);
+        },
+      );
+
+      testWidgets('should return to menu when back is tapped on $name', (
+        tester,
+      ) async {
+        // Arrange
+        final router = await pumpRouter(tester, Flavor.prod);
+        router.go(AppRoutes.menu);
+        await tester.pumpAndSettle();
+        unawaited(router.pushNamed(name, pathParameters: {'id': 'x1'}));
+        await tester.pumpAndSettle();
+
+        // Act
+        await tester.tap(find.bySemanticsLabel('رجوع'));
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(router.state.uri.path, AppRoutes.menu);
+        expect(find.byType(MenuPage), findsOneWidget);
+        expect(find.byType(HikaBottomNav), findsOneWidget);
+      });
+    }
   });
 
   group('createRouter auth', () {
