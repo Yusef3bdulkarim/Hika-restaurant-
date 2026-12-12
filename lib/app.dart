@@ -9,6 +9,8 @@ import 'core/router/app_router.dart';
 import 'core/theme/hika_theme.dart';
 import 'features/app_config/presentation/bloc/app_config_bloc.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
+import 'features/cart/presentation/bloc/cart_bloc.dart';
+import 'features/cart/presentation/cart_account_listener.dart';
 import 'features/connectivity/presentation/bloc/connectivity_bloc.dart';
 
 class App extends StatefulWidget {
@@ -46,24 +48,27 @@ class _AppState extends State<App> {
           value: sl<ConnectivityBloc>(),
         ),
         BlocProvider<AuthBloc>.value(value: sl<AuthBloc>()),
+        BlocProvider<CartBloc>.value(value: sl<CartBloc>()),
       ],
-      child: MaterialApp.router(
-        locale: const Locale('ar'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-        theme: _theme,
-        routerConfig: _router,
-        builder: (context, child) {
-          return MediaQuery(
-            data: MediaQuery.of(context).copyWith(
-              textScaler: MediaQuery.textScalerOf(context).clamp(
-                maxScaleFactor: 1.3,
+      child: CartAccountListener(
+        child: MaterialApp.router(
+          locale: const Locale('ar'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+          theme: _theme,
+          routerConfig: _router,
+          builder: (context, child) {
+            return MediaQuery(
+              data: MediaQuery.of(context).copyWith(
+                textScaler: MediaQuery.textScalerOf(context).clamp(
+                  maxScaleFactor: 1.3,
+                ),
               ),
-            ),
-            child: child!,
-          );
-        },
+              child: child!,
+            );
+          },
+        ),
       ),
     );
   }

@@ -29,8 +29,11 @@ import 'package:hika_app/features/auth/presentation/bloc/phone_bloc.dart';
 import 'package:hika_app/features/auth/presentation/bloc/sign_in_bloc.dart';
 import 'package:hika_app/features/auth/presentation/pages/auth_page.dart';
 import 'package:hika_app/features/auth/presentation/pages/phone_page.dart';
+import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bloc.dart';
 import 'package:mocktail/mocktail.dart';
+
+import '../../helpers/mock_cart_bloc.dart';
 
 class _MockConnectivityBloc extends Mock implements ConnectivityBloc {
   @override
@@ -117,6 +120,7 @@ void main() {
           ),
           BlocProvider<AuthBloc>.value(value: _guestAuthBloc()),
           BlocProvider<AppConfigBloc>.value(value: _initialAppConfigBloc()),
+          BlocProvider<CartBloc>.value(value: mockCartBloc()),
         ],
         child: MaterialApp.router(
           locale: const Locale('ar'),

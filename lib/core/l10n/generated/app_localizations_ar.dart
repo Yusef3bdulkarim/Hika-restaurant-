@@ -303,4 +303,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sessionLostLater => 'لاحقا';
+
+  @override
+  String get cartAdded => 'تمت الإضافة إلى السلة';
+
+  @override
+  String get cartView => 'عرض السلة';
+
+  @override
+  String cartQtyCapped(int max) {
+    return 'الحد الأقصى $max من نفس الصنف';
+  }
+
+  @override
+  String get cartSaveFailed => 'تعذر تحديث السلة';
 }

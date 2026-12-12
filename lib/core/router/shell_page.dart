@@ -6,6 +6,8 @@ import '../../features/auth/domain/entities/auth_reason.dart';
 import '../../features/auth/presentation/account_gate.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../features/auth/presentation/widgets/session_lost_sheet.dart';
+import '../../features/cart/domain/entities/cart_line.dart';
+import '../../features/cart/presentation/bloc/cart_bloc.dart';
 import '../../features/connectivity/presentation/bloc/connectivity_bloc.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../widgets/hika_bottom_nav.dart';
@@ -20,7 +22,9 @@ const _gatedTabs = {
 };
 
 /// The root shell: wraps the 5-tab navigator with [HikaBottomNav] and an
-/// [OfflineBar] that appears above the nav when connectivity is lost.
+/// [OfflineBar] that appears above the nav when connectivity is lost. The
+/// cart tab shows the pieces in [CartBloc], and each new [CartNotice] shows
+/// its snackbar here, once for the whole app.
 ///
 /// A gated tab goes through [requireAccount] first and switches only when it
 /// returns `true`. A lost session is shown once: a snackbar when it was
@@ -34,29 +38,62 @@ class ShellPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _SessionLostListener(
-      child: Scaffold(
-        body: Column(
-          children: [
-            Expanded(child: shell),
-            BlocBuilder<ConnectivityBloc, ConnectivityState>(
-              buildWhen: (prev, curr) => prev != curr,
-              builder: (context, state) {
-                if (state is ConnectivityOffline) {
-                  return OfflineBar(
-                    message: AppLocalizations.of(context).offlineTitle,
-                  );
-                }
-                return const SizedBox.shrink();
-              },
-            ),
-            HikaBottomNav(
-              currentTab: HikaNavTab.values[shell.currentIndex],
-              onTap: (tab) => _onTabTap(context, tab),
-            ),
-          ],
+      child: BlocListener<CartBloc, CartState>(
+        listenWhen: (prev, curr) =>
+            curr.notice != null && curr.notice != prev.notice,
+        listener: (context, state) => _showCartNotice(context, state.notice!),
+        child: Scaffold(
+          body: Column(
+            children: [
+              Expanded(child: shell),
+              BlocBuilder<ConnectivityBloc, ConnectivityState>(
+                buildWhen: (prev, curr) => prev != curr,
+                builder: (context, state) {
+                  if (state is ConnectivityOffline) {
+                    return OfflineBar(
+                      message: AppLocalizations.of(context).offlineTitle,
+                    );
+                  }
+                  return const SizedBox.shrink();
+                },
+              ),
+              BlocSelector<CartBloc, CartState, (int, String?)>(
+                selector: (state) => (state.cart.pieces, state.uid),
+                builder: (context, cart) => HikaBottomNav(
+                  currentTab: HikaNavTab.values[shell.currentIndex],
+                  onTap: (tab) => _onTabTap(context, tab),
+                  cartCount: cart.$1,
+                  cartOwner: cart.$2,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
+  }
+
+  void _showCartNotice(BuildContext context, CartNotice notice) {
+    final l10n = AppLocalizations.of(context);
+    switch (notice) {
+      case CartAddedNotice():
+        showHikaSnackbar(
+          context,
+          l10n.cartAdded,
+          actionLabel: l10n.cartView,
+          onAction: () {
+            if (context.mounted) _onTabTap(context, HikaNavTab.cart);
+          },
+        );
+      case CartCappedNotice():
+        showHikaSnackbar(context, l10n.cartQtyCapped(maxLineQty));
+      case CartSaveFailedNotice():
+        showHikaSnackbar(
+          context,
+          l10n.cartSaveFailed,
+          tone: HikaSnackbarTone.error,
+        );
+    }
   }
 
   Future<void> _onTabTap(BuildContext context, HikaNavTab tab) async {

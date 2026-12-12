@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/core/l10n/generated/app_localizations.dart';
 import 'package:hika_app/core/theme/hika_colors.dart';
+import 'package:hika_app/core/theme/hika_motion.dart';
 import 'package:hika_app/core/theme/hika_text_styles.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/core/widgets/hika_badge.dart';
@@ -16,11 +17,12 @@ void main() {
   const labels = ['الرئيسية', 'القائمة', 'السلة', 'طلباتي', 'حسابي'];
 
   /// Pumps [nav] at the bottom of the screen, with a bottom safe area of
-  /// [bottomInset].
+  /// [bottomInset] and animations off when [disableAnimations].
   Future<void> pump(
     WidgetTester tester,
     HikaBottomNav nav, {
     double bottomInset = 0,
+    bool disableAnimations = false,
   }) => tester.pumpWidget(
     MaterialApp(
       theme: HikaTheme.light(),
@@ -29,8 +31,10 @@ void main() {
       supportedLocales: AppLocalizations.supportedLocales,
       home: Builder(
         builder: (context) => MediaQuery(
-          data: MediaQuery.of(context)
-              .copyWith(padding: EdgeInsets.only(bottom: bottomInset)),
+          data: MediaQuery.of(context).copyWith(
+            padding: EdgeInsets.only(bottom: bottomInset),
+            disableAnimations: disableAnimations,
+          ),
           child: Align(alignment: Alignment.bottomCenter, child: nav),
         ),
       ),
@@ -51,6 +55,42 @@ void main() {
           .color;
 
   Finder badge() => find.byType(HikaCountBadge);
+
+  /// The scale the pulse puts on the count.
+  double badgeScale(WidgetTester tester) => tester
+      .widget<Transform>(
+        find.ancestor(of: badge(), matching: find.byType(Transform)).first,
+      )
+      .transform
+      .getMaxScaleOnAxis();
+
+  /// The ring the pulse puts around the count.
+  BoxShadow badgeRing(WidgetTester tester) {
+    final box = tester.widget<DecoratedBox>(
+      find.ancestor(of: badge(), matching: find.byType(DecoratedBox)).first,
+    );
+    return (box.decoration as ShapeDecoration).shadows!.single;
+  }
+
+  HikaBottomNav cartNav(int count, {Object? owner = 'u1'}) => HikaBottomNav(
+    currentTab: HikaNavTab.home,
+    onTap: noTab,
+    cartCount: count,
+    cartOwner: owner,
+  );
+
+  /// Pumps the nav with [from], then with [to], and stops at the pulse peak
+  /// (half of `HikaMotion.moment`).
+  Future<void> pumpToPeak(
+    WidgetTester tester,
+    HikaBottomNav from,
+    HikaBottomNav to, {
+    bool disableAnimations = false,
+  }) async {
+    await pump(tester, from, disableAnimations: disableAnimations);
+    await pump(tester, to, disableAnimations: disableAnimations);
+    await tester.pump(HikaMotion.moment ~/ 2);
+  }
 
   Finder dot() => find.byWidgetPredicate(
     (w) =>
@@ -435,6 +475,95 @@ void main() {
         () => HikaBottomNav(currentTab: null, onTap: noTab, cartCount: -1),
         throwsAssertionError,
       );
+    });
+  });
+
+  group('HikaBottomNav cart pulse', () {
+    testWidgets('should scale the count to 1.15 when cartCount goes up', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pumpToPeak(tester, cartNav(1), cartNav(2));
+
+      // Assert
+      expect(badgeScale(tester), closeTo(1.15, 0.001));
+    });
+
+    testWidgets('should ring the count with 5 primaryTint when cartCount '
+        'goes up', (tester) async {
+      // Arrange + Act
+      await pumpToPeak(tester, cartNav(1), cartNav(2));
+
+      // Assert
+      final ring = badgeRing(tester);
+      expect((ring.color, ring.spreadRadius), (colors.primaryTint, 5.0));
+    });
+
+    testWidgets('should rest at scale 1 with no ring when the pulse ends', (
+      tester,
+    ) async {
+      // Arrange
+      await pumpToPeak(tester, cartNav(1), cartNav(2));
+
+      // Act
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect((badgeScale(tester), badgeRing(tester).spreadRadius), (1.0, 0.0));
+    });
+
+    testWidgets('should pulse when the first item comes in', (tester) async {
+      // Arrange + Act
+      await pumpToPeak(tester, cartNav(0), cartNav(1));
+
+      // Assert
+      expect(badgeScale(tester), greaterThan(1));
+    });
+
+    testWidgets('should not pulse when cartCount goes down', (tester) async {
+      // Arrange + Act
+      await pumpToPeak(tester, cartNav(3), cartNav(2));
+
+      // Assert
+      expect(badgeScale(tester), 1);
+    });
+
+    testWidgets('should not pulse when cartCount stays the same', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pumpToPeak(
+        tester,
+        cartNav(2),
+        const HikaBottomNav(
+          currentTab: HikaNavTab.menu,
+          onTap: noTab,
+          cartCount: 2,
+          cartOwner: 'u1',
+        ),
+      );
+
+      // Assert
+      expect(badgeScale(tester), 1);
+    });
+
+    testWidgets('should not pulse when cartCount goes up with a new '
+        'cartOwner', (tester) async {
+      // Arrange + Act
+      await pumpToPeak(tester, cartNav(0, owner: null), cartNav(3));
+
+      // Assert
+      expect(badgeScale(tester), 1);
+    });
+
+    testWidgets('should not pulse when animations are disabled', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pumpToPeak(tester, cartNav(1), cartNav(2), disableAnimations: true);
+
+      // Assert
+      expect(badgeScale(tester), 1);
     });
   });
 }

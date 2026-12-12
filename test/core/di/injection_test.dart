@@ -2,6 +2,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/core/di/injection.dart';
 import 'package:hika_app/core/firebase/firestore_provider.dart';
 import 'package:hika_app/core/storage/local_storage.dart';
+import 'package:hika_app/features/cart/domain/usecases/add_to_cart.dart';
+import 'package:hika_app/features/cart/domain/usecases/change_line_qty.dart';
+import 'package:hika_app/features/cart/domain/usecases/load_cart.dart';
+import 'package:hika_app/features/cart/domain/usecases/set_promo_code.dart';
+import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:hika_app/features/menu/domain/repositories/menu_repository.dart';
 import 'package:hika_app/features/menu/domain/usecases/start_menu_sync.dart';
 import 'package:hika_app/features/menu/domain/usecases/watch_menu.dart';
@@ -65,6 +70,25 @@ void main() {
           expect(sl<MenuRepository>(), same(sl<MenuRepository>()));
         },
       );
+    });
+
+    group('cart', () {
+      test('should resolve the cart use cases', () async {
+        configureDependencies();
+        await sl.allReady();
+
+        expect(sl<LoadCart>(), isA<LoadCart>());
+        expect(sl<AddToCart>(), isA<AddToCart>());
+        expect(sl<ChangeLineQty>(), isA<ChangeLineQty>());
+        expect(sl<SetPromoCode>(), isA<SetPromoCode>());
+      });
+
+      test('should return the same CartBloc when resolved twice', () async {
+        configureDependencies();
+        await sl.allReady();
+
+        expect(sl<CartBloc>(), same(sl<CartBloc>()));
+      });
     });
   });
 }

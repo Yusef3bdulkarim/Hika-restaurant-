@@ -10,13 +10,20 @@ import 'package:hika_app/core/l10n/generated/app_localizations.dart';
 import 'package:hika_app/core/router/app_router.dart';
 import 'package:hika_app/core/router/app_routes.dart';
 import 'package:hika_app/core/router/shell_page.dart';
+import 'package:hika_app/core/theme/hika_motion.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
+import 'package:hika_app/core/widgets/hika_badge.dart';
 import 'package:hika_app/core/widgets/hika_bottom_nav.dart';
 import 'package:hika_app/core/widgets/offline_bar.dart';
 import 'package:hika_app/features/auth/domain/entities/app_user.dart';
 import 'package:hika_app/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:hika_app/features/cart/domain/entities/cart.dart';
+import 'package:hika_app/features/cart/domain/entities/cart_line.dart';
+import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bloc.dart';
 import 'package:mocktail/mocktail.dart';
+
+import '../../helpers/mock_cart_bloc.dart';
 
 class _MockConnectivityBloc extends Mock implements ConnectivityBloc {
   _MockConnectivityBloc(this._state);
@@ -49,6 +56,7 @@ Future<GoRouter> pumpShell(
           create: (_) => _MockConnectivityBloc(connectivity),
         ),
         BlocProvider<AuthBloc>.value(value: _authBloc(const AuthGuest())),
+        BlocProvider<CartBloc>.value(value: mockCartBloc()),
       ],
       child: MaterialApp.router(
         locale: const Locale('ar'),
@@ -190,6 +198,152 @@ void main() {
     });
   });
 
+  group('ShellPage cart badge', () {
+    testWidgets('should show 0 on the cart tab when the cart is empty', (
+      tester,
+    ) async {
+      await _pumpGated(tester, _authBloc(_signedIn));
+
+      expect(_cartCount(tester), 0);
+    });
+
+    testWidgets('should show the pieces on the cart tab when the cart has '
+        'lines', (tester) async {
+      final cart = mockCartBloc(initial: _cartWith([2, 3]));
+
+      await _pumpGated(tester, _authBloc(_signedIn), cartBloc: cart);
+
+      expect(_cartCount(tester), 5);
+    });
+
+    testWidgets('should update the cart tab when the pieces change', (
+      tester,
+    ) async {
+      final changes = StreamController<CartState>();
+      addTearDown(changes.close);
+      final cart = mockCartBloc(
+        initial: _cartWith([1]),
+        changes: changes.stream,
+      );
+      await _pumpGated(tester, _authBloc(_signedIn), cartBloc: cart);
+
+      changes.add(_cartWith([1, 4]));
+      await tester.pumpAndSettle();
+
+      expect(_cartCount(tester), 5);
+    });
+
+    testWidgets('should pulse the cart tab when an add raises the pieces', (
+      tester,
+    ) async {
+      // Arrange
+      final changes = StreamController<CartState>();
+      addTearDown(changes.close);
+      final cart = mockCartBloc(
+        initial: _cartWith([1]),
+        changes: changes.stream,
+      );
+      await _pumpGated(tester, _authBloc(_signedIn), cartBloc: cart);
+
+      // Act
+      changes.add(_cartWith([1, 2]));
+      await _pumpToPulsePeak(tester);
+
+      // Assert
+      expect(_badgeScale(tester), greaterThan(1));
+    });
+
+    testWidgets('should not pulse the cart tab when a load for a new account '
+        'raises the pieces', (tester) async {
+      // Arrange
+      final changes = await _pumpCartChanges(tester);
+
+      // Act
+      changes.add(_cartWith([3]));
+      await _pumpToPulsePeak(tester);
+
+      // Assert
+      expect(_badgeScale(tester), 1);
+    });
+  });
+
+  group('ShellPage cart notices', () {
+    final notices = [
+      (notice: const CartAddedNotice(1), text: 'تمت الإضافة إلى السلة'),
+      (notice: const CartCappedNotice(1), text: 'الحد الأقصى 20 من نفس الصنف'),
+      (notice: const CartSaveFailedNotice(1), text: 'تعذر تحديث السلة'),
+    ];
+
+    for (final (:notice, :text) in notices) {
+      testWidgets('should show the $text snackbar when the cart gets '
+          '${notice.runtimeType}', (tester) async {
+        // Arrange
+        final changes = await _pumpCartChanges(tester);
+
+        // Act
+        changes.add(_cartWith([1], notice: notice));
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(_inSnackbar(text), findsOneWidget);
+      });
+    }
+
+    testWidgets('should not show it again when a later state keeps the same '
+        'notice', (tester) async {
+      // Arrange
+      final changes = await _pumpCartChanges(tester);
+      changes.add(_cartWith([1], notice: const CartAddedNotice(1)));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+
+      // Act
+      changes.add(_cartWith([1, 2], notice: const CartAddedNotice(1)));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('should show nothing when the new state has no notice', (
+      tester,
+    ) async {
+      // Arrange
+      final changes = await _pumpCartChanges(tester);
+
+      // Act
+      changes.add(_cartWith([1]));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets(
+      'should open the cart tab when the view cart action is tapped',
+      (tester) async {
+        // Arrange
+        final changes = StreamController<CartState>();
+        addTearDown(changes.close);
+        final router = await _pumpGated(
+          tester,
+          _authBloc(_signedIn),
+          cartBloc: mockCartBloc(changes: changes.stream),
+        );
+        changes.add(_cartWith([1], notice: const CartAddedNotice(1)));
+        await tester.pumpAndSettle();
+
+        // Act
+        await tester.tap(_inSnackbar('عرض السلة'));
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(_path(router), AppRoutes.cart);
+      },
+    );
+  });
+
   group('ShellPage session lost', () {
     testWidgets('should show the snackbar, no sheet and send seen when the '
         'session is lost at first build', (tester) async {
@@ -310,9 +464,13 @@ StatefulShellBranch _branch(String path) => StatefulShellBranch(
   ],
 );
 
-/// Pumps [ShellPage] in a router with stub `/auth` + `/phone` pages and
-/// [authBloc]; starts on home.
-Future<GoRouter> _pumpGated(WidgetTester tester, AuthBloc authBloc) async {
+/// Pumps [ShellPage] in a router with stub `/auth` + `/phone` pages,
+/// [authBloc] and [cartBloc] (empty when null); starts on home.
+Future<GoRouter> _pumpGated(
+  WidgetTester tester,
+  AuthBloc authBloc, {
+  CartBloc? cartBloc,
+}) async {
   final router = GoRouter(
     routes: [
       for (final path in [AppRoutes.auth, AppRoutes.phone])
@@ -343,6 +501,7 @@ Future<GoRouter> _pumpGated(WidgetTester tester, AuthBloc authBloc) async {
           create: (_) => _MockConnectivityBloc(const ConnectivityOnline()),
         ),
         BlocProvider<AuthBloc>.value(value: authBloc),
+        BlocProvider<CartBloc>.value(value: cartBloc ?? mockCartBloc()),
       ],
       child: MaterialApp.router(
         locale: const Locale('ar'),
@@ -365,3 +524,55 @@ Future<void> _tapTab(WidgetTester tester, String label) async {
 }
 
 String _path(GoRouter router) => router.routeInformationProvider.value.uri.path;
+
+int _cartCount(WidgetTester tester) =>
+    tester.widget<HikaBottomNav>(find.byType(HikaBottomNav)).cartCount;
+
+/// Delivers a cart change, builds it, then stops at the badge pulse peak.
+Future<void> _pumpToPulsePeak(WidgetTester tester) async {
+  await tester.pump();
+  await tester.pump();
+  await tester.pump(HikaMotion.moment ~/ 2);
+}
+
+/// The scale the pulse puts on the cart count.
+double _badgeScale(WidgetTester tester) => tester
+    .widget<Transform>(
+      find
+          .ancestor(
+            of: find.byType(HikaCountBadge),
+            matching: find.byType(Transform),
+          )
+          .first,
+    )
+    .transform
+    .getMaxScaleOnAxis();
+
+/// A signed-in cart state with one item line per quantity in [qtys].
+CartState _cartWith(List<int> qtys, {CartNotice? notice}) => CartState(
+  uid: 'u1',
+  cart: Cart(
+    lines: [
+      for (final (i, qty) in qtys.indexed)
+        ItemLine(itemId: 'item$i', name: 'بيتزا', qty: qty, unitPrice: 100),
+    ],
+  ),
+  notice: notice,
+);
+
+/// Pumps the shell signed in with an empty cart; returns the cart changes.
+Future<StreamController<CartState>> _pumpCartChanges(
+  WidgetTester tester,
+) async {
+  final changes = StreamController<CartState>();
+  addTearDown(changes.close);
+  await _pumpGated(
+    tester,
+    _authBloc(_signedIn),
+    cartBloc: mockCartBloc(changes: changes.stream),
+  );
+  return changes;
+}
+
+Finder _inSnackbar(String text) =>
+    find.descendant(of: find.byType(SnackBar), matching: find.text(text));
