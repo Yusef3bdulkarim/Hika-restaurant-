@@ -26,15 +26,24 @@ final class CartSaveFailedNotice extends CartNotice {
 }
 
 final class CartState extends Equatable {
-  const CartState({this.uid, this.cart = Cart.empty, this.notice});
+  const CartState({
+    this.uid,
+    this.cart = Cart.empty,
+    this.loadFailed = false,
+    this.notice,
+  });
 
   /// The account the cart belongs to. Null means no cart can be saved.
   final String? uid;
   final Cart cart;
 
+  /// The stored cart of [uid] could not be read, so [cart] is not it. The
+  /// next change reads it again first and never saves over it unread.
+  final bool loadFailed;
+
   /// Set by the action that produced this state, null otherwise.
   final CartNotice? notice;
 
   @override
-  List<Object?> get props => [uid, cart, notice];
+  List<Object?> get props => [uid, cart, loadFailed, notice];
 }

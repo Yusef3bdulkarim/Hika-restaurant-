@@ -53,18 +53,30 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     final result = await _loadCart(uid);
     emit(switch (result) {
       ApiSuccess(:final data) => CartState(uid: uid, cart: data),
-      // A bad stored cart was already removed: start empty, no message.
-      ApiFailure() => CartState(uid: uid),
+      // The read failed: show empty, but never save over the unread cart.
+      ApiFailure() => CartState(uid: uid, loadFailed: true),
     });
+  }
+
+  /// The cart a change for [uid] applies to: the one in the state, or the
+  /// stored one read again when the last load failed. Null when it still
+  /// cannot be read.
+  Future<Cart?> _cartToChange(String uid) async {
+    if (!state.loadFailed) return state.cart;
+    return switch (await _loadCart(uid)) {
+      ApiSuccess(:final data) => data,
+      ApiFailure() => null,
+    };
   }
 
   Future<void> _add(CartLine line, Emitter<CartState> emit) async {
     final uid = state.uid;
-    if (uid == null) {
+    final current = uid == null ? null : await _cartToChange(uid);
+    if (uid == null || current == null) {
       _saveFailed(emit);
       return;
     }
-    final result = await _addToCart((uid: uid, cart: state.cart, line: line));
+    final result = await _addToCart((uid: uid, cart: current, line: line));
     switch (result) {
       case ApiSuccess(data: (:final cart, :final capped)):
         emit(
@@ -75,54 +87,59 @@ class CartBloc extends Bloc<CartEvent, CartState> {
           ),
         );
       case ApiFailure():
-        _saveFailed(emit);
+        _saveFailed(emit, current);
     }
   }
 
   Future<void> _changeQty(String key, int qty, Emitter<CartState> emit) async {
     final uid = state.uid;
-    if (uid == null) {
+    final current = uid == null ? null : await _cartToChange(uid);
+    if (uid == null || current == null) {
       _saveFailed(emit);
       return;
     }
     final result = await _changeLineQty((
       uid: uid,
-      cart: state.cart,
+      cart: current,
       key: key,
       qty: qty,
     ));
-    _emitSaved(uid, result, emit);
+    _emitSaved(uid, current, result, emit);
   }
 
   Future<void> _setPromo(String? code, Emitter<CartState> emit) async {
     final uid = state.uid;
-    if (uid == null) {
+    final current = uid == null ? null : await _cartToChange(uid);
+    if (uid == null || current == null) {
       _saveFailed(emit);
       return;
     }
-    final result = await _setPromoCode((
-      uid: uid,
-      cart: state.cart,
-      code: code,
-    ));
-    _emitSaved(uid, result, emit);
+    final result = await _setPromoCode((uid: uid, cart: current, code: code));
+    _emitSaved(uid, current, result, emit);
   }
 
-  void _emitSaved(String uid, ApiResult<Cart> result, Emitter<CartState> emit) {
+  void _emitSaved(
+    String uid,
+    Cart current,
+    ApiResult<Cart> result,
+    Emitter<CartState> emit,
+  ) {
     switch (result) {
       case ApiSuccess(:final data):
         emit(CartState(uid: uid, cart: data));
       case ApiFailure():
-        _saveFailed(emit);
+        _saveFailed(emit, current);
     }
   }
 
-  /// Keeps the cart as it was and tells the user the change was not saved.
-  void _saveFailed(Emitter<CartState> emit) {
+  /// Tells the user the change was not saved. The cart stays as it was, or
+  /// becomes [current] when the change read the stored cart again.
+  void _saveFailed(Emitter<CartState> emit, [Cart? current]) {
     emit(
       CartState(
         uid: state.uid,
-        cart: state.cart,
+        cart: current ?? state.cart,
+        loadFailed: current == null && state.loadFailed,
         notice: CartSaveFailedNotice(++_seq),
       ),
     );

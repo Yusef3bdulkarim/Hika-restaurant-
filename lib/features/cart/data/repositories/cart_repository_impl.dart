@@ -24,14 +24,14 @@ class CartRepositoryImpl implements CartRepository {
     final cart = _parse(json);
     if (cart != null) return ApiSuccess(cart);
 
-    // A stored cart that cannot be read is dropped, so the next load starts
-    // empty. A failed remove changes nothing for the caller.
+    // A stored cart that cannot be parsed is dropped and the cart starts
+    // empty, with no message. A failed remove changes nothing for the caller.
     try {
       await _dataSource.remove(uid);
     } on CacheException {
       // The next save replaces the bad value anyway.
     }
-    return const ApiFailure(CacheFailure());
+    return const ApiSuccess(Cart.empty);
   }
 
   @override

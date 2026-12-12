@@ -84,22 +84,25 @@ void main() {
         ),
         ('the value is not a map', 'cart'),
       ]) {
-        test('should remove it and return CacheFailure when $reason', () async {
-          // Arrange
-          when(() => dataSource.read('u1')).thenAnswer((_) async => stored);
-          when(() => dataSource.remove('u1')).thenAnswer((_) async {});
+        test(
+          'should remove it and return the empty cart when $reason',
+          () async {
+            // Arrange
+            when(() => dataSource.read('u1')).thenAnswer((_) async => stored);
+            when(() => dataSource.remove('u1')).thenAnswer((_) async {});
 
-          // Act
-          final result = await repository.load('u1');
+            // Act
+            final result = await repository.load('u1');
 
-          // Assert
-          expect(result, const ApiFailure<Cart>(CacheFailure()));
-          verify(() => dataSource.remove('u1')).called(1);
-        });
+            // Assert
+            expect(result, const ApiSuccess(Cart.empty));
+            verify(() => dataSource.remove('u1')).called(1);
+          },
+        );
       }
 
       test(
-        'should still return CacheFailure when removing a bad cart fails',
+        'should still return the empty cart when removing a bad cart fails',
         () async {
           // Arrange
           when(() => dataSource.read('u1'))
@@ -111,7 +114,7 @@ void main() {
           final result = await repository.load('u1');
 
           // Assert
-          expect(result, const ApiFailure<Cart>(CacheFailure()));
+          expect(result, const ApiSuccess(Cart.empty));
         },
       );
 
