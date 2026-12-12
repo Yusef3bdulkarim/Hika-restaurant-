@@ -63,6 +63,14 @@ List<MenuSection> _tabsMenu() => [
   _category('حلو', _items(20, prefix: 'h')),
 ];
 
+/// Meals, then a long category many screens tall, then a last one: the last
+/// tab is far from the first.
+List<MenuSection> _farMenu() => [
+  MealsSection([_meal('m1')]),
+  _category('بيتزا', _items(40, prefix: 'p')),
+  _category('حلو', _items(20, prefix: 'h')),
+];
+
 MenuState _content(List<MenuSection> sections) =>
     MenuState(status: ViewStatus.success, sections: sections);
 
@@ -540,6 +548,69 @@ void main() {
 
         // Assert
         expect(tabsOf(tester).index, 1);
+      });
+
+      testWidgets('should never build a row in the middle of the gap when a '
+          'far tab is tapped', (tester) async {
+        // Arrange
+        await pump(tester, _content(_farMenu()));
+        final middle = find.text('صنف p20', skipOffstage: false);
+        var built = false;
+
+        // Act
+        await tester.tap(tab('حلو'));
+        for (var frame = 0; frame < 60; frame++) {
+          await tester.pump(const Duration(milliseconds: 16));
+          built = built || middle.evaluate().isNotEmpty;
+        }
+
+        // Assert
+        expect(built, isFalse);
+      });
+
+      testWidgets('should land the far section at the top when a far tab '
+          'down is tapped', (tester) async {
+        // Arrange
+        await pump(tester, _content(_farMenu()));
+
+        // Act
+        await tester.tap(tab('حلو'));
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(sectionGap(tester, 'حلو'), closeTo(0, 0.5));
+        expect(tabsOf(tester).index, 2);
+      });
+
+      testWidgets('should land the first section at the top when a far tab '
+          'up is tapped', (tester) async {
+        // Arrange
+        await pump(tester, _content(_farMenu()));
+        await tester.tap(tab('حلو'));
+        await tester.pumpAndSettle();
+
+        // Act
+        await tester.tap(tab('الوجبات'));
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(sectionGap(tester, 'الوجبات'), closeTo(0, 0.5));
+        expect(tabsOf(tester).index, 0);
+      });
+
+      testWidgets('should still animate after the first frame when a far tab '
+          'is tapped', (tester) async {
+        // Arrange
+        await pump(tester, _content(_farMenu()));
+
+        // Act
+        await tester.tap(tab('حلو'));
+        await tester.pump();
+        final firstFrame = listOf(tester).offset;
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(firstFrame, lessThan(listOf(tester).offset - 0.5));
       });
 
       testWidgets('should keep the tab controller and the scroll offset when '

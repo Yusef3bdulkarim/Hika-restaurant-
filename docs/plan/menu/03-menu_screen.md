@@ -228,7 +228,7 @@ category) stutters, then snaps at the end._
   section lands at the top · far tab up (from the end to «الوجبات») → lands at the top · far tab → not there
   in the first frame (still animates) · existing tab-scroll tests stay green
 - **Done when:** analyze clean · tests green · user checks on device in `--profile`
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done (device check in 03-14 half 2)
 
 ## Verification
 

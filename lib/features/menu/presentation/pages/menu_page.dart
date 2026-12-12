@@ -230,14 +230,35 @@ class _MenuContentState extends State<_MenuContent>
     if (_tabs.indexIsChanging && !_spyMovesTab) _scrollToSection(_tabs.index);
   }
 
+  /// Scrolls section [index] to the top of the list.
+  ///
+  /// A section more than one screen away is not animated the whole way:
+  /// that builds many rows per frame and stutters. The list jumps to one
+  /// screen before it (after it, going up), waits a frame so the rows there
+  /// are built and the start is measured again, then animates the rest.
   Future<void> _scrollToSection(int index) async {
-    final target = _scrollTargetFor(index);
+    var target = _scrollTargetFor(index);
     if (target == null) return;
     final token = Object();
     _tabScroll = token;
     if (MediaQuery.disableAnimationsOf(context)) {
       _scroll.jumpTo(target);
     } else {
+      final gap = target - _scroll.offset;
+      final screen = _scroll.position.viewportDimension;
+      if (gap.abs() > screen) {
+        _scroll.jumpTo(target - screen * gap.sign);
+        await WidgetsBinding.instance.endOfFrame;
+        if (!mounted || _tabScroll != token) return;
+        final measured = _scrollTargetFor(index);
+        // The section is gone, or a touch took the list during the wait:
+        // leave it there.
+        if (measured == null || _scroll.position.isScrollingNotifier.value) {
+          _tabScroll = null;
+          return;
+        }
+        target = measured;
+      }
       await _scroll.animateTo(
         target,
         duration: HikaMotion.moment,
