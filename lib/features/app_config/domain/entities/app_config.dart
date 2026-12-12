@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import 'opening_hours.dart';
+
 final class AppConfig extends Equatable {
   const AppConfig({
     required this.minSupportedVersion,
@@ -12,6 +14,8 @@ final class AppConfig extends Equatable {
     this.restaurantPhone,
     this.termsUrl,
     this.privacyUrl,
+    this.openingHours,
+    this.closedNow = false,
   });
 
   factory AppConfig.fromJson(Map<String, dynamic> json) {
@@ -26,8 +30,35 @@ final class AppConfig extends Equatable {
       restaurantPhone: _nonBlank(json['restaurantPhone'] as String?),
       termsUrl: _nonBlank(json['termsUrl'] as String?),
       privacyUrl: _nonBlank(json['privacyUrl'] as String?),
+      openingHours: _openingHours(json['openingHours'] as Map?),
+      closedNow: json['closedNow'] as bool? ?? false,
     );
   }
+
+  /// `{opens, closes}` as `HH:mm`. A missing map means "no hours set";
+  /// a map with bad or equal times fails the whole config loudly.
+  static OpeningHours? _openingHours(Map<dynamic, dynamic>? json) {
+    if (json == null) return null;
+    final opens = _minuteOfDay(json['opens'] as String, 'opens');
+    final closes = _minuteOfDay(json['closes'] as String, 'closes');
+    if (opens == closes) {
+      throw FormatException('openingHours opens equals closes', json);
+    }
+    return OpeningHours(opens: opens, closes: closes);
+  }
+
+  /// Strict `HH:mm`: two digits each, hour 0-23, minute 0-59.
+  static int _minuteOfDay(String value, String key) {
+    final match = _clockPattern.firstMatch(value);
+    if (match != null) {
+      final hour = int.parse(match[1]!);
+      final minute = int.parse(match[2]!);
+      if (hour <= 23 && minute <= 59) return hour * 60 + minute;
+    }
+    throw FormatException('Invalid openingHours.$key', value);
+  }
+
+  static final _clockPattern = RegExp(r'^(\d{2}):(\d{2})$');
 
   /// A blank value means "not set", so callers only check for `null`.
   static String? _nonBlank(String? value) =>
@@ -57,6 +88,12 @@ final class AppConfig extends Equatable {
   final String? termsUrl;
   final String? privacyUrl;
 
+  /// Daily hours; `null` when the config has none set.
+  final OpeningHours? openingHours;
+
+  /// Manual "closed now" switch, on top of [openingHours].
+  final bool closedNow;
+
   @override
   List<Object?> get props => [
     minSupportedVersion,
@@ -69,5 +106,7 @@ final class AppConfig extends Equatable {
     restaurantPhone,
     termsUrl,
     privacyUrl,
+    openingHours,
+    closedNow,
   ];
 }

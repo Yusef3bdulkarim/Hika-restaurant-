@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/features/app_config/domain/entities/app_config.dart';
+import 'package:hika_app/features/app_config/domain/entities/opening_hours.dart';
 
 void main() {
   final completeJson = <String, dynamic>{
@@ -187,6 +188,135 @@ void main() {
 
         expect(AppConfig.fromJson(json).latestVersion, version);
       }
+    });
+
+    group('openingHours and closedNow', () {
+      Map<String, dynamic> withHours(Object? opens, Object? closes) =>
+          Map<String, dynamic>.of(completeJson)
+            ..['openingHours'] = <String, dynamic>{
+              'opens': opens,
+              'closes': closes,
+            };
+
+      test('should parse HH:mm into minutes of the day when present', () {
+        final config = AppConfig.fromJson(
+          withHours('11:00', '03:00')..['closedNow'] = true,
+        );
+
+        expect(
+          config.openingHours,
+          const OpeningHours(opens: 660, closes: 180),
+        );
+        expect(config.closedNow, isTrue);
+      });
+
+      test('should accept the edges of the day when times are valid', () {
+        final config = AppConfig.fromJson(withHours('00:00', '23:59'));
+
+        expect(config.openingHours, const OpeningHours(opens: 0, closes: 1439));
+      });
+
+      test('should give null hours and not closed when both are missing', () {
+        final config = AppConfig.fromJson(completeJson);
+
+        expect(config.openingHours, isNull);
+        expect(config.closedNow, isFalse);
+      });
+
+      test('should throw FormatException when a time is not strict HH:mm', () {
+        for (final time in [
+          '',
+          '9:00',
+          '09:0',
+          '0900',
+          '09:00:00',
+          ' 09:00',
+          '09.00',
+          '٠٩:٠٠',
+        ]) {
+          expect(
+            () => AppConfig.fromJson(withHours(time, '03:00')),
+            throwsA(isA<FormatException>()),
+            reason: 'opens "$time" should be rejected',
+          );
+          expect(
+            () => AppConfig.fromJson(withHours('11:00', time)),
+            throwsA(isA<FormatException>()),
+            reason: 'closes "$time" should be rejected',
+          );
+        }
+      });
+
+      test(
+        'should throw FormatException when hour or minute is out of range',
+        () {
+          for (final time in ['24:00', '25:00', '12:60', '99:99']) {
+            expect(
+              () => AppConfig.fromJson(withHours(time, '03:00')),
+              throwsA(isA<FormatException>()),
+              reason: 'opens "$time" should be rejected',
+            );
+            expect(
+              () => AppConfig.fromJson(withHours('11:00', time)),
+              throwsA(isA<FormatException>()),
+              reason: 'closes "$time" should be rejected',
+            );
+          }
+        },
+      );
+
+      test('should throw FormatException when opens equals closes', () {
+        expect(
+          () => AppConfig.fromJson(withHours('11:00', '11:00')),
+          throwsA(isA<FormatException>()),
+        );
+      });
+
+      test('should throw when a time is missing or not a string', () {
+        for (final (opens, closes) in [
+          (null, '03:00'),
+          ('11:00', null),
+          (1100, '03:00'),
+          ('11:00', 300),
+        ]) {
+          expect(
+            () => AppConfig.fromJson(withHours(opens, closes)),
+            throwsA(isA<TypeError>()),
+            reason: 'opens $opens closes $closes should throw',
+          );
+        }
+      });
+
+      test('should throw when openingHours is not a map', () {
+        final json = Map<String, dynamic>.of(completeJson)
+          ..['openingHours'] = '11:00-03:00';
+
+        expect(() => AppConfig.fromJson(json), throwsA(isA<TypeError>()));
+      });
+
+      test('should throw when closedNow is not a bool', () {
+        final json = Map<String, dynamic>.of(completeJson)
+          ..['closedNow'] = 'true';
+
+        expect(() => AppConfig.fromJson(json), throwsA(isA<TypeError>()));
+      });
+
+      test('should not be equal when only openingHours differs', () {
+        expect(
+          AppConfig.fromJson(withHours('11:00', '03:00')),
+          isNot(AppConfig.fromJson(withHours('12:00', '03:00'))),
+        );
+      });
+
+      test('should not be equal when only closedNow differs', () {
+        final json = Map<String, dynamic>.of(completeJson)
+          ..['closedNow'] = true;
+
+        expect(
+          AppConfig.fromJson(json),
+          isNot(AppConfig.fromJson(completeJson)),
+        );
+      });
     });
 
     test('should throw when fromJson missing required field', () {

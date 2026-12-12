@@ -18,6 +18,8 @@ const configData = {
   restaurantPhone: null,
   termsUrl: null,
   privacyUrl: null,
+  openingHours: { opens: '11:00', closes: '03:00' },
+  closedNow: false,
 };
 
 await db.doc('config/app').set(configData);
