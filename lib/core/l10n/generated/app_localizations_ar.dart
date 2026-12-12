@@ -431,4 +431,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String menuQtyInCart(String name) {
     return 'كمية $name في السلة';
   }
+
+  @override
+  String get menuClosedTitle => 'مغلق الآن';
+
+  @override
+  String menuClosedOpensAt(String time) {
+    return 'نفتح $time';
+  }
+
+  @override
+  String get menuClosedOrderLater => 'يمكن الطلب لوقت لاحق';
 }

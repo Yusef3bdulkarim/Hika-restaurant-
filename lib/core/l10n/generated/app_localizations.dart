@@ -793,6 +793,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'كمية {name} في السلة'**
   String menuQtyInCart(String name);
+
+  /// Title of the Menu banner shown while the restaurant is closed (outside opening hours or closed by hand).
+  ///
+  /// In ar, this message translates to:
+  /// **'مغلق الآن'**
+  String get menuClosedTitle;
+
+  /// Closed banner line: when the restaurant opens next. time is already formatted with its period (e.g. 11:00 ص). Not shown when the owner closed by hand.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفتح {time}'**
+  String menuClosedOpensAt(String time);
+
+  /// Closed banner line: the user can still order for later.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكن الطلب لوقت لاحق'**
+  String get menuClosedOrderLater;
 }
 
 class _AppLocalizationsDelegate

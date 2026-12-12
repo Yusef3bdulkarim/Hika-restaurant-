@@ -17,6 +17,7 @@ import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/core/widgets/hika_badge.dart';
 import 'package:hika_app/core/widgets/hika_bottom_nav.dart';
 import 'package:hika_app/core/widgets/offline_bar.dart';
+import 'package:hika_app/features/app_config/presentation/bloc/app_config_bloc.dart';
 import 'package:hika_app/features/auth/domain/entities/app_user.dart';
 import 'package:hika_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:hika_app/features/cart/domain/entities/cart.dart';
@@ -26,6 +27,7 @@ import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bl
 import 'package:hika_app/features/menu/presentation/bloc/menu_bloc.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../helpers/mock_app_config_bloc.dart';
 import '../../helpers/mock_cart_bloc.dart';
 import '../../helpers/mock_menu_bloc.dart';
 
@@ -61,6 +63,8 @@ Future<GoRouter> pumpShell(
         ),
         BlocProvider<AuthBloc>.value(value: _authBloc(const AuthGuest())),
         BlocProvider<CartBloc>.value(value: mockCartBloc()),
+        // The menu tab's closed banner reads it.
+        BlocProvider<AppConfigBloc>.value(value: mockAppConfigBloc()),
       ],
       child: MaterialApp.router(
         locale: const Locale('ar'),

@@ -613,5 +613,23 @@
         "example": "كريب بانيه"
       }
     }
+  },
+  "menuClosedTitle": "مغلق الآن",
+  "@menuClosedTitle": {
+    "description": "Title of the Menu banner shown while the restaurant is closed (outside opening hours or closed by hand)."
+  },
+  "menuClosedOpensAt": "نفتح {time}",
+  "@menuClosedOpensAt": {
+    "description": "Closed banner line: when the restaurant opens next. time is already formatted with its period (e.g. 11:00 ص). Not shown when the owner closed by hand.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "11:00 ص"
+      }
+    }
+  },
+  "menuClosedOrderLater": "يمكن الطلب لوقت لاحق",
+  "@menuClosedOrderLater": {
+    "description": "Closed banner line: the user can still order for later."
   }
 }

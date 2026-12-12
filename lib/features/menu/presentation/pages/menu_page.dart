@@ -23,14 +23,16 @@ import '../../domain/utils/menu_item_display.dart';
 import '../../domain/utils/menu_sections.dart';
 import '../bloc/menu_bloc.dart';
 import '../widgets/best_seller_card.dart';
+import '../widgets/closed_banner.dart';
 import '../widgets/meal_card.dart';
 import '../widgets/menu_item_row.dart';
 import '../widgets/menu_section_header.dart';
 import '../widgets/menu_skeleton.dart';
 import '../widgets/quick_add_button.dart';
 
-/// The Menu tab (design `M4-11`): the «القائمة» header over the live menu,
-/// one block per [MenuSection] in the order the [MenuBloc] gives.
+/// The Menu tab (design `M4-11`): the «القائمة» header and the
+/// [ClosedBanner] over the live menu, one block per [MenuSection] in the
+/// order the [MenuBloc] gives. The banner shows in every menu state.
 class MenuPage extends StatelessWidget {
   const MenuPage({super.key});
 
@@ -43,6 +45,7 @@ class MenuPage extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const _MenuHeader(),
+            const ClosedBanner(),
             Expanded(
               child: BlocBuilder<MenuBloc, MenuState>(
                 builder: (context, state) => switch (state.status) {

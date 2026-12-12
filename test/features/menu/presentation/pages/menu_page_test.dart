@@ -11,6 +11,9 @@ import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/core/utils/formatters.dart';
 import 'package:hika_app/core/widgets/hika_button.dart';
 import 'package:hika_app/core/widgets/hika_icon_button.dart';
+import 'package:hika_app/core/widgets/inline_alert.dart';
+import 'package:hika_app/features/app_config/domain/entities/app_config.dart';
+import 'package:hika_app/features/app_config/presentation/bloc/app_config_bloc.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:hika_app/features/menu/domain/entities/meal.dart';
 import 'package:hika_app/features/menu/domain/entities/menu.dart';
@@ -26,6 +29,7 @@ import 'package:hika_app/features/menu/presentation/widgets/menu_skeleton.dart';
 import 'package:hika_app/features/menu/presentation/widgets/quick_add_button.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../helpers/mock_app_config_bloc.dart';
 import '../../../../helpers/mock_cart_bloc.dart';
 import '../../../../helpers/mock_menu_bloc.dart';
 
@@ -66,12 +70,13 @@ void main() {
   final l10n = lookupAppLocalizations(const Locale('ar'));
 
   /// Pumps [MenuPage] over a mock bloc and returns the bloc. One frame only:
-  /// the loading shimmer never settles.
+  /// the loading shimmer never settles. No config by default: no banner.
   Future<MockMenuBloc> pump(
     WidgetTester tester,
     MenuState initial, {
     Stream<MenuState> changes = const Stream.empty(),
     bool reduceMotion = false,
+    AppConfigState config = const AppConfigInitial(),
   }) async {
     final bloc = mockMenuBloc(initial: initial, changes: changes);
     await tester.pumpWidget(
@@ -89,6 +94,9 @@ void main() {
           providers: [
             BlocProvider<MenuBloc>.value(value: bloc),
             BlocProvider<CartBloc>.value(value: mockCartBloc()),
+            BlocProvider<AppConfigBloc>.value(
+              value: mockAppConfigBloc(initial: config),
+            ),
           ],
           child: const MenuPage(),
         ),
@@ -179,6 +187,29 @@ void main() {
           expect(find.byType(MenuSkeleton), findsOneWidget);
         });
       }
+
+      testWidgets('should show the closed banner over the skeleton when '
+          'closed by hand', (tester) async {
+        // Arrange
+        const config = AppConfigLoaded(
+          AppConfig(
+            minSupportedVersion: '1.0.0',
+            latestVersion: '1.0.0',
+            isUnderMaintenance: false,
+            closedNow: true,
+          ),
+        );
+
+        // Act
+        await pump(tester, const MenuState(), config: config);
+
+        // Assert
+        expect(find.text(l10n.menuClosedTitle), findsOneWidget);
+        expect(
+          tester.getBottomLeft(find.byType(InlineAlert)).dy,
+          lessThanOrEqualTo(tester.getTopLeft(find.byType(MenuSkeleton)).dy),
+        );
+      });
 
       for (final status in [
         ViewStatus.success,
@@ -728,8 +759,11 @@ void main() {
         );
         addTearDown(router.dispose);
         await tester.pumpWidget(
-          BlocProvider<CartBloc>.value(
-            value: cart ?? mockCartBloc(),
+          MultiBlocProvider(
+            providers: [
+              BlocProvider<CartBloc>.value(value: cart ?? mockCartBloc()),
+              BlocProvider<AppConfigBloc>.value(value: mockAppConfigBloc()),
+            ],
             child: MaterialApp.router(
               theme: HikaTheme.light(),
               locale: const Locale('ar'),
