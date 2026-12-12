@@ -210,6 +210,26 @@ the removal of the shell `OfflineBar` (offline policy).
   `closedNow: true`, restart) · Claude updates `docs/progress.md`
 - **Model:** — · **Owner:** User + Claude · **Status:** todo
 
+### 15 — Smooth tab scroll to a far section
+_Added 2026-12-13 (user, from the 03-14 device run): a tab tap to a far section (e.g. «الوجبات» → the last
+category) stutters, then snaps at the end._
+- **Layer:** presentation
+- **Goal:** a far tab tap moves as smoothly as a tap on the next tab
+- **Cause:** `_scrollToSection` animates the whole distance in a fixed `HikaMotion.moment` (450 ms), so every
+  frame builds many rows in between · the far section's start is an estimate (rows not built yet), so the
+  landing needs a `jumpTo` correction (the snap)
+- **Do:** distance from the current offset to the target more than one viewport → `jumpTo` the point one
+  viewport before the target (after it, going up) · wait one frame (`endOfFrame`) and read the target again
+  (rows around it are now built) · then `animateTo` the rest as today (`moment`, `easeInOutCubic`) · a touch
+  during the wait or the animation still stops it (`_tabScroll` token) · short distances unchanged · reduced
+  motion unchanged (one `jumpTo`) · the landing correction stays as a safety net
+- **Touch:** `menu_page.dart` (`_scrollToSection` + doc) · `test/features/menu/presentation/pages/menu_page_test.dart`
+- **Tests:** far tab down → a row in the middle of the gap is never built during the scroll · far tab down →
+  section lands at the top · far tab up (from the end to «الوجبات») → lands at the top · far tab → not there
+  in the first frame (still animates) · existing tab-scroll tests stay green
+- **Done when:** analyze clean · tests green · user checks on device in `--profile`
+- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+
 ## Verification
 
 - Per task: `dart analyze` clean · `flutter test` all green · `/flutter-code-review`
