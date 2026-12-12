@@ -341,4 +341,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get menuBadgeBestSeller => 'الأكثر طلبا';
+
+  @override
+  String menuMealSaving(String price) {
+    return 'توفير $price';
+  }
+
+  @override
+  String get menuMealSoldOutToday => 'نفدت اليوم';
+
+  @override
+  String menuMealComponentsJoin(String first, String next) {
+    return '$first و$next';
+  }
 }

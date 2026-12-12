@@ -483,5 +483,33 @@
   "menuBadgeBestSeller": "الأكثر طلبا",
   "@menuBadgeBestSeller": {
     "description": "Badge on a best seller item."
+  },
+  "menuMealSaving": "توفير {price}",
+  "@menuMealSaving": {
+    "description": "Badge on a meal card: what the meal saves against its old price. price is a formatted amount (moneyAmount).",
+    "placeholders": {
+      "price": {
+        "type": "String",
+        "example": "20 ج.م"
+      }
+    }
+  },
+  "menuMealSoldOutToday": "نفدت اليوم",
+  "@menuMealSoldOutToday": {
+    "description": "Shown in place of the price on a sold out meal (feminine form of menuSoldOutToday); it is back tomorrow."
+  },
+  "menuMealComponentsJoin": "{first} و{next}",
+  "@menuMealComponentsJoin": {
+    "description": "Joins the meal components on a meal card, one pair at a time: «صاروخ فراخ وباكيت بطاطس وصوص رانش».",
+    "placeholders": {
+      "first": {
+        "type": "String",
+        "example": "صاروخ فراخ"
+      },
+      "next": {
+        "type": "String",
+        "example": "باكيت بطاطس"
+      }
+    }
   }
 }

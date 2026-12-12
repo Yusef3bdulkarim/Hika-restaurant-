@@ -685,6 +685,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الأكثر طلبا'**
   String get menuBadgeBestSeller;
+
+  /// Badge on a meal card: what the meal saves against its old price. price is a formatted amount (moneyAmount).
+  ///
+  /// In ar, this message translates to:
+  /// **'توفير {price}'**
+  String menuMealSaving(String price);
+
+  /// Shown in place of the price on a sold out meal (feminine form of menuSoldOutToday); it is back tomorrow.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفدت اليوم'**
+  String get menuMealSoldOutToday;
+
+  /// Joins the meal components on a meal card, one pair at a time: «صاروخ فراخ وباكيت بطاطس وصوص رانش».
+  ///
+  /// In ar, this message translates to:
+  /// **'{first} و{next}'**
+  String menuMealComponentsJoin(String first, String next);
 }
 
 class _AppLocalizationsDelegate
