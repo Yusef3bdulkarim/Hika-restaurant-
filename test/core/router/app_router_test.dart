@@ -31,9 +31,12 @@ import 'package:hika_app/features/auth/presentation/pages/auth_page.dart';
 import 'package:hika_app/features/auth/presentation/pages/phone_page.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bloc.dart';
+import 'package:hika_app/features/menu/presentation/bloc/menu_bloc.dart';
+import 'package:hika_app/features/menu/presentation/pages/menu_page.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/mock_cart_bloc.dart';
+import '../../helpers/mock_menu_bloc.dart';
 
 class _MockConnectivityBloc extends Mock implements ConnectivityBloc {
   @override
@@ -102,6 +105,10 @@ bool _isFading(WidgetTester tester, Finder finder) => tester
     .any((fade) => fade.opacity.value > 0 && fade.opacity.value < 1);
 
 void main() {
+  // The menu tab gets its MenuBloc from sl.
+  setUp(() => sl.registerFactory<MenuBloc>(mockMenuBloc));
+  tearDown(() => sl.reset());
+
   Future<GoRouter> pumpRouter(
     WidgetTester tester,
     Flavor flavor, {
@@ -144,15 +151,20 @@ void main() {
       expect(find.text('الرئيسية'), findsWidgets);
     });
 
-    testWidgets('should show menu tab when navigating to /menu', (
+    testWidgets('should show the started menu page when navigating to /menu', (
       tester,
     ) async {
+      final menuBloc = mockMenuBloc();
+      sl
+        ..unregister<MenuBloc>()
+        ..registerFactory<MenuBloc>(() => menuBloc);
       final router = await pumpRouter(tester, Flavor.prod);
 
       router.go(AppRoutes.menu);
       await tester.pumpAndSettle();
 
-      expect(find.text('القائمة'), findsWidgets);
+      expect(find.byType(MenuPage), findsOneWidget);
+      verify(() => menuBloc.add(const MenuStarted())).called(1);
     });
 
     testWidgets('should keep home state when switching to menu and back', (

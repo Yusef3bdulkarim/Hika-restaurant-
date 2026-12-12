@@ -17,6 +17,8 @@ import '../../features/auth/presentation/bloc/phone_bloc.dart';
 import '../../features/auth/presentation/bloc/sign_in_bloc.dart';
 import '../../features/auth/presentation/pages/auth_page.dart';
 import '../../features/auth/presentation/pages/phone_page.dart';
+import '../../features/menu/presentation/bloc/menu_bloc.dart';
+import '../../features/menu/presentation/pages/menu_page.dart';
 import '../config/flavor.dart';
 import '../dev/design_gallery/design_gallery_page.dart';
 import '../di/injection.dart';
@@ -140,8 +142,9 @@ GoRouter createRouter({
               GoRoute(
                 path: AppRoutes.menu,
                 name: AppRoutes.menuName,
-                builder: (context, state) => PlaceholderTabPage(
-                  title: AppLocalizations.of(context).navMenu,
+                builder: (context, state) => BlocProvider(
+                  create: (_) => sl<MenuBloc>()..add(const MenuStarted()),
+                  child: const MenuPage(),
                 ),
               ),
             ],

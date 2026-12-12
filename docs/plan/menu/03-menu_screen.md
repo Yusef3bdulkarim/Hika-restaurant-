@@ -128,7 +128,7 @@ the removal of the shell `OfflineBar` (offline policy).
 - **Do NOT touch:** other branches, `ShellPage`
 - **Done when:** widget tests: sections in order, counts (1 / 2 / 5 / 13), sold-out line · `app_test` still
   green · analyze clean
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ### 07 — Menu page states
 - **Layer:** presentation

@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hika_app/core/config/flavor.dart';
+import 'package:hika_app/core/di/injection.dart';
 import 'package:hika_app/core/l10n/generated/app_localizations.dart';
 import 'package:hika_app/core/router/app_router.dart';
 import 'package:hika_app/core/router/app_routes.dart';
@@ -21,9 +22,11 @@ import 'package:hika_app/features/cart/domain/entities/cart.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_line.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bloc.dart';
+import 'package:hika_app/features/menu/presentation/bloc/menu_bloc.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/mock_cart_bloc.dart';
+import '../../helpers/mock_menu_bloc.dart';
 
 class _MockConnectivityBloc extends Mock implements ConnectivityBloc {
   _MockConnectivityBloc(this._state);
@@ -72,6 +75,10 @@ Future<GoRouter> pumpShell(
 }
 
 void main() {
+  // The menu tab gets its MenuBloc from sl.
+  setUp(() => sl.registerFactory<MenuBloc>(mockMenuBloc));
+  tearDown(() => sl.reset());
+
   group('ShellPage', () {
     testWidgets('should hide OfflineBar when ConnectivityBloc is online', (
       tester,

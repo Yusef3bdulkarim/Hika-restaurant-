@@ -354,4 +354,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String menuMealComponentsJoin(String first, String next) {
     return '$first و$next';
   }
+
+  @override
+  String get menuSectionMeals => 'الوجبات';
+
+  @override
+  String get menuSectionBestSellers => 'الأكثر طلبا';
+
+  @override
+  String menuMealsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count وجبة',
+      many: '$count وجبة',
+      few: '$count وجبات',
+      two: 'وجبتان',
+      one: 'وجبة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String menuItemsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صنف',
+      many: '$count صنفا',
+      few: '$count أصناف',
+      two: 'صنفان',
+      one: 'صنف واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get menuCategorySoldOut => 'نفدت أصناف هذا القسم اليوم';
 }

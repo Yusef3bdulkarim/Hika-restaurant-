@@ -511,5 +511,37 @@
         "example": "باكيت بطاطس"
       }
     }
+  },
+  "menuSectionMeals": "الوجبات",
+  "@menuSectionMeals": {
+    "description": "Title of the meals carousel section on the Menu screen."
+  },
+  "menuSectionBestSellers": "الأكثر طلبا",
+  "@menuSectionBestSellers": {
+    "description": "Title of the best sellers row section on the Menu screen."
+  },
+  "menuMealsCount": "{count, plural, one{وجبة واحدة} two{وجبتان} few{{count} وجبات} many{{count} وجبة} other{{count} وجبة}}",
+  "@menuMealsCount": {
+    "description": "Number of meals next to the meals section title on the Menu screen.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "menuItemsCount": "{count, plural, one{صنف واحد} two{صنفان} few{{count} أصناف} many{{count} صنفا} other{{count} صنف}}",
+  "@menuItemsCount": {
+    "description": "Number of items next to a category title on the Menu screen, sold out items included.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "13"
+      }
+    }
+  },
+  "menuCategorySoldOut": "نفدت أصناف هذا القسم اليوم",
+  "@menuCategorySoldOut": {
+    "description": "Line under a category title when every item in it is sold out; they are back tomorrow."
   }
 }

@@ -703,6 +703,36 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{first} و{next}'**
   String menuMealComponentsJoin(String first, String next);
+
+  /// Title of the meals carousel section on the Menu screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوجبات'**
+  String get menuSectionMeals;
+
+  /// Title of the best sellers row section on the Menu screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأكثر طلبا'**
+  String get menuSectionBestSellers;
+
+  /// Number of meals next to the meals section title on the Menu screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{وجبة واحدة} two{وجبتان} few{{count} وجبات} many{{count} وجبة} other{{count} وجبة}}'**
+  String menuMealsCount(int count);
+
+  /// Number of items next to a category title on the Menu screen, sold out items included.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{صنف واحد} two{صنفان} few{{count} أصناف} many{{count} صنفا} other{{count} صنف}}'**
+  String menuItemsCount(int count);
+
+  /// Line under a category title when every item in it is sold out; they are back tomorrow.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفدت أصناف هذا القسم اليوم'**
+  String get menuCategorySoldOut;
 }
 
 class _AppLocalizationsDelegate
