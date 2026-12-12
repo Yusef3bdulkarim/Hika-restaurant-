@@ -279,7 +279,6 @@ void main() {
 
   group('ShellPage cart notices', () {
     final notices = [
-      (notice: const CartAddedNotice(1), text: 'تمت الإضافة إلى السلة'),
       (notice: const CartCappedNotice(1), text: 'الحد الأقصى 20 من نفس الصنف'),
       (notice: const CartSaveFailedNotice(1), text: 'تعذر تحديث السلة'),
     ];
@@ -303,20 +302,20 @@ void main() {
         'notice', (tester) async {
       // Arrange
       final changes = await _pumpCartChanges(tester);
-      changes.add(_cartWith([1], notice: const CartAddedNotice(1)));
+      changes.add(_cartWith([1], notice: const CartCappedNotice(1)));
       await tester.pumpAndSettle();
       await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
 
       // Act
-      changes.add(_cartWith([1, 2], notice: const CartAddedNotice(1)));
+      changes.add(_cartWith([1, 2], notice: const CartCappedNotice(1)));
       await tester.pumpAndSettle();
 
       // Assert
       expect(find.byType(SnackBar), findsNothing);
     });
 
-    testWidgets('should show nothing when the new state has no notice', (
+    testWidgets('should show no snackbar when a line is added with no notice', (
       tester,
     ) async {
       // Arrange
@@ -329,29 +328,6 @@ void main() {
       // Assert
       expect(find.byType(SnackBar), findsNothing);
     });
-
-    testWidgets(
-      'should open the cart tab when the view cart action is tapped',
-      (tester) async {
-        // Arrange
-        final changes = StreamController<CartState>();
-        addTearDown(changes.close);
-        final router = await _pumpGated(
-          tester,
-          _authBloc(_signedIn),
-          cartBloc: mockCartBloc(changes: changes.stream),
-        );
-        changes.add(_cartWith([1], notice: const CartAddedNotice(1)));
-        await tester.pumpAndSettle();
-
-        // Act
-        await tester.tap(_inSnackbar('عرض السلة'));
-        await tester.pumpAndSettle();
-
-        // Assert
-        expect(_path(router), AppRoutes.cart);
-      },
-    );
   });
 
   group('ShellPage session lost', () {

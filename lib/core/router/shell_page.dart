@@ -66,15 +66,6 @@ class ShellPage extends StatelessWidget {
   void _showCartNotice(BuildContext context, CartNotice notice) {
     final l10n = AppLocalizations.of(context);
     switch (notice) {
-      case CartAddedNotice():
-        showHikaSnackbar(
-          context,
-          l10n.cartAdded,
-          actionLabel: l10n.cartView,
-          onAction: () {
-            if (context.mounted) _onTabTap(context, HikaNavTab.cart);
-          },
-        );
       case CartCappedNotice():
         showHikaSnackbar(context, l10n.cartQtyCapped(maxLineQty));
       case CartSaveFailedNotice():
