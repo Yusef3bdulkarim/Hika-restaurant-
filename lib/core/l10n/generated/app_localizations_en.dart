@@ -391,4 +391,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get menuCategorySoldOut => 'نفدت أصناف هذا القسم اليوم';
+
+  @override
+  String get menuErrorTitle => 'تعذر تحميل القائمة';
+
+  @override
+  String get menuErrorMessage => 'نعمل على حل المشكلة';
+
+  @override
+  String get menuOfflineMessage => 'ستظهر القائمة عند عودة الاتصال';
+
+  @override
+  String get menuEmptyTitle => 'لا توجد أصناف الآن';
+
+  @override
+  String get menuEmptyMessage => 'ستظهر الأصناف هنا عند إضافتها';
 }

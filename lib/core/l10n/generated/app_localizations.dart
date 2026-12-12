@@ -733,6 +733,36 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'نفدت أصناف هذا القسم اليوم'**
   String get menuCategorySoldOut;
+
+  /// Title of the Menu screen when the menu could not be loaded for a server reason and none is saved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل القائمة'**
+  String get menuErrorTitle;
+
+  /// Line under the Menu error title, above the retry button.
+  ///
+  /// In ar, this message translates to:
+  /// **'نعمل على حل المشكلة'**
+  String get menuErrorMessage;
+
+  /// Line under the no internet title on the Menu screen when no menu is saved yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستظهر القائمة عند عودة الاتصال'**
+  String get menuOfflineMessage;
+
+  /// Title of the Menu screen when the menu loaded but has no items.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد أصناف الآن'**
+  String get menuEmptyTitle;
+
+  /// Line under the empty Menu title; items show up here once the restaurant adds them.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستظهر الأصناف هنا عند إضافتها'**
+  String get menuEmptyMessage;
 }
 
 class _AppLocalizationsDelegate

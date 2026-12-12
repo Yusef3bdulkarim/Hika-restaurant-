@@ -10,6 +10,7 @@ import 'package:hika_app/core/dev/design_gallery/design_gallery_page.dart';
 import 'package:hika_app/core/di/injection.dart';
 import 'package:hika_app/core/l10n/generated/app_localizations.dart';
 import 'package:hika_app/core/launcher/url_launcher_service.dart';
+import 'package:hika_app/core/presentation/view_status.dart';
 import 'package:hika_app/core/router/app_router.dart';
 import 'package:hika_app/core/router/app_routes.dart';
 import 'package:hika_app/core/router/not_found_page.dart';
@@ -104,9 +105,15 @@ bool _isFading(WidgetTester tester, Finder finder) => tester
     )
     .any((fade) => fade.opacity.value > 0 && fade.opacity.value < 1);
 
+/// A menu state that draws no animation: the loading shimmer never settles.
+const _settledMenu = MenuState(status: ViewStatus.empty);
+
 void main() {
   // The menu tab gets its MenuBloc from sl.
-  setUp(() => sl.registerFactory<MenuBloc>(mockMenuBloc));
+  setUp(
+    () =>
+        sl.registerFactory<MenuBloc>(() => mockMenuBloc(initial: _settledMenu)),
+  );
   tearDown(() => sl.reset());
 
   Future<GoRouter> pumpRouter(
@@ -154,7 +161,7 @@ void main() {
     testWidgets('should show the started menu page when navigating to /menu', (
       tester,
     ) async {
-      final menuBloc = mockMenuBloc();
+      final menuBloc = mockMenuBloc(initial: _settledMenu);
       sl
         ..unregister<MenuBloc>()
         ..registerFactory<MenuBloc>(() => menuBloc);

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/core/l10n/generated/app_localizations.dart';
 import 'package:hika_app/core/presentation/view_status.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
+import 'package:hika_app/core/widgets/hika_button.dart';
 import 'package:hika_app/features/menu/domain/entities/meal.dart';
 import 'package:hika_app/features/menu/domain/entities/menu.dart';
 import 'package:hika_app/features/menu/domain/entities/menu_item.dart';
@@ -14,6 +15,8 @@ import 'package:hika_app/features/menu/presentation/widgets/best_seller_card.dar
 import 'package:hika_app/features/menu/presentation/widgets/meal_card.dart';
 import 'package:hika_app/features/menu/presentation/widgets/menu_item_row.dart';
 import 'package:hika_app/features/menu/presentation/widgets/menu_section_header.dart';
+import 'package:hika_app/features/menu/presentation/widgets/menu_skeleton.dart';
+import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/mock_menu_bloc.dart';
 
@@ -45,22 +48,28 @@ MenuState _content(List<MenuSection> sections) =>
 void main() {
   final l10n = lookupAppLocalizations(const Locale('ar'));
 
-  Future<void> pump(
+  /// Pumps [MenuPage] over a mock bloc and returns the bloc. One frame only:
+  /// the loading shimmer never settles.
+  Future<MockMenuBloc> pump(
     WidgetTester tester,
     MenuState initial, {
     Stream<MenuState> changes = const Stream.empty(),
-  }) => tester.pumpWidget(
-    MaterialApp(
-      theme: HikaTheme.light(),
-      locale: const Locale('ar'),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: BlocProvider<MenuBloc>.value(
-        value: mockMenuBloc(initial: initial, changes: changes),
-        child: const MenuPage(),
+  }) async {
+    final bloc = mockMenuBloc(initial: initial, changes: changes);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: HikaTheme.light(),
+        locale: const Locale('ar'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: BlocProvider<MenuBloc>.value(
+          value: bloc,
+          child: const MenuPage(),
+        ),
       ),
-    ),
-  );
+    );
+    return bloc;
+  }
 
   /// Tall enough for every section of a small menu to be built.
   void useTallScreen(WidgetTester tester) {
@@ -96,6 +105,93 @@ void main() {
           isSemantics(label: 'القائمة', isHeader: true),
         );
       });
+    });
+
+    group('states', () {
+      for (final status in [ViewStatus.initial, ViewStatus.loading]) {
+        testWidgets('should show the skeleton when the status is $status', (
+          tester,
+        ) async {
+          // Arrange + Act
+          await pump(tester, MenuState(status: status));
+
+          // Assert
+          expect(find.byType(MenuSkeleton), findsOneWidget);
+        });
+      }
+
+      for (final status in [
+        ViewStatus.success,
+        ViewStatus.refreshing,
+        ViewStatus.offlineCached,
+      ]) {
+        testWidgets('should not show the skeleton when the status is $status', (
+          tester,
+        ) async {
+          // Arrange
+          final state = MenuState(
+            status: status,
+            sections: [
+              _category('بيتزا', [_item('p1')]),
+            ],
+          );
+
+          // Act
+          await pump(tester, state);
+
+          // Assert
+          expect(find.byType(MenuSkeleton), findsNothing);
+        });
+      }
+
+      testWidgets('should show the empty title and message with no button '
+          'when the menu is empty', (tester) async {
+        // Arrange + Act
+        await pump(tester, const MenuState(status: ViewStatus.empty));
+
+        // Assert
+        expect(find.text(l10n.menuEmptyTitle), findsOneWidget);
+        expect(find.text(l10n.menuEmptyMessage), findsOneWidget);
+        expect(find.byType(HikaButton), findsNothing);
+        expect(find.byType(MenuSkeleton), findsNothing);
+      });
+
+      testWidgets('should show the offline title and menu message when '
+          'offline with no menu', (tester) async {
+        // Arrange + Act
+        await pump(tester, const MenuState(status: ViewStatus.offlineEmpty));
+
+        // Assert
+        expect(find.text(l10n.offlineTitle), findsOneWidget);
+        expect(find.text(l10n.menuOfflineMessage), findsOneWidget);
+        expect(find.text(l10n.retry), findsOneWidget);
+      });
+
+      testWidgets('should show the menu error title and message when the '
+          'status is error', (tester) async {
+        // Arrange + Act
+        await pump(tester, const MenuState(status: ViewStatus.error));
+
+        // Assert
+        expect(find.text(l10n.menuErrorTitle), findsOneWidget);
+        expect(find.text(l10n.menuErrorMessage), findsOneWidget);
+        expect(find.text(l10n.retry), findsOneWidget);
+      });
+
+      for (final status in [ViewStatus.offlineEmpty, ViewStatus.error]) {
+        testWidgets('should send MenuRetried once when retry is tapped on '
+            '$status', (tester) async {
+          // Arrange
+          final bloc = await pump(tester, MenuState(status: status));
+
+          // Act
+          await tester.tap(find.text(l10n.retry));
+          await tester.pump();
+
+          // Assert
+          verify(() => bloc.add(const MenuRetried())).called(1);
+        });
+      }
     });
 
     group('sections', () {

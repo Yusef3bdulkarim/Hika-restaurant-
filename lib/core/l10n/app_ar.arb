@@ -543,5 +543,25 @@
   "menuCategorySoldOut": "نفدت أصناف هذا القسم اليوم",
   "@menuCategorySoldOut": {
     "description": "Line under a category title when every item in it is sold out; they are back tomorrow."
+  },
+  "menuErrorTitle": "تعذر تحميل القائمة",
+  "@menuErrorTitle": {
+    "description": "Title of the Menu screen when the menu could not be loaded for a server reason and none is saved."
+  },
+  "menuErrorMessage": "نعمل على حل المشكلة",
+  "@menuErrorMessage": {
+    "description": "Line under the Menu error title, above the retry button."
+  },
+  "menuOfflineMessage": "ستظهر القائمة عند عودة الاتصال",
+  "@menuOfflineMessage": {
+    "description": "Line under the no internet title on the Menu screen when no menu is saved yet."
+  },
+  "menuEmptyTitle": "لا توجد أصناف الآن",
+  "@menuEmptyTitle": {
+    "description": "Title of the Menu screen when the menu loaded but has no items."
+  },
+  "menuEmptyMessage": "ستظهر الأصناف هنا عند إضافتها",
+  "@menuEmptyMessage": {
+    "description": "Line under the empty Menu title; items show up here once the restaurant adds them."
   }
 }

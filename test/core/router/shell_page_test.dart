@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hika_app/core/config/flavor.dart';
 import 'package:hika_app/core/di/injection.dart';
 import 'package:hika_app/core/l10n/generated/app_localizations.dart';
+import 'package:hika_app/core/presentation/view_status.dart';
 import 'package:hika_app/core/router/app_router.dart';
 import 'package:hika_app/core/router/app_routes.dart';
 import 'package:hika_app/core/router/shell_page.dart';
@@ -74,9 +75,15 @@ Future<GoRouter> pumpShell(
   return router;
 }
 
+/// A menu state that draws no animation: the loading shimmer never settles.
+const _settledMenu = MenuState(status: ViewStatus.empty);
+
 void main() {
   // The menu tab gets its MenuBloc from sl.
-  setUp(() => sl.registerFactory<MenuBloc>(mockMenuBloc));
+  setUp(
+    () =>
+        sl.registerFactory<MenuBloc>(() => mockMenuBloc(initial: _settledMenu)),
+  );
   tearDown(() => sl.reset());
 
   group('ShellPage', () {

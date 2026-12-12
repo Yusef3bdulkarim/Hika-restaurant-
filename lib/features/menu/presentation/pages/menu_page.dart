@@ -2,15 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/l10n/generated/app_localizations.dart';
+import '../../../../core/presentation/view_status.dart';
 import '../../../../core/theme/hika_spacing.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/widgets/hika_app_bar.dart';
+import '../../../../core/widgets/hika_illustration.dart';
+import '../../../../core/widgets/state_views.dart';
 import '../../domain/utils/menu_sections.dart';
 import '../bloc/menu_bloc.dart';
 import '../widgets/best_seller_card.dart';
 import '../widgets/meal_card.dart';
 import '../widgets/menu_item_row.dart';
 import '../widgets/menu_section_header.dart';
+import '../widgets/menu_skeleton.dart';
 
 /// The Menu tab (design `M4-11`): the «القائمة» header over the live menu,
 /// one block per [MenuSection] in the order the [MenuBloc] gives.
@@ -28,16 +32,49 @@ class MenuPage extends StatelessWidget {
             const _MenuHeader(),
             Expanded(
               child: BlocBuilder<MenuBloc, MenuState>(
-                builder: (context, state) => state.status.hasContent
-                    ? _MenuContent(
-                        sections: state.sections,
-                        now: DateTime.now(),
-                      )
-                    : const SizedBox.shrink(),
+                builder: (context, state) => switch (state.status) {
+                  ViewStatus.initial ||
+                  ViewStatus.loading => const MenuSkeleton(),
+                  ViewStatus.success ||
+                  ViewStatus.refreshing ||
+                  ViewStatus.offlineCached => _MenuContent(
+                    sections: state.sections,
+                    now: DateTime.now(),
+                  ),
+                  ViewStatus.empty => const _MenuEmpty(),
+                  ViewStatus.offlineEmpty => OfflineFullScreen(
+                    message: AppLocalizations.of(context).menuOfflineMessage,
+                    onRetry: () => _retry(context),
+                  ),
+                  ViewStatus.error => ErrorFullScreen(
+                    title: AppLocalizations.of(context).menuErrorTitle,
+                    message: AppLocalizations.of(context).menuErrorMessage,
+                    onRetry: () => _retry(context),
+                  ),
+                },
               ),
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  static void _retry(BuildContext context) =>
+      context.read<MenuBloc>().add(const MenuRetried());
+}
+
+class _MenuEmpty extends StatelessWidget {
+  const _MenuEmpty();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Center(
+      child: EmptyState(
+        illustration: HikaIllustrations.noSearchResults,
+        title: l10n.menuEmptyTitle,
+        message: l10n.menuEmptyMessage,
       ),
     );
   }

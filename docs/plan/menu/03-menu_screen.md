@@ -136,7 +136,7 @@ the removal of the shell `OfflineBar` (offline policy).
 - **Touch:** `menu_page.dart` · create `widgets/menu_skeleton.dart` · ARB keys · widget tests
 - **Do NOT touch:** `HikaStatusView` (use it only if it fits without changes)
 - **Done when:** a widget test per status · retry sends `MenuRetried` · analyze clean
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ### 08 — Sticky tabs + scroll spy
 - **Layer:** presentation
