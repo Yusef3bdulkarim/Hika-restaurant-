@@ -11,6 +11,7 @@ import '../../../cart/domain/entities/cart_line.dart';
 import '../../../cart/domain/utils/quick_line.dart';
 import '../../../cart/presentation/add_to_cart.dart';
 import '../../../cart/presentation/bloc/cart_bloc.dart';
+import '../../../cart/presentation/fly_to_cart.dart';
 import '../../domain/entities/menu_item.dart';
 
 /// The Menu `+` on a simple item (A5 / M4).
@@ -38,7 +39,7 @@ class QuickAddButton extends StatelessWidget {
           return HikaIconButton.tint(
             icon: HikaIcons.plus,
             semanticLabel: l10n.menuAddItem(item.name),
-            onPressed: () => unawaited(addToCart(context, line)),
+            onPressed: () => unawaited(_add(context, line)),
           );
         }
         void setQty(int next) =>
@@ -55,5 +56,11 @@ class QuickAddButton extends StatelessWidget {
         );
       },
     );
+  }
+
+  /// Adds [line] through the gate, then the item flies to the cart tab.
+  Future<void> _add(BuildContext context, CartLine line) async {
+    if (!await addToCart(context, line) || !context.mounted) return;
+    flyToCart(context, imageUrl: item.imageUrl, name: item.name);
   }
 }

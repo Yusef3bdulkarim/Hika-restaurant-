@@ -6,12 +6,14 @@ import 'package:go_router/go_router.dart';
 import 'package:hika_app/core/l10n/generated/app_localizations.dart';
 import 'package:hika_app/core/router/app_routes.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
+import 'package:hika_app/core/widgets/hika_icon.dart';
 import 'package:hika_app/core/widgets/qty_stepper.dart';
 import 'package:hika_app/features/auth/domain/entities/app_user.dart';
 import 'package:hika_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:hika_app/features/cart/domain/entities/cart.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_line.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
+import 'package:hika_app/features/cart/presentation/fly_to_cart.dart';
 import 'package:hika_app/features/menu/domain/entities/menu_item.dart';
 import 'package:hika_app/features/menu/presentation/widgets/quick_add_button.dart';
 import 'package:mocktail/mocktail.dart';
@@ -62,7 +64,7 @@ void main() {
   setUpAll(() => registerFallbackValue(CartLineAdded(_line)));
 
   /// Pumps [QuickAddButton] for [_item] in a routed app with [authState] and
-  /// [cartBloc].
+  /// [cartBloc], and a cart tab holding [cartTabKey] at the bottom.
   Future<void> pump(
     WidgetTester tester, {
     required CartBloc cartBloc,
@@ -84,6 +86,7 @@ void main() {
             body: Center(
               child: QuickAddButton(item: _item, now: _now),
             ),
+            bottomNavigationBar: SizedBox(key: cartTabKey, height: 64),
           ),
         ),
         GoRoute(path: AppRoutes.auth, builder: (_, _) => const _StubAuthPage()),
@@ -108,6 +111,10 @@ void main() {
   }
 
   Finder plus() => find.bySemanticsLabel(l10n.menuAddItem('فطيرة'));
+
+  /// The flier of [_item] (no photo): the oven icon.
+  Finder flier() =>
+      find.byWidgetPredicate((w) => w is HikaIcon && w.icon == HikaIcons.oven);
 
   group('QuickAddButton', () {
     testWidgets('should send no event when a guest closes the gate', (
@@ -155,6 +162,39 @@ void main() {
 
       // Assert
       verify(() => cartBloc.add(CartLineAdded(_line))).called(1);
+    });
+
+    testWidgets('should fly the item to the cart tab when the add is sent', (
+      tester,
+    ) async {
+      // Arrange
+      await pump(tester, cartBloc: mockCartBloc());
+
+      // Act
+      await tester.tap(plus());
+      await tester.pump();
+
+      // Assert
+      expect(flier(), findsOneWidget);
+    });
+
+    testWidgets('should not fly when a guest closes the gate', (tester) async {
+      // Arrange
+      await pump(
+        tester,
+        cartBloc: mockCartBloc(),
+        authState: const AuthGuest(),
+      );
+      await tester.tap(plus());
+      await tester.pumpAndSettle();
+
+      // Act: back on the menu while the gate slides out.
+      await tester.tap(find.byKey(_closeGateKey));
+      await tester.pump();
+      await tester.pump();
+
+      // Assert
+      expect(flier(), findsNothing);
     });
 
     testWidgets('should show the stepper with the count when the line is in '

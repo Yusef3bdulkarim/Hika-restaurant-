@@ -205,6 +205,28 @@ void main() {
       expect(tapped, [HikaNavTab.orders]);
     });
 
+    testWidgets('should put cartTabKey on the cart pill only', (tester) async {
+      // Arrange
+      const key = Key('cart-tab');
+
+      // Act
+      await pump(
+        tester,
+        const HikaBottomNav(
+          currentTab: HikaNavTab.home,
+          onTap: noTab,
+          cartTabKey: key,
+        ),
+      );
+
+      // Assert
+      expect(find.byKey(key), findsOneWidget);
+      expect(
+        tester.widget(find.byKey(key)),
+        same(tester.widget(pillOf(HikaNavTab.cart))),
+      );
+    });
+
     testWidgets('should mark the active tab as selected in semantics', (
       tester,
     ) async {
