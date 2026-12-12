@@ -71,7 +71,7 @@ the removal of the shell `OfflineBar` (offline policy).
 - **Do NOT touch:** entities, `menu_item_display.dart` (reuse `soldOutLast`, `isSoldOut`)
 - **Done when:** tests for order, empty meals / best sellers / category skipped, sold-out best seller left
   out, `allSoldOut` true / false · analyze clean
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ### 02 — Opening hours in `AppConfig`
 - **Layer:** domain + data
@@ -84,7 +84,7 @@ the removal of the shell `OfflineBar` (offline policy).
 - **Do NOT touch:** data source, `AppConfigBloc`, splash
 - **Done when:** tests: before open / open / after midnight still open / at close = closed / same-day hours /
   missing fields → null + false / bad `HH:mm`, `25:00`, equal times → `FormatException` · analyze clean
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ### 03 — `MenuBloc`
 - **Layer:** presentation
@@ -96,7 +96,7 @@ the removal of the shell `OfflineBar` (offline policy).
 - **Do NOT touch:** repository, use cases
 - **Done when:** `bloc_test`: success → sections · empty · network failure first → offlineEmpty · server
   failure first → error · failure after success keeps the menu · retry calls `StartMenuSync` · analyze clean
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ### 04 — Menu list row
 - **Layer:** presentation
@@ -108,7 +108,7 @@ the removal of the shell `OfflineBar` (offline policy).
 - **Do NOT touch:** core widgets (reuse `HikaBadge`, `HikaNetworkImage`, `formatters.dart`)
 - **Done when:** widget tests: fixed price · starts from · discount + old price · each badge · no photo →
   placeholder · sold out → no trailing, «نفد اليوم» · semantics label · analyze clean
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ### 05 — Meal card + best seller card
 - **Layer:** presentation
@@ -116,7 +116,7 @@ the removal of the shell `OfflineBar` (offline policy).
   seller card (photo, name, price / «يبدأ من», `+`), sold out faded
 - **Touch:** create `widgets/meal_card.dart`, `widgets/best_seller_card.dart` · ARB keys · widget tests
 - **Done when:** widget tests for price lines, saving, sold out, placeholder · analyze clean
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ### 06 — Menu page (content)
 - **Layer:** presentation + wiring
@@ -180,7 +180,7 @@ the removal of the shell `OfflineBar` (offline policy).
 - **Do NOT touch:** the badge pulse
 - **Done when:** tests: overlay entry shown then removed after the animation · none with reduced motion ·
   none when the add returns `false` · nav test for the key · analyze clean
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ### 12 — Closed banner
 - **Layer:** presentation
@@ -190,7 +190,7 @@ the removal of the shell `OfflineBar` (offline policy).
 - **Do NOT touch:** `AppConfigBloc`
 - **Done when:** tests: open → none · closed → 3 lines with the time · manual close → no «نفتح» line · no hours
   → none · opens at the minute tick → banner goes · analyze clean
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ### 13 — Remove the shell `OfflineBar`
 - **Layer:** presentation
@@ -199,7 +199,7 @@ the removal of the shell `OfflineBar` (offline policy).
   `test/core/router/shell_page_test.dart` (offline-bar tests removed / turned into «no bar when offline»)
 - **Do NOT touch:** `offline_bar.dart`, `ConnectivityBloc`, `HikaStatusView`
 - **Done when:** shell tests green · analyze clean
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ### 14 — Ops: dev config + device check
 - **Layer:** ops (no code)
@@ -260,6 +260,20 @@ _Added 2026-12-13 (user, from the 03-14 device run): «الأكثر طلبا» h
   best sellers → `MealsSection` with empty list · no meals → `BestSellersSection` · sold out best sellers still
   left out · page: no «الأكثر طلبا» tab when meals exist · «الأكثر طلبا» header + card under «الوجبات» · tab
   «الوجبات» stays active over the best sellers row · no meals → «الأكثر طلبا» tab shows
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
+
+### 18 — Retry while the listener lives
+_Added 2026-12-13 (user, from the `@code-reviewer` branch review): offline with no cache → retry showed
+the skeleton forever, since `startSync` did nothing while the listener lived and the empty cache failure
+does not end it._
+- **Layer:** data
+- **Goal:** retry on the offline empty screen shows the offline empty screen again at once
+- **Do:** `MenuRepositoryImpl.startSync` → listener alive and latest value is a failure → emit it again ·
+  contract doc updated · bloc untouched (retry → loading → the same failure → offline empty)
+- **Touch:** `menu_repository_impl.dart` · `menu_repository.dart` (doc) ·
+  `test/features/menu/data/repositories/menu_repository_impl_test.dart`
+- **Tests:** called while the listener lives after an empty cache → failure emitted again, one listen ·
+  called while the listener lives with a menu → nothing more
 - **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ## Verification
