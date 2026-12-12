@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -38,8 +40,16 @@ CategorySection _category(String name, List<MenuItem> items) => CategorySection(
   items: items,
 );
 
-List<MenuItem> _items(int count) => [
-  for (var i = 0; i < count; i++) _item('i$i'),
+List<MenuItem> _items(int count, {String prefix = 'i'}) => [
+  for (var i = 0; i < count; i++) _item('$prefix$i'),
+];
+
+/// A short first section, then two long ones: each long one fills more than
+/// the screen, so its start can reach the top of the list.
+List<MenuSection> _tabsMenu() => [
+  _category('بيتزا', _items(2, prefix: 'p')),
+  _category('فطير', _items(20, prefix: 'f')),
+  _category('حلو', _items(20, prefix: 'h')),
 ];
 
 MenuState _content(List<MenuSection> sections) =>
@@ -54,11 +64,17 @@ void main() {
     WidgetTester tester,
     MenuState initial, {
     Stream<MenuState> changes = const Stream.empty(),
+    bool reduceMotion = false,
   }) async {
     final bloc = mockMenuBloc(initial: initial, changes: changes);
     await tester.pumpWidget(
       MaterialApp(
         theme: HikaTheme.light(),
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(disableAnimations: reduceMotion),
+          child: child!,
+        ),
         locale: const Locale('ar'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -89,6 +105,40 @@ void main() {
     of: find.widgetWithText(MenuSectionHeader, title),
     matching: find.text(text),
   );
+
+  Finder header(String title) => find.widgetWithText(MenuSectionHeader, title);
+
+  Finder tab(String label) =>
+      find.descendant(of: find.byType(TabBar), matching: find.text(label));
+
+  TabController tabsOf(WidgetTester tester) =>
+      tester.widget<TabBar>(find.byType(TabBar)).controller!;
+
+  ScrollController listOf(WidgetTester tester) => tester
+      .widget<CustomScrollView>(find.byType(CustomScrollView))
+      .controller!;
+
+  double listTop(WidgetTester tester) =>
+      tester.getTopLeft(find.byType(CustomScrollView)).dy;
+
+  /// How far below the top of the list [title]'s section starts.
+  double sectionGap(WidgetTester tester, String title) =>
+      tester.getTopLeft(header(title)).dy - listTop(tester);
+
+  /// Drags the list by [dy] and holds still before letting go, so it does
+  /// not fling, then lets it settle.
+  Future<void> dragList(WidgetTester tester, double dy) async {
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.byType(CustomScrollView)),
+    );
+    // Past the touch slop first, so the list follows the whole [dy].
+    final slop = dy.sign * kDragSlopDefault;
+    await gesture.moveBy(Offset(0, slop));
+    await gesture.moveBy(Offset(0, dy - slop));
+    await tester.pump(const Duration(milliseconds: 100));
+    await gesture.up();
+    await tester.pumpAndSettle();
+  }
 
   group('MenuPage', () {
     group('header', () {
@@ -318,10 +368,200 @@ void main() {
 
         // Assert
         expect(
-          tester.getSemantics(find.text('بيتزا')),
+          tester.getSemantics(
+            find.descendant(
+              of: find.byType(MenuSectionHeader),
+              matching: find.text('بيتزا'),
+            ),
+          ),
           isSemantics(label: 'بيتزا\nصنفان', isHeader: true),
         );
         handle.dispose();
+      });
+    });
+
+    group('section tabs', () {
+      testWidgets('should show one tab per section in the bloc order when it '
+          'has content', (tester) async {
+        // Arrange
+        final state = _content([
+          MealsSection([_meal('m1')]),
+          BestSellersSection([_item('b1')]),
+          _category('بيتزا', [_item('p1')]),
+        ]);
+
+        // Act
+        await pump(tester, state);
+
+        // Assert
+        expect(
+          [
+            for (final t in tester.widgetList<Text>(
+              find.descendant(
+                of: find.byType(TabBar),
+                matching: find.byType(Text),
+              ),
+            ))
+              t.data,
+          ],
+          ['الوجبات', 'الأكثر طلبا', 'بيتزا'],
+        );
+        expect(tabsOf(tester).index, 0);
+      });
+
+      testWidgets('should scroll the third section to the top when its tab '
+          'is tapped', (tester) async {
+        // Arrange
+        await pump(tester, _content(_tabsMenu()));
+
+        // Act
+        await tester.tap(tab('حلو'));
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(sectionGap(tester, 'حلو'), closeTo(0, 0.5));
+        expect(tabsOf(tester).index, 2);
+      });
+
+      testWidgets('should jump to the section in one frame when animations '
+          'are off', (tester) async {
+        // Arrange
+        await pump(tester, _content(_tabsMenu()), reduceMotion: true);
+
+        // Act
+        await tester.tap(tab('حلو'));
+        await tester.pump();
+
+        // Assert
+        expect(sectionGap(tester, 'حلو'), closeTo(0, 0.5));
+      });
+
+      testWidgets('should make the section at the top the active tab when the '
+          'list is dragged', (tester) async {
+        // Arrange
+        await pump(tester, _content(_tabsMenu()));
+
+        // Act
+        await dragList(tester, -(sectionGap(tester, 'فطير') + 100));
+
+        // Assert
+        expect(tabsOf(tester).index, 1);
+      });
+
+      testWidgets('should make the last tab active when the list reaches its '
+          'end', (tester) async {
+        // Arrange: the short last section never reaches the top.
+        await pump(
+          tester,
+          _content([
+            _category('بيتزا', _items(20, prefix: 'p')),
+            _category('فطير', _items(1, prefix: 'f')),
+          ]),
+        );
+
+        // Act
+        await dragList(tester, -10000);
+
+        // Assert
+        expect(sectionGap(tester, 'فطير'), greaterThan(0));
+        expect(tabsOf(tester).index, 1);
+      });
+
+      /// Taps the third tab and stops its scroll halfway, inside the second
+      /// section; returns the offset there.
+      Future<double> tapThirdTabHalfway(WidgetTester tester) async {
+        await pump(tester, _content(_tabsMenu()));
+        await tester.tap(tab('حلو'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 200));
+        return listOf(tester).offset;
+      }
+
+      testWidgets('should stay where the drag left it when the list is '
+          'dragged during a tab scroll', (tester) async {
+        // Arrange
+        final midway = await tapThirdTabHalfway(tester);
+
+        // Act
+        await dragList(tester, 100);
+
+        // Assert
+        expect(listOf(tester).offset, closeTo(midway - 100, 0.5));
+      });
+
+      testWidgets('should move the active tab with the scroll again when the '
+          'list is dragged during a tab scroll', (tester) async {
+        // Arrange
+        await tapThirdTabHalfway(tester);
+
+        // Act
+        await dragList(tester, 100);
+
+        // Assert
+        expect(tabsOf(tester).index, 1);
+      });
+
+      testWidgets('should keep the tab controller and the scroll offset when '
+          'the menu changes with the same tab count', (tester) async {
+        // Arrange
+        final changes = StreamController<MenuState>();
+        addTearDown(changes.close);
+        await pump(tester, _content(_tabsMenu()), changes: changes.stream);
+        await dragList(tester, -(sectionGap(tester, 'فطير') + 100));
+        final tabs = tabsOf(tester);
+        final offset = listOf(tester).offset;
+
+        // Act
+        changes.add(
+          _content([
+            _category('بيتزا', _items(2, prefix: 'p')),
+            _category('فطير', _items(20, prefix: 'f')),
+            _category('حلو', _items(21, prefix: 'h')),
+          ]),
+        );
+        await tester.pump();
+        await tester.pump();
+
+        // Assert
+        expect(tabsOf(tester), same(tabs));
+        expect(listOf(tester).offset, offset);
+        expect(tabs.index, 1);
+      });
+
+      testWidgets('should use a new tab controller with the new length when '
+          'the tab count changes', (tester) async {
+        // Arrange
+        final changes = StreamController<MenuState>();
+        addTearDown(changes.close);
+        await pump(tester, _content(_tabsMenu()), changes: changes.stream);
+        final old = tabsOf(tester);
+
+        // Act
+        changes.add(_content(_tabsMenu().take(2).toList()));
+        await tester.pump();
+        await tester.pump();
+
+        // Assert
+        expect(tabsOf(tester), isNot(same(old)));
+        expect(tabsOf(tester).length, 2);
+      });
+
+      testWidgets('should keep the active tab in range when the active last '
+          'section is removed', (tester) async {
+        // Arrange
+        final changes = StreamController<MenuState>();
+        addTearDown(changes.close);
+        await pump(tester, _content(_tabsMenu()), changes: changes.stream);
+        await tester.tap(tab('حلو'));
+        await tester.pumpAndSettle();
+
+        // Act
+        changes.add(_content(_tabsMenu().take(2).toList()));
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(tester.takeException(), isNull);
+        expect(tabsOf(tester).index, 1);
       });
     });
 

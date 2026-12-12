@@ -147,7 +147,7 @@ the removal of the shell `OfflineBar` (offline policy).
 - **Do NOT touch:** `hika_tabs.dart`
 - **Done when:** tests: tap 3rd tab → its section at the top · drag → tab index changes · menu update with
   same tab count keeps controller + offset · analyze clean
-- **Model:** Opus · **Owner:** Claude · **Status:** todo
+- **Model:** Opus · **Owner:** Claude · **Status:** done
 
 ### 09 — Item / meal routes + push
 - **Layer:** wiring + presentation

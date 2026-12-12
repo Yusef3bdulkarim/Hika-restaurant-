@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/presentation/view_status.dart';
+import '../../../../core/theme/hika_motion.dart';
 import '../../../../core/theme/hika_spacing.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/widgets/hika_app_bar.dart';
 import '../../../../core/widgets/hika_illustration.dart';
+import '../../../../core/widgets/hika_tabs.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../domain/utils/menu_sections.dart';
 import '../bloc/menu_bloc.dart';
@@ -109,7 +112,13 @@ class _MenuHeader extends StatelessWidget {
   }
 }
 
-class _MenuContent extends StatelessWidget {
+/// The section tabs pinned over the sections list.
+///
+/// A tab tap scrolls its section to the top; a scroll moves the active tab
+/// to the last section whose top has reached the top of the list (the last
+/// tab once the list is at its end). The tab controller is made again only
+/// when the tab count changes, so a live menu update keeps the scroll offset.
+class _MenuContent extends StatefulWidget {
   const _MenuContent({required this.sections, required this.now});
 
   final List<MenuSection> sections;
@@ -118,22 +127,197 @@ class _MenuContent extends StatelessWidget {
   final DateTime now;
 
   @override
+  State<_MenuContent> createState() => _MenuContentState();
+}
+
+class _MenuContentState extends State<_MenuContent>
+    with TickerProviderStateMixin {
+  final _scroll = ScrollController();
+  late TabController _tabs;
+
+  /// One key per section, by section id, to find where it starts.
+  final _sectionKeys = <Object, GlobalKey>{};
+
+  /// Set while a tab tap scrolls the list; the scroll spy waits until then.
+  /// A touch on the list ends the animation, and with it the wait.
+  Object? _tabScroll;
+
+  /// True while the scroll spy sets the tab index.
+  bool _spyMovesTab = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabs = _newTabs(initialIndex: 0);
+    _scroll.addListener(_onScroll);
+  }
+
+  @override
+  void didUpdateWidget(_MenuContent oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.sections == oldWidget.sections) return;
+    final ids = {for (final s in widget.sections) _sectionId(s)};
+    _sectionKeys.removeWhere((id, _) => !ids.contains(id));
+    if (widget.sections.length != _tabs.length) {
+      final old = _tabs;
+      _tabs = _newTabs(
+        initialIndex: old.index.clamp(0, widget.sections.length - 1),
+      );
+      // The tab bar lets go of the old controller in this frame's build.
+      WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+    }
+    // Sections may have moved under the current offset.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _tabScroll == null) _syncTabToScroll();
+    });
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    _tabs.dispose();
+    super.dispose();
+  }
+
+  TabController _newTabs({required int initialIndex}) => TabController(
+    length: widget.sections.length,
+    initialIndex: initialIndex,
+    vsync: this,
+  )..addListener(_onTabChanged);
+
+  static Object _sectionId(MenuSection section) => switch (section) {
+    MealsSection() => MealsSection,
+    BestSellersSection() => BestSellersSection,
+    CategorySection(:final category) => category.id,
+  };
+
+  GlobalKey _keyFor(MenuSection section) =>
+      _sectionKeys.putIfAbsent(_sectionId(section), GlobalKey.new);
+
+  /// The scroll offset at which section [index] starts, null before layout.
+  double? _sectionStart(int index) {
+    final key = _sectionKeys[_sectionId(widget.sections[index])];
+    final sliver = key?.currentContext?.findRenderObject();
+    if (sliver is! RenderSliver || !sliver.attached) return null;
+    return sliver.constraints.precedingScrollExtent;
+  }
+
+  /// [_sectionStart] kept inside the scroll range.
+  double? _scrollTargetFor(int index) {
+    final start = _sectionStart(index);
+    if (start == null || !_scroll.hasClients) return null;
+    final position = _scroll.position;
+    return start.clamp(position.minScrollExtent, position.maxScrollExtent);
+  }
+
+  /// Only a tap scrolls the list. The tab bar's animation after a tap can
+  /// still be running when the scroll spy moves the index, which reads as
+  /// [TabController.indexIsChanging] too.
+  void _onTabChanged() {
+    if (_tabs.indexIsChanging && !_spyMovesTab) _scrollToSection(_tabs.index);
+  }
+
+  Future<void> _scrollToSection(int index) async {
+    final target = _scrollTargetFor(index);
+    if (target == null) return;
+    final token = Object();
+    _tabScroll = token;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _scroll.jumpTo(target);
+    } else {
+      await _scroll.animateTo(
+        target,
+        duration: HikaMotion.moment,
+        curve: Curves.easeInOutCubic,
+      );
+    }
+    if (!mounted || _tabScroll != token) return;
+    // A touch stopped the animation short of the target: leave it there.
+    // Otherwise rows not built yet were measured by estimate: land on the
+    // real start.
+    final settled = _scrollTargetFor(index);
+    if ((_scroll.offset - target).abs() <= 0.5 &&
+        settled != null &&
+        (settled - _scroll.offset).abs() > 0.5) {
+      _scroll.jumpTo(settled);
+    }
+    _tabScroll = null;
+  }
+
+  void _onScroll() {
+    if (_tabScroll == null) _syncTabToScroll();
+  }
+
+  void _syncTabToScroll() {
+    if (!_scroll.hasClients || _tabs.length == 0) return;
+    final position = _scroll.position;
+    var active = 0;
+    if (position.maxScrollExtent > 0 &&
+        position.pixels >= position.maxScrollExtent - 1) {
+      active = _tabs.length - 1;
+    } else {
+      for (var i = 1; i < _tabs.length; i++) {
+        final start = _sectionStart(i);
+        if (start == null || start > position.pixels + 1) break;
+        active = i;
+      }
+    }
+    if (active == _tabs.index) return;
+    _spyMovesTab = true;
+    _tabs.index = active;
+    _spyMovesTab = false;
+  }
+
+  String _tabLabel(AppLocalizations l10n, MenuSection section) =>
+      switch (section) {
+        MealsSection() => l10n.menuSectionMeals,
+        BestSellersSection() => l10n.menuSectionBestSellers,
+        CategorySection(:final category) => category.name,
+      };
+
+  @override
   Widget build(BuildContext context) {
-    return CustomScrollView(
-      slivers: [
-        for (final section in sections)
-          switch (section) {
-            MealsSection() => _MealsSection(section),
-            BestSellersSection() => _BestSellersSection(section, now: now),
-            CategorySection() => _CategorySection(section, now: now),
-          },
+    final l10n = AppLocalizations.of(context);
+    final sections = widget.sections;
+    final now = widget.now;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        HikaTabs.menu(
+          controller: _tabs,
+          labels: [for (final s in sections) _tabLabel(l10n, s)],
+        ),
+        Expanded(
+          child: CustomScrollView(
+            controller: _scroll,
+            slivers: [
+              for (final section in sections)
+                switch (section) {
+                  MealsSection() => _MealsSection(
+                    section,
+                    key: _keyFor(section),
+                  ),
+                  BestSellersSection() => _BestSellersSection(
+                    section,
+                    now: now,
+                    key: _keyFor(section),
+                  ),
+                  CategorySection() => _CategorySection(
+                    section,
+                    now: now,
+                    key: _keyFor(section),
+                  ),
+                },
+            ],
+          ),
+        ),
       ],
     );
   }
 }
 
 class _MealsSection extends StatelessWidget {
-  const _MealsSection(this.section);
+  const _MealsSection(this.section, {super.key});
 
   final MealsSection section;
 
@@ -163,7 +347,7 @@ class _MealsSection extends StatelessWidget {
 }
 
 class _BestSellersSection extends StatelessWidget {
-  const _BestSellersSection(this.section, {required this.now});
+  const _BestSellersSection(this.section, {required this.now, super.key});
 
   final BestSellersSection section;
   final DateTime now;
@@ -191,7 +375,7 @@ class _BestSellersSection extends StatelessWidget {
 }
 
 class _CategorySection extends StatelessWidget {
-  const _CategorySection(this.section, {required this.now});
+  const _CategorySection(this.section, {required this.now, super.key});
 
   final CategorySection section;
   final DateTime now;
