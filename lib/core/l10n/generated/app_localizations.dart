@@ -781,6 +781,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اختيار مكونات {name}'**
   String menuChooseMealParts(String name);
+
+  /// Screen reader label of the Menu plus button on a simple item; it adds one to the cart.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة {name}'**
+  String menuAddItem(String name);
+
+  /// Screen reader label of the Menu row stepper group: how many of this item are in the cart.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمية {name} في السلة'**
+  String menuQtyInCart(String name);
 }
 
 class _AppLocalizationsDelegate

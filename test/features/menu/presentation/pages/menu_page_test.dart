@@ -23,6 +23,7 @@ import 'package:hika_app/features/menu/presentation/widgets/meal_card.dart';
 import 'package:hika_app/features/menu/presentation/widgets/menu_item_row.dart';
 import 'package:hika_app/features/menu/presentation/widgets/menu_section_header.dart';
 import 'package:hika_app/features/menu/presentation/widgets/menu_skeleton.dart';
+import 'package:hika_app/features/menu/presentation/widgets/quick_add_button.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/mock_cart_bloc.dart';
@@ -84,8 +85,11 @@ void main() {
         locale: const Locale('ar'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: BlocProvider<MenuBloc>.value(
-          value: bloc,
+        home: MultiBlocProvider(
+          providers: [
+            BlocProvider<MenuBloc>.value(value: bloc),
+            BlocProvider<CartBloc>.value(value: mockCartBloc()),
+          ],
           child: const MenuPage(),
         ),
       ),
@@ -872,7 +876,7 @@ void main() {
         expect(pathOf(router), '/item/i2');
       });
 
-      testWidgets('should show no plus when the item is simple', (
+      testWidgets('should show the quick add when the item is simple', (
         tester,
       ) async {
         // Arrange + Act
@@ -882,8 +886,15 @@ void main() {
         ]);
 
         // Assert
-        expect(plusIn('i1'), findsNothing);
-        expect(plusIn('b1'), findsNothing);
+        for (final id in ['i1', 'b1']) {
+          expect(
+            find.descendant(
+              of: find.byKey(ValueKey(id)),
+              matching: find.byType(QuickAddButton),
+            ),
+            findsOneWidget,
+          );
+        }
       });
 
       testWidgets('should push /meal/m1 when the meal plus is tapped', (

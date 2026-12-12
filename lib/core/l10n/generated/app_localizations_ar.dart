@@ -421,4 +421,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String menuChooseMealParts(String name) {
     return 'اختيار مكونات $name';
   }
+
+  @override
+  String menuAddItem(String name) {
+    return 'إضافة $name';
+  }
+
+  @override
+  String menuQtyInCart(String name) {
+    return 'كمية $name في السلة';
+  }
 }

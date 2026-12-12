@@ -593,5 +593,25 @@
         "example": "وجبة الفرد"
       }
     }
+  },
+  "menuAddItem": "إضافة {name}",
+  "@menuAddItem": {
+    "description": "Screen reader label of the Menu plus button on a simple item; it adds one to the cart.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "كريب بطاطس"
+      }
+    }
+  },
+  "menuQtyInCart": "كمية {name} في السلة",
+  "@menuQtyInCart": {
+    "description": "Screen reader label of the Menu row stepper group: how many of this item are in the cart.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "كريب بانيه"
+      }
+    }
   }
 }

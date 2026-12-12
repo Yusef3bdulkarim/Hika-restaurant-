@@ -65,6 +65,30 @@ void main() {
       });
     });
 
+    group('qtyOf', () {
+      test('should return 0 when no line has the key', () {
+        // Arrange
+        final cart = Cart(lines: [meal()]);
+
+        // Act
+        final qty = cart.qtyOf(item().key);
+
+        // Assert
+        expect(qty, 0);
+      });
+
+      test('should return the quantity of the line with the key', () {
+        // Arrange
+        final cart = Cart(lines: [meal(qty: 2), item(qty: 5)]);
+
+        // Act
+        final qty = cart.qtyOf(item().key);
+
+        // Assert
+        expect(qty, 5);
+      });
+    });
+
     group('add', () {
       test('should append a line with a new key at the end', () {
         // Arrange

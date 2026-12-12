@@ -169,7 +169,7 @@ the removal of the shell `OfflineBar` (offline policy).
 - **Done when:** tests: quick line price with discount, single size, no size · `qtyOf` 0 / n · guest `+` →
   gate, closed → nothing · signed in → `CartLineAdded` · stepper `+` / `−` / trash → `CartLineQtyChanged` ·
   `+` disabled at 20 · line with a note does not show the stepper · analyze clean
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ### 11 — Fly to cart + cart tab key
 - **Layer:** presentation
