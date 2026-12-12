@@ -91,20 +91,12 @@ void main() {
   tearDown(() => sl.reset());
 
   group('ShellPage', () {
-    testWidgets('should hide OfflineBar when ConnectivityBloc is online', (
-      tester,
-    ) async {
-      await pumpShell(tester, const ConnectivityOnline());
-
-      expect(find.byType(OfflineBar), findsNothing);
-    });
-
-    testWidgets('should show OfflineBar when ConnectivityBloc is offline', (
+    testWidgets('should show no OfflineBar when ConnectivityBloc is offline', (
       tester,
     ) async {
       await pumpShell(tester, const ConnectivityOffline());
 
-      expect(find.byType(OfflineBar), findsOneWidget);
+      expect(find.byType(OfflineBar), findsNothing);
     });
 
     testWidgets('should highlight correct tab when switching tabs', (
@@ -515,9 +507,6 @@ Future<GoRouter> _pumpGated(
   await tester.pumpWidget(
     MultiBlocProvider(
       providers: [
-        BlocProvider<ConnectivityBloc>(
-          create: (_) => _MockConnectivityBloc(const ConnectivityOnline()),
-        ),
         BlocProvider<AuthBloc>.value(value: authBloc),
         BlocProvider<CartBloc>.value(value: cartBloc ?? mockCartBloc()),
       ],
