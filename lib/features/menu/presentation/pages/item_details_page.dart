@@ -16,6 +16,7 @@ import '../../../../core/widgets/hika_illustration.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../domain/entities/menu_item.dart';
 import '../bloc/item_details_bloc.dart';
+import '../widgets/item_addons_section.dart';
 import '../widgets/item_collapsed_bar.dart';
 import '../widgets/item_details_skeleton.dart';
 import '../widgets/item_info_block.dart';
@@ -228,8 +229,8 @@ class _StageAndSheet extends StatelessWidget {
   }
 }
 
-/// The sheet content: the info block, then the sections. Only the size
-/// picker follows the selection.
+/// The sheet content: the info block, then the sections. Each section
+/// follows only its own part of the selection.
 class _SheetBody extends StatelessWidget {
   const _SheetBody({required this.item});
 
@@ -256,6 +257,19 @@ class _SheetBody extends StatelessWidget {
                 now: now,
                 onChosen: (size) =>
                     context.read<ItemDetailsBloc>().add(ItemSizeChosen(size)),
+              ),
+            ),
+          ),
+        if (item.addons.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: _sectionGap),
+            child: BlocSelector<ItemDetailsBloc, ItemDetailsState, Set<String>>(
+              selector: (state) => state.selection?.addonIds ?? const {},
+              builder: (context, selected) => ItemAddonsSection(
+                addons: item.addons,
+                selected: selected,
+                onToggled: (id) =>
+                    context.read<ItemDetailsBloc>().add(ItemAddonToggled(id)),
               ),
             ),
           ),

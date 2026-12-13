@@ -480,4 +480,29 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get itemSizeLarge => 'كبير';
+
+  @override
+  String get itemOptional => 'اختياري';
+
+  @override
+  String get itemAddonsTitle => 'إضافات';
+
+  @override
+  String itemAddonPrice(String price) {
+    return '+$price';
+  }
+
+  @override
+  String itemAddonsMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count إضافة أخرى',
+      many: '$count إضافة أخرى',
+      few: '$count إضافات أخرى',
+      two: 'إضافتان أخريان',
+      one: 'إضافة أخرى',
+    );
+    return '$_temp0';
+  }
 }

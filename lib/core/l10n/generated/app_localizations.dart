@@ -883,6 +883,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'كبير'**
   String get itemSizeLarge;
+
+  /// Item page: tag next to a section the user may skip (add-ons, notes).
+  ///
+  /// In ar, this message translates to:
+  /// **'اختياري'**
+  String get itemOptional;
+
+  /// Item page: title of the add-ons section.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافات'**
+  String get itemAddonsTitle;
+
+  /// Item page: price at the end of an add-on row. price is already formatted with the currency.
+  ///
+  /// In ar, this message translates to:
+  /// **'+{price}'**
+  String itemAddonPrice(String price);
+
+  /// Item page: row under the first 4 add-ons that shows the rest. count is how many are hidden, at least 1.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{إضافة أخرى} two{إضافتان أخريان} few{{count} إضافات أخرى} many{{count} إضافة أخرى} other{{count} إضافة أخرى}}'**
+  String itemAddonsMore(int count);
 }
 
 class _AppLocalizationsDelegate

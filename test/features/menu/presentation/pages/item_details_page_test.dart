@@ -11,6 +11,7 @@ import 'package:hika_app/features/menu/domain/entities/item_selection.dart';
 import 'package:hika_app/features/menu/domain/entities/menu_item.dart';
 import 'package:hika_app/features/menu/presentation/bloc/item_details_bloc.dart';
 import 'package:hika_app/features/menu/presentation/pages/item_details_page.dart';
+import 'package:hika_app/features/menu/presentation/widgets/item_addons_section.dart';
 import 'package:hika_app/features/menu/presentation/widgets/item_collapsed_bar.dart';
 import 'package:hika_app/features/menu/presentation/widgets/item_details_skeleton.dart';
 import 'package:hika_app/features/menu/presentation/widgets/item_info_block.dart';
@@ -38,6 +39,20 @@ const _sizedItem = MenuItem(
     ItemSize(key: SizeKey.small, price: 90, soldOut: false),
     ItemSize(key: SizeKey.medium, price: 120, soldOut: false),
     ItemSize(key: SizeKey.large, price: 150, soldOut: false),
+  ],
+  isBestSeller: false,
+  isNew: false,
+  soldOut: false,
+);
+
+const _addonItem = MenuItem(
+  id: 'i3',
+  categoryId: 'cat',
+  name: 'فطير مشكل',
+  price: 140,
+  addons: [
+    Addon(id: 'cheese', name: 'جبنة زيادة', price: 30),
+    Addon(id: 'olives', name: 'زيتون', price: 10),
   ],
   isBestSeller: false,
   isNew: false,
@@ -323,6 +338,63 @@ void main() {
 
         // Assert
         verify(() => bloc.add(const ItemSizeChosen(SizeKey.small))).called(1);
+      });
+
+      testWidgets(
+        'should not show the add-ons section when the item has none',
+        (tester) async {
+          // Act
+          await pump(tester, sized);
+
+          // Assert
+          expect(find.byType(ItemAddonsSection), findsNothing);
+        },
+      );
+
+      testWidgets(
+        'should give the add-ons section the checked ids of the state',
+        (tester) async {
+          // Act
+          await pump(
+            tester,
+            ItemDetailsState(
+              status: ViewStatus.success,
+              item: _addonItem,
+              selection: ItemSelection(addonIds: const {'olives'}),
+            ),
+          );
+
+          // Assert
+          final section = tester.widget<ItemAddonsSection>(
+            find.byType(ItemAddonsSection),
+          );
+          expect(section.addons, _addonItem.addons);
+          expect(section.selected, {'olives'});
+        },
+      );
+
+      testWidgets('should send ItemAddonToggled when an add-on row is tapped', (
+        tester,
+      ) async {
+        // Arrange
+        final bloc = await pump(
+          tester,
+          ItemDetailsState(
+            status: ViewStatus.success,
+            item: _addonItem,
+            selection: ItemSelection(),
+          ),
+        );
+        final cheese = find.text('جبنة زيادة');
+        await tester.ensureVisible(cheese);
+        await tester.pump();
+
+        // Act
+        await tester.tap(cheese);
+        await tester.pump();
+
+        // Assert
+        verify(() => bloc.add(const ItemAddonToggled('cheese'))).called(1);
       });
     });
 
