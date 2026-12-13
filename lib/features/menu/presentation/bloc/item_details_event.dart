@@ -78,3 +78,21 @@ final class ItemQtyChanged extends ItemDetailsEvent {
   @override
   List<Object?> get props => [qty];
 }
+
+/// The account that owns the favorites changed: [uid] of the signed-in user,
+/// null for a guest or a user who has not finished the phone step. Added
+/// after [ItemDetailsStarted].
+final class ItemAccountChanged extends ItemDetailsEvent {
+  const ItemAccountChanged(this.uid);
+
+  final String? uid;
+
+  @override
+  List<Object?> get props => [uid];
+}
+
+/// Adds the item to the favorites when it is not one, removes it when it is.
+/// Does nothing with no account.
+final class ItemFavoriteToggled extends ItemDetailsEvent {
+  const ItemFavoriteToggled();
+}

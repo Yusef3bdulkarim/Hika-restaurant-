@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/core/error/failure.dart';
 import 'package:hika_app/core/presentation/view_status.dart';
 import 'package:hika_app/core/result/api_result.dart';
+import 'package:hika_app/features/favorites/domain/usecases/set_favorite.dart';
+import 'package:hika_app/features/favorites/domain/usecases/watch_is_favorite.dart';
 import 'package:hika_app/features/menu/domain/entities/item_selection.dart';
 import 'package:hika_app/features/menu/domain/entities/menu.dart';
 import 'package:hika_app/features/menu/domain/entities/menu_item.dart';
@@ -17,7 +19,12 @@ class _MockWatchMenu extends Mock implements WatchMenu {}
 
 class _MockStartMenuSync extends Mock implements StartMenuSync {}
 
+class _MockWatchIsFavorite extends Mock implements WatchIsFavorite {}
+
+class _MockSetFavorite extends Mock implements SetFavorite {}
+
 const _itemId = 'pizza-mix';
+const _uid = 'user-1';
 
 const _cheese = Addon(id: 'cheese', name: 'جبنة زيادة', price: 25);
 const _tuna = FlavorOption(id: 'tuna', name: 'تونة');
@@ -61,6 +68,11 @@ void main() {
   late _MockWatchMenu mockWatchMenu;
   late _MockStartMenuSync mockStartMenuSync;
   late StreamController<ApiResult<Menu>> menuController;
+  late _MockWatchIsFavorite mockWatchIsFavorite;
+  late _MockSetFavorite mockSetFavorite;
+  late StreamController<ApiResult<bool>> favoriteController;
+
+  setUpAll(() => registerFallbackValue((uid: '', itemId: '', on: false)));
 
   final pizza = _pizza();
   final menu = _menu([pizza, _other('a')]);
@@ -76,13 +88,27 @@ void main() {
     menuController = StreamController<ApiResult<Menu>>();
     when(() => mockWatchMenu()).thenAnswer((_) => menuController.stream);
     when(() => mockStartMenuSync()).thenReturn(null);
+    mockWatchIsFavorite = _MockWatchIsFavorite();
+    mockSetFavorite = _MockSetFavorite();
+    favoriteController = StreamController<ApiResult<bool>>();
+    when(() => mockWatchIsFavorite(uid: _uid, itemId: _itemId))
+        .thenAnswer((_) => favoriteController.stream);
+    when(() => mockSetFavorite(any()))
+        .thenAnswer((_) async => const ApiSuccess<void>(null));
   });
 
   // Not awaited: close() never completes on a stream nobody listened to.
-  tearDown(() => unawaited(menuController.close()));
+  tearDown(() {
+    unawaited(menuController.close());
+    unawaited(favoriteController.close());
+  });
 
-  ItemDetailsBloc buildBloc() =>
-      ItemDetailsBloc(mockWatchMenu, mockStartMenuSync);
+  ItemDetailsBloc buildBloc() => ItemDetailsBloc(
+    mockWatchMenu,
+    mockStartMenuSync,
+    mockWatchIsFavorite,
+    mockSetFavorite,
+  );
 
   // Lets the bloc handle what was added to the stream.
   Future<void> flush() => Future<void>.delayed(Duration.zero);
@@ -388,6 +414,129 @@ void main() {
                 .copyWith(notice: const ItemFlavorMaxNotice(seq: 2)),
           ];
         },
+      );
+    });
+
+    group('favorite', () {
+      // Starts the bloc and signs in, so the heart is watched.
+      Future<void> signIn(ItemDetailsBloc bloc) async {
+        bloc
+          ..add(const ItemDetailsStarted(_itemId))
+          ..add(const ItemAccountChanged(_uid));
+        await flush();
+      }
+
+      blocTest<ItemDetailsBloc, ItemDetailsState>(
+        'should emit the watched value when an account is set',
+        build: buildBloc,
+        act: (bloc) async {
+          await signIn(bloc);
+          favoriteController.add(const ApiSuccess(true));
+        },
+        expect: () => const [ItemDetailsState(isFavorite: true)],
+      );
+
+      blocTest<ItemDetailsBloc, ItemDetailsState>(
+        'should emit false and stop the watch when the account becomes null',
+        build: buildBloc,
+        act: (bloc) async {
+          await signIn(bloc);
+          favoriteController.add(const ApiSuccess(true));
+          await flush();
+          bloc.add(const ItemAccountChanged(null));
+          await flush();
+        },
+        expect: () => const [
+          ItemDetailsState(isFavorite: true),
+          ItemDetailsState(),
+        ],
+        verify: (_) => expect(favoriteController.hasListener, isFalse),
+      );
+
+      blocTest<ItemDetailsBloc, ItemDetailsState>(
+        'should emit false with a failed notice when the watch fails',
+        build: buildBloc,
+        act: (bloc) async {
+          await signIn(bloc);
+          favoriteController.add(const ApiSuccess(true));
+          await flush();
+          favoriteController.add(const ApiFailure(ServerFailure()));
+        },
+        expect: () => const [
+          ItemDetailsState(isFavorite: true),
+          ItemDetailsState(notice: ItemFavoriteFailedNotice(seq: 1)),
+        ],
+      );
+
+      blocTest<ItemDetailsBloc, ItemDetailsState>(
+        'should keep the heart when the menu changes',
+        build: buildBloc,
+        act: (bloc) async {
+          await signIn(bloc);
+          favoriteController.add(const ApiSuccess(true));
+          await flush();
+          menuController.add(ApiSuccess(menu));
+        },
+        expect: () => [
+          const ItemDetailsState(isFavorite: true),
+          shown.copyWith(isFavorite: true),
+        ],
+      );
+
+      blocTest<ItemDetailsBloc, ItemDetailsState>(
+        'should remove the favorite when toggled on a favorite',
+        build: buildBloc,
+        act: (bloc) async {
+          await signIn(bloc);
+          favoriteController.add(const ApiSuccess(true));
+          await flush();
+          bloc.add(const ItemFavoriteToggled());
+        },
+        verify: (_) => verify(
+          () => mockSetFavorite((uid: _uid, itemId: _itemId, on: false)),
+        ).called(1),
+      );
+
+      blocTest<ItemDetailsBloc, ItemDetailsState>(
+        'should send one write when toggled twice while the first is running',
+        setUp: () =>
+            when(() => mockSetFavorite(any()))
+                .thenAnswer((_) => Completer<ApiResult<void>>().future),
+        build: buildBloc,
+        act: (bloc) async {
+          await signIn(bloc);
+          bloc
+            ..add(const ItemFavoriteToggled())
+            ..add(const ItemFavoriteToggled());
+        },
+        verify: (_) => verify(
+          () => mockSetFavorite((uid: _uid, itemId: _itemId, on: true)),
+        ).called(1),
+      );
+
+      blocTest<ItemDetailsBloc, ItemDetailsState>(
+        'should do nothing when toggled with no account',
+        build: buildBloc,
+        act: (bloc) => bloc
+          ..add(const ItemDetailsStarted(_itemId))
+          ..add(const ItemFavoriteToggled()),
+        expect: () => const <ItemDetailsState>[],
+        verify: (_) => verifyNever(() => mockSetFavorite(any())),
+      );
+
+      blocTest<ItemDetailsBloc, ItemDetailsState>(
+        'should emit a failed notice when the write fails',
+        setUp: () =>
+            when(() => mockSetFavorite(any()))
+                .thenAnswer((_) async => const ApiFailure(NetworkFailure())),
+        build: buildBloc,
+        act: (bloc) async {
+          await signIn(bloc);
+          bloc.add(const ItemFavoriteToggled());
+        },
+        expect: () => const [
+          ItemDetailsState(notice: ItemFavoriteFailedNotice(seq: 1)),
+        ],
       );
     });
   });

@@ -5,6 +5,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/error/failure.dart';
 import '../../../../core/presentation/view_status.dart';
 import '../../../../core/result/api_result.dart';
+import '../../../favorites/domain/usecases/set_favorite.dart';
+import '../../../favorites/domain/usecases/watch_is_favorite.dart';
 import '../../domain/entities/item_selection.dart';
 import '../../domain/entities/menu.dart';
 import '../../domain/entities/menu_item.dart';
@@ -17,10 +19,14 @@ part 'item_details_event.dart';
 part 'item_details_state.dart';
 
 /// The item page state: follows one item in the live menu and holds what the
-/// user picked for it.
+/// user picked for it, and whether it is a favorite of the signed-in user.
 class ItemDetailsBloc extends Bloc<ItemDetailsEvent, ItemDetailsState> {
-  ItemDetailsBloc(this._watchMenu, this._startMenuSync)
-    : super(const ItemDetailsState()) {
+  ItemDetailsBloc(
+    this._watchMenu,
+    this._startMenuSync,
+    this._watchIsFavorite,
+    this._setFavorite,
+  ) : super(const ItemDetailsState()) {
     on<ItemDetailsStarted>(_onStarted, transformer: restartable());
     on<ItemDetailsRetried>(_onRetried, transformer: droppable());
     on<ItemSizeChosen>(
@@ -39,26 +45,85 @@ class ItemDetailsBloc extends Bloc<ItemDetailsEvent, ItemDetailsState> {
     on<ItemQtyChanged>(
       (event, emit) => _change(emit, (_, s) => s.withQty(event.qty)),
     );
+    on<ItemAccountChanged>(_onAccountChanged, transformer: restartable());
+    // A second create on a doc that already exists is denied by the rules,
+    // so taps while a write is in flight are dropped.
+    on<ItemFavoriteToggled>(_onFavoriteToggled, transformer: droppable());
   }
 
   final WatchMenu _watchMenu;
   final StartMenuSync _startMenuSync;
+  final WatchIsFavorite _watchIsFavorite;
+  final SetFavorite _setFavorite;
+
+  String? _itemId;
+  String? _uid;
 
   Future<void> _onStarted(
     ItemDetailsStarted event,
     Emitter<ItemDetailsState> emit,
-  ) => emit.forEach<ApiResult<Menu>>(
-    _watchMenu(),
-    onData: (result) => switch (result) {
-      ApiSuccess(:final data) => _fromMenu(data, event.itemId),
-      ApiFailure(:final failure) => _fromFailure(failure),
-    },
-  );
+  ) {
+    _itemId = event.itemId;
+    return emit.forEach<ApiResult<Menu>>(
+      _watchMenu(),
+      onData: (result) => switch (result) {
+        ApiSuccess(:final data) => _fromMenu(data, event.itemId),
+        ApiFailure(:final failure) => _fromFailure(failure),
+      },
+    );
+  }
+
+  // With no account (guest or phone step not done) the item is not a
+  // favorite and nothing is watched. A new account ends the old watch.
+  Future<void> _onAccountChanged(
+    ItemAccountChanged event,
+    Emitter<ItemDetailsState> emit,
+  ) async {
+    _uid = event.uid;
+    final (uid, itemId) = (event.uid, _itemId);
+    if (uid == null || itemId == null) {
+      emit(state.copyWith(isFavorite: false));
+      return;
+    }
+    await emit.forEach<ApiResult<bool>>(
+      _watchIsFavorite(uid: uid, itemId: itemId),
+      onData: (result) => switch (result) {
+        ApiSuccess(:final data) => state.copyWith(isFavorite: data),
+        ApiFailure() => state.copyWith(
+          isFavorite: false,
+          notice: ItemFavoriteFailedNotice(seq: _nextSeq),
+        ),
+      },
+    );
+  }
+
+  // The heart follows the watch: Firestore shows the local write at once.
+  Future<void> _onFavoriteToggled(
+    ItemFavoriteToggled event,
+    Emitter<ItemDetailsState> emit,
+  ) async {
+    final (uid, itemId) = (_uid, _itemId);
+    if (uid == null || itemId == null) return;
+    final result = await _setFavorite((
+      uid: uid,
+      itemId: itemId,
+      on: !state.isFavorite,
+    ));
+    if (result is ApiFailure) {
+      emit(state.copyWith(notice: ItemFavoriteFailedNotice(seq: _nextSeq)));
+    }
+  }
 
   // Shows the skeleton until the next result, so a retry that fails again
   // is still seen as a new attempt.
   void _onRetried(ItemDetailsRetried event, Emitter<ItemDetailsState> emit) {
-    emit(ItemDetailsState(status: ViewStatus.loading, notice: state.notice));
+    emit(
+      ItemDetailsState(
+        status: ViewStatus.loading,
+        isFavorite: state.isFavorite,
+        notice: state.notice,
+      ),
+    );
     _startMenuSync();
   }
 
@@ -71,12 +136,10 @@ class ItemDetailsBloc extends Bloc<ItemDetailsEvent, ItemDetailsState> {
       emit(state.copyWith(selection: next));
       return;
     }
-    emit(
-      state.copyWith(
-        notice: ItemFlavorMaxNotice(seq: (state.notice?.seq ?? 0) + 1),
-      ),
-    );
+    emit(state.copyWith(notice: ItemFlavorMaxNotice(seq: _nextSeq)));
   }
+
+  int get _nextSeq => (state.notice?.seq ?? 0) + 1;
 
   // Selection events before the item is shown are ignored.
   void _change(
@@ -93,7 +156,11 @@ class ItemDetailsBloc extends Bloc<ItemDetailsEvent, ItemDetailsState> {
   ItemDetailsState _fromMenu(Menu menu, String itemId) {
     final item = menu.itemById(itemId);
     if (item == null) {
-      return ItemDetailsState(status: ViewStatus.empty, notice: state.notice);
+      return ItemDetailsState(
+        status: ViewStatus.empty,
+        isFavorite: state.isFavorite,
+        notice: state.notice,
+      );
     }
     final selection = state.selection;
     return ItemDetailsState(
@@ -103,6 +170,7 @@ class ItemDetailsBloc extends Bloc<ItemDetailsEvent, ItemDetailsState> {
           ? initialSelection(item)
           : reconcile(item, selection),
       similar: item.isSoldOut ? similarItems(menu, item) : const [],
+      isFavorite: state.isFavorite,
       notice: state.notice,
     );
   }
@@ -115,6 +183,7 @@ class ItemDetailsBloc extends Bloc<ItemDetailsEvent, ItemDetailsState> {
           ? ViewStatus.offlineEmpty
           : ViewStatus.error,
       failure: failure,
+      isFavorite: state.isFavorite,
       notice: state.notice,
     );
   }

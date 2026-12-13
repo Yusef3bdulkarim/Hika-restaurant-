@@ -7,6 +7,7 @@ final class ItemDetailsState extends Equatable {
     this.selection,
     this.similar = const [],
     this.failure,
+    this.isFavorite = false,
     this.notice,
   });
 
@@ -24,11 +25,16 @@ final class ItemDetailsState extends Equatable {
   /// Why the item could not be shown. Set only with no item on screen.
   final Failure? failure;
 
+  /// Whether the item is a favorite of the signed-in user. False with no
+  /// account.
+  final bool isFavorite;
+
   /// The last one-time message for the page; a new one has a higher `seq`.
   final ItemDetailsNotice? notice;
 
   ItemDetailsState copyWith({
     ItemSelection? selection,
+    bool? isFavorite,
     ItemDetailsNotice? notice,
   }) => ItemDetailsState(
     status: status,
@@ -36,6 +42,7 @@ final class ItemDetailsState extends Equatable {
     selection: selection ?? this.selection,
     similar: similar,
     failure: failure,
+    isFavorite: isFavorite ?? this.isFavorite,
     notice: notice ?? this.notice,
   );
 
@@ -46,6 +53,7 @@ final class ItemDetailsState extends Equatable {
     selection,
     similar,
     failure,
+    isFavorite,
     notice,
   ];
 }
@@ -64,4 +72,9 @@ sealed class ItemDetailsNotice extends Equatable {
 /// A flavor `+` was tapped with every flavor already picked.
 final class ItemFlavorMaxNotice extends ItemDetailsNotice {
   const ItemFlavorMaxNotice({required super.seq});
+}
+
+/// The favorite could not be read or changed.
+final class ItemFavoriteFailedNotice extends ItemDetailsNotice {
+  const ItemFavoriteFailedNotice({required super.seq});
 }

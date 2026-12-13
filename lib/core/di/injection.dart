@@ -171,6 +171,11 @@ void configureDependencies() {
       () => MenuBloc(sl<WatchMenu>(), sl<StartMenuSync>()),
     )
     ..registerFactory<ItemDetailsBloc>(
-      () => ItemDetailsBloc(sl<WatchMenu>(), sl<StartMenuSync>()),
+      () => ItemDetailsBloc(
+        sl<WatchMenu>(),
+        sl<StartMenuSync>(),
+        sl<WatchIsFavorite>(),
+        sl<SetFavorite>(),
+      ),
     );
 }
