@@ -231,7 +231,7 @@ to the cart, and adds the favorite heart (`users/{uid}/favorites/{itemId}`).
 - **Do NOT touch:** bloc
 - **Tests:** ≤ 4 → no expand row · 6 → 4 + «2 إضافات أخرى» → tap → 6 · checked state · tap → event · font 1.3
 - **Done when:** analyze clean · tests green
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ### 12 — Flavors
 - **Layer:** presentation
