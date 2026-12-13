@@ -266,14 +266,17 @@ to the cart, and adds the favorite heart (`users/{uid}/favorites/{itemId}`).
 ### 14 — Sold out and similar items
 - **Layer:** presentation
 - **Goal:** the sold-out view with up to 3 similar items
-- **Do:** item sold out → photo in full color, badge «نفد اليوم», line «نفد اليوم ويعود غدا», sizes shown read
-  only, no add-ons / flavors / notes / bottom bar · «أصناف مشابهة» cards (cutout photo or placeholder, name, price)
-  → push `/item/:id` · row hidden when empty
-- **Touch:** `.../widgets/item_sold_out_block.dart` · `.../widgets/similar_item_card.dart` · page · ARB · tests
+- **Do:** item sold out → photo in full color, badge «نفد اليوم», line «نفد اليوم ويعود غدا», no sizes (user
+  2026-12-13: as in the design, the price line says «يبدأ من»), no add-ons / flavors / notes / bottom bar ·
+  «أصناف مشابهة» cards (cutout photo or placeholder, name, price) → push `/item/:id`, whole card taps, no `+`
+  (user 2026-12-13) · row hidden when empty · `ItemInfoBlock(soldOut:)` → neutral «نفد اليوم» badge in place of
+  its own + muted price (user 2026-12-13)
+- **Touch:** `.../widgets/item_sold_out_block.dart` · `.../widgets/similar_item_card.dart` ·
+  `.../widgets/item_info_block.dart` · page · ARB · tests
 - **Do NOT touch:** menu widgets (copy no styles from them unless reused as is)
 - **Tests:** sold out → no bottom bar, line shown · 3 cards · 0 → no row · tap → push with id · font 1.3
 - **Done when:** analyze clean · tests green
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ### 15 — Favorite heart
 - **Layer:** presentation
