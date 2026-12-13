@@ -290,7 +290,7 @@ to the cart, and adds the favorite heart (`users/{uid}/favorites/{itemId}`).
 - **Tests:** guest tap → gate, closed → no event · signed in tap → event · state filled / outline · auth change
   → account event · failure → snackbar
 - **Done when:** analyze clean · tests green
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ### 16 — Device run
 - **Layer:** manual
