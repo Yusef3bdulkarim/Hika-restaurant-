@@ -301,7 +301,8 @@ to the cart, and adds the favorite heart (`users/{uid}/favorites/{itemId}`).
   guest and signed in, then check the doc in the console · findings → fix tasks 17+
 - **Touch:** none (findings into this plan + `docs/progress.md`)
 - **Done when:** user ran every case, findings recorded
-- **Model:** Opus · **Owner:** User + Claude · **Status:** todo
+- **Model:** Opus · **Owner:** User + Claude · **Status:** done (2026-12-13, every case passed, no findings;
+  predictive back not checked: device is Android 11)
 
 ## Review
 
