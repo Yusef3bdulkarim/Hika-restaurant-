@@ -220,7 +220,7 @@ to the cart, and adds the favorite heart (`users/{uid}/favorites/{itemId}`).
 - **Tests:** fixed price → no picker · 3 sizes → 3 cards, preselected one chosen · sold-out size disabled with
   label · missing size not shown · tap → event · discount shows old price · font 1.3
 - **Done when:** analyze clean · tests green
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ### 11 — Add-ons
 - **Layer:** presentation
