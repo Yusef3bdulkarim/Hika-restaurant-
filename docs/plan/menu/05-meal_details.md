@@ -124,7 +124,7 @@ add the meal to the cart. The item page (04) is the pattern: same frame, same st
   default + swap · pick and default out → free option + swap · diff changed → new diff · nothing changed → same
   value · other meals: order, available only, not itself, max 3, none → empty
 - **Done when:** analyze clean · tests green · mutation check on the price math
-- **Model:** Opus (money path) · **Owner:** Claude · **Status:** todo
+- **Model:** Opus (money path) · **Owner:** Claude · **Status:** done
 
 ### 04 — Meal details bloc
 - **Layer:** presentation
