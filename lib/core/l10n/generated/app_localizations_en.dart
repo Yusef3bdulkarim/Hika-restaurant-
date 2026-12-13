@@ -457,4 +457,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get itemRemovedAction => 'عرض القائمة كاملة';
+
+  @override
+  String get itemPhotoNote => 'الصورة للتوضيح وقد يختلف الشكل قليلا';
+
+  @override
+  String get itemRequired => 'مطلوب';
+
+  @override
+  String get itemSizeTitle => 'الحجم';
+
+  @override
+  String itemSizeGroupLabel(String name) {
+    return 'حجم $name';
+  }
+
+  @override
+  String get itemSizeSmall => 'صغير';
+
+  @override
+  String get itemSizeMedium => 'متوسط';
+
+  @override
+  String get itemSizeLarge => 'كبير';
 }

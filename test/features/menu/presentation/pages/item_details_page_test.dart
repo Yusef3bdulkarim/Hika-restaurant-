@@ -7,11 +7,14 @@ import 'package:hika_app/core/presentation/view_status.dart';
 import 'package:hika_app/core/router/app_routes.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/core/widgets/state_views.dart';
+import 'package:hika_app/features/menu/domain/entities/item_selection.dart';
 import 'package:hika_app/features/menu/domain/entities/menu_item.dart';
 import 'package:hika_app/features/menu/presentation/bloc/item_details_bloc.dart';
 import 'package:hika_app/features/menu/presentation/pages/item_details_page.dart';
 import 'package:hika_app/features/menu/presentation/widgets/item_collapsed_bar.dart';
 import 'package:hika_app/features/menu/presentation/widgets/item_details_skeleton.dart';
+import 'package:hika_app/features/menu/presentation/widgets/item_info_block.dart';
+import 'package:hika_app/features/menu/presentation/widgets/item_size_picker.dart';
 import 'package:hika_app/features/menu/presentation/widgets/item_stage_hero.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -22,6 +25,20 @@ const _item = MenuItem(
   categoryId: 'cat',
   name: 'بيتزا مارجريتا',
   price: 120,
+  isBestSeller: false,
+  isNew: false,
+  soldOut: false,
+);
+
+const _sizedItem = MenuItem(
+  id: 'i2',
+  categoryId: 'cat',
+  name: 'بيتزا خضار',
+  sizes: [
+    ItemSize(key: SizeKey.small, price: 90, soldOut: false),
+    ItemSize(key: SizeKey.medium, price: 120, soldOut: false),
+    ItemSize(key: SizeKey.large, price: 150, soldOut: false),
+  ],
   isBestSeller: false,
   isNew: false,
   soldOut: false,
@@ -215,8 +232,8 @@ void main() {
     testWidgets('should show the collapsed bar when the stage scrolls away', (
       tester,
     ) async {
-      // Arrange: the sheet body is still empty, so only a short viewport
-      // can scroll the sheet top up to the bar.
+      // Arrange: a fixed price sheet is short, so only a short viewport can
+      // scroll the sheet top up to the bar.
       tester.view.physicalSize = const Size(400, 60);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -237,6 +254,76 @@ void main() {
         ),
         findsWidgets,
       );
+    });
+
+    group('sheet', () {
+      final sized = ItemDetailsState(
+        status: ViewStatus.success,
+        item: _sizedItem,
+        selection: ItemSelection(size: SizeKey.medium),
+      );
+
+      testWidgets('should show the photo note on the stage', (tester) async {
+        // Act
+        await pump(
+          tester,
+          const ItemDetailsState(status: ViewStatus.success, item: _item),
+        );
+
+        // Assert
+        expect(
+          find.descendant(
+            of: find.byType(ItemStageHero),
+            matching: find.text(l10n.itemPhotoNote),
+          ),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets(
+        'should show the info block without a size picker when the price is fixed',
+        (tester) async {
+          // Act
+          await pump(
+            tester,
+            const ItemDetailsState(status: ViewStatus.success, item: _item),
+          );
+
+          // Assert
+          expect(find.byType(ItemInfoBlock), findsOneWidget);
+          expect(find.byType(ItemSizePicker), findsNothing);
+        },
+      );
+
+      testWidgets('should give the picker the selected size of the state', (
+        tester,
+      ) async {
+        // Act
+        await pump(tester, sized);
+
+        // Assert
+        final picker = tester.widget<ItemSizePicker>(
+          find.byType(ItemSizePicker),
+        );
+        expect(picker.selected, SizeKey.medium);
+      });
+
+      testWidgets('should send ItemSizeChosen when a size card is tapped', (
+        tester,
+      ) async {
+        // Arrange
+        final bloc = await pump(tester, sized);
+        final small = find.text(l10n.itemSizeSmall);
+        await tester.ensureVisible(small);
+        await tester.pump();
+
+        // Act
+        await tester.tap(small);
+        await tester.pump();
+
+        // Assert
+        verify(() => bloc.add(const ItemSizeChosen(SizeKey.small))).called(1);
+      });
     });
 
     for (final state in [

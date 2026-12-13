@@ -651,5 +651,39 @@
   "itemRemovedAction": "عرض القائمة كاملة",
   "@itemRemovedAction": {
     "description": "Item page removed: button that opens the Menu tab."
+  },
+  "itemPhotoNote": "الصورة للتوضيح وقد يختلف الشكل قليلا",
+  "@itemPhotoNote": {
+    "description": "Item page: small line under the photo on the stage."
+  },
+  "itemRequired": "مطلوب",
+  "@itemRequired": {
+    "description": "Item page: tag next to a section title the user must fill (size, flavors)."
+  },
+  "itemSizeTitle": "الحجم",
+  "@itemSizeTitle": {
+    "description": "Item page: title of the size picker."
+  },
+  "itemSizeGroupLabel": "حجم {name}",
+  "@itemSizeGroupLabel": {
+    "description": "Screen reader label of the size picker. name is the item name.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "بيتزا ميكس لحوم"
+      }
+    }
+  },
+  "itemSizeSmall": "صغير",
+  "@itemSizeSmall": {
+    "description": "Item size name: small."
+  },
+  "itemSizeMedium": "متوسط",
+  "@itemSizeMedium": {
+    "description": "Item size name: medium."
+  },
+  "itemSizeLarge": "كبير",
+  "@itemSizeLarge": {
+    "description": "Item size name: large."
   }
 }

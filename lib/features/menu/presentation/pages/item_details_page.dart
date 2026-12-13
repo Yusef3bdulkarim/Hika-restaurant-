@@ -18,6 +18,8 @@ import '../../domain/entities/menu_item.dart';
 import '../bloc/item_details_bloc.dart';
 import '../widgets/item_collapsed_bar.dart';
 import '../widgets/item_details_skeleton.dart';
+import '../widgets/item_info_block.dart';
+import '../widgets/item_size_picker.dart';
 import '../widgets/item_stage_hero.dart';
 
 /// The item page (design `M4-12`): the cream stage, the sheet over it and
@@ -210,17 +212,53 @@ class _StageAndSheet extends StatelessWidget {
                 BoxShadow(color: c.border, offset: const Offset(0, -1)),
               ],
             ),
-            child: const Padding(
-              padding: EdgeInsets.fromLTRB(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
                 HikaSpacing.lg,
                 HikaSpacing.xl,
                 HikaSpacing.lg,
                 0,
               ),
-              child: SizedBox(width: double.infinity),
+              child: _SheetBody(item: item),
             ),
           ),
         ),
+      ],
+    );
+  }
+}
+
+/// The sheet content: the info block, then the sections. Only the size
+/// picker follows the selection.
+class _SheetBody extends StatelessWidget {
+  const _SheetBody({required this.item});
+
+  final MenuItem item;
+
+  /// The gap above each section, off the spacing scale, from the design.
+  static const _sectionGap = 28.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final now = DateTime.now();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ItemInfoBlock(item: item, now: now),
+        if (item.sizes.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: _sectionGap),
+            child: BlocSelector<ItemDetailsBloc, ItemDetailsState, SizeKey?>(
+              selector: (state) => state.selection?.size,
+              builder: (context, selected) => ItemSizePicker(
+                item: item,
+                selected: selected,
+                now: now,
+                onChosen: (size) =>
+                    context.read<ItemDetailsBloc>().add(ItemSizeChosen(size)),
+              ),
+            ),
+          ),
       ],
     );
   }

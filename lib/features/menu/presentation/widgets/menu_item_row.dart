@@ -8,6 +8,7 @@ import '../../../../core/widgets/hika_badge.dart';
 import '../../../../core/widgets/hika_network_image.dart';
 import '../../domain/entities/menu_item.dart';
 import '../../domain/utils/menu_item_display.dart';
+import 'item_badge_labels.dart';
 
 /// One item in a Menu category (design `M4-11`): 96 thumb, name, one badge,
 /// one line description and the price at [now]. A sold out item fades its
@@ -57,7 +58,7 @@ class MenuItemRow extends StatelessWidget {
 
     final label = [
       item.name,
-      if (badge != null) _badgeLabel(l10n, badge),
+      if (badge != null) itemBadgeLabel(l10n, badge),
       ?description,
       if (soldOut) l10n.menuSoldOutToday else priceText,
       if (!soldOut && oldPrice != null)
@@ -180,8 +181,8 @@ class MenuItemRow extends StatelessWidget {
                   ),
                   if (badge != null)
                     HikaBadge(
-                      label: _badgeLabel(l10n, badge),
-                      tone: _badgeTone(badge),
+                      label: itemBadgeLabel(l10n, badge),
+                      tone: itemBadgeTone(badge),
                     ),
                 ],
               ),
@@ -229,15 +230,3 @@ class MenuItemRow extends StatelessWidget {
     );
   }
 }
-
-String _badgeLabel(AppLocalizations l10n, ItemBadge badge) => switch (badge) {
-  DiscountBadge(:final percent) => l10n.menuBadgeDiscount(percent),
-  NewBadge() => l10n.menuBadgeNew,
-  BestSellerBadge() => l10n.menuBadgeBestSeller,
-};
-
-HikaBadgeTone _badgeTone(ItemBadge badge) => switch (badge) {
-  DiscountBadge() => HikaBadgeTone.positive,
-  BestSellerBadge() => HikaBadgeTone.brand,
-  NewBadge() => HikaBadgeTone.neutral,
-};

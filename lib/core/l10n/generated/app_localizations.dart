@@ -841,6 +841,48 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'عرض القائمة كاملة'**
   String get itemRemovedAction;
+
+  /// Item page: small line under the photo on the stage.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصورة للتوضيح وقد يختلف الشكل قليلا'**
+  String get itemPhotoNote;
+
+  /// Item page: tag next to a section title the user must fill (size, flavors).
+  ///
+  /// In ar, this message translates to:
+  /// **'مطلوب'**
+  String get itemRequired;
+
+  /// Item page: title of the size picker.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحجم'**
+  String get itemSizeTitle;
+
+  /// Screen reader label of the size picker. name is the item name.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجم {name}'**
+  String itemSizeGroupLabel(String name);
+
+  /// Item size name: small.
+  ///
+  /// In ar, this message translates to:
+  /// **'صغير'**
+  String get itemSizeSmall;
+
+  /// Item size name: medium.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوسط'**
+  String get itemSizeMedium;
+
+  /// Item size name: large.
+  ///
+  /// In ar, this message translates to:
+  /// **'كبير'**
+  String get itemSizeLarge;
 }
 
 class _AppLocalizationsDelegate
