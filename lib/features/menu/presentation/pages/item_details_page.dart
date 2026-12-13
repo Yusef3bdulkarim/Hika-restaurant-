@@ -60,6 +60,10 @@ class ItemDetailsPage extends StatelessWidget {
           listener: _showNotice,
           child: _AccountSync(
             child: BlocBuilder<ItemDetailsBloc, ItemDetailsState>(
+              // The sections watch the rest of the state on their own.
+              buildWhen: (previous, current) =>
+                  previous.status != current.status ||
+                  previous.item != current.item,
               builder: (context, state) => switch ((state.status, state.item)) {
                 (
                   ViewStatus.success ||

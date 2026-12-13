@@ -17,7 +17,7 @@ final class ItemDetailsStarted extends ItemDetailsEvent {
   List<Object?> get props => [itemId];
 }
 
-/// Starts the menu listener again after it ended with an error.
+/// Shows the skeleton and starts the menu listener again after a failure.
 final class ItemDetailsRetried extends ItemDetailsEvent {
   const ItemDetailsRetried();
 }

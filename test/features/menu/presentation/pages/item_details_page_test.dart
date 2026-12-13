@@ -401,23 +401,6 @@ void main() {
         selection: ItemSelection(size: SizeKey.medium),
       );
 
-      testWidgets('should show the photo note on the stage', (tester) async {
-        // Act
-        await pump(
-          tester,
-          const ItemDetailsState(status: ViewStatus.success, item: _item),
-        );
-
-        // Assert
-        expect(
-          find.descendant(
-            of: find.byType(ItemStageHero),
-            matching: find.text(l10n.itemPhotoNote),
-          ),
-          findsOneWidget,
-        );
-      });
-
       testWidgets(
         'should show the info block without a size picker when the price is fixed',
         (tester) async {

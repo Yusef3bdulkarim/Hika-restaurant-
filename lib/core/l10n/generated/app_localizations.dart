@@ -842,12 +842,6 @@ abstract class AppLocalizations {
   /// **'عرض القائمة كاملة'**
   String get itemRemovedAction;
 
-  /// Item page: small line under the photo on the stage.
-  ///
-  /// In ar, this message translates to:
-  /// **'الصورة للتوضيح وقد يختلف الشكل قليلا'**
-  String get itemPhotoNote;
-
   /// Item page: tag next to a section title the user must fill (size, flavors).
   ///
   /// In ar, this message translates to:

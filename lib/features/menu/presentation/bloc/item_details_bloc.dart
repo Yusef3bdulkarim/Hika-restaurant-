@@ -46,9 +46,9 @@ class ItemDetailsBloc extends Bloc<ItemDetailsEvent, ItemDetailsState> {
       (event, emit) => _change(emit, (_, s) => s.withQty(event.qty)),
     );
     on<ItemAccountChanged>(_onAccountChanged, transformer: restartable());
-    // A second create on a doc that already exists is denied by the rules,
-    // so taps while a write is in flight are dropped.
-    on<ItemFavoriteToggled>(_onFavoriteToggled, transformer: droppable());
+    // Not droppable: offline a write only ends when the server answers, and
+    // the next tap must still be taken (see [_pendingFavorite]).
+    on<ItemFavoriteToggled>(_onFavoriteToggled);
   }
 
   final WatchMenu _watchMenu;
@@ -58,6 +58,16 @@ class ItemDetailsBloc extends Bloc<ItemDetailsEvent, ItemDetailsState> {
 
   String? _itemId;
   String? _uid;
+
+  // The heart is toggled only after the watch gave a value, so the write
+  // follows what is stored, not the false shown before it loads.
+  bool _favoriteKnown = false;
+
+  // The value of the last write until the watch shows it. Firestore shows a
+  // local write at once, even offline, so the next tap does not wait for the
+  // server. A tap before that is dropped: a second create on a doc that
+  // already exists is denied by the rules.
+  bool? _pendingFavorite;
 
   Future<void> _onStarted(
     ItemDetailsStarted event,
@@ -80,6 +90,8 @@ class ItemDetailsBloc extends Bloc<ItemDetailsEvent, ItemDetailsState> {
     Emitter<ItemDetailsState> emit,
   ) async {
     _uid = event.uid;
+    _favoriteKnown = false;
+    _pendingFavorite = null;
     final (uid, itemId) = (event.uid, _itemId);
     if (uid == null || itemId == null) {
       emit(state.copyWith(isFavorite: false));
@@ -87,12 +99,19 @@ class ItemDetailsBloc extends Bloc<ItemDetailsEvent, ItemDetailsState> {
     }
     await emit.forEach<ApiResult<bool>>(
       _watchIsFavorite(uid: uid, itemId: itemId),
-      onData: (result) => switch (result) {
-        ApiSuccess(:final data) => state.copyWith(isFavorite: data),
-        ApiFailure() => state.copyWith(
-          isFavorite: false,
-          notice: ItemFavoriteFailedNotice(seq: _nextSeq),
-        ),
+      onData: (result) {
+        _favoriteKnown = true;
+        switch (result) {
+          case ApiSuccess(:final data):
+            if (data == _pendingFavorite) _pendingFavorite = null;
+            return state.copyWith(isFavorite: data);
+          case ApiFailure():
+            _pendingFavorite = null;
+            return state.copyWith(
+              isFavorite: false,
+              notice: ItemFavoriteFailedNotice(seq: _nextSeq),
+            );
+        }
       },
     );
   }
@@ -104,11 +123,11 @@ class ItemDetailsBloc extends Bloc<ItemDetailsEvent, ItemDetailsState> {
   ) async {
     final (uid, itemId) = (_uid, _itemId);
     if (uid == null || itemId == null) return;
-    final result = await _setFavorite((
-      uid: uid,
-      itemId: itemId,
-      on: !state.isFavorite,
-    ));
+    if (!_favoriteKnown || _pendingFavorite != null) return;
+    final on = !state.isFavorite;
+    _pendingFavorite = on;
+    final result = await _setFavorite((uid: uid, itemId: itemId, on: on));
+    if (_pendingFavorite == on) _pendingFavorite = null;
     if (result is ApiFailure) {
       emit(state.copyWith(notice: ItemFavoriteFailedNotice(seq: _nextSeq)));
     }
@@ -175,9 +194,12 @@ class ItemDetailsBloc extends Bloc<ItemDetailsEvent, ItemDetailsState> {
     );
   }
 
-  // Offline policy: a failure after the item was shown keeps it.
+  // Offline policy: a failure after the item was shown, or after it was
+  // seen removed, keeps that view.
   ItemDetailsState _fromFailure(Failure failure) {
-    if (state.status.hasContent) return state;
+    if (state.status.hasContent || state.status == ViewStatus.empty) {
+      return state;
+    }
     return ItemDetailsState(
       status: failure is NetworkFailure
           ? ViewStatus.offlineEmpty

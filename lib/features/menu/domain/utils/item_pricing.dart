@@ -1,5 +1,4 @@
-import 'package:hika_app/features/cart/domain/entities/cart_line.dart';
-
+import '../../../cart/domain/entities/cart_line.dart';
 import '../entities/item_selection.dart';
 import '../entities/menu_item.dart';
 import 'menu_item_display.dart';

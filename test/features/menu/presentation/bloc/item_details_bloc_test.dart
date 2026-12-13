@@ -180,6 +180,19 @@ void main() {
       );
 
       blocTest<ItemDetailsBloc, ItemDetailsState>(
+        'should keep empty when a network failure comes after the item is removed',
+        build: buildBloc,
+        act: (bloc) async {
+          bloc.add(const ItemDetailsStarted(_itemId));
+          await flush();
+          menuController.add(ApiSuccess(_menu([_other('a')])));
+          await flush();
+          menuController.add(const ApiFailure(NetworkFailure()));
+        },
+        expect: () => const [ItemDetailsState(status: ViewStatus.empty)],
+      );
+
+      blocTest<ItemDetailsBloc, ItemDetailsState>(
         'should emit offlineEmpty when a network failure comes first',
         build: buildBloc,
         act: (bloc) async {
@@ -498,13 +511,15 @@ void main() {
       );
 
       blocTest<ItemDetailsBloc, ItemDetailsState>(
-        'should send one write when toggled twice while the first is running',
+        'should send one write when toggled twice before the watch shows the first',
         setUp: () =>
             when(() => mockSetFavorite(any()))
                 .thenAnswer((_) => Completer<ApiResult<void>>().future),
         build: buildBloc,
         act: (bloc) async {
           await signIn(bloc);
+          favoriteController.add(const ApiSuccess(false));
+          await flush();
           bloc
             ..add(const ItemFavoriteToggled())
             ..add(const ItemFavoriteToggled());
@@ -512,6 +527,38 @@ void main() {
         verify: (_) => verify(
           () => mockSetFavorite((uid: _uid, itemId: _itemId, on: true)),
         ).called(1),
+      );
+
+      blocTest<ItemDetailsBloc, ItemDetailsState>(
+        'should send the next write when the watch shows the first before the server answers',
+        setUp: () =>
+            when(() => mockSetFavorite(any()))
+                .thenAnswer((_) => Completer<ApiResult<void>>().future),
+        build: buildBloc,
+        act: (bloc) async {
+          await signIn(bloc);
+          favoriteController.add(const ApiSuccess(false));
+          await flush();
+          bloc.add(const ItemFavoriteToggled());
+          await flush();
+          favoriteController.add(const ApiSuccess(true));
+          await flush();
+          bloc.add(const ItemFavoriteToggled());
+        },
+        verify: (_) => verifyInOrder([
+          () => mockSetFavorite((uid: _uid, itemId: _itemId, on: true)),
+          () => mockSetFavorite((uid: _uid, itemId: _itemId, on: false)),
+        ]),
+      );
+
+      blocTest<ItemDetailsBloc, ItemDetailsState>(
+        'should send no write when toggled before the watch gives a value',
+        build: buildBloc,
+        act: (bloc) async {
+          await signIn(bloc);
+          bloc.add(const ItemFavoriteToggled());
+        },
+        verify: (_) => verifyNever(() => mockSetFavorite(any())),
       );
 
       blocTest<ItemDetailsBloc, ItemDetailsState>(
@@ -532,10 +579,16 @@ void main() {
         build: buildBloc,
         act: (bloc) async {
           await signIn(bloc);
+          favoriteController.add(const ApiSuccess(true));
+          await flush();
           bloc.add(const ItemFavoriteToggled());
         },
         expect: () => const [
-          ItemDetailsState(notice: ItemFavoriteFailedNotice(seq: 1)),
+          ItemDetailsState(isFavorite: true),
+          ItemDetailsState(
+            isFavorite: true,
+            notice: ItemFavoriteFailedNotice(seq: 1),
+          ),
         ],
       );
     });

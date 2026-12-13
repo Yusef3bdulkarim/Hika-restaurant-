@@ -459,9 +459,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get itemRemovedAction => 'عرض القائمة كاملة';
 
   @override
-  String get itemPhotoNote => 'الصورة للتوضيح وقد يختلف الشكل قليلا';
-
-  @override
   String get itemRequired => 'مطلوب';
 
   @override

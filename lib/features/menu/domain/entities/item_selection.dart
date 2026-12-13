@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
-import 'package:hika_app/features/cart/domain/entities/cart_line.dart';
-import 'package:hika_app/features/menu/domain/entities/menu_item.dart';
+
+import '../../../cart/domain/entities/cart_line.dart';
+import 'menu_item.dart';
 
 /// The longest kitchen note, in characters (Unicode code points).
 const maxNoteLength = 140;

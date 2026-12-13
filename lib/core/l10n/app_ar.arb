@@ -652,10 +652,6 @@
   "@itemRemovedAction": {
     "description": "Item page removed: button that opens the Menu tab."
   },
-  "itemPhotoNote": "الصورة للتوضيح وقد يختلف الشكل قليلا",
-  "@itemPhotoNote": {
-    "description": "Item page: small line under the photo on the stage."
-  },
   "itemRequired": "مطلوب",
   "@itemRequired": {
     "description": "Item page: tag next to a section title the user must fill (size, flavors)."
