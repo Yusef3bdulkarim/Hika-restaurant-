@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hika_app/features/menu/domain/entities/meal.dart';
 import 'package:hika_app/features/menu/domain/entities/menu.dart';
 import 'package:hika_app/features/menu/domain/entities/menu_item.dart';
 
@@ -21,12 +22,34 @@ void main() {
     isNew: false,
     soldOut: false,
   );
+  const colaOption = MealOption(item: cola, priceDiff: 0);
+  const drinkMeal = Meal(
+    id: 'meal-drink',
+    name: 'وجبة المشروب',
+    price: 25,
+    soldOut: false,
+    slots: [
+      MealSlot(
+        name: 'مشروب',
+        fixed: true,
+        options: [colaOption],
+        defaultOption: colaOption,
+      ),
+    ],
+  );
+  const familyMeal = Meal(
+    id: 'meal-family',
+    name: 'وجبة العيلة',
+    price: 400,
+    soldOut: false,
+    slots: [],
+  );
   const menu = Menu(
     categories: [
       MenuCategory(id: 'pizza', name: 'بيتزا', items: [margherita]),
       MenuCategory(id: 'drinks', name: 'مشروبات', items: [cola]),
     ],
-    meals: [],
+    meals: [drinkMeal, familyMeal],
   );
 
   group('Menu', () {
@@ -42,6 +65,24 @@ void main() {
       test('should return null when the id is unknown', () {
         // Act
         final result = menu.itemById('missing');
+
+        // Assert
+        expect(result, isNull);
+      });
+    });
+
+    group('mealById', () {
+      test('should return the meal when the id is in the meals', () {
+        // Act
+        final result = menu.mealById('meal-family');
+
+        // Assert
+        expect(result, familyMeal);
+      });
+
+      test('should return null when the id is unknown', () {
+        // Act
+        final result = menu.mealById('missing');
 
         // Assert
         expect(result, isNull);

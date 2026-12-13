@@ -91,7 +91,7 @@ add the meal to the cart. The item page (04) is the pattern: same frame, same st
   meal out · fixed option out → meal out · every option of a slot out → meal out · only paid options left → meal
   out (M1) · one free option left → not out · `mealById` found / null
 - **Done when:** analyze clean · tests green · no Flutter import
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ### 02 — Meal selection and auto swap
 - **Layer:** domain
