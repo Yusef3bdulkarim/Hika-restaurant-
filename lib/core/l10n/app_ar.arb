@@ -821,5 +821,13 @@
         "example": "2"
       }
     }
+  },
+  "itemSoldOutLine": "نفد اليوم ويعود غدا",
+  "@itemSoldOutLine": {
+    "description": "Item page sold out: status line under the price; the item is back tomorrow."
+  },
+  "itemSimilarTitle": "أصناف مشابهة",
+  "@itemSimilarTitle": {
+    "description": "Item page sold out: title of the row of up to 3 similar available items."
   }
 }

@@ -27,7 +27,9 @@ import 'package:hika_app/features/menu/presentation/widgets/item_flavors_section
 import 'package:hika_app/features/menu/presentation/widgets/item_info_block.dart';
 import 'package:hika_app/features/menu/presentation/widgets/item_notes_row.dart';
 import 'package:hika_app/features/menu/presentation/widgets/item_size_picker.dart';
+import 'package:hika_app/features/menu/presentation/widgets/item_sold_out_block.dart';
 import 'package:hika_app/features/menu/presentation/widgets/item_stage_hero.dart';
+import 'package:hika_app/features/menu/presentation/widgets/similar_item_card.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/mock_cart_bloc.dart';
@@ -91,7 +93,32 @@ const _flavorItem = MenuItem(
   soldOut: false,
 );
 
+/// Sold out, with every kind of choice, so the test sees none of them shows.
+const _soldOutItem = MenuItem(
+  id: 'i5',
+  categoryId: 'cat',
+  name: 'بيتزا سجق',
+  sizes: [
+    ItemSize(key: SizeKey.small, price: 90, soldOut: false),
+    ItemSize(key: SizeKey.medium, price: 120, soldOut: false),
+  ],
+  addons: [Addon(id: 'cheese', name: 'جبنة زيادة', price: 30)],
+  flavors: FlavorGroup(
+    count: 2,
+    options: [
+      FlavorOption(id: 'marg', name: 'مارجريتا'),
+      FlavorOption(id: 'veg', name: 'خضار'),
+    ],
+  ),
+  isBestSeller: false,
+  isNew: false,
+  soldOut: true,
+);
+
+const _similarItems = [_item, _sizedItem, _addonItem];
+
 const _menuText = 'صفحة القائمة';
+const _otherItemText = 'صفحة صنف';
 const _closeGateKey = Key('close-gate');
 
 /// Stub for `/auth`: pops `false`, like a guest who closes the gate.
@@ -156,6 +183,13 @@ void main() {
           ],
         ),
         GoRoute(path: AppRoutes.auth, builder: (_, _) => const _StubAuthPage()),
+        GoRoute(
+          path: AppRoutes.item,
+          name: AppRoutes.itemName,
+          builder: (_, state) => Scaffold(
+            body: Text('$_otherItemText ${state.pathParameters['id']}'),
+          ),
+        ),
       ],
     );
     addTearDown(router.dispose);
@@ -859,6 +893,91 @@ void main() {
           expect(tester.takeException(), isNull);
         });
       }
+    });
+
+    group('sold out', () {
+      final soldOut = ItemDetailsState(
+        status: ViewStatus.success,
+        item: _soldOutItem,
+        selection: ItemSelection(),
+        similar: _similarItems,
+      );
+
+      testWidgets('should show the sold out block when the item is sold out', (
+        tester,
+      ) async {
+        // Act
+        await pump(tester, soldOut);
+
+        // Assert
+        expect(find.byType(ItemSoldOutBlock), findsOneWidget);
+        expect(find.text(l10n.itemSoldOutLine), findsOneWidget);
+        expect(
+          tester.widget<ItemInfoBlock>(find.byType(ItemInfoBlock)).soldOut,
+          isTrue,
+        );
+      });
+
+      testWidgets('should show no bottom bar when the item is sold out', (
+        tester,
+      ) async {
+        // Act
+        await pump(tester, soldOut);
+
+        // Assert
+        expect(find.byType(ItemBottomBar), findsNothing);
+      });
+
+      testWidgets('should show no choices when the item is sold out', (
+        tester,
+      ) async {
+        // Act
+        await pump(tester, soldOut);
+
+        // Assert
+        expect(find.byType(ItemSizePicker), findsNothing);
+        expect(find.byType(ItemAddonsSection), findsNothing);
+        expect(find.byType(ItemFlavorsSection), findsNothing);
+        expect(find.byType(ItemNotesRow), findsNothing);
+      });
+
+      testWidgets('should show a card per similar item of the state', (
+        tester,
+      ) async {
+        // Act
+        await pump(tester, soldOut);
+
+        // Assert
+        expect(find.byType(SimilarItemCard), findsNWidgets(3));
+      });
+
+      testWidgets(
+        'should push the item page with its id when a similar card is tapped',
+        (tester) async {
+          // Arrange
+          await pump(tester, soldOut);
+          final card = find.byType(SimilarItemCard).at(1);
+          await tester.ensureVisible(card);
+          await tester.pump();
+
+          // Act
+          await tester.tap(card);
+          await tester.pumpAndSettle();
+
+          // Assert
+          expect(find.text('$_otherItemText i2'), findsOneWidget);
+        },
+      );
+
+      testWidgets('should not overflow at font 1.3 when the item is sold out', (
+        tester,
+      ) async {
+        // Act
+        await pump(tester, soldOut, textScale: 1.3);
+
+        // Assert
+        expect(tester.takeException(), isNull);
+      });
     });
 
     for (final state in [

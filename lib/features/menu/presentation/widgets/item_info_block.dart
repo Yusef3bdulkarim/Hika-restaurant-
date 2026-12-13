@@ -11,14 +11,21 @@ import 'item_badge_labels.dart';
 
 /// The top of the item sheet (design `M4-12`): name with one badge, the
 /// description and the price at [now] («يبدأ من» for several sizes, the old
-/// price struck through while a discount runs).
+/// price struck through while a discount runs). A sold out item shows the
+/// «نفد اليوم» badge in place of its own and a muted price.
 class ItemInfoBlock extends StatelessWidget {
-  const ItemInfoBlock({required this.item, required this.now, super.key});
+  const ItemInfoBlock({
+    required this.item,
+    required this.now,
+    this.soldOut = false,
+    super.key,
+  });
 
   final MenuItem item;
 
   /// Decides the discount and the badge.
   final DateTime now;
+  final bool soldOut;
 
   /// Off the spacing scale, from the design.
   static const _priceTop = 10.0;
@@ -28,7 +35,7 @@ class ItemInfoBlock extends StatelessWidget {
     final c = context.colors;
     final t = context.textStyles;
     final l10n = AppLocalizations.of(context);
-    final badge = item.badgeAt(now);
+    final badge = soldOut ? null : item.badgeAt(now);
     final price = item.priceAt(now);
     final oldPrice = price.oldPrice;
     final description = item.description;
@@ -49,7 +56,12 @@ class ItemInfoBlock extends StatelessWidget {
                 style: t.h1.copyWith(color: c.textPrimary),
               ),
             ),
-            if (badge != null)
+            if (soldOut)
+              HikaBadge(
+                label: l10n.menuSoldOutToday,
+                tone: HikaBadgeTone.neutral,
+              )
+            else if (badge != null)
               HikaBadge(
                 label: itemBadgeLabel(l10n, badge),
                 tone: itemBadgeTone(badge),
@@ -73,7 +85,11 @@ class ItemInfoBlock extends StatelessWidget {
               Text(
                 price.startsFrom ? l10n.menuStartsFrom(money) : money,
                 style: t.priceLarge.copyWith(
-                  color: oldPrice == null ? c.textPrimary : c.positiveDeep,
+                  color: switch ((soldOut, oldPrice)) {
+                    (true, _) => c.textSecondary,
+                    (false, null) => c.textPrimary,
+                    (false, _) => c.positiveDeep,
+                  },
                 ),
               ),
               if (oldPrice != null)

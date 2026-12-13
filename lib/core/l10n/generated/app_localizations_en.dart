@@ -587,4 +587,10 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get itemSoldOutLine => 'نفد اليوم ويعود غدا';
+
+  @override
+  String get itemSimilarTitle => 'أصناف مشابهة';
 }

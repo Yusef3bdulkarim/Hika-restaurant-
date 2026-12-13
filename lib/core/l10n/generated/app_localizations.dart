@@ -985,6 +985,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{count, plural, one{اختيار نكهة إضافية} two{اختيار نكهتين إضافيتين} few{اختيار {count} نكهات إضافية} many{اختيار {count} نكهة إضافية} other{اختيار {count} نكهة إضافية}}'**
   String itemAddMissing(int count);
+
+  /// Item page sold out: status line under the price; the item is back tomorrow.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفد اليوم ويعود غدا'**
+  String get itemSoldOutLine;
+
+  /// Item page sold out: title of the row of up to 3 similar available items.
+  ///
+  /// In ar, this message translates to:
+  /// **'أصناف مشابهة'**
+  String get itemSimilarTitle;
 }
 
 class _AppLocalizationsDelegate

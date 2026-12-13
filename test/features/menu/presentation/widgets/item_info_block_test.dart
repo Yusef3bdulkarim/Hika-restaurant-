@@ -49,6 +49,7 @@ void main() {
     WidgetTester tester,
     MenuItem item, {
     double textScale = 1,
+    bool soldOut = false,
   }) => tester.pumpWidget(
     MaterialApp(
       theme: HikaTheme.light(),
@@ -63,7 +64,7 @@ void main() {
       home: Scaffold(
         body: Align(
           alignment: Alignment.topCenter,
-          child: ItemInfoBlock(item: item, now: now),
+          child: ItemInfoBlock(item: item, now: now, soldOut: soldOut),
         ),
       ),
     ),
@@ -249,6 +250,50 @@ void main() {
         // Assert
         expect(find.byType(HikaBadge), findsNothing);
       });
+    });
+
+    group('sold out', () {
+      testWidgets(
+        'should show the sold out badge in place of its own when sold out',
+        (tester) async {
+          // Act
+          await pump(tester, _item(discount: discount), soldOut: true);
+
+          // Assert
+          final badge = tester.widget<HikaBadge>(find.byType(HikaBadge));
+          expect(badge.label, l10n.menuSoldOutToday);
+          expect(badge.tone, HikaBadgeTone.neutral);
+        },
+      );
+
+      testWidgets('should show the price in textSecondary when sold out', (
+        tester,
+      ) async {
+        // Act
+        await pump(tester, _item(), soldOut: true);
+
+        // Assert
+        final price = textOf(tester, l10n.money(130));
+        expect(price.style!.color, colors.textSecondary);
+      });
+
+      testWidgets(
+        'should keep the old price and mute the new one when sold out while discounted',
+        (tester) async {
+          // Act
+          await pump(tester, _item(discount: discount), soldOut: true);
+
+          // Assert
+          expect(
+            textOf(tester, l10n.money(104)).style!.color,
+            colors.textSecondary,
+          );
+          expect(
+            textOf(tester, l10n.money(130)).style!.decoration,
+            TextDecoration.lineThrough,
+          );
+        },
+      );
     });
 
     testWidgets('should not overflow at font 1.3 on a narrow screen', (

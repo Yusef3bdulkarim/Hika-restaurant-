@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -20,6 +22,7 @@ import '../../../../core/widgets/state_views.dart';
 import '../../../cart/presentation/add_to_cart.dart';
 import '../../domain/entities/menu_item.dart';
 import '../../domain/utils/item_pricing.dart';
+import '../../domain/utils/menu_item_display.dart';
 import '../bloc/item_details_bloc.dart';
 import '../widgets/item_addons_section.dart';
 import '../widgets/item_bottom_bar.dart';
@@ -29,12 +32,14 @@ import '../widgets/item_flavors_section.dart';
 import '../widgets/item_info_block.dart';
 import '../widgets/item_notes_row.dart';
 import '../widgets/item_size_picker.dart';
+import '../widgets/item_sold_out_block.dart';
 import '../widgets/item_stage_hero.dart';
 
 /// The item page (design `M4-12`): the cream stage, the sheet over it and
 /// the collapsed bar once the stage has scrolled away. Every state keeps a
 /// round back button at the top start. The flavor max notice shows as a
-/// snackbar.
+/// snackbar. A sold out item shows the sold out block and similar items in
+/// place of the choices, with no bottom bar.
 class ItemDetailsPage extends StatelessWidget {
   const ItemDetailsPage({super.key});
 
@@ -261,34 +266,35 @@ class _ItemContentState extends State<_ItemContent> {
             ],
           ),
         ),
-        BlocSelector<
-          ItemDetailsBloc,
-          ItemDetailsState,
-          ({int qty, int total, int missing, bool ready})?
-        >(
-          selector: (state) => switch (state.selection) {
-            final selection? => (
-              qty: selection.qty,
-              total: totalPrice(item, selection, DateTime.now()),
-              missing: missingFlavors(item, selection),
-              ready: canAdd(item, selection),
-            ),
-            // Every size is sold out: nothing to add.
-            null => null,
-          },
-          builder: (context, bar) => switch (bar) {
-            final bar? => ItemBottomBar(
-              qty: bar.qty,
-              total: bar.total,
-              missing: bar.missing,
-              onQtyChanged: (qty) =>
-                  context.read<ItemDetailsBloc>().add(ItemQtyChanged(qty)),
-              onAdd: bar.ready ? _add : null,
-              onMissingTap: _revealFlavors,
-            ),
-            null => const SizedBox.shrink(),
-          },
-        ),
+        if (!item.isSoldOut)
+          BlocSelector<
+            ItemDetailsBloc,
+            ItemDetailsState,
+            ({int qty, int total, int missing, bool ready})?
+          >(
+            selector: (state) => switch (state.selection) {
+              final selection? => (
+                qty: selection.qty,
+                total: totalPrice(item, selection, DateTime.now()),
+                missing: missingFlavors(item, selection),
+                ready: canAdd(item, selection),
+              ),
+              // No selection yet: nothing to add.
+              null => null,
+            },
+            builder: (context, bar) => switch (bar) {
+              final bar? => ItemBottomBar(
+                qty: bar.qty,
+                total: bar.total,
+                missing: bar.missing,
+                onQtyChanged: (qty) =>
+                    context.read<ItemDetailsBloc>().add(ItemQtyChanged(qty)),
+                onAdd: bar.ready ? _add : null,
+                onMissingTap: _revealFlavors,
+              ),
+              null => const SizedBox.shrink(),
+            },
+          ),
       ],
     );
   }
@@ -340,7 +346,8 @@ class _StageAndSheet extends StatelessWidget {
 
 /// The sheet content: the info block, then the sections. Each section
 /// follows only its own part of the selection. Required sections come
-/// before the optional ones.
+/// before the optional ones. A sold out item has no sections: the sold out
+/// block and its similar items instead.
 class _SheetBody extends StatelessWidget {
   const _SheetBody({required this.item, required this.flavorsKey});
 
@@ -353,6 +360,31 @@ class _SheetBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final now = DateTime.now();
+    if (item.isSoldOut) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ItemInfoBlock(item: item, now: now, soldOut: true),
+          Padding(
+            padding: const EdgeInsets.only(bottom: HikaSpacing.xxl),
+            child:
+                BlocSelector<ItemDetailsBloc, ItemDetailsState, List<MenuItem>>(
+                  selector: (state) => state.similar,
+                  builder: (context, similar) => ItemSoldOutBlock(
+                    similar: similar,
+                    now: now,
+                    onSimilarTap: (other) => unawaited(
+                      context.pushNamed(
+                        AppRoutes.itemName,
+                        pathParameters: {'id': other.id},
+                      ),
+                    ),
+                  ),
+                ),
+          ),
+        ],
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
