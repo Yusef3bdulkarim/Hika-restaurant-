@@ -44,6 +44,11 @@ import '../../features/connectivity/data/repositories/connectivity_repository_im
 import '../../features/connectivity/domain/repositories/connectivity_repository.dart';
 import '../../features/connectivity/domain/usecases/observe_connectivity.dart';
 import '../../features/connectivity/presentation/bloc/connectivity_bloc.dart';
+import '../../features/favorites/data/data_sources/favorites_remote_data_source.dart';
+import '../../features/favorites/data/repositories/favorites_repository_impl.dart';
+import '../../features/favorites/domain/repositories/favorites_repository.dart';
+import '../../features/favorites/domain/usecases/set_favorite.dart';
+import '../../features/favorites/domain/usecases/watch_is_favorite.dart';
 import '../../features/menu/data/data_sources/menu_remote_data_source.dart';
 import '../../features/menu/data/repositories/menu_repository_impl.dart';
 import '../../features/menu/domain/repositories/menu_repository.dart';
@@ -138,6 +143,14 @@ void configureDependencies() {
     ..registerLazySingleton<ChangeLineQty>(() => ChangeLineQty(sl()))
     ..registerLazySingleton<SetPromoCode>(() => SetPromoCode(sl()))
     ..registerLazySingleton<CartBloc>(() => CartBloc(sl(), sl(), sl(), sl()))
+    ..registerLazySingleton<FavoritesRemoteDataSource>(
+      () => FavoritesRemoteDataSource(sl()),
+    )
+    ..registerLazySingleton<FavoritesRepository>(
+      () => FavoritesRepositoryImpl(sl()),
+    )
+    ..registerLazySingleton<WatchIsFavorite>(() => WatchIsFavorite(sl()))
+    ..registerLazySingleton<SetFavorite>(() => SetFavorite(sl()))
     ..registerFactory<SplashBloc>(
       () => SplashBloc(
         sl<AppConfigBloc>(),

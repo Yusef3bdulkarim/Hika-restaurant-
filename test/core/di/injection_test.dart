@@ -7,6 +7,9 @@ import 'package:hika_app/features/cart/domain/usecases/change_line_qty.dart';
 import 'package:hika_app/features/cart/domain/usecases/load_cart.dart';
 import 'package:hika_app/features/cart/domain/usecases/set_promo_code.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
+import 'package:hika_app/features/favorites/domain/repositories/favorites_repository.dart';
+import 'package:hika_app/features/favorites/domain/usecases/set_favorite.dart';
+import 'package:hika_app/features/favorites/domain/usecases/watch_is_favorite.dart';
 import 'package:hika_app/features/menu/domain/repositories/menu_repository.dart';
 import 'package:hika_app/features/menu/domain/usecases/start_menu_sync.dart';
 import 'package:hika_app/features/menu/domain/usecases/watch_menu.dart';
@@ -32,6 +35,15 @@ void main() {
 
   tearDown(() => sl.reset());
 
+  // The real provider needs an initialized Firebase app.
+  Future<void> configureWithFakeFirestore() async {
+    configureDependencies();
+    await sl.allReady();
+    sl
+      ..unregister<FirestoreProvider>()
+      ..registerLazySingleton<FirestoreProvider>(_MockFirestoreProvider.new);
+  }
+
   group('configureDependencies', () {
     test(
       'should return the same LocalStorage instance when resolved twice',
@@ -44,17 +56,6 @@ void main() {
     );
 
     group('menu', () {
-      // The real provider needs an initialized Firebase app.
-      Future<void> configureWithFakeFirestore() async {
-        configureDependencies();
-        await sl.allReady();
-        sl
-          ..unregister<FirestoreProvider>()
-          ..registerLazySingleton<FirestoreProvider>(
-            _MockFirestoreProvider.new,
-          );
-      }
-
       test('should resolve WatchMenu and StartMenuSync', () async {
         await configureWithFakeFirestore();
 
@@ -89,6 +90,24 @@ void main() {
 
         expect(sl<CartBloc>(), same(sl<CartBloc>()));
       });
+    });
+
+    group('favorites', () {
+      test('should resolve WatchIsFavorite and SetFavorite', () async {
+        await configureWithFakeFirestore();
+
+        expect(sl<WatchIsFavorite>(), isA<WatchIsFavorite>());
+        expect(sl<SetFavorite>(), isA<SetFavorite>());
+      });
+
+      test(
+        'should return the same FavoritesRepository when resolved twice',
+        () async {
+          await configureWithFakeFirestore();
+
+          expect(sl<FavoritesRepository>(), same(sl<FavoritesRepository>()));
+        },
+      );
     });
   });
 }
