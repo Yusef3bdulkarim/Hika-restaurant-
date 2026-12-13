@@ -71,6 +71,9 @@ class HikaNetworkImage extends StatefulWidget {
 class _HikaNetworkImageState extends State<HikaNetworkImage> {
   static const _bigMinSide = 120.0;
 
+  /// Under this side a rounded box has no room for the name (a 36 thumb).
+  static const _iconOnlyMaxSide = 48.0;
+
   /// Bumped on retry: a new key gives the photo a fresh load.
   int _attempt = 0;
 
@@ -173,6 +176,8 @@ class _HikaNetworkImageState extends State<HikaNetworkImage> {
             gap: HikaSpacing.inline,
             [oven(22), name(t.caption)],
           ),
+          HikaImageRounded() when box.biggest.shortestSide < _iconOnlyMaxSide =>
+            Center(child: oven(18)),
           HikaImageRounded() => _centered(gap: HikaSpacing.xs, [
             oven(18),
             name(t.micro),

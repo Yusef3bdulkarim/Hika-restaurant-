@@ -623,5 +623,33 @@
   "menuClosedOrderLater": "يمكن الطلب لوقت لاحق",
   "@menuClosedOrderLater": {
     "description": "Closed banner line: the user can still order for later."
+  },
+  "itemLoadingLabel": "جار تحميل الصنف",
+  "@itemLoadingLabel": {
+    "description": "Item page skeleton: spoken while the item loads."
+  },
+  "itemErrorTitle": "تعذر تحميل الصنف",
+  "@itemErrorTitle": {
+    "description": "Item page error title."
+  },
+  "itemErrorMessage": "نعمل على حل المشكلة",
+  "@itemErrorMessage": {
+    "description": "Item page error line."
+  },
+  "itemOfflineMessage": "سيظهر الصنف عند عودة الاتصال",
+  "@itemOfflineMessage": {
+    "description": "Item page offline with no saved menu: what needs the connection."
+  },
+  "itemRemovedTitle": "هذا الصنف لم يعد متاحا في القائمة",
+  "@itemRemovedTitle": {
+    "description": "Item page: the item is no longer on the menu."
+  },
+  "itemRemovedMessage": "يمكن اختيار صنف آخر من القائمة",
+  "@itemRemovedMessage": {
+    "description": "Item page removed: hint to pick another item."
+  },
+  "itemRemovedAction": "عرض القائمة كاملة",
+  "@itemRemovedAction": {
+    "description": "Item page removed: button that opens the Menu tab."
   }
 }

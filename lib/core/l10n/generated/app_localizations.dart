@@ -799,6 +799,48 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'يمكن الطلب لوقت لاحق'**
   String get menuClosedOrderLater;
+
+  /// Item page skeleton: spoken while the item loads.
+  ///
+  /// In ar, this message translates to:
+  /// **'جار تحميل الصنف'**
+  String get itemLoadingLabel;
+
+  /// Item page error title.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل الصنف'**
+  String get itemErrorTitle;
+
+  /// Item page error line.
+  ///
+  /// In ar, this message translates to:
+  /// **'نعمل على حل المشكلة'**
+  String get itemErrorMessage;
+
+  /// Item page offline with no saved menu: what needs the connection.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيظهر الصنف عند عودة الاتصال'**
+  String get itemOfflineMessage;
+
+  /// Item page: the item is no longer on the menu.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الصنف لم يعد متاحا في القائمة'**
+  String get itemRemovedTitle;
+
+  /// Item page removed: hint to pick another item.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكن اختيار صنف آخر من القائمة'**
+  String get itemRemovedMessage;
+
+  /// Item page removed: button that opens the Menu tab.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض القائمة كاملة'**
+  String get itemRemovedAction;
 }
 
 class _AppLocalizationsDelegate

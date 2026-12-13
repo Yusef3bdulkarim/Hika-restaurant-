@@ -17,7 +17,9 @@ import '../../features/auth/presentation/bloc/phone_bloc.dart';
 import '../../features/auth/presentation/bloc/sign_in_bloc.dart';
 import '../../features/auth/presentation/pages/auth_page.dart';
 import '../../features/auth/presentation/pages/phone_page.dart';
+import '../../features/menu/presentation/bloc/item_details_bloc.dart';
 import '../../features/menu/presentation/bloc/menu_bloc.dart';
+import '../../features/menu/presentation/pages/item_details_page.dart';
 import '../../features/menu/presentation/pages/menu_page.dart';
 import '../config/flavor.dart';
 import '../dev/design_gallery/design_gallery_page.dart';
@@ -105,15 +107,18 @@ GoRouter createRouter({
           ),
         ),
       ),
-      // Top level, so a push from a tab covers the bottom nav. Placeholders
-      // until the item (04) and meal (05) pages.
+      // Top level, so a push from a tab covers the bottom nav. The meal page
+      // is a placeholder until 05.
       GoRoute(
         path: AppRoutes.item,
         name: AppRoutes.itemName,
         pageBuilder: (context, state) => MaterialPage(
           key: state.pageKey,
-          child: PlaceholderTabPage(
-            title: AppLocalizations.of(context).navMenu,
+          child: BlocProvider(
+            create: (_) =>
+                sl<ItemDetailsBloc>()
+                  ..add(ItemDetailsStarted(state.pathParameters['id']!)),
+            child: const ItemDetailsPage(),
           ),
         ),
       ),

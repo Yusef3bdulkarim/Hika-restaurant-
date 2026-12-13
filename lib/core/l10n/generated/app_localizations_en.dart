@@ -436,4 +436,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get menuClosedOrderLater => 'يمكن الطلب لوقت لاحق';
+
+  @override
+  String get itemLoadingLabel => 'جار تحميل الصنف';
+
+  @override
+  String get itemErrorTitle => 'تعذر تحميل الصنف';
+
+  @override
+  String get itemErrorMessage => 'نعمل على حل المشكلة';
+
+  @override
+  String get itemOfflineMessage => 'سيظهر الصنف عند عودة الاتصال';
+
+  @override
+  String get itemRemovedTitle => 'هذا الصنف لم يعد متاحا في القائمة';
+
+  @override
+  String get itemRemovedMessage => 'يمكن اختيار صنف آخر من القائمة';
+
+  @override
+  String get itemRemovedAction => 'عرض القائمة كاملة';
 }
