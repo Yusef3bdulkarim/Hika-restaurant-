@@ -188,7 +188,7 @@ to the cart, and adds the favorite heart (`users/{uid}/favorites/{itemId}`).
 - **Tests:** uid → watched value · uid null → false and old watch cancelled · toggle → `SetFavorite(on: !current)` ·
   write failure → notice · watch failure → false + notice
 - **Done when:** analyze clean · tests green
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ### 09 — Route and page frame
 - **Layer:** wiring + presentation
