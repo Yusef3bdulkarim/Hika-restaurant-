@@ -107,7 +107,7 @@ add the meal to the cart. The item page (04) is the pattern: same frame, same st
   pick a paid option · pick a sold out option → no-op · pick on a fixed slot → no-op · wrong slot index → no-op ·
   note cut at 140 · qty clamps at 1 and 20
 - **Done when:** analyze clean · tests green
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ### 03 — Meal price, cart line, reconcile and other meals
 - **Layer:** domain
