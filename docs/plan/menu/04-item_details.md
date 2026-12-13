@@ -245,7 +245,7 @@ to the cart, and adds the favorite heart (`users/{uid}/favorites/{itemId}`).
 - **Tests:** counts shown · + / − send events · max → + disabled · notice → snackbar · hint text per missing count ·
   flash runs · font 1.3
 - **Done when:** analyze clean · tests green
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ### 13 — Notes, bottom bar and add
 - **Layer:** presentation
