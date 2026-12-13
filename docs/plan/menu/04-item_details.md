@@ -145,7 +145,7 @@ to the cart, and adds the favorite heart (`users/{uid}/favorites/{itemId}`).
 - **Do NOT touch:** other repositories
 - **Tests:** exists → true / false · stream error → failure · set / delete success · write error → failure
 - **Done when:** analyze clean · tests green
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ### 06 — Favorites rules
 - **Layer:** data (Firestore rules)
