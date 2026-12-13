@@ -261,7 +261,7 @@ to the cart, and adds the favorite heart (`users/{uid}/favorites/{itemId}`).
   label + scroll + flash, no add · ready → `CartLineAdded` with the right line + pop · gate closed → no add, no pop ·
   font 1.3
 - **Done when:** analyze clean · tests green
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ### 14 — Sold out and similar items
 - **Layer:** presentation
