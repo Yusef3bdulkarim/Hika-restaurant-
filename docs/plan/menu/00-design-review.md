@@ -2,7 +2,7 @@
 
 _Started 2026-12-10. Step 1 of E4: agree design changes here → Claude Design prompt → re-pull → breakdown._
 
-Order: M4-11 Menu ✓ → M4-12 Item ✓ → M4-13 Meal (visual review ✓ 2026-12-14, fix prompt W1-W5 to run) → M4-14 Offers ✓ → M3-09 Search ✓ → **M3-08 Home** (next).
+Order: M4-11 Menu ✓ → M4-12 Item ✓ → M4-13 Meal ✓ (visual review + fixes 2026-12-14) → M4-14 Offers ✓ → M3-09 Search ✓ → **M3-08 Home** (next).
 
 ---
 
@@ -331,6 +331,12 @@ Update screen 13 «تفاصيل الوجبة» (M4-13-Meal) and all its variants
 
 Copy rule: no tashkeel and no punctuation in any Arabic text, including aria labels. Exceptions: ج.م, numbers, and «+» between meal components.
 ```
+
+### Result · M4-13 fixes (re-pulled 2026-12-14, version `1797202295-3134`, sha256 checked, uncommitted)
+
+Pulled `M4-13-Meal` · `M4-13-Edit` (new state pointer) · `M4-00-States` (M4-13 notes now say: one meal photo, no favorite, neutral notice) · `M4-12-Item` (photo note + floor shadow removed, matches the code since the 04 review). W1 one 320 px meal photo, the same in `default` and `defaultout` ✓ · W2 no photo note, no floor shadows ✓ · W3 no favorite anywhere ✓ · W4 notice `#F3EDE5` radius 12, icon `#6B5F58`, text `#2B2523`, min 52 ✓ · W5 «وجبات أخرى» card = one button labeled name + price, no `+` ✓ · copy clean → **M4-13 done**.
+
+**Not pulled (user, 2026-12-14: not intended):** upstream `M4-11-Menu` and `M3-08-Home` changed the meal card (full width 3:2 photo, text button «اطلبها» in place of `+`) during the first prompt run. Local copies keep the built design (03 merged); the drift stays upstream.
 
 ---
 
