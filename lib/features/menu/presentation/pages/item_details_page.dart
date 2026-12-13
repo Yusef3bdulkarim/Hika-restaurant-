@@ -19,6 +19,9 @@ import '../../../../core/widgets/hika_icon_button.dart';
 import '../../../../core/widgets/hika_illustration.dart';
 import '../../../../core/widgets/hika_snackbar.dart';
 import '../../../../core/widgets/state_views.dart';
+import '../../../auth/domain/entities/auth_reason.dart';
+import '../../../auth/presentation/account_gate.dart';
+import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../cart/presentation/add_to_cart.dart';
 import '../../domain/entities/menu_item.dart';
 import '../../domain/utils/item_pricing.dart';
@@ -28,6 +31,7 @@ import '../widgets/item_addons_section.dart';
 import '../widgets/item_bottom_bar.dart';
 import '../widgets/item_collapsed_bar.dart';
 import '../widgets/item_details_skeleton.dart';
+import '../widgets/item_favorite_button.dart';
 import '../widgets/item_flavors_section.dart';
 import '../widgets/item_info_block.dart';
 import '../widgets/item_notes_row.dart';
@@ -37,8 +41,9 @@ import '../widgets/item_stage_hero.dart';
 
 /// The item page (design `M4-12`): the cream stage, the sheet over it and
 /// the collapsed bar once the stage has scrolled away. Every state keeps a
-/// round back button at the top start. The flavor max notice shows as a
-/// snackbar. A sold out item shows the sold out block and similar items in
+/// round back button at the top start, and an item on screen the favorite
+/// heart at the top end. The flavor max and favorite failed notices show as
+/// snackbars. A sold out item shows the sold out block and similar items in
 /// place of the choices, with no bottom bar.
 class ItemDetailsPage extends StatelessWidget {
   const ItemDetailsPage({super.key});
@@ -51,53 +56,107 @@ class ItemDetailsPage extends StatelessWidget {
         backgroundColor: context.colors.background,
         body: BlocListener<ItemDetailsBloc, ItemDetailsState>(
           listenWhen: (previous, current) =>
-              current.notice != previous.notice &&
-              current.notice is ItemFlavorMaxNotice,
-          listener: _showFlavorMax,
-          child: BlocBuilder<ItemDetailsBloc, ItemDetailsState>(
-            builder: (context, state) => switch ((state.status, state.item)) {
-              (
-                ViewStatus.success ||
-                    ViewStatus.refreshing ||
-                    ViewStatus.offlineCached,
-                final MenuItem item,
-              ) =>
-                _ItemContent(item: item),
-              (ViewStatus.empty, _) => const _WithBack(child: _ItemRemoved()),
-              (ViewStatus.offlineEmpty, _) => _WithBack(
-                child: OfflineFullScreen(
-                  message: AppLocalizations.of(context).itemOfflineMessage,
-                  onRetry: () => _retry(context),
+              current.notice != previous.notice && current.notice != null,
+          listener: _showNotice,
+          child: _AccountSync(
+            child: BlocBuilder<ItemDetailsBloc, ItemDetailsState>(
+              builder: (context, state) => switch ((state.status, state.item)) {
+                (
+                  ViewStatus.success ||
+                      ViewStatus.refreshing ||
+                      ViewStatus.offlineCached,
+                  final MenuItem item,
+                ) =>
+                  _ItemContent(item: item),
+                (ViewStatus.empty, _) => const _WithBack(child: _ItemRemoved()),
+                (ViewStatus.offlineEmpty, _) => _WithBack(
+                  child: OfflineFullScreen(
+                    message: AppLocalizations.of(context).itemOfflineMessage,
+                    onRetry: () => _retry(context),
+                  ),
                 ),
-              ),
-              (ViewStatus.error, _) => _WithBack(
-                child: ErrorFullScreen(
-                  title: AppLocalizations.of(context).itemErrorTitle,
-                  message: AppLocalizations.of(context).itemErrorMessage,
-                  onRetry: () => _retry(context),
+                (ViewStatus.error, _) => _WithBack(
+                  child: ErrorFullScreen(
+                    title: AppLocalizations.of(context).itemErrorTitle,
+                    message: AppLocalizations.of(context).itemErrorMessage,
+                    onRetry: () => _retry(context),
+                  ),
                 ),
-              ),
-              // Initial and loading. The bloc sets an item with every content
-              // status, so content without one never reaches here.
-              _ => const _WithBack(child: ItemDetailsSkeleton()),
-            },
+                // Initial and loading. The bloc sets an item with every content
+                // status, so content without one never reaches here.
+                _ => const _WithBack(child: ItemDetailsSkeleton()),
+              },
+            ),
           ),
         ),
       ),
     );
   }
 
-  static void _showFlavorMax(BuildContext context, ItemDetailsState state) {
-    final count = state.item?.flavors?.count;
-    if (count == null) return;
-    showHikaSnackbar(
-      context,
-      AppLocalizations.of(context).itemFlavorsMax(count),
-    );
+  static void _showNotice(BuildContext context, ItemDetailsState state) {
+    final l10n = AppLocalizations.of(context);
+    switch (state.notice) {
+      case ItemFlavorMaxNotice():
+        final count = state.item?.flavors?.count;
+        if (count == null) return;
+        showHikaSnackbar(context, l10n.itemFlavorsMax(count));
+      case ItemFavoriteFailedNotice():
+        showHikaSnackbar(
+          context,
+          l10n.itemFavoriteFailed,
+          tone: HikaSnackbarTone.error,
+        );
+      case null:
+        return;
+    }
   }
 
   static void _retry(BuildContext context) =>
       context.read<ItemDetailsBloc>().add(const ItemDetailsRetried());
+}
+
+/// Tells the bloc which account owns the favorites: the one in the
+/// [AuthBloc] now, then every change of it. An unknown session sends
+/// nothing until it is known.
+class _AccountSync extends StatefulWidget {
+  const _AccountSync({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_AccountSync> createState() => _AccountSyncState();
+}
+
+class _AccountSyncState extends State<_AccountSync> {
+  @override
+  void initState() {
+    super.initState();
+    _send(context.read<AuthBloc>().state);
+  }
+
+  /// Signed in → its uid · guest or phone step not done → no uid · unknown
+  /// → null, nothing to send yet.
+  static ({String? uid})? _accountOf(AuthState state) => switch (state) {
+    AuthSignedIn(:final user) => (uid: user.uid),
+    AuthGuest() || AuthNeedsPhone() => (uid: null),
+    AuthUnknown() => null,
+  };
+
+  void _send(AuthState state) {
+    if (_accountOf(state) case (:final uid)) {
+      context.read<ItemDetailsBloc>().add(ItemAccountChanged(uid));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocListener<AuthBloc, AuthState>(
+      listenWhen: (previous, current) =>
+          _accountOf(current) != _accountOf(previous),
+      listener: (context, state) => _send(state),
+      child: widget.child,
+    );
+  }
 }
 
 /// [child] full screen with the round back button over its top start.
@@ -131,6 +190,37 @@ class _BackButton extends StatelessWidget {
         semanticLabel: AppLocalizations.of(context).appBarBack,
         onPressed: () => Navigator.of(context).maybePop(),
       ),
+    );
+  }
+}
+
+/// The favorite heart, on the stage under the status bar at the top end or
+/// in the collapsed bar. A tap asks for an account first (guest or phone
+/// step not done), then toggles the favorite.
+class _FavoriteHeart extends StatelessWidget {
+  const _FavoriteHeart({required this.onStage});
+
+  final bool onStage;
+
+  Future<void> _toggle(BuildContext context) async {
+    if (!await requireAccount(context, AuthReason.favorites)) return;
+    if (!context.mounted) return;
+    context.read<ItemDetailsBloc>().add(const ItemFavoriteToggled());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocSelector<ItemDetailsBloc, ItemDetailsState, bool>(
+      selector: (state) => state.isFavorite,
+      builder: (context, isFavorite) => onStage
+          ? ItemFavoriteButton.stage(
+              isFavorite: isFavorite,
+              onPressed: () => unawaited(_toggle(context)),
+            )
+          : ItemFavoriteButton.bar(
+              isFavorite: isFavorite,
+              onPressed: () => unawaited(_toggle(context)),
+            ),
     );
   }
 }
@@ -252,6 +342,11 @@ class _ItemContentState extends State<_ItemContent> {
                 ),
               ),
               const _BackButton(),
+              PositionedDirectional(
+                top: MediaQuery.paddingOf(context).top + HikaSpacing.xs,
+                end: HikaSpacing.sm,
+                child: const _FavoriteHeart(onStage: true),
+              ),
               Positioned(
                 top: 0,
                 left: 0,
@@ -259,7 +354,10 @@ class _ItemContentState extends State<_ItemContent> {
                 child: ValueListenableBuilder(
                   valueListenable: _barShown,
                   builder: (context, shown, _) => shown
-                      ? ItemCollapsedBar(item: item)
+                      ? ItemCollapsedBar(
+                          item: item,
+                          trailing: const _FavoriteHeart(onStage: false),
+                        )
                       : const SizedBox.shrink(),
                 ),
               ),

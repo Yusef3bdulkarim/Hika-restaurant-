@@ -10,8 +10,10 @@ import 'package:hika_app/core/presentation/view_status.dart';
 import 'package:hika_app/core/router/app_routes.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/core/widgets/hika_button.dart';
+import 'package:hika_app/core/widgets/hika_icon.dart';
 import 'package:hika_app/core/widgets/state_views.dart';
 import 'package:hika_app/features/auth/domain/entities/app_user.dart';
+import 'package:hika_app/features/auth/domain/entities/auth_reason.dart';
 import 'package:hika_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_line.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
@@ -23,6 +25,7 @@ import 'package:hika_app/features/menu/presentation/widgets/item_addons_section.
 import 'package:hika_app/features/menu/presentation/widgets/item_bottom_bar.dart';
 import 'package:hika_app/features/menu/presentation/widgets/item_collapsed_bar.dart';
 import 'package:hika_app/features/menu/presentation/widgets/item_details_skeleton.dart';
+import 'package:hika_app/features/menu/presentation/widgets/item_favorite_button.dart';
 import 'package:hika_app/features/menu/presentation/widgets/item_flavors_section.dart';
 import 'package:hika_app/features/menu/presentation/widgets/item_info_block.dart';
 import 'package:hika_app/features/menu/presentation/widgets/item_notes_row.dart';
@@ -121,17 +124,25 @@ const _menuText = 'صفحة القائمة';
 const _otherItemText = 'صفحة صنف';
 const _closeGateKey = Key('close-gate');
 
-/// Stub for `/auth`: pops `false`, like a guest who closes the gate.
+/// Stub for `/auth`: shows the `?reason=` it got and pops `false`, like a
+/// guest who closes the gate.
 class _StubAuthPage extends StatelessWidget {
-  const _StubAuthPage();
+  const _StubAuthPage({this.reason});
+
+  final String? reason;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: TextButton(
-        key: _closeGateKey,
-        onPressed: () => Navigator.of(context).pop(false),
-        child: const SizedBox.square(dimension: 48),
+      body: Column(
+        children: [
+          TextButton(
+            key: _closeGateKey,
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const SizedBox.square(dimension: 48),
+          ),
+          if (reason case final reason?) Text(reason),
+        ],
       ),
     );
   }
@@ -140,31 +151,31 @@ class _StubAuthPage extends StatelessWidget {
 void main() {
   final l10n = lookupAppLocalizations(const Locale('ar'));
 
-  setUpAll(
-    () => registerFallbackValue(
+  setUpAll(() {
+    registerFallbackValue(
       CartLineAdded(ItemLine(itemId: 'x', name: 'x', qty: 1, unitPrice: 1)),
-    ),
-  );
+    );
+    registerFallbackValue(const ItemFavoriteToggled());
+  });
 
-  /// Pumps [ItemDetailsPage] over a mock bloc in [initial], pushed over the
-  /// Menu tab, with [authState] and [cartBloc] above, and returns the bloc.
-  /// One frame only: the loading shimmer never settles.
+  /// Pumps [ItemDetailsPage] over a mock bloc in [initial] then [changes],
+  /// pushed over the Menu tab, with [authState] then [authChanges] and
+  /// [cartBloc] above, and returns the bloc. One frame only: the loading
+  /// shimmer never settles.
   Future<MockItemDetailsBloc> pump(
     WidgetTester tester,
     ItemDetailsState initial, {
+    Stream<ItemDetailsState> changes = const Stream.empty(),
     double textScale = 1,
     CartBloc? cartBloc,
     AuthState authState = const AuthSignedIn(
       AppUser(uid: 'u1', hasProfile: true),
     ),
+    Stream<AuthState> authChanges = const Stream.empty(),
   }) async {
-    final bloc = mockItemDetailsBloc(initial: initial);
+    final bloc = mockItemDetailsBloc(initial: initial, changes: changes);
     final authBloc = _MockAuthBloc();
-    whenListen(
-      authBloc,
-      const Stream<AuthState>.empty(),
-      initialState: authState,
-    );
+    whenListen(authBloc, authChanges, initialState: authState);
     final router = GoRouter(
       initialLocation: '${AppRoutes.menu}/item',
       routes: [
@@ -182,7 +193,11 @@ void main() {
             ),
           ],
         ),
-        GoRoute(path: AppRoutes.auth, builder: (_, _) => const _StubAuthPage()),
+        GoRoute(
+          path: AppRoutes.auth,
+          builder: (_, state) =>
+              _StubAuthPage(reason: state.uri.queryParameters['reason']),
+        ),
         GoRoute(
           path: AppRoutes.item,
           name: AppRoutes.itemName,
@@ -583,14 +598,23 @@ void main() {
             initial: flavored,
             changes: changes.stream,
           );
+          final authBloc = _MockAuthBloc();
+          whenListen(
+            authBloc,
+            const Stream<AuthState>.empty(),
+            initialState: const AuthGuest(),
+          );
           await tester.pumpWidget(
             MaterialApp(
               theme: HikaTheme.light(),
               locale: const Locale('ar'),
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
-              home: BlocProvider<ItemDetailsBloc>.value(
-                value: bloc,
+              home: MultiBlocProvider(
+                providers: [
+                  BlocProvider<AuthBloc>.value(value: authBloc),
+                  BlocProvider<ItemDetailsBloc>.value(value: bloc),
+                ],
                 child: const ItemDetailsPage(),
               ),
             ),
@@ -978,6 +1002,261 @@ void main() {
         // Assert
         expect(tester.takeException(), isNull);
       });
+    });
+
+    group('favorite heart', () {
+      const shown = ItemDetailsState(status: ViewStatus.success, item: _item);
+      const guest = AuthGuest();
+      const signedIn = AuthSignedIn(AppUser(uid: 'u1', hasProfile: true));
+      const needsPhone = AuthNeedsPhone(AppUser(uid: 'u1', hasProfile: false));
+
+      Finder stageHeart() => find.bySemanticsLabel(l10n.itemFavoriteAdd);
+
+      testWidgets('should show the heart on the stage when an item shows', (
+        tester,
+      ) async {
+        // Act
+        await pump(tester, shown);
+
+        // Assert
+        expect(find.byType(ItemFavoriteButton), findsOneWidget);
+      });
+
+      testWidgets('should show the heart when the item is sold out', (
+        tester,
+      ) async {
+        // Act
+        await pump(
+          tester,
+          const ItemDetailsState(
+            status: ViewStatus.success,
+            item: _soldOutItem,
+          ),
+        );
+
+        // Assert
+        expect(find.byType(ItemFavoriteButton), findsOneWidget);
+      });
+
+      for (final state in [removed, offline, failed, loading]) {
+        testWidgets('should show no heart when status is ${state.status}', (
+          tester,
+        ) async {
+          // Act
+          await pump(tester, state);
+
+          // Assert
+          expect(find.byType(ItemFavoriteButton), findsNothing);
+        });
+      }
+
+      testWidgets('should show the remove heart when the item is a favorite', (
+        tester,
+      ) async {
+        // Act
+        await pump(tester, shown.copyWith(isFavorite: true));
+
+        // Assert
+        expect(find.bySemanticsLabel(l10n.itemFavoriteRemove), findsOneWidget);
+        expect(find.bySemanticsLabel(l10n.itemFavoriteAdd), findsNothing);
+      });
+
+      testWidgets('should show the heart in the collapsed bar too', (
+        tester,
+      ) async {
+        // Arrange: a short viewport, as in the collapsed bar test above.
+        tester.view.physicalSize = const Size(400, 60);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await pump(tester, shown);
+
+        // Act
+        await tester.drag(find.byType(CustomScrollView), const Offset(0, -400));
+        await tester.pump();
+
+        // Assert
+        expect(
+          find.descendant(
+            of: find.byType(ItemCollapsedBar),
+            matching: find.byType(ItemFavoriteButton),
+          ),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets(
+        'should send ItemFavoriteToggled when a signed in user taps the heart',
+        (tester) async {
+          // Arrange
+          final bloc = await pump(tester, shown);
+
+          // Act
+          await tester.tap(stageHeart());
+          await tester.pump();
+
+          // Assert
+          verify(() => bloc.add(const ItemFavoriteToggled())).called(1);
+        },
+      );
+
+      testWidgets(
+        'should open the auth gate for favorites when a guest taps the heart',
+        (tester) async {
+          // Arrange
+          await pump(tester, shown, authState: guest);
+
+          // Act
+          await tester.tap(stageHeart());
+          await tester.pumpAndSettle();
+
+          // Assert
+          expect(find.byKey(_closeGateKey), findsOneWidget);
+          expect(find.text(AuthReason.favorites.name), findsOneWidget);
+        },
+      );
+
+      testWidgets('should send no toggle when a guest closes the gate', (
+        tester,
+      ) async {
+        // Arrange
+        final bloc = await pump(tester, shown, authState: guest);
+        await tester.tap(stageHeart());
+        await tester.pumpAndSettle();
+
+        // Act
+        await tester.tap(find.byKey(_closeGateKey));
+        await tester.pumpAndSettle();
+
+        // Assert
+        verifyNever(() => bloc.add(const ItemFavoriteToggled()));
+        expect(find.byType(ItemDetailsPage), findsOneWidget);
+      });
+
+      for (final (name, authState, uid) in [
+        ('signed in', signedIn, 'u1'),
+        ('a guest', guest, null),
+        ('waiting for the phone step', needsPhone, null),
+      ]) {
+        testWidgets(
+          'should send ItemAccountChanged($uid) on open when the user is $name',
+          (tester) async {
+            // Act
+            final bloc = await pump(tester, shown, authState: authState);
+
+            // Assert
+            verify(() => bloc.add(ItemAccountChanged(uid))).called(1);
+          },
+        );
+      }
+
+      testWidgets(
+        'should send no ItemAccountChanged on open when the session is unknown',
+        (tester) async {
+          // Act
+          final bloc = await pump(
+            tester,
+            shown,
+            authState: const AuthUnknown(),
+          );
+
+          // Assert
+          verifyNever(() => bloc.add(any(that: isA<ItemAccountChanged>())));
+        },
+      );
+
+      testWidgets(
+        'should send ItemAccountChanged with the uid when the session becomes known',
+        (tester) async {
+          // Arrange
+          final authChanges = StreamController<AuthState>();
+          addTearDown(authChanges.close);
+          final bloc = await pump(
+            tester,
+            shown,
+            authState: const AuthUnknown(),
+            authChanges: authChanges.stream,
+          );
+
+          // Act
+          authChanges.add(signedIn);
+          await tester.pump();
+
+          // Assert
+          verify(() => bloc.add(const ItemAccountChanged('u1'))).called(1);
+        },
+      );
+
+      testWidgets(
+        'should send ItemAccountChanged(null) when the user signs out',
+        (tester) async {
+          // Arrange
+          final authChanges = StreamController<AuthState>();
+          addTearDown(authChanges.close);
+          final bloc = await pump(
+            tester,
+            shown,
+            authChanges: authChanges.stream,
+          );
+
+          // Act
+          authChanges.add(guest);
+          await tester.pump();
+
+          // Assert
+          verify(() => bloc.add(const ItemAccountChanged(null))).called(1);
+        },
+      );
+
+      testWidgets(
+        'should send nothing more when only sessionLost changes for a guest',
+        (tester) async {
+          // Arrange
+          final authChanges = StreamController<AuthState>();
+          addTearDown(authChanges.close);
+          final bloc = await pump(
+            tester,
+            shown,
+            authState: guest,
+            authChanges: authChanges.stream,
+          );
+
+          // Act
+          authChanges.add(const AuthGuest(sessionLost: true));
+          await tester.pump();
+
+          // Assert: only the one sent on open.
+          verify(() => bloc.add(const ItemAccountChanged(null))).called(1);
+        },
+      );
+
+      testWidgets(
+        'should show the error snackbar when the favorite failed notice comes',
+        (tester) async {
+          // Arrange
+          final changes = StreamController<ItemDetailsState>();
+          addTearDown(changes.close);
+          await pump(tester, shown, changes: changes.stream);
+
+          // Act
+          changes.add(
+            shown.copyWith(notice: const ItemFavoriteFailedNotice(seq: 1)),
+          );
+          await tester.pump();
+          await tester.pump();
+
+          // Assert
+          expect(find.text(l10n.itemFavoriteFailed), findsOneWidget);
+          expect(
+            find.descendant(
+              of: find.byType(SnackBar),
+              matching: find.byWidgetPredicate(
+                (w) => w is HikaIcon && w.icon == HikaIcons.error,
+              ),
+            ),
+            findsOneWidget,
+          );
+        },
+      );
     });
 
     for (final state in [

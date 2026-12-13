@@ -997,6 +997,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أصناف مشابهة'**
   String get itemSimilarTitle;
+
+  /// Item page: screen reader label of the outline heart on the stage and in the collapsed bar; a tap adds the item to the favorites.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة إلى المفضلة'**
+  String get itemFavoriteAdd;
+
+  /// Item page: screen reader label of the filled heart; a tap removes the item from the favorites.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة من المفضلة'**
+  String get itemFavoriteRemove;
+
+  /// Item page: error snackbar when the favorite could not be read or saved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحديث المفضلة'**
+  String get itemFavoriteFailed;
 }
 
 class _AppLocalizationsDelegate

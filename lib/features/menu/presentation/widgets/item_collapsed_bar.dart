@@ -10,12 +10,15 @@ import '../../../../core/widgets/hika_network_image.dart';
 import '../../domain/entities/menu_item.dart';
 
 /// The bar the item page shows once its stage has scrolled away (design
-/// `M4-12` collapsed): back, a small thumb and the item name, in the stage
-/// color, under the status bar.
+/// `M4-12` collapsed): back, a small thumb, the item name and [trailing] at
+/// the end, in the stage color, under the status bar.
 class ItemCollapsedBar extends StatelessWidget {
-  const ItemCollapsedBar({required this.item, super.key});
+  const ItemCollapsedBar({required this.item, this.trailing, super.key});
 
   final MenuItem item;
+
+  /// The action at the end of the bar (the favorite heart), if any.
+  final Widget? trailing;
 
   /// The bar height below the status bar.
   static const toolbarHeight = 56.0;
@@ -66,6 +69,7 @@ class ItemCollapsedBar extends StatelessWidget {
                     ),
                   ),
                 ),
+                ?trailing,
               ],
             ),
           ),

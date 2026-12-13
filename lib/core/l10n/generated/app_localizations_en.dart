@@ -593,4 +593,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get itemSimilarTitle => 'أصناف مشابهة';
+
+  @override
+  String get itemFavoriteAdd => 'إضافة إلى المفضلة';
+
+  @override
+  String get itemFavoriteRemove => 'إزالة من المفضلة';
+
+  @override
+  String get itemFavoriteFailed => 'تعذر تحديث المفضلة';
 }

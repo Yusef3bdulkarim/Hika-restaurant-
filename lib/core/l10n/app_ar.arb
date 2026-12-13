@@ -829,5 +829,17 @@
   "itemSimilarTitle": "أصناف مشابهة",
   "@itemSimilarTitle": {
     "description": "Item page sold out: title of the row of up to 3 similar available items."
+  },
+  "itemFavoriteAdd": "إضافة إلى المفضلة",
+  "@itemFavoriteAdd": {
+    "description": "Item page: screen reader label of the outline heart on the stage and in the collapsed bar; a tap adds the item to the favorites."
+  },
+  "itemFavoriteRemove": "إزالة من المفضلة",
+  "@itemFavoriteRemove": {
+    "description": "Item page: screen reader label of the filled heart; a tap removes the item from the favorites."
+  },
+  "itemFavoriteFailed": "تعذر تحديث المفضلة",
+  "@itemFavoriteFailed": {
+    "description": "Item page: error snackbar when the favorite could not be read or saved."
   }
 }
