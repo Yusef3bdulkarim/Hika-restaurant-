@@ -158,7 +158,7 @@ to the cart, and adds the favorite heart (`users/{uid}/favorites/{itemId}`).
 - **Tests:** owner get / list / create / delete ok · other user denied for each · guest denied · extra key denied ·
   client time denied · update denied
 - **Done when:** rules tests green on the emulator · existing rules tests green
-- **Model:** Opus (security) · **Owner:** Claude · **Status:** todo
+- **Model:** Opus (security) · **Owner:** Claude · **Status:** done
 
 ### 07 — Item details bloc: load and selection
 - **Layer:** presentation
