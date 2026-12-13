@@ -141,7 +141,7 @@ add the meal to the cart. The item page (04) is the pattern: same frame, same st
   offline empty · retry → `StartMenuSync` · live pick out → reconciled + swap · pick event clears its slot's swap ·
   note / qty events · meal out → success with `meal.isOut`
 - **Done when:** analyze clean · tests green
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ### 05 — Shared stage widgets
 - **Layer:** presentation
