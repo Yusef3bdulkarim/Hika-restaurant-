@@ -505,4 +505,63 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get itemFlavorsTitle => 'النكهات';
+
+  @override
+  String itemFlavorsPick(int count) {
+    return 'اختيار $count';
+  }
+
+  @override
+  String itemFlavorsProgress(int picked, int count) {
+    return '$picked من $count';
+  }
+
+  @override
+  String itemFlavorsMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'يتبقى اختيار $count نكهة',
+      many: 'يتبقى اختيار $count نكهة',
+      few: 'يتبقى اختيار $count نكهات',
+      two: 'يتبقى اختيار نكهتين',
+      one: 'يتبقى اختيار نكهة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get itemFlavorsRepeat => 'يمكن اختيار النكهة نفسها أكثر من مرة';
+
+  @override
+  String itemFlavorIncrease(String name) {
+    return 'زيادة $name';
+  }
+
+  @override
+  String itemFlavorDecrease(String name) {
+    return 'تقليل $name';
+  }
+
+  @override
+  String itemFlavorCount(String name, int count) {
+    return '$name $count';
+  }
+
+  @override
+  String itemFlavorsMax(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'الحد الأقصى $count نكهة',
+      many: 'الحد الأقصى $count نكهة',
+      few: 'الحد الأقصى $count نكهات',
+      two: 'الحد الأقصى نكهتان',
+      one: 'الحد الأقصى نكهة واحدة',
+    );
+    return '$_temp0';
+  }
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,6 +16,7 @@ import 'package:hika_app/features/menu/presentation/pages/item_details_page.dart
 import 'package:hika_app/features/menu/presentation/widgets/item_addons_section.dart';
 import 'package:hika_app/features/menu/presentation/widgets/item_collapsed_bar.dart';
 import 'package:hika_app/features/menu/presentation/widgets/item_details_skeleton.dart';
+import 'package:hika_app/features/menu/presentation/widgets/item_flavors_section.dart';
 import 'package:hika_app/features/menu/presentation/widgets/item_info_block.dart';
 import 'package:hika_app/features/menu/presentation/widgets/item_size_picker.dart';
 import 'package:hika_app/features/menu/presentation/widgets/item_stage_hero.dart';
@@ -54,6 +57,23 @@ const _addonItem = MenuItem(
     Addon(id: 'cheese', name: 'جبنة زيادة', price: 30),
     Addon(id: 'olives', name: 'زيتون', price: 10),
   ],
+  isBestSeller: false,
+  isNew: false,
+  soldOut: false,
+);
+
+const _flavorItem = MenuItem(
+  id: 'i4',
+  categoryId: 'cat',
+  name: 'بيتزا ميكس',
+  price: 160,
+  flavors: FlavorGroup(
+    count: 4,
+    options: [
+      FlavorOption(id: 'marg', name: 'مارجريتا'),
+      FlavorOption(id: 'veg', name: 'خضار'),
+    ],
+  ),
   isBestSeller: false,
   isNew: false,
   soldOut: false,
@@ -395,6 +415,174 @@ void main() {
 
         // Assert
         verify(() => bloc.add(const ItemAddonToggled('cheese'))).called(1);
+      });
+
+      final flavored = ItemDetailsState(
+        status: ViewStatus.success,
+        item: _flavorItem,
+        selection: ItemSelection(flavorCounts: const {'veg': 1}),
+      );
+
+      testWidgets(
+        'should not show the flavors section when the item has none',
+        (tester) async {
+          // Act
+          await pump(tester, sized);
+
+          // Assert
+          expect(find.byType(ItemFlavorsSection), findsNothing);
+        },
+      );
+
+      testWidgets(
+        'should give the flavors section the counts and what is missing',
+        (tester) async {
+          // Act
+          await pump(tester, flavored);
+
+          // Assert
+          final section = tester.widget<ItemFlavorsSection>(
+            find.byType(ItemFlavorsSection),
+          );
+          expect(section.group, _flavorItem.flavors);
+          expect(section.counts, {'veg': 1});
+          expect(section.missing, 3);
+        },
+      );
+
+      testWidgets('should send ItemFlavorAdded when a plus is tapped', (
+        tester,
+      ) async {
+        // Arrange
+        final bloc = await pump(tester, flavored);
+        final plus = find.bySemanticsLabel(l10n.itemFlavorIncrease('مارجريتا'));
+        await tester.ensureVisible(plus);
+        await tester.pump();
+
+        // Act
+        await tester.tap(plus);
+        await tester.pump();
+
+        // Assert
+        verify(() => bloc.add(const ItemFlavorAdded('marg'))).called(1);
+      });
+
+      testWidgets('should send ItemFlavorRemoved when a minus is tapped', (
+        tester,
+      ) async {
+        // Arrange
+        final bloc = await pump(tester, flavored);
+        final minus = find.bySemanticsLabel(l10n.itemFlavorDecrease('خضار'));
+        await tester.ensureVisible(minus);
+        await tester.pump();
+
+        // Act
+        await tester.tap(minus);
+        await tester.pump();
+
+        // Assert
+        verify(() => bloc.add(const ItemFlavorRemoved('veg'))).called(1);
+      });
+
+      group('flavor max notice', () {
+        /// Pumps [flavored], then lets the test push states.
+        Future<StreamController<ItemDetailsState>> pumpWithChanges(
+          WidgetTester tester,
+        ) async {
+          final changes = StreamController<ItemDetailsState>();
+          addTearDown(changes.close);
+          final bloc = mockItemDetailsBloc(
+            initial: flavored,
+            changes: changes.stream,
+          );
+          await tester.pumpWidget(
+            MaterialApp(
+              theme: HikaTheme.light(),
+              locale: const Locale('ar'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: BlocProvider<ItemDetailsBloc>.value(
+                value: bloc,
+                child: const ItemDetailsPage(),
+              ),
+            ),
+          );
+          return changes;
+        }
+
+        /// Lets a snackbar in, waits its 4 s, then lets it out.
+        Future<void> showAndHide(WidgetTester tester) async {
+          await tester.pump();
+          await tester.pump();
+          await tester.pump(const Duration(seconds: 1));
+          await tester.pump(const Duration(seconds: 4));
+          await tester.pump(const Duration(seconds: 1));
+        }
+
+        testWidgets('should show the max snackbar when the notice comes', (
+          tester,
+        ) async {
+          // Arrange
+          final changes = await pumpWithChanges(tester);
+
+          // Act
+          changes.add(
+            flavored.copyWith(notice: const ItemFlavorMaxNotice(seq: 1)),
+          );
+          await tester.pump();
+          await tester.pump();
+
+          // Assert
+          expect(find.text(l10n.itemFlavorsMax(4)), findsOneWidget);
+        });
+
+        testWidgets(
+          'should show the snackbar again for a notice with a new seq',
+          (tester) async {
+            // Arrange: the first snackbar shows, then hides after 4 s.
+            final changes = await pumpWithChanges(tester);
+            changes.add(
+              flavored.copyWith(notice: const ItemFlavorMaxNotice(seq: 1)),
+            );
+            await showAndHide(tester);
+            expect(find.text(l10n.itemFlavorsMax(4)), findsNothing);
+
+            // Act
+            changes.add(
+              flavored.copyWith(notice: const ItemFlavorMaxNotice(seq: 2)),
+            );
+            await tester.pump();
+            await tester.pump();
+
+            // Assert
+            expect(find.text(l10n.itemFlavorsMax(4)), findsOneWidget);
+          },
+        );
+
+        testWidgets(
+          'should not show the snackbar again when the notice stays',
+          (tester) async {
+            // Arrange
+            final changes = await pumpWithChanges(tester);
+            final noticed = flavored.copyWith(
+              notice: const ItemFlavorMaxNotice(seq: 1),
+            );
+            changes.add(noticed);
+            await showAndHide(tester);
+
+            // Act: another change keeps the same notice.
+            changes.add(
+              noticed.copyWith(
+                selection: ItemSelection(flavorCounts: const {'veg': 2}),
+              ),
+            );
+            await tester.pump();
+            await tester.pump();
+
+            // Assert
+            expect(find.text(l10n.itemFlavorsMax(4)), findsNothing);
+          },
+        );
       });
     });
 

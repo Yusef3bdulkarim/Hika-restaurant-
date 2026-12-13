@@ -8,12 +8,14 @@ import '../utils/formatters.dart';
 
 /// Badge colors (design `M1-Feedback`). On a card, show one badge only, by
 /// priority: positive (saving) → brand (best seller) → neutral (new).
-/// [inverse] is a state («نفد اليوم»), not a promotion.
+/// [inverse] is a state («نفد اليوم»), not a promotion. [error] marks a
+/// required choice still missing («مطلوب», design `M4-12`).
 enum HikaBadgeTone {
   positive,
   brand,
   neutral,
-  inverse;
+  inverse,
+  error;
 
   ({Color background, Color foreground}) _colors(HikaColors c) =>
       switch (this) {
@@ -21,6 +23,7 @@ enum HikaBadgeTone {
         brand => (background: c.primaryTint, foreground: c.primaryDeep),
         neutral => (background: c.surfaceMuted, foreground: c.textPrimary),
         inverse => (background: c.textPrimary, foreground: c.onPrimary),
+        error => (background: c.errorBg, foreground: c.errorFg),
       };
 }
 

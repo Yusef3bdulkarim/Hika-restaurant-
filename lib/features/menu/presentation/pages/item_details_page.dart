@@ -13,19 +13,23 @@ import '../../../../core/theme/theme_context.dart';
 import '../../../../core/widgets/hika_icon.dart';
 import '../../../../core/widgets/hika_icon_button.dart';
 import '../../../../core/widgets/hika_illustration.dart';
+import '../../../../core/widgets/hika_snackbar.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../domain/entities/menu_item.dart';
+import '../../domain/utils/item_pricing.dart';
 import '../bloc/item_details_bloc.dart';
 import '../widgets/item_addons_section.dart';
 import '../widgets/item_collapsed_bar.dart';
 import '../widgets/item_details_skeleton.dart';
+import '../widgets/item_flavors_section.dart';
 import '../widgets/item_info_block.dart';
 import '../widgets/item_size_picker.dart';
 import '../widgets/item_stage_hero.dart';
 
 /// The item page (design `M4-12`): the cream stage, the sheet over it and
 /// the collapsed bar once the stage has scrolled away. Every state keeps a
-/// round back button at the top start.
+/// round back button at the top start. The flavor max notice shows as a
+/// snackbar.
 class ItemDetailsPage extends StatelessWidget {
   const ItemDetailsPage({super.key});
 
@@ -35,35 +39,50 @@ class ItemDetailsPage extends StatelessWidget {
       value: HikaSystemBars.onLight,
       child: Scaffold(
         backgroundColor: context.colors.background,
-        body: BlocBuilder<ItemDetailsBloc, ItemDetailsState>(
-          builder: (context, state) => switch ((state.status, state.item)) {
-            (
-              ViewStatus.success ||
-                  ViewStatus.refreshing ||
-                  ViewStatus.offlineCached,
-              final MenuItem item,
-            ) =>
-              _ItemContent(item: item),
-            (ViewStatus.empty, _) => const _WithBack(child: _ItemRemoved()),
-            (ViewStatus.offlineEmpty, _) => _WithBack(
-              child: OfflineFullScreen(
-                message: AppLocalizations.of(context).itemOfflineMessage,
-                onRetry: () => _retry(context),
+        body: BlocListener<ItemDetailsBloc, ItemDetailsState>(
+          listenWhen: (previous, current) =>
+              current.notice != previous.notice &&
+              current.notice is ItemFlavorMaxNotice,
+          listener: _showFlavorMax,
+          child: BlocBuilder<ItemDetailsBloc, ItemDetailsState>(
+            builder: (context, state) => switch ((state.status, state.item)) {
+              (
+                ViewStatus.success ||
+                    ViewStatus.refreshing ||
+                    ViewStatus.offlineCached,
+                final MenuItem item,
+              ) =>
+                _ItemContent(item: item),
+              (ViewStatus.empty, _) => const _WithBack(child: _ItemRemoved()),
+              (ViewStatus.offlineEmpty, _) => _WithBack(
+                child: OfflineFullScreen(
+                  message: AppLocalizations.of(context).itemOfflineMessage,
+                  onRetry: () => _retry(context),
+                ),
               ),
-            ),
-            (ViewStatus.error, _) => _WithBack(
-              child: ErrorFullScreen(
-                title: AppLocalizations.of(context).itemErrorTitle,
-                message: AppLocalizations.of(context).itemErrorMessage,
-                onRetry: () => _retry(context),
+              (ViewStatus.error, _) => _WithBack(
+                child: ErrorFullScreen(
+                  title: AppLocalizations.of(context).itemErrorTitle,
+                  message: AppLocalizations.of(context).itemErrorMessage,
+                  onRetry: () => _retry(context),
+                ),
               ),
-            ),
-            // Initial and loading. The bloc sets an item with every content
-            // status, so content without one never reaches here.
-            _ => const _WithBack(child: ItemDetailsSkeleton()),
-          },
+              // Initial and loading. The bloc sets an item with every content
+              // status, so content without one never reaches here.
+              _ => const _WithBack(child: ItemDetailsSkeleton()),
+            },
+          ),
         ),
       ),
+    );
+  }
+
+  static void _showFlavorMax(BuildContext context, ItemDetailsState state) {
+    final count = state.item?.flavors?.count;
+    if (count == null) return;
+    showHikaSnackbar(
+      context,
+      AppLocalizations.of(context).itemFlavorsMax(count),
     );
   }
 
@@ -138,6 +157,9 @@ class _ItemContentState extends State<_ItemContent> {
   final _scroll = ScrollController();
   final _barShown = ValueNotifier(false);
 
+  /// Reaches the flavors section, to scroll to it and flash its hint.
+  final _flavorsKey = GlobalKey<ItemFlavorsSectionState>();
+
   @override
   void initState() {
     super.initState();
@@ -167,7 +189,11 @@ class _ItemContentState extends State<_ItemContent> {
         Positioned.fill(
           child: CustomScrollView(
             controller: _scroll,
-            slivers: [SliverToBoxAdapter(child: _StageAndSheet(item: item))],
+            slivers: [
+              SliverToBoxAdapter(
+                child: _StageAndSheet(item: item, flavorsKey: _flavorsKey),
+              ),
+            ],
           ),
         ),
         const _BackButton(),
@@ -188,9 +214,10 @@ class _ItemContentState extends State<_ItemContent> {
 
 /// The stage with the sheet over its bottom edge.
 class _StageAndSheet extends StatelessWidget {
-  const _StageAndSheet({required this.item});
+  const _StageAndSheet({required this.item, required this.flavorsKey});
 
   final MenuItem item;
+  final GlobalKey<ItemFlavorsSectionState> flavorsKey;
 
   @override
   Widget build(BuildContext context) {
@@ -220,7 +247,7 @@ class _StageAndSheet extends StatelessWidget {
                 HikaSpacing.lg,
                 0,
               ),
-              child: _SheetBody(item: item),
+              child: _SheetBody(item: item, flavorsKey: flavorsKey),
             ),
           ),
         ),
@@ -230,11 +257,13 @@ class _StageAndSheet extends StatelessWidget {
 }
 
 /// The sheet content: the info block, then the sections. Each section
-/// follows only its own part of the selection.
+/// follows only its own part of the selection. Required sections come
+/// before the optional ones.
 class _SheetBody extends StatelessWidget {
-  const _SheetBody({required this.item});
+  const _SheetBody({required this.item, required this.flavorsKey});
 
   final MenuItem item;
+  final GlobalKey<ItemFlavorsSectionState> flavorsKey;
 
   /// The gap above each section, off the spacing scale, from the design.
   static const _sectionGap = 28.0;
@@ -259,6 +288,36 @@ class _SheetBody extends StatelessWidget {
                     context.read<ItemDetailsBloc>().add(ItemSizeChosen(size)),
               ),
             ),
+          ),
+        if (item.flavors case final flavors?)
+          Padding(
+            padding: const EdgeInsets.only(top: _sectionGap),
+            child:
+                BlocSelector<
+                  ItemDetailsBloc,
+                  ItemDetailsState,
+                  ({Map<String, int> counts, int missing})
+                >(
+                  selector: (state) => switch (state.selection) {
+                    final selection? => (
+                      counts: selection.flavorCounts,
+                      missing: missingFlavors(item, selection),
+                    ),
+                    null => (counts: const {}, missing: flavors.count),
+                  },
+                  builder: (context, flavorState) => ItemFlavorsSection(
+                    key: flavorsKey,
+                    group: flavors,
+                    counts: flavorState.counts,
+                    missing: flavorState.missing,
+                    onAdded: (id) => context.read<ItemDetailsBloc>().add(
+                      ItemFlavorAdded(id),
+                    ),
+                    onRemoved: (id) => context.read<ItemDetailsBloc>().add(
+                      ItemFlavorRemoved(id),
+                    ),
+                  ),
+                ),
           ),
         if (item.addons.isNotEmpty)
           Padding(

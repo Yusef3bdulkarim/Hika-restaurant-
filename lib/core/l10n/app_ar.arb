@@ -713,5 +713,91 @@
         "example": "4"
       }
     }
+  },
+  "itemFlavorsTitle": "النكهات",
+  "@itemFlavorsTitle": {
+    "description": "Item page: title of the flavors section."
+  },
+  "itemFlavorsPick": "اختيار {count}",
+  "@itemFlavorsPick": {
+    "description": "Item page: small label next to the flavors title. count is how many flavors the item takes.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "itemFlavorsProgress": "{picked} من {count}",
+  "@itemFlavorsProgress": {
+    "description": "Item page flavors: how many are picked out of how many the item takes.",
+    "placeholders": {
+      "picked": {
+        "type": "int",
+        "example": "2"
+      },
+      "count": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "itemFlavorsMissing": "{count, plural, one{يتبقى اختيار نكهة واحدة} two{يتبقى اختيار نكهتين} few{يتبقى اختيار {count} نكهات} many{يتبقى اختيار {count} نكهة} other{يتبقى اختيار {count} نكهة}}",
+  "@itemFlavorsMissing": {
+    "description": "Item page flavors: red hint while flavors are missing. count is how many are left, at least 1.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "itemFlavorsRepeat": "يمكن اختيار النكهة نفسها أكثر من مرة",
+  "@itemFlavorsRepeat": {
+    "description": "Item page flavors: line shown once every flavor is picked."
+  },
+  "itemFlavorIncrease": "زيادة {name}",
+  "@itemFlavorIncrease": {
+    "description": "Screen reader label of a flavor plus button. name is the flavor name.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "شيكولاتة"
+      }
+    }
+  },
+  "itemFlavorDecrease": "تقليل {name}",
+  "@itemFlavorDecrease": {
+    "description": "Screen reader label of a flavor minus button. name is the flavor name.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "شيكولاتة"
+      }
+    }
+  },
+  "itemFlavorCount": "{name} {count}",
+  "@itemFlavorCount": {
+    "description": "Screen reader text of a flavor count, read when it changes. name is the flavor name, count how many of it.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "شيكولاتة"
+      },
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "itemFlavorsMax": "{count, plural, one{الحد الأقصى نكهة واحدة} two{الحد الأقصى نكهتان} few{الحد الأقصى {count} نكهات} many{الحد الأقصى {count} نكهة} other{الحد الأقصى {count} نكهة}}",
+  "@itemFlavorsMax": {
+    "description": "Item page snackbar: a flavor plus was tapped with every flavor already picked. count is how many the item takes.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "4"
+      }
+    }
   }
 }

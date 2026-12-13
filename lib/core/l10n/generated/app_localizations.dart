@@ -907,6 +907,60 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{count, plural, one{إضافة أخرى} two{إضافتان أخريان} few{{count} إضافات أخرى} many{{count} إضافة أخرى} other{{count} إضافة أخرى}}'**
   String itemAddonsMore(int count);
+
+  /// Item page: title of the flavors section.
+  ///
+  /// In ar, this message translates to:
+  /// **'النكهات'**
+  String get itemFlavorsTitle;
+
+  /// Item page: small label next to the flavors title. count is how many flavors the item takes.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار {count}'**
+  String itemFlavorsPick(int count);
+
+  /// Item page flavors: how many are picked out of how many the item takes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{picked} من {count}'**
+  String itemFlavorsProgress(int picked, int count);
+
+  /// Item page flavors: red hint while flavors are missing. count is how many are left, at least 1.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{يتبقى اختيار نكهة واحدة} two{يتبقى اختيار نكهتين} few{يتبقى اختيار {count} نكهات} many{يتبقى اختيار {count} نكهة} other{يتبقى اختيار {count} نكهة}}'**
+  String itemFlavorsMissing(int count);
+
+  /// Item page flavors: line shown once every flavor is picked.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكن اختيار النكهة نفسها أكثر من مرة'**
+  String get itemFlavorsRepeat;
+
+  /// Screen reader label of a flavor plus button. name is the flavor name.
+  ///
+  /// In ar, this message translates to:
+  /// **'زيادة {name}'**
+  String itemFlavorIncrease(String name);
+
+  /// Screen reader label of a flavor minus button. name is the flavor name.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقليل {name}'**
+  String itemFlavorDecrease(String name);
+
+  /// Screen reader text of a flavor count, read when it changes. name is the flavor name, count how many of it.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} {count}'**
+  String itemFlavorCount(String name, int count);
+
+  /// Item page snackbar: a flavor plus was tapped with every flavor already picked. count is how many the item takes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{الحد الأقصى نكهة واحدة} two{الحد الأقصى نكهتان} few{الحد الأقصى {count} نكهات} many{الحد الأقصى {count} نكهة} other{الحد الأقصى {count} نكهة}}'**
+  String itemFlavorsMax(int count);
 }
 
 class _AppLocalizationsDelegate
