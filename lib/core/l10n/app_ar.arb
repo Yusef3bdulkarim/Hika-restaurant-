@@ -799,5 +799,27 @@
         "example": "4"
       }
     }
+  },
+  "itemNotesTitle": "ملاحظات للمطبخ",
+  "@itemNotesTitle": {
+    "description": "Item page: title of the row that opens the note for the kitchen."
+  },
+  "itemNotesFieldLabel": "اكتب ملاحظتك",
+  "@itemNotesFieldLabel": {
+    "description": "Item page: label of the note field once the notes row is open."
+  },
+  "itemAddToCart": "إضافة إلى السلة",
+  "@itemAddToCart": {
+    "description": "Item page bottom bar: add button label, followed by the total."
+  },
+  "itemAddMissing": "{count, plural, one{اختيار نكهة إضافية} two{اختيار نكهتين إضافيتين} few{اختيار {count} نكهات إضافية} many{اختيار {count} نكهة إضافية} other{اختيار {count} نكهة إضافية}}",
+  "@itemAddMissing": {
+    "description": "Item page bottom bar: soft add button while flavors are missing; a tap scrolls to the flavors. count is how many are left, at least 1.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
   }
 }

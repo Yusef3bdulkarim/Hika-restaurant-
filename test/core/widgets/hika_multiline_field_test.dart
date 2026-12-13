@@ -13,8 +13,11 @@ void main() {
   setUp(() => controller = TextEditingController());
   tearDown(() => controller.dispose());
 
-  Future<void> pump(WidgetTester tester, {String? errorText}) =>
-      tester.pumpWidget(
+  Future<void> pump(
+    WidgetTester tester, {
+    String? errorText,
+    FocusNode? focusNode,
+  }) => tester.pumpWidget(
         MaterialApp(
           theme: HikaTheme.light(),
           locale: const Locale('ar'),
@@ -30,6 +33,7 @@ void main() {
                     controller: controller,
                     maxLength: maxLength,
                     errorText: errorText,
+                    focusNode: focusNode,
                   ),
                 ],
               ),
@@ -154,6 +158,28 @@ void main() {
       final counterTop = tester.getTopLeft(find.text('7/$maxLength')).dy;
       final textBottom = tester.getBottomLeft(find.byType(EditableText)).dy;
       expect(counterTop, greaterThanOrEqualTo(textBottom));
+    });
+
+    testWidgets('should focus the field when its focus node asks', (
+      tester,
+    ) async {
+      // Arrange
+      final focusNode = FocusNode();
+      addTearDown(focusNode.dispose);
+      await pump(tester, focusNode: focusNode);
+
+      // Act
+      focusNode.requestFocus();
+      await tester.pump();
+
+      // Assert
+      expect(
+        tester
+            .widget<EditableText>(find.byType(EditableText))
+            .focusNode
+            .hasFocus,
+        isTrue,
+      );
     });
 
     testWidgets(

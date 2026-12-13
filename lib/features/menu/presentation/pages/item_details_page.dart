@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -6,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/presentation/view_status.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/theme/hika_motion.dart';
 import '../../../../core/theme/hika_radii.dart';
 import '../../../../core/theme/hika_spacing.dart';
 import '../../../../core/theme/hika_system_bars.dart';
@@ -15,14 +17,17 @@ import '../../../../core/widgets/hika_icon_button.dart';
 import '../../../../core/widgets/hika_illustration.dart';
 import '../../../../core/widgets/hika_snackbar.dart';
 import '../../../../core/widgets/state_views.dart';
+import '../../../cart/presentation/add_to_cart.dart';
 import '../../domain/entities/menu_item.dart';
 import '../../domain/utils/item_pricing.dart';
 import '../bloc/item_details_bloc.dart';
 import '../widgets/item_addons_section.dart';
+import '../widgets/item_bottom_bar.dart';
 import '../widgets/item_collapsed_bar.dart';
 import '../widgets/item_details_skeleton.dart';
 import '../widgets/item_flavors_section.dart';
 import '../widgets/item_info_block.dart';
+import '../widgets/item_notes_row.dart';
 import '../widgets/item_size_picker.dart';
 import '../widgets/item_stage_hero.dart';
 
@@ -181,31 +186,108 @@ class _ItemContentState extends State<_ItemContent> {
     _barShown.value = _scroll.offset >= sheetTop - barBottom;
   }
 
+  /// Scrolls the flavors section up to just under the collapsed bar, then
+  /// flashes its hint.
+  Future<void> _revealFlavors() async {
+    final section = _flavorsKey.currentContext?.findRenderObject();
+    if (section == null) return;
+    final barBottom =
+        MediaQuery.paddingOf(context).top + ItemCollapsedBar.toolbarHeight;
+    final position = _scroll.position;
+    final target =
+        (RenderAbstractViewport.of(section)
+                    .getOffsetToReveal(section, 0)
+                    .offset -
+                barBottom -
+                HikaSpacing.lg)
+            .clamp(position.minScrollExtent, position.maxScrollExtent);
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _scroll.jumpTo(target);
+    } else {
+      await _scroll.animateTo(
+        target,
+        duration: HikaMotion.moment,
+        curve: Curves.easeInOutCubic,
+      );
+    }
+    _flavorsKey.currentState?.flash();
+  }
+
+  /// Adds the line behind the account gate, then closes the page (I2).
+  Future<void> _add() async {
+    final item = widget.item;
+    final selection = context.read<ItemDetailsBloc>().state.selection;
+    if (selection == null || !canAdd(item, selection)) return;
+    final added = await addToCart(
+      context,
+      toLine(item, selection, DateTime.now()),
+    );
+    if (added && mounted) context.pop();
+  }
+
   @override
   Widget build(BuildContext context) {
     final item = widget.item;
-    return Stack(
+    return Column(
       children: [
-        Positioned.fill(
-          child: CustomScrollView(
-            controller: _scroll,
-            slivers: [
-              SliverToBoxAdapter(
-                child: _StageAndSheet(item: item, flavorsKey: _flavorsKey),
+        Expanded(
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: CustomScrollView(
+                  controller: _scroll,
+                  slivers: [
+                    SliverToBoxAdapter(
+                      child: _StageAndSheet(
+                        item: item,
+                        flavorsKey: _flavorsKey,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const _BackButton(),
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: ValueListenableBuilder(
+                  valueListenable: _barShown,
+                  builder: (context, shown, _) => shown
+                      ? ItemCollapsedBar(item: item)
+                      : const SizedBox.shrink(),
+                ),
               ),
             ],
           ),
         ),
-        const _BackButton(),
-        Positioned(
-          top: 0,
-          left: 0,
-          right: 0,
-          child: ValueListenableBuilder(
-            valueListenable: _barShown,
-            builder: (context, shown, _) =>
-                shown ? ItemCollapsedBar(item: item) : const SizedBox.shrink(),
-          ),
+        BlocSelector<
+          ItemDetailsBloc,
+          ItemDetailsState,
+          ({int qty, int total, int missing, bool ready})?
+        >(
+          selector: (state) => switch (state.selection) {
+            final selection? => (
+              qty: selection.qty,
+              total: totalPrice(item, selection, DateTime.now()),
+              missing: missingFlavors(item, selection),
+              ready: canAdd(item, selection),
+            ),
+            // Every size is sold out: nothing to add.
+            null => null,
+          },
+          builder: (context, bar) => switch (bar) {
+            final bar? => ItemBottomBar(
+              qty: bar.qty,
+              total: bar.total,
+              missing: bar.missing,
+              onQtyChanged: (qty) =>
+                  context.read<ItemDetailsBloc>().add(ItemQtyChanged(qty)),
+              onAdd: bar.ready ? _add : null,
+              onMissingTap: _revealFlavors,
+            ),
+            null => const SizedBox.shrink(),
+          },
         ),
       ],
     );
@@ -332,6 +414,18 @@ class _SheetBody extends StatelessWidget {
               ),
             ),
           ),
+        Padding(
+          padding: const EdgeInsets.only(
+            top: _sectionGap,
+            bottom: HikaSpacing.xxl,
+          ),
+          child: ItemNotesRow(
+            // Read once: from then on the field holds the note.
+            note: context.read<ItemDetailsBloc>().state.selection?.note ?? '',
+            onChanged: (note) =>
+                context.read<ItemDetailsBloc>().add(ItemNoteChanged(note)),
+          ),
+        ),
       ],
     );
   }

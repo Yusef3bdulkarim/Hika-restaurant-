@@ -961,6 +961,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{count, plural, one{الحد الأقصى نكهة واحدة} two{الحد الأقصى نكهتان} few{الحد الأقصى {count} نكهات} many{الحد الأقصى {count} نكهة} other{الحد الأقصى {count} نكهة}}'**
   String itemFlavorsMax(int count);
+
+  /// Item page: title of the row that opens the note for the kitchen.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظات للمطبخ'**
+  String get itemNotesTitle;
+
+  /// Item page: label of the note field once the notes row is open.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب ملاحظتك'**
+  String get itemNotesFieldLabel;
+
+  /// Item page bottom bar: add button label, followed by the total.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة إلى السلة'**
+  String get itemAddToCart;
+
+  /// Item page bottom bar: soft add button while flavors are missing; a tap scrolls to the flavors. count is how many are left, at least 1.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{اختيار نكهة إضافية} two{اختيار نكهتين إضافيتين} few{اختيار {count} نكهات إضافية} many{اختيار {count} نكهة إضافية} other{اختيار {count} نكهة إضافية}}'**
+  String itemAddMissing(int count);
 }
 
 class _AppLocalizationsDelegate

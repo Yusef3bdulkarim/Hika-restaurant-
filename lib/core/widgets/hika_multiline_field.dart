@@ -10,7 +10,7 @@ import 'hika_field_parts.dart';
 /// (design `M1-Inputs`). At least 2 lines (≥ 80 high), it grows up to 5 lines, then scrolls.
 /// Input stops at [maxLength] characters.
 ///
-/// The caller owns [controller] and disposes it.
+/// The caller owns [controller] and [focusNode] and disposes them.
 class HikaMultilineField extends StatelessWidget {
   const HikaMultilineField({
     required this.label,
@@ -19,6 +19,7 @@ class HikaMultilineField extends StatelessWidget {
     this.helperText,
     this.errorText,
     this.onChanged,
+    this.focusNode,
     super.key,
   });
 
@@ -28,6 +29,9 @@ class HikaMultilineField extends StatelessWidget {
   final String? helperText;
   final String? errorText;
   final ValueChanged<String>? onChanged;
+
+  /// Lets the caller move the focus into the field, e.g. when it opens.
+  final FocusNode? focusNode;
 
   static const _minLines = 2;
   static const _maxLines = 5;
@@ -48,6 +52,7 @@ class HikaMultilineField extends StatelessWidget {
         children: [
           TextField(
             controller: controller,
+            focusNode: focusNode,
             minLines: _minLines,
             // Default centers the text and pushes it into the counter's row.
             textAlignVertical: TextAlignVertical.top,

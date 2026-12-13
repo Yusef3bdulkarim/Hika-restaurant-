@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,21 +9,32 @@ import 'package:hika_app/core/l10n/generated/app_localizations.dart';
 import 'package:hika_app/core/presentation/view_status.dart';
 import 'package:hika_app/core/router/app_routes.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
+import 'package:hika_app/core/widgets/hika_button.dart';
 import 'package:hika_app/core/widgets/state_views.dart';
+import 'package:hika_app/features/auth/domain/entities/app_user.dart';
+import 'package:hika_app/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:hika_app/features/cart/domain/entities/cart_line.dart';
+import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:hika_app/features/menu/domain/entities/item_selection.dart';
 import 'package:hika_app/features/menu/domain/entities/menu_item.dart';
 import 'package:hika_app/features/menu/presentation/bloc/item_details_bloc.dart';
 import 'package:hika_app/features/menu/presentation/pages/item_details_page.dart';
 import 'package:hika_app/features/menu/presentation/widgets/item_addons_section.dart';
+import 'package:hika_app/features/menu/presentation/widgets/item_bottom_bar.dart';
 import 'package:hika_app/features/menu/presentation/widgets/item_collapsed_bar.dart';
 import 'package:hika_app/features/menu/presentation/widgets/item_details_skeleton.dart';
 import 'package:hika_app/features/menu/presentation/widgets/item_flavors_section.dart';
 import 'package:hika_app/features/menu/presentation/widgets/item_info_block.dart';
+import 'package:hika_app/features/menu/presentation/widgets/item_notes_row.dart';
 import 'package:hika_app/features/menu/presentation/widgets/item_size_picker.dart';
 import 'package:hika_app/features/menu/presentation/widgets/item_stage_hero.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../helpers/mock_cart_bloc.dart';
 import '../../../../helpers/mock_item_details_bloc.dart';
+
+class _MockAuthBloc extends MockBloc<AuthEvent, AuthState>
+    implements AuthBloc {}
 
 const _item = MenuItem(
   id: 'i1',
@@ -80,49 +92,91 @@ const _flavorItem = MenuItem(
 );
 
 const _menuText = 'صفحة القائمة';
+const _closeGateKey = Key('close-gate');
+
+/// Stub for `/auth`: pops `false`, like a guest who closes the gate.
+class _StubAuthPage extends StatelessWidget {
+  const _StubAuthPage();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: TextButton(
+        key: _closeGateKey,
+        onPressed: () => Navigator.of(context).pop(false),
+        child: const SizedBox.square(dimension: 48),
+      ),
+    );
+  }
+}
 
 void main() {
   final l10n = lookupAppLocalizations(const Locale('ar'));
 
-  /// Pumps [ItemDetailsPage] over a mock bloc in [initial], under a router
-  /// that also has the Menu tab, and returns the bloc. One frame only: the
-  /// loading shimmer never settles.
+  setUpAll(
+    () => registerFallbackValue(
+      CartLineAdded(ItemLine(itemId: 'x', name: 'x', qty: 1, unitPrice: 1)),
+    ),
+  );
+
+  /// Pumps [ItemDetailsPage] over a mock bloc in [initial], pushed over the
+  /// Menu tab, with [authState] and [cartBloc] above, and returns the bloc.
+  /// One frame only: the loading shimmer never settles.
   Future<MockItemDetailsBloc> pump(
     WidgetTester tester,
     ItemDetailsState initial, {
     double textScale = 1,
+    CartBloc? cartBloc,
+    AuthState authState = const AuthSignedIn(
+      AppUser(uid: 'u1', hasProfile: true),
+    ),
   }) async {
     final bloc = mockItemDetailsBloc(initial: initial);
+    final authBloc = _MockAuthBloc();
+    whenListen(
+      authBloc,
+      const Stream<AuthState>.empty(),
+      initialState: authState,
+    );
     final router = GoRouter(
-      initialLocation: '/item',
+      initialLocation: '${AppRoutes.menu}/item',
       routes: [
         GoRoute(
           path: AppRoutes.menu,
           name: AppRoutes.menuName,
           builder: (_, _) => const Scaffold(body: Text(_menuText)),
+          routes: [
+            GoRoute(
+              path: 'item',
+              builder: (_, _) => BlocProvider<ItemDetailsBloc>.value(
+                value: bloc,
+                child: const ItemDetailsPage(),
+              ),
+            ),
+          ],
         ),
-        GoRoute(
-          path: '/item',
-          builder: (_, _) => BlocProvider<ItemDetailsBloc>.value(
-            value: bloc,
-            child: const ItemDetailsPage(),
-          ),
-        ),
+        GoRoute(path: AppRoutes.auth, builder: (_, _) => const _StubAuthPage()),
       ],
     );
     addTearDown(router.dispose);
     await tester.pumpWidget(
-      MaterialApp.router(
-        theme: HikaTheme.light(),
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context)
-              .copyWith(textScaler: TextScaler.linear(textScale)),
-          child: child!,
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<AuthBloc>.value(value: authBloc),
+          BlocProvider<CartBloc>.value(value: cartBloc ?? mockCartBloc()),
+        ],
+        child: MaterialApp.router(
+          theme: HikaTheme.light(),
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(textScale)),
+            child: child!,
+          ),
+          locale: const Locale('ar'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
         ),
-        locale: const Locale('ar'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        routerConfig: router,
       ),
     );
     await tester.pump();
@@ -584,6 +638,227 @@ void main() {
           },
         );
       });
+    });
+
+    group('bottom bar', () {
+      final ready = ItemDetailsState(
+        status: ViewStatus.success,
+        item: _item,
+        selection: ItemSelection(qty: 2, note: 'بدون بصل'),
+      );
+      final waiting = ItemDetailsState(
+        status: ViewStatus.success,
+        item: _flavorItem,
+        selection: ItemSelection(flavorCounts: const {'veg': 1}),
+      );
+
+      Finder addButton() => find.descendant(
+        of: find.byType(ItemBottomBar),
+        matching: find.byType(HikaButton),
+      );
+
+      testWidgets('should not show the bar when there is no selection', (
+        tester,
+      ) async {
+        // Act
+        await pump(
+          tester,
+          const ItemDetailsState(status: ViewStatus.success, item: _item),
+        );
+
+        // Assert
+        expect(find.byType(ItemBottomBar), findsNothing);
+      });
+
+      testWidgets('should give the bar the qty and total of the state', (
+        tester,
+      ) async {
+        // Act
+        await pump(tester, ready);
+
+        // Assert
+        final bar = tester.widget<ItemBottomBar>(find.byType(ItemBottomBar));
+        expect(bar.qty, 2);
+        expect(bar.total, 240);
+        expect(bar.missing, 0);
+        expect(bar.onAdd, isNotNull);
+      });
+
+      testWidgets('should give the bar what is missing and no add', (
+        tester,
+      ) async {
+        // Act
+        await pump(tester, waiting);
+
+        // Assert
+        final bar = tester.widget<ItemBottomBar>(find.byType(ItemBottomBar));
+        expect(bar.missing, 3);
+        expect(bar.onAdd, isNull);
+      });
+
+      testWidgets('should send ItemQtyChanged when plus is tapped', (
+        tester,
+      ) async {
+        // Arrange
+        final bloc = await pump(tester, ready);
+
+        // Act
+        await tester.tap(find.bySemanticsLabel(l10n.qtyIncrease));
+        await tester.pump();
+
+        // Assert
+        verify(() => bloc.add(const ItemQtyChanged(3))).called(1);
+      });
+
+      testWidgets('should send ItemNoteChanged when a note is typed', (
+        tester,
+      ) async {
+        // Arrange
+        final bloc = await pump(
+          tester,
+          ItemDetailsState(
+            status: ViewStatus.success,
+            item: _item,
+            selection: ItemSelection(),
+          ),
+        );
+        final title = find.text(l10n.itemNotesTitle);
+        await tester.ensureVisible(title);
+        await tester.pump();
+        await tester.tap(title);
+        await tester.pump();
+
+        // Act
+        await tester.enterText(
+          find.descendant(
+            of: find.byType(ItemNotesRow),
+            matching: find.byType(TextField),
+          ),
+          'حار',
+        );
+        await tester.pump();
+
+        // Assert
+        verify(() => bloc.add(const ItemNoteChanged('حار'))).called(1);
+      });
+
+      testWidgets(
+        'should scroll to the flavors and flash them when missing is tapped',
+        (tester) async {
+          // Arrange: short enough that the flavors start below the fold.
+          tester.view.physicalSize = const Size(400, 500);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+          await pump(tester, waiting);
+          final scroll = tester.state<ScrollableState>(
+            find
+                .descendant(
+                  of: find.byType(CustomScrollView),
+                  matching: find.byType(Scrollable),
+                )
+                .first,
+          );
+
+          // Act: the scroll runs, then the flash starts.
+          await tester.tap(find.text(l10n.itemAddMissing(3)));
+          await tester.pump();
+          await tester.pump(const Duration(seconds: 1));
+          await tester.pump();
+          await tester.pump(ItemFlavorsSection.flashDuration ~/ 4);
+
+          // Assert
+          expect(scroll.position.pixels, greaterThan(0));
+          final flash = tester.widget<ScaleTransition>(
+            find
+                .ancestor(
+                  of: find.text(l10n.itemFlavorsProgress(1, 4)),
+                  matching: find.byType(ScaleTransition),
+                )
+                .first,
+          );
+          expect(flash.scale.value, greaterThan(1));
+        },
+      );
+
+      testWidgets('should not add when missing is tapped', (tester) async {
+        // Arrange
+        final cartBloc = mockCartBloc();
+        await pump(tester, waiting, cartBloc: cartBloc);
+
+        // Act
+        await tester.tap(find.text(l10n.itemAddMissing(3)));
+        await tester.pumpAndSettle();
+
+        // Assert
+        verifyNever(() => cartBloc.add(any()));
+        expect(find.byType(ItemDetailsPage), findsOneWidget);
+      });
+
+      testWidgets(
+        'should send CartLineAdded with the line and close the page when add is tapped',
+        (tester) async {
+          // Arrange
+          final cartBloc = mockCartBloc();
+          await pump(tester, ready, cartBloc: cartBloc);
+
+          // Act
+          await tester.tap(addButton());
+          await tester.pumpAndSettle();
+
+          // Assert
+          verify(
+            () => cartBloc.add(
+              CartLineAdded(
+                ItemLine(
+                  itemId: 'i1',
+                  name: 'بيتزا مارجريتا',
+                  qty: 2,
+                  unitPrice: 120,
+                  note: 'بدون بصل',
+                ),
+              ),
+            ),
+          ).called(1);
+          expect(find.byType(ItemDetailsPage), findsNothing);
+          expect(find.text(_menuText), findsOneWidget);
+        },
+      );
+
+      testWidgets(
+        'should not add nor close the page when a guest closes the gate',
+        (tester) async {
+          // Arrange
+          final cartBloc = mockCartBloc();
+          await pump(
+            tester,
+            ready,
+            cartBloc: cartBloc,
+            authState: const AuthGuest(),
+          );
+          await tester.tap(addButton());
+          await tester.pumpAndSettle();
+
+          // Act
+          await tester.tap(find.byKey(_closeGateKey));
+          await tester.pumpAndSettle();
+
+          // Assert
+          verifyNever(() => cartBloc.add(any()));
+          expect(find.byType(ItemDetailsPage), findsOneWidget);
+        },
+      );
+
+      for (final (name, state) in [('ready', ready), ('missing', waiting)]) {
+        testWidgets('should not overflow at font 1.3 when the bar is $name', (
+          tester,
+        ) async {
+          // Act
+          await pump(tester, state, textScale: 1.3);
+
+          // Assert
+          expect(tester.takeException(), isNull);
+        });
+      }
     });
 
     for (final state in [

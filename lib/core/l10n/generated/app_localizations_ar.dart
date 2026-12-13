@@ -564,4 +564,27 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get itemNotesTitle => 'ملاحظات للمطبخ';
+
+  @override
+  String get itemNotesFieldLabel => 'اكتب ملاحظتك';
+
+  @override
+  String get itemAddToCart => 'إضافة إلى السلة';
+
+  @override
+  String itemAddMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'اختيار $count نكهة إضافية',
+      many: 'اختيار $count نكهة إضافية',
+      few: 'اختيار $count نكهات إضافية',
+      two: 'اختيار نكهتين إضافيتين',
+      one: 'اختيار نكهة إضافية',
+    );
+    return '$_temp0';
+  }
 }
