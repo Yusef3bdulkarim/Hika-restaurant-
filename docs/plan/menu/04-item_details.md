@@ -103,7 +103,7 @@ to the cart, and adds the favorite heart (`users/{uid}/favorites/{itemId}`).
   ignored · total × qty · missing flavors count · `canAdd` false for each reason · line fields match the selection ·
   two equal selections → same `ItemLine.key`
 - **Done when:** analyze clean · tests green · mutation check on the price math
-- **Model:** Opus (money path) · **Owner:** Claude · **Status:** todo
+- **Model:** Opus (money path) · **Owner:** Claude · **Status:** done
 
 ### 03 — Reconcile and similar items
 - **Layer:** domain
