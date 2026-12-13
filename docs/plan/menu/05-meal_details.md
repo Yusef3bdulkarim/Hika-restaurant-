@@ -152,7 +152,7 @@ add the meal to the cart. The item page (04) is the pattern: same frame, same st
 - **Do NOT touch:** anything else on the item page
 - **Tests:** existing item tests green (updated constructors only)
 - **Done when:** analyze clean · tests green · item page looks the same
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ### 06 — Route and page frame
 - **Layer:** wiring + presentation
