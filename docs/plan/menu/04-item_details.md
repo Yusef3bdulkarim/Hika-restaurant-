@@ -133,7 +133,7 @@ to the cart, and adds the favorite heart (`users/{uid}/favorites/{itemId}`).
 - **Do NOT touch:** menu and cart features
 - **Tests:** use cases pass through · data source path, body and delete (fake Firestore or mocks, as in menu 01)
 - **Done when:** analyze clean · tests green
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ### 05 — Favorites repository and DI
 - **Layer:** data + wiring
