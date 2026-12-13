@@ -117,7 +117,7 @@ to the cart, and adds the favorite heart (`users/{uid}/favorites/{itemId}`).
   flavor removed → dropped · count lowered → counts cut · nothing changed → same value · similar: same category,
   available only, not itself, order kept, max 3 · none → empty
 - **Done when:** analyze clean · tests green
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ### 04 — Favorites contract and data source
 - **Layer:** domain + data
