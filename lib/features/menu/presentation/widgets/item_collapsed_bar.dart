@@ -7,15 +7,23 @@ import '../../../../core/theme/theme_context.dart';
 import '../../../../core/widgets/hika_icon.dart';
 import '../../../../core/widgets/hika_icon_button.dart';
 import '../../../../core/widgets/hika_network_image.dart';
-import '../../domain/entities/menu_item.dart';
 
-/// The bar the item page shows once its stage has scrolled away (design
-/// `M4-12` collapsed): back, a small thumb, the item name and [trailing] at
-/// the end, in the stage color, under the status bar.
+/// The bar the item and meal pages show once their stage has scrolled away
+/// (designs `M4-12`, `M4-13` collapsed): back, a small thumb, the name and
+/// [trailing] at the end, in the stage color, under the status bar.
 class ItemCollapsedBar extends StatelessWidget {
-  const ItemCollapsedBar({required this.item, this.trailing, super.key});
+  const ItemCollapsedBar({
+    required this.name,
+    required this.imageUrl,
+    this.trailing,
+    super.key,
+  });
 
-  final MenuItem item;
+  /// The item or meal name.
+  final String name;
+
+  /// The thumb photo, if any.
+  final String? imageUrl;
 
   /// The action at the end of the bar (the favorite heart), if any.
   final Widget? trailing;
@@ -52,8 +60,8 @@ class ItemCollapsedBar extends StatelessWidget {
                   dimension: _thumbSize,
                   child: ExcludeSemantics(
                     child: HikaNetworkImage(
-                      url: item.imageUrl,
-                      name: item.name,
+                      url: imageUrl,
+                      name: name,
                       shape: const HikaImageRounded(HikaRadii.sm),
                     ),
                   ),
@@ -61,7 +69,7 @@ class ItemCollapsedBar extends StatelessWidget {
                 const SizedBox(width: HikaSpacing.inline),
                 Expanded(
                   child: Text(
-                    item.name,
+                    name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: context.textStyles.title.copyWith(
