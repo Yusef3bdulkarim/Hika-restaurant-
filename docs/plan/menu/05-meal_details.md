@@ -205,7 +205,7 @@ add the meal to the cart. The item page (04) is the pattern: same frame, same st
 - **Tests:** total follows picks and qty · stepper events · add → `CartLineAdded` with the right `MealLine` + pop ·
   gate closed → no add, no pop · meal out → no bar, no notes · font 1.3
 - **Done when:** analyze clean · tests green
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ### 10 — Meal out and other meals
 - **Layer:** presentation
