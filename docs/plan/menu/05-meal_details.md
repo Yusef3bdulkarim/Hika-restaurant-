@@ -219,7 +219,7 @@ add the meal to the cart. The item page (04) is the pattern: same frame, same st
 - **Tests:** meal out → line + rows read only + no bar · 3 cards · 0 → no row · tap → push with id · Menu card
   shows out when a fixed component is out · font 1.3
 - **Done when:** analyze clean · tests green
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ### 11 — Device run
 - **Layer:** manual
