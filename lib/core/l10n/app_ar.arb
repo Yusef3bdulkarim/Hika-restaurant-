@@ -925,5 +925,33 @@
   "mealSlotFixed": "ثابتة في الوجبة",
   "@mealSlotFixed": {
     "description": "Meal page: sub label of a component that can not be changed."
+  },
+  "mealSwapTitle": "اختيار {slot}",
+  "@mealSwapTitle": {
+    "description": "Meal swap sheet: title, with the component name.",
+    "placeholders": {
+      "slot": {
+        "type": "String",
+        "example": "الصاروخ"
+      }
+    }
+  },
+  "mealSwapSubtitle": "اختيار صنف أرخص لا يغير السعر",
+  "@mealSwapSubtitle": {
+    "description": "Meal swap sheet: line under the title; a cheaper choice keeps the meal price."
+  },
+  "mealSwapNoExtra": "بدون فرق في السعر",
+  "@mealSwapNoExtra": {
+    "description": "Meal swap sheet: sub label of a choice that does not change the meal price."
+  },
+  "mealSwapExtra": "+{price}",
+  "@mealSwapExtra": {
+    "description": "Meal swap sheet: sub label of a choice that adds to the meal price. price is a formatted amount (moneyAmount).",
+    "placeholders": {
+      "price": {
+        "type": "String",
+        "example": "30 ج.م"
+      }
+    }
   }
 }

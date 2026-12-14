@@ -646,4 +646,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mealSlotFixed => 'ثابتة في الوجبة';
+
+  @override
+  String mealSwapTitle(String slot) {
+    return 'اختيار $slot';
+  }
+
+  @override
+  String get mealSwapSubtitle => 'اختيار صنف أرخص لا يغير السعر';
+
+  @override
+  String get mealSwapNoExtra => 'بدون فرق في السعر';
+
+  @override
+  String mealSwapExtra(String price) {
+    return '+$price';
+  }
 }

@@ -97,6 +97,8 @@ const _menuText = 'صفحة القائمة';
 void main() {
   final l10n = lookupAppLocalizations(const Locale('ar'));
 
+  setUpAll(() => registerFallbackValue(const MealDetailsRetried()));
+
   /// Pumps [MealDetailsPage] over a mock bloc in [initial], pushed over the
   /// Menu tab at [textScale], and returns the bloc. One frame only: the
   /// loading shimmer never settles.
@@ -142,6 +144,14 @@ void main() {
     );
     await tester.pump();
     return bloc;
+  }
+
+  /// Scrolls to the drink slot's change link and taps it.
+  Future<void> openSwapSheet(WidgetTester tester) async {
+    await tester.ensureVisible(find.text(l10n.mealSlotChange));
+    await tester.pump();
+    await tester.tap(find.text(l10n.mealSlotChange));
+    await tester.pumpAndSettle();
   }
 
   final selection = MealSelection.from(picks: const [_option, _pepsiOption]);
@@ -393,6 +403,57 @@ void main() {
       // Assert
       expect(find.byType(MealSlotsSection), findsOneWidget);
       expect(find.text(l10n.mealSlotChange), findsOneWidget);
+    });
+
+    testWidgets('should open the swap sheet when the change link is tapped', (
+      tester,
+    ) async {
+      // Arrange
+      await pump(tester, shown);
+
+      // Act
+      await openSwapSheet(tester);
+
+      // Assert
+      expect(find.text(l10n.mealSwapTitle(_drinkSlotName)), findsOneWidget);
+    });
+
+    testWidgets('should send MealPickChosen when an option is picked', (
+      tester,
+    ) async {
+      // Arrange
+      final bloc = await pump(tester, shown);
+      await openSwapSheet(tester);
+
+      // Act: the row name (the thumb with no photo shows it too).
+      await tester.tap(
+        find
+            .descendant(
+              of: find.byType(BottomSheet),
+              matching: find.text(_pepsi.name),
+            )
+            .last,
+      );
+      await tester.pumpAndSettle();
+
+      // Assert
+      verify(() => bloc.add(const MealPickChosen(1, _pepsiOption))).called(1);
+    });
+
+    testWidgets('should send no event when the swap sheet is closed', (
+      tester,
+    ) async {
+      // Arrange
+      final bloc = await pump(tester, shown);
+      await openSwapSheet(tester);
+
+      // Act
+      await tester.tap(find.bySemanticsLabel(l10n.sheetClose));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.text(l10n.mealSwapTitle(_drinkSlotName)), findsNothing);
+      verifyNever(() => bloc.add(any()));
     });
 
     testWidgets('should show the slots read only when the meal is out', (

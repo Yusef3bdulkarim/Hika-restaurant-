@@ -1087,6 +1087,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ثابتة في الوجبة'**
   String get mealSlotFixed;
+
+  /// Meal swap sheet: title, with the component name.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار {slot}'**
+  String mealSwapTitle(String slot);
+
+  /// Meal swap sheet: line under the title; a cheaper choice keeps the meal price.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار صنف أرخص لا يغير السعر'**
+  String get mealSwapSubtitle;
+
+  /// Meal swap sheet: sub label of a choice that does not change the meal price.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون فرق في السعر'**
+  String get mealSwapNoExtra;
+
+  /// Meal swap sheet: sub label of a choice that adds to the meal price. price is a formatted amount (moneyAmount).
+  ///
+  /// In ar, this message translates to:
+  /// **'+{price}'**
+  String mealSwapExtra(String price);
 }
 
 class _AppLocalizationsDelegate

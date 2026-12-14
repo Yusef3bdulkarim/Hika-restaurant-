@@ -24,6 +24,7 @@ import '../widgets/item_stage_hero.dart';
 import '../widgets/meal_info_block.dart';
 import '../widgets/meal_slots_section.dart';
 import '../widgets/meal_swap_notice.dart';
+import '../widgets/meal_swap_sheet.dart';
 
 /// The meal page (design `M4-13`): the cream stage, the sheet over it and
 /// the collapsed bar once the stage has scrolled away. Every state keeps a
@@ -277,13 +278,29 @@ class _SheetBody extends StatelessWidget {
               child: MealSlotsSection(
                 slots: meal.slots,
                 picks: selection.picks,
-                // The swap sheet opens from here (task 08).
-                onChange: isOut ? null : (_) {},
+                onChange: isOut
+                    ? null
+                    : (i) => _changePick(context, i, selection.picks[i]),
               ),
             ),
           ],
         );
       },
     );
+  }
+
+  /// Opens the swap sheet of the slot at [slotIndex] and sends the pick.
+  Future<void> _changePick(
+    BuildContext context,
+    int slotIndex,
+    MealOption current,
+  ) async {
+    final picked = await showMealSwapSheet(
+      context,
+      slot: meal.slots[slotIndex],
+      current: current,
+    );
+    if (picked == null || !context.mounted) return;
+    context.read<MealDetailsBloc>().add(MealPickChosen(slotIndex, picked));
   }
 }
