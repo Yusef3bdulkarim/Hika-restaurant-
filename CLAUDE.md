@@ -61,7 +61,7 @@ Fill Project Context at the start of each app. -->
 
 **Task is done when:** only planned files changed · analyze clean · tests written and all passing ·
 null/empty/loading/error covered · no print, dead code, unused imports or TODO ·
-progress updated · user reviewed and committed
+progress updated · user reviewed and committed (agent runs: committed and pushed by the agent, section E)
 
 **Sub-feature is done when:** all tasks done · `@code-reviewer` passes on `git diff develop...HEAD`
 (`opus` for auth/security, `sonnet` otherwise) · user ran the flow manually · PR to `develop`.
@@ -76,8 +76,29 @@ progress updated · user reviewed and committed
 ## C) Git
 - `main` (releases) ← `develop` ← `feat/{name}` (branch from `develop`, PR back to `develop`)
 - One commit per task; Conventional Commits `type(scope): summary`; no AI attribution
-- The user runs git. If the user says "كمّل", I take over
+- Manual chats: the user runs git. If the user says "كمّل", I take over
+- Agent runs: the agent runs git as section E says
 
 ## D) Context Handoff
 On 60% context or `handoff`: update `docs/progress.md` (current task, next task, open decisions,
 known issues) and give the starter message: "كمّل من docs/progress.md — التاسك الجاية: ..."
+
+## E) Autonomous agent (cloud)
+Design, decisions and setup: `docs/agent/00-agent-design.md`. Starter prompt: `docs/agent/starter-prompt.md`.
+Applies only to a session started with that prompt. Scope now: the trial on `menu/06-search`.
+
+- **Loop:** next `Status: todo` task in the plan → one fresh subagent per task (model = the task's `Model:`) →
+  implement + tests → `dart analyze` + `flutter test` → `/flutter-code-review` (no Handoff) → task `Status: done`
+  + `docs/progress.md` → one commit → the orchestrator checks (clean tree, only the task's «Touch» files + plan +
+  progress, analyze and tests clean) → `git push` → next task
+- **Git:** commit and push on the sub-feature branch only. PR to `develop` through `gh api` (REST). Merge into
+  `develop` only after the user approves the sub-feature. Never push to `main`, never force-push, never delete a branch
+- **Stop and wait for the user:** a design that is missing from `docs/brief/design/project/` or any design change ·
+  a product decision or an assumption that is not already approved · a task with `Owner: User | Shared`
+  (device run) · a check still failing after one fix attempt · a new package · the end of the sub-feature
+  (after `@code-reviewer` and the PR, before the merge) · anything on Firebase prod
+- **Stop protocol:** write `## Waiting for user` at the top of `docs/progress.md` (what · why · the user's exact
+  steps · what happens after the answer) → commit `docs(progress): …` + push → ask in the session, in
+  Egyptian Arabic, one short request → do nothing else until the user answers
+- **Never decide alone:** no invented design, no assumed product behavior, no skipped or weakened test to pass a check
+
