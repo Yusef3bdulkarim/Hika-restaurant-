@@ -181,7 +181,7 @@ add the meal to the cart. The item page (04) is the pattern: same frame, same st
 - **Tests:** saving shown / hidden · picks line follows the selection · notice text with both names · fixed row has
   no «تغيير» + sub label · «تغيير» a11y label · tap → callback with the index · read only → no «تغيير» · font 1.3
 - **Done when:** analyze clean · tests green
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ### 08 — Swap sheet
 - **Layer:** presentation
