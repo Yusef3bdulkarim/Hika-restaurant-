@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -15,10 +16,14 @@ import '../../../../core/widgets/hika_icon_button.dart';
 import '../../../../core/widgets/hika_illustration.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../domain/entities/meal.dart';
+import '../../domain/utils/meal_display.dart';
 import '../bloc/meal_details_bloc.dart';
 import '../widgets/item_collapsed_bar.dart';
 import '../widgets/item_details_skeleton.dart';
 import '../widgets/item_stage_hero.dart';
+import '../widgets/meal_info_block.dart';
+import '../widgets/meal_slots_section.dart';
+import '../widgets/meal_swap_notice.dart';
 
 /// The meal page (design `M4-13`): the cream stage, the sheet over it and
 /// the collapsed bar once the stage has scrolled away. Every state keeps a
@@ -188,8 +193,7 @@ class _MealContentState extends State<_MealContent> {
   }
 }
 
-/// The stage with the sheet over its bottom edge. The sheet content comes
-/// with the next tasks (info block, slots, notes).
+/// The stage with the sheet over its bottom edge.
 class _StageAndSheet extends StatelessWidget {
   const _StageAndSheet({required this.meal});
 
@@ -221,13 +225,65 @@ class _StageAndSheet extends StatelessWidget {
                 BoxShadow(color: c.border, offset: const Offset(0, -1)),
               ],
             ),
-            child: const SizedBox(
-              width: double.infinity,
-              height: HikaSpacing.xxl,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                HikaSpacing.lg,
+                HikaSpacing.xl,
+                HikaSpacing.lg,
+                HikaSpacing.xxl,
+              ),
+              child: _SheetBody(meal: meal),
             ),
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The sheet content: the info block, one notice per auto swap, then the
+/// slot rows. Follows only the picks and the swaps. A meal out has read
+/// only rows and no notices.
+class _SheetBody extends StatelessWidget {
+  const _SheetBody({required this.meal});
+
+  final Meal meal;
+
+  /// Off the spacing scale, from the design.
+  static const _sectionGap = 28.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final isOut = meal.isOut;
+    return BlocBuilder<MealDetailsBloc, MealDetailsState>(
+      buildWhen: (previous, current) =>
+          !listEquals(previous.selection?.picks, current.selection?.picks) ||
+          !listEquals(previous.swaps, current.swaps),
+      builder: (context, state) {
+        final selection = state.selection;
+        // The bloc sets a selection with every meal.
+        if (selection == null) return const SizedBox.shrink();
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            MealInfoBlock(meal: meal, picks: selection.picks, isOut: isOut),
+            for (final swap in state.swaps)
+              Padding(
+                padding: const EdgeInsets.only(top: HikaSpacing.lg),
+                child: MealSwapNotice(swap: swap),
+              ),
+            Padding(
+              padding: const EdgeInsets.only(top: _sectionGap),
+              child: MealSlotsSection(
+                slots: meal.slots,
+                picks: selection.picks,
+                // The swap sheet opens from here (task 08).
+                onChange: isOut ? null : (_) {},
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

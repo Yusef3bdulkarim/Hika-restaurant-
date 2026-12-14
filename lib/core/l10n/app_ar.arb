@@ -861,5 +861,69 @@
   "mealRemovedAction": "عرض القائمة كاملة",
   "@mealRemovedAction": {
     "description": "Meal page removed: button that opens the Menu tab."
+  },
+  "mealPickWithSize": "{name} {size}",
+  "@mealPickWithSize": {
+    "description": "Meal page: a picked item with its size name: «بيتزا ميكس لحوم متوسط».",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "بيتزا ميكس لحوم"
+      },
+      "size": {
+        "type": "String",
+        "example": "متوسط"
+      }
+    }
+  },
+  "mealPicksJoin": "{first} + {next}",
+  "@mealPicksJoin": {
+    "description": "Meal page: joins the picked items in the line under the meal name, one pair at a time: «صاروخ فراخ + باكيت بطاطس + صوص رانش».",
+    "placeholders": {
+      "first": {
+        "type": "String",
+        "example": "صاروخ فراخ"
+      },
+      "next": {
+        "type": "String",
+        "example": "باكيت بطاطس"
+      }
+    }
+  },
+  "mealSwapNotice": "نفد {out} فاخترنا {picked} بدلا منه",
+  "@mealSwapNotice": {
+    "description": "Meal page: a default component is sold out, so another free one was picked in its place.",
+    "placeholders": {
+      "out": {
+        "type": "String",
+        "example": "صاروخ فراخ"
+      },
+      "picked": {
+        "type": "String",
+        "example": "صاروخ ميكس فراخ"
+      }
+    }
+  },
+  "mealSlotsTitle": "مكونات الوجبة",
+  "@mealSlotsTitle": {
+    "description": "Meal page: title of the list of the meal components."
+  },
+  "mealSlotChange": "تغيير",
+  "@mealSlotChange": {
+    "description": "Meal page: action on a component row that opens the other choices."
+  },
+  "mealSlotChangeLabel": "تغيير {slot}",
+  "@mealSlotChangeLabel": {
+    "description": "Meal page: screen reader label of the change action, with the component name.",
+    "placeholders": {
+      "slot": {
+        "type": "String",
+        "example": "الصاروخ"
+      }
+    }
+  },
+  "mealSlotFixed": "ثابتة في الوجبة",
+  "@mealSlotFixed": {
+    "description": "Meal page: sub label of a component that can not be changed."
   }
 }

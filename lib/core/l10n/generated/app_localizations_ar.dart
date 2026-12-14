@@ -617,4 +617,33 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mealRemovedAction => 'عرض القائمة كاملة';
+
+  @override
+  String mealPickWithSize(String name, String size) {
+    return '$name $size';
+  }
+
+  @override
+  String mealPicksJoin(String first, String next) {
+    return '$first + $next';
+  }
+
+  @override
+  String mealSwapNotice(String out, String picked) {
+    return 'نفد $out فاخترنا $picked بدلا منه';
+  }
+
+  @override
+  String get mealSlotsTitle => 'مكونات الوجبة';
+
+  @override
+  String get mealSlotChange => 'تغيير';
+
+  @override
+  String mealSlotChangeLabel(String slot) {
+    return 'تغيير $slot';
+  }
+
+  @override
+  String get mealSlotFixed => 'ثابتة في الوجبة';
 }

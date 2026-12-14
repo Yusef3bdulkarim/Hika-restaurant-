@@ -1045,6 +1045,48 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'عرض القائمة كاملة'**
   String get mealRemovedAction;
+
+  /// Meal page: a picked item with its size name: «بيتزا ميكس لحوم متوسط».
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} {size}'**
+  String mealPickWithSize(String name, String size);
+
+  /// Meal page: joins the picked items in the line under the meal name, one pair at a time: «صاروخ فراخ + باكيت بطاطس + صوص رانش».
+  ///
+  /// In ar, this message translates to:
+  /// **'{first} + {next}'**
+  String mealPicksJoin(String first, String next);
+
+  /// Meal page: a default component is sold out, so another free one was picked in its place.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفد {out} فاخترنا {picked} بدلا منه'**
+  String mealSwapNotice(String out, String picked);
+
+  /// Meal page: title of the list of the meal components.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكونات الوجبة'**
+  String get mealSlotsTitle;
+
+  /// Meal page: action on a component row that opens the other choices.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير'**
+  String get mealSlotChange;
+
+  /// Meal page: screen reader label of the change action, with the component name.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير {slot}'**
+  String mealSlotChangeLabel(String slot);
+
+  /// Meal page: sub label of a component that can not be changed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثابتة في الوجبة'**
+  String get mealSlotFixed;
 }
 
 class _AppLocalizationsDelegate
