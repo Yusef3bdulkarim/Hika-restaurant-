@@ -231,7 +231,7 @@ add the meal to the cart. The item page (04) is the pattern: same frame, same st
   findings → fix tasks 12+
 - **Touch:** none (findings into this plan + `docs/progress.md`)
 - **Done when:** user ran every case, findings recorded
-- **Model:** Opus · **Owner:** User + Claude · **Status:** todo
+- **Model:** Opus · **Owner:** User + Claude · **Status:** done (2026-12-14, every case passed, no findings)
 
 ## Review
 
