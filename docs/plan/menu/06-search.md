@@ -69,7 +69,7 @@ the Home pill comes in 08.
 - **Done when:** `CategoryHit {category}`, `ItemHit {item, nameRanges}`, `MealHit {meal, nameRanges, componentRanges}` (sealed `SearchHit` for the sold-out tail) · `SearchResults {categories, items, meals, soldOut}` + `isEmpty` · `searchMenu(Menu, String query)` · tests: < 2 chars → empty, each order rule, starts-with first, sold-out tail (items + out meals), component match, category row only on category name
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done (2026-12-14)
 
 ## 03 — Recent searches rule + contract + use cases
 - **Layer:** domain
