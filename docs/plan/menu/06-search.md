@@ -59,7 +59,7 @@ the Home pill comes in 08.
 - **Done when:** `normalizeSearch(String) → ({String text, List<int> toOriginal})` and `matchWords(String original, List<String> words)` → merged, sorted `TextRange`s in the original, or `null` when a word is missing, plus whether a word starts a name word (S3) · tests: each V10 rule, tashkeel index mapping, multi-word any order, overlap merge, starts-with flag
 - **Model:** Sonnet
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done (2026-12-14)
 
 ## 02 — Search results + `searchMenu`
 - **Layer:** domain
