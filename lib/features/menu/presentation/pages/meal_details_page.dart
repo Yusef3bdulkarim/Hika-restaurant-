@@ -15,11 +15,15 @@ import '../../../../core/widgets/hika_icon.dart';
 import '../../../../core/widgets/hika_icon_button.dart';
 import '../../../../core/widgets/hika_illustration.dart';
 import '../../../../core/widgets/state_views.dart';
+import '../../../cart/presentation/add_to_cart.dart';
 import '../../domain/entities/meal.dart';
 import '../../domain/utils/meal_display.dart';
+import '../../domain/utils/meal_pricing.dart';
 import '../bloc/meal_details_bloc.dart';
+import '../widgets/item_bottom_bar.dart';
 import '../widgets/item_collapsed_bar.dart';
 import '../widgets/item_details_skeleton.dart';
+import '../widgets/item_notes_row.dart';
 import '../widgets/item_stage_hero.dart';
 import '../widgets/meal_info_block.dart';
 import '../widgets/meal_slots_section.dart';
@@ -166,29 +170,77 @@ class _MealContentState extends State<_MealContent> {
     _barShown.value = _scroll.offset >= sheetTop - barBottom;
   }
 
+  /// Adds the line behind the account gate, then closes the page (A11).
+  Future<void> _add() async {
+    final state = context.read<MealDetailsBloc>().state;
+    final (meal, selection) = (state.meal, state.selection);
+    if (meal == null || selection == null || meal.isOut) return;
+    final added = await addToCart(context, toMealLine(meal, selection));
+    if (added && mounted) context.pop();
+  }
+
   @override
   Widget build(BuildContext context) {
     final meal = widget.meal;
-    return Stack(
+    return Column(
       children: [
-        Positioned.fill(
-          child: CustomScrollView(
-            controller: _scroll,
-            slivers: [SliverToBoxAdapter(child: _StageAndSheet(meal: meal))],
+        Expanded(
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: CustomScrollView(
+                  controller: _scroll,
+                  slivers: [
+                    SliverToBoxAdapter(child: _StageAndSheet(meal: meal)),
+                  ],
+                ),
+              ),
+              const _BackButton(),
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: ValueListenableBuilder(
+                  valueListenable: _barShown,
+                  builder: (context, shown, _) => shown
+                      ? ItemCollapsedBar(
+                          name: meal.name,
+                          imageUrl: meal.imageUrl,
+                        )
+                      : const SizedBox.shrink(),
+                ),
+              ),
+            ],
           ),
         ),
-        const _BackButton(),
-        Positioned(
-          top: 0,
-          left: 0,
-          right: 0,
-          child: ValueListenableBuilder(
-            valueListenable: _barShown,
-            builder: (context, shown, _) => shown
-                ? ItemCollapsedBar(name: meal.name, imageUrl: meal.imageUrl)
-                : const SizedBox.shrink(),
+        if (!meal.isOut)
+          BlocSelector<
+            MealDetailsBloc,
+            MealDetailsState,
+            ({int qty, int total})?
+          >(
+            selector: (state) => switch (state.selection) {
+              final selection? => (
+                qty: selection.qty,
+                total: mealTotalPrice(meal, selection),
+              ),
+              // No selection yet: nothing to add.
+              null => null,
+            },
+            builder: (context, bar) => switch (bar) {
+              final bar? => ItemBottomBar(
+                qty: bar.qty,
+                total: bar.total,
+                // A meal has no flavors to pick: never missing.
+                missing: 0,
+                onQtyChanged: (qty) =>
+                    context.read<MealDetailsBloc>().add(MealQtyChanged(qty)),
+                onAdd: _add,
+                onMissingTap: () {},
+              ),
+              null => const SizedBox.shrink(),
+            },
           ),
-        ),
       ],
     );
   }
@@ -242,9 +294,9 @@ class _StageAndSheet extends StatelessWidget {
   }
 }
 
-/// The sheet content: the info block, one notice per auto swap, then the
-/// slot rows. Follows only the picks and the swaps. A meal out has read
-/// only rows and no notices.
+/// The sheet content: the info block, one notice per auto swap, the slot
+/// rows, then the notes row. The top part follows only the picks and the
+/// swaps. A meal out has read only rows, no notices and no notes.
 class _SheetBody extends StatelessWidget {
   const _SheetBody({required this.meal});
 
@@ -252,6 +304,35 @@ class _SheetBody extends StatelessWidget {
 
   /// Off the spacing scale, from the design.
   static const _sectionGap = 28.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final isOut = meal.isOut;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _MealPicks(meal: meal),
+        if (!isOut)
+          Padding(
+            padding: const EdgeInsets.only(top: _sectionGap),
+            child: ItemNotesRow(
+              // Read once: from then on the field holds the note.
+              note: context.read<MealDetailsBloc>().state.selection?.note ?? '',
+              onChanged: (note) =>
+                  context.read<MealDetailsBloc>().add(MealNoteChanged(note)),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// The info block, one notice per auto swap and the slot rows. Follows only
+/// the picks and the swaps.
+class _MealPicks extends StatelessWidget {
+  const _MealPicks({required this.meal});
+
+  final Meal meal;
 
   @override
   Widget build(BuildContext context) {
@@ -274,7 +355,7 @@ class _SheetBody extends StatelessWidget {
                 child: MealSwapNotice(swap: swap),
               ),
             Padding(
-              padding: const EdgeInsets.only(top: _sectionGap),
+              padding: const EdgeInsets.only(top: _SheetBody._sectionGap),
               child: MealSlotsSection(
                 slots: meal.slots,
                 picks: selection.picks,
