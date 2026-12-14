@@ -166,7 +166,7 @@ add the meal to the cart. The item page (04) is the pattern: same frame, same st
 - **Tests:** each status shows its view · retry sends the event · removed button goes to the Menu tab · bar hidden
   at top, shown after scroll · no heart · font 1.3
 - **Done when:** analyze clean · tests green
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ### 07 — Info block, swap notice and slot rows
 - **Layer:** presentation
