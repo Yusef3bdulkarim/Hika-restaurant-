@@ -79,7 +79,7 @@ the Home pill comes in 08.
 - **Done when:** `addRecent(list, query)` dedupes by normalized form, newest first, max 8, ignores < 2 chars · repository `load()` / `save(List<String>)` return `ApiResult` · each use case returns the new list (`ApiResult<List<String>>`, the new list kept in the failure path for assumption 7 → decide the shape in the task, state it) · tests
 - **Model:** Sonnet
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done (2026-12-14)
 
 ## 04 — Recent searches data + DI
 - **Layer:** data + wiring
