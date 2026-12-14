@@ -1009,6 +1009,42 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تعذر تحديث المفضلة'**
   String get itemFavoriteFailed;
+
+  /// Meal page error title.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل الوجبة'**
+  String get mealErrorTitle;
+
+  /// Meal page error message.
+  ///
+  /// In ar, this message translates to:
+  /// **'نعمل على حل المشكلة'**
+  String get mealErrorMessage;
+
+  /// Meal page offline with no saved menu: what needs the connection.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستظهر الوجبة عند عودة الاتصال'**
+  String get mealOfflineMessage;
+
+  /// Meal page: the meal is no longer on the menu.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذه الوجبة لم تعد متاحة في القائمة'**
+  String get mealRemovedTitle;
+
+  /// Meal page removed: hint to pick another meal.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكن اختيار وجبة أخرى من القائمة'**
+  String get mealRemovedMessage;
+
+  /// Meal page removed: button that opens the Menu tab.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض القائمة كاملة'**
+  String get mealRemovedAction;
 }
 
 class _AppLocalizationsDelegate

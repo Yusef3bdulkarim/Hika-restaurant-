@@ -599,4 +599,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get itemFavoriteFailed => 'تعذر تحديث المفضلة';
+
+  @override
+  String get mealErrorTitle => 'تعذر تحميل الوجبة';
+
+  @override
+  String get mealErrorMessage => 'نعمل على حل المشكلة';
+
+  @override
+  String get mealOfflineMessage => 'ستظهر الوجبة عند عودة الاتصال';
+
+  @override
+  String get mealRemovedTitle => 'هذه الوجبة لم تعد متاحة في القائمة';
+
+  @override
+  String get mealRemovedMessage => 'يمكن اختيار وجبة أخرى من القائمة';
+
+  @override
+  String get mealRemovedAction => 'عرض القائمة كاملة';
 }

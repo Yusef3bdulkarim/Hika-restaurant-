@@ -18,8 +18,10 @@ import '../../features/auth/presentation/bloc/sign_in_bloc.dart';
 import '../../features/auth/presentation/pages/auth_page.dart';
 import '../../features/auth/presentation/pages/phone_page.dart';
 import '../../features/menu/presentation/bloc/item_details_bloc.dart';
+import '../../features/menu/presentation/bloc/meal_details_bloc.dart';
 import '../../features/menu/presentation/bloc/menu_bloc.dart';
 import '../../features/menu/presentation/pages/item_details_page.dart';
+import '../../features/menu/presentation/pages/meal_details_page.dart';
 import '../../features/menu/presentation/pages/menu_page.dart';
 import '../config/flavor.dart';
 import '../dev/design_gallery/design_gallery_page.dart';
@@ -107,8 +109,7 @@ GoRouter createRouter({
           ),
         ),
       ),
-      // Top level, so a push from a tab covers the bottom nav. The meal page
-      // is a placeholder until 05.
+      // Top level, so a push from a tab covers the bottom nav.
       GoRoute(
         path: AppRoutes.item,
         name: AppRoutes.itemName,
@@ -127,8 +128,11 @@ GoRouter createRouter({
         name: AppRoutes.mealName,
         pageBuilder: (context, state) => MaterialPage(
           key: state.pageKey,
-          child: PlaceholderTabPage(
-            title: AppLocalizations.of(context).navMenu,
+          child: BlocProvider(
+            create: (_) =>
+                sl<MealDetailsBloc>()
+                  ..add(MealDetailsStarted(state.pathParameters['id']!)),
+            child: const MealDetailsPage(),
           ),
         ),
       ),

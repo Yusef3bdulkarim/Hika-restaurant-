@@ -837,5 +837,29 @@
   "itemFavoriteFailed": "تعذر تحديث المفضلة",
   "@itemFavoriteFailed": {
     "description": "Item page: error snackbar when the favorite could not be read or saved."
+  },
+  "mealErrorTitle": "تعذر تحميل الوجبة",
+  "@mealErrorTitle": {
+    "description": "Meal page error title."
+  },
+  "mealErrorMessage": "نعمل على حل المشكلة",
+  "@mealErrorMessage": {
+    "description": "Meal page error message."
+  },
+  "mealOfflineMessage": "ستظهر الوجبة عند عودة الاتصال",
+  "@mealOfflineMessage": {
+    "description": "Meal page offline with no saved menu: what needs the connection."
+  },
+  "mealRemovedTitle": "هذه الوجبة لم تعد متاحة في القائمة",
+  "@mealRemovedTitle": {
+    "description": "Meal page: the meal is no longer on the menu."
+  },
+  "mealRemovedMessage": "يمكن اختيار وجبة أخرى من القائمة",
+  "@mealRemovedMessage": {
+    "description": "Meal page removed: hint to pick another meal."
+  },
+  "mealRemovedAction": "عرض القائمة كاملة",
+  "@mealRemovedAction": {
+    "description": "Meal page removed: button that opens the Menu tab."
   }
 }

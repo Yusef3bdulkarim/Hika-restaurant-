@@ -34,13 +34,16 @@ import 'package:hika_app/features/auth/presentation/pages/phone_page.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bloc.dart';
 import 'package:hika_app/features/menu/presentation/bloc/item_details_bloc.dart';
+import 'package:hika_app/features/menu/presentation/bloc/meal_details_bloc.dart';
 import 'package:hika_app/features/menu/presentation/bloc/menu_bloc.dart';
 import 'package:hika_app/features/menu/presentation/pages/item_details_page.dart';
+import 'package:hika_app/features/menu/presentation/pages/meal_details_page.dart';
 import 'package:hika_app/features/menu/presentation/pages/menu_page.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/mock_cart_bloc.dart';
 import '../../helpers/mock_item_details_bloc.dart';
+import '../../helpers/mock_meal_details_bloc.dart';
 import '../../helpers/mock_menu_bloc.dart';
 
 class _MockConnectivityBloc extends Mock implements ConnectivityBloc {
@@ -116,13 +119,19 @@ const _settledMenu = MenuState(status: ViewStatus.empty);
 /// settles. It keeps the round back button.
 const _settledItem = ItemDetailsState(status: ViewStatus.empty);
 
+/// A meal state that draws no animation (removed), like [_settledItem].
+const _settledMeal = MealDetailsState(status: ViewStatus.empty);
+
 void main() {
-  // The menu tab and the item page get their blocs from sl.
+  // The menu tab and the item and meal pages get their blocs from sl.
   setUp(
     () => sl
       ..registerFactory<MenuBloc>(() => mockMenuBloc(initial: _settledMenu))
       ..registerFactory<ItemDetailsBloc>(
         () => mockItemDetailsBloc(initial: _settledItem),
+      )
+      ..registerFactory<MealDetailsBloc>(
+        () => mockMealDetailsBloc(initial: _settledMeal),
       ),
   );
   tearDown(() => sl.reset());
@@ -273,6 +282,27 @@ void main() {
       // Assert
       expect(find.byType(ItemDetailsPage), findsOneWidget);
       verify(() => itemBloc.add(const ItemDetailsStarted('x1'))).called(1);
+    });
+
+    testWidgets('should show the meal page started with the path id', (
+      tester,
+    ) async {
+      // Arrange
+      final mealBloc = mockMealDetailsBloc(initial: _settledMeal);
+      sl
+        ..unregister<MealDetailsBloc>()
+        ..registerFactory<MealDetailsBloc>(() => mealBloc);
+      final router = await pumpRouter(tester, Flavor.prod);
+
+      // Act
+      unawaited(
+        router.pushNamed(AppRoutes.mealName, pathParameters: {'id': 'm1'}),
+      );
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.byType(MealDetailsPage), findsOneWidget);
+      verify(() => mealBloc.add(const MealDetailsStarted('m1'))).called(1);
     });
 
     for (final name in [AppRoutes.itemName, AppRoutes.mealName]) {
