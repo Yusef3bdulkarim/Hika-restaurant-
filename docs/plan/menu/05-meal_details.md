@@ -193,7 +193,7 @@ add the meal to the cart. The item page (04) is the pattern: same frame, same st
 - **Tests:** every option shown in order · labels free / «+30 ج.م» / «نفد اليوم» · current checked · tap returns
   the option and closes · sold out does not tap · close returns null · page sends the event · font 1.3
 - **Done when:** analyze clean · tests green
-- **Model:** Sonnet · **Owner:** Claude · **Status:** todo
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
 
 ### 09 — Notes, bottom bar and add
 - **Layer:** presentation
