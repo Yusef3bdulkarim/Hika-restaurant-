@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/generated/app_localizations.dart';
-import '../../../../core/theme/hika_radii.dart';
 import '../../../../core/theme/hika_spacing.dart';
 import '../../../../core/theme/theme_context.dart';
-import '../../../../core/widgets/hika_icon.dart';
 import '../../domain/entities/menu_item.dart';
 import 'similar_item_card.dart';
+import 'sold_out_line.dart';
 
 /// What a sold out item shows under its info block (design `M4-12`): the
 /// line «نفد اليوم ويعود غدا», then «أصناف مشابهة» with one card per item of
@@ -42,9 +41,9 @@ class ItemSoldOutBlock extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Padding(
-          padding: EdgeInsets.only(top: HikaSpacing.lg),
-          child: _SoldOutLine(),
+        Padding(
+          padding: const EdgeInsets.only(top: HikaSpacing.lg),
+          child: SoldOutLine(text: l10n.itemSoldOutLine),
         ),
         if (similar.isNotEmpty)
           Padding(
@@ -86,48 +85,6 @@ class ItemSoldOutBlock extends StatelessWidget {
             ),
           ),
       ],
-    );
-  }
-}
-
-/// «نفد اليوم ويعود غدا» with a clock, on a warm box; read out as a status.
-class _SoldOutLine extends StatelessWidget {
-  const _SoldOutLine();
-
-  // Off the spacing scale, from the design.
-  static const _minHeight = 52.0;
-  static const _padding = EdgeInsets.symmetric(horizontal: 14, vertical: 12);
-  static const _gap = 10.0;
-  static const _icon = 20.0;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return Semantics(
-      container: true,
-      liveRegion: true,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: _minHeight),
-        padding: _padding,
-        decoration: BoxDecoration(
-          color: c.surfaceMuted,
-          borderRadius: BorderRadius.circular(HikaRadii.md),
-        ),
-        child: Row(
-          spacing: _gap,
-          children: [
-            HikaIcon(HikaIcons.clock, size: _icon, color: c.textSecondary),
-            Expanded(
-              child: Text(
-                AppLocalizations.of(context).itemSoldOutLine,
-                style: context.textStyles.bodyStrong.copyWith(
-                  color: c.textPrimary,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

@@ -953,5 +953,13 @@
         "example": "30 ج.م"
       }
     }
+  },
+  "mealSoldOutLine": "نفدت اليوم وتعود غدا",
+  "@mealSoldOutLine": {
+    "description": "Meal page, meal out: status line under the price; the meal is back tomorrow."
+  },
+  "mealOthersTitle": "وجبات أخرى",
+  "@mealOthersTitle": {
+    "description": "Meal page, meal out: title of the row of up to 3 other available meals."
   }
 }

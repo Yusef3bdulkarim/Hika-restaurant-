@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -27,6 +29,7 @@ import '../widgets/item_notes_row.dart';
 import '../widgets/item_stage_hero.dart';
 import '../widgets/meal_info_block.dart';
 import '../widgets/meal_slots_section.dart';
+import '../widgets/meal_sold_out_block.dart';
 import '../widgets/meal_swap_notice.dart';
 import '../widgets/meal_swap_sheet.dart';
 
@@ -327,8 +330,9 @@ class _SheetBody extends StatelessWidget {
   }
 }
 
-/// The info block, one notice per auto swap and the slot rows. Follows only
-/// the picks and the swaps.
+/// The info block, one notice per auto swap (or, for a meal out, the out
+/// line and the other meals) and the slot rows. Follows only the picks, the
+/// swaps and the other meals.
 class _MealPicks extends StatelessWidget {
   const _MealPicks({required this.meal});
 
@@ -340,7 +344,8 @@ class _MealPicks extends StatelessWidget {
     return BlocBuilder<MealDetailsBloc, MealDetailsState>(
       buildWhen: (previous, current) =>
           !listEquals(previous.selection?.picks, current.selection?.picks) ||
-          !listEquals(previous.swaps, current.swaps),
+          !listEquals(previous.swaps, current.swaps) ||
+          !listEquals(previous.others, current.others),
       builder: (context, state) {
         final selection = state.selection;
         // The bloc sets a selection with every meal.
@@ -349,6 +354,16 @@ class _MealPicks extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             MealInfoBlock(meal: meal, picks: selection.picks, isOut: isOut),
+            if (isOut)
+              MealSoldOutBlock(
+                others: state.others,
+                onOtherTap: (other) => unawaited(
+                  context.pushNamed(
+                    AppRoutes.mealName,
+                    pathParameters: {'id': other.id},
+                  ),
+                ),
+              ),
             for (final swap in state.swaps)
               Padding(
                 padding: const EdgeInsets.only(top: HikaSpacing.lg),

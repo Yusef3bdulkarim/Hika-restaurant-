@@ -27,6 +27,42 @@ class SimilarItemCard extends StatelessWidget {
   final DateTime now;
   final VoidCallback onTap;
 
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final price = item.priceAt(now);
+    final money = l10n.money(price.price);
+    return SimilarCardFrame(
+      name: item.name,
+      imageUrl: item.imageUrl,
+      priceText: price.startsFrom ? l10n.menuStartsFrom(money) : money,
+      highlightPrice: price.oldPrice != null,
+      onTap: onTap,
+    );
+  }
+}
+
+/// The frame of a card in a «أصناف مشابهة» or «وجبات أخرى» row: the photo
+/// on a warm box, [name] and [priceText], green when [highlightPrice]. The
+/// whole card is one button: [onTap]. Fills the width its parent gives.
+class SimilarCardFrame extends StatelessWidget {
+  const SimilarCardFrame({
+    required this.name,
+    required this.imageUrl,
+    required this.priceText,
+    required this.highlightPrice,
+    required this.onTap,
+    super.key,
+  });
+
+  final String name;
+  final String? imageUrl;
+  final String priceText;
+
+  /// A saving runs: the price is green.
+  final bool highlightPrice;
+  final VoidCallback onTap;
+
   // Off the spacing scale, from the design.
   static const _boxHeight = 104.0;
   static const _photoSize = 88.0;
@@ -37,14 +73,10 @@ class SimilarItemCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final t = context.textStyles;
-    final l10n = AppLocalizations.of(context);
-    final price = item.priceAt(now);
-    final money = l10n.money(price.price);
-    final priceText = price.startsFrom ? l10n.menuStartsFrom(money) : money;
 
     return HikaPressable(
       onTap: onTap,
-      semanticLabel: '${item.name}\n$priceText',
+      semanticLabel: '$name\n$priceText',
       builder: (context, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: _gap,
@@ -62,17 +94,14 @@ class SimilarItemCard extends StatelessWidget {
                   padding: const EdgeInsets.only(top: _photoTop),
                   child: SizedBox.square(
                     dimension: _photoSize,
-                    child: HikaNetworkImage(
-                      url: item.imageUrl,
-                      name: item.name,
-                    ),
+                    child: HikaNetworkImage(url: imageUrl, name: name),
                   ),
                 ),
               ),
             ),
           ),
           Text(
-            item.name,
+            name,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: t.labelStrong.copyWith(color: c.textPrimary),
@@ -81,7 +110,7 @@ class SimilarItemCard extends StatelessWidget {
             priceText,
             style: t.caption.copyWith(
               fontWeight: FontWeight.w700,
-              color: price.oldPrice == null ? c.textPrimary : c.positiveDeep,
+              color: highlightPrice ? c.positiveDeep : c.textPrimary,
             ),
           ),
         ],

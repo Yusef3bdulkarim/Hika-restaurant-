@@ -1111,6 +1111,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'+{price}'**
   String mealSwapExtra(String price);
+
+  /// Meal page, meal out: status line under the price; the meal is back tomorrow.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفدت اليوم وتعود غدا'**
+  String get mealSoldOutLine;
+
+  /// Meal page, meal out: title of the row of up to 3 other available meals.
+  ///
+  /// In ar, this message translates to:
+  /// **'وجبات أخرى'**
+  String get mealOthersTitle;
 }
 
 class _AppLocalizationsDelegate

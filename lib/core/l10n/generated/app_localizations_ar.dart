@@ -662,4 +662,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String mealSwapExtra(String price) {
     return '+$price';
   }
+
+  @override
+  String get mealSoldOutLine => 'نفدت اليوم وتعود غدا';
+
+  @override
+  String get mealOthersTitle => 'وجبات أخرى';
 }

@@ -12,8 +12,9 @@ import '../../domain/utils/meal_display.dart';
 
 /// One meal in the Menu «الوجبات» carousel (design `M4-11`): a 280 card with
 /// the photo band, «توفير» on it, the name, the components joined with «و»
-/// and the price with the struck old price. A sold out meal fades its photo
-/// and shows «نفدت اليوم» in place of the price.
+/// and the price with the struck old price. A meal out (`isOut`, the same
+/// rule as the meal page, M3) fades its photo and shows «نفدت اليوم» in
+/// place of the price.
 ///
 /// [trailing] (the `+`) sits on the photo's bottom end corner; hidden when
 /// the meal is sold out. Screen readers hear the card as one label;
@@ -38,7 +39,7 @@ class MealCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final l10n = AppLocalizations.of(context);
-    final soldOut = meal.soldOut;
+    final soldOut = meal.isOut;
     final saving = soldOut ? null : meal.saving;
     final oldPrice = meal.oldPrice;
     final price = l10n.money(meal.price);
@@ -102,7 +103,7 @@ class MealCard extends StatelessWidget {
 
   Widget _photo(BuildContext context, {required int? saving}) {
     final l10n = AppLocalizations.of(context);
-    final trailing = meal.soldOut ? null : this.trailing;
+    final trailing = meal.isOut ? null : this.trailing;
 
     Widget image = HikaNetworkImage(
       url: meal.imageUrl,
@@ -110,7 +111,7 @@ class MealCard extends StatelessWidget {
       shape: const HikaImageRounded(0),
       inset: _photoInset,
     );
-    if (meal.soldOut) image = Opacity(opacity: _soldOutOpacity, child: image);
+    if (meal.isOut) image = Opacity(opacity: _soldOutOpacity, child: image);
 
     return SizedBox(
       height: photoHeight,
@@ -148,7 +149,7 @@ class MealCard extends StatelessWidget {
     final c = context.colors;
     final t = context.textStyles;
     final l10n = AppLocalizations.of(context);
-    final soldOut = meal.soldOut;
+    final soldOut = meal.isOut;
 
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(

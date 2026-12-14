@@ -26,7 +26,9 @@ import 'package:hika_app/features/menu/presentation/widgets/item_notes_row.dart'
 import 'package:hika_app/features/menu/presentation/widgets/item_stage_hero.dart';
 import 'package:hika_app/features/menu/presentation/widgets/meal_info_block.dart';
 import 'package:hika_app/features/menu/presentation/widgets/meal_slots_section.dart';
+import 'package:hika_app/features/menu/presentation/widgets/meal_sold_out_block.dart';
 import 'package:hika_app/features/menu/presentation/widgets/meal_swap_notice.dart';
+import 'package:hika_app/features/menu/presentation/widgets/other_meal_card.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/mock_cart_bloc.dart';
@@ -115,7 +117,14 @@ const _outMeal = Meal(
 
 const _swap = MealSwap(slotIndex: 1, out: _colaOption, picked: _pepsiOption);
 
+const _otherMeals = [
+  Meal(id: 'm2', name: 'وجبة الفرد', price: 160, soldOut: false, slots: []),
+  Meal(id: 'm3', name: 'وجبة الاتنين', price: 200, soldOut: false, slots: []),
+  Meal(id: 'm4', name: 'وجبة الشلة', price: 400, soldOut: false, slots: []),
+];
+
 const _menuText = 'صفحة القائمة';
+const _otherMealText = 'وجبة تانية';
 const _closeGateKey = Key('close-gate');
 
 /// Stub for `/auth`: pops `false`, like a guest who closes the gate.
@@ -183,6 +192,13 @@ void main() {
           ],
         ),
         GoRoute(path: AppRoutes.auth, builder: (_, _) => const _StubAuthPage()),
+        GoRoute(
+          path: AppRoutes.meal,
+          name: AppRoutes.mealName,
+          builder: (_, state) => Scaffold(
+            body: Text('$_otherMealText ${state.pathParameters['id']}'),
+          ),
+        ),
       ],
     );
     addTearDown(router.dispose);
@@ -555,6 +571,86 @@ void main() {
 
       // Assert
       expect(tester.takeException(), isNull);
+    });
+
+    group('meal out', () {
+      final outWithOthers = MealDetailsState(
+        status: ViewStatus.success,
+        meal: _outMeal,
+        selection: MealSelection.from(picks: const [_option, _colaOption]),
+        others: _otherMeals,
+      );
+
+      testWidgets(
+        'should show the out line and the other meals when the meal is out',
+        (tester) async {
+          // Act
+          await pump(tester, outWithOthers);
+
+          // Assert
+          expect(find.text(l10n.mealSoldOutLine), findsOneWidget);
+          expect(find.text(l10n.mealOthersTitle), findsOneWidget);
+          expect(find.byType(OtherMealCard), findsNWidgets(3));
+        },
+      );
+
+      testWidgets('should show the out line when there are no other meals', (
+        tester,
+      ) async {
+        // Act
+        await pump(tester, out);
+
+        // Assert
+        expect(find.text(l10n.mealSoldOutLine), findsOneWidget);
+        expect(find.byType(OtherMealCard), findsNothing);
+      });
+
+      testWidgets('should show no out block when the meal is not out', (
+        tester,
+      ) async {
+        // Act
+        await pump(
+          tester,
+          MealDetailsState(
+            status: ViewStatus.success,
+            meal: _meal,
+            selection: selection,
+            others: _otherMeals,
+          ),
+        );
+
+        // Assert
+        expect(find.byType(MealSoldOutBlock), findsNothing);
+      });
+
+      testWidgets(
+        'should push the meal page with its id when an other meal is tapped',
+        (tester) async {
+          // Arrange
+          await pump(tester, outWithOthers);
+          final card = find.byType(OtherMealCard).at(1);
+          await tester.ensureVisible(card);
+          await tester.pump();
+
+          // Act
+          await tester.tap(card);
+          await tester.pumpAndSettle();
+
+          // Assert
+          expect(find.text('$_otherMealText m3'), findsOneWidget);
+        },
+      );
+
+      testWidgets(
+        'should not overflow when the meal is out with others at font 1.3',
+        (tester) async {
+          // Act
+          await pump(tester, outWithOthers, textScale: 1.3);
+
+          // Assert
+          expect(tester.takeException(), isNull);
+        },
+      );
     });
 
     for (final state in [removed, offline, failed, loading, shown]) {

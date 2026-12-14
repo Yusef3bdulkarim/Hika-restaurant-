@@ -306,6 +306,35 @@ void main() {
         // Assert
         expect(find.text(_components), findsOneWidget);
       });
+
+      testWidgets(
+        'should show نفدت اليوم and no trailing when a fixed component is sold out',
+        (tester) async {
+          // Arrange
+          const soldOutItem = MenuItem(
+            id: 'r',
+            categoryId: 'cat',
+            name: 'صاروخ فراخ',
+            price: 50,
+            isBestSeller: false,
+            isNew: false,
+            soldOut: true,
+          );
+          final slots = [_slot(soldOutItem), ..._slots.skip(1)];
+
+          // Act
+          await pump(
+            tester,
+            _meal(slots: slots),
+            trailing: const SizedBox.square(key: trailingKey, dimension: 40),
+          );
+
+          // Assert
+          expect(find.text('نفدت اليوم'), findsOneWidget);
+          expect(find.text(l10n.money(160)), findsNothing);
+          expect(find.byKey(trailingKey), findsNothing);
+        },
+      );
     });
 
     group('trailing', () {
