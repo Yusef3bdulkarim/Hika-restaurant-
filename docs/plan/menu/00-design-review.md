@@ -2,7 +2,7 @@
 
 _Started 2026-12-10. Step 1 of E4: agree design changes here → Claude Design prompt → re-pull → breakdown._
 
-Order: M4-11 Menu ✓ → M4-12 Item ✓ → M4-13 Meal (prompt run, visual review after the photo identity) → M4-14 Offers ✓ → M3-09 Search ✓ → **M3-08 Home** (next).
+Order: M4-11 Menu ✓ → M4-12 Item ✓ → M4-13 Meal ✓ (visual review + fixes 2026-12-14) → M4-14 Offers ✓ → M3-09 Search ✓ → **M3-08 Home** (next).
 
 ---
 
@@ -299,6 +299,44 @@ Redesign screen 13 «تفاصيل الوجبة» (M4-13-Meal) and all its varian
 
 Copy rule: no tashkeel and no punctuation in any Arabic text (no ، . ؟ ! : · ( ) « »), including aria labels. Exceptions: ج.م, numbers, and «+» between meal components. Examples: «جار تحميل الوجبة» · «بيتزا ميكس لحوم متوسط» (no «·») · «البيتزا» with sub label «ثابتة في الوجبة».
 ```
+
+### Visual review · M4-13 (2026-12-14, pulled version `1796941556-b71b`)
+
+Checked: 7 variants (default · sheet · defaultout · edit · mealout · loading · error) · copy clean (only «+» between components) · all 10 prompt points present. Against later decisions and the built item page:
+
+| # | Finding | My pick | Decision |
+|---|---|---|---|
+| W1 | Hero = 3 component cutouts placed around each other (R2), the rocket cutout swaps in `defaultout` | one photo of the whole meal at 45° (photo identity lesson: cutouts looked bad on meals) · the hero does not change on a swap · R2 dropped | ✓ my pick |
+| W2 | Photo note «الصورة للتوضيح …» + oval floor shadows under the photos | remove both (removed from M4-12 in the 04 review, user) | already decided |
+| W3 | Favorite heart on the stage and in the collapsed bar | remove (breakdown D4: no heart on the meal page) | already decided |
+| W4 | `defaultout` notice in blue `infoBg` / `infoFg` | tokens say blue = waiting only → neutral `surfaceMuted` box, info icon `textSecondary`, text `textPrimary` (same look as the item sold out line) | ✓ my pick |
+| W5 | «وجبات أخرى» card has a `+` («اختيار مكونات …») | no `+`, the whole card taps → meal page (same as the item similar cards, 04-14) | ✓ my pick |
+| W6 | Swap sheet has no confirm button | tap an option → picked and the sheet closes · sold out options do not tap | ✓ my pick |
+| W7 | No offline / removed variants | code only, same views as the item page («ستظهر الوجبة عند عودة الاتصال» · «هذه الوجبة لم تعد متاحة في القائمة» + «عرض القائمة كاملة»), no design | ✓ my pick |
+| W8 | Add button: label at the start, total at the end | code only: core `HikaButton.primary` with the price after the label (same as the item page, confirmed in 04-16) | ✓ my pick |
+| W9 | `edit` variant («حفظ التعديل») | keep in the design · built in E5 (edit from cart), not in 05 | ✓ my pick |
+
+**M4-13 visual review** (user approved W1 W4 W5 W6 = my picks, 2026-12-14; W7-W9 code notes). W6-W9 need no design change.
+
+### Claude Design prompt · M4-13 fixes
+
+```
+Update screen 13 «تفاصيل الوجبة» (M4-13-Meal) and all its variants. Keep everything else as it is.
+
+1. Hero: replace the three separate component cutouts with one photo of the whole meal together, shot at 45 degrees, centered on the cream stage. The hero no longer changes when a component is swapped (also in «defaultout»: same meal photo as «default»).
+2. Remove the line «الصورة للتوضيح وقد يختلف الشكل قليلا» under the hero and the oval floor shadows under the photos (same as screen 12 «تفاصيل الصنف» now).
+3. Remove the favorite button from the stage and from the compact top bar in every variant. The meal page has no favorite.
+4. «defaultout» notice «نفد صاروخ الفراخ فاخترنا صاروخ ميكس فراخ بدلا منه»: no blue. Use the neutral muted surface (#F3EDE5) with radius 12, the info icon in the secondary text color (#6B5F58) and the text in the primary text color (#2B2523), same look as the line «نفد اليوم ويعود غدا» on screen 12. Blue stays for waiting states only.
+5. «mealout», row «وجبات أخرى»: remove the + button from the meal card. The whole card (photo, name, price) is one button that opens that meal page, same as the «أصناف مشابهة» cards on screen 12. The card photo is the whole meal photo too.
+
+Copy rule: no tashkeel and no punctuation in any Arabic text, including aria labels. Exceptions: ج.م, numbers, and «+» between meal components.
+```
+
+### Result · M4-13 fixes (re-pulled 2026-12-14, version `1797202295-3134`, sha256 checked, uncommitted)
+
+Pulled `M4-13-Meal` · `M4-13-Edit` (new state pointer) · `M4-00-States` (M4-13 notes now say: one meal photo, no favorite, neutral notice) · `M4-12-Item` (photo note + floor shadow removed, matches the code since the 04 review). W1 one 320 px meal photo, the same in `default` and `defaultout` ✓ · W2 no photo note, no floor shadows ✓ · W3 no favorite anywhere ✓ · W4 notice `#F3EDE5` radius 12, icon `#6B5F58`, text `#2B2523`, min 52 ✓ · W5 «وجبات أخرى» card = one button labeled name + price, no `+` ✓ · copy clean → **M4-13 done**.
+
+**Not pulled (user, 2026-12-14: not intended):** upstream `M4-11-Menu` and `M3-08-Home` changed the meal card (full width 3:2 photo, text button «اطلبها» in place of `+`) during the first prompt run. Local copies keep the built design (03 merged); the drift stays upstream.
 
 ---
 

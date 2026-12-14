@@ -2,24 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/core/l10n/generated/app_localizations.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
-import 'package:hika_app/features/menu/domain/entities/menu_item.dart';
 import 'package:hika_app/features/menu/presentation/widgets/item_collapsed_bar.dart';
 
-const _item = MenuItem(
-  id: 'i1',
-  categoryId: 'cat',
-  name: 'بيتزا مارجريتا',
-  price: 120,
-  isBestSeller: false,
-  isNew: false,
-  soldOut: false,
-);
+const _name = 'بيتزا مارجريتا';
 
 const _trailingKey = Key('trailing');
 
 void main() {
   group('ItemCollapsedBar', () {
-    testWidgets('should show trailing at the end after the name', (
+    testWidgets('should show trailing after the name when trailing is given', (
       tester,
     ) async {
       // Act
@@ -31,7 +22,8 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           home: const Scaffold(
             body: ItemCollapsedBar(
-              item: _item,
+              name: _name,
+              imageUrl: null,
               trailing: SizedBox.square(key: _trailingKey, dimension: 48),
             ),
           ),
@@ -42,7 +34,7 @@ void main() {
       expect(find.byKey(_trailingKey), findsOneWidget);
       expect(
         tester.getTopRight(find.byKey(_trailingKey)).dx,
-        lessThanOrEqualTo(tester.getTopLeft(find.text(_item.name)).dx),
+        lessThanOrEqualTo(tester.getTopLeft(find.text(_name)).dx),
       );
     });
   });

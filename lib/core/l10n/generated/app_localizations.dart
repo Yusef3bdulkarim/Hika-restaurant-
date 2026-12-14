@@ -1009,6 +1009,120 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تعذر تحديث المفضلة'**
   String get itemFavoriteFailed;
+
+  /// Meal page error title.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل الوجبة'**
+  String get mealErrorTitle;
+
+  /// Meal page error message.
+  ///
+  /// In ar, this message translates to:
+  /// **'نعمل على حل المشكلة'**
+  String get mealErrorMessage;
+
+  /// Meal page offline with no saved menu: what needs the connection.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستظهر الوجبة عند عودة الاتصال'**
+  String get mealOfflineMessage;
+
+  /// Meal page: the meal is no longer on the menu.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذه الوجبة لم تعد متاحة في القائمة'**
+  String get mealRemovedTitle;
+
+  /// Meal page removed: hint to pick another meal.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكن اختيار وجبة أخرى من القائمة'**
+  String get mealRemovedMessage;
+
+  /// Meal page removed: button that opens the Menu tab.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض القائمة كاملة'**
+  String get mealRemovedAction;
+
+  /// Meal page: a picked item with its size name: «بيتزا ميكس لحوم متوسط».
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} {size}'**
+  String mealPickWithSize(String name, String size);
+
+  /// Meal page: joins the picked items in the line under the meal name, one pair at a time: «صاروخ فراخ + باكيت بطاطس + صوص رانش».
+  ///
+  /// In ar, this message translates to:
+  /// **'{first} + {next}'**
+  String mealPicksJoin(String first, String next);
+
+  /// Meal page: a default component is sold out, so another free one was picked in its place.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفد {out} فاخترنا {picked} بدلا منه'**
+  String mealSwapNotice(String out, String picked);
+
+  /// Meal page: title of the list of the meal components.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكونات الوجبة'**
+  String get mealSlotsTitle;
+
+  /// Meal page: action on a component row that opens the other choices.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير'**
+  String get mealSlotChange;
+
+  /// Meal page: screen reader label of the change action, with the component name.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير {slot}'**
+  String mealSlotChangeLabel(String slot);
+
+  /// Meal page: sub label of a component that can not be changed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثابتة في الوجبة'**
+  String get mealSlotFixed;
+
+  /// Meal swap sheet: title, with the component name.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار {slot}'**
+  String mealSwapTitle(String slot);
+
+  /// Meal swap sheet: line under the title; a cheaper choice keeps the meal price.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار صنف أرخص لا يغير السعر'**
+  String get mealSwapSubtitle;
+
+  /// Meal swap sheet: sub label of a choice that does not change the meal price.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون فرق في السعر'**
+  String get mealSwapNoExtra;
+
+  /// Meal swap sheet: sub label of a choice that adds to the meal price. price is a formatted amount (moneyAmount).
+  ///
+  /// In ar, this message translates to:
+  /// **'+{price}'**
+  String mealSwapExtra(String price);
+
+  /// Meal page, meal out: status line under the price; the meal is back tomorrow.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفدت اليوم وتعود غدا'**
+  String get mealSoldOutLine;
+
+  /// Meal page, meal out: title of the row of up to 3 other available meals.
+  ///
+  /// In ar, this message translates to:
+  /// **'وجبات أخرى'**
+  String get mealOthersTitle;
 }
 
 class _AppLocalizationsDelegate

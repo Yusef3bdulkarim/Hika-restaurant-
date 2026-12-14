@@ -39,6 +39,13 @@ final class Menu extends Equatable {
     return null;
   }
 
+  Meal? mealById(String id) {
+    for (final meal in meals) {
+      if (meal.id == id) return meal;
+    }
+    return null;
+  }
+
   @override
   List<Object> get props => [categories, meals];
 }

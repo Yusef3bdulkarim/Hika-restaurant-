@@ -5,6 +5,7 @@ import '../theme/hika_spacing.dart';
 import '../theme/theme_context.dart';
 import 'hika_icon.dart';
 import 'hika_pressable.dart';
+import 'hika_radio_mark.dart';
 
 /// A pick-one card (design `M1-Selections`): payment method.
 ///
@@ -61,7 +62,7 @@ class HikaRadioCard extends StatelessWidget {
         child: Row(
           spacing: HikaSpacing.md,
           children: [
-            _RadioMark(selected: selected),
+            HikaRadioMark(selected: selected),
             if (icon != null)
               Container(
                 width: _iconCircle,
@@ -93,40 +94,6 @@ class HikaRadioCard extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-/// The 22 radio: 2 px ring, plus a 10 dot when selected.
-class _RadioMark extends StatelessWidget {
-  const _RadioMark({required this.selected});
-
-  final bool selected;
-
-  static const _size = 22.0;
-  static const _ring = 2.0;
-  static const _dot = 10.0;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final color = selected ? c.primary : c.borderInput;
-
-    return Container(
-      width: _size,
-      height: _size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(color: color, width: _ring),
-      ),
-      child: selected
-          ? Container(
-              width: _dot,
-              height: _dot,
-              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-            )
-          : null,
     );
   }
 }

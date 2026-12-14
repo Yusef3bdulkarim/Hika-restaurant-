@@ -3,15 +3,18 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/hika_radii.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/widgets/hika_network_image.dart';
-import '../../domain/entities/menu_item.dart';
 
-/// The cream stage at the top of the item page (design `M4-12`): the item
-/// photo, drawn under the status bar. The sheet of the page overlaps its
-/// bottom by [sheetOverlap].
+/// The cream stage at the top of the item and meal pages (designs `M4-12`,
+/// `M4-13`): the photo, drawn under the status bar. The sheet of the page
+/// overlaps its bottom by [sheetOverlap].
 class ItemStageHero extends StatelessWidget {
-  const ItemStageHero({required this.item, super.key});
+  const ItemStageHero({required this.name, required this.imageUrl, super.key});
 
-  final MenuItem item;
+  /// The item or meal name, used by the photo placeholder.
+  final String name;
+
+  /// The photo, if any.
+  final String? imageUrl;
 
   /// Off the spacing scale, from the design.
   static const height = 384.0;
@@ -33,8 +36,8 @@ class ItemStageHero extends StatelessWidget {
               width: _photoSize,
               height: _photoSize,
               child: HikaNetworkImage(
-                url: item.imageUrl,
-                name: item.name,
+                url: imageUrl,
+                name: name,
                 shape: const HikaImageRounded(HikaRadii.lg),
               ),
             ),

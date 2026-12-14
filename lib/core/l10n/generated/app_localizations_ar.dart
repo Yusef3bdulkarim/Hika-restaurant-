@@ -599,4 +599,73 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get itemFavoriteFailed => 'تعذر تحديث المفضلة';
+
+  @override
+  String get mealErrorTitle => 'تعذر تحميل الوجبة';
+
+  @override
+  String get mealErrorMessage => 'نعمل على حل المشكلة';
+
+  @override
+  String get mealOfflineMessage => 'ستظهر الوجبة عند عودة الاتصال';
+
+  @override
+  String get mealRemovedTitle => 'هذه الوجبة لم تعد متاحة في القائمة';
+
+  @override
+  String get mealRemovedMessage => 'يمكن اختيار وجبة أخرى من القائمة';
+
+  @override
+  String get mealRemovedAction => 'عرض القائمة كاملة';
+
+  @override
+  String mealPickWithSize(String name, String size) {
+    return '$name $size';
+  }
+
+  @override
+  String mealPicksJoin(String first, String next) {
+    return '$first + $next';
+  }
+
+  @override
+  String mealSwapNotice(String out, String picked) {
+    return 'نفد $out فاخترنا $picked بدلا منه';
+  }
+
+  @override
+  String get mealSlotsTitle => 'مكونات الوجبة';
+
+  @override
+  String get mealSlotChange => 'تغيير';
+
+  @override
+  String mealSlotChangeLabel(String slot) {
+    return 'تغيير $slot';
+  }
+
+  @override
+  String get mealSlotFixed => 'ثابتة في الوجبة';
+
+  @override
+  String mealSwapTitle(String slot) {
+    return 'اختيار $slot';
+  }
+
+  @override
+  String get mealSwapSubtitle => 'اختيار صنف أرخص لا يغير السعر';
+
+  @override
+  String get mealSwapNoExtra => 'بدون فرق في السعر';
+
+  @override
+  String mealSwapExtra(String price) {
+    return '+$price';
+  }
+
+  @override
+  String get mealSoldOutLine => 'نفدت اليوم وتعود غدا';
+
+  @override
+  String get mealOthersTitle => 'وجبات أخرى';
 }

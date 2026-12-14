@@ -359,7 +359,8 @@ class _ItemContentState extends State<_ItemContent> {
                   valueListenable: _barShown,
                   builder: (context, shown, _) => shown
                       ? ItemCollapsedBar(
-                          item: item,
+                          name: item.name,
+                          imageUrl: item.imageUrl,
                           trailing: const _FavoriteHeart(onStage: false),
                         )
                       : const SizedBox.shrink(),
@@ -414,7 +415,12 @@ class _StageAndSheet extends StatelessWidget {
     final c = context.colors;
     return Stack(
       children: [
-        Positioned(top: 0, left: 0, right: 0, child: ItemStageHero(item: item)),
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          child: ItemStageHero(name: item.name, imageUrl: item.imageUrl),
+        ),
         Padding(
           padding: const EdgeInsets.only(
             top: ItemStageHero.height - ItemStageHero.sheetOverlap,

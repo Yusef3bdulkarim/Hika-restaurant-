@@ -837,5 +837,129 @@
   "itemFavoriteFailed": "تعذر تحديث المفضلة",
   "@itemFavoriteFailed": {
     "description": "Item page: error snackbar when the favorite could not be read or saved."
+  },
+  "mealErrorTitle": "تعذر تحميل الوجبة",
+  "@mealErrorTitle": {
+    "description": "Meal page error title."
+  },
+  "mealErrorMessage": "نعمل على حل المشكلة",
+  "@mealErrorMessage": {
+    "description": "Meal page error message."
+  },
+  "mealOfflineMessage": "ستظهر الوجبة عند عودة الاتصال",
+  "@mealOfflineMessage": {
+    "description": "Meal page offline with no saved menu: what needs the connection."
+  },
+  "mealRemovedTitle": "هذه الوجبة لم تعد متاحة في القائمة",
+  "@mealRemovedTitle": {
+    "description": "Meal page: the meal is no longer on the menu."
+  },
+  "mealRemovedMessage": "يمكن اختيار وجبة أخرى من القائمة",
+  "@mealRemovedMessage": {
+    "description": "Meal page removed: hint to pick another meal."
+  },
+  "mealRemovedAction": "عرض القائمة كاملة",
+  "@mealRemovedAction": {
+    "description": "Meal page removed: button that opens the Menu tab."
+  },
+  "mealPickWithSize": "{name} {size}",
+  "@mealPickWithSize": {
+    "description": "Meal page: a picked item with its size name: «بيتزا ميكس لحوم متوسط».",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "بيتزا ميكس لحوم"
+      },
+      "size": {
+        "type": "String",
+        "example": "متوسط"
+      }
+    }
+  },
+  "mealPicksJoin": "{first} + {next}",
+  "@mealPicksJoin": {
+    "description": "Meal page: joins the picked items in the line under the meal name, one pair at a time: «صاروخ فراخ + باكيت بطاطس + صوص رانش».",
+    "placeholders": {
+      "first": {
+        "type": "String",
+        "example": "صاروخ فراخ"
+      },
+      "next": {
+        "type": "String",
+        "example": "باكيت بطاطس"
+      }
+    }
+  },
+  "mealSwapNotice": "نفد {out} فاخترنا {picked} بدلا منه",
+  "@mealSwapNotice": {
+    "description": "Meal page: a default component is sold out, so another free one was picked in its place.",
+    "placeholders": {
+      "out": {
+        "type": "String",
+        "example": "صاروخ فراخ"
+      },
+      "picked": {
+        "type": "String",
+        "example": "صاروخ ميكس فراخ"
+      }
+    }
+  },
+  "mealSlotsTitle": "مكونات الوجبة",
+  "@mealSlotsTitle": {
+    "description": "Meal page: title of the list of the meal components."
+  },
+  "mealSlotChange": "تغيير",
+  "@mealSlotChange": {
+    "description": "Meal page: action on a component row that opens the other choices."
+  },
+  "mealSlotChangeLabel": "تغيير {slot}",
+  "@mealSlotChangeLabel": {
+    "description": "Meal page: screen reader label of the change action, with the component name.",
+    "placeholders": {
+      "slot": {
+        "type": "String",
+        "example": "الصاروخ"
+      }
+    }
+  },
+  "mealSlotFixed": "ثابتة في الوجبة",
+  "@mealSlotFixed": {
+    "description": "Meal page: sub label of a component that can not be changed."
+  },
+  "mealSwapTitle": "اختيار {slot}",
+  "@mealSwapTitle": {
+    "description": "Meal swap sheet: title, with the component name.",
+    "placeholders": {
+      "slot": {
+        "type": "String",
+        "example": "الصاروخ"
+      }
+    }
+  },
+  "mealSwapSubtitle": "اختيار صنف أرخص لا يغير السعر",
+  "@mealSwapSubtitle": {
+    "description": "Meal swap sheet: line under the title; a cheaper choice keeps the meal price."
+  },
+  "mealSwapNoExtra": "بدون فرق في السعر",
+  "@mealSwapNoExtra": {
+    "description": "Meal swap sheet: sub label of a choice that does not change the meal price."
+  },
+  "mealSwapExtra": "+{price}",
+  "@mealSwapExtra": {
+    "description": "Meal swap sheet: sub label of a choice that adds to the meal price. price is a formatted amount (moneyAmount).",
+    "placeholders": {
+      "price": {
+        "type": "String",
+        "example": "30 ج.م"
+      }
+    }
+  },
+  "mealSoldOutLine": "نفدت اليوم وتعود غدا",
+  "@mealSoldOutLine": {
+    "description": "Meal page, meal out: status line under the price; the meal is back tomorrow."
+  },
+  "mealOthersTitle": "وجبات أخرى",
+  "@mealOthersTitle": {
+    "description": "Meal page, meal out: title of the row of up to 3 other available meals."
   }
 }
