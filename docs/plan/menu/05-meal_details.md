@@ -233,6 +233,21 @@ add the meal to the cart. The item page (04) is the pattern: same frame, same st
 - **Done when:** user ran every case, findings recorded
 - **Model:** Opus · **Owner:** User + Claude · **Status:** done (2026-12-14, every case passed, no findings)
 
+### 12 — Review fix round
+- **Layer:** presentation (bloc) + tests
+- **Goal:** fix the `@code-reviewer` sonnet findings (PASS WITH NITS, 2026-12-14) the user picked: 3 · 5 · 6
+- **Do:** F3 `MealPickChosen` ignored while the meal is out (read only in the bloc too) · F5 no code change: the
+  free default is enforced at the data boundary (`meal_model.dart` throws, tested) · F6 split «keep the note and
+  qty» into new meal + note and qty · add bloc tests: meal back after out · failure after empty keeps empty ·
+  retry then a new result · note before the meal is shown
+- **Kept as is (user, 2026-12-14):** F1 a swap notice stays while the page is open even if the out option comes
+  back (M4) · F2 a meal that goes out and comes back while open starts again from the defaults, no notice ·
+  F4 → known issue (line built before the gate, same on the item page)
+- **Touch:** `meal_details_bloc.dart` · `meal_details_bloc_test.dart`
+- **Tests:** listed in Do
+- **Done when:** analyze clean · tests green
+- **Model:** Sonnet · **Owner:** Claude · **Status:** done
+
 ## Review
 
 `/flutter-code-review` per task · `@code-reviewer` **sonnet** on `git diff develop...HEAD` after 11 (03 money path

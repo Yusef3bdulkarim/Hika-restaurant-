@@ -260,6 +260,30 @@ void main() {
       );
 
       blocTest<MealDetailsBloc, MealDetailsState>(
+        'should show the new meal when the menu changes',
+        build: buildBloc,
+        act: (bloc) async {
+          await show(bloc, _menu([meal]));
+          final shrimp40 = _option('sarokh-shrimp', priceDiff: 40);
+          menuController.add(
+            ApiSuccess(
+              _menu([
+                _meal(rockets: [_chicken, _mix, shrimp40]),
+              ]),
+            ),
+          );
+        },
+        skip: 1,
+        expect: () => [
+          isA<MealDetailsState>().having(
+            (s) => s.meal?.slots.first.options.last.priceDiff,
+            'new diff',
+            40,
+          ),
+        ],
+      );
+
+      blocTest<MealDetailsBloc, MealDetailsState>(
         'should keep the note and qty when the menu changes',
         build: buildBloc,
         act: (bloc) async {
@@ -280,14 +304,30 @@ void main() {
         skip: 3,
         expect: () => [
           isA<MealDetailsState>()
-              .having(
-                (s) => s.meal?.slots.first.options.last.priceDiff,
-                'new diff',
-                40,
-              )
               .having((s) => s.selection?.note, 'note', 'بدون بصل')
               .having((s) => s.selection?.qty, 'qty', 3),
         ],
+      );
+
+      blocTest<MealDetailsBloc, MealDetailsState>(
+        'should show the meal with the defaults when it comes back after out',
+        build: buildBloc,
+        act: (bloc) async {
+          await show(bloc, _menu([_meal(soldOut: true)]));
+          menuController.add(ApiSuccess(_menu([meal])));
+        },
+        skip: 1,
+        expect: () => [shown],
+      );
+
+      blocTest<MealDetailsBloc, MealDetailsState>(
+        'should keep empty when a failure comes after the meal was removed',
+        build: buildBloc,
+        act: (bloc) async {
+          await show(bloc, _menu(const []));
+          menuController.add(const ApiFailure(NetworkFailure()));
+        },
+        expect: () => [const MealDetailsState(status: ViewStatus.empty)],
       );
 
       blocTest<MealDetailsBloc, MealDetailsState>(
@@ -376,6 +416,28 @@ void main() {
         act: (bloc) => bloc.add(const MealDetailsRetried()),
         expect: () => [const MealDetailsState(status: ViewStatus.loading)],
         verify: (_) => verify(() => mockStartMenuSync()).called(1),
+      );
+
+      blocTest<MealDetailsBloc, MealDetailsState>(
+        'should show the meal when a result comes after the retry',
+        build: buildBloc,
+        act: (bloc) async {
+          bloc.add(const MealDetailsStarted(_mealId));
+          await flush();
+          menuController.add(const ApiFailure(ServerFailure()));
+          await flush();
+          bloc.add(const MealDetailsRetried());
+          await flush();
+          menuController.add(ApiSuccess(_menu([meal])));
+        },
+        expect: () => [
+          const MealDetailsState(
+            status: ViewStatus.error,
+            failure: ServerFailure(),
+          ),
+          const MealDetailsState(status: ViewStatus.loading),
+          shown,
+        ],
       );
     });
 
@@ -469,6 +531,17 @@ void main() {
       );
 
       blocTest<MealDetailsBloc, MealDetailsState>(
+        'should ignore the pick when the meal is out',
+        build: buildBloc,
+        act: (bloc) async {
+          await show(bloc, _menu([_meal(soldOut: true)]));
+          bloc.add(MealPickChosen(0, _mix));
+        },
+        skip: 1,
+        expect: () => <MealDetailsState>[],
+      );
+
+      blocTest<MealDetailsBloc, MealDetailsState>(
         'should ignore the pick when the meal is not shown yet',
         build: buildBloc,
         act: (bloc) => bloc.add(MealPickChosen(0, _shrimp)),
@@ -492,6 +565,13 @@ void main() {
             'بدون بصل',
           ),
         ],
+      );
+
+      blocTest<MealDetailsBloc, MealDetailsState>(
+        'should ignore the note when the meal is not shown yet',
+        build: buildBloc,
+        act: (bloc) => bloc.add(const MealNoteChanged('بدون بصل')),
+        expect: () => <MealDetailsState>[],
       );
     });
 

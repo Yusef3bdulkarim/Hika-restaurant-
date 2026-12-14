@@ -54,10 +54,11 @@ class MealDetailsBloc extends Bloc<MealDetailsEvent, MealDetailsState> {
   }
 
   // Once the slot holds the chosen option the user has seen it, so its swap
-  // notice goes (M4), also when the option was already the pick.
+  // notice goes (M4), also when the option was already the pick. An out meal
+  // is read only.
   void _onPickChosen(MealPickChosen event, Emitter<MealDetailsState> emit) {
     final (meal, selection) = (state.meal, state.selection);
-    if (meal == null || selection == null) return;
+    if (meal == null || selection == null || meal.isOut) return;
     final index = event.slotIndex;
     final next = selection.withPick(meal, index, event.option);
     final taken =
