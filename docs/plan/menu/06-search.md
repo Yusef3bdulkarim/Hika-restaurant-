@@ -89,7 +89,7 @@ the Home pill comes in 08.
 - **Done when:** key `recentSearches`, JSON list of strings, bad shape → `CacheException` · repository maps to `CacheFailure` · registered as lazy singletons · tests: read, missing → `[]`, bad shape, write, plugin failure
 - **Model:** Sonnet
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
 
 ## 05 — `SearchBloc`
 - **Layer:** presentation

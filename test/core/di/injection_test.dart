@@ -11,6 +11,11 @@ import 'package:hika_app/features/favorites/domain/repositories/favorites_reposi
 import 'package:hika_app/features/favorites/domain/usecases/set_favorite.dart';
 import 'package:hika_app/features/favorites/domain/usecases/watch_is_favorite.dart';
 import 'package:hika_app/features/menu/domain/repositories/menu_repository.dart';
+import 'package:hika_app/features/menu/domain/repositories/recent_searches_repository.dart';
+import 'package:hika_app/features/menu/domain/usecases/clear_recent_searches.dart';
+import 'package:hika_app/features/menu/domain/usecases/load_recent_searches.dart';
+import 'package:hika_app/features/menu/domain/usecases/remove_recent_search.dart';
+import 'package:hika_app/features/menu/domain/usecases/save_recent_search.dart';
 import 'package:hika_app/features/menu/domain/usecases/start_menu_sync.dart';
 import 'package:hika_app/features/menu/domain/usecases/watch_menu.dart';
 import 'package:mocktail/mocktail.dart';
@@ -69,6 +74,29 @@ void main() {
           await configureWithFakeFirestore();
 
           expect(sl<MenuRepository>(), same(sl<MenuRepository>()));
+        },
+      );
+
+      test('should resolve the recent searches use cases', () async {
+        configureDependencies();
+        await sl.allReady();
+
+        expect(sl<LoadRecentSearches>(), isA<LoadRecentSearches>());
+        expect(sl<SaveRecentSearch>(), isA<SaveRecentSearch>());
+        expect(sl<RemoveRecentSearch>(), isA<RemoveRecentSearch>());
+        expect(sl<ClearRecentSearches>(), isA<ClearRecentSearches>());
+      });
+
+      test(
+        'should return the same RecentSearchesRepository when resolved twice',
+        () async {
+          configureDependencies();
+          await sl.allReady();
+
+          expect(
+            sl<RecentSearchesRepository>(),
+            same(sl<RecentSearchesRepository>()),
+          );
         },
       );
     });
