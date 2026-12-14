@@ -436,4 +436,167 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get menuClosedOrderLater => 'يمكن الطلب لوقت لاحق';
+
+  @override
+  String get itemLoadingLabel => 'جار تحميل الصنف';
+
+  @override
+  String get itemErrorTitle => 'تعذر تحميل الصنف';
+
+  @override
+  String get itemErrorMessage => 'نعمل على حل المشكلة';
+
+  @override
+  String get itemOfflineMessage => 'سيظهر الصنف عند عودة الاتصال';
+
+  @override
+  String get itemRemovedTitle => 'هذا الصنف لم يعد متاحا في القائمة';
+
+  @override
+  String get itemRemovedMessage => 'يمكن اختيار صنف آخر من القائمة';
+
+  @override
+  String get itemRemovedAction => 'عرض القائمة كاملة';
+
+  @override
+  String get itemRequired => 'مطلوب';
+
+  @override
+  String get itemSizeTitle => 'الحجم';
+
+  @override
+  String itemSizeGroupLabel(String name) {
+    return 'حجم $name';
+  }
+
+  @override
+  String get itemSizeSmall => 'صغير';
+
+  @override
+  String get itemSizeMedium => 'متوسط';
+
+  @override
+  String get itemSizeLarge => 'كبير';
+
+  @override
+  String get itemOptional => 'اختياري';
+
+  @override
+  String get itemAddonsTitle => 'إضافات';
+
+  @override
+  String itemAddonPrice(String price) {
+    return '+$price';
+  }
+
+  @override
+  String itemAddonsMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count إضافة أخرى',
+      many: '$count إضافة أخرى',
+      few: '$count إضافات أخرى',
+      two: 'إضافتان أخريان',
+      one: 'إضافة أخرى',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get itemFlavorsTitle => 'النكهات';
+
+  @override
+  String itemFlavorsPick(int count) {
+    return 'اختيار $count';
+  }
+
+  @override
+  String itemFlavorsProgress(int picked, int count) {
+    return '$picked من $count';
+  }
+
+  @override
+  String itemFlavorsMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'يتبقى اختيار $count نكهة',
+      many: 'يتبقى اختيار $count نكهة',
+      few: 'يتبقى اختيار $count نكهات',
+      two: 'يتبقى اختيار نكهتين',
+      one: 'يتبقى اختيار نكهة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get itemFlavorsRepeat => 'يمكن اختيار النكهة نفسها أكثر من مرة';
+
+  @override
+  String itemFlavorIncrease(String name) {
+    return 'زيادة $name';
+  }
+
+  @override
+  String itemFlavorDecrease(String name) {
+    return 'تقليل $name';
+  }
+
+  @override
+  String itemFlavorCount(String name, int count) {
+    return '$name $count';
+  }
+
+  @override
+  String itemFlavorsMax(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'الحد الأقصى $count نكهة',
+      many: 'الحد الأقصى $count نكهة',
+      few: 'الحد الأقصى $count نكهات',
+      two: 'الحد الأقصى نكهتان',
+      one: 'الحد الأقصى نكهة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get itemNotesTitle => 'ملاحظات للمطبخ';
+
+  @override
+  String get itemNotesFieldLabel => 'اكتب ملاحظتك';
+
+  @override
+  String get itemAddToCart => 'إضافة إلى السلة';
+
+  @override
+  String itemAddMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'اختيار $count نكهة إضافية',
+      many: 'اختيار $count نكهة إضافية',
+      few: 'اختيار $count نكهات إضافية',
+      two: 'اختيار نكهتين إضافيتين',
+      one: 'اختيار نكهة إضافية',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get itemSoldOutLine => 'نفد اليوم ويعود غدا';
+
+  @override
+  String get itemSimilarTitle => 'أصناف مشابهة';
+
+  @override
+  String get itemFavoriteAdd => 'إضافة إلى المفضلة';
+
+  @override
+  String get itemFavoriteRemove => 'إزالة من المفضلة';
+
+  @override
+  String get itemFavoriteFailed => 'تعذر تحديث المفضلة';
 }

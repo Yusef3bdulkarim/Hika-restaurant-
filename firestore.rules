@@ -14,6 +14,15 @@ service cloud.firestore {
       allow list, write: if false;
     }
 
+    // Own favorites only. Body is { createdAt: serverTimestamp }; no update (un-favorite = delete).
+    match /users/{uid}/favorites/{itemId} {
+      allow get, list, delete: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['createdAt'])
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;
+    }
+
     // Menu: public read (guest browsing), writes from the admin side only (Admin SDK).
     match /menu_categories/{id} {
       allow read: if true;

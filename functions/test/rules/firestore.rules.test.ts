@@ -3,6 +3,7 @@ import {
   assertSucceeds,
   type RulesTestEnvironment,
 } from '@firebase/rules-unit-testing';
+import { serverTimestamp } from 'firebase/firestore';
 import { afterAll, beforeAll, beforeEach, describe, test } from 'vitest';
 
 import { createTestEnv } from './test-env.js';
@@ -123,6 +124,113 @@ describe('firestore.rules (users)', () => {
     const db = testEnv.authenticatedContext('alice').firestore();
 
     await assertFails(db.doc('users/alice/addresses/home').get());
+  });
+});
+
+describe('firestore.rules (favorites)', () => {
+  const favorite = 'users/alice/favorites/item1';
+  const favoriteBody = () => ({ createdAt: serverTimestamp() });
+
+  beforeEach(async () => {
+    await seed(favorite, { createdAt: new Date() });
+  });
+
+  test('should allow get on own favorite when signed in', async () => {
+    const db = testEnv.authenticatedContext('alice').firestore();
+
+    await assertSucceeds(db.doc(favorite).get());
+  });
+
+  test('should allow list on own favorites when signed in', async () => {
+    const db = testEnv.authenticatedContext('alice').firestore();
+
+    await assertSucceeds(db.collection('users/alice/favorites').get());
+  });
+
+  test('should allow create on own favorite when the body is a server createdAt', async () => {
+    const db = testEnv.authenticatedContext('alice').firestore();
+
+    await assertSucceeds(db.doc('users/alice/favorites/item2').set(favoriteBody()));
+  });
+
+  test('should allow delete on own favorite when signed in', async () => {
+    const db = testEnv.authenticatedContext('alice').firestore();
+
+    await assertSucceeds(db.doc(favorite).delete());
+  });
+
+  test('should deny get on another user favorite when signed in', async () => {
+    const db = testEnv.authenticatedContext('bob').firestore();
+
+    await assertFails(db.doc(favorite).get());
+  });
+
+  test('should deny list on another user favorites when signed in', async () => {
+    const db = testEnv.authenticatedContext('bob').firestore();
+
+    await assertFails(db.collection('users/alice/favorites').get());
+  });
+
+  test('should deny create on another user favorite when signed in', async () => {
+    const db = testEnv.authenticatedContext('bob').firestore();
+
+    await assertFails(db.doc('users/alice/favorites/item2').set(favoriteBody()));
+  });
+
+  test('should deny delete on another user favorite when signed in', async () => {
+    const db = testEnv.authenticatedContext('bob').firestore();
+
+    await assertFails(db.doc(favorite).delete());
+  });
+
+  test('should deny get on a favorite when unauthenticated', async () => {
+    const db = testEnv.unauthenticatedContext().firestore();
+
+    await assertFails(db.doc(favorite).get());
+  });
+
+  test('should deny list on favorites when unauthenticated', async () => {
+    const db = testEnv.unauthenticatedContext().firestore();
+
+    await assertFails(db.collection('users/alice/favorites').get());
+  });
+
+  test('should deny create on a favorite when unauthenticated', async () => {
+    const db = testEnv.unauthenticatedContext().firestore();
+
+    await assertFails(db.doc('users/alice/favorites/item2').set(favoriteBody()));
+  });
+
+  test('should deny delete on a favorite when unauthenticated', async () => {
+    const db = testEnv.unauthenticatedContext().firestore();
+
+    await assertFails(db.doc(favorite).delete());
+  });
+
+  test('should deny create on own favorite when the body has an extra key', async () => {
+    const db = testEnv.authenticatedContext('alice').firestore();
+
+    await assertFails(
+      db.doc('users/alice/favorites/item2').set({ ...favoriteBody(), name: 'Pizza' }),
+    );
+  });
+
+  test('should deny create on own favorite when createdAt is missing', async () => {
+    const db = testEnv.authenticatedContext('alice').firestore();
+
+    await assertFails(db.doc('users/alice/favorites/item2').set({}));
+  });
+
+  test('should deny create on own favorite when createdAt is a client time', async () => {
+    const db = testEnv.authenticatedContext('alice').firestore();
+
+    await assertFails(db.doc('users/alice/favorites/item2').set({ createdAt: new Date() }));
+  });
+
+  test('should deny update on own favorite when signed in', async () => {
+    const db = testEnv.authenticatedContext('alice').firestore();
+
+    await assertFails(db.doc(favorite).set(favoriteBody()));
   });
 });
 

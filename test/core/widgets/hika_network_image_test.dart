@@ -319,6 +319,24 @@ void main() {
     });
 
     testWidgets(
+      'should show the oven icon only with no overflow when width is under 48',
+      (tester) async {
+        // Arrange + Act
+        await pump(
+          tester,
+          const HikaNetworkImage(url: null, name: name),
+          dimension: 36,
+        );
+
+        // Assert
+        expect(icon(tester).icon, HikaIcons.oven);
+        expect(icon(tester).size, 18);
+        expect(find.text(name), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
       'should show the name only when shape is circle and url is null',
       (tester) async {
         // Arrange + Act
@@ -402,11 +420,7 @@ void main() {
       const label = 'تعذر تحميل صورة $name اضغط لإعادة التحميل';
       expect(
         tester.getSemantics(find.bySemanticsLabel(label)),
-        isSemantics(
-          label: label,
-          isButton: true,
-          hasTapAction: true,
-        ),
+        isSemantics(label: label, isButton: true, hasTapAction: true),
       );
       semantics.dispose();
     });

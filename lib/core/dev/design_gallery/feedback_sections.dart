@@ -40,6 +40,7 @@ class BadgesSection extends StatelessWidget {
           const HikaBadge(label: 'الأكثر طلبا', tone: HikaBadgeTone.brand),
           const HikaBadge(label: 'جديد', tone: HikaBadgeTone.neutral),
           const HikaBadge(label: 'نفد اليوم', tone: HikaBadgeTone.inverse),
+          const HikaBadge(label: 'مطلوب', tone: HikaBadgeTone.error),
           const HikaCountBadge(count: 1),
           const HikaCountBadge(count: 12),
         ],

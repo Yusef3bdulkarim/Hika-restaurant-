@@ -44,11 +44,17 @@ import '../../features/connectivity/data/repositories/connectivity_repository_im
 import '../../features/connectivity/domain/repositories/connectivity_repository.dart';
 import '../../features/connectivity/domain/usecases/observe_connectivity.dart';
 import '../../features/connectivity/presentation/bloc/connectivity_bloc.dart';
+import '../../features/favorites/data/data_sources/favorites_remote_data_source.dart';
+import '../../features/favorites/data/repositories/favorites_repository_impl.dart';
+import '../../features/favorites/domain/repositories/favorites_repository.dart';
+import '../../features/favorites/domain/usecases/set_favorite.dart';
+import '../../features/favorites/domain/usecases/watch_is_favorite.dart';
 import '../../features/menu/data/data_sources/menu_remote_data_source.dart';
 import '../../features/menu/data/repositories/menu_repository_impl.dart';
 import '../../features/menu/domain/repositories/menu_repository.dart';
 import '../../features/menu/domain/usecases/start_menu_sync.dart';
 import '../../features/menu/domain/usecases/watch_menu.dart';
+import '../../features/menu/presentation/bloc/item_details_bloc.dart';
 import '../../features/menu/presentation/bloc/menu_bloc.dart';
 import '../firebase/firebase_auth_provider.dart';
 import '../firebase/firestore_provider.dart';
@@ -138,6 +144,14 @@ void configureDependencies() {
     ..registerLazySingleton<ChangeLineQty>(() => ChangeLineQty(sl()))
     ..registerLazySingleton<SetPromoCode>(() => SetPromoCode(sl()))
     ..registerLazySingleton<CartBloc>(() => CartBloc(sl(), sl(), sl(), sl()))
+    ..registerLazySingleton<FavoritesRemoteDataSource>(
+      () => FavoritesRemoteDataSource(sl()),
+    )
+    ..registerLazySingleton<FavoritesRepository>(
+      () => FavoritesRepositoryImpl(sl()),
+    )
+    ..registerLazySingleton<WatchIsFavorite>(() => WatchIsFavorite(sl()))
+    ..registerLazySingleton<SetFavorite>(() => SetFavorite(sl()))
     ..registerFactory<SplashBloc>(
       () => SplashBloc(
         sl<AppConfigBloc>(),
@@ -155,5 +169,13 @@ void configureDependencies() {
     )
     ..registerFactory<MenuBloc>(
       () => MenuBloc(sl<WatchMenu>(), sl<StartMenuSync>()),
+    )
+    ..registerFactory<ItemDetailsBloc>(
+      () => ItemDetailsBloc(
+        sl<WatchMenu>(),
+        sl<StartMenuSync>(),
+        sl<WatchIsFavorite>(),
+        sl<SetFavorite>(),
+      ),
     );
 }

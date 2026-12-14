@@ -35,6 +35,7 @@ void main() {
       (HikaBadgeTone.brand, colors.primaryTint, colors.primaryDeep),
       (HikaBadgeTone.neutral, colors.surfaceMuted, colors.textPrimary),
       (HikaBadgeTone.inverse, colors.textPrimary, colors.onPrimary),
+      (HikaBadgeTone.error, colors.errorBg, colors.errorFg),
     ];
     for (final (tone, background, foreground) in tones) {
       testWidgets('should use its bg and text colors when ${tone.name}', (

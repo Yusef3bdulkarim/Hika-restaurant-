@@ -799,6 +799,216 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'يمكن الطلب لوقت لاحق'**
   String get menuClosedOrderLater;
+
+  /// Item page skeleton: spoken while the item loads.
+  ///
+  /// In ar, this message translates to:
+  /// **'جار تحميل الصنف'**
+  String get itemLoadingLabel;
+
+  /// Item page error title.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل الصنف'**
+  String get itemErrorTitle;
+
+  /// Item page error line.
+  ///
+  /// In ar, this message translates to:
+  /// **'نعمل على حل المشكلة'**
+  String get itemErrorMessage;
+
+  /// Item page offline with no saved menu: what needs the connection.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيظهر الصنف عند عودة الاتصال'**
+  String get itemOfflineMessage;
+
+  /// Item page: the item is no longer on the menu.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الصنف لم يعد متاحا في القائمة'**
+  String get itemRemovedTitle;
+
+  /// Item page removed: hint to pick another item.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكن اختيار صنف آخر من القائمة'**
+  String get itemRemovedMessage;
+
+  /// Item page removed: button that opens the Menu tab.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض القائمة كاملة'**
+  String get itemRemovedAction;
+
+  /// Item page: tag next to a section title the user must fill (size, flavors).
+  ///
+  /// In ar, this message translates to:
+  /// **'مطلوب'**
+  String get itemRequired;
+
+  /// Item page: title of the size picker.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحجم'**
+  String get itemSizeTitle;
+
+  /// Screen reader label of the size picker. name is the item name.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجم {name}'**
+  String itemSizeGroupLabel(String name);
+
+  /// Item size name: small.
+  ///
+  /// In ar, this message translates to:
+  /// **'صغير'**
+  String get itemSizeSmall;
+
+  /// Item size name: medium.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوسط'**
+  String get itemSizeMedium;
+
+  /// Item size name: large.
+  ///
+  /// In ar, this message translates to:
+  /// **'كبير'**
+  String get itemSizeLarge;
+
+  /// Item page: tag next to a section the user may skip (add-ons, notes).
+  ///
+  /// In ar, this message translates to:
+  /// **'اختياري'**
+  String get itemOptional;
+
+  /// Item page: title of the add-ons section.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافات'**
+  String get itemAddonsTitle;
+
+  /// Item page: price at the end of an add-on row. price is already formatted with the currency.
+  ///
+  /// In ar, this message translates to:
+  /// **'+{price}'**
+  String itemAddonPrice(String price);
+
+  /// Item page: row under the first 4 add-ons that shows the rest. count is how many are hidden, at least 1.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{إضافة أخرى} two{إضافتان أخريان} few{{count} إضافات أخرى} many{{count} إضافة أخرى} other{{count} إضافة أخرى}}'**
+  String itemAddonsMore(int count);
+
+  /// Item page: title of the flavors section.
+  ///
+  /// In ar, this message translates to:
+  /// **'النكهات'**
+  String get itemFlavorsTitle;
+
+  /// Item page: small label next to the flavors title. count is how many flavors the item takes.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار {count}'**
+  String itemFlavorsPick(int count);
+
+  /// Item page flavors: how many are picked out of how many the item takes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{picked} من {count}'**
+  String itemFlavorsProgress(int picked, int count);
+
+  /// Item page flavors: red hint while flavors are missing. count is how many are left, at least 1.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{يتبقى اختيار نكهة واحدة} two{يتبقى اختيار نكهتين} few{يتبقى اختيار {count} نكهات} many{يتبقى اختيار {count} نكهة} other{يتبقى اختيار {count} نكهة}}'**
+  String itemFlavorsMissing(int count);
+
+  /// Item page flavors: line shown once every flavor is picked.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكن اختيار النكهة نفسها أكثر من مرة'**
+  String get itemFlavorsRepeat;
+
+  /// Screen reader label of a flavor plus button. name is the flavor name.
+  ///
+  /// In ar, this message translates to:
+  /// **'زيادة {name}'**
+  String itemFlavorIncrease(String name);
+
+  /// Screen reader label of a flavor minus button. name is the flavor name.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقليل {name}'**
+  String itemFlavorDecrease(String name);
+
+  /// Screen reader text of a flavor count, read when it changes. name is the flavor name, count how many of it.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} {count}'**
+  String itemFlavorCount(String name, int count);
+
+  /// Item page snackbar: a flavor plus was tapped with every flavor already picked. count is how many the item takes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{الحد الأقصى نكهة واحدة} two{الحد الأقصى نكهتان} few{الحد الأقصى {count} نكهات} many{الحد الأقصى {count} نكهة} other{الحد الأقصى {count} نكهة}}'**
+  String itemFlavorsMax(int count);
+
+  /// Item page: title of the row that opens the note for the kitchen.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظات للمطبخ'**
+  String get itemNotesTitle;
+
+  /// Item page: label of the note field once the notes row is open.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب ملاحظتك'**
+  String get itemNotesFieldLabel;
+
+  /// Item page bottom bar: add button label, followed by the total.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة إلى السلة'**
+  String get itemAddToCart;
+
+  /// Item page bottom bar: soft add button while flavors are missing; a tap scrolls to the flavors. count is how many are left, at least 1.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{اختيار نكهة إضافية} two{اختيار نكهتين إضافيتين} few{اختيار {count} نكهات إضافية} many{اختيار {count} نكهة إضافية} other{اختيار {count} نكهة إضافية}}'**
+  String itemAddMissing(int count);
+
+  /// Item page sold out: status line under the price; the item is back tomorrow.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفد اليوم ويعود غدا'**
+  String get itemSoldOutLine;
+
+  /// Item page sold out: title of the row of up to 3 similar available items.
+  ///
+  /// In ar, this message translates to:
+  /// **'أصناف مشابهة'**
+  String get itemSimilarTitle;
+
+  /// Item page: screen reader label of the outline heart on the stage and in the collapsed bar; a tap adds the item to the favorites.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة إلى المفضلة'**
+  String get itemFavoriteAdd;
+
+  /// Item page: screen reader label of the filled heart; a tap removes the item from the favorites.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة من المفضلة'**
+  String get itemFavoriteRemove;
+
+  /// Item page: error snackbar when the favorite could not be read or saved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحديث المفضلة'**
+  String get itemFavoriteFailed;
 }
 
 class _AppLocalizationsDelegate

@@ -623,5 +623,219 @@
   "menuClosedOrderLater": "يمكن الطلب لوقت لاحق",
   "@menuClosedOrderLater": {
     "description": "Closed banner line: the user can still order for later."
+  },
+  "itemLoadingLabel": "جار تحميل الصنف",
+  "@itemLoadingLabel": {
+    "description": "Item page skeleton: spoken while the item loads."
+  },
+  "itemErrorTitle": "تعذر تحميل الصنف",
+  "@itemErrorTitle": {
+    "description": "Item page error title."
+  },
+  "itemErrorMessage": "نعمل على حل المشكلة",
+  "@itemErrorMessage": {
+    "description": "Item page error line."
+  },
+  "itemOfflineMessage": "سيظهر الصنف عند عودة الاتصال",
+  "@itemOfflineMessage": {
+    "description": "Item page offline with no saved menu: what needs the connection."
+  },
+  "itemRemovedTitle": "هذا الصنف لم يعد متاحا في القائمة",
+  "@itemRemovedTitle": {
+    "description": "Item page: the item is no longer on the menu."
+  },
+  "itemRemovedMessage": "يمكن اختيار صنف آخر من القائمة",
+  "@itemRemovedMessage": {
+    "description": "Item page removed: hint to pick another item."
+  },
+  "itemRemovedAction": "عرض القائمة كاملة",
+  "@itemRemovedAction": {
+    "description": "Item page removed: button that opens the Menu tab."
+  },
+  "itemRequired": "مطلوب",
+  "@itemRequired": {
+    "description": "Item page: tag next to a section title the user must fill (size, flavors)."
+  },
+  "itemSizeTitle": "الحجم",
+  "@itemSizeTitle": {
+    "description": "Item page: title of the size picker."
+  },
+  "itemSizeGroupLabel": "حجم {name}",
+  "@itemSizeGroupLabel": {
+    "description": "Screen reader label of the size picker. name is the item name.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "بيتزا ميكس لحوم"
+      }
+    }
+  },
+  "itemSizeSmall": "صغير",
+  "@itemSizeSmall": {
+    "description": "Item size name: small."
+  },
+  "itemSizeMedium": "متوسط",
+  "@itemSizeMedium": {
+    "description": "Item size name: medium."
+  },
+  "itemSizeLarge": "كبير",
+  "@itemSizeLarge": {
+    "description": "Item size name: large."
+  },
+  "itemOptional": "اختياري",
+  "@itemOptional": {
+    "description": "Item page: tag next to a section the user may skip (add-ons, notes)."
+  },
+  "itemAddonsTitle": "إضافات",
+  "@itemAddonsTitle": {
+    "description": "Item page: title of the add-ons section."
+  },
+  "itemAddonPrice": "+{price}",
+  "@itemAddonPrice": {
+    "description": "Item page: price at the end of an add-on row. price is already formatted with the currency.",
+    "placeholders": {
+      "price": {
+        "type": "String",
+        "example": "30 ج.م"
+      }
+    }
+  },
+  "itemAddonsMore": "{count, plural, one{إضافة أخرى} two{إضافتان أخريان} few{{count} إضافات أخرى} many{{count} إضافة أخرى} other{{count} إضافة أخرى}}",
+  "@itemAddonsMore": {
+    "description": "Item page: row under the first 4 add-ons that shows the rest. count is how many are hidden, at least 1.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "itemFlavorsTitle": "النكهات",
+  "@itemFlavorsTitle": {
+    "description": "Item page: title of the flavors section."
+  },
+  "itemFlavorsPick": "اختيار {count}",
+  "@itemFlavorsPick": {
+    "description": "Item page: small label next to the flavors title. count is how many flavors the item takes.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "itemFlavorsProgress": "{picked} من {count}",
+  "@itemFlavorsProgress": {
+    "description": "Item page flavors: how many are picked out of how many the item takes.",
+    "placeholders": {
+      "picked": {
+        "type": "int",
+        "example": "2"
+      },
+      "count": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "itemFlavorsMissing": "{count, plural, one{يتبقى اختيار نكهة واحدة} two{يتبقى اختيار نكهتين} few{يتبقى اختيار {count} نكهات} many{يتبقى اختيار {count} نكهة} other{يتبقى اختيار {count} نكهة}}",
+  "@itemFlavorsMissing": {
+    "description": "Item page flavors: red hint while flavors are missing. count is how many are left, at least 1.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "itemFlavorsRepeat": "يمكن اختيار النكهة نفسها أكثر من مرة",
+  "@itemFlavorsRepeat": {
+    "description": "Item page flavors: line shown once every flavor is picked."
+  },
+  "itemFlavorIncrease": "زيادة {name}",
+  "@itemFlavorIncrease": {
+    "description": "Screen reader label of a flavor plus button. name is the flavor name.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "شيكولاتة"
+      }
+    }
+  },
+  "itemFlavorDecrease": "تقليل {name}",
+  "@itemFlavorDecrease": {
+    "description": "Screen reader label of a flavor minus button. name is the flavor name.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "شيكولاتة"
+      }
+    }
+  },
+  "itemFlavorCount": "{name} {count}",
+  "@itemFlavorCount": {
+    "description": "Screen reader text of a flavor count, read when it changes. name is the flavor name, count how many of it.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "شيكولاتة"
+      },
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "itemFlavorsMax": "{count, plural, one{الحد الأقصى نكهة واحدة} two{الحد الأقصى نكهتان} few{الحد الأقصى {count} نكهات} many{الحد الأقصى {count} نكهة} other{الحد الأقصى {count} نكهة}}",
+  "@itemFlavorsMax": {
+    "description": "Item page snackbar: a flavor plus was tapped with every flavor already picked. count is how many the item takes.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "itemNotesTitle": "ملاحظات للمطبخ",
+  "@itemNotesTitle": {
+    "description": "Item page: title of the row that opens the note for the kitchen."
+  },
+  "itemNotesFieldLabel": "اكتب ملاحظتك",
+  "@itemNotesFieldLabel": {
+    "description": "Item page: label of the note field once the notes row is open."
+  },
+  "itemAddToCart": "إضافة إلى السلة",
+  "@itemAddToCart": {
+    "description": "Item page bottom bar: add button label, followed by the total."
+  },
+  "itemAddMissing": "{count, plural, one{اختيار نكهة إضافية} two{اختيار نكهتين إضافيتين} few{اختيار {count} نكهات إضافية} many{اختيار {count} نكهة إضافية} other{اختيار {count} نكهة إضافية}}",
+  "@itemAddMissing": {
+    "description": "Item page bottom bar: soft add button while flavors are missing; a tap scrolls to the flavors. count is how many are left, at least 1.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "itemSoldOutLine": "نفد اليوم ويعود غدا",
+  "@itemSoldOutLine": {
+    "description": "Item page sold out: status line under the price; the item is back tomorrow."
+  },
+  "itemSimilarTitle": "أصناف مشابهة",
+  "@itemSimilarTitle": {
+    "description": "Item page sold out: title of the row of up to 3 similar available items."
+  },
+  "itemFavoriteAdd": "إضافة إلى المفضلة",
+  "@itemFavoriteAdd": {
+    "description": "Item page: screen reader label of the outline heart on the stage and in the collapsed bar; a tap adds the item to the favorites."
+  },
+  "itemFavoriteRemove": "إزالة من المفضلة",
+  "@itemFavoriteRemove": {
+    "description": "Item page: screen reader label of the filled heart; a tap removes the item from the favorites."
+  },
+  "itemFavoriteFailed": "تعذر تحديث المفضلة",
+  "@itemFavoriteFailed": {
+    "description": "Item page: error snackbar when the favorite could not be read or saved."
   }
 }
