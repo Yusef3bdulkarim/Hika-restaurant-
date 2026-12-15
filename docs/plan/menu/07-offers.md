@@ -128,7 +128,7 @@ Meals are not on this page. The code is only stored in the cart here; checking i
 - **Done when:** rules tests for guest and signed in: list with the app query ✓ · get a public code ✓ · get a private code ✗ · list without the `public` filter ✗ · get a missing code ✗ · create / update / delete ✗ · `seed:offers` (Emulator, or `--dev` with the same guard as `seed:menu`): `HIKA20` (20 %, cap 50, min 200, ends tomorrow), `FETEER15` (15 ج.م, min 150, 20 days), one private code · menu seed: discounts on فطير ميكس جبن (15 %), بيتزا جمبري (15 %, already sold out) and one simple fixed-price item ending in 2 days
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
 
 ## 07 — `OffersBloc` + wiring
 - **Layer:** presentation + wiring

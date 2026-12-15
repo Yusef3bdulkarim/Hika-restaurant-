@@ -311,6 +311,61 @@ describe('firestore.rules (menu)', () => {
   }
 });
 
+describe('firestore.rules (promo_codes)', () => {
+  beforeEach(async () => {
+    await seed('promo_codes/OPEN10', { public: true, active: true });
+    await seed('promo_codes/VIP30', { public: false, active: true });
+  });
+
+  for (const context of contexts) {
+    const codes = () => context.firestore().collection('promo_codes');
+
+    test(`should allow list of public active codes when ${context.name}`, async () => {
+      await assertSucceeds(
+        codes().where('public', '==', true).where('active', '==', true).get(),
+      );
+    });
+
+    test(`should allow get on a public code when ${context.name}`, async () => {
+      await assertSucceeds(codes().doc('OPEN10').get());
+    });
+
+    test(`should deny get on a private code when ${context.name}`, async () => {
+      await assertFails(codes().doc('VIP30').get());
+    });
+
+    test(`should deny get on a missing code when ${context.name}`, async () => {
+      await assertFails(codes().doc('NOPE').get());
+    });
+
+    test(`should deny get on a code without the public field when ${context.name}`, async () => {
+      await seed('promo_codes/DRAFT', { active: true });
+
+      await assertFails(codes().doc('DRAFT').get());
+    });
+
+    test(`should deny list without the public filter when ${context.name}`, async () => {
+      await assertFails(codes().where('active', '==', true).get());
+    });
+
+    test(`should deny list of private codes when ${context.name}`, async () => {
+      await assertFails(codes().where('public', '==', false).get());
+    });
+
+    test(`should deny create on a code when ${context.name}`, async () => {
+      await assertFails(codes().doc('NEW50').set({ public: true, active: true }));
+    });
+
+    test(`should deny update on a public code when ${context.name}`, async () => {
+      await assertFails(codes().doc('OPEN10').update({ active: false }));
+    });
+
+    test(`should deny delete on a public code when ${context.name}`, async () => {
+      await assertFails(codes().doc('OPEN10').delete());
+    });
+  }
+});
+
 describe('firestore.rules (deny-all)', () => {
   test('should deny read when user is unauthenticated', async () => {
     const db = testEnv.unauthenticatedContext().firestore();
