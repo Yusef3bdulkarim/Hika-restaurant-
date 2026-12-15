@@ -16,6 +16,11 @@ final class CartCappedNotice extends CartNotice {
   const CartCappedNotice(super.seq);
 }
 
+/// The promo code was saved in place of another one.
+final class CartPromoReplacedNotice extends CartNotice {
+  const CartPromoReplacedNotice(super.seq);
+}
+
 /// The change was not saved, the cart stayed as it was.
 final class CartSaveFailedNotice extends CartNotice {
   const CartSaveFailedNotice(super.seq);

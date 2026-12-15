@@ -632,6 +632,12 @@ abstract class AppLocalizations {
   /// **'الحد الأقصى {max} من نفس الصنف'**
   String cartQtyCapped(int max);
 
+  /// Success snackbar when a promo code was saved in the cart in place of another one.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم استبدال الكود السابق'**
+  String get cartPromoReplaced;
+
   /// Error snackbar when a cart change could not be saved; the cart stayed as it was.
   ///
   /// In ar, this message translates to:

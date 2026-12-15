@@ -430,6 +430,10 @@
       }
     }
   },
+  "cartPromoReplaced": "تم استبدال الكود السابق",
+  "@cartPromoReplaced": {
+    "description": "Success snackbar when a promo code was saved in the cart in place of another one."
+  },
   "cartSaveFailed": "تعذر تحديث السلة",
   "@cartSaveFailed": {
     "description": "Error snackbar when a cart change could not be saved; the cart stayed as it was."

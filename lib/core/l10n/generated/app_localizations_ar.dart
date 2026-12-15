@@ -310,6 +310,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get cartPromoReplaced => 'تم استبدال الكود السابق';
+
+  @override
   String get cartSaveFailed => 'تعذر تحديث السلة';
 
   @override

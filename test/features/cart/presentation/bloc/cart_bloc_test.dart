@@ -399,6 +399,117 @@ void main() {
 
     group('CartPromoCodeSet', () {
       final promoCart = Cart(lines: [otherLine], promoCode: 'HIKA20');
+      final oldPromoCart = Cart(lines: [otherLine], promoCode: 'FETEER15');
+
+      blocTest<CartBloc, CartState>(
+        'should emit a replaced notice when another code was in the cart',
+        build: () {
+          stubPromo(ApiSuccess(promoCart));
+          return buildBloc();
+        },
+        seed: () => CartState(uid: uid, cart: oldPromoCart),
+        act: (bloc) => bloc.add(const CartPromoCodeSet('HIKA20')),
+        expect: () => [
+          CartState(
+            uid: uid,
+            cart: promoCart,
+            notice: const CartPromoReplacedNotice(1),
+          ),
+        ],
+      );
+
+      blocTest<CartBloc, CartState>(
+        'should emit a new notice when a code is replaced twice',
+        build: () {
+          when(() => mockSetPromoCode(any())).thenAnswer((invocation) async {
+            final params =
+                invocation.positionalArguments.single
+                    as ({String uid, Cart cart, String? code});
+            return ApiSuccess(params.cart.withPromoCode(params.code));
+          });
+          return buildBloc();
+        },
+        seed: () => CartState(uid: uid, cart: oldPromoCart),
+        act: (bloc) => bloc
+          ..add(const CartPromoCodeSet('HIKA20'))
+          ..add(const CartPromoCodeSet('FETEER15')),
+        expect: () => [
+          CartState(
+            uid: uid,
+            cart: promoCart,
+            notice: const CartPromoReplacedNotice(1),
+          ),
+          CartState(
+            uid: uid,
+            cart: oldPromoCart,
+            notice: const CartPromoReplacedNotice(2),
+          ),
+        ],
+      );
+
+      blocTest<CartBloc, CartState>(
+        'should emit no notice when the same code is set again',
+        build: () {
+          stubPromo(ApiSuccess(promoCart));
+          return buildBloc();
+        },
+        // An old notice in the state, so the same cart is still a new state.
+        seed: () => CartState(
+          uid: uid,
+          cart: promoCart,
+          notice: const CartPromoReplacedNotice(1),
+        ),
+        act: (bloc) => bloc.add(const CartPromoCodeSet('HIKA20')),
+        expect: () => [CartState(uid: uid, cart: promoCart)],
+      );
+
+      blocTest<CartBloc, CartState>(
+        'should emit no notice when the code is cleared',
+        build: () {
+          stubPromo(ApiSuccess(storedCart));
+          return buildBloc();
+        },
+        seed: () => CartState(uid: uid, cart: oldPromoCart),
+        act: (bloc) => bloc.add(const CartPromoCodeSet(null)),
+        expect: () => [seeded],
+      );
+
+      blocTest<CartBloc, CartState>(
+        'should keep the old code with a save failed notice when replacing it '
+        'fails',
+        build: () {
+          stubPromo(const ApiFailure(CacheFailure()));
+          return buildBloc();
+        },
+        seed: () => CartState(uid: uid, cart: oldPromoCart),
+        act: (bloc) => bloc.add(const CartPromoCodeSet('HIKA20')),
+        expect: () => [
+          CartState(
+            uid: uid,
+            cart: oldPromoCart,
+            notice: const CartSaveFailedNotice(1),
+          ),
+        ],
+      );
+
+      blocTest<CartBloc, CartState>(
+        'should emit a replaced notice when the old code is in the stored cart '
+        'read again after a failed load',
+        build: () {
+          stubLoad(ApiSuccess(oldPromoCart));
+          stubPromo(ApiSuccess(promoCart));
+          return buildBloc();
+        },
+        seed: () => loadFailed,
+        act: (bloc) => bloc.add(const CartPromoCodeSet('HIKA20')),
+        expect: () => [
+          CartState(
+            uid: uid,
+            cart: promoCart,
+            notice: const CartPromoReplacedNotice(1),
+          ),
+        ],
+      );
 
       blocTest<CartBloc, CartState>(
         'should emit the saved cart with no notice when the change succeeds',

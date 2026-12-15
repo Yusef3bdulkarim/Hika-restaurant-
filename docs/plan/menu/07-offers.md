@@ -148,7 +148,7 @@ Meals are not on this page. The code is only stored in the cart here; checking i
 - **Done when:** the notice only when a different non-empty code was there and the save worked · same code again or clearing → no notice · a guest who signs into an account with an old code gets the notice · cancelled gate sends nothing · success snackbar «تم استبدال الكود السابق» · tests
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
 
 ## 09 — Ticket shell
 - **Layer:** presentation

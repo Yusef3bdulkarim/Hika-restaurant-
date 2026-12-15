@@ -16,6 +16,7 @@ import 'package:hika_app/core/theme/hika_motion.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/core/widgets/hika_badge.dart';
 import 'package:hika_app/core/widgets/hika_bottom_nav.dart';
+import 'package:hika_app/core/widgets/hika_icon.dart';
 import 'package:hika_app/core/widgets/offline_bar.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/app_config_bloc.dart';
 import 'package:hika_app/features/auth/domain/entities/app_user.dart';
@@ -280,6 +281,10 @@ void main() {
   group('ShellPage cart notices', () {
     final notices = [
       (notice: const CartCappedNotice(1), text: 'الحد الأقصى 20 من نفس الصنف'),
+      (
+        notice: const CartPromoReplacedNotice(1),
+        text: 'تم استبدال الكود السابق',
+      ),
       (notice: const CartSaveFailedNotice(1), text: 'تعذر تحديث السلة'),
     ];
 
@@ -297,6 +302,26 @@ void main() {
         expect(_inSnackbar(text), findsOneWidget);
       });
     }
+
+    testWidgets('should show the success icon when a promo code is replaced', (
+      tester,
+    ) async {
+      // Arrange
+      final changes = await _pumpCartChanges(tester);
+
+      // Act
+      changes.add(_cartWith([1], notice: const CartPromoReplacedNotice(1)));
+      await tester.pumpAndSettle();
+
+      // Assert
+      final icon = tester.widget<HikaIcon>(
+        find.descendant(
+          of: find.byType(SnackBar),
+          matching: find.byType(HikaIcon),
+        ),
+      );
+      expect(icon.icon, HikaIcons.success);
+    });
 
     testWidgets('should not show it again when a later state keeps the same '
         'notice', (tester) async {
