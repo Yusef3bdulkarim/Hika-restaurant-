@@ -65,6 +65,7 @@ void main() {
   late _MockRemoveRecentSearch mockRemoveRecentSearch;
   late _MockClearRecentSearches mockClearRecentSearches;
   late StreamController<ApiResult<Menu>> menuController;
+  late Completer<ApiResult<List<String>>> read;
 
   final margherita = _item('a', 'بيتزا مارجريتا', isBestSeller: true);
   final veggie = _item('b', 'بيتزا خضار');
@@ -110,6 +111,13 @@ void main() {
 
   // Lets the bloc handle what was added to it or to the stream.
   Future<void> flush() => Future<void>.delayed(Duration.zero);
+
+  // The recent searches are read only when [read] is completed.
+  void stubSlowRead() {
+    read = Completer();
+    when(() => mockLoadRecentSearches(const NoParams()))
+        .thenAnswer((_) => read.future);
+  }
 
   // In a `verify`, the list inside the params record is matched by identity:
   // the const lists there are the same instances as the seeded state's.
@@ -161,6 +169,23 @@ void main() {
           menuController.add(ApiSuccess(menu));
         },
         expect: () => [shown],
+      );
+
+      blocTest<SearchBloc, SearchState>(
+        'should show the menu when the recent searches are still being read',
+        setUp: stubSlowRead,
+        build: buildBloc,
+        act: (bloc) async {
+          bloc.add(const SearchStarted());
+          await flush();
+          menuController.add(ApiSuccess(menu));
+          await flush();
+          read.complete(const ApiSuccess(['فطير']));
+        },
+        expect: () => [
+          shown,
+          shown.copyWith(recent: ['فطير']),
+        ],
       );
 
       blocTest<SearchBloc, SearchState>(
@@ -524,6 +549,32 @@ void main() {
         expect: () => const [
           SearchState(query: 'مارج', recent: ['مارج', 'فطير']),
         ],
+      );
+
+      blocTest<SearchBloc, SearchState>(
+        'should add to the saved searches when submitted before they are '
+        'read',
+        setUp: () {
+          stubSlowRead();
+          stubSave((recent: const ['بيتزا', 'فطير'], saved: _saved));
+        },
+        build: buildBloc,
+        act: (bloc) async {
+          bloc.add(const SearchStarted());
+          await flush();
+          bloc
+            ..add(const SearchQueryChanged('بيتزا'))
+            ..add(const SearchSubmitted());
+          await flush();
+          read.complete(const ApiSuccess(['فطير']));
+        },
+        verify: (bloc) {
+          verify(
+            () =>
+                mockSaveRecentSearch((recent: const ['فطير'], query: 'بيتزا')),
+          ).called(1);
+          expect(bloc.state.recent, ['بيتزا', 'فطير']);
+        },
       );
     });
 

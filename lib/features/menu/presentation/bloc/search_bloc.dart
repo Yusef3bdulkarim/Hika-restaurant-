@@ -52,12 +52,8 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
     SearchStarted event,
     Emitter<SearchState> emit,
   ) async {
-    // A failed read shows no recent section (nice-to-have data, no error UI).
-    if (await _loadRecentSearches(const NoParams()) case ApiSuccess(
-      :final data,
-    )) {
-      emit(state.copyWith(recent: data));
-    }
+    // Not awaited here, so a slow read does not hold the menu back.
+    add(const _RecentSearchesRequested());
     await emit.forEach<ApiResult<Menu>>(
       _watchMenu(),
       onData: (result) => switch (result) {
@@ -78,25 +74,32 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
     _startMenuSync();
   }
 
-  // A failed save still shows the new list, it is only not kept for the
-  // next launch (nice-to-have data, no error UI).
+  // Nice-to-have data, no error UI: a failed read shows no recent section, a
+  // failed save still shows the new list, only not kept for the next launch.
   Future<void> _onRecentEvent(
     SearchRecentEvent event,
     Emitter<SearchState> emit,
   ) async {
     final recent = state.recent;
-    final update = switch (event) {
+    final updated = switch (event) {
+      _RecentSearchesRequested() => switch (await _loadRecentSearches(
+        const NoParams(),
+      )) {
+        ApiSuccess(:final data) => data,
+        ApiFailure() => null,
+      },
       SearchSubmitted() || SearchResultOpened() =>
         state.hasQuery
-            ? await _saveRecentSearch((recent: recent, query: state.query))
+            ? (await _saveRecentSearch((recent: recent, query: state.query)))
+                  .recent
             : null,
-      RecentSearchRemoved(:final entry) => await _removeRecentSearch((
+      RecentSearchRemoved(:final entry) => (await _removeRecentSearch((
         recent: recent,
         entry: entry,
-      )),
-      RecentSearchesCleared() => await _clearRecentSearches(),
+      ))).recent,
+      RecentSearchesCleared() => (await _clearRecentSearches()).recent,
     };
-    if (update != null) emit(state.copyWith(recent: update.recent));
+    if (updated != null) emit(state.copyWith(recent: updated));
   }
 
   SearchResults _search(String query) {

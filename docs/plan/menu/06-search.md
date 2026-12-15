@@ -167,12 +167,13 @@ the Home pill comes in 08.
 ## 12 — Review fix round
 - **Layer:** —
 - **Goal:** placeholder for `@code-reviewer` sonnet findings on `git diff develop...HEAD`
-- **Touch:** decided after the review
+- **Touch:** `lib/features/menu/presentation/bloc/search_bloc.dart` · `search_event.dart` · `search_bloc_test.dart`
 - **Do NOT touch:** —
 - **Done when:** picked findings fixed
-- **Model:** Sonnet
+- **Result:** review PASS (3 minor, 5 nits) · user picked #3 only: the menu no longer waits for the recent searches read, and a search saved before that read ends no longer drops the older ones · the rest accepted as is (reasons in `docs/progress.md`)
+- **Model:** Opus (user, 2026-12-15)
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done (2026-12-15)
 
 ## Verification
 

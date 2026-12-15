@@ -28,10 +28,16 @@ final class SearchRetried extends SearchEvent {
   const SearchRetried();
 }
 
-/// A change to the recent list. These run one at a time, so each one starts
-/// from the list the one before it left.
+/// A read of or a change to the recent list. These run one at a time, so each
+/// one starts from the list the one before it left.
 sealed class SearchRecentEvent extends SearchEvent {
   const SearchRecentEvent();
+}
+
+/// Reads the saved list, added by the bloc on [SearchStarted]. First in the
+/// queue, so no change starts from a list that is not read yet.
+final class _RecentSearchesRequested extends SearchRecentEvent {
+  const _RecentSearchesRequested();
 }
 
 /// The keyboard search key was pressed: the query becomes a recent search.
