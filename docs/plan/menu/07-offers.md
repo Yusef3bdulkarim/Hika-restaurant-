@@ -98,7 +98,7 @@ Meals are not on this page. The code is only stored in the cart here; checking i
 - **Done when:** `start` (no-op while listening, replays a failure) · `watch` (latest then live, no gap) · an error ends the listener so the next `start` restarts · an equal success is not repeated · `MenuRepositoryImpl` uses it with no behavior change
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
 
 ## 04 — Promo codes data
 - **Layer:** data
