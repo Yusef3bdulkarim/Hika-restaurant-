@@ -88,7 +88,7 @@ Meals are not on this page. The code is only stored in the cart here; checking i
 - **Done when:** sealed `Offer` = `CodeOffer` | `ItemOffer` (each with `daysLeft`, last day shown) · `OfferFilter {all, codes, items}` · `Offers {endingSoon, all, isEmpty}` · `buildOffers({codes, items, now, filter})` · `daysLeft` compares dates, not 24 h spans (Egypt has daylight saving) · tests: ended at exactly `now` is out, 0 / 3 / 4 days, end at 00:00, month change, daylight saving day, tie order, sold-out tail even when ending today, each filter
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
 
 ## 03 — Shared live value in core
 - **Layer:** core + data
