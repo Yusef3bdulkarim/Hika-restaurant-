@@ -18,6 +18,7 @@ import 'package:hika_app/core/router/placeholder_tab_page.dart';
 import 'package:hika_app/core/router/shell_page.dart';
 import 'package:hika_app/core/theme/hika_motion.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
+import 'package:hika_app/core/widgets/category_circle.dart';
 import 'package:hika_app/core/widgets/hika_bottom_nav.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/app_config_bloc.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/splash_bloc.dart';
@@ -33,6 +34,9 @@ import 'package:hika_app/features/auth/presentation/pages/auth_page.dart';
 import 'package:hika_app/features/auth/presentation/pages/phone_page.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bloc.dart';
+import 'package:hika_app/features/menu/domain/entities/menu.dart';
+import 'package:hika_app/features/menu/domain/entities/menu_item.dart';
+import 'package:hika_app/features/menu/domain/utils/menu_sections.dart';
 import 'package:hika_app/features/menu/presentation/bloc/item_details_bloc.dart';
 import 'package:hika_app/features/menu/presentation/bloc/meal_details_bloc.dart';
 import 'package:hika_app/features/menu/presentation/bloc/menu_bloc.dart';
@@ -117,6 +121,32 @@ bool _isFading(WidgetTester tester, Finder finder) => tester
 
 /// A menu state that draws no animation: the loading shimmer never settles.
 const _settledMenu = MenuState(status: ViewStatus.empty);
+
+/// A category that fills more than the screen.
+CategorySection _longCategory(String id) {
+  final items = [
+    for (var i = 0; i < 20; i++)
+      MenuItem(
+        id: '$id-$i',
+        categoryId: id,
+        name: 'صنف $id $i',
+        price: 100,
+        isBestSeller: false,
+        isNew: false,
+        soldOut: false,
+      ),
+  ];
+  return CategorySection(
+    category: MenuCategory(id: id, name: 'قسم $id', items: items),
+    items: items,
+  );
+}
+
+/// Two long categories, c1 then c2.
+final _longMenu = MenuState(
+  status: ViewStatus.success,
+  sections: [_longCategory('c1'), _longCategory('c2')],
+);
 
 /// An item state that draws no animation (removed): the loading shimmer never
 /// settles. It keeps the round back button.
@@ -411,6 +441,91 @@ void main() {
       expect(find.byType(SearchPage), findsNothing);
       expect(find.byType(MenuPage), findsOneWidget);
       expect(find.byType(HikaBottomNav), findsOneWidget);
+    });
+  });
+
+  group('createRouter menu category', () {
+    setUp(
+      () => sl
+        ..unregister<MenuBloc>()
+        ..registerFactory<MenuBloc>(() => mockMenuBloc(initial: _longMenu)),
+    );
+
+    Finder navTab(String label) => find.descendant(
+      of: find.byType(HikaBottomNav),
+      matching: find.text(label),
+    );
+
+    TabController tabsOf(WidgetTester tester) =>
+        tester.widget<TabBar>(find.byType(TabBar)).controller!;
+
+    ScrollController listOf(WidgetTester tester) => tester
+        .widget<CustomScrollView>(find.byType(CustomScrollView))
+        .controller!;
+
+    testWidgets('should open the menu at the category when /menu has a '
+        'category', (tester) async {
+      // Arrange
+      final router = await pumpRouter(tester, Flavor.prod);
+
+      // Act
+      router.go('/menu?category=c2');
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(tabsOf(tester).index, 1);
+      expect(listOf(tester).offset, greaterThan(0));
+      expect(router.state.uri.toString(), AppRoutes.menu);
+    });
+
+    testWidgets('should show the open menu at the category when a category '
+        'is tapped on search', (tester) async {
+      // Arrange
+      sl
+        ..unregister<SearchBloc>()
+        ..registerFactory<SearchBloc>(
+          () => mockSearchBloc(
+            initial: SearchState(
+              status: ViewStatus.success,
+              categories: [_longCategory('c2').category],
+            ),
+          ),
+        );
+      final router = await pumpRouter(tester, Flavor.prod);
+      router.go(AppRoutes.menu);
+      await tester.pumpAndSettle();
+      final tabs = tabsOf(tester);
+      unawaited(router.pushNamed(AppRoutes.searchName));
+      await tester.pumpAndSettle();
+
+      // Act
+      await tester.tap(find.byType(CategoryCircle));
+      await tester.pumpAndSettle();
+
+      // Assert: the same menu page, not a new one.
+      expect(find.byType(SearchPage), findsNothing);
+      expect(tabsOf(tester), same(tabs));
+      expect(tabs.index, 1);
+    });
+
+    testWidgets('should keep the menu offset when switching to home and '
+        'back after a category was opened', (tester) async {
+      // Arrange
+      final router = await pumpRouter(tester, Flavor.prod);
+      router.go('/menu?category=c2');
+      await tester.pumpAndSettle();
+      listOf(tester).jumpTo(listOf(tester).offset + 100);
+      await tester.pumpAndSettle();
+      final offset = listOf(tester).offset;
+
+      // Act
+      await tester.tap(navTab('الرئيسية'));
+      await tester.pumpAndSettle();
+      await tester.tap(navTab('القائمة'));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(listOf(tester).offset, offset);
     });
   });
 

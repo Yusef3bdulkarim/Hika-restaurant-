@@ -183,12 +183,15 @@ GoRouter createRouter({
           ),
           StatefulShellBranch(
             routes: [
+              // Optional `?category=<id>` opens the menu at that category.
               GoRoute(
                 path: AppRoutes.menu,
                 name: AppRoutes.menuName,
                 builder: (context, state) => BlocProvider(
                   create: (_) => sl<MenuBloc>()..add(const MenuStarted()),
-                  child: const MenuPage(),
+                  child: MenuPage(
+                    initialCategoryId: state.uri.queryParameters['category'],
+                  ),
                 ),
               ),
             ],

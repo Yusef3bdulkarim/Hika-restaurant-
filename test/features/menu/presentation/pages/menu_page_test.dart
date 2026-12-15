@@ -75,6 +75,12 @@ List<MenuSection> _farMenu() => [
 MenuState _content(List<MenuSection> sections) =>
     MenuState(status: ViewStatus.success, sections: sections);
 
+/// The address of the menu at [category], plain `/menu` when null.
+String _menuAt(String? category) => Uri(
+  path: AppRoutes.menu,
+  queryParameters: category == null ? null : {'category': category},
+).toString();
+
 void main() {
   final l10n = lookupAppLocalizations(const Locale('ar'));
 
@@ -704,6 +710,271 @@ void main() {
 
         // Assert
         expect(tester.takeException(), isNull);
+        expect(tabsOf(tester).index, 1);
+      });
+    });
+
+    group('opening at a category', () {
+      /// Pumps [MenuPage] at `/menu` of a router that gives it the `category`
+      /// of the address, over a menu bloc in [initial] then [changes], opens
+      /// [category] (plain `/menu` when null) and returns the router. Frames
+      /// are left to the test: the loading shimmer never settles.
+      Future<GoRouter> pumpAt(
+        WidgetTester tester, {
+        required MenuState initial,
+        String? category,
+        Stream<MenuState> changes = const Stream.empty(),
+        bool reduceMotion = false,
+      }) async {
+        final bloc = mockMenuBloc(initial: initial, changes: changes);
+        final router = GoRouter(
+          initialLocation: _menuAt(category),
+          routes: [
+            GoRoute(
+              path: AppRoutes.menu,
+              name: AppRoutes.menuName,
+              builder: (context, state) => BlocProvider<MenuBloc>.value(
+                value: bloc,
+                child: MenuPage(
+                  initialCategoryId: state.uri.queryParameters['category'],
+                ),
+              ),
+            ),
+          ],
+        );
+        addTearDown(router.dispose);
+        await tester.pumpWidget(
+          MultiBlocProvider(
+            providers: [
+              BlocProvider<CartBloc>.value(value: mockCartBloc()),
+              BlocProvider<AppConfigBloc>.value(value: mockAppConfigBloc()),
+            ],
+            child: MaterialApp.router(
+              theme: HikaTheme.light(),
+              builder: (context, child) => MediaQuery(
+                data: MediaQuery.of(context)
+                    .copyWith(disableAnimations: reduceMotion),
+                child: child!,
+              ),
+              locale: const Locale('ar'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              routerConfig: router,
+            ),
+          ),
+        );
+        return router;
+      }
+
+      /// A menu stream the test feeds by hand.
+      StreamController<MenuState> menuChanges() {
+        final changes = StreamController<MenuState>();
+        addTearDown(changes.close);
+        return changes;
+      }
+
+      for (final (name, category, index) in [
+        ('next', 'فطير', 1),
+        ('last', 'حلو', 2),
+      ]) {
+        testWidgets('should land on the $name section when the page opens at '
+            'its category', (tester) async {
+          // Arrange + Act
+          await pumpAt(
+            tester,
+            initial: _content(_tabsMenu()),
+            category: category,
+          );
+          await tester.pumpAndSettle();
+
+          // Assert
+          expect(sectionGap(tester, category), closeTo(0, 0.5));
+          expect(tabsOf(tester).index, index);
+        });
+      }
+
+      testWidgets('should land on the section when its category is many '
+          'screens down', (tester) async {
+        // Arrange + Act
+        await pumpAt(tester, initial: _content(_farMenu()), category: 'حلو');
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(sectionGap(tester, 'حلو'), closeTo(0, 0.5));
+        expect(tabsOf(tester).index, 2);
+      });
+
+      testWidgets('should stay at the top when the page opens with no '
+          'category', (tester) async {
+        // Arrange + Act
+        await pumpAt(tester, initial: _content(_tabsMenu()));
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(listOf(tester).offset, 0);
+        expect(tabsOf(tester).index, 0);
+      });
+
+      testWidgets('should go to plain /menu when a category was opened', (
+        tester,
+      ) async {
+        // Arrange + Act
+        final router = await pumpAt(
+          tester,
+          initial: _content(_tabsMenu()),
+          category: 'فطير',
+        );
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(router.state.uri.toString(), AppRoutes.menu);
+      });
+
+      testWidgets('should jump to the section with no animation when '
+          'animations are off', (tester) async {
+        // Arrange
+        final router = await pumpAt(
+          tester,
+          initial: _content(_tabsMenu()),
+          reduceMotion: true,
+        );
+        await tester.pumpAndSettle();
+
+        // Act: one frame takes the category, the next shows the jump.
+        router.go(_menuAt('حلو'));
+        await tester.pump();
+        await tester.pump();
+
+        // Assert
+        expect(sectionGap(tester, 'حلو'), closeTo(0, 0.5));
+      });
+
+      testWidgets('should land on the section when the menu loads after the '
+          'page opened', (tester) async {
+        // Arrange
+        final changes = menuChanges();
+        await pumpAt(
+          tester,
+          initial: const MenuState(status: ViewStatus.loading),
+          category: 'حلو',
+          changes: changes.stream,
+        );
+        await tester.pump(const Duration(seconds: 1));
+
+        // Act
+        changes.add(_content(_tabsMenu()));
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(sectionGap(tester, 'حلو'), closeTo(0, 0.5));
+      });
+
+      testWidgets('should land on the section when the menu loads after an '
+          'error', (tester) async {
+        // Arrange
+        final changes = menuChanges();
+        await pumpAt(
+          tester,
+          initial: const MenuState(status: ViewStatus.error),
+          category: 'حلو',
+          changes: changes.stream,
+        );
+        await tester.pumpAndSettle();
+
+        // Act
+        changes.add(_content(_tabsMenu()));
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(sectionGap(tester, 'حلو'), closeTo(0, 0.5));
+      });
+
+      testWidgets('should stay at the top when the menu comes back from an '
+          'error after the category was opened', (tester) async {
+        // Arrange
+        final changes = menuChanges();
+        await pumpAt(
+          tester,
+          initial: _content(_tabsMenu()),
+          category: 'حلو',
+          changes: changes.stream,
+        );
+        await tester.pumpAndSettle();
+        changes.add(const MenuState(status: ViewStatus.error));
+        await tester.pumpAndSettle();
+
+        // Act
+        changes.add(_content(_tabsMenu()));
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(listOf(tester).offset, 0);
+      });
+
+      testWidgets('should keep the offset when the menu changes after the '
+          'category was opened', (tester) async {
+        // Arrange
+        final changes = menuChanges();
+        await pumpAt(
+          tester,
+          initial: _content(_tabsMenu()),
+          category: 'فطير',
+          changes: changes.stream,
+        );
+        await tester.pumpAndSettle();
+        await dragList(tester, -200);
+        final offset = listOf(tester).offset;
+
+        // Act
+        changes.add(
+          _content([
+            _category('بيتزا', _items(2, prefix: 'p')),
+            _category('فطير', _items(20, prefix: 'f')),
+            _category('حلو', _items(21, prefix: 'h')),
+          ]),
+        );
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(listOf(tester).offset, offset);
+      });
+
+      testWidgets('should go back to the top when the category is not on the '
+          'menu', (tester) async {
+        // Arrange
+        final router = await pumpAt(
+          tester,
+          initial: _content(_tabsMenu()),
+          category: 'حلو',
+        );
+        await tester.pumpAndSettle();
+
+        // Act
+        router.go(_menuAt('مشروبات'));
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(listOf(tester).offset, 0);
+        expect(tabsOf(tester).index, 0);
+      });
+
+      testWidgets('should land on the section again when its category is '
+          'opened twice', (tester) async {
+        // Arrange: the list is left inside the section, its tab still active.
+        final router = await pumpAt(
+          tester,
+          initial: _content(_tabsMenu()),
+          category: 'فطير',
+        );
+        await tester.pumpAndSettle();
+        await dragList(tester, -200);
+
+        // Act
+        router.go(_menuAt('فطير'));
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(sectionGap(tester, 'فطير'), closeTo(0, 0.5));
         expect(tabsOf(tester).index, 1);
       });
     });

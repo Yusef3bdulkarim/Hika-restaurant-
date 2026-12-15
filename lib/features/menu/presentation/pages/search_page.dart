@@ -15,6 +15,7 @@ import '../../../../core/widgets/hika_search_field.dart';
 import '../../../../core/widgets/skeleton.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../domain/entities/meal.dart';
+import '../../domain/entities/menu.dart';
 import '../../domain/entities/menu_item.dart';
 import '../bloc/search_bloc.dart';
 import '../widgets/menu_skeleton.dart';
@@ -71,6 +72,12 @@ class _SearchPageState extends State<SearchPage> {
     context.pushNamed(AppRoutes.mealName, pathParameters: {'id': meal.id}),
   );
 
+  /// Leaves Search for the Menu tab, scrolled to [category].
+  void _openCategory(MenuCategory category) => context.goNamed(
+    AppRoutes.menuName,
+    queryParameters: {'category': category.id},
+  );
+
   void _onResultItemTap(MenuItem item) {
     _add(const SearchResultOpened());
     _openItem(item);
@@ -79,6 +86,11 @@ class _SearchPageState extends State<SearchPage> {
   void _onResultMealTap(Meal meal) {
     _add(const SearchResultOpened());
     _openMeal(meal);
+  }
+
+  void _onResultCategoryTap(MenuCategory category) {
+    _add(const SearchResultOpened());
+    _openCategory(category);
   }
 
   Widget _body(BuildContext context, SearchState state) {
@@ -113,7 +125,7 @@ class _SearchPageState extends State<SearchPage> {
         onRecentRemoved: (entry) => _add(RecentSearchRemoved(entry)),
         onRecentCleared: () => _add(const RecentSearchesCleared()),
         onBestSellerTap: _openItem,
-        onCategoryTap: (_) {},
+        onCategoryTap: _openCategory,
       );
     }
     final now = DateTime.now();
@@ -129,7 +141,7 @@ class _SearchPageState extends State<SearchPage> {
     return SearchResultsView(
       results: state.results,
       now: now,
-      onCategoryTap: (_) => _add(const SearchResultOpened()),
+      onCategoryTap: _onResultCategoryTap,
       onItemTap: _onResultItemTap,
       onMealTap: _onResultMealTap,
     );

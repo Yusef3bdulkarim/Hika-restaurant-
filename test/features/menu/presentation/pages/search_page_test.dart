@@ -151,6 +151,7 @@ void main() {
         ),
         GoRoute(
           path: AppRoutes.menu,
+          name: AppRoutes.menuName,
           builder: (context, state) => const Text('menu'),
         ),
         GoRoute(
@@ -522,6 +523,35 @@ void main() {
       });
     });
 
+    group('categories', () {
+      testWidgets('should go to the menu at the category when its circle is '
+          'tapped', (tester) async {
+        // Arrange
+        final (_, router) = await pump(tester, _ready(categories: categories));
+
+        // Act
+        await tester.tap(find.byKey(const ValueKey('c1')));
+        await tester.pumpAndSettle();
+
+        // Assert: `go`, so the search page is gone.
+        expect(router.state.uri.toString(), '/menu?category=c1');
+        expect(router.canPop(), isFalse);
+      });
+
+      testWidgets('should not save a recent search when a category circle is '
+          'tapped', (tester) async {
+        // Arrange
+        final (bloc, _) = await pump(tester, _ready(categories: categories));
+
+        // Act
+        await tester.tap(find.byKey(const ValueKey('c1')));
+        await tester.pumpAndSettle();
+
+        // Assert
+        verifyNever(() => bloc.add(any()));
+      });
+    });
+
     group('menu states', () {
       for (final status in ViewStatus.values) {
         testWidgets('should keep the field on top when the status is $status', (
@@ -738,18 +768,19 @@ void main() {
         });
       }
 
-      testWidgets('should save the search when a category row is tapped', (
-        tester,
-      ) async {
+      testWidgets('should save the search and go to the menu at the category '
+          'when a category row is tapped', (tester) async {
         // Arrange
-        final (bloc, _) = await pump(tester, found);
+        final (bloc, router) = await pump(tester, found);
 
         // Act
         await tester.tap(row('category', 'c1'));
         await tester.pumpAndSettle();
 
-        // Assert
+        // Assert: `go`, so the search page is gone.
         verify(() => bloc.add(const SearchResultOpened())).called(1);
+        expect(router.state.uri.toString(), '/menu?category=c1');
+        expect(router.canPop(), isFalse);
       });
 
       testWidgets('should add to the cart and stay on the page when the plus '

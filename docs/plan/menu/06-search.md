@@ -151,7 +151,7 @@ the Home pill comes in 08.
 - **Done when:** `/menu?category=<id>` lands on that section · unknown id → top · a later live update does not jump again · widget tests
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done (2026-12-15)
 
 ## 11 — Device run
 - **Layer:** wiring
