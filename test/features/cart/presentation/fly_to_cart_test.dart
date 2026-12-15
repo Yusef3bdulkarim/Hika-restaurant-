@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/core/theme/hika_motion.dart';
@@ -132,6 +134,36 @@ void main() {
       await fly(tester);
 
       // Assert
+      expect(flier(), findsNothing);
+    });
+
+    testWidgets('should show no flier when a pushed page covers the cart '
+        'tab', (tester) async {
+      // Arrange: the page under it stays mounted, with its cart tab.
+      await pump(tester);
+      const coverKey = Key('cover');
+      unawaited(
+        tester
+            .state<NavigatorState>(find.byType(Navigator))
+            .push(
+              MaterialPageRoute<void>(
+                builder: (_) =>
+                    const Center(child: SizedBox.square(key: coverKey)),
+              ),
+            ),
+      );
+      await tester.pumpAndSettle();
+
+      // Act
+      flyToCart(
+        tester.element(find.byKey(coverKey)),
+        imageUrl: null,
+        name: 'x',
+      );
+      await tester.pump();
+
+      // Assert
+      expect(cartTabKey.currentContext, isNotNull);
       expect(flier(), findsNothing);
     });
 

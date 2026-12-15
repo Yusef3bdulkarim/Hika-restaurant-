@@ -204,7 +204,9 @@ void main() {
         final results = searchMenu(menu, 'مشروب');
 
         // Assert
-        expect(results.categories, [CategoryHit(drinks)]);
+        expect(results.categories, [
+          CategoryHit(category: drinks, nameRanges: const [(start: 0, end: 5)]),
+        ]);
       });
 
       test('should leave a category out when it has no items', () {
@@ -228,7 +230,13 @@ void main() {
         final results = searchMenu(menu, 'بيتزا');
 
         // Assert
-        expect(results.categories, [CategoryHit(corner), CategoryHit(pizza)]);
+        expect(results.categories, [
+          CategoryHit(
+            category: corner,
+            nameRanges: const [(start: 6, end: 11)],
+          ),
+          CategoryHit(category: pizza, nameRanges: const [(start: 0, end: 5)]),
+        ]);
       });
     });
 

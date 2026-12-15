@@ -125,6 +125,9 @@ const _settledItem = ItemDetailsState(status: ViewStatus.empty);
 /// A meal state that draws no animation (removed), like [_settledItem].
 const _settledMeal = MealDetailsState(status: ViewStatus.empty);
 
+/// A search state that draws no animation, like [_settledMenu].
+const _settledSearch = SearchState(status: ViewStatus.success);
+
 void main() {
   // The menu tab and the item, meal and search pages get their blocs from sl.
   setUp(
@@ -136,7 +139,9 @@ void main() {
       ..registerFactory<MealDetailsBloc>(
         () => mockMealDetailsBloc(initial: _settledMeal),
       )
-      ..registerFactory<SearchBloc>(mockSearchBloc),
+      ..registerFactory<SearchBloc>(
+        () => mockSearchBloc(initial: _settledSearch),
+      ),
   );
   tearDown(() => sl.reset());
 
@@ -354,7 +359,7 @@ void main() {
       tester,
     ) async {
       // Arrange
-      final searchBloc = mockSearchBloc();
+      final searchBloc = mockSearchBloc(initial: _settledSearch);
       sl
         ..unregister<SearchBloc>()
         ..registerFactory<SearchBloc>(() => searchBloc);

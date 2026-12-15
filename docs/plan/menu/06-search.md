@@ -12,7 +12,7 @@ the Home pill comes in 08.
 - **Goal:** Search page per `M3-09` on the live in-memory menu: opens item / meal pages, quick add for simple items, recent searches, best sellers, categories
 - **Branch:** `feat/menu-search` (from `develop` `2b02d8b`)
 - **API:** none new — `WatchMenu` / `StartMenuSync` (01) + `shared_preferences` through `LocalStorage` for recent searches
-- **Out of scope:** Home search pill (08) · search analytics (V5) · description match · fuzzy / typo match · closed banner on Search · fly to cart (the cart tab is not on screen, `flyToCart` already skips)
+- **Out of scope:** Home search pill (08) · search analytics (V5) · description match · fuzzy / typo match · closed banner on Search · fly to cart (the cart tab is not on screen, `flyToCart` skips: it did not while the shell stays mounted under Search, fixed in 09)
 - **Decision points for the user:** resolved (S1-S4)
 
 ## Decisions (user, 2026-12-14: all = recommended)
@@ -135,12 +135,13 @@ the Home pill comes in 08.
 ## 09 — Results + no results + menu states
 - **Layer:** presentation
 - **Goal:** the typed view and every menu state under the field
-- **Touch:** `lib/features/menu/presentation/widgets/search_results_view.dart` · `search_no_results.dart` · `search_page.dart` · ARB · tests mirrored
+- **Touch:** `lib/features/menu/presentation/widgets/search_results_view.dart` · `search_no_results.dart` · `search_page.dart` · ARB · tests mirrored · added with the user's OK (2026-12-15): `domain/entities/search_results.dart` + `domain/utils/search_menu.dart` (`CategoryHit.nameRanges`) · `widgets/menu_skeleton.dart` (public `MenuRowSkeleton`) · new `widgets/item_add_button.dart` + `menu_page.dart` (shared `+` rule) · bug fix found in half 2: `cart/presentation/fly_to_cart.dart` (no fly when a pushed page covers the cart tab)
 - **Do NOT touch:** `QuickAddButton`, `BestSellerCard`
 - **Done when:** category rows («كل أصناف X» + «N صنفا») · item rows (`QuickAddButton` for simple, sized → item page) · «الوجبات» group · sold-out tail · result open → `SearchResultOpened` · no results (assumption 10) · 3 row skeletons / offline empty / error with retry · widget tests per state
+- **Decisions (user, 2026-12-15):** the category row shows the match in red → `CategoryHit` carries `nameRanges` · skeleton rows = the Menu row shape (not the design's old 88 boxed cards) · one shared `ItemAddButton` for the Menu and Search
 - **Model:** Sonnet
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
 
 ## 10 — Menu tab at a category
 - **Layer:** presentation + wiring

@@ -987,5 +987,33 @@
   "searchCategoriesTitle": "الأقسام",
   "@searchCategoriesTitle": {
     "description": "Search page, before typing: title of the row of category circles."
+  },
+  "searchCategoryAll": "كل أصناف {name}",
+  "@searchCategoryAll": {
+    "description": "Search results: the row that opens a whole category whose name matches. The name must stay at the end: the match highlight is placed from the end of the text.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "البيتزا"
+      }
+    }
+  },
+  "searchNoResultsTitle": "لم نجد {query} في القائمة",
+  "@searchNoResultsTitle": {
+    "description": "Search page: title when the typed text matches nothing in the menu.",
+    "placeholders": {
+      "query": {
+        "type": "String",
+        "example": "برجر"
+      }
+    }
+  },
+  "searchNoResultsMessage": "جرب كلمة أخرى أو اختر من الأكثر طلبا",
+  "@searchNoResultsMessage": {
+    "description": "Search page: line under the no results title, over the best sellers."
+  },
+  "searchShowFullMenu": "عرض القائمة كاملة",
+  "@searchShowFullMenu": {
+    "description": "Search page, no results: button that opens the Menu tab."
   }
 }

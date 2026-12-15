@@ -26,8 +26,11 @@ SearchResults searchMenu(Menu menu, String query) {
   final soldOutItems = <_Ranked<ItemHit>>[];
   for (final category in menu.categories) {
     if (category.items.isEmpty) continue;
-    if (matchWords(category.name, words) != null) {
-      categories.add(CategoryHit(category));
+    final nameMatch = matchWords(category.name, words);
+    if (nameMatch != null) {
+      categories.add(
+        CategoryHit(category: category, nameRanges: nameMatch.ranges),
+      );
     }
     for (final item in category.items) {
       final match = matchWords(item.name, words);

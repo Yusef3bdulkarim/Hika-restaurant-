@@ -19,16 +19,15 @@ import '../../../../core/widgets/hika_tabs.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../domain/entities/meal.dart';
 import '../../domain/entities/menu_item.dart';
-import '../../domain/utils/menu_item_display.dart';
 import '../../domain/utils/menu_sections.dart';
 import '../bloc/menu_bloc.dart';
 import '../widgets/best_seller_card.dart';
 import '../widgets/closed_banner.dart';
+import '../widgets/item_add_button.dart';
 import '../widgets/meal_card.dart';
 import '../widgets/menu_item_row.dart';
 import '../widgets/menu_section_header.dart';
 import '../widgets/menu_skeleton.dart';
-import '../widgets/quick_add_button.dart';
 
 /// The Menu tab (design `M4-11`): the «القائمة» header and the
 /// [ClosedBanner] over the live menu, one block per [MenuSection] in the
@@ -453,7 +452,11 @@ class _BestSellersRow extends StatelessWidget {
             key: ValueKey(item.id),
             item: item,
             now: now,
-            trailing: _itemTrailing(context, item, now),
+            trailing: ItemAddButton(
+              item: item,
+              now: now,
+              onOpen: () => _openItem(context, item),
+            ),
             onTap: () => _openItem(context, item),
           ),
       ],
@@ -490,7 +493,11 @@ class _CategorySection extends StatelessWidget {
             key: ValueKey(items[i].id),
             item: items[i],
             now: now,
-            trailing: _itemTrailing(context, items[i], now),
+            trailing: ItemAddButton(
+              item: items[i],
+              now: now,
+              onOpen: () => _openItem(context, items[i]),
+            ),
             onTap: () => _openItem(context, items[i]),
           ),
         ),
@@ -535,17 +542,3 @@ void _openItem(BuildContext context, MenuItem item) => unawaited(
 void _openMeal(BuildContext context, Meal meal) => unawaited(
   context.pushNamed(AppRoutes.mealName, pathParameters: {'id': meal.id}),
 );
-
-/// The `+` on an item with sizes or flavors to pick opens the item page
-/// (P2). A simple item gets the quick add (A5).
-Widget _itemTrailing(BuildContext context, MenuItem item, DateTime now) {
-  if (!item.opensDetails) return QuickAddButton(item: item, now: now);
-  final l10n = AppLocalizations.of(context);
-  return HikaIconButton.tint(
-    icon: HikaIcons.plus,
-    semanticLabel: item.sizes.length > 1
-        ? l10n.menuChooseSize(item.name)
-        : l10n.menuChooseFlavors(item.name),
-    onPressed: () => _openItem(context, item),
-  );
-}

@@ -6,13 +6,15 @@ import 'menu.dart';
 import 'menu_item.dart';
 
 /// A category whose name matches: shown as one «كل أصناف X» row.
+/// [nameRanges] are in the original name.
 final class CategoryHit extends Equatable {
-  const CategoryHit(this.category);
+  const CategoryHit({required this.category, required this.nameRanges});
 
   final MenuCategory category;
+  final List<MatchRange> nameRanges;
 
   @override
-  List<Object> get props => [category];
+  List<Object> get props => [category, nameRanges];
 }
 
 /// An item or meal that matches. Both kinds share the sold-out tail.

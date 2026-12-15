@@ -1153,6 +1153,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الأقسام'**
   String get searchCategoriesTitle;
+
+  /// Search results: the row that opens a whole category whose name matches. The name must stay at the end: the match highlight is placed from the end of the text.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل أصناف {name}'**
+  String searchCategoryAll(String name);
+
+  /// Search page: title when the typed text matches nothing in the menu.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم نجد {query} في القائمة'**
+  String searchNoResultsTitle(String query);
+
+  /// Search page: line under the no results title, over the best sellers.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرب كلمة أخرى أو اختر من الأكثر طلبا'**
+  String get searchNoResultsMessage;
+
+  /// Search page, no results: button that opens the Menu tab.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض القائمة كاملة'**
+  String get searchShowFullMenu;
 }
 
 class _AppLocalizationsDelegate

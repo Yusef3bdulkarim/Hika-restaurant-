@@ -29,7 +29,7 @@ class MenuSkeleton extends StatelessWidget {
             decoration: BoxDecoration(border: Border(top: border)),
             child: Column(
               children: [
-                for (var i = 0; i < rowCount; i++) const _RowSkeleton(),
+                for (var i = 0; i < rowCount; i++) const MenuRowSkeleton(),
               ],
             ),
           ),
@@ -99,9 +99,10 @@ class _SectionTitle extends StatelessWidget {
   }
 }
 
-/// The shape of a [MenuItemRow]: thumb, name, description, price.
-class _RowSkeleton extends StatelessWidget {
-  const _RowSkeleton();
+/// The shape of a [MenuItemRow]: thumb, name, description, price. Goes
+/// inside a [HikaShimmer].
+class MenuRowSkeleton extends StatelessWidget {
+  const MenuRowSkeleton({super.key});
 
   /// Off the spacing scale, from the design.
   static const _gap = 14.0;

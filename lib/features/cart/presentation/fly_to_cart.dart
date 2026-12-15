@@ -16,17 +16,20 @@ final cartTabKey = GlobalKey(debugLabel: 'cartTab');
 /// as it lands.
 ///
 /// Nothing flies with reduced motion, or when [from] or the cart tab is not
-/// on screen. The flier is not touchable and screen readers skip it.
+/// on screen (the shell stays mounted under a pushed page, like Search). The
+/// flier is not touchable and screen readers skip it.
 void flyToCart(
   BuildContext from, {
   required String? imageUrl,
   required String name,
 }) {
   if (MediaQuery.disableAnimationsOf(from)) return;
+  final cartTab = cartTabKey.currentContext;
+  if (cartTab == null || ModalRoute.isCurrentOf(cartTab) != true) return;
   final overlay = Overlay.maybeOf(from, rootOverlay: true);
   final overlayBox = overlay?.context.findRenderObject();
   final start = _centerOf(from.findRenderObject());
-  final end = _centerOf(cartTabKey.currentContext?.findRenderObject());
+  final end = _centerOf(cartTab.findRenderObject());
   if (overlay == null ||
       overlayBox is! RenderBox ||
       start == null ||

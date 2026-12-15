@@ -35,7 +35,12 @@ void main() {
         const results = SearchResults(
           categories: [
             CategoryHit(
-              MenuCategory(id: 'drinks', name: 'مشروبات', items: [_item]),
+              category: MenuCategory(
+                id: 'drinks',
+                name: 'مشروبات',
+                items: [_item],
+              ),
+              nameRanges: [(start: 0, end: 5)],
             ),
           ],
           items: [],
