@@ -108,7 +108,7 @@ Meals are not on this page. The code is only stored in the cart here; checking i
 - **Done when:** query `public == true` + `active == true` with metadata changes · `Timestamp` → `DateTime` in the data source · unknown `type`, percent outside 1-99, amount < 1, negative or fractional numbers, missing `endsAt` → that doc is left out · empty + from cache → `NetworkFailure` · Firebase errors mapped · tests for each
 - **Model:** Sonnet
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
 
 ## 05 — Free delivery in `AppConfig`
 - **Layer:** domain (`app_config`)

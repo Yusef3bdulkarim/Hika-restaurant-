@@ -4,19 +4,6 @@ library;
 
 import '../../domain/entities/menu_item.dart';
 
-/// A whole number. Firestore may give `130.0` for `130`: accepted. A fraction
-/// (`130.5`) throws [FormatException], a missing or non-number value throws
-/// [TypeError].
-int readInt(Map<String, dynamic> json, String key) {
-  final value = json[key] as num;
-  if (value is int) return value;
-  final asDouble = value.toDouble();
-  if (!asDouble.isFinite || asDouble != asDouble.truncateToDouble()) {
-    throw FormatException('Not a whole number: $key', value);
-  }
-  return asDouble.toInt();
-}
-
 /// A string with some non-space text, else [FormatException].
 String readNonEmptyString(Map<String, dynamic> json, String key) {
   final value = json[key] as String;
