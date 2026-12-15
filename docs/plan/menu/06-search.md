@@ -109,7 +109,7 @@ the Home pill comes in 08.
 - **Done when:** `HighlightedText` builds spans from ranges with the brand red token (`#8E1B25`), same weight · `MenuItemRow` passes its name through it · widget tests: highlighted spans, no ranges = plain text, existing row tests still pass
 - **Model:** Sonnet
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done (2026-12-15)
 
 ## 07 — Meal search row
 - **Layer:** presentation

@@ -8,6 +8,8 @@ import 'package:hika_app/core/widgets/hika_badge.dart';
 import 'package:hika_app/core/widgets/hika_icon.dart';
 import 'package:hika_app/core/widgets/hika_network_image.dart';
 import 'package:hika_app/features/menu/domain/entities/menu_item.dart';
+import 'package:hika_app/features/menu/domain/utils/search_text.dart';
+import 'package:hika_app/features/menu/presentation/widgets/highlighted_text.dart';
 import 'package:hika_app/features/menu/presentation/widgets/menu_item_row.dart';
 
 const _name = 'بيتزا مارجريتا';
@@ -47,6 +49,7 @@ void main() {
   Future<void> pump(
     WidgetTester tester,
     MenuItem item, {
+    List<MatchRange> nameMatches = const [],
     Widget? trailing,
     VoidCallback? onTap,
   }) => tester.pumpWidget(
@@ -60,6 +63,7 @@ void main() {
         child: MenuItemRow(
           item: item,
           now: now,
+          nameMatches: nameMatches,
           trailing: trailing,
           onTap: onTap,
         ),
@@ -208,6 +212,72 @@ void main() {
 
         // Assert
         expect(find.text(_description), findsNothing);
+      });
+    });
+
+    group('name matches', () {
+      /// «مار» in «بيتزا مارجريتا».
+      const matches = [(start: 6, end: 9)];
+
+      Text highlightedName(WidgetTester tester) => tester.widget<Text>(
+        find.descendant(
+          of: find.byType(HighlightedText),
+          matching: find.byType(Text),
+        ),
+      );
+
+      List<(String?, Color?)> pieces(WidgetTester tester) => [
+        for (final span
+            in (highlightedName(tester).textSpan! as TextSpan).children!
+                .cast<TextSpan>())
+          (span.text, span.style?.color),
+      ];
+
+      testWidgets('should show the matched part of the name in primary when '
+          'nameMatches is given', (tester) async {
+        // Arrange + Act
+        await pump(tester, _item(), nameMatches: matches);
+
+        // Assert
+        expect(pieces(tester), [
+          ('بيتزا ', null),
+          ('مار', colors.primary),
+          ('جريتا', null),
+        ]);
+      });
+
+      testWidgets('should show the name as plain text when nameMatches is not '
+          'given', (tester) async {
+        // Arrange + Act
+        await pump(tester, _item());
+
+        // Assert
+        final name = highlightedName(tester);
+        expect((name.data, name.textSpan), (_name, null));
+      });
+
+      testWidgets('should keep the match in primary on the grey name when '
+          'sold out', (tester) async {
+        // Arrange + Act
+        await pump(tester, _item(soldOut: true), nameMatches: matches);
+
+        // Assert
+        expect(highlightedName(tester).style!.color, colors.textSecondary);
+        expect(pieces(tester), [
+          ('بيتزا ', null),
+          ('مار', colors.primary),
+          ('جريتا', null),
+        ]);
+      });
+
+      testWidgets('should keep the name on 2 lines at most when nameMatches is '
+          'given', (tester) async {
+        // Arrange + Act
+        await pump(tester, _item(), nameMatches: matches);
+
+        // Assert
+        final name = highlightedName(tester);
+        expect((name.maxLines, name.overflow), (2, TextOverflow.ellipsis));
       });
     });
 
