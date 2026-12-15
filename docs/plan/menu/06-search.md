@@ -159,9 +159,10 @@ the Home pill comes in 08.
 - **Touch:** none (fixes become new tasks)
 - **Do NOT touch:** —
 - **Done when:** Arabic joining with the mid-word highlight (V7; broken → drop the highlight, code only) · keyboard autofocus + search key · push slide + predictive back · guest `+` gate · category jump · recent kept after restart · offline first launch
+- **Result:** every case passed, no findings · the highlight stays (V7) · predictive back not checked (Android 11 phone) → Known issues
 - **Model:** Opus
 - **Owner:** Shared
-- **Status:** todo
+- **Status:** done (2026-12-15)
 
 ## 12 — Review fix round
 - **Layer:** —
