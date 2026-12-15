@@ -22,6 +22,7 @@ void main() {
     String? disabledReason,
     ValueChanged<String>? onChanged,
     ValueChanged<String>? onSubmitted,
+    bool autofocus = false,
   }) => tester.pumpWidget(
     MaterialApp(
       theme: HikaTheme.light(),
@@ -40,6 +41,7 @@ void main() {
                 disabledReason: disabledReason,
                 onChanged: onChanged,
                 onSubmitted: onSubmitted,
+                autofocus: autofocus,
               ),
             ],
           ),
@@ -52,6 +54,12 @@ void main() {
       tester.widget<TextField>(find.byType(TextField));
 
   Finder clearButton() => find.byType(HikaPressable);
+
+  bool hasFocus(WidgetTester tester) => tester
+      .state<EditableTextState>(find.byType(EditableText))
+      .widget
+      .focusNode
+      .hasFocus;
 
   group('HikaSearchField', () {
     testWidgets('should be 48 high with full radius', (tester) async {
@@ -268,6 +276,40 @@ void main() {
 
       // Assert
       expect(submitted, ['فطير']);
+    });
+
+    testWidgets('should take the focus and open the keyboard when autofocus '
+        'is true', (tester) async {
+      // Arrange + Act
+      await pump(tester, autofocus: true);
+      await tester.pump();
+
+      // Assert
+      expect(hasFocus(tester), isTrue);
+      expect(tester.testTextInput.isVisible, isTrue);
+    });
+
+    testWidgets('should not take the focus when autofocus is false', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(tester);
+      await tester.pump();
+
+      // Assert
+      expect(hasFocus(tester), isFalse);
+      expect(tester.testTextInput.isVisible, isFalse);
+    });
+
+    test('should have autofocus off when it is not given', () {
+      // Arrange + Act
+      final field = HikaSearchField(
+        semanticLabel: semanticLabel,
+        controller: controller,
+      );
+
+      // Assert
+      expect(field.autofocus, isFalse);
     });
   });
 }

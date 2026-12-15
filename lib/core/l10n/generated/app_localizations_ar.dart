@@ -668,4 +668,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mealOthersTitle => 'وجبات أخرى';
+
+  @override
+  String get searchInMenu => 'البحث في القائمة';
+
+  @override
+  String get searchRecentTitle => 'عمليات البحث الأخيرة';
+
+  @override
+  String get searchRecentClearAll => 'مسح الكل';
+
+  @override
+  String searchRecentRemove(String query) {
+    return 'حذف $query من عمليات البحث';
+  }
+
+  @override
+  String get searchCategoriesTitle => 'الأقسام';
 }

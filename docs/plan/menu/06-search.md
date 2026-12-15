@@ -125,12 +125,12 @@ the Home pill comes in 08.
 ## 08 — Route, page frame + idle view
 - **Layer:** presentation + wiring
 - **Goal:** open Search from the Menu and show the before-typing view
-- **Touch:** `lib/core/router/app_routes.dart` + `app_router.dart` (`/search` root, `MaterialPage`, `SearchBloc` factory) · `lib/features/menu/presentation/pages/search_page.dart` · `presentation/widgets/search_idle_view.dart` · `menu_page.dart` header (search icon → `push`) · ARB · tests mirrored
+- **Touch:** `lib/core/router/app_routes.dart` + `app_router.dart` (`/search` root, `MaterialPage`, `SearchBloc` factory) · `lib/features/menu/presentation/pages/search_page.dart` · `presentation/widgets/search_idle_view.dart` · `menu_page.dart` header (search icon → `push`) · ARB · tests mirrored · added with the user's OK (2026-12-15): `lib/core/widgets/hika_icon.dart` + `assets/icons/ic_trend.svg` / `ic_trend_fill.svg` (trend icon) · `lib/core/widgets/hika_search_field.dart` (`autofocus`)
 - **Do NOT touch:** the shell tabs
 - **Done when:** back + `HikaSearchField` (autofocus, controller owned and disposed by the page) · recent chips with × + «مسح الكل» (hidden when empty) · «الأكثر طلبا» chips with the trend icon → item page · «الأقسام» circles → task 10 target (a no-op callback until 10) · copy clean · widget tests
 - **Model:** Sonnet
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
 
 ## 09 — Results + no results + menu states
 - **Layer:** presentation

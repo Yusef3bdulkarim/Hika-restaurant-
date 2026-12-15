@@ -102,23 +102,34 @@ class _MenuHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final l10n = AppLocalizations.of(context);
     return SizedBox(
       height: HikaAppBar.height,
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: HikaSpacing.screenMargin,
+        padding: const EdgeInsetsDirectional.only(
+          start: HikaSpacing.screenMargin,
+          end: HikaSpacing.xs,
         ),
-        child: Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: Semantics(
-            header: true,
-            child: Text(
-              AppLocalizations.of(context).navMenu,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: context.textStyles.h1.copyWith(color: c.textPrimary),
+        child: Row(
+          children: [
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Text(
+                  l10n.navMenu,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.textStyles.h1.copyWith(color: c.textPrimary),
+                ),
+              ),
             ),
-          ),
+            HikaIconButton.bare(
+              icon: HikaIcons.search,
+              semanticLabel: l10n.searchInMenu,
+              onPressed: () =>
+                  unawaited(context.pushNamed(AppRoutes.searchName)),
+            ),
+          ],
         ),
       ),
     );

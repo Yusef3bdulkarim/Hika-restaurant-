@@ -10,6 +10,7 @@ import 'package:hika_app/core/router/app_routes.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/core/utils/formatters.dart';
 import 'package:hika_app/core/widgets/hika_button.dart';
+import 'package:hika_app/core/widgets/hika_icon.dart';
 import 'package:hika_app/core/widgets/hika_icon_button.dart';
 import 'package:hika_app/core/widgets/inline_alert.dart';
 import 'package:hika_app/features/app_config/domain/entities/app_config.dart';
@@ -181,6 +182,36 @@ void main() {
           isSemantics(label: 'القائمة', isHeader: true),
         );
       });
+
+      for (final status in ViewStatus.values) {
+        testWidgets('should show the search button after the title when the '
+            'status is $status', (tester) async {
+          // Arrange + Act
+          await pump(tester, MenuState(status: status));
+
+          // Assert
+          final search = find.bySemanticsLabel(l10n.searchInMenu);
+          expect(
+            tester.getSemantics(search),
+            matchesSemantics(
+              label: 'البحث في القائمة',
+              isButton: true,
+              hasEnabledState: true,
+              isEnabled: true,
+              hasTapAction: true,
+            ),
+          );
+          final icon = tester.widget<HikaIcon>(
+            find.descendant(of: search, matching: find.byType(HikaIcon)),
+          );
+          expect(icon.icon, HikaIcons.search);
+          // RTL: the title starts on the right margin, the button ends 4
+          // from the left edge.
+          final screen = tester.getSize(find.byType(MenuPage)).width;
+          expect(tester.getTopRight(find.text('القائمة')).dx, screen - 16);
+          expect(tester.getTopLeft(search).dx, 4);
+        });
+      }
     });
 
     group('states', () {
@@ -918,6 +949,11 @@ void main() {
               builder: (context, state) =>
                   Text('meal ${state.pathParameters['id']}'),
             ),
+            GoRoute(
+              path: AppRoutes.search,
+              name: AppRoutes.searchName,
+              builder: (context, state) => const Text('search'),
+            ),
           ],
         );
         addTearDown(router.dispose);
@@ -976,6 +1012,23 @@ void main() {
         isNew: false,
         soldOut: false,
       );
+
+      testWidgets('should push /search when the search button is tapped', (
+        tester,
+      ) async {
+        // Arrange
+        final router = await pumpRouted(tester, [
+          _category('بيتزا', [_item('i1')]),
+        ]);
+
+        // Act
+        await tester.tap(find.bySemanticsLabel(l10n.searchInMenu));
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(pathOf(router), '/search');
+        expect(find.text('search'), findsOneWidget);
+      });
 
       testWidgets('should push /item/i1 when the row is tapped', (
         tester,

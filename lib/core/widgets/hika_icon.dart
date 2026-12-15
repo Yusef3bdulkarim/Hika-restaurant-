@@ -61,6 +61,7 @@ enum HikaIcons {
   tier('tier'),
   transfer('transfer'),
   trash('trash'),
+  trend('trend'),
   upload('upload'),
   wallet('wallet'),
   warning('warning'),

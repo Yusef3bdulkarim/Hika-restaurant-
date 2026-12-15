@@ -36,15 +36,18 @@ import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bl
 import 'package:hika_app/features/menu/presentation/bloc/item_details_bloc.dart';
 import 'package:hika_app/features/menu/presentation/bloc/meal_details_bloc.dart';
 import 'package:hika_app/features/menu/presentation/bloc/menu_bloc.dart';
+import 'package:hika_app/features/menu/presentation/bloc/search_bloc.dart';
 import 'package:hika_app/features/menu/presentation/pages/item_details_page.dart';
 import 'package:hika_app/features/menu/presentation/pages/meal_details_page.dart';
 import 'package:hika_app/features/menu/presentation/pages/menu_page.dart';
+import 'package:hika_app/features/menu/presentation/pages/search_page.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/mock_cart_bloc.dart';
 import '../../helpers/mock_item_details_bloc.dart';
 import '../../helpers/mock_meal_details_bloc.dart';
 import '../../helpers/mock_menu_bloc.dart';
+import '../../helpers/mock_search_bloc.dart';
 
 class _MockConnectivityBloc extends Mock implements ConnectivityBloc {
   @override
@@ -123,7 +126,7 @@ const _settledItem = ItemDetailsState(status: ViewStatus.empty);
 const _settledMeal = MealDetailsState(status: ViewStatus.empty);
 
 void main() {
-  // The menu tab and the item and meal pages get their blocs from sl.
+  // The menu tab and the item, meal and search pages get their blocs from sl.
   setUp(
     () => sl
       ..registerFactory<MenuBloc>(() => mockMenuBloc(initial: _settledMenu))
@@ -132,7 +135,8 @@ void main() {
       )
       ..registerFactory<MealDetailsBloc>(
         () => mockMealDetailsBloc(initial: _settledMeal),
-      ),
+      )
+      ..registerFactory<SearchBloc>(mockSearchBloc),
   );
   tearDown(() => sl.reset());
 
@@ -345,6 +349,64 @@ void main() {
         expect(find.byType(HikaBottomNav), findsOneWidget);
       });
     }
+
+    testWidgets('should show the started search page when search is pushed', (
+      tester,
+    ) async {
+      // Arrange
+      final searchBloc = mockSearchBloc();
+      sl
+        ..unregister<SearchBloc>()
+        ..registerFactory<SearchBloc>(() => searchBloc);
+      final router = await pumpRouter(tester, Flavor.prod);
+
+      // Act
+      unawaited(router.pushNamed(AppRoutes.searchName));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.byType(SearchPage), findsOneWidget);
+      verify(() => searchBloc.add(const SearchStarted())).called(1);
+    });
+
+    testWidgets('should cover the bottom nav with the search page when the '
+        'menu search button is tapped', (tester) async {
+      // Arrange
+      final router = await pumpRouter(tester, Flavor.prod);
+      router.go(AppRoutes.menu);
+      await tester.pumpAndSettle();
+
+      // Act
+      await tester.tap(find.bySemanticsLabel('البحث في القائمة'));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(router.state.uri.path, AppRoutes.search);
+      expect(find.byType(SearchPage), findsOneWidget);
+      expect(find.byType(HikaBottomNav), findsNothing);
+      expect(find.byType(MenuPage), findsNothing);
+    });
+
+    testWidgets('should return to menu when back is tapped on search', (
+      tester,
+    ) async {
+      // Arrange
+      final router = await pumpRouter(tester, Flavor.prod);
+      router.go(AppRoutes.menu);
+      await tester.pumpAndSettle();
+      unawaited(router.pushNamed(AppRoutes.searchName));
+      await tester.pumpAndSettle();
+
+      // Act
+      await tester.tap(find.bySemanticsLabel('رجوع'));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(router.state.uri.path, AppRoutes.menu);
+      expect(find.byType(SearchPage), findsNothing);
+      expect(find.byType(MenuPage), findsOneWidget);
+      expect(find.byType(HikaBottomNav), findsOneWidget);
+    });
   });
 
   group('createRouter auth', () {

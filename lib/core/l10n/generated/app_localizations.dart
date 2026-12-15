@@ -1123,6 +1123,36 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'وجبات أخرى'**
   String get mealOthersTitle;
+
+  /// Screen reader label of the search button in the Menu header, and the placeholder and label of the field on the Search page.
+  ///
+  /// In ar, this message translates to:
+  /// **'البحث في القائمة'**
+  String get searchInMenu;
+
+  /// Search page, before typing: title of the recent searches chips.
+  ///
+  /// In ar, this message translates to:
+  /// **'عمليات البحث الأخيرة'**
+  String get searchRecentTitle;
+
+  /// Search page, before typing: button that removes every recent search.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح الكل'**
+  String get searchRecentClearAll;
+
+  /// Screen reader label of the remove button on one recent search chip.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف {query} من عمليات البحث'**
+  String searchRecentRemove(String query);
+
+  /// Search page, before typing: title of the row of category circles.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأقسام'**
+  String get searchCategoriesTitle;
 }
 
 class _AppLocalizationsDelegate

@@ -961,5 +961,31 @@
   "mealOthersTitle": "وجبات أخرى",
   "@mealOthersTitle": {
     "description": "Meal page, meal out: title of the row of up to 3 other available meals."
+  },
+  "searchInMenu": "البحث في القائمة",
+  "@searchInMenu": {
+    "description": "Screen reader label of the search button in the Menu header, and the placeholder and label of the field on the Search page."
+  },
+  "searchRecentTitle": "عمليات البحث الأخيرة",
+  "@searchRecentTitle": {
+    "description": "Search page, before typing: title of the recent searches chips."
+  },
+  "searchRecentClearAll": "مسح الكل",
+  "@searchRecentClearAll": {
+    "description": "Search page, before typing: button that removes every recent search."
+  },
+  "searchRecentRemove": "حذف {query} من عمليات البحث",
+  "@searchRecentRemove": {
+    "description": "Screen reader label of the remove button on one recent search chip.",
+    "placeholders": {
+      "query": {
+        "type": "String",
+        "example": "بيتزا ميكس"
+      }
+    }
+  },
+  "searchCategoriesTitle": "الأقسام",
+  "@searchCategoriesTitle": {
+    "description": "Search page, before typing: title of the row of category circles."
   }
 }
