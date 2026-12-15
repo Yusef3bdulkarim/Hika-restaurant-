@@ -19,6 +19,10 @@ import 'package:hika_app/features/menu/domain/usecases/save_recent_search.dart';
 import 'package:hika_app/features/menu/domain/usecases/start_menu_sync.dart';
 import 'package:hika_app/features/menu/domain/usecases/watch_menu.dart';
 import 'package:hika_app/features/menu/presentation/bloc/search_bloc.dart';
+import 'package:hika_app/features/offers/domain/repositories/promo_codes_repository.dart';
+import 'package:hika_app/features/offers/domain/usecases/start_promo_codes_sync.dart';
+import 'package:hika_app/features/offers/domain/usecases/watch_promo_codes.dart';
+import 'package:hika_app/features/offers/presentation/bloc/offers_bloc.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -148,6 +152,35 @@ void main() {
           expect(sl<FavoritesRepository>(), same(sl<FavoritesRepository>()));
         },
       );
+    });
+
+    group('offers', () {
+      test('should resolve WatchPromoCodes and StartPromoCodesSync', () async {
+        await configureWithFakeFirestore();
+
+        expect(sl<WatchPromoCodes>(), isA<WatchPromoCodes>());
+        expect(sl<StartPromoCodesSync>(), isA<StartPromoCodesSync>());
+      });
+
+      test(
+        'should return the same PromoCodesRepository when resolved twice',
+        () async {
+          await configureWithFakeFirestore();
+
+          expect(sl<PromoCodesRepository>(), same(sl<PromoCodesRepository>()));
+        },
+      );
+
+      test('should return a new OffersBloc when resolved twice', () async {
+        await configureWithFakeFirestore();
+
+        final first = sl<OffersBloc>();
+        final second = sl<OffersBloc>();
+        addTearDown(first.close);
+        addTearDown(second.close);
+
+        expect(first, isNot(same(second)));
+      });
     });
   });
 }

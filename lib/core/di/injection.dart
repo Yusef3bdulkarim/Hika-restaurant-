@@ -65,6 +65,12 @@ import '../../features/menu/presentation/bloc/item_details_bloc.dart';
 import '../../features/menu/presentation/bloc/meal_details_bloc.dart';
 import '../../features/menu/presentation/bloc/menu_bloc.dart';
 import '../../features/menu/presentation/bloc/search_bloc.dart';
+import '../../features/offers/data/data_sources/promo_codes_remote_data_source.dart';
+import '../../features/offers/data/repositories/promo_codes_repository_impl.dart';
+import '../../features/offers/domain/repositories/promo_codes_repository.dart';
+import '../../features/offers/domain/usecases/start_promo_codes_sync.dart';
+import '../../features/offers/domain/usecases/watch_promo_codes.dart';
+import '../../features/offers/presentation/bloc/offers_bloc.dart';
 import '../firebase/firebase_auth_provider.dart';
 import '../firebase/firestore_provider.dart';
 import '../firebase/functions_provider.dart';
@@ -177,6 +183,16 @@ void configureDependencies() {
     )
     ..registerLazySingleton<WatchIsFavorite>(() => WatchIsFavorite(sl()))
     ..registerLazySingleton<SetFavorite>(() => SetFavorite(sl()))
+    ..registerLazySingleton<PromoCodesRemoteDataSource>(
+      () => PromoCodesRemoteDataSource(sl()),
+    )
+    ..registerLazySingleton<PromoCodesRepository>(
+      () => PromoCodesRepositoryImpl(sl()),
+    )
+    ..registerLazySingleton<StartPromoCodesSync>(
+      () => StartPromoCodesSync(sl()),
+    )
+    ..registerLazySingleton<WatchPromoCodes>(() => WatchPromoCodes(sl()))
     ..registerFactory<SplashBloc>(
       () => SplashBloc(
         sl<AppConfigBloc>(),
@@ -214,6 +230,14 @@ void configureDependencies() {
         sl<SaveRecentSearch>(),
         sl<RemoveRecentSearch>(),
         sl<ClearRecentSearches>(),
+      ),
+    )
+    ..registerFactory<OffersBloc>(
+      () => OffersBloc(
+        sl<WatchMenu>(),
+        sl<StartMenuSync>(),
+        sl<WatchPromoCodes>(),
+        sl<StartPromoCodesSync>(),
       ),
     );
 }

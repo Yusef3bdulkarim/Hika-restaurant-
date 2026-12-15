@@ -138,7 +138,7 @@ Meals are not on this page. The code is only stored in the cart here; checking i
 - **Done when:** events `OffersStarted`, `OffersFilterChanged`, `OffersRetried` (`droppable`, restarts both syncs) · `OffersState {status, offers, filter, builtAt, codesFailed, itemsFailed, failure}` · the clock is injected · waits for a first answer from both sources, so the list does not jump · each source keeps its last good value after a later failure · nothing to show: both fine → `empty`, only `NetworkFailure` → `offlineEmpty`, else `error` · the empty check uses the unfiltered list · a filter survives a live update · `StartPromoCodesSync` called in the bootstrap, not awaited · `bloc_test` for each row of this table
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
 
 ## 08 — Use a code in the cart
 - **Layer:** presentation (`cart`)
