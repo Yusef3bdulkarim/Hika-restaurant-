@@ -64,6 +64,7 @@ import '../../features/menu/domain/usecases/watch_menu.dart';
 import '../../features/menu/presentation/bloc/item_details_bloc.dart';
 import '../../features/menu/presentation/bloc/meal_details_bloc.dart';
 import '../../features/menu/presentation/bloc/menu_bloc.dart';
+import '../../features/menu/presentation/bloc/search_bloc.dart';
 import '../firebase/firebase_auth_provider.dart';
 import '../firebase/firestore_provider.dart';
 import '../firebase/functions_provider.dart';
@@ -204,5 +205,15 @@ void configureDependencies() {
     )
     ..registerFactory<MealDetailsBloc>(
       () => MealDetailsBloc(sl<WatchMenu>(), sl<StartMenuSync>()),
+    )
+    ..registerFactory<SearchBloc>(
+      () => SearchBloc(
+        sl<WatchMenu>(),
+        sl<StartMenuSync>(),
+        sl<LoadRecentSearches>(),
+        sl<SaveRecentSearch>(),
+        sl<RemoveRecentSearch>(),
+        sl<ClearRecentSearches>(),
+      ),
     );
 }

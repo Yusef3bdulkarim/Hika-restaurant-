@@ -99,7 +99,7 @@ the Home pill comes in 08.
 - **Done when:** events `SearchStarted` (menu stream + load recent), `SearchQueryChanged` (`restartable`), `SearchSubmitted`, `SearchResultOpened`, `RecentSearchRemoved`, `RecentSearchesCleared`, `SearchRetried` (`droppable`) · one `final class SearchState` with `ViewStatus` (menu), `query`, `results`, `recent`, `bestSellers` (max 6), `categories` · bloc depends only on use cases · `bloc_test` per event + offline policy (failure after content keeps it) + menu update re-runs the query + read / write failure (assumption 7)
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done (2026-12-14)
 
 ## 06 — Match highlight in the item row
 - **Layer:** presentation
