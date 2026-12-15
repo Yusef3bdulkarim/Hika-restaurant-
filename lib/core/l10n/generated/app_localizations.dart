@@ -1261,6 +1261,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'كود {code} {discount}'**
   String offerCodeTicket(String code, String discount);
+
+  /// Item ticket: button on an item with sizes or flavors to pick; it opens the item page. Screen readers hear menuChooseSize or menuChooseFlavors.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلبه'**
+  String get offerOrder;
+
+  /// Item ticket: button on a simple item; it adds one to the cart. Screen readers hear menuAddItem.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة'**
+  String get offerAdd;
 }
 
 class _AppLocalizationsDelegate

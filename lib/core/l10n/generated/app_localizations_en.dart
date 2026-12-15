@@ -770,4 +770,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String offerCodeTicket(String code, String discount) {
     return 'كود $code $discount';
   }
+
+  @override
+  String get offerOrder => 'اطلبه';
+
+  @override
+  String get offerAdd => 'إضافة';
 }

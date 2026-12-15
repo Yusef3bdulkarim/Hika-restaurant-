@@ -1127,5 +1127,13 @@
         "example": "خصم 20%"
       }
     }
+  },
+  "offerOrder": "اطلبه",
+  "@offerOrder": {
+    "description": "Item ticket: button on an item with sizes or flavors to pick; it opens the item page. Screen readers hear menuChooseSize or menuChooseFlavors."
+  },
+  "offerAdd": "إضافة",
+  "@offerAdd": {
+    "description": "Item ticket: button on a simple item; it adds one to the cart. Screen readers hear menuAddItem."
   }
 }

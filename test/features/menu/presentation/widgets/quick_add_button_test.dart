@@ -81,6 +81,7 @@ void main() {
     AuthState authState = const AuthSignedIn(
       AppUser(uid: 'u1', hasProfile: true),
     ),
+    Widget Function(VoidCallback onAdd)? addBuilder,
   }) async {
     final authBloc = _MockAuthBloc();
     whenListen(
@@ -94,7 +95,11 @@ void main() {
           path: '/',
           builder: (_, _) => Scaffold(
             body: Center(
-              child: QuickAddButton(item: _item, now: _now),
+              child: QuickAddButton(
+                item: _item,
+                now: _now,
+                addBuilder: addBuilder,
+              ),
             ),
             bottomNavigationBar: SizedBox(key: cartTabKey, height: 64),
           ),
@@ -329,6 +334,40 @@ void main() {
       // Assert
       expect(plus(), findsOneWidget);
       expect(find.byType(QtyStepper), findsNothing);
+    });
+
+    testWidgets('should add the quick line from the given button in place of '
+        'plus', (tester) async {
+      // Arrange
+      final cartBloc = mockCartBloc();
+      await pump(
+        tester,
+        cartBloc: cartBloc,
+        addBuilder: (onAdd) =>
+            TextButton(onPressed: onAdd, child: const Text('إضافة')),
+      );
+      expect(plus(), findsNothing);
+
+      // Act
+      await tester.tap(find.text('إضافة'));
+      await tester.pump();
+
+      // Assert
+      verify(() => cartBloc.add(CartLineAdded(_line))).called(1);
+    });
+
+    testWidgets('should show the stepper, not the given button, when the line '
+        'is in the cart', (tester) async {
+      // Arrange + Act
+      await pump(
+        tester,
+        cartBloc: mockCartBloc(initial: _cartWith([_line])),
+        addBuilder: (_) => const Text('إضافة'),
+      );
+
+      // Assert
+      expect(find.text('إضافة'), findsNothing);
+      expect(find.byType(QtyStepper), findsOneWidget);
     });
   });
 }

@@ -178,7 +178,7 @@ Meals are not on this page. The code is only stored in the cart here; checking i
 - **Done when:** 64 px thumb, name, price + struck old price, end label · «اطلبه» labelled «اختيار حجم X» / «اختيار نكهات X» · «إضافة» → gate → stepper · sold out: faded, «نفد اليوم», no button, no end date · whole-ticket tap · tests
 - **Model:** Sonnet
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
 
 ## 12 — Route, page and list
 - **Layer:** presentation + wiring
