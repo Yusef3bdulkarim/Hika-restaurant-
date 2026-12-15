@@ -117,9 +117,10 @@ the Home pill comes in 08.
 - **Touch:** `lib/features/menu/presentation/widgets/meal_search_row.dart` · ARB if a new label is needed · tests mirrored
 - **Do NOT touch:** `meal_card.dart`
 - **Done when:** 96 px square cover thumb (stone gradient `F4EEE6` → `DDD1C2` placeholder), name + components joined with «و», both highlighted, price / old price, «توفير», `+` → meal page (R6, «اختيار مكونات X»), sold out faded + «نفد اليوم» with no `+` · widget tests
+- **Decisions (user, 2026-12-15):** thumb = core `HikaNetworkImage` `inset 0` with the core placeholder (no stone gradient: no tokens, the cover look waits for photo step 5) · sold out text = «نفدت اليوم» (`menuMealSoldOutToday`, as the Menu meal card)
 - **Model:** Sonnet
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done (2026-12-15)
 
 ## 08 — Route, page frame + idle view
 - **Layer:** presentation + wiring
