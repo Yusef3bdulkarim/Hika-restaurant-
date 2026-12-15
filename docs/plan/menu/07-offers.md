@@ -158,7 +158,7 @@ Meals are not on this page. The code is only stored in the cart here; checking i
 - **Done when:** card min 124 high, radius 16, border · 88 wide stub on the end side in `primary`, value 30 Baloo + small line · dashed perforation · two 18 px notches · stub hidden from screen readers (the body says the same) · pill 36 high in a 48 touch target · stub value fits at 130 % font · RTL test
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
 
 ## 10 — Code ticket
 - **Layer:** presentation
