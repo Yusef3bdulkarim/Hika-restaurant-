@@ -319,6 +319,105 @@ void main() {
       });
     });
 
+    group('freeDeliveryMinOrder', () {
+      Map<String, dynamic> withFreeDelivery(Object? freeDelivery) =>
+          Map<String, dynamic>.of(completeJson)
+            ..['freeDelivery'] = freeDelivery;
+
+      test('should be null when freeDelivery is missing', () {
+        expect(AppConfig.fromJson(completeJson).freeDeliveryMinOrder, isNull);
+      });
+
+      test('should be null when freeDelivery is off', () {
+        final config = AppConfig.fromJson(
+          withFreeDelivery({'enabled': false, 'minOrder': 300}),
+        );
+
+        expect(config.freeDeliveryMinOrder, isNull);
+      });
+
+      test('should be the min order when freeDelivery is on', () {
+        final config = AppConfig.fromJson(
+          withFreeDelivery({'enabled': true, 'minOrder': 300}),
+        );
+
+        expect(config.freeDeliveryMinOrder, 300);
+      });
+
+      test('should accept the map type Firestore gives for nested maps', () {
+        final config = AppConfig.fromJson(
+          withFreeDelivery(<Object?, Object?>{'enabled': true, 'minOrder': 1}),
+        );
+
+        expect(config.freeDeliveryMinOrder, 1);
+      });
+
+      for (final enabled in [true, false]) {
+        test('should throw FormatException when minOrder is not a whole number '
+            'from 1 and enabled is $enabled', () {
+          for (final minOrder in [0, -300, 299.5]) {
+            expect(
+              () => AppConfig.fromJson(
+                withFreeDelivery({'enabled': enabled, 'minOrder': minOrder}),
+              ),
+              throwsA(isA<FormatException>()),
+              reason: 'minOrder $minOrder should be rejected',
+            );
+          }
+        });
+
+        test(
+          'should throw when minOrder is missing or not a number and enabled '
+          'is $enabled',
+          () {
+            for (final freeDelivery in [
+              {'enabled': enabled},
+              {'enabled': enabled, 'minOrder': '300'},
+            ]) {
+              expect(
+                () => AppConfig.fromJson(withFreeDelivery(freeDelivery)),
+                throwsA(isA<TypeError>()),
+                reason: '$freeDelivery should throw',
+              );
+            }
+          },
+        );
+      }
+
+      test('should throw when enabled is missing or not a bool', () {
+        for (final freeDelivery in [
+          {'minOrder': 300},
+          {'enabled': 'true', 'minOrder': 300},
+        ]) {
+          expect(
+            () => AppConfig.fromJson(withFreeDelivery(freeDelivery)),
+            throwsA(isA<TypeError>()),
+            reason: '$freeDelivery should throw',
+          );
+        }
+      });
+
+      test('should throw when freeDelivery is not a map', () {
+        expect(
+          () => AppConfig.fromJson(withFreeDelivery(300)),
+          throwsA(isA<TypeError>()),
+        );
+      });
+
+      test('should not be equal when only the min order differs', () {
+        expect(
+          AppConfig.fromJson(
+            withFreeDelivery({'enabled': true, 'minOrder': 300}),
+          ),
+          isNot(
+            AppConfig.fromJson(
+              withFreeDelivery({'enabled': true, 'minOrder': 200}),
+            ),
+          ),
+        );
+      });
+    });
+
     test('should throw when fromJson missing required field', () {
       for (final field in [
         'minSupportedVersion',

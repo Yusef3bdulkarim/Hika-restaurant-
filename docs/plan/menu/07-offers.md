@@ -118,7 +118,7 @@ Meals are not on this page. The code is only stored in the cart here; checking i
 - **Done when:** `int? freeDeliveryMinOrder` (null = off) · tests: missing map, off, on, bad `minOrder` fails, `enabled` missing fails
 - **Model:** Sonnet
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
 
 ## 06 — Rules + seed
 - **Layer:** backend

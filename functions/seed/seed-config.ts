@@ -20,6 +20,7 @@ const configData = {
   privacyUrl: null,
   openingHours: { opens: '11:00', closes: '03:00' },
   closedNow: false,
+  freeDelivery: { enabled: true, minOrder: 300 },
 };
 
 await db.doc('config/app').set(configData);

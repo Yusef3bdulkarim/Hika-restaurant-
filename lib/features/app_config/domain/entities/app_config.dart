@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../../core/utils/json_readers.dart';
 import 'opening_hours.dart';
 
 final class AppConfig extends Equatable {
@@ -16,6 +17,7 @@ final class AppConfig extends Equatable {
     this.privacyUrl,
     this.openingHours,
     this.closedNow = false,
+    this.freeDeliveryMinOrder,
   });
 
   factory AppConfig.fromJson(Map<String, dynamic> json) {
@@ -32,6 +34,7 @@ final class AppConfig extends Equatable {
       privacyUrl: _nonBlank(json['privacyUrl'] as String?),
       openingHours: _openingHours(json['openingHours'] as Map?),
       closedNow: json['closedNow'] as bool? ?? false,
+      freeDeliveryMinOrder: _freeDeliveryMinOrder(json['freeDelivery'] as Map?),
     );
   }
 
@@ -45,6 +48,18 @@ final class AppConfig extends Equatable {
       throw FormatException('openingHours opens equals closes', json);
     }
     return OpeningHours(opens: opens, closes: closes);
+  }
+
+  /// `{enabled, minOrder}`. A missing map or `enabled: false` means "off"; a
+  /// map with a bad value fails the whole config loudly, even when it is off.
+  static int? _freeDeliveryMinOrder(Map<dynamic, dynamic>? json) {
+    if (json == null) return null;
+    final enabled = json['enabled'] as bool;
+    final minOrder = readInt(Map<String, dynamic>.from(json), 'minOrder');
+    if (minOrder < 1) {
+      throw FormatException('Invalid freeDelivery.minOrder', minOrder);
+    }
+    return enabled ? minOrder : null;
   }
 
   /// Strict `HH:mm`: two digits each, hour 0-23, minute 0-59.
@@ -94,6 +109,9 @@ final class AppConfig extends Equatable {
   /// Manual "closed now" switch, on top of [openingHours].
   final bool closedNow;
 
+  /// Smallest order with free delivery, in EGP; `null` when the offer is off.
+  final int? freeDeliveryMinOrder;
+
   @override
   List<Object?> get props => [
     minSupportedVersion,
@@ -108,5 +126,6 @@ final class AppConfig extends Equatable {
     privacyUrl,
     openingHours,
     closedNow,
+    freeDeliveryMinOrder,
   ];
 }
