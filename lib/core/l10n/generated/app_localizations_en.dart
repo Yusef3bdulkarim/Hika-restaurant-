@@ -31,6 +31,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String dayAndMonth(int day, DateTime month) {
+    final intl.DateFormat monthDateFormat = intl.DateFormat.MMMM(localeName);
+    final String monthString = monthDateFormat.format(month);
+
+    return '$day $monthString';
+  }
+
+  @override
   String buttonLoading(String label) {
     return '$label جار التحميل';
   }
@@ -704,4 +712,62 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchShowFullMenu => 'عرض القائمة كاملة';
+
+  @override
+  String get offerWholeOrder => 'على كل الطلب';
+
+  @override
+  String offerAmountOff(String amount) {
+    return 'خصم $amount';
+  }
+
+  @override
+  String offerMaxDiscount(String amount) {
+    return 'خصم حتى $amount';
+  }
+
+  @override
+  String offerMinOrder(String amount) {
+    return 'للطلبات من $amount';
+  }
+
+  @override
+  String get offerStubDiscount => 'خصم';
+
+  @override
+  String get offerStubPounds => 'ج.م';
+
+  @override
+  String offerUntil(String date) {
+    return 'حتى $date';
+  }
+
+  @override
+  String offerEndsSoon(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'ينتهي خلال $days أيام',
+      two: 'ينتهي خلال يومين',
+      one: 'ينتهي غدا',
+      zero: 'ينتهي اليوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get offerUse => 'استخدام';
+
+  @override
+  String offerUseCode(String code) {
+    return 'استخدام الكود $code';
+  }
+
+  @override
+  String get offerCodeInCart => 'سيطبق في السلة';
+
+  @override
+  String offerCodeTicket(String code, String discount) {
+    return 'كود $code $discount';
+  }
 }

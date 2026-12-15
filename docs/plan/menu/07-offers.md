@@ -163,12 +163,12 @@ Meals are not on this page. The code is only stored in the cart here; checking i
 ## 10 — Code ticket
 - **Layer:** presentation
 - **Goal:** `CodeTicket` with its «استخدام» / «سيطبق في السلة» states
-- **Touch:** `lib/features/offers/presentation/widgets/{code_ticket,offer_end_label}.dart` · `lib/core/utils/formatters.dart` (`dayMonth`) · ARB · tests mirrored
+- **Touch:** `lib/features/offers/presentation/widgets/{code_ticket,offer_end_label}.dart` · `lib/core/utils/formatters.dart` (`dayMonth`) · `offer_ticket.dart` (green border of a code in the cart, per `M4-14`, added 2026-12-16 by the user) · ARB · tests mirrored
 - **Do NOT touch:** `CartBloc`
-- **Done when:** «على كل الطلب» · lines per assumption 11 · LTR code in a dashed box · end label: date, or orange with the clock · status in green with a check, read out when it appears · `BlocSelector` on this code only · «5 نوفمبر» with Western digits on any device locale · no overflow at 130 % font with a long code · tests
+- **Done when:** «على كل الطلب» · lines per assumption 11 · LTR code in a dashed box · end label: date, or orange with the clock · status in green with a check, read out when it appears · `BlocSelector` on this code only · «5 نوفمبر» with Western digits on any device locale · no overflow at 130 % font with a long code · the ticket's semantic label says the code and the discount «كود HIKA20 خصم 20%» (user, 2026-12-16) · tests
 - **Model:** Sonnet
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
 
 ## 11 — Item ticket
 - **Layer:** presentation

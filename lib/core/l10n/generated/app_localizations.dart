@@ -128,6 +128,12 @@ abstract class AppLocalizations {
   /// **'{time} م'**
   String timePm(String time);
 
+  /// A date with no year (e.g. 5 نوفمبر). The day is an int, so its digits stay Western on any device locale. Non-breaking space keeps both on the same line.
+  ///
+  /// In ar, this message translates to:
+  /// **'{day} {month}'**
+  String dayAndMonth(int day, DateTime month);
+
   /// Screen-reader label of a button while its action runs. label is the button's own text.
   ///
   /// In ar, this message translates to:
@@ -1183,6 +1189,78 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'عرض القائمة كاملة'**
   String get searchShowFullMenu;
+
+  /// Code ticket: what the promo code works on.
+  ///
+  /// In ar, this message translates to:
+  /// **'على كل الطلب'**
+  String get offerWholeOrder;
+
+  /// Code ticket: a fixed discount. amount is already formatted with money().
+  ///
+  /// In ar, this message translates to:
+  /// **'خصم {amount}'**
+  String offerAmountOff(String amount);
+
+  /// Code ticket: the most a percent code takes off. amount is already formatted with money().
+  ///
+  /// In ar, this message translates to:
+  /// **'خصم حتى {amount}'**
+  String offerMaxDiscount(String amount);
+
+  /// Code ticket: the lowest order the code works on. amount is already formatted with money().
+  ///
+  /// In ar, this message translates to:
+  /// **'للطلبات من {amount}'**
+  String offerMinOrder(String amount);
+
+  /// Red side of a ticket: small line under a percent.
+  ///
+  /// In ar, this message translates to:
+  /// **'خصم'**
+  String get offerStubDiscount;
+
+  /// Red side of a ticket: small line under a fixed amount.
+  ///
+  /// In ar, this message translates to:
+  /// **'ج.م'**
+  String get offerStubPounds;
+
+  /// Ticket: last day of an offer with more than 3 days left. date is already formatted with dayMonth().
+  ///
+  /// In ar, this message translates to:
+  /// **'حتى {date}'**
+  String offerUntil(String date);
+
+  /// Ticket: calendar days left of an offer that ends soon (0 to 3).
+  ///
+  /// In ar, this message translates to:
+  /// **'{days, plural, =0{ينتهي اليوم} =1{ينتهي غدا} =2{ينتهي خلال يومين} other{ينتهي خلال {days} أيام}}'**
+  String offerEndsSoon(int days);
+
+  /// Code ticket: button that puts the code in the cart.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدام'**
+  String get offerUse;
+
+  /// Screen reader text for the use button of a code ticket.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدام الكود {code}'**
+  String offerUseCode(String code);
+
+  /// Code ticket: status when this code is the one in the cart.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيطبق في السلة'**
+  String get offerCodeInCart;
+
+  /// Screen reader text for a code ticket: the code and its discount. discount is a full phrase (خصم 20%).
+  ///
+  /// In ar, this message translates to:
+  /// **'كود {code} {discount}'**
+  String offerCodeTicket(String code, String discount);
 }
 
 class _AppLocalizationsDelegate

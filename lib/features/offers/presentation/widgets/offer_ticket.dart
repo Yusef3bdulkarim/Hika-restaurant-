@@ -7,13 +7,15 @@ import '../../../../core/widgets/dashed_border_painter.dart';
 /// The ticket shape shared by code and item offers (design `M4-14`): the offer
 /// on the start side, and a red stub with the discount on the end side.
 ///
-/// Screen readers skip the stub, so the [body] must say the discount itself.
+/// Screen readers skip the stub, so the ticket around it must say the discount
+/// itself.
 class OfferTicket extends StatelessWidget {
   const OfferTicket({
     required this.value,
     required this.unit,
     required this.body,
     this.footer,
+    this.highlighted = false,
     super.key,
   });
 
@@ -28,7 +30,12 @@ class OfferTicket extends StatelessWidget {
   /// its paddings are cut so a 36 high button sits where the design has it.
   final Widget? footer;
 
+  /// A thicker green border: the offer is in the cart.
+  final bool highlighted;
+
   static const _minHeight = 124.0;
+  static const _borderWidth = 1.0;
+  static const _highlightWidth = 2.0;
   static const _bodyPadding = 14.0;
   static const _footerPadding = EdgeInsets.only(top: 2, bottom: 8);
 
@@ -40,7 +47,9 @@ class OfferTicket extends StatelessWidget {
       painter: _TicketPainter(
         surface: c.surface,
         stub: c.primary,
-        border: c.border,
+        perforation: c.border,
+        border: highlighted ? c.positiveDeep : c.border,
+        borderWidth: highlighted ? _highlightWidth : _borderWidth,
         textDirection: Directionality.of(context),
       ),
       child: ConstrainedBox(
@@ -135,19 +144,22 @@ class _TicketPainter extends CustomPainter {
   const _TicketPainter({
     required this.surface,
     required this.stub,
+    required this.perforation,
     required this.border,
+    required this.borderWidth,
     required this.textDirection,
   });
 
   final Color surface;
   final Color stub;
+  final Color perforation;
   final Color border;
+  final double borderWidth;
   final TextDirection textDirection;
 
   static const stubWidth = 88.0;
   static const _radius = 16.0;
   static const _notchRadius = 9.0;
-  static const _borderWidth = 1.0;
   static const _perforationWidth = 2.0;
   static const _perforationDash = 6.0;
 
@@ -161,7 +173,7 @@ class _TicketPainter extends CustomPainter {
     final stubRect = rtl
         ? Rect.fromLTRB(0, 0, stubEdge, size.height)
         : Rect.fromLTRB(stubEdge, 0, size.width, size.height);
-    final perforation = Path()
+    final perforationLine = Path()
       ..moveTo(perforationX, _notchRadius)
       ..lineTo(perforationX, size.height - _notchRadius);
 
@@ -176,16 +188,20 @@ class _TicketPainter extends CustomPainter {
         Paint()..color = stub,
       )
       ..drawPath(
-        dashPath(perforation, dash: _perforationDash, gap: _perforationDash),
-        _stroke(_perforationWidth),
+        dashPath(
+          perforationLine,
+          dash: _perforationDash,
+          gap: _perforationDash,
+        ),
+        _stroke(perforation, _perforationWidth),
       )
-      ..drawPath(outline, _stroke(_borderWidth));
+      ..drawPath(outline, _stroke(border, borderWidth));
   }
 
   /// The rounded card without a half circle at each end of the perforation.
   Path _outline(Size size, double perforationX) {
     // Inset by half the border so the line sits inside the box, like a CSS border.
-    final rect = (Offset.zero & size).deflate(_borderWidth / 2);
+    final rect = (Offset.zero & size).deflate(borderWidth / 2);
     final card = Path()
       ..addRRect(RRect.fromRectAndRadius(rect, const Radius.circular(_radius)));
     final notches = Path();
@@ -197,8 +213,8 @@ class _TicketPainter extends CustomPainter {
     return Path.combine(PathOperation.difference, card, notches);
   }
 
-  Paint _stroke(double width) => Paint()
-    ..color = border
+  Paint _stroke(Color color, double width) => Paint()
+    ..color = color
     ..style = PaintingStyle.stroke
     ..strokeWidth = width;
 
@@ -206,6 +222,8 @@ class _TicketPainter extends CustomPainter {
   bool shouldRepaint(_TicketPainter oldDelegate) =>
       oldDelegate.surface != surface ||
       oldDelegate.stub != stub ||
+      oldDelegate.perforation != perforation ||
       oldDelegate.border != border ||
+      oldDelegate.borderWidth != borderWidth ||
       oldDelegate.textDirection != textDirection;
 }

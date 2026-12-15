@@ -19,6 +19,7 @@ void main() {
     Widget? footer,
     TextDirection direction = TextDirection.rtl,
     double textScale = 1,
+    bool highlighted = false,
   }) => tester.pumpWidget(
     MaterialApp(
       theme: HikaTheme.light(),
@@ -39,6 +40,7 @@ void main() {
                   child: const Text('على كل الطلب'),
                 ),
                 footer: footer,
+                highlighted: highlighted,
               ),
             ),
           ),
@@ -160,6 +162,29 @@ void main() {
             color: colors.border,
             style: PaintingStyle.stroke,
             strokeWidth: 1,
+          ),
+      );
+    });
+
+    testWidgets('should draw a 2 px green border when highlighted, with the '
+        'perforation as is', (tester) async {
+      // Arrange: from the plain ticket, so it has to repaint.
+      await pump(tester);
+
+      // Act
+      await pump(tester, highlighted: true);
+
+      // Assert
+      expect(
+        ticketPaint(),
+        paints
+          ..path(color: colors.surface)
+          ..path(color: colors.primary)
+          ..path(color: colors.border, strokeWidth: 2)
+          ..path(
+            color: colors.positiveDeep,
+            style: PaintingStyle.stroke,
+            strokeWidth: 2,
           ),
       );
     });

@@ -38,6 +38,20 @@
       }
     }
   },
+  "dayAndMonth": "{day}\u00A0{month}",
+  "@dayAndMonth": {
+    "description": "A date with no year (e.g. 5 نوفمبر). The day is an int, so its digits stay Western on any device locale. Non-breaking space keeps both on the same line.",
+    "placeholders": {
+      "day": {
+        "type": "int",
+        "example": "5"
+      },
+      "month": {
+        "type": "DateTime",
+        "format": "MMMM"
+      }
+    }
+  },
   "buttonLoading": "{label} جار التحميل",
   "@buttonLoading": {
     "description": "Screen-reader label of a button while its action runs. label is the button's own text.",
@@ -1019,5 +1033,99 @@
   "searchShowFullMenu": "عرض القائمة كاملة",
   "@searchShowFullMenu": {
     "description": "Search page, no results: button that opens the Menu tab."
+  },
+  "offerWholeOrder": "على كل الطلب",
+  "@offerWholeOrder": {
+    "description": "Code ticket: what the promo code works on."
+  },
+  "offerAmountOff": "خصم {amount}",
+  "@offerAmountOff": {
+    "description": "Code ticket: a fixed discount. amount is already formatted with money().",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "50 ج.م"
+      }
+    }
+  },
+  "offerMaxDiscount": "خصم حتى {amount}",
+  "@offerMaxDiscount": {
+    "description": "Code ticket: the most a percent code takes off. amount is already formatted with money().",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "50 ج.م"
+      }
+    }
+  },
+  "offerMinOrder": "للطلبات من {amount}",
+  "@offerMinOrder": {
+    "description": "Code ticket: the lowest order the code works on. amount is already formatted with money().",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "50 ج.م"
+      }
+    }
+  },
+  "offerStubDiscount": "خصم",
+  "@offerStubDiscount": {
+    "description": "Red side of a ticket: small line under a percent."
+  },
+  "offerStubPounds": "ج.م",
+  "@offerStubPounds": {
+    "description": "Red side of a ticket: small line under a fixed amount."
+  },
+  "offerUntil": "حتى {date}",
+  "@offerUntil": {
+    "description": "Ticket: last day of an offer with more than 3 days left. date is already formatted with dayMonth().",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "5 نوفمبر"
+      }
+    }
+  },
+  "offerEndsSoon": "{days, plural, =0{ينتهي اليوم} =1{ينتهي غدا} =2{ينتهي خلال يومين} other{ينتهي خلال {days} أيام}}",
+  "@offerEndsSoon": {
+    "description": "Ticket: calendar days left of an offer that ends soon (0 to 3).",
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "offerUse": "استخدام",
+  "@offerUse": {
+    "description": "Code ticket: button that puts the code in the cart."
+  },
+  "offerUseCode": "استخدام الكود {code}",
+  "@offerUseCode": {
+    "description": "Screen reader text for the use button of a code ticket.",
+    "placeholders": {
+      "code": {
+        "type": "String",
+        "example": "HIKA20"
+      }
+    }
+  },
+  "offerCodeInCart": "سيطبق في السلة",
+  "@offerCodeInCart": {
+    "description": "Code ticket: status when this code is the one in the cart."
+  },
+  "offerCodeTicket": "كود {code} {discount}",
+  "@offerCodeTicket": {
+    "description": "Screen reader text for a code ticket: the code and its discount. discount is a full phrase (خصم 20%).",
+    "placeholders": {
+      "code": {
+        "type": "String",
+        "example": "HIKA20"
+      },
+      "discount": {
+        "type": "String",
+        "example": "خصم 20%"
+      }
+    }
   }
 }
