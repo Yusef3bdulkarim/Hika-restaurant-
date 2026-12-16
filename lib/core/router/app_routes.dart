@@ -48,6 +48,10 @@ abstract final class AppRoutes {
   static const meal = '/meal/:id';
   static const mealName = 'meal';
 
+  /// Search, opened with `push` over the shell (no bottom nav).
+  static const search = '/search';
+  static const searchName = 'search';
+
   /// Dev flavor only.
   static const devGallery = '/dev/gallery';
   static const devGalleryName = 'devGallery';

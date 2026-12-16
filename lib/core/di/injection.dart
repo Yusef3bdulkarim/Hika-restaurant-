@@ -50,13 +50,21 @@ import '../../features/favorites/domain/repositories/favorites_repository.dart';
 import '../../features/favorites/domain/usecases/set_favorite.dart';
 import '../../features/favorites/domain/usecases/watch_is_favorite.dart';
 import '../../features/menu/data/data_sources/menu_remote_data_source.dart';
+import '../../features/menu/data/data_sources/recent_searches_local_data_source.dart';
 import '../../features/menu/data/repositories/menu_repository_impl.dart';
+import '../../features/menu/data/repositories/recent_searches_repository_impl.dart';
 import '../../features/menu/domain/repositories/menu_repository.dart';
+import '../../features/menu/domain/repositories/recent_searches_repository.dart';
+import '../../features/menu/domain/usecases/clear_recent_searches.dart';
+import '../../features/menu/domain/usecases/load_recent_searches.dart';
+import '../../features/menu/domain/usecases/remove_recent_search.dart';
+import '../../features/menu/domain/usecases/save_recent_search.dart';
 import '../../features/menu/domain/usecases/start_menu_sync.dart';
 import '../../features/menu/domain/usecases/watch_menu.dart';
 import '../../features/menu/presentation/bloc/item_details_bloc.dart';
 import '../../features/menu/presentation/bloc/meal_details_bloc.dart';
 import '../../features/menu/presentation/bloc/menu_bloc.dart';
+import '../../features/menu/presentation/bloc/search_bloc.dart';
 import '../firebase/firebase_auth_provider.dart';
 import '../firebase/firestore_provider.dart';
 import '../firebase/functions_provider.dart';
@@ -136,6 +144,22 @@ void configureDependencies() {
     ..registerLazySingleton<MenuRepository>(() => MenuRepositoryImpl(sl()))
     ..registerLazySingleton<StartMenuSync>(() => StartMenuSync(sl()))
     ..registerLazySingleton<WatchMenu>(() => WatchMenu(sl()))
+    ..registerLazySingleton<RecentSearchesLocalDataSource>(
+      () => RecentSearchesLocalDataSource(sl()),
+    )
+    ..registerLazySingleton<RecentSearchesRepository>(
+      () => RecentSearchesRepositoryImpl(sl()),
+    )
+    ..registerLazySingleton<LoadRecentSearches>(
+      () => LoadRecentSearches(sl()),
+    )
+    ..registerLazySingleton<SaveRecentSearch>(() => SaveRecentSearch(sl()))
+    ..registerLazySingleton<RemoveRecentSearch>(
+      () => RemoveRecentSearch(sl()),
+    )
+    ..registerLazySingleton<ClearRecentSearches>(
+      () => ClearRecentSearches(sl()),
+    )
     ..registerLazySingleton<CartLocalDataSource>(
       () => CartLocalDataSource(sl()),
     )
@@ -181,5 +205,15 @@ void configureDependencies() {
     )
     ..registerFactory<MealDetailsBloc>(
       () => MealDetailsBloc(sl<WatchMenu>(), sl<StartMenuSync>()),
+    )
+    ..registerFactory<SearchBloc>(
+      () => SearchBloc(
+        sl<WatchMenu>(),
+        sl<StartMenuSync>(),
+        sl<LoadRecentSearches>(),
+        sl<SaveRecentSearch>(),
+        sl<RemoveRecentSearch>(),
+        sl<ClearRecentSearches>(),
+      ),
     );
 }

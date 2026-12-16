@@ -15,7 +15,8 @@ import 'hika_pressable.dart';
 /// A non-null [disabledReason] disables the field and shows the reason in place
 /// of the [placeholder] and of any typed text (e.g. «البحث غير متاح دون إنترنت»).
 /// The typed text stays in [controller] and comes back when the field is enabled.
-/// [onSubmitted] runs on the keyboard's search key.
+/// [onSubmitted] runs on the keyboard's search key. [autofocus] opens the
+/// keyboard when the field first shows (the Search page).
 ///
 /// The caller owns [controller] and disposes it. The clear button empties it and
 /// calls [onChanged] with `''`.
@@ -27,6 +28,7 @@ class HikaSearchField extends StatelessWidget {
     this.disabledReason,
     this.onChanged,
     this.onSubmitted,
+    this.autofocus = false,
     super.key,
   });
 
@@ -36,6 +38,7 @@ class HikaSearchField extends StatelessWidget {
   final String? disabledReason;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
+  final bool autofocus;
 
   static const _searchIconSize = 22.0;
   static const _clearIconSize = 20.0;
@@ -69,6 +72,7 @@ class HikaSearchField extends StatelessWidget {
             // even when the user had typed. Our controller keeps the text.
             controller: enabled ? controller : null,
             enabled: enabled,
+            autofocus: autofocus,
             onChanged: onChanged,
             onSubmitted: onSubmitted,
             textInputAction: TextInputAction.search,

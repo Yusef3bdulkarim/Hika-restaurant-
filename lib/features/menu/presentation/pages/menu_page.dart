@@ -19,22 +19,70 @@ import '../../../../core/widgets/hika_tabs.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../domain/entities/meal.dart';
 import '../../domain/entities/menu_item.dart';
-import '../../domain/utils/menu_item_display.dart';
 import '../../domain/utils/menu_sections.dart';
 import '../bloc/menu_bloc.dart';
 import '../widgets/best_seller_card.dart';
 import '../widgets/closed_banner.dart';
+import '../widgets/item_add_button.dart';
 import '../widgets/meal_card.dart';
 import '../widgets/menu_item_row.dart';
 import '../widgets/menu_section_header.dart';
 import '../widgets/menu_skeleton.dart';
-import '../widgets/quick_add_button.dart';
 
 /// The Menu tab (design `M4-11`): the «القائمة» header and the
 /// [ClosedBanner] over the live menu, one block per [MenuSection] in the
 /// order the [MenuBloc] gives. The banner shows in every menu state.
-class MenuPage extends StatelessWidget {
-  const MenuPage({super.key});
+///
+/// [initialCategoryId] (`/menu?category=<id>`) scrolls the list once to that
+/// category, as soon as there is a menu to show; an id that is not on the
+/// menu scrolls to the top. The page then goes to plain `/menu`, so the same
+/// category can be asked for again while the tab is still alive.
+class MenuPage extends StatefulWidget {
+  const MenuPage({this.initialCategoryId, super.key});
+
+  final String? initialCategoryId;
+
+  @override
+  State<MenuPage> createState() => _MenuPageState();
+}
+
+class _MenuPageState extends State<MenuPage> {
+  /// The category to open, until the content takes it. Kept here, not in the
+  /// content, so it waits for the first menu and is not used again when a
+  /// retry builds the content anew.
+  String? _pendingCategoryId;
+
+  @override
+  void initState() {
+    super.initState();
+    _receiveCategory();
+  }
+
+  @override
+  void didUpdateWidget(MenuPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialCategoryId != oldWidget.initialCategoryId) {
+      _receiveCategory();
+    }
+  }
+
+  void _receiveCategory() {
+    final id = widget.initialCategoryId;
+    if (id == null) return;
+    _pendingCategoryId = id;
+    // The router cannot navigate while it builds this page.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.goNamed(AppRoutes.menuName);
+    });
+  }
+
+  String? _takePendingCategory() {
+    final id = _pendingCategoryId;
+    _pendingCategoryId = null;
+    return id;
+  }
+
+  void _retry() => context.read<MenuBloc>().add(const MenuRetried());
 
   @override
   Widget build(BuildContext context) {
@@ -56,16 +104,17 @@ class MenuPage extends StatelessWidget {
                   ViewStatus.offlineCached => _MenuContent(
                     sections: state.sections,
                     now: DateTime.now(),
+                    takePendingCategory: _takePendingCategory,
                   ),
                   ViewStatus.empty => const _MenuEmpty(),
                   ViewStatus.offlineEmpty => OfflineFullScreen(
                     message: AppLocalizations.of(context).menuOfflineMessage,
-                    onRetry: () => _retry(context),
+                    onRetry: _retry,
                   ),
                   ViewStatus.error => ErrorFullScreen(
                     title: AppLocalizations.of(context).menuErrorTitle,
                     message: AppLocalizations.of(context).menuErrorMessage,
-                    onRetry: () => _retry(context),
+                    onRetry: _retry,
                   ),
                 },
               ),
@@ -75,9 +124,6 @@ class MenuPage extends StatelessWidget {
       ),
     );
   }
-
-  static void _retry(BuildContext context) =>
-      context.read<MenuBloc>().add(const MenuRetried());
 }
 
 class _MenuEmpty extends StatelessWidget {
@@ -102,23 +148,34 @@ class _MenuHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final l10n = AppLocalizations.of(context);
     return SizedBox(
       height: HikaAppBar.height,
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: HikaSpacing.screenMargin,
+        padding: const EdgeInsetsDirectional.only(
+          start: HikaSpacing.screenMargin,
+          end: HikaSpacing.xs,
         ),
-        child: Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: Semantics(
-            header: true,
-            child: Text(
-              AppLocalizations.of(context).navMenu,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: context.textStyles.h1.copyWith(color: c.textPrimary),
+        child: Row(
+          children: [
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Text(
+                  l10n.navMenu,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.textStyles.h1.copyWith(color: c.textPrimary),
+                ),
+              ),
             ),
-          ),
+            HikaIconButton.bare(
+              icon: HikaIcons.search,
+              semanticLabel: l10n.searchInMenu,
+              onPressed: () =>
+                  unawaited(context.pushNamed(AppRoutes.searchName)),
+            ),
+          ],
         ),
       ),
     );
@@ -132,12 +189,19 @@ class _MenuHeader extends StatelessWidget {
 /// tab once the list is at its end). The tab controller is made again only
 /// when the tab count changes, so a live menu update keeps the scroll offset.
 class _MenuContent extends StatefulWidget {
-  const _MenuContent({required this.sections, required this.now});
+  const _MenuContent({
+    required this.sections,
+    required this.now,
+    required this.takePendingCategory,
+  });
 
   final List<MenuSection> sections;
 
   /// Prices and discounts are worked out for this moment.
   final DateTime now;
+
+  /// Gives the id of the category to open, once; null when there is none.
+  final ValueGetter<String?> takePendingCategory;
 
   @override
   State<_MenuContent> createState() => _MenuContentState();
@@ -163,11 +227,13 @@ class _MenuContentState extends State<_MenuContent>
     super.initState();
     _tabs = _newTabs(initialIndex: 0);
     _scroll.addListener(_onScroll);
+    _openPendingCategoryAfterLayout();
   }
 
   @override
   void didUpdateWidget(_MenuContent oldWidget) {
     super.didUpdateWidget(oldWidget);
+    _openPendingCategoryAfterLayout();
     if (widget.sections == oldWidget.sections) return;
     final ids = {for (final s in widget.sections) _sectionId(s)};
     _sectionKeys.removeWhere((id, _) => !ids.contains(id));
@@ -221,6 +287,28 @@ class _MenuContentState extends State<_MenuContent>
     if (start == null || !_scroll.hasClients) return null;
     final position = _scroll.position;
     return start.clamp(position.minScrollExtent, position.maxScrollExtent);
+  }
+
+  /// A section's start is known only once the list is laid out.
+  void _openPendingCategoryAfterLayout() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final id = widget.takePendingCategory();
+      if (id != null) _openCategory(id);
+    });
+  }
+
+  /// Same as a tap on the category's tab; the first tab when [id] is not on
+  /// the menu.
+  void _openCategory(String id) {
+    final found = widget.sections.indexWhere((s) => _sectionId(s) == id);
+    final index = found == -1 ? 0 : found;
+    if (index == _tabs.index) {
+      // No tab change to start the scroll, and the list may be further down.
+      unawaited(_scrollToSection(index));
+    } else {
+      _tabs.animateTo(index);
+    }
   }
 
   /// Only a tap scrolls the list. The tab bar's animation after a tap can
@@ -442,7 +530,11 @@ class _BestSellersRow extends StatelessWidget {
             key: ValueKey(item.id),
             item: item,
             now: now,
-            trailing: _itemTrailing(context, item, now),
+            trailing: ItemAddButton(
+              item: item,
+              now: now,
+              onOpen: () => _openItem(context, item),
+            ),
             onTap: () => _openItem(context, item),
           ),
       ],
@@ -479,7 +571,11 @@ class _CategorySection extends StatelessWidget {
             key: ValueKey(items[i].id),
             item: items[i],
             now: now,
-            trailing: _itemTrailing(context, items[i], now),
+            trailing: ItemAddButton(
+              item: items[i],
+              now: now,
+              onOpen: () => _openItem(context, items[i]),
+            ),
             onTap: () => _openItem(context, items[i]),
           ),
         ),
@@ -524,17 +620,3 @@ void _openItem(BuildContext context, MenuItem item) => unawaited(
 void _openMeal(BuildContext context, Meal meal) => unawaited(
   context.pushNamed(AppRoutes.mealName, pathParameters: {'id': meal.id}),
 );
-
-/// The `+` on an item with sizes or flavors to pick opens the item page
-/// (P2). A simple item gets the quick add (A5).
-Widget _itemTrailing(BuildContext context, MenuItem item, DateTime now) {
-  if (!item.opensDetails) return QuickAddButton(item: item, now: now);
-  final l10n = AppLocalizations.of(context);
-  return HikaIconButton.tint(
-    icon: HikaIcons.plus,
-    semanticLabel: item.sizes.length > 1
-        ? l10n.menuChooseSize(item.name)
-        : l10n.menuChooseFlavors(item.name),
-    onPressed: () => _openItem(context, item),
-  );
-}

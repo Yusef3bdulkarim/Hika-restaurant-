@@ -35,18 +35,28 @@ const _item = MenuItem(
 final _now = DateTime(2026, 12, 12, 13);
 final _line = ItemLine(itemId: 'i1', name: 'فطيرة', qty: 1, unitPrice: 100);
 const _closeGateKey = Key('close-gate');
+const _passGateKey = Key('pass-gate');
 
-/// Stub for `/auth`: pops `false`, like a guest who closes the gate.
+/// Stub for `/auth`: pops `false`, like a guest who closes the gate, or
+/// `true`, like one who signed in.
 class _StubAuthPage extends StatelessWidget {
   const _StubAuthPage();
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: TextButton(
-        key: _closeGateKey,
-        onPressed: () => Navigator.of(context).pop(false),
-        child: const SizedBox.square(dimension: 48),
+      body: Column(
+        children: [
+          for (final (key, result) in [
+            (_closeGateKey, false),
+            (_passGateKey, true),
+          ])
+            TextButton(
+              key: key,
+              onPressed: () => Navigator.of(context).pop(result),
+              child: const SizedBox.square(dimension: 48),
+            ),
+        ],
       ),
     );
   }
@@ -195,6 +205,27 @@ void main() {
 
       // Assert
       expect(flier(), findsNothing);
+    });
+
+    testWidgets('should fly the item when a guest signs in at the gate', (
+      tester,
+    ) async {
+      // Arrange
+      await pump(
+        tester,
+        cartBloc: mockCartBloc(),
+        authState: const AuthGuest(),
+      );
+      await tester.tap(plus());
+      await tester.pumpAndSettle();
+
+      // Act: back on the menu while the gate slides out.
+      await tester.tap(find.byKey(_passGateKey));
+      await tester.pump();
+      await tester.pump();
+
+      // Assert
+      expect(flier(), findsOneWidget);
     });
 
     testWidgets('should show the stepper with the count when the line is in '

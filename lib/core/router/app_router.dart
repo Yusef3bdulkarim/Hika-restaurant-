@@ -20,9 +20,11 @@ import '../../features/auth/presentation/pages/phone_page.dart';
 import '../../features/menu/presentation/bloc/item_details_bloc.dart';
 import '../../features/menu/presentation/bloc/meal_details_bloc.dart';
 import '../../features/menu/presentation/bloc/menu_bloc.dart';
+import '../../features/menu/presentation/bloc/search_bloc.dart';
 import '../../features/menu/presentation/pages/item_details_page.dart';
 import '../../features/menu/presentation/pages/meal_details_page.dart';
 import '../../features/menu/presentation/pages/menu_page.dart';
+import '../../features/menu/presentation/pages/search_page.dart';
 import '../config/flavor.dart';
 import '../dev/design_gallery/design_gallery_page.dart';
 import '../di/injection.dart';
@@ -136,6 +138,17 @@ GoRouter createRouter({
           ),
         ),
       ),
+      GoRoute(
+        path: AppRoutes.search,
+        name: AppRoutes.searchName,
+        pageBuilder: (context, state) => MaterialPage(
+          key: state.pageKey,
+          child: BlocProvider(
+            create: (_) => sl<SearchBloc>()..add(const SearchStarted()),
+            child: const SearchPage(),
+          ),
+        ),
+      ),
       StatefulShellRoute.indexedStack(
         pageBuilder: (context, state, shell) =>
             fadePage(state, ShellPage(shell: shell)),
@@ -170,12 +183,15 @@ GoRouter createRouter({
           ),
           StatefulShellBranch(
             routes: [
+              // Optional `?category=<id>` opens the menu at that category.
               GoRoute(
                 path: AppRoutes.menu,
                 name: AppRoutes.menuName,
                 builder: (context, state) => BlocProvider(
                   create: (_) => sl<MenuBloc>()..add(const MenuStarted()),
-                  child: const MenuPage(),
+                  child: MenuPage(
+                    initialCategoryId: state.uri.queryParameters['category'],
+                  ),
                 ),
               ),
             ],

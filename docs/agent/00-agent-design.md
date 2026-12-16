@@ -19,7 +19,7 @@ commit) by itself with the laptop off, and stops only where the user is needed.
 | U8 | Device run | User builds from the laptop (`git pull` + `flutter run`) |
 | U9 | Design | Any new design is laptop work in a normal chat (Claude Design → `docs/brief/design/project/`) |
 | U10 | Firebase | Agent may deploy to `hika-dev` only, never prod. Not needed for 06 (no backend) → the service account is set up when the scope widens |
-| U11 | Notifications | Claude mobile app, same account |
+| U11 | Notifications | **None** (changed 2026-12-14: the user's mobile app has no Code tab and smoke run 1 raised no notification; Telegram was offered and declined). The user opens claude.ai/code in the browser to see whether the agent is waiting |
 | U12 | Before start | 06-03 is finished in a normal chat, committed and pushed by the user. Unrelated local files (generated plugin registrants, `devtools_options.yaml`, `android/build/`) stay local |
 
 ## 2. Verified facts (official docs, code.claude.com/docs, read 2026-12-14)
@@ -105,7 +105,7 @@ review → user approves → merge (O7) → update `docs/progress.md` → stop (
 
 1. Write `## Waiting for user` at the top of `docs/progress.md`: what is needed · why · exact steps for the user ·
    what the agent does after the answer. Commit (`docs(progress): …`) and push
-2. Ask in the session in Egyptian Arabic, short, one request (this is what raises the notification, O1)
+2. Ask in the session in Egyptian Arabic, short, one request (no notification, U11: the user checks the session)
 3. Do nothing else until the user answers (U7)
 4. If the session is gone when the user comes back: new cloud session with
    «كمل من docs/progress.md — Waiting for user اتحل: …»

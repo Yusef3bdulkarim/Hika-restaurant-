@@ -8,6 +8,8 @@ import '../../../../core/widgets/hika_badge.dart';
 import '../../../../core/widgets/hika_network_image.dart';
 import '../../domain/entities/menu_item.dart';
 import '../../domain/utils/menu_item_display.dart';
+import '../../domain/utils/search_text.dart';
+import 'highlighted_text.dart';
 import 'item_badge_labels.dart';
 
 /// One item in a Menu category (design `M4-11`): 96 thumb, name, one badge,
@@ -22,12 +24,17 @@ class MenuItemRow extends StatelessWidget {
   const MenuItemRow({
     required this.item,
     required this.now,
+    this.nameMatches = const [],
     this.trailing,
     this.onTap,
     super.key,
   });
 
   final MenuItem item;
+
+  /// Where the name matches the search query, shown in the brand red (Search
+  /// page). Empty on the Menu page: the name is plain.
+  final List<MatchRange> nameMatches;
 
   /// Decides the discount and the badge.
   final DateTime now;
@@ -170,8 +177,9 @@ class MenuItemRow extends StatelessWidget {
                 spacing: HikaSpacing.sm,
                 children: [
                   Flexible(
-                    child: Text(
+                    child: HighlightedText(
                       item.name,
+                      matches: nameMatches,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: t.title.copyWith(

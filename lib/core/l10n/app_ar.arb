@@ -961,5 +961,59 @@
   "mealOthersTitle": "وجبات أخرى",
   "@mealOthersTitle": {
     "description": "Meal page, meal out: title of the row of up to 3 other available meals."
+  },
+  "searchInMenu": "البحث في القائمة",
+  "@searchInMenu": {
+    "description": "Screen reader label of the search button in the Menu header, and the placeholder and label of the field on the Search page."
+  },
+  "searchRecentTitle": "عمليات البحث الأخيرة",
+  "@searchRecentTitle": {
+    "description": "Search page, before typing: title of the recent searches chips."
+  },
+  "searchRecentClearAll": "مسح الكل",
+  "@searchRecentClearAll": {
+    "description": "Search page, before typing: button that removes every recent search."
+  },
+  "searchRecentRemove": "حذف {query} من عمليات البحث",
+  "@searchRecentRemove": {
+    "description": "Screen reader label of the remove button on one recent search chip.",
+    "placeholders": {
+      "query": {
+        "type": "String",
+        "example": "بيتزا ميكس"
+      }
+    }
+  },
+  "searchCategoriesTitle": "الأقسام",
+  "@searchCategoriesTitle": {
+    "description": "Search page, before typing: title of the row of category circles."
+  },
+  "searchCategoryAll": "كل أصناف {name}",
+  "@searchCategoryAll": {
+    "description": "Search results: the row that opens a whole category whose name matches. The name must stay at the end: the match highlight is placed from the end of the text.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "البيتزا"
+      }
+    }
+  },
+  "searchNoResultsTitle": "لم نجد {query} في القائمة",
+  "@searchNoResultsTitle": {
+    "description": "Search page: title when the typed text matches nothing in the menu.",
+    "placeholders": {
+      "query": {
+        "type": "String",
+        "example": "برجر"
+      }
+    }
+  },
+  "searchNoResultsMessage": "جرب كلمة أخرى أو اختر من الأكثر طلبا",
+  "@searchNoResultsMessage": {
+    "description": "Search page: line under the no results title, over the best sellers."
+  },
+  "searchShowFullMenu": "عرض القائمة كاملة",
+  "@searchShowFullMenu": {
+    "description": "Search page, no results: button that opens the Menu tab."
   }
 }

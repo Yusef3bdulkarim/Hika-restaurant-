@@ -668,4 +668,37 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mealOthersTitle => 'وجبات أخرى';
+
+  @override
+  String get searchInMenu => 'البحث في القائمة';
+
+  @override
+  String get searchRecentTitle => 'عمليات البحث الأخيرة';
+
+  @override
+  String get searchRecentClearAll => 'مسح الكل';
+
+  @override
+  String searchRecentRemove(String query) {
+    return 'حذف $query من عمليات البحث';
+  }
+
+  @override
+  String get searchCategoriesTitle => 'الأقسام';
+
+  @override
+  String searchCategoryAll(String name) {
+    return 'كل أصناف $name';
+  }
+
+  @override
+  String searchNoResultsTitle(String query) {
+    return 'لم نجد $query في القائمة';
+  }
+
+  @override
+  String get searchNoResultsMessage => 'جرب كلمة أخرى أو اختر من الأكثر طلبا';
+
+  @override
+  String get searchShowFullMenu => 'عرض القائمة كاملة';
 }
