@@ -22,6 +22,7 @@ import 'package:hika_app/features/offers/presentation/widgets/code_ticket.dart';
 import 'package:hika_app/features/offers/presentation/widgets/free_delivery_strip.dart';
 import 'package:hika_app/features/offers/presentation/widgets/item_ticket.dart';
 import 'package:hika_app/features/offers/presentation/widgets/offer_filter_chips.dart';
+import 'package:hika_app/features/offers/presentation/widgets/offers_skeleton.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/mock_app_config_bloc.dart';
@@ -33,6 +34,10 @@ class _MockAuthBloc extends MockBloc<AuthEvent, AuthState>
 
 const _endingSoon = 'ينتهي قريبا';
 const _allOffers = 'كل العروض';
+const _partialError = 'تعذر تحميل باقي العروض';
+const _noCodes = 'لا توجد أكواد خصم الآن';
+const _noItems = 'لا توجد أصناف بخصم الآن';
+const _retry = 'إعادة المحاولة';
 
 final _now = DateTime(2026, 11, 1, 13);
 
@@ -70,11 +75,15 @@ OffersState _state({
   List<Offer> all = const [],
   OfferFilter filter = OfferFilter.all,
   ViewStatus status = ViewStatus.success,
+  bool codesFailed = false,
+  bool itemsFailed = false,
 }) => OffersState(
   status: status,
   offers: Offers(endingSoon: endingSoon, all: all),
   filter: filter,
   builtAt: _now,
+  codesFailed: codesFailed,
+  itemsFailed: itemsFailed,
 );
 
 AppConfigState _config({int? freeDeliveryMinOrder}) => AppConfigLoaded(
@@ -99,6 +108,10 @@ void main() {
     tester.view.physicalSize = const Size(375, 812);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    // The skeleton shines for ever, so it would never settle.
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
 
     final offersBloc = bloc ?? mockOffersBloc(initial: state, changes: changes);
     final authBloc = _MockAuthBloc();
@@ -121,6 +134,11 @@ void main() {
           path: AppRoutes.item,
           name: AppRoutes.itemName,
           builder: (_, state) => Text('item ${state.pathParameters['id']}'),
+        ),
+        GoRoute(
+          path: AppRoutes.menu,
+          name: AppRoutes.menuName,
+          builder: (_, _) => const Text('menu tab'),
         ),
       ],
     );
@@ -471,6 +489,256 @@ void main() {
 
       // Assert
       expect(find.byType(OffersPage), findsOneWidget);
+    });
+  });
+
+  group('OffersPage loading', () {
+    for (final status in [ViewStatus.initial, ViewStatus.loading]) {
+      testWidgets('should show the skeleton alone when ${status.name}', (
+        tester,
+      ) async {
+        // Arrange + Act
+        await pump(tester, state: OffersState(status: status));
+
+        // Assert
+        expect(find.byType(OffersSkeleton), findsOneWidget);
+        expect(find.byType(OfferFilterChips), findsNothing);
+      });
+    }
+  });
+
+  group('OffersPage filter with no offers', () {
+    for (final (filter, message, otherMessage) in [
+      (OfferFilter.codes, _noCodes, _noItems),
+      (OfferFilter.items, _noItems, _noCodes),
+    ]) {
+      testWidgets(
+        'should say so under the chips on the ${filter.name} filter',
+        (tester) async {
+          // Arrange + Act
+          await pump(tester, state: _state(filter: filter));
+
+          // Assert
+          expect(find.text(message), findsOneWidget);
+          expect(find.text(otherMessage), findsNothing);
+          expect(find.byType(OfferFilterChips), findsOneWidget);
+        },
+      );
+
+      testWidgets(
+        'should ask for every offer when «عرض كل العروض» is tapped on '
+        'the ${filter.name} filter',
+        (tester) async {
+          // Arrange
+          final bloc = mockOffersBloc(initial: _state(filter: filter));
+          await pump(tester, state: bloc.state, bloc: bloc);
+
+          // Act
+          await tester.tap(find.text('عرض كل العروض'));
+
+          // Assert
+          verify(() => bloc.add(const OffersFilterChanged(OfferFilter.all)))
+              .called(1);
+        },
+      );
+    }
+
+    testWidgets('should still say so when the other source failed', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(
+        tester,
+        state: _state(filter: OfferFilter.codes, itemsFailed: true),
+      );
+
+      // Assert
+      expect(find.text(_noCodes), findsOneWidget);
+      expect(find.text(_partialError), findsNothing);
+    });
+  });
+
+  group('OffersPage with a part that failed', () {
+    for (final (name, codesFailed, filter, isShown) in [
+      ('codes', true, OfferFilter.all, true),
+      ('codes', true, OfferFilter.codes, true),
+      ('codes', true, OfferFilter.items, false),
+      ('items', false, OfferFilter.all, true),
+      ('items', false, OfferFilter.codes, false),
+      ('items', false, OfferFilter.items, true),
+    ]) {
+      testWidgets('should ${isShown ? 'show' : 'hide'} the error block on the '
+          '${filter.name} filter when the $name failed', (tester) async {
+        // Arrange + Act
+        await pump(
+          tester,
+          state: _state(
+            all: [if (codesFailed) _item('i1') else _code('A')],
+            filter: filter,
+            codesFailed: codesFailed,
+            itemsFailed: !codesFailed,
+          ),
+        );
+
+        // Assert
+        expect(
+          find.text(_partialError),
+          isShown ? findsOneWidget : findsNothing,
+        );
+      });
+    }
+
+    testWidgets('should have no error block when nothing failed', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(tester, state: _state(all: [_code('A')]));
+
+      // Assert
+      expect(find.text(_partialError), findsNothing);
+    });
+
+    testWidgets('should put the error block over the strip and the offers', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(tester, state: _state(all: [_code('A')], itemsFailed: true));
+
+      // Assert
+      final tops = [
+        topOf(tester, find.text(_partialError)),
+        topOf(tester, find.byType(FreeDeliveryStrip)),
+        topOf(tester, find.byType(CodeTicket)),
+      ];
+      expect(tops, [...tops]..sort());
+    });
+
+    for (final (filter, message) in [
+      (OfferFilter.codes, _noCodes),
+      (OfferFilter.items, _noItems),
+    ]) {
+      testWidgets(
+        'should not say there are no ${filter.name} when they failed',
+        (tester) async {
+          // Arrange + Act
+          await pump(
+            tester,
+            state: _state(
+              filter: filter,
+              codesFailed: filter == OfferFilter.codes,
+              itemsFailed: filter == OfferFilter.items,
+            ),
+          );
+
+          // Assert
+          expect(find.text(message), findsNothing);
+          expect(find.text(_partialError), findsOneWidget);
+        },
+      );
+    }
+
+    testWidgets('should keep the error block while it loads again', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(
+        tester,
+        state: _state(
+          all: [_code('A')],
+          itemsFailed: true,
+          status: ViewStatus.refreshing,
+        ),
+      );
+
+      // Assert
+      expect(find.text(_partialError), findsOneWidget);
+    });
+
+    testWidgets('should ask again when its retry is tapped', (tester) async {
+      // Arrange
+      final bloc = mockOffersBloc(
+        initial: _state(all: [_code('A')], itemsFailed: true),
+      );
+      await pump(tester, state: bloc.state, bloc: bloc);
+
+      // Act
+      await tester.tap(find.text(_retry));
+
+      // Assert
+      verify(() => bloc.add(const OffersRetried())).called(1);
+    });
+  });
+
+  group('OffersPage with nothing to show', () {
+    for (final (status, title, message) in [
+      (
+        ViewStatus.empty,
+        'لا توجد عروض اليوم',
+        'تظهر العروض الجديدة هنا ويصلك إشعار بها',
+      ),
+      (ViewStatus.error, 'تعذر تحميل العروض', 'نعمل على حل المشكلة'),
+      (
+        ViewStatus.offlineEmpty,
+        'لا يوجد اتصال بالإنترنت',
+        'ستظهر العروض عند عودة الاتصال',
+      ),
+    ]) {
+      testWidgets('should show the ${status.name} view with no chips', (
+        tester,
+      ) async {
+        // Arrange + Act
+        await pump(tester, state: OffersState(status: status));
+
+        // Assert
+        expect(find.text(title), findsOneWidget);
+        expect(find.text(message), findsOneWidget);
+        expect(find.byType(OfferFilterChips), findsNothing);
+        expect(find.byType(FreeDeliveryStrip), findsNothing);
+      });
+    }
+
+    for (final status in [ViewStatus.error, ViewStatus.offlineEmpty]) {
+      testWidgets('should ask again when retry is tapped on ${status.name}', (
+        tester,
+      ) async {
+        // Arrange
+        final bloc = mockOffersBloc(initial: OffersState(status: status));
+        await pump(tester, state: bloc.state, bloc: bloc);
+
+        // Act
+        await tester.tap(find.text(_retry));
+
+        // Assert
+        verify(() => bloc.add(const OffersRetried())).called(1);
+      });
+    }
+
+    testWidgets('should go to the menu tab when «تصفح القائمة» is tapped', (
+      tester,
+    ) async {
+      // Arrange
+      final router = await pump(
+        tester,
+        state: const OffersState(status: ViewStatus.empty),
+      );
+
+      // Act
+      await tester.tap(find.text('تصفح القائمة'));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.text('menu tab'), findsOneWidget);
+      expect(router.canPop(), isFalse);
+    });
+
+    testWidgets('should have no notifications button on the empty view', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(tester, state: const OffersState(status: ViewStatus.empty));
+
+      // Assert
+      expect(find.text('تفعيل إشعارات العروض'), findsNothing);
     });
   });
 }

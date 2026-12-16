@@ -802,4 +802,37 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get offersAll => 'كل العروض';
+
+  @override
+  String get offersLoadingLabel => 'جار تحميل العروض';
+
+  @override
+  String get offersEmptyTitle => 'لا توجد عروض اليوم';
+
+  @override
+  String get offersEmptyMessage => 'تظهر العروض الجديدة هنا ويصلك إشعار بها';
+
+  @override
+  String get offersEmptyAction => 'تصفح القائمة';
+
+  @override
+  String get offersErrorTitle => 'تعذر تحميل العروض';
+
+  @override
+  String get offersErrorMessage => 'نعمل على حل المشكلة';
+
+  @override
+  String get offersOfflineMessage => 'ستظهر العروض عند عودة الاتصال';
+
+  @override
+  String get offersPartialError => 'تعذر تحميل باقي العروض';
+
+  @override
+  String get offersNoCodes => 'لا توجد أكواد خصم الآن';
+
+  @override
+  String get offersNoItems => 'لا توجد أصناف بخصم الآن';
+
+  @override
+  String get offersShowAll => 'عرض كل العروض';
 }

@@ -198,7 +198,7 @@ Meals are not on this page. The code is only stored in the cart here; checking i
 - **Done when:** skeleton (chips + 3 tickets) · filter empty + «عرض كل العروض» → «الكل» · partial failure block (O2), shown on «الكل» and on the failed source's chip only · empty (O3) + «تصفح القائمة» → Menu tab · error «تعذر تحميل العروض» · offline · retry on each · tests per state
 - **Model:** Sonnet
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
 
 ## 14 — Ops dev
 - **Layer:** wiring

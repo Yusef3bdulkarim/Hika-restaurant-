@@ -1321,6 +1321,72 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'كل العروض'**
   String get offersAll;
+
+  /// Offers page: what screen readers hear while the first offers load.
+  ///
+  /// In ar, this message translates to:
+  /// **'جار تحميل العروض'**
+  String get offersLoadingLabel;
+
+  /// Title of the Offers page when there is no offer at all.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد عروض اليوم'**
+  String get offersEmptyTitle;
+
+  /// Line under the empty Offers title.
+  ///
+  /// In ar, this message translates to:
+  /// **'تظهر العروض الجديدة هنا ويصلك إشعار بها'**
+  String get offersEmptyMessage;
+
+  /// Button on the empty Offers page; opens the Menu tab.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصفح القائمة'**
+  String get offersEmptyAction;
+
+  /// Title of the Offers page when no offer could be loaded for a server reason.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل العروض'**
+  String get offersErrorTitle;
+
+  /// Line under the Offers error title, above the retry button.
+  ///
+  /// In ar, this message translates to:
+  /// **'نعمل على حل المشكلة'**
+  String get offersErrorMessage;
+
+  /// Line under the no internet title on the Offers page when no offer is saved yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستظهر العروض عند عودة الاتصال'**
+  String get offersOfflineMessage;
+
+  /// Offers page: error block over the list when only the codes or only the items could not be loaded.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل باقي العروض'**
+  String get offersPartialError;
+
+  /// Offers page: the codes filter has nothing to show while there are discounted items.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد أكواد خصم الآن'**
+  String get offersNoCodes;
+
+  /// Offers page: the items filter has nothing to show while there are codes.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد أصناف بخصم الآن'**
+  String get offersNoItems;
+
+  /// Offers page: button under offersNoCodes and offersNoItems; goes back to the filter that shows everything.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض كل العروض'**
+  String get offersShowAll;
 }
 
 class _AppLocalizationsDelegate

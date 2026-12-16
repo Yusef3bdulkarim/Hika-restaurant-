@@ -1173,5 +1173,49 @@
   "offersAll": "كل العروض",
   "@offersAll": {
     "description": "Offers page: title of the group with the rest of the offers."
+  },
+  "offersLoadingLabel": "جار تحميل العروض",
+  "@offersLoadingLabel": {
+    "description": "Offers page: what screen readers hear while the first offers load."
+  },
+  "offersEmptyTitle": "لا توجد عروض اليوم",
+  "@offersEmptyTitle": {
+    "description": "Title of the Offers page when there is no offer at all."
+  },
+  "offersEmptyMessage": "تظهر العروض الجديدة هنا ويصلك إشعار بها",
+  "@offersEmptyMessage": {
+    "description": "Line under the empty Offers title."
+  },
+  "offersEmptyAction": "تصفح القائمة",
+  "@offersEmptyAction": {
+    "description": "Button on the empty Offers page; opens the Menu tab."
+  },
+  "offersErrorTitle": "تعذر تحميل العروض",
+  "@offersErrorTitle": {
+    "description": "Title of the Offers page when no offer could be loaded for a server reason."
+  },
+  "offersErrorMessage": "نعمل على حل المشكلة",
+  "@offersErrorMessage": {
+    "description": "Line under the Offers error title, above the retry button."
+  },
+  "offersOfflineMessage": "ستظهر العروض عند عودة الاتصال",
+  "@offersOfflineMessage": {
+    "description": "Line under the no internet title on the Offers page when no offer is saved yet."
+  },
+  "offersPartialError": "تعذر تحميل باقي العروض",
+  "@offersPartialError": {
+    "description": "Offers page: error block over the list when only the codes or only the items could not be loaded."
+  },
+  "offersNoCodes": "لا توجد أكواد خصم الآن",
+  "@offersNoCodes": {
+    "description": "Offers page: the codes filter has nothing to show while there are discounted items."
+  },
+  "offersNoItems": "لا توجد أصناف بخصم الآن",
+  "@offersNoItems": {
+    "description": "Offers page: the items filter has nothing to show while there are codes."
+  },
+  "offersShowAll": "عرض كل العروض",
+  "@offersShowAll": {
+    "description": "Offers page: button under offersNoCodes and offersNoItems; goes back to the filter that shows everything."
   }
 }
