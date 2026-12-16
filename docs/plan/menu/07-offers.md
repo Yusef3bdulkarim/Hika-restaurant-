@@ -208,7 +208,7 @@ Meals are not on this page. The code is only stored in the cart here; checking i
 - **Done when:** rules deployed with `-P dev` · `seed:menu --dev` + `seed:offers --dev` · `freeDelivery { enabled: true, minOrder: 300 }` added to the dev `config/app`, other fields unchanged · the app on dev shows the offers
 - **Model:** Sonnet
 - **Owner:** Shared (the user does the Google login)
-- **Status:** todo
+- **Status:** done
 
 ## 15 — Device run
 - **Layer:** wiring
