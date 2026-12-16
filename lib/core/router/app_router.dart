@@ -25,11 +25,14 @@ import '../../features/menu/presentation/pages/item_details_page.dart';
 import '../../features/menu/presentation/pages/meal_details_page.dart';
 import '../../features/menu/presentation/pages/menu_page.dart';
 import '../../features/menu/presentation/pages/search_page.dart';
+import '../../features/offers/presentation/bloc/offers_bloc.dart';
+import '../../features/offers/presentation/pages/offers_page.dart';
 import '../config/flavor.dart';
 import '../dev/design_gallery/design_gallery_page.dart';
 import '../di/injection.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../launcher/url_launcher_service.dart';
+import '../widgets/hika_button.dart';
 import 'app_routes.dart';
 import 'fade_page.dart';
 import 'not_found_page.dart';
@@ -149,6 +152,17 @@ GoRouter createRouter({
           ),
         ),
       ),
+      GoRoute(
+        path: AppRoutes.offers,
+        name: AppRoutes.offersName,
+        pageBuilder: (context, state) => MaterialPage(
+          key: state.pageKey,
+          child: BlocProvider(
+            create: (_) => sl<OffersBloc>()..add(const OffersStarted()),
+            child: const OffersPage(),
+          ),
+        ),
+      ),
       StatefulShellRoute.indexedStack(
         pageBuilder: (context, state, shell) =>
             fadePage(state, ShellPage(shell: shell)),
@@ -160,6 +174,14 @@ GoRouter createRouter({
                 name: AppRoutes.homeName,
                 builder: (context, state) => PlaceholderTabPage(
                   title: AppLocalizations.of(context).navHome,
+                  // The way into Offers until the real Home (menu 08).
+                  action: isDev
+                      ? HikaButton.text(
+                          label: AppLocalizations.of(context).offersTitle,
+                          onPressed: () =>
+                              context.pushNamed(AppRoutes.offersName),
+                        )
+                      : null,
                 ),
                 routes: [
                   // Placeholder detail route — real feature sub-routes added in E3+.

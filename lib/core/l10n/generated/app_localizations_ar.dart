@@ -776,4 +776,30 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get offerAdd => 'إضافة';
+
+  @override
+  String get offersTitle => 'العروض';
+
+  @override
+  String get offersFilterLabel => 'تصفية العروض';
+
+  @override
+  String get offersFilterAll => 'الكل';
+
+  @override
+  String get offersFilterCodes => 'أكواد';
+
+  @override
+  String get offersFilterItems => 'أصناف';
+
+  @override
+  String offersFreeDelivery(String amount) {
+    return 'توصيل مجاني للطلبات من $amount';
+  }
+
+  @override
+  String get offersEndingSoon => 'ينتهي قريبا';
+
+  @override
+  String get offersAll => 'كل العروض';
 }

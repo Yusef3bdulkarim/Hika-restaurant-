@@ -45,12 +45,15 @@ import 'package:hika_app/features/menu/presentation/pages/item_details_page.dart
 import 'package:hika_app/features/menu/presentation/pages/meal_details_page.dart';
 import 'package:hika_app/features/menu/presentation/pages/menu_page.dart';
 import 'package:hika_app/features/menu/presentation/pages/search_page.dart';
+import 'package:hika_app/features/offers/presentation/bloc/offers_bloc.dart';
+import 'package:hika_app/features/offers/presentation/pages/offers_page.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/mock_cart_bloc.dart';
 import '../../helpers/mock_item_details_bloc.dart';
 import '../../helpers/mock_meal_details_bloc.dart';
 import '../../helpers/mock_menu_bloc.dart';
+import '../../helpers/mock_offers_bloc.dart';
 import '../../helpers/mock_search_bloc.dart';
 
 class _MockConnectivityBloc extends Mock implements ConnectivityBloc {
@@ -158,8 +161,12 @@ const _settledMeal = MealDetailsState(status: ViewStatus.empty);
 /// A search state that draws no animation, like [_settledMenu].
 const _settledSearch = SearchState(status: ViewStatus.success);
 
+/// An offers state that draws no animation, like [_settledMenu].
+const _settledOffers = OffersState(status: ViewStatus.empty);
+
 void main() {
-  // The menu tab and the item, meal and search pages get their blocs from sl.
+  // The menu tab and the item, meal, search and offers pages get their blocs
+  // from sl.
   setUp(
     () => sl
       ..registerFactory<MenuBloc>(() => mockMenuBloc(initial: _settledMenu))
@@ -171,6 +178,9 @@ void main() {
       )
       ..registerFactory<SearchBloc>(
         () => mockSearchBloc(initial: _settledSearch),
+      )
+      ..registerFactory<OffersBloc>(
+        () => mockOffersBloc(initial: _settledOffers),
       ),
   );
   tearDown(() => sl.reset());
@@ -441,6 +451,51 @@ void main() {
       expect(find.byType(SearchPage), findsNothing);
       expect(find.byType(MenuPage), findsOneWidget);
       expect(find.byType(HikaBottomNav), findsOneWidget);
+    });
+
+    testWidgets('should show the started offers page over the bottom nav when '
+        'offers is pushed', (tester) async {
+      // Arrange
+      final offersBloc = mockOffersBloc(initial: _settledOffers);
+      sl
+        ..unregister<OffersBloc>()
+        ..registerFactory<OffersBloc>(() => offersBloc);
+      final router = await pumpRouter(tester, Flavor.prod);
+
+      // Act
+      unawaited(router.pushNamed(AppRoutes.offersName));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(router.state.uri.path, AppRoutes.offers);
+      expect(find.byType(OffersPage), findsOneWidget);
+      expect(find.byType(HikaBottomNav), findsNothing);
+      verify(() => offersBloc.add(const OffersStarted())).called(1);
+    });
+
+    testWidgets('should open offers from the home button in dev flavor', (
+      tester,
+    ) async {
+      // Arrange
+      await pumpRouter(tester, Flavor.dev);
+
+      // Act
+      await tester.tap(find.text('العروض'));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.byType(OffersPage), findsOneWidget);
+    });
+
+    testWidgets('should have no offers button on home in prod flavor', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pumpRouter(tester, Flavor.prod);
+
+      // Assert
+      expect(find.byType(PlaceholderTabPage), findsOneWidget);
+      expect(find.text('العروض'), findsNothing);
     });
   });
 

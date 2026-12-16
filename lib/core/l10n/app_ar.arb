@@ -1135,5 +1135,43 @@
   "offerAdd": "إضافة",
   "@offerAdd": {
     "description": "Item ticket: button on a simple item; it adds one to the cart. Screen readers hear menuAddItem."
+  },
+  "offersTitle": "العروض",
+  "@offersTitle": {
+    "description": "Offers page title. Also the dev-only button on the Home placeholder that opens it."
+  },
+  "offersFilterLabel": "تصفية العروض",
+  "@offersFilterLabel": {
+    "description": "Offers page: screen reader label of the filter chips group."
+  },
+  "offersFilterAll": "الكل",
+  "@offersFilterAll": {
+    "description": "Offers page: filter chip that shows codes and items."
+  },
+  "offersFilterCodes": "أكواد",
+  "@offersFilterCodes": {
+    "description": "Offers page: filter chip that shows promo codes only."
+  },
+  "offersFilterItems": "أصناف",
+  "@offersFilterItems": {
+    "description": "Offers page: filter chip that shows discounted items only."
+  },
+  "offersFreeDelivery": "توصيل مجاني للطلبات من {amount}",
+  "@offersFreeDelivery": {
+    "description": "Offers page: strip over the list. amount is already formatted with money().",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "300 ج.م"
+      }
+    }
+  },
+  "offersEndingSoon": "ينتهي قريبا",
+  "@offersEndingSoon": {
+    "description": "Offers page: title of the group of offers with 0 to 3 days left."
+  },
+  "offersAll": "كل العروض",
+  "@offersAll": {
+    "description": "Offers page: title of the group with the rest of the offers."
   }
 }

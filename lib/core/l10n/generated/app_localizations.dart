@@ -1273,6 +1273,54 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إضافة'**
   String get offerAdd;
+
+  /// Offers page title. Also the dev-only button on the Home placeholder that opens it.
+  ///
+  /// In ar, this message translates to:
+  /// **'العروض'**
+  String get offersTitle;
+
+  /// Offers page: screen reader label of the filter chips group.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصفية العروض'**
+  String get offersFilterLabel;
+
+  /// Offers page: filter chip that shows codes and items.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get offersFilterAll;
+
+  /// Offers page: filter chip that shows promo codes only.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكواد'**
+  String get offersFilterCodes;
+
+  /// Offers page: filter chip that shows discounted items only.
+  ///
+  /// In ar, this message translates to:
+  /// **'أصناف'**
+  String get offersFilterItems;
+
+  /// Offers page: strip over the list. amount is already formatted with money().
+  ///
+  /// In ar, this message translates to:
+  /// **'توصيل مجاني للطلبات من {amount}'**
+  String offersFreeDelivery(String amount);
+
+  /// Offers page: title of the group of offers with 0 to 3 days left.
+  ///
+  /// In ar, this message translates to:
+  /// **'ينتهي قريبا'**
+  String get offersEndingSoon;
+
+  /// Offers page: title of the group with the rest of the offers.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل العروض'**
+  String get offersAll;
 }
 
 class _AppLocalizationsDelegate

@@ -188,7 +188,7 @@ Meals are not on this page. The code is only stored in the cart here; checking i
 - **Done when:** back + «العروض» · 3 chips as one radio group, fixed under the header · strip per assumption 15 · two groups with titles, an empty group hidden · lazy list · the dev button on Home, absent in prod · tests, with both flavors for the button
 - **Model:** Sonnet
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
 
 ## 13 — Page states
 - **Layer:** presentation
