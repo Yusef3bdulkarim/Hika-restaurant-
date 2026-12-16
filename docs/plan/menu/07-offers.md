@@ -218,7 +218,7 @@ Meals are not on this page. The code is only stored in the cart here; checking i
 - **Done when:** ticket look against the design · chips · use, replace, guest sign-in then code set · «إضافة» + stepper, badge · item page and back · code kept after restart · offline with saved data, and airplane mode after clearing the app data · 130 % font · screen reader on one ticket of each kind
 - **Model:** Opus
 - **Owner:** Shared
-- **Status:** todo
+- **Status:** done
 
 ## 16 — Review fix round
 - **Layer:** —
