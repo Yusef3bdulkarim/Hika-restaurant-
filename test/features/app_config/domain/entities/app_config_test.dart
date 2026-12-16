@@ -352,37 +352,48 @@ void main() {
         expect(config.freeDeliveryMinOrder, 1);
       });
 
-      for (final enabled in [true, false]) {
-        test('should throw FormatException when minOrder is not a whole number '
-            'from 1 and enabled is $enabled', () {
-          for (final minOrder in [0, -300, 299.5]) {
-            expect(
-              () => AppConfig.fromJson(
-                withFreeDelivery({'enabled': enabled, 'minOrder': minOrder}),
-              ),
-              throwsA(isA<FormatException>()),
-              reason: 'minOrder $minOrder should be rejected',
-            );
-          }
-        });
+      test('should be null when freeDelivery is off and minOrder is missing or '
+          'bad', () {
+        for (final freeDelivery in [
+          {'enabled': false},
+          {'enabled': false, 'minOrder': 0},
+          {'enabled': false, 'minOrder': '300'},
+        ]) {
+          expect(
+            AppConfig.fromJson(withFreeDelivery(freeDelivery))
+                .freeDeliveryMinOrder,
+            isNull,
+            reason: '$freeDelivery should mean off',
+          );
+        }
+      });
 
-        test(
-          'should throw when minOrder is missing or not a number and enabled '
-          'is $enabled',
-          () {
-            for (final freeDelivery in [
-              {'enabled': enabled},
-              {'enabled': enabled, 'minOrder': '300'},
-            ]) {
-              expect(
-                () => AppConfig.fromJson(withFreeDelivery(freeDelivery)),
-                throwsA(isA<TypeError>()),
-                reason: '$freeDelivery should throw',
-              );
-            }
-          },
-        );
-      }
+      test('should throw FormatException when freeDelivery is on and minOrder '
+          'is not a whole number from 1', () {
+        for (final minOrder in [0, -300, 299.5]) {
+          expect(
+            () => AppConfig.fromJson(
+              withFreeDelivery({'enabled': true, 'minOrder': minOrder}),
+            ),
+            throwsA(isA<FormatException>()),
+            reason: 'minOrder $minOrder should be rejected',
+          );
+        }
+      });
+
+      test('should throw when freeDelivery is on and minOrder is missing or '
+          'not a number', () {
+        for (final freeDelivery in [
+          {'enabled': true},
+          {'enabled': true, 'minOrder': '300'},
+        ]) {
+          expect(
+            () => AppConfig.fromJson(withFreeDelivery(freeDelivery)),
+            throwsA(isA<TypeError>()),
+            reason: '$freeDelivery should throw',
+          );
+        }
+      });
 
       test('should throw when enabled is missing or not a bool', () {
         for (final freeDelivery in [

@@ -33,8 +33,8 @@ Meals are not on this page. The code is only stored in the cart here; checking i
 4. Codes sync starts at app start next to the menu (D5): the page opens with no skeleton in the usual case, and
    «use code» works offline even if the page was never opened before. Cost: one small listener (a few docs per launch)
 5. Offline with no saved codes = a failure (same rule as the menu), so O2 applies
-6. `config/app.freeDelivery { enabled bool, minOrder int ≥ 1 }` · missing or `enabled: false` → no strip · a bad shape
-   fails the whole config, like `openingHours`. Read once at app start, so an admin change shows on the next launch
+6. `config/app.freeDelivery { enabled bool, minOrder int ≥ 1 }` · missing or `enabled: false` → no strip, and
+   `minOrder` is not read (user, 2026-12-17) · any other bad shape fails the whole config, like `openingHours`. Read once at app start, so an admin change shows on the next launch
 
 **Order and dates**
 7. Days left = calendar days on the phone clock. An offer that ends exactly at 00:00 belongs to the day before
@@ -223,12 +223,12 @@ Meals are not on this page. The code is only stored in the cart here; checking i
 ## 16 — Review fix round
 - **Layer:** —
 - **Goal:** placeholder for `@code-reviewer` findings on `git diff develop...HEAD`
-- **Touch:** decided from the findings
+- **Touch:** `lib/features/app_config/domain/entities/app_config.dart` + its test (finding 1, the only one picked)
 - **Do NOT touch:** —
 - **Done when:** picked findings fixed
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
 
 ## Verification
 

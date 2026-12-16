@@ -50,16 +50,18 @@ final class AppConfig extends Equatable {
     return OpeningHours(opens: opens, closes: closes);
   }
 
-  /// `{enabled, minOrder}`. A missing map or `enabled: false` means "off"; a
-  /// map with a bad value fails the whole config loudly, even when it is off.
+  /// `{enabled, minOrder}`. A missing map or `enabled: false` means "off", and
+  /// `minOrder` is not read then. When it is on, a bad `minOrder` fails the
+  /// whole config loudly.
   static int? _freeDeliveryMinOrder(Map<dynamic, dynamic>? json) {
     if (json == null) return null;
     final enabled = json['enabled'] as bool;
+    if (!enabled) return null;
     final minOrder = readInt(Map<String, dynamic>.from(json), 'minOrder');
     if (minOrder < 1) {
       throw FormatException('Invalid freeDelivery.minOrder', minOrder);
     }
-    return enabled ? minOrder : null;
+    return minOrder;
   }
 
   /// Strict `HH:mm`: two digits each, hour 0-23, minute 0-59.
