@@ -160,7 +160,7 @@ direction A). Decided before and not repeated here: N1-N6, H8-H13, X1-X5 and «N
 - **Done when:** `_Source` moved with no behavior change · its own tests
 - **Model:** Opus 5.5
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
 
 ## 11 — `HomeBloc` + wiring
 - **Layer:** presentation + wiring

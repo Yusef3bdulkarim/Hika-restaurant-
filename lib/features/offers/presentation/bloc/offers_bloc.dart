@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/error/failure.dart';
 import '../../../../core/presentation/view_status.dart';
 import '../../../../core/result/api_result.dart';
+import '../../../../core/result/live_source.dart';
 import '../../../menu/domain/entities/menu.dart';
 import '../../../menu/domain/usecases/start_menu_sync.dart';
 import '../../../menu/domain/usecases/watch_menu.dart';
@@ -37,8 +38,8 @@ class OffersBloc extends Bloc<OffersEvent, OffersState> {
   final StartPromoCodesSync _startPromoCodesSync;
   final DateTime Function() _clock;
 
-  final _menu = _Source<Menu>();
-  final _codes = _Source<List<PromoCode>>();
+  final _menu = LiveSource<Menu>();
+  final _codes = LiveSource<List<PromoCode>>();
 
   bool get _isWaiting => _menu.isWaiting || _codes.isWaiting;
 
@@ -50,7 +51,7 @@ class OffersBloc extends Bloc<OffersEvent, OffersState> {
 
   Future<void> _follow<T>(
     Stream<ApiResult<T>> results,
-    _Source<T> source,
+    LiveSource<T> source,
     Emitter<OffersState> emit,
   ) => emit.forEach(
     results,
@@ -117,30 +118,4 @@ class OffersBloc extends Bloc<OffersEvent, OffersState> {
       failure: otherThanNetwork.firstOrNull ?? failures.firstOrNull,
     );
   }
-}
-
-/// What one live source gave so far.
-class _Source<T> {
-  T? value;
-
-  /// Set only with no [value]: a good value is kept after a later failure.
-  Failure? failure;
-
-  /// No answer yet, since the start or since a retry.
-  bool isWaiting = true;
-
-  void take(ApiResult<T> result) {
-    isWaiting = false;
-    switch (result) {
-      case ApiSuccess(:final data):
-        value = data;
-        failure = null;
-      case ApiFailure(:final failure):
-        if (value == null) this.failure = failure;
-    }
-  }
-
-  /// Only a failed source has a new answer to wait for: a live one with a
-  /// good value stays silent.
-  void retry() => isWaiting = failure != null;
 }
