@@ -110,7 +110,7 @@ direction A). Decided before and not repeated here: N1-N6, H8-H13, X1-X5 and «N
 - **Done when:** `HomeBanner {id, title, target, imageUrl?}` with sealed `BannerTarget` = item | meal | category | offers · use cases in the `StartPromoCodesSync` / `WatchPromoCodes` shape
 - **Model:** Opus 5.5
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
 
 ## 06 — Banners data
 - **Layer:** data (`home`)
