@@ -5,8 +5,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/l10n/generated/app_localizations.dart';
+import '../../../../core/presentation/view_status.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/hika_spacing.dart';
+import '../../../../core/widgets/hika_illustration.dart';
+import '../../../../core/widgets/hika_refresh.dart';
+import '../../../../core/widgets/state_views.dart';
+import '../../../app_config/presentation/bloc/app_config_bloc.dart';
 import '../../../menu/domain/entities/menu_item.dart';
 import '../../domain/entities/home_banner.dart';
 import '../../domain/entities/home_content.dart';
@@ -16,27 +21,123 @@ import '../widgets/home_alert.dart';
 import '../widgets/home_banners.dart';
 import '../widgets/home_header.dart';
 import '../widgets/home_rows.dart';
+import '../widgets/home_skeleton.dart';
 
-/// The Home tab (design `M3-08`): the red header over the alert, the banners,
-/// the categories, the best sellers, the meals and the offers. A block with
-/// nothing to show is left out with its title.
-class HomePage extends StatelessWidget {
+/// The Home tab (design `M3-08`): the red header, always there, over the alert,
+/// the banners, the categories, the best sellers, the meals and the offers. A
+/// block with nothing to show is left out with its title.
+///
+/// The page stays alive behind the other tabs, so a pull and a return to the
+/// app work the prices and the offers out again ([HomeRefreshed]).
+class HomePage extends StatefulWidget {
   const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  /// The longest the pull to refresh circle stays.
+  static const _refreshLimit = Duration(seconds: 5);
+
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    // `App` reads the config again itself on a return.
+    _lifecycle = AppLifecycleListener(onShow: _refreshContent);
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  void _refreshContent() => context.read<HomeBloc>().add(const HomeRefreshed());
+
+  void _retry() => context.read<HomeBloc>().add(const HomeRetried());
+
+  Future<void> _refresh() {
+    _refreshContent();
+    final done = Completer<void>();
+    context.read<AppConfigBloc>().add(AppConfigRefreshed(done: done));
+    return done.future.timeout(_refreshLimit, onTimeout: () {});
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: BlocBuilder<HomeBloc, HomeState>(
-        builder: (context, state) => CustomScrollView(
-          slivers: [
-            ...homeHeaderSlivers(),
-            if (state.content case final content?)
-              ..._contentSlivers(context, content, now: state.builtAt!),
-          ],
+      body: HikaRefresh(
+        onRefresh: _refresh,
+        edgeOffset: MediaQuery.paddingOf(context).top,
+        child: BlocBuilder<HomeBloc, HomeState>(
+          builder: (context, state) {
+            final isLoading = switch (state.status) {
+              ViewStatus.initial || ViewStatus.loading => true,
+              _ => false,
+            };
+            return CustomScrollView(
+              // The skeleton does not move. The rest can be pulled even when
+              // it is short.
+              physics: isLoading
+                  ? const NeverScrollableScrollPhysics()
+                  : const AlwaysScrollableScrollPhysics(),
+              slivers: [...homeHeaderSlivers(), ..._bodySlivers(state)],
+            );
+          },
         ),
       ),
     );
   }
+
+  List<Widget> _bodySlivers(HomeState state) {
+    final l10n = AppLocalizations.of(context);
+    return switch (state.status) {
+      ViewStatus.initial ||
+      ViewStatus.loading => const [SliverToBoxAdapter(child: HomeSkeleton())],
+      ViewStatus.success || ViewStatus.refreshing || ViewStatus.offlineCached =>
+        _contentSlivers(context, state.content!, now: state.builtAt!),
+      // No retry button, as on the Menu tab: nothing failed, and new items
+      // show by themselves.
+      ViewStatus.empty => [
+        _StateSliver(
+          EmptyState(
+            illustration: HikaIllustrations.noSearchResults,
+            title: l10n.menuEmptyTitle,
+            message: l10n.menuEmptyMessage,
+          ),
+        ),
+      ],
+      ViewStatus.offlineEmpty => [
+        _StateSliver(
+          OfflineFullScreen(message: l10n.menuOfflineMessage, onRetry: _retry),
+        ),
+      ],
+      ViewStatus.error => [
+        _StateSliver(
+          ErrorFullScreen(
+            title: l10n.menuErrorTitle,
+            message: l10n.menuErrorMessage,
+            onRetry: _retry,
+          ),
+        ),
+      ],
+    };
+  }
+}
+
+/// A state view in the space left under the header; higher than it when big
+/// text does not fit, then the page scrolls.
+class _StateSliver extends StatelessWidget {
+  const _StateSliver(this.view);
+
+  final Widget view;
+
+  @override
+  Widget build(BuildContext context) =>
+      SliverFillRemaining(hasScrollBody: false, child: view);
 }
 
 List<Widget> _contentSlivers(

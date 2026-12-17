@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -21,6 +23,7 @@ import 'package:hika_app/features/home/presentation/widgets/category_tiles.dart'
 import 'package:hika_app/features/home/presentation/widgets/home_alert.dart';
 import 'package:hika_app/features/home/presentation/widgets/home_banners.dart';
 import 'package:hika_app/features/home/presentation/widgets/home_rows.dart';
+import 'package:hika_app/features/home/presentation/widgets/home_skeleton.dart';
 import 'package:hika_app/features/menu/domain/entities/meal.dart';
 import 'package:hika_app/features/menu/domain/entities/menu_item.dart';
 import 'package:hika_app/features/offers/domain/entities/offers.dart';
@@ -111,9 +114,13 @@ const _closed = AppConfigLoaded(
   ),
 );
 const _closedAlert = 'يمكن الطلب لوقت لاحق';
+const _retry = 'إعادة المحاولة';
 
 void main() {
-  setUpAll(() => registerFallbackValue(const CartUserChanged(null)));
+  setUpAll(() {
+    registerFallbackValue(const CartUserChanged(null));
+    registerFallbackValue(const LoadAppConfig());
+  });
 
   /// The page over a cart tab; every other route shows its own address. The
   /// screen is high enough for the whole page, unless [height] is given.
@@ -375,6 +382,325 @@ void main() {
       expect(faded(), before + 1);
       verify(() => cart.add(any(that: isA<CartLineAdded>()))).called(1);
       await tester.pumpAndSettle();
+    });
+  });
+
+  group('HomePage states', () {
+    final pill = find.text('البحث في القائمة');
+    final skeleton = find.byType(HomeSkeleton);
+
+    for (final status in [ViewStatus.initial, ViewStatus.loading]) {
+      testWidgets('should show the skeleton under the header when the status '
+          'is ${status.name}', (tester) async {
+        // Arrange + Act
+        await pump(tester, state: HomeState(status: status));
+
+        // Assert
+        expect(topOf(tester, skeleton), greaterThan(topOf(tester, pill)));
+        expect(find.byType(HomeAlert), findsNothing);
+      });
+    }
+
+    testWidgets('should not move the skeleton when it is dragged', (
+      tester,
+    ) async {
+      // Arrange
+      await pump(
+        tester,
+        state: const HomeState(status: ViewStatus.loading),
+        height: 500,
+      );
+      final before = topOf(tester, skeleton);
+
+      // Act
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -200));
+      await tester.pump();
+
+      // Assert
+      expect(topOf(tester, skeleton), before);
+    });
+
+    for (final (status, title, message) in [
+      (
+        ViewStatus.offlineEmpty,
+        'لا يوجد اتصال بالإنترنت',
+        'ستظهر القائمة عند عودة الاتصال',
+      ),
+      (ViewStatus.error, 'تعذر تحميل القائمة', 'نعمل على حل المشكلة'),
+      (ViewStatus.empty, 'لا توجد أصناف الآن', 'ستظهر الأصناف هنا عند إضافتها'),
+    ]) {
+      testWidgets('should say «$title» under the header with no alert when '
+          'the status is ${status.name}', (tester) async {
+        // Arrange + Act
+        await pump(tester, state: HomeState(status: status), height: 700);
+
+        // Assert
+        expect(
+          topOf(tester, find.text(title)),
+          greaterThan(topOf(tester, pill)),
+        );
+        expect(find.text(message), findsOneWidget);
+        expect(find.byType(HomeAlert), findsNothing);
+      });
+    }
+
+    for (final status in [ViewStatus.offlineEmpty, ViewStatus.error]) {
+      testWidgets('should ask again when retry is tapped and the status is '
+          '${status.name}', (tester) async {
+        // Arrange
+        final bloc = mockHomeBloc(initial: HomeState(status: status));
+        await pump(tester, state: bloc.state, bloc: bloc, height: 700);
+
+        // Act
+        await tester.tap(find.text(_retry));
+
+        // Assert
+        verify(() => bloc.add(const HomeRetried())).called(1);
+      });
+    }
+
+    testWidgets('should have no retry button when the menu is empty', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(tester, state: const HomeState(status: ViewStatus.empty));
+
+      // Assert
+      expect(find.text(_retry), findsNothing);
+    });
+
+    testWidgets('should keep the page still when the error fits the screen', (
+      tester,
+    ) async {
+      // Arrange
+      await pump(
+        tester,
+        state: const HomeState(status: ViewStatus.error),
+        height: 700,
+      );
+      final before = topOf(tester, find.text(_retry));
+
+      // Act
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -100));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(topOf(tester, find.text(_retry)), before);
+    });
+
+    testWidgets('should scroll to the retry button when the screen is short '
+        'and the text is 130 %', (tester) async {
+      // Arrange
+      final bloc = mockHomeBloc(
+        initial: const HomeState(status: ViewStatus.error),
+      );
+      await pump(
+        tester,
+        state: bloc.state,
+        bloc: bloc,
+        height: 480,
+        textScale: 1.3,
+      );
+
+      // Act
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -400));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(_retry));
+
+      // Assert
+      expect(tester.takeException(), isNull);
+      verify(() => bloc.add(const HomeRetried())).called(1);
+    });
+
+    testWidgets('should show the blocks when the data comes after the '
+        'skeleton', (tester) async {
+      // Arrange
+      final changes = StreamController<HomeState>();
+      addTearDown(changes.close);
+      await pump(
+        tester,
+        state: const HomeState(),
+        bloc: mockHomeBloc(changes: changes.stream),
+      );
+
+      // Act
+      changes.add(_state());
+      await tester.pump();
+      await tester.pump();
+
+      // Assert
+      expect(skeleton, findsNothing);
+      expect(find.byType(CategoryTiles), findsOneWidget);
+    });
+  });
+
+  group('HomePage refresh', () {
+    final circle = find.byType(RefreshProgressIndicator);
+
+    /// Pulls the page down and waits until the circle has stopped.
+    Future<void> pull(WidgetTester tester) async {
+      await tester.fling(
+        find.byType(CustomScrollView),
+        const Offset(0, 300),
+        1000,
+      );
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+    }
+
+    /// The config bloc, and the `done` of each refresh it was asked for.
+    (MockAppConfigBloc, List<Completer<void>>) config() {
+      final bloc = mockAppConfigBloc(initial: _closed);
+      final asked = <Completer<void>>[];
+      when(() => bloc.add(any())).thenAnswer((call) {
+        final event = call.positionalArguments.single as AppConfigRefreshed;
+        asked.add(event.done!);
+      });
+      return (bloc, asked);
+    }
+
+    for (final status in [
+      ViewStatus.success,
+      ViewStatus.empty,
+      ViewStatus.offlineEmpty,
+      ViewStatus.error,
+    ]) {
+      testWidgets('should work the page out again and read the config when '
+          'pulled and the status is ${status.name}', (tester) async {
+        // Arrange
+        final bloc = mockHomeBloc(
+          initial: status.hasContent ? _state() : HomeState(status: status),
+        );
+        final (configBloc, asked) = config();
+        await pump(
+          tester,
+          state: bloc.state,
+          bloc: bloc,
+          configBloc: configBloc,
+          height: 700,
+        );
+
+        // Act
+        await pull(tester);
+
+        // Assert
+        verify(() => bloc.add(const HomeRefreshed())).called(1);
+        expect(asked, hasLength(1));
+        asked.single.complete();
+        await tester.pumpAndSettle();
+      });
+    }
+
+    testWidgets('should hide the circle when the config was read', (
+      tester,
+    ) async {
+      // Arrange
+      final (configBloc, asked) = config();
+      await pump(tester, state: _state(), configBloc: configBloc, height: 700);
+      await pull(tester);
+      expect(circle, findsOneWidget);
+
+      // Act
+      asked.single.complete();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      // Assert
+      expect(circle, findsNothing);
+    });
+
+    testWidgets('should hide the circle after 5 seconds when the config read '
+        'takes longer', (tester) async {
+      // Arrange
+      final (configBloc, _) = config();
+      await pump(tester, state: _state(), configBloc: configBloc, height: 700);
+      await pull(tester);
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(circle, findsOneWidget);
+
+      // Act: the limit passes, then the circle shrinks.
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      // Assert
+      expect(circle, findsNothing);
+    });
+
+    testWidgets('should stop the circle under the status bar', (tester) async {
+      // Arrange
+      tester.view.padding = const FakeViewPadding(top: 47);
+      final (configBloc, asked) = config();
+      await pump(tester, state: _state(), configBloc: configBloc, height: 700);
+
+      // Act
+      await pull(tester);
+
+      // Assert
+      expect(topOf(tester, circle), greaterThanOrEqualTo(47));
+      asked.single.complete();
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('should not refresh when the skeleton is pulled', (
+      tester,
+    ) async {
+      // Arrange
+      final bloc = mockHomeBloc();
+      await pump(tester, state: bloc.state, bloc: bloc, height: 700);
+
+      // Act
+      await pull(tester);
+
+      // Assert
+      verifyNever(() => bloc.add(const HomeRefreshed()));
+    });
+
+    const leave = [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+    ];
+    const comeBack = [
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ];
+
+    void send(WidgetTester tester, List<AppLifecycleState> states) =>
+        states.forEach(tester.binding.handleAppLifecycleStateChanged);
+
+    testWidgets('should work the page out again when the user returns to the '
+        'app', (tester) async {
+      // Arrange
+      final bloc = mockHomeBloc(initial: _state());
+      await pump(tester, state: bloc.state, bloc: bloc);
+      send(tester, leave);
+      verifyNever(() => bloc.add(const HomeRefreshed()));
+
+      // Act
+      send(tester, comeBack);
+
+      // Assert
+      verify(() => bloc.add(const HomeRefreshed())).called(1);
+    });
+
+    testWidgets('should stop following the app when the page is gone', (
+      tester,
+    ) async {
+      // Arrange
+      final bloc = mockHomeBloc(initial: _state());
+      await pump(tester, state: bloc.state, bloc: bloc);
+      await tester.pumpWidget(const SizedBox());
+
+      // Act
+      send(tester, leave);
+      send(tester, comeBack);
+
+      // Assert
+      expect(tester.takeException(), isNull);
+      verifyNever(() => bloc.add(const HomeRefreshed()));
     });
   });
 }

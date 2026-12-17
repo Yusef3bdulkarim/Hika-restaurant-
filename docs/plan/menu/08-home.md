@@ -230,7 +230,7 @@ direction A). Decided before and not repeated here: N1-N6, H8-H13, X1-X5 and «N
 - **Done when:** skeleton in the page's shape with the red header already there · offline, error and empty under the header, with retry · no alert in these states (design) · pull to refresh reads the config and works the content out again, ends in 5 seconds at most · return to the app does the same
 - **Model:** Opus 5.5
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
 
 ## 18 — Ops dev, device run, review fixes
 - **Layer:** wiring
