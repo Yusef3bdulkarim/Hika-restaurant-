@@ -43,4 +43,8 @@ extension HikaFormatters on AppLocalizations {
     final (:clock, :isAm) = formatClock(value.hour, value.minute);
     return isAm ? timeAm(clock) : timePm(clock);
   }
+
+  /// `2026-11-05` → `5 نوفمبر` (non-breaking space), no year. Uses [date]'s
+  /// day and month as given.
+  String dayMonth(DateTime date) => dayAndMonth(date.day, date);
 }

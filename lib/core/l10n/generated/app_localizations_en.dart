@@ -31,6 +31,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String dayAndMonth(int day, DateTime month) {
+    final intl.DateFormat monthDateFormat = intl.DateFormat.MMMM(localeName);
+    final String monthString = monthDateFormat.format(month);
+
+    return '$day $monthString';
+  }
+
+  @override
   String buttonLoading(String label) {
     return '$label جار التحميل';
   }
@@ -308,6 +316,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String cartQtyCapped(int max) {
     return 'الحد الأقصى $max من نفس الصنف';
   }
+
+  @override
+  String get cartPromoReplaced => 'تم استبدال الكود السابق';
 
   @override
   String get cartSaveFailed => 'تعذر تحديث السلة';
@@ -701,4 +712,127 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchShowFullMenu => 'عرض القائمة كاملة';
+
+  @override
+  String get offerWholeOrder => 'على كل الطلب';
+
+  @override
+  String offerAmountOff(String amount) {
+    return 'خصم $amount';
+  }
+
+  @override
+  String offerMaxDiscount(String amount) {
+    return 'خصم حتى $amount';
+  }
+
+  @override
+  String offerMinOrder(String amount) {
+    return 'للطلبات من $amount';
+  }
+
+  @override
+  String get offerStubDiscount => 'خصم';
+
+  @override
+  String get offerStubPounds => 'ج.م';
+
+  @override
+  String offerUntil(String date) {
+    return 'حتى $date';
+  }
+
+  @override
+  String offerEndsSoon(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'ينتهي خلال $days أيام',
+      two: 'ينتهي خلال يومين',
+      one: 'ينتهي غدا',
+      zero: 'ينتهي اليوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get offerUse => 'استخدام';
+
+  @override
+  String offerUseCode(String code) {
+    return 'استخدام الكود $code';
+  }
+
+  @override
+  String get offerCodeInCart => 'سيطبق في السلة';
+
+  @override
+  String offerCodeTicket(String code, String discount) {
+    return 'كود $code $discount';
+  }
+
+  @override
+  String get offerOrder => 'اطلبه';
+
+  @override
+  String get offerAdd => 'إضافة';
+
+  @override
+  String get offersTitle => 'العروض';
+
+  @override
+  String get offersFilterLabel => 'تصفية العروض';
+
+  @override
+  String get offersFilterAll => 'الكل';
+
+  @override
+  String get offersFilterCodes => 'أكواد';
+
+  @override
+  String get offersFilterItems => 'أصناف';
+
+  @override
+  String offersFreeDelivery(String amount) {
+    return 'توصيل مجاني للطلبات من $amount';
+  }
+
+  @override
+  String get offersEndingSoon => 'ينتهي قريبا';
+
+  @override
+  String get offersAll => 'كل العروض';
+
+  @override
+  String get offersLoadingLabel => 'جار تحميل العروض';
+
+  @override
+  String get offersEmptyTitle => 'لا توجد عروض اليوم';
+
+  @override
+  String get offersEmptyMessage => 'تظهر العروض الجديدة هنا ويصلك إشعار بها';
+
+  @override
+  String get offersEmptyAction => 'تصفح القائمة';
+
+  @override
+  String get offersErrorTitle => 'تعذر تحميل العروض';
+
+  @override
+  String get offersErrorMessage => 'نعمل على حل المشكلة';
+
+  @override
+  String get offersOfflineMessage => 'ستظهر العروض عند عودة الاتصال';
+
+  @override
+  String get offersPartialError => 'تعذر تحميل باقي العروض';
+
+  @override
+  String get offersNoCodes => 'لا توجد أكواد خصم الآن';
+
+  @override
+  String get offersNoItems => 'لا توجد أصناف بخصم الآن';
+
+  @override
+  String get offersShowAll => 'عرض كل العروض';
 }

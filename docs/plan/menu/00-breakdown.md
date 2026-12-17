@@ -1,7 +1,7 @@
 # E4 — Menu · Breakdown
 
 _Status: **approved** · 2026-12-11 · D1-D4 = (a) · A1-A8 confirmed.
-Built on the design review `00-design-review.md` (M4-11 ✓ · M4-12 ✓ · M4-14 ✓ · M3-09 ✓ · M4-13 pulled, visual review pending · M3-08 not reviewed) and the photo identity `00-photo-identity.md`._
+Built on the design review `00-design-review.md` (M4-11 ✓ · M4-12 ✓ · M4-14 ✓ · M3-09 ✓ · M4-13 pulled, visual review pending · M3-08 ✓ 2026-12-17) and the photo identity `00-photo-identity.md`._
 
 Goal: anyone browses the whole menu, opens an item or a meal, builds it with a live price and adds it to the cart.
 Search and Offers run on the same saved menu. Home v1 comes last, after its design review.
@@ -25,7 +25,7 @@ Guest: add · stepper · favorite · «استخدام» code ──▶ requireAc
 | Meal | `M4-13-*` (6) | R1-R7 prompt run · **visual review + photo step 5 pending** |
 | Offers | `M4-14-*` (ticket wallet) | ✓ S1-S10 (S8-S10 behavior) |
 | Search | `M3-09-*` (8) | ✓ V1-V10 (V9 V10 behavior) |
-| Home | `M3-08-*` (24, `Order*` `Reorder*` = E8 v2) | **not reviewed** |
+| Home | `M3-08-*` (24, `Order*` `Reorder*` = E8 v2) | ✓ full redesign 2026-12-17 |
 | States | `M3-00-States` · `M4-00-States` | offline policy applied |
 
 ## Sub-features (in order)
@@ -38,10 +38,10 @@ Guest: add · stepper · favorite · «استخدام» code ──▶ requireAc
 | 04 | `item_details` | `feat/menu-item` | **Plan `04-item_details.md` (I1-I4).** Item page per `M4-12` · domain `ItemSelection` + `PriceCalculator` (pure: size, add-ons, flavor counts, qty → total; required choices check) · `ItemDetailsBloc` · cream stage hero + collapsed bar · visual size picker (preselected size Q5, size out «نفد اليوم», missing sizes hidden) · add-ons with «N إضافات أخرى» in place · flavors with counters, max + snackbar, red hint, tap on the missing button scrolls to flavors and flashes the hint (Q6) · notes row 140 · stepper 48 px · add → gate → cart → pop + feedback (Q7) · sold out + 3 similar items · removed item · loading / error · favorite heart: gate + `users/{uid}/favorites/{itemId}` direct write + rules + rules tests · font 130 | 01, 02 | 16 |
 | 05 | `meal_details` | `feat/menu-meal` | **M4-13 review done 2026-12-14; planned before photo step 5 (user).** Meal page per `M4-13` · domain `MealSelection` (slot picks, price diff, default-out auto swap to a same-price option, meal out when a fixed component or every option of a slot is out) · `MealDetailsBloc` · slot rows + swap sheet · notes · add → gate → cart · meal out + «وجبات أخرى» · loading / error · no favorite heart (D4) · **plan `05-meal_details.md` (M1-M4)** | 01, 02, 04 | 11 |
 | 06 | `search` | `feat/menu-search` | **Plan `06-search.md` (S1-S4).** Search page per `M3-09` · route `/search` pushed (Menu search icon now, Home pill in 08) · pure `SearchMenu` (V10: from 2 chars, ignore tashkeel and end spaces, أ إ آ → ا, ة → ه, ى → ي, name + meal components) · results order V6 · highlight only the matched part in brand red, same weight (V7, check Arabic joining on device) · `SearchBloc` (`restartable`) · recent searches local (V9: save on result open or keyboard search, newest first, no duplicates, max 8) · «الأكثر طلبا» chips = best sellers → item page · no results · loading / offline empty / error from the menu stream | 01, 03 | 12 |
-| 07 | `offers` | `feat/menu-offers` | Offers page per `M4-14` ticket wallet · route `/offers` pushed · public codes (A5) + discounted items from the menu · `OffersBloc` · tickets (red stub, code body / item body, sold out last) · chips الكل / أكواد / أصناف (filter) · «ينتهي قريبا» group (≤ 3 days, relative words) then «كل العروض» by end date · «استخدام» → gate → `CartBloc` sets the code → «سيطبق في السلة» · another code → replaced + snackbar · free delivery strip (`AppConfig` free delivery fields, task here) · cap line only for percent codes · notifications row + empty «تفعيل إشعارات العروض» **hidden until E11** (S8) · filter empty · empty / loading / error | 01, 02 | 6 |
-| 08 | `home` (v1) | `feat/menu-home` | **Last. Planned after the M3-08 design review.** Expected: banners (max 5, auto 5 s), categories → Menu tab at that category, offers block (decided in the review), best sellers, new, search pill → `/search`, one operational alert (closed → last call → kitchen busy, `AppConfig`), loading / offline empty / error. Not in v1: active order, loyalty, previous order (E8 / E9) | 03, 06, 07 | ~7 |
+| 07 | `offers` | `feat/menu-offers` | **Plan `07-offers.md` (O1-O3).** Offers page per `M4-14` ticket wallet · route `/offers` pushed · public codes (A5) + discounted items from the menu · `OffersBloc` · tickets (red stub, code body / item body, sold out last) · chips الكل / أكواد / أصناف (filter) · «ينتهي قريبا» group (≤ 3 days, relative words) then «كل العروض» by end date · «استخدام» → gate → `CartBloc` sets the code → «سيطبق في السلة» · another code → replaced + snackbar · free delivery strip (`AppConfig` free delivery fields, task here) · cap line only for percent codes · notifications row + empty «تفعيل إشعارات العروض» **hidden until E11** (S8) · filter empty · empty / loading / error | 01, 02 | 16 |
+| 08 | `home` (v1) | `feat/menu-home` | **Last. Plan `08-home.md` (K1 K2), approved 2026-12-17.** Red header (greeting, free delivery line, search pill → `/search`) · one operational alert (closed → last call → kitchen busy, `AppConfig`) · banners (max 5, by hand, Firestore `banners`) · category tiles 4 × 2 → Menu tab at that category · best sellers · meals · offers tickets → `/offers` · loading / offline empty / error. Not in v1: active order, previous order (E8), points line (E9), bell (E11) | 03, 06, 07 | 18 |
 
-**Total ≈ 86 tasks** (02 = 9, 03 = 18, 04 = 16, 05 = 11, 06 = 12 after their plans; 03-15 … 03-17 added from the device run, 03-18 from the branch review). Main line 01 → 02 → 03 → 04. 06 and 07 can run after 03 in any order. 05 waits for the design; 08 is last.
+**Total ≈ 107 tasks** (02 = 9, 03 = 18, 04 = 16, 05 = 11, 06 = 12, 07 = 16, 08 = 18 after their plans; 03-15 … 03-17 added from the device run, 03-18 from the branch review). Main line 01 → 02 → 03 → 04. 06 and 07 can run after 03 in any order. 05 waits for the design; 08 is last.
 
 ## Firestore schema (draft, final in plan 01)
 
@@ -104,5 +104,5 @@ switch (E11) · Home active order / loyalty / previous order (E8 / E9) · admin 
 
 ## Review
 
-`@code-reviewer` per sub-feature on `git diff develop...HEAD`: **opus** for 01 (rules + scheduled function) and
-02 (cart = money path), **sonnet** for the rest. Manual run on device after 03, 04, 07, 08.
+`@code-reviewer` per sub-feature on `git diff develop...HEAD`: **opus** for 01 (rules + scheduled function),
+02 (cart = money path), 07 (rules) and 08 (rules + auth change), **sonnet** for the rest. Manual run on device after 03, 04, 07, 08.

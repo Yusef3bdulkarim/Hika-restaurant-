@@ -105,7 +105,12 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       key: key,
       qty: qty,
     ));
-    _emitSaved(uid, current, result, emit);
+    switch (result) {
+      case ApiSuccess(:final data):
+        emit(CartState(uid: uid, cart: data));
+      case ApiFailure():
+        _saveFailed(emit, current);
+    }
   }
 
   Future<void> _setPromo(String? code, Emitter<CartState> emit) async {
@@ -116,18 +121,20 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       return;
     }
     final result = await _setPromoCode((uid: uid, cart: current, code: code));
-    _emitSaved(uid, current, result, emit);
-  }
-
-  void _emitSaved(
-    String uid,
-    Cart current,
-    ApiResult<Cart> result,
-    Emitter<CartState> emit,
-  ) {
     switch (result) {
       case ApiSuccess(:final data):
-        emit(CartState(uid: uid, cart: data));
+        // A first code or a cleared one shows no message: the ticket says it.
+        final replaced =
+            current.promoCode != null &&
+            data.promoCode != null &&
+            data.promoCode != current.promoCode;
+        emit(
+          CartState(
+            uid: uid,
+            cart: data,
+            notice: replaced ? CartPromoReplacedNotice(++_seq) : null,
+          ),
+        );
       case ApiFailure():
         _saveFailed(emit, current);
     }

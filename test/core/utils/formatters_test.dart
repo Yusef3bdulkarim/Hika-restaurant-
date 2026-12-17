@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/core/l10n/generated/app_localizations.dart';
 import 'package:hika_app/core/utils/formatters.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 void main() {
   final nbsp = String.fromCharCode(0xA0);
@@ -102,6 +103,29 @@ void main() {
     test('should show 12:00 م when time is noon', () {
       expect(at(12, 0), '12:00$nbspم');
     });
+  });
+
+  group('HikaFormatters.dayMonth', () {
+    setUpAll(() => initializeDateFormatting('ar'));
+
+    for (final (month, name) in [
+      (1, 'يناير'),
+      (2, 'فبراير'),
+      (3, 'مارس'),
+      (4, 'أبريل'),
+      (5, 'مايو'),
+      (6, 'يونيو'),
+      (7, 'يوليو'),
+      (8, 'أغسطس'),
+      (9, 'سبتمبر'),
+      (10, 'أكتوبر'),
+      (11, 'نوفمبر'),
+      (12, 'ديسمبر'),
+    ]) {
+      test('should show 5 $name when the date is 2026-$month-05', () {
+        expect(l10n.dayMonth(DateTime.utc(2026, month, 5)), '5$nbsp$name');
+      });
+    }
   });
 
   group('HikaFormatters.money', () {

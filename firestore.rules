@@ -39,6 +39,13 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Promo codes: public codes only, so a list must filter on `public == true`. A private code and a
+    // missing one are both refused, so a client cannot find out which codes exist.
+    match /promo_codes/{code} {
+      allow read: if resource.data.public == true;
+      allow write: if false;
+    }
+
     // phone_index/{phone}: server only, closed by the deny-all below.
 
     match /{document=**} {

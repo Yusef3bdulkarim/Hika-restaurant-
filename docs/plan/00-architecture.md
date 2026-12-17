@@ -62,6 +62,7 @@ firestore.rules · storage.rules · firebase.json · firestore.indexes.json
 - **Screen states** follow the design's states table: `initial / loading / success / refreshing / empty / offlineCached / offlineEmpty / error`. Shared state widgets in `core/widgets` (Skeleton, Empty, OfflineFullScreen, InlineError, ErrorFullScreen).
 - **Offline policy (2026-12-10):** `offlineCached` stays an internal state only — no banner; the shell `OfflineBar` is removed in E4 03. «No connection» shows at a server action or as `offlineEmpty`.
 - **`CartBloc`** is global from E4 (`cart_core`, E4 02): lines, local save, piece badge. E5 adds the cart screen, edit, promo validation and summary.
+- **`AppConfigBloc`** (E4 08): the config is read again on pull to refresh on Home and on return to the app; a failed read keeps the old one. Maintenance and minimum version still gate at app start only.
 
 ## 4. Data & errors
 - Data sources wrap Firebase SDKs (`cloud_firestore`, `firebase_auth`, `cloud_functions`, `firebase_storage`). **No Dio** — there is no REST API.

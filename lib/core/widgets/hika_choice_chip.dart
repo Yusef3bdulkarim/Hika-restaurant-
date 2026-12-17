@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/hika_radii.dart';
 import '../theme/hika_spacing.dart';
 import '../theme/theme_context.dart';
+import 'dashed_border_painter.dart';
 import 'hika_pressable.dart';
 
 /// A pick-one tile (design `M1-Selections`): pizza size, time slot.
@@ -72,8 +73,10 @@ class HikaChoiceChip extends StatelessWidget {
       builder: (context, _) => available
           ? content
           : CustomPaint(
-              foregroundPainter: _DashedBorderPainter(
+              foregroundPainter: DashedBorderPainter(
                 color: context.colors.border,
+                radius: HikaRadii.md,
+                strokeWidth: 1,
               ),
               child: content,
             ),
@@ -126,42 +129,4 @@ class _ChoiceChipStyle {
   final Border? border;
   final TextStyle label;
   final TextStyle caption;
-}
-
-/// 1 px dashed rounded border (the unavailable chip). Moves to `core/` on a 2nd use.
-class _DashedBorderPainter extends CustomPainter {
-  const _DashedBorderPainter({required this.color});
-
-  final Color color;
-
-  static const _width = 1.0;
-  static const _dash = 4.0;
-  static const _gap = 3.0;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    // Inset by half the stroke so the line sits inside the box, like a CSS border.
-    final rect = (Offset.zero & size).deflate(_width / 2);
-    final outline = Path()
-      ..addRRect(
-        RRect.fromRectAndRadius(rect, const Radius.circular(HikaRadii.md)),
-      );
-    final dashes = Path();
-    for (final metric in outline.computeMetrics()) {
-      for (var d = 0.0; d < metric.length; d += _dash + _gap) {
-        dashes.addPath(metric.extractPath(d, d + _dash), Offset.zero);
-      }
-    }
-    canvas.drawPath(
-      dashes,
-      Paint()
-        ..color = color
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = _width,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_DashedBorderPainter oldDelegate) =>
-      oldDelegate.color != color;
 }

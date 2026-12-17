@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/core/theme/hika_colors.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
+import 'package:hika_app/core/widgets/dashed_border_painter.dart';
 import 'package:hika_app/core/widgets/hika_choice_chip.dart';
 
 void main() {
@@ -105,6 +106,27 @@ void main() {
         expect(textColor(tester, 'غير متاح'), colors.textSecondary);
       },
     );
+
+    testWidgets('should round the dashed border like the chip', (tester) async {
+      // Arrange + Act
+      await pump(
+        tester,
+        const HikaChoiceChip(label: label, selected: false, onTap: null),
+      );
+
+      // Assert
+      final paint = tester.widget<CustomPaint>(
+        find.descendant(
+          of: find.byType(HikaChoiceChip),
+          matching: find.byType(CustomPaint),
+        ),
+      );
+      final painter = paint.foregroundPainter! as DashedBorderPainter;
+      expect(
+        BorderRadius.circular(painter.radius),
+        decoration(tester).borderRadius,
+      );
+    });
 
     testWidgets('should be disabled with no tap action when unavailable', (
       tester,

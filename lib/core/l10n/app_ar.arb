@@ -38,6 +38,20 @@
       }
     }
   },
+  "dayAndMonth": "{day}\u00A0{month}",
+  "@dayAndMonth": {
+    "description": "A date with no year (e.g. 5 نوفمبر). The day is an int, so its digits stay Western on any device locale. Non-breaking space keeps both on the same line.",
+    "placeholders": {
+      "day": {
+        "type": "int",
+        "example": "5"
+      },
+      "month": {
+        "type": "DateTime",
+        "format": "MMMM"
+      }
+    }
+  },
   "buttonLoading": "{label} جار التحميل",
   "@buttonLoading": {
     "description": "Screen-reader label of a button while its action runs. label is the button's own text.",
@@ -429,6 +443,10 @@
         "example": "20"
       }
     }
+  },
+  "cartPromoReplaced": "تم استبدال الكود السابق",
+  "@cartPromoReplaced": {
+    "description": "Success snackbar when a promo code was saved in the cart in place of another one."
   },
   "cartSaveFailed": "تعذر تحديث السلة",
   "@cartSaveFailed": {
@@ -1015,5 +1033,189 @@
   "searchShowFullMenu": "عرض القائمة كاملة",
   "@searchShowFullMenu": {
     "description": "Search page, no results: button that opens the Menu tab."
+  },
+  "offerWholeOrder": "على كل الطلب",
+  "@offerWholeOrder": {
+    "description": "Code ticket: what the promo code works on."
+  },
+  "offerAmountOff": "خصم {amount}",
+  "@offerAmountOff": {
+    "description": "Code ticket: a fixed discount. amount is already formatted with money().",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "50 ج.م"
+      }
+    }
+  },
+  "offerMaxDiscount": "خصم حتى {amount}",
+  "@offerMaxDiscount": {
+    "description": "Code ticket: the most a percent code takes off. amount is already formatted with money().",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "50 ج.م"
+      }
+    }
+  },
+  "offerMinOrder": "للطلبات من {amount}",
+  "@offerMinOrder": {
+    "description": "Code ticket: the lowest order the code works on. amount is already formatted with money().",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "50 ج.م"
+      }
+    }
+  },
+  "offerStubDiscount": "خصم",
+  "@offerStubDiscount": {
+    "description": "Red side of a ticket: small line under a percent."
+  },
+  "offerStubPounds": "ج.م",
+  "@offerStubPounds": {
+    "description": "Red side of a ticket: small line under a fixed amount."
+  },
+  "offerUntil": "حتى {date}",
+  "@offerUntil": {
+    "description": "Ticket: last day of an offer with more than 3 days left. date is already formatted with dayMonth().",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "5 نوفمبر"
+      }
+    }
+  },
+  "offerEndsSoon": "{days, plural, =0{ينتهي اليوم} =1{ينتهي غدا} =2{ينتهي خلال يومين} other{ينتهي خلال {days} أيام}}",
+  "@offerEndsSoon": {
+    "description": "Ticket: calendar days left of an offer that ends soon (0 to 3).",
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "offerUse": "استخدام",
+  "@offerUse": {
+    "description": "Code ticket: button that puts the code in the cart."
+  },
+  "offerUseCode": "استخدام الكود {code}",
+  "@offerUseCode": {
+    "description": "Screen reader text for the use button of a code ticket.",
+    "placeholders": {
+      "code": {
+        "type": "String",
+        "example": "HIKA20"
+      }
+    }
+  },
+  "offerCodeInCart": "سيطبق في السلة",
+  "@offerCodeInCart": {
+    "description": "Code ticket: status when this code is the one in the cart."
+  },
+  "offerCodeTicket": "كود {code} {discount}",
+  "@offerCodeTicket": {
+    "description": "Screen reader text for a code ticket: the code and its discount. discount is a full phrase (خصم 20%).",
+    "placeholders": {
+      "code": {
+        "type": "String",
+        "example": "HIKA20"
+      },
+      "discount": {
+        "type": "String",
+        "example": "خصم 20%"
+      }
+    }
+  },
+  "offerOrder": "اطلبه",
+  "@offerOrder": {
+    "description": "Item ticket: button on an item with sizes or flavors to pick; it opens the item page. Screen readers hear menuChooseSize or menuChooseFlavors."
+  },
+  "offerAdd": "إضافة",
+  "@offerAdd": {
+    "description": "Item ticket: button on a simple item; it adds one to the cart. Screen readers hear menuAddItem."
+  },
+  "offersTitle": "العروض",
+  "@offersTitle": {
+    "description": "Offers page title. Also the dev-only button on the Home placeholder that opens it."
+  },
+  "offersFilterLabel": "تصفية العروض",
+  "@offersFilterLabel": {
+    "description": "Offers page: screen reader label of the filter chips group."
+  },
+  "offersFilterAll": "الكل",
+  "@offersFilterAll": {
+    "description": "Offers page: filter chip that shows codes and items."
+  },
+  "offersFilterCodes": "أكواد",
+  "@offersFilterCodes": {
+    "description": "Offers page: filter chip that shows promo codes only."
+  },
+  "offersFilterItems": "أصناف",
+  "@offersFilterItems": {
+    "description": "Offers page: filter chip that shows discounted items only."
+  },
+  "offersFreeDelivery": "توصيل مجاني للطلبات من {amount}",
+  "@offersFreeDelivery": {
+    "description": "Offers page: strip over the list. amount is already formatted with money().",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "300 ج.م"
+      }
+    }
+  },
+  "offersEndingSoon": "ينتهي قريبا",
+  "@offersEndingSoon": {
+    "description": "Offers page: title of the group of offers with 0 to 3 days left."
+  },
+  "offersAll": "كل العروض",
+  "@offersAll": {
+    "description": "Offers page: title of the group with the rest of the offers."
+  },
+  "offersLoadingLabel": "جار تحميل العروض",
+  "@offersLoadingLabel": {
+    "description": "Offers page: what screen readers hear while the first offers load."
+  },
+  "offersEmptyTitle": "لا توجد عروض اليوم",
+  "@offersEmptyTitle": {
+    "description": "Title of the Offers page when there is no offer at all."
+  },
+  "offersEmptyMessage": "تظهر العروض الجديدة هنا ويصلك إشعار بها",
+  "@offersEmptyMessage": {
+    "description": "Line under the empty Offers title."
+  },
+  "offersEmptyAction": "تصفح القائمة",
+  "@offersEmptyAction": {
+    "description": "Button on the empty Offers page; opens the Menu tab."
+  },
+  "offersErrorTitle": "تعذر تحميل العروض",
+  "@offersErrorTitle": {
+    "description": "Title of the Offers page when no offer could be loaded for a server reason."
+  },
+  "offersErrorMessage": "نعمل على حل المشكلة",
+  "@offersErrorMessage": {
+    "description": "Line under the Offers error title, above the retry button."
+  },
+  "offersOfflineMessage": "ستظهر العروض عند عودة الاتصال",
+  "@offersOfflineMessage": {
+    "description": "Line under the no internet title on the Offers page when no offer is saved yet."
+  },
+  "offersPartialError": "تعذر تحميل باقي العروض",
+  "@offersPartialError": {
+    "description": "Offers page: error block over the list when only the codes or only the items could not be loaded."
+  },
+  "offersNoCodes": "لا توجد أكواد خصم الآن",
+  "@offersNoCodes": {
+    "description": "Offers page: the codes filter has nothing to show while there are discounted items."
+  },
+  "offersNoItems": "لا توجد أصناف بخصم الآن",
+  "@offersNoItems": {
+    "description": "Offers page: the items filter has nothing to show while there are codes."
+  },
+  "offersShowAll": "عرض كل العروض",
+  "@offersShowAll": {
+    "description": "Offers page: button under offersNoCodes and offersNoItems; goes back to the filter that shows everything."
   }
 }

@@ -128,6 +128,12 @@ abstract class AppLocalizations {
   /// **'{time} م'**
   String timePm(String time);
 
+  /// A date with no year (e.g. 5 نوفمبر). The day is an int, so its digits stay Western on any device locale. Non-breaking space keeps both on the same line.
+  ///
+  /// In ar, this message translates to:
+  /// **'{day} {month}'**
+  String dayAndMonth(int day, DateTime month);
+
   /// Screen-reader label of a button while its action runs. label is the button's own text.
   ///
   /// In ar, this message translates to:
@@ -631,6 +637,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الحد الأقصى {max} من نفس الصنف'**
   String cartQtyCapped(int max);
+
+  /// Success snackbar when a promo code was saved in the cart in place of another one.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم استبدال الكود السابق'**
+  String get cartPromoReplaced;
 
   /// Error snackbar when a cart change could not be saved; the cart stayed as it was.
   ///
@@ -1177,6 +1189,204 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'عرض القائمة كاملة'**
   String get searchShowFullMenu;
+
+  /// Code ticket: what the promo code works on.
+  ///
+  /// In ar, this message translates to:
+  /// **'على كل الطلب'**
+  String get offerWholeOrder;
+
+  /// Code ticket: a fixed discount. amount is already formatted with money().
+  ///
+  /// In ar, this message translates to:
+  /// **'خصم {amount}'**
+  String offerAmountOff(String amount);
+
+  /// Code ticket: the most a percent code takes off. amount is already formatted with money().
+  ///
+  /// In ar, this message translates to:
+  /// **'خصم حتى {amount}'**
+  String offerMaxDiscount(String amount);
+
+  /// Code ticket: the lowest order the code works on. amount is already formatted with money().
+  ///
+  /// In ar, this message translates to:
+  /// **'للطلبات من {amount}'**
+  String offerMinOrder(String amount);
+
+  /// Red side of a ticket: small line under a percent.
+  ///
+  /// In ar, this message translates to:
+  /// **'خصم'**
+  String get offerStubDiscount;
+
+  /// Red side of a ticket: small line under a fixed amount.
+  ///
+  /// In ar, this message translates to:
+  /// **'ج.م'**
+  String get offerStubPounds;
+
+  /// Ticket: last day of an offer with more than 3 days left. date is already formatted with dayMonth().
+  ///
+  /// In ar, this message translates to:
+  /// **'حتى {date}'**
+  String offerUntil(String date);
+
+  /// Ticket: calendar days left of an offer that ends soon (0 to 3).
+  ///
+  /// In ar, this message translates to:
+  /// **'{days, plural, =0{ينتهي اليوم} =1{ينتهي غدا} =2{ينتهي خلال يومين} other{ينتهي خلال {days} أيام}}'**
+  String offerEndsSoon(int days);
+
+  /// Code ticket: button that puts the code in the cart.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدام'**
+  String get offerUse;
+
+  /// Screen reader text for the use button of a code ticket.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدام الكود {code}'**
+  String offerUseCode(String code);
+
+  /// Code ticket: status when this code is the one in the cart.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيطبق في السلة'**
+  String get offerCodeInCart;
+
+  /// Screen reader text for a code ticket: the code and its discount. discount is a full phrase (خصم 20%).
+  ///
+  /// In ar, this message translates to:
+  /// **'كود {code} {discount}'**
+  String offerCodeTicket(String code, String discount);
+
+  /// Item ticket: button on an item with sizes or flavors to pick; it opens the item page. Screen readers hear menuChooseSize or menuChooseFlavors.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلبه'**
+  String get offerOrder;
+
+  /// Item ticket: button on a simple item; it adds one to the cart. Screen readers hear menuAddItem.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة'**
+  String get offerAdd;
+
+  /// Offers page title. Also the dev-only button on the Home placeholder that opens it.
+  ///
+  /// In ar, this message translates to:
+  /// **'العروض'**
+  String get offersTitle;
+
+  /// Offers page: screen reader label of the filter chips group.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصفية العروض'**
+  String get offersFilterLabel;
+
+  /// Offers page: filter chip that shows codes and items.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get offersFilterAll;
+
+  /// Offers page: filter chip that shows promo codes only.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكواد'**
+  String get offersFilterCodes;
+
+  /// Offers page: filter chip that shows discounted items only.
+  ///
+  /// In ar, this message translates to:
+  /// **'أصناف'**
+  String get offersFilterItems;
+
+  /// Offers page: strip over the list. amount is already formatted with money().
+  ///
+  /// In ar, this message translates to:
+  /// **'توصيل مجاني للطلبات من {amount}'**
+  String offersFreeDelivery(String amount);
+
+  /// Offers page: title of the group of offers with 0 to 3 days left.
+  ///
+  /// In ar, this message translates to:
+  /// **'ينتهي قريبا'**
+  String get offersEndingSoon;
+
+  /// Offers page: title of the group with the rest of the offers.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل العروض'**
+  String get offersAll;
+
+  /// Offers page: what screen readers hear while the first offers load.
+  ///
+  /// In ar, this message translates to:
+  /// **'جار تحميل العروض'**
+  String get offersLoadingLabel;
+
+  /// Title of the Offers page when there is no offer at all.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد عروض اليوم'**
+  String get offersEmptyTitle;
+
+  /// Line under the empty Offers title.
+  ///
+  /// In ar, this message translates to:
+  /// **'تظهر العروض الجديدة هنا ويصلك إشعار بها'**
+  String get offersEmptyMessage;
+
+  /// Button on the empty Offers page; opens the Menu tab.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصفح القائمة'**
+  String get offersEmptyAction;
+
+  /// Title of the Offers page when no offer could be loaded for a server reason.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل العروض'**
+  String get offersErrorTitle;
+
+  /// Line under the Offers error title, above the retry button.
+  ///
+  /// In ar, this message translates to:
+  /// **'نعمل على حل المشكلة'**
+  String get offersErrorMessage;
+
+  /// Line under the no internet title on the Offers page when no offer is saved yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستظهر العروض عند عودة الاتصال'**
+  String get offersOfflineMessage;
+
+  /// Offers page: error block over the list when only the codes or only the items could not be loaded.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل باقي العروض'**
+  String get offersPartialError;
+
+  /// Offers page: the codes filter has nothing to show while there are discounted items.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد أكواد خصم الآن'**
+  String get offersNoCodes;
+
+  /// Offers page: the items filter has nothing to show while there are codes.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد أصناف بخصم الآن'**
+  String get offersNoItems;
+
+  /// Offers page: button under offersNoCodes and offersNoItems; goes back to the filter that shows everything.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض كل العروض'**
+  String get offersShowAll;
 }
 
 class _AppLocalizationsDelegate

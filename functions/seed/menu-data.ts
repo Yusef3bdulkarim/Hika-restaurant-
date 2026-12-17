@@ -4,7 +4,7 @@
 
 type SizeKey = 'small' | 'medium' | 'large';
 
-interface SeedDoc {
+export interface SeedDoc {
   id: string;
   data: Record<string, unknown>;
 }
@@ -24,6 +24,8 @@ interface ItemInput {
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+export const daysFromNow = (days: number) => new Date(Date.now() + days * DAY_MS);
 
 // Small, medium and large, 50 apart (M4-12: 170 / 220 / 270).
 const sizes = (small: number, soldOut: SizeKey[] = []) =>
@@ -120,7 +122,7 @@ const categories: [id: string, name: string, items: ItemInput[]][] = [
         description: 'تونة وزيتون وبصل وفلفل ألوان وموتزاريلا',
         sizes: sizes(150),
         addons: pizzaAddons,
-        discount: { percent: 20, endsAt: new Date(Date.now() + 30 * DAY_MS) },
+        discount: { percent: 20, endsAt: daysFromNow(30) },
       },
       {
         id: 'pizza-pastrami',
@@ -144,6 +146,8 @@ const categories: [id: string, name: string, items: ItemInput[]][] = [
         description: 'جمبري وفلفل ألوان وزيتون وموتزاريلا',
         sizes: sizes(180),
         addons: pizzaAddons,
+        // 15 % off 180 → starts from 153, sold out (M4-14). design range: the end date (the page hides it).
+        discount: { percent: 15, endsAt: daysFromNow(15) },
         soldOut: true,
       },
     ],
@@ -157,6 +161,8 @@ const categories: [id: string, name: string, items: ItemInput[]][] = [
         name: 'فطير ميكس جبن',
         description: 'موتزاريلا وشيدر ورومي',
         sizes: sizes(200),
+        // 15 % off 200 → starts from 170 (M4-14).
+        discount: { percent: 15, endsAt: daysFromNow(25) },
         isBestSeller: true,
       },
       // design range: the rest of the فطير category.
@@ -249,6 +255,8 @@ const categories: [id: string, name: string, items: ItemInput[]][] = [
         name: 'كريب فراخ',
         description: 'فراخ مشوية وفلفل ألوان وموتزاريلا',
         price: 120,
+        // design range: a simple item on offer (added from its ticket), ending soon. 10 % off 120 → 108.
+        discount: { percent: 10, endsAt: daysFromNow(2) },
       },
       {
         id: 'crepe-mixed-cheese',

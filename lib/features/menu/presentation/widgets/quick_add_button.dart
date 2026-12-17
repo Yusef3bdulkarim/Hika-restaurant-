@@ -21,12 +21,21 @@ import '../../domain/entities/menu_item.dart';
 /// only. Lines of the same item with add-ons or a note are not counted here,
 /// they are changed from the cart.
 class QuickAddButton extends StatelessWidget {
-  const QuickAddButton({required this.item, required this.now, super.key});
+  const QuickAddButton({
+    required this.item,
+    required this.now,
+    this.addBuilder,
+    super.key,
+  });
 
   final MenuItem item;
 
   /// The price of the added line is the one shown at [now].
   final DateTime now;
+
+  /// The look of the add button, which must call `onAdd` on tap. Null = the
+  /// round `+`.
+  final Widget Function(VoidCallback onAdd)? addBuilder;
 
   @override
   Widget build(BuildContext context) {
@@ -36,11 +45,13 @@ class QuickAddButton extends StatelessWidget {
       builder: (context, qty) {
         final l10n = AppLocalizations.of(context);
         if (qty == 0) {
-          return HikaIconButton.tint(
-            icon: HikaIcons.plus,
-            semanticLabel: l10n.menuAddItem(item.name),
-            onPressed: () => unawaited(_add(context, line)),
-          );
+          void onAdd() => unawaited(_add(context, line));
+          return addBuilder?.call(onAdd) ??
+              HikaIconButton.tint(
+                icon: HikaIcons.plus,
+                semanticLabel: l10n.menuAddItem(item.name),
+                onPressed: onAdd,
+              );
         }
         void setQty(int next) =>
             context.read<CartBloc>().add(CartLineQtyChanged(line.key, next));
