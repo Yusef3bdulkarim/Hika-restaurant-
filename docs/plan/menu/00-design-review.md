@@ -760,3 +760,42 @@ Notes for plan 08:
 - [Snappr · photos and orders](https://snappr.com/enterprise-blog/high-quality-food-photos-can-increase-orders-on-restaurant-delivery-apps-by-35)
 - [Just Eat · dish photography](https://www.just-eat.ie/partner-blog/?p=1265)
 - [Restaurant Dive · Domino's app redesign](https://www.restaurantdive.com/news/how-dominos-app-redesign-went-wrong-and-what-cx-leaders-can-learn/829769/)
+
+## M3-08 Home v1.1 (user, 2026-12-18)
+
+Seen on the device run of 08-18: the page is short and has too few products, the points have no place, and the
+«كل القائمة» icon (the pizza slice of the bottom nav) does not say «menu».
+
+| # | Topic | Decision |
+|---|---|---|
+| V1 | Points | a card under the banners: the short Home version of the loyalty card already in `M1-Loyalty` (guest, first time, bronze, silver, gold, balance under the minimum). It replaces the slim points line of `M3-08-Later`. Until E9 there are no points: every signed-in customer sees «first time», a guest sees the guest card |
+| V2 | More products | a «جديدنا» row (items with `isNew`), after «الوجبات». No row per category, no favorites row, no rows picked by the restaurant |
+| V3 | Offers | stay the last block |
+| V4 | Banners | campaigns only: a new item, a discount for a limited time, the meal of the week, a code, an occasion. Not the best sellers (they have their row). The «الوجبات» row stays. No design change: a rule for whoever adds the banners |
+| V5 | «جديد» badge | blue (`infoBg` / `infoFg`) as `M3-08` and `M4-11` draw it, everywhere it shows. `M1-Feedback` still says neutral → updated in the prompt |
+| V6 | Menu icon | a new icon in the set in place of the pizza slice, in the bottom nav and on the «كل القائمة» tile. an open menu (folded card with a few text lines) · confirmed by the user |
+| V7 | Orientation | portrait only (code, no design) |
+
+Order of the blocks: header → alert → banners → points card → «الأقسام» → «الأكثر طلبا» → «الوجبات» → «جديدنا» → «العروض».
+
+### Claude Design prompt · M3-08 v1.1
+
+```
+Update screen 8 «الرئيسية» (M3-08-Home), all its variants, M3-08-Blocks, M3-08-Later and M3-08-New. Also update M1-Icons, M1-Navigation and M1-Feedback as written below. Do not change any other screen. Keep everything else on these pages as it is now.
+
+1. Points card. Put the short Home version of the loyalty card from M1-Loyalty («النسخة المختصرة الرئيسية») on Home, directly under the banners and above «الأقسام», with 16 px side margins. Keep its look and its variants: guest («مع الحساب يمنحك كل طلب نقاطا تتحول إلى رصيد» with the secondary button «إنشاء حساب»), first time («0 نقطة» «تبدأ نقاطك مع أول طلب»), bronze, silver, gold, and balance under the minimum. The whole card opens the wallet; the guest button opens the sign in screen. With no banners the card moves up under the alert strip.
+   - The main frame shows the bronze card («340 نقطة تساوي 17 ج.م», «باقي 5,000 ج.م للمستوى الفضي»). The guest variant shows the guest card. M3-08-New shows the first time card.
+   - Remove the slim points line from the bottom of the red header in M3-08-Later and in M3-08-Blocks: the card replaces it. Show the card variants in M3-08-Blocks instead.
+   - The skeleton gets a card shaped block in the same place.
+
+2. «جديدنا» row: a new block after «الوجبات» and before «العروض», title «جديدنا», no «عرض الكل». Same row and same 156 px item cards as «الأكثر طلبا» (photo, + on the photo corner, price or «يبدأ من»). In this row the cards do not show the «جديد» badge, since the title says it already; a discount badge still shows. No sold out items. With no new items the block disappears. Samples: فطير حلو فور سيزون 180 ج.م, بيتزا ميكس فراخ «يبدأ من 150 ج.م», بيتزا فور سيزون «يبدأ من 210 ج.م», كريب استريبس 120 ج.م.
+
+3. Order of the blocks on the main frame: header, alert strip, banners, points card, «الأقسام», «الأكثر طلبا», «الوجبات», «جديدنا», «العروض». «العروض» stays the last block.
+
+4. «جديد» badge: light blue background #E8F0FE with blue text #1A5FD0 everywhere it shows, as M3-08 and M4-11 already draw it. Update M1-Feedback to match (it shows «جديد» in the neutral color now), with a note that the blue «جديد» is the one exception to «blue means waiting».
+
+5. Menu icon: add a new icon «قائمة» to M1-Icons in the same style as the set (24 px grid, 1.75 stroke, round caps, outline and fill versions): an open menu card, a folded card with a few short text lines, that reads as «the restaurant menu». It replaces the pizza slice in the bottom navigation tab «القائمة» (M1-Navigation, both states) and on the «كل القائمة» tile on Home. Show both places.
+
+Copy rule: no tashkeel and no punctuation in any Arabic text (no ، . ؟ ! : · ( ) « » + =), including aria labels. Exceptions: ج.م, numbers, percentages, times, dates and code names in Latin letters. Fix the M1-Loyalty texts you reuse to follow it («تبقى» without shadda, «نقاطا» without tanween, no commas).
+```
+
