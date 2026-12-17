@@ -98,7 +98,7 @@ direction A). Decided before and not repeated here: N1-N6, H8-H13, X1-X5 and «N
 - **Touch:** `lib/features/auth/domain/entities/app_user.dart` · `domain/repositories/auth_repository.dart` · `domain/usecases/watch_session.dart` · `data/repositories/auth_repository_impl.dart` · `presentation/bloc/auth_bloc.dart` · tests mirrored
 - **Do NOT touch:** sign-in, the lost session logic, `ProfileRepository`
 - **Done when:** `String? name`, blank = null · kept when the phone step completes · never logged · tests: name, no name, blank, name kept after `AuthProfileCompleted`
-- **Model:** Opus
+- **Model:** Opus 5.5
 - **Owner:** Claude
 - **Status:** todo
 
@@ -108,7 +108,7 @@ direction A). Decided before and not repeated here: N1-N6, H8-H13, X1-X5 and «N
 - **Touch:** `lib/features/home/domain/entities/home_banner.dart` · `domain/repositories/banners_repository.dart` · `domain/usecases/{start_banners_sync,watch_banners}.dart` · tests mirrored
 - **Do NOT touch:** —
 - **Done when:** `HomeBanner {id, title, target, imageUrl?}` with sealed `BannerTarget` = item | meal | category | offers · use cases in the `StartPromoCodesSync` / `WatchPromoCodes` shape
-- **Model:** Sonnet
+- **Model:** Opus 5.5
 - **Owner:** Claude
 - **Status:** todo
 
@@ -118,7 +118,7 @@ direction A). Decided before and not repeated here: N1-N6, H8-H13, X1-X5 and «N
 - **Touch:** `lib/features/home/data/{models/home_banner_model,data_sources/banners_remote_data_source,repositories/banners_repository_impl}.dart` · tests mirrored
 - **Do NOT touch:** `SharedLiveResult`
 - **Done when:** query `active == true` with metadata changes · sorted by `order`, then id · blank title, unknown `type`, missing or blank `id`, fractional `order` → that doc is left out · empty from the cache → `NetworkFailure` · Firebase errors mapped
-- **Model:** Sonnet
+- **Model:** Opus 5.5
 - **Owner:** Claude
 - **Status:** todo
 
@@ -128,7 +128,7 @@ direction A). Decided before and not repeated here: N1-N6, H8-H13, X1-X5 and «N
 - **Touch:** `firestore.rules` · `functions/test/rules/firestore.rules.test.ts` · `functions/seed/{banners-data,seed-banners,seed-config}.ts` · `functions/package.json` (`seed:banners`)
 - **Do NOT touch:** `functions/src`, the menu and offers seeds
 - **Done when:** rules tests for guest and signed in: get and list ✓, create / update / delete ✗ · `seed:banners` (Emulator, or `--dev` with the same guard as `seed:offers`): the 3 design samples, one category, one `offers`, one with a sold out target · `seed-config`: `lastOrder: '02:30'`, `kitchenBusy: false`
-- **Model:** Opus
+- **Model:** Opus 5.5
 - **Owner:** Claude
 - **Status:** todo
 
@@ -138,7 +138,7 @@ direction A). Decided before and not repeated here: N1-N6, H8-H13, X1-X5 and «N
 - **Touch:** `lib/features/home/domain/entities/home_content.dart` · `domain/utils/{build_banners,build_tiles}.dart` · tests mirrored
 - **Do NOT touch:** menu and offers domain
 - **Done when:** a shown banner has title, photo, badge, price, target · sealed tile = meals | category | all menu, with `soldOut` · tests: each hidden case, the 5 limit counts after hiding, each photo fallback, discount ended, no meals, fewer than 6 categories, category with no items
-- **Model:** Opus
+- **Model:** Opus 5.5
 - **Owner:** Claude
 - **Status:** todo
 
@@ -148,7 +148,7 @@ direction A). Decided before and not repeated here: N1-N6, H8-H13, X1-X5 and «N
 - **Touch:** `lib/features/home/domain/utils/{build_home,greeting}.dart` · `lib/features/menu/domain/utils/menu_sections.dart` (best sellers become a function of their own) · tests mirrored
 - **Do NOT touch:** `menuSections` result, `buildOffers`
 - **Done when:** `buildHome(menu, banners, codes, now) → HomeContent` · morning 5:00-11:59, else evening · `firstName` per assumption 18 · tests: empty rows, sold out left out, 5 offers with a tie, 4:59 / 5:00 / 11:59 / 12:00, name cases
-- **Model:** Sonnet
+- **Model:** Opus 5.5
 - **Owner:** Claude
 - **Status:** todo
 
@@ -158,7 +158,7 @@ direction A). Decided before and not repeated here: N1-N6, H8-H13, X1-X5 and «N
 - **Touch:** `lib/core/result/live_source.dart` · `lib/features/offers/presentation/bloc/offers_bloc.dart` · tests mirrored
 - **Do NOT touch:** `offers_bloc_test.dart` (it must pass as it is)
 - **Done when:** `_Source` moved with no behavior change · its own tests
-- **Model:** Sonnet
+- **Model:** Opus 5.5
 - **Owner:** Claude
 - **Status:** todo
 
@@ -168,7 +168,7 @@ direction A). Decided before and not repeated here: N1-N6, H8-H13, X1-X5 and «N
 - **Touch:** `lib/features/home/presentation/bloc/home_{bloc,event,state}.dart` · `lib/core/di/injection.dart` · `lib/bootstrap.dart` · tests mirrored
 - **Do NOT touch:** `MenuBloc`, `OffersBloc`
 - **Done when:** events `HomeStarted`, `HomeRetried` (`droppable`, back to loading), `HomeRefreshed` (no loading, same content worked out again, failed listeners restarted) · `HomeState {status, content, builtAt, failure}` · injected clock · banners sync starts in the bootstrap, not awaited · `bloc_test` for each state and for each source failing alone
-- **Model:** Opus
+- **Model:** Opus 5.5
 - **Owner:** Claude
 - **Status:** todo
 
@@ -178,7 +178,7 @@ direction A). Decided before and not repeated here: N1-N6, H8-H13, X1-X5 and «N
 - **Touch:** `lib/core/widgets/hika_network_image.dart` (`cover` look: no white box, border or inset) · `lib/features/home/presentation/widgets/home_item_card.dart` · tests mirrored
 - **Do NOT touch:** today's look of `HikaNetworkImage`, `BestSellerCard`
 - **Done when:** square photo radius 16, badge «خصم» or «جديد» and never «الأكثر طلبا», `+` on the photo corner, old price struck and read as the old price · placeholder and failed photo still work · one label for screen readers, `+` its own node · no overflow at 130 % with the stepper open
-- **Model:** Sonnet
+- **Model:** Opus 5.5
 - **Owner:** Claude
 - **Status:** todo
 
@@ -188,7 +188,7 @@ direction A). Decided before and not repeated here: N1-N6, H8-H13, X1-X5 and «N
 - **Touch:** `lib/features/home/presentation/widgets/category_tiles.dart` · ARB · tests mirrored
 - **Do NOT touch:** `CategoryCircle` (Search uses it)
 - **Done when:** photo, name under it in up to 2 lines, rows grow with the font · «كل القائمة» with the menu icon on `surfaceMuted` · sold out: faded, «نفد اليوم» (meals «نفدت اليوم»), read out, still opens · a failed photo does not steal the tap
-- **Model:** Sonnet
+- **Model:** Opus 5.5
 - **Owner:** Claude
 - **Status:** todo
 
@@ -198,7 +198,7 @@ direction A). Decided before and not repeated here: N1-N6, H8-H13, X1-X5 and «N
 - **Touch:** `lib/features/home/presentation/widgets/{home_banner_card,home_banners}.dart` · ARB · tests mirrored
 - **Do NOT touch:** —
 - **Done when:** 320 wide on a 375 screen with the next one visible, one banner full width with no dots · photo in the end half, the fade ends before the food · title 2 lines, big price, old price on its own line, red button · by hand only, snaps, dots follow · «كومبو السهرة 1 من 3» for screen readers · height grows at 130 % with nothing cut · RTL test
-- **Model:** Opus
+- **Model:** Opus 5.5
 - **Owner:** Claude
 - **Status:** todo
 
@@ -208,7 +208,7 @@ direction A). Decided before and not repeated here: N1-N6, H8-H13, X1-X5 and «N
 - **Touch:** `lib/features/home/presentation/widgets/home_header.dart` · `lib/features/menu/presentation/pages/menu_page.dart` (dark status bar icons: it sets none today, so Home's light icons would stay on it) · ARB · tests mirrored
 - **Do NOT touch:** the header of the other tabs, `HikaSearchField` (the pill is a button, not a field)
 - **Done when:** a red strip stays behind the status bar, the greeting row scrolls away, the search pill is a `PinnedHeaderSliver` (no fixed heights, so any font size works) · guest «أهلا بك», no name → greeting alone · delivery line only when open and the offer is on, closed chip otherwise · no bell · pill → `/search` · status bar icons light on Home, dark on every other tab
-- **Model:** Opus
+- **Model:** Opus 5.5
 - **Owner:** Claude
 - **Status:** todo
 
@@ -218,7 +218,7 @@ direction A). Decided before and not repeated here: N1-N6, H8-H13, X1-X5 and «N
 - **Touch:** `lib/features/home/presentation/pages/home_page.dart` · `presentation/widgets/home_rows.dart` · `lib/core/widgets/card_row.dart` + `menu_page.dart` (uses it) · `lib/core/router/app_router.dart` · `placeholder_tab_page.dart` (its `action` goes) · ARB · tests mirrored
 - **Do NOT touch:** `OffersPage`, tickets' look
 - **Done when:** blocks in the design order, an empty block leaves no gap · tickets 300 wide and equal in height, «عرض الكل» → `/offers` · every banner, tile and card opens the right place · «إضافة» on a ticket flies to the cart tab · the dev «العروض» button is gone in both flavors
-- **Model:** Sonnet
+- **Model:** Opus 5.5
 - **Owner:** Claude
 - **Status:** todo
 
@@ -228,7 +228,7 @@ direction A). Decided before and not repeated here: N1-N6, H8-H13, X1-X5 and «N
 - **Touch:** `lib/features/home/presentation/pages/home_page.dart` · `presentation/widgets/home_skeleton.dart` · ARB · tests mirrored
 - **Do NOT touch:** `lib/core/widgets/state_views.dart`
 - **Done when:** skeleton in the page's shape with the red header already there · offline, error and empty under the header, with retry · no alert in these states (design) · pull to refresh reads the config and works the content out again, ends in 5 seconds at most · return to the app does the same
-- **Model:** Sonnet
+- **Model:** Opus 5.5
 - **Owner:** Claude
 - **Status:** todo
 
@@ -238,7 +238,7 @@ direction A). Decided before and not repeated here: N1-N6, H8-H13, X1-X5 and «N
 - **Touch:** none in the repo (each fix becomes a new task)
 - **Do NOT touch:** prod
 - **Done when:** rules deployed with `-P dev`, `seed:banners --dev`, `lastOrder` + `kitchenBusy` added to the dev `config/app` with the other fields unchanged · on the phone: page against the design, scroll and header, status bar icons on each tab, banners, tiles, add and fly, sign in and the name, guest, each alert by changing the config, pull and return to the app, offline with saved data and after clearing the app data, 130 % font, screen reader · `@code-reviewer` findings fixed
-- **Model:** Opus
+- **Model:** Opus 5.5
 - **Owner:** Shared (the user does the Google login and the phone)
 - **Status:** todo
 
