@@ -291,7 +291,8 @@ Decided after the first device look: V1-V7 in `00-design-review.md` § «M3-08 H
 - **Done when:** guest: rings mark 52 in `primary`, «مع الحساب يمنحك كل طلب نقاطا تتحول إلى رصيد», secondary «إنشاء حساب» → `/auth?reason=loyalty` · first time: mark, «نقاطك» + «برونزي» chip, «0 نقطة», empty bar, «تبدأ نقاطك مع أول طلب», not tappable, no chevron, one label for screen readers · no overflow at 130 %
 - **Model:** Opus 5.5
 - **Owner:** Claude
-- **Status:** todo
+- **Found while doing it:** the design mark is the full logo (rings + word, `.hk-full` as on the splash), so `HikaLogo` full at 52 · the screen reader label drops «المحفظة» of the design, as the card opens nothing until E9
+- **Status:** done
 
 ## 23 — Card and «جديدنا» on the page
 - **Layer:** presentation

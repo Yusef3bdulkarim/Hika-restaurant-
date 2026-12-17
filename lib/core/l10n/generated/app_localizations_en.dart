@@ -494,6 +494,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeOffersShowAll => 'عرض الكل';
 
   @override
+  String get homePointsGuest => 'مع الحساب يمنحك كل طلب نقاطا تتحول إلى رصيد';
+
+  @override
+  String get homePointsCreateAccount => 'إنشاء حساب';
+
+  @override
+  String get homePointsTitle => 'نقاطك';
+
+  @override
+  String get homePointsTierBronze => 'برونزي';
+
+  @override
+  String get homePointsZero => '0 نقطة';
+
+  @override
+  String get homePointsFirstOrder => 'تبدأ نقاطك مع أول طلب';
+
+  @override
+  String get homePointsFirstTimeLabel =>
+      '0 نقطة المستوى البرونزي تبدأ نقاطك مع أول طلب';
+
+  @override
   String get itemLoadingLabel => 'جار تحميل الصنف';
 
   @override

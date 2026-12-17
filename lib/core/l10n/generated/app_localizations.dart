@@ -884,6 +884,48 @@ abstract class AppLocalizations {
   /// **'عرض الكل'**
   String get homeOffersShowAll;
 
+  /// Home points card for a guest: why an account is worth it, next to the create account button.
+  ///
+  /// In ar, this message translates to:
+  /// **'مع الحساب يمنحك كل طلب نقاطا تتحول إلى رصيد'**
+  String get homePointsGuest;
+
+  /// Button on the guest Home points card: opens the sign in screen with the loyalty subtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء حساب'**
+  String get homePointsCreateAccount;
+
+  /// Small label above the points count on the Home points card.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقاطك'**
+  String get homePointsTitle;
+
+  /// Chip next to homePointsTitle: the bronze loyalty level, the first one.
+  ///
+  /// In ar, this message translates to:
+  /// **'برونزي'**
+  String get homePointsTierBronze;
+
+  /// Points count on the Home points card of an account with no order yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'0 نقطة'**
+  String get homePointsZero;
+
+  /// Line under the empty progress bar on the Home points card of an account with no order yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبدأ نقاطك مع أول طلب'**
+  String get homePointsFirstOrder;
+
+  /// Screen reader text of the whole Home points card of an account with no order yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'0 نقطة المستوى البرونزي تبدأ نقاطك مع أول طلب'**
+  String get homePointsFirstTimeLabel;
+
   /// Item page skeleton: spoken while the item loads.
   ///
   /// In ar, this message translates to:

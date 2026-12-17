@@ -722,6 +722,34 @@
   "@homeOffersShowAll": {
     "description": "Link next to the title of the Home offers row: opens the Offers page."
   },
+  "homePointsGuest": "مع الحساب يمنحك كل طلب نقاطا تتحول إلى رصيد",
+  "@homePointsGuest": {
+    "description": "Home points card for a guest: why an account is worth it, next to the create account button."
+  },
+  "homePointsCreateAccount": "إنشاء حساب",
+  "@homePointsCreateAccount": {
+    "description": "Button on the guest Home points card: opens the sign in screen with the loyalty subtitle."
+  },
+  "homePointsTitle": "نقاطك",
+  "@homePointsTitle": {
+    "description": "Small label above the points count on the Home points card."
+  },
+  "homePointsTierBronze": "برونزي",
+  "@homePointsTierBronze": {
+    "description": "Chip next to homePointsTitle: the bronze loyalty level, the first one."
+  },
+  "homePointsZero": "0 نقطة",
+  "@homePointsZero": {
+    "description": "Points count on the Home points card of an account with no order yet."
+  },
+  "homePointsFirstOrder": "تبدأ نقاطك مع أول طلب",
+  "@homePointsFirstOrder": {
+    "description": "Line under the empty progress bar on the Home points card of an account with no order yet."
+  },
+  "homePointsFirstTimeLabel": "0 نقطة المستوى البرونزي تبدأ نقاطك مع أول طلب",
+  "@homePointsFirstTimeLabel": {
+    "description": "Screen reader text of the whole Home points card of an account with no order yet."
+  },
   "itemLoadingLabel": "جار تحميل الصنف",
   "@itemLoadingLabel": {
     "description": "Item page skeleton: spoken while the item loads."
