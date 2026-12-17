@@ -92,6 +92,7 @@ HomeState _state({
     tiles: tiles,
     bestSellers: bestSellers,
     meals: meals,
+    newItems: const [],
     offers:
         offers ??
         [

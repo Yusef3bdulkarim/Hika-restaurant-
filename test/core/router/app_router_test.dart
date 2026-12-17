@@ -584,6 +584,7 @@ void main() {
                     tiles: [tile],
                     bestSellers: const [],
                     meals: const [],
+                    newItems: const [],
                     offers: const [],
                   ),
                   builtAt: DateTime(2026, 12, 17),

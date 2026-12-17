@@ -45,12 +45,14 @@ HomeContent _content({
   List<HomeTile>? tiles,
   List<MenuItem>? bestSellers,
   List<Meal>? meals,
+  List<MenuItem>? newItems,
   List<Offer>? offers,
 }) => HomeContent(
   banners: banners ?? [_banner()],
   tiles: tiles ?? [const AllMenuTile()],
   bestSellers: bestSellers ?? [_item],
   meals: meals ?? [_meal],
+  newItems: newItems ?? [_item],
   offers:
       offers ??
       [
@@ -73,6 +75,7 @@ void main() {
       'tiles': _content(tiles: const []),
       'best sellers': _content(bestSellers: const []),
       'meals': _content(meals: const []),
+      'new items': _content(newItems: const []),
       'offers': _content(offers: const []),
     };
     for (final MapEntry(key: name, value: other) in others.entries) {

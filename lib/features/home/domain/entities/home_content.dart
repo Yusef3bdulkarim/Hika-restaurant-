@@ -13,6 +13,7 @@ final class HomeContent extends Equatable {
     required this.tiles,
     required this.bestSellers,
     required this.meals,
+    required this.newItems,
     required this.offers,
   });
 
@@ -20,10 +21,20 @@ final class HomeContent extends Equatable {
   final List<HomeTile> tiles;
   final List<MenuItem> bestSellers;
   final List<Meal> meals;
+
+  /// «جديدنا»
+  final List<MenuItem> newItems;
   final List<Offer> offers;
 
   @override
-  List<Object> get props => [banners, tiles, bestSellers, meals, offers];
+  List<Object> get props => [
+    banners,
+    tiles,
+    bestSellers,
+    meals,
+    newItems,
+    offers,
+  ];
 }
 
 /// A banner ready for the screen: its target can be ordered now.

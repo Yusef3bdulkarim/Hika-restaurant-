@@ -34,6 +34,10 @@ HomeContent buildHome({
       for (final meal in menu.meals)
         if (!meal.isOut) meal,
     ],
+    newItems: [
+      for (final category in menu.categories)
+        ...category.items.where((i) => i.isNew && !i.isSoldOut),
+    ],
     offers: offers.take(_maxOffers).toList(),
   );
 }

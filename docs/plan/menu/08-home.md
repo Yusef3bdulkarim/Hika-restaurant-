@@ -260,7 +260,7 @@ Decided after the first device look: V1-V7 in `00-design-review.md` § «M3-08 H
 - **Done when:** `HomeContent.newItems` · tests: none new, sold out left out, Menu order kept, new and discounted kept
 - **Model:** Opus 5.5
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
 
 ## 20 — Blue «جديد» badge
 - **Layer:** presentation (core)

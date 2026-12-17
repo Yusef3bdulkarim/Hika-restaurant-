@@ -20,17 +20,19 @@ MenuItem _item(
   String id, {
   DateTime? discountEnd,
   bool isBestSeller = false,
+  bool isNew = false,
   bool soldOut = false,
+  String categoryId = 'pizza',
 }) => MenuItem(
   id: id,
-  categoryId: 'pizza',
+  categoryId: categoryId,
   name: 'بيتزا',
   price: 100,
   discount: discountEnd == null
       ? null
       : ItemDiscount(percent: 20, endsAt: discountEnd),
   isBestSeller: isBestSeller,
-  isNew: false,
+  isNew: isNew,
   soldOut: soldOut,
 );
 
@@ -48,12 +50,16 @@ const _offersBanner = HomeBanner(
 
 HomeContent _build({
   List<MenuItem> items = const [],
+  List<MenuItem> crepes = const [],
   List<Meal> meals = const [],
   List<HomeBanner> banners = const [],
   List<PromoCode> codes = const [],
 }) => buildHome(
   menu: Menu(
-    categories: [MenuCategory(id: 'pizza', name: 'بيتزا', items: items)],
+    categories: [
+      MenuCategory(id: 'pizza', name: 'بيتزا', items: items),
+      MenuCategory(id: 'crepe', name: 'كريب', items: crepes),
+    ],
     meals: meals,
   ),
   banners: banners,
@@ -82,6 +88,7 @@ void main() {
             tiles: [AllMenuTile()],
             bestSellers: [],
             meals: [],
+            newItems: [],
             offers: [],
           ),
         );
@@ -129,6 +136,42 @@ void main() {
       );
 
       expect(result.meals.map((m) => m.id), ['b', 'a']);
+    });
+
+    group('new items', () {
+      test('should be empty when no item is new', () {
+        final result = _build(items: [_item('a'), _item('b')]);
+
+        expect(result.newItems, isEmpty);
+      });
+
+      test('should leave out a new item that is sold out', () {
+        final result = _build(
+          items: [
+            _item('out', isNew: true, soldOut: true),
+            _item('a', isNew: true),
+          ],
+        );
+
+        expect(result.newItems.map((i) => i.id), ['a']);
+      });
+
+      test('should keep the menu order across the categories', () {
+        final result = _build(
+          items: [_item('b', isNew: true), _item('x'), _item('a', isNew: true)],
+          crepes: [_item('c', isNew: true, categoryId: 'crepe')],
+        );
+
+        expect(result.newItems.map((i) => i.id), ['b', 'a', 'c']);
+      });
+
+      test('should keep a new item that is also discounted', () {
+        final result = _build(
+          items: [_item('a', isNew: true, discountEnd: _inDays(5))],
+        );
+
+        expect(result.newItems.map((i) => i.id), ['a']);
+      });
     });
 
     group('offers', () {
