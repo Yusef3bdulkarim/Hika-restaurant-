@@ -1,6 +1,6 @@
 # Menu / 08 — Home (v1)
 
-_Status: **approved** · 2026-12-17 · K1, K2 = (a) · assumptions 1-20 approved with the plan (user, 2026-12-17) · v1.1 tasks 19-25: K3, K4 decided, **waiting for approval** (2026-12-18)._
+_Status: **approved** · 2026-12-17 · K1, K2 = (a) · assumptions 1-20 approved with the plan (user, 2026-12-17) · v1.1 tasks 19-25 + assumptions 21-25 approved with K3, K4 (user, 2026-12-18)._
 
 ## Context
 
