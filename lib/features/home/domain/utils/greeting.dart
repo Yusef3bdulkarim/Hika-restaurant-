@@ -5,12 +5,18 @@ Greeting greetingAt(DateTime now) =>
     now.hour >= 5 && now.hour < 12 ? Greeting.morning : Greeting.evening;
 
 /// First words that are only half a name («عبد الله», `Abu Bakr`).
-const _halfNames = {'عبد', 'أبو', 'abd', 'abdel', 'abdul', 'abu'};
+const _halfNames = {'عبد', 'أبو', 'ابو', 'abd', 'abdel', 'abdul', 'abu'};
 
-/// The first name in [name], with its second word when the first one is only
-/// half a name. [name] is not blank.
+/// «ال» written as its own word (`Abd El Rahman`).
+const _articles = {'el', 'al'};
+
+/// The first name in [name]. When its first word is only half a name, the next
+/// word is kept too, and the one after it when that is an article. [name] is
+/// not blank.
 String firstName(String name) {
   final words = name.trim().split(RegExp(r'\s+'));
-  final isHalf = _halfNames.contains(words.first.toLowerCase());
-  return words.take(isHalf ? 2 : 1).join(' ');
+  if (!_halfNames.contains(words.first.toLowerCase())) return words.first;
+  final hasArticle =
+      words.length > 1 && _articles.contains(words[1].toLowerCase());
+  return words.take(hasArticle ? 3 : 2).join(' ');
 }

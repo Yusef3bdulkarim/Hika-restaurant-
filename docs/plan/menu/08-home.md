@@ -48,7 +48,7 @@ direction A). Decided before and not repeated here: N1-N6, H8-H13, X1-X5 and «N
 17. Home stays alive behind the other tabs, so discounts and offers are worked out again on new data, on pull to refresh and on return to the app, not by a timer
 
 **Header**
-18. First name only. A name that starts with «عبد» or «أبو» (or `Abd`, `Abdel`, `Abdul`, `Abu`) keeps its second word, so nobody reads «مساء الخير عبد»
+18. First name only. A name that starts with «عبد» or «أبو» (or `Abd`, `Abdel`, `Abdul`, `Abu`) keeps its second word, so nobody reads «مساء الخير عبد». Added by the user (2026-12-17): «ابو» with no hamza counts too, and `El` / `Al` written alone keeps the word after it (`Abd El Rahman`)
 19. Pull to refresh uses the built `HikaRefresh` circle over the header. The header does not grow as it does in the design frame. The circle stays 5 seconds at most
 20. New feature folder `lib/features/home/` (uses `menu`, `offers`, `app_config`, `auth`) · no new package
 
