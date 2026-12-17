@@ -8,6 +8,7 @@ import 'package:hika_app/app.dart';
 import 'package:hika_app/core/config/flavor.dart';
 import 'package:hika_app/core/di/injection.dart';
 import 'package:hika_app/core/launcher/url_launcher_service.dart';
+import 'package:hika_app/core/presentation/view_status.dart';
 import 'package:hika_app/core/router/shell_page.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/app_config_bloc.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/splash_bloc.dart';
@@ -16,9 +17,11 @@ import 'package:hika_app/features/auth/domain/entities/app_user.dart';
 import 'package:hika_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bloc.dart';
+import 'package:hika_app/features/home/presentation/bloc/home_bloc.dart';
 import 'package:mocktail/mocktail.dart';
 
 import 'helpers/mock_cart_bloc.dart';
+import 'helpers/mock_home_bloc.dart';
 
 class _MockAppConfigBloc extends Mock implements AppConfigBloc {
   @override
@@ -67,6 +70,9 @@ class _MockSplashBloc extends Mock implements SplashBloc {
   Future<void> close() async {}
 }
 
+/// A home state that draws no animation: the loading shimmer never settles.
+const _settledHome = HomeState(status: ViewStatus.empty);
+
 void main() {
   group('App', () {
     late _MockAppConfigBloc mockAppConfigBloc;
@@ -82,6 +88,7 @@ void main() {
         ..registerLazySingleton<AppConfigBloc>(() => mockAppConfigBloc)
         ..registerLazySingleton<ConnectivityBloc>(() => mockConnectivityBloc)
         ..registerLazySingleton<CartBloc>(mockCartBloc)
+        ..registerFactory<HomeBloc>(() => mockHomeBloc(initial: _settledHome))
         ..registerFactory<SplashBloc>(_MockSplashBloc.new)
         ..registerLazySingleton<UrlLauncherService>(
           _MockUrlLauncherService.new,
@@ -281,6 +288,7 @@ void main() {
         ..registerLazySingleton<AppConfigBloc>(_MockAppConfigBloc.new)
         ..registerLazySingleton<ConnectivityBloc>(_MockConnectivityBloc.new)
         ..registerLazySingleton<CartBloc>(() => cartBloc)
+        ..registerFactory<HomeBloc>(() => mockHomeBloc(initial: _settledHome))
         ..registerFactory<SplashBloc>(_MockSplashBloc.new)
         ..registerLazySingleton<UrlLauncherService>(
           _MockUrlLauncherService.new,

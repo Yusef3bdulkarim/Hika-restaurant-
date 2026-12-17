@@ -4,18 +4,24 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hika_app/core/config/flavor.dart';
+import 'package:hika_app/core/di/injection.dart';
 import 'package:hika_app/core/l10n/generated/app_localizations.dart';
+import 'package:hika_app/core/presentation/view_status.dart';
 import 'package:hika_app/core/router/app_router.dart';
 import 'package:hika_app/core/router/app_routes.dart';
 import 'package:hika_app/core/router/not_found_page.dart';
 import 'package:hika_app/core/router/shell_page.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
+import 'package:hika_app/features/app_config/presentation/bloc/app_config_bloc.dart';
 import 'package:hika_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bloc.dart';
+import 'package:hika_app/features/home/presentation/bloc/home_bloc.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../helpers/mock_app_config_bloc.dart';
 import '../../helpers/mock_cart_bloc.dart';
+import '../../helpers/mock_home_bloc.dart';
 
 class _MockConnectivityBloc extends Mock implements ConnectivityBloc {
   @override
@@ -32,6 +38,14 @@ class _MockAuthBloc extends MockBloc<AuthEvent, AuthState>
     implements AuthBloc {}
 
 void main() {
+  // The home tab gets its bloc from sl. This state draws no animation.
+  setUp(
+    () => sl.registerFactory<HomeBloc>(
+      () => mockHomeBloc(initial: const HomeState(status: ViewStatus.empty)),
+    ),
+  );
+  tearDown(() => sl.reset());
+
   Future<GoRouter> pumpRouter(WidgetTester tester) async {
     final router = createRouter(
       flavor: Flavor.prod,
@@ -52,6 +66,7 @@ void main() {
           ),
           BlocProvider<AuthBloc>.value(value: authBloc),
           BlocProvider<CartBloc>.value(value: mockCartBloc()),
+          BlocProvider<AppConfigBloc>.value(value: mockAppConfigBloc()),
         ],
         child: MaterialApp.router(
           locale: const Locale('ar'),

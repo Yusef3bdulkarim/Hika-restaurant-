@@ -220,7 +220,7 @@ direction A). Decided before and not repeated here: N1-N6, H8-H13, X1-X5 and «N
 - **Done when:** blocks in the design order, an empty block leaves no gap · tickets 300 wide and equal in height, «عرض الكل» → `/offers` · every banner, tile and card opens the right place · «إضافة» on a ticket flies to the cart tab · the dev «العروض» button is gone in both flavors
 - **Model:** Opus 5.5
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
 
 ## 17 — Page states and refresh
 - **Layer:** presentation

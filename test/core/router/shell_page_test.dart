@@ -25,11 +25,13 @@ import 'package:hika_app/features/cart/domain/entities/cart.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_line.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bloc.dart';
+import 'package:hika_app/features/home/presentation/bloc/home_bloc.dart';
 import 'package:hika_app/features/menu/presentation/bloc/menu_bloc.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/mock_app_config_bloc.dart';
 import '../../helpers/mock_cart_bloc.dart';
+import '../../helpers/mock_home_bloc.dart';
 import '../../helpers/mock_menu_bloc.dart';
 
 class _MockConnectivityBloc extends Mock implements ConnectivityBloc {
@@ -83,11 +85,15 @@ Future<GoRouter> pumpShell(
 /// A menu state that draws no animation: the loading shimmer never settles.
 const _settledMenu = MenuState(status: ViewStatus.empty);
 
+/// A home state that draws no animation, like [_settledMenu].
+const _settledHome = HomeState(status: ViewStatus.empty);
+
 void main() {
-  // The menu tab gets its MenuBloc from sl.
+  // The home and menu tabs get their blocs from sl.
   setUp(
-    () =>
-        sl.registerFactory<MenuBloc>(() => mockMenuBloc(initial: _settledMenu)),
+    () => sl
+      ..registerFactory<HomeBloc>(() => mockHomeBloc(initial: _settledHome))
+      ..registerFactory<MenuBloc>(() => mockMenuBloc(initial: _settledMenu)),
   );
   tearDown(() => sl.reset());
 

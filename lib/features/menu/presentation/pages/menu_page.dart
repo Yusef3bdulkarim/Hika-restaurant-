@@ -13,6 +13,7 @@ import '../../../../core/theme/hika_motion.dart';
 import '../../../../core/theme/hika_spacing.dart';
 import '../../../../core/theme/hika_system_bars.dart';
 import '../../../../core/theme/theme_context.dart';
+import '../../../../core/widgets/card_row.dart';
 import '../../../../core/widgets/hika_app_bar.dart';
 import '../../../../core/widgets/hika_icon.dart';
 import '../../../../core/widgets/hika_icon_button.dart';
@@ -467,7 +468,7 @@ class _MealsSection extends StatelessWidget {
           ),
         ),
         SliverToBoxAdapter(
-          child: _CardRow(
+          child: CardRow(
             children: [
               for (final meal in meals)
                 MealCard(
@@ -529,7 +530,7 @@ class _BestSellersRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _CardRow(
+    return CardRow(
       children: [
         for (final item in items)
           BestSellerCard(
@@ -586,35 +587,6 @@ class _CategorySection extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-/// A side-scrolling row of cards under a section header.
-class _CardRow extends StatelessWidget {
-  const _CardRow({required this.children});
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        HikaSpacing.screenMargin,
-        0,
-        HikaSpacing.screenMargin,
-        HikaSpacing.sm,
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (final (i, child) in children.indexed) ...[
-            if (i > 0) const SizedBox(width: HikaSpacing.md),
-            child,
-          ],
-        ],
-      ),
     );
   }
 }

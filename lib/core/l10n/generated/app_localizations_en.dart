@@ -491,6 +491,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get homeOffersShowAll => 'عرض الكل';
+
+  @override
   String get itemLoadingLabel => 'جار تحميل الصنف';
 
   @override

@@ -878,6 +878,12 @@ abstract class AppLocalizations {
   /// **'{name} {index} من {count}'**
   String homeBannerPosition(String name, int index, int count);
 
+  /// Link next to the title of the Home offers row: opens the Offers page.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض الكل'**
+  String get homeOffersShowAll;
+
   /// Item page skeleton: spoken while the item loads.
   ///
   /// In ar, this message translates to:

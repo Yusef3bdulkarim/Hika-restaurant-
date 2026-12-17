@@ -718,6 +718,10 @@
       }
     }
   },
+  "homeOffersShowAll": "عرض الكل",
+  "@homeOffersShowAll": {
+    "description": "Link next to the title of the Home offers row: opens the Offers page."
+  },
   "itemLoadingLabel": "جار تحميل الصنف",
   "@itemLoadingLabel": {
     "description": "Item page skeleton: spoken while the item loads."

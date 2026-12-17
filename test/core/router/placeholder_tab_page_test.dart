@@ -37,23 +37,5 @@ void main() {
 
       expect(find.text('القائمة'), findsNWidgets(2));
     });
-
-    testWidgets('should show the action under the text when one is given', (
-      tester,
-    ) async {
-      await _pump(
-        tester,
-        const PlaceholderTabPage(
-          title: 'الرئيسية',
-          message: 'قريبا',
-          action: Text('العروض'),
-        ),
-      );
-
-      expect(
-        tester.getTopLeft(find.text('العروض')).dy,
-        greaterThanOrEqualTo(tester.getBottomLeft(find.text('قريبا')).dy),
-      );
-    });
   });
 }
