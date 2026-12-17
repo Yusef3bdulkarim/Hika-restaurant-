@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/theme/hika_radii.dart';
 import '../../../../core/theme/hika_spacing.dart';
+import '../../../../core/theme/theme_context.dart';
 import '../../../../core/widgets/skeleton.dart';
 import 'home_item_card.dart';
+import 'home_points_card.dart';
 
 /// Home under its red header while the first data loads (design `M3-08`
-/// loading): the banners, the category grid and the best sellers, shining
-/// together.
+/// loading): the banners, the points card, the category grid and the best
+/// sellers. The shimmer gives everything inside it one color, so the card
+/// frame stays out of it and only the shapes in it shine.
 class HomeSkeleton extends StatelessWidget {
   const HomeSkeleton({super.key});
 
@@ -26,18 +30,107 @@ class HomeSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const HikaShimmer(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(height: HikaSpacing.lg),
-          _CutRow(children: [_banner, _banner]),
-          _Title(width: 92),
-          _TileGrid(photoRadius: _photoRadius),
-          _Title(width: 110),
-          _CutRow(children: [_card, _card, _card]),
-        ],
+    return Semantics(
+      container: true,
+      label: AppLocalizations.of(context).loadingLabel,
+      child: const ExcludeSemantics(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(height: HikaSpacing.lg),
+            HikaShimmer(child: _CutRow(children: [_banner, _banner])),
+            _PointsCard(),
+            HikaShimmer(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _Title(width: 92),
+                  _TileGrid(photoRadius: _photoRadius),
+                  _Title(width: 110),
+                  _CutRow(children: [_card, _card, _card]),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
+    );
+  }
+}
+
+/// The frame of [HomePointsCard] with a circle, two lines, a bar and a line.
+class _PointsCard extends StatelessWidget {
+  const _PointsCard();
+
+  // Off the spacing scale, from the design.
+  static const _barTop = 14.0;
+  static const _lineTop = 10.0;
+  static const _barHeight = 6.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        HikaSpacing.screenMargin,
+        HikaSpacing.lg,
+        HikaSpacing.screenMargin,
+        0,
+      ),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: colors.surface,
+          border: Border.all(color: colors.border),
+          borderRadius: BorderRadius.circular(HikaRadii.lg),
+        ),
+        child: const Padding(
+          padding: EdgeInsets.all(HikaSpacing.lg),
+          child: HikaShimmer(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  spacing: HikaSpacing.md,
+                  children: [
+                    SkeletonBox.circle(size: HomePointsCard.markSize),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: HikaSpacing.sm,
+                        children: [
+                          _Line(widthFactor: 0.4, height: 14),
+                          _Line(widthFactor: 0.6, height: 18),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                SizedBox(height: _barTop),
+                SkeletonBox(height: _barHeight, radius: HikaRadii.full),
+                SizedBox(height: _lineTop),
+                _Line(widthFactor: 0.5, height: 12),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A line [widthFactor] of the width, from the start.
+class _Line extends StatelessWidget {
+  const _Line({required this.widthFactor, required this.height});
+
+  final double widthFactor;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    return FractionallySizedBox(
+      alignment: AlignmentDirectional.centerStart,
+      widthFactor: widthFactor,
+      child: SkeletonBox(height: height),
     );
   }
 }

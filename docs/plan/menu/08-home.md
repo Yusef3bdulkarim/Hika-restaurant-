@@ -313,7 +313,8 @@ Decided after the first device look: V1-V7 in `00-design-review.md` § «M3-08 H
 - **Done when:** a card shaped block under the banner block, per `M3-08-Home` skeleton (circle 52, two lines, bar, one line)
 - **Model:** Opus 5.5
 - **Owner:** Claude
-- **Status:** todo
+- **Found while doing it:** the shimmer paints one color over everything in it, so the white frame stays outside it: one shimmer for the banners, one in the card, one for the rest, under one «جار التحميل» label (as `OffersSkeleton`). The three shine on their own, not in one sweep
+- **Status:** done
 
 ## 25 — Portrait only
 - **Layer:** platform config
