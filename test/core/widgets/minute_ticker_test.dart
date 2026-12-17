@@ -81,6 +81,55 @@ void main() {
       ]);
     });
 
+    group('return to the app', () {
+      Future<void> leaveAndReturn(WidgetTester tester) async {
+        for (final state in [
+          AppLifecycleState.inactive,
+          AppLifecycleState.hidden,
+          AppLifecycleState.paused,
+          AppLifecycleState.hidden,
+          AppLifecycleState.inactive,
+          AppLifecycleState.resumed,
+        ]) {
+          tester.binding.handleAppLifecycleStateChanged(state);
+        }
+        await tester.pump();
+      }
+
+      testWidgets('should build with the new time when the user returns', (
+        tester,
+      ) async {
+        // Arrange
+        await pump(tester);
+        built.clear();
+
+        // Act: the timer did not run while the phone was asleep.
+        now = DateTime(2026, 12, 17, 11, 20, 50);
+        await leaveAndReturn(tester);
+
+        // Assert
+        expect(built, [DateTime(2026, 12, 17, 11, 20, 50)]);
+      });
+
+      testWidgets('should count the next minute from the return', (
+        tester,
+      ) async {
+        // Arrange
+        await pump(tester);
+        now = DateTime(2026, 12, 17, 11, 20, 50);
+        await leaveAndReturn(tester);
+        built.clear();
+
+        // Act: long enough for the old timer to fire too, if it was left.
+        now = DateTime(2026, 12, 17, 11, 21);
+        await tester.pump(const Duration(seconds: 10));
+        await tester.pump(const Duration(seconds: 50));
+
+        // Assert
+        expect(built, [DateTime(2026, 12, 17, 11, 21)]);
+      });
+    });
+
     // The test binding also fails when a timer is still pending at the end.
     testWidgets('should stop when it leaves the screen', (tester) async {
       // Arrange

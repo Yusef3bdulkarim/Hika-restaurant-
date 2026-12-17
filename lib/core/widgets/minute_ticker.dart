@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 
 /// Builds with the current time, and again at the start of every clock minute
-/// while on screen. For widgets that depend on the hour, such as the closed
-/// banner.
+/// while on screen and on a return to the app. For widgets that depend on the
+/// hour, such as the closed banner.
 class MinuteTicker extends StatefulWidget {
   const MinuteTicker({
     required this.builder,
@@ -24,11 +24,19 @@ class MinuteTicker extends StatefulWidget {
 class _MinuteTickerState extends State<MinuteTicker> {
   late DateTime _now;
   late Timer _timer;
+  late final AppLifecycleListener _lifecycle;
 
   @override
   void initState() {
     super.initState();
     _readClock();
+    _lifecycle = AppLifecycleListener(onShow: _onReturn);
+  }
+
+  /// The timer may not run while the phone sleeps, so it can be late by then.
+  void _onReturn() {
+    _timer.cancel();
+    setState(_readClock);
   }
 
   /// One timer per minute, not a periodic one: that would stay late by the
@@ -48,6 +56,7 @@ class _MinuteTickerState extends State<MinuteTicker> {
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     _timer.cancel();
     super.dispose();
   }
