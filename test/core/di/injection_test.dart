@@ -10,6 +10,10 @@ import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:hika_app/features/favorites/domain/repositories/favorites_repository.dart';
 import 'package:hika_app/features/favorites/domain/usecases/set_favorite.dart';
 import 'package:hika_app/features/favorites/domain/usecases/watch_is_favorite.dart';
+import 'package:hika_app/features/home/domain/repositories/banners_repository.dart';
+import 'package:hika_app/features/home/domain/usecases/start_banners_sync.dart';
+import 'package:hika_app/features/home/domain/usecases/watch_banners.dart';
+import 'package:hika_app/features/home/presentation/bloc/home_bloc.dart';
 import 'package:hika_app/features/menu/domain/repositories/menu_repository.dart';
 import 'package:hika_app/features/menu/domain/repositories/recent_searches_repository.dart';
 import 'package:hika_app/features/menu/domain/usecases/clear_recent_searches.dart';
@@ -176,6 +180,35 @@ void main() {
 
         final first = sl<OffersBloc>();
         final second = sl<OffersBloc>();
+        addTearDown(first.close);
+        addTearDown(second.close);
+
+        expect(first, isNot(same(second)));
+      });
+    });
+
+    group('home', () {
+      test('should resolve WatchBanners and StartBannersSync', () async {
+        await configureWithFakeFirestore();
+
+        expect(sl<WatchBanners>(), isA<WatchBanners>());
+        expect(sl<StartBannersSync>(), isA<StartBannersSync>());
+      });
+
+      test(
+        'should return the same BannersRepository when resolved twice',
+        () async {
+          await configureWithFakeFirestore();
+
+          expect(sl<BannersRepository>(), same(sl<BannersRepository>()));
+        },
+      );
+
+      test('should return a new HomeBloc when resolved twice', () async {
+        await configureWithFakeFirestore();
+
+        final first = sl<HomeBloc>();
+        final second = sl<HomeBloc>();
         addTearDown(first.close);
         addTearDown(second.close);
 

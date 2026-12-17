@@ -170,7 +170,7 @@ direction A). Decided before and not repeated here: N1-N6, H8-H13, X1-X5 and «N
 - **Done when:** events `HomeStarted`, `HomeRetried` (`droppable`, back to loading), `HomeRefreshed` (no loading, same content worked out again, failed listeners restarted) · `HomeState {status, content, builtAt, failure}` · injected clock · banners sync starts in the bootstrap, not awaited · `bloc_test` for each state and for each source failing alone
 - **Model:** Opus 5.5
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
 
 ## 12 — Full photo and item card
 - **Layer:** presentation
