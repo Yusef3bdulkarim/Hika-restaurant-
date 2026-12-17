@@ -824,6 +824,12 @@ abstract class AppLocalizations {
   /// **'الطلبات كثيرة الآن وقد يستغرق التوصيل وقتا أطول'**
   String get homeKitchenBusy;
 
+  /// Last tile of the Home category grid: opens the Menu tab.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل القائمة'**
+  String get homeAllMenu;
+
   /// Item page skeleton: spoken while the item loads.
   ///
   /// In ar, this message translates to:

@@ -458,6 +458,9 @@ class AppLocalizationsAr extends AppLocalizations {
       'الطلبات كثيرة الآن وقد يستغرق التوصيل وقتا أطول';
 
   @override
+  String get homeAllMenu => 'كل القائمة';
+
+  @override
   String get itemLoadingLabel => 'جار تحميل الصنف';
 
   @override

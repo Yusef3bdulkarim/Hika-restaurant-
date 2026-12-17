@@ -656,6 +656,10 @@
   "@homeKitchenBusy": {
     "description": "Home alert while the owner marks the kitchen as busy: orders still work but take longer."
   },
+  "homeAllMenu": "كل القائمة",
+  "@homeAllMenu": {
+    "description": "Last tile of the Home category grid: opens the Menu tab."
+  },
   "itemLoadingLabel": "جار تحميل الصنف",
   "@itemLoadingLabel": {
     "description": "Item page skeleton: spoken while the item loads."

@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -186,16 +185,7 @@ void main() {
         tester,
       ) async {
         // Arrange
-        await tester.pumpWidget(const SizedBox());
-        final context = tester.element(find.byType(SizedBox));
-        final cache = await tester.runAsync(() async {
-          final cache = FakeCacheManager.loaded(await pngBytes());
-          await precacheImage(
-            CachedNetworkImageProvider(_url, cacheManager: cache),
-            context,
-          );
-          return cache;
-        });
+        final cache = await loadedPhotoCache(tester, _url);
 
         // Act
         await pump(tester, _item(imageUrl: _url), cacheManager: cache);

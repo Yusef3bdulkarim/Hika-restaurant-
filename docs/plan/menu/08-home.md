@@ -190,7 +190,7 @@ direction A). Decided before and not repeated here: N1-N6, H8-H13, X1-X5 and «N
 - **Done when:** photo, name under it in up to 2 lines, rows grow with the font · «كل القائمة» with the menu icon on `surfaceMuted` · sold out: faded, «نفد اليوم» (meals «نفدت اليوم»), read out, still opens · a failed photo does not steal the tap
 - **Model:** Opus 5.5
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
 
 ## 14 — Banners
 - **Layer:** presentation
