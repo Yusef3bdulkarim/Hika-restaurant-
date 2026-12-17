@@ -1,6 +1,6 @@
 # Menu / 08 — Home (v1)
 
-_Status: **approved** · 2026-12-17 · K1, K2 = (a) · assumptions 1-20 approved with the plan (user, 2026-12-17)._
+_Status: **approved** · 2026-12-17 · K1, K2 = (a) · assumptions 1-20 approved with the plan (user, 2026-12-17) · v1.1 tasks 19-25: K3, K4 decided, **waiting for approval** (2026-12-18)._
 
 ## Context
 
@@ -11,9 +11,9 @@ direction A). Decided before and not repeated here: N1-N6, H8-H13, X1-X5 and «N
 - **Goal:** red header, one alert, banners, category tiles, best sellers, meals and offers, live from the saved data
 - **Branch:** `feat/menu-home` (from `develop`, after PR #35 is merged with the design commit `8fe95b4` in it)
 - **API:** Firestore read `banners` (new) · `config/app`: `openingHours.lastOrder`, `kitchenBusy` (new fields) · `WatchMenu` (01) · `WatchPromoCodes` (07)
-- **Out of scope:** bell (E11) · active and previous order (E8) · points line (E9) · admin editing of banners · photo export sizes (photo identity, step 4) · deploy to prod
+- **Out of scope:** bell (E11) · active and previous order (E8) · points tiers and the wallet (E9) · admin editing of banners · photo export sizes (photo identity, step 4) · deploy to prod
 - **Decision points for the user:** resolved (K1, K2)
-- **Size:** 18 tasks. The breakdown said ~7, before the redesign and before the banners data, last call, config re-read and name were added
+- **Size:** 25 tasks. The breakdown said ~7, before the redesign and before the banners data, last call, config re-read and name were added. v1.1 added 19-25 (2026-12-18)
 
 ## Decisions (user, 2026-12-17)
 
@@ -232,12 +232,103 @@ direction A). Decided before and not repeated here: N1-N6, H8-H13, X1-X5 and «N
 - **Owner:** Claude
 - **Status:** done
 
+## v1.1 (user, 2026-12-18)
+
+Decided after the first device look: V1-V7 in `00-design-review.md` § «M3-08 Home v1.1». Design re-pulled
+2026-12-18 (artifact version `1797545463-d6cd`, 8 files: `M3-08-Home`, `-Blocks`, `-Full`, `-Font130`, `-Later`,
+`M1-Feedback`, `M1-Icons`, `M1-Navigation`). Order of the blocks: header → alert → banners → points card →
+«الأقسام» → «الأكثر طلبا» → «الوجبات» → «جديدنا» → «العروض».
+
+| # | Question | Decision |
+|---|---|---|
+| K3 | The signed-in card opens the wallet in the design, and the wallet comes in E9 | no tap and no chevron until E9. E9 adds both |
+| K4 | Portrait only, and the app also runs on iPad | iPad portrait too, with `UIRequiresFullScreen` (no Split View) |
+
+**Assumptions**
+
+21. Until E9 there are no points: a signed-in customer sees the first time card, a guest (or a session not known yet, as the header does) sees the guest card. Bronze, silver, gold and «balance under the minimum» come with E9
+22. Guest button «إنشاء حساب» → `/auth?reason=loyalty`
+23. «جديدنا» = items with `isNew`, not sold out, in the Menu order. Meals have no `isNew`. No limit, like the other rows. None → the block is hidden
+24. Cards in «جديدنا» show no «جديد» badge. A discount badge still shows
+25. V4 (banners are campaigns, never best sellers) is a rule for whoever adds the banners, not code
+
+## 19 — «جديدنا» content
+- **Layer:** domain (`home`)
+- **Goal:** the new items row (assumption 23)
+- **Touch:** `lib/features/home/domain/entities/home_content.dart` · `domain/utils/build_home.dart` · tests mirrored + test fixtures that build `HomeContent`
+- **Do NOT touch:** menu domain
+- **Done when:** `HomeContent.newItems` · tests: none new, sold out left out, Menu order kept, new and discounted kept
+- **Model:** Opus 5.5
+- **Owner:** Claude
+- **Status:** todo
+
+## 20 — Blue «جديد» badge
+- **Layer:** presentation (core)
+- **Goal:** «جديد» in `infoBg` / `infoFg` on every screen (V5)
+- **Touch:** `lib/core/widgets/hika_badge.dart` · `lib/features/menu/presentation/widgets/item_badge_labels.dart` · `lib/core/dev/design_gallery/feedback_sections.dart` · tests mirrored
+- **Do NOT touch:** the other tones
+- **Done when:** `neutral` has no other use, so it becomes `info` · the doc comment says blue «جديد» is the one exception to «blue means waiting» · Menu, item, Search and Home all follow
+- **Model:** Opus 5.5
+- **Owner:** Claude
+- **Status:** todo
+
+## 21 — Menu icon
+- **Layer:** assets
+- **Goal:** the folded menu card in place of the pizza slice (V6)
+- **Touch:** `assets/icons/ic_menu.svg` · `assets/icons/ic_menu_fill.svg`
+- **Do NOT touch:** `HikaIcons` (same name, same files), the bottom nav, the tiles
+- **Done when:** both files = `menu-card` from `M1-Icons` (outline 1.75, fill with the lines cut by a mask, as the other fill icons) · bottom nav and the «كل القائمة» tile show it with no Dart change · icon tests pass
+- **Model:** Opus 5.5
+- **Owner:** Claude
+- **Status:** todo
+
+## 22 — Points card
+- **Layer:** presentation
+- **Goal:** the short loyalty card, guest and first time (V1, K3, assumptions 21-22)
+- **Touch:** `lib/features/home/presentation/widgets/home_points_card.dart` · ARB · tests mirrored
+- **Do NOT touch:** `HikaLogo`, `HikaButton`
+- **Done when:** guest: rings mark 52 in `primary`, «مع الحساب يمنحك كل طلب نقاطا تتحول إلى رصيد», secondary «إنشاء حساب» → `/auth?reason=loyalty` · first time: mark, «نقاطك» + «برونزي» chip, «0 نقطة», empty bar, «تبدأ نقاطك مع أول طلب», not tappable, no chevron, one label for screen readers · no overflow at 130 %
+- **Model:** Opus 5.5
+- **Owner:** Claude
+- **Status:** todo
+
+## 23 — Card and «جديدنا» on the page
+- **Layer:** presentation
+- **Goal:** the v1.1 block order
+- **Touch:** `lib/features/home/presentation/pages/home_page.dart` · `presentation/widgets/{home_rows,home_item_card}.dart` · ARB · tests mirrored
+- **Do NOT touch:** the other blocks
+- **Done when:** card under the banners (under the alert with no banners), guest or first time from `AuthBloc` on the smallest widget · «جديدنا» after «الوجبات», no «عرض الكل», hidden when empty, its cards without «جديد» (assumption 24) · «العروض» stays last
+- **Model:** Opus 5.5
+- **Owner:** Claude
+- **Status:** todo
+
+## 24 — Skeleton card
+- **Layer:** presentation
+- **Goal:** the skeleton keeps the page's shape
+- **Touch:** `lib/features/home/presentation/widgets/home_skeleton.dart` · tests mirrored
+- **Do NOT touch:** `Skeleton`
+- **Done when:** a card shaped block under the banner block, per `M3-08-Home` skeleton (circle 52, two lines, bar, one line)
+- **Model:** Opus 5.5
+- **Owner:** Claude
+- **Status:** todo
+
+## 25 — Portrait only
+- **Layer:** platform config
+- **Goal:** no rotation on any device (V7, K4)
+- **Touch:** `android/app/src/main/AndroidManifest.xml` (`screenOrientation="portrait"` on the activity) · `ios/Runner/Info.plist` (iPhone and iPad lists = portrait, `UIRequiresFullScreen`)
+- **Do NOT touch:** Dart code (the native lock is enough, no `SystemChrome` call)
+- **Done when:** analyze and tests clean · checked on the phone in 18. Note: Android 16 ignores the lock on large screens (600 dp and up) for apps that target it; phones are not affected
+- **Model:** Opus 5.5
+- **Owner:** Claude
+- **Status:** todo
+
 ## 18 — Ops dev, device run, review fixes
 - **Layer:** wiring
 - **Goal:** rules and data on `hika-dev`, then the flow on a real phone
 - **Touch:** none in the repo (each fix becomes a new task)
 - **Do NOT touch:** prod
-- **Done when:** rules deployed with `-P dev`, `seed:banners --dev`, `lastOrder` + `kitchenBusy` added to the dev `config/app` with the other fields unchanged · on the phone: page against the design, scroll and header, status bar icons on each tab, banners, tiles, add and fly, sign in and the name, guest, each alert by changing the config, pull and return to the app, offline with saved data and after clearing the app data, 130 % font, screen reader · `@code-reviewer` findings fixed
+- **Runs after:** 25 (v1.1). The dev ops half is done
+- **Done when:** rules deployed with `-P dev`, `seed:banners --dev`, `lastOrder` + `kitchenBusy` added to the dev `config/app` with the other fields unchanged · on the phone: page against the design (v1.1 included: points card guest and signed in, «جديدنا», blue «جديد» on Menu, item and Search, new menu icon in the nav and the tile, rotation locked), scroll and header, status bar icons on each tab, banners, tiles, add and fly, sign in and the name, guest, each alert by changing the config, pull and return to the app, offline with saved data and after clearing the app data, 130 % font, screen reader · `@code-reviewer` findings fixed
 - **Model:** Opus 5.5
 - **Owner:** Shared (the user does the Google login and the phone)
 - **Status:** todo

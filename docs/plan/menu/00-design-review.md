@@ -92,6 +92,8 @@ Update screen 11 «القائمة» (M4-11-Menu) and all its variants. Keep the 
 Everything else stays: header + search, offline and closed banners, sticky text tabs with scroll spy, meals carousel, list rows with 96 px thumbs and photo placeholder, stepper, snackbars, loading, offline empty and error states, RTL.
 ```
 
+**Checked (2026-12-18):** re-pulled version `1797545463-d6cd` (8 files, sha256 checked, uncommitted). All 5 prompt points are in the pages, copy clean. Tasks → `08-home.md` 19-25.
+
 ---
 
 ## M4-12 Item · current design
