@@ -150,7 +150,7 @@ direction A). Decided before and not repeated here: N1-N6, H8-H13, X1-X5 and «N
 - **Done when:** `buildHome(menu, banners, codes, now) → HomeContent` · morning 5:00-11:59, else evening · `firstName` per assumption 18 · tests: empty rows, sold out left out, 5 offers with a tie, 4:59 / 5:00 / 11:59 / 12:00, name cases
 - **Model:** Opus 5.5
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
 
 ## 10 — Live source in core
 - **Layer:** core + presentation (`offers`)

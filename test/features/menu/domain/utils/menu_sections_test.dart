@@ -269,6 +269,31 @@ void main() {
     });
   });
 
+  group('bestSellersOf', () {
+    test('should return the available best sellers in category order', () {
+      // Arrange
+      final drinkBest = _item('d', categoryId: 'drinks', isBestSeller: true);
+      final pizzaBest = _item('p', isBestSeller: true);
+      final menu = Menu(
+        categories: [
+          _category('drinks', [drinkBest]),
+          _category('pizza', [
+            _item('x'),
+            _item('s', isBestSeller: true, soldOut: true),
+            pizzaBest,
+          ]),
+        ],
+        meals: [_meal('m')],
+      );
+
+      // Act
+      final result = bestSellersOf(menu);
+
+      // Assert
+      expect(result, [drinkBest, pizzaBest]);
+    });
+  });
+
   group('CategorySection', () {
     test('should report allSoldOut when every item is sold out', () {
       // Arrange
