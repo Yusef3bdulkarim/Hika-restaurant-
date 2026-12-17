@@ -130,7 +130,7 @@ direction A). Decided before and not repeated here: N1-N6, H8-H13, X1-X5 and «N
 - **Done when:** rules tests for guest and signed in: get and list ✓, create / update / delete ✗ · `seed:banners` (Emulator, or `--dev` with the same guard as `seed:offers`): the 3 design samples, one category, one `offers`, one with a sold out target · `seed-config`: `lastOrder: '02:30'`, `kitchenBusy: false`
 - **Model:** Opus 5.5
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
 
 ## 08 — Build the Home content: banners and tiles
 - **Layer:** domain (`home`)

@@ -311,6 +311,36 @@ describe('firestore.rules (menu)', () => {
   }
 });
 
+describe('firestore.rules (banners)', () => {
+  beforeEach(async () => {
+    await seed('banners/doc1', { active: true });
+  });
+
+  for (const context of contexts) {
+    const banners = () => context.firestore().collection('banners');
+
+    test(`should allow get on a banner when ${context.name}`, async () => {
+      await assertSucceeds(banners().doc('doc1').get());
+    });
+
+    test(`should allow list of active banners when ${context.name}`, async () => {
+      await assertSucceeds(banners().where('active', '==', true).get());
+    });
+
+    test(`should deny create on a banner when ${context.name}`, async () => {
+      await assertFails(banners().doc('doc2').set({ active: true }));
+    });
+
+    test(`should deny update on a banner when ${context.name}`, async () => {
+      await assertFails(banners().doc('doc1').update({ active: false }));
+    });
+
+    test(`should deny delete on a banner when ${context.name}`, async () => {
+      await assertFails(banners().doc('doc1').delete());
+    });
+  }
+});
+
 describe('firestore.rules (promo_codes)', () => {
   beforeEach(async () => {
     await seed('promo_codes/OPEN10', { public: true, active: true });

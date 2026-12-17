@@ -18,7 +18,8 @@ const configData = {
   restaurantPhone: null,
   termsUrl: null,
   privacyUrl: null,
-  openingHours: { opens: '11:00', closes: '03:00' },
+  openingHours: { opens: '11:00', closes: '03:00', lastOrder: '02:30' },
+  kitchenBusy: false,
   closedNow: false,
   freeDelivery: { enabled: true, minOrder: 300 },
 };
