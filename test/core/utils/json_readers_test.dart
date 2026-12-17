@@ -32,4 +32,30 @@ void main() {
       );
     });
   });
+
+  group('readNonEmptyString', () {
+    test('should return the text as is when it has some', () {
+      expect(readNonEmptyString({'name': ' بيتزا '}, 'name'), ' بيتزا ');
+    });
+
+    for (final value in ['', '  ']) {
+      test('should throw FormatException when the value is "$value"', () {
+        expect(
+          () => readNonEmptyString({'name': value}, 'name'),
+          throwsFormatException,
+        );
+      });
+    }
+
+    test('should throw TypeError when the key is missing', () {
+      expect(() => readNonEmptyString({}, 'name'), throwsA(isA<TypeError>()));
+    });
+
+    test('should throw TypeError when the value is not a string', () {
+      expect(
+        () => readNonEmptyString({'name': 5}, 'name'),
+        throwsA(isA<TypeError>()),
+      );
+    });
+  });
 }

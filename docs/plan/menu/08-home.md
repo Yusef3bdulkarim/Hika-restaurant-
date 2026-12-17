@@ -120,7 +120,7 @@ direction A). Decided before and not repeated here: N1-N6, H8-H13, X1-X5 and «N
 - **Done when:** query `active == true` with metadata changes · sorted by `order`, then id · blank title, unknown `type`, missing or blank `id`, fractional `order` → that doc is left out · empty from the cache → `NetworkFailure` · Firebase errors mapped
 - **Model:** Opus 5.5
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
 
 ## 07 — Rules + seed
 - **Layer:** backend

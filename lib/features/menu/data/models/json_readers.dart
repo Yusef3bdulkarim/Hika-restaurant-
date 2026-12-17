@@ -4,15 +4,6 @@ library;
 
 import '../../domain/entities/menu_item.dart';
 
-/// A string with some non-space text, else [FormatException].
-String readNonEmptyString(Map<String, dynamic> json, String key) {
-  final value = json[key] as String;
-  if (value.trim().isEmpty) {
-    throw FormatException('Empty $key');
-  }
-  return value;
-}
-
 /// A list of maps, or an empty list when the key is absent.
 List<Map<String, dynamic>> readOptionalList(
   Map<String, dynamic> json,
