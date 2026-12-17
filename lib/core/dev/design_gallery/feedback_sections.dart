@@ -38,7 +38,7 @@ class BadgesSection extends StatelessWidget {
         children: [
           HikaBadge(label: 'توفير 20$_nbspج.م', tone: HikaBadgeTone.positive),
           const HikaBadge(label: 'الأكثر طلبا', tone: HikaBadgeTone.brand),
-          const HikaBadge(label: 'جديد', tone: HikaBadgeTone.neutral),
+          const HikaBadge(label: 'جديد', tone: HikaBadgeTone.info),
           const HikaBadge(label: 'نفد اليوم', tone: HikaBadgeTone.inverse),
           const HikaBadge(label: 'مطلوب', tone: HikaBadgeTone.error),
           const HikaCountBadge(count: 1),

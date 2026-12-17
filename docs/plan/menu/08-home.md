@@ -268,9 +268,10 @@ Decided after the first device look: V1-V7 in `00-design-review.md` § «M3-08 H
 - **Touch:** `lib/core/widgets/hika_badge.dart` · `lib/features/menu/presentation/widgets/item_badge_labels.dart` · `lib/core/dev/design_gallery/feedback_sections.dart` · tests mirrored
 - **Do NOT touch:** the other tones
 - **Done when:** `neutral` has no other use, so it becomes `info` · the doc comment says blue «جديد» is the one exception to «blue means waiting» · Menu, item, Search and Home all follow
+- **Found while doing it:** `neutral` has 4 more uses («مطلوب» on the size and flavor pickers, «نفد اليوم» on the item and meal pages), so `info` is a new tone and `neutral` stays for them
 - **Model:** Opus 5.5
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
 
 ## 21 — Menu icon
 - **Layer:** assets

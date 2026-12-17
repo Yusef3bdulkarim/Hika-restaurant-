@@ -152,7 +152,7 @@ void main() {
           'new',
           () => _item(isNew: true, isBestSeller: true),
           'جديد',
-          HikaBadgeTone.neutral,
+          HikaBadgeTone.info,
         ),
         (
           'best seller',

@@ -7,12 +7,16 @@ import '../theme/theme_context.dart';
 import '../utils/formatters.dart';
 
 /// Badge colors (design `M1-Feedback`). On a card, show one badge only, by
-/// priority: positive (saving) → brand (best seller) → neutral (new).
+/// priority: positive (saving) → brand (best seller) → info (new).
+/// Blue means waiting everywhere else: [info] for «جديد» is the one exception.
+/// [neutral] is a quiet label: a required choice still open, sold out on a
+/// details page.
 /// [inverse] is a state («نفد اليوم»), not a promotion. [error] marks a
 /// required choice still missing («مطلوب», design `M4-12`).
 enum HikaBadgeTone {
   positive,
   brand,
+  info,
   neutral,
   inverse,
   error;
@@ -21,6 +25,7 @@ enum HikaBadgeTone {
       switch (this) {
         positive => (background: c.positiveTint, foreground: c.positiveDeep),
         brand => (background: c.primaryTint, foreground: c.primaryDeep),
+        info => (background: c.infoBg, foreground: c.infoFg),
         neutral => (background: c.surfaceMuted, foreground: c.textPrimary),
         inverse => (background: c.textPrimary, foreground: c.onPrimary),
         error => (background: c.errorBg, foreground: c.errorFg),

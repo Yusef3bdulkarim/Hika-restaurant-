@@ -228,7 +228,7 @@ void main() {
         // Assert
         final badge = tester.widget<HikaBadge>(find.byType(HikaBadge));
         expect(badge.label, l10n.menuBadgeNew);
-        expect(badge.tone, HikaBadgeTone.neutral);
+        expect(badge.tone, HikaBadgeTone.info);
       });
 
       testWidgets('should show the best seller badge when best seller', (
