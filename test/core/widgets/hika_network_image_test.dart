@@ -175,7 +175,7 @@ void main() {
         );
 
         // Assert
-        expect(photo(), findsOneWidget);
+        expect(tester.widget<Image>(photo()).fit, BoxFit.contain);
         expect(frame(tester).color, colors.surface);
         expect(
           frame(tester).shape,
@@ -423,6 +423,78 @@ void main() {
         isSemantics(label: label, isButton: true, hasTapAction: true),
       );
       semantics.dispose();
+    });
+
+    group('cover', () {
+      testWidgets('should fill the shape with no box when loaded', (
+        tester,
+      ) async {
+        // Arrange
+        final cache = await loadedCache(tester);
+
+        // Act
+        await pump(
+          tester,
+          HikaNetworkImage.cover(
+            url: url,
+            name: name,
+            shape: const HikaImageRounded(16),
+            alignment: AlignmentDirectional.centerStart,
+            cacheManager: cache,
+          ),
+        );
+
+        // Assert
+        final image = tester.widget<Image>(photo());
+        expect(
+          (image.fit, image.alignment),
+          (BoxFit.cover, AlignmentDirectional.centerStart),
+        );
+        expect(tester.getSize(photo()), const Size.square(size));
+        expect(
+          find.ancestor(of: photo(), matching: find.byType(DecoratedBox)),
+          findsNothing,
+        );
+        final clip = tester.widget<ClipPath>(
+          find.ancestor(of: photo(), matching: find.byType(ClipPath)),
+        );
+        expect(
+          (clip.clipper! as ShapeBorderClipper).shape,
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        );
+      });
+
+      testWidgets('should show a muted tile with no border when the load '
+          'fails', (tester) async {
+        // Arrange + Act
+        await pump(
+          tester,
+          HikaNetworkImage.cover(
+            url: url,
+            name: name,
+            cacheManager: FakeCacheManager.failing(),
+          ),
+        );
+        await tester.pump();
+
+        // Assert
+        final box = tester.widget<DecoratedBox>(
+          find.ancestor(
+            of: find.byType(HikaIcon),
+            matching: find.byType(DecoratedBox),
+          ),
+        );
+        expect(
+          box.decoration,
+          ShapeDecoration(
+            color: colors.surfaceMuted,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(HikaRadii.md),
+            ),
+          ),
+        );
+        expect(find.text('تعذر تحميل الصورة'), findsOneWidget);
+      });
     });
   });
 }

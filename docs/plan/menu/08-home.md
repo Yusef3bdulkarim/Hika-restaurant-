@@ -180,7 +180,7 @@ direction A). Decided before and not repeated here: N1-N6, H8-H13, X1-X5 and «N
 - **Done when:** square photo radius 16, badge «خصم» or «جديد» and never «الأكثر طلبا», `+` on the photo corner, old price struck and read as the old price · placeholder and failed photo still work · one label for screen readers, `+` its own node · no overflow at 130 % with the stepper open
 - **Model:** Opus 5.5
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
 
 ## 13 — Category tiles
 - **Layer:** presentation

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 
 import '../l10n/generated/app_localizations.dart';
+import '../theme/hika_colors.dart';
 import '../theme/hika_motion.dart';
 import '../theme/hika_radii.dart';
 import '../theme/hika_spacing.dart';
@@ -40,6 +41,8 @@ final class HikaImageCircle extends HikaImageShape {
 /// [name] (name only in a circle). Failed: the white box with the image-off
 /// icon, plus text and retry when big; tapping it loads the photo again.
 /// Big = the box's short side is 120 or more (card 156), else small (96).
+///
+/// [HikaNetworkImage.cover] is the edge to edge look of Home (design `M3-08`).
 class HikaNetworkImage extends StatefulWidget {
   const HikaNetworkImage({
     required this.url,
@@ -48,7 +51,21 @@ class HikaNetworkImage extends StatefulWidget {
     this.inset = 0,
     this.cacheManager,
     super.key,
-  });
+  }) : alignment = Alignment.center,
+       _fullBleed = false;
+
+  /// The photo fills the whole shape (`cover`), with no white box, border or
+  /// inset: for photos that bring their own background. [alignment] is the
+  /// part kept when the box is not as wide as the photo.
+  const HikaNetworkImage.cover({
+    required this.url,
+    required this.name,
+    this.shape = const HikaImageRounded(),
+    this.alignment = Alignment.center,
+    this.cacheManager,
+    super.key,
+  }) : inset = 0,
+       _fullBleed = true;
 
   /// Null when the item has no photo.
   final String? url;
@@ -59,6 +76,10 @@ class HikaNetworkImage extends StatefulWidget {
 
   /// Space between the box edge and the photo (card 10, category 3).
   final double inset;
+
+  /// Used by [HikaNetworkImage.cover] only.
+  final AlignmentGeometry alignment;
+  final bool _fullBleed;
 
   /// Null = the package's default disk cache. Tests pass a fake; widgets
   /// built on this one (`CategoryCircle`) pass theirs through.
@@ -107,7 +128,8 @@ class _HikaNetworkImageState extends State<HikaNetworkImage> {
                 context,
                 Image(
                   image: image,
-                  fit: BoxFit.contain,
+                  fit: widget._fullBleed ? BoxFit.cover : BoxFit.contain,
+                  alignment: widget.alignment,
                   semanticLabel: widget.name,
                 ),
               ),
@@ -142,20 +164,23 @@ class _HikaNetworkImageState extends State<HikaNetworkImage> {
     ),
   );
 
-  /// The white box with its border, and [photo] clipped to the shape inside.
+  /// The white box with its border. The cover look has none.
+  ShapeDecoration _whiteBox(HikaColors c) => ShapeDecoration(
+    color: c.surface,
+    shape: _outline(side: BorderSide(color: c.border)),
+  );
+
+  /// [photo] clipped to the shape, inside the white box unless full bleed.
   Widget _framed(BuildContext context, Widget photo) {
-    final c = context.colors;
-    final outline = _outline(side: BorderSide(color: c.border));
-    return DecoratedBox(
-      decoration: ShapeDecoration(color: c.surface, shape: outline),
-      child: ClipPath(
-        clipper: ShapeBorderClipper(shape: _outline()),
-        child: Padding(
-          padding: EdgeInsets.all(widget.inset),
-          child: SizedBox.expand(child: photo),
-        ),
+    final clipped = ClipPath(
+      clipper: ShapeBorderClipper(shape: _outline()),
+      child: Padding(
+        padding: EdgeInsets.all(widget.inset),
+        child: SizedBox.expand(child: photo),
       ),
     );
+    if (widget._fullBleed) return clipped;
+    return DecoratedBox(decoration: _whiteBox(context.colors), child: clipped);
   }
 
   /// The item has no photo: muted shape, oven icon and the name.
@@ -187,7 +212,8 @@ class _HikaNetworkImageState extends State<HikaNetworkImage> {
     );
   }
 
-  /// The photo failed: white box, image-off icon, tap to load it again.
+  /// The photo failed: white box (muted when full bleed), image-off icon, tap
+  /// to load it again.
   Widget _failed(BuildContext context, String url) {
     final c = context.colors;
     final t = context.textStyles;
@@ -199,10 +225,9 @@ class _HikaNetworkImageState extends State<HikaNetworkImage> {
       onTap: () => _retry(url),
       semanticLabel: l10n.imageFailedLabel(widget.name),
       builder: (context, _) => DecoratedBox(
-        decoration: ShapeDecoration(
-          color: c.surface,
-          shape: _outline(side: BorderSide(color: c.border)),
-        ),
+        decoration: widget._fullBleed
+            ? ShapeDecoration(color: c.surfaceMuted, shape: _outline())
+            : _whiteBox(c),
         child: LayoutBuilder(
           builder: (context, box) => switch (widget.shape) {
             _ when _isBig(box) => _centered(gap: HikaSpacing.inline, [
