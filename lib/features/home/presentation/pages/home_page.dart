@@ -80,10 +80,13 @@ class _HomePageState extends State<HomePage> {
             };
             return CustomScrollView(
               // The skeleton does not move. The rest can be pulled even when
-              // it is short.
+              // it is short. No iOS bounce: it would pull the greeting away
+              // from the pinned strip over it.
               physics: isLoading
                   ? const NeverScrollableScrollPhysics()
-                  : const AlwaysScrollableScrollPhysics(),
+                  : const AlwaysScrollableScrollPhysics(
+                      parent: ClampingScrollPhysics(),
+                    ),
               slivers: [...homeHeaderSlivers(), ..._bodySlivers(state)],
             );
           },

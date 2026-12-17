@@ -9,6 +9,7 @@ import 'package:hika_app/core/l10n/generated/app_localizations.dart';
 import 'package:hika_app/core/presentation/view_status.dart';
 import 'package:hika_app/core/router/app_routes.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
+import 'package:hika_app/core/widgets/hika_logo.dart';
 import 'package:hika_app/features/app_config/domain/entities/app_config.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/app_config_bloc.dart';
 import 'package:hika_app/features/auth/domain/entities/app_user.dart';
@@ -642,6 +643,57 @@ void main() {
       asked.single.complete();
       await tester.pumpAndSettle();
     });
+
+    // iOS pages bounce by default: the greeting would move down with the
+    // finger and leave a gap under the pinned strip.
+    testWidgets(
+      'should keep the header whole while the page is pulled on iOS',
+      (tester) async {
+        // Arrange
+        final (configBloc, _) = config();
+        await pump(
+          tester,
+          state: _state(),
+          configBloc: configBloc,
+          height: 700,
+        );
+        final greeting = find.byType(HikaLogoBadge);
+        final before = topOf(tester, greeting);
+
+        // Act
+        final finger = await tester.startGesture(const Offset(180, 400));
+        await finger.moveBy(const Offset(0, 40));
+        await finger.moveBy(const Offset(0, 40));
+        await tester.pump();
+
+        // Assert
+        expect(topOf(tester, greeting), before);
+        await finger.up();
+        await tester.pumpAndSettle();
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    );
+
+    testWidgets('should refresh when pulled on iOS', (tester) async {
+      // Arrange
+      final bloc = mockHomeBloc(initial: _state());
+      final (configBloc, asked) = config();
+      await pump(
+        tester,
+        state: bloc.state,
+        bloc: bloc,
+        configBloc: configBloc,
+        height: 700,
+      );
+
+      // Act
+      await pull(tester);
+
+      // Assert
+      verify(() => bloc.add(const HomeRefreshed())).called(1);
+      asked.single.complete();
+      await tester.pumpAndSettle();
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
     testWidgets('should not refresh when the skeleton is pulled', (
       tester,
