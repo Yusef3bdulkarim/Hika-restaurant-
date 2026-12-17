@@ -140,7 +140,7 @@ direction A). Decided before and not repeated here: N1-N6, H8-H13, X1-X5 and «N
 - **Done when:** a shown banner has title, photo, badge, price, target · sealed tile = meals | category | all menu, with `soldOut` · tests: each hidden case, the 5 limit counts after hiding, each photo fallback, discount ended, no meals, fewer than 6 categories, category with no items
 - **Model:** Opus 5.5
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
 
 ## 09 — Build the Home content: rows and greeting
 - **Layer:** domain (`home`)
