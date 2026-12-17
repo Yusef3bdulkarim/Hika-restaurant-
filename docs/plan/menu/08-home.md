@@ -70,7 +70,7 @@ direction A). Decided before and not repeated here: N1-N6, H8-H13, X1-X5 and «N
 - **Done when:** sealed `ServiceStatus` = `ServiceClosed(opensAt?)` | `ServiceLastCall(lastOrder)` | `ServiceBusy` | `ServiceOpen` · `serviceStatusAt(config, now)` · tests: each edge minute, hours that cross midnight, `lastOrder` after midnight, no `lastOrder`, no hours, closed by hand wins, bad `lastOrder` fails the config
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
 
 ## 02 — Read the config again
 - **Layer:** presentation + wiring (`app_config`)
