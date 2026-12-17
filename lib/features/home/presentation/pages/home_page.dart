@@ -12,6 +12,7 @@ import '../../../../core/widgets/hika_illustration.dart';
 import '../../../../core/widgets/hika_refresh.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../../app_config/presentation/bloc/app_config_bloc.dart';
+import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../menu/domain/entities/menu_item.dart';
 import '../../domain/entities/home_banner.dart';
 import '../../domain/entities/home_content.dart';
@@ -20,12 +21,14 @@ import '../widgets/category_tiles.dart';
 import '../widgets/home_alert.dart';
 import '../widgets/home_banners.dart';
 import '../widgets/home_header.dart';
+import '../widgets/home_points_card.dart';
 import '../widgets/home_rows.dart';
 import '../widgets/home_skeleton.dart';
 
 /// The Home tab (design `M3-08`): the red header, always there, over the alert,
-/// the banners, the categories, the best sellers, the meals and the offers. A
-/// block with nothing to show is left out with its title.
+/// the banners, the points card, the categories, the best sellers, the meals,
+/// the new items and the offers. A block with nothing to show is left out with
+/// its title.
 ///
 /// The page stays alive behind the other tabs, so a pull and a return to the
 /// app work the prices and the offers out again ([HomeRefreshed]).
@@ -161,6 +164,7 @@ List<Widget> _contentSlivers(
             onOpen: (banner) => _openBanner(context, banner.target),
           ),
         ),
+      const _PointsCard(),
       if (content.tiles.isNotEmpty)
         HomeSection(
           title: AppLocalizations.of(context).searchCategoriesTitle,
@@ -176,6 +180,8 @@ List<Widget> _contentSlivers(
           meals: content.meals,
           onOpen: (meal) => _openMeal(context, meal.id),
         ),
+      if (content.newItems.isNotEmpty)
+        HomeNewItems(items: content.newItems, now: now, onOpen: openItem),
       if (content.offers.isNotEmpty)
         HomeOffers(
           offers: content.offers,
@@ -187,6 +193,23 @@ List<Widget> _contentSlivers(
     ])
       SliverToBoxAdapter(child: block),
   ];
+}
+
+/// The first time card for an account, the guest card otherwise: a session
+/// not known yet, as the header does, and an account with no phone yet, whose
+/// button opens the phone step.
+class _PointsCard extends StatelessWidget {
+  const _PointsCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocSelector<AuthBloc, AuthState, bool>(
+      selector: (state) => state is AuthSignedIn,
+      builder: (context, signedIn) => signedIn
+          ? const HomePointsCard.firstTime()
+          : const HomePointsCard.guest(),
+    );
+  }
 }
 
 void _openBanner(BuildContext context, BannerTarget target) => switch (target) {

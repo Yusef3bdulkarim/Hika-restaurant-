@@ -11,11 +11,11 @@ import '../../../menu/domain/entities/menu_item.dart';
 import '../../../menu/domain/utils/menu_item_display.dart';
 import '../../../menu/presentation/widgets/item_badge_labels.dart';
 
-/// One item in the Home «الأكثر طلبا» row (design `M3-08`): a 156 photo edge
-/// to edge, «خصم» or «جديد» on it, [trailing] (the `+`) on its bottom end
-/// corner, the name and the price at [now], with the old price struck while a
-/// discount runs. The row holds available items only, so there is no sold out
-/// look.
+/// One item in a Home row, «الأكثر طلبا» or «جديدنا» (design `M3-08`): a 156
+/// photo edge to edge, its badge on it but [rowBadge], [trailing] (the `+`) on
+/// its bottom end corner, the name and the price at [now], with the old price
+/// struck while a discount runs. The rows hold available items only, so there
+/// is no sold out look.
 ///
 /// Screen readers hear the card as one label; [trailing] stays its own node.
 /// [onTap] (open the item page) takes taps on the whole card but [trailing].
@@ -23,6 +23,7 @@ class HomeItemCard extends StatelessWidget {
   const HomeItemCard({
     required this.item,
     required this.now,
+    required this.rowBadge,
     this.trailing,
     this.onTap,
     @visibleForTesting this.cacheManager,
@@ -33,6 +34,9 @@ class HomeItemCard extends StatelessWidget {
 
   /// Decides the discounted price and the badge.
   final DateTime now;
+
+  /// The badge the row title already says, left out of the card.
+  final ItemBadge rowBadge;
   final Widget? trailing;
   final VoidCallback? onTap;
 
@@ -59,11 +63,8 @@ class HomeItemCard extends StatelessWidget {
       final old? => l10n.money(old),
       null => null,
     };
-    final badge = switch (item.badgeAt(now)) {
-      // The whole row is the best sellers.
-      BestSellerBadge() || null => null,
-      final badge => badge,
-    };
+    final shown = item.badgeAt(now);
+    final badge = shown == rowBadge ? null : shown;
     final badgeText = badge == null ? null : itemBadgeLabel(l10n, badge);
     final trailing = this.trailing;
 

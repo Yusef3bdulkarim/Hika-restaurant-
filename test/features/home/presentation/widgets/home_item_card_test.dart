@@ -14,6 +14,7 @@ import 'package:hika_app/features/cart/domain/utils/quick_line.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:hika_app/features/home/presentation/widgets/home_item_card.dart';
 import 'package:hika_app/features/menu/domain/entities/menu_item.dart';
+import 'package:hika_app/features/menu/domain/utils/menu_item_display.dart';
 import 'package:hika_app/features/menu/presentation/widgets/item_add_button.dart';
 
 import '../../../../helpers/fake_cache_manager.dart';
@@ -67,6 +68,7 @@ void main() {
   Future<void> pump(
     WidgetTester tester,
     MenuItem item, {
+    ItemBadge rowBadge = const BestSellerBadge(),
     Widget? trailing,
     VoidCallback? onTap,
     FakeCacheManager? cacheManager,
@@ -87,6 +89,7 @@ void main() {
             child: HomeItemCard(
               item: item,
               now: now,
+              rowBadge: rowBadge,
               trailing: trailing,
               onTap: onTap,
               cacheManager: cacheManager,
@@ -177,6 +180,29 @@ void main() {
 
         // Assert
         expect(find.byType(HikaBadge), findsNothing);
+      });
+
+      testWidgets('should leave new out when the row is the new items', (
+        tester,
+      ) async {
+        // Arrange + Act
+        await pump(tester, _item(isNew: true), rowBadge: const NewBadge());
+
+        // Assert
+        expect(find.byType(HikaBadge), findsNothing);
+      });
+
+      testWidgets('should show the discount of a new item when the row is the '
+          'new items', (tester) async {
+        // Arrange + Act
+        await pump(
+          tester,
+          _item(isNew: true, discount: discount),
+          rowBadge: const NewBadge(),
+        );
+
+        // Assert
+        expect(find.text(l10n.menuBadgeDiscount(15)), findsOneWidget);
       });
     });
 

@@ -9,6 +9,7 @@ import '../../../../core/widgets/hika_icon_button.dart';
 import '../../../../core/widgets/hika_link_button.dart';
 import '../../../menu/domain/entities/meal.dart';
 import '../../../menu/domain/entities/menu_item.dart';
+import '../../../menu/domain/utils/menu_item_display.dart';
 import '../../../menu/presentation/widgets/item_add_button.dart';
 import '../../../menu/presentation/widgets/meal_card.dart';
 import '../../../offers/domain/entities/offers.dart';
@@ -91,9 +92,62 @@ class HomeBestSellers extends StatelessWidget {
   final ValueChanged<MenuItem> onOpen;
 
   @override
+  Widget build(BuildContext context) => _ItemRow(
+    title: AppLocalizations.of(context).menuSectionBestSellers,
+    rowBadge: const BestSellerBadge(),
+    items: items,
+    now: now,
+    onOpen: onOpen,
+  );
+}
+
+/// «جديدنا»: the new items, with no «جديد» on their cards.
+class HomeNewItems extends StatelessWidget {
+  const HomeNewItems({
+    required this.items,
+    required this.now,
+    required this.onOpen,
+    super.key,
+  });
+
+  final List<MenuItem> items;
+
+  /// Decides the prices and the badges.
+  final DateTime now;
+
+  /// Opens the item page.
+  final ValueChanged<MenuItem> onOpen;
+
+  @override
+  Widget build(BuildContext context) => _ItemRow(
+    title: AppLocalizations.of(context).homeNewItemsTitle,
+    rowBadge: const NewBadge(),
+    items: items,
+    now: now,
+    onOpen: onOpen,
+  );
+}
+
+/// A titled row of item cards, each with its `+`.
+class _ItemRow extends StatelessWidget {
+  const _ItemRow({
+    required this.title,
+    required this.rowBadge,
+    required this.items,
+    required this.now,
+    required this.onOpen,
+  });
+
+  final String title;
+  final ItemBadge rowBadge;
+  final List<MenuItem> items;
+  final DateTime now;
+  final ValueChanged<MenuItem> onOpen;
+
+  @override
   Widget build(BuildContext context) {
     return HomeSection(
-      title: AppLocalizations.of(context).menuSectionBestSellers,
+      title: title,
       child: CardRow(
         children: [
           for (final item in items)
@@ -101,6 +155,7 @@ class HomeBestSellers extends StatelessWidget {
               key: ValueKey(item.id),
               item: item,
               now: now,
+              rowBadge: rowBadge,
               trailing: ItemAddButton(
                 item: item,
                 now: now,

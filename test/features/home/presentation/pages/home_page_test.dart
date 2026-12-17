@@ -23,6 +23,7 @@ import 'package:hika_app/features/home/presentation/pages/home_page.dart';
 import 'package:hika_app/features/home/presentation/widgets/category_tiles.dart';
 import 'package:hika_app/features/home/presentation/widgets/home_alert.dart';
 import 'package:hika_app/features/home/presentation/widgets/home_banners.dart';
+import 'package:hika_app/features/home/presentation/widgets/home_points_card.dart';
 import 'package:hika_app/features/home/presentation/widgets/home_rows.dart';
 import 'package:hika_app/features/home/presentation/widgets/home_skeleton.dart';
 import 'package:hika_app/features/menu/domain/entities/meal.dart';
@@ -61,6 +62,16 @@ const _mix = MenuItem(
   soldOut: false,
 );
 
+const _feteer = MenuItem(
+  id: 'feteer',
+  categoryId: 'feteer',
+  name: 'فطير حلو فور سيزون',
+  price: 180,
+  isBestSeller: false,
+  isNew: true,
+  soldOut: false,
+);
+
 const _single = Meal(
   id: 'single',
   name: 'وجبة الفرد',
@@ -84,6 +95,7 @@ HomeState _state({
   List<HomeTile> tiles = _tiles,
   List<MenuItem> bestSellers = const [_mix],
   List<Meal> meals = const [_single],
+  List<MenuItem> newItems = const [_feteer],
   List<Offer>? offers,
 }) => HomeState(
   status: ViewStatus.success,
@@ -92,7 +104,7 @@ HomeState _state({
     tiles: tiles,
     bestSellers: bestSellers,
     meals: meals,
-    newItems: const [],
+    newItems: newItems,
     offers:
         offers ??
         [
@@ -132,6 +144,8 @@ void main() {
     MockHomeBloc? bloc,
     MockAppConfigBloc? configBloc,
     MockCartBloc? cartBloc,
+    AuthState auth = const AuthSignedIn(AppUser(uid: 'u1', hasProfile: true)),
+    Stream<AuthState> authChanges = const Stream.empty(),
     double height = 2400,
     double textScale = 1,
   }) async {
@@ -140,11 +154,7 @@ void main() {
     addTearDown(tester.view.reset);
     final homeBloc = bloc ?? mockHomeBloc(initial: state);
     final authBloc = _MockAuthBloc();
-    whenListen(
-      authBloc,
-      const Stream<AuthState>.empty(),
-      initialState: const AuthSignedIn(AppUser(uid: 'u1', hasProfile: true)),
-    );
+    whenListen(authBloc, authChanges, initialState: auth);
     Widget address(BuildContext _, GoRouterState state) =>
         Scaffold(body: Text('at ${state.uri}'));
     final router = GoRouter(
@@ -213,15 +223,17 @@ void main() {
           find.text('البحث في القائمة'),
           find.text(_closedAlert),
           find.byType(HomeBanners),
+          find.byType(HomePointsCard),
           find.byType(CategoryTiles),
           find.byType(HomeBestSellers),
           find.byType(HomeMeals),
+          find.byType(HomeNewItems),
           find.byType(HomeOffers),
         ])
           topOf(tester, finder),
       ];
       expect(tops, [...tops]..sort());
-      expect(tops.toSet(), hasLength(7));
+      expect(tops.toSet(), hasLength(9));
     });
 
     testWidgets('should leave an empty block out with its title and no gap', (
@@ -230,19 +242,24 @@ void main() {
       // Arrange + Act
       await pump(
         tester,
-        state: _state(bestSellers: const [], meals: const []),
+        state: _state(
+          bestSellers: const [],
+          meals: const [],
+          newItems: const [],
+        ),
       );
 
       // Assert
       expect(find.text('الأكثر طلبا'), findsNothing);
       expect(find.byType(HomeMeals), findsNothing);
+      expect(find.text('جديدنا'), findsNothing);
       expect(
         topOf(tester, find.byType(HomeOffers)),
         tester.getBottomLeft(find.byType(CategoryTiles)).dy,
       );
     });
 
-    testWidgets('should move the categories up to the alert when there are '
+    testWidgets('should move the points card up to the alert when there are '
         'no banners', (tester) async {
       // Arrange + Act
       await pump(tester, state: _state(banners: const []));
@@ -250,7 +267,7 @@ void main() {
       // Assert
       expect(find.byType(HomeBanners), findsNothing);
       expect(
-        topOf(tester, find.byType(HomeSection).first),
+        topOf(tester, find.byType(HomePointsCard)),
         tester.getBottomLeft(find.byType(HomeAlert)).dy,
       );
     });
@@ -264,6 +281,55 @@ void main() {
       // Assert
       expect(find.text('العروض'), findsNothing);
       expect(find.text('عرض الكل'), findsNothing);
+    });
+
+    for (final (name, auth) in <(String, AuthState)>[
+      ('not known yet', const AuthUnknown()),
+      ('a guest', const AuthGuest()),
+      (
+        'signed in with no phone yet',
+        const AuthNeedsPhone(AppUser(uid: 'u1', hasProfile: false)),
+      ),
+    ]) {
+      testWidgets('should show the guest points card when the customer is '
+          '$name', (tester) async {
+        // Arrange + Act
+        await pump(tester, state: _state(), auth: auth);
+
+        // Assert
+        expect(find.text('إنشاء حساب'), findsOneWidget);
+        expect(find.text('نقاطك'), findsNothing);
+      });
+    }
+
+    testWidgets('should show the first time points card when the customer is '
+        'signed in', (tester) async {
+      // Arrange + Act
+      await pump(tester, state: _state());
+
+      // Assert
+      expect(find.text('نقاطك'), findsOneWidget);
+      expect(find.text('إنشاء حساب'), findsNothing);
+    });
+
+    testWidgets('should change the points card when the customer signs in', (
+      tester,
+    ) async {
+      // Arrange
+      await pump(
+        tester,
+        state: _state(),
+        auth: const AuthGuest(),
+        authChanges: Stream.value(
+          const AuthSignedIn(AppUser(uid: 'u1', hasProfile: true)),
+        ),
+      );
+
+      // Act
+      await tester.pump();
+
+      // Assert
+      expect(find.text('نقاطك'), findsOneWidget);
     });
 
     testWidgets('should keep the search pill at the top when scrolled', (

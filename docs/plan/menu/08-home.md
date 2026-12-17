@@ -302,7 +302,8 @@ Decided after the first device look: V1-V7 in `00-design-review.md` § «M3-08 H
 - **Done when:** card under the banners (under the alert with no banners), guest or first time from `AuthBloc` on the smallest widget · «جديدنا» after «الوجبات», no «عرض الكل», hidden when empty, its cards without «جديد» (assumption 24) · «العروض» stays last
 - **Model:** Opus 5.5
 - **Owner:** Claude
-- **Status:** todo
+- **Decided while doing it (user, 2026-12-18):** an account with no phone yet (`AuthNeedsPhone`) gets the guest card, whose button opens the phone step
+- **Status:** done
 
 ## 24 — Skeleton card
 - **Layer:** presentation

@@ -4,6 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/core/l10n/generated/app_localizations.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
+import 'package:hika_app/core/widgets/hika_badge.dart';
+import 'package:hika_app/core/widgets/hika_link_button.dart';
 import 'package:hika_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:hika_app/features/home/presentation/widgets/home_item_card.dart';
@@ -174,6 +176,29 @@ void main() {
       expect(opened?.id, 'b');
     });
 
+    testWidgets('should show no best seller badge when an item is a best '
+        'seller', (tester) async {
+      // Arrange
+      const mix = MenuItem(
+        id: 'mix',
+        categoryId: 'pizza',
+        name: 'بيتزا ميكس',
+        price: 170,
+        isBestSeller: true,
+        isNew: false,
+        soldOut: false,
+      );
+
+      // Act
+      await pump(
+        tester,
+        HomeBestSellers(items: const [mix], now: _now, onOpen: (_) {}),
+      );
+
+      // Assert
+      expect(find.byType(HikaBadge), findsNothing);
+    });
+
     testWidgets('should open the item when the + of an item with sizes is '
         'tapped', (tester) async {
       // Arrange
@@ -192,6 +217,78 @@ void main() {
 
       // Assert
       expect(opened?.id, 'a');
+    });
+  });
+
+  group('HomeNewItems', () {
+    MenuItem newItem(String id) => MenuItem(
+      id: id,
+      categoryId: 'feteer',
+      name: 'فطير $id',
+      price: 180,
+      isBestSeller: false,
+      isNew: true,
+      soldOut: false,
+    );
+
+    testWidgets('should show the cards in order under the title', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(
+        tester,
+        HomeNewItems(
+          items: [newItem('a'), newItem('b')],
+          now: _now,
+          onOpen: (_) {},
+        ),
+      );
+
+      // Assert
+      expect(find.text('جديدنا'), findsOneWidget);
+      final cards = tester.widgetList<HomeItemCard>(find.byType(HomeItemCard));
+      expect([for (final card in cards) card.item.id], ['a', 'b']);
+    });
+
+    testWidgets('should have no show all link when built', (tester) async {
+      // Arrange + Act
+      await pump(
+        tester,
+        HomeNewItems(items: [newItem('a')], now: _now, onOpen: (_) {}),
+      );
+
+      // Assert
+      expect(find.byType(HikaLinkButton), findsNothing);
+    });
+
+    testWidgets('should show no new badge when an item is new', (tester) async {
+      // Arrange + Act
+      await pump(
+        tester,
+        HomeNewItems(items: [newItem('a')], now: _now, onOpen: (_) {}),
+      );
+
+      // Assert
+      expect(find.text('جديد'), findsNothing);
+    });
+
+    testWidgets('should open the item when its card is tapped', (tester) async {
+      // Arrange
+      MenuItem? opened;
+      await pump(
+        tester,
+        HomeNewItems(
+          items: [newItem('a'), newItem('b')],
+          now: _now,
+          onOpen: (item) => opened = item,
+        ),
+      );
+
+      // Act
+      await tester.tap(find.text('فطير b').last);
+
+      // Assert
+      expect(opened?.id, 'b');
     });
   });
 

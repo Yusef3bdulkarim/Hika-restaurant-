@@ -722,6 +722,10 @@
   "@homeOffersShowAll": {
     "description": "Link next to the title of the Home offers row: opens the Offers page."
   },
+  "homeNewItemsTitle": "جديدنا",
+  "@homeNewItemsTitle": {
+    "description": "Title of the Home row of the new items, after the meals."
+  },
   "homePointsGuest": "مع الحساب يمنحك كل طلب نقاطا تتحول إلى رصيد",
   "@homePointsGuest": {
     "description": "Home points card for a guest: why an account is worth it, next to the create account button."

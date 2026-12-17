@@ -884,6 +884,12 @@ abstract class AppLocalizations {
   /// **'عرض الكل'**
   String get homeOffersShowAll;
 
+  /// Title of the Home row of the new items, after the meals.
+  ///
+  /// In ar, this message translates to:
+  /// **'جديدنا'**
+  String get homeNewItemsTitle;
+
   /// Home points card for a guest: why an account is worth it, next to the create account button.
   ///
   /// In ar, this message translates to:
