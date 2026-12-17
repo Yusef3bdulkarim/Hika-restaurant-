@@ -324,7 +324,8 @@ Decided after the first device look: V1-V7 in `00-design-review.md` § «M3-08 H
 - **Done when:** analyze and tests clean · checked on the phone in 18. Note: Android 16 ignores the lock on large screens (600 dp and up) for apps that target it; phones are not affected
 - **Model:** Opus 5.5
 - **Owner:** Claude
-- **Status:** todo
+- **Found while doing it:** the iPad list drops `PortraitUpsideDown` too, so iPad matches Android `portrait` (one way up)
+- **Status:** done
 
 ## 18 — Ops dev, device run, review fixes
 - **Layer:** wiring
