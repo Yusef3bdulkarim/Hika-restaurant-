@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -8,65 +6,40 @@ import '../../../../core/theme/hika_spacing.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/hika_icon.dart';
 import '../../../../core/widgets/inline_alert.dart';
-import '../../../app_config/domain/entities/opening_hours.dart';
+import '../../../../core/widgets/minute_ticker.dart';
+import '../../../app_config/domain/utils/service_status.dart';
 import '../../../app_config/presentation/bloc/app_config_bloc.dart';
 
 /// The «مغلق الآن» banner under the Menu header (design `M4-11`, closed).
 ///
-/// Shown when the owner closed by hand (`closedNow`, no «نفتح» line: the
-/// reopen time is unknown) or when [OpeningHours.statusAt] says closed.
-/// No config, or no hours and no manual close → nothing. Worked out again
-/// every minute while on screen. Adding to the cart stays open (later order).
-class ClosedBanner extends StatefulWidget {
+/// Shown only on [ServiceClosed]: by hand (no «نفتح» line, the reopen time is
+/// unknown), outside the hours, or after the last order. The last call and the
+/// busy kitchen are Home alerts, not shown here. No config → nothing. Worked
+/// out again every minute. Adding to the cart stays open (later order).
+class ClosedBanner extends StatelessWidget {
   const ClosedBanner({this.clock = DateTime.now, super.key});
 
   /// The current time; tests pass a fake one.
   final DateTime Function() clock;
 
   @override
-  State<ClosedBanner> createState() => _ClosedBannerState();
-}
-
-class _ClosedBannerState extends State<ClosedBanner> {
-  late DateTime _now = widget.clock();
-  late final Timer _timer;
-
-  @override
-  void initState() {
-    super.initState();
-    _timer = Timer.periodic(
-      const Duration(minutes: 1),
-      (_) => setState(() => _now = widget.clock()),
-    );
-  }
-
-  @override
-  void dispose() {
-    _timer.cancel();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return BlocSelector<
-      AppConfigBloc,
-      AppConfigState,
-      ({OpeningHours? hours, bool closedNow})
-    >(
-      selector: (state) => switch (state) {
-        AppConfigLoaded(:final config) => (
-          hours: config.openingHours,
-          closedNow: config.closedNow,
-        ),
-        _ => (hours: null, closedNow: false),
-      },
-      builder: (context, config) {
-        if (config.closedNow) return const _Banner(opensAt: null);
-        return switch (config.hours?.statusAt(_now)) {
-          ClosedNow(:final opensAt) => _Banner(opensAt: opensAt),
-          OpenNow() || null => const SizedBox.shrink(),
-        };
-      },
+    return MinuteTicker(
+      clock: clock,
+      builder: (context, now) =>
+          BlocSelector<AppConfigBloc, AppConfigState, ServiceStatus?>(
+            selector: (state) => switch (state) {
+              AppConfigLoaded(:final config) => serviceStatusAt(config, now),
+              _ => null,
+            },
+            builder: (context, status) => switch (status) {
+              ServiceClosed(:final opensAt) => _Banner(opensAt: opensAt),
+              ServiceLastCall() ||
+              ServiceBusy() ||
+              ServiceOpen() ||
+              null => const SizedBox.shrink(),
+            },
+          ),
     );
   }
 }
@@ -95,12 +68,9 @@ class _Banner extends StatelessWidget {
         title: l10n.menuClosedTitle,
         message: opensAt == null
             ? orderLater
-            : '${l10n.menuClosedOpensAt(_time(l10n, opensAt))}\n$orderLater',
+            : '${l10n.menuClosedOpensAt(l10n.minuteOfDay(opensAt))}\n'
+                  '$orderLater',
       ),
     );
   }
-
-  /// Only the hour and minute of the date are read.
-  static String _time(AppLocalizations l10n, int minuteOfDay) =>
-      l10n.time(DateTime(2000, 1, 1, minuteOfDay ~/ 60, minuteOfDay % 60));
 }

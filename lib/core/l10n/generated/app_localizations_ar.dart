@@ -449,6 +449,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get menuClosedOrderLater => 'يمكن الطلب لوقت لاحق';
 
   @override
+  String homeLastCall(String time) {
+    return 'آخر طلب اليوم الساعة $time';
+  }
+
+  @override
+  String get homeKitchenBusy =>
+      'الطلبات كثيرة الآن وقد يستغرق التوصيل وقتا أطول';
+
+  @override
   String get itemLoadingLabel => 'جار تحميل الصنف';
 
   @override

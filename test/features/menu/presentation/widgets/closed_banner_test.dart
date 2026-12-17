@@ -14,16 +14,27 @@ import '../../../../helpers/mock_app_config_bloc.dart';
 /// 11:00 → 03:00, crossing midnight.
 const _hours = OpeningHours(opens: 11 * 60, closes: 3 * 60);
 
-AppConfigState _loaded({OpeningHours? hours, bool closedNow = false}) =>
-    AppConfigLoaded(
-      AppConfig(
-        minSupportedVersion: '1.0.0',
-        latestVersion: '1.0.0',
-        isUnderMaintenance: false,
-        openingHours: hours,
-        closedNow: closedNow,
-      ),
-    );
+/// Same hours, no orders from 02:30.
+const _hoursWithLastOrder = OpeningHours(
+  opens: 11 * 60,
+  closes: 3 * 60,
+  lastOrder: 2 * 60 + 30,
+);
+
+AppConfigState _loaded({
+  OpeningHours? hours,
+  bool closedNow = false,
+  bool kitchenBusy = false,
+}) => AppConfigLoaded(
+  AppConfig(
+    minSupportedVersion: '1.0.0',
+    latestVersion: '1.0.0',
+    isUnderMaintenance: false,
+    openingHours: hours,
+    closedNow: closedNow,
+    kitchenBusy: kitchenBusy,
+  ),
+);
 
 void main() {
   final l10n = lookupAppLocalizations(const Locale('ar'));
@@ -167,6 +178,43 @@ void main() {
 
       // Assert
       expect(find.text(opensAt(l10n.timeAm('11:00'))), findsOneWidget);
+    });
+
+    testWidgets('should show the banner on the minute tick when the last '
+        'order passes', (tester) async {
+      // Arrange
+      now = DateTime(2026, 12, 13, 2, 29);
+      await pump(tester, _loaded(hours: _hoursWithLastOrder));
+      expect(find.byType(InlineAlert), findsNothing);
+
+      // Act
+      now = DateTime(2026, 12, 13, 2, 30);
+      await tester.pump(const Duration(minutes: 1));
+
+      // Assert
+      expect(find.text(opensAt(l10n.timeAm('11:00'))), findsOneWidget);
+    });
+
+    testWidgets('should show nothing when it is the last call', (tester) async {
+      // Arrange
+      now = DateTime(2026, 12, 13, 1, 45);
+
+      // Act
+      await pump(tester, _loaded(hours: _hoursWithLastOrder));
+
+      // Assert
+      expect(find.byType(InlineAlert), findsNothing);
+    });
+
+    testWidgets('should show nothing when the kitchen is busy', (tester) async {
+      // Arrange
+      now = DateTime(2026, 12, 12, 12);
+
+      // Act
+      await pump(tester, _loaded(hours: _hours, kitchenBusy: true));
+
+      // Assert
+      expect(find.byType(InlineAlert), findsNothing);
     });
   });
 }

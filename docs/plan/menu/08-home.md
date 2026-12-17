@@ -90,7 +90,7 @@ direction A). Decided before and not repeated here: N1-N6, H8-H13, X1-X5 and «N
 - **Done when:** Menu banner shows after `lastOrder`, and nothing on last call or busy · Home alert: closed «يمكن الطلب لوقت لاحق», last call «آخر طلب اليوم الساعة 2:30 ص», busy text per the design, one at a time, nothing when open · both change by themselves when the minute comes
 - **Model:** Sonnet
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
 
 ## 04 — Customer name
 - **Layer:** domain + data (`auth`)

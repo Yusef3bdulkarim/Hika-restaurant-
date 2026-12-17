@@ -806,11 +806,23 @@ abstract class AppLocalizations {
   /// **'نفتح {time}'**
   String menuClosedOpensAt(String time);
 
-  /// Closed banner line: the user can still order for later.
+  /// The user can still order for later: line in the Menu closed banner, and the whole Home alert while closed.
   ///
   /// In ar, this message translates to:
   /// **'يمكن الطلب لوقت لاحق'**
   String get menuClosedOrderLater;
+
+  /// Home alert in the last hour before orders stop. time is already formatted with its period (e.g. 2:30 ص).
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر طلب اليوم الساعة {time}'**
+  String homeLastCall(String time);
+
+  /// Home alert while the owner marks the kitchen as busy: orders still work but take longer.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلبات كثيرة الآن وقد يستغرق التوصيل وقتا أطول'**
+  String get homeKitchenBusy;
 
   /// Item page skeleton: spoken while the item loads.
   ///

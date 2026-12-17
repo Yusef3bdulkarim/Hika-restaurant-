@@ -105,6 +105,17 @@ void main() {
     });
   });
 
+  group('HikaFormatters.minuteOfDay', () {
+    test('should show the hour and minute with the am period when the minute '
+        'is before noon', () {
+      expect(l10n.minuteOfDay(2 * 60 + 30), '2:30$nbspص');
+    });
+
+    test('should show the pm period when the minute is after noon', () {
+      expect(l10n.minuteOfDay(1439), '11:59$nbspم');
+    });
+  });
+
   group('HikaFormatters.dayMonth', () {
     setUpAll(() => initializeDateFormatting('ar'));
 
