@@ -157,6 +157,20 @@ void main() {
       );
 
       blocTest<AuthBloc, AuthState>(
+        'should keep the name when the phone step completes',
+        build: () => AuthBloc(mockWatchSession),
+        seed: () => const AuthNeedsPhone(
+          AppUser(uid: 'uid-1', hasProfile: false, name: 'أحمد علي'),
+        ),
+        act: (bloc) => bloc.add(const AuthProfileCompleted()),
+        expect: () => [
+          const AuthSignedIn(
+            AppUser(uid: 'uid-1', hasProfile: true, name: 'أحمد علي'),
+          ),
+        ],
+      );
+
+      blocTest<AuthBloc, AuthState>(
         'should emit nothing when the session is unknown',
         build: () => AuthBloc(mockWatchSession),
         act: (bloc) => bloc.add(const AuthProfileCompleted()),

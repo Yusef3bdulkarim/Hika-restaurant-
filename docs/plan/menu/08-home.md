@@ -100,7 +100,7 @@ direction A). Decided before and not repeated here: N1-N6, H8-H13, X1-X5 and «N
 - **Done when:** `String? name`, blank = null · kept when the phone step completes · never logged · tests: name, no name, blank, name kept after `AuthProfileCompleted`
 - **Model:** Opus 5.5
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
 
 ## 05 — Banner entity, contract, use cases
 - **Layer:** domain (`home`)

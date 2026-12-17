@@ -25,8 +25,8 @@ void main() {
     useCase = WatchSession(mockAuthRepository, mockProfileRepository);
   });
 
-  void givenChanges(List<({String? uid, bool lost})> changes) {
-    when(() => mockAuthRepository.watchUid())
+  void givenChanges(List<({String? uid, String? name, bool lost})> changes) {
+    when(() => mockAuthRepository.watchUser())
         .thenAnswer((_) => Stream.fromIterable(changes));
   }
 
@@ -36,7 +36,7 @@ void main() {
       'guest',
       () async {
         // Arrange
-        givenChanges([(uid: null, lost: false)]);
+        givenChanges([(uid: null, name: null, lost: false)]);
 
         // Act
         final values = await useCase().toList();
@@ -51,7 +51,10 @@ void main() {
       'should emit a lost guest when the user without a profile drops',
       () async {
         // Arrange
-        givenChanges([(uid: 'uid-1', lost: false), (uid: null, lost: true)]);
+        givenChanges([
+          (uid: 'uid-1', name: null, lost: false),
+          (uid: null, name: null, lost: true),
+        ]);
         when(() => mockProfileRepository.hasProfile('uid-1'))
             .thenAnswer((_) async => const ApiSuccess(false));
 
@@ -68,7 +71,7 @@ void main() {
 
     test('should emit a user with a profile when the profile exists', () async {
       // Arrange
-      givenChanges([(uid: 'uid-1', lost: false)]);
+      givenChanges([(uid: 'uid-1', name: null, lost: false)]);
       when(() => mockProfileRepository.hasProfile('uid-1'))
           .thenAnswer((_) async => const ApiSuccess(true));
 
@@ -82,10 +85,30 @@ void main() {
     });
 
     test(
+      'should emit the user with the name when the account has one',
+      () async {
+        // Arrange
+        givenChanges([(uid: 'uid-1', name: 'أحمد علي', lost: false)]);
+        when(() => mockProfileRepository.hasProfile('uid-1'))
+            .thenAnswer((_) async => const ApiSuccess(true));
+
+        // Act
+        final values = await useCase().toList();
+
+        // Assert
+        expect(values, [
+          const SessionUser(
+            AppUser(uid: 'uid-1', hasProfile: true, name: 'أحمد علي'),
+          ),
+        ]);
+      },
+    );
+
+    test(
       'should emit a user without a profile when the profile is missing',
       () async {
         // Arrange
-        givenChanges([(uid: 'uid-1', lost: false)]);
+        givenChanges([(uid: 'uid-1', name: null, lost: false)]);
         when(() => mockProfileRepository.hasProfile('uid-1'))
             .thenAnswer((_) async => const ApiSuccess(false));
 
@@ -103,7 +126,7 @@ void main() {
       'should emit a user with a profile when the profile read fails',
       () async {
         // Arrange
-        givenChanges([(uid: 'uid-1', lost: false)]);
+        givenChanges([(uid: 'uid-1', name: null, lost: false)]);
         when(() => mockProfileRepository.hasProfile('uid-1'))
             .thenAnswer((_) async => const ApiFailure(NetworkFailure()));
 
@@ -118,13 +141,13 @@ void main() {
     );
 
     group('slow profile read', () {
-      late StreamController<({String? uid, bool lost})> uids;
+      late StreamController<({String? uid, String? name, bool lost})> uids;
       late Completer<ApiResult<bool>> slowRead;
 
       setUp(() {
-        uids = StreamController<({String? uid, bool lost})>();
+        uids = StreamController<({String? uid, String? name, bool lost})>();
         slowRead = Completer<ApiResult<bool>>();
-        when(() => mockAuthRepository.watchUid())
+        when(() => mockAuthRepository.watchUser())
             .thenAnswer((_) => uids.stream);
         when(() => mockProfileRepository.hasProfile('uid-1'))
             .thenAnswer((_) => slowRead.future);
@@ -137,9 +160,9 @@ void main() {
           final values = useCase().toList();
 
           // Act
-          uids.add((uid: 'uid-1', lost: false));
+          uids.add((uid: 'uid-1', name: null, lost: false));
           await Future<void>.delayed(Duration.zero);
-          uids.add((uid: null, lost: false));
+          uids.add((uid: null, name: null, lost: false));
           await Future<void>.delayed(Duration.zero);
           slowRead.complete(const ApiSuccess(false));
           await uids.close();
@@ -156,9 +179,9 @@ void main() {
         final values = useCase().toList();
 
         // Act
-        uids.add((uid: 'uid-1', lost: false));
+        uids.add((uid: 'uid-1', name: null, lost: false));
         await Future<void>.delayed(Duration.zero);
-        uids.add((uid: 'uid-2', lost: false));
+        uids.add((uid: 'uid-2', name: null, lost: false));
         await Future<void>.delayed(Duration.zero);
         slowRead.complete(const ApiSuccess(false));
         await uids.close();
