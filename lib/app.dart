@@ -25,16 +25,22 @@ class App extends StatefulWidget {
 class _AppState extends State<App> {
   late final GoRouter _router = createRouter(flavor: widget.flavor);
   final ThemeData _theme = HikaTheme.light();
+  late final AppLifecycleListener _lifecycle;
 
   @override
   void initState() {
     super.initState();
     sl<ConnectivityBloc>().add(const StartListening());
     sl<AuthBloc>().add(const AuthStarted());
+    // `onShow`, not `onResume`: a system dialog over the app is not a return.
+    _lifecycle = AppLifecycleListener(
+      onShow: () => sl<AppConfigBloc>().add(const AppConfigRefreshed()),
+    );
   }
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     _router.dispose();
     super.dispose();
   }

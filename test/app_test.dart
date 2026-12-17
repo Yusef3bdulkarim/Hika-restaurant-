@@ -69,15 +69,17 @@ class _MockSplashBloc extends Mock implements SplashBloc {
 
 void main() {
   group('App', () {
+    late _MockAppConfigBloc mockAppConfigBloc;
     late _MockConnectivityBloc mockConnectivityBloc;
     late _MockAuthBloc mockAuthBloc;
 
     setUp(() {
+      mockAppConfigBloc = _MockAppConfigBloc();
       mockConnectivityBloc = _MockConnectivityBloc();
       mockAuthBloc = _MockAuthBloc();
       sl
         ..registerLazySingleton<AuthBloc>(() => mockAuthBloc)
-        ..registerLazySingleton<AppConfigBloc>(_MockAppConfigBloc.new)
+        ..registerLazySingleton<AppConfigBloc>(() => mockAppConfigBloc)
         ..registerLazySingleton<ConnectivityBloc>(() => mockConnectivityBloc)
         ..registerLazySingleton<CartBloc>(mockCartBloc)
         ..registerFactory<SplashBloc>(_MockSplashBloc.new)
@@ -156,6 +158,73 @@ void main() {
         await tester.pumpAndSettle();
 
         verify(() => mockAuthBloc.add(const AuthStarted())).called(1);
+      },
+    );
+
+    // Every step, as the engine sends them.
+    const leaveAndReturn = [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ];
+
+    void sendLifecycle(WidgetTester tester, List<AppLifecycleState> states) =>
+        states.forEach(tester.binding.handleAppLifecycleStateChanged);
+
+    testWidgets(
+      'should refresh the config when the user returns to the app',
+      (tester) async {
+        await tester.pumpWidget(const App(flavor: Flavor.prod));
+        await tester.pumpAndSettle();
+
+        sendLifecycle(tester, leaveAndReturn);
+
+        verify(() => mockAppConfigBloc.add(const AppConfigRefreshed()))
+            .called(1);
+      },
+    );
+
+    testWidgets(
+      'should not refresh the config when the user leaves the app',
+      (tester) async {
+        await tester.pumpWidget(const App(flavor: Flavor.prod));
+        await tester.pumpAndSettle();
+
+        sendLifecycle(tester, leaveAndReturn.take(3).toList());
+
+        verifyNever(() => mockAppConfigBloc.add(const AppConfigRefreshed()));
+        sendLifecycle(tester, leaveAndReturn.skip(3).toList());
+      },
+    );
+
+    testWidgets(
+      'should not refresh the config when a system dialog covered the app',
+      (tester) async {
+        await tester.pumpWidget(const App(flavor: Flavor.prod));
+        await tester.pumpAndSettle();
+
+        sendLifecycle(tester, [
+          AppLifecycleState.inactive,
+          AppLifecycleState.resumed,
+        ]);
+
+        verifyNever(() => mockAppConfigBloc.add(const AppConfigRefreshed()));
+      },
+    );
+
+    testWidgets(
+      'should not refresh the config when the app widget is gone',
+      (tester) async {
+        await tester.pumpWidget(const App(flavor: Flavor.prod));
+        await tester.pumpAndSettle();
+        await tester.pumpWidget(const SizedBox());
+
+        sendLifecycle(tester, leaveAndReturn);
+
+        verifyNever(() => mockAppConfigBloc.add(const AppConfigRefreshed()));
       },
     );
 

@@ -80,7 +80,7 @@ direction A). Decided before and not repeated here: N1-N6, H8-H13, X1-X5 and «N
 - **Done when:** `AppConfigRefreshed` never emits `AppConfigLoading` · failure keeps the old config · after an `AppConfigError` a good read gives `AppConfigLoaded` · ignored in `Initial` / `Loading` · the caller can wait for its end, also when the config did not change · splash tests pass as they are
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
 
 ## 03 — Status on screen: Menu banner and Home alert
 - **Layer:** presentation
