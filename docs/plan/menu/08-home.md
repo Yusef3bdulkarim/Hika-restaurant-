@@ -281,7 +281,7 @@ Decided after the first device look: V1-V7 in `00-design-review.md` § «M3-08 H
 - **Done when:** both files = `menu-card` from `M1-Icons` (outline 1.75, fill with the lines cut by a mask, as the other fill icons) · bottom nav and the «كل القائمة» tile show it with no Dart change · icon tests pass
 - **Model:** Opus 5.5
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
 
 ## 22 — Points card
 - **Layer:** presentation
