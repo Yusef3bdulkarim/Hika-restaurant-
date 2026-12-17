@@ -2,7 +2,7 @@
 
 _Started 2026-12-10. Step 1 of E4: agree design changes here → Claude Design prompt → re-pull → breakdown._
 
-Order: M4-11 Menu ✓ → M4-12 Item ✓ → M4-13 Meal ✓ (visual review + fixes 2026-12-14) → M4-14 Offers ✓ → M3-09 Search ✓ → **M3-08 Home** (next).
+Order: M4-11 Menu ✓ → M4-12 Item ✓ → M4-13 Meal ✓ (visual review + fixes 2026-12-14) → M4-14 Offers ✓ → M3-09 Search ✓ → M3-08 Home ✓ (full redesign 2026-12-17).
 
 ---
 
@@ -564,6 +564,189 @@ Copy rule: no tashkeel and no punctuation in any Arabic text (no ، . ؟ ! : · 
 - ✓ copy clean (no tashkeel, no punctuation, aria labels too; only the page title «9 · البحث» and the keyboard placeholder, both not app text)
 - Nit (no prompt needed): the category row highlights «البيتز» for the query «بيتز» → in code highlight only the matched part
 - → **M3-09 done** (user visual check pending)
+
+## M3-08 Home · current design
+
+Source: `docs/brief/design/project/M3-08-Home.dc.html` + `M3-08-Blocks` + 22 state pages (pulled 2026-12-10, reviewed 2026-12-17 from the page source, not rendered). Upstream differs in the offers block meal card only (see the M4-13 «Not pulled» note), and H3 removes that card. Scope = Home **v1**: the active order, previous order and reorder variants are E8, the loyalty card is E9, the permission sheet is E11.
+
+- Header: logo · greeting with the name · open / closed chip with the hour · bell with a dot → search pill (sticks to the top on scroll) → one alert (closed, last call, kitchen busy)
+- Blocks in order: banners (343 × 193, dots) · «الأقسام» (9 circles) · loyalty card · «طلبك السابق» · «الأكثر طلباً» (156 cards) · «العروض» (meal card + tuna card, one countdown) · «جديدنا» (156 cards) · button «عرض القائمة كاملة»
+- States: skeleton · pull to refresh · offline empty · error · banner block failed (hidden) · item added (snackbar) · font 130
+
+## Proposals · M3-08 (to discuss)
+
+| # | Change | My pick | Decision |
+|---|---|---|---|
+| H1 | **Copy** breaks the app text rule: «أهلاً بك» · «مساء الخير، أحمد» · «مفتوح الآن · حتى 3:00 ص» · «طلباً» · «تعذّر» · «جارٍ» · commas in the busy alert, the components and the aria labels · «+» in the banner title | fix all (must), the E8 / E9 variants too | |
+| H2 | **v1 content**: the main page shows loyalty and previous order, which have no data before E8 / E9. The guest card promises points that do not exist yet | v1 = banners → الأقسام → الأكثر طلبا → الوجبات (H4) → العروض → جديدنا → «عرض القائمة كاملة». Loyalty (guest card too) and orders stay in the design, hidden in code until their epics | |
+| H3 | **Offers block** is out of date: meals left Offers, codes are missing, and one countdown in seconds covers the whole block while every offer has its own end date | side-scrolling row of the M4-14 tickets (codes + discounted items, about 300 wide) · soonest end first · max 5 · no sold out · each ticket has its own end label, no countdown · «عرض الكل» → `/offers` | |
+| H4 | **Meals** have no place on Home once they leave the offers block | add a «الوجبات» row after «الأكثر طلبا», same meal card as the Menu | |
+| H5 | **Item cards** (156, heart, «الأكثر طلبا» badge on every card of that same block, `+` adds a sized pizza directly, some cards have no `+`) do not match the Menu | the Menu best seller card as it is (132, no heart, no badge) in both «الأكثر طلبا» and «جديدنا» · P2 `+` rule on every card · sold-out items left out of both rows | |
+| H6 | **«عرض الكل»** on «الأقسام» and «الأكثر طلبا» opens the Menu tab, which the bottom nav and the last button already do, and both rows already show everything | keep it on «العروض» only | |
+| H7 | **Banner look**: round cutouts overflowing a white card, the look dropped in the photo identity · a title for a bundle that is not on the menu · 2 different button labels | one photo on the warm stone background filling the end side, title on the start side · every banner opens something real (item, meal, category or offers) · one label «التفاصيل» | |
+| H8 | **Banner source** does not exist yet | Firestore `banners`: title, target, order, active, optional photo (else the photo of the linked item or meal) · max 5 · a banner whose target is missing or sold out is hidden · none left → no block · auto 5 s, stops on touch, off with reduced motion or a screen reader | |
+| H9 | **Bell** has no screen before E11 | hidden in code until E11 (as S8), stays in the design | |
+| H10 | **Greeting** rules not defined · the name is saved in `users/{uid}` but the app does not read it yet (`AppUser` has `uid` and `hasProfile` only, a small auth task in plan 08) | «صباح الخير أحمد» from 5:00 to 11:59, else «مساء الخير أحمد» · first name only · no name → the greeting alone · guest → «أهلا بك» | |
+| H11 | **Last call** has no data: `openingHours` has `opens` and `closes` only, and nothing says what happens between the last order (2:30) and closing (3:00) | new optional `openingHours.lastOrder` · alert in the last hour before it · after it the app counts as closed, on Home and Menu («مغلق الآن», «يمكن الطلب لوقت لاحق») · field not set → no last call alert | |
+| H12 | **Kitchen busy** is a manual switch, but `AppConfig` is read once, on the splash, so the customer would see an old value | new `kitchenBusy` field · config read again on pull to refresh and when the app returns to the foreground · a failed re-read keeps the old value | |
+| H13 | **Add feedback** shows the snackbar «تمت الإضافة إلى السلة», removed from the app in 03-16 | fly to cart + badge pulse only, as the Menu | |
+
+Design prompt: H1-H7, H13. Behavior / code only: H8-H12 (the H1 copy covers their texts).
+
+Kept as is: header layout, sticky search pill, category circles (a category fully sold out is faded with «نفد اليوم», tap → Menu tab at that category), one alert at a time, pull to refresh, skeleton (without the loyalty card in v1), offline empty, error.
+
+## M3-08 Home · full redesign (user, 2026-12-17)
+
+The user wants the whole Home redesigned, close to the big restaurant apps and matching the rest of the app. This replaces the layout rows of the table above (H2-H7). H1 and H8-H13 still apply, H8 changes with N2.
+
+### Research · what the big apps put on Home
+
+Method: App Store screenshots of 24 apps (Egypt, Saudi Arabia, US, UK), downloaded 2026-12-17, plus 5 articles. Store screenshots are marketing material, mostly show the top of the page only, and can be older than the app. 12 of the 24 show a Home used for ordering from one restaurant: KFC Egypt, Pizza Hut Egypt, Buffalo Burger, Bazooka, Burger King Egypt, Domino's MENA, Maestro, AlBaik, Kudu, Herfy, Pizza Hut US, Papa Johns.
+
+| Pattern | Seen in | Note |
+|---|---|---|
+| Big promo visual near the top | all 12 | the photo fills the card |
+| More than one banner, next card peeking or dots | KFC, Buffalo, Bazooka, Herfy, Kudu, Maestro, Burger King, Papa Johns | Domino's MENA stacks them with no swipe, Pizza Hut US has one hero |
+| Price big on the banner | KFC, Domino's MENA, Maestro, Herfy, Pizza Hut US, Papa Johns | a real product with a price, not a general slogan |
+| Categories close to the banner | photos: KFC (tiles), Pizza Hut Egypt and Burger King (circles), Herfy and Kudu (tiles) · text: Pizza Hut US, Maestro, AlBaik | |
+| Header in the brand color | Pizza Hut US, Papa Johns, Domino's MENA, Burger King, Bazooka (black) | greeting with the name: Buffalo, Kudu, Papa Johns, Pizza Hut US |
+| Delivery / pickup or the address on top | KFC, Pizza Hut Egypt and US, Buffalo, Domino's MENA, Kudu, AlBaik, Herfy, Papa Johns | many branches or zones set the menu and prices. Hika has one branch, the choice stays in checkout |
+| Points as a short card at the top | Papa Johns, Pizza Hut US, Kudu | place for E9 |
+| Previous orders or favorites high on the page | Kudu, Papa Johns, AlBaik | place for E8 |
+
+Articles:
+- Domino's US 2026 redesign: complaints about a large looping video, «oversized layout elements» that need a lot of scrolling, and a longer reorder path (anecdotal, Restaurant Dive)
+- Papa Johns designer (self-reported): deal slider up to 6 slots +3 % add to cart · less text on the offer cards +8.6 % clicks
+- Qdoba (vendor claim): recent items on open and fewer taps to start an order, +4 % conversion
+- Baymard (general ecommerce): no auto-rotation on mobile, text as real text and not inside the image, nothing important only inside a slide
+
+### Directions
+
+| | A · rich Home | B · quick order | C · one hero |
+|---|---|---|---|
+| Idea | hero offers, category tiles, then a few curated rows | small banner, category tabs, then the item list itself | one offer fills the top half, little under it |
+| Like | KFC, Kudu, Papa Johns | Herfy, Burger King, Maestro | Pizza Hut US |
+| For | strong look, room for points and reorder later | fewest taps | strongest look |
+| Against | needs good photos | repeats our Menu tab | one photo carries the page, needs a new campaign often |
+
+Pick: **A**.
+
+### Layout · direction A (v1)
+
+1. Header in brand red up to the status bar, rounded bottom: logo, greeting, open / closed chip, search pill inside it. On scroll only the search pill stays
+2. One alert strip when needed (closed, last call, kitchen busy)
+3. Hero banners: photo fills the card, short title, big price, one button, the next card peeks
+4. Categories: 4 × 2 photo tiles = الوجبات + the first 6 categories + «كل القائمة»
+5. «الأكثر طلبا»: photo cards, `+` with the P2 rule
+6. «الوجبات»: wide cards with the saving and the price
+7. «العروض»: M4-14 tickets side by side, «عرض الكل»
+
+Later: active order above the hero and previous order under it (E8) · points as one slim line at the bottom of the header (E9) · bell (E11).
+
+### Decisions
+
+| # | Topic | My pick | Decision |
+|---|---|---|---|
+| N1 | Direction A, B or C | A | ✓ approved |
+| N2 | Banner movement. The overview says auto every 5 s | swipe by hand only, next card peeks, max 5 | ✓ approved |
+| N3 | Header color | brand red on Home only, the other tabs keep their light header | ✓ approved |
+| N4 | Categories | 4 × 2 photo tiles instead of the circles row | ✓ approved |
+| N5 | «جديدنا» block (in the overview) | dropped: the «جديد» badge stays, and a new item can get a banner | ✓ approved |
+| N6 | Photos. No real photo has arrived yet (photo identity step 4 is waiting) | design now with sample photos, do not release Home before the real ones: 3 banners, 8 tiles, best sellers, meals | ✓ approved |
+
+Sources: [Restaurant Dive · Domino's](https://www.restaurantdive.com/news/how-dominos-app-redesign-went-wrong-and-what-cx-leaders-can-learn/829769/) · [Reagan Ray · Papa Johns](https://work.reaganray.com/papa-johns) · [Qdoba press release](https://www.financialcontent.com/article/gnwcq-2026-12-8-bounteous-and-qdoba-earn-w3-silver-award-for-new-app-home-screen-experience) · [NRN · Pizza Hut](https://www.nrn.com/restaurant-technology/pizza-hut-launches-redesigned-mobile-app-for-new-generation) · [Baymard · carousels](https://baymard.com/blog/homepage-carousel) · App Store listings of the apps above
+
+**N1-N6 approved by the user (2026-12-17), all = my picks.** H8-H12 were approved later the same day. The prompt uses H1 and H13 (existing project rules), the H10 greeting texts, and keeps the bell of H9 in the design. H8, H11 and H12 are behavior only and do not change it.
+
+Choices made in the prompt, to check on the new design: one banner button label «اطلب الآن» · item cards 156 wide with a full photo (the Menu card is 132) · item cards show a «خصم» or «جديد» badge, never «الأكثر طلبا» · one frame for the later epics (`M3-08-Later`).
+
+### Claude Design prompt · M3-08 full redesign
+
+```
+Redesign screen 8 «الرئيسية» (M3-08-Home) from scratch, with all its variants, its blocks page (M3-08-Blocks) and the Home rows of M3-00-States. Do not change any other screen. It should feel like the home page of a big restaurant app (KFC, Papa Johns, Kudu): big appetizing photos, clear prices, short page. It must still look like the rest of this app: keep the Hika tokens, fonts, radii, RTL, the bottom navigation and 48 px tap targets, and reuse the existing components named below.
+
+Photos: every product photo fills its area edge to edge (cover), with the product on the warm stone background (gradient F4EEE6 at the top left to DDD1C2 at the bottom right until the real photos arrive). No round cutouts and no white boxes around a product. An item with no photo uses the existing placeholder (oven icon and item name).
+
+The main frame shows version 1 of the page. Blocks from top to bottom:
+
+1. Header: brand red 8E1B25 from the top of the screen, behind the status bar (light status bar icons), with rounded bottom corners. Only Home has a red header.
+   - Row 1: the logo, then the greeting «مساء الخير أحمد» in white with the status chip under it («مفتوح الآن حتى 3:00 ص» or «مغلق الآن نفتح 11:00 ص»), then the bell as a white icon with its dot
+   - Row 2: the search pill «البحث في القائمة» on a white surface, it opens screen 9
+   - On scroll the header shrinks to a red bar with only the search pill
+2. Alert strip under the header, one at a time and only when needed: closed «يمكن الطلب لوقت لاحق», last call «آخر طلب اليوم الساعة 2:30 ص», kitchen busy «الطلبات كثيرة الآن وقد يستغرق التوصيل وقتا أطول». Keep the current colors and icons.
+3. Hero banners: cards about 200 px high with a 20 px radius. The photo fills the whole card, with a soft gradient on the text side only so the text stays easy to read. The text is real text, not part of the image: a short title in the display font (2 lines at most), the price as the biggest element, the old price struck next to it, and one red filled button «اطلب الآن». The edge of the next card is visible. Swipe by hand only, no automatic movement, small dots under the cards, 5 banners at most. Samples:
+   - «كومبو السهرة» 265 ج.م, old price 295 ج.م
+   - «بيتزا تونة» with a «خصم 20%» badge, «يبدأ من 120 ج.م», old price 150 ج.م
+   - «فطير حلو فور سيزون» with a «جديد» badge, 180 ج.م
+   With one banner: full width, no dots. With no banners the block disappears and the categories move up.
+   The red banner button is the only red filled button on the page.
+4. Categories: title «الأقسام» and a grid of 4 columns and 2 rows of photo tiles, with no side scrolling. Each tile is a photo with the category name under it. Order: الوجبات, بيتزا, فطير, فطير حلو, صاروخ, كريب, باستا, then a last tile «كل القائمة» with a menu icon on a muted surface instead of a photo. A category that is sold out today is faded with «نفد اليوم». No «عرض الكل» link.
+5. «الأكثر طلبا»: one row that scrolls sideways, cards 156 px wide with a square photo, the name, and the price or «يبدأ من» (old price struck when discounted). The + sits on the photo corner, same as the Menu. An item with sizes opens its page (aria label «اختيار حجم بيتزا ميكس لحوم»). A fixed price item is added directly, then the + becomes the − 1 + stepper (aria label «إضافة صاروخ فراخ»). Badge only for «خصم 15%» or «جديد», never «الأكثر طلبا». No heart. No «عرض الكل». Samples: بيتزا ميكس لحوم «يبدأ من 170 ج.م», فطير ميكس جبن «خصم 15%» «يبدأ من 170 ج.م» old 200, صاروخ فراخ 120 ج.م, كريب بانيه 90 ج.م.
+6. «الوجبات»: one row that scrolls sideways with the meal card of screen 11 «القائمة» (280 px wide), its photo area filled by one photo of the whole meal. Badge «توفير 20 ج.م», name, components joined with «و», price and old price. The + opens the meal page (aria label «اختيار مكونات وجبة الفرد»). Samples: وجبة الفرد 160 ج.م old 180, كومبو السهرة 265 ج.م old 295.
+7. «العروض» with a «عرض الكل» link that opens screen 14: one row that scrolls sideways with the tickets of screen 14 «العروض» (M4-14-Offers), about 300 px wide, 5 at most, nearest end date first, no sold-out items. Each ticket keeps its own end label. Samples: HIKA20 «ينتهي غدا», كريب فراخ «خصم 10%» «ينتهي خلال يومين», FETEER15. No countdown timer and no meal card in this block.
+
+Remove from the page: «جديدنا», the big loyalty card, the round category circles, the «عرض القائمة كاملة» button (the «كل القائمة» tile replaces it), and the snackbar «تمت الإضافة إلى السلة» (the item flies to the cart tab and the badge pulses, nothing else).
+
+Later version: one separate full page frame «M3-08-Later» for features that come after version 1. Same page plus:
+   - The active order card (current design and current states) between the alert strip and the banners
+   - A slim points line at the bottom of the red header: «340 نقطة تساوي 17 ج.م» with the level chip «برونزي» and an arrow, one line, opens the wallet. New account: «تبدأ نقاطك مع أول طلب». Guest: no line
+   - «طلبك السابق» directly under the banners, compact: small photos, item names joined with «و», date and total on one line, and an outlined button «إعادة الطلب»
+   Use this version for all the Order and Reorder variants and for M3-08-New.
+
+Variants, version 1: main, full page, guest (greeting «أهلا بك», no dot on the bell), closed, lastcall, busy, scrolled, categoryout (كريب sold out), one banner, blockfail (no banners), added (stepper on صاروخ فراخ and the cart badge pulse), refresh, skeleton (same shape as the new page, red header already visible), offlineempty and error (red header kept, same content as the Menu states: «لا يوجد اتصال بالإنترنت» «ستظهر القائمة عند عودة الاتصال», and «تعذر تحميل القائمة» «نعمل على حل المشكلة», with «إعادة المحاولة»), font 130% (tile names and banner text must not be cut). No offline banner variant.
+
+M3-08-Blocks: update it to the new blocks: banners (3, one, item with no photo), category tiles (normal, sold out, «كل القائمة»), points line (bronze, silver, gold, new account), active order states.
+
+Copy rule: no tashkeel and no punctuation in any Arabic text (no ، . ؟ ! : · ( ) « » + =), including aria labels and the order, reorder and permission texts that stay. For example «جار تحضير طلبك», «الدفع قيد المراجعة», «حواوشي نفد اليوم». Exceptions: ج.م, numbers, percentages, times, dates and code names in Latin letters. The + and − icons on buttons are fine.
+```
+
+### Result · M3-08 full redesign (pulled 2026-12-17, version `1797467700-0cbe`, sha256 checked, uncommitted)
+
+H8-H12 approved by the user (2026-12-17). Checked by rendering the 26 variants of `M3-08-Home` from its source (Edge, fonts and photos loaded), plus `M3-08-Blocks`.
+
+- Files: 24 `M3-08-*` pages changed · new `M3-08-CategoryOut` `M3-08-Later` `M3-08-OneBanner` · `M3-00-States` updated. **Not pulled:** `M4-11-Menu` (its meal card is still the 3:2 photo + «اطلبها» drift, refused on 2026-12-14)
+- ✓ red header, shrinks to the search pill · alert strip · 3 banners with a peek, by hand only, one banner, no banners · 4 × 2 tiles, sold out tile · item cards with the P2 `+` · tickets by end date · one page for the later epics · skeleton, offline empty, error, refresh · font 130 fits in the header, banners, tiles and cards
+- ✓ copy clean (no tashkeel, no punctuation, aria labels too)
+
+| # | Finding | Fix |
+|---|---|---|
+| X1 | User: remove «مفتوح الآن حتى 3:00 ص» from the header, or put something else | my pick: when open, a plain line «توصيل مجاني للطلبات من 300 ج.م» (value from `AppConfig`, already in the app), no line when the offer is off · the chip shows only when closed. Rendered: one line at 100 %, two at 130 % |
+| X2 | Banner 1: the old price runs over the pizza, and the fade washes out the fries | old price on its own line, the photo stays inside the end half, the fade ends before the food |
+| X3 | Meal card is not the Menu card: photo 187 high that crops the meal, `+` next to the price. The built Menu card has a 132 photo and the `+` on it | my pick: the built Menu card on both screens |
+| X4 | «اطلب الآن» and «استخدام» are drawn in a system font | app font (design file only, the code uses the theme) |
+| X5 | Tickets do not grow at font 130 | scale them, and check a 300 wide ticket in the code |
+
+For E8, no change now: the «receipt rejected» card puts a second red filled button above the banner button · «طلبك مجدول في 1:00 ص» breaks before «ص».
+
+### Claude Design prompt · M3-08 fixes
+
+```
+Small fixes on screen 8 «الرئيسية» (M3-08-Home), its variants and M3-08-Blocks. Keep everything else exactly as it is.
+
+1. Header: remove «مفتوح الآن حتى 3:00 ص». When the restaurant is open, the line under the greeting is «توصيل مجاني للطلبات من 300 ج.م» as plain white text, 13 px, no chip and no dot. Add one variant «nooffer» where this line is absent and the greeting is centered vertically with the logo. The chip «مغلق الآن نفتح 11:00 ص» shows only in the closed variant, as it is now.
+2. Banners: the old price goes on its own line under the price, in all banners. Keep the photo inside the left half of the card and end the gradient before the food starts, so no text sits on the food and no part of the food looks faded.
+3. Meal card in «الوجبات»: photo area 280 × 132 px with the whole meal visible and not cropped, the «توفير» badge in the top left corner of the photo, the + circle in the bottom left corner of the photo (not next to the price), then the name, the components and the price with the old price. Use this same card in the «الوجبات» row of screen 11 «القائمة» (M4-11-Menu) in place of the card with «اطلبها». Change nothing else in screen 11.
+4. The button texts «اطلب الآن» and «استخدام» must use the app font (Readex Pro), they fall back to a system font now.
+5. Font 130% variant: the text inside the offer tickets must grow too, with nothing cut.
+
+Copy rule: no tashkeel and no punctuation in any Arabic text, including aria labels. Exceptions: ج.م, numbers, percentages, times, dates and code names in Latin letters.
+```
+
+### Result · M3-08 fixes (pulled 2026-12-17, version `1797468666-aa68`, sha256 checked, uncommitted)
+
+X1 and X3 approved by the user. Pulled: `M3-08-Home` `-Blocks` `-Font130` `-Full` `-Later` · new `M3-08-NoOffer` · `M4-11-Menu` (its only change is the meal card, the old «اطلبها» drift is gone). Rendered again, the side rows on their next cards too, at 100 % and 130 %.
+
+- ✓ X1 free delivery line, `nooffer` = greeting alone, closed chip only when closed · ✓ X2 old price on its own line, food clear of the text and the fade · ✓ X3 one meal card on Home and Menu · ✓ X4 app font · ✓ X5 tickets grow at 130 %, nothing cut · copy clean
+- → **M3-08 design review done**
+
+Notes for plan 08:
+- **Meal card:** reuse the built `MealCard` (user). The design draws slightly bigger text (name 17, price 20, badge 13) than the built one, the built sizes stay
+- **Item card:** Home 156 with a full photo, a badge and the old price. The built `BestSellerCard` is 132 with an inset photo and neither of them
+- **Tickets:** the built ones take the full width, Home needs about 300 → check 130 % on a device. On Home «إضافة» on a ticket can fly to the cart tab (it is visible here, unlike on the Offers page)
+- **Data:** `banners` collection + rules + seed (H8) · `openingHours.lastOrder` (H11, also changes the Menu `ClosedBanner`) · `kitchenBusy` + config re-read (H12) · the customer name from `users/{uid}` (H10) · free delivery line from `freeDeliveryMinOrder`
+- **Hidden in code:** bell (E11) · active order, previous order (E8) · points line (E9)
+- **Removed:** the temporary dev «العروض» button on the Home placeholder
+- **Release:** Home does not go to customers before the real photos (N6)
 
 - [Baymard · Food delivery UX benchmark 2026](https://baymard.com/research-articles/food-delivery-and-takeout-ux-benchmark-2026)
 - [Baymard · Food delivery quantitative insights 2026](https://baymard.com/research-articles/food-delivery-and-takeout-quantitative-ux-insights-2026)
