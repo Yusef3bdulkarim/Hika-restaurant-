@@ -11,6 +11,12 @@ import '../../../../core/theme/theme_context.dart';
 import '../../domain/entities/home_content.dart';
 import 'home_banner_card.dart';
 
+/// The part of the next card that shows: 320 cards on a 375 screen.
+const _peek = 27.0;
+
+/// From the start of a card to the start of the next, in a row this wide.
+double _stepIn(double rowWidth) => rowWidth - HikaSpacing.screenMargin - _peek;
+
 /// The hero row of Home (design `M3-08`): the banners side by side with the
 /// edge of the next one visible, moved by hand only, one card at a time, and
 /// the dots under them. One banner fills the width and has no dots.
@@ -37,9 +43,6 @@ class HomeBanners extends StatefulWidget {
 
 class _HomeBannersState extends State<HomeBanners> {
   static const _gap = HikaSpacing.md;
-
-  /// The part of the next card that shows: 320 cards on a 375 screen.
-  static const _peek = 27.0;
 
   /// Off the spacing scale, from the design.
   static const _dotsGap = 10.0;
@@ -77,15 +80,15 @@ class _HomeBannersState extends State<HomeBanners> {
 
     return LayoutBuilder(
       builder: (context, box) {
-        final width = box.maxWidth - HikaSpacing.screenMargin - _gap - _peek;
-        final step = width + _gap;
+        final step = _stepIn(box.maxWidth);
+        final width = step - _gap;
         return Column(
           spacing: _dotsGap,
           children: [
             SingleChildScrollView(
               controller: _controller,
               scrollDirection: Axis.horizontal,
-              physics: _SnapPhysics(step: step),
+              physics: const _SnapPhysics(),
               padding: const EdgeInsets.symmetric(
                 horizontal: HikaSpacing.screenMargin,
               ),
@@ -128,15 +131,16 @@ class _HomeBannersState extends State<HomeBanners> {
 
 /// Stops on a card: the nearest one, or the next one in the direction of a
 /// fling. The last card stops at the end of the row.
+///
+/// The step is worked out from the row at each swipe, not passed in: a scroll
+/// view keeps its first physics when only the values in it change, so a step
+/// from before the screen was turned would stay.
 class _SnapPhysics extends ScrollPhysics {
-  const _SnapPhysics({required this.step, super.parent});
-
-  /// From the start of a card to the start of the next.
-  final double step;
+  const _SnapPhysics({super.parent});
 
   @override
   _SnapPhysics applyTo(ScrollPhysics? ancestor) =>
-      _SnapPhysics(step: step, parent: buildParent(ancestor));
+      _SnapPhysics(parent: buildParent(ancestor));
 
   @override
   Simulation? createBallisticSimulation(
@@ -148,6 +152,7 @@ class _SnapPhysics extends ScrollPhysics {
         (velocity >= 0 && position.pixels >= position.maxScrollExtent)) {
       return super.createBallisticSimulation(position, velocity);
     }
+    final step = _stepIn(position.viewportDimension);
     final tolerance = toleranceFor(position);
     final lean = velocity.abs() < tolerance.velocity ? 0 : velocity.sign / 2;
     final card = (position.pixels / step + lean).round();

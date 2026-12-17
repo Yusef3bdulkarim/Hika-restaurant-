@@ -231,6 +231,23 @@ void main() {
         variant: TargetPlatformVariant.only(TargetPlatform.iOS),
       );
 
+      testWidgets('should stop on the next card when the screen was turned', (
+        tester,
+      ) async {
+        // Arrange
+        await pump(tester, three);
+        tester.view.physicalSize = const Size(812, 375);
+        await tester.pumpAndSettle();
+
+        // Act
+        await tester.fling(row, const Offset(80, 0), 800);
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(tester.getRect(card('b')).right, closeTo(812 - 16, 0.5));
+        expect(currentDot(tester), 1);
+      });
+
       testWidgets('should not move on its own', (tester) async {
         // Arrange
         await pump(tester, three);
