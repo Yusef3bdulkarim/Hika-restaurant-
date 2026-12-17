@@ -200,7 +200,7 @@ direction A). Decided before and not repeated here: N1-N6, H8-H13, X1-X5 and «N
 - **Done when:** 320 wide on a 375 screen with the next one visible, one banner full width with no dots · photo in the end half, the fade ends before the food · title 2 lines, big price, old price on its own line, red button · by hand only, snaps, dots follow · «كومبو السهرة 1 من 3» for screen readers · height grows at 130 % with nothing cut · RTL test
 - **Model:** Opus 5.5
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
 
 ## 15 — Red header
 - **Layer:** presentation

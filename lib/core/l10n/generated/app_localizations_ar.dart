@@ -461,6 +461,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeAllMenu => 'كل القائمة';
 
   @override
+  String get homeBannerOrder => 'اطلب الآن';
+
+  @override
+  String get homeBannerStartsFrom => 'يبدأ من';
+
+  @override
+  String homeBannerPosition(String name, int index, int count) {
+    return '$name $index من $count';
+  }
+
+  @override
   String get itemLoadingLabel => 'جار تحميل الصنف';
 
   @override

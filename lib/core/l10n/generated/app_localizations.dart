@@ -830,6 +830,24 @@ abstract class AppLocalizations {
   /// **'كل القائمة'**
   String get homeAllMenu;
 
+  /// Button on every Home banner: opens the item, meal, category or offers it shows.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلب الآن'**
+  String get homeBannerOrder;
+
+  /// Small text before the big price on a Home banner, when the item has several sizes. The price is its own text.
+  ///
+  /// In ar, this message translates to:
+  /// **'يبدأ من'**
+  String get homeBannerStartsFrom;
+
+  /// Screen reader name of a Home banner with its place in the row (e.g. كومبو السهرة 1 من 3).
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} {index} من {count}'**
+  String homeBannerPosition(String name, int index, int count);
+
   /// Item page skeleton: spoken while the item loads.
   ///
   /// In ar, this message translates to:

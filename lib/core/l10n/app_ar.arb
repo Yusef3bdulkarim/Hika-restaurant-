@@ -660,6 +660,32 @@
   "@homeAllMenu": {
     "description": "Last tile of the Home category grid: opens the Menu tab."
   },
+  "homeBannerOrder": "اطلب الآن",
+  "@homeBannerOrder": {
+    "description": "Button on every Home banner: opens the item, meal, category or offers it shows."
+  },
+  "homeBannerStartsFrom": "يبدأ من",
+  "@homeBannerStartsFrom": {
+    "description": "Small text before the big price on a Home banner, when the item has several sizes. The price is its own text."
+  },
+  "homeBannerPosition": "{name} {index} من {count}",
+  "@homeBannerPosition": {
+    "description": "Screen reader name of a Home banner with its place in the row (e.g. كومبو السهرة 1 من 3).",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "كومبو السهرة"
+      },
+      "index": {
+        "type": "int",
+        "example": "1"
+      },
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
   "itemLoadingLabel": "جار تحميل الصنف",
   "@itemLoadingLabel": {
     "description": "Item page skeleton: spoken while the item loads."
