@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -10,6 +11,7 @@ import '../../../../core/presentation/view_status.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/hika_motion.dart';
 import '../../../../core/theme/hika_spacing.dart';
+import '../../../../core/theme/hika_system_bars.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/widgets/hika_app_bar.dart';
 import '../../../../core/widgets/hika_icon.dart';
@@ -86,40 +88,44 @@ class _MenuPageState extends State<MenuPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const _MenuHeader(),
-            const ClosedBanner(),
-            Expanded(
-              child: BlocBuilder<MenuBloc, MenuState>(
-                builder: (context, state) => switch (state.status) {
-                  ViewStatus.initial ||
-                  ViewStatus.loading => const MenuSkeleton(),
-                  ViewStatus.success ||
-                  ViewStatus.refreshing ||
-                  ViewStatus.offlineCached => _MenuContent(
-                    sections: state.sections,
-                    now: DateTime.now(),
-                    takePendingCategory: _takePendingCategory,
-                  ),
-                  ViewStatus.empty => const _MenuEmpty(),
-                  ViewStatus.offlineEmpty => OfflineFullScreen(
-                    message: AppLocalizations.of(context).menuOfflineMessage,
-                    onRetry: _retry,
-                  ),
-                  ViewStatus.error => ErrorFullScreen(
-                    title: AppLocalizations.of(context).menuErrorTitle,
-                    message: AppLocalizations.of(context).menuErrorMessage,
-                    onRetry: _retry,
-                  ),
-                },
+    // No app bar here, and Home leaves light icons behind it.
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: HikaSystemBars.onLight,
+      child: Scaffold(
+        body: SafeArea(
+          bottom: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const _MenuHeader(),
+              const ClosedBanner(),
+              Expanded(
+                child: BlocBuilder<MenuBloc, MenuState>(
+                  builder: (context, state) => switch (state.status) {
+                    ViewStatus.initial ||
+                    ViewStatus.loading => const MenuSkeleton(),
+                    ViewStatus.success ||
+                    ViewStatus.refreshing ||
+                    ViewStatus.offlineCached => _MenuContent(
+                      sections: state.sections,
+                      now: DateTime.now(),
+                      takePendingCategory: _takePendingCategory,
+                    ),
+                    ViewStatus.empty => const _MenuEmpty(),
+                    ViewStatus.offlineEmpty => OfflineFullScreen(
+                      message: AppLocalizations.of(context).menuOfflineMessage,
+                      onRetry: _retry,
+                    ),
+                    ViewStatus.error => ErrorFullScreen(
+                      title: AppLocalizations.of(context).menuErrorTitle,
+                      message: AppLocalizations.of(context).menuErrorMessage,
+                      onRetry: _retry,
+                    ),
+                  },
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

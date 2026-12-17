@@ -210,7 +210,7 @@ direction A). Decided before and not repeated here: N1-N6, H8-H13, X1-X5 and «N
 - **Done when:** a red strip stays behind the status bar, the greeting row scrolls away, the search pill is a `PinnedHeaderSliver` (no fixed heights, so any font size works) · guest «أهلا بك», no name → greeting alone · delivery line only when open and the offer is on, closed chip otherwise · no bell · pill → `/search` · status bar icons light on Home, dark on every other tab
 - **Model:** Opus 5.5
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
 
 ## 16 — Page and route
 - **Layer:** presentation + wiring

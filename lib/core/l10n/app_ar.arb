@@ -642,6 +642,38 @@
   "@menuClosedOrderLater": {
     "description": "The user can still order for later: line in the Menu closed banner, and the whole Home alert while closed."
   },
+  "homeGreetingGuest": "أهلا بك",
+  "@homeGreetingGuest": {
+    "description": "Home header greeting for a guest, at any hour."
+  },
+  "homeGreetingMorning": "صباح الخير",
+  "@homeGreetingMorning": {
+    "description": "Home header greeting from 5:00 to 11:59 for an account with no name."
+  },
+  "homeGreetingMorningName": "صباح الخير {name}",
+  "@homeGreetingMorningName": {
+    "description": "Home header greeting from 5:00 to 11:59. name is the first name only.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "أحمد"
+      }
+    }
+  },
+  "homeGreetingEvening": "مساء الخير",
+  "@homeGreetingEvening": {
+    "description": "Home header greeting from 12:00 to 4:59 for an account with no name."
+  },
+  "homeGreetingEveningName": "مساء الخير {name}",
+  "@homeGreetingEveningName": {
+    "description": "Home header greeting from 12:00 to 4:59. name is the first name only.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "أحمد"
+      }
+    }
+  },
   "homeLastCall": "آخر طلب اليوم الساعة {time}",
   "@homeLastCall": {
     "description": "Home alert in the last hour before orders stop. time is already formatted with its period (e.g. 2:30 ص).",

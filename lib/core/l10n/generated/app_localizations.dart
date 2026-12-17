@@ -812,6 +812,36 @@ abstract class AppLocalizations {
   /// **'يمكن الطلب لوقت لاحق'**
   String get menuClosedOrderLater;
 
+  /// Home header greeting for a guest, at any hour.
+  ///
+  /// In ar, this message translates to:
+  /// **'أهلا بك'**
+  String get homeGreetingGuest;
+
+  /// Home header greeting from 5:00 to 11:59 for an account with no name.
+  ///
+  /// In ar, this message translates to:
+  /// **'صباح الخير'**
+  String get homeGreetingMorning;
+
+  /// Home header greeting from 5:00 to 11:59. name is the first name only.
+  ///
+  /// In ar, this message translates to:
+  /// **'صباح الخير {name}'**
+  String homeGreetingMorningName(String name);
+
+  /// Home header greeting from 12:00 to 4:59 for an account with no name.
+  ///
+  /// In ar, this message translates to:
+  /// **'مساء الخير'**
+  String get homeGreetingEvening;
+
+  /// Home header greeting from 12:00 to 4:59. name is the first name only.
+  ///
+  /// In ar, this message translates to:
+  /// **'مساء الخير {name}'**
+  String homeGreetingEveningName(String name);
+
   /// Home alert in the last hour before orders stop. time is already formatted with its period (e.g. 2:30 ص).
   ///
   /// In ar, this message translates to:

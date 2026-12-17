@@ -449,6 +449,25 @@ class AppLocalizationsAr extends AppLocalizations {
   String get menuClosedOrderLater => 'يمكن الطلب لوقت لاحق';
 
   @override
+  String get homeGreetingGuest => 'أهلا بك';
+
+  @override
+  String get homeGreetingMorning => 'صباح الخير';
+
+  @override
+  String homeGreetingMorningName(String name) {
+    return 'صباح الخير $name';
+  }
+
+  @override
+  String get homeGreetingEvening => 'مساء الخير';
+
+  @override
+  String homeGreetingEveningName(String name) {
+    return 'مساء الخير $name';
+  }
+
+  @override
   String homeLastCall(String time) {
     return 'آخر طلب اليوم الساعة $time';
   }

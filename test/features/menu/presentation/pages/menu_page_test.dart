@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hika_app/core/l10n/generated/app_localizations.dart';
 import 'package:hika_app/core/presentation/view_status.dart';
 import 'package:hika_app/core/router/app_routes.dart';
+import 'package:hika_app/core/theme/hika_system_bars.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/core/utils/formatters.dart';
 import 'package:hika_app/core/widgets/hika_button.dart';
@@ -33,6 +34,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../../../helpers/mock_app_config_bloc.dart';
 import '../../../../helpers/mock_cart_bloc.dart';
 import '../../../../helpers/mock_menu_bloc.dart';
+import '../../../../helpers/system_bars.dart';
 
 MenuItem _item(String id, {bool soldOut = false}) => MenuItem(
   id: id,
@@ -175,6 +177,14 @@ void main() {
 
   group('MenuPage', () {
     group('header', () {
+      testWidgets('should ask for dark status bar icons', (tester) async {
+        // Arrange + Act
+        await pump(tester, const MenuState());
+
+        // Assert
+        expect(systemBarStyle(tester), HikaSystemBars.onLight);
+      });
+
       testWidgets('should show the القائمة title as a heading when built', (
         tester,
       ) async {
