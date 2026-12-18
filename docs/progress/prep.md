@@ -20,6 +20,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - menu/09 pre_e5_fixes ✓ merged (PR #39)
 - cart/01 cart_pricing ✓ merged (PR #44)
 - cart/02 cart_preview ✓ merged (PR #46)
+- cart/03 cart_screen ✓ merged (PR #47)
 
 ## Open decisions
 
