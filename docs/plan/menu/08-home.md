@@ -358,7 +358,8 @@ Found on the phone in 18: W1-W3 in `00-design-review.md` § «M3-08 Home v1.2».
 - **Done when:** card and row as the design · a long title and 130 % font grow the card, nothing cut · checked on the phone
 - **Model:** Opus 5.5
 - **Owner:** Claude
-- **Status:** todo (waits for the design)
+- **Decided while doing it (user, 2026-12-18):** built before the design, from W2 + W4: badge on the photo corner, price shrinks to 80 % before the old price goes under it
+- **Status:** done
 
 ## 18 — Ops dev, device run, review fixes
 - **Layer:** wiring

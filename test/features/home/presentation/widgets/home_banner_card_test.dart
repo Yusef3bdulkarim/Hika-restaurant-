@@ -87,13 +87,13 @@ void main() {
 
   group('HomeBannerCard', () {
     group('layout', () {
-      testWidgets('should fill the width and be 200 high when the text is '
+      testWidgets('should fill the width and be 160 high when the text is '
           'short', (tester) async {
         // Arrange + Act
         await pump(tester, _banner(price: null));
 
         // Assert
-        expect(tester.getSize(card()), const Size(320, 200));
+        expect(tester.getSize(card()), const Size(320, 160));
       });
 
       testWidgets('should keep the text in the right half and the photo on the '
@@ -108,7 +108,6 @@ void main() {
         expect(tester.getRect(photo()).height, box.height);
         for (final finder in [
           title(),
-          find.byType(HikaBadge),
           find.text(l10n.money(120)),
           find.text(l10n.money(150)),
           order,
@@ -173,7 +172,7 @@ void main() {
       });
 
       testWidgets('should show the price as the biggest text with the old one '
-          'struck under it', (tester) async {
+          'struck', (tester) async {
         // Arrange + Act
         await pump(tester, _banner());
 
@@ -188,12 +187,44 @@ void main() {
           styleOf(tester, l10n.money(150)).decoration,
           TextDecoration.lineThrough,
         );
-        expect(
-          tester.getRect(find.text(l10n.money(150))).top,
-          greaterThanOrEqualTo(
-            tester.getRect(find.text(l10n.money(120))).bottom,
-          ),
-        );
+      });
+
+      // The test font draws each letter as wide as its size: the price is
+      // 7 × 24 = 168 wide and the old one 7 × 13 = 91.
+      testWidgets('should put the old price after the price on the same line '
+          'when there is room', (tester) async {
+        // Arrange + Act
+        await pump(tester, _banner(), width: 700);
+
+        // Assert
+        final price = tester.getRect(find.text(l10n.money(120)));
+        final old = tester.getRect(find.text(l10n.money(150)));
+        expect(old.right, lessThan(price.left));
+        expect(old.bottom, closeTo(price.bottom, 0.5));
+        expect(price.width, 168);
+      });
+
+      testWidgets('should shrink the price to keep the old one on its line '
+          'when the room is a little short', (tester) async {
+        // Arrange + Act: a little less room than the price needs.
+        await pump(tester, _banner(), width: 536);
+
+        // Assert
+        final price = tester.getRect(find.text(l10n.money(120)));
+        final old = tester.getRect(find.text(l10n.money(150)));
+        expect(old.right, lessThan(price.left));
+        expect(price.width, inExclusiveRange(168 * 0.8, 168));
+      });
+
+      testWidgets('should put the old price under the price when the price '
+          'would shrink below 80 %', (tester) async {
+        // Arrange + Act: room for about 65 % of the price.
+        await pump(tester, _banner(), width: 466);
+
+        // Assert
+        final price = tester.getRect(find.text(l10n.money(120)));
+        final old = tester.getRect(find.text(l10n.money(150)));
+        expect(old.top, greaterThanOrEqualTo(price.bottom));
       });
 
       testWidgets('should show no old price when there is none', (
@@ -238,8 +269,12 @@ void main() {
         // Arrange + Act
         await pump(tester, _banner(badge: const DiscountBadge(20)));
 
-        // Assert
+        // Assert: on the top left corner of the photo.
+        final box = tester.getRect(card());
+        final badge = tester.getRect(find.byType(HikaBadge));
         expect(find.text(l10n.menuBadgeDiscount(20)), findsOneWidget);
+        expect(badge.left, box.left + 12);
+        expect(badge.top, box.top + 12);
       });
     });
 

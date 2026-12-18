@@ -811,6 +811,7 @@ Seen on the device run of 08-18 (after v1.1).
 | W1 | Opening a category from Home | the Menu opens straight on the category, the customer never sees the top of the Menu or the scroll. Behavior only, no design (task 26) |
 | W2 | Banner height | the banners take too much of the page (about 225 high on the phone). The old price moves next to the new one on the same line, the price is one step smaller, the «اطلب الآن» pill stays → about 165 high (task 28, after the design) |
 | W3 | Row title | «جديدنا» → «جديد» (task 27; also in the prompt so the design stays the same as the app) |
+| W4 | Banners built before the design (user, 2026-12-18) | the design was not made yet, the user asked to build 28 from W2. Seen on the phone: a card with a badge, «يبدأ من», price and pill was still about 195 high → the badge moves to the top corner of the photo (user's pick). The old price stays on the price's line: the price shrinks down to 80 % to make room, under that (a large font) the old price goes under it (user's pick). «يبدأ من» stays on its own line above the price. Result on the phone: about 165 high. The prompt below was updated to match the app |
 
 ### Claude Design prompt · M3-08 v1.2
 
@@ -819,9 +820,10 @@ Update the banners on screen 8 «الرئيسية» (M3-08-Home), all its varian
 
 1. Shorter banners. The banner cards take too much of the page. Make every banner card about 165 px high (today about 225), all cards in the row still the same height:
    - Put the struck old price on the same line as the new price, after it (to its left in RTL), baseline aligned, in the same small grey struck style as now.
-   - Make the new price one step smaller than now (it stays the biggest text on the card, green).
-   - «يبدأ من» stays before the price on the same line.
-   - Keep the title (at most 2 lines), the badge, the «اطلب الآن» pill, the photo in the end half and the fade as they are. Tighten the space between them so the card fits the new height.
+   - Make the new price one step smaller than now (it stays the biggest text on the card, green). When the line is a little short, the price shrinks (down to 80 %) so the old price keeps its place; only with a large font the old price goes under it.
+   - «يبدأ من» stays on its own small line above the price.
+   - Move the badge («خصم 20%», «جديد») from above the title to the top corner of the photo (top left in RTL, 12 px in).
+   - Keep the title (at most 2 lines), the «اطلب الآن» pill, the photo in the end half and the fade as they are. Tighten the space between them so the card fits the new height.
    - When the text cannot fit (a 2 line title, or the 130 % font page), the card grows taller instead of cutting the text. Show this on M3-08-Font130.
    Show the cards with: كومبو السهرة 265 ج.م with old 295 ج.م · بيتزا تونة «يبدأ من 120 ج.م» with old 150 ج.م · فطير حلو فور سيزون 180 ج.م with no old price.
 
