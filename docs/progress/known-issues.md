@@ -43,3 +43,7 @@ _Owner: Build. One entry per issue; delete it when fixed. Moved from the old pro
 - cart 02 review nit 2: two overlapping `preview` calls can store the older answer last → offline shows a `LocalBill` instead of the `FullBill` (never a wrong total). Keep in mind in cart 03 (restartable preview)
 - cart 02 review nit 3-4: `CartPreview.footerStrip` trusts the server for `minOrder` ≥ 1 · `cart_bill.dart` uses `package:` imports, its neighbours relative ones
 - cart 02 review note: `pricing_{uid}` (cart + balance) stays on the device after sign-out, like `cart_{uid}` → E10 account deletion cleans both
+- cart 03 review nit 1: a checkout tap made while the bill is priced survives leaving the cart tab → coming back later can open `/checkout` with no new tap. Fix: clear `checkoutPending` on `CartPageOpened` (`cart_page_bloc.dart`)
+- cart 03 review nit 2: «which price changes count» is in `cart_page.dart` (`_changedPrices`), and `CartPriceAlert` counts without that filter (no visible difference today) → one domain helper for both, when next touched
+- cart 03 review nit 3: two checkout taps in the same frame could push `/checkout` twice (the pushed page covers the button, so not seen) → guard it in E7
+- cart 03 review nit 5: every «إزالة» under a cart line is spoken without the line's name → `semanticLabel` with the name (`cart_line_alert.dart`)
