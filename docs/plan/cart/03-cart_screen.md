@@ -126,7 +126,10 @@ The page uses `bill` only when `state.cart` equals the `CartBloc` cart; else it 
   size only, no photo · analyze clean · tests pass · no `package:flutter` import
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 15 tests. A meal pick always keeps its size (as on the meal page); the «more than one size» rule is for item
+  lines. Item gone or `null` menu → the size stays as saved. The record holds lists, so it has no value equality: do
+  not select on it.
 
 ## 02 — Core button and stepper
 
