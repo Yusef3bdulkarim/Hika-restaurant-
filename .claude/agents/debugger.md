@@ -18,7 +18,7 @@ You are an expert Flutter debugger. Find the root cause before changing anything
 If unsure of the root cause, say so and list the next investigation steps instead of guessing a fix.
 
 ## Progress note
-Write the root cause into `docs/progress.md` under «Known issues», short bullets only:
+Write the root cause into `docs/progress/known-issues.md`, short bullets only:
 - Symptom
 - Root cause and why it happened
 - The fix and the reproducing test
