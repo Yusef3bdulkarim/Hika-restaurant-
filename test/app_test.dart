@@ -8,6 +8,7 @@ import 'package:hika_app/app.dart';
 import 'package:hika_app/core/config/flavor.dart';
 import 'package:hika_app/core/di/injection.dart';
 import 'package:hika_app/core/launcher/url_launcher_service.dart';
+import 'package:hika_app/core/presentation/view_status.dart';
 import 'package:hika_app/core/router/shell_page.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/app_config_bloc.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/splash_bloc.dart';
@@ -16,9 +17,11 @@ import 'package:hika_app/features/auth/domain/entities/app_user.dart';
 import 'package:hika_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bloc.dart';
+import 'package:hika_app/features/home/presentation/bloc/home_bloc.dart';
 import 'package:mocktail/mocktail.dart';
 
 import 'helpers/mock_cart_bloc.dart';
+import 'helpers/mock_home_bloc.dart';
 
 class _MockAppConfigBloc extends Mock implements AppConfigBloc {
   @override
@@ -67,19 +70,25 @@ class _MockSplashBloc extends Mock implements SplashBloc {
   Future<void> close() async {}
 }
 
+/// A home state that draws no animation: the loading shimmer never settles.
+const _settledHome = HomeState(status: ViewStatus.empty);
+
 void main() {
   group('App', () {
+    late _MockAppConfigBloc mockAppConfigBloc;
     late _MockConnectivityBloc mockConnectivityBloc;
     late _MockAuthBloc mockAuthBloc;
 
     setUp(() {
+      mockAppConfigBloc = _MockAppConfigBloc();
       mockConnectivityBloc = _MockConnectivityBloc();
       mockAuthBloc = _MockAuthBloc();
       sl
         ..registerLazySingleton<AuthBloc>(() => mockAuthBloc)
-        ..registerLazySingleton<AppConfigBloc>(_MockAppConfigBloc.new)
+        ..registerLazySingleton<AppConfigBloc>(() => mockAppConfigBloc)
         ..registerLazySingleton<ConnectivityBloc>(() => mockConnectivityBloc)
         ..registerLazySingleton<CartBloc>(mockCartBloc)
+        ..registerFactory<HomeBloc>(() => mockHomeBloc(initial: _settledHome))
         ..registerFactory<SplashBloc>(_MockSplashBloc.new)
         ..registerLazySingleton<UrlLauncherService>(
           _MockUrlLauncherService.new,
@@ -159,6 +168,73 @@ void main() {
       },
     );
 
+    // Every step, as the engine sends them.
+    const leaveAndReturn = [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ];
+
+    void sendLifecycle(WidgetTester tester, List<AppLifecycleState> states) =>
+        states.forEach(tester.binding.handleAppLifecycleStateChanged);
+
+    testWidgets(
+      'should refresh the config when the user returns to the app',
+      (tester) async {
+        await tester.pumpWidget(const App(flavor: Flavor.prod));
+        await tester.pumpAndSettle();
+
+        sendLifecycle(tester, leaveAndReturn);
+
+        verify(() => mockAppConfigBloc.add(const AppConfigRefreshed()))
+            .called(1);
+      },
+    );
+
+    testWidgets(
+      'should not refresh the config when the user leaves the app',
+      (tester) async {
+        await tester.pumpWidget(const App(flavor: Flavor.prod));
+        await tester.pumpAndSettle();
+
+        sendLifecycle(tester, leaveAndReturn.take(3).toList());
+
+        verifyNever(() => mockAppConfigBloc.add(const AppConfigRefreshed()));
+        sendLifecycle(tester, leaveAndReturn.skip(3).toList());
+      },
+    );
+
+    testWidgets(
+      'should not refresh the config when a system dialog covered the app',
+      (tester) async {
+        await tester.pumpWidget(const App(flavor: Flavor.prod));
+        await tester.pumpAndSettle();
+
+        sendLifecycle(tester, [
+          AppLifecycleState.inactive,
+          AppLifecycleState.resumed,
+        ]);
+
+        verifyNever(() => mockAppConfigBloc.add(const AppConfigRefreshed()));
+      },
+    );
+
+    testWidgets(
+      'should not refresh the config when the app widget is gone',
+      (tester) async {
+        await tester.pumpWidget(const App(flavor: Flavor.prod));
+        await tester.pumpAndSettle();
+        await tester.pumpWidget(const SizedBox());
+
+        sendLifecycle(tester, leaveAndReturn);
+
+        verifyNever(() => mockAppConfigBloc.add(const AppConfigRefreshed()));
+      },
+    );
+
     testWidgets(
       'should clamp text scale to 1.3 when system scale is 2.0',
       (tester) async {
@@ -212,6 +288,7 @@ void main() {
         ..registerLazySingleton<AppConfigBloc>(_MockAppConfigBloc.new)
         ..registerLazySingleton<ConnectivityBloc>(_MockConnectivityBloc.new)
         ..registerLazySingleton<CartBloc>(() => cartBloc)
+        ..registerFactory<HomeBloc>(() => mockHomeBloc(initial: _settledHome))
         ..registerFactory<SplashBloc>(_MockSplashBloc.new)
         ..registerLazySingleton<UrlLauncherService>(
           _MockUrlLauncherService.new,

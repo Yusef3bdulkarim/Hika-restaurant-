@@ -34,6 +34,9 @@ import 'package:hika_app/features/auth/presentation/pages/auth_page.dart';
 import 'package:hika_app/features/auth/presentation/pages/phone_page.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bloc.dart';
+import 'package:hika_app/features/home/domain/entities/home_content.dart';
+import 'package:hika_app/features/home/presentation/bloc/home_bloc.dart';
+import 'package:hika_app/features/home/presentation/pages/home_page.dart';
 import 'package:hika_app/features/menu/domain/entities/menu.dart';
 import 'package:hika_app/features/menu/domain/entities/menu_item.dart';
 import 'package:hika_app/features/menu/domain/utils/menu_sections.dart';
@@ -50,6 +53,7 @@ import 'package:hika_app/features/offers/presentation/pages/offers_page.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/mock_cart_bloc.dart';
+import '../../helpers/mock_home_bloc.dart';
 import '../../helpers/mock_item_details_bloc.dart';
 import '../../helpers/mock_meal_details_bloc.dart';
 import '../../helpers/mock_menu_bloc.dart';
@@ -125,6 +129,9 @@ bool _isFading(WidgetTester tester, Finder finder) => tester
 /// A menu state that draws no animation: the loading shimmer never settles.
 const _settledMenu = MenuState(status: ViewStatus.empty);
 
+/// A home state that draws no animation, like [_settledMenu].
+const _settledHome = HomeState(status: ViewStatus.empty);
+
 /// A category that fills more than the screen.
 CategorySection _longCategory(String id) {
   final items = [
@@ -165,10 +172,11 @@ const _settledSearch = SearchState(status: ViewStatus.success);
 const _settledOffers = OffersState(status: ViewStatus.empty);
 
 void main() {
-  // The menu tab and the item, meal, search and offers pages get their blocs
-  // from sl.
+  // The home and menu tabs and the item, meal, search and offers pages get
+  // their blocs from sl.
   setUp(
     () => sl
+      ..registerFactory<HomeBloc>(() => mockHomeBloc(initial: _settledHome))
       ..registerFactory<MenuBloc>(() => mockMenuBloc(initial: _settledMenu))
       ..registerFactory<ItemDetailsBloc>(
         () => mockItemDetailsBloc(initial: _settledItem),
@@ -219,12 +227,19 @@ void main() {
   }
 
   group('createRouter', () {
-    testWidgets('should show home tab when navigating to /', (tester) async {
+    testWidgets('should show the started home page when navigating to /', (
+      tester,
+    ) async {
+      final homeBloc = mockHomeBloc(initial: _settledHome);
+      sl
+        ..unregister<HomeBloc>()
+        ..registerFactory<HomeBloc>(() => homeBloc);
+
       await pumpRouter(tester, Flavor.prod);
 
       expect(find.byType(ShellPage), findsOneWidget);
-      expect(find.byType(PlaceholderTabPage), findsOneWidget);
-      expect(find.text('الرئيسية'), findsWidgets);
+      expect(find.byType(HomePage), findsOneWidget);
+      verify(() => homeBloc.add(const HomeStarted())).called(1);
     });
 
     testWidgets('should show the started menu page when navigating to /menu', (
@@ -473,28 +488,14 @@ void main() {
       verify(() => offersBloc.add(const OffersStarted())).called(1);
     });
 
-    testWidgets('should open offers from the home button in dev flavor', (
-      tester,
-    ) async {
-      // Arrange
-      await pumpRouter(tester, Flavor.dev);
-
-      // Act
-      await tester.tap(find.text('العروض'));
-      await tester.pumpAndSettle();
-
-      // Assert
-      expect(find.byType(OffersPage), findsOneWidget);
-    });
-
-    testWidgets('should have no offers button on home in prod flavor', (
+    testWidgets('should have no offers button on home when the flavor is dev', (
       tester,
     ) async {
       // Arrange + Act
-      await pumpRouter(tester, Flavor.prod);
+      await pumpRouter(tester, Flavor.dev);
 
       // Assert
-      expect(find.byType(PlaceholderTabPage), findsOneWidget);
+      expect(find.byType(HomePage), findsOneWidget);
       expect(find.text('العروض'), findsNothing);
     });
   });
@@ -549,7 +550,7 @@ void main() {
       final router = await pumpRouter(tester, Flavor.prod);
       router.go(AppRoutes.menu);
       await tester.pumpAndSettle();
-      final tabs = tabsOf(tester);
+      final menu = tester.state(find.byType(MenuPage));
       unawaited(router.pushNamed(AppRoutes.searchName));
       await tester.pumpAndSettle();
 
@@ -559,9 +560,54 @@ void main() {
 
       // Assert: the same menu page, not a new one.
       expect(find.byType(SearchPage), findsNothing);
-      expect(tabsOf(tester), same(tabs));
-      expect(tabs.index, 1);
+      expect(tester.state(find.byType(MenuPage)), same(menu));
+      expect(tabsOf(tester).index, 1);
     });
+
+    for (final (tile, name, atTop) in [
+      (const MealsTile(soldOut: false), 'الوجبات', true),
+      (const AllMenuTile(), 'كل القائمة', false),
+    ]) {
+      testWidgets(
+        'should ${atTop ? 'scroll the menu to its top' : 'keep the '
+                  'menu where it was left'} when «$name» is tapped on home',
+        (tester) async {
+          // Arrange
+          sl
+            ..unregister<HomeBloc>()
+            ..registerFactory<HomeBloc>(
+              () => mockHomeBloc(
+                initial: HomeState(
+                  status: ViewStatus.success,
+                  content: HomeContent(
+                    banners: const [],
+                    tiles: [tile],
+                    bestSellers: const [],
+                    meals: const [],
+                    newItems: const [],
+                    offers: const [],
+                  ),
+                  builtAt: DateTime(2026, 12, 17),
+                ),
+              ),
+            );
+          final router = await pumpRouter(tester, Flavor.prod);
+          router.go('/menu?category=c2');
+          await tester.pumpAndSettle();
+          final left = listOf(tester).offset;
+          await tester.tap(navTab('الرئيسية'));
+          await tester.pumpAndSettle();
+
+          // Act
+          await tester.tap(find.text(name).last);
+          await tester.pumpAndSettle();
+
+          // Assert
+          expect(router.state.uri.toString(), AppRoutes.menu);
+          expect(listOf(tester).offset, atTop ? 0 : left);
+        },
+      );
+    }
 
     testWidgets('should keep the menu offset when switching to home and '
         'back after a category was opened', (tester) async {

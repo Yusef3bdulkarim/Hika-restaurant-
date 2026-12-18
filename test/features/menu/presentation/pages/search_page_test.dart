@@ -9,6 +9,7 @@ import 'package:hika_app/core/l10n/generated/app_localizations.dart';
 import 'package:hika_app/core/presentation/view_status.dart';
 import 'package:hika_app/core/router/app_routes.dart';
 import 'package:hika_app/core/theme/hika_colors.dart';
+import 'package:hika_app/core/theme/hika_system_bars.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/core/widgets/hika_icon.dart';
 import 'package:hika_app/core/widgets/hika_search_field.dart';
@@ -32,6 +33,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/mock_cart_bloc.dart';
 import '../../../../helpers/mock_search_bloc.dart';
+import '../../../../helpers/system_bars.dart';
 
 class _MockAuthBloc extends MockBloc<AuthEvent, AuthState>
     implements AuthBloc {}
@@ -210,6 +212,14 @@ void main() {
 
   group('SearchPage', () {
     group('header', () {
+      testWidgets('should ask for dark status bar icons', (tester) async {
+        // Arrange + Act
+        await pump(tester);
+
+        // Assert
+        expect(systemBarStyle(tester), HikaSystemBars.onLight);
+      });
+
       testWidgets('should focus the field with the keyboard open when the '
           'page opens', (tester) async {
         // Arrange + Act

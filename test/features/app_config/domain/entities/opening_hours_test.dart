@@ -73,5 +73,12 @@ void main() {
         isNot(const OpeningHours(opens: 660, closes: 120)),
       );
     });
+
+    test('should differ when lastOrder differs', () {
+      expect(
+        const OpeningHours(opens: 660, closes: 180, lastOrder: 150),
+        isNot(const OpeningHours(opens: 660, closes: 180)),
+      );
+    });
   });
 }

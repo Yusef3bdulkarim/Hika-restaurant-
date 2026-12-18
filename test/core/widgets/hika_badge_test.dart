@@ -33,6 +33,7 @@ void main() {
     final tones = <(HikaBadgeTone, Color, Color)>[
       (HikaBadgeTone.positive, colors.positiveTint, colors.positiveDeep),
       (HikaBadgeTone.brand, colors.primaryTint, colors.primaryDeep),
+      (HikaBadgeTone.info, colors.infoBg, colors.infoFg),
       (HikaBadgeTone.neutral, colors.surfaceMuted, colors.textPrimary),
       (HikaBadgeTone.inverse, colors.textPrimary, colors.onPrimary),
       (HikaBadgeTone.error, colors.errorBg, colors.errorFg),

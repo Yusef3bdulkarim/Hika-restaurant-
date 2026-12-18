@@ -29,32 +29,71 @@ void main() {
   // Not awaited: close() never completes when no test listened to the stream.
   tearDown(() => unawaited(controller.close()));
 
-  _MockUser userWithUid(String uid) {
+  _MockUser userWithUid(String uid, {String? name}) {
     final user = _MockUser();
     when(() => user.uid).thenReturn(uid);
+    when(() => user.displayName).thenReturn(name);
     return user;
   }
 
   group('AuthRepositoryImpl', () {
-    group('watchUid', () {
+    group('watchUser', () {
       test('should emit the uid when Firebase has a user', () {
         // Arrange
         final user = userWithUid('uid-1');
 
         // Act
-        final stream = repository.watchUid();
+        final stream = repository.watchUser();
 
         // Assert
-        expect(stream, emits((uid: 'uid-1', lost: false)));
+        expect(stream, emits((uid: 'uid-1', name: null, lost: false)));
         controller.add(user);
       });
 
-      test('should emit a guest not lost when the first value has no user', () {
+      test('should emit the name when the account has one', () {
+        // Arrange
+        final user = userWithUid('uid-1', name: 'أحمد علي');
+
         // Act
-        final stream = repository.watchUid();
+        final stream = repository.watchUser();
 
         // Assert
-        expect(stream, emits((uid: null, lost: false)));
+        expect(stream, emits((uid: 'uid-1', name: 'أحمد علي', lost: false)));
+        controller.add(user);
+      });
+
+      test('should emit the name trimmed when it has spaces around it', () {
+        // Arrange
+        final user = userWithUid('uid-1', name: ' أحمد علي ');
+
+        // Act
+        final stream = repository.watchUser();
+
+        // Assert
+        expect(stream, emits((uid: 'uid-1', name: 'أحمد علي', lost: false)));
+        controller.add(user);
+      });
+
+      for (final (label, name) in [('empty', ''), ('only spaces', '   ')]) {
+        test('should emit no name when the account name is $label', () {
+          // Arrange
+          final user = userWithUid('uid-1', name: name);
+
+          // Act
+          final stream = repository.watchUser();
+
+          // Assert
+          expect(stream, emits((uid: 'uid-1', name: null, lost: false)));
+          controller.add(user);
+        });
+      }
+
+      test('should emit a guest not lost when the first value has no user', () {
+        // Act
+        final stream = repository.watchUser();
+
+        // Assert
+        expect(stream, emits((uid: null, name: null, lost: false)));
         controller.add(null);
       });
 
@@ -63,15 +102,15 @@ void main() {
         final user = userWithUid('uid-1');
 
         // Act
-        final stream = repository.watchUid();
+        final stream = repository.watchUser();
 
         // Assert
         expect(
           stream,
           emitsInOrder([
-            (uid: null, lost: false),
-            (uid: 'uid-1', lost: false),
-            (uid: null, lost: true),
+            (uid: null, name: null, lost: false),
+            (uid: 'uid-1', name: null, lost: false),
+            (uid: null, name: null, lost: true),
           ]),
         );
         controller
@@ -81,11 +120,11 @@ void main() {
       });
 
       group('session lost', () {
-        late List<({String? uid, bool lost})> values;
+        late List<({String? uid, String? name, bool lost})> values;
 
         setUp(() {
           values = [];
-          repository.watchUid().listen(values.add);
+          repository.watchUser().listen(values.add);
         });
 
         Future<void> send(User? user) async {
@@ -101,7 +140,7 @@ void main() {
           await send(null);
 
           // Assert
-          expect(values.last, (uid: null, lost: true));
+          expect(values.last, (uid: null, name: null, lost: true));
         });
 
         test(
@@ -116,27 +155,24 @@ void main() {
             await send(null);
 
             // Assert
-            expect(values.last, (uid: null, lost: false));
+            expect(values.last, (uid: null, name: null, lost: false));
           },
         );
 
-        test(
-          'should not mark the guest as lost when the drop comes while the '
-          'sign-out runs',
-          () async {
-            // Arrange
-            when(() => mockDataSource.signOut()).thenAnswer((_) async {
-              await send(null);
-            });
-            await send(userWithUid('uid-1'));
+        test('should not mark the guest as lost when the drop comes while the '
+            'sign-out runs', () async {
+          // Arrange
+          when(() => mockDataSource.signOut()).thenAnswer((_) async {
+            await send(null);
+          });
+          await send(userWithUid('uid-1'));
 
-            // Act
-            await repository.signOut();
+          // Act
+          await repository.signOut();
 
-            // Assert
-            expect(values.last, (uid: null, lost: false));
-          },
-        );
+          // Assert
+          expect(values.last, (uid: null, name: null, lost: false));
+        });
 
         test(
           'should mark the next drop as lost when the sign-out failed',
@@ -150,7 +186,7 @@ void main() {
             await send(null);
 
             // Assert
-            expect(values.last, (uid: null, lost: true));
+            expect(values.last, (uid: null, name: null, lost: true));
           },
         );
 
@@ -168,7 +204,7 @@ void main() {
             await send(null);
 
             // Assert
-            expect(values.last, (uid: null, lost: true));
+            expect(values.last, (uid: null, name: null, lost: true));
           },
         );
 
@@ -186,7 +222,7 @@ void main() {
             await send(null);
 
             // Assert
-            expect(values.last, (uid: null, lost: true));
+            expect(values.last, (uid: null, name: null, lost: true));
           },
         );
       });

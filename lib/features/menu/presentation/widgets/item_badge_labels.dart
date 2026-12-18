@@ -14,5 +14,5 @@ String itemBadgeLabel(AppLocalizations l10n, ItemBadge badge) =>
 HikaBadgeTone itemBadgeTone(ItemBadge badge) => switch (badge) {
   DiscountBadge() => HikaBadgeTone.positive,
   BestSellerBadge() => HikaBadgeTone.brand,
-  NewBadge() => HikaBadgeTone.neutral,
+  NewBadge() => HikaBadgeTone.info,
 };

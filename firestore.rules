@@ -39,6 +39,12 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Home banners: public read (guest browsing), writes from the admin side only (Admin SDK).
+    match /banners/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
+
     // Promo codes: public codes only, so a list must filter on `public == true`. A private code and a
     // missing one are both refused, so a client cannot find out which codes exist.
     match /promo_codes/{code} {

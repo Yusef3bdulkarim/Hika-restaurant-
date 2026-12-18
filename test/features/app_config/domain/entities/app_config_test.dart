@@ -319,6 +319,120 @@ void main() {
       });
     });
 
+    group('openingHours.lastOrder', () {
+      Map<String, dynamic> withLastOrder(
+        Object? lastOrder, {
+        String opens = '11:00',
+        String closes = '03:00',
+      }) => Map<String, dynamic>.of(completeJson)
+        ..['openingHours'] = <String, dynamic>{
+          'opens': opens,
+          'closes': closes,
+          'lastOrder': lastOrder,
+        };
+
+      test('should be null when it is missing', () {
+        final json = Map<String, dynamic>.of(completeJson)
+          ..['openingHours'] = {'opens': '11:00', 'closes': '03:00'};
+
+        expect(AppConfig.fromJson(json).openingHours!.lastOrder, isNull);
+      });
+
+      test('should parse it into minutes of the day when it is after '
+          'midnight', () {
+        expect(
+          AppConfig.fromJson(withLastOrder('02:30')).openingHours,
+          const OpeningHours(opens: 660, closes: 180, lastOrder: 150),
+        );
+      });
+
+      test('should accept it when it is one minute inside the hours', () {
+        for (final (opens, closes, lastOrder) in [
+          ('11:00', '03:00', '11:01'),
+          ('11:00', '03:00', '23:59'),
+          ('11:00', '03:00', '00:00'),
+          ('11:00', '03:00', '02:59'),
+          ('09:00', '17:00', '09:01'),
+          ('09:00', '17:00', '16:59'),
+          ('00:00', '23:59', '23:58'),
+        ]) {
+          expect(
+            AppConfig.fromJson(
+              withLastOrder(lastOrder, opens: opens, closes: closes),
+            ).openingHours!.lastOrder,
+            isNotNull,
+            reason: '$lastOrder is inside $opens-$closes',
+          );
+        }
+      });
+
+      test('should throw FormatException when it is not strictly between opens '
+          'and closes', () {
+        for (final (opens, closes, lastOrder) in [
+          ('11:00', '03:00', '11:00'),
+          ('11:00', '03:00', '03:00'),
+          ('11:00', '03:00', '03:01'),
+          ('11:00', '03:00', '10:59'),
+          ('09:00', '17:00', '09:00'),
+          ('09:00', '17:00', '17:00'),
+          ('09:00', '17:00', '17:01'),
+          ('09:00', '17:00', '08:59'),
+        ]) {
+          expect(
+            () => AppConfig.fromJson(
+              withLastOrder(lastOrder, opens: opens, closes: closes),
+            ),
+            throwsA(isA<FormatException>()),
+            reason: '$lastOrder is outside $opens-$closes',
+          );
+        }
+      });
+
+      test('should throw FormatException when it is not a valid HH:mm', () {
+        for (final time in ['', '2:30', '02:60', '24:00']) {
+          expect(
+            () => AppConfig.fromJson(withLastOrder(time)),
+            throwsA(isA<FormatException>()),
+            reason: '"$time" should be rejected',
+          );
+        }
+      });
+
+      test('should throw when it is not a string', () {
+        expect(
+          () => AppConfig.fromJson(withLastOrder(230)),
+          throwsA(isA<TypeError>()),
+        );
+      });
+    });
+
+    group('kitchenBusy', () {
+      Map<String, dynamic> withBusy(Object? kitchenBusy) =>
+          Map<String, dynamic>.of(completeJson)..['kitchenBusy'] = kitchenBusy;
+
+      test('should be off when it is missing', () {
+        expect(AppConfig.fromJson(completeJson).kitchenBusy, isFalse);
+      });
+
+      test('should be on when it is true', () {
+        expect(AppConfig.fromJson(withBusy(true)).kitchenBusy, isTrue);
+      });
+
+      test('should throw when it is not a bool', () {
+        expect(
+          () => AppConfig.fromJson(withBusy('true')),
+          throwsA(isA<TypeError>()),
+        );
+      });
+
+      test('should not be equal when only kitchenBusy differs', () {
+        expect(
+          AppConfig.fromJson(withBusy(true)),
+          isNot(AppConfig.fromJson(completeJson)),
+        );
+      });
+    });
+
     group('freeDeliveryMinOrder', () {
       Map<String, dynamic> withFreeDelivery(Object? freeDelivery) =>
           Map<String, dynamic>.of(completeJson)

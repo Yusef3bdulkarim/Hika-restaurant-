@@ -14,3 +14,12 @@ int readInt(Map<String, dynamic> json, String key) {
   }
   return asDouble.toInt();
 }
+
+/// A string with some non-space text, else [FormatException].
+String readNonEmptyString(Map<String, dynamic> json, String key) {
+  final value = json[key] as String;
+  if (value.trim().isEmpty) {
+    throw FormatException('Empty $key');
+  }
+  return value;
+}

@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hika_app/core/l10n/generated/app_localizations.dart';
 import 'package:hika_app/core/presentation/view_status.dart';
 import 'package:hika_app/core/router/app_routes.dart';
+import 'package:hika_app/core/theme/hika_system_bars.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/core/utils/formatters.dart';
 import 'package:hika_app/core/widgets/hika_button.dart';
@@ -33,6 +34,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../../../helpers/mock_app_config_bloc.dart';
 import '../../../../helpers/mock_cart_bloc.dart';
 import '../../../../helpers/mock_menu_bloc.dart';
+import '../../../../helpers/system_bars.dart';
 
 MenuItem _item(String id, {bool soldOut = false}) => MenuItem(
   id: id,
@@ -175,6 +177,14 @@ void main() {
 
   group('MenuPage', () {
     group('header', () {
+      testWidgets('should ask for dark status bar icons', (tester) async {
+        // Arrange + Act
+        await pump(tester, const MenuState());
+
+        // Assert
+        expect(systemBarStyle(tester), HikaSystemBars.onLight);
+      });
+
       testWidgets('should show the القائمة title as a heading when built', (
         tester,
       ) async {
@@ -802,6 +812,125 @@ void main() {
         // Assert
         expect(sectionGap(tester, 'حلو'), closeTo(0, 0.5));
         expect(tabsOf(tester).index, 2);
+      });
+
+      testWidgets('should stand on the section in the first frame when the '
+          'page opens at a far category', (tester) async {
+        // Arrange + Act: one frame only.
+        await pumpAt(tester, initial: _content(_farMenu()), category: 'حلو');
+
+        // Assert
+        expect(sectionGap(tester, 'حلو'), closeTo(0, 0.5));
+      });
+
+      testWidgets('should stand on the section in the next frame with no '
+          'animation when the menu is already on screen', (tester) async {
+        // Arrange
+        final router = await pumpAt(tester, initial: _content(_farMenu()));
+        await tester.pumpAndSettle();
+
+        // Act
+        router.go(_menuAt('حلو'));
+        await tester.pump();
+
+        // Assert
+        expect(sectionGap(tester, 'حلو'), closeTo(0, 0.5));
+        expect(tabsOf(tester).index, 2);
+        expect(tester.hasRunningAnimations, isFalse);
+      });
+
+      testWidgets('should stand on the newer section when a second category '
+          'is opened right after the first', (tester) async {
+        // Arrange
+        final router = await pumpAt(tester, initial: _content(_farMenu()));
+        await tester.pumpAndSettle();
+        router.go(_menuAt('بيتزا'));
+        await tester.pump();
+
+        // Act
+        router.go(_menuAt('حلو'));
+        await tester.pump();
+
+        // Assert
+        expect(sectionGap(tester, 'حلو'), closeTo(0, 0.5));
+        expect(tabsOf(tester).index, 2);
+      });
+
+      testWidgets('should keep the list where it is dragged after it opened '
+          'at a category', (tester) async {
+        // Arrange
+        await pumpAt(tester, initial: _content(_tabsMenu()), category: 'فطير');
+        await tester.pumpAndSettle();
+        final landed = listOf(tester).offset;
+
+        // Act
+        await dragList(tester, 100);
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(listOf(tester).offset, lessThan(landed - 50));
+      });
+
+      testWidgets('should stay on the section when a category is opened '
+          'during a fling', (tester) async {
+        // Arrange
+        final router = await pumpAt(tester, initial: _content(_farMenu()));
+        await tester.pumpAndSettle();
+        await tester.fling(
+          find.byType(CustomScrollView),
+          const Offset(0, -600),
+          3000,
+        );
+        await tester.pump(const Duration(milliseconds: 50));
+
+        // Act
+        router.go(_menuAt('حلو'));
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(sectionGap(tester, 'حلو'), closeTo(0, 0.5));
+      });
+
+      testWidgets('should stay on the section when a category is opened '
+          'during a tab tap scroll', (tester) async {
+        // Arrange
+        final router = await pumpAt(tester, initial: _content(_tabsMenu()));
+        await tester.pumpAndSettle();
+        await tester.tap(tab('حلو'));
+        await tester.pump(const Duration(milliseconds: 30));
+
+        // Act
+        router.go(_menuAt('فطير'));
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(sectionGap(tester, 'فطير'), closeTo(0, 0.5));
+        expect(tabsOf(tester).index, 1);
+      });
+
+      testWidgets('should move the tab bar to the tab with no slide when the '
+          'tab is off screen', (tester) async {
+        // Arrange: more tabs than the bar shows, the last one off screen.
+        final router = await pumpAt(
+          tester,
+          initial: _content([
+            for (var i = 0; i < 12; i++)
+              _category('قسم طويل $i', _items(12, prefix: 'c$i')),
+          ]),
+        );
+        await tester.pumpAndSettle();
+        final bar = find.descendant(
+          of: find.byType(TabBar),
+          matching: find.byType(Scrollable),
+        );
+
+        // Act
+        router.go(_menuAt('قسم طويل 11'));
+        await tester.pump();
+
+        // Assert
+        expect(tester.hasRunningAnimations, isFalse);
+        expect(tester.state<ScrollableState>(bar).position.pixels, isNonZero);
       });
 
       testWidgets('should stay at the top when the page opens with no '

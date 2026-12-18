@@ -640,7 +640,119 @@
   },
   "menuClosedOrderLater": "يمكن الطلب لوقت لاحق",
   "@menuClosedOrderLater": {
-    "description": "Closed banner line: the user can still order for later."
+    "description": "The user can still order for later: line in the Menu closed banner, and the whole Home alert while closed."
+  },
+  "homeGreetingGuest": "أهلا بك",
+  "@homeGreetingGuest": {
+    "description": "Home header greeting for a guest, at any hour."
+  },
+  "homeGreetingMorning": "صباح الخير",
+  "@homeGreetingMorning": {
+    "description": "Home header greeting from 5:00 to 11:59 for an account with no name."
+  },
+  "homeGreetingMorningName": "صباح الخير {name}",
+  "@homeGreetingMorningName": {
+    "description": "Home header greeting from 5:00 to 11:59. name is the first name only.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "أحمد"
+      }
+    }
+  },
+  "homeGreetingEvening": "مساء الخير",
+  "@homeGreetingEvening": {
+    "description": "Home header greeting from 12:00 to 4:59 for an account with no name."
+  },
+  "homeGreetingEveningName": "مساء الخير {name}",
+  "@homeGreetingEveningName": {
+    "description": "Home header greeting from 12:00 to 4:59. name is the first name only.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "أحمد"
+      }
+    }
+  },
+  "homeLastCall": "آخر طلب اليوم الساعة {time}",
+  "@homeLastCall": {
+    "description": "Home alert in the last hour before orders stop. time is already formatted with its period (e.g. 2:30 ص).",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "2:30 ص"
+      }
+    }
+  },
+  "homeKitchenBusy": "الطلبات كثيرة الآن وقد يستغرق التوصيل وقتا أطول",
+  "@homeKitchenBusy": {
+    "description": "Home alert while the owner marks the kitchen as busy: orders still work but take longer."
+  },
+  "homeAllMenu": "كل القائمة",
+  "@homeAllMenu": {
+    "description": "Last tile of the Home category grid: opens the Menu tab."
+  },
+  "homeBannerOrder": "اطلب الآن",
+  "@homeBannerOrder": {
+    "description": "Button on every Home banner: opens the item, meal, category or offers it shows."
+  },
+  "homeBannerStartsFrom": "يبدأ من",
+  "@homeBannerStartsFrom": {
+    "description": "Small text before the big price on a Home banner, when the item has several sizes. The price is its own text."
+  },
+  "homeBannerPosition": "{name} {index} من {count}",
+  "@homeBannerPosition": {
+    "description": "Screen reader name of a Home banner with its place in the row (e.g. كومبو السهرة 1 من 3).",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "كومبو السهرة"
+      },
+      "index": {
+        "type": "int",
+        "example": "1"
+      },
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "homeOffersShowAll": "عرض الكل",
+  "@homeOffersShowAll": {
+    "description": "Link next to the title of the Home offers row: opens the Offers page."
+  },
+  "homeNewItemsTitle": "جديد",
+  "@homeNewItemsTitle": {
+    "description": "Title of the Home row of the new items, after the meals."
+  },
+  "homePointsGuest": "مع الحساب يمنحك كل طلب نقاطا تتحول إلى رصيد",
+  "@homePointsGuest": {
+    "description": "Home points card for a guest: why an account is worth it, next to the create account button."
+  },
+  "homePointsCreateAccount": "إنشاء حساب",
+  "@homePointsCreateAccount": {
+    "description": "Button on the guest Home points card: opens the sign in screen with the loyalty subtitle."
+  },
+  "homePointsTitle": "نقاطك",
+  "@homePointsTitle": {
+    "description": "Small label above the points count on the Home points card."
+  },
+  "homePointsTierBronze": "برونزي",
+  "@homePointsTierBronze": {
+    "description": "Chip next to homePointsTitle: the bronze loyalty level, the first one."
+  },
+  "homePointsZero": "0 نقطة",
+  "@homePointsZero": {
+    "description": "Points count on the Home points card of an account with no order yet."
+  },
+  "homePointsFirstOrder": "تبدأ نقاطك مع أول طلب",
+  "@homePointsFirstOrder": {
+    "description": "Line under the empty progress bar on the Home points card of an account with no order yet."
+  },
+  "homePointsFirstTimeLabel": "0 نقطة المستوى البرونزي تبدأ نقاطك مع أول طلب",
+  "@homePointsFirstTimeLabel": {
+    "description": "Screen reader text of the whole Home points card of an account with no order yet."
   },
   "itemLoadingLabel": "جار تحميل الصنف",
   "@itemLoadingLabel": {

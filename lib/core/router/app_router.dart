@@ -17,6 +17,8 @@ import '../../features/auth/presentation/bloc/phone_bloc.dart';
 import '../../features/auth/presentation/bloc/sign_in_bloc.dart';
 import '../../features/auth/presentation/pages/auth_page.dart';
 import '../../features/auth/presentation/pages/phone_page.dart';
+import '../../features/home/presentation/bloc/home_bloc.dart';
+import '../../features/home/presentation/pages/home_page.dart';
 import '../../features/menu/presentation/bloc/item_details_bloc.dart';
 import '../../features/menu/presentation/bloc/meal_details_bloc.dart';
 import '../../features/menu/presentation/bloc/menu_bloc.dart';
@@ -32,7 +34,6 @@ import '../dev/design_gallery/design_gallery_page.dart';
 import '../di/injection.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../launcher/url_launcher_service.dart';
-import '../widgets/hika_button.dart';
 import 'app_routes.dart';
 import 'fade_page.dart';
 import 'not_found_page.dart';
@@ -172,16 +173,9 @@ GoRouter createRouter({
               GoRoute(
                 path: AppRoutes.home,
                 name: AppRoutes.homeName,
-                builder: (context, state) => PlaceholderTabPage(
-                  title: AppLocalizations.of(context).navHome,
-                  // The way into Offers until the real Home (menu 08).
-                  action: isDev
-                      ? HikaButton.text(
-                          label: AppLocalizations.of(context).offersTitle,
-                          onPressed: () =>
-                              context.pushNamed(AppRoutes.offersName),
-                        )
-                      : null,
+                builder: (context, state) => BlocProvider(
+                  create: (_) => sl<HomeBloc>()..add(const HomeStarted()),
+                  child: const HomePage(),
                 ),
                 routes: [
                   // Placeholder detail route — real feature sub-routes added in E3+.

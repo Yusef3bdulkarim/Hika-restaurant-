@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -8,6 +9,7 @@ import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/presentation/view_status.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/hika_spacing.dart';
+import '../../../../core/theme/hika_system_bars.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/widgets/hika_icon.dart';
 import '../../../../core/widgets/hika_icon_button.dart';
@@ -149,20 +151,24 @@ class _SearchPageState extends State<SearchPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _SearchHeader(
-              controller: _controller,
-              onChanged: _onQueryChanged,
-              onSubmitted: () => _add(const SearchSubmitted()),
-            ),
-            Expanded(
-              child: BlocBuilder<SearchBloc, SearchState>(builder: _body),
-            ),
-          ],
+    // No app bar here, and the Home pill leaves light icons behind it.
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: HikaSystemBars.onLight,
+      child: Scaffold(
+        body: SafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _SearchHeader(
+                controller: _controller,
+                onChanged: _onQueryChanged,
+                onSubmitted: () => _add(const SearchSubmitted()),
+              ),
+              Expanded(
+                child: BlocBuilder<SearchBloc, SearchState>(builder: _body),
+              ),
+            ],
+          ),
         ),
       ),
     );

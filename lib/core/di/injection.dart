@@ -49,6 +49,12 @@ import '../../features/favorites/data/repositories/favorites_repository_impl.dar
 import '../../features/favorites/domain/repositories/favorites_repository.dart';
 import '../../features/favorites/domain/usecases/set_favorite.dart';
 import '../../features/favorites/domain/usecases/watch_is_favorite.dart';
+import '../../features/home/data/data_sources/banners_remote_data_source.dart';
+import '../../features/home/data/repositories/banners_repository_impl.dart';
+import '../../features/home/domain/repositories/banners_repository.dart';
+import '../../features/home/domain/usecases/start_banners_sync.dart';
+import '../../features/home/domain/usecases/watch_banners.dart';
+import '../../features/home/presentation/bloc/home_bloc.dart';
 import '../../features/menu/data/data_sources/menu_remote_data_source.dart';
 import '../../features/menu/data/data_sources/recent_searches_local_data_source.dart';
 import '../../features/menu/data/repositories/menu_repository_impl.dart';
@@ -193,6 +199,14 @@ void configureDependencies() {
       () => StartPromoCodesSync(sl()),
     )
     ..registerLazySingleton<WatchPromoCodes>(() => WatchPromoCodes(sl()))
+    ..registerLazySingleton<BannersRemoteDataSource>(
+      () => BannersRemoteDataSource(sl()),
+    )
+    ..registerLazySingleton<BannersRepository>(
+      () => BannersRepositoryImpl(sl()),
+    )
+    ..registerLazySingleton<StartBannersSync>(() => StartBannersSync(sl()))
+    ..registerLazySingleton<WatchBanners>(() => WatchBanners(sl()))
     ..registerFactory<SplashBloc>(
       () => SplashBloc(
         sl<AppConfigBloc>(),
@@ -236,6 +250,16 @@ void configureDependencies() {
       () => OffersBloc(
         sl<WatchMenu>(),
         sl<StartMenuSync>(),
+        sl<WatchPromoCodes>(),
+        sl<StartPromoCodesSync>(),
+      ),
+    )
+    ..registerFactory<HomeBloc>(
+      () => HomeBloc(
+        sl<WatchMenu>(),
+        sl<StartMenuSync>(),
+        sl<WatchBanners>(),
+        sl<StartBannersSync>(),
         sl<WatchPromoCodes>(),
         sl<StartPromoCodesSync>(),
       ),

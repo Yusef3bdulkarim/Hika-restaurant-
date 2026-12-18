@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -10,7 +11,9 @@ import '../../../../core/presentation/view_status.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/hika_motion.dart';
 import '../../../../core/theme/hika_spacing.dart';
+import '../../../../core/theme/hika_system_bars.dart';
 import '../../../../core/theme/theme_context.dart';
+import '../../../../core/widgets/card_row.dart';
 import '../../../../core/widgets/hika_app_bar.dart';
 import '../../../../core/widgets/hika_icon.dart';
 import '../../../../core/widgets/hika_icon_button.dart';
@@ -33,10 +36,11 @@ import '../widgets/menu_skeleton.dart';
 /// [ClosedBanner] over the live menu, one block per [MenuSection] in the
 /// order the [MenuBloc] gives. The banner shows in every menu state.
 ///
-/// [initialCategoryId] (`/menu?category=<id>`) scrolls the list once to that
-/// category, as soon as there is a menu to show; an id that is not on the
-/// menu scrolls to the top. The page then goes to plain `/menu`, so the same
-/// category can be asked for again while the tab is still alive.
+/// [initialCategoryId] (`/menu?category=<id>`) opens the list once at that
+/// category, as soon as there is a menu to show, with no scroll to be seen;
+/// an id that is not on the menu opens it at the top. The page then goes to
+/// plain `/menu`, so the same category can be asked for again while the tab
+/// is still alive.
 class MenuPage extends StatefulWidget {
   const MenuPage({this.initialCategoryId, super.key});
 
@@ -86,40 +90,44 @@ class _MenuPageState extends State<MenuPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const _MenuHeader(),
-            const ClosedBanner(),
-            Expanded(
-              child: BlocBuilder<MenuBloc, MenuState>(
-                builder: (context, state) => switch (state.status) {
-                  ViewStatus.initial ||
-                  ViewStatus.loading => const MenuSkeleton(),
-                  ViewStatus.success ||
-                  ViewStatus.refreshing ||
-                  ViewStatus.offlineCached => _MenuContent(
-                    sections: state.sections,
-                    now: DateTime.now(),
-                    takePendingCategory: _takePendingCategory,
-                  ),
-                  ViewStatus.empty => const _MenuEmpty(),
-                  ViewStatus.offlineEmpty => OfflineFullScreen(
-                    message: AppLocalizations.of(context).menuOfflineMessage,
-                    onRetry: _retry,
-                  ),
-                  ViewStatus.error => ErrorFullScreen(
-                    title: AppLocalizations.of(context).menuErrorTitle,
-                    message: AppLocalizations.of(context).menuErrorMessage,
-                    onRetry: _retry,
-                  ),
-                },
+    // No app bar here, and Home leaves light icons behind it.
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: HikaSystemBars.onLight,
+      child: Scaffold(
+        body: SafeArea(
+          bottom: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const _MenuHeader(),
+              const ClosedBanner(),
+              Expanded(
+                child: BlocBuilder<MenuBloc, MenuState>(
+                  builder: (context, state) => switch (state.status) {
+                    ViewStatus.initial ||
+                    ViewStatus.loading => const MenuSkeleton(),
+                    ViewStatus.success ||
+                    ViewStatus.refreshing ||
+                    ViewStatus.offlineCached => _MenuContent(
+                      sections: state.sections,
+                      now: DateTime.now(),
+                      takePendingCategory: _takePendingCategory,
+                    ),
+                    ViewStatus.empty => const _MenuEmpty(),
+                    ViewStatus.offlineEmpty => OfflineFullScreen(
+                      message: AppLocalizations.of(context).menuOfflineMessage,
+                      onRetry: _retry,
+                    ),
+                    ViewStatus.error => ErrorFullScreen(
+                      title: AppLocalizations.of(context).menuErrorTitle,
+                      message: AppLocalizations.of(context).menuErrorMessage,
+                      onRetry: _retry,
+                    ),
+                  },
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -209,7 +217,7 @@ class _MenuContent extends StatefulWidget {
 
 class _MenuContentState extends State<_MenuContent>
     with TickerProviderStateMixin {
-  final _scroll = ScrollController();
+  final _scroll = _LandingScrollController();
   late TabController _tabs;
 
   /// One key per section, by section id, to find where it starts.
@@ -227,23 +235,21 @@ class _MenuContentState extends State<_MenuContent>
     super.initState();
     _tabs = _newTabs(initialIndex: 0);
     _scroll.addListener(_onScroll);
-    _openPendingCategoryAfterLayout();
+    _takePendingCategory();
   }
 
   @override
   void didUpdateWidget(_MenuContent oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _openPendingCategoryAfterLayout();
-    if (widget.sections == oldWidget.sections) return;
+    if (widget.sections != oldWidget.sections) _takeSections();
+    _takePendingCategory();
+  }
+
+  void _takeSections() {
     final ids = {for (final s in widget.sections) _sectionId(s)};
     _sectionKeys.removeWhere((id, _) => !ids.contains(id));
     if (widget.sections.length != _tabs.length) {
-      final old = _tabs;
-      _tabs = _newTabs(
-        initialIndex: old.index.clamp(0, widget.sections.length - 1),
-      );
-      // The tab bar lets go of the old controller in this frame's build.
-      WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+      _replaceTabs(_tabs.index.clamp(0, widget.sections.length - 1));
     }
     // Sections may have moved under the current offset.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -263,6 +269,14 @@ class _MenuContentState extends State<_MenuContent>
     initialIndex: initialIndex,
     vsync: this,
   )..addListener(_onTabChanged);
+
+  /// A new controller at [index]: the tab bar moves to it with no animation.
+  void _replaceTabs(int index) {
+    final old = _tabs;
+    _tabs = _newTabs(initialIndex: index);
+    // The tab bar lets go of the old controller in this frame's build.
+    WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+  }
 
   static Object _sectionId(MenuSection section) => switch (section) {
     MealsSection() => MealsSection,
@@ -289,26 +303,28 @@ class _MenuContentState extends State<_MenuContent>
     return start.clamp(position.minScrollExtent, position.maxScrollExtent);
   }
 
-  /// A section's start is known only once the list is laid out.
-  void _openPendingCategoryAfterLayout() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final id = widget.takePendingCategory();
-      if (id != null) _openCategory(id);
-    });
-  }
-
-  /// Same as a tap on the category's tab; the first tab when [id] is not on
-  /// the menu.
-  void _openCategory(String id) {
+  /// Opens the list at the category the page was asked for, if there is one,
+  /// in the frame it is asked: its tab is chosen and the list is laid out on
+  /// the section before it is painted, so neither the old place nor a scroll
+  /// is seen. An id that is not on the menu opens the first section.
+  void _takePendingCategory() {
+    final id = widget.takePendingCategory();
+    if (id == null) return;
     final found = widget.sections.indexWhere((s) => _sectionId(s) == id);
     final index = found == -1 ? 0 : found;
-    if (index == _tabs.index) {
-      // No tab change to start the scroll, and the list may be further down.
-      unawaited(_scrollToSection(index));
-    } else {
-      _tabs.animateTo(index);
-    }
+    // A new index would slide the tab bar there.
+    if (index != _tabs.index) _replaceTabs(index);
+    _scroll.land(
+      () => index < widget.sections.length ? _sectionStart(index) : null,
+    );
+    // A fling or a tab tap scroll still running (only paused while the tab
+    // was hidden) would take the list away on its next tick. Stopped after
+    // the frame: stopping it sends scroll notifications, not allowed in build.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _scroll.hasClients) {
+        (_scroll.position as _LandingScrollPosition).goIdle();
+      }
+    });
   }
 
   /// Only a tap scrolls the list. The tab bar's animation after a tap can
@@ -367,7 +383,7 @@ class _MenuContentState extends State<_MenuContent>
   }
 
   void _onScroll() {
-    if (_tabScroll == null) _syncTabToScroll();
+    if (_tabScroll == null && !_scroll.isLanding) _syncTabToScroll();
   }
 
   void _syncTabToScroll() {
@@ -439,6 +455,87 @@ class _MenuContentState extends State<_MenuContent>
   }
 }
 
+/// A scroll controller that can open its list at a place known only once the
+/// list is laid out ([land]), in the frame it is asked: the list is laid out
+/// there before it is painted, with no frame at the old place and no scroll.
+class _LandingScrollController extends ScrollController {
+  ValueGetter<double?>? _landing;
+
+  /// True from [land] until the list stands where it was asked.
+  bool get isLanding => _landing != null;
+
+  /// Puts the list at the offset [start] gives, kept in the scroll range.
+  /// [start] is read after each layout: rows not built yet are measured by
+  /// estimate, so the list is laid out again until the offset holds.
+  void land(ValueGetter<double?> start) {
+    _landing = start;
+    for (final position in positions) {
+      (position as _LandingScrollPosition).layOutAgain();
+    }
+  }
+
+  @override
+  ScrollPosition createScrollPosition(
+    ScrollPhysics physics,
+    ScrollContext context,
+    ScrollPosition? oldPosition,
+  ) => _LandingScrollPosition(
+    controller: this,
+    physics: physics,
+    context: context,
+    initialPixels: initialScrollOffset,
+    keepScrollOffset: keepScrollOffset,
+    oldPosition: oldPosition,
+    debugLabel: debugLabel,
+  );
+}
+
+class _LandingScrollPosition extends ScrollPositionWithSingleContext {
+  _LandingScrollPosition({
+    required this.controller,
+    required super.physics,
+    required super.context,
+    super.initialPixels,
+    super.keepScrollOffset,
+    super.oldPosition,
+    super.debugLabel,
+  });
+
+  final _LandingScrollController controller;
+
+  /// Layouts that moved the offset for the current landing.
+  int _tries = 0;
+
+  /// More would mean the estimates never settle: the list stays where the
+  /// last one put it.
+  static const _maxTries = 4;
+
+  /// The list listens to its offset and is laid out again.
+  void layOutAgain() {
+    _tries = 0;
+    notifyListeners();
+  }
+
+  /// Called by the list after each layout. Returning false lays it out again
+  /// at the corrected offset, still before the frame is painted.
+  @override
+  bool applyContentDimensions(double minScrollExtent, double maxScrollExtent) {
+    final start = controller._landing?.call();
+    var landed = true;
+    if (start != null && _tries < _maxTries) {
+      final target = start.clamp(minScrollExtent, maxScrollExtent);
+      if ((target - pixels).abs() > 0.5) {
+        correctPixels(target);
+        _tries++;
+        landed = false;
+      }
+    }
+    if (landed) controller._landing = null;
+    return super.applyContentDimensions(minScrollExtent, maxScrollExtent) &&
+        landed;
+  }
+}
+
 /// The meals row, then the best sellers header and row when there are any.
 /// One sliver with one key, so the «الوجبات» tab stays active over both rows.
 class _MealsSection extends StatelessWidget {
@@ -461,7 +558,7 @@ class _MealsSection extends StatelessWidget {
           ),
         ),
         SliverToBoxAdapter(
-          child: _CardRow(
+          child: CardRow(
             children: [
               for (final meal in meals)
                 MealCard(
@@ -523,7 +620,7 @@ class _BestSellersRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _CardRow(
+    return CardRow(
       children: [
         for (final item in items)
           BestSellerCard(
@@ -580,35 +677,6 @@ class _CategorySection extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-/// A side-scrolling row of cards under a section header.
-class _CardRow extends StatelessWidget {
-  const _CardRow({required this.children});
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        HikaSpacing.screenMargin,
-        0,
-        HikaSpacing.screenMargin,
-        HikaSpacing.sm,
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (final (i, child) in children.indexed) ...[
-            if (i > 0) const SizedBox(width: HikaSpacing.md),
-            child,
-          ],
-        ],
-      ),
     );
   }
 }

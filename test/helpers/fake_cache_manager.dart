@@ -2,7 +2,9 @@ import 'dart:async';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:file/memory.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -46,6 +48,26 @@ class FakeCacheManager extends Fake implements BaseCacheManager {
 
   @override
   Future<void> removeFile(String key) async => removedKeys.add(key);
+}
+
+/// A cache that holds the photo at [url], already decoded into the image cache,
+/// so a widget shows it on its first frame. Clear the image cache after the
+/// test.
+Future<FakeCacheManager> loadedPhotoCache(
+  WidgetTester tester,
+  String url,
+) async {
+  await tester.pumpWidget(const SizedBox());
+  final context = tester.element(find.byType(SizedBox));
+  final cache = await tester.runAsync(() async {
+    final cache = FakeCacheManager.loaded(await pngBytes());
+    await precacheImage(
+      CachedNetworkImageProvider(url, cacheManager: cache),
+      context,
+    );
+    return cache;
+  });
+  return cache!;
 }
 
 /// A 4 × 4 PNG. Real image work: call it inside `tester.runAsync`.

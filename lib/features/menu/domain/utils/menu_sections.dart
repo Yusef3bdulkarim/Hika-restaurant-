@@ -48,6 +48,12 @@ final class CategorySection extends MenuSection {
   List<Object> get props => [category, items];
 }
 
+/// Best seller items that are not sold out, in category order.
+List<MenuItem> bestSellersOf(Menu menu) => [
+  for (final category in menu.categories)
+    ...category.items.where((i) => i.isBestSeller && !i.isSoldOut),
+];
+
 /// The sections in screen order: meals (with the best sellers under them),
 /// then each category. With no meals the best sellers get their own section.
 /// A section with nothing to show is left out.
@@ -56,10 +62,7 @@ List<MenuSection> menuSections(Menu menu) {
     ...menu.meals.where((m) => !m.soldOut),
     ...menu.meals.where((m) => m.soldOut),
   ];
-  final bestSellers = [
-    for (final category in menu.categories)
-      ...category.items.where((i) => i.isBestSeller && !i.isSoldOut),
-  ];
+  final bestSellers = bestSellersOf(menu);
   return [
     if (meals.isNotEmpty)
       MealsSection(meals, bestSellers)

@@ -806,11 +806,131 @@ abstract class AppLocalizations {
   /// **'نفتح {time}'**
   String menuClosedOpensAt(String time);
 
-  /// Closed banner line: the user can still order for later.
+  /// The user can still order for later: line in the Menu closed banner, and the whole Home alert while closed.
   ///
   /// In ar, this message translates to:
   /// **'يمكن الطلب لوقت لاحق'**
   String get menuClosedOrderLater;
+
+  /// Home header greeting for a guest, at any hour.
+  ///
+  /// In ar, this message translates to:
+  /// **'أهلا بك'**
+  String get homeGreetingGuest;
+
+  /// Home header greeting from 5:00 to 11:59 for an account with no name.
+  ///
+  /// In ar, this message translates to:
+  /// **'صباح الخير'**
+  String get homeGreetingMorning;
+
+  /// Home header greeting from 5:00 to 11:59. name is the first name only.
+  ///
+  /// In ar, this message translates to:
+  /// **'صباح الخير {name}'**
+  String homeGreetingMorningName(String name);
+
+  /// Home header greeting from 12:00 to 4:59 for an account with no name.
+  ///
+  /// In ar, this message translates to:
+  /// **'مساء الخير'**
+  String get homeGreetingEvening;
+
+  /// Home header greeting from 12:00 to 4:59. name is the first name only.
+  ///
+  /// In ar, this message translates to:
+  /// **'مساء الخير {name}'**
+  String homeGreetingEveningName(String name);
+
+  /// Home alert in the last hour before orders stop. time is already formatted with its period (e.g. 2:30 ص).
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر طلب اليوم الساعة {time}'**
+  String homeLastCall(String time);
+
+  /// Home alert while the owner marks the kitchen as busy: orders still work but take longer.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلبات كثيرة الآن وقد يستغرق التوصيل وقتا أطول'**
+  String get homeKitchenBusy;
+
+  /// Last tile of the Home category grid: opens the Menu tab.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل القائمة'**
+  String get homeAllMenu;
+
+  /// Button on every Home banner: opens the item, meal, category or offers it shows.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلب الآن'**
+  String get homeBannerOrder;
+
+  /// Small text before the big price on a Home banner, when the item has several sizes. The price is its own text.
+  ///
+  /// In ar, this message translates to:
+  /// **'يبدأ من'**
+  String get homeBannerStartsFrom;
+
+  /// Screen reader name of a Home banner with its place in the row (e.g. كومبو السهرة 1 من 3).
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} {index} من {count}'**
+  String homeBannerPosition(String name, int index, int count);
+
+  /// Link next to the title of the Home offers row: opens the Offers page.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض الكل'**
+  String get homeOffersShowAll;
+
+  /// Title of the Home row of the new items, after the meals.
+  ///
+  /// In ar, this message translates to:
+  /// **'جديد'**
+  String get homeNewItemsTitle;
+
+  /// Home points card for a guest: why an account is worth it, next to the create account button.
+  ///
+  /// In ar, this message translates to:
+  /// **'مع الحساب يمنحك كل طلب نقاطا تتحول إلى رصيد'**
+  String get homePointsGuest;
+
+  /// Button on the guest Home points card: opens the sign in screen with the loyalty subtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء حساب'**
+  String get homePointsCreateAccount;
+
+  /// Small label above the points count on the Home points card.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقاطك'**
+  String get homePointsTitle;
+
+  /// Chip next to homePointsTitle: the bronze loyalty level, the first one.
+  ///
+  /// In ar, this message translates to:
+  /// **'برونزي'**
+  String get homePointsTierBronze;
+
+  /// Points count on the Home points card of an account with no order yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'0 نقطة'**
+  String get homePointsZero;
+
+  /// Line under the empty progress bar on the Home points card of an account with no order yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبدأ نقاطك مع أول طلب'**
+  String get homePointsFirstOrder;
+
+  /// Screen reader text of the whole Home points card of an account with no order yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'0 نقطة المستوى البرونزي تبدأ نقاطك مع أول طلب'**
+  String get homePointsFirstTimeLabel;
 
   /// Item page skeleton: spoken while the item loads.
   ///

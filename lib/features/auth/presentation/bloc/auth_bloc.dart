@@ -45,7 +45,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     Emitter<AuthState> emit,
   ) {
     if (state case AuthNeedsPhone(:final user)) {
-      emit(AuthSignedIn(AppUser(uid: user.uid, hasProfile: true)));
+      emit(
+        AuthSignedIn(AppUser(uid: user.uid, hasProfile: true, name: user.name)),
+      );
     }
   }
 

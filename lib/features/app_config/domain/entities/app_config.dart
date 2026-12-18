@@ -17,6 +17,7 @@ final class AppConfig extends Equatable {
     this.privacyUrl,
     this.openingHours,
     this.closedNow = false,
+    this.kitchenBusy = false,
     this.freeDeliveryMinOrder,
   });
 
@@ -34,12 +35,14 @@ final class AppConfig extends Equatable {
       privacyUrl: _nonBlank(json['privacyUrl'] as String?),
       openingHours: _openingHours(json['openingHours'] as Map?),
       closedNow: json['closedNow'] as bool? ?? false,
+      kitchenBusy: json['kitchenBusy'] as bool? ?? false,
       freeDeliveryMinOrder: _freeDeliveryMinOrder(json['freeDelivery'] as Map?),
     );
   }
 
-  /// `{opens, closes}` as `HH:mm`. A missing map means "no hours set";
-  /// a map with bad or equal times fails the whole config loudly.
+  /// `{opens, closes, lastOrder?}` as `HH:mm`. A missing map means "no hours
+  /// set"; a map with bad or equal times, or a `lastOrder` that is not strictly
+  /// between the other two, fails the whole config loudly.
   static OpeningHours? _openingHours(Map<dynamic, dynamic>? json) {
     if (json == null) return null;
     final opens = _minuteOfDay(json['opens'] as String, 'opens');
@@ -47,7 +50,21 @@ final class AppConfig extends Equatable {
     if (opens == closes) {
       throw FormatException('openingHours opens equals closes', json);
     }
-    return OpeningHours(opens: opens, closes: closes);
+    final lastOrderValue = json['lastOrder'] as String?;
+    if (lastOrderValue == null) {
+      return OpeningHours(opens: opens, closes: closes);
+    }
+    final lastOrder = _minuteOfDay(lastOrderValue, 'lastOrder');
+    // Counted from the opening, so hours that cross midnight compare the same.
+    final lastOrderAfter = (lastOrder - opens) % Duration.minutesPerDay;
+    final closesAfter = (closes - opens) % Duration.minutesPerDay;
+    if (lastOrderAfter == 0 || lastOrderAfter >= closesAfter) {
+      throw FormatException(
+        'openingHours lastOrder is outside the hours',
+        json,
+      );
+    }
+    return OpeningHours(opens: opens, closes: closes, lastOrder: lastOrder);
   }
 
   /// `{enabled, minOrder}`. A missing map or `enabled: false` means "off", and
@@ -111,6 +128,9 @@ final class AppConfig extends Equatable {
   /// Manual "closed now" switch, on top of [openingHours].
   final bool closedNow;
 
+  /// Manual "kitchen is busy" switch: orders go on but take longer.
+  final bool kitchenBusy;
+
   /// Smallest order with free delivery, in EGP; `null` when the offer is off.
   final int? freeDeliveryMinOrder;
 
@@ -128,6 +148,7 @@ final class AppConfig extends Equatable {
     privacyUrl,
     openingHours,
     closedNow,
+    kitchenBusy,
     freeDeliveryMinOrder,
   ];
 }

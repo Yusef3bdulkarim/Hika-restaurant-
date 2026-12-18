@@ -449,6 +449,76 @@ class AppLocalizationsAr extends AppLocalizations {
   String get menuClosedOrderLater => 'يمكن الطلب لوقت لاحق';
 
   @override
+  String get homeGreetingGuest => 'أهلا بك';
+
+  @override
+  String get homeGreetingMorning => 'صباح الخير';
+
+  @override
+  String homeGreetingMorningName(String name) {
+    return 'صباح الخير $name';
+  }
+
+  @override
+  String get homeGreetingEvening => 'مساء الخير';
+
+  @override
+  String homeGreetingEveningName(String name) {
+    return 'مساء الخير $name';
+  }
+
+  @override
+  String homeLastCall(String time) {
+    return 'آخر طلب اليوم الساعة $time';
+  }
+
+  @override
+  String get homeKitchenBusy =>
+      'الطلبات كثيرة الآن وقد يستغرق التوصيل وقتا أطول';
+
+  @override
+  String get homeAllMenu => 'كل القائمة';
+
+  @override
+  String get homeBannerOrder => 'اطلب الآن';
+
+  @override
+  String get homeBannerStartsFrom => 'يبدأ من';
+
+  @override
+  String homeBannerPosition(String name, int index, int count) {
+    return '$name $index من $count';
+  }
+
+  @override
+  String get homeOffersShowAll => 'عرض الكل';
+
+  @override
+  String get homeNewItemsTitle => 'جديد';
+
+  @override
+  String get homePointsGuest => 'مع الحساب يمنحك كل طلب نقاطا تتحول إلى رصيد';
+
+  @override
+  String get homePointsCreateAccount => 'إنشاء حساب';
+
+  @override
+  String get homePointsTitle => 'نقاطك';
+
+  @override
+  String get homePointsTierBronze => 'برونزي';
+
+  @override
+  String get homePointsZero => '0 نقطة';
+
+  @override
+  String get homePointsFirstOrder => 'تبدأ نقاطك مع أول طلب';
+
+  @override
+  String get homePointsFirstTimeLabel =>
+      '0 نقطة المستوى البرونزي تبدأ نقاطك مع أول طلب';
+
+  @override
   String get itemLoadingLabel => 'جار تحميل الصنف';
 
   @override

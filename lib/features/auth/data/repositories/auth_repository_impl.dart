@@ -24,15 +24,21 @@ class AuthRepositoryImpl implements AuthRepository {
   /// subscription to see the asked sign-out clears it, so a second one
   /// would count that drop as lost.
   @override
-  Stream<({String? uid, bool lost})> watchUid() {
+  Stream<({String? uid, String? name, bool lost})> watchUser() {
     String? lastUid;
     return _dataSource.authStateChanges().map((user) {
       final uid = user?.uid;
       final lost = uid == null && lastUid != null && !_signOutAsked;
       lastUid = uid;
       _signOutAsked = false;
-      return (uid: uid, lost: lost);
+      return (uid: uid, name: _nameOf(user), lost: lost);
     });
+  }
+
+  /// A blank account name counts as no name.
+  String? _nameOf(User? user) {
+    final name = user?.displayName?.trim();
+    return name == null || name.isEmpty ? null : name;
   }
 
   @override
