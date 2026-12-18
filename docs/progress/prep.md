@@ -12,12 +12,14 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 4: E5 breakdown ✓ approved (D1-D4 = (a), A1-A6, 6 sub-features ≈ 52 tasks) → `docs/plan/cart/00-breakdown.md`
 - Step 5: plan E5/01 `cart_pricing` (backend) ✓ approved (P1-P3 = (a), B1-B14) → `docs/plan/cart/01-cart_pricing.md`
 - Step 6: plan E5/02 `cart_preview` (app data) ✓ approved (P1-P3 = (a), C1-C12) → `docs/plan/cart/02-cart_preview.md`
-- Step 7: plan E5/03 `cart_screen` ← next
+- Step 7: plan E5/03 `cart_screen` ✓ approved (P1-P5 = (a), S1-S16) → `docs/plan/cart/03-cart_screen.md`
+- Step 8: plan E5/04 `cart_discounts` ← next
 
 ## Ready for Build
 
 - menu/09 pre_e5_fixes ✓ merged (PR #39)
 - cart/01 cart_pricing ✓ merged (PR #44)
+- cart/02 cart_preview ✓ merged (PR #46)
 
 ## Open decisions
 
