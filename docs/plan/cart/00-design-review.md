@@ -290,3 +290,7 @@ Artifact version `1797565804-acb5`: 7 files pulled (M5-15-Cart, -Full, -Loading,
 - ✗ points samples wrong (rule: 3 % of the items subtotal, rounded down to the pound, × 20):
   codewrong 445 → «290 نقطة بقيمة 14» should be 260 / 13 · minorder 80 → «60 / 3» should be 40 / 2 ·
   alerts 240 → «130 / 6» should be 140 / 7 · max 985 → «590 / 29» should be 580 / 29
+- ✓ fixed (artifact version `1797565994-01e7`, M5-15-Cart only, 4 lines): codewrong 260 / 13 · minorder 40 / 2 ·
+  alerts 140 / 7 · max 580 / 29 · every variant's points line now follows the rule
+
+**E5 design review done (2026-12-18).** Next: E5 breakdown.
