@@ -100,7 +100,9 @@ sealed CartBill       FullBill(preview) · LocalBill(subtotal, unavailable: key 
   at, below and above `minUse` · equality · analyze clean · tests pass · no `package:flutter` import
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 31 tests. Every constructor parameter is named and `required`, the nullable ones too. The entities do not check
+  ranges: `footerStrip` trusts the server (`minOrder` ≥ 1, `left` 0 to `minOrder`).
 
 ## 02 — Cart: replace and prices
 
