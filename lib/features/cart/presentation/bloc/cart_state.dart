@@ -11,9 +11,19 @@ sealed class CartNotice extends Equatable {
   List<Object?> get props => [seq];
 }
 
-/// The add went past the max per line, the line was cut down to it.
+/// The add or the edit went past the max per line, the line was cut down to it.
 final class CartCappedNotice extends CartNotice {
   const CartCappedNotice(super.seq);
+}
+
+/// The edited line joined another line of the cart.
+final class CartMergedNotice extends CartNotice {
+  const CartMergedNotice(super.seq);
+}
+
+/// Every line was removed, and can still be put back.
+final class CartClearedNotice extends CartNotice {
+  const CartClearedNotice(super.seq);
 }
 
 /// The promo code was saved in place of another one.

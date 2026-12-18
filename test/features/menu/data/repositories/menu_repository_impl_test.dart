@@ -27,6 +27,7 @@ const _items = <MenuDoc>[
       'soldOut': false,
       'isBestSeller': false,
       'isNew': false,
+      'showInCart': false,
     },
   ),
 ];

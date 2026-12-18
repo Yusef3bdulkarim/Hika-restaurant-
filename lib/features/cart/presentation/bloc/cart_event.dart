@@ -38,6 +38,39 @@ final class CartLineQtyChanged extends CartEvent {
   List<Object?> get props => [key, qty];
 }
 
+/// An edited line takes the place of the one with [oldKey], or joins the line
+/// that already has its key.
+final class CartLineReplaced extends CartEvent {
+  const CartLineReplaced(this.oldKey, this.line);
+
+  final String oldKey;
+  final CartLine line;
+
+  @override
+  List<Object?> get props => [oldKey, line];
+}
+
+/// The customer saw the new unit prices: [prices] are by line key.
+final class CartPricesAccepted extends CartEvent {
+  const CartPricesAccepted(this.prices);
+
+  final Map<String, int> prices;
+
+  @override
+  List<Object?> get props => [prices];
+}
+
+/// Removes every line, the promo code stays. [CartRestoreRequested] undoes it.
+final class CartCleared extends CartEvent {
+  const CartCleared();
+}
+
+/// Puts the lines of the last [CartCleared] back. Does nothing when the cart
+/// or the account changed since.
+final class CartRestoreRequested extends CartEvent {
+  const CartRestoreRequested();
+}
+
 /// Stored as given, not validated. Null or blank clears it.
 final class CartPromoCodeSet extends CartEvent {
   const CartPromoCodeSet(this.code);

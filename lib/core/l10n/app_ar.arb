@@ -444,6 +444,14 @@
       }
     }
   },
+  "cartLineMerged": "تم دمج الصنف مع صنف مماثل",
+  "@cartLineMerged": {
+    "description": "Success snackbar when an edited cart line became the same as another line and joined it."
+  },
+  "cartCleared": "تم إفراغ السلة",
+  "@cartCleared": {
+    "description": "Snackbar with an undo action when every line was removed from the cart."
+  },
   "cartPromoReplaced": "تم استبدال الكود السابق",
   "@cartPromoReplaced": {
     "description": "Success snackbar when a promo code was saved in the cart in place of another one."

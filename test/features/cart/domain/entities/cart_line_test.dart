@@ -155,6 +155,46 @@ void main() {
       });
     });
 
+    group('withUnitPrice', () {
+      test(
+        'should keep every choice and change only the price when called',
+        () {
+          // Arrange
+          final line = item(flavorCounts: {'nutella': 2}, note: 'حار', qty: 3);
+
+          // Act
+          final result = line.withUnitPrice(190);
+
+          // Assert
+          expect(
+            result,
+            item(
+              flavorCounts: {'nutella': 2},
+              note: 'حار',
+              qty: 3,
+              unitPrice: 190,
+            ),
+          );
+        },
+      );
+
+      test('should keep the key when the price changes', () {
+        // Arrange
+        final line = item(flavorCounts: {'nutella': 2}, note: 'حار');
+
+        // Act
+        final result = line.withUnitPrice(190);
+
+        // Assert
+        expect(result.key, line.key);
+      });
+
+      test('should throw ArgumentError when the price is negative', () {
+        // Assert
+        expect(() => item().withUnitPrice(-1), throwsArgumentError);
+      });
+    });
+
     group('validation', () {
       test('should throw ArgumentError when qty is 0', () {
         // Assert
@@ -266,6 +306,32 @@ void main() {
 
         // Assert
         expect(result, meal(note: 'حار', qty: 4));
+      });
+    });
+
+    group('withUnitPrice', () {
+      test('should keep the picks and change only the price when called', () {
+        // Act
+        final result = meal(note: 'حار', qty: 2).withUnitPrice(300);
+
+        // Assert
+        expect(result, meal(note: 'حار', qty: 2, unitPrice: 300));
+      });
+
+      test('should keep the key when the price changes', () {
+        // Arrange
+        final line = meal(note: 'حار');
+
+        // Act
+        final result = line.withUnitPrice(300);
+
+        // Assert
+        expect(result.key, line.key);
+      });
+
+      test('should throw ArgumentError when the price is negative', () {
+        // Assert
+        expect(() => meal().withUnitPrice(-1), throwsArgumentError);
       });
     });
 

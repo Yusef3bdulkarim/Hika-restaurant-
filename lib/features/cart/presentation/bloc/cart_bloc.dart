@@ -5,9 +5,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/result/api_result.dart';
 import '../../domain/entities/cart.dart';
 import '../../domain/entities/cart_line.dart';
+import '../../domain/usecases/accept_line_prices.dart';
 import '../../domain/usecases/add_to_cart.dart';
 import '../../domain/usecases/change_line_qty.dart';
+import '../../domain/usecases/clear_cart.dart';
 import '../../domain/usecases/load_cart.dart';
+import '../../domain/usecases/replace_line.dart';
+import '../../domain/usecases/restore_cart.dart';
 import '../../domain/usecases/set_promo_code.dart';
 
 part 'cart_event.dart';
@@ -21,6 +25,10 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     this._addToCart,
     this._changeLineQty,
     this._setPromoCode,
+    this._replaceLine,
+    this._acceptLinePrices,
+    this._clearCart,
+    this._restoreCart,
   ) : super(const CartState()) {
     on<CartEvent>(_onEvent, transformer: sequential());
   }
@@ -29,8 +37,26 @@ class CartBloc extends Bloc<CartEvent, CartState> {
   final AddToCart _addToCart;
   final ChangeLineQty _changeLineQty;
   final SetPromoCode _setPromoCode;
+  final ReplaceLine _replaceLine;
+  final AcceptLinePrices _acceptLinePrices;
+  final ClearCart _clearCart;
+  final RestoreCart _restoreCart;
 
   int _seq = 0;
+
+  /// The lines of the last clear, for the undo. Empty when there is nothing to
+  /// put back.
+  List<CartLine> _clearedLines = const [];
+
+  /// Any change of the cart or the account ends the undo.
+  @override
+  void onChange(Change<CartState> change) {
+    super.onChange(change);
+    final CartState(:uid, :cart) = change.currentState;
+    if (change.nextState.uid != uid || change.nextState.cart != cart) {
+      _clearedLines = const [];
+    }
+  }
 
   Future<void> _onEvent(CartEvent event, Emitter<CartState> emit) =>
       switch (event) {
@@ -41,6 +67,14 @@ class CartBloc extends Bloc<CartEvent, CartState> {
           qty,
           emit,
         ),
+        CartLineReplaced(:final oldKey, :final line) => _replace(
+          oldKey,
+          line,
+          emit,
+        ),
+        CartPricesAccepted(:final prices) => _acceptPrices(prices, emit),
+        CartCleared() => _clear(emit),
+        CartRestoreRequested() => _restore(emit),
         CartPromoCodeSet(:final code) => _setPromo(code, emit),
       };
 
@@ -110,6 +144,107 @@ class CartBloc extends Bloc<CartEvent, CartState> {
         emit(CartState(uid: uid, cart: data));
       case ApiFailure():
         _saveFailed(emit, current);
+    }
+  }
+
+  Future<void> _replace(
+    String oldKey,
+    CartLine line,
+    Emitter<CartState> emit,
+  ) async {
+    final uid = state.uid;
+    final current = uid == null ? null : await _cartToChange(uid);
+    if (uid == null || current == null) {
+      _saveFailed(emit);
+      return;
+    }
+    final result = await _replaceLine((
+      uid: uid,
+      cart: current,
+      oldKey: oldKey,
+      line: line,
+    ));
+    switch (result) {
+      case ApiSuccess(data: (:final cart, :final merged, :final capped)):
+        emit(
+          CartState(
+            uid: uid,
+            cart: cart,
+            // Merged and capped: only the merge is told, the stepper shows the
+            // max.
+            notice: switch ((merged, capped)) {
+              (true, _) => CartMergedNotice(++_seq),
+              (false, true) => CartCappedNotice(++_seq),
+              (false, false) => null,
+            },
+          ),
+        );
+      case ApiFailure():
+        _saveFailed(emit, current);
+    }
+  }
+
+  Future<void> _acceptPrices(
+    Map<String, int> prices,
+    Emitter<CartState> emit,
+  ) async {
+    final uid = state.uid;
+    final current = uid == null ? null : await _cartToChange(uid);
+    if (uid == null || current == null) {
+      _saveFailed(emit);
+      return;
+    }
+    final result = await _acceptLinePrices((
+      uid: uid,
+      cart: current,
+      prices: prices,
+    ));
+    switch (result) {
+      case ApiSuccess(:final data):
+        emit(CartState(uid: uid, cart: data));
+      case ApiFailure():
+        _saveFailed(emit, current);
+    }
+  }
+
+  Future<void> _clear(Emitter<CartState> emit) async {
+    final uid = state.uid;
+    final current = uid == null ? null : await _cartToChange(uid);
+    if (uid == null || current == null) {
+      _saveFailed(emit);
+      return;
+    }
+    // A second tap: nothing to clear, and the first clear can still be undone.
+    if (current.isEmpty) {
+      emit(CartState(uid: uid, cart: current));
+      return;
+    }
+    final result = await _clearCart((uid: uid, cart: current));
+    switch (result) {
+      case ApiSuccess(:final data):
+        emit(
+          CartState(uid: uid, cart: data, notice: CartClearedNotice(++_seq)),
+        );
+        // After the emit: the cart change in it drops the lines kept before.
+        _clearedLines = current.lines;
+      case ApiFailure():
+        _saveFailed(emit, current);
+    }
+  }
+
+  Future<void> _restore(Emitter<CartState> emit) async {
+    final uid = state.uid;
+    if (uid == null || _clearedLines.isEmpty) return;
+    final result = await _restoreCart((
+      uid: uid,
+      cart: state.cart,
+      lines: _clearedLines,
+    ));
+    switch (result) {
+      case ApiSuccess(:final data):
+        emit(CartState(uid: uid, cart: data));
+      case ApiFailure():
+        _saveFailed(emit);
     }
   }
 

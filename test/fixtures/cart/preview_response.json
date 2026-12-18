@@ -1,0 +1,26 @@
+{
+  "lines": [
+    {
+      "key": "[\"item\",\"pizza-tuna\",\"medium\",[\"extra-olives\",\"ranch-sauce\"],[],\"من غير بصل\"]",
+      "status": "ok",
+      "unitPrice": 185,
+      "oldUnitPrice": null,
+      "outItemId": null
+    },
+    {
+      "key": "[\"meal\",\"combo-night\",[[\"pizza-mixed-meat\",\"medium\"],[\"extra-cheese-fries\",null],[\"extra-ranch-sauce\",null]],null]",
+      "status": "ok",
+      "unitPrice": 265,
+      "oldUnitPrice": null,
+      "outItemId": null
+    }
+  ],
+  "subtotal": 635,
+  "code": { "code": "HIKA20", "state": "applied", "discount": 50 },
+  "freeDelivery": { "minOrder": 300, "left": 0 },
+  "balance": { "available": 100, "minUse": 15, "applied": 100, "left": 0 },
+  "points": { "points": 380, "value": 19 },
+  "deliveryFee": null,
+  "savings": 130,
+  "total": 485
+}

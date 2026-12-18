@@ -100,7 +100,9 @@ sealed CartBill       FullBill(preview) · LocalBill(subtotal, unavailable: key 
   at, below and above `minUse` · equality · analyze clean · tests pass · no `package:flutter` import
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 31 tests. Every constructor parameter is named and `required`, the nullable ones too. The entities do not check
+  ranges: `footerStrip` trusts the server (`minOrder` ≥ 1, `left` 0 to `minOrder`).
 
 ## 02 — Cart: replace and prices
 
@@ -118,7 +120,9 @@ sealed CartBill       FullBill(preview) · LocalBill(subtotal, unavailable: key 
   throws · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 20 tests. `capped` can be true with `merged`, or when the old key is gone and the plain add passes 20. A negative
+  price in `withPrices` throws (the `CartLine` check).
 
 ## 03 — Pricing contract and use cases
 
@@ -141,7 +145,9 @@ sealed CartBill       FullBill(preview) · LocalBill(subtotal, unavailable: key 
   tests pass · no `package:flutter` import
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 12 tests. «Same cart» is `Cart` equality, so another code, price or line order also gives a `LocalBill`. A
+  `priceChanged` line counts at its device price there (C3).
 
 ## 04 — Cart use cases: replace, clear, restore, prices
 
@@ -158,7 +164,8 @@ sealed CartBill       FullBill(preview) · LocalBill(subtotal, unavailable: key 
   with lines saves nothing · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 12 tests. `AcceptLinePrices` always saves, even when no price matches a line: the caller does not send an empty map.
 
 ## 05 — Preview JSON
 
@@ -180,7 +187,9 @@ sealed CartBill       FullBill(preview) · LocalBill(subtotal, unavailable: key 
   clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 79 tests. A line whose values do not fit its status and a repeated line key are refused too; `endsAt` becomes local
+  time like the app's other dates. The fixture uses the dev seed's ids and prices, so task 11 can compare it directly.
 
 ## 06 — Pricing data sources and repository
 
@@ -201,7 +210,10 @@ sealed CartBill       FullBill(preview) · LocalBill(subtotal, unavailable: key 
   `ServerFailure` · `lastPreview` cases above · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 44 tests. The shared mapper also gives `NotFoundFailure`, `PermissionFailure` and `RateLimitFailure`: 03 shows
+  `priceerror` for everything that is not `NetworkFailure`. Offline on iOS comes as `unknown` → `ServerFailure` (C4 as
+  written): in `known-issues.md`, waits for the user.
 
 ## 07 — Menu item `showInCart`
 
@@ -215,7 +227,9 @@ sealed CartBill       FullBill(preview) · LocalBill(subtotal, unavailable: key 
   refused · every existing menu test still passes · analyze clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 4 tests. Two more test files got `'showInCart': false` in their raw item maps (`menu_mapper_test.dart`,
+  `menu_repository_impl_test.dart`): the required field would refuse those docs. No assertion changed.
 
 ## 08 — `CartBloc`: replace and new prices
 
@@ -235,7 +249,9 @@ sealed CartBill       FullBill(preview) · LocalBill(subtotal, unavailable: key 
   resolves the new use cases · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 15 tests. `app_en.arb` stays empty (architecture decision, every key falls back to Arabic). `add_to_cart_test.dart` and
+  `use_promo_code_test.dart` build a real `CartBloc`, so they got the two new constructor arguments only.
 
 ## 09 — `CartBloc`: clear and undo
 
@@ -253,7 +269,10 @@ sealed CartBill       FullBill(preview) · LocalBill(subtotal, unavailable: key 
   السلة» with «تراجع», tap sends `CartRestoreRequested` · DI resolves · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 25 tests. One `onChange` drops the kept lines when the cart or the account really changes: a code set after the clear
+  ends the undo too (C7), an event that leaves the cart equal or fails to save does not. A clear on a cart with no lines
+  saves nothing and shows nothing (double tap).
 
 ## 10 — Wiring: pricing
 
@@ -266,7 +285,8 @@ sealed CartBill       FullBill(preview) · LocalBill(subtotal, unavailable: key 
 - **Done when:** tests: both use cases resolve · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 2 tests. The DI test uses a mock `FunctionsProvider`, like the fake Firestore one there.
 
 ## 11 — Contract check on the Emulator
 
@@ -282,7 +302,10 @@ sealed CartBill       FullBill(preview) · LocalBill(subtotal, unavailable: key 
 - **Done when:** 200 + parsed · the answer (no uid) pasted in `Result:` (3 lines max: the key numbers)
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** HTTP 200 and parsed, the answer equals the fixture: subtotal 635, `HIKA20` -50, balance -100, points 380 / 19, savings
+  130, total 485. No code / unknown / `OLD10` / `FETEER15` parse to their states too (635 / 535 / 535 / 535). Sent over
+  HTTP, not through the plugin; `belowMin` and the line statuses other than `ok` only in unit tests.
 
 ---
 

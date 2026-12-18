@@ -638,6 +638,18 @@ abstract class AppLocalizations {
   /// **'الحد الأقصى {max} من نفس الصنف'**
   String cartQtyCapped(int max);
 
+  /// Success snackbar when an edited cart line became the same as another line and joined it.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم دمج الصنف مع صنف مماثل'**
+  String get cartLineMerged;
+
+  /// Snackbar with an undo action when every line was removed from the cart.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إفراغ السلة'**
+  String get cartCleared;
+
   /// Success snackbar when a promo code was saved in the cart in place of another one.
   ///
   /// In ar, this message translates to:

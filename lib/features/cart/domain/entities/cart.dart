@@ -7,6 +7,10 @@ import 'package:hika_app/features/cart/domain/entities/cart_line.dart';
 /// was cut down to [maxLineQty].
 typedef CartAdd = ({Cart cart, bool capped});
 
+/// The result of [Cart.replace]: the new cart, whether the line joined another
+/// line, and whether that line's quantity was cut down to [maxLineQty].
+typedef CartReplace = ({Cart cart, bool merged, bool capped});
+
 /// The cart: its lines in the order they were first added, and a promo code.
 final class Cart extends Equatable {
   /// [promoCode] is trimmed and becomes null when empty.
@@ -48,6 +52,28 @@ final class Cart extends Equatable {
     );
   }
 
+  /// Puts [line] in the place of the line with [oldKey], with its own quantity
+  /// and price. When another line has the same key as [line], the old line is
+  /// removed and [line] is merged there as in [add]. An unknown [oldKey] is a
+  /// plain [add].
+  CartReplace replace(String oldKey, CartLine line) {
+    final oldIndex = _indexOf(oldKey);
+    final matchIndex = _indexOf(line.key);
+    if (oldIndex != -1 && (matchIndex == -1 || matchIndex == oldIndex)) {
+      return (
+        cart: _withLines([...lines]..[oldIndex] = line),
+        merged: false,
+        capped: false,
+      );
+    }
+    final added = add(line);
+    return (
+      cart: oldIndex == -1 ? added.cart : added.cart.withQty(oldKey, 0),
+      merged: matchIndex != -1,
+      capped: added.capped,
+    );
+  }
+
   /// Sets the quantity of the line with [key]: below 1 removes it, above
   /// [maxLineQty] is cut down. An unknown key gives the same cart.
   Cart withQty(String key, int qty) {
@@ -57,6 +83,13 @@ final class Cart extends Equatable {
     final line = lines[index].withQty(min(qty, maxLineQty));
     return _withLines([...lines]..[index] = line);
   }
+
+  /// Sets the unit price of each line whose key is in [prices]. Unknown keys
+  /// are skipped.
+  Cart withPrices(Map<String, int> prices) => _withLines([
+    for (final line in lines)
+      line.withUnitPrice(prices[line.key] ?? line.unitPrice),
+  ]);
 
   /// A copy with [code], trimmed, null when empty.
   Cart withPromoCode(String? code) => Cart(lines: lines, promoCode: code);
