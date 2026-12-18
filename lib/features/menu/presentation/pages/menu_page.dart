@@ -36,10 +36,11 @@ import '../widgets/menu_skeleton.dart';
 /// [ClosedBanner] over the live menu, one block per [MenuSection] in the
 /// order the [MenuBloc] gives. The banner shows in every menu state.
 ///
-/// [initialCategoryId] (`/menu?category=<id>`) scrolls the list once to that
-/// category, as soon as there is a menu to show; an id that is not on the
-/// menu scrolls to the top. The page then goes to plain `/menu`, so the same
-/// category can be asked for again while the tab is still alive.
+/// [initialCategoryId] (`/menu?category=<id>`) opens the list once at that
+/// category, as soon as there is a menu to show, with no scroll to be seen;
+/// an id that is not on the menu opens it at the top. The page then goes to
+/// plain `/menu`, so the same category can be asked for again while the tab
+/// is still alive.
 class MenuPage extends StatefulWidget {
   const MenuPage({this.initialCategoryId, super.key});
 
@@ -229,28 +230,34 @@ class _MenuContentState extends State<_MenuContent>
   /// True while the scroll spy sets the tab index.
   bool _spyMovesTab = false;
 
+  /// Set while the list is opened at a category: it is not painted until it
+  /// stands on the section. A newer category takes the place of an older one.
+  Object? _landing;
+
+  /// The most jumps made to land on a section, each one measuring its start
+  /// again.
+  static const _maxLandingJumps = 4;
+
   @override
   void initState() {
     super.initState();
     _tabs = _newTabs(initialIndex: 0);
     _scroll.addListener(_onScroll);
-    _openPendingCategoryAfterLayout();
+    _takePendingCategory();
   }
 
   @override
   void didUpdateWidget(_MenuContent oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _openPendingCategoryAfterLayout();
-    if (widget.sections == oldWidget.sections) return;
+    if (widget.sections != oldWidget.sections) _takeSections();
+    _takePendingCategory();
+  }
+
+  void _takeSections() {
     final ids = {for (final s in widget.sections) _sectionId(s)};
     _sectionKeys.removeWhere((id, _) => !ids.contains(id));
     if (widget.sections.length != _tabs.length) {
-      final old = _tabs;
-      _tabs = _newTabs(
-        initialIndex: old.index.clamp(0, widget.sections.length - 1),
-      );
-      // The tab bar lets go of the old controller in this frame's build.
-      WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+      _replaceTabs(_tabs.index.clamp(0, widget.sections.length - 1));
     }
     // Sections may have moved under the current offset.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -270,6 +277,14 @@ class _MenuContentState extends State<_MenuContent>
     initialIndex: initialIndex,
     vsync: this,
   )..addListener(_onTabChanged);
+
+  /// A new controller at [index]: the tab bar moves to it with no animation.
+  void _replaceTabs(int index) {
+    final old = _tabs;
+    _tabs = _newTabs(initialIndex: index);
+    // The tab bar lets go of the old controller in this frame's build.
+    WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+  }
 
   static Object _sectionId(MenuSection section) => switch (section) {
     MealsSection() => MealsSection,
@@ -296,26 +311,41 @@ class _MenuContentState extends State<_MenuContent>
     return start.clamp(position.minScrollExtent, position.maxScrollExtent);
   }
 
-  /// A section's start is known only once the list is laid out.
-  void _openPendingCategoryAfterLayout() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final id = widget.takePendingCategory();
-      if (id != null) _openCategory(id);
-    });
-  }
-
-  /// Same as a tap on the category's tab; the first tab when [id] is not on
-  /// the menu.
-  void _openCategory(String id) {
+  /// Opens the list at the category the page was asked for, if there is one,
+  /// with no animation: its tab is chosen and the list is hidden until it
+  /// stands on the section, so neither the old place nor a scroll is seen.
+  /// An id that is not on the menu opens the first section.
+  void _takePendingCategory() {
+    final id = widget.takePendingCategory();
+    if (id == null) return;
     final found = widget.sections.indexWhere((s) => _sectionId(s) == id);
     final index = found == -1 ? 0 : found;
-    if (index == _tabs.index) {
-      // No tab change to start the scroll, and the list may be further down.
-      unawaited(_scrollToSection(index));
-    } else {
-      _tabs.animateTo(index);
+    // A new index would slide the tab bar there.
+    if (index != _tabs.index) _replaceTabs(index);
+    final token = Object();
+    _landing = token;
+    _tabScroll = token;
+    // A section's start is known only once the list is laid out.
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => unawaited(_landOn(index, token)),
+    );
+  }
+
+  /// Jumps the list to section [index], then shows it. Rows not built yet are
+  /// measured by estimate, so the start is measured again after each jump.
+  Future<void> _landOn(int index, Object token) async {
+    for (var i = 0; i < _maxLandingJumps; i++) {
+      if (!mounted || _tabScroll != token) break;
+      if (index >= widget.sections.length) break;
+      final target = _scrollTargetFor(index);
+      if (target == null || (target - _scroll.offset).abs() <= 0.5) break;
+      _scroll.jumpTo(target);
+      await WidgetsBinding.instance.endOfFrame;
     }
+    // A newer category shows the list when it lands.
+    if (!mounted || _landing != token) return;
+    if (_tabScroll == token) _tabScroll = null;
+    setState(() => _landing = null);
   }
 
   /// Only a tap scrolls the list. The tab bar's animation after a tap can
@@ -417,28 +447,31 @@ class _MenuContentState extends State<_MenuContent>
           labels: [for (final s in sections) _tabLabel(l10n, s)],
         ),
         Expanded(
-          child: CustomScrollView(
-            controller: _scroll,
-            slivers: [
-              for (final section in sections)
-                switch (section) {
-                  MealsSection() => _MealsSection(
-                    section,
-                    now: now,
-                    key: _keyFor(section),
-                  ),
-                  BestSellersSection() => _BestSellersSection(
-                    section,
-                    now: now,
-                    key: _keyFor(section),
-                  ),
-                  CategorySection() => _CategorySection(
-                    section,
-                    now: now,
-                    key: _keyFor(section),
-                  ),
-                },
-            ],
+          child: Opacity(
+            opacity: _landing == null ? 1 : 0,
+            child: CustomScrollView(
+              controller: _scroll,
+              slivers: [
+                for (final section in sections)
+                  switch (section) {
+                    MealsSection() => _MealsSection(
+                      section,
+                      now: now,
+                      key: _keyFor(section),
+                    ),
+                    BestSellersSection() => _BestSellersSection(
+                      section,
+                      now: now,
+                      key: _keyFor(section),
+                    ),
+                    CategorySection() => _CategorySection(
+                      section,
+                      now: now,
+                      key: _keyFor(section),
+                    ),
+                  },
+              ],
+            ),
           ),
         ),
       ],

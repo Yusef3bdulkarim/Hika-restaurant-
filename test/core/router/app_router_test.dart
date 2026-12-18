@@ -550,7 +550,7 @@ void main() {
       final router = await pumpRouter(tester, Flavor.prod);
       router.go(AppRoutes.menu);
       await tester.pumpAndSettle();
-      final tabs = tabsOf(tester);
+      final menu = tester.state(find.byType(MenuPage));
       unawaited(router.pushNamed(AppRoutes.searchName));
       await tester.pumpAndSettle();
 
@@ -560,8 +560,8 @@ void main() {
 
       // Assert: the same menu page, not a new one.
       expect(find.byType(SearchPage), findsNothing);
-      expect(tabsOf(tester), same(tabs));
-      expect(tabs.index, 1);
+      expect(tester.state(find.byType(MenuPage)), same(menu));
+      expect(tabsOf(tester).index, 1);
     });
 
     for (final (tile, name, atTop) in [

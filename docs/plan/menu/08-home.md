@@ -327,12 +327,45 @@ Decided after the first device look: V1-V7 in `00-design-review.md` § «M3-08 H
 - **Found while doing it:** the iPad list drops `PortraitUpsideDown` too, so iPad matches Android `portrait` (one way up)
 - **Status:** done
 
+## v1.2 (user, 2026-12-18)
+
+Found on the phone in 18: W1-W3 in `00-design-review.md` § «M3-08 Home v1.2». 28 waits for the design.
+
+## 26 — Open a category from Home with no visible scroll
+- **Layer:** presentation (`menu`)
+- **Goal:** a tile on Home opens the Menu already on its category (W1): today the Menu shows its top for a frame, then animates down to it
+- **Touch:** `lib/features/menu/presentation/pages/menu_page.dart` · `test/features/menu/presentation/pages/menu_page_test.dart`
+- **Do NOT touch:** the tap on a Menu tab (keeps its animation) · Home · router
+- **Done when:** a category asked by the route → the list jumps to it with no animation, its tab is chosen with no animation, the list is not painted until it stands on the category · an id not on the menu → top, as now · a tab tap still animates · tests: lands on the category with no animation, unknown id → top, tab tap still animates · checked on the phone
+- **Model:** Opus 5.5
+- **Owner:** Claude
+- **Status:** done (phone check left)
+
+## 27 — Row title «جديد»
+- **Layer:** presentation (`home`)
+- **Goal:** the new items row is called «جديد» (W3)
+- **Touch:** `lib/core/l10n/app_ar.arb` (`homeNewItemsTitle`) · generated l10n · tests that read the title
+- **Done when:** the row shows «جديد» · analyze and tests clean
+- **Model:** Opus 5.5
+- **Owner:** Claude
+- **Status:** todo
+
+## 28 — Shorter banners
+- **Layer:** presentation (`home`)
+- **Goal:** banners about 165 high, old price next to the new one (W2)
+- **Runs after:** the v1.2 design is pulled into `docs/brief/design/project/` (prompt in `00-design-review.md`)
+- **Touch:** `lib/features/home/presentation/widgets/home_banner_card.dart` (+ `home_banners.dart` if the row height needs it) · tests mirrored
+- **Done when:** card and row as the design · a long title and 130 % font grow the card, nothing cut · checked on the phone
+- **Model:** Opus 5.5
+- **Owner:** Claude
+- **Status:** todo (waits for the design)
+
 ## 18 — Ops dev, device run, review fixes
 - **Layer:** wiring
 - **Goal:** rules and data on `hika-dev`, then the flow on a real phone
 - **Touch:** none in the repo (each fix becomes a new task)
 - **Do NOT touch:** prod
-- **Runs after:** 25 (v1.1). The dev ops half is done
+- **Runs after:** 25 (v1.1). The dev ops half is done. Fixes found on the phone: 26-28 (v1.2)
 - **Done when:** rules deployed with `-P dev`, `seed:banners --dev`, `lastOrder` + `kitchenBusy` added to the dev `config/app` with the other fields unchanged · on the phone: page against the design (v1.1 included: points card guest and signed in, «جديدنا», blue «جديد» on Menu, item and Search, new menu icon in the nav and the tile, rotation locked), scroll and header, status bar icons on each tab, banners, tiles, add and fly, sign in and the name, guest, each alert by changing the config, pull and return to the app, offline with saved data and after clearing the app data, 130 % font, screen reader · `@code-reviewer` findings fixed
 - **Model:** Opus 5.5
 - **Owner:** Shared (the user does the Google login and the phone)

@@ -814,6 +814,104 @@ void main() {
         expect(tabsOf(tester).index, 2);
       });
 
+      /// The opacity the list is painted with.
+      double listOpacity(WidgetTester tester) => tester
+          .widget<Opacity>(
+            find
+                .ancestor(
+                  of: find.byType(CustomScrollView),
+                  matching: find.byType(Opacity),
+                )
+                .first,
+          )
+          .opacity;
+
+      testWidgets('should show the list only once it stands on the section '
+          'when the page opens at a far category', (tester) async {
+        // Arrange + Act
+        await pumpAt(tester, initial: _content(_farMenu()), category: 'حلو');
+
+        // Assert: every frame that shows the list shows it on the section.
+        var shown = false;
+        for (var frame = 0; frame < 10; frame++) {
+          if (listOpacity(tester) > 0) {
+            shown = true;
+            expect(sectionGap(tester, 'حلو'), closeTo(0, 0.5));
+          }
+          await tester.pump();
+        }
+        expect(shown, isTrue);
+      });
+
+      testWidgets('should open at the section with no animation when the '
+          'menu is already on screen', (tester) async {
+        // Arrange
+        final router = await pumpAt(tester, initial: _content(_farMenu()));
+        await tester.pumpAndSettle();
+
+        // Act
+        router.go(_menuAt('حلو'));
+        for (var frame = 0; frame < 4; frame++) {
+          await tester.pump();
+        }
+
+        // Assert
+        expect(tester.hasRunningAnimations, isFalse);
+        expect(listOpacity(tester), 1);
+        expect(sectionGap(tester, 'حلو'), closeTo(0, 0.5));
+        expect(tabsOf(tester).index, 2);
+      });
+
+      testWidgets('should land on the newer section when a second category '
+          'comes before the first one landed', (tester) async {
+        // Arrange
+        final router = await pumpAt(tester, initial: _content(_farMenu()));
+        await tester.pumpAndSettle();
+        router.go(_menuAt('بيتزا'));
+        await tester.pump();
+
+        // Act
+        router.go(_menuAt('حلو'));
+
+        // Assert: every frame that shows the list shows it on «حلو».
+        var shown = false;
+        for (var frame = 0; frame < 10; frame++) {
+          await tester.pump();
+          if (listOpacity(tester) > 0) {
+            shown = true;
+            expect(sectionGap(tester, 'حلو'), closeTo(0, 0.5));
+          }
+        }
+        expect(shown, isTrue);
+      });
+
+      testWidgets('should move the tab bar to the tab with no slide when the '
+          'tab is off screen', (tester) async {
+        // Arrange: more tabs than the bar shows, the last one off screen.
+        final router = await pumpAt(
+          tester,
+          initial: _content([
+            for (var i = 0; i < 12; i++)
+              _category('قسم طويل $i', _items(12, prefix: 'c$i')),
+          ]),
+        );
+        await tester.pumpAndSettle();
+        final bar = find.descendant(
+          of: find.byType(TabBar),
+          matching: find.byType(Scrollable),
+        );
+
+        // Act
+        router.go(_menuAt('قسم طويل 11'));
+        for (var frame = 0; frame < 4; frame++) {
+          await tester.pump();
+        }
+
+        // Assert
+        expect(tester.hasRunningAnimations, isFalse);
+        expect(tester.state<ScrollableState>(bar).position.pixels, isNonZero);
+      });
+
       testWidgets('should stay at the top when the page opens with no '
           'category', (tester) async {
         // Arrange + Act

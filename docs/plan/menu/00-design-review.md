@@ -801,3 +801,31 @@ Update screen 8 «الرئيسية» (M3-08-Home), all its variants, M3-08-Block
 Copy rule: no tashkeel and no punctuation in any Arabic text (no ، . ؟ ! : · ( ) « » + =), including aria labels. Exceptions: ج.م, numbers, percentages, times, dates and code names in Latin letters. Fix the M1-Loyalty texts you reuse to follow it («تبقى» without shadda, «نقاطا» without tanween, no commas).
 ```
 
+
+## M3-08 Home v1.2 (user, 2026-12-18)
+
+Seen on the device run of 08-18 (after v1.1).
+
+| # | Topic | Decision |
+|---|---|---|
+| W1 | Opening a category from Home | the Menu opens straight on the category, the customer never sees the top of the Menu or the scroll. Behavior only, no design (task 26) |
+| W2 | Banner height | the banners take too much of the page (about 225 high on the phone). The old price moves next to the new one on the same line, the price is one step smaller, the «اطلب الآن» pill stays → about 165 high (task 28, after the design) |
+| W3 | Row title | «جديدنا» → «جديد» (task 27; also in the prompt so the design stays the same as the app) |
+
+### Claude Design prompt · M3-08 v1.2
+
+```
+Update the banners on screen 8 «الرئيسية» (M3-08-Home), all its variants, M3-08-Blocks and M3-08-Font130. Do not change any other screen or any other block. Keep everything else on these pages as it is now.
+
+1. Shorter banners. The banner cards take too much of the page. Make every banner card about 165 px high (today about 225), all cards in the row still the same height:
+   - Put the struck old price on the same line as the new price, after it (to its left in RTL), baseline aligned, in the same small grey struck style as now.
+   - Make the new price one step smaller than now (it stays the biggest text on the card, green).
+   - «يبدأ من» stays before the price on the same line.
+   - Keep the title (at most 2 lines), the badge, the «اطلب الآن» pill, the photo in the end half and the fade as they are. Tighten the space between them so the card fits the new height.
+   - When the text cannot fit (a 2 line title, or the 130 % font page), the card grows taller instead of cutting the text. Show this on M3-08-Font130.
+   Show the cards with: كومبو السهرة 265 ج.م with old 295 ج.م · بيتزا تونة «يبدأ من 120 ج.م» with old 150 ج.م · فطير حلو فور سيزون 180 ج.م with no old price.
+
+2. Rename the row title «جديدنا» to «جديد». Nothing else in that row changes.
+
+Copy rule: no tashkeel and no punctuation in any Arabic text (no ، . ؟ ! : · ( ) « » + =), including aria labels. Exceptions: ج.م, numbers, percentages, times, dates and code names in Latin letters.
+```
