@@ -18,6 +18,7 @@ void main() {
     WidgetTester tester,
     HikaButton button, {
     bool disableAnimations = false,
+    double textScale = 1,
   }) => tester.pumpWidget(
     MaterialApp(
       theme: HikaTheme.light(),
@@ -26,8 +27,10 @@ void main() {
       supportedLocales: AppLocalizations.supportedLocales,
       home: Builder(
         builder: (context) => MediaQuery(
-          data: MediaQuery.of(context)
-              .copyWith(disableAnimations: disableAnimations),
+          data: MediaQuery.of(context).copyWith(
+            disableAnimations: disableAnimations,
+            textScaler: TextScaler.linear(textScale),
+          ),
           child: Center(
             child: SizedBox(
               width: width,
@@ -706,19 +709,153 @@ void main() {
   });
 
   group('HikaButton price', () {
-    const addLabel = 'إضافة إلى السلة';
+    const addLabel = 'إتمام الطلب';
+    const sidePadding = 14.0;
 
     HikaButton priced(String price) =>
         HikaButton.primary(label: addLabel, onPressed: noop, price: price);
 
-    testWidgets('should show label and price joined when price is given', (
+    const priceLoading = HikaButton.primary(
+      label: addLabel,
+      onPressed: null,
+      priceLoading: true,
+    );
+
+    testWidgets('should put the label at the start when price is given', (
       tester,
     ) async {
       // Arrange + Act
       await pump(tester, priced('220'));
 
       // Assert
-      expect(find.text('$addLabel 220'), findsOneWidget);
+      // RTL: the start side is the right.
+      expect(
+        tester.getTopRight(find.text(addLabel)).dx,
+        tester.getTopRight(body()).dx - sidePadding,
+      );
+    });
+
+    testWidgets('should put the price at the end when price is given', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(tester, priced('220'));
+
+      // Assert
+      // RTL: the end side is the left.
+      expect(
+        tester.getTopLeft(find.text('220')).dx,
+        tester.getTopLeft(body()).dx + sidePadding,
+      );
+    });
+
+    testWidgets('should center the label when there is no price', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(tester, HikaButton.primary(label: label, onPressed: noop));
+
+      // Assert
+      expect(
+        tester.getCenter(find.text(label)).dx,
+        tester.getCenter(body()).dx,
+      );
+    });
+
+    testWidgets('should keep the label in place when the price is loading', (
+      tester,
+    ) async {
+      // Arrange
+      await pump(tester, priced('220'));
+      final labelRect = tester.getRect(find.text(addLabel));
+
+      // Act
+      await pump(tester, priceLoading);
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(tester.getRect(find.text(addLabel)), labelRect);
+    });
+
+    testWidgets('should show no price when the price is loading', (
+      tester,
+    ) async {
+      // Arrange
+      await pump(tester, priced('220'));
+
+      // Act
+      await pump(tester, priceLoading);
+
+      // Assert
+      expect(find.text('220'), findsNothing);
+    });
+
+    testWidgets('should show the spinner when loading with a loading price', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(
+        tester,
+        HikaButton.primary(
+          label: addLabel,
+          onPressed: noop,
+          isLoading: true,
+          priceLoading: true,
+        ),
+      );
+
+      // Assert
+      expect(
+        tester.getCenter(find.byType(CircularProgressIndicator)),
+        tester.getCenter(body()),
+      );
+    });
+
+    testWidgets('should wrap a long label when the font scale is 130 %', (
+      tester,
+    ) async {
+      // Arrange
+      const longLabel = 'إضافة الوجبة المختارة كلها إلى السلة';
+
+      // Act
+      await pump(
+        tester,
+        HikaButton.primary(
+          label: longLabel,
+          size: HikaButtonSize.large,
+          onPressed: noop,
+          price: '25,000',
+        ),
+        textScale: 1.3,
+      );
+
+      // Assert
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.getSize(find.text(longLabel)).height,
+        greaterThan(tester.getSize(find.text('25,000')).height),
+      );
+    });
+
+    testWidgets('should read label and price as one label', (tester) async {
+      // Arrange
+      final semantics = tester.ensureSemantics();
+
+      // Act
+      await pump(tester, priced('220'));
+
+      // Assert
+      expect(
+        tester.getSemantics(find.text('220')),
+        matchesSemantics(
+          label: '$addLabel 220',
+          isButton: true,
+          hasEnabledState: true,
+          isEnabled: true,
+          hasTapAction: true,
+        ),
+      );
+      semantics.dispose();
     });
 
     testWidgets('should fade between prices when price changes', (
@@ -731,9 +868,9 @@ void main() {
       await pump(tester, priced('530'));
       await tester.pump(const Duration(milliseconds: 100));
 
-      // Assert: both texts are on screen mid-fade.
-      expect(find.text('$addLabel 220'), findsOneWidget);
-      expect(find.text('$addLabel 530'), findsOneWidget);
+      // Assert: both prices are on screen mid-fade.
+      expect(find.text('220'), findsOneWidget);
+      expect(find.text('530'), findsOneWidget);
     });
 
     testWidgets('should switch price at once when animations are disabled', (
@@ -747,7 +884,7 @@ void main() {
       await tester.pump();
 
       // Assert
-      expect(find.text('$addLabel 220'), findsNothing);
+      expect(find.text('220'), findsNothing);
     });
   });
 }

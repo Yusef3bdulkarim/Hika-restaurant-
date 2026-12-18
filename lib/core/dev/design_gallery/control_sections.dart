@@ -49,6 +49,13 @@ class ButtonsSection extends StatelessWidget {
             price: '220 ج.م',
           ),
           gap,
+          HikaButton.primary(
+            label: 'إتمام الطلب',
+            size: HikaButtonSize.large,
+            onPressed: _noop,
+            priceLoading: true,
+          ),
+          gap,
           HikaButton.primary(label: 'إنشاء حساب', onPressed: _noop),
           gap,
           HikaButton.secondary(

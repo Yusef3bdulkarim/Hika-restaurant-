@@ -146,7 +146,9 @@ The page uses `bill` only when `state.cart` equals the `CartBloc` cart; else it 
   without it + stays disabled · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 11 tests. Side padding with a price = 14 for all three pages (the designs draw 14, 14 and 20), gap at least 6, so
+  «إضافة إلى السلة» + 3 digits fit one line at 360 wide; 4 digits wrap there (no overflow). To see in task 16.
 
 ## 03 — `CartPageBloc`: pricing
 
