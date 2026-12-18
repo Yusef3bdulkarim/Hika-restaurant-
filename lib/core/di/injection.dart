@@ -49,6 +49,8 @@ import '../../features/cart/domain/usecases/replace_line.dart';
 import '../../features/cart/domain/usecases/restore_cart.dart';
 import '../../features/cart/domain/usecases/set_promo_code.dart';
 import '../../features/cart/presentation/bloc/cart_bloc.dart';
+import '../../features/cart/presentation/bloc/cart_menu_bloc.dart';
+import '../../features/cart/presentation/bloc/cart_page_bloc.dart';
 import '../../features/connectivity/data/data_sources/connectivity_data_source.dart';
 import '../../features/connectivity/data/repositories/connectivity_repository_impl.dart';
 import '../../features/connectivity/domain/repositories/connectivity_repository.dart';
@@ -280,6 +282,12 @@ void configureDependencies() {
         sl<WatchPromoCodes>(),
         sl<StartPromoCodesSync>(),
       ),
+    )
+    ..registerFactory<CartPageBloc>(
+      () => CartPageBloc(sl<PreviewCart>(), sl<LoadLastBill>()),
+    )
+    ..registerFactory<CartMenuBloc>(
+      () => CartMenuBloc(sl<WatchMenu>(), sl<WatchPromoCodes>()),
     )
     ..registerFactory<HomeBloc>(
       () => HomeBloc(

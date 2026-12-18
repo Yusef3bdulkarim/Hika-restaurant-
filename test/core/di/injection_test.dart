@@ -15,6 +15,8 @@ import 'package:hika_app/features/cart/domain/usecases/replace_line.dart';
 import 'package:hika_app/features/cart/domain/usecases/restore_cart.dart';
 import 'package:hika_app/features/cart/domain/usecases/set_promo_code.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
+import 'package:hika_app/features/cart/presentation/bloc/cart_menu_bloc.dart';
+import 'package:hika_app/features/cart/presentation/bloc/cart_page_bloc.dart';
 import 'package:hika_app/features/favorites/domain/repositories/favorites_repository.dart';
 import 'package:hika_app/features/favorites/domain/usecases/set_favorite.dart';
 import 'package:hika_app/features/favorites/domain/usecases/watch_is_favorite.dart';
@@ -178,6 +180,28 @@ void main() {
           );
         },
       );
+
+      test('should return a new CartPageBloc when resolved twice', () async {
+        await configureWithFakeFunctions();
+
+        final first = sl<CartPageBloc>();
+        final second = sl<CartPageBloc>();
+        addTearDown(first.close);
+        addTearDown(second.close);
+
+        expect(first, isNot(same(second)));
+      });
+
+      test('should return a new CartMenuBloc when resolved twice', () async {
+        await configureWithFakeFirestore();
+
+        final first = sl<CartMenuBloc>();
+        final second = sl<CartMenuBloc>();
+        addTearDown(first.close);
+        addTearDown(second.close);
+
+        expect(first, isNot(same(second)));
+      });
     });
 
     group('favorites', () {

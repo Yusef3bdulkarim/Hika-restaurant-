@@ -379,7 +379,9 @@ The page uses `bill` only when `state.cart` equals the `CartBloc` cart; else it 
   back button · DI resolves · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 9 tests, with the real router: one more preview per visit, as S2 says. `CartMenuBloc` only watches: the menu and codes
+  syncs are started at app start and by Home, Offers and Menu.
 
 ## 16 — Phone run
 
