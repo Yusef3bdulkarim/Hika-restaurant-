@@ -269,7 +269,7 @@ abstract class AppLocalizations {
   /// Screen reader label of the cart tab in the bottom nav, with the number of items (quantities, not lines).
   ///
   /// In ar, this message translates to:
-  /// **'{count, plural, =0{السلة فارغة} other{السلة {count} قطعة}}'**
+  /// **'{count, plural, =0{السلة فارغة} one{السلة قطعة واحدة} two{السلة قطعتان} few{السلة {count} قطع} many{السلة {count} قطعة} other{السلة {count} قطعة}}'**
   String navCartItems(int count);
 
   /// Screen reader label of the orders tab in the bottom nav while an order is not yet delivered or cancelled.
@@ -635,7 +635,7 @@ abstract class AppLocalizations {
   /// Snackbar when an add would pass the max quantity of one cart line; the line was set to the max.
   ///
   /// In ar, this message translates to:
-  /// **'الحد الأقصى {max} من نفس الصنف'**
+  /// **'الحد الأقصى {max} قطعة'**
   String cartQtyCapped(int max);
 
   /// Success snackbar when an edited cart line became the same as another line and joined it.

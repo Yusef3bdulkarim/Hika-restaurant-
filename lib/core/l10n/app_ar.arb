@@ -172,7 +172,7 @@
   "@navAccount": {
     "description": "Bottom nav tab label: my account."
   },
-  "navCartItems": "{count, plural, =0{السلة فارغة} other{السلة {count} قطعة}}",
+  "navCartItems": "{count, plural, =0{السلة فارغة} one{السلة قطعة واحدة} two{السلة قطعتان} few{السلة {count} قطع} many{السلة {count} قطعة} other{السلة {count} قطعة}}",
   "@navCartItems": {
     "description": "Screen reader label of the cart tab in the bottom nav, with the number of items (quantities, not lines).",
     "placeholders": {
@@ -434,7 +434,7 @@
   "@sessionLostLater": {
     "description": "Session lost sheet button that closes the sheet."
   },
-  "cartQtyCapped": "الحد الأقصى {max} من نفس الصنف",
+  "cartQtyCapped": "الحد الأقصى {max} قطعة",
   "@cartQtyCapped": {
     "description": "Snackbar when an add would pass the max quantity of one cart line; the line was set to the max.",
     "placeholders": {

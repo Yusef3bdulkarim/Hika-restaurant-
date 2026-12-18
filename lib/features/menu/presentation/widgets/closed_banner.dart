@@ -10,14 +10,22 @@ import '../../../../core/widgets/minute_ticker.dart';
 import '../../../app_config/domain/utils/service_status.dart';
 import '../../../app_config/presentation/bloc/app_config_bloc.dart';
 
-/// The «مغلق الآن» banner under the Menu header (design `M4-11`, closed).
+/// The «مغلق الآن» banner of the Menu (design `M4-11`, closed) and the cart
+/// (`M5-15`, closed).
 ///
 /// Shown only on [ServiceClosed]: by hand (no «نفتح» line, the reopen time is
 /// unknown), outside the hours, or after the last order. The last call and the
 /// busy kitchen are Home alerts, not shown here. No config → nothing. Worked
 /// out again every minute. Adding to the cart stays open (later order).
 class ClosedBanner extends StatelessWidget {
-  const ClosedBanner({this.clock = DateTime.now, super.key});
+  const ClosedBanner({
+    this.tone = InlineAlertTone.info,
+    this.clock = DateTime.now,
+    super.key,
+  });
+
+  /// The banner colors: the cart draws it in [InlineAlertTone.neutral].
+  final InlineAlertTone tone;
 
   /// The current time; tests pass a fake one.
   final DateTime Function() clock;
@@ -33,7 +41,10 @@ class ClosedBanner extends StatelessWidget {
               _ => null,
             },
             builder: (context, status) => switch (status) {
-              ServiceClosed(:final opensAt) => _Banner(opensAt: opensAt),
+              ServiceClosed(:final opensAt) => _Banner(
+                tone: tone,
+                opensAt: opensAt,
+              ),
               ServiceLastCall() ||
               ServiceBusy() ||
               ServiceOpen() ||
@@ -45,7 +56,9 @@ class ClosedBanner extends StatelessWidget {
 }
 
 class _Banner extends StatelessWidget {
-  const _Banner({required this.opensAt});
+  const _Banner({required this.tone, required this.opensAt});
+
+  final InlineAlertTone tone;
 
   /// Minute of the day it opens next; null when closed by hand.
   final int? opensAt;
@@ -63,7 +76,7 @@ class _Banner extends StatelessWidget {
         HikaSpacing.sm,
       ),
       child: InlineAlert(
-        tone: InlineAlertTone.info,
+        tone: tone,
         icon: HikaIcons.moon,
         title: l10n.menuClosedTitle,
         message: opensAt == null

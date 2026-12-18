@@ -118,6 +118,10 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: 'السلة $count قطعة',
+      many: 'السلة $count قطعة',
+      few: 'السلة $count قطع',
+      two: 'السلة قطعتان',
+      one: 'السلة قطعة واحدة',
       zero: 'السلة فارغة',
     );
     return '$_temp0';
@@ -314,7 +318,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String cartQtyCapped(int max) {
-    return 'الحد الأقصى $max من نفس الصنف';
+    return 'الحد الأقصى $max قطعة';
   }
 
   @override

@@ -286,7 +286,7 @@ void main() {
 
   group('ShellPage cart notices', () {
     final notices = [
-      (notice: const CartCappedNotice(1), text: 'الحد الأقصى 20 من نفس الصنف'),
+      (notice: const CartCappedNotice(1), text: 'الحد الأقصى 20 قطعة'),
       (notice: const CartMergedNotice(1), text: 'تم دمج الصنف مع صنف مماثل'),
       (notice: const CartClearedNotice(1), text: 'تم إفراغ السلة'),
       (

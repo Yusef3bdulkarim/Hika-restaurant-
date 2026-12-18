@@ -218,7 +218,10 @@ The page uses `bill` only when `state.cart` equals the `CartBloc` cart; else it 
   clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 15 tests. `BestSellersRow` takes `onOpen` (11 passes it). 100 reads «السلة 100 قطعة». The `closed` design draws the
+  banner line in `textSecondary`, `InlineAlert` draws it in `textPrimary`: left as is, for the user in task 16. The
+  banner keeps the Menu's outer padding: 13 sets the cart's spacing.
 
 ## 07 — Cart line
 
