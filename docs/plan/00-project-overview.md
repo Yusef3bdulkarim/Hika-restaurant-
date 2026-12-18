@@ -31,9 +31,9 @@ delivery or pickup, pay cash or by transfer, track orders and earn loyalty point
 - **Home:** active order card (closest to delivery, "+1 more", stays 1h after delivery with rate CTA), points line in the header, banners (max 5, swipe by hand), previous order, category tiles, best sellers, meals, offers. One operational alert at a time: closed → last call → kitchen busy.
 - **Search:** on the locally cached menu; recent + popular searches; live from 2 chars.
 - **Offers:** ticket wallet of promo codes + discounted items (meals live in the Menu only, 2026-12-11). "Use code" works offline; validated in cart.
-- **Cart:** lines (addons inline, price inclusive), one promo code (new replaces old), use wallet balance (off by default, min 15 ج.م), clear price summary, min order per zone, sold-out lines faded and excluded. **Cart badge counts pieces**, not lines.
-- **Address:** zone + place description + optional GPS + optional details; max 5 (admin value); warning if GPS > 3 km from the zone (does not block saving).
-- **Delivery fee:** by GPS distance tier if location shared (priority), else by zone. **Out of range** (past last tier): order continues, cash only, no fee shown, restaurant agrees fee by phone. Changing address re-prices fee/min/code with a snackbar. Free delivery: admin toggle, threshold after promo, off at start.
+- **Cart:** lines (addons inline, price inclusive), one promo code (new replaces old), use wallet balance (off by default, min 15 ج.م), clear price summary, min order per area, sold-out lines faded and excluded. **Cart badge counts pieces**, not lines.
+- **Address:** area + place description (also the driver note) + name + optional GPS; no street / floor / apartment fields; max 5 (admin value); warning if the GPS is farther from the area than its limit (admin, 1 km by default; does not block saving). Current place = one saved address or an area only, kept on the device per account.
+- **Delivery fee:** by area only (changed 2026-12-19): every city neighborhood and every village is one area with a fixed fee, time and min order. No distance price, no kilometers in the app; the location never changes the fee. **Fee by phone** (an area the admin marks so, replaces «out of range»): order continues, cash only, no fee shown, restaurant agrees fee by phone. Changing address re-prices fee/min/code with a snackbar. Free delivery: admin toggle, threshold after promo, off at start.
 - **Checkout:** delivery / pickup, address, time (now or scheduled today/tomorrow, 30-min slots), contact, payment method, notes, summary. Price/availability changes at confirm are highlighted.
 - **Payment:** cash, or transfer (Vodafone Cash / InstaPay): order held 1h (admin), upload one receipt image at a time, 3 attempts, hold extends while uploading, review time `{minutes}` (admin), rejected receipt → new upload. Confirmation screen with stamp animation.
 - **Orders:** tracking by stages (no map) + ETA; auto "late" 15 min after ETA; "review taking longer" after 15 min; my orders (current/past), invoice details, reorder (incl. partial), rating (push 20 min after delivery, available 12h; pickup hides courier questions; bad rating → WhatsApp).
@@ -53,18 +53,18 @@ must be covered. Feature ↔ screen map: `docs/brief/03_features_roadmap.md`.
 - **Firebase** project `Hika` (user's account, Blaze plan + budget alert).
   - Auth (Google, Apple), Firestore, Storage (receipt images), FCM, Cloud Functions (**TypeScript, in this repo**).
 - **Server-side (trusted) logic in Cloud Functions:** price calculation, promo validation, points & tiers, order creation, order status rules, holds/timeouts, staff Telegram alerts, push notifications.
-- **Admin-controlled config** (`AppConfig`, never hard-coded): points rates per tier, point value, tier thresholds, balance expiry (90d), min balance use (15), zones + fees + times, distance tiers, min order per zone, free delivery, promo codes, opening hours (11:00 ص – 3:00 ص), open/closed, maintenance message, min supported version, transfer hold (1h), review minutes, banners, offers, FAQ, about, max addresses (5), admin text lengths.
+- **Admin-controlled config** (`AppConfig`, never hard-coded): points rates per tier, point value, tier thresholds, balance expiry (90d), min balance use (15), delivery areas (fee or by phone, time, min order, open / closed, map point, distance limit), free delivery, promo codes, opening hours (11:00 ص – 3:00 ص), open/closed, maintenance message, min supported version, transfer hold (1h), review minutes, banners, offers, FAQ, about, max addresses (5), admin text lengths.
 - **Telegram bot** → staff group: new order · receipt uploaded · customer cancelled · bad rating ·
   receipt waiting longer than `{minutes}` · order 15 min past ETA · scheduled order 45 min before its slot ·
   hold expired without receipt · item marked sold out · daily summary at closing (orders, revenue, cash vs transfer, cancellations).
 - Location: GPS only when saving an address; never tracked after.
 
 ## 7. Data
-- Test/seed data until the restaurant sends real data: menu (from brief, module 4), zones, distance tiers, payment account names/numbers, hours, contacts, social links, FAQ, legal text.
+- Test/seed data until the restaurant sends real data: menu (from brief, module 4), delivery areas, payment account names/numbers, hours, contacts, social links, FAQ, legal text.
 
 ## 8. Out of scope (v1)
 Visible map · live courier tracking · English UI · invite friends · admin panel
 (separate project later) · dark mode · iOS release (later).
 
 ## 9. Open questions
-1. **Real data from restaurant** (using test data meanwhile): zones/fees/tiers & max range, branch address/hours/phone/WhatsApp, item descriptions & photos, drink prices, Vodafone Cash / InstaPay names + logo usage, legal text, FAQ, about.
+1. **Real data from restaurant** (using test data meanwhile): delivery areas (neighborhoods and villages: fee or by phone, time, min order, map point, limit), branch address/hours/phone/WhatsApp, item descriptions & photos, drink prices, Vodafone Cash / InstaPay names + logo usage, legal text, FAQ, about.
