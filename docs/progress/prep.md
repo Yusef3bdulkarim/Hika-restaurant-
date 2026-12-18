@@ -4,9 +4,9 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 
 ## Waiting for user
 
-- What: approve the E6 breakdown `docs/plan/address/00-breakdown.md` (D1-D4, A1-A14, 5 sub-features)
+- What: approve the E6 breakdown `docs/plan/address/00-breakdown.md` (D1-D4 = (a) ✓ · left: A1-A14, 5 sub-features)
 - Why: the plans are built on it
-- Steps: answer D1-D4 in the Prep chat, read A1-A14 and say what is wrong
+- Steps: read A1-A14 in the Prep chat and say «تمام» or what is wrong
 - After: status approved → docs updates → PR merged → plan E6/01
 
 ## Now

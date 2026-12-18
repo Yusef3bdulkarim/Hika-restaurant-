@@ -1,6 +1,6 @@
 # E6 — Address · Breakdown
 
-_Status: **draft** · 2026-12-19 · waits for the user: D1-D4 and A1-A14.
+_Status: **draft** · 2026-12-19 · D1-D4 = (a) (user) · waits for the user: A1-A14.
 Built on the design review `00-design-review.md` (artifact version `1797635600-e24d`) and the E5 cart._
 
 Goal: a signed-in customer picks where the order goes (a saved address or an area only), sees the fixed fee, time and
@@ -63,7 +63,7 @@ callable previewCart({ …, areaId? }) → { …, deliveryFee, delivery: null | 
 
 No `areaId` sent → the same answer as today, so the E5 app keeps working between the merges.
 
-## Decisions for the user
+## Decisions (user, 2026-12-19: all = (a))
 
 - **D1 Where the current place is kept.** It is an address or an area only.
   (a) on the phone, per account, like the cart: works offline at once; a new phone starts with «اختيار منطقة التوصيل»
