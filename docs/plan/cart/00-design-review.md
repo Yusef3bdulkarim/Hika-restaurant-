@@ -53,6 +53,63 @@ priceerror) · `M5-15-Parts.dc.html`.
 | Delivery / pickup chosen before the fee is shown | Talabat (checkout), McDonald's (start) | pickup only in checkout |
 | Changed price or sold-out flagged in the cart before checkout | most apps | ✓ |
 
+## Research · cart screens of restaurant and delivery apps (2026-12-18, round 2)
+
+Asked by the user after the first round: full research first, redesign allowed.
+
+### What the sources say (checked)
+
+| Finding | Source | Type |
+|---|---|---|
+| Users could not edit a customized item in the cart (DoorDash: «remove and then recustomize»), many assumed they had to start over, some said they «might just abandon it» · Chipotle's per-line «Edit» link is the good example | [Baymard 2022, 1100+ h of testing](https://baymard.com/blog/food-delivery-takeout-launch) | tested |
+| 55 % order within 15 min of deciding · 1 in 2 picked add-ons, 22 % impulsive · 1 in 3 customized | [Baymard 2026 quantitative](https://baymard.com/research-articles/food-delivery-and-takeout-quantitative-ux-insights-2026) | survey (1,113) |
+| Fees that would stop an order: unexpected fees 54 % · service 48 % · delivery 37 % · small order 32 % → show fees as early as possible · editing easy in the cart · no new cross-sells in checkout · one-tap reorder from home and cart | same | survey + Baymard advice |
+| Domino's: «Back» cleared a pizza built over many minutes | Baymard 2022 | tested |
+| Promo field visible = users leave to hunt for codes → hide it behind a link; users with a code all find the link | [Baymard promo fields](https://baymard.com/guidelines/615-how-to-display-promotional-fields), [grocery benchmark](https://baymard.com/research-articles/grocery-ecommerce-benchmark) | tested |
+| Deliveroo basket: dividers between sections «wreak havoc on the flow» · delivery place missing (show the address with edit) · lines not editable | [Netguru review](https://www.netguru.com/blog/deliveroo-ux-redesign-case-study) | expert opinion |
+| Zomato cart: «Complete your meal» upsell · a savings block with coupons · critics: too many competing promo sections | [competitive analysis](https://the-product-os.medium.com/ui-ux-excellence-in-food-delivery-a-competitive-analysis-1cad00225599), [Swiggy vs Zomato](https://medium.com/@kunaljambwani/comparison-ui-ux-swiggy-and-zomato-12137917e73) | opinion |
+| Swiggy: bill hidden behind a tap (criticised) · top total and button total differed (fix: same number) | same + [Swiggy checkout case](https://medium.com/@work.anupraj/swiggy-revamping-the-user-journey-for-seamless-experience-increased-revenue-bd5111c1a73f) | opinion |
+| Uber Eats / DoorDash: app cart = lines + cross-sells («Cart + Cross-Sells» in Baymard), fees and promo mostly on the checkout page | Baymard case study page titles ([Uber Eats](https://baymard.com/ux-benchmark/case-studies/uber-eats), [DoorDash](https://baymard.com/ux-benchmark/case-studies/doordash)) | screenshots paywalled |
+
+Not readable: Baymard cart screenshots and annotations (premium) · Talabat fees page (403).
+
+### What the apps do (from knowledge of the apps, not re-checked today)
+
+| Part | Talabat | Uber Eats / DoorDash | Domino's / McDonald's / KFC | Zomato / Swiggy |
+|---|---|---|---|---|
+| Cart vs checkout | cart = lines + upsell + voucher + bill, then checkout | cart = lines + upsell, checkout = fees, promo, address, pay | cart («bag») = lines + deals + total | one page: lines + coupons + bill + address + pay |
+| Line edit | tap the line | remove and re-add (DoorDash, Baymard) | «Edit» / «Customize» link per line | tap «Edit» on customizable lines |
+| «Add more items» link | ✓ | ✓ «Add items» | ✓ | ✓ |
+| Upsell row in the cart | «Popular with your order» | «Popular with your order» / complementary | sides, drinks, desserts | «Complete your meal» |
+| Min order / free delivery | line near the button | small-order fee note | — | strip above the button |
+| Savings shown | discount line | promo line | deal applied | «You saved X» block |
+| Note / cutlery | order note + cutlery toggle | — | — | cooking request + cutlery |
+| Sticky button | total + «Checkout» | «Go to checkout» | total + «Checkout» | total + pay |
+
+### Hika vs the apps
+
+- **Ahead:** fees, code, balance and points all in the cart before checkout (Baymard: show fees early) · persisted cart
+  (no Domino's loss) · collapsed promo link · undo on clear · sold-out and price alerts · delivery place on top with
+  «تغيير»
+- **Behind:** 7 separate cards stacked (delivery, lines, cross-sell, free delivery, code, balance, summary) → long
+  page (1490 px with the full sample) and the flow breaks like Deliveroo's dividers · min order / free delivery only
+  inside the scroll, not near the button · no «إضافة أصناف أخرى» link · edit affordance (C1 chose a chevron; Baymard's
+  evidence favours a visible «Edit» text) · no savings total · empty cart has no reorder
+
+### Redesign proposals (to discuss one by one)
+
+| # | Change | My pick | Decision |
+|---|---|---|---|
+| R1 | **Fewer, grouped blocks**: today 7 cards | 4 blocks: «طلبك» (lines + «إضافة أصناف أخرى») · «أضف إلى طلبك» row · «الخصومات» (code + balance in one card) · «الفاتورة» (summary + points line) · delivery row stays on top | ✓ |
+| R2 | **Progress strip in the sticky footer**: min order / free delivery move from the scroll to a thin strip above the button, always visible | yes | ✓ |
+| R3 | **«إضافة أصناف أخرى»** link under the lines → Menu tab | yes | ✓ |
+| R4 | **Edit affordance** (revisits C1): chevron vs visible text | small text button «تعديل» under the choices line (Chipotle, Baymard) instead of the chevron · tap on the line still works | ✓ |
+| R5 | **Savings line**: «وفرت 67 ج.م» (code + balance + free delivery) | one green line at the end of the bill, only when savings > 0 | ✓ |
+| R6 | **Reorder in the empty cart** (Baymard: one-tap reorder from the cart) | last order card «اطلبه تاني» above «الأكثر طلبا», designed now, built in E8 when orders exist | ✓ |
+| R6b | **Empty state redesign** (user asked) | compact top + content that sells | ✓ |
+| R7 | **Order note and cutlery** (Talabat, Swiggy) | skip in the cart: kitchen notes are per item (M4-12), driver notes belong to the address (E6) | ✓ |
+| R8 | **Bill open, same total everywhere** (Swiggy pitfalls) | keep the bill open · button total = bill total (already so) | ✓ |
+
 ## Conflicts with approved decisions
 
 | # | Design | Approved rule | Fix |
@@ -106,7 +163,7 @@ Discussed one by one with the user (2026-12-18).
     title «مغلق الآن» + «نفتح 11:00 ص»
   - «−50 ج.م» stays (number format) · «·» separators → C6
 - **C1** ✓ tap a line with choices (photo, name or choices) → item page M4-12 `edit` / meal page M4-13 `edit`
-  («حفظ التعديل») · small chevron at the line end · simple lines (no choices) are not tappable · an edited line that
+  («حفظ التعديل») · ~~small chevron at the line end~~ → R4 «تعديل» text button · simple lines (no choices) are not tappable · an edited line that
   matches another line merges into it (qty summed, max 20, same merge rule as cart core add) + snackbar «تم دمج
   الصنف مع صنف مماثل»
 - **C2** ✓ main button stays «إتمام الطلب» in `noarea` and `areaclosed` · area row on top stays as an optional
@@ -123,8 +180,7 @@ Discussed one by one with the user (2026-12-18).
 - **C5** ✓ line qty max 20 (cart core): + looks disabled at 20 · tapping it shows snackbar «الحد الأقصى 20 قطعة»
   (same pattern as M4-12 `flavorsmax`) · no «call us» line for bigger orders
 - **C6** ✓ no «·» separators:
-  - main button: «إتمام الطلب» at the start, «403 ج.م» at the other end (as M4-12) · min order: «تبقى 20 ج.م للحد
-    الأدنى» unchanged
+  - main button: «إتمام الطلب» at the start, «403 ج.م» at the other end (as M4-12) · min order: see R2
   - choices line joined with «و»: «متوسط وبطاطس بالجبن» · meal «صاروخ جمبري وباكيت بطاطس وصوص شيدر» (built in
     presentation from the line data)
   - applied code: «HIKA20» chip + text «خصم 50 ج.م» + text button «إزالة»
@@ -139,38 +195,78 @@ Discussed one by one with the user (2026-12-18).
   returns without re-typing · the server decides at checkout
 - **Q4** ✓ points paused → hide the points line only · the balance switch works as usual (wallet `M7-25-Paused`:
   «يمكن استخدام الرصيد الحالي كالمعتاد») · balance 0 → no balance switch at all (not drawn today)
+- **R1** ✓ page in 4 blocks with small titles on the beige page: delivery row on top (as is) · «طلبك» (lines +
+  «إضافة أصناف أخرى») · «أضف إلى طلبك» horizontal row without a card around it · «الخصومات» one card with the code
+  and the balance split by a thin line · «الفاتورة» (summary + points line + savings line) · free delivery / min
+  order → footer (R2)
+- **R2** ✓ thin strip in the sticky footer above the button, text + thin progress bar · free delivery: «تبقى 75 ج.م
+  للتوصيل المجاني» → done: green «التوصيل مجاني لهذا الطلب» · min order: «تبقى 20 ج.م للحد الأدنى للتوصيل», button
+  disabled with «إتمام الطلب» (replaces the C6 note «تبقى 20 ج.م للحد الأدنى» on the button) · both → min order first,
+  then free delivery · none (free delivery off and min met) → no strip · the min order line inside the page goes
+- **R3** ✓ text link with a + icon «إضافة أصناف أخرى» at the end of the «طلبك» block → switches to the Menu tab (no
+  push); the cart stays as it is
+- **R4** ✓ replaces the C1 chevron: small primary text button «تعديل» under the choices line (48 px tap area) · tap on
+  the line still opens edit · simple lines have no «تعديل»
+- **R5** ✓ one green line at the end of «الفاتورة»: «وفرت 50 ج.م في هذا الطلب», only when savings > 0 · savings =
+  code discount + free delivery fee + item offer discounts (if the server preview returns the old prices: breakdown
+  decides) · the balance is a payment, never counted
+- **R6** ✓ empty cart: card «طلبك السابق» above «الأكثر طلبا» (date, item names in one line, total, button «اطلبه
+  تاني» that adds the lines to the cart) · designed now, built in E8 with reorder · no past order → no card ·
+  `cleared` keeps the snackbar «تم إفراغ السلة» + «تراجع» · the user also wants the empty state itself redesigned →
+  R6b
+- **R6b** ✓ empty state redesign, compact top: small Hika-style drawing (an empty pizza box, about 120 px) instead of
+  the generic cart icon · title «السلة فارغة» · sub line «اختر من القائمة وابدأ طلبك» · button «تصفح القائمة» · then
+  «طلبك السابق» (R6) → «الأكثر طلبا» → one small line to the Offers tab «تصفح العروض وأكواد الخصم», only when offers
+  are live · reorder card and best sellers visible without scrolling · copy in simple fusha like the rest of the app
+- **R7** ✓ no order note and no cutlery option in the cart: kitchen notes stay per item (M4-12), driver notes go with
+  the address (E6)
+- **R8** ✓ the bill is always open (no collapse) · the button total = the bill total in every state (out of range
+  without fee, free delivery, min order disabled button keeps its total)
 
 ### Claude Design prompt · M5-15
 
+Replaces the first draft (before the research round). Covers K1-K5, C1-C7 (C1 edit as R4), Q2-Q3, R1-R8.
+
 ```
-Update screen 15 «السلة» (M5-15-Cart), all its variants, and the board M5-15-Parts. Keep the layout, tokens and components as they are; change only this:
+Redesign screen 15 «السلة» (M5-15-Cart), all its variants, and the board M5-15-Parts. Keep the app tokens and components (beige page, white cards, Readex Pro, primary red, stepper, bottom nav). The structure of the page changes as described below.
 
-1. Copy rule: no tashkeel and no punctuation in any Arabic text, including aria labels (no ، . ؟ ! : · ( ) « » and no shadda, tanween or harakat). Exceptions: ج.م, numbers and times (403, 4.2, 11:00), and the minus in «−50 ج.م».
-   - «تبقى» «سيخصم» «تحدد» «مجانا» «الأكثر طلبا» «مثلا HIKA20» «تغيرت رسوم التوصيل إلى 35 ج.م» «تعذر تحديث الأسعار»
-   - aria: «جار تحميل السلة» · cart tab «السلة 4 قطع»
-   - «هل لديك كود خصم» without the question mark
-   - Wrong code: title «هذا الكود غير موجود» + small sub line «لا فرق بين الحروف الكبيرة والصغيرة»
-   - Code below its min: «يطبق HIKA20 على الطلبات من 200 ج.م» + sub line «تبقى 35 ج.م»
-   - Sold-out meal part: «نفد صاروخ الجمبري اليوم ولن تحسب الوجبة في الطلب»
-   - Price changed: «أصبح سعر بيتزا السجق المتوسطة 180 ج.م بدلا من 170 ج.م»
-   - Balance switch: title «استخدام الرصيد» + sub line «رصيدك 17 ج.م» · on: «سيخصم 17 ج.م من الإجمالي» · below min: «يستخدم الرصيد بدءا من 15 ج.م»
-   - Closed banner: title «مغلق الآن» + sub line «نفتح 11:00 ص», then «يمكن الطلب لوقت لاحق»
-2. No «·» separators anywhere:
-   - Main button: «إتمام الطلب» at the start of the button and the total «403 ج.م» at the other end (same as the add button on M4-12). Min order keeps «تبقى 20 ج.م للحد الأدنى».
-   - Choices line under a line name joined with «و»: «متوسط وبطاطس بالجبن» · meal «صاروخ جمبري وباكيت بطاطس وصوص شيدر»
-   - Applied code: «HIKA20» as a small chip, then the text «خصم 50 ج.م», then the text button «إزالة»
-   - Location row: title «التوصيل إلى المنزل» and «4.2 كم» as its own small text next to it · «رسوم التوصيل 25 ج.م» below
-3. Points line: «ستضاف 260 نقطة بقيمة 13 ج.م إلى رصيدك بعد التوصيل» (points are rounded down to the whole pound: 445 × 3% = 13.35 → 13 ج.م = 260 points). Same numbers everywhere.
-4. Remove the «guest» variant: guests never reach the cart (the cart tab asks for an account first).
-5. Remove the offline banner in the «offline» variant. The cart shows as usual with the code, balance and summary from the last saved prices. Add a snackbar «لا يوجد اتصال» to show what happens when «إتمام الطلب» is tapped offline.
-6. Edit from cart: a line with choices (pizza, meal) is tappable: add a small chevron at the end of the line. Simple lines without choices (sauce, can) have no chevron. Show it on the «cart» variant.
-7. «noarea» and «areaclosed»: the main button stays «إتمام الطلب» (delivery or pickup and the address are chosen in checkout). The area row on top stays as it is. Fee row «تحدد بعد اختيار المنطقة», total without delivery, no min order line.
-8. Cross-sell row: title «أضف إلى طلبك» (not «إضافات لوجبتك») · give «كانز» a price (20 ج.م) · max 4 cards · an item already in the cart is not shown in the row.
-9. Loading: the lines show right away (the cart is saved on the device). Only the summary block shows a small skeleton, and the main button shows «إتمام الطلب» without a total.
-10. Max quantity: show one line at quantity 20 in the «bottom» or «cart» variant with the + looking disabled, and the snackbar «الحد الأقصى 20 قطعة».
-11. Empty cart «الأكثر طلبا» row: the + on an item with sizes (pizza, feteer) opens the item page (aria «اختيار حجم بيتزا ميكس لحوم»), same rule as the Menu. Only simple items (صاروخ فراخ) add directly.
-12. Balance more than the total (M5-15-Parts): the balance covers the items after the code only, never the delivery fee. Sample: balance 100 ج.م, items 60 ج.م → «سيخصم 60 ج.م ويتبقى 40 ج.م».
-13. Code below its min after a change (M5-15-Parts): add one more state where an applied code is back in the «أقل من الحد» look after the subtotal dropped: «يطبق HIKA20 على الطلبات من 200 ج.م» + «تبقى 30 ج.م», the code stays in the field, no discount line in the summary.
+A. Page structure (top to bottom)
+1. Header: title «السلة» and the text button «إفراغ السلة» (as today).
+2. Delivery row on top (as today): pin icon, «التوصيل إلى [منطقة ج]», «رسوم التوصيل 25 ج.م», «تغيير». With location: title «التوصيل إلى المنزل» and «4.2 كم» as its own small text next to it, no «·».
+3. Block «طلبك» (small section title, one white card): the lines, then at the end of the card a text link with a + icon «إضافة أصناف أخرى» (it switches to the Menu tab).
+   - Line: photo or placeholder, name, choices line joined with «و» («متوسط وبطاطس بالجبن», meal «صاروخ جمبري وباكيت بطاطس وصوص شيدر»), price, stepper (trash at quantity 1).
+   - A line with choices (pizza, meal) gets a small primary text button «تعديل» under the choices line (48 px tap area); tapping the line also edits. Simple lines (sauce, can) have no «تعديل». No chevron.
+4. Block «أضف إلى طلبك» (section title, the horizontal row of compact cards without a card around it): max 4 fixed-price items, + adds directly then stepper. Give «كانز» a price (20 ج.م). An item already in the cart is not shown in the row.
+5. Block «الخصومات» (one white card): the promo code part on top and the balance part below, split by a thin line.
+   - Code collapsed: «هل لديك كود خصم» (no question mark). Open: field (placeholder «مثلا HIKA20») + secondary «تطبيق». Applied: «HIKA20» as a small chip, the text «خصم 50 ج.م», and the text button «إزالة».
+   - Balance: title «استخدام الرصيد» + sub line «رصيدك 17 ج.م» + switch. On: «سيخصم 17 ج.م من الإجمالي».
+6. Block «الفاتورة» (one white card, always fully open): المجموع 445 ج.م · خصم الكود −50 ج.م · رسوم التوصيل 25 ج.م · الرصيد −17 ج.م · الإجمالي 403 ج.م. Then the points line «ستضاف 260 نقطة بقيمة 13 ج.م إلى رصيدك بعد التوصيل». Then, only when there are savings, one green line «وفرت 50 ج.م في هذا الطلب» (code discount and free delivery count, the balance does not).
+7. Sticky footer above the bottom nav:
+   - A thin strip with text and a thin progress bar, only when needed. Free delivery: «تبقى 75 ج.م للتوصيل المجاني», when reached a green «التوصيل مجاني لهذا الطلب». Min order: «تبقى 20 ج.م للحد الأدنى للتوصيل». When both apply, show the min order first.
+   - The main button: «إتمام الطلب» at the start and the total «403 ج.م» at the other end, no «·». The button total always equals the bill total. Below the min order the button is disabled and still reads «إتمام الطلب» with its total.
+   - Remove the old free delivery card and the min order line from the middle of the page.
 
-Everything else stays: header with «إفراغ السلة», delivery row, lines with photo or placeholder and stepper (trash at quantity 1), free delivery bar, collapsed promo code, balance switch, summary, sticky main button above the bottom nav, price and sold-out alerts, closed, area closed and price error banners, empty and cleared states with «تراجع», RTL.
+B. Variants
+- cart / full / bottom: the new structure with the sample above.
+- noarea and areaclosed: the main button stays «إتمام الطلب» (delivery or pickup and the address are chosen in checkout). Area row «اختيار منطقة التوصيل» + «لحساب رسوم التوصيل». Bill: «رسوم التوصيل» shows «تحدد بعد اختيار المنطقة», total without delivery. No min order strip. areaclosed banner: «توقف التوصيل إلى [منطقة ج] الآن» + «يمكن اختيار منطقة أخرى أو الاستلام من الفرع» + «تغيير المنطقة».
+- minorder: footer strip «تبقى 20 ج.م للحد الأدنى للتوصيل» with its progress bar, disabled «إتمام الطلب 105 ج.م».
+- free: footer strip green «التوصيل مجاني لهذا الطلب», bill fee struck with «مجانا», savings line «وفرت 75 ج.م في هذا الطلب».
+- outrange / outrangesum: fee row «رسوم التوصيل يحددها المطعم عند التواصل», no fee in the total, button total = bill total.
+- feechanged: snackbar «تغيرت رسوم التوصيل إلى 35 ج.م».
+- alerts: price changed «أصبح سعر بيتزا السجق المتوسطة 180 ج.م بدلا من 170 ج.م» (old price struck on the line) · sold-out meal part «نفد صاروخ الجمبري اليوم ولن تحسب الوجبة في الطلب» with «تغيير الصاروخ» and «إزالة».
+- closed: banner title «مغلق الآن» + sub line «نفتح 11:00 ص», then «يمكن الطلب لوقت لاحق».
+- loading: the lines show right away (the cart is saved on the device). Only the «الفاتورة» block shows a small skeleton, and the button shows «إتمام الطلب» without a total.
+- offline: no banner. The cart shows as usual from the last saved prices. Show the snackbar «لا يوجد اتصال» as what happens when «إتمام الطلب» is tapped.
+- priceerror: banner «تعذر تحديث الأسعار» + «الأسعار المعروضة من آخر تحديث وقد تتغير عند إتمام الطلب» + «إعادة المحاولة».
+- Max quantity: show one line at 20 with the + looking disabled and the snackbar «الحد الأقصى 20 قطعة».
+- Remove the «guest» variant (guests never reach the cart).
+- empty and cleared, redesigned with a compact top: a small Hika-style drawing (an empty pizza box, about 120 px) instead of the generic cart icon · «السلة فارغة» · «اختر من القائمة وابدأ طلبك» · button «تصفح القائمة». Then a card «طلبك السابق» (date, item names in one line joined with «و», total, button «اطلبه تاني»), then «الأكثر طلبا» (the + on a sized item opens the item page, aria «اختيار حجم بيتزا ميكس لحوم»; simple items add directly), then a small line «تصفح العروض وأكواد الخصم». The previous order card and the best sellers must be visible without scrolling. cleared keeps the snackbar «تم إفراغ السلة» + «تراجع».
+
+C. M5-15-Parts board
+- Code states with the new copy: wrong «هذا الكود غير موجود» + sub line «لا فرق بين الحروف الكبيرة والصغيرة» · below its min «يطبق HIKA20 على الطلبات من 200 ج.م» + sub line «تبقى 35 ج.م» · expired «انتهت صلاحية هذا الكود يوم 15 أكتوبر» · used «سبق استخدام هذا الكود على حسابك».
+- New state: an applied code back below its min after the subtotal dropped: the code stays, «يطبق HIKA20 على الطلبات من 200 ج.م» + «تبقى 30 ج.م», no discount line in the bill.
+- Balance states: below min «يستخدم الرصيد بدءا من 15 ج.م» · more than the items: the balance covers the items after the code only, never the delivery fee. Sample balance 100 ج.م, items 60 ج.م → «سيخصم 60 ج.م ويتبقى 40 ج.م», total 20 ج.م.
+- Remove the guest part. Replace the free delivery parts with the new footer strip states.
+
+Copy rule for every Arabic text, including aria labels: no tashkeel and no punctuation (no ، . ؟ ! : · ( ) « » and no shadda, tanween or harakat). Exceptions: ج.م, numbers and times (403, 4.2, 11:00) and the minus in «−50 ج.م». Cart tab aria «السلة 4 قطع», loading aria «جار تحميل السلة». RTL everywhere.
 ```
