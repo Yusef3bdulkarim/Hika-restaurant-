@@ -1,6 +1,6 @@
 # E6 — Address · Breakdown
 
-_Status: **draft** · 2026-12-19 · D1-D4 = (a) (user) · waits for the user: A1-A14.
+_Status: **approved** · 2026-12-19 · D1-D4 = (a) · A1-A14 confirmed (user).
 Built on the design review `00-design-review.md` (artifact version `1797635600-e24d`) and the E5 cart._
 
 Goal: a signed-in customer picks where the order goes (a saved address or an area only), sees the fixed fee, time and
@@ -82,7 +82,7 @@ No `areaId` sent → the same answer as today, so the E5 app keeps working betwe
   connection, but closing the app in those seconds keeps the address. **My pick: (a)**: the screen always shows what
   is really saved
 
-## Assumptions (to confirm)
+## Assumptions (user confirmed, 2026-12-19)
 
 **Place and cart**
 - A1 Current place = one address or one area. Choosing an area only removes the «الحالي» badge from every address
@@ -120,7 +120,7 @@ No `areaId` sent → the same answer as today, so the E5 app keeps working betwe
 - **E8:** by phone area in tracking and order details
 - **E10:** final account tab, areas sheet in About (`M7-32-Areas` not redrawn yet), deleting the place with the account
 
-## Doc updates on approval
+## Doc updates on approval (✓ done 2026-12-19)
 
 - `00-project-overview.md`: address, delivery fee, admin config, test data and open data lines (no distance tiers, no
   3 km, no extra details)

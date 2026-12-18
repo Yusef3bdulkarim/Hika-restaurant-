@@ -7,7 +7,7 @@ Q&A log while reading `docs/brief/`. Answers are saved here as they come, then t
 - Customer app for Hika (pizza/feteer, Egypt, 1 branch). Flutter Android + iOS. Arabic only, RTL, l10n keys from day 1 (`app_en.arb` empty).
 - 33 screens / 7 design modules. Guest browsing; email+password account.
 - Menu, item details (sizes/addons/flavors), combos, search, offers, cart, promo codes, wallet balance.
-- Delivery (zone or GPS distance tier) or pickup. Cash or transfer (Vodafone Cash / InstaPay) + receipt upload & review. Scheduled orders (today/tomorrow, 30-min slots).
+- Delivery (zone or GPS distance tier; distance price dropped 2026-12-19, fee by area only) or pickup. Cash or transfer (Vodafone Cash / InstaPay) + receipt upload & review. Scheduled orders (today/tomorrow, 30-min slots).
 - Order tracking by stages (no map), history, reorder, rating. Loyalty: points → EGP balance, tiers, wallet.
 - Admin-controlled values come from backend as `AppConfig` (no hard-coding).
 - Offline/cache is required by the design (cached menu, cart persisted locally).

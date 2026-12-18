@@ -2,13 +2,6 @@
 
 _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/pipeline.md`. Max 100 lines._
 
-## Waiting for user
-
-- What: approve the E6 breakdown `docs/plan/address/00-breakdown.md` (D1-D4 = (a) ✓ · left: A1-A14, 5 sub-features)
-- Why: the plans are built on it
-- Steps: read A1-A14 in the Prep chat and say «تمام» or what is wrong
-- After: status approved → docs updates → PR merged → plan E6/01
-
 ## Now
 
 - Step 1: E5-E11 design pull ✓ (231 pages, artifact version `1797545463-d6cd`) → list in
@@ -25,8 +18,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 10: plan E5/06 `cross_sell` ✓ approved (P1-P3 = (a), X1-X12) → `docs/plan/cart/06-cross_sell.md`
 - Step 11: E6 address design review ✓ (22 points, `docs/plan/address/00-design-review.md`) → Claude Design redesign →
   re-pulled and checked (artifact `1797635600-e24d`)
-- Step 12: E6 address breakdown ← draft written, waits for the user (fee by area only, D2; also the cart area row, fee, min order strip and area
-  variants; docs to update listed in the review § For other epics)
+- Step 12: E6 breakdown ✓ approved (D1-D4 = (a), A1-A14, 5 sub-features ≈ 56 tasks) → `docs/plan/address/00-breakdown.md`
+- Step 13: plan E6/01 `address_backend` ← next
 
 ## Ready for Build
 
@@ -40,6 +33,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 
 ## Open decisions
 
+- Before address/03: restaurant phone for `config/app` on `hika-dev` (user) · real areas list from the restaurant
 - For E7, E8, E10 from the E6 review: fee by area only, no kilometers, «out of range» = an area with its fee by phone
   (`docs/plan/address/00-design-review.md` § For other epics)
 - `M2-GS-*` guest sheet pages are obsolete in every epic (cart review K1): skip them in the E8, E9, E10 reviews
