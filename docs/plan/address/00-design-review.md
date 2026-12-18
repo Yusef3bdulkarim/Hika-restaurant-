@@ -101,11 +101,11 @@ No public study found for the Talabat, KFC or McDonald's address flow.
 
 ### Conflicts with approved rules
 
-| # | Design | Rule | Fix |
-|---|---|---|---|
-| K1 | offline banners in 7A and 27 | offline policy 2026-12-10: no banner on cached screens | no banner · snackbar «لا يوجد اتصال بالإنترنت» + «إعادة المحاولة» on save and delete |
-| K2 | «البيت» in 7C and checkout, «المنزل» in 27 and the cart | one name | «البيت» everywhere |
-| K3 | tashkeel, «؟» «،» «.» «·» «( )» in every page | app text rule | full copy list in the prompt |
+| # | Design | Rule | Fix | Decision |
+|---|---|---|---|---|
+| K1 | offline banners in 7A and 27 | offline policy 2026-12-10: no banner on cached screens | no banner · snackbar «لا يوجد اتصال بالإنترنت» + «إعادة المحاولة» on save and delete | ✓ |
+| K2 | «البيت» in 7C and checkout, «المنزل» in 27 and the cart | one name | «البيت» everywhere | ✓ |
+| K3 | tashkeel, «؟» «،» «.» «·» «( )» in every page | app text rule | full copy list in the prompt | ✓ |
 
 ## Agreed changes
 
@@ -169,3 +169,97 @@ Discussed one by one with the user (2026-12-18).
   the «التوصيل إلى» sheet (F1) uses the same card without ••• and «إضافة الموقع»
 - **L4** ✓ deleting the current address leaves no current address: the cart goes back to its `noarea` state («اختيار منطقة
   التوصيل», fee «تحدد بعد اختيار المنطقة») until the customer picks one · «تراجع» brings it back as the current one
+- **K1** ✓ no offline banner in 7A and 27: areas and addresses show from the last saved copy · save or delete offline →
+  snackbar «لا يوجد اتصال بالإنترنت» + «إعادة المحاولة», the form keeps what was typed
+- **K2** ✓ «البيت» everywhere, never «المنزل»
+- **K3** ✓ no tashkeel and no punctuation in any app text (list in the prompt)
+
+Added by Claude in the prompt to complete the states, same patterns as the rest of the app (check them in the result):
+nothing saved yet and offline, and a server error, in 7A · server error on save «تعذر حفظ العنوان» · text of the leave
+dialog · far warning text «تأكد من المنطقة أو الموقع» · max addresses in the new sheet.
+
+### For other epics
+
+- **E7 / E8:** the 5 pages `M5-16-OutRange` `-OutRangePay` `M5-19-OutRange` `M6-20-OutRange` `M6-23-OutRange` keep their
+  look, the cause becomes an area with its fee by phone (D4) · no kilometers in checkout · `M5-16-FirstTime` uses the
+  new 7C form (A2-A4)
+- **E10:** `M7-32-About` areas sheet: two parts, «داخل المدينة» and «القرى», the distance part goes (D2)
+- **Docs to update with the breakdown:** overview (address, delivery fee, admin config), roadmap E6 row, `HO-00-Decisions`
+- **Data needed from the restaurant:** list of neighborhoods and villages, each with fee, time, minimum order, a point
+  on the map and a distance limit (D1), and which ones have their fee by phone
+
+### Claude Design prompt · E6
+
+```
+Redesign the delivery address flow: 7A area sheet (M2-07A-Area), 7C address form (M2-07C-Address), 27 my addresses (M7-27-Addresses), the delivery place parts of the cart (M5-15-Cart), and one new sheet. Keep the app tokens and components (beige page, white cards, Readex Pro, primary red, 48 px tap areas, RTL).
+
+Context: one restaurant that delivers inside a small city and to the villages around it. Streets often have no name, houses have no number, there are no apartment buildings. Customers describe the place by a landmark.
+
+NEW RULES (they replace the old ones, also update the HO-00-Decisions board)
+- The delivery fee depends on the area only. Every city neighborhood and every village is one area with one fixed fee, one time and one minimum order. No price by distance, no distance tiers.
+- No kilometers anywhere in these screens.
+- An area can have its fee set by phone (a far village): no price, the restaurant agrees on it by phone, cash only. This replaces the old «out of range». The area causes it, never the distance.
+- The location is optional. It helps the courier and fills the nearest area. It never changes the fee.
+- The name is «البيت» everywhere, never «المنزل».
+- No map.
+
+SAMPLE AREAS (use the same numbers in every screen)
+- City: [منطقة أ] 15 ج.م 30 دقيقة, [منطقة ب] 20 ج.م 40 دقيقة, [منطقة ج] 25 ج.م 45 دقيقة, [منطقة د] 30 ج.م 60 دقيقة. Minimum order 100 ج.م.
+- Villages: البنائين 40 ج.م 50 دقيقة minimum 150 ج.م, [قرية ب] 45 ج.م 55 دقيقة minimum 150 ج.م, [قرية ج] 50 ج.م 60 دقيقة minimum 150 ج.م, [قرية د] fee by phone.
+
+A. Delete M2-07B-LocPerm. The location button in the form opens the system permission alert directly.
+
+B. 7A area sheet (M2-07A-Area)
+- Title «إلى أين التوصيل», sub line «لحساب رسوم التوصيل», search field «البحث باسم المنطقة».
+- One scrolling list with two section titles: «داخل المدينة», then «القرى».
+- Row: area name, under it «الحد الأدنى 100 ج.م». At the other end the fee «15 ج.م», under it «30 دقيقة» as its own text. An area with its fee by phone shows «يحددها المطعم» instead of the price and the time.
+- Text button «منطقتي غير موجودة» at the end.
+- Variants: base · loading · closed (row looks disabled, «التوصيل غير متاح الآن») · noresults («لا توجد منطقة بهذا الاسم» + «قد يكون الاسم مكتوبا بطريقة أخرى أو المنطقة غير مضافة بعد») · notfound: title «منطقتك غير موجودة في القائمة», line «يمكن الاتصال بالمطعم أو الاستلام من الفرع وستبقى السلة كما هي», main button «الاتصال بالمطعم», secondary «استلام من الفرع», text button «الرجوع إلى المناطق» · offline: remove the banner, the list shows as usual from the last saved copy, so this variant is now «nothing saved yet»: «لا يوجد اتصال بالإنترنت» + «ستظهر المناطق عند عودة الاتصال» + «إعادة المحاولة» · error (new): «تعذر تحميل المناطق» + «إعادة المحاولة».
+
+C. 7C address form (M2-07C-Address), four parts in this order, sticky save button
+1. Location. Button «أنا في هذا العنوان الآن» with the location icon. Under it «يساعد المندوب على الوصول إليك», and a small privacy line with the shield icon «يحفظ الموقع مع العنوان فقط».
+   Found: card «تم تحديد الموقع» with two text buttons «تحديث» and «إزالة». No distance and no fee in this card.
+2. «المنطقة»: field that opens the 7A sheet, placeholder «اختيار المنطقة». When an area is chosen, show under the field «رسوم التوصيل 25 ج.م» and «حوالي 45 دقيقة» as two separate texts.
+3. «وصف المكان»: multi-line field, placeholder «بجوار مسجد النور والبوابة الخضراء», line under it «اكتب علامة مميزة قريبة وأي ملاحظة للمندوب».
+4. «اسم العنوان»: three choices «البيت» «العمل» «آخر». «آخر» opens a text field with the placeholder «بيت العائلة».
+- Remove the whole «تفاصيل إضافية» part (street, house number, floor). Do not add an apartment field.
+- «حفظ العنوان» is always active. Remove the line «المنطقة والوصف مطلوبان».
+- Variants:
+  - empty · locating (button «جار تحديد الموقع»)
+  - filled: location found, area [منطقة ج] filled automatically with the line «اخترنا أقرب منطقة لموقعك ويمكن تغييرها», description «خلف مدرسة الشهيد بيت من دورين لونه أصفر وأمامه شجرة كبيرة», name «البيت»
+  - othername (new): «آخر» chosen, name «بيت العائلة»
+  - nametaken (new): error under the name field «هذا الاسم مستخدم لعنوان آخر»
+  - missing (new): save was tapped on an empty form. Under each field: «اختر المنطقة» · «اكتب وصف المكان» · «اختر اسم العنوان»
+  - short: «عند البنك» with «الوصف يحتاج إلى تفاصيل أكثر ليصل المندوب»
+  - outrange: area [قرية د], info note «رسوم التوصيل إلى [قرية د] يحددها المطعم عند التواصل والدفع نقدا فقط», no price under the area field
+  - far: warning under the area «الموقع بعيد عن [منطقة أ]» + «تأكد من المنطقة أو الموقع». It never blocks saving
+  - denied (denied for good): «إذن الموقع غير مفعل» + «الوصف وحده كاف» + «تفعيل الموقع من الإعدادات»
+  - approx (new): «الموقع تقريبي ولا يكفي ليصل المندوب» + «تفعيل الموقع الدقيق»
+  - gpsoff (new): «خدمة الموقع مغلقة على الهاتف» + «تشغيل الموقع»
+  - failed: «تعذر تحديد الموقع» + «الوصف كاف وسيتصل المندوب عند الحاجة» + «إعادة المحاولة»
+  - saving · offline: snackbar «لا يوجد اتصال بالإنترنت» + «إعادة المحاولة», the form keeps its data · saveerror (new): snackbar «تعذر حفظ العنوان» + «إعادة المحاولة»
+  - edit (new): title «تعديل العنوان», button «حفظ التعديل», all data filled
+  - leave (new): dialog over the form, title «الخروج بدون حفظ», line «لن تحفظ البيانات المكتوبة», buttons «متابعة الكتابة» and «خروج»
+  - font130: text at 130 percent
+
+D. New sheet «التوصيل إلى» (new page M5-15-Place), opened by «تغيير» on the delivery row of the cart
+- Title «التوصيل إلى». The saved addresses as selectable cards: icon, name, «الحالي» badge on the current one, area, description on one line cut when long, fee and time as two separate texts. No menu on these cards. Tapping a card selects it, the sheet closes and the cart updates.
+- Under the cards: «إضافة عنوان جديد» (opens 7C) and the text button «اختيار المنطقة فقط» (opens 7A).
+- Variants: base (3 addresses) · closed (one address in a closed area: faded, not selectable, «التوصيل إلى هذه المنطقة غير متاح الآن») · limit (5 addresses, «إضافة عنوان جديد» looks disabled with «الحد الأقصى 5 عناوين») · byphone (one address in [قرية د] with «يحددها المطعم عند التواصل» instead of the fee).
+- A customer without saved addresses never sees this sheet, 7A opens directly.
+
+E. 27 my addresses (M7-27-Addresses)
+- Shorter card: icon, name, «الحالي» badge, menu button. Then the area. Then the description on one line, cut when long. Then the fee and the time as two separate texts. Same card as in D, plus the menu.
+- Remove the «الموقع محدد» chip. An address without a location shows a small text button «إضافة الموقع».
+- Tapping a card makes it the current one (the badge and the red border move), the customer stays on the page. A card in a closed area is faded and cannot be selected, but can be edited or deleted: «التوصيل إلى هذه المنطقة غير متاح الآن».
+- Samples: «البيت» [منطقة ج] «بجوار مسجد النور والبوابة الخضراء» 25 ج.م (current) · «العمل» [منطقة أ] «مبنى الإدارة الزراعية في الدور الأول» 15 ج.م, without a location · «بيت العائلة» البنائين «خلف الجمعية الزراعية البيت الأبيض» 40 ج.م, closed area · «بيت أختي» [منطقة د] 30 ج.م · «بيت جدي» [منطقة ب] 20 ج.م. No apartment buildings in the samples.
+- Variants: list (the first 3) · menu («تعديل» and «حذف») · limit: show all 5 cards (today only 4 are drawn), «الحد الأقصى 5 عناوين ويمكن حذف عنوان قديم لإضافة جديد» · deleted: snackbar «تم حذف العنوان» + «تراجع» · deletedcurrent (new): the current address was deleted, no card has the badge, same snackbar · empty: «لا توجد عناوين محفوظة» + «العناوين المحفوظة تجعل الطلب أسرع» + «إضافة عنوان» · loading · offline: no banner, the list as usual with the snackbar «لا يوجد اتصال بالإنترنت» + «إعادة المحاولة» after trying to delete · error: «تعذر تحميل العناوين» + «يمكن المحاولة مرة أخرى بعد لحظات» + «إعادة المحاولة».
+
+F. Cart (M5-15-Cart), only the delivery parts, everything else stays
+- location: title «التوصيل إلى البيت», under it the area [منطقة ج] and «رسوم التوصيل 25 ج.م» as separate texts. No kilometers.
+- outrange and outrangesum: the delivery row shows [قرية د], fee «يحددها المطعم عند التواصل», no fee in the total.
+- areaclosed: «تغيير المنطقة» opens the sheet from D.
+- minorder, noarea, feechanged: no change.
+
+Copy rule for every Arabic text, including aria labels: no tashkeel and no punctuation (no ، . ؟ ! : · ( ) « » and no shadda, tanween or harakat). Exceptions: ج.م, numbers, and the square brackets of the placeholder area names. Use separate texts instead of «·». Aria: «جار تحميل المناطق» «جار تحميل العناوين» «خيارات البيت». RTL everywhere.
+```

@@ -4,8 +4,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 
 ## Waiting for user
 
-- E6 address design review, last point K1-K3: offline, one name for «البيت», copy rule (all other points ✓). The user answers in the Prep chat,
-  then the Claude Design prompt.
+- E6 address: the user runs the Claude Design prompt (`docs/plan/address/00-design-review.md` § «Claude Design prompt · E6»),
+  then says «خلص» here. After that: re-pull, check, docs PR, then the E6 breakdown in a new chat.
 
 ## Now
 
@@ -21,7 +21,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 8: plan E5/04 `cart_discounts` ✓ approved (P1-P4 = (a), T1-T14) → `docs/plan/cart/04-cart_discounts.md`
 - Step 9: plan E5/05 `edit_from_cart` ✓ approved (P1-P3 = (a), E1-E13) → `docs/plan/cart/05-edit_from_cart.md`
 - Step 10: plan E5/06 `cross_sell` ✓ approved (P1-P3 = (a), X1-X12) → `docs/plan/cart/06-cross_sell.md`
-- Step 11: E6 address design review ← in progress: research + points written, points discussed one by one
+- Step 11: E6 address design review ← in progress: all points decided ✓, prompt written, waiting for the redesign
   (`docs/plan/address/00-design-review.md`) · takes the cart area row, fee, min order strip and area variants (D1)
 
 ## Ready for Build
@@ -36,6 +36,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 
 ## Open decisions
 
+- For E7, E8, E10 from the E6 review: fee by area only, no kilometers, «out of range» = an area with its fee by phone
+  (`docs/plan/address/00-design-review.md` § For other epics)
 - `M2-GS-*` guest sheet pages are obsolete in every epic (cart review K1): skip them in the E8, E9, E10 reviews
 - For E7: min order on pickup (cart review C2) · E6 takes the cart area row, fee, min order strip and area variants
   (cart breakdown D1)
