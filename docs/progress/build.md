@@ -4,7 +4,7 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 
 ## Now
 
-- E5 cart/02 `cart_preview` on `feat/cart-preview` (plan `docs/plan/cart/02-cart_preview.md`), task 03 next
+- E5 cart/02 `cart_preview` on `feat/cart-preview` (plan `docs/plan/cart/02-cart_preview.md`), task 04 next
 - `hika-dev` has the cart/01 rules, `previewCart` and seeds (from `develop`, 2026-12-18)
 
 ## Log
@@ -31,3 +31,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-18 · cart/01 task 11 done: `seed:test-user` (balance 100 + `FETEER15` used) on both `hika-dev` test accounts
 - 2026-12-18 · cart/02 task 01: `CartPreview` and its typed states: line, code, balance, points, free delivery, footer strip (31 tests)
 - 2026-12-18 · cart/02 task 02: `Cart.replace` (merge into a match) and `Cart.withPrices` (20 tests)
+- 2026-12-18 · cart/02 task 03: pricing contract, `PreviewCart` and `LoadLastBill` (full or local bill) (12 tests)

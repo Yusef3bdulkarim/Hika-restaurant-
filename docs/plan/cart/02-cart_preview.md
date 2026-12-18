@@ -145,7 +145,9 @@ sealed CartBill       FullBill(preview) · LocalBill(subtotal, unavailable: key 
   tests pass · no `package:flutter` import
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 12 tests. «Same cart» is `Cart` equality, so another code, price or line order also gives a `LocalBill`. A
+  `priceChanged` line counts at its device price there (C3).
 
 ## 04 — Cart use cases: replace, clear, restore, prices
 
