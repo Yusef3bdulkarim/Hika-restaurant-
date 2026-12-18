@@ -2,16 +2,9 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines._
 
-## Waiting for user
-
-- **What:** cart/01 task 11, the last step: `seed:test-user` on `hika-dev`
-- **Why:** it needs the uid of the dev test account (`users/{uid}` must exist: sign in once on the dev build)
-- **User steps:** send the uid (Firebase console → `hika-dev-3fb2e` → Authentication → the test account → User UID)
-- **After the answer:** `seed:test-user --uid <uid> --balance 100 --dev` → task 11 done → cart/02 on `feat/cart-preview`
-
 ## Now
 
-- E5 cart/02 `cart_preview` on `feat/cart-preview`, after cart/01 task 11
+- E5 cart/02 `cart_preview` on `feat/cart-preview` (plan `docs/plan/cart/02-cart_preview.md`), task 01 next
 - `hika-dev` has the cart/01 rules, `previewCart` and seeds (from `develop`, 2026-12-18)
 
 ## Log
@@ -35,3 +28,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-18 · cart/01: `@code-reviewer` pass (6 nits → known-issues) · PR #45 open · 3 Emulator samples in the PR
 - 2026-12-18 · cart/01: the user okayed the Emulator numbers (P3) · PR #45 merged
 - 2026-12-18 · cart/01 task 11: rules + functions deployed to `hika-dev` from `develop` (`previewCart` in `europe-west1`) · `seed:config`, `seed:menu`, `seed:offers --dev` ✓ · `seed:test-user` waits for the uid
+- 2026-12-18 · cart/01 task 11 done: `seed:test-user` (balance 100 + `FETEER15` used) on both `hika-dev` test accounts

@@ -336,7 +336,9 @@ Module (`functions/src/cart/`, pure files have no Firestore import): `request.ts
 - **Done when:** the steps ran · `build.md` has the log line
 - **Model:** Opus
 - **Owner:** Shared
-- **Status:** todo
+- **Status:** done
+- **Result:** deployed from `develop` (`7b0167e`): rules + functions (`previewCart` in `europe-west1`) · seed config,
+  menu, offers · `seed:test-user --balance 100` on both dev Google accounts (the user let Build pick)
 
 ---
 
