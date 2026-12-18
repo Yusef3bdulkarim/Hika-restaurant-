@@ -302,7 +302,10 @@ sealed CartBill       FullBill(preview) · LocalBill(subtotal, unavailable: key 
 - **Done when:** 200 + parsed · the answer (no uid) pasted in `Result:` (3 lines max: the key numbers)
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** HTTP 200 and parsed, the answer equals the fixture: subtotal 635, `HIKA20` -50, balance -100, points 380 / 19, savings
+  130, total 485. No code / unknown / `OLD10` / `FETEER15` parse to their states too (635 / 535 / 535 / 535). Sent over
+  HTTP, not through the plugin; `belowMin` and the line statuses other than `ok` only in unit tests.
 
 ---
 
