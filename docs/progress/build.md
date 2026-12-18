@@ -4,7 +4,7 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 
 ## Now
 
-- menu/09 pre_e5_fixes on `feat/pre-e5-fixes`: task 01 done, next 02
+- menu/09 pre_e5_fixes on `feat/pre-e5-fixes`: tasks 01-02 done, next 03
 - `hika-dev` already has the E4 rules and seeds (deployed in 08-18 from `feat/menu-home`, before the pipeline)
 
 ## Log
@@ -12,3 +12,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-18 · pipeline started · history before this date is in `docs/progress/archive.md`
 - 2026-12-18 · E4 menu / 08 home: task 18 done (phone run okayed by the user) · PR #36 merged (`54bdb7c`)
 - 2026-12-18 · menu/09 task 01: `addToCart` builds the line after the gate, one add at a time per `CartBloc`
+- 2026-12-18 · menu/09 task 02: item and meal pages build the line from the live state after the gate

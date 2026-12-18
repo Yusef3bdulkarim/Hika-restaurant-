@@ -2,7 +2,6 @@
 
 _Owner: Build. One entry per issue; delete it when fixed. Moved from the old progress file on 2026-12-18._
 
-- menu 05 review F4: the meal page (and the item page, `item_details_page.dart` `_add`) builds the cart line before `addToCart` awaits the account gate → a live price change while the gate is open adds the old price · a fast double tap can open two gates. Fix both pages together: build the line after the gate (check the cart re-price in E5 first)
 - menu 04 review F5: favorites rules do not bound `itemId` nor cap the doc count (owner-only, tiny docs, low impact) · the phone step is checked client side only, same as `users/{uid}`
 - go_router 18 detects the app type with `material_ui`'s `MaterialApp`, not `flutter/material`'s → every `builder:` route is a `NoTransitionPage` (no motion, theme builder unused). Today: shell tabs, `NotFoundPage`, dev gallery. **E4+: every pushed detail route must use `pageBuilder: MaterialPage(key: state.pageKey, …)`** (like `/home/detail`, 08-05) or it opens with no motion
 - auth 03 review I7 (revisit in 07): `completeProfile` has no `token.email_verified` check (always true for Google / Apple today; check Apple private relay first) · a signed-in caller can probe registered phones via `already-exists {fields: ['phone']}` (stops at the first free phone) + no App Check → consider `enforceAppCheck` when the app calls it

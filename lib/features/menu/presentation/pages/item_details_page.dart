@@ -313,14 +313,25 @@ class _ItemContentState extends State<_ItemContent> {
   }
 
   /// Adds the line behind the account gate, then closes the page (I2).
+  ///
+  /// The line is built from the live item and selection once the gate is
+  /// passed, so a price change while it was open is added at the new price
+  /// and a sold out item adds nothing.
   Future<void> _add() async {
     final item = widget.item;
     final selection = context.read<ItemDetailsBloc>().state.selection;
     if (selection == null || !canAdd(item, selection)) return;
-    final added = await addToCart(
-      context,
-      () => toLine(item, selection, DateTime.now()),
-    );
+    final added = await addToCart(context, () {
+      final live = context.read<ItemDetailsBloc>().state;
+      return switch ((live.item, live.selection)) {
+        (final item?, final selection?) when canAdd(item, selection) => toLine(
+          item,
+          selection,
+          DateTime.now(),
+        ),
+        _ => null,
+      };
+    });
     if (added && mounted) context.pop();
   }
 

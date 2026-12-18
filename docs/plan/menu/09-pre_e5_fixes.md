@@ -65,7 +65,8 @@ Checked in the code on 2026-12-18 (`develop` at `455a816`):
 - **Done when:** per page, as a guest with the gate held open (the bug first, test fails before the fix): should add the line with the new price when the price changes while the gate is open · should add nothing and stay open when the item / meal goes out while the gate is open · should add one line and pop once when the add is tapped twice before the gate opens
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** as planned. The price and sold-out tests failed before the fix. The double-tap tests already passed thanks to 01's guard, so they stay as regression tests
 
 ## 03 — `FirestoreProvider` emulator only outside release
 - **Layer:** wiring
