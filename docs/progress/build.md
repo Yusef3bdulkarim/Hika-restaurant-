@@ -2,15 +2,6 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines._
 
-## Waiting for user
-
-- **What:** cart/01 `cart_pricing` is done: PR #45 open, `@code-reviewer` passed (6 nits in `known-issues.md`)
-- **Why:** P3: money rules, the user sees the numbers once before the app uses them
-- **User steps:** read the 3 Emulator samples in the PR #45 comment (cart with a code, below min, balance on).
-  Tests: unit 467 · functions 39 · rules 111. Say «تمام» or the problem
-- **After «تمام»:** merge PR #45 → `develop` → task 11: deploy rules + functions + seeds to `hika-dev`, the user names
-  the dev test account for `seed:test-user`
-
 ## Now
 
 - E5 cart/01 `cart_pricing` on `feat/cart-pricing` (plan `docs/plan/cart/01-cart_pricing.md`)
@@ -35,3 +26,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-18 · cart/01 task 09: `previewCart` callable; `errors.ts` moved to `core/` (functions 39 / 39)
 - 2026-12-18 · cart/01 task 10: seed `showInCart`, `config/loyalty`, `OLD10` and `seed:test-user`
 - 2026-12-18 · cart/01: `@code-reviewer` pass (6 nits → known-issues) · PR #45 open · 3 Emulator samples in the PR
+- 2026-12-18 · cart/01: the user okayed the Emulator numbers (P3) · PR #45 merged
