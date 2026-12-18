@@ -1,5 +1,7 @@
 # Autonomous agent — design
 
+> **History (2026-12-18):** replaced by `docs/agent/pipeline.md` (Prep + Build lanes, local). Kept for the cloud facts.
+
 _Status: **approved** · 2026-12-14 · O1-O7 = as proposed (user). Setup files: `setup.sh`, `starter-prompt.md`._
 
 Goal: a cloud agent runs the per-task flow of `CLAUDE.md` (implement → analyze + test → self-review → progress →

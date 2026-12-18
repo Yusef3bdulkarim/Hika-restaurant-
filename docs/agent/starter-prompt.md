@@ -1,5 +1,7 @@
 # Agent starter prompts
 
+> **History (2026-12-18):** replaced by `docs/agent/pipeline.md` (Prep + Build lanes, local). Kept for the cloud facts.
+
 Paste one of these as the first message of a cloud session (claude.ai/code, environment «hika»,
 branch `feat/menu-search`).
 

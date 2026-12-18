@@ -52,22 +52,25 @@ Fill Project Context at the start of each app. -->
 - Sub-feature plan → `docs/plan/{epic}/NN-{name}.md` from `docs/templates/plan-template.md`.
   Small tasks (< ~150 diff lines), ordered domain → data → presentation → wiring
 
-**Per task (Sonnet by default, Opus for sensitive or complex tasks):**
-1. Implement only what the task says, touching only its listed files. I write the code and all its tests
+**Two lanes (since 2026-12-18): Prep (design, plans) and Build (code).** All rules, file ownership, git,
+stop points and starter messages: `docs/agent/pipeline.md`. Every chat runs on Opus.
+
+**Per task (Build, one fresh subagent per task):**
+1. Implement only what the task says, touching only its listed files, with all its tests
 2. Run `dart analyze` and `flutter test`
 3. Run `/flutter-code-review` (review only — no Handoff)
-4. Update `docs/progress.md`
-5. Give the git commands (commit message included)
+4. Plan: `Status: done` + `Result:` · `docs/progress/build.md`: one log line
+5. One commit, pushed
 
 **Task is done when:** only planned files changed · analyze clean · tests written and all passing ·
 null/empty/loading/error covered · no print, dead code, unused imports or TODO ·
-progress updated · user reviewed and committed (agent runs: committed and pushed by the agent, section E)
+plan and `build.md` updated · committed and pushed
 
-**Sub-feature is done when:** all tasks done · `@code-reviewer` passes on `git diff develop...HEAD`
-(`opus` for auth/security, `sonnet` otherwise) · user ran the flow manually · PR to `develop`.
+**Sub-feature is done when:** all tasks done · `@code-reviewer` (opus) passes on `git diff develop...HEAD` ·
+PR to `develop` · the user ran it on the phone and said «تمام» · merged.
 `@code-reviewer` is mandatory before merging `develop` → `main`.
 
-**Bugs:** use `@debugger`; it writes the root cause into `docs/progress.md`.
+**Bugs:** use `@debugger`; it writes the root cause into `docs/progress/known-issues.md`.
 
 **No Learning Mode** (dropped 2026-12-09): no Handoffs, no `docs/learning/` files, no quiz, no stages.
 
@@ -76,29 +79,20 @@ progress updated · user reviewed and committed (agent runs: committed and pushe
 ## C) Git
 - `main` (releases) ← `develop` ← `feat/{name}` (branch from `develop`, PR back to `develop`)
 - One commit per task; Conventional Commits `type(scope): summary`; no AI attribution
-- Manual chats: the user runs git. If the user says "كمّل", I take over
-- Agent runs: the agent runs git as section E says
+- Claude runs all git in both lanes (`docs/agent/pipeline.md` §4). A sub-feature is merged into `develop` only after
+  the user's «تمام» on the phone run. Never push to `main`, never force-push, never delete a branch
 
 ## D) Context Handoff
-On 60% context or `handoff`: update `docs/progress.md` (current task, next task, open decisions,
-known issues) and give the starter message: "كمّل من docs/progress.md — التاسك الجاية: ..."
+On 40% context or `handoff`: finish the task in hand, update the lane's progress file (`docs/progress/prep.md` or
+`docs/progress/build.md`), commit + push, and give the lane's starter message (`docs/agent/pipeline.md` §9).
 
-## E) Autonomous agent (cloud)
-Design, decisions and setup: `docs/agent/00-agent-design.md`. Starter prompt: `docs/agent/starter-prompt.md`.
-Applies only to a session started with that prompt. Scope now: the trial on `menu/06-search`.
+## E) Build lane (autonomous)
+Runs as `docs/agent/pipeline.md` §6-§8 says. The cloud trial design (`docs/agent/00-agent-design.md`) is history.
 
-- **Loop:** next `Status: todo` task in the plan → one fresh subagent per task (model = the task's `Model:`) →
-  implement + tests → `dart analyze` + `flutter test` → `/flutter-code-review` (no Handoff) → task `Status: done`
-  + `docs/progress.md` → one commit → the orchestrator checks (clean tree, only the task's «Touch» files + plan +
-  progress, analyze and tests clean) → `git push` → next task
-- **Git:** commit and push on the sub-feature branch only. PR to `develop` through `gh api` (REST). Merge into
-  `develop` only after the user approves the sub-feature. Never push to `main`, never force-push, never delete a branch
 - **Stop and wait for the user:** a design that is missing from `docs/brief/design/project/` or any design change ·
   a product decision or an assumption that is not already approved · a task with `Owner: User | Shared`
   (device run) · a check still failing after one fix attempt · a new package · the end of the sub-feature
   (after `@code-reviewer` and the PR, before the merge) · anything on Firebase prod
-- **Stop protocol:** write `## Waiting for user` at the top of `docs/progress.md` (what · why · the user's exact
-  steps · what happens after the answer) → commit `docs(progress): …` + push → ask in the session, in
-  Egyptian Arabic, one short request → do nothing else until the user answers
+- **Stop protocol:** `## Waiting for user` at the top of the lane's progress file → commit + push →
+  `PushNotification` → ask in the chat, in Egyptian Arabic, one short request → do nothing else until the user answers
 - **Never decide alone:** no invented design, no assumed product behavior, no skipped or weakened test to pass a check
-
