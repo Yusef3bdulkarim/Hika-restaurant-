@@ -299,7 +299,8 @@ Module (`functions/src/cart/`, pure files have no Firestore import): `request.ts
 - **Status:** done
 - **Result:** 12 function tests (unit 467, functions 39). Collections: `combos`, `menu_items`, `menu_categories`,
   `promo_codes`, `promo_redemptions`. Round 2 also reads all `menu_categories` (user, 2026-12-18: (a)), so option
-  item categories fit in 2 rounds. A bad-shape code → `notFound` with the trimmed text, no read
+  item categories fit in 2 rounds. A bad-shape code → `notFound` with the trimmed text, no read. The `errors.ts` move landed in
+  `4b7666d` (staged before the wait commit)
 
 ## 10 — Seed
 
@@ -319,7 +320,10 @@ Module (`functions/src/cart/`, pure files have no Firestore import): `request.ts
   exits 1 and writes nothing · no prod project id anywhere in `seed/` · build, lint clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `showInCart` on all 45 items, true on `extra-fries`, `drink-can`, `extra-bbq-sauce`,
+  `extra-cheese-sauce`. `seed:test-user` writes in one transaction, uid 1-128 letters / digits, args by `node:util`
+  `parseArgs`. Emulator runs ok; unknown uid → exit 1, nothing written. No prod id in `seed/`
 
 ## 11 — Deploy to `hika-dev`
 
