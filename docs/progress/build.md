@@ -14,6 +14,8 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
   draws 10 px, not a token). Choices: oven icon only under about 80 · or one line of the name
 - Closed banner line: design `textSecondary`, `InlineAlert` draws `textPrimary` (task 06)
 - `HikaButton` with a price: side padding 14 on the three pages, 4 digits wrap at 360 wide (task 02)
+- Wording not in P4: «تغيرت أسعار صنفين في السلة» (2) · «تغيرت أسعار 11 صنفا في السلة» (11+) (task 08)
+- 130 % font: the struck old price wraps under the new one, close to the line's border (task 07)
 
 ## Log
 
@@ -58,3 +60,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-19 · cart/03 task 05: `CartMenuBloc`: live menu, best sellers and `hasOffers` for the cart (17 tests)
 - 2026-12-19 · cart/03 task 06: `BestSellersRow`, `ClosedBanner.tone`, `sizeName`, and the cart tab plurals (15 tests)
 - 2026-12-19 · cart/03 task 07: `CartLineRow` and `lineChoicesText`: photo, choices, price x qty, stepper (27 tests)
+- 2026-12-19 · cart/03 task 08: `CartLineAlert`, `CartPriceAlert`, `CartPriceError` with the P4 texts (31 tests)

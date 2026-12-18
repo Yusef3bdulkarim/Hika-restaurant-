@@ -662,6 +662,66 @@ abstract class AppLocalizations {
   /// **'تعذر تحديث السلة'**
   String get cartSaveFailed;
 
+  /// Warning under a cart line whose item is sold out today.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفد هذا الصنف اليوم ولن يحسب في الطلب'**
+  String get cartItemSoldOut;
+
+  /// Warning under a cart line whose whole meal is sold out today.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفدت هذه الوجبة اليوم ولن تحسب في الطلب'**
+  String get cartMealSoldOut;
+
+  /// Warning under a meal line when one item picked for it is sold out today.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفد {item} اليوم ولن تحسب الوجبة في الطلب'**
+  String cartMealPartOut(String item);
+
+  /// Same as cartMealPartOut when the menu does not know the name of the sold-out item.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفد صنف من هذه الوجبة اليوم ولن تحسب في الطلب'**
+  String get cartMealPartOutUnknown;
+
+  /// Warning under a cart line whose item, meal or one of its choices left the menu.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يعد هذا الاختيار متاحا ولن يحسب في الطلب'**
+  String get cartLineGone;
+
+  /// Text button in the warning under a cart line; takes the line out of the cart.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة'**
+  String get cartRemoveLine;
+
+  /// Cart alert when the price of one line changed. name is the item with its size name, prices are for one piece and already formatted with money().
+  ///
+  /// In ar, this message translates to:
+  /// **'أصبح سعر {name} {price} بدلا من {oldPrice}'**
+  String cartPriceChanged(String name, String price, String oldPrice);
+
+  /// Cart alert when the prices of 2 or more lines changed; one line uses cartPriceChanged.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, two{تغيرت أسعار صنفين في السلة} few{تغيرت أسعار {count} أصناف في السلة} many{تغيرت أسعار {count} صنفا في السلة} other{تغيرت أسعار {count} صنف في السلة}}'**
+  String cartPricesChanged(int count);
+
+  /// Title of the cart alert when the server could not price the cart.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحديث الأسعار'**
+  String get cartPriceErrorTitle;
+
+  /// Line under cartPriceErrorTitle, above the retry link.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسعار المعروضة من آخر تحديث وقد تتغير عند إتمام الطلب'**
+  String get cartPriceErrorMessage;
+
   /// Price of an item with several sizes: the lowest size. price is a formatted amount (moneyAmount).
   ///
   /// In ar, this message translates to:

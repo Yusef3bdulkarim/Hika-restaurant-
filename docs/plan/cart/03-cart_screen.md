@@ -255,7 +255,9 @@ The page uses `bill` only when `state.cart` equals the `CartBloc` cart; else it 
   · ok lines → nothing · «إزالة» and retry call back · live region · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 31 tests. Wording added in the same sentence: 2 «صنفين», 11+ «11 صنفا», 100+ «100 صنف» (asked in task 16). The count
+  is of cart lines. 13 passes `CartLineAlert` only when the status is not billed, else the row adds its alert gap.
 
 ## 09 — Bill card
 

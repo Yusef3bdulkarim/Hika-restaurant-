@@ -334,6 +334,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cartSaveFailed => 'تعذر تحديث السلة';
 
   @override
+  String get cartItemSoldOut => 'نفد هذا الصنف اليوم ولن يحسب في الطلب';
+
+  @override
+  String get cartMealSoldOut => 'نفدت هذه الوجبة اليوم ولن تحسب في الطلب';
+
+  @override
+  String cartMealPartOut(String item) {
+    return 'نفد $item اليوم ولن تحسب الوجبة في الطلب';
+  }
+
+  @override
+  String get cartMealPartOutUnknown =>
+      'نفد صنف من هذه الوجبة اليوم ولن تحسب في الطلب';
+
+  @override
+  String get cartLineGone => 'لم يعد هذا الاختيار متاحا ولن يحسب في الطلب';
+
+  @override
+  String get cartRemoveLine => 'إزالة';
+
+  @override
+  String cartPriceChanged(String name, String price, String oldPrice) {
+    return 'أصبح سعر $name $price بدلا من $oldPrice';
+  }
+
+  @override
+  String cartPricesChanged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تغيرت أسعار $count صنف في السلة',
+      many: 'تغيرت أسعار $count صنفا في السلة',
+      few: 'تغيرت أسعار $count أصناف في السلة',
+      two: 'تغيرت أسعار صنفين في السلة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cartPriceErrorTitle => 'تعذر تحديث الأسعار';
+
+  @override
+  String get cartPriceErrorMessage =>
+      'الأسعار المعروضة من آخر تحديث وقد تتغير عند إتمام الطلب';
+
+  @override
   String menuStartsFrom(String price) {
     return 'يبدأ من $price';
   }

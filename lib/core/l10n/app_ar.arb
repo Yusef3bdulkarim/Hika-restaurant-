@@ -460,6 +460,71 @@
   "@cartSaveFailed": {
     "description": "Error snackbar when a cart change could not be saved; the cart stayed as it was."
   },
+  "cartItemSoldOut": "نفد هذا الصنف اليوم ولن يحسب في الطلب",
+  "@cartItemSoldOut": {
+    "description": "Warning under a cart line whose item is sold out today."
+  },
+  "cartMealSoldOut": "نفدت هذه الوجبة اليوم ولن تحسب في الطلب",
+  "@cartMealSoldOut": {
+    "description": "Warning under a cart line whose whole meal is sold out today."
+  },
+  "cartMealPartOut": "نفد {item} اليوم ولن تحسب الوجبة في الطلب",
+  "@cartMealPartOut": {
+    "description": "Warning under a meal line when one item picked for it is sold out today.",
+    "placeholders": {
+      "item": {
+        "type": "String",
+        "example": "صاروخ جمبري"
+      }
+    }
+  },
+  "cartMealPartOutUnknown": "نفد صنف من هذه الوجبة اليوم ولن تحسب في الطلب",
+  "@cartMealPartOutUnknown": {
+    "description": "Same as cartMealPartOut when the menu does not know the name of the sold-out item."
+  },
+  "cartLineGone": "لم يعد هذا الاختيار متاحا ولن يحسب في الطلب",
+  "@cartLineGone": {
+    "description": "Warning under a cart line whose item, meal or one of its choices left the menu."
+  },
+  "cartRemoveLine": "إزالة",
+  "@cartRemoveLine": {
+    "description": "Text button in the warning under a cart line; takes the line out of the cart."
+  },
+  "cartPriceChanged": "أصبح سعر {name} {price} بدلا من {oldPrice}",
+  "@cartPriceChanged": {
+    "description": "Cart alert when the price of one line changed. name is the item with its size name, prices are for one piece and already formatted with money().",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "بيتزا سجق متوسط"
+      },
+      "price": {
+        "type": "String",
+        "example": "180 ج.م"
+      },
+      "oldPrice": {
+        "type": "String",
+        "example": "170 ج.م"
+      }
+    }
+  },
+  "cartPricesChanged": "{count, plural, two{تغيرت أسعار صنفين في السلة} few{تغيرت أسعار {count} أصناف في السلة} many{تغيرت أسعار {count} صنفا في السلة} other{تغيرت أسعار {count} صنف في السلة}}",
+  "@cartPricesChanged": {
+    "description": "Cart alert when the prices of 2 or more lines changed; one line uses cartPriceChanged.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cartPriceErrorTitle": "تعذر تحديث الأسعار",
+  "@cartPriceErrorTitle": {
+    "description": "Title of the cart alert when the server could not price the cart."
+  },
+  "cartPriceErrorMessage": "الأسعار المعروضة من آخر تحديث وقد تتغير عند إتمام الطلب",
+  "@cartPriceErrorMessage": {
+    "description": "Line under cartPriceErrorTitle, above the retry link."
+  },
   "menuStartsFrom": "يبدأ من {price}",
   "@menuStartsFrom": {
     "description": "Price of an item with several sizes: the lowest size. price is a formatted amount (moneyAmount).",
