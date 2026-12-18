@@ -1,6 +1,6 @@
 # Cart / 01 — Cart pricing (backend)
 
-_Status: **draft** · 2026-12-18 · waiting for the user (P1-P3, assumptions)._
+_Status: **approved** · 2026-12-18 · P1-P3 = (a) · assumptions B1-B14 confirmed (user)._
 
 - **Goal:** the server prices a cart: callable `previewCart` re-prices every line from the live menu, gives each line
   a status, checks one code, applies the balance and returns the full bill with points and savings. The pricing is a
@@ -11,9 +11,9 @@ _Status: **draft** · 2026-12-18 · waiting for the user (P1-P3, assumptions)._
 - **Out of scope:** any Flutter code (02) · delivery area, fee, min order (E6, D1) · writing `promo_redemptions`,
   `placeOrder`, opening hours check (E7) · tiers, earning points, balance expiry, wallet reads (E9) · App Check (E11) ·
   anything on prod: `config/loyalty` on prod is an E11 release item (or E7, when orders go live there)
-- **Decision points for the user:** P1-P3 below
+- **Decision points for the user:** resolved (P1-P3)
 
-## Decisions (waiting for the user)
+## Decisions (user, 2026-12-18: all = (a))
 
 - **P1 A choice that is no longer on the menu.** The admin removes a size, an add-on, a flavor or a meal option that a
   cart line holds (or changes a flavor count). (a) the line is `removed`: faded, only «إزالة», the customer adds it
@@ -27,7 +27,7 @@ _Status: **draft** · 2026-12-18 · waiting for the user (P1-P3, assumptions)._
   user's «تمام» = merge, then deploy to `hika-dev` (task 11) · (b) no stop: merge after the review, the first phone
   run is after 03. **My pick: (a)**: money rules, the user sees the numbers once before the app uses them
 
-## Assumptions (say if any is wrong)
+## Assumptions (user confirmed, 2026-12-18)
 
 - B1 Prices are whole pounds (`int`). Unit price of an item = size or fixed price, discount applied when `now <
   endsAt` (rounded down, menu E1), + add-on prices at full price (item I1). Flavors are free. Meal = `meal.price` +
