@@ -84,7 +84,7 @@ No public study found for the Talabat, KFC or McDonald's address flow.
 | A3 | Details: no apartment · the driver note was moved here from the cart (R7) | add «الشقة» · the description is the driver note, no second field | ✓ changed: no apartment, no extra details at all, description only |
 | A4 | Save disabled until complete + «المنطقة والوصف مطلوبان» · minimum description length not defined | button always active, errors under the fields · minimum 10 characters | ✓ |
 | A5 | Location found but no area chosen | fill the nearest area, the customer can change it | ✓ |
-| A6 | Edit page not drawn · leaving with unsaved changes | «تعديل العنوان» variant · discard dialog only when something changed | |
+| A6 | Edit page not drawn · leaving with unsaved changes | «تعديل العنوان» variant · discard dialog only when something changed | ✓ |
 | D1 | **3 km is too far** for the «far from the area» warning and for picking the nearest area: the delivery price changes every kilometer (user) | a limit per area (admin), 1 km when the area has none | ✓ |
 | D2 | **How the fee is set**: the approved rule is by distance when there is a location, else by area · the restaurant works by place | city neighborhoods with fixed prices, like the villages | ✓ |
 | D3 | **City address without a location**: no distance, so no fee | closed by D2: the fee never needs a location | ✓ |
@@ -158,3 +158,6 @@ Discussed one by one with the user (2026-12-18).
   7C note: «رسوم التوصيل إلى [منطقة د] يحددها المطعم عند التواصل والدفع نقدا فقط»
 - **Follows from D2:** no kilometers anywhere in the app (7C, 27, cart, checkout) · the F3 line becomes «يساعد المندوب
   على الوصول إليك» · the A1 approximate message becomes «الموقع تقريبي ولا يكفي ليصل المندوب»
+- **A6** ✓ edit page = the same form, title «تعديل العنوان», button «حفظ التعديل» · new area far from the saved location:
+  the usual warning with «تحديث» and «إزالة» · back asks «الخروج بدون حفظ» («متابعة الكتابة» / «خروج») only when
+  something changed, in the new address form too
