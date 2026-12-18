@@ -211,7 +211,10 @@ Module (`functions/src/cart/`, pure files have no Firestore import): `request.ts
   lint, `test:unit` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 71 tests. `checkCode` takes the raw doc (`undefined` = missing). Shape checked on the trimmed text before
+  upper-casing (`ı` cannot become `I`). `public` / `active` required bools. `endsAt` stays a `Date` (ISO in the bill).
+  `toDate` is a local copy (menu-docs does not export it): left for `@code-reviewer`
 
 ## 06 — Config and user readers
 
