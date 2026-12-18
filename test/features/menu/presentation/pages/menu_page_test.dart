@@ -814,56 +814,33 @@ void main() {
         expect(tabsOf(tester).index, 2);
       });
 
-      /// The opacity the list is painted with.
-      double listOpacity(WidgetTester tester) => tester
-          .widget<Opacity>(
-            find
-                .ancestor(
-                  of: find.byType(CustomScrollView),
-                  matching: find.byType(Opacity),
-                )
-                .first,
-          )
-          .opacity;
-
-      testWidgets('should show the list only once it stands on the section '
-          'when the page opens at a far category', (tester) async {
-        // Arrange + Act
+      testWidgets('should stand on the section in the first frame when the '
+          'page opens at a far category', (tester) async {
+        // Arrange + Act: one frame only.
         await pumpAt(tester, initial: _content(_farMenu()), category: 'حلو');
 
-        // Assert: every frame that shows the list shows it on the section.
-        var shown = false;
-        for (var frame = 0; frame < 10; frame++) {
-          if (listOpacity(tester) > 0) {
-            shown = true;
-            expect(sectionGap(tester, 'حلو'), closeTo(0, 0.5));
-          }
-          await tester.pump();
-        }
-        expect(shown, isTrue);
+        // Assert
+        expect(sectionGap(tester, 'حلو'), closeTo(0, 0.5));
       });
 
-      testWidgets('should open at the section with no animation when the '
-          'menu is already on screen', (tester) async {
+      testWidgets('should stand on the section in the next frame with no '
+          'animation when the menu is already on screen', (tester) async {
         // Arrange
         final router = await pumpAt(tester, initial: _content(_farMenu()));
         await tester.pumpAndSettle();
 
         // Act
         router.go(_menuAt('حلو'));
-        for (var frame = 0; frame < 4; frame++) {
-          await tester.pump();
-        }
+        await tester.pump();
 
         // Assert
-        expect(tester.hasRunningAnimations, isFalse);
-        expect(listOpacity(tester), 1);
         expect(sectionGap(tester, 'حلو'), closeTo(0, 0.5));
         expect(tabsOf(tester).index, 2);
+        expect(tester.hasRunningAnimations, isFalse);
       });
 
-      testWidgets('should land on the newer section when a second category '
-          'comes before the first one landed', (tester) async {
+      testWidgets('should stand on the newer section when a second category '
+          'is opened right after the first', (tester) async {
         // Arrange
         final router = await pumpAt(tester, initial: _content(_farMenu()));
         await tester.pumpAndSettle();
@@ -872,17 +849,26 @@ void main() {
 
         // Act
         router.go(_menuAt('حلو'));
+        await tester.pump();
 
-        // Assert: every frame that shows the list shows it on «حلو».
-        var shown = false;
-        for (var frame = 0; frame < 10; frame++) {
-          await tester.pump();
-          if (listOpacity(tester) > 0) {
-            shown = true;
-            expect(sectionGap(tester, 'حلو'), closeTo(0, 0.5));
-          }
-        }
-        expect(shown, isTrue);
+        // Assert
+        expect(sectionGap(tester, 'حلو'), closeTo(0, 0.5));
+        expect(tabsOf(tester).index, 2);
+      });
+
+      testWidgets('should keep the list where it is dragged after it opened '
+          'at a category', (tester) async {
+        // Arrange
+        await pumpAt(tester, initial: _content(_tabsMenu()), category: 'فطير');
+        await tester.pumpAndSettle();
+        final landed = listOf(tester).offset;
+
+        // Act
+        await dragList(tester, 100);
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(listOf(tester).offset, lessThan(landed - 50));
       });
 
       testWidgets('should move the tab bar to the tab with no slide when the '
@@ -903,9 +889,7 @@ void main() {
 
         // Act
         router.go(_menuAt('قسم طويل 11'));
-        for (var frame = 0; frame < 4; frame++) {
-          await tester.pump();
-        }
+        await tester.pump();
 
         // Assert
         expect(tester.hasRunningAnimations, isFalse);

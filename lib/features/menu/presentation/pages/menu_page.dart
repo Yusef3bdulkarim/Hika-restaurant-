@@ -217,7 +217,7 @@ class _MenuContent extends StatefulWidget {
 
 class _MenuContentState extends State<_MenuContent>
     with TickerProviderStateMixin {
-  final _scroll = ScrollController();
+  final _scroll = _LandingScrollController();
   late TabController _tabs;
 
   /// One key per section, by section id, to find where it starts.
@@ -229,14 +229,6 @@ class _MenuContentState extends State<_MenuContent>
 
   /// True while the scroll spy sets the tab index.
   bool _spyMovesTab = false;
-
-  /// Set while the list is opened at a category: it is not painted until it
-  /// stands on the section. A newer category takes the place of an older one.
-  Object? _landing;
-
-  /// The most jumps made to land on a section, each one measuring its start
-  /// again.
-  static const _maxLandingJumps = 4;
 
   @override
   void initState() {
@@ -312,9 +304,9 @@ class _MenuContentState extends State<_MenuContent>
   }
 
   /// Opens the list at the category the page was asked for, if there is one,
-  /// with no animation: its tab is chosen and the list is hidden until it
-  /// stands on the section, so neither the old place nor a scroll is seen.
-  /// An id that is not on the menu opens the first section.
+  /// in the frame it is asked: its tab is chosen and the list is laid out on
+  /// the section before it is painted, so neither the old place nor a scroll
+  /// is seen. An id that is not on the menu opens the first section.
   void _takePendingCategory() {
     final id = widget.takePendingCategory();
     if (id == null) return;
@@ -322,30 +314,9 @@ class _MenuContentState extends State<_MenuContent>
     final index = found == -1 ? 0 : found;
     // A new index would slide the tab bar there.
     if (index != _tabs.index) _replaceTabs(index);
-    final token = Object();
-    _landing = token;
-    _tabScroll = token;
-    // A section's start is known only once the list is laid out.
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => unawaited(_landOn(index, token)),
+    _scroll.land(
+      () => index < widget.sections.length ? _sectionStart(index) : null,
     );
-  }
-
-  /// Jumps the list to section [index], then shows it. Rows not built yet are
-  /// measured by estimate, so the start is measured again after each jump.
-  Future<void> _landOn(int index, Object token) async {
-    for (var i = 0; i < _maxLandingJumps; i++) {
-      if (!mounted || _tabScroll != token) break;
-      if (index >= widget.sections.length) break;
-      final target = _scrollTargetFor(index);
-      if (target == null || (target - _scroll.offset).abs() <= 0.5) break;
-      _scroll.jumpTo(target);
-      await WidgetsBinding.instance.endOfFrame;
-    }
-    // A newer category shows the list when it lands.
-    if (!mounted || _landing != token) return;
-    if (_tabScroll == token) _tabScroll = null;
-    setState(() => _landing = null);
   }
 
   /// Only a tap scrolls the list. The tab bar's animation after a tap can
@@ -404,7 +375,7 @@ class _MenuContentState extends State<_MenuContent>
   }
 
   void _onScroll() {
-    if (_tabScroll == null) _syncTabToScroll();
+    if (_tabScroll == null && !_scroll.isLanding) _syncTabToScroll();
   }
 
   void _syncTabToScroll() {
@@ -447,35 +418,113 @@ class _MenuContentState extends State<_MenuContent>
           labels: [for (final s in sections) _tabLabel(l10n, s)],
         ),
         Expanded(
-          child: Opacity(
-            opacity: _landing == null ? 1 : 0,
-            child: CustomScrollView(
-              controller: _scroll,
-              slivers: [
-                for (final section in sections)
-                  switch (section) {
-                    MealsSection() => _MealsSection(
-                      section,
-                      now: now,
-                      key: _keyFor(section),
-                    ),
-                    BestSellersSection() => _BestSellersSection(
-                      section,
-                      now: now,
-                      key: _keyFor(section),
-                    ),
-                    CategorySection() => _CategorySection(
-                      section,
-                      now: now,
-                      key: _keyFor(section),
-                    ),
-                  },
-              ],
-            ),
+          child: CustomScrollView(
+            controller: _scroll,
+            slivers: [
+              for (final section in sections)
+                switch (section) {
+                  MealsSection() => _MealsSection(
+                    section,
+                    now: now,
+                    key: _keyFor(section),
+                  ),
+                  BestSellersSection() => _BestSellersSection(
+                    section,
+                    now: now,
+                    key: _keyFor(section),
+                  ),
+                  CategorySection() => _CategorySection(
+                    section,
+                    now: now,
+                    key: _keyFor(section),
+                  ),
+                },
+            ],
           ),
         ),
       ],
     );
+  }
+}
+
+/// A scroll controller that can open its list at a place known only once the
+/// list is laid out ([land]), in the frame it is asked: the list is laid out
+/// there before it is painted, with no frame at the old place and no scroll.
+class _LandingScrollController extends ScrollController {
+  ValueGetter<double?>? _landing;
+
+  /// True from [land] until the list stands where it was asked.
+  bool get isLanding => _landing != null;
+
+  /// Puts the list at the offset [start] gives, kept in the scroll range.
+  /// [start] is read after each layout: rows not built yet are measured by
+  /// estimate, so the list is laid out again until the offset holds.
+  void land(ValueGetter<double?> start) {
+    _landing = start;
+    for (final position in positions) {
+      (position as _LandingScrollPosition).layOutAgain();
+    }
+  }
+
+  @override
+  ScrollPosition createScrollPosition(
+    ScrollPhysics physics,
+    ScrollContext context,
+    ScrollPosition? oldPosition,
+  ) => _LandingScrollPosition(
+    controller: this,
+    physics: physics,
+    context: context,
+    initialPixels: initialScrollOffset,
+    keepScrollOffset: keepScrollOffset,
+    oldPosition: oldPosition,
+    debugLabel: debugLabel,
+  );
+}
+
+class _LandingScrollPosition extends ScrollPositionWithSingleContext {
+  _LandingScrollPosition({
+    required this.controller,
+    required super.physics,
+    required super.context,
+    super.initialPixels,
+    super.keepScrollOffset,
+    super.oldPosition,
+    super.debugLabel,
+  });
+
+  final _LandingScrollController controller;
+
+  /// Layouts that moved the offset for the current landing.
+  int _tries = 0;
+
+  /// More would mean the estimates never settle: the list stays where the
+  /// last one put it.
+  static const _maxTries = 4;
+
+  /// The list listens to its offset and is laid out again.
+  void layOutAgain() {
+    _tries = 0;
+    notifyListeners();
+  }
+
+  /// Called by the list after each layout. Returning false lays it out again
+  /// at the corrected offset, still before the frame is painted.
+  @override
+  bool applyContentDimensions(double minScrollExtent, double maxScrollExtent) {
+    final start = controller._landing?.call();
+    var landed = true;
+    if (start != null && _tries < _maxTries) {
+      final target = start.clamp(minScrollExtent, maxScrollExtent);
+      if ((target - pixels).abs() > 0.5) {
+        correctPixels(target);
+        _tries++;
+        landed = false;
+      }
+    }
+    if (landed) controller._landing = null;
+    return super.applyContentDimensions(minScrollExtent, maxScrollExtent) &&
+        landed;
   }
 }
 
