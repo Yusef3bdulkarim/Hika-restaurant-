@@ -230,6 +230,17 @@ void main() {
         expect(calls, 1);
       });
 
+      testWidgets('should line up with the icon', (tester) async {
+        // Act
+        await pump(tester, item, soldOut);
+
+        // Assert
+        expect(
+          tester.getTopRight(find.text(remove)).dx,
+          tester.getTopRight(find.byType(HikaIcon)).dx,
+        );
+      });
+
       testWidgets('should be at least 48 high', (tester) async {
         // Arrange + Act
         await pump(tester, item, soldOut);

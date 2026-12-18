@@ -49,12 +49,7 @@ class CartLineAlert extends StatelessWidget {
       container: true,
       liveRegion: true,
       child: Container(
-        padding: const EdgeInsets.fromLTRB(
-          HikaSpacing.md,
-          _topPadding,
-          HikaSpacing.md,
-          _gap,
-        ),
+        padding: const EdgeInsets.only(top: _topPadding, bottom: _gap),
         decoration: BoxDecoration(
           color: c.warningBg,
           borderRadius: BorderRadius.circular(HikaRadii.md),
@@ -64,26 +59,31 @@ class CartLineAlert extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: _gap,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: HikaSpacing.sm,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: _gap),
-                  child: HikaIcon(
-                    HikaIcons.warning,
-                    size: _iconSize,
-                    color: c.warningIcon,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: HikaSpacing.md),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: HikaSpacing.sm,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: _gap),
+                    child: HikaIcon(
+                      HikaIcons.warning,
+                      size: _iconSize,
+                      color: c.warningIcon,
+                    ),
                   ),
-                ),
-                Expanded(
-                  child: Text(
-                    text,
-                    style: t.label.copyWith(color: c.warningFg),
+                  Expanded(
+                    child: Text(
+                      text,
+                      style: t.label.copyWith(color: c.warningFg),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
+            // Its touch area reaches the box edge, its text lines up with the
+            // icon.
             HikaPressable(
               onTap: onRemove,
               builder: (context, _) => ConstrainedBox(
