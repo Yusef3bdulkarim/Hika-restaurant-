@@ -2,6 +2,14 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines._
 
+## Waiting for user
+
+- **What:** phone run of menu/09 pre_e5_fixes (PR #41)
+- **Why:** sub-feature done (3 tasks, `@code-reviewer` PASS); no phone was connected for the dev build
+- **User steps:** connect the phone (USB debugging) → say «كمل» → Build runs `flutter run --flavor dev -t lib/main_dev.dart`
+  → run the check list at the end of `docs/plan/menu/09-pre_e5_fixes.md` → «تمام» or the problem
+- **After «تمام»:** merge PR #41 → `git switch develop && git pull` → no `hika-dev` deploy (no rules / functions / seeds changed)
+
 ## Now
 
 - menu/09 pre_e5_fixes on `feat/pre-e5-fixes`: tasks 01-03 done, `@code-reviewer` PASS (nits → known-issues), PR open, phone run next
