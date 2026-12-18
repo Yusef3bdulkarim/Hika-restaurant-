@@ -250,7 +250,10 @@ Module (`functions/src/cart/`, pure files have no Firestore import): `request.ts
   mutation check · build, lint, `test:unit` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 35 tests. Input lines are `{ key, qty, type, price }` (item / meal priced result); `billedSubtotal` exported
+  so 09 can check the code first. `code: CodeCheck | null` (null = no code); a bad-shape code is passed by 09 as
+  `notFound`. `subtotal − discount` floored at 0 before the balance (input guard)
 
 ## 08 — Rules: `config/loyalty` and `promo_redemptions` closed
 
