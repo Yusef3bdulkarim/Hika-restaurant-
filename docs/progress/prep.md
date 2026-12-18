@@ -4,7 +4,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 
 ## Waiting for user
 
-- E6 address design review, point D4: drop out of range and the kilometers (F1-F5, A1-A5, D1-D3 ✓). The user answers in the Prep chat, then A6.
+- E6 address design review, point A6: edit page and unsaved changes (F1-F5, A1-A5, D1-D4 ✓). The user answers in the Prep chat, then L1-L4, K1-K3.
 
 ## Now
 
