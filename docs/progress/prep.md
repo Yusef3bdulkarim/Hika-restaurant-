@@ -5,8 +5,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 ## Waiting for user
 
 - **What:** plan E5/04 `cart_discounts` draft → `docs/plan/cart/04-cart_discounts.md`
-- **Why:** 4 decisions (P1 typed code below its min · P2 refused code · P3 offline · P4 field look) + assumptions T1-T14
-- **You do:** answer the 4 questions in the Prep chat and okay the assumptions
+- **Why:** P1-P4 = (a) ✓ · assumptions T1-T14 still need an okay
+- **You do:** okay the assumptions in the Prep chat, or say what to change
 - **After:** status → approved, docs PR merged, listed in «Ready for Build» → next step is plan E5/05 `edit_from_cart`
 
 ## Now

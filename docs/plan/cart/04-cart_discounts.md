@@ -1,6 +1,6 @@
 # Cart / 04 — Cart discounts
 
-_Status: **draft** · 2026-12-18 · waiting for the user: P1-P4 and assumptions T1-T14._
+_Status: **draft** · 2026-12-18 · P1-P4 = (a) (user) · assumptions T1-T14 waiting for the user._
 
 - **Goal:** the «الخصومات» card in the cart: one discount code (type, check, apply, remove, every error) and the
   balance switch, with the balance row in the bill.
@@ -9,9 +9,9 @@ _Status: **draft** · 2026-12-18 · waiting for the user: P1-P4 and assumptions 
 - **Design:** `M5-15-Parts` (code and balance boards) · `M5-15-Cart` variants `noarea`, `codewrong`, `loading`, `offline`
 - **Out of scope:** edit from cart (05) · cross-sell (06) · fee, min order (E6) · writing `promo_redemptions`, code and
   balance in the order (E7) · earning and expiry of the balance (E9) · the Offers page · any `functions/` change
-- **Decision points for the user:** P1-P4
+- **Decision points for the user:** resolved (P1-P4)
 
-## Decisions
+## Decisions (user, 2026-12-18: all = (a))
 
 - **P1 A typed code below its min.** The design draws it in the field with «تطبيق» still there; a code that was
   applied and then dropped below stays as a chip (Q3). (a) one behavior for both: the code is kept on the cart as a
