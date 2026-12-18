@@ -29,6 +29,7 @@ import 'package:hika_app/features/cart/presentation/widgets/cart_line_alert.dart
 import 'package:hika_app/features/cart/presentation/widgets/cart_line_row.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_price_alert.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_price_error.dart';
+import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bloc.dart';
 import 'package:hika_app/features/menu/domain/entities/menu.dart';
 import 'package:hika_app/features/menu/domain/entities/menu_item.dart';
 import 'package:mocktail/mocktail.dart';
@@ -42,6 +43,10 @@ class _MockCartPageBloc extends MockBloc<CartPageEvent, CartPageState>
 class _MockCartMenuBloc extends MockBloc<CartMenuEvent, CartMenuState>
     implements CartMenuBloc {}
 
+class _MockConnectivityBloc
+    extends MockBloc<ConnectivityEvent, ConnectivityState>
+    implements ConnectivityBloc {}
+
 const _clear = 'إفراغ السلة';
 const _yourOrder = 'طلبك';
 const _addMore = 'إضافة أصناف أخرى';
@@ -50,6 +55,7 @@ const _loadFailed = 'تعذر تحميل السلة';
 const _retry = 'إعادة المحاولة';
 const _remove = 'إزالة';
 const _checkout = 'إتمام الطلب';
+const _offline = 'لا يوجد اتصال بالإنترنت';
 
 ItemLine _pizza({int qty = 2}) => ItemLine(
   itemId: 'mix',
@@ -133,10 +139,14 @@ CartPageState _priced(
 void main() {
   final l10n = lookupAppLocalizations(const Locale('ar'));
 
-  setUpAll(() => registerFallbackValue(const CartCleared()));
+  setUpAll(() {
+    registerFallbackValue(const CartCleared());
+    registerFallbackValue(const CartPageRetried());
+  });
 
   late MockCartBloc cartBloc;
   late _MockCartPageBloc pageBloc;
+  late GoRouter router;
 
   Future<void> pump(
     WidgetTester tester, {
@@ -145,6 +155,9 @@ void main() {
     CartMenuState menu = const CartMenuState(menu: _menu),
     Stream<CartState> cartChanges = const Stream.empty(),
     Stream<CartPageState> pageChanges = const Stream.empty(),
+    ConnectivityState connection = const ConnectivityOnline(),
+    Stream<ConnectivityState> connectionChanges = const Stream.empty(),
+    ValueNotifier<bool>? visible,
     bool closed = false,
     Size size = const Size(360, 1600),
     double textScale = 1,
@@ -170,7 +183,11 @@ void main() {
       const Stream<CartMenuState>.empty(),
       initialState: menu,
     );
-    final router = GoRouter(
+    final connectivityBloc = _MockConnectivityBloc();
+    whenListen(connectivityBloc, connectionChanges, initialState: connection);
+    final shown = visible ?? ValueNotifier(true);
+    if (visible == null) addTearDown(shown.dispose);
+    router = GoRouter(
       routes: [
         GoRoute(
           path: '/',
@@ -179,7 +196,13 @@ void main() {
               BlocProvider<CartPageBloc>.value(value: pageBloc),
               BlocProvider<CartMenuBloc>.value(value: menuBloc),
             ],
-            child: const CartPage(),
+            // As go_router does for a tab that is not the open one.
+            child: ValueListenableBuilder(
+              valueListenable: shown,
+              builder: (_, enabled, child) =>
+                  TickerMode(enabled: enabled, child: child!),
+              child: const CartPage(),
+            ),
           ),
         ),
         GoRoute(
@@ -197,6 +220,11 @@ void main() {
           name: AppRoutes.offersName,
           builder: (_, _) => const Text('offers page'),
         ),
+        GoRoute(
+          path: AppRoutes.checkout,
+          name: AppRoutes.checkoutName,
+          builder: (_, _) => const Text('checkout page'),
+        ),
       ],
     );
     addTearDown(router.dispose);
@@ -204,6 +232,7 @@ void main() {
       MultiBlocProvider(
         providers: [
           BlocProvider<CartBloc>.value(value: cartBloc),
+          BlocProvider<ConnectivityBloc>.value(value: connectivityBloc),
           BlocProvider<AppConfigBloc>.value(
             value: mockAppConfigBloc(
               initial: AppConfigLoaded(
@@ -839,6 +868,600 @@ void main() {
 
         // Assert
         verify(() => cartBloc.add(const CartReloaded())).called(1);
+      });
+    });
+
+    group('shown and hidden', () {
+      late StreamController<CartState> carts;
+      late ValueNotifier<bool> visible;
+
+      setUp(() {
+        carts = StreamController<CartState>.broadcast();
+        visible = ValueNotifier(true);
+        addTearDown(carts.close);
+        addTearDown(visible.dispose);
+      });
+
+      testWidgets('should open the pricing once with the cart when the page is '
+          'shown', (tester) async {
+        // Arrange + Act
+        final cart = _cart();
+        await pump(tester, cart: loaded(cart));
+
+        // Assert
+        verify(
+          () =>
+              pageBloc.add(CartPageOpened(uid: 'u1', cart: cart, online: true)),
+        ).called(1);
+        verifyNever(() => pageBloc.add(any()));
+      });
+
+      testWidgets('should not open the pricing again when the page is built '
+          'again', (tester) async {
+        // Arrange
+        await pump(tester, cart: loaded(_cart()));
+        clearInteractions(pageBloc);
+
+        // Act
+        tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+        await tester.pump();
+
+        // Assert
+        verifyNever(() => pageBloc.add(any()));
+      });
+
+      testWidgets('should send nothing when the page is built hidden', (
+        tester,
+      ) async {
+        // Arrange
+        visible.value = false;
+
+        // Act
+        await pump(tester, cart: loaded(_cart()), visible: visible);
+
+        // Assert
+        verifyNever(() => pageBloc.add(any()));
+      });
+
+      testWidgets('should price the new cart when it changes', (tester) async {
+        // Arrange
+        await pump(tester, cart: loaded(_cart()), cartChanges: carts.stream);
+        clearInteractions(pageBloc);
+
+        // Act
+        final changed = _cart(pizzas: 3);
+        carts.add(loaded(changed));
+        await tester.pump();
+
+        // Assert
+        verify(
+          () => pageBloc.add(CartPageCartChanged(uid: 'u1', cart: changed)),
+        ).called(1);
+        verifyNever(() => pageBloc.add(any()));
+      });
+
+      testWidgets('should price the cart again when only its account changes', (
+        tester,
+      ) async {
+        // Arrange
+        final cart = _cart();
+        await pump(tester, cart: loaded(cart), cartChanges: carts.stream);
+
+        // Act
+        carts.add(CartState(uid: 'u2', cart: cart));
+        await tester.pump();
+
+        // Assert
+        verify(() => pageBloc.add(CartPageCartChanged(uid: 'u2', cart: cart)))
+            .called(1);
+      });
+
+      testWidgets('should send nothing when only a notice comes', (
+        tester,
+      ) async {
+        // Arrange
+        final cart = _cart();
+        await pump(tester, cart: loaded(cart), cartChanges: carts.stream);
+        clearInteractions(pageBloc);
+
+        // Act
+        carts.add(
+          CartState(
+            uid: 'u1',
+            cart: cart,
+            notice: const CartSaveFailedNotice(1),
+          ),
+        );
+        await tester.pump();
+
+        // Assert
+        verifyNever(() => pageBloc.add(any()));
+      });
+
+      testWidgets('should send nothing when the cart changes while the page is '
+          'hidden', (tester) async {
+        // Arrange
+        await pump(
+          tester,
+          cart: loaded(_cart()),
+          cartChanges: carts.stream,
+          visible: visible,
+        );
+        visible.value = false;
+        await tester.pump();
+        clearInteractions(pageBloc);
+
+        // Act
+        carts.add(loaded(_cart(pizzas: 3)));
+        await tester.pump();
+
+        // Assert
+        verifyNever(() => pageBloc.add(any()));
+      });
+
+      testWidgets('should open the pricing with the current cart when the page '
+          'is shown again', (tester) async {
+        // Arrange
+        await pump(
+          tester,
+          cart: loaded(_cart()),
+          cartChanges: carts.stream,
+          visible: visible,
+        );
+        visible.value = false;
+        await tester.pump();
+        final changed = _cart(pizzas: 3);
+        carts.add(loaded(changed));
+        await tester.pump();
+        clearInteractions(pageBloc);
+
+        // Act
+        visible.value = true;
+        await tester.pump();
+
+        // Assert
+        verify(
+          () => pageBloc.add(
+            CartPageOpened(uid: 'u1', cart: changed, online: true),
+          ),
+        ).called(1);
+        verifyNever(() => pageBloc.add(any()));
+      });
+    });
+
+    group('new prices', () {
+      const newPrice = LinePriceChanged(unitPrice: 180, oldUnitPrice: 170);
+      final accepted = CartPricesAccepted({_pizza().key: 180});
+
+      late ValueNotifier<bool> visible;
+
+      setUp(() {
+        visible = ValueNotifier(true);
+        addTearDown(visible.dispose);
+      });
+
+      Future<void> hide(WidgetTester tester) async {
+        visible.value = false;
+        await tester.pump();
+      }
+
+      testWidgets('should accept only the changed prices once when the page is '
+          'left', (tester) async {
+        // Arrange
+        final cart = _cart();
+        await pump(
+          tester,
+          cart: loaded(cart),
+          page: _priced(
+            cart,
+            statuses: {
+              _pizza().key: newPrice,
+              _sauce().key: const LineOk(unitPrice: 30),
+            },
+          ),
+          visible: visible,
+        );
+
+        // Act
+        await hide(tester);
+
+        // Assert
+        verify(() => cartBloc.add(accepted)).called(1);
+      });
+
+      testWidgets('should accept nothing while the page is still shown', (
+        tester,
+      ) async {
+        // Arrange + Act
+        final cart = _cart();
+        await pump(
+          tester,
+          cart: loaded(cart),
+          page: _priced(cart, statuses: {_pizza().key: newPrice}),
+        );
+
+        // Assert
+        verifyNever(() => cartBloc.add(any()));
+      });
+
+      testWidgets('should accept nothing when no price changed', (
+        tester,
+      ) async {
+        // Arrange
+        final cart = _cart();
+        await pump(
+          tester,
+          cart: loaded(cart),
+          page: _priced(
+            cart,
+            statuses: {_sauce().key: const LineSoldOut(unitPrice: 30)},
+          ),
+          visible: visible,
+        );
+
+        // Act
+        await hide(tester);
+
+        // Assert
+        verifyNever(() => cartBloc.add(any()));
+      });
+
+      testWidgets('should leave out a line that is no longer in the cart', (
+        tester,
+      ) async {
+        // Arrange
+        await pump(
+          tester,
+          cart: loaded(Cart(lines: [_sauce()])),
+          page: _priced(_cart(), statuses: {_pizza().key: newPrice}),
+          visible: visible,
+        );
+
+        // Act
+        await hide(tester);
+
+        // Assert
+        verifyNever(() => cartBloc.add(any()));
+      });
+
+      testWidgets('should leave out a line that has another price since', (
+        tester,
+      ) async {
+        // Arrange
+        final cart = Cart(lines: [_pizza().withUnitPrice(190), _sauce()]);
+        await pump(
+          tester,
+          cart: loaded(cart),
+          page: _priced(_cart(), statuses: {_pizza().key: newPrice}),
+          visible: visible,
+        );
+
+        // Act
+        await hide(tester);
+
+        // Assert
+        verifyNever(() => cartBloc.add(any()));
+      });
+
+      testWidgets('should accept them when the page is removed while shown', (
+        tester,
+      ) async {
+        // Arrange
+        final cart = _cart();
+        await pump(
+          tester,
+          cart: loaded(cart),
+          page: _priced(cart, statuses: {_pizza().key: newPrice}),
+        );
+
+        // Act
+        await tester.pumpWidget(const SizedBox());
+
+        // Assert
+        verify(() => cartBloc.add(accepted)).called(1);
+      });
+
+      testWidgets('should not accept them again when the page is removed while '
+          'hidden', (tester) async {
+        // Arrange
+        final cart = _cart();
+        await pump(
+          tester,
+          cart: loaded(cart),
+          page: _priced(cart, statuses: {_pizza().key: newPrice}),
+          visible: visible,
+        );
+        await hide(tester);
+        clearInteractions(cartBloc);
+
+        // Act
+        await tester.pumpWidget(const SizedBox());
+
+        // Assert
+        verifyNever(() => cartBloc.add(any()));
+      });
+
+      testWidgets(
+        'should show no price alert when the cart has the new price',
+        (tester) async {
+          // Arrange + Act: the statuses are still the ones of the last visit.
+          await pump(
+            tester,
+            cart: loaded(Cart(lines: [_pizza().withUnitPrice(180), _sauce()])),
+            page: _priced(_cart(), statuses: {_pizza().key: newPrice}),
+          );
+
+          // Assert
+          expect(find.byType(CartPriceAlert), findsNothing);
+        },
+      );
+    });
+
+    group('connection', () {
+      late StreamController<ConnectivityState> connections;
+      late ValueNotifier<bool> visible;
+
+      setUp(() {
+        connections = StreamController<ConnectivityState>.broadcast();
+        visible = ValueNotifier(true);
+        addTearDown(connections.close);
+        addTearDown(visible.dispose);
+      });
+
+      testWidgets('should open the pricing offline when there is no '
+          'connection', (tester) async {
+        // Arrange + Act
+        final cart = _cart();
+        await pump(
+          tester,
+          cart: loaded(cart),
+          connection: const ConnectivityOffline(),
+        );
+
+        // Assert
+        verify(
+          () => pageBloc.add(
+            CartPageOpened(uid: 'u1', cart: cart, online: false),
+          ),
+        ).called(1);
+      });
+
+      testWidgets('should open the pricing online when the connection is not '
+          'known yet', (tester) async {
+        // Arrange + Act
+        final cart = _cart();
+        await pump(
+          tester,
+          cart: loaded(cart),
+          connection: const ConnectivityInitial(),
+        );
+
+        // Assert
+        verify(
+          () =>
+              pageBloc.add(CartPageOpened(uid: 'u1', cart: cart, online: true)),
+        ).called(1);
+      });
+
+      testWidgets('should tell when the connection is lost', (tester) async {
+        // Arrange
+        await pump(
+          tester,
+          cart: loaded(_cart()),
+          connectionChanges: connections.stream,
+        );
+
+        // Act
+        connections.add(const ConnectivityOffline());
+        await tester.pump();
+
+        // Assert
+        verify(() => pageBloc.add(const CartPageOnlineChanged(online: false)))
+            .called(1);
+      });
+
+      testWidgets('should tell when the connection is back', (tester) async {
+        // Arrange
+        await pump(
+          tester,
+          cart: loaded(_cart()),
+          connection: const ConnectivityOffline(),
+          connectionChanges: connections.stream,
+        );
+
+        // Act
+        connections.add(const ConnectivityOnline());
+        await tester.pump();
+
+        // Assert
+        verify(() => pageBloc.add(const CartPageOnlineChanged(online: true)))
+            .called(1);
+      });
+
+      testWidgets('should send nothing when the unknown connection turns out '
+          'to be online', (tester) async {
+        // Arrange
+        await pump(
+          tester,
+          cart: loaded(_cart()),
+          connection: const ConnectivityInitial(),
+          connectionChanges: connections.stream,
+        );
+        clearInteractions(pageBloc);
+
+        // Act
+        connections.add(const ConnectivityOnline());
+        await tester.pump();
+
+        // Assert
+        verifyNever(() => pageBloc.add(any()));
+      });
+
+      testWidgets('should send nothing when the connection changes while the '
+          'page is hidden', (tester) async {
+        // Arrange
+        await pump(
+          tester,
+          cart: loaded(_cart()),
+          connectionChanges: connections.stream,
+          visible: visible,
+        );
+        visible.value = false;
+        await tester.pump();
+        clearInteractions(pageBloc);
+
+        // Act
+        connections.add(const ConnectivityOffline());
+        await tester.pump();
+
+        // Assert
+        verifyNever(() => pageBloc.add(any()));
+      });
+    });
+
+    group('checkout outcome', () {
+      const open = (result: CheckoutResult.open, seq: 1);
+      const offline = (result: CheckoutResult.offline, seq: 1);
+
+      late StreamController<CartPageState> pages;
+      late ValueNotifier<bool> visible;
+
+      setUp(() {
+        pages = StreamController<CartPageState>.broadcast();
+        visible = ValueNotifier(true);
+        addTearDown(pages.close);
+        addTearDown(visible.dispose);
+      });
+
+      Future<void> pumpPage(WidgetTester tester) => pump(
+        tester,
+        cart: loaded(_cart()),
+        pageChanges: pages.stream,
+        visible: visible,
+      );
+
+      Future<void> answer(WidgetTester tester, CheckoutOutcome outcome) async {
+        pages.add(_priced(_cart()).copyWith(outcome: outcome));
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> show(WidgetTester tester, {required bool shown}) async {
+        visible.value = shown;
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('should open the checkout when the answer is open', (
+        tester,
+      ) async {
+        // Arrange
+        await pumpPage(tester);
+
+        // Act
+        await answer(tester, open);
+
+        // Assert
+        expect(find.text('checkout page'), findsOneWidget);
+      });
+
+      testWidgets('should not open the checkout again when the state changes '
+          'with the same answer', (tester) async {
+        // Arrange
+        await pumpPage(tester);
+        await answer(tester, open);
+        router.pop();
+        await tester.pumpAndSettle();
+
+        // Act
+        pages.add(
+          _priced(
+            _cart(),
+            pricing: CartPricing.pricing,
+          ).copyWith(outcome: open),
+        );
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(find.text('checkout page'), findsNothing);
+      });
+
+      testWidgets('should not open the checkout when the answer comes while '
+          'the page is hidden', (tester) async {
+        // Arrange
+        await pumpPage(tester);
+        await show(tester, shown: false);
+
+        // Act
+        await answer(tester, open);
+
+        // Assert
+        expect(find.text('checkout page'), findsNothing);
+      });
+
+      testWidgets('should not open the checkout when the page is shown again '
+          'after an answer it missed', (tester) async {
+        // Arrange
+        await pumpPage(tester);
+        await show(tester, shown: false);
+        await answer(tester, open);
+
+        // Act
+        await show(tester, shown: true);
+
+        // Assert
+        expect(find.text('checkout page'), findsNothing);
+      });
+
+      testWidgets('should say there is no connection when the answer is '
+          'offline', (tester) async {
+        // Arrange
+        await pumpPage(tester);
+
+        // Act
+        await answer(tester, offline);
+
+        // Assert
+        expect(find.text(_offline), findsOneWidget);
+        expect(find.text('checkout page'), findsNothing);
+      });
+
+      testWidgets('should say nothing when the offline answer comes while the '
+          'page is hidden', (tester) async {
+        // Arrange
+        await pumpPage(tester);
+        await show(tester, shown: false);
+
+        // Act
+        await answer(tester, offline);
+
+        // Assert
+        expect(find.text(_offline), findsNothing);
+      });
+
+      testWidgets('should send the checkout tap again when the retry is '
+          'tapped', (tester) async {
+        // Arrange
+        await pumpPage(tester);
+        await answer(tester, offline);
+
+        // Act
+        await tester.tap(find.text(_retry));
+
+        // Assert
+        verify(() => pageBloc.add(const CartCheckoutTapped())).called(1);
+      });
+
+      testWidgets('should send nothing when the retry is tapped after the page '
+          'is left', (tester) async {
+        // Arrange
+        await pumpPage(tester);
+        await answer(tester, offline);
+        await show(tester, shown: false);
+
+        // Act
+        await tester.tap(find.text(_retry));
+
+        // Assert
+        verifyNever(() => pageBloc.add(const CartCheckoutTapped()));
       });
     });
 

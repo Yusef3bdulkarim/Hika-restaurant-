@@ -18,6 +18,7 @@ import '../../../../core/widgets/hika_pressable.dart';
 import '../../../../core/widgets/hika_snackbar.dart';
 import '../../../../core/widgets/inline_alert.dart';
 import '../../../../core/widgets/state_views.dart';
+import '../../../connectivity/presentation/bloc/connectivity_bloc.dart';
 import '../../../menu/presentation/widgets/closed_banner.dart';
 import '../../domain/entities/cart_bill.dart';
 import '../../domain/entities/cart_line.dart';
@@ -45,34 +46,36 @@ class CartPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // No app bar here, and Home leaves light icons behind it.
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: HikaSystemBars.onLight,
-      child: Scaffold(
-        body: SafeArea(
-          bottom: false,
-          child: BlocSelector<CartBloc, CartState, _CartView>(
-            selector: (state) => switch (state) {
-              CartState(loadFailed: true) => _CartView.loadFailed,
-              CartState(:final cart) when cart.isEmpty => _CartView.empty,
-              _ => _CartView.lines,
-            },
-            builder: (context, view) => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _CartHeader(canClear: view == _CartView.lines),
-                Expanded(
-                  child: switch (view) {
-                    _CartView.loadFailed => ErrorFullScreen(
-                      title: AppLocalizations.of(context).cartLoadFailed,
-                      onRetry: () =>
-                          context.read<CartBloc>().add(const CartReloaded()),
-                    ),
-                    _CartView.empty => const _EmptyCart(),
-                    _CartView.lines => const _CartContent(),
-                  },
-                ),
-              ],
+    return _PageLife(
+      // No app bar here, and Home leaves light icons behind it.
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: HikaSystemBars.onLight,
+        child: Scaffold(
+          body: SafeArea(
+            bottom: false,
+            child: BlocSelector<CartBloc, CartState, _CartView>(
+              selector: (state) => switch (state) {
+                CartState(loadFailed: true) => _CartView.loadFailed,
+                CartState(:final cart) when cart.isEmpty => _CartView.empty,
+                _ => _CartView.lines,
+              },
+              builder: (context, view) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _CartHeader(canClear: view == _CartView.lines),
+                  Expanded(
+                    child: switch (view) {
+                      _CartView.loadFailed => ErrorFullScreen(
+                        title: AppLocalizations.of(context).cartLoadFailed,
+                        onRetry: () =>
+                            context.read<CartBloc>().add(const CartReloaded()),
+                      ),
+                      _CartView.empty => const _EmptyCart(),
+                      _CartView.lines => const _CartContent(),
+                    },
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -82,6 +85,131 @@ class CartPage extends StatelessWidget {
 }
 
 enum _CartView { loadFailed, empty, lines }
+
+/// Tells the [CartPageBloc] what happens while the page is the visible one,
+/// and answers its checkout outcomes. While the page is hidden (another tab, or
+/// a page over it) everything is ignored: it is priced again when shown.
+class _PageLife extends StatefulWidget {
+  const _PageLife({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_PageLife> createState() => _PageLifeState();
+}
+
+class _PageLifeState extends State<_PageLife> {
+  // Kept: `dispose` cannot read them from the context.
+  late final CartBloc _cartBloc;
+  late final CartPageBloc _pageBloc;
+  bool _visible = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _cartBloc = context.read<CartBloc>();
+    _pageBloc = context.read<CartPageBloc>();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final visible = TickerMode.valuesOf(context).enabled;
+    if (visible == _visible) return;
+    _visible = visible;
+    if (visible) {
+      final CartState(:uid, :cart) = _cartBloc.state;
+      final online = _isOnline(context.read<ConnectivityBloc>().state);
+      _pageBloc.add(CartPageOpened(uid: uid, cart: cart, online: online));
+    } else {
+      _acceptPrices();
+    }
+  }
+
+  @override
+  void dispose() {
+    if (_visible) _acceptPrices();
+    super.dispose();
+  }
+
+  /// The customer leaves after seeing the new prices.
+  void _acceptPrices() {
+    final prices = _changedPrices(
+      _cartBloc.state.cart.lines,
+      _pageBloc.state.statuses,
+    );
+    if (prices.isNotEmpty) _cartBloc.add(CartPricesAccepted(prices));
+  }
+
+  /// Not known yet counts as online: the call itself will tell.
+  static bool _isOnline(ConnectivityState state) =>
+      state is! ConnectivityOffline;
+
+  void _onCartChanged(BuildContext context, CartState state) {
+    if (!_visible) return;
+    _pageBloc.add(CartPageCartChanged(uid: state.uid, cart: state.cart));
+  }
+
+  void _onConnectionChanged(BuildContext context, ConnectivityState state) {
+    if (!_visible) return;
+    _pageBloc.add(CartPageOnlineChanged(online: _isOnline(state)));
+  }
+
+  void _onCheckoutOutcome(BuildContext context, CartPageState state) {
+    if (!_visible) return;
+    switch (state.outcome?.result) {
+      case CheckoutResult.open:
+        unawaited(context.pushNamed(AppRoutes.checkoutName));
+      case CheckoutResult.offline:
+        final l10n = AppLocalizations.of(context);
+        showHikaSnackbar(
+          context,
+          l10n.offlineTitle,
+          actionLabel: l10n.retry,
+          onAction: _retryCheckout,
+        );
+      case null:
+        break;
+    }
+  }
+
+  void _retryCheckout() {
+    // The snackbar stays for a moment after the page is left.
+    if (mounted && _visible) _pageBloc.add(const CartCheckoutTapped());
+  }
+
+  @override
+  Widget build(BuildContext context) => MultiBlocListener(
+    listeners: [
+      BlocListener<CartBloc, CartState>(
+        listenWhen: (prev, curr) =>
+            prev.uid != curr.uid || prev.cart != curr.cart,
+        listener: _onCartChanged,
+      ),
+      BlocListener<ConnectivityBloc, ConnectivityState>(
+        listenWhen: (prev, curr) => _isOnline(prev) != _isOnline(curr),
+        listener: _onConnectionChanged,
+      ),
+      BlocListener<CartPageBloc, CartPageState>(
+        listenWhen: (prev, curr) => prev.outcome != curr.outcome,
+        listener: _onCheckoutOutcome,
+      ),
+    ],
+    child: widget.child,
+  );
+}
+
+/// Line key → the new unit price, for each line still at the old one.
+Map<String, int> _changedPrices(
+  List<CartLine> lines,
+  Map<String, LineStatus> statuses,
+) => {
+  for (final line in lines)
+    if (statuses[line.key]
+        case LinePriceChanged(:final unitPrice, :final oldUnitPrice)
+        when oldUnitPrice == line.unitPrice)
+      line.key: unitPrice,
+};
 
 class _CartHeader extends StatelessWidget {
   const _CartHeader({required this.canClear});
@@ -256,9 +384,7 @@ class _PriceAlert extends StatelessWidget {
     final statuses = context.select((CartPageBloc bloc) => bloc.state.statuses);
     final menu = context.select((CartMenuBloc bloc) => bloc.state.menu);
     // The alert draws nothing then, but its padding would stay.
-    if (!lines.any((line) => statuses[line.key] is LinePriceChanged)) {
-      return const SizedBox.shrink();
-    }
+    if (_changedPrices(lines, statuses).isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: _alertPadding,
       child: CartPriceAlert(lines: lines, statuses: statuses, menu: menu),

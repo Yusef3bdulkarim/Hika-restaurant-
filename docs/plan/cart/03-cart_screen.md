@@ -360,7 +360,10 @@ The page uses `bill` only when `state.cart` equals the `CartBloc` cart; else it 
   analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 30 tests. Added `AppRoutes.checkout` (route in 15). Closing the page while visible counts as leaving. Only lines still
+  at the old price are accepted. Connection not known yet = online. A pending checkout tap survives leaving and coming
+  back; an answer that arrives while hidden is dropped.
 
 ## 15 — Wiring
 
