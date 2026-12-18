@@ -200,7 +200,9 @@ The page uses `bill` only when `state.cart` equals the `CartBloc` cart; else it 
   · codes failure → items only · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 17 tests. A failure after good data keeps it. `hasOffers` has no timer: an offer that ends while the cart stays open
+  keeps the line until the next change. It counts a sold-out discounted item, like the Offers page.
 
 ## 06 — Shared menu widgets
 
