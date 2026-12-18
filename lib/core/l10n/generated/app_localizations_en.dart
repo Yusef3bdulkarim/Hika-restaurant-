@@ -420,6 +420,20 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String cartFreeDeliveryLeft(String amount) {
+    return 'تبقى $amount للتوصيل المجاني';
+  }
+
+  @override
+  String get cartFreeDeliveryReached => 'التوصيل مجاني لهذا الطلب';
+
+  @override
+  String get cartCheckout => 'إتمام الطلب';
+
+  @override
+  String get cartNothingToOrder => 'لا توجد أصناف متاحة في السلة';
+
+  @override
   String menuStartsFrom(String price) {
     return 'يبدأ من $price';
   }

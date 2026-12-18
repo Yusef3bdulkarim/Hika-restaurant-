@@ -289,7 +289,10 @@ The page uses `bill` only when `state.cart` equals the `CartBloc` cart; else it 
   order → disabled + reason · button total = bill total · 130 % font · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 21 tests. The button keeps the bill total when nothing can be ordered («0 ج.م», R8). Min order strip: nothing (E6).
+  The strip uses the app's scooter icon, the design a truck. It hides while pricing, so the footer height moves (asked
+  in task 16).
 
 ## 11 — Empty state
 

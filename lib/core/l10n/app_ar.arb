@@ -581,6 +581,28 @@
       }
     }
   },
+  "cartFreeDeliveryLeft": "تبقى {amount} للتوصيل المجاني",
+  "@cartFreeDeliveryLeft": {
+    "description": "Strip over the checkout button: how much is missing to free delivery. amount is formatted with money().",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "75 ج.م"
+      }
+    }
+  },
+  "cartFreeDeliveryReached": "التوصيل مجاني لهذا الطلب",
+  "@cartFreeDeliveryReached": {
+    "description": "Strip over the checkout button, in place of cartFreeDeliveryLeft when the order reached free delivery."
+  },
+  "cartCheckout": "إتمام الطلب",
+  "@cartCheckout": {
+    "description": "Main button of the cart, with the bill total at its end."
+  },
+  "cartNothingToOrder": "لا توجد أصناف متاحة في السلة",
+  "@cartNothingToOrder": {
+    "description": "Reason under the disabled checkout button when every cart line is sold out or removed."
+  },
   "menuStartsFrom": "يبدأ من {price}",
   "@menuStartsFrom": {
     "description": "Price of an item with several sizes: the lowest size. price is a formatted amount (moneyAmount).",

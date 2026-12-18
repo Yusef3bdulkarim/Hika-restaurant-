@@ -20,6 +20,8 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
   with the star icon `HikaIcons.points`. New asset or keep? (task 09)
 - Points wording not in the plan: 1 «ستضاف نقطة واحدة بقيمة» · 2 «ستضاف نقطتان بقيمة» (task 09)
 - The bill skeleton has the 4 drawn rows, a bill has 2-3 until 04 adds the balance: the card shrinks a little (task 09)
+- The free delivery strip hides while a change is priced, so the footer gets shorter then taller on each + − (task 10)
+- All lines sold out: «تبقى 500 ج.م للتوصيل المجاني» still shows over the disabled button «0 ج.م» (task 10)
 
 ## Log
 
@@ -66,3 +68,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-19 · cart/03 task 07: `CartLineRow` and `lineChoicesText`: photo, choices, price x qty, stepper (27 tests)
 - 2026-12-19 · cart/03 task 08: `CartLineAlert`, `CartPriceAlert`, `CartPriceError` with the P4 texts (31 tests)
 - 2026-12-19 · cart/03 task 09: `CartBillCard`, `CartBillSkeleton` and `moneyOff` (30 tests)
+- 2026-12-19 · cart/03 task 10: `CartFooter`: free delivery strip and the checkout button (21 tests)

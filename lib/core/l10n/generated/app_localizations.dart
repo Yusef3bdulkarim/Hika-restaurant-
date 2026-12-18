@@ -776,6 +776,30 @@ abstract class AppLocalizations {
   /// **'وفرت {amount} في هذا الطلب'**
   String cartSavings(String amount);
 
+  /// Strip over the checkout button: how much is missing to free delivery. amount is formatted with money().
+  ///
+  /// In ar, this message translates to:
+  /// **'تبقى {amount} للتوصيل المجاني'**
+  String cartFreeDeliveryLeft(String amount);
+
+  /// Strip over the checkout button, in place of cartFreeDeliveryLeft when the order reached free delivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'التوصيل مجاني لهذا الطلب'**
+  String get cartFreeDeliveryReached;
+
+  /// Main button of the cart, with the bill total at its end.
+  ///
+  /// In ar, this message translates to:
+  /// **'إتمام الطلب'**
+  String get cartCheckout;
+
+  /// Reason under the disabled checkout button when every cart line is sold out or removed.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد أصناف متاحة في السلة'**
+  String get cartNothingToOrder;
+
   /// Price of an item with several sizes: the lowest size. price is a formatted amount (moneyAmount).
   ///
   /// In ar, this message translates to:
