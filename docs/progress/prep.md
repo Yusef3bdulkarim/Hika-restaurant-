@@ -24,6 +24,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - cart/02 cart_preview ✓ merged (PR #46)
 - cart/03 cart_screen ✓ merged (PR #47)
 - cart/04 cart_discounts ✓ merged (PR #48)
+- cart/05 edit_from_cart ✓ merged (PR #49)
 
 ## Open decisions
 
