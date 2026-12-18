@@ -96,7 +96,7 @@ No public study found for the Talabat, KFC or McDonald's address flow.
 |---|---|---|---|
 | L1 | Area row hides the minimum order, found out later in the cart | second line «الحد الأدنى 100 ج.م» | ✓ |
 | L2 | Search with 4 areas | show it from 8 areas up | ✓ |
-| L3 | 27 card is dense (4-5 lines) | name · area and description (2 lines) · fee and time on one line | |
+| L3 | 27 card is dense (4-5 lines) | name · area and description (2 lines) · fee and time on one line | ✓ |
 | L4 | Deleting the current address: what becomes current | the next address, or none when it was the last · undo restores both | |
 
 ### Conflicts with approved rules
@@ -164,3 +164,6 @@ Discussed one by one with the user (2026-12-18).
 - **L1 + L2** ✓ 7A is one scrolling list with two titles, «داخل المدينة» then «القرى», each in alphabetical order · row:
   name with «الحد الأدنى 100 ج.م» under it, fee with the time under it at the other end · an area with its fee by phone
   shows «يحددها المطعم» instead of the price · search works in both parts, hidden under 8 areas
+- **L3** ✓ shorter card in 27: name + «الحالي» badge + ••• · area · description on one line, cut when long · fee and time
+  as two texts · «الموقع محدد» goes; an address without a location shows «إضافة الموقع» instead (opens the edit page) ·
+  the «التوصيل إلى» sheet (F1) uses the same card without ••• and «إضافة الموقع»
