@@ -370,7 +370,7 @@ Found on the phone in 18: W1-W3 in `00-design-review.md` § «M3-08 Home v1.2».
 - **Done when:** rules deployed with `-P dev`, `seed:banners --dev`, `lastOrder` + `kitchenBusy` added to the dev `config/app` with the other fields unchanged · on the phone: page against the design (v1.1 included: points card guest and signed in, «جديدنا», blue «جديد» on Menu, item and Search, new menu icon in the nav and the tile, rotation locked), scroll and header, status bar icons on each tab, banners, tiles, add and fly, sign in and the name, guest, each alert by changing the config, pull and return to the app, offline with saved data and after clearing the app data, 130 % font, screen reader · `@code-reviewer` findings fixed
 - **Model:** Opus 5.5
 - **Owner:** Shared (the user does the Google login and the phone)
-- **Status:** todo
+- **Status:** done
 
 ## Verification
 
