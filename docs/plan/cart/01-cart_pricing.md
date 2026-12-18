@@ -148,7 +148,10 @@ Module (`functions/src/cart/`, pure files have no Firestore import): `request.ts
   1-99 · meal option `sizeKey` optional · build, lint, `test:unit` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 111 tests. `active` is a required bool (the app reads only `active == true` docs). Fields pricing does
+  not use (name, order, image, meal `oldPrice` …) are still checked, not returned. Like the app: negative prices and
+  repeated flavor ids are not refused
 
 ## 03 — Item line price and status
 
