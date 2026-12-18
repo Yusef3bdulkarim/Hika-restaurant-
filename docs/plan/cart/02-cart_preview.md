@@ -164,7 +164,8 @@ sealed CartBill       FullBill(preview) · LocalBill(subtotal, unavailable: key 
   with lines saves nothing · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 12 tests. `AcceptLinePrices` always saves, even when no price matches a line: the caller does not send an empty map.
 
 ## 05 — Preview JSON
 
