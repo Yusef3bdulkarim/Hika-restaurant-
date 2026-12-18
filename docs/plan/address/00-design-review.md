@@ -81,7 +81,7 @@ No public study found for the Talabat, KFC or McDonald's address flow.
 | A1 | Missing location states: approximate only · location service off on the phone · denied once vs for good | 3 states, the approximate one is not used for the fee | ✓ |
 | A2 | «آخر» has no name, yet 27 shows «بيت العائلة» | «آخر» opens a short name field | ✓ |
 | A3 | Details: no apartment · the driver note was moved here from the cart (R7) | add «الشقة» · the description is the driver note, no second field | ✓ changed: no apartment, no extra details at all, description only |
-| A4 | Save disabled until complete + «المنطقة والوصف مطلوبان» · minimum description length not defined | button always active, errors under the fields · minimum 10 characters | |
+| A4 | Save disabled until complete + «المنطقة والوصف مطلوبان» · minimum description length not defined | button always active, errors under the fields · minimum 10 characters | ✓ |
 | A5 | Location found but no area chosen | fill the nearest area, the customer can change it | |
 | A6 | Edit page not drawn · leaving with unsaved changes | «تعديل العنوان» variant · discard dialog only when something changed | |
 
@@ -133,3 +133,6 @@ Discussed one by one with the user (2026-12-18).
   customers live in villages and towns without apartment buildings (user) · «وصف المكان» is the only text about the
   place and also the driver note · line under it «اكتب علامة مميزة قريبة وأي ملاحظة للمندوب» · the form = location,
   area, description, name · design samples: houses and landmarks, no «العمارة»
+- **A4** ✓ «حفظ العنوان» is always active · tapped with something missing: the page scrolls to the first missing field,
+  each message under its field: «اختر المنطقة» · «اكتب وصف المكان» · «اختر اسم العنوان» · description 10 to 200
+  characters, too short keeps «الوصف يحتاج إلى تفاصيل أكثر ليصل المندوب» · the line «المنطقة والوصف مطلوبان» goes
