@@ -49,7 +49,9 @@ Checked in the code on 2026-12-18 (`develop` at `455a816`):
 - **Done when:** existing tests pass with the new signature · new tests: should send one `CartLineAdded` and return `false` to the second call when a guest taps twice before the gate closes · should send no event and return `false` when the line callback returns `null` after the gate · should not call the line callback when the gate returns `false` · should allow a new add after the first one ends (gate closed with no value)
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** as planned. The item page now reads `DateTime.now()` inside the callback (after the gate), as 02 asks.
+  If the gate Future never completes (review 08 #2, out of scope) later adds return `false` at once instead of hanging: same outcome, nothing added
 
 ## 02 — Item and meal pages read the live state after the gate
 - **Layer:** presentation

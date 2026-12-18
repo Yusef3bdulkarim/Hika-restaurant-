@@ -319,7 +319,7 @@ class _ItemContentState extends State<_ItemContent> {
     if (selection == null || !canAdd(item, selection)) return;
     final added = await addToCart(
       context,
-      toLine(item, selection, DateTime.now()),
+      () => toLine(item, selection, DateTime.now()),
     );
     if (added && mounted) context.pop();
   }

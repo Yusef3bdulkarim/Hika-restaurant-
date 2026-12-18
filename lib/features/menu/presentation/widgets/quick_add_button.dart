@@ -71,7 +71,7 @@ class QuickAddButton extends StatelessWidget {
 
   /// Adds [line] through the gate, then the item flies to the cart tab.
   Future<void> _add(BuildContext context, CartLine line) async {
-    if (!await addToCart(context, line) || !context.mounted) return;
+    if (!await addToCart(context, () => line) || !context.mounted) return;
     flyToCart(context, imageUrl: item.imageUrl, name: item.name);
   }
 }

@@ -178,7 +178,7 @@ class _MealContentState extends State<_MealContent> {
     final state = context.read<MealDetailsBloc>().state;
     final (meal, selection) = (state.meal, state.selection);
     if (meal == null || selection == null || meal.isOut) return;
-    final added = await addToCart(context, toMealLine(meal, selection));
+    final added = await addToCart(context, () => toMealLine(meal, selection));
     if (added && mounted) context.pop();
   }
 
