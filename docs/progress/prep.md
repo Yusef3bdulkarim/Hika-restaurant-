@@ -6,12 +6,12 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 
 - Step 1: E5-E11 design pull ✓ (231 pages, artifact version `1797545463-d6cd`) → list in
   `docs/brief/design/pull-e5-e11.md` → merged (PR #38)
-- Step 2: fix plan `docs/plan/menu/09-pre_e5_fixes.md` ✓ approved (P1-P3 = (a)) → merged
+- Step 2: fix plan `docs/plan/menu/09-pre_e5_fixes.md` ✓ approved (P1-P3 = (a)) → merged (PR #39)
 - Step 3: E5 cart design review (with the user) ← next
 
 ## Ready for Build
 
-- (none yet)
+- menu/09 pre_e5_fixes ✓ merged (PR #39)
 
 ## Open decisions
 
