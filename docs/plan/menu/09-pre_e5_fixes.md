@@ -1,6 +1,6 @@
 # Menu / 09 — Fixes before E5
 
-_Status: **draft** · 2026-12-18 · waiting for the user's approval of P1-P3._
+_Status: **approved** · 2026-12-18 · P1-P3 = recommended options, assumptions 1-5 approved with the plan (user, 2026-12-18)._
 
 ## Context
 
@@ -17,15 +17,15 @@ Checked in the code on 2026-12-18 (`develop` at `455a816`):
 - **Branch:** `feat/pre-e5-fixes` (from `develop`)
 - **API:** none
 - **Out of scope:** cart re-price from the live menu (E5) · the gate guard that a `go()` leaves set (review 08 #2) · the quick add line built at build time (E5 re-price covers it, see P2)
-- **Decision points for the user:** P1-P3 below
+- **Decision points for the user:** resolved (P1-P3)
 
 ## Decisions (user)
 
 | # | Question | Options | Decision |
 |---|---|---|---|
-| P1 | The item or meal goes sold out (or the meal is gone) while the guest is on the sign-in page. After the gate returns `true`, what happens? | (a) nothing is added, the page stays open and already shows the sold-out state from the live data, no extra message · (b) a snackbar on top | _pending_ (recommended **(a)**: the page already says it, no new string) |
-| P2 | Where does the one-add-at-a-time guard live? | (a) in the shared `addToCart` helper, so the item page, the meal page and every quick add `+` get it · (b) only in the item and meal pages | _pending_ (recommended **(a)**: one place, and a guest double tap on a quick `+` today adds 2 pieces and flies twice) |
-| P3 | `FirestoreProvider` guard has no unit test: `kReleaseMode` and `bool.fromEnvironment` are compile-time constants (both `false` in `flutter test`), same as the two other providers today | (a) no test, the change mirrors `FunctionsProvider` line by line, checked by review · (b) inject the flags to test them (new abstraction for one line) | _pending_ (recommended **(a)**) |
+| P1 | The item or meal goes sold out (or the meal is gone) while the guest is on the sign-in page. After the gate returns `true`, what happens? | (a) nothing is added, the page stays open and already shows the sold-out state from the live data, no extra message · (b) a snackbar on top | **(a)**: the page already says it, no new string |
+| P2 | Where does the one-add-at-a-time guard live? | (a) in the shared `addToCart` helper, so the item page, the meal page and every quick add `+` get it · (b) only in the item and meal pages | **(a)**: one place, and a guest double tap on a quick `+` today adds 2 pieces and flies twice |
+| P3 | `FirestoreProvider` guard has no unit test: `kReleaseMode` and `bool.fromEnvironment` are compile-time constants (both `false` in `flutter test`), same as the two other providers today | (a) no test, the change mirrors `FunctionsProvider` line by line, checked by review · (b) inject the flags to test them (new abstraction for one line) | **(a)** |
 
 ## Assumptions
 
