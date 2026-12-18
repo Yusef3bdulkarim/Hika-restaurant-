@@ -1,0 +1,107 @@
+# E6 address · Design review
+
+_Started 2026-12-18. Step 1 of E6: agree design changes here → Claude Design prompt → re-pull → breakdown._
+
+Scope: `M2-07A-Area` (6 variants) · `M2-07B-LocPerm` · `M2-07C-Address` (11) · `M7-27-Addresses` (8) · cart area variants
+`M5-15-Location` `-OutRange` `-OutRangeSum` `-FeeChanged` `-AreaClosed` `-MinOrder` (moved from E5, D1).
+The address block of checkout (`M5-16-Checkout`, `-FirstTime`) is reviewed in E7 but must reuse what is agreed here.
+
+---
+
+## Current design
+
+- **7A area sheet** (over the cart): «إلى أين التوصيل؟» · search · list of areas with fee and time · closed area row
+  disabled · no results · «منطقتي غير موجودة» → «التوصيل غير متاح لهذه المنطقة بعد» + «استلام من الفرع» · offline banner
+- **7B before the location permission**: full page, drawing, «متابعة» + «كتابة الوصف فقط»
+- **7C new address**: «إرسال موقعي الحالي» (no map) → distance, fee, time · area field · place description (required) ·
+  more details: street, house number, floor · name: البيت / العمل / آخر · sticky «حفظ العنوان». States: locating,
+  out of range, denied, failed, far from the area, short description, saving, offline
+- **27 my addresses**: cards with icon, name, «الحالي» badge, area and description, fee and time, «الموقع محدد», ••• menu
+  (edit, delete) · closed area card faded · max 5 · deleted with undo · empty, loading, offline, error
+- **Cart row**: «التوصيل إلى [منطقة ج]» / «التوصيل إلى المنزل» + «4.2 كم» · fee · «تغيير»
+
+Approved rules that stay (overview, HO-00-Decisions): fee by distance when the address has a location, else by area ·
+past the last tier = out of range, cash only, fee agreed by phone · far from the area (> 3 km) warns, never blocks ·
+max 5 (admin value) · location is saved with the address only, never tracked.
+
+## Research (2026-12-18)
+
+### Checked sources
+
+| Finding | Source | Type |
+|---|---|---|
+| A custom screen before the system permission alert has **one button only** that opens the alert («Continue» / «Next»); no way to leave without seeing the alert | [Apple HIG, Privacy](https://developer.apple.com/design/human-interface-guidelines/privacy) | platform rule |
+| Ask when the user uses the feature, not before | same + [Android](https://developer.android.com/develop/sensors-and-location/location/permissions/runtime) | platform rule |
+| Android 12+: the user can grant **approximate** location only; the app must handle it as its own result | Android, same page | platform rule |
+| About 8 % of buyers had a pin that did not match the written address, mostly people who refused location and kept a default pin → no default place, confirm intent first | [Allofresh case](https://maulanatazqi.vercel.app/blog/allofresh-map-picker-how-defaulting-hurts-business) | one company's data |
+| Middle East: addresses are described by a landmark or area; phone number kept so the driver can call; not all users grant location; check the delivery area right after the place is entered | [thoughtbot](https://thoughtbot.com/blog/product-considerations-for-middle-eastern-users-no-fixed-location-part-2-of-2) | project experience |
+
+### Seen in search results only (page not opened)
+
+- Domino's: changing the address late in the flow was hard, 2 of 5 test users gave up
+  ([Baymard](https://baymard.com/checkout-usability/benchmark/step-type/shipping-address/11309-dominos-pizza))
+- DoorDash: a saved address becomes the default at once; fixing an address = delete and add again
+  ([help](https://help.doordash.com/en-us/consumers/article/how-do-i-change-my-delivery-address))
+- Swiggy / Zomato: voice directions with the address (Mint article)
+
+No public study found for the Talabat, KFC or McDonald's address flow.
+
+### What the apps do (from knowledge of the apps, not re-checked today)
+
+| Part | Talabat | Uber Eats / DoorDash | Domino's / KFC / McDonald's |
+|---|---|---|---|
+| Change the delivery place | tap the address → sheet: saved addresses + add new | same | address book or pick on a map |
+| Add an address | map pin → details form | search → pin → details | form or map |
+| Details | building, floor, apartment, landmark | apartment, driver instructions | building, floor, apartment |
+| Labels | home, work, custom | home, work, custom | free name |
+
+### Hika vs the apps
+
+- **Ahead:** description first (fits places without street names) · fee and time shown while adding · works without
+  location · out of range does not block · undo after delete
+- **Behind:** no sheet to pick a saved address from the cart · no action that makes an address «الحالي» · «آخر» has no
+  name field · no apartment · no edit page drawn · no way to check or move the captured location
+
+## Points (discussed one by one)
+
+### Flow
+
+| # | Point | My pick | Decision |
+|---|---|---|---|
+| F1 | **«تغيير» in the cart opens the area list only**: a customer with saved addresses cannot pick one | new sheet «التوصيل إلى»: saved addresses + «إضافة عنوان جديد» + «اختيار المنطقة فقط» · no saved address → 7A as today | |
+| F2 | **How an address becomes «الحالي»**: badge exists, action does not | tap the card selects it (27 and the F1 sheet) · a newly saved address becomes current | |
+| F3 | **No map**: the captured location cannot be checked or moved, and is wrong when the customer is not at that place | no map in v1 · the button says it is for the place the customer is in now | |
+| F4 | **7B page**: «كتابة الوصف فقط» breaks Apple's one button rule, and the page is an extra step | drop 7B: the button in 7C opens the system alert, the reason line sits under it | |
+| F5 | **«منطقتي غير موجودة» ends at pickup**, but out of range orders are allowed with a location | add «إرسال موقعي الحالي» there, pickup stays second | |
+
+### 7C form
+
+| # | Point | My pick | Decision |
+|---|---|---|---|
+| A1 | Missing location states: approximate only · location service off on the phone · denied once vs for good | 3 states, the approximate one is not used for the fee | |
+| A2 | «آخر» has no name, yet 27 shows «بيت العائلة» | «آخر» opens a short name field | |
+| A3 | Details: no apartment · the driver note was moved here from the cart (R7) | add «الشقة» · the description is the driver note, no second field | |
+| A4 | Save disabled until complete + «المنطقة والوصف مطلوبان» · minimum description length not defined | button always active, errors under the fields · minimum 10 characters | |
+| A5 | Location found but no area chosen | fill the nearest area, the customer can change it | |
+| A6 | Edit page not drawn · leaving with unsaved changes | «تعديل العنوان» variant · discard dialog only when something changed | |
+
+### 7A sheet and 27
+
+| # | Point | My pick | Decision |
+|---|---|---|---|
+| L1 | Area row hides the minimum order, found out later in the cart | second line «الحد الأدنى 100 ج.م» | |
+| L2 | Search with 4 areas | show it from 8 areas up | |
+| L3 | 27 card is dense (4-5 lines) | name · area and description (2 lines) · fee and time on one line | |
+| L4 | Deleting the current address: what becomes current | the next address, or none when it was the last · undo restores both | |
+
+### Conflicts with approved rules
+
+| # | Design | Rule | Fix |
+|---|---|---|---|
+| K1 | offline banners in 7A and 27 | offline policy 2026-12-10: no banner on cached screens | no banner · snackbar «لا يوجد اتصال بالإنترنت» + «إعادة المحاولة» on save and delete |
+| K2 | «البيت» in 7C and checkout, «المنزل» in 27 and the cart | one name | «البيت» everywhere |
+| K3 | tashkeel, «؟» «،» «.» «·» «( )» in every page | app text rule | full copy list in the prompt |
+
+## Agreed changes
+
+_(filled as each point is decided)_

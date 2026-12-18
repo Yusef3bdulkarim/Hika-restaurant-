@@ -2,6 +2,10 @@
 
 _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/pipeline.md`. Max 100 lines._
 
+## Waiting for user
+
+- E6 address design review, point F1: what «تغيير» in the cart opens. The user answers in the Prep chat, then F2.
+
 ## Now
 
 - Step 1: E5-E11 design pull ✓ (231 pages, artifact version `1797545463-d6cd`) → list in
@@ -16,7 +20,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 8: plan E5/04 `cart_discounts` ✓ approved (P1-P4 = (a), T1-T14) → `docs/plan/cart/04-cart_discounts.md`
 - Step 9: plan E5/05 `edit_from_cart` ✓ approved (P1-P3 = (a), E1-E13) → `docs/plan/cart/05-edit_from_cart.md`
 - Step 10: plan E5/06 `cross_sell` ✓ approved (P1-P3 = (a), X1-X12) → `docs/plan/cart/06-cross_sell.md`
-- Step 11: E6 address design review ← next (takes the cart area row, fee, min order strip and area variants, D1)
+- Step 11: E6 address design review ← in progress: research + points written, points discussed one by one
+  (`docs/plan/address/00-design-review.md`) · takes the cart area row, fee, min order strip and area variants (D1)
 
 ## Ready for Build
 
