@@ -79,7 +79,7 @@ No public study found for the Talabat, KFC or McDonald's address flow.
 | # | Point | My pick | Decision |
 |---|---|---|---|
 | A1 | Missing location states: approximate only · location service off on the phone · denied once vs for good | 3 states, the approximate one is not used for the fee | ✓ |
-| A2 | «آخر» has no name, yet 27 shows «بيت العائلة» | «آخر» opens a short name field | |
+| A2 | «آخر» has no name, yet 27 shows «بيت العائلة» | «آخر» opens a short name field | ✓ |
 | A3 | Details: no apartment · the driver note was moved here from the cart (R7) | add «الشقة» · the description is the driver note, no second field | |
 | A4 | Save disabled until complete + «المنطقة والوصف مطلوبان» · minimum description length not defined | button always active, errors under the fields · minimum 10 characters | |
 | A5 | Location found but no area chosen | fill the nearest area, the customer can change it | |
@@ -126,3 +126,6 @@ Discussed one by one with the user (2026-12-18).
   «تفعيل الموقع الدقيق», not saved, fee stays by area · location service off: «خدمة الموقع مغلقة على الهاتف» + «تشغيل
   الموقع» · denied but can be asked again: the main button stays and asks again · denied for good: «تفعيل الموقع من
   الإعدادات» (as drawn) · in every case the customer can go on with the area and the description
+- **A2** ✓ «آخر» opens a required field «اسم العنوان» (example «بيت العائلة», max 20 characters) · «البيت» and «العمل»
+  once each: a saved one is not offered again, except while editing that same address · a typed name cannot repeat:
+  «هذا الاسم مستخدم لعنوان آخر»
