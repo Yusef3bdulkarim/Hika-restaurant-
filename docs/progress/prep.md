@@ -4,7 +4,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 
 ## Waiting for user
 
-- E6 address design review, point D2: how the distance is measured (F1-F5, A1-A5, D1 ✓). The user answers in the Prep chat, then A6.
+- E6 address design review, point D2: the restaurant prices by village → confirm dropping the fee by distance and out of
+  range (F1-F5, A1-A5, D1 ✓). The user answers in the Prep chat, then A6.
 
 ## Now
 
