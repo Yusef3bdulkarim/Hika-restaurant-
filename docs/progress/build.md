@@ -4,10 +4,8 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 
 ## Now
 
-- E5 cart/02 `cart_preview` merged (PR #51). Next: cart/03 `cart_screen` (plan `docs/plan/cart/03-cart_screen.md`) on
-  `feat/cart-screen` from `develop`
-- First commit of cart/03 (user, 2026-12-18, changes C4): `unknown` from `previewCart` on iOS counts as offline
-  (`NetworkFailure`), with tests; details in `known-issues.md` (cart 02 task 06)
+- E5 cart/03 `cart_screen` in progress on `feat/cart-screen` (plan `docs/plan/cart/03-cart_screen.md`): next = first
+  `Status: todo`
 - `hika-dev` has the cart/01 rules, `previewCart` and seeds (from `develop`, 2026-12-18)
 
 ## Log
@@ -45,3 +43,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-18 · cart/02 task 11: contract check on the Emulator: 200, the answer equals the fixture (total 485), the 4 code states parse
 - 2026-12-18 · cart/02: `@code-reviewer` pass (nits → known-issues) · full suite 3490 / 3490 · PR #51 open
 - 2026-12-18 · cart/02: the user okayed it (P3) · iOS `unknown` = offline (a) · PR #51 merged · no `hika-dev` deploy needed
+- 2026-12-18 · cart/03 first commit: `unknown` from `previewCart` on iOS counts as offline (3 tests)

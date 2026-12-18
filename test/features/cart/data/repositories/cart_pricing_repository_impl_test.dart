@@ -1,4 +1,5 @@
 import 'package:cloud_functions/cloud_functions.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/core/error/exceptions.dart';
 import 'package:hika_app/core/error/failure.dart';
@@ -166,6 +167,29 @@ void main() {
           // Assert
           expect(result, ApiFailure<CartPreview>(failure));
         });
+      }
+
+      for (final (platform, code, failure) in <(TargetPlatform, String, Failure)>[
+        (TargetPlatform.iOS, 'unknown', const NetworkFailure()),
+        (TargetPlatform.iOS, 'internal', const ServerFailure()),
+        (TargetPlatform.android, 'unknown', const ServerFailure()),
+      ]) {
+        test(
+          'should return $failure when the call fails with $code on '
+          '${platform.name}',
+          () async {
+            // Arrange
+            debugDefaultTargetPlatformOverride = platform;
+            addTearDown(() => debugDefaultTargetPlatformOverride = null);
+            when(() => remote.preview(any())).thenThrow(_callableError(code));
+
+            // Act
+            final result = await act();
+
+            // Assert
+            expect(result, ApiFailure<CartPreview>(failure));
+          },
+        );
       }
 
       test(
