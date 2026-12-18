@@ -2,10 +2,25 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines._
 
+## Waiting for user
+
+**cart/03 phone run (task 16)** · PR #54 open · the dev build is on the phone (RMX2001, against `hika-dev`).
+Why: a sub-feature merges only after «تمام» on the phone. Steps:
+1. Add a pizza with a size and add-ons, a meal and a sauce → cart tab: lines, choices, bill
+2. + and − fast → one skeleton, then the right total · trash at 1 · 20 pieces → + looks off, snackbar
+3. «إفراغ السلة» → «تراجع» brings it back · a code from Offers → discount row
+4. Airplane mode, change a quantity → «المجموع» only, no banner, «إتمام الطلب» → snackbar · back online → full bill
+5. Empty cart: drawing, best sellers, offers line · biggest font · «إتمام الطلب» → placeholder page with back
+6. The user says «جاهز للأسعار» → Claude changes a price and marks an item sold out on `hika-dev` → alerts; leave the tab
+   and come back → the price alert is gone; then Claude puts both back
+7. Answers to the list below
+
+After «تمام»: merge PR #54, close task 16, no deploy, next = cart/04. A problem → a fix task first.
+
 ## Now
 
-- E5 cart/03 `cart_screen` in progress on `feat/cart-screen` (plan `docs/plan/cart/03-cart_screen.md`): next = first
-  `Status: todo`
+- E5 cart/03 `cart_screen` on `feat/cart-screen` (plan `docs/plan/cart/03-cart_screen.md`): tasks 01-15 done, next = 16
+  (phone run)
 - `hika-dev` has the cart/01 rules, `previewCart` and seeds (from `develop`, 2026-12-18)
 
 ## To ask at the cart/03 phone run
@@ -79,3 +94,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-19 · cart/03 task 13: `CartPage`: lines, alerts, bill, footer, empty and load error views (36 tests)
 - 2026-12-19 · cart/03 task 14: page life: priced when shown, quiet when hidden, prices accepted on leave, checkout outcome (30 tests)
 - 2026-12-19 · cart/03 task 15: wiring: cart tab → `CartPage`, `/checkout` placeholder, both blocs in `get_it` (9 tests)
+- 2026-12-19 · cart/03: `@code-reviewer` pass (nits → known-issues) · full suite 3814 / 3814 · PR #54 open · dev build on the phone
