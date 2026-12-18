@@ -22,6 +22,11 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - The bill skeleton has the 4 drawn rows, a bill has 2-3 until 04 adds the balance: the card shrinks a little (task 09)
 - The free delivery strip hides while a change is priced, so the footer gets shorter then taller on each + − (task 10)
 - All lines sold out: «تبقى 500 ج.م للتوصيل المجاني» still shows over the disabled button «0 ج.م» (task 10)
+- Cart load error: the second line is the app's default «المشكلة من جهتنا وغالبا تحل بإعادة المحاولة بعد دقيقة», but the
+  cart is read from the phone. Another text? (task 13) · a failed retry also shows «تعذر تحديث السلة» (task 12)
+- `InlineAlert`: icon gap 12 (design 10), retry link without the design's -6 bottom margin (core, task 13)
+- Before the saved cart is read (a moment at app start), the cart tab shows the empty view: `CartState` cannot tell
+  «not read yet» from «no account» (task 13)
 
 ## Log
 
@@ -71,3 +76,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-19 · cart/03 task 10: `CartFooter`: free delivery strip and the checkout button (21 tests)
 - 2026-12-19 · cart/03 task 11: `CartEmptyView` with the pizza box drawing, best sellers and offers line (13 tests)
 - 2026-12-19 · cart/03 task 12: `CartReloaded` reads a cart that failed to load again (6 tests)
+- 2026-12-19 · cart/03 task 13: `CartPage`: lines, alerts, bill, footer, empty and load error views (36 tests)

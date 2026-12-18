@@ -460,6 +460,26 @@
   "@cartSaveFailed": {
     "description": "Error snackbar when a cart change could not be saved; the cart stayed as it was."
   },
+  "cartClear": "إفراغ السلة",
+  "@cartClear": {
+    "description": "Button in the header of the cart: removes every line. A snackbar offers to undo it."
+  },
+  "cartYourOrder": "طلبك",
+  "@cartYourOrder": {
+    "description": "Title over the card with the cart lines."
+  },
+  "cartAddMore": "إضافة أصناف أخرى",
+  "@cartAddMore": {
+    "description": "Last row of the card with the cart lines; opens the Menu tab."
+  },
+  "cartBill": "الفاتورة",
+  "@cartBill": {
+    "description": "Title over the bill of the cart."
+  },
+  "cartLoadFailed": "تعذر تحميل السلة",
+  "@cartLoadFailed": {
+    "description": "Title of the full-screen error when the saved cart could not be read."
+  },
   "cartItemSoldOut": "نفد هذا الصنف اليوم ولن يحسب في الطلب",
   "@cartItemSoldOut": {
     "description": "Warning under a cart line whose item is sold out today."

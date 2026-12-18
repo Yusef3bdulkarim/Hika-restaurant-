@@ -31,7 +31,8 @@ final class CartPromoReplacedNotice extends CartNotice {
   const CartPromoReplacedNotice(super.seq);
 }
 
-/// The change was not saved, the cart stayed as it was.
+/// The change was not saved, or the cart could not be read again. The cart
+/// stayed as it was.
 final class CartSaveFailedNotice extends CartNotice {
   const CartSaveFailedNotice(super.seq);
 }

@@ -334,6 +334,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cartSaveFailed => 'تعذر تحديث السلة';
 
   @override
+  String get cartClear => 'إفراغ السلة';
+
+  @override
+  String get cartYourOrder => 'طلبك';
+
+  @override
+  String get cartAddMore => 'إضافة أصناف أخرى';
+
+  @override
+  String get cartBill => 'الفاتورة';
+
+  @override
+  String get cartLoadFailed => 'تعذر تحميل السلة';
+
+  @override
   String get cartItemSoldOut => 'نفد هذا الصنف اليوم ولن يحسب في الطلب';
 
   @override

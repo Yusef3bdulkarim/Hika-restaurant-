@@ -342,7 +342,10 @@ The page uses `bill` only when `state.cart` equals the `CartBloc` cart; else it 
   tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 36 tests. `CartLineQtyChanged` sends no capped notice, so the page shows the «الحد الأقصى 20 قطعة» snackbar. The load
+  error uses `ErrorFullScreen` with its default second line (asked in task 16). 14 sends the `CartPage*` events, 15 adds
+  `CartMenuStarted`. «إزالة» in `CartLineAlert` sat 12 too far in: fixed in its own commit.
 
 ## 14 — Page life and checkout
 

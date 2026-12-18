@@ -662,6 +662,36 @@ abstract class AppLocalizations {
   /// **'تعذر تحديث السلة'**
   String get cartSaveFailed;
 
+  /// Button in the header of the cart: removes every line. A snackbar offers to undo it.
+  ///
+  /// In ar, this message translates to:
+  /// **'إفراغ السلة'**
+  String get cartClear;
+
+  /// Title over the card with the cart lines.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبك'**
+  String get cartYourOrder;
+
+  /// Last row of the card with the cart lines; opens the Menu tab.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة أصناف أخرى'**
+  String get cartAddMore;
+
+  /// Title over the bill of the cart.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفاتورة'**
+  String get cartBill;
+
+  /// Title of the full-screen error when the saved cart could not be read.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل السلة'**
+  String get cartLoadFailed;
+
   /// Warning under a cart line whose item is sold out today.
   ///
   /// In ar, this message translates to:
