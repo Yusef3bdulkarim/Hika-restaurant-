@@ -272,7 +272,10 @@ The page uses `bill` only when `state.cart` equals the `CartBloc` cart; else it 
   3 rows · total equals the preview's total · 130 % font, no overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 30 tests. A `LocalBill` says «تحدد بعد اختيار المنطقة» for the fee. A code that takes 0 off has no row. A known fee
+  shows as an amount (server sends none yet). The star icon stands for the coins of the design (asked in task 16). The
+  card has no title and no margin: 13 adds «الفاتورة».
 
 ## 10 — Footer
 

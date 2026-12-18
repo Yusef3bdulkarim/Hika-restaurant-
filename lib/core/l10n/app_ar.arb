@@ -525,6 +525,62 @@
   "@cartPriceErrorMessage": {
     "description": "Line under cartPriceErrorTitle, above the retry link."
   },
+  "cartLoadingLabel": "جار تحميل السلة",
+  "@cartLoadingLabel": {
+    "description": "Screen-reader text of the cart bill skeleton, while the server prices the cart."
+  },
+  "cartSubtotal": "المجموع",
+  "@cartSubtotal": {
+    "description": "Bill row: the items total before the discounts."
+  },
+  "cartCodeDiscount": "خصم الكود",
+  "@cartCodeDiscount": {
+    "description": "Bill row: what the promo code takes off."
+  },
+  "cartDeliveryFee": "رسوم التوصيل",
+  "@cartDeliveryFee": {
+    "description": "Bill row: the delivery fee."
+  },
+  "cartDeliveryFeeLater": "تحدد بعد اختيار المنطقة",
+  "@cartDeliveryFeeLater": {
+    "description": "In place of the delivery fee while the customer has no area yet."
+  },
+  "cartDeliveryFree": "مجانا",
+  "@cartDeliveryFree": {
+    "description": "In place of the delivery fee when the order reached free delivery."
+  },
+  "cartTotal": "الإجمالي",
+  "@cartTotal": {
+    "description": "Last bill row: what the customer pays."
+  },
+  "cartPoints": "{count, plural, one{ستضاف نقطة واحدة بقيمة {value} إلى رصيدك بعد التوصيل} two{ستضاف نقطتان بقيمة {value} إلى رصيدك بعد التوصيل} few{ستضاف {points} نقاط بقيمة {value} إلى رصيدك بعد التوصيل} many{ستضاف {points} نقطة بقيمة {value} إلى رصيدك بعد التوصيل} other{ستضاف {points} نقطة بقيمة {value} إلى رصيدك بعد التوصيل}}",
+  "@cartPoints": {
+    "description": "Line under the bill total: the loyalty points this order earns. count picks the plural, points is the same number already formatted, value is their worth formatted with money().",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "260"
+      },
+      "points": {
+        "type": "String",
+        "example": "260"
+      },
+      "value": {
+        "type": "String",
+        "example": "13 ج.م"
+      }
+    }
+  },
+  "cartSavings": "وفرت {amount} في هذا الطلب",
+  "@cartSavings": {
+    "description": "Green box at the end of the bill: the code discount and the item offers together. amount is formatted with money().",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "50 ج.م"
+      }
+    }
+  },
   "menuStartsFrom": "يبدأ من {price}",
   "@menuStartsFrom": {
     "description": "Price of an item with several sizes: the lowest size. price is a formatted amount (moneyAmount).",

@@ -380,6 +380,46 @@ class AppLocalizationsEn extends AppLocalizations {
       'الأسعار المعروضة من آخر تحديث وقد تتغير عند إتمام الطلب';
 
   @override
+  String get cartLoadingLabel => 'جار تحميل السلة';
+
+  @override
+  String get cartSubtotal => 'المجموع';
+
+  @override
+  String get cartCodeDiscount => 'خصم الكود';
+
+  @override
+  String get cartDeliveryFee => 'رسوم التوصيل';
+
+  @override
+  String get cartDeliveryFeeLater => 'تحدد بعد اختيار المنطقة';
+
+  @override
+  String get cartDeliveryFree => 'مجانا';
+
+  @override
+  String get cartTotal => 'الإجمالي';
+
+  @override
+  String cartPoints(int count, String points, String value) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ستضاف $points نقطة بقيمة $value إلى رصيدك بعد التوصيل',
+      many: 'ستضاف $points نقطة بقيمة $value إلى رصيدك بعد التوصيل',
+      few: 'ستضاف $points نقاط بقيمة $value إلى رصيدك بعد التوصيل',
+      two: 'ستضاف نقطتان بقيمة $value إلى رصيدك بعد التوصيل',
+      one: 'ستضاف نقطة واحدة بقيمة $value إلى رصيدك بعد التوصيل',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cartSavings(String amount) {
+    return 'وفرت $amount في هذا الطلب';
+  }
+
+  @override
   String menuStartsFrom(String price) {
     return 'يبدأ من $price';
   }

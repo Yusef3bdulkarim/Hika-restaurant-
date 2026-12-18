@@ -722,6 +722,60 @@ abstract class AppLocalizations {
   /// **'الأسعار المعروضة من آخر تحديث وقد تتغير عند إتمام الطلب'**
   String get cartPriceErrorMessage;
 
+  /// Screen-reader text of the cart bill skeleton, while the server prices the cart.
+  ///
+  /// In ar, this message translates to:
+  /// **'جار تحميل السلة'**
+  String get cartLoadingLabel;
+
+  /// Bill row: the items total before the discounts.
+  ///
+  /// In ar, this message translates to:
+  /// **'المجموع'**
+  String get cartSubtotal;
+
+  /// Bill row: what the promo code takes off.
+  ///
+  /// In ar, this message translates to:
+  /// **'خصم الكود'**
+  String get cartCodeDiscount;
+
+  /// Bill row: the delivery fee.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسوم التوصيل'**
+  String get cartDeliveryFee;
+
+  /// In place of the delivery fee while the customer has no area yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحدد بعد اختيار المنطقة'**
+  String get cartDeliveryFeeLater;
+
+  /// In place of the delivery fee when the order reached free delivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجانا'**
+  String get cartDeliveryFree;
+
+  /// Last bill row: what the customer pays.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي'**
+  String get cartTotal;
+
+  /// Line under the bill total: the loyalty points this order earns. count picks the plural, points is the same number already formatted, value is their worth formatted with money().
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{ستضاف نقطة واحدة بقيمة {value} إلى رصيدك بعد التوصيل} two{ستضاف نقطتان بقيمة {value} إلى رصيدك بعد التوصيل} few{ستضاف {points} نقاط بقيمة {value} إلى رصيدك بعد التوصيل} many{ستضاف {points} نقطة بقيمة {value} إلى رصيدك بعد التوصيل} other{ستضاف {points} نقطة بقيمة {value} إلى رصيدك بعد التوصيل}}'**
+  String cartPoints(int count, String points, String value);
+
+  /// Green box at the end of the bill: the code discount and the item offers together. amount is formatted with money().
+  ///
+  /// In ar, this message translates to:
+  /// **'وفرت {amount} في هذا الطلب'**
+  String cartSavings(String amount);
+
   /// Price of an item with several sizes: the lowest size. price is a formatted amount (moneyAmount).
   ///
   /// In ar, this message translates to:
