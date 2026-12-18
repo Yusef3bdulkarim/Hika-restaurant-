@@ -6,9 +6,11 @@ import 'package:hika_app/core/error/failure.dart';
 import 'package:hika_app/core/result/api_result.dart';
 import 'package:hika_app/features/cart/domain/entities/cart.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_line.dart';
+import 'package:hika_app/features/cart/domain/usecases/accept_line_prices.dart';
 import 'package:hika_app/features/cart/domain/usecases/add_to_cart.dart';
 import 'package:hika_app/features/cart/domain/usecases/change_line_qty.dart';
 import 'package:hika_app/features/cart/domain/usecases/load_cart.dart';
+import 'package:hika_app/features/cart/domain/usecases/replace_line.dart';
 import 'package:hika_app/features/cart/domain/usecases/set_promo_code.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:mocktail/mocktail.dart';
@@ -21,11 +23,17 @@ class _MockChangeLineQty extends Mock implements ChangeLineQty {}
 
 class _MockSetPromoCode extends Mock implements SetPromoCode {}
 
+class _MockReplaceLine extends Mock implements ReplaceLine {}
+
+class _MockAcceptLinePrices extends Mock implements AcceptLinePrices {}
+
 void main() {
   late _MockLoadCart mockLoadCart;
   late _MockAddToCart mockAddToCart;
   late _MockChangeLineQty mockChangeLineQty;
   late _MockSetPromoCode mockSetPromoCode;
+  late _MockReplaceLine mockReplaceLine;
+  late _MockAcceptLinePrices mockAcceptLinePrices;
 
   const uid = 'u1';
   final line = ItemLine(itemId: 'i1', name: 'بيتزا', qty: 1, unitPrice: 100);
@@ -39,6 +47,8 @@ void main() {
     registerFallbackValue((uid: '', cart: Cart.empty, line: line));
     registerFallbackValue((uid: '', cart: Cart.empty, key: '', qty: 0));
     registerFallbackValue((uid: '', cart: Cart.empty, code: null));
+    registerFallbackValue((uid: '', cart: Cart.empty, oldKey: '', line: line));
+    registerFallbackValue((uid: '', cart: Cart.empty, prices: <String, int>{}));
   });
 
   setUp(() {
@@ -46,6 +56,8 @@ void main() {
     mockAddToCart = _MockAddToCart();
     mockChangeLineQty = _MockChangeLineQty();
     mockSetPromoCode = _MockSetPromoCode();
+    mockReplaceLine = _MockReplaceLine();
+    mockAcceptLinePrices = _MockAcceptLinePrices();
   });
 
   CartBloc buildBloc() => CartBloc(
@@ -53,6 +65,8 @@ void main() {
     mockAddToCart,
     mockChangeLineQty,
     mockSetPromoCode,
+    mockReplaceLine,
+    mockAcceptLinePrices,
   );
 
   void stubLoad(ApiResult<Cart> result) {
@@ -69,6 +83,14 @@ void main() {
 
   void stubPromo(ApiResult<Cart> result) {
     when(() => mockSetPromoCode(any())).thenAnswer((_) async => result);
+  }
+
+  void stubReplace(ApiResult<CartReplace> result) {
+    when(() => mockReplaceLine(any())).thenAnswer((_) async => result);
+  }
+
+  void stubPrices(ApiResult<Cart> result) {
+    when(() => mockAcceptLinePrices(any())).thenAnswer((_) async => result);
   }
 
   group('CartBloc', () {
@@ -394,6 +416,238 @@ void main() {
           ),
         ],
         verify: (_) => verifyNever(() => mockChangeLineQty(any())),
+      );
+    });
+
+    group('CartLineReplaced', () {
+      final nextCart = Cart(lines: [line]);
+
+      blocTest<CartBloc, CartState>(
+        'should emit the saved cart with no notice when the change succeeds',
+        build: () {
+          stubReplace(
+            ApiSuccess((cart: nextCart, merged: false, capped: false)),
+          );
+          return buildBloc();
+        },
+        seed: () => seeded,
+        act: (bloc) => bloc.add(CartLineReplaced(otherLine.key, line)),
+        expect: () => [CartState(uid: uid, cart: nextCart)],
+        verify: (_) => verify(
+          () => mockReplaceLine((
+            uid: uid,
+            cart: storedCart,
+            oldKey: otherLine.key,
+            line: line,
+          )),
+        ).called(1),
+      );
+
+      blocTest<CartBloc, CartState>(
+        'should emit a merged notice when the line joined another one',
+        build: () {
+          stubReplace(
+            ApiSuccess((cart: nextCart, merged: true, capped: false)),
+          );
+          return buildBloc();
+        },
+        seed: () => seeded,
+        act: (bloc) => bloc.add(CartLineReplaced(otherLine.key, line)),
+        expect: () => [
+          CartState(
+            uid: uid,
+            cart: nextCart,
+            notice: const CartMergedNotice(1),
+          ),
+        ],
+      );
+
+      blocTest<CartBloc, CartState>(
+        'should emit only the merged notice when the line was merged and capped',
+        build: () {
+          stubReplace(ApiSuccess((cart: nextCart, merged: true, capped: true)));
+          return buildBloc();
+        },
+        seed: () => seeded,
+        act: (bloc) => bloc.add(CartLineReplaced(otherLine.key, line)),
+        expect: () => [
+          CartState(
+            uid: uid,
+            cart: nextCart,
+            notice: const CartMergedNotice(1),
+          ),
+        ],
+      );
+
+      blocTest<CartBloc, CartState>(
+        'should emit a capped notice when the line was only capped',
+        build: () {
+          stubReplace(
+            ApiSuccess((cart: nextCart, merged: false, capped: true)),
+          );
+          return buildBloc();
+        },
+        seed: () => seeded,
+        act: (bloc) => bloc.add(CartLineReplaced(otherLine.key, line)),
+        expect: () => [
+          CartState(
+            uid: uid,
+            cart: nextCart,
+            notice: const CartCappedNotice(1),
+          ),
+        ],
+      );
+
+      blocTest<CartBloc, CartState>(
+        'should keep the cart with a save failed notice when the save fails',
+        build: () {
+          stubReplace(const ApiFailure(CacheFailure()));
+          return buildBloc();
+        },
+        seed: () => seeded,
+        act: (bloc) => bloc.add(CartLineReplaced(otherLine.key, line)),
+        expect: () => [
+          CartState(
+            uid: uid,
+            cart: storedCart,
+            notice: const CartSaveFailedNotice(1),
+          ),
+        ],
+      );
+
+      blocTest<CartBloc, CartState>(
+        'should emit a save failed notice and not save when there is no account',
+        build: buildBloc,
+        act: (bloc) => bloc.add(CartLineReplaced(otherLine.key, line)),
+        expect: () => const [CartState(notice: CartSaveFailedNotice(1))],
+        verify: (_) => verifyNever(() => mockReplaceLine(any())),
+      );
+
+      blocTest<CartBloc, CartState>(
+        'should change the stored cart read again when the last load failed',
+        build: () {
+          stubLoad(ApiSuccess(storedCart));
+          stubReplace(
+            ApiSuccess((cart: nextCart, merged: false, capped: false)),
+          );
+          return buildBloc();
+        },
+        seed: () => loadFailed,
+        act: (bloc) => bloc.add(CartLineReplaced(otherLine.key, line)),
+        expect: () => [CartState(uid: uid, cart: nextCart)],
+        verify: (_) => verify(
+          () => mockReplaceLine((
+            uid: uid,
+            cart: storedCart,
+            oldKey: otherLine.key,
+            line: line,
+          )),
+        ).called(1),
+      );
+
+      blocTest<CartBloc, CartState>(
+        'should emit a save failed notice and not save when the stored cart '
+        'still cannot be read',
+        build: () {
+          stubLoad(const ApiFailure(CacheFailure()));
+          return buildBloc();
+        },
+        seed: () => loadFailed,
+        act: (bloc) => bloc.add(CartLineReplaced(otherLine.key, line)),
+        expect: () => const [
+          CartState(
+            uid: uid,
+            loadFailed: true,
+            notice: CartSaveFailedNotice(1),
+          ),
+        ],
+        verify: (_) => verifyNever(() => mockReplaceLine(any())),
+      );
+    });
+
+    group('CartPricesAccepted', () {
+      final prices = {otherLine.key: 90};
+      final nextCart = Cart(lines: [otherLine.withUnitPrice(90)]);
+
+      blocTest<CartBloc, CartState>(
+        'should emit the saved cart with no notice when the change succeeds',
+        build: () {
+          stubPrices(ApiSuccess(nextCart));
+          return buildBloc();
+        },
+        seed: () => seeded,
+        act: (bloc) => bloc.add(CartPricesAccepted(prices)),
+        expect: () => [CartState(uid: uid, cart: nextCart)],
+        verify: (_) => verify(
+          () => mockAcceptLinePrices((
+            uid: uid,
+            cart: storedCart,
+            prices: prices,
+          )),
+        ).called(1),
+      );
+
+      blocTest<CartBloc, CartState>(
+        'should keep the cart with a save failed notice when the save fails',
+        build: () {
+          stubPrices(const ApiFailure(CacheFailure()));
+          return buildBloc();
+        },
+        seed: () => seeded,
+        act: (bloc) => bloc.add(CartPricesAccepted(prices)),
+        expect: () => [
+          CartState(
+            uid: uid,
+            cart: storedCart,
+            notice: const CartSaveFailedNotice(1),
+          ),
+        ],
+      );
+
+      blocTest<CartBloc, CartState>(
+        'should emit a save failed notice and not save when there is no account',
+        build: buildBloc,
+        act: (bloc) => bloc.add(CartPricesAccepted(prices)),
+        expect: () => const [CartState(notice: CartSaveFailedNotice(1))],
+        verify: (_) => verifyNever(() => mockAcceptLinePrices(any())),
+      );
+
+      blocTest<CartBloc, CartState>(
+        'should change the stored cart read again when the last load failed',
+        build: () {
+          stubLoad(ApiSuccess(storedCart));
+          stubPrices(ApiSuccess(nextCart));
+          return buildBloc();
+        },
+        seed: () => loadFailed,
+        act: (bloc) => bloc.add(CartPricesAccepted(prices)),
+        expect: () => [CartState(uid: uid, cart: nextCart)],
+        verify: (_) => verify(
+          () => mockAcceptLinePrices((
+            uid: uid,
+            cart: storedCart,
+            prices: prices,
+          )),
+        ).called(1),
+      );
+
+      blocTest<CartBloc, CartState>(
+        'should emit a save failed notice and not save when the stored cart '
+        'still cannot be read',
+        build: () {
+          stubLoad(const ApiFailure(CacheFailure()));
+          return buildBloc();
+        },
+        seed: () => loadFailed,
+        act: (bloc) => bloc.add(CartPricesAccepted(prices)),
+        expect: () => const [
+          CartState(
+            uid: uid,
+            loadFailed: true,
+            notice: CartSaveFailedNotice(1),
+          ),
+        ],
+        verify: (_) => verifyNever(() => mockAcceptLinePrices(any())),
       );
     });
 

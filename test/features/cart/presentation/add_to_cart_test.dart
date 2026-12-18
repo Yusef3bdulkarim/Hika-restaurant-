@@ -11,10 +11,12 @@ import 'package:hika_app/features/auth/domain/entities/app_user.dart';
 import 'package:hika_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:hika_app/features/cart/domain/entities/cart.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_line.dart';
+import 'package:hika_app/features/cart/domain/usecases/accept_line_prices.dart';
 import 'package:hika_app/features/cart/domain/usecases/add_to_cart.dart'
     as usecase;
 import 'package:hika_app/features/cart/domain/usecases/change_line_qty.dart';
 import 'package:hika_app/features/cart/domain/usecases/load_cart.dart';
+import 'package:hika_app/features/cart/domain/usecases/replace_line.dart';
 import 'package:hika_app/features/cart/domain/usecases/set_promo_code.dart';
 import 'package:hika_app/features/cart/presentation/add_to_cart.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
@@ -33,6 +35,10 @@ class _MockAddToCart extends Mock implements usecase.AddToCart {}
 class _MockChangeLineQty extends Mock implements ChangeLineQty {}
 
 class _MockSetPromoCode extends Mock implements SetPromoCode {}
+
+class _MockReplaceLine extends Mock implements ReplaceLine {}
+
+class _MockAcceptLinePrices extends Mock implements AcceptLinePrices {}
 
 typedef _AddParams = ({String uid, Cart cart, CartLine line});
 
@@ -284,6 +290,8 @@ void main() {
         addUseCase,
         _MockChangeLineQty(),
         _MockSetPromoCode(),
+        _MockReplaceLine(),
+        _MockAcceptLinePrices(),
       );
       addTearDown(cartBloc.close);
       final authBloc = _MockAuthBloc();

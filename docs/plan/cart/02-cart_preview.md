@@ -249,7 +249,9 @@ sealed CartBill       FullBill(preview) · LocalBill(subtotal, unavailable: key 
   resolves the new use cases · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 15 tests. `app_en.arb` stays empty (architecture decision, every key falls back to Arabic). `add_to_cart_test.dart` and
+  `use_promo_code_test.dart` build a real `CartBloc`, so they got the two new constructor arguments only.
 
 ## 09 — `CartBloc`: clear and undo
 

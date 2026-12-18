@@ -10,9 +10,11 @@ import 'package:hika_app/core/router/app_routes.dart';
 import 'package:hika_app/features/auth/domain/entities/app_user.dart';
 import 'package:hika_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:hika_app/features/cart/domain/entities/cart.dart';
+import 'package:hika_app/features/cart/domain/usecases/accept_line_prices.dart';
 import 'package:hika_app/features/cart/domain/usecases/add_to_cart.dart';
 import 'package:hika_app/features/cart/domain/usecases/change_line_qty.dart';
 import 'package:hika_app/features/cart/domain/usecases/load_cart.dart';
+import 'package:hika_app/features/cart/domain/usecases/replace_line.dart';
 import 'package:hika_app/features/cart/domain/usecases/set_promo_code.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:hika_app/features/cart/presentation/cart_account_listener.dart';
@@ -31,6 +33,10 @@ class _MockAddToCart extends Mock implements AddToCart {}
 class _MockChangeLineQty extends Mock implements ChangeLineQty {}
 
 class _MockSetPromoCode extends Mock implements SetPromoCode {}
+
+class _MockReplaceLine extends Mock implements ReplaceLine {}
+
+class _MockAcceptLinePrices extends Mock implements AcceptLinePrices {}
 
 const _user = AppUser(uid: 'u1', hasProfile: true);
 const _signedIn = AuthSignedIn(_user);
@@ -176,6 +182,8 @@ void main() {
         _MockAddToCart(),
         _MockChangeLineQty(),
         setPromoCode,
+        _MockReplaceLine(),
+        _MockAcceptLinePrices(),
       );
       addTearDown(cartBloc.close);
       final context = await pumpApp(tester, start, cartBloc);

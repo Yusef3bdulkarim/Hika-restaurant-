@@ -4,7 +4,7 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 
 ## Now
 
-- E5 cart/02 `cart_preview` on `feat/cart-preview` (plan `docs/plan/cart/02-cart_preview.md`), task 08 next
+- E5 cart/02 `cart_preview` on `feat/cart-preview` (plan `docs/plan/cart/02-cart_preview.md`), task 09 next
 - `hika-dev` has the cart/01 rules, `previewCart` and seeds (from `develop`, 2026-12-18)
 
 ## Log
@@ -36,3 +36,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-18 · cart/02 task 05: `previewCart` request map, strict answer parser, stored form, fixture (79 tests)
 - 2026-12-18 · cart/02 task 06: pricing data sources and repository: call, strict check, last preview on the device (44 tests) · iOS offline gap → known-issues
 - 2026-12-18 · cart/02 task 07: `MenuItem.showInCart`, required in the doc (4 tests)
+- 2026-12-18 · cart/02 task 08: `CartBloc` takes an edited line and the new prices, merge snackbar in the shell (15 tests)

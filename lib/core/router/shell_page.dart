@@ -68,6 +68,12 @@ class ShellPage extends StatelessWidget {
     switch (notice) {
       case CartCappedNotice():
         showHikaSnackbar(context, l10n.cartQtyCapped(maxLineQty));
+      case CartMergedNotice():
+        showHikaSnackbar(
+          context,
+          l10n.cartLineMerged,
+          tone: HikaSnackbarTone.success,
+        );
       case CartPromoReplacedNotice():
         showHikaSnackbar(
           context,

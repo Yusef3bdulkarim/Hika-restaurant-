@@ -318,6 +318,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get cartLineMerged => 'تم دمج الصنف مع صنف مماثل';
+
+  @override
   String get cartPromoReplaced => 'تم استبدال الكود السابق';
 
   @override

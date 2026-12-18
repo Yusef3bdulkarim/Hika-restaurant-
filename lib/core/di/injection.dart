@@ -34,9 +34,11 @@ import '../../features/auth/presentation/bloc/sign_in_bloc.dart';
 import '../../features/cart/data/data_sources/cart_local_data_source.dart';
 import '../../features/cart/data/repositories/cart_repository_impl.dart';
 import '../../features/cart/domain/repositories/cart_repository.dart';
+import '../../features/cart/domain/usecases/accept_line_prices.dart';
 import '../../features/cart/domain/usecases/add_to_cart.dart';
 import '../../features/cart/domain/usecases/change_line_qty.dart';
 import '../../features/cart/domain/usecases/load_cart.dart';
+import '../../features/cart/domain/usecases/replace_line.dart';
 import '../../features/cart/domain/usecases/set_promo_code.dart';
 import '../../features/cart/presentation/bloc/cart_bloc.dart';
 import '../../features/connectivity/data/data_sources/connectivity_data_source.dart';
@@ -180,7 +182,11 @@ void configureDependencies() {
     ..registerLazySingleton<AddToCart>(() => AddToCart(sl()))
     ..registerLazySingleton<ChangeLineQty>(() => ChangeLineQty(sl()))
     ..registerLazySingleton<SetPromoCode>(() => SetPromoCode(sl()))
-    ..registerLazySingleton<CartBloc>(() => CartBloc(sl(), sl(), sl(), sl()))
+    ..registerLazySingleton<ReplaceLine>(() => ReplaceLine(sl()))
+    ..registerLazySingleton<AcceptLinePrices>(() => AcceptLinePrices(sl()))
+    ..registerLazySingleton<CartBloc>(
+      () => CartBloc(sl(), sl(), sl(), sl(), sl(), sl()),
+    )
     ..registerLazySingleton<FavoritesRemoteDataSource>(
       () => FavoritesRemoteDataSource(sl()),
     )

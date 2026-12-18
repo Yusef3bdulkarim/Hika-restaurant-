@@ -2,9 +2,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/core/di/injection.dart';
 import 'package:hika_app/core/firebase/firestore_provider.dart';
 import 'package:hika_app/core/storage/local_storage.dart';
+import 'package:hika_app/features/cart/domain/usecases/accept_line_prices.dart';
 import 'package:hika_app/features/cart/domain/usecases/add_to_cart.dart';
 import 'package:hika_app/features/cart/domain/usecases/change_line_qty.dart';
 import 'package:hika_app/features/cart/domain/usecases/load_cart.dart';
+import 'package:hika_app/features/cart/domain/usecases/replace_line.dart';
 import 'package:hika_app/features/cart/domain/usecases/set_promo_code.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:hika_app/features/favorites/domain/repositories/favorites_repository.dart';
@@ -130,6 +132,8 @@ void main() {
         expect(sl<AddToCart>(), isA<AddToCart>());
         expect(sl<ChangeLineQty>(), isA<ChangeLineQty>());
         expect(sl<SetPromoCode>(), isA<SetPromoCode>());
+        expect(sl<ReplaceLine>(), isA<ReplaceLine>());
+        expect(sl<AcceptLinePrices>(), isA<AcceptLinePrices>());
       });
 
       test('should return the same CartBloc when resolved twice', () async {
