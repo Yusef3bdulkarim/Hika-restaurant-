@@ -2,6 +2,13 @@
 
 _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/pipeline.md`. Max 100 lines._
 
+## Waiting for user
+
+- **What:** plan E5/06 `cross_sell`, draft in `docs/plan/cart/06-cross_sell.md`
+- **Why:** P1 (the card after +), P2 (the page when + adds a line), P3 (a tap on the card), assumptions X1-X12
+- **You do:** answer P1-P3 and confirm X1-X12 in the Prep chat
+- **Then:** Prep marks it approved, merges the docs PR and lists it in «Ready for Build»
+
 ## Now
 
 - Step 1: E5-E11 design pull ✓ (231 pages, artifact version `1797545463-d6cd`) → list in
