@@ -2,16 +2,9 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines._
 
-## Waiting for user
-
-- **What:** phone run of menu/09 pre_e5_fixes (PR #41)
-- **Why:** sub-feature done (3 tasks, `@code-reviewer` PASS); dev build is running on the phone (RMX2001)
-- **User steps:** run the check list at the end of `docs/plan/menu/09-pre_e5_fixes.md` → «تمام» or the problem
-- **After «تمام»:** merge PR #41 → `git switch develop && git pull` → no `hika-dev` deploy (no rules / functions / seeds changed)
-
 ## Now
 
-- menu/09 pre_e5_fixes on `feat/pre-e5-fixes`: tasks 01-03 done, `@code-reviewer` PASS (nits → known-issues), PR open, phone run next
+- Free: waiting for the first E5 cart plan from Prep (`prep.md` «Ready for Build»)
 - `hika-dev` already has the E4 rules and seeds (deployed in 08-18 from `feat/menu-home`, before the pipeline)
 
 ## Log
@@ -21,3 +14,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-18 · menu/09 task 01: `addToCart` builds the line after the gate, one add at a time per `CartBloc`
 - 2026-12-18 · menu/09 task 02: item and meal pages build the line from the live state after the gate
 - 2026-12-18 · menu/09 task 03: `FirestoreProvider` uses the emulator only outside release
+- 2026-12-18 · menu/09 pre_e5_fixes: phone run okayed by the user · PR #41 merged · no `hika-dev` deploy needed
