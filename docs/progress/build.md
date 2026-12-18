@@ -2,9 +2,17 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines._
 
+## Waiting for user
+
+- **What:** PR #51 (cart/02 `cart_preview`) is ready to merge. No phone run (P3): nothing new on the screen
+- **Your steps:** 1) say «تمام» to merge · 2) answer the iOS question: an offline iPhone gets `unknown` from a callable, so it
+  would see the `priceerror` banner, not the offline state. (a) count `unknown` as offline for `previewCart` on iOS, a small
+  fix at the start of cart/03 · (b) leave it, check it on a real iPhone in E11
+- **Then:** Build merges the PR, no `hika-dev` deploy, and starts cart/03 `cart_screen`
+
 ## Now
 
-- E5 cart/02 `cart_preview` on `feat/cart-preview` (plan `docs/plan/cart/02-cart_preview.md`), `@code-reviewer` + PR next
+- E5 cart/02 `cart_preview` on `feat/cart-preview` (plan `docs/plan/cart/02-cart_preview.md`), PR #51 open, waits for «تمام»
 - `hika-dev` has the cart/01 rules, `previewCart` and seeds (from `develop`, 2026-12-18)
 
 ## Log
@@ -40,3 +48,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-18 · cart/02 task 09: `CartBloc` clears the cart and undoes it, snackbar with «تراجع» in the shell (25 tests)
 - 2026-12-18 · cart/02 task 10: pricing data sources, repository, `PreviewCart` and `LoadLastBill` in `get_it` (2 tests)
 - 2026-12-18 · cart/02 task 11: contract check on the Emulator: 200, the answer equals the fixture (total 485), the 4 code states parse
+- 2026-12-18 · cart/02: `@code-reviewer` pass (nits → known-issues) · full suite 3490 / 3490 · PR #51 open
