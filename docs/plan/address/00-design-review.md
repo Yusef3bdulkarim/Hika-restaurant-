@@ -32,6 +32,7 @@ max 5 (admin value) · location is saved with the address only, never tracked.
 |---|---|---|
 | A custom screen before the system permission alert has **one button only** that opens the alert («Continue» / «Next»); no way to leave without seeing the alert | [Apple HIG, Privacy](https://developer.apple.com/design/human-interface-guidelines/privacy) | platform rule |
 | Ask when the user uses the feature, not before | same + [Android](https://developer.android.com/develop/sensors-and-location/location/permissions/runtime) | platform rule |
+| An app must not force people to consent to data access; «if a user declines to share Location, offer the ability to manually enter an address» | [App Store Review Guidelines 5.1.1 (iv)](https://developer.apple.com/app-store/review/guidelines/) | store rule |
 | Android 12+: the user can grant **approximate** location only; the app must handle it as its own result | Android, same page | platform rule |
 | About 8 % of buyers had a pin that did not match the written address, mostly people who refused location and kept a default pin → no default place, confirm intent first | [Allofresh case](https://maulanatazqi.vercel.app/blog/allofresh-map-picker-how-defaulting-hurts-business) | one company's data |
 | Middle East: addresses are described by a landmark or area; phone number kept so the driver can call; not all users grant location; check the delivery area right after the place is entered | [thoughtbot](https://thoughtbot.com/blog/product-considerations-for-middle-eastern-users-no-fixed-location-part-2-of-2) | project experience |
@@ -85,7 +86,7 @@ No public study found for the Talabat, KFC or McDonald's address flow.
 | A5 | Location found but no area chosen | fill the nearest area, the customer can change it | ✓ |
 | A6 | Edit page not drawn · leaving with unsaved changes | «تعديل العنوان» variant · discard dialog only when something changed | |
 | D1 | **3 km is too far** for the «far from the area» warning and for picking the nearest area: the delivery price changes every kilometer (user) | a limit per area (admin), 1 km when the area has none | ✓ |
-| D2 | **Distance tiers** in the samples are 2 km wide · the distance is a straight line, not the road | 1 km tiers · how the distance is measured | open · how the restaurant prices (user): **inside the city by distance** · **villages by village and place in it**, e.g. البنائين about 40 ج.م at its start and 50 further in |
+| D2 | **Distance tiers** in the samples are 2 km wide · the distance is a straight line, not the road | 1 km tiers · how the distance is measured | villages ✓: **one fixed price per village**, no start / inside parts (user) · inside the city: open |
 | D3 | **City address without a location**: no distance, so no fee | to discuss after D2 | |
 
 ### 7A sheet and 27

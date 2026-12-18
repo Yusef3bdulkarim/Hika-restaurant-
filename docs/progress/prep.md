@@ -4,8 +4,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 
 ## Waiting for user
 
-- E6 address design review, point D2: city fee by distance, village fee by its part (start / inside): confirm how the part is
-  chosen (F1-F5, A1-A5, D1 ✓). The user answers in the Prep chat, then D3, A6.
+- E6 address design review, point D2: the fee inside the city (villages settled: one fixed price each) · F1-F5, A1-A5, D1 ✓. The user answers in the Prep chat, then D3, A6.
 
 ## Now
 
