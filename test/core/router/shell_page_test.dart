@@ -288,6 +288,7 @@ void main() {
     final notices = [
       (notice: const CartCappedNotice(1), text: 'الحد الأقصى 20 من نفس الصنف'),
       (notice: const CartMergedNotice(1), text: 'تم دمج الصنف مع صنف مماثل'),
+      (notice: const CartClearedNotice(1), text: 'تم إفراغ السلة'),
       (
         notice: const CartPromoReplacedNotice(1),
         text: 'تم استبدال الكود السابق',
@@ -348,6 +349,24 @@ void main() {
         ),
       );
       expect(icon.icon, HikaIcons.success);
+    });
+
+    testWidgets('should send CartRestoreRequested when «تراجع» is tapped after '
+        'a clear', (tester) async {
+      // Arrange
+      final changes = StreamController<CartState>();
+      addTearDown(changes.close);
+      final cart = mockCartBloc(changes: changes.stream);
+      await _pumpGated(tester, _authBloc(_signedIn), cartBloc: cart);
+      changes.add(_cartWith([], notice: const CartClearedNotice(1)));
+      await tester.pumpAndSettle();
+
+      // Act
+      await tester.tap(_inSnackbar('تراجع'));
+      await tester.pumpAndSettle();
+
+      // Assert
+      verify(() => cart.add(const CartRestoreRequested())).called(1);
     });
 
     testWidgets('should not show it again when a later state keeps the same '

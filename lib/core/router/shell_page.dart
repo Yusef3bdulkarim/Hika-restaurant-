@@ -74,6 +74,14 @@ class ShellPage extends StatelessWidget {
           l10n.cartLineMerged,
           tone: HikaSnackbarTone.success,
         );
+      case CartClearedNotice():
+        // Read now: the snackbar can outlive this context.
+        final bloc = context.read<CartBloc>();
+        showHikaUndoSnackbar(
+          context,
+          l10n.cartCleared,
+          () => bloc.add(const CartRestoreRequested()),
+        );
       case CartPromoReplacedNotice():
         showHikaSnackbar(
           context,

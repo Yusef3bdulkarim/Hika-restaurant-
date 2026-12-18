@@ -269,7 +269,10 @@ sealed CartBill       FullBill(preview) · LocalBill(subtotal, unavailable: key 
   السلة» with «تراجع», tap sends `CartRestoreRequested` · DI resolves · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 25 tests. One `onChange` drops the kept lines when the cart or the account really changes: a code set after the clear
+  ends the undo too (C7), an event that leaves the cart equal or fails to save does not. A clear on a cart with no lines
+  saves nothing and shows nothing (double tap).
 
 ## 10 — Wiring: pricing
 

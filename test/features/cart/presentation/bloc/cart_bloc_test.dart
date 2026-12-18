@@ -9,8 +9,10 @@ import 'package:hika_app/features/cart/domain/entities/cart_line.dart';
 import 'package:hika_app/features/cart/domain/usecases/accept_line_prices.dart';
 import 'package:hika_app/features/cart/domain/usecases/add_to_cart.dart';
 import 'package:hika_app/features/cart/domain/usecases/change_line_qty.dart';
+import 'package:hika_app/features/cart/domain/usecases/clear_cart.dart';
 import 'package:hika_app/features/cart/domain/usecases/load_cart.dart';
 import 'package:hika_app/features/cart/domain/usecases/replace_line.dart';
+import 'package:hika_app/features/cart/domain/usecases/restore_cart.dart';
 import 'package:hika_app/features/cart/domain/usecases/set_promo_code.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:mocktail/mocktail.dart';
@@ -27,6 +29,10 @@ class _MockReplaceLine extends Mock implements ReplaceLine {}
 
 class _MockAcceptLinePrices extends Mock implements AcceptLinePrices {}
 
+class _MockClearCart extends Mock implements ClearCart {}
+
+class _MockRestoreCart extends Mock implements RestoreCart {}
+
 void main() {
   late _MockLoadCart mockLoadCart;
   late _MockAddToCart mockAddToCart;
@@ -34,6 +40,8 @@ void main() {
   late _MockSetPromoCode mockSetPromoCode;
   late _MockReplaceLine mockReplaceLine;
   late _MockAcceptLinePrices mockAcceptLinePrices;
+  late _MockClearCart mockClearCart;
+  late _MockRestoreCart mockRestoreCart;
 
   const uid = 'u1';
   final line = ItemLine(itemId: 'i1', name: 'بيتزا', qty: 1, unitPrice: 100);
@@ -42,6 +50,7 @@ void main() {
   final addedCart = Cart(lines: [otherLine, line]);
   final seeded = CartState(uid: uid, cart: storedCart);
   const loadFailed = CartState(uid: uid, loadFailed: true);
+  const cleared = CartState(uid: uid, notice: CartClearedNotice(1));
 
   setUpAll(() {
     registerFallbackValue((uid: '', cart: Cart.empty, line: line));
@@ -49,6 +58,8 @@ void main() {
     registerFallbackValue((uid: '', cart: Cart.empty, code: null));
     registerFallbackValue((uid: '', cart: Cart.empty, oldKey: '', line: line));
     registerFallbackValue((uid: '', cart: Cart.empty, prices: <String, int>{}));
+    registerFallbackValue((uid: '', cart: Cart.empty));
+    registerFallbackValue((uid: '', cart: Cart.empty, lines: <CartLine>[]));
   });
 
   setUp(() {
@@ -58,6 +69,8 @@ void main() {
     mockSetPromoCode = _MockSetPromoCode();
     mockReplaceLine = _MockReplaceLine();
     mockAcceptLinePrices = _MockAcceptLinePrices();
+    mockClearCart = _MockClearCart();
+    mockRestoreCart = _MockRestoreCart();
   });
 
   CartBloc buildBloc() => CartBloc(
@@ -67,6 +80,8 @@ void main() {
     mockSetPromoCode,
     mockReplaceLine,
     mockAcceptLinePrices,
+    mockClearCart,
+    mockRestoreCart,
   );
 
   void stubLoad(ApiResult<Cart> result) {
@@ -91,6 +106,14 @@ void main() {
 
   void stubPrices(ApiResult<Cart> result) {
     when(() => mockAcceptLinePrices(any())).thenAnswer((_) async => result);
+  }
+
+  void stubClear(ApiResult<Cart> result) {
+    when(() => mockClearCart(any())).thenAnswer((_) async => result);
+  }
+
+  void stubRestore(ApiResult<Cart> result) {
+    when(() => mockRestoreCart(any())).thenAnswer((_) async => result);
   }
 
   group('CartBloc', () {
@@ -648,6 +671,375 @@ void main() {
           ),
         ],
         verify: (_) => verifyNever(() => mockAcceptLinePrices(any())),
+      );
+    });
+
+    group('CartCleared', () {
+      final promoCart = Cart(lines: [otherLine], promoCode: 'HIKA20');
+      final clearedPromoCart = Cart(promoCode: 'HIKA20');
+
+      blocTest<CartBloc, CartState>(
+        'should emit no lines, the same code and a cleared notice when the '
+        'clear succeeds',
+        build: () {
+          stubClear(ApiSuccess(clearedPromoCart));
+          return buildBloc();
+        },
+        seed: () => CartState(uid: uid, cart: promoCart),
+        act: (bloc) => bloc.add(const CartCleared()),
+        expect: () => [
+          CartState(
+            uid: uid,
+            cart: clearedPromoCart,
+            notice: const CartClearedNotice(1),
+          ),
+        ],
+        verify: (_) =>
+            verify(() => mockClearCart((uid: uid, cart: promoCart))).called(1),
+      );
+
+      blocTest<CartBloc, CartState>(
+        'should keep the lines with a save failed notice when the save fails',
+        build: () {
+          stubClear(const ApiFailure(CacheFailure()));
+          return buildBloc();
+        },
+        seed: () => seeded,
+        act: (bloc) => bloc.add(const CartCleared()),
+        expect: () => [
+          CartState(
+            uid: uid,
+            cart: storedCart,
+            notice: const CartSaveFailedNotice(1),
+          ),
+        ],
+      );
+
+      blocTest<CartBloc, CartState>(
+        'should emit no notice and not save when the cart has no lines',
+        build: buildBloc,
+        seed: () => const CartState(uid: uid),
+        act: (bloc) => bloc.add(const CartCleared()),
+        expect: () => const <CartState>[],
+        verify: (_) => verifyNever(() => mockClearCart(any())),
+      );
+
+      blocTest<CartBloc, CartState>(
+        'should emit a save failed notice and not save when there is no account',
+        build: buildBloc,
+        act: (bloc) => bloc.add(const CartCleared()),
+        expect: () => const [CartState(notice: CartSaveFailedNotice(1))],
+        verify: (_) => verifyNever(() => mockClearCart(any())),
+      );
+
+      blocTest<CartBloc, CartState>(
+        'should clear the stored cart read again when the last load failed',
+        build: () {
+          stubLoad(ApiSuccess(storedCart));
+          stubClear(const ApiSuccess(Cart.empty));
+          return buildBloc();
+        },
+        seed: () => loadFailed,
+        act: (bloc) => bloc.add(const CartCleared()),
+        expect: () => const [cleared],
+        verify: (_) =>
+            verify(() => mockClearCart((uid: uid, cart: storedCart))).called(1),
+      );
+
+      blocTest<CartBloc, CartState>(
+        'should show the stored cart with no notice and not save when the one '
+        'read again has no lines',
+        build: () {
+          stubLoad(ApiSuccess(clearedPromoCart));
+          return buildBloc();
+        },
+        seed: () => loadFailed,
+        act: (bloc) => bloc.add(const CartCleared()),
+        expect: () => [CartState(uid: uid, cart: clearedPromoCart)],
+        verify: (_) => verifyNever(() => mockClearCart(any())),
+      );
+
+      blocTest<CartBloc, CartState>(
+        'should emit a save failed notice and not save when the stored cart '
+        'still cannot be read',
+        build: () {
+          stubLoad(const ApiFailure(CacheFailure()));
+          return buildBloc();
+        },
+        seed: () => loadFailed,
+        act: (bloc) => bloc.add(const CartCleared()),
+        expect: () => const [
+          CartState(
+            uid: uid,
+            loadFailed: true,
+            notice: CartSaveFailedNotice(1),
+          ),
+        ],
+        verify: (_) => verifyNever(() => mockClearCart(any())),
+      );
+    });
+
+    group('CartRestoreRequested', () {
+      // A record compares its list by identity, so the lines are checked apart.
+      void verifyRestored(List<CartLine> lines) {
+        final params =
+            verify(() => mockRestoreCart(captureAny())).captured.single
+                as ({String uid, Cart cart, List<CartLine> lines});
+        expect((params.uid, params.cart), (uid, Cart.empty));
+        expect(params.lines, lines);
+      }
+
+      void verifyNotRestored() => verifyNever(() => mockRestoreCart(any()));
+
+      setUp(() {
+        stubClear(const ApiSuccess(Cart.empty));
+        stubRestore(ApiSuccess(storedCart));
+      });
+
+      blocTest<CartBloc, CartState>(
+        'should put the cleared lines back with no notice when it comes after '
+        'a clear',
+        build: buildBloc,
+        seed: () => seeded,
+        act: (bloc) => bloc
+          ..add(const CartCleared())
+          ..add(const CartRestoreRequested()),
+        expect: () => [cleared, seeded],
+        verify: (_) => verifyRestored([otherLine]),
+      );
+
+      blocTest<CartBloc, CartState>(
+        'should do nothing when nothing was cleared',
+        build: buildBloc,
+        seed: () => const CartState(uid: uid),
+        act: (bloc) => bloc.add(const CartRestoreRequested()),
+        expect: () => const <CartState>[],
+        verify: (_) => verifyNotRestored(),
+      );
+
+      blocTest<CartBloc, CartState>(
+        'should do nothing when there is no account',
+        build: buildBloc,
+        act: (bloc) => bloc.add(const CartRestoreRequested()),
+        expect: () => const <CartState>[],
+        verify: (_) => verifyNotRestored(),
+      );
+
+      blocTest<CartBloc, CartState>(
+        'should restore once when it is sent twice',
+        build: buildBloc,
+        seed: () => seeded,
+        act: (bloc) => bloc
+          ..add(const CartCleared())
+          ..add(const CartRestoreRequested())
+          ..add(const CartRestoreRequested()),
+        expect: () => [cleared, seeded],
+        verify: (_) => verifyRestored([otherLine]),
+      );
+
+      blocTest<CartBloc, CartState>(
+        'should do nothing when the clear was not saved',
+        build: () {
+          stubClear(const ApiFailure(CacheFailure()));
+          return buildBloc();
+        },
+        seed: () => seeded,
+        act: (bloc) => bloc
+          ..add(const CartCleared())
+          ..add(const CartRestoreRequested()),
+        expect: () => [
+          CartState(
+            uid: uid,
+            cart: storedCart,
+            notice: const CartSaveFailedNotice(1),
+          ),
+        ],
+        verify: (_) => verifyNotRestored(),
+      );
+
+      blocTest<CartBloc, CartState>(
+        'should do nothing when a line was added after the clear',
+        build: () {
+          stubAdd(ApiSuccess((cart: Cart(lines: [line]), capped: false)));
+          return buildBloc();
+        },
+        seed: () => seeded,
+        act: (bloc) => bloc
+          ..add(const CartCleared())
+          ..add(CartLineAdded(line))
+          ..add(const CartRestoreRequested()),
+        expect: () => [
+          cleared,
+          CartState(
+            uid: uid,
+            cart: Cart(lines: [line]),
+          ),
+        ],
+        verify: (_) => verifyNotRestored(),
+      );
+
+      blocTest<CartBloc, CartState>(
+        'should do nothing when the line added after the clear was removed',
+        build: () {
+          stubAdd(ApiSuccess((cart: Cart(lines: [line]), capped: false)));
+          stubQty(const ApiSuccess(Cart.empty));
+          return buildBloc();
+        },
+        seed: () => seeded,
+        act: (bloc) => bloc
+          ..add(const CartCleared())
+          ..add(CartLineAdded(line))
+          ..add(CartLineQtyChanged(line.key, 0))
+          ..add(const CartRestoreRequested()),
+        skip: 2,
+        expect: () => const [CartState(uid: uid)],
+        verify: (_) => verifyNotRestored(),
+      );
+
+      blocTest<CartBloc, CartState>(
+        'should do nothing when the account changed after the clear',
+        build: () {
+          stubLoad(const ApiSuccess(Cart.empty));
+          return buildBloc();
+        },
+        seed: () => seeded,
+        act: (bloc) => bloc
+          ..add(const CartCleared())
+          ..add(const CartUserChanged('u2'))
+          ..add(const CartRestoreRequested()),
+        expect: () => const [cleared, CartState(uid: 'u2')],
+        verify: (_) => verifyNotRestored(),
+      );
+
+      blocTest<CartBloc, CartState>(
+        'should do nothing when the account left and came back after the clear',
+        build: () {
+          stubLoad(const ApiSuccess(Cart.empty));
+          return buildBloc();
+        },
+        seed: () => seeded,
+        act: (bloc) => bloc
+          ..add(const CartCleared())
+          ..add(const CartUserChanged(null))
+          ..add(const CartUserChanged(uid))
+          ..add(const CartRestoreRequested()),
+        expect: () => const [cleared, CartState(), CartState(uid: uid)],
+        verify: (_) => verifyNotRestored(),
+      );
+
+      blocTest<CartBloc, CartState>(
+        'should do nothing when the promo code changed after the clear',
+        build: () {
+          stubPromo(ApiSuccess(Cart(promoCode: 'HIKA20')));
+          return buildBloc();
+        },
+        seed: () => seeded,
+        act: (bloc) => bloc
+          ..add(const CartCleared())
+          ..add(const CartPromoCodeSet('HIKA20'))
+          ..add(const CartRestoreRequested()),
+        expect: () => [
+          cleared,
+          CartState(
+            uid: uid,
+            cart: Cart(promoCode: 'HIKA20'),
+          ),
+        ],
+        verify: (_) => verifyNotRestored(),
+      );
+
+      blocTest<CartBloc, CartState>(
+        'should put the lines back when an event after the clear left the cart '
+        'equal',
+        build: () {
+          stubPrices(const ApiSuccess(Cart.empty));
+          return buildBloc();
+        },
+        seed: () => seeded,
+        act: (bloc) => bloc
+          ..add(const CartCleared())
+          ..add(CartPricesAccepted({otherLine.key: 90}))
+          ..add(const CartRestoreRequested()),
+        expect: () => [cleared, const CartState(uid: uid), seeded],
+        verify: (_) => verifyRestored([otherLine]),
+      );
+
+      blocTest<CartBloc, CartState>(
+        'should put the lines back when a change after the clear was not saved',
+        build: () {
+          stubAdd(const ApiFailure(CacheFailure()));
+          return buildBloc();
+        },
+        seed: () => seeded,
+        act: (bloc) => bloc
+          ..add(const CartCleared())
+          ..add(CartLineAdded(line))
+          ..add(const CartRestoreRequested()),
+        expect: () => [
+          cleared,
+          const CartState(uid: uid, notice: CartSaveFailedNotice(2)),
+          seeded,
+        ],
+        verify: (_) => verifyRestored([otherLine]),
+      );
+
+      blocTest<CartBloc, CartState>(
+        'should put the lines back when the clear was sent twice',
+        build: buildBloc,
+        seed: () => seeded,
+        act: (bloc) => bloc
+          ..add(const CartCleared())
+          ..add(const CartCleared())
+          ..add(const CartRestoreRequested()),
+        expect: () => [cleared, const CartState(uid: uid), seeded],
+        verify: (_) => verifyRestored([otherLine]),
+      );
+
+      blocTest<CartBloc, CartState>(
+        'should put back only the lines of the last clear when there were two',
+        build: () {
+          stubAdd(ApiSuccess((cart: Cart(lines: [line]), capped: false)));
+          return buildBloc();
+        },
+        seed: () => seeded,
+        act: (bloc) => bloc
+          ..add(const CartCleared())
+          ..add(CartLineAdded(line))
+          ..add(const CartCleared())
+          ..add(const CartRestoreRequested()),
+        verify: (_) => verifyRestored([line]),
+      );
+
+      blocTest<CartBloc, CartState>(
+        'should put back the lines of the stored cart when the clear read it '
+        'again after a failed load',
+        build: () {
+          stubLoad(ApiSuccess(storedCart));
+          return buildBloc();
+        },
+        seed: () => loadFailed,
+        act: (bloc) => bloc
+          ..add(const CartCleared())
+          ..add(const CartRestoreRequested()),
+        expect: () => [cleared, seeded],
+        verify: (_) => verifyRestored([otherLine]),
+      );
+
+      blocTest<CartBloc, CartState>(
+        'should keep the cart empty with a save failed notice when the save '
+        'fails',
+        build: () {
+          stubRestore(const ApiFailure(CacheFailure()));
+          return buildBloc();
+        },
+        seed: () => seeded,
+        act: (bloc) => bloc
+          ..add(const CartCleared())
+          ..add(const CartRestoreRequested()),
+        expect: () => const [
+          cleared,
+          CartState(uid: uid, notice: CartSaveFailedNotice(2)),
+        ],
       );
     });
 

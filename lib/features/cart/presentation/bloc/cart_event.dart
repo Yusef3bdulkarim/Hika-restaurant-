@@ -60,6 +60,17 @@ final class CartPricesAccepted extends CartEvent {
   List<Object?> get props => [prices];
 }
 
+/// Removes every line, the promo code stays. [CartRestoreRequested] undoes it.
+final class CartCleared extends CartEvent {
+  const CartCleared();
+}
+
+/// Puts the lines of the last [CartCleared] back. Does nothing when the cart
+/// or the account changed since.
+final class CartRestoreRequested extends CartEvent {
+  const CartRestoreRequested();
+}
+
 /// Stored as given, not validated. Null or blank clears it.
 final class CartPromoCodeSet extends CartEvent {
   const CartPromoCodeSet(this.code);

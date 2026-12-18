@@ -21,6 +21,11 @@ final class CartMergedNotice extends CartNotice {
   const CartMergedNotice(super.seq);
 }
 
+/// Every line was removed, and can still be put back.
+final class CartClearedNotice extends CartNotice {
+  const CartClearedNotice(super.seq);
+}
+
 /// The promo code was saved in place of another one.
 final class CartPromoReplacedNotice extends CartNotice {
   const CartPromoReplacedNotice(super.seq);
