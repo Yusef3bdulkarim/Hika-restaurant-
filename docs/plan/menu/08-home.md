@@ -348,7 +348,7 @@ Found on the phone in 18: W1-W3 in `00-design-review.md` § «M3-08 Home v1.2».
 - **Done when:** the row shows «جديد» · analyze and tests clean
 - **Model:** Opus 5.5
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
 
 ## 28 — Shorter banners
 - **Layer:** presentation (`home`)

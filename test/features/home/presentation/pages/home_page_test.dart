@@ -252,7 +252,7 @@ void main() {
       // Assert
       expect(find.text('الأكثر طلبا'), findsNothing);
       expect(find.byType(HomeMeals), findsNothing);
-      expect(find.text('جديدنا'), findsNothing);
+      expect(find.byType(HomeNewItems), findsNothing);
       expect(
         topOf(tester, find.byType(HomeOffers)),
         tester.getBottomLeft(find.byType(CategoryTiles)).dy,

@@ -245,7 +245,7 @@ void main() {
       );
 
       // Assert
-      expect(find.text('جديدنا'), findsOneWidget);
+      expect(find.text('جديد'), findsOneWidget);
       final cards = tester.widgetList<HomeItemCard>(find.byType(HomeItemCard));
       expect([for (final card in cards) card.item.id], ['a', 'b']);
     });
@@ -269,7 +269,13 @@ void main() {
       );
 
       // Assert
-      expect(find.text('جديد'), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(HomeItemCard),
+          matching: find.byType(HikaBadge),
+        ),
+        findsNothing,
+      );
     });
 
     testWidgets('should open the item when its card is tapped', (tester) async {

@@ -22,7 +22,7 @@ final class HomeContent extends Equatable {
   final List<MenuItem> bestSellers;
   final List<Meal> meals;
 
-  /// «جديدنا»
+  /// «جديد»
   final List<MenuItem> newItems;
   final List<Offer> offers;
 

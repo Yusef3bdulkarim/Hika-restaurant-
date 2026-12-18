@@ -722,7 +722,7 @@
   "@homeOffersShowAll": {
     "description": "Link next to the title of the Home offers row: opens the Offers page."
   },
-  "homeNewItemsTitle": "جديدنا",
+  "homeNewItemsTitle": "جديد",
   "@homeNewItemsTitle": {
     "description": "Title of the Home row of the new items, after the meals."
   },

@@ -101,7 +101,7 @@ class HomeBestSellers extends StatelessWidget {
   );
 }
 
-/// «جديدنا»: the new items, with no «جديد» on their cards.
+/// «جديد»: the new items, with no «جديد» badge on their cards.
 class HomeNewItems extends StatelessWidget {
   const HomeNewItems({
     required this.items,

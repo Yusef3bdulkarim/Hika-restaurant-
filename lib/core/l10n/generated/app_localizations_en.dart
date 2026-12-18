@@ -494,7 +494,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeOffersShowAll => 'عرض الكل';
 
   @override
-  String get homeNewItemsTitle => 'جديدنا';
+  String get homeNewItemsTitle => 'جديد';
 
   @override
   String get homePointsGuest => 'مع الحساب يمنحك كل طلب نقاطا تتحول إلى رصيد';

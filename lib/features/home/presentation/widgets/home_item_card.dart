@@ -11,7 +11,7 @@ import '../../../menu/domain/entities/menu_item.dart';
 import '../../../menu/domain/utils/menu_item_display.dart';
 import '../../../menu/presentation/widgets/item_badge_labels.dart';
 
-/// One item in a Home row, «الأكثر طلبا» or «جديدنا» (design `M3-08`): a 156
+/// One item in a Home row, «الأكثر طلبا» or «جديد» (design `M3-08`): a 156
 /// photo edge to edge, its badge on it but [rowBadge], [trailing] (the `+`) on
 /// its bottom end corner, the name and the price at [now], with the old price
 /// struck while a discount runs. The rows hold available items only, so there
