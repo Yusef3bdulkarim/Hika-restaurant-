@@ -72,7 +72,7 @@ No public study found for the Talabat, KFC or McDonald's address flow.
 | F2 | **How an address becomes «الحالي»**: badge exists, action does not | tap the card selects it (27 and the F1 sheet) · a newly saved address becomes current | ✓ |
 | F3 | **No map** (out of scope in v1, discovery notes): the captured location cannot be checked, and is wrong when the customer is not at that place | the button says it is for the place the customer is in now · «إزالة» next to «تحديث» | ✓ |
 | F4 | **7B page**: «كتابة الوصف فقط» breaks Apple's one button rule, and the page is an extra step | drop 7B: the button in 7C opens the system alert, the reason line sits under it | ✓ |
-| F5 | **«منطقتي غير موجودة» ends at pickup**, but out of range orders are allowed with a location | add «إرسال موقعي الحالي» there, pickup stays second | |
+| F5 | **«منطقتي غير موجودة» ends at pickup**, but out of range orders are allowed with a location | add «إرسال موقعي الحالي» there, pickup stays second | (b): call the restaurant, no location path |
 
 ### 7C form
 
@@ -118,3 +118,7 @@ Discussed one by one with the user (2026-12-18).
 - **F4** ✓ `M2-07B-LocPerm` is dropped (Apple: one button only before the system alert) · the 7C location button opens
   the system alert directly · under it, the F3 reason line and a privacy line «يحفظ الموقع مع العنوان فقط» · a
   customer who does not want to share it just goes on with the description
+- **F5** ✓ (b), not my pick: «منطقتي غير موجودة» offers «الاتصال بالمطعم» (main) and «استلام من الفرع», then «الرجوع إلى
+  المناطق» · no delivery by location for an area that is not in the list, so every address needs an area from the list ·
+  copy: title «منطقتك غير موجودة في القائمة», line «يمكن الاتصال بالمطعم أو الاستلام من الفرع وستبقى السلة كما هي» ·
+  no phone in the config → only «استلام من الفرع»
