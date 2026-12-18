@@ -2,6 +2,16 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines._
 
+## Waiting for user
+
+- **What:** cart/01 task 09 (`previewCart`), a read rule the plan does not cover (B11)
+- **Why:** a meal option item's category is known only after that item is read in round 2, so «at most 2 rounds,
+  only the docs the cart names» cannot both hold. Code and tests are done (not committed yet): unit 467, functions 39
+- **Pick one:** (a) round 2 also reads the whole `menu_categories` collection (6 docs today), 2 rounds kept ·
+  (b) a 3rd `getAll` only for the categories of meal option items not read yet, exact docs, one more round trip
+- **After the answer:** (a) task 09 is committed as is · (b) a ~10 line change, then commit. Its `Result:` notes the
+  choice, then task 10
+
 ## Now
 
 - E5 cart/01 `cart_pricing` on `feat/cart-pricing` (plan `docs/plan/cart/01-cart_pricing.md`)
