@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/generated/app_localizations.dart';
@@ -75,7 +77,8 @@ class _GuestBody extends StatelessWidget {
             child: IntrinsicWidth(
               child: HikaButton.secondary(
                 label: l10n.homePointsCreateAccount,
-                onPressed: () => requireAccount(context, AuthReason.loyalty),
+                onPressed: () =>
+                    unawaited(requireAccount(context, AuthReason.loyalty)),
               ),
             ),
           ),
