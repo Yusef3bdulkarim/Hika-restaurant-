@@ -317,6 +317,14 @@ class _MenuContentState extends State<_MenuContent>
     _scroll.land(
       () => index < widget.sections.length ? _sectionStart(index) : null,
     );
+    // A fling or a tab tap scroll still running (only paused while the tab
+    // was hidden) would take the list away on its next tick. Stopped after
+    // the frame: stopping it sends scroll notifications, not allowed in build.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _scroll.hasClients) {
+        (_scroll.position as _LandingScrollPosition).goIdle();
+      }
+    });
   }
 
   /// Only a tap scrolls the list. The tab bar's animation after a tap can

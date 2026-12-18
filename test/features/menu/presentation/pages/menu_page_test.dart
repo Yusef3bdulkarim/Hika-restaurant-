@@ -871,6 +871,43 @@ void main() {
         expect(listOf(tester).offset, lessThan(landed - 50));
       });
 
+      testWidgets('should stay on the section when a category is opened '
+          'during a fling', (tester) async {
+        // Arrange
+        final router = await pumpAt(tester, initial: _content(_farMenu()));
+        await tester.pumpAndSettle();
+        await tester.fling(
+          find.byType(CustomScrollView),
+          const Offset(0, -600),
+          3000,
+        );
+        await tester.pump(const Duration(milliseconds: 50));
+
+        // Act
+        router.go(_menuAt('حلو'));
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(sectionGap(tester, 'حلو'), closeTo(0, 0.5));
+      });
+
+      testWidgets('should stay on the section when a category is opened '
+          'during a tab tap scroll', (tester) async {
+        // Arrange
+        final router = await pumpAt(tester, initial: _content(_tabsMenu()));
+        await tester.pumpAndSettle();
+        await tester.tap(tab('حلو'));
+        await tester.pump(const Duration(milliseconds: 30));
+
+        // Act
+        router.go(_menuAt('فطير'));
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(sectionGap(tester, 'فطير'), closeTo(0, 0.5));
+        expect(tabsOf(tester).index, 1);
+      });
+
       testWidgets('should move the tab bar to the tab with no slide when the '
           'tab is off screen', (tester) async {
         // Arrange: more tabs than the bar shows, the last one off screen.
