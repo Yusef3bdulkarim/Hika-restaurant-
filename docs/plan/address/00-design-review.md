@@ -276,6 +276,9 @@ sha256 checked · text of every variant read, 20 variants also looked at as imag
 - ✓ cart: only location, outrange, outrangesum and feechanged changed · no kilometers, no «المنزل»
 - ✓ copy: no tashkeel or punctuation found in the app text of 7A, 7C, the new sheet and 27
 - ✓ `HO-00-Decisions` follows the new rules
-- ✗ 27 card: fee and time fall on two lines (L3: one line), because the menu button narrows the text → user decides
+- ✗ 27 card: fee and time fall on two lines (L3: one line), because the menu button narrows the text
+- ✓ fixed (artifact version `1797635600-e24d`, M7-27-Addresses and -Limit only): one line on every card, no text changed
 - Not redrawn, for their own epics: the 5 «OutRange» pages of E7 / E8 and `M7-32-About` areas · the states board
   `M2-00-States` still lists 7B, this file wins
+
+**E6 design review done (2026-12-19).** Next: E6 breakdown.
