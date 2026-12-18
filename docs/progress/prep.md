@@ -16,6 +16,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 ## Ready for Build
 
 - menu/09 pre_e5_fixes ✓ merged (PR #39)
+- cart/01 cart_pricing ✓ merged (PR #44)
 
 ## Open decisions
 
