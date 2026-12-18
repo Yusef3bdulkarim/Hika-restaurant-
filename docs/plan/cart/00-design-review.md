@@ -270,3 +270,27 @@ C. M5-15-Parts board
 
 Copy rule for every Arabic text, including aria labels: no tashkeel and no punctuation (no ، . ؟ ! : · ( ) « » and no shadda, tanween or harakat). Exceptions: ج.م, numbers and times (403, 4.2, 11:00) and the minus in «−50 ج.م». Cart tab aria «السلة 4 قطع», loading aria «جار تحميل السلة». RTL everywhere.
 ```
+
+### Re-pull check · M5-15 (2026-12-18)
+
+Artifact version `1797565804-acb5`: 7 files pulled (M5-15-Cart, -Full, -Loading, -MinOrder, -NoArea, -Parts, new -Max),
+`M5-15-Guest` deleted upstream and here · sha256 checked.
+
+- ✓ structure: delivery row · «طلبك» + «تعديل» on lines with choices + «إضافة أصناف أخرى» · «أضف إلى طلبك» (كانز 20) ·
+  «الخصومات» · «الفاتورة» with points and «وفرت» · footer strip + button «إتمام الطلب» | total
+- ✓ variants: noarea / areaclosed keep «إتمام الطلب» · minorder strip + disabled button with its total · free (565,
+  498, «وفرت 75») · outrange · feechanged · alerts · closed · loading (bill skeleton, no total) · priceerror · max
+  (+ disabled at 20, snackbar) · empty / cleared redesigned (120 px drawing, «طلبك السابق», «اطلبه تاني», best
+  sellers with «اختيار حجم», offers line) · guest removed
+- ✓ Parts: all code states with new copy · new «applied then below min» state · balance states incl. 100 vs 60 ·
+  footer strip states
+- ✓ copy: no tashkeel or punctuation found in app text
+- Accepted deviation: offline snackbar «لا يوجد اتصال بالإنترنت» + «إعادة المحاولة» (matches the app's existing
+  `offlineTitle`), not «لا يوجد اتصال»
+- ✗ points samples wrong (rule: 3 % of the items subtotal, rounded down to the pound, × 20):
+  codewrong 445 → «290 نقطة بقيمة 14» should be 260 / 13 · minorder 80 → «60 / 3» should be 40 / 2 ·
+  alerts 240 → «130 / 6» should be 140 / 7 · max 985 → «590 / 29» should be 580 / 29
+- ✓ fixed (artifact version `1797565994-01e7`, M5-15-Cart only, 4 lines): codewrong 260 / 13 · minorder 40 / 2 ·
+  alerts 140 / 7 · max 580 / 29 · every variant's points line now follows the rule
+
+**E5 design review done (2026-12-18).** Next: E5 breakdown.
