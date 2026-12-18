@@ -129,7 +129,10 @@ Module (`functions/src/cart/`, pure files have no Firestore import): `request.ts
   `lint`, `test:unit` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 67 tests. Every key of the request shape is required (`size` null allowed, `addonIds` / `flavors` may be
+  empty); only `promoCode` may be absent. Flavor ids use the id pattern, fractions refused. Repeated pick item ids in a
+  meal are allowed (no rule in the plan)
 
 ## 02 — Menu doc readers
 
