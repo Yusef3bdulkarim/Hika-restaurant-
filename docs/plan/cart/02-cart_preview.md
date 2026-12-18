@@ -1,6 +1,6 @@
 # Cart / 02 — Cart preview (app data)
 
-_Status: **draft** · 2026-12-18 · waiting for the user: P1-P3 + assumptions C1-C12._
+_Status: **approved** · 2026-12-18 · P1-P3 = (a) · assumptions C1-C12 confirmed (user)._
 
 - **Goal:** the app can price its cart with `previewCart` (01), keep the last bill on the device for offline (D4),
   and change the cart the way the cart screen and edit need it: replace a line (C1 merge), clear with undo, take
@@ -11,9 +11,9 @@ _Status: **draft** · 2026-12-18 · waiting for the user: P1-P3 + assumptions C1
 - **Out of scope:** the cart screen, `CartPageBloc`, debounce, offline snackbar, banners (03) · code field, balance
   switch (04) · edit pages, «تغيير الصاروخ» (05) · cross-sell row (06) · delivery fee, min order strip (E6) ·
   any `functions/` change
-- **Decision points for the user:** P1-P3 below
+- **Decision points for the user:** resolved (P1-P3)
 
-## Decisions (waiting for the user)
+## Decisions (user, 2026-12-18: all = (a))
 
 - **P1 `RemoveLine` (breakdown row 02).** `CartLineQtyChanged(key, 0)` already removes a line (`Cart.withQty` < 1).
   (a) no new use case: the trash at qty 1 and «إزالة» on a sold-out / removed line both send qty 0 · (b) a
@@ -28,7 +28,7 @@ _Status: **draft** · 2026-12-18 · waiting for the user: P1-P3 + assumptions C1
   one after 03) · (b) same without the stop. **My pick: (a)**: a key the server does not know fails every preview
   (`invalid-argument`), so the contract is checked once on a real server before 03 builds on it
 
-## Assumptions (to confirm)
+## Assumptions (user confirmed, 2026-12-18)
 
 - C1 `PreviewCart` runs on a cart with lines only: 03 never calls it for an empty cart (the empty state needs no
   bill). An empty cart throws `ArgumentError` (a bug, not a state)
