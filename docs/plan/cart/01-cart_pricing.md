@@ -265,7 +265,10 @@ Module (`functions/src/cart/`, pure files have no Firestore import): `request.ts
   existing rules tests still pass · `npm run test:rules` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `config/{docId}` read only when `docId == 'app'`; `promo_redemptions` closed by the existing deny-all. The
+  old test «allow list on config» flipped to deny (planned). Users block already denies owner writes (`balance` test
+  added). Rules tests 111 / 111
 
 ## 09 — `previewCart` callable
 

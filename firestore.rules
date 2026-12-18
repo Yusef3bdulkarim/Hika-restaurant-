@@ -3,8 +3,9 @@ rules_version = '2';
 // Deny-all baseline. Each epic opens only the paths it needs, with Rules tests.
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Clients read config/app only. config/loyalty and any other config doc are server only.
     match /config/{docId} {
-      allow read: if true;
+      allow read: if docId == 'app';
       allow write: if false;
     }
 
@@ -53,6 +54,7 @@ service cloud.firestore {
     }
 
     // phone_index/{phone}: server only, closed by the deny-all below.
+    // promo_redemptions/{uid}_{CODE}: server only, closed by the deny-all below.
 
     match /{document=**} {
       allow read, write: if false;
