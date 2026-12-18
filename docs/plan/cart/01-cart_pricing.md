@@ -296,7 +296,10 @@ Module (`functions/src/cart/`, pure files have no Firestore import): `request.ts
   `firebase emulators:start --only functions` lists `previewCart` · build, lint, `test:unit`, `test:functions` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 12 function tests (unit 467, functions 39). Collections: `combos`, `menu_items`, `menu_categories`,
+  `promo_codes`, `promo_redemptions`. Round 2 also reads all `menu_categories` (user, 2026-12-18: (a)), so option
+  item categories fit in 2 rounds. A bad-shape code → `notFound` with the trimmed text, no read
 
 ## 10 — Seed
 

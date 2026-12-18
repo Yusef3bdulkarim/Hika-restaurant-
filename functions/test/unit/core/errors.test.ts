@@ -2,7 +2,7 @@ import { logger } from 'firebase-functions';
 import { HttpsError } from 'firebase-functions/https';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
-import { errorCode, toHttpsError } from '../../src/auth/errors.js';
+import { errorCode, toHttpsError } from '../../../src/core/errors.js';
 
 afterEach(() => {
   vi.restoreAllMocks();
