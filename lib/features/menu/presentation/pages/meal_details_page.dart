@@ -174,11 +174,24 @@ class _MealContentState extends State<_MealContent> {
   }
 
   /// Adds the line behind the account gate, then closes the page (A11).
+  ///
+  /// The line is built from the live meal and selection once the gate is
+  /// passed, so a price change while it was open is added at the new price
+  /// and a meal that went out adds nothing.
   Future<void> _add() async {
     final state = context.read<MealDetailsBloc>().state;
     final (meal, selection) = (state.meal, state.selection);
     if (meal == null || selection == null || meal.isOut) return;
-    final added = await addToCart(context, toMealLine(meal, selection));
+    final added = await addToCart(context, () {
+      final live = context.read<MealDetailsBloc>().state;
+      return switch ((live.meal, live.selection)) {
+        (final meal?, final selection?) when !meal.isOut => toMealLine(
+          meal,
+          selection,
+        ),
+        _ => null,
+      };
+    });
     if (added && mounted) context.pop();
   }
 

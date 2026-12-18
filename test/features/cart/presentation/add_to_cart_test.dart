@@ -40,19 +40,37 @@ const _user = AppUser(uid: 'u1', hasProfile: true);
 const _signedIn = AuthSignedIn(_user);
 final _line = ItemLine(itemId: 'item1', name: 'بيتزا', qty: 1, unitPrice: 100);
 const _falseKey = Key('pop-false');
+const _trueKey = Key('pop-true');
+const _noValueKey = Key('pop-no-value');
 const _signInKey = Key('sign-in');
 
-/// Stub for `/auth`: pops `false`, like a guest who closes it.
+/// Stub for `/auth`: pops `false` (a guest who closes it), `true` (a finished
+/// sign-in) or no value (the back button).
 class _StubAuthPage extends StatelessWidget {
   const _StubAuthPage();
 
   @override
   Widget build(BuildContext context) {
+    final navigator = Navigator.of(context);
     return Scaffold(
-      body: TextButton(
-        key: _falseKey,
-        onPressed: () => Navigator.of(context).pop(false),
-        child: const SizedBox.square(dimension: 48),
+      body: Column(
+        children: [
+          TextButton(
+            key: _falseKey,
+            onPressed: () => navigator.pop(false),
+            child: const SizedBox.square(dimension: 48),
+          ),
+          TextButton(
+            key: _trueKey,
+            onPressed: () => navigator.pop(true),
+            child: const SizedBox.square(dimension: 48),
+          ),
+          TextButton(
+            key: _noValueKey,
+            onPressed: navigator.pop,
+            child: const SizedBox.square(dimension: 48),
+          ),
+        ],
       ),
     );
   }
@@ -132,7 +150,7 @@ void main() {
       final cartBloc = mockCartBloc();
       final context = await _pump(tester, const AuthGuest(), cartBloc);
       final results = <bool>[];
-      unawaited(addToCart(context, _line).then(results.add));
+      unawaited(addToCart(context, () => _line).then(results.add));
       await tester.pumpAndSettle();
 
       // Act
@@ -152,10 +170,88 @@ void main() {
       final context = await _pump(tester, _signedIn, cartBloc);
 
       // Act
-      final result = await addToCart(context, _line);
+      final result = await addToCart(context, () => _line);
 
       // Assert
       expect(result, isTrue);
+      verify(() => cartBloc.add(CartLineAdded(_line))).called(1);
+    });
+
+    testWidgets('should send one CartLineAdded and return false to the second '
+        'call when a guest taps twice before the gate closes', (tester) async {
+      // Arrange
+      final cartBloc = mockCartBloc();
+      final context = await _pump(tester, const AuthGuest(), cartBloc);
+      final results = <bool>[];
+      unawaited(addToCart(context, () => _line).then(results.add));
+      await tester.pumpAndSettle();
+
+      // Act
+      unawaited(addToCart(context, () => _line).then(results.add));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(_trueKey));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(results, [false, true]);
+      verify(() => cartBloc.add(CartLineAdded(_line))).called(1);
+    });
+
+    testWidgets('should send no event and return false when the line callback '
+        'returns null after the gate', (tester) async {
+      // Arrange
+      final cartBloc = mockCartBloc();
+      final context = await _pump(tester, _signedIn, cartBloc);
+
+      // Act
+      final result = await addToCart(context, () => null);
+
+      // Assert
+      expect(result, isFalse);
+      verifyNever(() => cartBloc.add(any()));
+    });
+
+    testWidgets('should not call the line callback when the gate returns '
+        'false', (tester) async {
+      // Arrange
+      final cartBloc = mockCartBloc();
+      final context = await _pump(tester, const AuthGuest(), cartBloc);
+      var calls = 0;
+      unawaited(
+        addToCart(context, () {
+          calls++;
+          return _line;
+        }),
+      );
+      await tester.pumpAndSettle();
+
+      // Act
+      await tester.tap(find.byKey(_falseKey));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(calls, 0);
+    });
+
+    testWidgets('should allow a new add after the first one ends when the '
+        'gate closes with no value', (tester) async {
+      // Arrange
+      final cartBloc = mockCartBloc();
+      final context = await _pump(tester, const AuthGuest(), cartBloc);
+      final results = <bool>[];
+      unawaited(addToCart(context, () => _line).then(results.add));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(_noValueKey));
+      await tester.pumpAndSettle();
+
+      // Act
+      unawaited(addToCart(context, () => _line).then(results.add));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(_trueKey));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(results, [false, true]);
       verify(() => cartBloc.add(CartLineAdded(_line))).called(1);
     });
   });
@@ -228,7 +324,7 @@ void main() {
       WidgetTester tester,
       BuildContext context,
     ) async {
-      unawaited(addToCart(context, _line));
+      unawaited(addToCart(context, () => _line));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(_signInKey));
       await tester.pumpAndSettle();

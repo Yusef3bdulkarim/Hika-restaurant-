@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -126,18 +128,29 @@ const _otherMeals = [
 const _menuText = 'صفحة القائمة';
 const _otherMealText = 'وجبة تانية';
 const _closeGateKey = Key('close-gate');
+const _passGateKey = Key('pass-gate');
 
-/// Stub for `/auth`: pops `false`, like a guest who closes the gate.
+/// Stub for `/auth`: pops `false`, like a guest who closes the gate, or
+/// `true`, like a guest who signs in.
 class _StubAuthPage extends StatelessWidget {
   const _StubAuthPage();
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: TextButton(
-        key: _closeGateKey,
-        onPressed: () => Navigator.of(context).pop(false),
-        child: const SizedBox.square(dimension: 48),
+      body: Column(
+        children: [
+          TextButton(
+            key: _closeGateKey,
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const SizedBox.square(dimension: 48),
+          ),
+          TextButton(
+            key: _passGateKey,
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const SizedBox.square(dimension: 48),
+          ),
+        ],
       ),
     );
   }
@@ -864,6 +877,129 @@ void main() {
           expect(find.byType(MealDetailsPage), findsOneWidget);
         },
       );
+
+      group('a guest with the gate open', () {
+        /// Pumps [ready] as a guest with [changes], taps add and leaves the
+        /// gate open.
+        Future<void> openGate(
+          WidgetTester tester,
+          MockCartBloc cartBloc,
+          Stream<MealDetailsState> changes,
+        ) async {
+          await pump(
+            tester,
+            ready,
+            changes: changes,
+            cartBloc: cartBloc,
+            authState: const AuthGuest(),
+          );
+          await tester.tap(addButton());
+          await tester.pumpAndSettle();
+        }
+
+        testWidgets(
+          'should add the line with the new price when the price changes while the gate is open',
+          (tester) async {
+            // Arrange
+            final cartBloc = mockCartBloc();
+            final changes = StreamController<MealDetailsState>();
+            addTearDown(changes.close);
+            await openGate(tester, cartBloc, changes.stream);
+            changes.add(
+              MealDetailsState(
+                status: ViewStatus.success,
+                meal: const Meal(
+                  id: 'm1',
+                  name: 'وجبة العيلة',
+                  price: 300,
+                  soldOut: false,
+                  slots: _slots,
+                ),
+                selection: ready.selection,
+              ),
+            );
+            await tester.pump();
+
+            // Act
+            await tester.tap(find.byKey(_passGateKey));
+            await tester.pumpAndSettle();
+
+            // Assert: 300 + 30.
+            verify(
+              () => cartBloc.add(
+                CartLineAdded(
+                  MealLine(
+                    mealId: 'm1',
+                    name: 'وجبة العيلة',
+                    picks: const [
+                      MealPick(itemId: 'i1'),
+                      MealPick(itemId: 'i4'),
+                    ],
+                    qty: 2,
+                    unitPrice: 330,
+                    note: 'بدون بصل',
+                  ),
+                ),
+              ),
+            ).called(1);
+            expect(find.text(_menuText), findsOneWidget);
+          },
+        );
+
+        testWidgets(
+          'should add nothing and stay open when the meal goes out while the gate is open',
+          (tester) async {
+            // Arrange
+            final cartBloc = mockCartBloc();
+            final changes = StreamController<MealDetailsState>();
+            addTearDown(changes.close);
+            await openGate(tester, cartBloc, changes.stream);
+            changes.add(
+              MealDetailsState(
+                status: ViewStatus.success,
+                meal: _outMeal,
+                selection: ready.selection,
+              ),
+            );
+            await tester.pump();
+
+            // Act
+            await tester.tap(find.byKey(_passGateKey));
+            await tester.pumpAndSettle();
+
+            // Assert
+            verifyNever(() => cartBloc.add(any()));
+            expect(find.byType(MealDetailsPage), findsOneWidget);
+            expect(find.byType(MealSoldOutBlock), findsOneWidget);
+          },
+        );
+
+        testWidgets(
+          'should add one line and pop once when add is tapped twice before the gate opens',
+          (tester) async {
+            // Arrange
+            final cartBloc = mockCartBloc();
+            await pump(
+              tester,
+              ready,
+              cartBloc: cartBloc,
+              authState: const AuthGuest(),
+            );
+            await tester.tap(addButton());
+            await tester.tap(addButton());
+            await tester.pumpAndSettle();
+
+            // Act
+            await tester.tap(find.byKey(_passGateKey));
+            await tester.pumpAndSettle();
+
+            // Assert
+            verify(() => cartBloc.add(any())).called(1);
+            expect(find.text(_menuText), findsOneWidget);
+            expect(tester.takeException(), isNull);
+          },
+        );
+      });
 
       testWidgets('should not show the bar when the meal is out', (
         tester,

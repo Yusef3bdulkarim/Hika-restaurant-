@@ -6,14 +6,33 @@ import '../../auth/presentation/account_gate.dart';
 import '../domain/entities/cart_line.dart';
 import 'bloc/cart_bloc.dart';
 
-/// Adds [line] to the cart behind the account gate; `true` → the add was sent.
+/// Whether an [addToCart] call is still running, per [CartBloc].
+final _adding = Expando<bool>('addToCart');
+
+/// Adds the line from [line] to the cart behind the account gate; `true` → the
+/// add was sent.
 ///
 /// A guest or a user who needs a phone goes through [requireAccount] first;
-/// closing it sends nothing and returns `false`. The result of the add itself
-/// (added, capped, not saved) is shown by the shell from the [CartBloc] notice.
-Future<bool> addToCart(BuildContext context, CartLine line) async {
-  if (!await requireAccount(context, AuthReason.general)) return false;
-  if (!context.mounted) return false;
-  context.read<CartBloc>().add(CartLineAdded(line));
-  return true;
+/// closing it sends nothing and returns `false`. [line] is called only after
+/// the gate says yes and [context] is still mounted, so the line is built from
+/// what is on screen then; `null` → nothing can be added, `false`.
+///
+/// One add at a time per [CartBloc]: a call while another is still running
+/// returns `false` at once, with no gate and no event. The result of the add
+/// itself (added, capped, not saved) is shown by the shell from the [CartBloc]
+/// notice.
+Future<bool> addToCart(BuildContext context, CartLine? Function() line) async {
+  final cart = context.read<CartBloc>();
+  if (_adding[cart] ?? false) return false;
+  _adding[cart] = true;
+  try {
+    if (!await requireAccount(context, AuthReason.general)) return false;
+    if (!context.mounted) return false;
+    final added = line();
+    if (added == null) return false;
+    cart.add(CartLineAdded(added));
+    return true;
+  } finally {
+    _adding[cart] = null;
+  }
 }

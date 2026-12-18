@@ -123,9 +123,10 @@ const _similarItems = [_item, _sizedItem, _addonItem];
 const _menuText = 'صفحة القائمة';
 const _otherItemText = 'صفحة صنف';
 const _closeGateKey = Key('close-gate');
+const _passGateKey = Key('pass-gate');
 
 /// Stub for `/auth`: shows the `?reason=` it got and pops `false`, like a
-/// guest who closes the gate.
+/// guest who closes the gate, or `true`, like a guest who signs in.
 class _StubAuthPage extends StatelessWidget {
   const _StubAuthPage({this.reason});
 
@@ -139,6 +140,11 @@ class _StubAuthPage extends StatelessWidget {
           TextButton(
             key: _closeGateKey,
             onPressed: () => Navigator.of(context).pop(false),
+            child: const SizedBox.square(dimension: 48),
+          ),
+          TextButton(
+            key: _passGateKey,
+            onPressed: () => Navigator.of(context).pop(true),
             child: const SizedBox.square(dimension: 48),
           ),
           if (reason case final reason?) Text(reason),
@@ -888,6 +894,135 @@ void main() {
           expect(find.byType(ItemDetailsPage), findsOneWidget);
         },
       );
+
+      group('a guest with the gate open', () {
+        /// Pumps [ready] as a guest with [changes], taps add and leaves the
+        /// gate open.
+        Future<void> openGate(
+          WidgetTester tester,
+          MockCartBloc cartBloc,
+          Stream<ItemDetailsState> changes,
+        ) async {
+          await pump(
+            tester,
+            ready,
+            changes: changes,
+            cartBloc: cartBloc,
+            authState: const AuthGuest(),
+          );
+          await tester.tap(addButton());
+          await tester.pumpAndSettle();
+        }
+
+        testWidgets(
+          'should add the line with the new price when the price changes while the gate is open',
+          (tester) async {
+            // Arrange
+            final cartBloc = mockCartBloc();
+            final changes = StreamController<ItemDetailsState>();
+            addTearDown(changes.close);
+            await openGate(tester, cartBloc, changes.stream);
+            changes.add(
+              ItemDetailsState(
+                status: ViewStatus.success,
+                item: const MenuItem(
+                  id: 'i1',
+                  categoryId: 'cat',
+                  name: 'بيتزا مارجريتا',
+                  price: 150,
+                  isBestSeller: false,
+                  isNew: false,
+                  soldOut: false,
+                ),
+                selection: ready.selection,
+              ),
+            );
+            await tester.pump();
+
+            // Act
+            await tester.tap(find.byKey(_passGateKey));
+            await tester.pumpAndSettle();
+
+            // Assert
+            verify(
+              () => cartBloc.add(
+                CartLineAdded(
+                  ItemLine(
+                    itemId: 'i1',
+                    name: 'بيتزا مارجريتا',
+                    qty: 2,
+                    unitPrice: 150,
+                    note: 'بدون بصل',
+                  ),
+                ),
+              ),
+            ).called(1);
+            expect(find.text(_menuText), findsOneWidget);
+          },
+        );
+
+        testWidgets(
+          'should add nothing and stay open when the item sells out while the gate is open',
+          (tester) async {
+            // Arrange
+            final cartBloc = mockCartBloc();
+            final changes = StreamController<ItemDetailsState>();
+            addTearDown(changes.close);
+            await openGate(tester, cartBloc, changes.stream);
+            changes.add(
+              ItemDetailsState(
+                status: ViewStatus.success,
+                item: const MenuItem(
+                  id: 'i1',
+                  categoryId: 'cat',
+                  name: 'بيتزا مارجريتا',
+                  price: 120,
+                  isBestSeller: false,
+                  isNew: false,
+                  soldOut: true,
+                ),
+                selection: ready.selection,
+              ),
+            );
+            await tester.pump();
+
+            // Act
+            await tester.tap(find.byKey(_passGateKey));
+            await tester.pumpAndSettle();
+
+            // Assert
+            verifyNever(() => cartBloc.add(any()));
+            expect(find.byType(ItemDetailsPage), findsOneWidget);
+            expect(find.byType(ItemSoldOutBlock), findsOneWidget);
+          },
+        );
+
+        testWidgets(
+          'should add one line and pop once when add is tapped twice before the gate opens',
+          (tester) async {
+            // Arrange
+            final cartBloc = mockCartBloc();
+            await pump(
+              tester,
+              ready,
+              cartBloc: cartBloc,
+              authState: const AuthGuest(),
+            );
+            await tester.tap(addButton());
+            await tester.tap(addButton());
+            await tester.pumpAndSettle();
+
+            // Act
+            await tester.tap(find.byKey(_passGateKey));
+            await tester.pumpAndSettle();
+
+            // Assert
+            verify(() => cartBloc.add(any())).called(1);
+            expect(find.text(_menuText), findsOneWidget);
+            expect(tester.takeException(), isNull);
+          },
+        );
+      });
 
       for (final (name, state) in [('ready', ready), ('missing', waiting)]) {
         testWidgets('should not overflow at font 1.3 when the bar is $name', (

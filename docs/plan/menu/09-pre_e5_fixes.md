@@ -49,7 +49,9 @@ Checked in the code on 2026-12-18 (`develop` at `455a816`):
 - **Done when:** existing tests pass with the new signature · new tests: should send one `CartLineAdded` and return `false` to the second call when a guest taps twice before the gate closes · should send no event and return `false` when the line callback returns `null` after the gate · should not call the line callback when the gate returns `false` · should allow a new add after the first one ends (gate closed with no value)
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** as planned. The item page now reads `DateTime.now()` inside the callback (after the gate), as 02 asks.
+  If the gate Future never completes (review 08 #2, out of scope) later adds return `false` at once instead of hanging: same outcome, nothing added
 
 ## 02 — Item and meal pages read the live state after the gate
 - **Layer:** presentation
@@ -63,7 +65,8 @@ Checked in the code on 2026-12-18 (`develop` at `455a816`):
 - **Done when:** per page, as a guest with the gate held open (the bug first, test fails before the fix): should add the line with the new price when the price changes while the gate is open · should add nothing and stay open when the item / meal goes out while the gate is open · should add one line and pop once when the add is tapped twice before the gate opens
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** as planned. The price and sold-out tests failed before the fix. The double-tap tests already passed thanks to 01's guard, so they stay as regression tests
 
 ## 03 — `FirestoreProvider` emulator only outside release
 - **Layer:** wiring
@@ -75,7 +78,8 @@ Checked in the code on 2026-12-18 (`develop` at `455a816`):
 - **Done when:** analyze clean · `test/core/firebase/firestore_provider_test.dart` passes · no new test (P3)
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** as planned, no deviation
 
 ---
 
