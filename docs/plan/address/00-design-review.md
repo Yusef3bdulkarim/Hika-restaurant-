@@ -84,7 +84,7 @@ No public study found for the Talabat, KFC or McDonald's address flow.
 | A4 | Save disabled until complete + «المنطقة والوصف مطلوبان» · minimum description length not defined | button always active, errors under the fields · minimum 10 characters | ✓ |
 | A5 | Location found but no area chosen | fill the nearest area, the customer can change it | ✓ |
 | A6 | Edit page not drawn · leaving with unsaved changes | «تعديل العنوان» variant · discard dialog only when something changed | |
-| D1 | **3 km is too far** for the «far from the area» warning and for picking the nearest area: the delivery price changes every kilometer (user) | 1 km, admin value | |
+| D1 | **3 km is too far** for the «far from the area» warning and for picking the nearest area: the delivery price changes every kilometer (user) | a limit per area (admin), 1 km when the area has none | ✓ |
 | D2 | **Distance tiers** in the samples are 2 km wide · the distance is a straight line, not the road | 1 km tiers · how the distance is measured | |
 
 ### 7A sheet and 27
@@ -143,3 +143,5 @@ Discussed one by one with the user (2026-12-18).
   stays empty
 - **User rule for every decision here (2026-12-19):** one town and villages, a single kilometer changes the delivery
   price. 3 km is far too much: limits, tiers and location accuracy are judged on that scale (→ D1, D2)
+- **D1** ✓ replaces the approved 3 km: each area has its own limit, set by the admin with its fee and time · no limit set
+  → 1 km · used for the «الموقع بعيد عن» warning and for filling the nearest area (A5) · the warning still never blocks
