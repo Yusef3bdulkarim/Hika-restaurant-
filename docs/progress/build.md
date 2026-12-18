@@ -4,7 +4,7 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 
 ## Now
 
-- Free: waiting for the first E5 cart plan from Prep (`prep.md` «Ready for Build»)
+- E5 cart/01 `cart_pricing` on `feat/cart-pricing` (plan `docs/plan/cart/01-cart_pricing.md`)
 - `hika-dev` already has the E4 rules and seeds (deployed in 08-18 from `feat/menu-home`, before the pipeline)
 
 ## Log
@@ -15,3 +15,15 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-18 · menu/09 task 02: item and meal pages build the line from the live state after the gate
 - 2026-12-18 · menu/09 task 03: `FirestoreProvider` uses the emulator only outside release
 - 2026-12-18 · menu/09 pre_e5_fixes: phone run okayed by the user · PR #41 merged · no `hika-dev` deploy needed
+- 2026-12-18 · cart/01 task 01: `parseCartRequest` checks the `previewCart` payload (67 tests)
+- 2026-12-18 · cart/01 task 02: server readers for category, item and meal docs, same rules as the app (111 tests)
+- 2026-12-18 · cart/01 task 03: `priceItemLine` gives an item line its status and live price (32 tests)
+- 2026-12-18 · cart/01 task 04: `resolveMeal` + `priceMealLine` give a meal line its status and live price (40 tests)
+- 2026-12-18 · cart/01 task 05: `normalizeCode`, `readPromoCode`, `checkCode` (71 tests)
+- 2026-12-18 · cart/01 task 06: `readLoyalty`, `readFreeDelivery`, `readBalance` + `ConfigError` (68 tests)
+- 2026-12-18 · cart/01 task 08: rules close `config/loyalty`, config lists and `promo_redemptions` (rules 111 / 111)
+- 2026-12-18 · cart/01 task 07: `buildBill` builds the full `previewCart` response (35 tests)
+- 2026-12-18 · cart/01 task 09: `previewCart` callable; `errors.ts` moved to `core/` (functions 39 / 39)
+- 2026-12-18 · cart/01 task 10: seed `showInCart`, `config/loyalty`, `OLD10` and `seed:test-user`
+- 2026-12-18 · cart/01: `@code-reviewer` pass (6 nits → known-issues) · PR #45 open · 3 Emulator samples in the PR
+- 2026-12-18 · cart/01: the user okayed the Emulator numbers (P3) · PR #45 merged

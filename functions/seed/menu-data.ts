@@ -21,6 +21,8 @@ interface ItemInput {
   isBestSeller?: boolean;
   isNew?: boolean;
   soldOut?: boolean;
+  // Cross-sell in the cart (plan cart/01 B14).
+  showInCart?: boolean;
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -317,7 +319,7 @@ const categories: [id: string, name: string, items: ItemInput[]][] = [
     'مشروبات',
     [
       { id: 'drink-water', name: 'مياه معدنية', price: 10 },
-      { id: 'drink-can', name: 'كانز', price: 20 },
+      { id: 'drink-can', name: 'كانز', price: 20, showInCart: true },
       // design range.
       { id: 'drink-pepsi-liter', name: 'بيبسي لتر', price: 35 },
     ],
@@ -327,11 +329,11 @@ const categories: [id: string, name: string, items: ItemInput[]][] = [
     'إضافات',
     [
       // design range: every price. These are the meal fries and sauce options.
-      { id: 'extra-fries', name: 'باكيت بطاطس', price: 35 },
+      { id: 'extra-fries', name: 'باكيت بطاطس', price: 35, showInCart: true },
       { id: 'extra-cheese-fries', name: 'بطاطس بالجبن', price: 50 },
       { id: 'extra-ranch-sauce', name: 'صوص رانش', price: 15 },
-      { id: 'extra-bbq-sauce', name: 'صوص باربكيو', price: 15 },
-      { id: 'extra-cheese-sauce', name: 'صوص جبنة', price: 15 },
+      { id: 'extra-bbq-sauce', name: 'صوص باربكيو', price: 15, showInCart: true },
+      { id: 'extra-cheese-sauce', name: 'صوص جبنة', price: 15, showInCart: true },
     ],
   ],
 ];
@@ -345,6 +347,7 @@ const toItemData = (categoryId: string, order: number, item: ItemInput) => {
     isBestSeller: item.isBestSeller ?? false,
     isNew: item.isNew ?? false,
     soldOut: item.soldOut ?? false,
+    showInCart: item.showInCart ?? false,
   };
   if (item.description !== undefined) data.description = item.description;
   if (item.price !== undefined) data.price = item.price;

@@ -47,10 +47,30 @@ describe('firestore.rules (config)', () => {
     await assertFails(db.doc('config/app').set({ isUnderMaintenance: true }));
   });
 
-  test('should allow list on config collection when unauthenticated', async () => {
+  test('should deny list on config collection when unauthenticated', async () => {
     const db = testEnv.unauthenticatedContext().firestore();
 
-    await assertSucceeds(db.collection('config').get());
+    await assertFails(db.collection('config').get());
+  });
+
+  test('should deny list on config collection when authenticated', async () => {
+    const db = testEnv.authenticatedContext('alice').firestore();
+
+    await assertFails(db.collection('config').get());
+  });
+
+  test('should deny get on config/loyalty when unauthenticated', async () => {
+    await seed('config/loyalty', { pointsPaused: false, pointsPerPound: 1 });
+    const db = testEnv.unauthenticatedContext().firestore();
+
+    await assertFails(db.doc('config/loyalty').get());
+  });
+
+  test('should deny get on config/loyalty when authenticated', async () => {
+    await seed('config/loyalty', { pointsPaused: false, pointsPerPound: 1 });
+    const db = testEnv.authenticatedContext('alice').firestore();
+
+    await assertFails(db.doc('config/loyalty').get());
   });
 });
 
@@ -100,6 +120,13 @@ describe('firestore.rules (users)', () => {
     const db = testEnv.authenticatedContext('alice').firestore();
 
     await assertFails(db.doc('users/alice').update({ phone: '01099999999' }));
+  });
+
+  test('should deny update of balance on own profile when signed in', async () => {
+    await seed('users/alice', { ...aliceProfile, balance: 0 });
+    const db = testEnv.authenticatedContext('alice').firestore();
+
+    await assertFails(db.doc('users/alice').update({ balance: 500 }));
   });
 
   test('should deny delete on own profile when signed in', async () => {
@@ -267,6 +294,35 @@ describe('firestore.rules (phone_index)', () => {
     const db = testEnv.authenticatedContext('alice').firestore();
 
     await assertFails(db.collection('phone_index').get());
+  });
+});
+
+describe('firestore.rules (promo_redemptions)', () => {
+  const redemption = 'promo_redemptions/alice_OPEN10';
+  const redemptionBody = { uid: 'alice', code: 'OPEN10', orderId: 'order1', createdAt: new Date() };
+
+  beforeEach(async () => {
+    await seed(redemption, redemptionBody);
+  });
+
+  test('should deny get on own redemption when signed in', async () => {
+    const db = testEnv.authenticatedContext('alice').firestore();
+
+    await assertFails(db.doc(redemption).get());
+  });
+
+  test('should deny list on own redemptions when signed in', async () => {
+    const db = testEnv.authenticatedContext('alice').firestore();
+
+    await assertFails(db.collection('promo_redemptions').where('uid', '==', 'alice').get());
+  });
+
+  test('should deny create on own redemption when signed in', async () => {
+    const db = testEnv.authenticatedContext('alice').firestore();
+
+    await assertFails(
+      db.doc('promo_redemptions/alice_VIP30').set({ ...redemptionBody, code: 'VIP30' }),
+    );
   });
 });
 

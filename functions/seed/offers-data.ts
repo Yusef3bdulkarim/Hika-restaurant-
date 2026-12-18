@@ -32,4 +32,9 @@ export const promoCodes: SeedDoc[] = [
     id: 'VIP30',
     data: { public: false, active: true, type: 'percent', value: 30, endsAt: daysFromNow(30) },
   },
+  {
+    // Ended yesterday: the expired state of the cart bill (plan cart/01-10).
+    id: 'OLD10',
+    data: { public: false, active: true, type: 'percent', value: 10, endsAt: daysFromNow(-1) },
+  },
 ];

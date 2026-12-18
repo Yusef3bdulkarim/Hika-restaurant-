@@ -1,6 +1,6 @@
 import { HttpsError } from 'firebase-functions/https';
 
-import { toHttpsError } from './errors.js';
+import { toHttpsError } from '../core/errors.js';
 import { type Provider, saveProfile } from './save-profile.js';
 import { parseProfile, parseTokenName } from './validators.js';
 

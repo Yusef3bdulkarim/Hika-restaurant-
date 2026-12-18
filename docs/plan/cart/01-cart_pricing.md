@@ -129,7 +129,10 @@ Module (`functions/src/cart/`, pure files have no Firestore import): `request.ts
   `lint`, `test:unit` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 67 tests. Every key of the request shape is required (`size` null allowed, `addonIds` / `flavors` may be
+  empty); only `promoCode` may be absent. Flavor ids use the id pattern, fractions refused. Repeated pick item ids in a
+  meal are allowed (no rule in the plan)
 
 ## 02 — Menu doc readers
 
@@ -145,7 +148,10 @@ Module (`functions/src/cart/`, pure files have no Firestore import): `request.ts
   1-99 · meal option `sizeKey` optional · build, lint, `test:unit` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 111 tests. `active` is a required bool (the app reads only `active == true` docs). Fields pricing does
+  not use (name, order, image, meal `oldPrice` …) are still checked, not returned. Like the app: negative prices and
+  repeated flavor ids are not refused
 
 ## 03 — Item line price and status
 
@@ -163,7 +169,9 @@ Module (`functions/src/cart/`, pure files have no Firestore import): `request.ts
   math · build, lint, `test:unit` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 32 tests. `soldOut` keeps the live `unitPrice` and `offerSaving`. Discount math = the app's
+  `price * (100 - percent) ~/ 100` (`Math.trunc`), flavor total must equal `count` (app `canAdd`). No reader bug found
 
 ## 04 — Meal line price and status
 
@@ -182,7 +190,10 @@ Module (`functions/src/cart/`, pure files have no Firestore import): `request.ts
   lint, `test:unit` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 40 tests. `resolveMeal` takes `Map<id, doc | null>` (null = bad doc, no key = missing). An option is out
+  when its item or its size is sold out; meal out = flag or a slot with no free option that is not out (app
+  `meal_display.dart`). `soldOut` / `mealPartOut` keep the live `unitPrice`. No app difference found
 
 ## 05 — Code check
 
@@ -200,7 +211,10 @@ Module (`functions/src/cart/`, pure files have no Firestore import): `request.ts
   lint, `test:unit` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 71 tests. `checkCode` takes the raw doc (`undefined` = missing). Shape checked on the trimmed text before
+  upper-casing (`ı` cannot become `I`). `public` / `active` required bools. `endsAt` stays a `Date` (ISO in the bill).
+  `toDate` is a local copy (menu-docs does not export it): left for `@code-reviewer`
 
 ## 06 — Config and user readers
 
@@ -216,7 +230,10 @@ Module (`functions/src/cart/`, pure files have no Firestore import): `request.ts
   a bad `minOrder` still null · `enabled` missing → throws · balance missing → 0 · build, lint, `test:unit` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 68 tests. Every tier entry is checked (key once, rate 1-100), empty `tiers` = no bronze. Free delivery
+  mirrors the app `AppConfig` (on → `minOrder` int ≥ 1). `readBalance` also throws `ConfigError('user')` for a
+  missing user doc: the handler checks the user doc first (`failed-precondition`)
 
 ## 07 — Bill
 
@@ -233,7 +250,10 @@ Module (`functions/src/cart/`, pure files have no Firestore import): `request.ts
   mutation check · build, lint, `test:unit` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 35 tests. Input lines are `{ key, qty, type, price }` (item / meal priced result); `billedSubtotal` exported
+  so 09 can check the code first. `code: CodeCheck | null` (null = no code); a bad-shape code is passed by 09 as
+  `notFound`. `subtotal − discount` floored at 0 before the balance (input guard)
 
 ## 08 — Rules: `config/loyalty` and `promo_redemptions` closed
 
@@ -248,7 +268,10 @@ Module (`functions/src/cart/`, pure files have no Firestore import): `request.ts
   existing rules tests still pass · `npm run test:rules` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `config/{docId}` read only when `docId == 'app'`; `promo_redemptions` closed by the existing deny-all. The
+  old test «allow list on config» flipped to deny (planned). Users block already denies owner writes (`balance` test
+  added). Rules tests 111 / 111
 
 ## 09 — `previewCart` callable
 
@@ -273,7 +296,11 @@ Module (`functions/src/cart/`, pure files have no Firestore import): `request.ts
   `firebase emulators:start --only functions` lists `previewCart` · build, lint, `test:unit`, `test:functions` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 12 function tests (unit 467, functions 39). Collections: `combos`, `menu_items`, `menu_categories`,
+  `promo_codes`, `promo_redemptions`. Round 2 also reads all `menu_categories` (user, 2026-12-18: (a)), so option
+  item categories fit in 2 rounds. A bad-shape code → `notFound` with the trimmed text, no read. The `errors.ts` move landed in
+  `4b7666d` (staged before the wait commit)
 
 ## 10 — Seed
 
@@ -293,7 +320,10 @@ Module (`functions/src/cart/`, pure files have no Firestore import): `request.ts
   exits 1 and writes nothing · no prod project id anywhere in `seed/` · build, lint clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `showInCart` on all 45 items, true on `extra-fries`, `drink-can`, `extra-bbq-sauce`,
+  `extra-cheese-sauce`. `seed:test-user` writes in one transaction, uid 1-128 letters / digits, args by `node:util`
+  `parseArgs`. Emulator runs ok; unknown uid → exit 1, nothing written. No prod id in `seed/`
 
 ## 11 — Deploy to `hika-dev`
 

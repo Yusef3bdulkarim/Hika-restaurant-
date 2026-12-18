@@ -15,7 +15,8 @@
     "seed:config": "node seed/seed-config.ts",
     "seed:menu": "node seed/seed-menu.ts",
     "seed:offers": "node seed/seed-offers.ts",
-    "seed:banners": "node seed/seed-banners.ts"
+    "seed:banners": "node seed/seed-banners.ts",
+    "seed:test-user": "node seed/seed-test-user.ts"
   },
   "dependencies": {
     "firebase-admin": "^14.5.1",
