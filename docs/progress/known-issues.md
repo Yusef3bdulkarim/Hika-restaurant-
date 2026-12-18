@@ -12,7 +12,6 @@ _Owner: Build. One entry per issue; delete it when fixed. Moved from the old pro
 - Empty photo url (`''`) shows the failed tile with a useless retry — map `''` → `null` in the E3 menu DTO (review 07)
 - No text scale clamp: `HikaBottomNav` overflows at ≥ 150 % font — decide a clamp in E2 (review 07)
 - `go_router` pages opened with `context.go` have no route below → `HikaAppBar` shows no back; use `push` or a shell-aware back in E2 (review 07)
-- `ApiSuccess` / `ApiFailure` have no value equality — add `Equatable` when the first repository test needs `expect(result, ApiSuccess(x))` (review 02)
 - iOS schemes / flavors need a Mac — `pbxproj` has `com.hika.app` for all build configs; the dev scheme (`com.hika.app.dev`, matches the dev Firebase iOS app) waits for Xcode. No `GoogleService-Info.plist` (options come from Dart)
 - Emulators need Java 21+ — JDK 25 (Temurin) installed, first on PATH; Flutter still uses Android Studio JBR 21
 - Lower-case drive path (`f:\`, how VS Code opens the folder) breaks tools: Vitest (fixed by `functions/scripts/vitest.mjs`) and `flutter pub get` sometimes deletes `lib/core/l10n/generated/*` → run `flutter gen-l10n`. Better: open the folder as `F:\work\hika\hika_app`
@@ -25,7 +24,6 @@ _Owner: Build. One entry per issue; delete it when fixed. Moved from the old pro
 - Splash waits for the session with no timeout — if `AuthBloc` stays `AuthUnknown`, the splash shows the slow hint forever (S1, low risk). Revisit if it shows up (review F6). Since 05 a signed-in user's splash also waits on the server profile read (up to ~10 s offline before `unavailable`), and a slow read delays later auth events (`asyncMap`, no cancel) → fix in 07 (review 05 R2)
 - Profile read failure → «has profile» (D3, fail-open) with no re-read and no report — client `hasProfile` is a UX gate only; every profile-needing callable must check `users/{uid}` on the server · no client re-read (plan 08 D2) → E7 maps the order call's «no profile» refusal → `/phone` · report non-network failures once crash reporting exists (E11) (review 05 R1)
 - iOS dev build runs as `com.hika.app` while the dev Firebase iOS app is `com.hika.app.dev` → Firebase warnings, auth rejected if the key is bundle-restricted. Needs the Mac scheme; also restrict both iOS API keys to their bundle IDs in GCP (review F7)
-- `FirestoreProvider` turns on the emulator from `USE_EMULATOR` alone — add `!kReleaseMode` + `unawaited` like `FirebaseAuthProvider` (review F4 follow-up)
 - `docs/brief/*.md.crdownload` — files have the Chrome partial-download extension
 - `GoogleSignInProvider.ensureInitialized` clears the cache inside `_initialize` — if `initialize` ever throws synchronously, the failed Future stays cached (no retry until restart). Not reachable in `google_sign_in` 7.2.0 (`async`); recheck on a package bump (review 06 F2)
 - Account gate guard (`_open` in `account_gate.dart`) clears only when Auth / Phone pops — a `go()` over them (deep link, redirect) leaves it set and every later `requireAccount` hangs until restart. Not reachable today; nothing may `go()` over Auth / Phone. Fix: clear on route removal (review 08 #2)

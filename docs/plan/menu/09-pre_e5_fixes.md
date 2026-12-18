@@ -78,7 +78,8 @@ Checked in the code on 2026-12-18 (`develop` at `455a816`):
 - **Done when:** analyze clean · `test/core/firebase/firestore_provider_test.dart` passes · no new test (P3)
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** as planned, no deviation
 
 ---
 
