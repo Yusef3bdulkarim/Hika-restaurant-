@@ -2,13 +2,6 @@
 
 _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/pipeline.md`. Max 100 lines._
 
-## Waiting for user
-
-- **What:** plan E5/04 `cart_discounts` draft → `docs/plan/cart/04-cart_discounts.md`
-- **Why:** P1-P4 = (a) ✓ · assumptions T1-T14 still need an okay
-- **You do:** okay the assumptions in the Prep chat, or say what to change
-- **After:** status → approved, docs PR merged, listed in «Ready for Build» → next step is plan E5/05 `edit_from_cart`
-
 ## Now
 
 - Step 1: E5-E11 design pull ✓ (231 pages, artifact version `1797545463-d6cd`) → list in
@@ -20,7 +13,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 5: plan E5/01 `cart_pricing` (backend) ✓ approved (P1-P3 = (a), B1-B14) → `docs/plan/cart/01-cart_pricing.md`
 - Step 6: plan E5/02 `cart_preview` (app data) ✓ approved (P1-P3 = (a), C1-C12) → `docs/plan/cart/02-cart_preview.md`
 - Step 7: plan E5/03 `cart_screen` ✓ approved (P1-P5 = (a), S1-S16) → `docs/plan/cart/03-cart_screen.md`
-- Step 8: plan E5/04 `cart_discounts` ← draft, waiting for approval → `docs/plan/cart/04-cart_discounts.md`
+- Step 8: plan E5/04 `cart_discounts` ✓ approved (P1-P4 = (a), T1-T14) → `docs/plan/cart/04-cart_discounts.md`
+- Step 9: plan E5/05 `edit_from_cart` ← next
 
 ## Ready for Build
 

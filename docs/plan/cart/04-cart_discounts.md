@@ -1,6 +1,6 @@
 # Cart / 04 — Cart discounts
 
-_Status: **draft** · 2026-12-18 · P1-P4 = (a) (user) · assumptions T1-T14 waiting for the user._
+_Status: **approved** · 2026-12-18 · P1-P4 = (a) · assumptions T1-T14 confirmed (user)._
 
 - **Goal:** the «الخصومات» card in the cart: one discount code (type, check, apply, remove, every error) and the
   balance switch, with the balance row in the bill.
@@ -35,7 +35,7 @@ _Status: **draft** · 2026-12-18 · P1-P4 = (a) (user) · assumptions T1-T14 wai
   its label inside, floating onto the border on focus. (a) the app's field: «كود الخصم» floats, «مثلا HIKA20» shows
   once it is focused · (b) a special field as drawn, for this card only. **My pick: (a)**: one field look in the app
 
-## Assumptions (to confirm)
+## Assumptions (user confirmed, 2026-12-18)
 
 **Code**
 - T1 «تطبيق» saves the code on the cart, and the page prices the cart at once (no 400 ms wait for a code change).
