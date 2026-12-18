@@ -78,7 +78,7 @@ No public study found for the Talabat, KFC or McDonald's address flow.
 
 | # | Point | My pick | Decision |
 |---|---|---|---|
-| A1 | Missing location states: approximate only · location service off on the phone · denied once vs for good | 3 states, the approximate one is not used for the fee | |
+| A1 | Missing location states: approximate only · location service off on the phone · denied once vs for good | 3 states, the approximate one is not used for the fee | ✓ |
 | A2 | «آخر» has no name, yet 27 shows «بيت العائلة» | «آخر» opens a short name field | |
 | A3 | Details: no apartment · the driver note was moved here from the cart (R7) | add «الشقة» · the description is the driver note, no second field | |
 | A4 | Save disabled until complete + «المنطقة والوصف مطلوبان» · minimum description length not defined | button always active, errors under the fields · minimum 10 characters | |
@@ -122,3 +122,7 @@ Discussed one by one with the user (2026-12-18).
   المناطق» · no delivery by location for an area that is not in the list, so every address needs an area from the list ·
   copy: title «منطقتك غير موجودة في القائمة», line «يمكن الاتصال بالمطعم أو الاستلام من الفرع وستبقى السلة كما هي» ·
   no phone in the config → only «استلام من الفرع»
+- **A1** ✓ one message per case, each with its own fix · approximate only: «الموقع تقريبي ولا يكفي لحساب الرسوم» +
+  «تفعيل الموقع الدقيق», not saved, fee stays by area · location service off: «خدمة الموقع مغلقة على الهاتف» + «تشغيل
+  الموقع» · denied but can be asked again: the main button stays and asks again · denied for good: «تفعيل الموقع من
+  الإعدادات» (as drawn) · in every case the customer can go on with the area and the description
