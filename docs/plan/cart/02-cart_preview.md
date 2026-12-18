@@ -285,7 +285,8 @@ sealed CartBill       FullBill(preview) · LocalBill(subtotal, unavailable: key 
 - **Done when:** tests: both use cases resolve · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 2 tests. The DI test uses a mock `FunctionsProvider`, like the fake Firestore one there.
 
 ## 11 — Contract check on the Emulator
 

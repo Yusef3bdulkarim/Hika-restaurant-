@@ -1,12 +1,16 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/core/di/injection.dart';
 import 'package:hika_app/core/firebase/firestore_provider.dart';
+import 'package:hika_app/core/firebase/functions_provider.dart';
 import 'package:hika_app/core/storage/local_storage.dart';
+import 'package:hika_app/features/cart/domain/repositories/cart_pricing_repository.dart';
 import 'package:hika_app/features/cart/domain/usecases/accept_line_prices.dart';
 import 'package:hika_app/features/cart/domain/usecases/add_to_cart.dart';
 import 'package:hika_app/features/cart/domain/usecases/change_line_qty.dart';
 import 'package:hika_app/features/cart/domain/usecases/clear_cart.dart';
 import 'package:hika_app/features/cart/domain/usecases/load_cart.dart';
+import 'package:hika_app/features/cart/domain/usecases/load_last_bill.dart';
+import 'package:hika_app/features/cart/domain/usecases/preview_cart.dart';
 import 'package:hika_app/features/cart/domain/usecases/replace_line.dart';
 import 'package:hika_app/features/cart/domain/usecases/restore_cart.dart';
 import 'package:hika_app/features/cart/domain/usecases/set_promo_code.dart';
@@ -60,6 +64,15 @@ void main() {
     sl
       ..unregister<FirestoreProvider>()
       ..registerLazySingleton<FirestoreProvider>(_MockFirestoreProvider.new);
+  }
+
+  // The real provider needs an initialized Firebase app.
+  Future<void> configureWithFakeFunctions() async {
+    configureDependencies();
+    await sl.allReady();
+    sl
+      ..unregister<FunctionsProvider>()
+      ..registerLazySingleton<FunctionsProvider>(_MockFunctionsProvider.new);
   }
 
   group('configureDependencies', () {
@@ -146,6 +159,25 @@ void main() {
 
         expect(sl<CartBloc>(), same(sl<CartBloc>()));
       });
+
+      test('should resolve PreviewCart and LoadLastBill', () async {
+        await configureWithFakeFunctions();
+
+        expect(sl<PreviewCart>(), isA<PreviewCart>());
+        expect(sl<LoadLastBill>(), isA<LoadLastBill>());
+      });
+
+      test(
+        'should return the same CartPricingRepository when resolved twice',
+        () async {
+          await configureWithFakeFunctions();
+
+          expect(
+            sl<CartPricingRepository>(),
+            same(sl<CartPricingRepository>()),
+          );
+        },
+      );
     });
 
     group('favorites', () {
@@ -227,3 +259,5 @@ void main() {
 }
 
 class _MockFirestoreProvider extends Mock implements FirestoreProvider {}
+
+class _MockFunctionsProvider extends Mock implements FunctionsProvider {}
