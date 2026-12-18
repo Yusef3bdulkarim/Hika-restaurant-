@@ -169,27 +169,25 @@ void main() {
         });
       }
 
-      for (final (platform, code, failure) in <(TargetPlatform, String, Failure)>[
-        (TargetPlatform.iOS, 'unknown', const NetworkFailure()),
-        (TargetPlatform.iOS, 'internal', const ServerFailure()),
-        (TargetPlatform.android, 'unknown', const ServerFailure()),
-      ]) {
-        test(
-          'should return $failure when the call fails with $code on '
-          '${platform.name}',
-          () async {
-            // Arrange
-            debugDefaultTargetPlatformOverride = platform;
-            addTearDown(() => debugDefaultTargetPlatformOverride = null);
-            when(() => remote.preview(any())).thenThrow(_callableError(code));
+      for (final (platform, code, failure)
+          in <(TargetPlatform, String, Failure)>[
+            (TargetPlatform.iOS, 'unknown', const NetworkFailure()),
+            (TargetPlatform.iOS, 'internal', const ServerFailure()),
+            (TargetPlatform.android, 'unknown', const ServerFailure()),
+          ]) {
+        test('should return $failure when the call fails with $code on '
+            '${platform.name}', () async {
+          // Arrange
+          debugDefaultTargetPlatformOverride = platform;
+          addTearDown(() => debugDefaultTargetPlatformOverride = null);
+          when(() => remote.preview(any())).thenThrow(_callableError(code));
 
-            // Act
-            final result = await act();
+          // Act
+          final result = await act();
 
-            // Assert
-            expect(result, ApiFailure<CartPreview>(failure));
-          },
-        );
+          // Assert
+          expect(result, ApiFailure<CartPreview>(failure));
+        });
       }
 
       test(
