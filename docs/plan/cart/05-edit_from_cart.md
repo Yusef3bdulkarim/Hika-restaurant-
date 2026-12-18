@@ -1,6 +1,6 @@
 # Cart / 05 — Edit from cart
 
-_Status: **draft** · 2026-12-18 · waiting for the user (P1-P3, E1-E13)._
+_Status: **approved** · 2026-12-18 · P1-P3 = (a) · assumptions E1-E13 confirmed (user)._
 
 - **Goal:** a line in the cart opens its item or meal page filled with its choices, «حفظ التعديل» puts the changed line
   back, and a line with a sold-out part or size can be fixed from its alert.
@@ -9,9 +9,9 @@ _Status: **draft** · 2026-12-18 · waiting for the user (P1-P3, E1-E13)._
 - **Design:** `M4-12-Edit` · `M4-13-Edit` · `M4-13-Sheet` · `M5-15-Cart` (`noarea`, `alerts`)
 - **Out of scope:** cross-sell (06) · area (E6) · the note on the cart line (03 S10) · a new status for a choice that
   left the menu (01 P1) · any `functions/` change
-- **Decision points for the user:** P1-P3
+- **Decision points for the user:** resolved (P1-P3)
 
-## Decisions
+## Decisions (user, 2026-12-18: all = (a))
 
 - **P1 Only the line's size is sold out.** The server says `soldOut` for the whole item, so 03 shows «نفد هذا الصنف
   اليوم» + «إزالة», even when the other sizes are there. (a) like the meal alert: «نفد الحجم الكبير اليوم ولن يحسب
@@ -26,7 +26,7 @@ _Status: **draft** · 2026-12-18 · waiting for the user (P1-P3, E1-E13)._
 - **P3 Back with changes not saved.** (a) back closes the page and the line stays as it was, no question · (b) a dialog
   «تجاهل التعديلات». **My pick: (a)**: the choices are a few taps, and «حفظ التعديل» is always on the screen
 
-## Assumptions
+## Assumptions (user confirmed, 2026-12-18)
 
 **Opening**
 - E1 A tap on the photo, name or choices = «تعديل». The stepper and the alert are not part of that area. A screen
