@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>7أ · اختيار المنطقة</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700&amp;family=Readex+Pro:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 375px; height: 812px; position: relative; overflow: hidden; background: #FAF6F0; font-family: 'Readex Pro', system-ui, sans-serif; color: #2B2523; direction: rtl">
+
+<div aria-hidden="true">
+<div style="position: absolute; top: 47px; left: 0; right: 0; height: 56px; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 600">السلة</div>
+<div style="position: absolute; top: 111px; left: 16px; right: 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; gap: 12px; align-items: center; padding: 12px; border-radius: 12px; background: #FFFFFF"><img src="/_blob/ccd8a9dd756617593e6e857711aa19d7" alt="" style="width: 64px; height: 64px; border-radius: 8px; object-fit: cover"><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">بيتزا ميكس لحوم</span><span style="font-size: 13px; color: #6B5F58">متوسط</span></span><span style="font-size: 15px; font-weight: 600">220&nbsp;ج.م</span></div>
+<div style="display: flex; gap: 12px; align-items: center; padding: 12px; border-radius: 12px; background: #FFFFFF"><img src="/_blob/8a1bce4e1c4ab7725823bb6192b0727b" alt="" style="width: 64px; height: 64px; border-radius: 8px; object-fit: cover"><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">صاروخ فراخ</span><span style="font-size: 13px; color: #6B5F58">عادي</span></span><span style="font-size: 15px; font-weight: 600">120&nbsp;ج.م</span></div>
+</div>
+</div>
+
+<div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(43, 37, 35, 0.5)"></div>
+
+<div role="dialog" aria-modal="true" aria-labelledby="area-title" style="position: absolute; left: 0; right: 0; top: 140px; bottom: 0; box-sizing: border-box; padding: 8px 16px 34px; border-radius: 20px 20px 0 0; background: #FFFFFF; box-shadow: 0 -4px 24px rgba(43, 37, 35, 0.16); display: flex; flex-direction: column; gap: 16px">
+<span aria-hidden="true" style="align-self: center; width: 36px; height: 4px; border-radius: 999px; background: #CFC4B8"></span>
+
+<sc-if value="{{ notNotFound }}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h2 id="area-title" style="margin: 0; font-family: 'Baloo Bhaijaan 2', system-ui, sans-serif; font-size: 20px; font-weight: 700; line-height: 28px">إلى أين التوصيل؟</h2>
+<p style="margin: 0; font-size: 14px; line-height: 22px; color: #6B5F58">لحساب رسوم التوصيل</p>
+</div>
+
+<span style="height: 48px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; padding: 0 14px; background: #FFFFFF; border: 1px solid #8F8378; border-radius: 12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6B5F58" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" style="flex: none"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4 4"></path></svg><span style="flex: 1; font-size: 15px; color: {{ searchColor }}">{{ searchVal }}</span></span>
+
+<sc-if value="{{ isOffline }}" hint-placeholder-val="{{ false }}"><div role="status" style="display: flex; gap: 10px; padding: 12px 14px; border-radius: 12px; background: #F3EDE5; font-size: 13px; font-weight: 500; line-height: 20px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M5 12.5a10 10 0 0 1 4-2.3M14.5 10.1A10 10 0 0 1 19 12.5M2.5 9a15 15 0 0 1 4.5-2.8M11 5.5A15 15 0 0 1 21.5 9M8.5 16a5 5 0 0 1 7 0M3.5 3.5l17 17"></path><circle cx="12" cy="19.5" r="0.9" fill="currentColor" stroke="none"></circle></svg>لا يوجد اتصال بالإنترنت. هذه آخر مناطق تم تحميلها، وستُؤكَّد الرسوم قبل تأكيد الطلب</div></sc-if>
+
+<sc-if value="{{ isLoading }}" hint-placeholder-val="{{ false }}"><div aria-busy="true" aria-label="جارٍ تحميل المناطق" style="display: flex; flex-direction: column">
+<div style="height: 64px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #E8E0D6"><span style="width: 110px; height: 14px; border-radius: 8px; background: #F3EDE5"></span><span style="width: 80px; height: 12px; border-radius: 8px; background: #F3EDE5"></span></div>
+<div style="height: 64px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #E8E0D6"><span style="width: 140px; height: 14px; border-radius: 8px; background: #F3EDE5"></span><span style="width: 80px; height: 12px; border-radius: 8px; background: #F3EDE5"></span></div>
+<div style="height: 64px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #E8E0D6"><span style="width: 96px; height: 14px; border-radius: 8px; background: #F3EDE5"></span><span style="width: 80px; height: 12px; border-radius: 8px; background: #F3EDE5"></span></div>
+<div style="height: 64px; display: flex; align-items: center; justify-content: space-between"><span style="width: 124px; height: 14px; border-radius: 8px; background: #F3EDE5"></span><span style="width: 80px; height: 12px; border-radius: 8px; background: #F3EDE5"></span></div>
+</div></sc-if>
+
+<sc-if value="{{ showList }}" hint-placeholder-val="{{ true }}"><div role="radiogroup" aria-label="المناطق" style="display: flex; flex-direction: column">
+<button role="radio" aria-checked="false" style="min-height: 64px; padding: 10px 0; border: 0; border-bottom: 1px solid #E8E0D6; background: none; font-family: inherit; color: #2B2523; display: flex; align-items: center; gap: 12px; text-align: start; cursor: pointer"><span style="flex: 1; font-size: 15px; font-weight: 500">[منطقة أ]</span><span style="font-size: 13px; color: #6B5F58">15&nbsp;ج.م · 30 دقيقة</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6B5F58" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"></path></svg></button>
+<sc-if value="{{ isClosed }}" hint-placeholder-val="{{ false }}"><div aria-disabled="true" style="min-height: 64px; padding: 10px 0; border-bottom: 1px solid #E8E0D6; display: flex; align-items: center; gap: 12px"><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500; color: #6B5F58">[منطقة ب]</span><span style="font-size: 13px; color: #6B5F58">التوصيل غير متاح الآن</span></span><span style="font-size: 13px; color: #A69B92">20&nbsp;ج.م · 40 دقيقة</span><span style="width: 20px"></span></div></sc-if>
+<sc-if value="{{ notClosed }}" hint-placeholder-val="{{ true }}"><button role="radio" aria-checked="false" style="min-height: 64px; padding: 10px 0; border: 0; border-bottom: 1px solid #E8E0D6; background: none; font-family: inherit; color: #2B2523; display: flex; align-items: center; gap: 12px; text-align: start; cursor: pointer"><span style="flex: 1; font-size: 15px; font-weight: 500">[منطقة ب]</span><span style="font-size: 13px; color: #6B5F58">20&nbsp;ج.م · 40 دقيقة</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6B5F58" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"></path></svg></button></sc-if>
+<button role="radio" aria-checked="false" style="min-height: 64px; padding: 10px 0; border: 0; border-bottom: 1px solid #E8E0D6; background: none; font-family: inherit; color: #2B2523; display: flex; align-items: center; gap: 12px; text-align: start; cursor: pointer"><span style="flex: 1; font-size: 15px; font-weight: 500">[منطقة ج]</span><span style="font-size: 13px; color: #6B5F58">25&nbsp;ج.م · 45 دقيقة</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6B5F58" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"></path></svg></button>
+<button role="radio" aria-checked="false" style="min-height: 64px; padding: 10px 0; border: 0; border-bottom: 1px solid #E8E0D6; background: none; font-family: inherit; color: #2B2523; display: flex; align-items: center; gap: 12px; text-align: start; cursor: pointer"><span style="flex: 1; font-size: 15px; font-weight: 500">[منطقة د]</span><span style="font-size: 13px; color: #6B5F58">30&nbsp;ج.م · 60 دقيقة</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6B5F58" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"></path></svg></button>
+</div></sc-if>
+
+<sc-if value="{{ isNoResults }}" hint-placeholder-val="{{ false }}"><div role="status" style="padding: 20px 0 8px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center"><span style="font-size: 15px; font-weight: 600">لا توجد منطقة بهذا الاسم</span><span style="font-size: 13px; line-height: 20px; color: #6B5F58; text-wrap: balance">قد يكون الاسم مكتوباً بطريقة أخرى، أو المنطقة غير مضافة بعد</span></div></sc-if>
+
+<sc-if value="{{ notLoading }}" hint-placeholder-val="{{ true }}"><button style="min-height: 56px; padding: 0; border: 0; background: none; font-family: inherit; color: #5C1118; display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; cursor: pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M9.6 9.5a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.6"></path><circle cx="12" cy="16.8" r="0.6" fill="currentColor"></circle></svg>منطقتي غير موجودة</button></sc-if>
+</div></sc-if>
+
+<sc-if value="{{ isNotFound }}" hint-placeholder-val="{{ false }}"><div style="flex: 1; display: flex; flex-direction: column; gap: 20px; padding-top: 24px; text-align: center; align-items: center">
+<svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#F7E9EA"></circle><path d="M30 52h60v34a4 4 0 0 1-4 4H34a4 4 0 0 1-4-4V52Z" fill="#FFFFFF" stroke="#8E1B25" stroke-width="3" stroke-linejoin="round"></path><path d="M26 52l6-18h56l6 18" fill="#FFFFFF" stroke="#8E1B25" stroke-width="3" stroke-linejoin="round"></path><path d="M26 52a8.5 8.5 0 0 0 17 0 8.5 8.5 0 0 0 17 0 8.5 8.5 0 0 0 17 0 8.5 8.5 0 0 0 17 0" fill="none" stroke="#8E1B25" stroke-width="3" stroke-linejoin="round"></path><rect x="52" y="68" width="16" height="22" rx="2" fill="#F7E9EA" stroke="#8E1B25" stroke-width="3"></rect></svg>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h2 id="area-title" style="margin: 0; font-family: 'Baloo Bhaijaan 2', system-ui, sans-serif; font-size: 20px; font-weight: 700; line-height: 28px">التوصيل غير متاح لهذه المنطقة بعد</h2>
+<p style="margin: 0; font-size: 15px; line-height: 24px; color: #6B5F58">لكن الاستلام من الفرع متاح، وستبقى السلة كما هي</p>
+</div>
+<div style="width: 100%; display: flex; flex-direction: column; gap: 8px; margin-top: auto">
+<button style="width: 100%; height: 52px; border: 0; border-radius: 999px; background: #8E1B25; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">استلام من الفرع</button>
+<button style="width: 100%; height: 48px; border: 0; background: none; color: #5C1118; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">الرجوع إلى المناطق</button>
+</div>
+</div></sc-if>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["base","loading","noresults","closed","notfound","offline"],"default":"base"},"$preview":{"width":375,"height":812}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const v = this.props.variant ?? 'base';
+    const nr = v === 'noresults';
+    return {
+      notNotFound: v !== 'notfound',
+      isNotFound: v === 'notfound',
+      searchVal: nr ? 'الشهدا' : 'البحث باسم المنطقة',
+      searchColor: nr ? '#2B2523' : '#6B5F58',
+      isOffline: v === 'offline',
+      isLoading: v === 'loading',
+      notLoading: v !== 'loading',
+      showList: v === 'base' || v === 'closed' || v === 'offline',
+      isClosed: v === 'closed',
+      notClosed: v !== 'closed',
+      isNoResults: nr
+    };
+  }
+}
+</script>
+</body>
+</html>

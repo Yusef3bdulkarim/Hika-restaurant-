@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>29 · الإعدادات · سياسة الخصوصية</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700&amp;family=Readex+Pro:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 375px; height: {{ rootH }}px; position: relative; overflow: hidden; background: #FAF6F0; font-family: 'Readex Pro', system-ui, sans-serif; color: #2B2523; direction: rtl">
+<sc-if value="{{ v_page }}" hint-placeholder-val="{{ true }}"><div style="position: absolute; top: 103px; left: 0; right: 0; bottom: 0px; overflow: hidden"><div style="display: flex; flex-direction: column; padding-bottom: 24px"><div style="padding: 8px 16px 0; display: flex; flex-direction: column; gap: 24px"><span style="font-size: 13px; color: #6B5F58">آخر تحديث: [التاريخ]</span><section style="display: flex; flex-direction: column; gap: 6px"><h2 style="margin: 0; font-size: 17px; font-weight: 600; line-height: 1.5">[عنوان القسم 1]</h2><p style="margin: 0; font-size: 15px; line-height: 1.75; color: #2B2523">[نص هذا القسم كما يرسله المطعم]</p></section><section style="display: flex; flex-direction: column; gap: 6px"><h2 style="margin: 0; font-size: 17px; font-weight: 600; line-height: 1.5">[عنوان القسم 2]</h2><p style="margin: 0; font-size: 15px; line-height: 1.75; color: #2B2523">[نص هذا القسم كما يرسله المطعم]</p></section><section style="display: flex; flex-direction: column; gap: 6px"><h2 style="margin: 0; font-size: 17px; font-weight: 600; line-height: 1.5">[عنوان القسم 3]</h2><p style="margin: 0; font-size: 15px; line-height: 1.75; color: #2B2523">[نص هذا القسم كما يرسله المطعم]</p></section><section style="display: flex; flex-direction: column; gap: 6px"><h2 style="margin: 0; font-size: 17px; font-weight: 600; line-height: 1.5">[عنوان القسم 4]</h2><p style="margin: 0; font-size: 15px; line-height: 1.75; color: #2B2523">[نص هذا القسم كما يرسله المطعم]</p></section><p style="margin: 0; padding: 14px 16px; border-radius: 12px; background: #F3EDE5; font-size: 14px; line-height: 1.6">لأي سؤال عن البيانات، يمكن التواصل عبر صفحة المساعدة</p></div></div></div><div style="position: absolute; top: 47px; left: 0; right: 0; height: 56px; display: flex; align-items: center; gap: 4px; padding: 0 4px; background: #FAF6F0"><button aria-label="رجوع" style="flex: none; width: 48px; height: 48px; padding: 0; border: 0; background: none; color: #2B2523; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"></path></svg></button><h1 style="flex: 1; margin: 0; font-size: 17px; font-weight: 600; line-height: 24px">سياسة الخصوصية</h1></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["page"],"default":"page"},"$preview":{"width":375,"height":812}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const v = this.props.variant ?? 'page';
+    const H = {};
+    const o = { rootH: H[v] ?? 812, hasCart: true, cart: '4', cartLabel: 'السلة، 4 قطعة', badgeRing: 'none', badgeScale: 1 };
+    for (const key of ["page"]) o['v_' + key] = key === v;
+    return o;
+  }
+}
+</script>
+</body>
+</html>

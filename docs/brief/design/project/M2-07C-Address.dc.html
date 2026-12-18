@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>7ج · إضافة عنوان</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700&amp;family=Readex+Pro:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 375px; height: 812px; position: relative; overflow: hidden; background: #FAF6F0; font-family: 'Readex Pro', system-ui, sans-serif; color: #2B2523; direction: rtl">
+
+<div style="position: absolute; top: 47px; left: 0; right: 0; height: 56px; display: flex; align-items: center; padding: 0 4px; gap: 4px">
+<button aria-label="رجوع" style="width: 48px; height: 48px; padding: 0; border: 0; background: none; color: #2B2523; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"></path></svg></button>
+<h1 style="margin: 0; font-size: {{ t17 }}; font-weight: 600; line-height: {{ lh24 }}">عنوان جديد</h1>
+</div>
+
+<div style="position: absolute; top: 111px; left: 16px; right: 16px; display: flex; flex-direction: column; gap: 20px">
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-if value="{{ locIdle }}" hint-placeholder-val="{{ true }}"><button style="width: 100%; min-height: 52px; box-sizing: border-box; padding: 8px 16px; border: 1px solid #CFC4B8; border-radius: 999px; background: #FFFFFF; color: #2B2523; font-family: inherit; font-size: {{ t15 }}; font-weight: 600; line-height: {{ lh22 }}; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8E1B25" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"></circle><circle cx="12" cy="12" r="2.5" fill="#8E1B25" stroke="none"></circle><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5"></path></svg>إرسال موقعي الحالي</button><span style="display: block; margin-top: 8px; font-size: {{ t13 }}; line-height: {{ lh20 }}; color: #6B5F58; text-align: center">إرسال الموقع يحسب رسوم التوصيل بدقة حسب المسافة</span></sc-if>
+
+<sc-if value="{{ isLocating }}" hint-placeholder-val="{{ false }}"><button aria-busy="true" disabled style="width: 100%; min-height: 52px; box-sizing: border-box; padding: 8px 16px; border: 1px solid #E8E0D6; border-radius: 999px; background: #FFFFFF; color: #6B5F58; font-family: inherit; font-size: {{ t15 }}; font-weight: 600; line-height: {{ lh22 }}; display: flex; align-items: center; justify-content: center; gap: 10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="#E8E0D6" stroke-width="2.5"></circle><path d="M12 3.5a8.5 8.5 0 0 1 8.5 8.5" stroke="#8E1B25" stroke-width="2.5" stroke-linecap="round"></path></svg>جارٍ تحديد الموقع</button><span style="display: block; margin-top: 8px; font-size: {{ t13 }}; line-height: {{ lh20 }}; color: #6B5F58; text-align: center">إرسال الموقع يحسب رسوم التوصيل بدقة حسب المسافة</span></sc-if>
+
+<sc-if value="{{ locSet }}" hint-placeholder-val="{{ false }}"><div style="min-height: 56px; box-sizing: border-box; padding: 6px 4px 6px 14px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E8E0D6; display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px"><span aria-hidden="true" style="flex: none; width: 36px; height: 36px; border-radius: 999px; background: #F7E9EA; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="#8E1B25" aria-hidden="true"><path d="M12 21.5s-7-6.2-7-11.5a7 7 0 0 1 14 0c0 5.3-7 11.5-7 11.5Z"></path><circle cx="12" cy="10" r="2.6" fill="#FFFFFF"></circle></svg></span><span style="flex: 1; min-width: 0; font-size: {{ t15 }}; font-weight: 600; line-height: {{ lh22 }}">تم تحديد الموقع</span><button style="flex: none; min-height: 48px; padding: 0 12px; border: 0; background: none; color: #5C1118; font-family: inherit; font-size: {{ t14 }}; font-weight: 600; cursor: pointer">تحديث</button><span style="flex-basis: 100%; padding: 0 46px 8px 8px; font-size: {{ t13 }}; line-height: {{ lh20 }}; color: #6B5F58">{{ distLine }}</span></div></sc-if>
+
+<sc-if value="{{ isOutRange }}" hint-placeholder-val="{{ false }}"><div role="status" style="display: flex; gap: 10px; padding: 12px 14px; border-radius: 12px; background: #E8F0FE; color: #1A5FD0; font-size: {{ t14 }}; font-weight: 500; line-height: {{ lh22 }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5.5"></path><circle cx="12" cy="7.8" r="0.6" fill="currentColor"></circle></svg>الموقع خارج نطاق التوصيل المعتاد. يتواصل المطعم معك لتحديد رسوم التوصيل، والدفع نقداً فقط</div></sc-if>
+
+<sc-if value="{{ isDenied }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 12px; background: #F3EDE5"><span style="display: flex; gap: 10px; font-size: {{ t14 }}; font-weight: 500; line-height: {{ lh22 }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><path d="M12 21.5s-7-6.2-7-11.5a7 7 0 0 1 11.4-5.4M19 10c0 1.4-.5 2.9-1.2 4.3M3.5 3.5l17 17"></path></svg>إذن الموقع غير مفعّل، والوصف وحده كافٍ</span><button style="align-self: stretch; min-height: 48px; box-sizing: border-box; padding: 6px 16px; border: 1px solid #CFC4B8; border-radius: 999px; background: #FFFFFF; color: #2B2523; font-family: inherit; font-size: {{ t14 }}; font-weight: 600; cursor: pointer">تفعيل الموقع من الإعدادات</button></div></sc-if>
+
+<sc-if value="{{ isFailed }}" hint-placeholder-val="{{ false }}"><div role="status" style="display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 12px; background: #FFF1DC; color: #8A4B00"><span style="display: flex; gap: 10px; font-size: {{ t14 }}; font-weight: 500; line-height: {{ lh22 }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E08A00" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><path d="M12 4 21 19.5H3Z"></path><path d="M12 10v4"></path><circle cx="12" cy="16.8" r="0.6" fill="#E08A00"></circle></svg>تعذّر تحديد الموقع. الوصف كافٍ، وسيتصل المندوب عند الحاجة</span><button style="align-self: flex-start; min-height: 48px; padding: 0 30px 0 0; border: 0; background: none; color: #5C1118; font-family: inherit; font-size: {{ t14 }}; font-weight: 600; cursor: pointer">إعادة المحاولة</button></div></sc-if>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: {{ t14 }}; font-weight: 500; line-height: {{ lh20 }}">المنطقة</span>
+<button style="width: 100%; min-height: 52px; box-sizing: border-box; padding: 8px 12px 8px 16px; background: #FFFFFF; border: 1px solid #8F8378; border-radius: 12px; font-family: inherit; display: flex; align-items: center; gap: 8px; text-align: start; cursor: pointer"><span style="flex: 1; font-size: {{ t15 }}; line-height: {{ lh22 }}; color: {{ areaColor }}">{{ areaVal }}</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6B5F58" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="m6.5 9.5 5.5 5.5 5.5-5.5"></path></svg></button>
+<sc-if value="{{ isFar }}" hint-placeholder-val="{{ false }}"><div role="status" style="display: flex; gap: 10px; margin-top: 4px; padding: 12px 14px; border-radius: 12px; background: #FFF1DC; color: #8A4B00; font-size: {{ t14 }}; font-weight: 500; line-height: {{ lh22 }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E08A00" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><path d="M12 4 21 19.5H3Z"></path><path d="M12 10v4"></path><circle cx="12" cy="16.8" r="0.6" fill="#E08A00"></circle></svg>الموقع بعيد عن [منطقة أ]. هل هذا العنوان لمكان آخر؟</div></sc-if>
+</div>
+
+<label style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: {{ t14 }}; font-weight: 500; line-height: {{ lh20 }}">وصف المكان</span>
+<span style="min-height: 100px; box-sizing: border-box; padding: 12px 16px; background: #FFFFFF; border: {{ descBorder }}; border-radius: 12px; font-size: {{ t15 }}; line-height: {{ lh24 }}; color: {{ descColor }}">{{ descVal }}</span>
+<sc-if value="{{ isShort }}" hint-placeholder-val="{{ false }}"><span role="alert" style="display: flex; gap: 6px; font-size: {{ t13 }}; line-height: {{ lh20 }}; color: #C4161C"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex: none; margin-top: 2px"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5v5.5"></path><circle cx="12" cy="16.3" r="0.6" fill="currentColor"></circle></svg>الوصف يحتاج إلى تفاصيل أكثر ليصل المندوب</span></sc-if>
+<sc-if value="{{ notShort }}" hint-placeholder-val="{{ true }}"><span style="font-size: {{ t13 }}; line-height: {{ lh20 }}; color: #6B5F58">العلامة المميزة القريبة تسهّل الوصول أكثر من اسم الشارع</span></sc-if>
+</label>
+
+<div style="display: flex; flex-direction: column; gap: 12px">
+<button aria-expanded="{{ detailsOpen }}" style="min-height: 48px; padding: 0; border: 0; background: none; font-family: inherit; color: #2B2523; display: flex; align-items: center; gap: 8px; text-align: start; cursor: pointer"><span style="flex: 1; font-size: {{ t15 }}; font-weight: 600; line-height: {{ lh22 }}">تفاصيل إضافية <span style="font-weight: 400; color: #6B5F58">(اختياري)</span></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6B5F58" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; transform: {{ chevronRot }}"><path d="m6.5 9.5 5.5 5.5 5.5-5.5"></path></svg></button>
+<sc-if value="{{ detailsOpen }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 14px">
+<label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: {{ t14 }}; font-weight: 500; line-height: {{ lh20 }}">الشارع</span><span style="min-height: 52px; box-sizing: border-box; display: flex; align-items: center; padding: 8px 16px; background: #FFFFFF; border: 1px solid #8F8378; border-radius: 12px; font-size: {{ t15 }}; color: #2B2523">شارع المدرسة</span></label>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: {{ t14 }}; font-weight: 500; line-height: {{ lh20 }}">رقم البيت</span><span style="min-height: 52px; box-sizing: border-box; display: flex; align-items: center; padding: 8px 16px; background: #FFFFFF; border: 1px solid #8F8378; border-radius: 12px; font-size: {{ t15 }}; color: #6B5F58">مثلاً 12</span></label>
+<label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: {{ t14 }}; font-weight: 500; line-height: {{ lh20 }}">الدور</span><span style="min-height: 52px; box-sizing: border-box; display: flex; align-items: center; padding: 8px 16px; background: #FFFFFF; border: 1px solid #8F8378; border-radius: 12px; font-size: {{ t15 }}; color: #2B2523">الثاني</span></label>
+</div>
+</div></sc-if>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: {{ t14 }}; font-weight: 500; line-height: {{ lh20 }}">اسم العنوان</span>
+<div role="radiogroup" aria-label="اسم العنوان" style="display: flex; flex-wrap: wrap; gap: 8px">
+<button role="radio" aria-checked="{{ homeOn }}" style="min-height: 48px; padding: 6px 18px; border: {{ homeBorder }}; border-radius: 999px; background: {{ homeBg }}; color: {{ homeInk }}; font-family: inherit; font-size: {{ t14 }}; font-weight: 600; cursor: pointer">البيت</button>
+<button role="radio" aria-checked="false" style="min-height: 48px; padding: 6px 18px; border: 1px solid #8F8378; border-radius: 999px; background: #FFFFFF; color: #2B2523; font-family: inherit; font-size: {{ t14 }}; font-weight: 600; cursor: pointer">العمل</button>
+<button role="radio" aria-checked="false" style="min-height: 48px; padding: 6px 18px; border: 1px solid #8F8378; border-radius: 999px; background: #FFFFFF; color: #2B2523; font-family: inherit; font-size: {{ t14 }}; font-weight: 600; cursor: pointer">آخر</button>
+</div>
+</div>
+</div>
+
+<sc-if value="{{ isOffline }}" hint-placeholder-val="{{ false }}"><div role="alert" style="position: absolute; left: 16px; right: 16px; bottom: 122px; min-height: 56px; box-sizing: border-box; padding: 8px 4px 8px 16px; border-radius: 12px; background: #2B2523; box-shadow: 0 4px 16px rgba(43, 37, 35, 0.12); display: flex; align-items: center; gap: 8px; color: #FFFFFF"><span style="flex: 1; font-size: {{ t14 }}; font-weight: 500; line-height: {{ lh20 }}">لا يوجد اتصال بالإنترنت، ولم يُحفظ العنوان بعد</span><button style="flex: none; min-height: 48px; padding: 0 12px; border: 0; background: none; color: #F7E9EA; font-family: inherit; font-size: {{ t14 }}; font-weight: 600; cursor: pointer">إعادة المحاولة</button></div></sc-if>
+
+<div style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 10px 16px 44px; background: #FFFFFF; border-top: 1px solid #E8E0D6; display: flex; flex-direction: column; gap: 6px">
+<sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}"><span style="font-size: {{ t13 }}; line-height: {{ lh20 }}; color: #6B5F58; text-align: center">المنطقة والوصف مطلوبان</span></sc-if>
+<sc-if value="{{ btnOn }}" hint-placeholder-val="{{ true }}"><button style="width: 100%; min-height: 52px; border: 0; border-radius: 999px; background: #8E1B25; color: #FFFFFF; font-family: inherit; font-size: {{ t15 }}; font-weight: 600; cursor: pointer">حفظ العنوان</button></sc-if>
+<sc-if value="{{ isSaving }}" hint-placeholder-val="{{ false }}"><button aria-busy="true" aria-label="حفظ العنوان، جارٍ التحميل" style="width: 100%; height: 52px; border: 0; border-radius: 999px; background: #8E1B25; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="2.5"></circle><path d="M21 12a9 9 0 0 0-9-9" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path></svg></button></sc-if>
+<sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}"><button disabled style="width: 100%; height: 52px; border: 0; border-radius: 999px; background: #F3EDE5; color: #A69B92; font-family: inherit; font-size: 15px; font-weight: 600">حفظ العنوان</button></sc-if>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["empty","locating","filled","outrange","denied","failed","far","short","saving","offline","font130"],"default":"empty"},"$preview":{"width":375,"height":812}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const v = this.props.variant ?? 'empty';
+    const k = v === 'font130' ? 1.3 : 1;
+    const px = n => (Math.round(n * k * 10) / 10) + 'px';
+    const empty = v === 'empty', denied = v === 'denied', failed = v === 'failed', short = v === 'short';
+    const locating = v === 'locating', outrange = v === 'outrange';
+    const hasArea = !empty && !locating;
+    const gps = !empty && !locating && !denied && !failed;
+    const dist = v === 'far' ? 'المسافة من المطعم 6.8 كم · رسوم التوصيل 35\u00a0ج.م · حوالي 55 دقيقة'
+      : outrange ? 'المسافة من المطعم 9.4 كم · خارج النطاق'
+      : 'المسافة من المطعم 1.6 كم · رسوم التوصيل 15\u00a0ج.م · حوالي 30 دقيقة';
+    const homeOn = hasArea;
+    return {
+      t13: px(13), t14: px(14), t15: px(15), t17: px(17),
+      lh20: px(20), lh22: px(22), lh24: px(24),
+      locIdle: empty,
+      isLocating: locating,
+      locSet: gps,
+      distLine: dist,
+      isOutRange: outrange,
+      isDenied: denied,
+      isFailed: failed,
+      areaVal: !hasArea ? 'اختيار المنطقة' : (gps ? (outrange ? '[منطقة د]' : '[منطقة أ]') : '[منطقة أ] · 15\u00a0ج.م'),
+      areaColor: hasArea ? '#2B2523' : '#6B5F58',
+      isFar: v === 'far',
+      descVal: (empty || locating) ? 'البيت المجاور لمسجد النور، البوابة الخضراء' : (short ? 'عند البنك' : 'خلف مدرسة الشهيد، بيت من دورين لونه أصفر وأمامه شجرة كبيرة'),
+      descColor: (empty || locating) ? '#6B5F58' : '#2B2523',
+      descBorder: short ? '1.5px solid #C4161C' : '1px solid #8F8378',
+      isShort: short,
+      notShort: !short,
+      detailsOpen: v === 'filled' || v === 'font130',
+      chevronRot: (v === 'filled' || v === 'font130') ? 'rotate(180deg)' : 'none',
+      homeOn: homeOn,
+      homeBorder: homeOn ? '1.5px solid #8E1B25' : '1px solid #8F8378',
+      homeBg: homeOn ? '#F7E9EA' : '#FFFFFF',
+      homeInk: homeOn ? '#5C1118' : '#2B2523',
+      isOffline: v === 'offline',
+      isEmpty: empty || locating,
+      isSaving: v === 'saving',
+      btnOn: !empty && !locating && v !== 'saving'
+    };
+  }
+}
+</script>
+</body>
+</html>
