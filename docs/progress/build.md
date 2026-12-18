@@ -4,7 +4,7 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 
 ## Now
 
-- menu/09 pre_e5_fixes on `feat/pre-e5-fixes`: tasks 01-03 done, next `@code-reviewer` + PR
+- menu/09 pre_e5_fixes on `feat/pre-e5-fixes`: tasks 01-03 done, `@code-reviewer` PASS (nits → known-issues), PR open, phone run next
 - `hika-dev` already has the E4 rules and seeds (deployed in 08-18 from `feat/menu-home`, before the pipeline)
 
 ## Log
