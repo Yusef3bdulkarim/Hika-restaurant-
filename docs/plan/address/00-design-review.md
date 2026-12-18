@@ -82,8 +82,10 @@ No public study found for the Talabat, KFC or McDonald's address flow.
 | A2 | «آخر» has no name, yet 27 shows «بيت العائلة» | «آخر» opens a short name field | ✓ |
 | A3 | Details: no apartment · the driver note was moved here from the cart (R7) | add «الشقة» · the description is the driver note, no second field | ✓ changed: no apartment, no extra details at all, description only |
 | A4 | Save disabled until complete + «المنطقة والوصف مطلوبان» · minimum description length not defined | button always active, errors under the fields · minimum 10 characters | ✓ |
-| A5 | Location found but no area chosen | fill the nearest area, the customer can change it | |
+| A5 | Location found but no area chosen | fill the nearest area, the customer can change it | ✓ |
 | A6 | Edit page not drawn · leaving with unsaved changes | «تعديل العنوان» variant · discard dialog only when something changed | |
+| D1 | **3 km is too far** for the «far from the area» warning and for picking the nearest area: the delivery price changes every kilometer (user) | 1 km, admin value | |
+| D2 | **Distance tiers** in the samples are 2 km wide · the distance is a straight line, not the road | 1 km tiers · how the distance is measured | |
 
 ### 7A sheet and 27
 
@@ -136,3 +138,8 @@ Discussed one by one with the user (2026-12-18).
 - **A4** ✓ «حفظ العنوان» is always active · tapped with something missing: the page scrolls to the first missing field,
   each message under its field: «اختر المنطقة» · «اكتب وصف المكان» · «اختر اسم العنوان» · description 10 to 200
   characters, too short keeps «الوصف يحتاج إلى تفاصيل أكثر ليصل المندوب» · the line «المنطقة والوصف مطلوبان» goes
+- **A5** ✓ location found and no area chosen yet → the nearest area is filled in, line under it «اخترنا أقرب منطقة لموقعك
+  ويمكن تغييرها» · an area chosen before is never changed · nearest area too far (limit in D1) or closed → the field
+  stays empty
+- **User rule for every decision here (2026-12-19):** one town and villages, a single kilometer changes the delivery
+  price. 3 km is far too much: limits, tiers and location accuracy are judged on that scale (→ D1, D2)
