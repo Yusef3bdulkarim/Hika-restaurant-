@@ -187,7 +187,9 @@ sealed CartBill       FullBill(preview) · LocalBill(subtotal, unavailable: key 
   clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 79 tests. A line whose values do not fit its status and a repeated line key are refused too; `endsAt` becomes local
+  time like the app's other dates. The fixture uses the dev seed's ids and prices, so task 11 can compare it directly.
 
 ## 06 — Pricing data sources and repository
 
