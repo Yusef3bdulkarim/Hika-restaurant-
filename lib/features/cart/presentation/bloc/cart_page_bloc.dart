@@ -1,0 +1,185 @@
+import 'package:bloc_concurrency/bloc_concurrency.dart';
+import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../../core/error/failure.dart';
+import '../../../../core/result/api_result.dart';
+import '../../domain/entities/cart.dart';
+import '../../domain/entities/cart_bill.dart';
+import '../../domain/entities/cart_line.dart';
+import '../../domain/entities/cart_preview.dart';
+import '../../domain/usecases/load_last_bill.dart';
+import '../../domain/usecases/preview_cart.dart';
+
+part 'cart_page_event.dart';
+part 'cart_page_state.dart';
+
+typedef _PricingRequest = ({String uid, Cart cart, bool useBalance});
+
+/// The bill of the open cart. The lines come from the global `CartBloc`.
+class CartPageBloc extends Bloc<CartPageEvent, CartPageState> {
+  CartPageBloc(
+    this._previewCart,
+    this._loadLastBill, {
+    this._debounce = const Duration(milliseconds: 400),
+  }) : super(const CartPageState()) {
+    // One handler for all of them: a new event always ends the pricing that
+    // runs, so an older answer never reaches the state.
+    on<CartPricingEvent>(_onPricingEvent, transformer: restartable());
+  }
+
+  final PreviewCart _previewCart;
+  final LoadLastBill _loadLastBill;
+
+  /// How long a cart change waits for the next one before it is priced.
+  final Duration _debounce;
+
+  /// The account the state is about.
+  String? _uid;
+  bool _online = true;
+
+  Future<void> _onPricingEvent(
+    CartPricingEvent event,
+    Emitter<CartPageState> emit,
+  ) async {
+    switch (event) {
+      case CartPageOpened(:final uid, :final cart, :final online):
+        _online = online;
+        final request = _begin(uid, cart, emit);
+        if (request == null) return;
+        if (online && state.bill == null) await _showSavedBill(request, emit);
+        await _price(request, emit);
+      case CartPageCartChanged(:final uid, :final cart):
+        final request = _begin(uid, cart, emit);
+        if (request == null) return;
+        if (_online) await Future<void>.delayed(_debounce);
+        await _price(request, emit);
+      case CartPageOnlineChanged(:final online):
+        _online = online;
+        if (!online && state.pricing == CartPricing.offline) return;
+        await _priceAgain(emit);
+      case CartPageRetried():
+        await _priceAgain(emit);
+    }
+  }
+
+  /// Prices the same cart again, unless its bill is already the server's. Also
+  /// takes over a pricing that the event has just ended.
+  Future<void> _priceAgain(Emitter<CartPageState> emit) async {
+    if (state.pricing case CartPricing.idle || CartPricing.ready) return;
+    final request = _begin(_uid, state.cart, emit);
+    if (request != null) await _price(request, emit);
+  }
+
+  /// Moves the state to [cart] at once. Null when there is nothing to price.
+  _PricingRequest? _begin(String? uid, Cart cart, Emitter<CartPageState> emit) {
+    final sameAccount = uid == _uid;
+    _uid = uid;
+    if (uid == null || cart.isEmpty) {
+      emit(CartPageState(cart: cart));
+      return null;
+    }
+    final bill = state.bill;
+    if (bill is FullBill && sameAccount && cart == state.cart) {
+      emit(_withBill(CartPricing.pricing, cart, bill));
+    } else {
+      emit(
+        CartPageState(
+          cart: cart,
+          pricing: CartPricing.pricing,
+          statuses: sameAccount ? _keptStatuses(cart) : const {},
+        ),
+      );
+    }
+    return (uid: uid, cart: cart, useBalance: false);
+  }
+
+  /// The statuses of the lines that are still in [cart]. A price change goes
+  /// too once the line has the new price.
+  Map<String, LineStatus> _keptStatuses(Cart cart) => {
+    for (final CartLine(:key, :unitPrice) in cart.lines)
+      if (state.statuses[key] case final status?
+          when status is! LinePriceChanged || status.oldUnitPrice == unitPrice)
+        key: status,
+  };
+
+  /// Shows the bill kept from the last visit while the server is asked. The
+  /// items total alone is not shown, only the lines it leaves out.
+  Future<void> _showSavedBill(
+    _PricingRequest request,
+    Emitter<CartPageState> emit,
+  ) async {
+    final bill = await _lastBill(request);
+    if (emit.isDone) return;
+    switch (bill) {
+      case FullBill():
+        emit(_withBill(CartPricing.pricing, request.cart, bill));
+      case LocalBill(:final unavailable):
+        emit(
+          CartPageState(
+            cart: request.cart,
+            pricing: CartPricing.pricing,
+            statuses: unavailable,
+          ),
+        );
+      case null:
+        break;
+    }
+  }
+
+  Future<void> _price(
+    _PricingRequest request,
+    Emitter<CartPageState> emit,
+  ) async {
+    if (emit.isDone) return;
+    if (!_online) {
+      await _fallBack(CartPricing.offline, request, emit);
+      return;
+    }
+    final result = await _previewCart(request);
+    if (emit.isDone) return;
+    switch (result) {
+      case ApiSuccess(:final data):
+        emit(
+          _withBill(CartPricing.ready, request.cart, FullBill(preview: data)),
+        );
+      case ApiFailure(failure: NetworkFailure()):
+        await _fallBack(CartPricing.offline, request, emit);
+      case ApiFailure():
+        await _fallBack(CartPricing.failed, request, emit);
+    }
+  }
+
+  /// Ends the pricing without an answer, on the last bill known.
+  Future<void> _fallBack(
+    CartPricing pricing,
+    _PricingRequest request,
+    Emitter<CartPageState> emit,
+  ) async {
+    // A bill already shown is a full one of this cart.
+    final bill = state.bill ?? await _lastBill(request);
+    if (emit.isDone) return;
+    emit(_withBill(pricing, request.cart, bill));
+  }
+
+  /// Null never happens in practice: [LoadLastBill] always has a bill.
+  Future<CartBill?> _lastBill(_PricingRequest request) async =>
+      switch (await _loadLastBill(request)) {
+        ApiSuccess(:final data) => data,
+        ApiFailure() => null,
+      };
+
+  /// The statuses always come from the bill, so the lines and the totals say
+  /// the same thing.
+  CartPageState _withBill(CartPricing pricing, Cart cart, CartBill? bill) =>
+      CartPageState(
+        cart: cart,
+        pricing: pricing,
+        bill: bill,
+        statuses: switch (bill) {
+          FullBill(:final preview) => preview.lines,
+          LocalBill(:final unavailable) => unavailable,
+          null => state.statuses,
+        },
+      );
+}

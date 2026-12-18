@@ -166,7 +166,10 @@ The page uses `bill` only when `state.cart` equals the `CartBloc` cart; else it 
   analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 37 tests. While pricing only a `FullBill` is shown, a `LocalBill` goes back to the skeleton. Statuses come from the
+  bill: on a `LocalBill` the price alerts go and the sold-out lines stay. Offline while `ready` keeps the bill. The
+  debounce timer can live 400 ms after the bloc closes: router tests (15) may need one more pump.
 
 ## 04 — `CartPageBloc`: checkout tap
 
