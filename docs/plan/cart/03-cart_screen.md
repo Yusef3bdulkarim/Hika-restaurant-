@@ -237,7 +237,10 @@ The page uses `bill` only when `state.cart` equals the `CartBloc` cart; else it 
   analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 27 tests. Added an optional `alert` slot: the design draws the alert box inside the line's border. Only a price
+  change shows the live price, with the old one struck; the other statuses keep the line's own. A flavor always shows its
+  count («باربكيو 1»). No photo at 64: the name's second line is cut (core widget) → asked in task 16.
 
 ## 08 — Alerts
 

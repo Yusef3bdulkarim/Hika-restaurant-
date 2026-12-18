@@ -8,6 +8,13 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
   `Status: todo`
 - `hika-dev` has the cart/01 rules, `previewCart` and seeds (from `develop`, 2026-12-18)
 
+## To ask at the cart/03 phone run
+
+- No photo at 64 (cart line): the second line of the name is cut in half (`HikaNetworkImage`, 12 px text; the design
+  draws 10 px, not a token). Choices: oven icon only under about 80 · or one line of the name
+- Closed banner line: design `textSecondary`, `InlineAlert` draws `textPrimary` (task 06)
+- `HikaButton` with a price: side padding 14 on the three pages, 4 digits wrap at 360 wide (task 02)
+
 ## Log
 
 - 2026-12-18 · pipeline started · history before this date is in `docs/progress/archive.md`
@@ -50,3 +57,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-19 · cart/03 task 04: `CartCheckoutTapped`: opens, waits for the bill, or says offline (25 tests)
 - 2026-12-19 · cart/03 task 05: `CartMenuBloc`: live menu, best sellers and `hasOffers` for the cart (17 tests)
 - 2026-12-19 · cart/03 task 06: `BestSellersRow`, `ClosedBanner.tone`, `sizeName`, and the cart tab plurals (15 tests)
+- 2026-12-19 · cart/03 task 07: `CartLineRow` and `lineChoicesText`: photo, choices, price x qty, stepper (27 tests)
