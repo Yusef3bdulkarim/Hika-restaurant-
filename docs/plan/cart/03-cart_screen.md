@@ -323,7 +323,9 @@ The page uses `bill` only when `state.cart` equals the `CartBloc` cart; else it 
   tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 6 tests. A failed retry sends the existing `CartSaveFailedNotice`, so the shell also shows «تعذر تحديث السلة». No
+  «reading» state: the error screen stays until the answer.
 
 ## 13 — Cart page
 
