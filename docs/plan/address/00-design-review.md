@@ -263,3 +263,19 @@ F. Cart (M5-15-Cart), only the delivery parts, everything else stays
 
 Copy rule for every Arabic text, including aria labels: no tashkeel and no punctuation (no ، . ؟ ! : · ( ) « » and no shadda, tanween or harakat). Exceptions: ج.م, numbers, and the square brackets of the placeholder area names. Use separate texts instead of «·». Aria: «جار تحميل المناطق» «جار تحميل العناوين» «خيارات البيت». RTL everywhere.
 ```
+
+### Re-pull check · E6 (2026-12-19)
+
+Artifact version `1797634835-dca2`: 33 files pulled (19 changed, 14 new), `M2-07B-LocPerm` deleted upstream and here ·
+sha256 checked · text of every variant read, 20 variants also looked at as images.
+
+- ✓ 7A: two parts, minimum order, fee by phone, not found with the call button, offline and error states
+- ✓ 7C: 19 variants, four parts, no extra details, all location states, errors under the fields, edit, leave dialog
+- ✓ new sheet `M5-15-Place` (base, closed, limit, byphone)
+- ✓ 27: new card, «إضافة الموقع», limit with 5 cards, deleted current address
+- ✓ cart: only location, outrange, outrangesum and feechanged changed · no kilometers, no «المنزل»
+- ✓ copy: no tashkeel or punctuation found in the app text of 7A, 7C, the new sheet and 27
+- ✓ `HO-00-Decisions` follows the new rules
+- ✗ 27 card: fee and time fall on two lines (L3: one line), because the menu button narrows the text → user decides
+- Not redrawn, for their own epics: the 5 «OutRange» pages of E7 / E8 and `M7-32-About` areas · the states board
+  `M2-00-States` still lists 7B, this file wins
