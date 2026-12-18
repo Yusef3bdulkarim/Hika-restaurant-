@@ -9,7 +9,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 2: fix plan `docs/plan/menu/09-pre_e5_fixes.md` ✓ approved (P1-P3 = (a)) → merged (PR #39)
 - Step 3: E5 cart design review ✓ (research round + 25 points, `docs/plan/cart/00-design-review.md`) → Claude Design
   redesign → re-pulled and checked (artifact `1797565994-01e7`, points fix included)
-- Step 4: E5 breakdown (with the user) ← next
+- Step 4: E5 breakdown ✓ approved (D1-D4 = (a), A1-A6, 6 sub-features ≈ 52 tasks) → `docs/plan/cart/00-breakdown.md`
+- Step 5: plan E5/01 `cart_pricing` (backend) ← next
 
 ## Ready for Build
 
@@ -18,7 +19,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 ## Open decisions
 
 - `M2-GS-*` guest sheet pages are obsolete in every epic (cart review K1): skip them in the E8, E9, E10 reviews
-- For E7: min order on pickup (cart review C2) · for the E5 breakdown: the area row before E6 (7A) exists
+- For E7: min order on pickup (cart review C2) · E6 takes the cart area row, fee, min order strip and area variants
+  (cart breakdown D1)
 
 - Discovery: Telegram cost decision + iOS-later confirmation still marked pending in `docs/plan/00-discovery-notes.md`
 - 08-28 shorter banners were built before the v1.2 design: when the user runs the v1.2 prompt
