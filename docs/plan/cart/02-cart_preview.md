@@ -210,7 +210,10 @@ sealed CartBill       FullBill(preview) · LocalBill(subtotal, unavailable: key 
   `ServerFailure` · `lastPreview` cases above · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 44 tests. The shared mapper also gives `NotFoundFailure`, `PermissionFailure` and `RateLimitFailure`: 03 shows
+  `priceerror` for everything that is not `NetworkFailure`. Offline on iOS comes as `unknown` → `ServerFailure` (C4 as
+  written): in `known-issues.md`, waits for the user.
 
 ## 07 — Menu item `showInCart`
 
