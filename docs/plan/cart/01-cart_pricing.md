@@ -169,7 +169,9 @@ Module (`functions/src/cart/`, pure files have no Firestore import): `request.ts
   math · build, lint, `test:unit` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 32 tests. `soldOut` keeps the live `unitPrice` and `offerSaving`. Discount math = the app's
+  `price * (100 - percent) ~/ 100` (`Math.trunc`), flavor total must equal `count` (app `canAdd`). No reader bug found
 
 ## 04 — Meal line price and status
 
