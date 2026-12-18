@@ -13,6 +13,7 @@ void main() {
     'isBestSeller': false,
     'isNew': false,
     'soldOut': false,
+    'showInCart': false,
   };
 
   Map<String, dynamic> sizedItemJson() => {
@@ -186,6 +187,30 @@ void main() {
 
     test('should throw when soldOut is missing', () {
       final json = fixedItemJson()..remove('soldOut');
+
+      expect(() => menuItemFromJson('m', json), throwsBadDoc);
+    });
+
+    test('should read showInCart as true when the doc has true', () {
+      final json = fixedItemJson()..['showInCart'] = true;
+
+      expect(menuItemFromJson('m', json).item.showInCart, isTrue);
+    });
+
+    test('should read showInCart as false when the doc has false', () {
+      final json = fixedItemJson()..['showInCart'] = false;
+
+      expect(menuItemFromJson('m', json).item.showInCart, isFalse);
+    });
+
+    test('should throw when showInCart is missing', () {
+      final json = fixedItemJson()..remove('showInCart');
+
+      expect(() => menuItemFromJson('m', json), throwsBadDoc);
+    });
+
+    test('should throw when showInCart is not a bool', () {
+      final json = fixedItemJson()..['showInCart'] = 'true';
 
       expect(() => menuItemFromJson('m', json), throwsBadDoc);
     });

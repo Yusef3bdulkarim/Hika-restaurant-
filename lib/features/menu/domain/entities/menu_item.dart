@@ -19,6 +19,7 @@ final class MenuItem extends Equatable {
     this.addons = const [],
     this.flavors,
     this.discount,
+    this.showInCart = false,
   });
 
   final String id;
@@ -35,6 +36,9 @@ final class MenuItem extends Equatable {
   final bool isNew;
   final bool soldOut;
 
+  /// Offered as an extra in the cart.
+  final bool showInCart;
+
   @override
   List<Object?> get props => [
     id,
@@ -50,6 +54,7 @@ final class MenuItem extends Equatable {
     isBestSeller,
     isNew,
     soldOut,
+    showInCart,
   ];
 }
 

@@ -41,6 +41,7 @@ import 'json_readers.dart';
     isBestSeller: json['isBestSeller'] as bool,
     isNew: json['isNew'] as bool,
     soldOut: json['soldOut'] as bool,
+    showInCart: json['showInCart'] as bool,
   );
   return (item: item, order: readInt(json, 'order'));
 }

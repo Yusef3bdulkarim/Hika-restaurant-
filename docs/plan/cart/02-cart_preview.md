@@ -227,7 +227,9 @@ sealed CartBill       FullBill(preview) · LocalBill(subtotal, unavailable: key 
   refused · every existing menu test still passes · analyze clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 4 tests. Two more test files got `'showInCart': false` in their raw item maps (`menu_mapper_test.dart`,
+  `menu_repository_impl_test.dart`): the required field would refuse those docs. No assertion changed.
 
 ## 08 — `CartBloc`: replace and new prices
 

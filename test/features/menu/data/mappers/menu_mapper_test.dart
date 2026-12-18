@@ -14,6 +14,7 @@ void main() {
     'soldOut': false,
     'isBestSeller': false,
     'isNew': false,
+    'showInCart': false,
   };
 
   MenuDoc itemDoc(String id, String categoryId, {int order = 1}) =>
