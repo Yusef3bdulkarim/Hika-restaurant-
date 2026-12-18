@@ -190,7 +190,10 @@ Module (`functions/src/cart/`, pure files have no Firestore import): `request.ts
   lint, `test:unit` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 40 tests. `resolveMeal` takes `Map<id, doc | null>` (null = bad doc, no key = missing). An option is out
+  when its item or its size is sold out; meal out = flag or a slot with no free option that is not out (app
+  `meal_display.dart`). `soldOut` / `mealPartOut` keep the live `unitPrice`. No app difference found
 
 ## 05 — Code check
 
