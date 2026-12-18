@@ -120,7 +120,9 @@ sealed CartBill       FullBill(preview) · LocalBill(subtotal, unavailable: key 
   throws · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 20 tests. `capped` can be true with `merged`, or when the old key is gone and the plain add passes 20. A negative
+  price in `withPrices` throws (the `CartLine` check).
 
 ## 03 — Pricing contract and use cases
 

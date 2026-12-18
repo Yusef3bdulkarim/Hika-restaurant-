@@ -184,6 +184,185 @@ void main() {
       });
     });
 
+    group('replace', () {
+      test('should take the new qty and price in place when the key is the '
+          'same', () {
+        // Arrange
+        final cart = Cart(lines: [item(qty: 2), meal()]);
+
+        // Act
+        final result = cart.replace(item().key, item(qty: 3, unitPrice: 190));
+
+        // Assert
+        expect(result.cart.lines, [item(qty: 3, unitPrice: 190), meal()]);
+        expect(result.merged, isFalse);
+        expect(result.capped, isFalse);
+      });
+
+      test('should put the line in the old place when its key is new', () {
+        // Arrange
+        final cart = Cart(lines: [item(qty: 2), meal()]);
+        final large = item(size: SizeKey.large, qty: 3, unitPrice: 220);
+
+        // Act
+        final result = cart.replace(item().key, large);
+
+        // Assert
+        expect(result.cart.lines, [large, meal()]);
+        expect(result.merged, isFalse);
+        expect(result.capped, isFalse);
+      });
+
+      test('should merge into the other line and remove the old one when the '
+          'key is of a later line', () {
+        // Arrange
+        final cart = Cart(
+          lines: [
+            item(qty: 4),
+            meal(),
+            item(size: SizeKey.large, qty: 2, unitPrice: 220),
+          ],
+        );
+
+        // Act
+        final result = cart.replace(
+          item().key,
+          item(size: SizeKey.large, qty: 3, unitPrice: 200),
+        );
+
+        // Assert
+        expect(result.cart.lines, [
+          meal(),
+          item(size: SizeKey.large, qty: 5, unitPrice: 200),
+        ]);
+        expect(result.merged, isTrue);
+        expect(result.capped, isFalse);
+      });
+
+      test('should merge into the other line and remove the old one when the '
+          'key is of an earlier line', () {
+        // Arrange
+        final cart = Cart(
+          lines: [
+            item(size: SizeKey.large, qty: 2),
+            meal(),
+            item(qty: 4),
+          ],
+        );
+
+        // Act
+        final result = cart.replace(
+          item().key,
+          item(size: SizeKey.large, qty: 3),
+        );
+
+        // Assert
+        expect(result.cart.lines, [item(size: SizeKey.large, qty: 5), meal()]);
+        expect(result.merged, isTrue);
+      });
+
+      test('should cap the quantity at 20 when the merged sum passes it', () {
+        // Arrange
+        final cart = Cart(
+          lines: [
+            item(),
+            item(size: SizeKey.large, qty: 18),
+          ],
+        );
+
+        // Act
+        final result = cart.replace(
+          item().key,
+          item(size: SizeKey.large, qty: 5),
+        );
+
+        // Assert
+        expect(result.cart.lines, [item(size: SizeKey.large, qty: maxLineQty)]);
+        expect(result.merged, isTrue);
+        expect(result.capped, isTrue);
+      });
+
+      test('should add the line at the end when the old key is gone', () {
+        // Arrange
+        final cart = Cart(lines: [meal()]);
+
+        // Act
+        final result = cart.replace(
+          item().key,
+          item(size: SizeKey.large, qty: 2),
+        );
+
+        // Assert
+        expect(result.cart.lines, [meal(), item(size: SizeKey.large, qty: 2)]);
+        expect(result.merged, isFalse);
+        expect(result.capped, isFalse);
+      });
+
+      test(
+        'should add the line when its key is the old key and it is gone',
+        () {
+          // Arrange
+          final cart = Cart(lines: [meal()]);
+
+          // Act
+          final result = cart.replace(item().key, item(qty: 2));
+
+          // Assert
+          expect(result.cart.lines, [meal(), item(qty: 2)]);
+          expect(result.merged, isFalse);
+        },
+      );
+
+      test('should merge into the match when the old key is gone', () {
+        // Arrange
+        final cart = Cart(
+          lines: [
+            item(size: SizeKey.large, qty: 2),
+            meal(),
+          ],
+        );
+
+        // Act
+        final result = cart.replace(
+          item().key,
+          item(size: SizeKey.large, qty: 3),
+        );
+
+        // Assert
+        expect(result.cart.lines, [item(size: SizeKey.large, qty: 5), meal()]);
+        expect(result.merged, isTrue);
+        expect(result.capped, isFalse);
+      });
+
+      test('should keep the promo code when the line is put in place', () {
+        // Arrange
+        final cart = Cart(lines: [item()], promoCode: 'HIKA20');
+
+        // Act
+        final result = cart.replace(item().key, item(size: SizeKey.large));
+
+        // Assert
+        expect(result.cart.promoCode, 'HIKA20');
+      });
+
+      test('should keep the promo code when the line is merged', () {
+        // Arrange
+        final cart = Cart(
+          lines: [
+            item(),
+            item(size: SizeKey.large),
+          ],
+          promoCode: 'HIKA20',
+        );
+
+        // Act
+        final result = cart.replace(item().key, item(size: SizeKey.large));
+
+        // Assert
+        expect(result.cart.promoCode, 'HIKA20');
+      });
+    });
+
     group('withQty', () {
       test('should set the quantity of the line with the key', () {
         // Arrange
@@ -246,6 +425,55 @@ void main() {
 
         // Act
         final result = cart.withQty(item().key, 2);
+
+        // Assert
+        expect(result.promoCode, 'HIKA20');
+      });
+    });
+
+    group('withPrices', () {
+      test('should set the prices of the known keys and keep qty and order '
+          'when called', () {
+        // Arrange
+        final large = item(size: SizeKey.large, qty: 3, unitPrice: 220);
+        final cart = Cart(lines: [item(qty: 2), meal(qty: 4), large]);
+
+        // Act
+        final result = cart.withPrices({large.key: 240, item().key: 190});
+
+        // Assert
+        expect(result.lines, [
+          item(qty: 2, unitPrice: 190),
+          meal(qty: 4),
+          item(size: SizeKey.large, qty: 3, unitPrice: 240),
+        ]);
+      });
+
+      test('should skip a key when no line has it', () {
+        // Arrange
+        final cart = Cart(lines: [item()]);
+
+        // Act
+        final result = cart.withPrices({meal().key: 300});
+
+        // Assert
+        expect(result, cart);
+      });
+
+      test('should throw ArgumentError when a price is negative', () {
+        // Arrange
+        final cart = Cart(lines: [item()]);
+
+        // Assert
+        expect(() => cart.withPrices({item().key: -1}), throwsArgumentError);
+      });
+
+      test('should keep the promo code', () {
+        // Arrange
+        final cart = Cart(lines: [item()], promoCode: 'HIKA20');
+
+        // Act
+        final result = cart.withPrices({item().key: 190});
 
         // Assert
         expect(result.promoCode, 'HIKA20');

@@ -45,6 +45,9 @@ sealed class CartLine extends Equatable {
   /// A copy with [qty]. Throws [ArgumentError] when it is outside 1-20.
   CartLine withQty(int qty);
 
+  /// A copy with [unitPrice]. Throws [ArgumentError] when it is negative.
+  CartLine withUnitPrice(int unitPrice);
+
   static String? _normalizeNote(String? note) {
     final trimmed = note?.trim();
     return (trimmed == null || trimmed.isEmpty) ? null : trimmed;
@@ -92,6 +95,18 @@ final class ItemLine extends CartLine {
 
   @override
   ItemLine withQty(int qty) => ItemLine(
+    itemId: itemId,
+    name: name,
+    qty: qty,
+    unitPrice: unitPrice,
+    size: size,
+    addonIds: addonIds,
+    flavorCounts: flavorCounts,
+    note: note,
+  );
+
+  @override
+  ItemLine withUnitPrice(int unitPrice) => ItemLine(
     itemId: itemId,
     name: name,
     qty: qty,
@@ -164,6 +179,16 @@ final class MealLine extends CartLine {
 
   @override
   MealLine withQty(int qty) => MealLine(
+    mealId: mealId,
+    name: name,
+    picks: picks,
+    qty: qty,
+    unitPrice: unitPrice,
+    note: note,
+  );
+
+  @override
+  MealLine withUnitPrice(int unitPrice) => MealLine(
     mealId: mealId,
     name: name,
     picks: picks,
