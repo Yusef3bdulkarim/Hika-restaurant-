@@ -183,7 +183,10 @@ The page uses `bill` only when `state.cart` equals the `CartBloc` cart; else it 
   analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 25 tests. `CartPageState.nothingToOrder` says no line is billed (footer, 10). A pending tap whose answer bills no
+  line ends with no outcome. An `open` can arrive while the cart is hidden: the page must ignore it then (14). An
+  offline tap can show the skeleton for a moment before the snackbar: to see in task 16.
 
 ## 05 — `CartMenuBloc`
 

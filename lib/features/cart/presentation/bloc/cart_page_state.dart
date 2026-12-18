@@ -17,12 +17,26 @@ enum CartPricing {
   failed,
 }
 
+enum CheckoutResult {
+  /// The checkout can be opened.
+  open,
+
+  /// There is still no connection.
+  offline,
+}
+
+/// The answer to a checkout tap. [seq] grows with each one, so the same result
+/// twice is still a change.
+typedef CheckoutOutcome = ({CheckoutResult result, int seq});
+
 final class CartPageState extends Equatable {
   const CartPageState({
     this.cart = Cart.empty,
     this.pricing = CartPricing.idle,
     this.bill,
     this.statuses = const {},
+    this.checkoutPending = false,
+    this.outcome,
   });
 
   /// The cart that [pricing], [bill] and [statuses] are about.
@@ -36,6 +50,36 @@ final class CartPageState extends Equatable {
   /// is no bill.
   final Map<String, LineStatus> statuses;
 
+  /// A checkout tap waits for the pricing of [cart].
+  final bool checkoutPending;
+
+  /// The answer to the last checkout tap. It stays until the next one: react
+  /// only when it changes.
+  final CheckoutOutcome? outcome;
+
+  /// Whether the cart has lines but none of them is billed, so it cannot be
+  /// ordered. A line with no status yet counts as billed.
+  bool get nothingToOrder =>
+      !cart.isEmpty &&
+      cart.lines.every((line) => statuses[line.key]?.isBilled == false);
+
+  CartPageState copyWith({bool? checkoutPending, CheckoutOutcome? outcome}) =>
+      CartPageState(
+        cart: cart,
+        pricing: pricing,
+        bill: bill,
+        statuses: statuses,
+        checkoutPending: checkoutPending ?? this.checkoutPending,
+        outcome: outcome ?? this.outcome,
+      );
+
   @override
-  List<Object?> get props => [cart, pricing, bill, statuses];
+  List<Object?> get props => [
+    cart,
+    pricing,
+    bill,
+    statuses,
+    checkoutPending,
+    outcome,
+  ];
 }

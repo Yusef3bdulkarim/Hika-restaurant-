@@ -52,3 +52,8 @@ final class CartPageOnlineChanged extends CartPricingEvent {
 final class CartPageRetried extends CartPricingEvent {
   const CartPageRetried();
 }
+
+/// The checkout button, or the retry of its offline message, is tapped.
+final class CartCheckoutTapped extends CartPageEvent {
+  const CartCheckoutTapped();
+}

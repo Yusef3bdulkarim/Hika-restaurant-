@@ -26,6 +26,7 @@ class CartPageBloc extends Bloc<CartPageEvent, CartPageState> {
     // One handler for all of them: a new event always ends the pricing that
     // runs, so an older answer never reaches the state.
     on<CartPricingEvent>(_onPricingEvent, transformer: restartable());
+    on<CartCheckoutTapped>(_onCheckoutTapped, transformer: droppable());
   }
 
   final PreviewCart _previewCart;
@@ -63,6 +64,40 @@ class CartPageBloc extends Bloc<CartPageEvent, CartPageState> {
     }
   }
 
+  /// Answers the tap at once when the pricing is done, else leaves it pending
+  /// for the pricing handler to answer.
+  void _onCheckoutTapped(
+    CartCheckoutTapped event,
+    Emitter<CartPageState> emit,
+  ) {
+    if (state.checkoutPending || state.nothingToOrder) return;
+    switch (state.pricing) {
+      case CartPricing.idle:
+        return;
+      case CartPricing.ready || CartPricing.failed:
+        emit(_answerTap(state));
+      case CartPricing.pricing:
+        emit(state.copyWith(checkoutPending: true));
+      case CartPricing.offline:
+        emit(state.copyWith(checkoutPending: true));
+        add(const CartPageRetried());
+    }
+  }
+
+  /// Ends the checkout tap on [priced], a state whose pricing is done. There is
+  /// no outcome when nothing can be ordered: the page shows the reason.
+  CartPageState _answerTap(CartPageState priced) => priced.copyWith(
+    checkoutPending: false,
+    outcome: priced.nothingToOrder
+        ? null
+        : (
+            result: priced.pricing == CartPricing.offline
+                ? CheckoutResult.offline
+                : CheckoutResult.open,
+            seq: (priced.outcome?.seq ?? 0) + 1,
+          ),
+  );
+
   /// Prices the same cart again, unless its bill is already the server's. Also
   /// takes over a pricing that the event has just ended.
   Future<void> _priceAgain(Emitter<CartPageState> emit) async {
@@ -72,15 +107,17 @@ class CartPageBloc extends Bloc<CartPageEvent, CartPageState> {
   }
 
   /// Moves the state to [cart] at once. Null when there is nothing to price.
+  /// A pending checkout tap stays only for the same cart and account.
   _PricingRequest? _begin(String? uid, Cart cart, Emitter<CartPageState> emit) {
     final sameAccount = uid == _uid;
     _uid = uid;
     if (uid == null || cart.isEmpty) {
-      emit(CartPageState(cart: cart));
+      emit(CartPageState(cart: cart, outcome: state.outcome));
       return null;
     }
     final bill = state.bill;
-    if (bill is FullBill && sameAccount && cart == state.cart) {
+    final sameCart = sameAccount && cart == state.cart;
+    if (bill is FullBill && sameCart) {
       emit(_withBill(CartPricing.pricing, cart, bill));
     } else {
       emit(
@@ -88,6 +125,8 @@ class CartPageBloc extends Bloc<CartPageEvent, CartPageState> {
           cart: cart,
           pricing: CartPricing.pricing,
           statuses: sameAccount ? _keptStatuses(cart) : const {},
+          checkoutPending: sameCart && state.checkoutPending,
+          outcome: state.outcome,
         ),
       );
     }
@@ -120,6 +159,8 @@ class CartPageBloc extends Bloc<CartPageEvent, CartPageState> {
             cart: request.cart,
             pricing: CartPricing.pricing,
             statuses: unavailable,
+            checkoutPending: state.checkoutPending,
+            outcome: state.outcome,
           ),
         );
       case null:
@@ -170,16 +211,22 @@ class CartPageBloc extends Bloc<CartPageEvent, CartPageState> {
       };
 
   /// The statuses always come from the bill, so the lines and the totals say
-  /// the same thing.
-  CartPageState _withBill(CartPricing pricing, Cart cart, CartBill? bill) =>
-      CartPageState(
-        cart: cart,
-        pricing: pricing,
-        bill: bill,
-        statuses: switch (bill) {
-          FullBill(:final preview) => preview.lines,
-          LocalBill(:final unavailable) => unavailable,
-          null => state.statuses,
-        },
-      );
+  /// the same thing. Answers the pending checkout tap once the pricing is done.
+  CartPageState _withBill(CartPricing pricing, Cart cart, CartBill? bill) {
+    final next = CartPageState(
+      cart: cart,
+      pricing: pricing,
+      bill: bill,
+      statuses: switch (bill) {
+        FullBill(:final preview) => preview.lines,
+        LocalBill(:final unavailable) => unavailable,
+        null => state.statuses,
+      },
+      checkoutPending: state.checkoutPending,
+      outcome: state.outcome,
+    );
+    return next.checkoutPending && pricing != CartPricing.pricing
+        ? _answerTap(next)
+        : next;
+  }
 }
