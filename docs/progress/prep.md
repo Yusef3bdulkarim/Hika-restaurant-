@@ -4,7 +4,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 
 ## Waiting for user
 
-- E6 address design review, point A3: address details and the driver note (F1-F5, A1-A2 ✓). The user answers in the Prep chat, then A4.
+- E6 address design review, point A4: save button and minimum description (F1-F5, A1-A3 ✓). The user answers in the Prep chat, then A5.
 
 ## Now
 
