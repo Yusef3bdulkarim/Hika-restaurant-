@@ -1,6 +1,6 @@
 # Cart / 06 — Cross-sell
 
-_Status: **draft** · 2026-12-18 · P1-P3 and X1-X12 wait for the user._
+_Status: **approved** · 2026-12-18 · P1-P3 = (a) · assumptions X1-X12 confirmed (user)._
 
 - **Goal:** the «أضف إلى طلبك» row in the cart: up to 4 small extras the admin flagged, added with one tap.
 - **Branch:** `feat/cart-cross-sell` (from `develop`, after `cart/05` is merged)
@@ -9,9 +9,9 @@ _Status: **draft** · 2026-12-18 · P1-P3 and X1-X12 wait for the user._
 - **Design:** `M5-15-Cart`, every variant but `empty` and `cleared` (the row is the same in all of them)
 - **Out of scope:** choosing the flagged items (admin panel, later phase) · suggestions by what is in the cart · a row in
   checkout or in the empty cart · any `functions/` or seed change
-- **Decision points for the user:** P1-P3
+- **Decision points for the user:** resolved (P1-P3)
 
-## Decisions
+## Decisions (user, 2026-12-18: all = (a))
 
 - **P1 The card after +.** The review says two things: an item in the cart is hidden, and + turns into a stepper.
   (a) the row is chosen when the cart opens and stays until it is left: the added card keeps its place with the
@@ -25,7 +25,7 @@ _Status: **draft** · 2026-12-18 · P1-P3 and X1-X12 wait for the user._
 - **P3 A tap on the photo or the name.** The design draws only the +. (a) opens the item page, as on every item card in
   the app · (b) nothing. **My pick: (a)**
 
-## Assumptions
+## Assumptions (user confirmed, 2026-12-18)
 
 **Which items**
 - X1 Flagged (`showInCart`), not sold out, a fixed price and no flavors to pick. A flagged item with sizes or flavors is
