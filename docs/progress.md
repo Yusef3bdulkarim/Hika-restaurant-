@@ -20,7 +20,7 @@ _Fixed file: changed only on the user's decision. The work runs in two lanes, se
 | # | Epic | State |
 |---|---|---|
 | E0-E3 | foundation · design_system · app_shell · auth | done (Apple sign-in waits for the Apple Developer account) |
-| E4 | menu | 01-07 merged · 08 home PR #36 open |
+| E4 | menu | done (01-08 merged, last PR #36) |
 | E5-E11 | cart · address · checkout_payment · orders · wallet · account · notifications_release | not started |
 
 ## Conventions (Build)
