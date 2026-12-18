@@ -71,7 +71,7 @@ No public study found for the Talabat, KFC or McDonald's address flow.
 | F1 | **«تغيير» in the cart opens the area list only**: a customer with saved addresses cannot pick one | new sheet «التوصيل إلى»: saved addresses + «إضافة عنوان جديد» + «اختيار المنطقة فقط» · no saved address → 7A as today | ✓ |
 | F2 | **How an address becomes «الحالي»**: badge exists, action does not | tap the card selects it (27 and the F1 sheet) · a newly saved address becomes current | ✓ |
 | F3 | **No map** (out of scope in v1, discovery notes): the captured location cannot be checked, and is wrong when the customer is not at that place | the button says it is for the place the customer is in now · «إزالة» next to «تحديث» | ✓ |
-| F4 | **7B page**: «كتابة الوصف فقط» breaks Apple's one button rule, and the page is an extra step | drop 7B: the button in 7C opens the system alert, the reason line sits under it | |
+| F4 | **7B page**: «كتابة الوصف فقط» breaks Apple's one button rule, and the page is an extra step | drop 7B: the button in 7C opens the system alert, the reason line sits under it | ✓ |
 | F5 | **«منطقتي غير موجودة» ends at pickup**, but out of range orders are allowed with a location | add «إرسال موقعي الحالي» there, pickup stays second | |
 
 ### 7C form
@@ -115,3 +115,6 @@ Discussed one by one with the user (2026-12-18).
 - **F3** ✓ no map (already out of scope in v1) · location button «أنا في هذا العنوان الآن» · line under it «نستخدم موقعك
   الحالي لحساب رسوم التوصيل بدقة» · after the location is found: «تحديث» and a new «إزالة» (back to the fee by area) ·
   the > 3 km warning stays as it is
+- **F4** ✓ `M2-07B-LocPerm` is dropped (Apple: one button only before the system alert) · the 7C location button opens
+  the system alert directly · under it, the F3 reason line and a privacy line «يحفظ الموقع مع العنوان فقط» · a
+  customer who does not want to share it just goes on with the description
