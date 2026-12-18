@@ -800,6 +800,30 @@ abstract class AppLocalizations {
   /// **'لا توجد أصناف متاحة في السلة'**
   String get cartNothingToOrder;
 
+  /// Title of the cart when it has no lines.
+  ///
+  /// In ar, this message translates to:
+  /// **'السلة فارغة'**
+  String get cartEmptyTitle;
+
+  /// Line under cartEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر من القائمة وابدأ طلبك'**
+  String get cartEmptyMessage;
+
+  /// Main button of the empty cart; opens the Menu tab.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصفح القائمة'**
+  String get cartEmptyAction;
+
+  /// Link at the end of the empty cart while an offer runs; opens the Offers page.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصفح العروض وأكواد الخصم'**
+  String get cartEmptyOffers;
+
   /// Price of an item with several sizes: the lowest size. price is a formatted amount (moneyAmount).
   ///
   /// In ar, this message translates to:

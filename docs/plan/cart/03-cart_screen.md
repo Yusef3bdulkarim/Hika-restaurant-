@@ -307,7 +307,9 @@ The page uses `bill` only when `state.cart` equals the `CartBloc` cart; else it 
   Menu tab · 360 × 640 scrolls, no overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 13 tests. `HikaIllustrations` got an `aspectRatio` (default 1): the drawing is 120 x 96. The view only reports taps,
+  13 wires the routes. «تصفح القائمة» has the core 16 side padding, the design draws 24.
 
 ## 12 — `CartBloc`: read the cart again
 

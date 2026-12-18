@@ -603,6 +603,22 @@
   "@cartNothingToOrder": {
     "description": "Reason under the disabled checkout button when every cart line is sold out or removed."
   },
+  "cartEmptyTitle": "السلة فارغة",
+  "@cartEmptyTitle": {
+    "description": "Title of the cart when it has no lines."
+  },
+  "cartEmptyMessage": "اختر من القائمة وابدأ طلبك",
+  "@cartEmptyMessage": {
+    "description": "Line under cartEmptyTitle."
+  },
+  "cartEmptyAction": "تصفح القائمة",
+  "@cartEmptyAction": {
+    "description": "Main button of the empty cart; opens the Menu tab."
+  },
+  "cartEmptyOffers": "تصفح العروض وأكواد الخصم",
+  "@cartEmptyOffers": {
+    "description": "Link at the end of the empty cart while an offer runs; opens the Offers page."
+  },
   "menuStartsFrom": "يبدأ من {price}",
   "@menuStartsFrom": {
     "description": "Price of an item with several sizes: the lowest size. price is a formatted amount (moneyAmount).",

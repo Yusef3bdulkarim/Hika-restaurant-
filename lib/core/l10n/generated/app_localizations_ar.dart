@@ -434,6 +434,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cartNothingToOrder => 'لا توجد أصناف متاحة في السلة';
 
   @override
+  String get cartEmptyTitle => 'السلة فارغة';
+
+  @override
+  String get cartEmptyMessage => 'اختر من القائمة وابدأ طلبك';
+
+  @override
+  String get cartEmptyAction => 'تصفح القائمة';
+
+  @override
+  String get cartEmptyOffers => 'تصفح العروض وأكواد الخصم';
+
+  @override
   String menuStartsFrom(String price) {
     return 'يبدأ من $price';
   }
