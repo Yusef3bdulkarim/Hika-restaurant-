@@ -69,7 +69,7 @@ No public study found for the Talabat, KFC or McDonald's address flow.
 | # | Point | My pick | Decision |
 |---|---|---|---|
 | F1 | **«تغيير» in the cart opens the area list only**: a customer with saved addresses cannot pick one | new sheet «التوصيل إلى»: saved addresses + «إضافة عنوان جديد» + «اختيار المنطقة فقط» · no saved address → 7A as today | ✓ |
-| F2 | **How an address becomes «الحالي»**: badge exists, action does not | tap the card selects it (27 and the F1 sheet) · a newly saved address becomes current | |
+| F2 | **How an address becomes «الحالي»**: badge exists, action does not | tap the card selects it (27 and the F1 sheet) · a newly saved address becomes current | ✓ |
 | F3 | **No map**: the captured location cannot be checked or moved, and is wrong when the customer is not at that place | no map in v1 · the button says it is for the place the customer is in now | |
 | F4 | **7B page**: «كتابة الوصف فقط» breaks Apple's one button rule, and the page is an extra step | drop 7B: the button in 7C opens the system alert, the reason line sits under it | |
 | F5 | **«منطقتي غير موجودة» ends at pickup**, but out of range orders are allowed with a location | add «إرسال موقعي الحالي» there, pickup stays second | |
@@ -109,3 +109,6 @@ Discussed one by one with the user (2026-12-18).
 - **F1** ✓ «تغيير» in the cart opens a new sheet «التوصيل إلى»: the saved addresses, each with its own fee, then
   «إضافة عنوان جديد» and «اختيار المنطقة فقط» (→ 7A) · no saved address → 7A opens directly, as today · not the
   my addresses page (27), which stays for managing
+- **F2** ✓ tap on an address card makes it «الحالي», same in both places · in the «التوصيل إلى» sheet: the sheet closes
+  and the cart updates · in my addresses (27): the badge moves, the customer stays on the page · a newly saved address
+  becomes current at once · a card whose area is closed cannot be selected, only edited or deleted
