@@ -1,6 +1,6 @@
 # Cart / 03 — Cart screen
 
-_Status: **draft** · 2026-12-18 · waiting for the user: P1-P5, assumptions S1-S16._
+_Status: **approved** · 2026-12-18 · P1-P5 = (a) · assumptions S1-S16 confirmed (user)._
 
 - **Goal:** the cart tab shows the real cart: lines with their choices, steppers, the full bill from `previewCart`,
   alerts (price changed, sold out), the free delivery strip, «إتمام الطلب» and the empty state.
@@ -10,9 +10,9 @@ _Status: **draft** · 2026-12-18 · waiting for the user: P1-P5, assumptions S1-
   `priceerror` · `max` · `empty` · `cleared`
 - **Out of scope:** «الخصومات» card, balance row (04) · «تعديل», line tap, «تغيير الصاروخ» (05) · «أضف إلى طلبك»
   (06) · area row, fee, min order strip (E6) · the real checkout (E7) · «طلبك السابق» (E8) · any `functions/` change
-- **Decision points for the user:** P1-P5
+- **Decision points for the user:** resolved (P1-P5)
 
-## Decisions (waiting)
+## Decisions (user, 2026-12-18: all = (a), P4 texts as listed)
 
 - **P1 The bill while a change is being priced.** After each + or −, the server needs about a second.
   (a) the bill shows the skeleton and the button loses its total until the answer comes (review C4) · a cart that did
@@ -50,7 +50,7 @@ _Status: **draft** · 2026-12-18 · waiting for the user: P1-P5, assumptions S1-
   draw them apart. (a) change the core button: the three screens match their designs · (b) keep it centered
   everywhere. **My pick: (a)**: a small change in one file, one look everywhere
 
-## Assumptions (to confirm with the plan)
+## Assumptions (user confirmed, 2026-12-18)
 
 **Pricing**
 - S1 Two blocs, both factories: `CartPageBloc` = bill, pricing state, checkout tap · `CartMenuBloc` = live menu and
@@ -140,7 +140,7 @@ The page uses `bill` only when `state.cart` equals the `CartBloc` cart; else it 
 - **Do NOT touch:** other variants, `QtyStepper.large`, `item_bottom_bar.dart`
 - **Done when:** tests: label at the start and price at the end in RTL · `priceLoading` keeps the label in place ·
   no price → centered as today · long label at 130 % wraps, no overflow · one semantics label · `onMaxTap` fires, and
-  without it + stays disabled · analyze clean · all tests pass · P5 = (b) → only the stepper part is done
+  without it + stays disabled · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
 - **Status:** todo
