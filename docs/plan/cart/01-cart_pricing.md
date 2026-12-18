@@ -230,7 +230,10 @@ Module (`functions/src/cart/`, pure files have no Firestore import): `request.ts
   a bad `minOrder` still null · `enabled` missing → throws · balance missing → 0 · build, lint, `test:unit` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 68 tests. Every tier entry is checked (key once, rate 1-100), empty `tiers` = no bronze. Free delivery
+  mirrors the app `AppConfig` (on → `minOrder` int ≥ 1). `readBalance` also throws `ConfigError('user')` for a
+  missing user doc: the handler checks the user doc first (`failed-precondition`)
 
 ## 07 — Bill
 
