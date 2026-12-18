@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>10 · الإشعارات</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700&amp;family=Readex+Pro:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 375px; height: 812px; position: relative; overflow: hidden; background: #FAF6F0; font-family: 'Readex Pro', system-ui, sans-serif; color: #2B2523; direction: rtl">
+
+<div style="position: absolute; top: 47px; left: 0; right: 0; height: 56px; display: flex; align-items: center; gap: 4px; padding: 0 4px">
+<button aria-label="رجوع" style="flex: none; width: 48px; height: 48px; padding: 0; border: 0; background: none; color: #2B2523; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"></path></svg></button>
+<h1 style="flex: 1; margin: 0; font-size: 17px; font-weight: 600; line-height: 24px">الإشعارات</h1>
+<sc-if value="{{ showMarkAll }}" hint-placeholder-val="{{ true }}"><button style="flex: none; min-height: 48px; padding: 0 12px; border: 0; background: none; color: {{ markColor }}; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer">تحديد الكل كمقروء</button></sc-if>
+</div>
+
+<div style="position: absolute; top: 103px; left: 0; right: 0; display: flex; flex-direction: column">
+
+<sc-if value="{{ isOffline }}" hint-placeholder-val="{{ false }}"><div role="status" style="margin: 4px 16px 0; padding: 8px 14px; border-radius: 12px; background: #2B2523; color: #FFFFFF; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; line-height: 20px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M5 12.5a10 10 0 0 1 4-2.3M14.5 10.1A10 10 0 0 1 19 12.5M2.5 9a15 15 0 0 1 4.5-2.8M11 5.5A15 15 0 0 1 21.5 9M8.5 16a5 5 0 0 1 7 0M3.5 3.5l17 17"></path><circle cx="12" cy="19.5" r="0.9" fill="currentColor" stroke="none"></circle></svg>لا يوجد اتصال بالإنترنت</div></sc-if>
+
+<sc-if value="{{ showList }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column">
+<h2 style="margin: 0; padding: 12px 16px 4px; font-size: 13px; font-weight: 600; line-height: 20px; color: #6B5F58">اليوم</h2>
+
+<a href="#" style="display: flex; gap: 12px; padding: 12px 16px; text-decoration: none; color: #2B2523; background: #FFFFFF; border-bottom: 1px solid #E8E0D6"><span aria-hidden="true" style="flex: none; width: 40px; height: 40px; border-radius: 999px; background: #F7E9EA; color: #8E1B25; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="17" r="2.5"></circle><circle cx="18" cy="17" r="2.5"></circle><path d="M8.5 17h7M14 7.5h2.5l3 7M5.5 14.5l2.5-4.5h5l2.5 4.5"></path></svg></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="display: flex; align-items: baseline; gap: 8px"><span style="flex: 1; font-size: 16px; font-weight: 700; line-height: 24px">طلبك في الطريق</span><span style="flex: none; font-size: 12px; color: #6B5F58">9:22 م</span><span aria-label="غير مقروء" style="flex: none; align-self: center; width: 8px; height: 8px; border-radius: 999px; background: #8E1B25"></span></span><span style="font-size: 14px; line-height: 21px; color: #6B5F58; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">الوصول المتوقع 9:40 م</span></span></a>
+
+<a href="#" style="display: flex; gap: 12px; padding: 12px 16px; text-decoration: none; color: #2B2523; background: #FFFFFF; border-bottom: 1px solid #E8E0D6"><span aria-hidden="true" style="flex: none; width: 40px; height: 40px; border-radius: 999px; background: #F7E9EA; color: #8E1B25; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-2-1.25L14 21l-2-1.25L10 21l-2-1.25L6 21Z"></path><path d="m9.3 11 2 2 3.5-3.6"></path></svg></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="display: flex; align-items: baseline; gap: 8px"><span style="flex: 1; font-size: 16px; font-weight: 700; line-height: 24px">تم تأكيد الدفع</span><span style="flex: none; font-size: 12px; color: #6B5F58">9:05 م</span><span aria-label="غير مقروء" style="flex: none; align-self: center; width: 8px; height: 8px; border-radius: 999px; background: #8E1B25"></span></span><span style="font-size: 14px; line-height: 21px; color: #6B5F58; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">جارٍ تحضير طلبك <span dir="ltr">#1024</span> الآن</span></span></a>
+
+<a href="#" style="display: flex; gap: 12px; padding: 12px 16px; text-decoration: none; color: #2B2523; border-bottom: 1px solid #E8E0D6"><span aria-hidden="true" style="flex: none; width: 40px; height: 40px; border-radius: 999px; background: #FDECEC; color: #C4161C; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-2-1.25L14 21l-2-1.25L10 21l-2-1.25L6 21Z"></path><path d="m9.75 8.75 4.5 4.5M14.25 8.75l-4.5 4.5"></path></svg></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="display: flex; align-items: baseline; gap: 8px"><span style="flex: 1; font-size: 16px; font-weight: 500; line-height: 24px">نحتاج صورة أخرى للإيصال</span><span style="flex: none; font-size: 12px; color: #6B5F58">8:58 م</span></span><span style="font-size: 14px; line-height: 21px; color: #6B5F58; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">المبلغ غير واضح في الصورة، ويكتمل طلبك بعد إرسال صورة أوضح</span></span></a>
+
+<a href="#" style="display: flex; gap: 12px; padding: 12px 16px; text-decoration: none; color: #2B2523; border-bottom: 1px solid #E8E0D6"><span aria-hidden="true" style="flex: none; width: 40px; height: 40px; border-radius: 999px; background: #F3EDE5; color: #5C1118; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12.2V5A1.5 1.5 0 0 1 5 3.5h7.2a1.5 1.5 0 0 1 1 .4l7 7a1.5 1.5 0 0 1 0 2.2l-7.1 7.1a1.5 1.5 0 0 1-2.2 0l-7-7a1.5 1.5 0 0 1-.4-1Z"></path><circle cx="8" cy="8" r="1.25"></circle></svg></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="display: flex; align-items: baseline; gap: 8px"><span style="flex: 1; font-size: 16px; font-weight: 500; line-height: 24px">بيتزا كبيرة + فطيرة متوسطة بسعر خاص</span><span style="flex: none; font-size: 12px; color: #6B5F58">4:00 م</span></span><span style="font-size: 14px; line-height: 21px; color: #6B5F58; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">[نص العرض من الإدارة، سطرين بحد أقصى]</span></span></a>
+
+<h2 style="margin: 0; padding: 16px 16px 4px; font-size: 13px; font-weight: 600; line-height: 20px; color: #6B5F58">أمس</h2>
+
+<a href="#" style="display: flex; gap: 12px; padding: 12px 16px; text-decoration: none; color: #2B2523; border-bottom: 1px solid #E8E0D6"><span aria-hidden="true" style="flex: none; width: 40px; height: 40px; border-radius: 999px; background: #E9F2EC; color: #1F4D36; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.8 2.5 5.1 5.6.8-4 4 .9 5.6L12 16.6l-5 2.7.9-5.6-4-4 5.6-.8Z"></path></svg></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="display: flex; align-items: baseline; gap: 8px"><span style="flex: 1; font-size: 16px; font-weight: 500; line-height: 24px">بالهناء والشفاء</span><span style="flex: none; font-size: 12px; color: #6B5F58">10:41 م</span></span><span style="font-size: 14px; line-height: 21px; color: #6B5F58; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">أُضيفت 267 نقطة (13.35&nbsp;ج.م) إلى رصيدك</span></span></a>
+
+<a href="#" style="display: flex; gap: 12px; padding: 12px 16px; text-decoration: none; color: #2B2523; border-bottom: 1px solid #E8E0D6"><span aria-hidden="true" style="flex: none; width: 40px; height: 40px; border-radius: 999px; background: #F7E9EA; color: #8E1B25; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5 5.5 4.5h13L20 9.5M4 9.5h16M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0M5.5 12v7.5h13V12M10 19.5v-4h4v4"></path></svg></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="display: flex; align-items: baseline; gap: 8px"><span style="flex: 1; font-size: 16px; font-weight: 500; line-height: 24px">طلبك جاهز</span><span style="flex: none; font-size: 12px; color: #6B5F58">10:05 م</span></span><span style="font-size: 14px; line-height: 21px; color: #6B5F58; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">بانتظارك في الفرع</span></span></a>
+
+<a href="#" style="display: flex; gap: 12px; padding: 12px 16px; text-decoration: none; color: #2B2523; border-bottom: 1px solid #E8E0D6"><span aria-hidden="true" style="flex: none; width: 40px; height: 40px; border-radius: 999px; background: #F7E9EA; color: #8E1B25; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"></circle><path d="m8.3 12.2 2.5 2.5 5-5.2"></path></svg></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="display: flex; align-items: baseline; gap: 8px"><span style="flex: 1; font-size: 16px; font-weight: 500; line-height: 24px">تم تسجيل طلبك</span><span style="flex: none; font-size: 12px; color: #6B5F58">9:10 م</span></span><span style="font-size: 14px; line-height: 21px; color: #6B5F58; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">جارٍ التحضير، والوصول المتوقع 9:40 م</span></span></a>
+
+<h2 style="margin: 0; padding: 16px 16px 4px; font-size: 13px; font-weight: 600; line-height: 20px; color: #6B5F58">15 أكتوبر</h2>
+
+<a href="#" style="display: flex; gap: 12px; padding: 12px 16px; text-decoration: none; color: #2B2523; border-bottom: 1px solid #E8E0D6"><span aria-hidden="true" style="flex: none; width: 40px; height: 40px; border-radius: 999px; background: #E9F2EC; color: #1F4D36; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9.5" r="5.5"></circle><path d="M8.8 14 7.5 20.5l4.5-2.25 4.5 2.25L15.2 14"></path></svg></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="display: flex; align-items: baseline; gap: 8px"><span style="flex: 1; font-size: 16px; font-weight: 500; line-height: 24px">مستواك الآن: فضي</span><span style="flex: none; font-size: 12px; color: #6B5F58">11:30 م</span></span><span style="font-size: 14px; line-height: 21px; color: #6B5F58; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">أصبحت نسبة النقاط 4% على كل طلب</span></span></a>
+
+<a href="#" style="display: flex; gap: 12px; padding: 12px 16px; text-decoration: none; color: #2B2523; border-bottom: 1px solid #E8E0D6"><span aria-hidden="true" style="flex: none; width: 40px; height: 40px; border-radius: 999px; background: #E8F0FE; color: #1A5FD0; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="5.5" width="15" height="14" rx="2.5"></rect><path d="M4.5 10h15M9 3.5v4M15 3.5v4"></path></svg></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="display: flex; align-items: baseline; gap: 8px"><span style="flex: 1; font-size: 16px; font-weight: 500; line-height: 24px">بدأ تحضير طلبك المجدول</span><span style="flex: none; font-size: 12px; color: #6B5F58">8:55 م</span></span><span style="font-size: 14px; line-height: 21px; color: #6B5F58; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">سيصل في موعده الساعة 9:30 م</span></span></a>
+
+<a href="#" style="display: flex; gap: 12px; padding: 12px 16px; text-decoration: none; color: #2B2523; border-bottom: 1px solid #E8E0D6"><span aria-hidden="true" style="flex: none; width: 40px; height: 40px; border-radius: 999px; background: #FFF1DC; color: #E08A00; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path></svg></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="display: flex; align-items: baseline; gap: 8px"><span style="flex: 1; font-size: 16px; font-weight: 500; line-height: 24px">رصيدك ينتهي قريباً</span><span style="flex: none; font-size: 12px; color: #6B5F58">12:00 م</span></span><span style="font-size: 14px; line-height: 21px; color: #6B5F58; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">تنتهي صلاحية 5&nbsp;ج.م من رصيدك يوم 25 أكتوبر</span></span></a>
+</div>
+</sc-if>
+
+<sc-if value="{{ isLoading }}" hint-placeholder-val="{{ false }}">
+<div aria-busy="true" aria-label="جارٍ تحميل الإشعارات" style="display: flex; flex-direction: column; padding-top: 12px">
+<span style="margin: 0 16px 8px; width: 48px; height: 12px; border-radius: 8px; background: #F3EDE5"></span>
+<span style="display: flex; gap: 12px; padding: 12px 16px; border-bottom: 1px solid #E8E0D6"><span style="flex: none; width: 40px; height: 40px; border-radius: 999px; background: #F3EDE5"></span><span style="flex: 1; display: flex; flex-direction: column; gap: 8px; padding-top: 4px"><span style="width: 55%; height: 14px; border-radius: 8px; background: #F3EDE5"></span><span style="width: 85%; height: 12px; border-radius: 8px; background: #F3EDE5"></span></span></span>
+<span style="display: flex; gap: 12px; padding: 12px 16px; border-bottom: 1px solid #E8E0D6"><span style="flex: none; width: 40px; height: 40px; border-radius: 999px; background: #F3EDE5"></span><span style="flex: 1; display: flex; flex-direction: column; gap: 8px; padding-top: 4px"><span style="width: 45%; height: 14px; border-radius: 8px; background: #F3EDE5"></span><span style="width: 75%; height: 12px; border-radius: 8px; background: #F3EDE5"></span></span></span>
+<span style="display: flex; gap: 12px; padding: 12px 16px; border-bottom: 1px solid #E8E0D6"><span style="flex: none; width: 40px; height: 40px; border-radius: 999px; background: #F3EDE5"></span><span style="flex: 1; display: flex; flex-direction: column; gap: 8px; padding-top: 4px"><span style="width: 60%; height: 14px; border-radius: 8px; background: #F3EDE5"></span><span style="width: 90%; height: 12px; border-radius: 8px; background: #F3EDE5"></span></span></span>
+<span style="display: flex; gap: 12px; padding: 12px 16px; border-bottom: 1px solid #E8E0D6"><span style="flex: none; width: 40px; height: 40px; border-radius: 999px; background: #F3EDE5"></span><span style="flex: 1; display: flex; flex-direction: column; gap: 8px; padding-top: 4px"><span style="width: 40%; height: 14px; border-radius: 8px; background: #F3EDE5"></span><span style="width: 70%; height: 12px; border-radius: 8px; background: #F3EDE5"></span></span></span>
+</div>
+</sc-if>
+
+<sc-if value="{{ showEmpty }}" hint-placeholder-val="{{ false }}">
+<div style="margin-top: 104px; padding: 0 24px; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center">
+<svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#F7E9EA"></circle><path d="M38 78V58a22 22 0 0 1 44 0v20l6 7H32Z" fill="#FFFFFF" stroke="#5C1118" stroke-width="2.5" stroke-linejoin="round"></path><path d="M52 92h16" stroke="#5C1118" stroke-width="2.5" stroke-linecap="round"></path><path d="M50 60h20M50 68h12" stroke="#CFC4B8" stroke-width="2.5" stroke-linecap="round"></path></svg>
+<div style="display: flex; flex-direction: column; gap: 6px"><h2 style="margin: 0; font-family: 'Baloo Bhaijaan 2', system-ui, sans-serif; font-size: 20px; font-weight: 700; line-height: 28px">{{ emptyTitle }}</h2><p style="margin: 0; font-size: 15px; line-height: 24px; color: #6B5F58">{{ emptyLine }}</p></div>
+<button style="min-height: 52px; padding: 0 32px; border: 0; border-radius: 999px; background: #8E1B25; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">{{ emptyBtn }}</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ isError }}" hint-placeholder-val="{{ false }}">
+<div style="margin-top: 104px; padding: 0 24px; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center">
+<svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#F7E9EA"></circle><path d="M38 78V58a22 22 0 0 1 44 0v20l6 7H32Z" fill="#FFFFFF" stroke="#5C1118" stroke-width="2.5" stroke-linejoin="round"></path><path d="M52 92h16" stroke="#5C1118" stroke-width="2.5" stroke-linecap="round"></path><path d="M60 54v12" stroke="#C4161C" stroke-width="3" stroke-linecap="round"></path><circle cx="60" cy="73" r="2" fill="#C4161C"></circle></svg>
+<h2 style="margin: 0; font-family: 'Baloo Bhaijaan 2', system-ui, sans-serif; font-size: 20px; font-weight: 700; line-height: 28px">تعذّر تحميل الإشعارات</h2>
+<button style="min-height: 52px; padding: 0 32px; border: 0; border-radius: 999px; background: #8E1B25; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">إعادة المحاولة</button>
+</div>
+</sc-if>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["list","guest","empty","loading","offline","error"],"default":"list"},"$preview":{"width":375,"height":812}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const v = this.props.variant ?? 'list';
+    const guest = v === 'guest';
+    return {
+      showMarkAll: v === 'list' || v === 'offline',
+      markColor: v === 'offline' ? '#A69B92' : '#5C1118',
+      isOffline: v === 'offline',
+      showList: v === 'list' || v === 'offline',
+      isLoading: v === 'loading',
+      showEmpty: guest || v === 'empty',
+      emptyTitle: guest ? 'ستظهر تحديثات طلباتك هنا' : 'لا توجد إشعارات بعد',
+      emptyLine: guest ? 'تصل الإشعارات مع الحساب' : 'ستظهر هنا تحديثات طلباتك والعروض الجديدة',
+      emptyBtn: guest ? 'إنشاء حساب' : 'تصفح القائمة',
+      isError: v === 'error'
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>موديول 6 · جدول الحالات</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700&amp;family=Readex+Pro:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.st{width:1600px;height:1300px;box-sizing:border-box;padding:48px 56px;background:#FAF6F0;font-family:'Readex Pro',system-ui,sans-serif;color:#2B2523;direction:rtl;display:flex;flex-direction:column;gap:20px}
+.st h1{margin:0;font-family:'Baloo Bhaijaan 2',system-ui,sans-serif;font-size:32px;line-height:40px;font-weight:700}
+.st .sub{margin:4px 0 0;font-size:16px;line-height:24px;color:#6B5F58}
+.st table{width:100%;border-collapse:separate;border-spacing:0;background:#FFFFFF;border:1px solid #E8E0D6;border-radius:20px;overflow:hidden}
+.st th{padding:12px 16px;text-align:start;font-size:14px;font-weight:600;color:#6B5F58;background:#F3EDE5}
+.st td{padding:10px 16px;vertical-align:top;border-top:1px solid #E8E0D6;font-size:14px;line-height:22px}
+.st td.n{width:220px;font-weight:600}
+.st .chips{display:flex;flex-wrap:wrap;gap:6px}
+.st .c{padding:2px 10px;border-radius:999px;background:#F7E9EA;color:#5C1118;font-size:13px;font-weight:500;line-height:22px}
+.st td.no{width:500px;color:#6B5F58;font-size:13px;line-height:20px}
+.st td.no b{color:#2B2523;font-weight:600}
+</style>
+</helmet>
+<div class="st"><div><h1>موديول 6 · الحالات</h1><p class="sub">الطلب المثال هو نفس #1024 من الموديول 5: 3 أصناف بإجمالي 403&nbsp;ج.م، والوصول المتوقع 9:40 م.</p></div><table><thead><tr><th>الشاشة / الجزء</th><th>الحالات المصممة (مطلوبة)</th><th>مش مناسبة، وليه</th></tr></thead><tbody><tr><td class="n">20 · التتبع: المراحل</td><td><div class="chips"><span class="c">تم استلام الطلب</span><span class="c">قيد التحضير</span><span class="c">في الطريق</span><span class="c">جاهز للاستلام (فرع)</span><span class="c">بعد التوصيل + تغيير مستوى</span></div></td><td class="no"><b>تم الاستلام من الفرع:</b> نفس شكل «بعد التوصيل» بكلمة الاستلام، فمالوش فريم.</td></tr><tr><td class="n">20 · التتبع: التنبيهات</td><td><div class="chips"><span class="c">بانتظار الإيصال</span><span class="c">قيد المراجعة</span><span class="c">المراجعة طوّلت</span><span class="c">الإيصال اترفض</span><span class="c">مجدول</span><span class="c">متأخر + الوقت اتحدث</span><span class="c">ملغي + استرداد</span><span class="c">ألغاه العميل</span><span class="c">برا النطاق</span></div></td><td class="no"><b>متأخر:</b> بيظهر أوتوماتيك بعد 15 دقيقة من الوقت المتوقع. <b>المراجعة طوّلت:</b> بعد 15 دقيقة. <b>الوقت اتحدث لوحده:</b> متغطي في فريم «متأخر»، لأنه نفس السطر تحت الرقم.</td></tr><tr><td class="n">20 · التتبع: التشغيل</td><td><div class="chips"><span class="c">لا يوجد اتصال</span><span class="c">تحميل</span><span class="c">خطأ</span><span class="c">Sheet المساعدة</span><span class="c">Sheet المساعدة بعد رفع الإيصال</span><span class="c">Dialog الإلغاء</span><span class="c">الإلغاء فشل</span></div></td><td class="no"><b>الإلغاء من التطبيق:</b> نقدي لحد بدء التحضير، وتحويل قبل رفع الإيصال بس. بعد رفع الإيصال أو بدء التحضير: سطر «الإلغاء بعد الدفع يتم بالاتصال بالمطعم» والاتصال. <b>130%:</b> الوقت الكبير والمراحل بتلف، والفريمات الطويلة بتوضح الصفحة كلها.</td></tr><tr><td class="n">21 · رفض الإيصال</td><td><div class="chips"><span class="c">الصورة غير واضحة</span><span class="c">المبلغ ناقص</span><span class="c">التحويل مش ظاهر</span><span class="c">إيصال لطلب تاني</span><span class="c">بعد 3 محاولات</span><span class="c">بيرفع</span><span class="c">الحجز اتمد أثناء الرفع</span><span class="c">الرفع فشل</span></div></td><td class="no"><b>الإيصال المرفوض مكبّر:</b> عرض الصورة بملء الشاشة، وده Viewer عادي من النظام.</td></tr><tr><td class="n">22 · طلباتي</td><td><div class="chips"><span class="c">الحالية</span><span class="c">السابقة</span><span class="c">تحميل المزيد</span><span class="c">زائر</span><span class="c">مفيش طلبات خالص</span><span class="c">مفيش حالية</span><span class="c">تحميل</span><span class="c">تحديث</span><span class="c">لا يوجد اتصال</span><span class="c">خطأ</span></div></td><td class="no"><b>أكتر من طلب حالي:</b> نفس الكارت متكرر، والزرار ثانوي عشان مايبقاش فيه أكتر من زرار أحمر.</td></tr><tr><td class="n">23 · تفاصيل الطلب</td><td><div class="chips"><span class="c">اتوصل واتقيّم</span><span class="c">تحويل وإيصال مقبول</span><span class="c">ملغي واسترداد</span><span class="c">برا النطاق</span><span class="c">لسه في معاد التقييم</span><span class="c">Sheet مشكلة في الطلب</span><span class="c">تحميل</span><span class="c">خطأ</span><span class="c">لا يوجد اتصال</span></div></td><td class="no"><b>طلب حالي:</b> بيفتح التتبع مش الفاتورة.</td></tr><tr><td class="n">24 · التقييم</td><td><div class="chips"><span class="c">فاضي</span><span class="c">5 نجوم بـ Chips</span><span class="c">نجمتين</span><span class="c">استلام من الفرع</span><span class="c">بعد تقييم سيئ</span><span class="c">بيبعت</span><span class="c">الإرسال فشل</span><span class="c">انتهت المدة</span><span class="c">شكراً</span></div></td><td class="no"><b>المدة:</b> إشعار التقييم بعد التوصيل بـ 20 دقيقة، والتقييم متاح 12 ساعة. <b>تعديل التقييم بعد الإرسال:</b> مش موجود في البريف، فالتقييم بيتقفل.</td></tr></tbody></table></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":1300}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>
