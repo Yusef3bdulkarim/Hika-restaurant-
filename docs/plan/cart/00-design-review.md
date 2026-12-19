@@ -332,7 +332,7 @@ or KFC Egypt. Anything said about them in this round is from general knowledge, 
 | V2 | Header | ✓ «إفراغ السلة» leaves the header (user, 2026-12-19) |
 | V3 | Old price struck on an offer line | ✓ struck price means an offer only (user, 2026-12-19) |
 | V4 | Savings: look and icon | ✓ the savings box goes (user, 2026-12-19) |
-| V5 | Points icon | open |
+| V5 | Points icon | ✓ gold coin with a pizza slice (user, 2026-12-19) |
 
 ### Agreed changes
 
@@ -348,3 +348,51 @@ or KFC Egypt. Anything said about them in this round is from general knowledge, 
   the line price before the offer
 - **V4** ✓ replaces R5: no «وفرت» box in the bill, in any variant · the rows «خصم الكود» and «رسوم التوصيل» «مجانا» stay ·
   `savings` stays in the `previewCart` answer, unused by the cart page
+- **V5** ✓ points icon = a filled gold coin with a pizza slice, in full colour, no grey circle behind it · one icon for
+  points in the whole app: cart and the icon board now, then checkout, confirm, track, order details, wallet and delete
+  account in their epic reviews (E7-E10)
+
+### Claude Design prompt · M5-15 round 2
+
+```
+Update screen 15 «السلة» (M5-15-Cart), all its variants, and the icon board M1-Icons. Keep everything not named here exactly as it is: tokens, components, delivery row, cross-sell row, discounts card, sticky footer, bottom nav.
+
+1. Header
+- Only the title «السلة», in every variant, same as «طلباتي» and «حسابي». Remove the button «إفراغ السلة» from the header.
+
+2. Card «طلبك», last row
+- One row with two text buttons: «إضافة أصناف أخرى» with its + icon at the start (primary, as today) and «إفراغ السلة» at the other end in the quiet secondary text colour (#6B5F58), no icon. 48 px tap areas. If they do not fit on a narrow screen or with a large font, «إفراغ السلة» goes under the first one.
+- No confirm dialog. It leads to the «cleared» variant with «تراجع».
+
+3. Line prices
+- A struck price now means one thing only: the item is on offer. Show the price to pay in the green used for offers (#1F4D36) and the price before the offer struck next to it, smaller and in the secondary colour, the same look as the item page. Sample: the line «صاروخ فراخ» shows 120 ج.م with 150 ج.م struck, wherever this line appears. The bill does not change.
+- A price that changed while ordering is never struck. In the «alerts» variant the line «بيتزا سجق» shows 180 ج.م in the normal text colour, and a small secondary line under the price says «كان 170 ج.م». The alert on top stays «أصبح سعر بيتزا السجق المتوسطة 180 ج.م بدلا من 170 ج.م».
+- A meal line never shows a struck price.
+
+4. Card «الفاتورة»
+- Remove the green box «وفرت ... في هذا الطلب» from every variant, including «free». Everything else in the bill stays, including «خصم الكود» and the struck delivery fee with «مجانا». Close the gap: the points line is the last thing in the card.
+
+5. Points icon
+- New icon: a filled gold coin with a small pizza slice on it, in full colour. Gold from the app's rating gold (#F2A900) with a lighter inner face, the slice in the primary red (#8E1B25) with two or three dots. Simple enough to read at 22 px. No grey circle behind it.
+- Use it at 22 px in the points line «ستضاف 260 نقطة بقيمة 13 ج.م إلى رصيدك بعد التوصيل».
+- In M1-Icons replace the «نقاط» icon with it, shown large and at 22 px. It keeps its own colours and is not tinted.
+
+6. Variants «empty» and «cleared»: a quiet page
+- Centred in the space between the header and the bottom nav: one large drawing, the title «السلة فارغة», the line «اختر من القائمة وابدأ طلبك», and the primary button «تصفح القائمة». Nothing else.
+- Remove the card «طلبك السابق», the row «الأكثر طلبا» and the line «تصفح العروض وأكواد الخصم».
+- The drawing: redraw the open empty pizza box bigger (about 200 px wide) and richer, with clear contrast on the beige page, using the Hika red and warm cardboard tones. Friendly and appetizing, flat style, no text inside it. It must work as one SVG.
+- «cleared» is the same page plus the snackbar «تم إفراغ السلة» with «تراجع».
+
+7. Small line photos
+- A 64 px line photo placeholder shows the icon only, without the item name under it.
+
+Adjust the height of the long variants after removing the box. Copy rule for every Arabic text, including aria labels: no tashkeel and no punctuation, except ج.م, numbers, times and the minus in «−50 ج.م». RTL everywhere.
+```
+
+### After the re-pull: changes for Build
+
+A fix round in the cart/03 plan, on `feat/cart-screen`, before the next phone run:
+- `previewCart` returns the line price before the offer, and the app reads it (V3)
+- line: struck price for an offer only, «كان 170 ج.م» for a changed price (V3) · bill without the savings box (V4)
+- header and the last row of «طلبك» (V2) · quiet empty page with the new SVG, its best sellers and offers code out (V1)
+- new points icon, drawn untinted (V5)
