@@ -110,7 +110,10 @@ An answer counts only for the code it priced: `CartPageState` keeps the last ans
   switch off and no answer · empty cart → no answer · toggle on an empty cart → no call · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 37 tests, full suite 3919. `answer` (`CartAnswer`) is not in `CartPageState.props`: the 03 tests compare whole states
+  and stay unchanged. A toggle drops the old bill and a pending checkout tap, as a cart change does. The first background
+  change of a stored cart that has a code is priced with no wait.
 
 ## 02 — `CartBloc`: no false «replaced»
 

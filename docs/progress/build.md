@@ -48,3 +48,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-19 · cart/03 phone fixes: background pricing (27 tests) · strip stays while pricing + price before an offer (45 tests) · 3884 / 3884 · new build on the phone
 - 2026-12-19 · cart/03: closed banner out of the cart (user) · review of the fix round: pass · 3882 / 3882
 - 2026-12-19 · cart/03: the user okayed the phone run · PR #54 merged · no `hika-dev` deploy needed
+- 2026-12-19 · cart/04 task 01: `CartPageBloc`: balance switch, last answer, `codeOf`, no wait on a code change (37 tests)

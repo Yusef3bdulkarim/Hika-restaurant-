@@ -41,7 +41,8 @@ class CartPageBloc extends Bloc<CartPageEvent, CartPageState> {
   final PreviewCart _previewCart;
   final LoadLastBill _loadLastBill;
 
-  /// How long a cart change waits for the next one before it is priced.
+  /// How long a cart change waits for the next one before it is priced. A
+  /// change of the code does not wait.
   final Duration _debounce;
 
   /// The account the state is about.
@@ -58,6 +59,7 @@ class CartPageBloc extends Bloc<CartPageEvent, CartPageState> {
     // [CartPageOpened] can come first with the new account.
     CartPageAccountChanged(:final uid) => uid == _uid,
     CartPageCartChanged() ||
+    CartBalanceToggled() ||
     CartPageOnlineChanged() ||
     CartPageRetried() => false,
   };
@@ -74,10 +76,14 @@ class CartPageBloc extends Bloc<CartPageEvent, CartPageState> {
         if (online && state.bill == null) await _showSavedBill(request, emit);
         await _price(request, emit);
       case CartPageCartChanged(:final uid, :final cart):
+        final sameCode = cart.promoCode == state.cart.promoCode;
         final request = _begin(uid, cart, emit);
         if (request == null) return;
-        if (_online) await Future<void>.delayed(_debounce);
+        if (_online && sameCode) await Future<void>.delayed(_debounce);
         await _price(request, emit);
+      case CartBalanceToggled(:final useBalance):
+        final request = _begin(_uid, state.cart, emit, useBalance: useBalance);
+        if (request != null) await _price(request, emit);
       case CartPageAccountChanged(:final uid):
         _uid = uid;
         emit(const CartPageState());
@@ -132,32 +138,55 @@ class CartPageBloc extends Bloc<CartPageEvent, CartPageState> {
     if (request != null) await _price(request, emit);
   }
 
-  /// Moves the state to [cart] at once. Null when there is nothing to price.
-  /// A pending checkout tap stays only for the same cart and account.
-  _PricingRequest? _begin(String? uid, Cart cart, Emitter<CartPageState> emit) {
+  /// Moves the state to [cart] and [useBalance] at once. Null when there is
+  /// nothing to price. Without [useBalance] the switch stays as it is for the
+  /// same account, and is off for another one. The bill and a pending checkout
+  /// tap stay only for the same cart, switch position and account.
+  _PricingRequest? _begin(
+    String? uid,
+    Cart cart,
+    Emitter<CartPageState> emit, {
+    bool? useBalance,
+  }) {
     final sameAccount = uid == _uid;
     _uid = uid;
+    final withBalance = useBalance ?? (sameAccount && state.useBalance);
     if (uid == null || cart.isEmpty) {
-      emit(CartPageState(cart: cart, outcome: state.outcome));
+      emit(
+        CartPageState(
+          cart: cart,
+          outcome: state.outcome,
+          useBalance: withBalance,
+        ),
+      );
       return null;
     }
+    final request = (uid: uid, cart: cart, useBalance: withBalance);
     final bill = state.bill;
-    final sameCart = sameAccount && cart == state.cart;
-    if (bill is FullBill && sameCart) {
-      emit(_withBill(CartPricing.pricing, cart, bill));
+    final sameRequest =
+        sameAccount && cart == state.cart && withBalance == state.useBalance;
+    if (bill is FullBill && sameRequest) {
+      emit(_withBill(CartPricing.pricing, request, bill));
     } else {
+      // With no bill to drop, the next state can be equal to this one: it
+      // would not be emitted, and the answer of the last account would stay.
+      if (!sameAccount && bill == null && state.answer != null) {
+        emit(CartPageState(outcome: state.outcome));
+      }
       emit(
         CartPageState(
           cart: cart,
           pricing: CartPricing.pricing,
           statuses: sameAccount ? _keptStatuses(cart) : const {},
           strip: sameAccount ? state.strip : const NoStrip(),
-          checkoutPending: sameCart && state.checkoutPending,
+          checkoutPending: sameRequest && state.checkoutPending,
           outcome: state.outcome,
+          useBalance: withBalance,
+          answer: sameAccount ? state.answer : null,
         ),
       );
     }
-    return (uid: uid, cart: cart, useBalance: false);
+    return request;
   }
 
   /// The statuses of the lines that are still in [cart]. A price change goes
@@ -179,7 +208,7 @@ class CartPageBloc extends Bloc<CartPageEvent, CartPageState> {
     if (emit.isDone) return;
     switch (bill) {
       case FullBill():
-        emit(_withBill(CartPricing.pricing, request.cart, bill));
+        emit(_withBill(CartPricing.pricing, request, bill));
       case LocalBill(:final unavailable):
         emit(
           CartPageState(
@@ -189,6 +218,8 @@ class CartPageBloc extends Bloc<CartPageEvent, CartPageState> {
             strip: state.strip,
             checkoutPending: state.checkoutPending,
             outcome: state.outcome,
+            useBalance: request.useBalance,
+            answer: state.answer,
           ),
         );
       case null:
@@ -209,9 +240,7 @@ class CartPageBloc extends Bloc<CartPageEvent, CartPageState> {
     if (emit.isDone) return;
     switch (result) {
       case ApiSuccess(:final data):
-        emit(
-          _withBill(CartPricing.ready, request.cart, FullBill(preview: data)),
-        );
+        emit(_withBill(CartPricing.ready, request, FullBill(preview: data)));
       case ApiFailure(failure: NetworkFailure()):
         await _fallBack(CartPricing.offline, request, emit);
       case ApiFailure():
@@ -225,10 +254,10 @@ class CartPageBloc extends Bloc<CartPageEvent, CartPageState> {
     _PricingRequest request,
     Emitter<CartPageState> emit,
   ) async {
-    // A bill already shown is a full one of this cart.
+    // A bill already shown is a full one of this request.
     final bill = state.bill ?? await _lastBill(request);
     if (emit.isDone) return;
-    emit(_withBill(pricing, request.cart, bill));
+    emit(_withBill(pricing, request, bill));
   }
 
   /// Null never happens in practice: [LoadLastBill] always has a bill.
@@ -240,9 +269,13 @@ class CartPageBloc extends Bloc<CartPageEvent, CartPageState> {
 
   /// The statuses always come from the bill, so the lines and the totals say
   /// the same thing. Answers the pending checkout tap once the pricing is done.
-  CartPageState _withBill(CartPricing pricing, Cart cart, CartBill? bill) {
+  CartPageState _withBill(
+    CartPricing pricing,
+    _PricingRequest request,
+    CartBill? bill,
+  ) {
     final next = CartPageState(
-      cart: cart,
+      cart: request.cart,
       pricing: pricing,
       bill: bill,
       statuses: switch (bill) {
@@ -256,6 +289,16 @@ class CartPageBloc extends Bloc<CartPageEvent, CartPageState> {
       },
       checkoutPending: state.checkoutPending,
       outcome: state.outcome,
+      useBalance: request.useBalance,
+      answer: switch (bill) {
+        FullBill(:final preview) => (
+          cart: request.cart,
+          useBalance: request.useBalance,
+          code: preview.code,
+          balance: preview.balance,
+        ),
+        LocalBill() || null => state.answer,
+      },
     );
     return next.checkoutPending && pricing != CartPricing.pricing
         ? _answerTap(next)

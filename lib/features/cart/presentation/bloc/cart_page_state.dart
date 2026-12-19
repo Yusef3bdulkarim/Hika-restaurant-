@@ -30,6 +30,15 @@ enum CheckoutResult {
 /// twice is still a change.
 typedef CheckoutOutcome = ({CheckoutResult result, int seq});
 
+/// What the last full bill says about the code and the balance, with the cart
+/// and the switch position it priced.
+typedef CartAnswer = ({
+  Cart cart,
+  bool useBalance,
+  CodeState? code,
+  BalanceState? balance,
+});
+
 final class CartPageState extends Equatable {
   const CartPageState({
     this.cart = Cart.empty,
@@ -39,13 +48,15 @@ final class CartPageState extends Equatable {
     this.strip = const NoStrip(),
     this.checkoutPending = false,
     this.outcome,
+    this.useBalance = false,
+    this.answer,
   });
 
   /// The cart that [pricing], [bill] and [statuses] are about.
   final Cart cart;
   final CartPricing pricing;
 
-  /// Null while there is no bill to show for [cart].
+  /// Null while there is no bill to show for [cart] and [useBalance].
   final CartBill? bill;
 
   /// Cart line key → its status in [bill], or in the last answer while there
@@ -63,6 +74,24 @@ final class CartPageState extends Equatable {
   /// only when it changes.
   final CheckoutOutcome? outcome;
 
+  /// Whether the customer wants to pay with the balance. Off again for another
+  /// account.
+  final bool useBalance;
+
+  /// Null until the first full bill of the account, and for an empty cart. It
+  /// can be about an older cart or switch position than [cart] and
+  /// [useBalance]: a new pricing keeps it, also when that pricing fails. Not in
+  /// [props]: two states that differ only here are equal.
+  final CartAnswer? answer;
+
+  /// What [answer] says about the code of [cart]. Null when there is no code,
+  /// or when the server has not checked this one yet.
+  CodeState? codeOf(Cart cart) {
+    final promoCode = cart.promoCode;
+    if (promoCode == null || promoCode != answer?.cart.promoCode) return null;
+    return answer?.code;
+  }
+
   /// Whether the cart has lines but none of them is billed, so it cannot be
   /// ordered. A line with no status yet counts as billed.
   bool get nothingToOrder =>
@@ -78,6 +107,8 @@ final class CartPageState extends Equatable {
         strip: strip,
         checkoutPending: checkoutPending ?? this.checkoutPending,
         outcome: outcome ?? this.outcome,
+        useBalance: useBalance,
+        answer: answer,
       );
 
   @override
@@ -89,5 +120,6 @@ final class CartPageState extends Equatable {
     strip,
     checkoutPending,
     outcome,
+    useBalance,
   ];
 }
