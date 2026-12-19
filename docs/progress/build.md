@@ -70,3 +70,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-20 · address/02 task 08: the current place kept on the phone per account (34 tests)
 - 2026-12-20 · address/02 task 06a: no minimum order on the server and in the seeded areas (unit 859, functions 81)
 - 2026-12-20 · address/02 task 06b: no minimum order in the app's areas · 5095 / 5095
+- 2026-12-20 · address/02 task 09: `CartDelivery` in `CartPreview`, a fee that does not fit its state is refused (39 tests)

@@ -304,7 +304,8 @@ New feature folder: `lib/features/address/`. The cart never imports it: it gets 
   `Map<Object?, Object?>` · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** every rule checked against `delivery.ts` and `bill.ts`: none refuses a valid answer. One old test (a fee of 25 with no area) is now a refused answer, so it went. An answer with no `delivery` key is refused: the server of 01 must be on an environment before this app (E11, prod). 39 new tests.
 
 ## 10 — Price with the area
 

@@ -66,6 +66,7 @@ void main() {
     balance: null,
     points: null,
     deliveryFee: null,
+    delivery: null,
     savings: 0,
     total: total,
   );
@@ -1992,6 +1993,7 @@ void main() {
         balance: balance,
         points: null,
         deliveryFee: null,
+        delivery: null,
         savings: 50,
         total: 200,
       );

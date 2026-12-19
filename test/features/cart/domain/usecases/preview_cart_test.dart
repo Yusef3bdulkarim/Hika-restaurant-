@@ -39,6 +39,7 @@ void main() {
         balance: null,
         points: null,
         deliveryFee: null,
+        delivery: null,
         savings: 0,
         total: 180,
       );
