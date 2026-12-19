@@ -109,7 +109,8 @@ New feature folder: `lib/features/address/`. The cart never imports it: it gets 
   analyze clean · tests pass · no `package:flutter` import
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** shapes as planned. `AddressPlace` takes named ids so the two cannot be swapped. Ranges are checked by the data layer, not here. 46 new tests.
 
 ## 02 — Distance and nearest area
 
