@@ -1,0 +1,138 @@
+# E7 checkout_payment · Design review
+
+_Started 2026-12-19. Step 1 of E7: agree design changes here → Claude Design prompt → re-pull → breakdown._
+
+Scope: `M5-16-Checkout` (20 variants) · `M5-17-Time` (7) · `M5-18-Transfer` (13) · `M5-19-Confirm` (8) + `M5-19-Story`.
+Skipped: `M2-GS-Checkout` (guest sheet, obsolete by cart review K1). Receipt rejected (`M6-21`) is E8.
+
+---
+
+## Current design
+
+- **16 checkout**, one page, about 1560 px with everything: delivery / pickup switch · address card («تغيير») · time (as soon
+  as possible about 45 minutes / a set time) · phone («تغيير») · payment, 3 cards (cash, Vodafone Cash, InstaPay) · notes
+  for the courier · summary (items folded, bill, points) · «تعديل السلة» · sticky «تأكيد الطلب · 403 ج.م», or «متابعة إلى
+  التحويل» for a transfer
+  - first time: the old address form sits inside the page, with the switch «حفظ هذا العنوان»
+  - changes at confirm: price, sold out, as soon as possible ended, fee, code, balance → alert above the bill, the row
+    is highlighted, the button has the new total · no answer from the server: «جارٍ التأكد من وصول طلبك» → «لم يصل الطلب»
+- **17 time sheet**: tabs today / tomorrow, 30-minute slots in 3 columns («المساء», «بعد منتصف الليل»), full slots
+  disabled «مكتمل», then «تأكيد الوقت»
+- **18 transfer**: the order exists already (#1024) and is held until 10:05 م · step 1: amount + copy, wallet number or
+  InstaPay address + copy · step 2: receipt picture (camera / gallery), optional sender number · «الدفع نقداً بدلاً من
+  التحويل» · «إرسال الإيصال» · back opens a sheet · hold over: order cancelled, items go back to the cart
+- **19 confirmation**: stamp with the order number, one line, card (arrival, address, total, payment), points, «تتبع الطلب»,
+  «العودة إلى الرئيسية», bottom nav · first order: notification permission sheet
+
+Approved rules that stay: hold 1 hour (admin) · one picture at a time, 3 attempts · hold is extended while a picture
+uploads · slots of 30 minutes, today and tomorrow · no question about change for cash · stamp motion · server prices decide.
+
+## Research (2026-12-19)
+
+### Checked sources (page opened)
+
+| Finding | Source | Type |
+|---|---|---|
+| Time choice: one long list of dates and times was hard, day first then time worked. A user missed that the times had moved to another day | [Baymard 2022](https://baymard.com/blog/food-delivery-takeout-launch) | tested |
+| 55 % order within 15 minutes of deciding → keep the day and time choice short | [Baymard 2026 survey](https://baymard.com/research-articles/food-delivery-and-takeout-quantitative-ux-insights-2026) | survey, US, 1,113 |
+| Unexpected fees would stop an order for 54 % · no new cross-sells in checkout | same | survey · advice |
+| In 8 food apps «fulfillment timing and tipping were presented without the detail needed to commit» | [Baymard 2026 benchmark](https://baymard.com/research-articles/food-delivery-and-takeout-ux-benchmark-2026) | expert review |
+| People ask what happens after ordering: who calls, how to reach the courier (the phone case was a grocery app) | Baymard 2022 | tested |
+| Changing delivery to pickup did not save, and back cleared the order (Domino's) | Baymard 2022 | tested |
+| Optional fields slow people: 30 % stopped at «Address Line 2» · most sites need 8 fields only | [Baymard forms](https://baymard.com/blog/checkout-flow-average-form-fields) | tested · benchmark |
+| Confirmation page: order summary and expected arrival always shown | [Baymard confirmation](https://baymard.com/research-articles/order-confirmation-page) | advice |
+| Ask for notifications where the reason is clear | [Apple](https://developer.apple.com/tutorials/data/documentation/usernotifications/asking-permission-to-use-notifications.md) | platform advice |
+| A transfer cannot be cancelled after it succeeds · InstaPay can share a link or QR that fills in the receiver | [Egyptian Streets 2026](https://egyptianstreets.com/2026/01/04/inside-egypts-instapay-economy-how-instant-payments-are-changing-access-for-a-new-generation/) | press |
+| InstaPay fee 0.1 %, from 0.50 to 20 ج.م | [Egyptian Streets 2025](https://egyptianstreets.com/2025/04/03/instapay-now-charging-transfer-fees) | press |
+| The sender pays it · InstaPay can send to a Vodafone Cash number · wallet to an InstaPay address is not confirmed | [Kareem Wallet](https://www.kareemwallet.com/2026/11/instapay-vs-vodafone-cash.html) | blog |
+| Vodafone Cash fee 1 ج.م to a Vodafone wallet, 0.5 % up to 15 ج.م to another wallet | [Banks Egypt](https://banksegypt.com/vodafone-cash) | blog |
+| The picture is not proof: staff must see the money in the wallet or bank app, match the amount, and watch for edited or old screenshots | [Beealy](https://beealy.com/blog/instapay-wallet-transfer-screenshot) | vendor blog |
+| Restaurant app in Egypt: cash, card or mobile wallet | [Roma Pizza](https://apps.apple.com/app/id6743348266) | store listing |
+
+### Seen in search results only (page not opened)
+
+- honestbee: only 1 user managed to change the address in checkout → edit button on the address itself
+- Google Play: an app with a rare need for photos must use the system photo picker, which needs no permission
+
+### Not found
+
+Talabat FAQ and the Medium / UX Collective case studies refused the fetch (403). No public study of the Talabat, Pizza Hut
+or Domino's Egypt checkout. Whether InstaPay shows the receiver's name before sending: not found.
+
+### What the apps do (from knowledge of the apps, not re-checked today)
+
+| Part | Talabat | Uber Eats / DoorDash | Domino's / Pizza Hut |
+|---|---|---|---|
+| Shape | one page | one page | several steps |
+| Delivery or pickup | before or in the cart | switch on top | first step |
+| Time | as soon as possible, schedule in some places | standard / schedule as two choices | now / later |
+| Payment | one row with the chosen method, «change» opens the list | same | list |
+| Bill | at the end, total in or above the button | same | same |
+
+### Hika vs the apps
+
+- **Ahead:** fees, code and balance settled in the cart · every change at confirm is named and highlighted · a lost
+  connection is checked before saying the order failed · day first, then time (what Baymard's test favours)
+- **Behind:** long page with the payment out of sight while the confirm button is already active · two optional text
+  fields · the confirmation has no items · the transfer step trusts the picture alone
+
+## Points (discussed one by one)
+
+### 16 checkout
+
+| # | Point | My pick | Decision |
+|---|---|---|---|
+| L1 | **Long page (about 1560 px)**: the confirm button is active before the customer sees the payment method or the bill | one page still, shorter: payment as one row («الدفع نقدا» + «تغيير» → sheet with the 3 methods), phone as a row inside the address card, no notes (L3) → about 1.2 screens | |
+| L2 | **First address**: the old form is drawn inside checkout, and E6 changed the form | no form in the page: card «إضافة عنوان التوصيل» opens the E6 page (7C) and comes back with the address chosen · only an area was chosen in the cart → the card shows it with «إكمال العنوان» · «تغيير» opens the E6 sheet «التوصيل إلى» | |
+| L3 | **Notes for the courier** repeat «وصف المكان», which E6 A3 made the courier note | drop the field | |
+| L4 | **Phone «تغيير»**: for this order or for the account? not defined, not drawn | this order only, small sheet with one field, the account phone is the default | |
+| L5 | **Changes at confirm**: the alert is down in the summary, the customer may not see it | scroll to the alert, nothing is sent until a second tap · add the missing cases: below the minimum after a sold out line, all lines sold out, area closed, set time gone | |
+| L6 | **Pickup**: minimum order (open since cart review C2) · payment text says «للمندوب» · the phone line says «يتصل المندوب» | no minimum on pickup · «في الفرع عند الاستلام» · «يتصل المطعم» | |
+
+### 17 time
+
+| # | Point | My pick | Decision |
+|---|---|---|---|
+| S1 | **First slot**: closed variant offers 11:00 ص, the opening minute, but the food needs 45 minutes | first slot = opening + the area time (pickup: the pickup time), rounded up to the half hour · last slot ends at closing | |
+| S2 | **«مكتمل» slots** need a number of orders per slot that nobody has set, and a counter on the server | drop it in v1 | |
+| S3 | **Tomorrow is not drawn**: up to 32 slots from 11:00 ص to 3:00 ص | three titles «الظهر» «المساء» «بعد منتصف الليل», one scrolling list | |
+
+### 18 transfer
+
+| # | Point | My pick | Decision |
+|---|---|---|---|
+| T1 | **Hold of 1 hour near closing or near the set time**: ordered at 2:40 ص, held until 3:40 ص, the restaurant is closed | the hold ends at the earliest of: 1 hour · closing · the last moment that still makes the set time | |
+| T2 | **Sender number is optional**, and a picture alone proves nothing | Vodafone Cash: required, one tap fills in the account phone · InstaPay: sender name or address, optional | |
+| T3 | **Transfer fee** is not mentioned, so less than the total may arrive | line «رسوم التحويل على المرسل ويجب أن يصل المبلغ كاملا» | |
+| T4 | **«فتح InstaPay»** has no known way to open the app on the right page | the restaurant's InstaPay payment link from the admin config · no link → no button | |
+| T5 | **«يستمر الرفع حتى لو أُغلقت الصفحة»** cannot be promised once the system closes the app · «الصورة كبيرة» will almost never happen, the app compresses the picture first | drop the sentence and the «toobig» variant · upload goes on inside the app, and starts again when the app opens | |
+| T6 | **Wrong method chosen**: only cash is offered instead, no way from Vodafone Cash to InstaPay | «تغيير طريقة الدفع» → same sheet as L1 | |
+| T7 | **Hold over, items return to the cart**: not defined when the cart has new items | cart empty → they return · cart has items → it stays as it is, button «إضافة الأصناف إلى السلة» | |
+| T8 | **A second order while one waits for its transfer** | one waiting transfer at a time: the confirm button leads to it | |
+
+### 19 confirmation
+
+| # | Point | My pick | Decision |
+|---|---|---|---|
+| O1 | **«جارٍ التحضير»** right after sending, before the restaurant has seen the order | «وصل طلبك إلى المطعم» | |
+| O2 | **No items**, and pickup has no way to the branch | row with the number of items · pickup: «فتح في الخرائط» | |
+| O3 | **Bottom nav with a «0» badge** on a page that has its own two exits | no nav, as on the tracking page | |
+| O4 | **Permission sheet** covers the stamp | opens after the stamp ends, once, only when the permission is not given yet | |
+
+### Conflicts with approved rules
+
+| # | Design | Rule | Fix | Decision |
+|---|---|---|---|---|
+| K1 | offline banner and a disabled button | offline policy 2026-12-10 · cart: button active, snackbar on tap | no banner · snackbar «لا يوجد اتصال بالإنترنت» + «إعادة المحاولة» | |
+| K2 | kilometers, «الموقع محدد», «خارج نطاق التوصيل», apartment samples | E6 D2, D4, L3, A3 | E6 card and «يحددها المطعم عند التواصل» | |
+| K3 | 267 points (13.35) · the code row still shows −50 after the code was removed | points rounded down to the pound: 260 points, 13 ج.م | fix the numbers in every variant | |
+| K4 | «·» in the button, tashkeel, «؟» «،» «( )» «...» | app text rule · cart button W6 (total inside) | copy list in the prompt | |
+
+## For the breakdown
+
+- The transfer sheet says the receipt can be uploaded later «من الرئيسية», and «تتبع الطلب» opens tracking: both are E8
+- The permission sheet promises notifications, order push is E8
+
+## Agreed changes
+
+_(none yet)_
