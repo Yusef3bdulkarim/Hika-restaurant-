@@ -24,7 +24,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 15: cart design rounds 2 and 3 ✓ (artifact `1797697192-6606`) → plan cart/07 `cart_redesign` ✓ approved (P1 = (a), J1-J14)
 - Step 16: plan E6/03 `cart_delivery` ✓ approved (P1, P2 = (a), P3 texts, K1-K22) → `docs/plan/address/03-cart_delivery.md`
 - Step 17: plan E6/04 `address_form` ✓ approved (P1, P2 = (a), P3 texts, M1-M22, new package `geolocator`) → `docs/plan/address/04-address_form.md`
-- Next: plan E6/05 `my_addresses`, see `docs/plan/address/00-breakdown.md`
+- Step 18: plan E6/05 `my_addresses` ✓ approved (P1 = (b), P2 = (a), P3 texts, N1-N22) → `docs/plan/address/05-my_addresses.md`
+- E6 plans done. Next: E7 checkout_payment design review (research first)
 
 ## Ready for Build
 
@@ -39,6 +40,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - address/01 address_backend ✓ merged (PR #55), built (PR #57)
 - address/02 address_data ✓ merged (PR #59), after E5
 - address/03 cart_delivery ✓ merged (PR #60), after address/02
+- address/04 address_form ✓ merged (PR #61), after address/03
 
 ## Open decisions
 
