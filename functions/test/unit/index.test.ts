@@ -3,8 +3,13 @@ import { describe, expect, test } from 'vitest';
 import * as functions from '../../src/index.js';
 
 describe('exported functions', () => {
-  test('should export completeProfile, previewCart and resetSoldOut when deployed', () => {
-    expect(Object.keys(functions)).toEqual(['completeProfile', 'previewCart', 'resetSoldOut']);
+  test('should export every callable and scheduled function when deployed', () => {
+    expect(Object.keys(functions)).toEqual([
+      'completeProfile',
+      'previewCart',
+      'saveAddress',
+      'resetSoldOut',
+    ]);
   });
 });
 
@@ -25,6 +30,16 @@ describe('previewCart', () => {
 
   test('should deploy previewCart to europe-west1 when deployed', () => {
     expect(functions.previewCart.__endpoint.region).toEqual(['europe-west1']);
+  });
+});
+
+describe('saveAddress', () => {
+  test('should cap saveAddress at 10 instances when deployed', () => {
+    expect(functions.saveAddress.__endpoint.maxInstances).toBe(10);
+  });
+
+  test('should deploy saveAddress to europe-west1 when deployed', () => {
+    expect(functions.saveAddress.__endpoint.region).toEqual(['europe-west1']);
   });
 });
 

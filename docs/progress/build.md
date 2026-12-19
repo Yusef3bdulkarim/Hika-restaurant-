@@ -71,3 +71,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-19 · address/01 task 04: delivery fee, free delivery and minimum order in `buildBill` (29 tests)
 - 2026-12-19 · address/01 task 08: `checkAddress`: limit, missing and closed area, taken name (69 tests)
 - 2026-12-19 · address/01 task 05: `previewCart` takes `areaId` and prices with the area (14 tests)
+- 2026-12-19 · address/01 task 09: `saveAddress`: create, edit and undo in one transaction (28 tests)

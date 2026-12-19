@@ -285,7 +285,8 @@ New files: `functions/src/core/doc-fields.ts` · `payload.ts` · `delivery-area.
   no address text · another user's address with the same id is untouched · build, lint, `test:unit`, `test:functions` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** a stored `createdAt` is kept when it is a real timestamp, also on an undo of an address that still exists; a bad one is replaced, so the save repairs the doc. The export-list test has a shorter title. 28 new tests (functions 73).
 
 ## 10 — `deleteAddress` callable
 
