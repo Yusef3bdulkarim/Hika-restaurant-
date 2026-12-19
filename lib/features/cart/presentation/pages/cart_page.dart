@@ -16,10 +16,8 @@ import '../../../../core/widgets/hika_icon.dart';
 import '../../../../core/widgets/hika_link_button.dart';
 import '../../../../core/widgets/hika_pressable.dart';
 import '../../../../core/widgets/hika_snackbar.dart';
-import '../../../../core/widgets/inline_alert.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../../connectivity/presentation/bloc/connectivity_bloc.dart';
-import '../../../menu/presentation/widgets/closed_banner.dart';
 import '../../domain/entities/cart_bill.dart';
 import '../../domain/entities/cart_line.dart';
 import '../../domain/entities/cart_preview.dart';
@@ -302,7 +300,6 @@ class _CartContent extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const ClosedBanner(tone: InlineAlertTone.neutral),
                 const _PriceError(),
                 const _PriceAlert(),
                 _SectionTitle(

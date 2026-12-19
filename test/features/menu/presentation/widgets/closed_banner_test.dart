@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/core/l10n/generated/app_localizations.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
-import 'package:hika_app/core/widgets/hika_icon.dart';
 import 'package:hika_app/core/widgets/inline_alert.dart';
 import 'package:hika_app/features/app_config/domain/entities/app_config.dart';
 import 'package:hika_app/features/app_config/domain/entities/opening_hours.dart';
@@ -45,11 +44,7 @@ void main() {
 
   setUp(() => now = DateTime(2026, 12, 12, 10));
 
-  Future<void> pump(
-    WidgetTester tester,
-    AppConfigState config, {
-    InlineAlertTone? tone,
-  }) async {
+  Future<void> pump(WidgetTester tester, AppConfigState config) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: HikaTheme.light(),
@@ -59,9 +54,7 @@ void main() {
         home: Scaffold(
           body: BlocProvider<AppConfigBloc>.value(
             value: mockAppConfigBloc(initial: config),
-            child: tone == null
-                ? ClosedBanner(clock: () => now)
-                : ClosedBanner(tone: tone, clock: () => now),
+            child: ClosedBanner(clock: () => now),
           ),
         ),
       ),
@@ -130,31 +123,6 @@ void main() {
       // Assert
       expect(find.text(l10n.menuClosedTitle), findsOneWidget);
       expect(find.text(l10n.menuClosedOrderLater), findsOneWidget);
-    });
-
-    testWidgets('should draw the info moon alert when no tone is given', (
-      tester,
-    ) async {
-      // Arrange + Act
-      await pump(tester, _loaded(hours: _hours));
-
-      // Assert
-      final alert = tester.widget<InlineAlert>(find.byType(InlineAlert));
-      expect((alert.tone, alert.icon), (InlineAlertTone.info, HikaIcons.moon));
-    });
-
-    testWidgets('should draw the neutral moon alert when the tone is neutral', (
-      tester,
-    ) async {
-      // Arrange + Act
-      await pump(tester, _loaded(hours: _hours), tone: InlineAlertTone.neutral);
-
-      // Assert
-      final alert = tester.widget<InlineAlert>(find.byType(InlineAlert));
-      expect(
-        (alert.tone, alert.icon),
-        (InlineAlertTone.neutral, HikaIcons.moon),
-      );
     });
 
     testWidgets('should show nothing when there are no hours and it is not '

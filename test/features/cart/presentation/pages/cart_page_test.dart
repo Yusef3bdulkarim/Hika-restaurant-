@@ -573,6 +573,23 @@ void main() {
         expect(find.byType(CartBillCard), findsOneWidget);
       });
 
+      testWidgets('should keep the space of the design around the error', (
+        tester,
+      ) async {
+        // Arrange + Act
+        final cart = _cart();
+        await pump(
+          tester,
+          cart: loaded(cart),
+          page: _priced(cart, pricing: CartPricing.failed),
+        );
+
+        // Assert: 56 header, then 8 over the alert and 20 under it.
+        final alert = tester.getRect(find.byType(InlineAlert));
+        expect(alert.top, 56 + 8);
+        expect(tester.getTopLeft(find.text(_yourOrder)).dy - alert.bottom, 20);
+      });
+
       testWidgets('should price again when the retry is tapped', (
         tester,
       ) async {
@@ -693,34 +710,15 @@ void main() {
     });
 
     group('closed', () {
-      testWidgets('should show the neutral banner over the lines when the '
-          'restaurant is closed', (tester) async {
-        // Arrange + Act
-        await pump(tester, cart: loaded(_cart()), closed: true);
-
-        // Assert
-        final banner = find.byType(InlineAlert);
-        expect(
-          tester.widget<InlineAlert>(banner).tone,
-          InlineAlertTone.neutral,
-        );
-        expect(find.text(l10n.menuClosedTitle), findsOneWidget);
-        expect(
-          tester.getTopLeft(banner).dy,
-          lessThan(tester.getTopLeft(find.text(_yourOrder)).dy),
-        );
-      });
-
-      testWidgets('should keep the space of the design around the banner', (
+      testWidgets('should say nothing about it when the restaurant is closed', (
         tester,
       ) async {
         // Arrange + Act
         await pump(tester, cart: loaded(_cart()), closed: true);
 
-        // Assert: 56 header, then 8 over the banner and 20 under it.
-        final banner = tester.getRect(find.byType(InlineAlert));
-        expect(banner.top, 56 + 8);
-        expect(tester.getTopLeft(find.text(_yourOrder)).dy - banner.bottom, 20);
+        // Assert
+        expect(find.byType(InlineAlert), findsNothing);
+        expect(find.text(l10n.menuClosedTitle), findsNothing);
       });
     });
 
