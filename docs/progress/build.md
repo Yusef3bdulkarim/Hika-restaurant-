@@ -4,15 +4,15 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 
 ## Waiting for user
 
-**cart/03 phone run, round 1 (2026-12-19)** · PR #54 stays open, not approved yet. Done from the answers: no name in a small
-photo placeholder, «حاول مرة أخرى» under the cart load error. The user decides (my pick = (a) in each):
-1. **Price ready before the cart opens** (changes A2): (a) the app prices in the background after an add from any page, so
-   the cart opens on a ready bill, and opening still checks quietly · (b) as built
-2. **Free delivery strip while pricing:** (a) it stays with its last value and moves once to the new one · (b) as built
-3. **«وفرت 45 ج.م»:** right by R5 / B8 (45 = the 15 % offer on a large «فطير ميكس جبن», 27 = the points value). The source
-   is not visible: (a) the line of an item on offer shows its old price struck · (b) the box counts the code only
-Tap on a line → edit: cart/05, approved, not built. Design work for Prep (a redesign round): empty cart, header, savings
-and points icons, the look of 3. After the answers: fix tasks → new build → phone run again (rest of the list in task 16).
+**cart/03 phone run, round 2** · PR #54 open · the new dev build is on the phone (2026-12-19 02:54). The user approved and
+Build did: the cart is priced in the background after a change from any page (changes A2 / S2 of the plan: one
+`CartPageBloc` for the app, the shell sends the cart changes) · the delivery strip stays while pricing · an item on offer
+shows its price before the offer struck · icon only in a small photo placeholder · «حاول مرة أخرى» on the load error.
+Steps: add from Home or Menu, wait a second, open the cart → the bill is ready · + and − → the footer does not move ·
+large «فطير ميكس جبن» → 300 struck next to 255, «وفرت 45 ج.م» goes with it · the rest of the list in task 16 · «جاهز للأسعار»
+→ Claude changes a price and marks an item sold out on `hika-dev`, then puts both back.
+After «تمام»: merge PR #54, close task 16, no deploy, next = cart/04. Design round in Prep (empty cart, header, savings
+and points icons) comes as its own plan; tap on a line → edit is cart/05.
 
 ## Now
 
@@ -88,3 +88,4 @@ and points icons, the look of 3. After the answers: fix tasks → new build → 
 - 2026-12-19 · cart/03 task 15: wiring: cart tab → `CartPage`, `/checkout` placeholder, both blocs in `get_it` (9 tests)
 - 2026-12-19 · cart/03: `@code-reviewer` pass (nits → known-issues) · full suite 3814 / 3814 · PR #54 open · dev build on the phone
 - 2026-12-19 · cart/03 phone fixes: icon only in a photo placeholder under 80 · «حاول مرة أخرى» on the load error (3815 tests)
+- 2026-12-19 · cart/03 phone fixes: background pricing (27 tests) · strip stays while pricing + price before an offer (45 tests) · 3884 / 3884 · new build on the phone
