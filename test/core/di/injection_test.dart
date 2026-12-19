@@ -3,6 +3,18 @@ import 'package:hika_app/core/di/injection.dart';
 import 'package:hika_app/core/firebase/firestore_provider.dart';
 import 'package:hika_app/core/firebase/functions_provider.dart';
 import 'package:hika_app/core/storage/local_storage.dart';
+import 'package:hika_app/features/address/domain/repositories/addresses_repository.dart';
+import 'package:hika_app/features/address/domain/repositories/delivery_areas_repository.dart';
+import 'package:hika_app/features/address/domain/repositories/delivery_place_repository.dart';
+import 'package:hika_app/features/address/domain/usecases/delete_address.dart';
+import 'package:hika_app/features/address/domain/usecases/load_delivery_place.dart';
+import 'package:hika_app/features/address/domain/usecases/new_address_id.dart';
+import 'package:hika_app/features/address/domain/usecases/save_address.dart';
+import 'package:hika_app/features/address/domain/usecases/save_delivery_place.dart';
+import 'package:hika_app/features/address/domain/usecases/start_areas_sync.dart';
+import 'package:hika_app/features/address/domain/usecases/watch_addresses.dart';
+import 'package:hika_app/features/address/domain/usecases/watch_delivery_areas.dart';
+import 'package:hika_app/features/address/presentation/bloc/delivery_place_bloc.dart';
 import 'package:hika_app/features/cart/domain/repositories/cart_pricing_repository.dart';
 import 'package:hika_app/features/cart/domain/usecases/accept_line_prices.dart';
 import 'package:hika_app/features/cart/domain/usecases/add_to_cart.dart';
@@ -77,6 +89,13 @@ void main() {
       ..registerLazySingleton<FunctionsProvider>(_MockFunctionsProvider.new);
   }
 
+  Future<void> configureWithFakeFirebase() async {
+    await configureWithFakeFirestore();
+    sl
+      ..unregister<FunctionsProvider>()
+      ..registerLazySingleton<FunctionsProvider>(_MockFunctionsProvider.new);
+  }
+
   group('configureDependencies', () {
     test(
       'should return the same LocalStorage instance when resolved twice',
@@ -87,6 +106,75 @@ void main() {
         expect(sl<LocalStorage>(), same(sl<LocalStorage>()));
       },
     );
+
+    group('address', () {
+      test('should resolve StartAreasSync and WatchDeliveryAreas', () async {
+        await configureWithFakeFirestore();
+
+        expect(sl<StartAreasSync>(), isA<StartAreasSync>());
+        expect(sl<WatchDeliveryAreas>(), isA<WatchDeliveryAreas>());
+      });
+
+      test('should resolve the saved addresses use cases', () async {
+        await configureWithFakeFirebase();
+
+        expect(sl<WatchAddresses>(), isA<WatchAddresses>());
+        expect(sl<NewAddressId>(), isA<NewAddressId>());
+        expect(sl<SaveAddress>(), isA<SaveAddress>());
+        expect(sl<DeleteAddress>(), isA<DeleteAddress>());
+      });
+
+      test('should resolve LoadDeliveryPlace and SaveDeliveryPlace', () async {
+        configureDependencies();
+        await sl.allReady();
+
+        expect(sl<LoadDeliveryPlace>(), isA<LoadDeliveryPlace>());
+        expect(sl<SaveDeliveryPlace>(), isA<SaveDeliveryPlace>());
+      });
+
+      test(
+        'should return the same DeliveryAreasRepository when resolved twice',
+        () async {
+          await configureWithFakeFirestore();
+
+          expect(
+            sl<DeliveryAreasRepository>(),
+            same(sl<DeliveryAreasRepository>()),
+          );
+        },
+      );
+
+      test(
+        'should return the same AddressesRepository when resolved twice',
+        () async {
+          await configureWithFakeFirebase();
+
+          expect(sl<AddressesRepository>(), same(sl<AddressesRepository>()));
+        },
+      );
+
+      test(
+        'should return the same DeliveryPlaceRepository when resolved twice',
+        () async {
+          configureDependencies();
+          await sl.allReady();
+
+          expect(
+            sl<DeliveryPlaceRepository>(),
+            same(sl<DeliveryPlaceRepository>()),
+          );
+        },
+      );
+
+      test(
+        'should return the same DeliveryPlaceBloc when resolved twice',
+        () async {
+          await configureWithFakeFirebase();
+
+          expect(sl<DeliveryPlaceBloc>(), same(sl<DeliveryPlaceBloc>()));
+        },
+      );
+    });
 
     group('menu', () {
       test('should resolve WatchMenu and StartMenuSync', () async {

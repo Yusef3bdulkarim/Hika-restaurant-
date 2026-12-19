@@ -7,6 +7,7 @@ import 'app.dart';
 import 'core/config/flavor.dart';
 import 'core/di/injection.dart';
 import 'core/firebase/firebase_options.dart';
+import 'features/address/domain/usecases/start_areas_sync.dart';
 import 'features/home/domain/usecases/start_banners_sync.dart';
 import 'features/menu/domain/usecases/start_menu_sync.dart';
 import 'features/offers/domain/usecases/start_promo_codes_sync.dart';
@@ -20,6 +21,7 @@ Future<void> bootstrap(Flavor flavor) async {
   sl<StartMenuSync>()();
   sl<StartBannersSync>()();
   sl<StartPromoCodesSync>()();
+  sl<StartAreasSync>()();
   runApp(App(flavor: flavor));
 }
 

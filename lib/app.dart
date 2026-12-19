@@ -7,6 +7,8 @@ import 'core/di/injection.dart';
 import 'core/l10n/generated/app_localizations.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/hika_theme.dart';
+import 'features/address/presentation/bloc/delivery_place_bloc.dart';
+import 'features/address/presentation/place_account_listener.dart';
 import 'features/app_config/presentation/bloc/app_config_bloc.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
 import 'features/cart/presentation/bloc/cart_bloc.dart';
@@ -57,25 +59,28 @@ class _AppState extends State<App> {
         BlocProvider<AuthBloc>.value(value: sl<AuthBloc>()),
         BlocProvider<CartBloc>.value(value: sl<CartBloc>()),
         BlocProvider<CartPageBloc>.value(value: sl<CartPageBloc>()),
+        BlocProvider<DeliveryPlaceBloc>.value(value: sl<DeliveryPlaceBloc>()),
       ],
       child: CartAccountListener(
-        child: MaterialApp.router(
-          locale: const Locale('ar'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-          theme: _theme,
-          routerConfig: _router,
-          builder: (context, child) {
-            return MediaQuery(
-              data: MediaQuery.of(context).copyWith(
-                textScaler: MediaQuery.textScalerOf(context).clamp(
-                  maxScaleFactor: 1.3,
+        child: PlaceAccountListener(
+          child: MaterialApp.router(
+            locale: const Locale('ar'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+            theme: _theme,
+            routerConfig: _router,
+            builder: (context, child) {
+              return MediaQuery(
+                data: MediaQuery.of(context).copyWith(
+                  textScaler: MediaQuery.textScalerOf(context).clamp(
+                    maxScaleFactor: 1.3,
+                  ),
                 ),
-              ),
-              child: child!,
-            );
-          },
+                child: child!,
+              );
+            },
+          ),
         ),
       ),
     );

@@ -378,7 +378,8 @@ New feature folder: `lib/features/address/`. The cart never imports it: it gets 
   `null`, unknown → nothing · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `app_test.dart` changed too: the new bloc in its setup, and one test that the app sends the uid to it (fails without the listener). No test covers the `StartAreasSync` line of `bootstrap.dart`, as with the other syncs. 12 new tests.
 
 ## 14 — Contract check on the Emulator
 

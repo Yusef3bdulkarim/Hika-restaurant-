@@ -10,6 +10,7 @@ import 'package:hika_app/core/di/injection.dart';
 import 'package:hika_app/core/launcher/url_launcher_service.dart';
 import 'package:hika_app/core/presentation/view_status.dart';
 import 'package:hika_app/core/router/shell_page.dart';
+import 'package:hika_app/features/address/presentation/bloc/delivery_place_bloc.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/app_config_bloc.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/splash_bloc.dart';
 import 'package:hika_app/features/app_config/presentation/pages/splash_page.dart';
@@ -58,6 +59,10 @@ class _MockAuthBloc extends Mock implements AuthBloc {
   Future<void> close() async {}
 }
 
+class _MockDeliveryPlaceBloc
+    extends MockBloc<DeliveryPlaceEvent, DeliveryPlaceState>
+    implements DeliveryPlaceBloc {}
+
 class _MockUrlLauncherService extends Mock implements UrlLauncherService {}
 
 class _MockSplashBloc extends Mock implements SplashBloc {
@@ -91,6 +96,7 @@ void main() {
         ..registerLazySingleton<ConnectivityBloc>(() => mockConnectivityBloc)
         ..registerLazySingleton<CartBloc>(mockCartBloc)
         ..registerLazySingleton<CartPageBloc>(mockCartPageBloc)
+        ..registerLazySingleton<DeliveryPlaceBloc>(_MockDeliveryPlaceBloc.new)
         ..registerFactory<HomeBloc>(() => mockHomeBloc(initial: _settledHome))
         ..registerFactory<SplashBloc>(_MockSplashBloc.new)
         ..registerLazySingleton<UrlLauncherService>(
@@ -281,9 +287,10 @@ void main() {
     );
   });
 
-  group('App cart account', () {
+  group('App account', () {
     late StreamController<AuthState> authChanges;
     late MockCartBloc cartBloc;
+    late _MockDeliveryPlaceBloc placeBloc;
 
     setUpAll(() => registerFallbackValue(const CartUserChanged(null)));
 
@@ -296,12 +303,14 @@ void main() {
         initialState: const AuthUnknown(),
       );
       cartBloc = mockCartBloc();
+      placeBloc = _MockDeliveryPlaceBloc();
       sl
         ..registerLazySingleton<AuthBloc>(() => authBloc)
         ..registerLazySingleton<AppConfigBloc>(_MockAppConfigBloc.new)
         ..registerLazySingleton<ConnectivityBloc>(_MockConnectivityBloc.new)
         ..registerLazySingleton<CartBloc>(() => cartBloc)
         ..registerLazySingleton<CartPageBloc>(mockCartPageBloc)
+        ..registerLazySingleton<DeliveryPlaceBloc>(() => placeBloc)
         ..registerFactory<HomeBloc>(() => mockHomeBloc(initial: _settledHome))
         ..registerFactory<SplashBloc>(_MockSplashBloc.new)
         ..registerLazySingleton<UrlLauncherService>(
@@ -320,6 +329,15 @@ void main() {
       authChanges.add(state);
       await tester.pumpAndSettle();
     }
+
+    testWidgets('should send the uid to DeliveryPlaceBloc when the user signs '
+        'in', (tester) async {
+      await emitAuth(tester, _signedIn);
+
+      verify(
+        () => placeBloc.add(DeliveryPlaceUserChanged(_signedIn.user.uid)),
+      ).called(1);
+    });
 
     testWidgets('should send the uid to CartBloc when the user signs in', (
       tester,
