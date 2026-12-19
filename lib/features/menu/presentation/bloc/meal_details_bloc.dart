@@ -122,9 +122,6 @@ class MealDetailsBloc extends Bloc<MealDetailsEvent, MealDetailsState> {
     );
   }
 
-  // The slot of the line's part that is out (E4). When two slots hold the item
-  // the swapped one wins. With no swap the phone's menu does not know yet that
-  // the part is out, so the first slot that holds it opens.
   int? _slotToOpen(
     Meal meal,
     MealDetailsStarted started,
@@ -132,12 +129,7 @@ class MealDetailsBloc extends Bloc<MealDetailsEvent, MealDetailsState> {
   ) {
     final (line, outItemId) = (started.line, started.outItemId);
     if (line == null || outItemId == null) return null;
-    final swapped = {for (final swap in swaps) swap.slotIndex};
-    final holders = [
-      for (final (index, pick) in line.picks.indexed)
-        if (pick.itemId == outItemId && _canOpen(meal, index)) index,
-    ];
-    return holders.where(swapped.contains).firstOrNull ?? holders.firstOrNull;
+    return outSlotIndex(meal, line, swaps, outItemId);
   }
 
   bool _canOpen(Meal meal, int index) =>

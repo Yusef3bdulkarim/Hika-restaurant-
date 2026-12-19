@@ -1,6 +1,5 @@
 import 'package:equatable/equatable.dart';
 
-import '../../../menu/domain/entities/meal.dart';
 import '../../../menu/domain/entities/menu.dart';
 import '../../../menu/domain/entities/menu_item.dart';
 import '../../../menu/domain/utils/meal_details_rules.dart';
@@ -101,21 +100,7 @@ ChangePart? _partFix(MealLine line, Menu? menu, String outItemId) {
   if (menu == null) return ChangePart(outItemId, null);
   final meal = menu.mealById(line.mealId);
   if (meal == null) return null;
-  return ChangePart(outItemId, _outSlot(line, menu, meal, outItemId)?.name);
-}
-
-/// The slot the meal page opens for [outItemId] (E4): the first one it was
-/// swapped out of, else the first that holds it. Never a fixed slot.
-MealSlot? _outSlot(MealLine line, Menu menu, Meal meal, String outItemId) {
-  final swapped = {
-    for (final swap in mealSelectionFromLine(menu, meal, line).swaps)
-      swap.slotIndex,
-  };
-  final holders = [
-    for (final (index, slot) in meal.slots.indexed)
-      if (!slot.fixed && line.picks.elementAtOrNull(index)?.itemId == outItemId)
-        (index: index, slot: slot),
-  ];
-  final out = holders.where((h) => swapped.contains(h.index)).firstOrNull;
-  return (out ?? holders.firstOrNull)?.slot;
+  final swaps = mealSelectionFromLine(menu, meal, line).swaps;
+  final slot = outSlotIndex(meal, line, swaps, outItemId);
+  return ChangePart(outItemId, slot == null ? null : meal.slots[slot].name);
 }

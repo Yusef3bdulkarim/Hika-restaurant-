@@ -222,7 +222,7 @@ Reused: `mealSlotChangeLabel`, `mealSlotChange`, `mealSwapNotice`, `cartLineMerg
 - **Owner:** Claude
 - **Status:** done
 - **Result:** 54 tests. A part that is out in a meal that left the loaded menu: no edit, no fix. `slotName` is also null when no slot that can change
-  holds the item. Left: the rule for the out slot is here and in `MealDetailsBloc._slotToOpen` → one helper in the review round.
+  holds the item. The rule for the out slot is one helper, `outSlotIndex` (menu domain), used here and by `MealDetailsBloc`.
 
 ## 09 — Line and alert
 

@@ -221,6 +221,57 @@ void main() {
     );
   });
 
+  group('outSlotIndex', () {
+    const chickenPick = MealPick(itemId: 'sarokh-chicken');
+    const friesPick = MealPick(itemId: 'fries');
+    final twoRockets = meal([
+      slot([chicken, mix]),
+      slot([chicken, mix]),
+      slot([fries]),
+    ]);
+    final line = MealLine(
+      mealId: 'meal-single',
+      name: 'وجبة',
+      picks: const [chickenPick, chickenPick, friesPick],
+      qty: 1,
+      unitPrice: 160,
+    );
+
+    test('should return the swapped slot when two slots hold the item', () {
+      // Act
+      final result = outSlotIndex(twoRockets, line, [
+        MealSwap(slotIndex: 1, out: chicken, picked: mix),
+      ], 'sarokh-chicken');
+
+      // Assert
+      expect(result, 1);
+    });
+
+    test('should return the first slot that holds it when none is swapped', () {
+      // Act
+      final result = outSlotIndex(twoRockets, line, const [], 'sarokh-chicken');
+
+      // Assert
+      expect(result, 0);
+    });
+
+    test('should return null when only a fixed slot holds it', () {
+      // Act
+      final result = outSlotIndex(twoRockets, line, const [], 'fries');
+
+      // Assert
+      expect(result, isNull);
+    });
+
+    test('should return null when no slot holds it', () {
+      // Act
+      final result = outSlotIndex(twoRockets, line, const [], 'pizza');
+
+      // Assert
+      expect(result, isNull);
+    });
+  });
+
   group('mealSelectionFromLine', () {
     const pizzaPick = MealPick(itemId: 'pizza', size: SizeKey.medium);
     const chickenPick = MealPick(itemId: 'sarokh-chicken');

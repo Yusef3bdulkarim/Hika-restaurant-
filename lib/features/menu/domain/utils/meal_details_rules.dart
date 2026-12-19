@@ -76,6 +76,27 @@ const maxOtherMeals = 3;
   );
 }
 
+/// The slot of [meal] to change when [outItemId], a part of [line], is out
+/// (E4): the first of its slots in [swaps], else the first that holds it, as
+/// when the live menu does not know yet that the part is out. Null when no slot
+/// that can change holds it.
+///
+/// [swaps] are the ones of [mealSelectionFromLine] for the same [line].
+int? outSlotIndex(
+  Meal meal,
+  MealLine line,
+  List<MealSwap> swaps,
+  String outItemId,
+) {
+  final swapped = {for (final swap in swaps) swap.slotIndex};
+  final holders = [
+    for (final (index, slot) in meal.slots.indexed)
+      if (!slot.fixed && line.picks.elementAtOrNull(index)?.itemId == outItemId)
+        index,
+  ];
+  return holders.where(swapped.contains).firstOrNull ?? holders.firstOrNull;
+}
+
 /// The parts of a pick's label (M2, A8): the item name, and the size key
 /// when the option has a size (the page maps it to its word).
 ({String name, SizeKey? size}) pickLabel(MealOption option) =>
