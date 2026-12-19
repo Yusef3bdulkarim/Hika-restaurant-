@@ -689,6 +689,68 @@ void main() {
         // Assert
         verify(() => pageBloc.add(const CartPageRetried())).called(1);
       });
+
+      group('when the cart is priced again', () {
+        final cart = _cart();
+
+        /// The page after a failed pricing, then through [next].
+        Future<void> pumpThrough(
+          WidgetTester tester,
+          List<CartPricing> next,
+        ) async {
+          final pages = StreamController<CartPageState>.broadcast();
+          addTearDown(pages.close);
+          await pump(
+            tester,
+            cart: loaded(cart),
+            page: _priced(cart, pricing: CartPricing.failed),
+            pageChanges: pages.stream,
+          );
+          for (final pricing in next) {
+            pages.add(_priced(cart, pricing: pricing));
+            await tester.pump(Duration.zero);
+          }
+        }
+
+        testWidgets('should stay when there is no answer yet', (tester) async {
+          // Arrange + Act
+          await pumpThrough(tester, [CartPricing.pricing]);
+
+          // Assert
+          expect(find.byType(CartPriceError), findsOneWidget);
+        });
+
+        for (final end in [
+          CartPricing.ready,
+          CartPricing.offline,
+          CartPricing.idle,
+        ]) {
+          testWidgets('should go when the pricing ends as ${end.name}', (
+            tester,
+          ) async {
+            // Arrange + Act
+            await pumpThrough(tester, [CartPricing.pricing, end]);
+
+            // Assert
+            expect(find.byType(CartPriceError), findsNothing);
+          });
+        }
+      });
+
+      testWidgets('should not show when the first pricing runs', (
+        tester,
+      ) async {
+        // Arrange + Act
+        final cart = _cart();
+        await pump(
+          tester,
+          cart: loaded(cart),
+          page: CartPageState(cart: cart, pricing: CartPricing.pricing),
+        );
+
+        // Assert
+        expect(find.byType(CartPriceError), findsNothing);
+      });
     });
 
     group('alerts', () {
@@ -3649,6 +3711,28 @@ void main() {
 
           // Assert
           expect(rowOf(_canLine), findsOneWidget);
+          expect(tester.getTopLeft(canCard), before);
+        });
+
+        testWidgets('should have the card at the same place when its line is '
+            'added and a failed cart is priced again', (tester) async {
+          // Arrange
+          await pumpPage(
+            tester,
+            page: _priced(_cart(), pricing: CartPricing.failed),
+          );
+          // Under the alert, the row starts below the screen.
+          position(tester).jumpTo(200);
+          await tester.pump();
+          final before = tester.getTopLeft(canCard);
+          final withCan = Cart(lines: [..._cart().lines, _canLine]);
+
+          // Act
+          await addCan(tester);
+          pages.add(_priced(withCan, pricing: CartPricing.pricing));
+          await tester.pump(Duration.zero);
+
+          // Assert
           expect(tester.getTopLeft(canCard), before);
         });
 

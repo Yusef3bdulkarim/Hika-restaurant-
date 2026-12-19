@@ -433,14 +433,17 @@ const _alertPadding = EdgeInsets.fromLTRB(
   HikaSpacing.sm,
 );
 
+/// Stays while a failed cart is priced again: if it went and came back with
+/// every change, the extras would move under the finger.
 class _PriceError extends StatelessWidget {
   const _PriceError();
 
   @override
   Widget build(BuildContext context) =>
-      BlocSelector<CartPageBloc, CartPageState, bool>(
-        selector: (state) => state.pricing == CartPricing.failed,
-        builder: (context, failed) => failed
+      BlocBuilder<CartPageBloc, CartPageState>(
+        buildWhen: (prev, curr) =>
+            curr.pricing != CartPricing.pricing && prev.pricing != curr.pricing,
+        builder: (context, state) => state.pricing == CartPricing.failed
             ? Padding(
                 padding: _alertPadding,
                 child: CartPriceError(
