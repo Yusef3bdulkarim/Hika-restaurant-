@@ -4,14 +4,14 @@ _Status: **draft** · 2026-12-19 · waiting for the user: assumptions H1-H20._
 
 - **Goal:** the app knows the delivery areas, the saved addresses and the current delivery place, can save and delete an
   address, and prices the cart with an area. No screen yet: 03, 04 and 05 show all of it.
-- **Branch:** `feat/address-data` (from `develop`, after `address/01` is merged and on `hika-dev`)
+- **Branch:** `feat/address-data` (from `develop`)
 - **API:** Firestore `delivery_areas` and `users/{uid}/addresses` (live reads) · callables `saveAddress`,
   `deleteAddress`, `previewCart` with `areaId` (contracts: `01-address_backend.md` § «Requests and responses (final)»)
 - **Out of scope:** areas sheet, cart row, fee row, min order strip, sending the area from the cart page (03) · address
   form, phone location, `geolocator`, every message text (04) · my addresses, «التوصيل إلى», «تراجع» snackbar (05) · area
   and address in the order (E7) · any `functions/` or Rules change · new packages (none needed)
 - **Decision points for the user:** no new ones (D1, D4 and A1-A14 of the breakdown cover them) · the assumptions below
-- **Starts after:** E5 and `address/01` are merged
+- **Starts after:** E5 is merged (`address/01` ✓ merged and on `hika-dev`, PR #57)
 
 ## Assumptions (waiting for the user)
 
@@ -60,8 +60,9 @@ _Status: **draft** · 2026-12-19 · waiting for the user: assumptions H1-H20._
   never after a failed read. Deleted here or on another phone → no place (L4)
 - H16 An address just saved can become current before the live list has it. Its absence is ignored until the list shows it once
 - H17 An area that is closed or removed keeps the choice (A2). `AreaMissing` tells 03 to show it like no choice
-- H18 A choice that cannot be written on the phone is not applied and gives a notice, like the cart (text in 03). A stored
-  value that cannot be read = no place; a bad one is removed
+- H18 A choice that cannot be written on the phone is not applied and gives a notice, like the cart (text in 03). A change
+  the app makes by itself (H14, H15) is applied even when it cannot be written, with no notice: the live lists give it
+  again at the next start. A stored value that cannot be read = no place; a bad one is removed
 
 **Cart**
 - H19 `areaId` is always sent, `null` when there is none. An answer about another area, or whose fee does not fit its state,
@@ -178,7 +179,8 @@ New feature folder: `lib/features/address/`. The cart never imports it: it gets 
 - **Do NOT touch:** `shared_live_result.dart`, `json_readers.dart`
 - **Done when:** tests: the same cases as 01 task 03 (fixed fee · by phone · `fee` absent, 0, negative, fraction · fixed fee
   without `minutes` · by phone without `minutes` ✓ · `minOrder` 0 ✓, negative · unknown `group` · blank `name` · `open`
-  missing · bad `center` · `limitKm` absent, null, 0.5 ✓, 0) · a bad doc left out, the others kept · empty from cache →
+  missing · bad `center`, out of range · whole number `lat` / `lng` ✓ (the test areas sit on 27, 29, and Firestore gives
+  an `int`) · `limitKm` absent, null, 0.5 ✓, 2 ✓, 0) · a bad doc left out, the others kept · empty from cache →
   `NetworkFailure` · empty from the server → empty list · listener error → its failure, `startSync` again restarts ·
   analyze clean · tests pass
 - **Model:** Opus
@@ -191,10 +193,11 @@ New feature folder: `lib/features/address/`. The cart never imports it: it gets 
 - **Goal:** the customer's saved addresses, live (H6, H7, H11).
 - **Touch:** create under `lib/features/address/data/`: `models/address_model.dart` (`addressFromJson(id, json)`: `home` /
   `work` with a name, or `other` without one → `FormatException`) · `data_sources/addresses_remote_data_source.dart`
-  (`watchAddresses(uid)` ordered by `createdAt`, Timestamp → `DateTime`, with `fromCache` · `newId(uid)` = the id of a new doc
+  (`watchAddresses(uid)` ordered by `createdAt`, metadata changes included as the codes, Timestamp → `DateTime`, with
+  `fromCache` · `newId(uid)` = the id of a new doc
   reference, no write) · `repositories/addresses_repository_impl.dart` (`watchAddresses`, `newId`) · tests mirrored
 - **Do NOT touch:** the favorites files (same pattern, read only)
-- **Done when:** tests: each label · location and `null` location · missing or wrong field refused · bad doc left out ·
+- **Done when:** tests: each label · location (whole numbers too) and `null` location · missing or wrong field refused · bad doc left out ·
   order by `createdAt` · `isFromServer` follows the snapshot · empty from cache → `NetworkFailure`, empty from the server →
   empty list · listener error → an `ApiFailure` item, never a raw error · `newId` writes nothing · analyze clean · tests
   pass
@@ -298,7 +301,8 @@ New feature folder: `lib/features/address/`. The cart never imports it: it gets 
 - **Done when:** tests: stored area → `AreaPending`, then `AreaFound` · stored address → its area id at once, then the live
   address · nothing stored → `NoPlace`, ready · area price changed live → new state · area closed → still the place ·
   area not in the list → `AreaMissing`, back → `AreaFound` · areas failed → `AreaPending` · choose an area after an
-  address → no address · choose → saved, then emitted · save fails → notice, place unchanged, twice = two states · address
+  address → no address · choose → saved, then emitted · save fails → notice, place unchanged, twice = two states · an automatic
+  change whose save fails → applied, no notice · address
   area changed live → place follows and is saved · address not in the server's list → `NoPlace`, saved · not in the
   phone's copy → kept · list failure → kept · just saved address not in the list yet → kept, then seen, then deleted →
   `NoPlace` · deleted then chosen again (undo) → current · another account → its own place, the old lists no longer count

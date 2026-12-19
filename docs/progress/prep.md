@@ -40,7 +40,7 @@ Order (Build comes first):
 - cart/05 edit_from_cart ✓ merged (PR #49), no plan change: the hold is lifted (user, 2026-12-19), its changes are in cart/07
 - cart/07 cart_redesign ✓ merged (PR #58), runs after cart/05 and before cart/06
 - cart/06 cross_sell ✓ merged (PR #50)
-- address/01 address_backend ✓ merged (PR #55), after E5
+- address/01 address_backend ✓ merged (PR #55), built (PR #57)
 
 ## Open decisions
 
