@@ -416,3 +416,4 @@ A fix round in the cart/03 plan, on `feat/cart-screen`, before the next phone ru
 - Two layouts shown: (a) the dishes grouped over the text · (b) the dishes cut by the screen edges, text in the middle
 - The feteer photo is for trying the look only: its license asks for credit and the same license on edited versions, so
   it never ships. A Hika feteer photo replaces it before release
+- **V1** ✓ layout (b) (user, 2026-12-19), with photos of Hika products that the user sends, not stock photos
