@@ -2,19 +2,13 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines. Older log lines: `docs/progress/archive.md`._
 
-## Waiting for user
-
-- **What (does not block cart/05):** address/01 is merged (PR #57) and live on `hika-dev`. One check is left in task 12: the cart of the app in use still gets its bill
-- **Steps:** open the app on the phone → two items in the cart → `HIKA20` on 200 or more → the balance switch → change a quantity → all as before
-- **After it:** task 12 done. A problem → `git revert` of the merge and a deploy of the old version
-
 ## Now
 
 - **address/01 `address_backend`** merged (PR #57), before E5 ends by the user's decision. `hika-dev` has its rules, `saveAddress`,
   `deleteAddress`, `maxAddresses` and the 8 test areas around a made-up center (address/04 needs `--center`)
 - **Order (user, 2026-12-19): cart/05 `edit_from_cart` → cart/07 `cart_redesign` → cart/06 `cross_sell`.** The hold is off, the
   plans of cart/05 and cart/06 did not change. cart/07 (PR #58) covers the empty cart, the icons and the line prices
-- **cart/05 `edit_from_cart`** started on `feat/cart-edit`, from task 01
+- **cart/05 `edit_from_cart`** on `feat/cart-edit`: tasks 01-10 done, `@code-reviewer` running, then the PR and the phone run (11)
 - Full test suite: `dart run tool/test_all.dart` (about 1 minute, every test file, same count as `flutter test`). A test that
   fails there: confirm it alone with `flutter test <file>`
 - No closed banner in the cart (user): the `closed` variant of `M5-15-Cart` is out
@@ -87,3 +81,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-19 · cart/05 task 09: «تعديل» on `CartLineRow`, «تغيير الصاروخ» and «تغيير الحجم» in `CartLineAlert` (40 tests)
 - 2026-12-19 · cart/05 task 10: wiring: the cart opens the item and meal pages to edit a line (21 tests)
 - 2026-12-19 · cart/05: the rule for the part that is out is one helper, `outSlotIndex` (4 tests) · 4405 / 4405
+- 2026-12-19 · address/01 task 12 done: the user okayed the cart on the phone against the new `previewCart`
