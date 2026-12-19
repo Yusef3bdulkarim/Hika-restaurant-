@@ -570,3 +570,12 @@ Balance and points, under the code in the same card: one light green rounded pan
 
 Adjust the heights of the long variants. Copy rule for every Arabic text, including aria labels: no tashkeel and no punctuation, except ج.م, numbers, times and the minus in «−50 ج.م». RTL everywhere.
 ```
+
+### Re-pull check · M5-15 round 3 (2026-12-19, artifact `1797696201-0857`)
+
+11 files copied (4 new `M5-15-Details*`), `M5-15-Closed` deleted upstream and here, sha256 checked. Seen rendered: `full`,
+`loading`, `minorder`, the 4 sheets, Parts. Texts checked in every variant.
+- ✓ header with «إفراغ السلة» · «أصنافك» · «عرض التفاصيل» on lines with choices only · details sheet · code box in all its
+  states · green balance panel with the squared switch and the points line · bill ends with «الإجمالي» · no «وفرت», no coin ·
+  no tashkeel or punctuation
+- Open: the empty cart (V1)
