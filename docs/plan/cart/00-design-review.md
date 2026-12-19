@@ -396,3 +396,8 @@ A fix round in the cart/03 plan, on `feat/cart-screen`, before the next phone ru
 - line: struck price for an offer only, «كان 170 ج.م» for a changed price (V3) · bill without the savings box (V4)
 - header and the last row of «طلبك» (V2) · quiet empty page with the new SVG, its best sellers and offers code out (V1)
 - new points icon, drawn untinted (V5)
+
+### After the first re-pull look (2026-12-19, artifact `1797641937-8386`, not copied to `project/` yet)
+
+- **V1 reopened by the user:** the pizza box drawing is refused, and so is any drawing that looks sketched or AI-made.
+  The page must look natural. The quiet layout stays. What replaces the drawing: open

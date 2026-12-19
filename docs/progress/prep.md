@@ -6,7 +6,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 
 Order (Build comes first):
 
-1. **cart/03 design round:** V1-V5 ✓ decided. The user runs the prompt in Claude Design
+1. **cart/03 design round:** the design came back, the user refused the empty cart drawing: V1 open again (no drawn look). The user runs the prompt in Claude Design
    (`docs/plan/cart/00-design-review.md` § Claude Design prompt · M5-15 round 2), then says «تم» → re-pull and check →
    fix tasks in the cart/03 plan → user approves → docs PR → Build goes on (`feat/cart-screen`, PR #54)
 2. **Plan E6/02** `docs/plan/address/02-address_data.md`: draft saved, paused, waits for «موافق» on H1-H20. Build does not need
