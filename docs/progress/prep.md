@@ -32,7 +32,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 22: E7 breakdown ✓ approved (D1-D4 = (a), A1-A24, 9 sub-features ≈ 103 tasks) → `docs/plan/checkout_payment/00-breakdown.md`
 - Step 23: plan E7/01 `checkout_options` ✓ approved (P1, P2 = (a), V1-V15) → `docs/plan/checkout_payment/01-checkout_options.md`
 - Step 24: plan E7/02 `place_order` ✓ approved (P1, P2 = (a), W1-W21) → `docs/plan/checkout_payment/02-place_order.md`
-- Step 25 (next): plan E7/03 `transfer_backend`
+- Step 25: plan E7/03 `transfer_backend` ✓ approved (P1 = 30 days, P2 = (a), R1-R20) → `docs/plan/checkout_payment/03-transfer_backend.md`
+- Step 26 (next): the bot talk, then plan E7/04 `staff_telegram`
 
 ## Ready for Build
 
@@ -51,13 +52,16 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - address/05 my_addresses ✓ merged (PR #62), after address/04
 - checkout_payment/01 checkout_options ✓ merged (PR #70), after address/02 task 06a
 - checkout_payment/02 place_order ✓ merged (PR #71), after checkout_payment/01
+- checkout_payment/03 transfer_backend ✓ merged (PR #73), after checkout_payment/02
 
 ## Open decisions
 
 - Before plan E7/08 `transfer_screen`: a small Claude Design prompt for the Home card «بانتظار صورة الإيصال» (E7 D1)
 - Before plan E7/04 `staff_telegram`: the bot talk with the user. Decided: the staff change the order status from the bot
   (user, 2026-12-20). Open: the rest, and D5 (`docs/plan/checkout_payment/00-breakdown.md` § Decisions)
-- Before the E7 transfer plan: the InstaPay payment link of the restaurant, tried on a real phone (user)
+- Before the checkout_payment/03 deploy (task 12): Storage switched on in the console of `hika-dev`, `europe-west1` (user). Checked
+  2026-12-20: not on yet, on prod neither
+- Before plan E7/08: the InstaPay payment link of the restaurant, tried on a real phone (user)
 - Before the address/04 phone run (task 12): a public point near the user, for the test areas on `hika-dev` (never written in a file)
 - Before the address/03 phone run (task 13): restaurant phone for `config/app` on `hika-dev` (user) · real areas list from the
   restaurant (test areas until then)
