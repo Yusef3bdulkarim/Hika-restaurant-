@@ -10,8 +10,8 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
   plans of cart/05 and cart/06 did not change. cart/07 (PR #58) covers the empty cart, the icons and the line prices
 - **cart/05 `edit_from_cart`** merged (PR #63). **cart/07 `cart_redesign`** merged (PR #64).
   **cart/06 `cross_sell`** merged (PR #65): **E5 cart is closed**
-- **address/02 `address_data`** in progress on `feat/address-data`. The plan changed (PR #68, user, 2026-12-20): no minimum order for the areas,
-  new tasks 06a and 06b before 09. After the merge deploy from `develop`: functions first, then `seed:areas --dev`
+- **address/02 `address_data`** merged (PR #72). `hika-dev` has its functions and the 8 test areas with no minimum order (2026-12-20)
+- **Next: address/03 `cart_delivery`** on `feat/cart-delivery` (branch made, no code yet), from task 01. Task 02 is dropped, task 13 is the phone run
 - Full test suite: `dart run tool/test_all.dart` (about 1 minute, every test file, same count as `flutter test`). A test that
   fails there: confirm it alone with `flutter test <file>`. Out of memory («did not complete»): `test_all.dart 3`
 - No closed banner in the cart (user): the `closed` variant of `M5-15-Cart` is out
@@ -81,3 +81,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-20 · address/02: `@code-reviewer` pass (1 minor and 2 nits → known-issues)
 - 2026-12-20 · address/02 task 14: the app's models against the real server on the Emulator: no difference, 5 totals in the plan
 - 2026-12-20 · address/02: the user okayed the 5 totals · PR #72 merged
+- 2026-12-20 · address/02: `hika-dev` deployed from `develop`: 5 functions, then `seed:areas --dev`; read back: 8 areas, none with `minOrder`
