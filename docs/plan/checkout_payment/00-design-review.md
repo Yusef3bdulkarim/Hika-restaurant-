@@ -93,7 +93,7 @@ or Domino's Egypt checkout. Whether InstaPay shows the receiver's name before se
 
 | # | Point | My pick | Decision |
 |---|---|---|---|
-| S1 | **First slot**: closed variant offers 11:00 ص, the opening minute, but the food needs 45 minutes | first slot = opening + the area time (pickup: the pickup time), rounded up to the half hour · last slot ends at closing | |
+| S1 | **First slot**: closed variant offers 11:00 ص, the opening minute, but the food needs 45 minutes | first slot = opening + the area time (pickup: the pickup time), rounded up to the half hour · last slot ends at closing | ✓ |
 | S2 | **«مكتمل» slots** need a number of orders per slot that nobody has set, and a counter on the server | drop it in v1 | |
 | S3 | **Tomorrow is not drawn**: up to 32 slots from 11:00 ص to 3:00 ص | three titles «الظهر» «المساء» «بعد منتصف الليل», one scrolling list | |
 
@@ -155,3 +155,7 @@ Discussed one by one with the user (from 2026-12-19).
   the address, «تغيير العنوان» or pickup) · the set time is gone (alert at the time, «اختيار وقت آخر»)
 - **L6** ✓ no minimum order on pickup (closes cart review C2) · pickup texts: under cash «في الفرع عند الاستلام», under the
   phone «يتصل المطعم بهذا الرقم عند الحاجة» · transfer stays available on pickup
+- **S1** ✓ first slot = opening time, or now when the restaurant is open, + the area time (pickup: the branch pickup time),
+  rounded up to the next half hour: 11:00 + 45 minutes → 12:00 – 12:30 · the last slot is 2:30 – 3:00 ص, deliveries go on
+  until closing (user) · follows from it, told to the user: as soon as possible stops when now + the area time passes
+  closing (45 minutes → 2:15 ص), this is the «انتهى استقبال الطلبات الفورية» case
