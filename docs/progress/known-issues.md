@@ -48,3 +48,7 @@ _Owner: Build. One entry per issue; delete it when fixed. Moved from the old pro
 - cart 03 review nit 3: two checkout taps in the same frame could push `/checkout` twice (the pushed page covers the button, so not seen) → guard it in E7
 - cart 03 review nit 5: every «إزالة» under a cart line is spoken without the line's name → `semanticLabel` with the name (`cart_line_alert.dart`)
 - cart 03 fix round, review nits: leaving the cart with changed prices prices it once more for nothing · each visit of the cart still checks with the server (the bill stays on the screen, on purpose: an offer can end) · before the first visit of the cart the bloc does not know it is offline, so a change makes one failed call
+- cart 04 review nit 3: «تطبيق», then leaving the cart while the code is checked: a refused answer that comes after that is not dropped → the next visit opens on the red field, and leaving it drops the code (as a dead code from Offers, P2)
+- cart 04 review nit 5: with a hardware keyboard, or one that never opened, the checkout footer stays hidden while the code field has the focus (it comes back on «تطبيق» or when the focus goes)
+- cart 04 review nit 6: moving the balance switch while a checkout tap waits for the price drops the tap with no message, as a cart change does
+- cart 04: with the balance switch on and only «رصيدك» shown (new price pending, or offline), that line is green: `HikaSwitchRow` paints its last line

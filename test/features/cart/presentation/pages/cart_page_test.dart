@@ -2248,6 +2248,83 @@ void main() {
           // Assert
           expect(find.text(_offline), findsNothing);
         });
+
+        testWidgets(
+          'should say it again when the code is removed and the retry '
+          'ends offline',
+          (tester) async {
+            // Arrange
+            await applyOnline(tester);
+            await send(tester, failedOffline);
+            await sendCart(tester, _cart());
+            await send(tester, unchecked(_cart(), CartPricing.offline));
+            await tapText(tester, _retry);
+
+            // Act
+            await send(tester, unchecked(_cart(), CartPricing.pricing));
+            await send(tester, unchecked(_cart(), CartPricing.offline));
+
+            // Assert
+            expect(find.text(_offline), findsOneWidget);
+          },
+        );
+
+        testWidgets('should say nothing when a pricing after the failed retry '
+            'ends offline', (tester) async {
+          // Arrange
+          await applyOnline(tester);
+          await send(tester, failedOffline);
+          await tapText(tester, _retry);
+          await send(tester, unchecked(coded(), CartPricing.pricing));
+          await send(tester, failedOffline);
+          await tester.pump(const Duration(seconds: 5));
+          await settle(tester);
+
+          // Act
+          await send(tester, unchecked(coded(), CartPricing.pricing));
+          await send(tester, failedOffline);
+
+          // Assert
+          expect(find.text(_offline), findsNothing);
+        });
+
+        testWidgets('should say nothing when the retry is tapped on a priced '
+            'cart and a later pricing ends offline', (tester) async {
+          // Arrange
+          await applyOnline(tester);
+          await send(tester, failedOffline);
+          await send(tester, answered(coded(), code: applied));
+          await tapText(tester, _retry);
+
+          // Act
+          await send(tester, failedOffline);
+
+          // Assert
+          expect(find.text(_offline), findsNothing);
+        });
+
+        testWidgets('should say nothing when the code was not saved and comes '
+            'later from elsewhere', (tester) async {
+          // Arrange
+          await pumpPage(tester);
+          await typeCode(tester);
+          await tester.tap(find.text(_apply));
+          carts.add(
+            CartState(
+              uid: 'u1',
+              cart: _cart(),
+              notice: const CartSaveFailedNotice(1),
+            ),
+          );
+          await settle(tester);
+
+          // Act
+          await sendCart(tester, coded());
+          await send(tester, failedOffline);
+
+          // Assert
+          expect(find.text(_offline), findsNothing);
+        });
       });
 
       group('leaving', () {
@@ -2440,6 +2517,96 @@ void main() {
         });
       });
 
+      group('left with the field focused', () {
+        Future<void> show(WidgetTester tester) async {
+          visible.value = true;
+          await settle(tester);
+        }
+
+        testWidgets('should take the focus off the field when the page is '
+            'hidden', (tester) async {
+          // Arrange
+          await pumpPage(tester);
+          await typeCode(tester);
+
+          // Act
+          await hide(tester);
+
+          // Assert
+          expect(hasFocus(tester), isFalse);
+        });
+
+        testWidgets('should close the keyboard when the page is hidden', (
+          tester,
+        ) async {
+          // Arrange
+          await pumpPage(tester);
+          await typeCode(tester);
+
+          // Act
+          await hide(tester);
+
+          // Assert
+          expect(tester.testTextInput.hasAnyClients, isFalse);
+        });
+
+        testWidgets(
+          'should have the footer back when the page is shown again',
+          (tester) async {
+            // Arrange
+            await pumpPage(tester);
+            await typeCode(tester);
+            await hide(tester);
+
+            // Act
+            await show(tester);
+
+            // Assert
+            expect(find.byType(CartFooter), findsOneWidget);
+          },
+        );
+
+        testWidgets('should keep the typed text when the page is shown again', (
+          tester,
+        ) async {
+          // Arrange
+          await pumpPage(tester);
+          await typeCode(tester);
+          await hide(tester);
+
+          // Act
+          await show(tester);
+
+          // Assert
+          expect(textOf(tester), _code);
+        });
+
+        testWidgets('should leave the focus of the page over it when a page is '
+            'pushed', (tester) async {
+          // Arrange
+          await pumpPage(tester);
+          await typeCode(tester);
+          final pushed = FocusNode();
+          addTearDown(pushed.dispose);
+
+          // Act
+          unawaited(
+            Navigator.of(tester.element(field)).push(
+              MaterialPageRoute<void>(
+                builder: (_) => Scaffold(
+                  body: TextField(focusNode: pushed, autofocus: true),
+                ),
+              ),
+            ),
+          );
+          await settle(tester);
+          await settle(tester);
+
+          // Assert
+          expect(pushed.hasFocus, isTrue);
+        });
+      });
+
       group('typed text', () {
         testWidgets('should not build the code part again when a quantity '
             'changes', (tester) async {
@@ -2614,6 +2781,22 @@ void main() {
 
           // Assert
           expect(find.byType(CartCodeChip), findsOneWidget);
+          expect(find.text(_offline), findsOneWidget);
+        });
+
+        testWidgets('should show the message again when the retry fails too', (
+          tester,
+        ) async {
+          // Arrange
+          await applyCode(tester);
+          answer.complete(const ApiFailure(NetworkFailure()));
+          await settle(tester);
+
+          // Act
+          await tapText(tester, _retry);
+          await settle(tester);
+
+          // Assert
           expect(find.text(_offline), findsOneWidget);
         });
 

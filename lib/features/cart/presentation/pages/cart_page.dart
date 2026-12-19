@@ -321,6 +321,13 @@ class _CartContentState extends State<_CartContent>
     WidgetsBinding.instance.addObserver(this);
   }
 
+  /// Another tab hides the page but leaves the focus and the keyboard on it.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!TickerMode.valuesOf(context).enabled) _unfocusCode();
+  }
+
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
@@ -336,9 +343,12 @@ class _CartContentState extends State<_CartContent>
     final inset = View.of(context).viewInsets.bottom;
     final closed = _keyboardInset > 0 && inset == 0;
     _keyboardInset = inset;
-    if (closed && _codeFocused.value) {
-      FocusManager.instance.primaryFocus?.unfocus();
-    }
+    if (closed) _unfocusCode();
+  }
+
+  /// Never takes the focus of a page over the cart.
+  void _unfocusCode() {
+    if (_codeFocused.value) FocusManager.instance.primaryFocus?.unfocus();
   }
 
   @override
@@ -585,8 +595,9 @@ class _DiscountsState extends State<_Discounts> {
   late final CartPageBloc _pageBloc;
   bool _visible = false;
 
-  /// The code of «تطبيق» until its pricing ends, or the page is left.
-  String? _sentCode;
+  /// The code, null for none, of the pricing the customer asked for with
+  /// «تطبيق» or its retry. Kept until that pricing ends, or the page is left.
+  ({String? code})? _asked;
 
   @override
   void initState() {
@@ -599,7 +610,7 @@ class _DiscountsState extends State<_Discounts> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _visible = TickerMode.valuesOf(context).enabled;
-    if (!_visible) _sentCode = null;
+    if (!_visible) _asked = null;
   }
 
   void _apply(String code) {
@@ -608,7 +619,7 @@ class _DiscountsState extends State<_Discounts> {
       return;
     }
     // The code that is already on the cart is not priced again.
-    if (code != _cartBloc.state.cart.promoCode) _sentCode = code;
+    if (code != _cartBloc.state.cart.promoCode) _asked = (code: code);
     _cartBloc.add(CartPromoCodeSet(code, announceReplaced: false));
   }
 
@@ -620,16 +631,29 @@ class _DiscountsState extends State<_Discounts> {
     _pageBloc.add(CartBalanceToggled(useBalance));
   }
 
-  /// Says it once when the network fails after «تطبيق».
+  /// Says it once when the network fails after «تطبيق» or its retry.
   void _onPageState(BuildContext context, CartPageState state) {
-    if (_sentCode == null ||
-        state.cart.promoCode != _sentCode ||
+    if (_asked != (code: state.cart.promoCode) ||
         state.pricing == CartPricing.pricing) {
       return;
     }
-    _sentCode = null;
-    if (state.pricing == CartPricing.offline) {
-      _showOffline(() => _pageBloc.add(const CartPageRetried()));
+    _asked = null;
+    if (state.pricing == CartPricing.offline) _showOffline(_retryPricing);
+  }
+
+  void _retryPricing() {
+    final CartPageState(:pricing, :cart) = _pageBloc.state;
+    // Priced since: no new pricing would come to end the wait.
+    if (pricing == CartPricing.ready) return;
+    _asked = (code: cart.promoCode);
+    _pageBloc.add(const CartPageRetried());
+  }
+
+  /// The code never reached the cart, so its pricing will not come.
+  void _onCartState(BuildContext context, CartState state) {
+    if (state.notice is CartSaveFailedNotice &&
+        _asked != (code: state.cart.promoCode)) {
+      _asked = null;
     }
   }
 
@@ -676,8 +700,11 @@ class _DiscountsState extends State<_Discounts> {
       );
     });
 
-    return BlocListener<CartPageBloc, CartPageState>(
-      listener: _onPageState,
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<CartPageBloc, CartPageState>(listener: _onPageState),
+        BlocListener<CartBloc, CartState>(listener: _onCartState),
+      ],
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: HikaSpacing.screenMargin,
