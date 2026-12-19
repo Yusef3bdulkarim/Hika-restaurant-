@@ -4,6 +4,7 @@ import 'package:hika_app/core/l10n/generated/app_localizations.dart';
 import 'package:hika_app/core/theme/hika_colors.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/core/utils/formatters.dart';
+import 'package:hika_app/core/widgets/hika_switch.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_preview.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_balance_row.dart';
 
@@ -78,8 +79,8 @@ void main() {
   Color? colorOf(WidgetTester tester, String text) =>
       tester.widget<Text>(find.text(text)).style!.color;
 
-  Switch switchOf(WidgetTester tester) =>
-      tester.widget<Switch>(find.byType(Switch));
+  HikaSwitch switchOf(WidgetTester tester) =>
+      tester.widget<HikaSwitch>(find.byType(HikaSwitch));
 
   group('CartBalanceRow', () {
     group('off', () {
@@ -266,7 +267,7 @@ void main() {
 
         // Act
         await tester.tap(find.text(title));
-        await tester.tap(find.byType(Switch));
+        await tester.tap(find.byType(HikaSwitch));
 
         // Assert
         expect(changes, isEmpty);

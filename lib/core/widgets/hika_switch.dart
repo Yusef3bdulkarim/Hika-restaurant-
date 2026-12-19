@@ -1,20 +1,24 @@
 import 'package:flutter/material.dart';
 
+import '../theme/hika_motion.dart';
 import '../theme/hika_spacing.dart';
 import '../theme/theme_context.dart';
 
 /// On / off switch (design `M1-Selections`, `HO-C-Controls`), a themed
 /// Material [Switch] (decision 1 in `05-selections.md`).
 ///
-/// On = `primary` track, or `positive` with [HikaSwitch.positive] (balance
-/// only: money). Off = `surfaceMuted` track with a 1.5 `borderStrong` outline.
-/// A null [onChanged] disables it. Material 3 keeps the off thumb at 16
-/// (design 20); accepted in decision 1.
+/// On = `primary` track. Off = `surfaceMuted` track with a 1.5 `borderStrong`
+/// outline. A null [onChanged] disables it. Material 3 keeps the off thumb at
+/// 16 (design 20); accepted in decision 1.
+///
+/// [HikaSwitch.positive] (balance only: money) is squared, and drawn here: a
+/// Material [Switch] cannot change its shape.
 class HikaSwitch extends StatelessWidget {
   const HikaSwitch({required this.value, required this.onChanged, super.key})
     : _positive = false;
 
-  /// Green when on: only for using the wallet balance.
+  /// Squared and green when on (design `M5-15-Parts`): only for using the
+  /// wallet balance.
   const HikaSwitch.positive({
     required this.value,
     required this.onChanged,
@@ -29,8 +33,8 @@ class HikaSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (_positive) return _SquaredSwitch(value: value, onChanged: onChanged);
     final c = context.colors;
-    final onColor = _positive ? c.positive : c.primary;
 
     return Switch(
       value: value,
@@ -48,7 +52,7 @@ class HikaSwitch extends StatelessWidget {
       trackColor: WidgetStateProperty.resolveWith((states) {
         // Disabled + on uses the muted track too (see the thumb above).
         if (states.contains(WidgetState.disabled)) return c.surfaceMuted;
-        if (states.contains(WidgetState.selected)) return onColor;
+        if (states.contains(WidgetState.selected)) return c.primary;
         return c.surfaceMuted;
       }),
       trackOutlineColor: WidgetStateProperty.resolveWith((states) {
@@ -57,6 +61,98 @@ class HikaSwitch extends StatelessWidget {
         return c.borderStrong;
       }),
       trackOutlineWidth: const WidgetStatePropertyAll(_outlineWidth),
+    );
+  }
+}
+
+/// The balance switch: 48 x 28 in a 48 x 48 tap area. Disabled = the same
+/// colors, dimmed.
+class _SquaredSwitch extends StatelessWidget {
+  const _SquaredSwitch({required this.value, required this.onChanged});
+
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+
+  static const _tapSize = 48.0;
+  static const _trackHeight = 28.0;
+  static const _thumbSize = 20.0;
+
+  // Design values, sharper than the smallest [HikaRadii].
+  static const _trackRadius = 7.0;
+  static const _thumbRadius = 4.0;
+  static const _thumbShadowAlpha = 0.2;
+  static const _disabledOpacity = 0.35;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final onChanged = this.onChanged;
+    final enabled = onChanged != null;
+    final onTap = enabled ? () => onChanged(!value) : null;
+    final duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : HikaMotion.base;
+
+    return Semantics(
+      toggled: value,
+      enabled: enabled,
+      // Focus and the keyboard, as the Material switch has.
+      child: FocusableActionDetector(
+        enabled: enabled,
+        mouseCursor: enabled
+            ? SystemMouseCursors.click
+            : SystemMouseCursors.basic,
+        actions: {
+          ActivateIntent: CallbackAction<ActivateIntent>(
+            onInvoke: (_) => onTap?.call(),
+          ),
+        },
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: SizedBox.square(
+            dimension: _tapSize,
+            child: Center(
+              child: Opacity(
+                opacity: enabled ? 1 : _disabledOpacity,
+                child: AnimatedContainer(
+                  duration: duration,
+                  height: _trackHeight,
+                  padding: const EdgeInsets.all(HikaSpacing.xs),
+                  decoration: BoxDecoration(
+                    color: value ? c.positive : c.borderInput,
+                    borderRadius: BorderRadius.circular(_trackRadius),
+                  ),
+                  child: AnimatedAlign(
+                    duration: duration,
+                    curve: Curves.easeInOut,
+                    alignment: value
+                        ? AlignmentDirectional.centerEnd
+                        : AlignmentDirectional.centerStart,
+                    child: Container(
+                      width: _thumbSize,
+                      height: _thumbSize,
+                      decoration: BoxDecoration(
+                        color: c.onPrimary,
+                        borderRadius: BorderRadius.circular(_thumbRadius),
+                        boxShadow: [
+                          BoxShadow(
+                            color: c.textPrimary.withValues(
+                              alpha: _thumbShadowAlpha,
+                            ),
+                            offset: const Offset(0, 1),
+                            blurRadius: 2,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

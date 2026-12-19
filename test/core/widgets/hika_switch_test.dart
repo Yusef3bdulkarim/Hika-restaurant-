@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/core/theme/hika_colors.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
@@ -15,14 +16,25 @@ void main() {
 
   void noop(bool _) {}
 
-  Future<void> pump(WidgetTester tester, Widget child) => tester.pumpWidget(
+  Future<void> pump(
+    WidgetTester tester,
+    Widget child, {
+    TextDirection direction = TextDirection.rtl,
+    bool disableAnimations = false,
+  }) => tester.pumpWidget(
     MaterialApp(
       theme: HikaTheme.light(),
       // Material Switch needs a Material ancestor (screens have a Scaffold).
       home: Scaffold(
-        body: Directionality(
-          textDirection: TextDirection.rtl,
-          child: Center(child: SizedBox(width: 320, child: child)),
+        body: Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(disableAnimations: disableAnimations),
+            child: Directionality(
+              textDirection: direction,
+              child: Center(child: SizedBox(width: 320, child: child)),
+            ),
+          ),
         ),
       ),
     ),
@@ -30,6 +42,17 @@ void main() {
 
   Switch material(WidgetTester tester) =>
       tester.widget<Switch>(find.byType(Switch));
+
+  // The two boxes of the squared switch, outer first.
+  final boxes = find.descendant(
+    of: find.byType(HikaSwitch),
+    matching: find.byType(DecoratedBox),
+  );
+  final track = boxes.first;
+  final thumb = boxes.last;
+
+  BoxDecoration boxOf(WidgetTester tester, Finder box) =>
+      tester.widget<DecoratedBox>(box).decoration as BoxDecoration;
 
   group('HikaSwitch', () {
     testWidgets('should use primary track when on', (tester) async {
@@ -40,16 +63,6 @@ void main() {
       final s = material(tester);
       expect(s.trackColor!.resolve(on), colors.primary);
       expect(s.thumbColor!.resolve(on), colors.onPrimary);
-    });
-
-    testWidgets('should use positive track when positive and on', (
-      tester,
-    ) async {
-      // Arrange + Act
-      await pump(tester, HikaSwitch.positive(value: true, onChanged: noop));
-
-      // Assert
-      expect(material(tester).trackColor!.resolve(on), colors.positive);
     });
 
     testWidgets('should use 1.5 borderStrong outline when off', (tester) async {
@@ -95,6 +108,267 @@ void main() {
     );
   });
 
+  group('HikaSwitch.positive', () {
+    // Centered, so the switch keeps its own size.
+    Future<void> pumpSquared(
+      WidgetTester tester, {
+      required bool value,
+      ValueChanged<bool>? onChanged,
+      TextDirection direction = TextDirection.rtl,
+      bool disableAnimations = false,
+    }) => pump(
+      tester,
+      Center(
+        child: HikaSwitch.positive(value: value, onChanged: onChanged),
+      ),
+      direction: direction,
+      disableAnimations: disableAnimations,
+    );
+
+    double opacityOf(WidgetTester tester) => tester
+        .widget<Opacity>(
+          find.descendant(
+            of: find.byType(HikaSwitch),
+            matching: find.byType(Opacity),
+          ),
+        )
+        .opacity;
+
+    for (final (value, state, color) in [
+      (true, 'on', colors.positive),
+      (false, 'off', colors.borderInput),
+    ]) {
+      testWidgets('should use its track color with a white thumb when $state', (
+        tester,
+      ) async {
+        // Arrange + Act
+        await pumpSquared(tester, value: value, onChanged: noop);
+
+        // Assert
+        expect(
+          (boxOf(tester, track).color, boxOf(tester, thumb).color),
+          (color, colors.onPrimary),
+        );
+      });
+
+      testWidgets('should keep its track color, dimmed, when disabled and '
+          '$state', (tester) async {
+        // Arrange + Act
+        await pumpSquared(tester, value: value);
+
+        // Assert
+        expect((boxOf(tester, track).color, opacityOf(tester)), (color, 0.35));
+      });
+
+      testWidgets('should be read as a switch that is $state when enabled', (
+        tester,
+      ) async {
+        // Arrange
+        final semantics = tester.ensureSemantics();
+
+        // Act
+        await pumpSquared(tester, value: value, onChanged: noop);
+
+        // Assert
+        expect(
+          tester.getSemantics(find.byType(HikaSwitch)),
+          isSemantics(
+            hasToggledState: true,
+            isToggled: value,
+            hasEnabledState: true,
+            isEnabled: true,
+            hasTapAction: true,
+            isFocusable: true,
+          ),
+        );
+        semantics.dispose();
+      });
+
+      testWidgets('should call back once with the other state when tapped and '
+          '$state', (tester) async {
+        // Arrange
+        final values = <bool>[];
+        await pumpSquared(tester, value: value, onChanged: values.add);
+
+        // Act
+        await tester.tap(find.byType(HikaSwitch));
+
+        // Assert
+        expect(values, [!value]);
+      });
+    }
+
+    testWidgets('should not be dimmed when enabled', (tester) async {
+      // Arrange + Act
+      await pumpSquared(tester, value: false, onChanged: noop);
+
+      // Assert
+      expect(opacityOf(tester), 1);
+    });
+
+    testWidgets('should do nothing when tapped and disabled', (tester) async {
+      // Arrange
+      await pumpSquared(tester, value: false);
+
+      // Act
+      await tester.tap(find.byType(HikaSwitch));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(
+        (tester.takeException(), boxOf(tester, track).color),
+        (null, colors.borderInput),
+      );
+    });
+
+    testWidgets('should be read as a disabled switch when onChanged is null', (
+      tester,
+    ) async {
+      // Arrange
+      final semantics = tester.ensureSemantics();
+
+      // Act
+      await pumpSquared(tester, value: false);
+
+      // Assert
+      expect(
+        tester.getSemantics(find.byType(HikaSwitch)),
+        isSemantics(
+          hasToggledState: true,
+          isToggled: false,
+          hasEnabledState: true,
+          isEnabled: false,
+          hasTapAction: false,
+        ),
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('should draw a 48 x 28 track with radius 7 when shown', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pumpSquared(tester, value: true, onChanged: noop);
+
+      // Assert
+      expect(
+        (tester.getSize(track), boxOf(tester, track).borderRadius),
+        (const Size(48, 28), BorderRadius.circular(7)),
+      );
+    });
+
+    testWidgets('should draw a 20 thumb with radius 4 when shown', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pumpSquared(tester, value: true, onChanged: noop);
+
+      // Assert
+      expect(
+        (tester.getSize(thumb), boxOf(tester, thumb).borderRadius),
+        (const Size.square(20), BorderRadius.circular(4)),
+      );
+    });
+
+    testWidgets('should call back when tapped above the track in its 48 tap '
+        'area', (tester) async {
+      // Arrange
+      final values = <bool>[];
+      await pumpSquared(tester, value: false, onChanged: values.add);
+
+      // Act: 23 above the center, the track ends at 14.
+      await tester.tapAt(
+        tester.getCenter(find.byType(HikaSwitch)) - const Offset(0, 23),
+      );
+
+      // Assert
+      expect(values, [true]);
+    });
+
+    testWidgets('should call back when activated from the keyboard', (
+      tester,
+    ) async {
+      // Arrange
+      final values = <bool>[];
+      await pumpSquared(tester, value: false, onChanged: values.add);
+
+      // Act
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+
+      // Assert
+      expect(values, [true]);
+    });
+
+    for (final (direction, value, side, left) in const [
+      (TextDirection.rtl, false, 'right', 24.0),
+      (TextDirection.rtl, true, 'left', 4.0),
+      (TextDirection.ltr, false, 'left', 4.0),
+      (TextDirection.ltr, true, 'right', 24.0),
+    ]) {
+      final state = value ? 'on' : 'off';
+
+      testWidgets('should put the thumb on the $side when $state in '
+          '${direction.name}', (tester) async {
+        // Arrange + Act
+        await pumpSquared(
+          tester,
+          value: value,
+          onChanged: noop,
+          direction: direction,
+        );
+
+        // Assert
+        expect(
+          tester.getTopLeft(thumb) - tester.getTopLeft(track),
+          Offset(left, 4),
+        );
+      });
+    }
+
+    // Right to left: the thumb is 24 from the left when off, 4 when on.
+    double thumbLeft(WidgetTester tester) =>
+        tester.getTopLeft(thumb).dx - tester.getTopLeft(track).dx;
+
+    testWidgets('should slide the thumb when turned on', (tester) async {
+      // Arrange
+      await pumpSquared(tester, value: false, onChanged: noop);
+
+      // Act: half of the 200 ms.
+      await pumpSquared(tester, value: true, onChanged: noop);
+      await tester.pump(const Duration(milliseconds: 100));
+
+      // Assert
+      expect(thumbLeft(tester), moreOrLessEquals(14, epsilon: 0.1));
+    });
+
+    testWidgets('should change at once when animations are disabled', (
+      tester,
+    ) async {
+      // Arrange
+      await pumpSquared(
+        tester,
+        value: false,
+        onChanged: noop,
+        disableAnimations: true,
+      );
+
+      // Act: one frame, no time passes.
+      await pumpSquared(
+        tester,
+        value: true,
+        onChanged: noop,
+        disableAnimations: true,
+      );
+
+      // Assert
+      expect(
+        (thumbLeft(tester), boxOf(tester, track).color),
+        (4.0, colors.positive),
+      );
+    });
+  });
+
   group('HikaSwitchRow', () {
     testWidgets('should toggle when the row is tapped anywhere', (
       tester,
@@ -125,6 +399,28 @@ void main() {
 
       // Act
       await tester.tap(find.byType(Switch));
+
+      // Assert
+      expect(values, [false]);
+    });
+
+    testWidgets('should toggle once when the squared switch is tapped', (
+      tester,
+    ) async {
+      // Arrange
+      final values = <bool>[];
+      await pump(
+        tester,
+        HikaSwitchRow(
+          title: title,
+          value: true,
+          positive: true,
+          onChanged: values.add,
+        ),
+      );
+
+      // Act
+      await tester.tap(find.byType(HikaSwitch));
 
       // Assert
       expect(values, [false]);
@@ -170,7 +466,7 @@ void main() {
         tester.widget<Text>(find.text(subtitle)).style!.color,
         colors.positiveDeep,
       );
-      expect(material(tester).trackColor!.resolve(on), colors.positive);
+      expect(boxOf(tester, track).color, colors.positive);
     });
 
     testWidgets('should color subtitle textSecondary when positive and off', (

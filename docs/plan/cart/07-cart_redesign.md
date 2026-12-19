@@ -124,7 +124,8 @@ Deleted: `cartSavings`, `cartHaveCode`, `cartCodeExample`, `cartEmptyOffers`.
   a switch with its state · reduced motion → no animation · LTR and RTL thumb side · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** Off = `borderInput` (the design's color), disabled = 35 %. Only a tap moves it, no dragging, and the keyboard focus has no visible ring. `cart_balance_row_test.dart` finds `HikaSwitch` in place of the Material one.
 
 ## 05 — Balance and points panel
 
