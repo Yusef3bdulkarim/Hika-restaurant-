@@ -45,7 +45,7 @@ Cart row ── no place, no saved address ──▶ 7A areas ── tap an area
 **Total ≈ 56 tasks**, strictly in this order. 01 is merged and deployed first: the phone build talks to `hika-dev`,
 which is deployed from `develop` only (pipeline §6).
 
-## Backend shape (draft, final in plan 01)
+## Backend shape (draft: the final one is in `01-address_backend.md`)
 
 ```
 delivery_areas/{id}        public read · server / admin write

@@ -19,7 +19,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 11: E6 address design review ✓ (22 points, `docs/plan/address/00-design-review.md`) → Claude Design redesign →
   re-pulled and checked (artifact `1797635600-e24d`)
 - Step 12: E6 breakdown ✓ approved (D1-D4 = (a), A1-A14, 5 sub-features ≈ 56 tasks) → `docs/plan/address/00-breakdown.md`
-- Step 13: plan E6/01 `address_backend` ← next
+- Step 13: plan E6/01 `address_backend` ✓ approved (P1 = (a), G1-G15) → `docs/plan/address/01-address_backend.md`
+- Step 14: plan E6/02 `address_data` ← next
 
 ## Ready for Build
 
@@ -30,6 +31,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - cart/04 cart_discounts ✓ merged (PR #48)
 - cart/05 edit_from_cart ✓ merged (PR #49)
 - cart/06 cross_sell ✓ merged (PR #50)
+- address/01 address_backend ✓ merged (PR #55), after E5
 
 ## Open decisions
 
