@@ -420,3 +420,6 @@ A fix round in the cart/03 plan, on `feat/cart-screen`, before the next phone ru
 - The user sent 9 Hika photos (2026-12-19). Used: pizza cut in 8 · savoury feteer in squares · baked pasta tray · chicken
   meal with fries. Mock 1 = these 4 · mock 2 = a stock sandwich (Pexels 10095837) in place of the pasta, no «صاروخ» photo
   came · checked at 375 × 812 and 360 × 640. Waits for the pick between 1 and 2
+- The user picked mock 2 (with the sandwich) and wants more matching products. Two fuller mocks: five dishes (pizza,
+  feteer, sandwich, pasta, meal; my pick, five is the limit) · the same five with loose tomatoes and a pepper. Waits for
+  the pick
