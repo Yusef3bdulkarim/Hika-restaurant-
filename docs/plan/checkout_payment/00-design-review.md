@@ -106,7 +106,7 @@ or Domino's Egypt checkout. Whether InstaPay shows the receiver's name before se
 | T3 | **Transfer fee** is not mentioned, so less than the total may arrive | line «رسوم التحويل على المرسل ويجب أن يصل المبلغ كاملا» | no fee line, text stays |
 | T4 | **«فتح InstaPay»** has no known way to open the app on the right page | the restaurant's InstaPay payment link from the admin config · no link → no button | ✓ |
 | T5 | **«يستمر الرفع حتى لو أُغلقت الصفحة»** cannot be promised once the system closes the app · «الصورة كبيرة» will almost never happen, the app compresses the picture first | drop the sentence and the «toobig» variant · upload goes on inside the app, and starts again when the app opens | ✓ |
-| T6 | **Wrong method chosen**: only cash is offered instead, no way from Vodafone Cash to InstaPay | «تغيير طريقة الدفع» → sheet with the other two methods | |
+| T6 | **Wrong method chosen**: only cash is offered instead, no way from Vodafone Cash to InstaPay | «تغيير طريقة الدفع» → sheet with the other two methods | ✓ |
 | T7 | **Hold over, items return to the cart**: not defined when the cart has new items | cart empty → they return · cart has items → it stays as it is, button «إضافة الأصناف إلى السلة» | |
 | T8 | **A second order while one waits for its transfer** | one waiting transfer at a time: the confirm button leads to it | |
 
@@ -180,3 +180,6 @@ Discussed one by one with the user (from 2026-12-19).
   smaller before the upload · leaving the page keeps the upload going inside the app · app closed during the upload → it
   starts again by itself when the app opens, if the hold is not over · new case: a damaged file «تعذر فتح هذه الصورة» +
   «اختيار صورة أخرى» · no background upload package
+- **T6** ✓ «تغيير طريقة الدفع» replaces «الدفع نقدا بدلا من التحويل» and its dialog (`M5-18-Cash`): small sheet with the
+  other two methods · same order number, the hold keeps its end time · cash → the order goes on as a cash order, to the
+  confirmation page · available until «إرسال الإيصال», not after
