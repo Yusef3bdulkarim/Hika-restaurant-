@@ -164,7 +164,8 @@ New files: `functions/src/core/doc-fields.ts` · `payload.ts` · `delivery-area.
   build, lint, `test:unit` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviation. A by phone area may leave `minutes` out, but a value there must be a whole number ≥ 1. `center` is a `{ lat, lng }` map: a Firestore `GeoPoint` is a bad doc. 66 new tests.
 
 ## 04 — Delivery in the bill
 
