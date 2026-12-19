@@ -235,7 +235,8 @@ Deleted: `cartSavings`, `cartHaveCode`, `cartCodeExample`, `cartEmptyOffers`.
 - **Done when:** the user says «تمام»
 - **Model:** Opus
 - **Owner:** Shared
-- **Status:** todo
+- **Status:** done
+- **Result:** the user okayed the phone run after one fix (one line only under a wrong code). «كان» was not seen on the phone (no price was changed on `hika-dev`), tests cover it. The five open points stay as built.
 
 ---
 

@@ -2,21 +2,14 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines. Older log lines: `docs/progress/archive.md`._
 
-## Waiting for user
-
-- **What:** cart/07 is ready: PR #64 open, `@code-reviewer` pass, dev build on the phone (2026-12-19 21:41)
-- **Steps:** task 11 of `docs/plan/cart/07-cart_redesign.md`. Part 1, alone: empty cart, details sheet, code box (`VIP30` works, `HIKA20` under 200,
-  a made-up one), balance, bill, offer price, clear and undo, airplane mode, big font. Part 2, with Claude: an item in the cart →
-  Claude changes its price on `hika-dev` → «كان» → Claude puts it back. Then the questions under «To ask» below
-- **After it:** «تمام» → merge → cart/06 `cross_sell`
-
 ## Now
 
 - **address/01 `address_backend`** merged (PR #57), before E5 ends by the user's decision. `hika-dev` has its rules, `saveAddress`,
   `deleteAddress`, `maxAddresses` and the 8 test areas around a made-up center (address/04 needs `--center`)
 - **Order (user, 2026-12-19): cart/05 `edit_from_cart` → cart/07 `cart_redesign` → cart/06 `cross_sell`.** The hold is off, the
   plans of cart/05 and cart/06 did not change. cart/07 (PR #58) covers the empty cart, the icons and the line prices
-- **cart/05 `edit_from_cart`** merged (PR #63). **cart/07 `cart_redesign`** on `feat/cart-redesign`: tasks 01-10 done, waits for the phone run (11)
+- **cart/05 `edit_from_cart`** merged (PR #63). **cart/07 `cart_redesign`** merged (PR #64).
+  **Next: cart/06 `cross_sell`** on `feat/cart-cross-sell`, from task 01
 - Full test suite: `dart run tool/test_all.dart` (about 1 minute, every test file, same count as `flutter test`). A test that
   fails there: confirm it alone with `flutter test <file>`. Out of memory («did not complete»): `test_all.dart 3`
 - No closed banner in the cart (user): the `closed` variant of `M5-15-Cart` is out
@@ -29,13 +22,11 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
   row more than the bill with no code and no balance · all lines sold out still shows the delivery strip · a failed retry of the cart load
   also shows «تعذر تحديث السلة» · `InlineAlert` icon gap 12 (design 10) · the empty view shows for a moment at app start
 
-## To ask at the cart/07 phone run
+## cart/07 points that stay as built (2026-12-19, asked at the phone run, no change wanted)
 
-- Offline with a saved full bill: no points line (plan J9), but the design's offline variant draws it. Keep the plan?
-- Points paused and no balance: the green panel shows a loading bar, then goes when the answer comes. Keep it, or remember the last answer?
-- The balance switch moves with a tap only, not by dragging it
-- The border of the code field stays grey while typing (nothing drawn). The other fields of the app turn dark red on focus. Is grey fine?
-- The sheet of a one-size item with extras: 145 on top and only «بطاطس بالجبن 25» under it, the 120 of the item is on no row (no row drawn). Fine, or a new row?
+- Offline: no points line · points paused and no balance: the panel shows for a moment · the balance switch moves with a tap only ·
+  grey border on the code field while typing · a one-size item with extras has no row for its own price in the sheet
+- For Prep: the design still draws «لا فرق بين الحروف الكبيرة والصغيرة» under a wrong code, the app does not (user)
 
 ## Log
 
@@ -79,3 +70,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-19 · cart/07 task 10: details sheet of a line, opened by «عرض التفاصيل», the photo, the name or the choices (39 tests)
 - 2026-12-19 · cart/07: `@code-reviewer` pass (3 nits → known-issues) · 4571 / 4571 · PR #64 open · dev build on the phone
 - 2026-12-19 · cart/07 phone fix: one line only under a wrong code, the line about letter case is out (user) · 4571 / 4571 · new build on the phone
+- 2026-12-19 · cart/07 task 11: the user okayed the phone run · PR #64 merged · no `hika-dev` deploy needed · «كان» not seen on the phone
