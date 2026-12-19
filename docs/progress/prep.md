@@ -4,7 +4,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 
 ## Waiting for user
 
-- What: decide the E7 design points one by one, next is L6 (pickup)
+- What: decide the E7 design points one by one, next is S1 (first and last time slot)
 - Why: no design change is made without the user's decision
 - Steps: answer each point in the Prep chat
 - After: Claude Design prompt for pages 16-19 → re-pull → E7 breakdown
@@ -32,7 +32,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 16: plan E6/03 `cart_delivery` ✓ approved (P1, P2 = (a), P3 texts, K1-K22) → `docs/plan/address/03-cart_delivery.md`
 - Step 17: plan E6/04 `address_form` ✓ approved (P1, P2 = (a), P3 texts, M1-M22, new package `geolocator`) → `docs/plan/address/04-address_form.md`
 - Step 18: plan E6/05 `my_addresses` ✓ approved (P1 = (b), P2 = (a), P3 texts, N1-N22) → `docs/plan/address/05-my_addresses.md`
-- E6 plans done. Step 19: E7 design review in progress: research ✓, 21 points + 4 conflicts listed, L1-L5 decided →
+- E6 plans done. Step 19: E7 design review in progress: research ✓, 21 points + 4 conflicts listed, L1-L6 decided →
   `docs/plan/checkout_payment/00-design-review.md`
 
 ## Ready for Build
@@ -59,7 +59,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - For E7, E8, E10 from the E6 review: fee by area only, no kilometers, «out of range» = an area with its fee by phone
   (`docs/plan/address/00-design-review.md` § For other epics)
 - `M2-GS-*` guest sheet pages are obsolete in every epic (cart review K1): skip them in the E8, E9, E10 reviews
-- For E7: min order on pickup (cart review C2) · E6 takes the cart area row, fee, min order strip and area variants
+- E6 takes the cart area row, fee, min order strip and area variants
   (cart breakdown D1)
 
 - Discovery: Telegram cost decision + iOS-later confirmation still marked pending in `docs/plan/00-discovery-notes.md`
