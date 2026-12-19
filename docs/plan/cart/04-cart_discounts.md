@@ -159,7 +159,9 @@ An answer counts only for the code it priced: `CartPageState` keeps the last ans
   overflow · the existing tests pass unchanged · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 10 tests, full suite 3951. Two gallery samples added; the older one-line disabled sample still has the joined text.
+  The row keeps its 56 minimum: the 64 and the side padding of the board belong to the card (07, 08).
 
 ## 05 — Code chip
 

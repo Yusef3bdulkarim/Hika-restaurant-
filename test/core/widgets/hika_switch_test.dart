@@ -259,5 +259,146 @@ void main() {
       );
       semantics.dispose();
     });
+
+    group('with a detail line', () {
+      const balance = 'رصيدك 100 ج.م';
+      const detail = 'سيخصم 60 ج.م ويتبقى 40 ج.م';
+
+      HikaSwitchRow row({
+        required bool value,
+        bool positive = true,
+        bool enabled = true,
+      }) => HikaSwitchRow(
+        title: title,
+        subtitle: balance,
+        detail: detail,
+        value: value,
+        positive: positive,
+        onChanged: enabled ? noop : null,
+      );
+
+      Color? colorOf(WidgetTester tester, String text) =>
+          tester.widget<Text>(find.text(text)).style!.color;
+
+      testWidgets('should show detail under subtitle in the same text style '
+          'when both are given', (tester) async {
+        // Arrange + Act
+        await pump(tester, row(value: false));
+
+        // Assert
+        expect(
+          tester.getTopLeft(find.text(detail)).dy,
+          tester.getBottomLeft(find.text(balance)).dy,
+        );
+        expect(
+          tester.widget<Text>(find.text(detail)).style,
+          tester.widget<Text>(find.text(balance)).style,
+        );
+      });
+
+      testWidgets(
+        'should color only the last line positiveDeep when positive and on',
+        (tester) async {
+          // Arrange + Act
+          await pump(tester, row(value: true));
+
+          // Assert
+          expect(colorOf(tester, balance), colors.textSecondary);
+          expect(colorOf(tester, detail), colors.positiveDeep);
+        },
+      );
+
+      testWidgets(
+        'should color both lines textSecondary when positive and off',
+        (tester) async {
+          // Arrange + Act
+          await pump(tester, row(value: false));
+
+          // Assert
+          expect(colorOf(tester, balance), colors.textSecondary);
+          expect(colorOf(tester, detail), colors.textSecondary);
+        },
+      );
+
+      testWidgets(
+        'should color both lines textSecondary when not positive and on',
+        (tester) async {
+          // Arrange + Act
+          await pump(tester, row(value: true, positive: false));
+
+          // Assert
+          expect(colorOf(tester, balance), colors.textSecondary);
+          expect(colorOf(tester, detail), colors.textSecondary);
+        },
+      );
+
+      for (final value in [false, true]) {
+        final state = value ? 'on' : 'off';
+
+        testWidgets(
+          'should color both lines textSecondary when disabled and $state',
+          (tester) async {
+            // Arrange + Act
+            await pump(tester, row(value: value, enabled: false));
+
+            // Assert
+            expect(colorOf(tester, balance), colors.textSecondary);
+            expect(colorOf(tester, detail), colors.textSecondary);
+          },
+        );
+
+        testWidgets(
+          'should color title textDisabled when disabled and $state',
+          (tester) async {
+            // Arrange + Act
+            await pump(tester, row(value: value, enabled: false));
+
+            // Assert
+            expect(colorOf(tester, title), colors.textDisabled);
+          },
+        );
+      }
+
+      testWidgets('should read both lines in one toggle node when detail is '
+          'given', (tester) async {
+        // Arrange
+        final semantics = tester.ensureSemantics();
+
+        // Act
+        await pump(tester, row(value: true));
+
+        // Assert
+        expect(
+          tester.getSemantics(find.text(title)),
+          isSemantics(
+            label: '$title\n$balance\n$detail',
+            hasToggledState: true,
+            isToggled: true,
+            hasEnabledState: true,
+            isEnabled: true,
+            hasTapAction: true,
+            isFocusable: true,
+            hasFocusAction: true,
+          ),
+        );
+        semantics.dispose();
+      });
+
+      testWidgets('should not overflow when the font is 130 % on a 360 wide '
+          'screen', (tester) async {
+        // Arrange
+        tester.view.physicalSize = const Size(360, 640);
+        tester.view.devicePixelRatio = 1;
+        tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+        // Act
+        await pump(tester, row(value: true));
+
+        // Assert
+        expect(tester.takeException(), isNull);
+      });
+    });
   });
 }
