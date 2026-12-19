@@ -1,6 +1,6 @@
 # Checkout and payment / 03 — Transfer backend
 
-_Status: **draft** · 2026-12-20 · P1 settled (30 days, user) · waiting for the user: P2, R1-R20._
+_Status: **approved** · 2026-12-20 · P1 = 30 days, P2 = (a) · assumptions R1-R20 confirmed (user)._
 
 - **Goal:** everything that can happen to an order that waits for its transfer: the receipt is uploaded and sent, the method
   changes, the customer cancels, or the hold ends. A cancelled order always gives the code and the balance back.
@@ -9,10 +9,10 @@ _Status: **draft** · 2026-12-20 · P1 settled (30 days, user) · waiting for th
   `cancelWaitingOrder` (all new) · scheduled job `endHolds`, every minute · Storage `receipts/{uid}/{orderId}/{file}`
 - **Out of scope:** any Flutter code (05, 08) · Telegram messages (04) · accepting or rejecting a receipt, attempts 2 and 3,
   cancelling a cash order (E8) · wallet history (E9) · anything on prod
-- **Decision points for the user:** P2 (P1 resolved)
+- **Decision points for the user:** resolved (P1, P2)
 - **Starts after:** 02 is merged
 
-## Decisions (user)
+## Decisions (user, 2026-12-20: P1 = 30 days, P2 = (a))
 
 - **P1 How long a receipt picture is kept.** It holds a name, a number and an amount, and nobody has set a limit.
   **Decided (user, 2026-12-20): 30 days.** Storage deletes every picture by itself 30 days after its upload, sent or not. The copy
@@ -22,7 +22,7 @@ _Status: **draft** · 2026-12-20 · P1 settled (30 days, user) · waiting for th
   call the customer · (b) the server sends the picture itself: no order is lost, but it may be a wrong picture and the sender number is
   missing. **My pick: (a)**
 
-## Assumptions (to confirm)
+## Assumptions (user confirmed, 2026-12-20)
 
 **Uploading**
 - R1 `startReceiptUpload` is called before every upload, a retry or another picture too. The server gives the file its name, and
