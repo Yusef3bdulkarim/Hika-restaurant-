@@ -458,3 +458,22 @@ Dushka Burger (closest: red and beige, its cart shows lines, points, code and pa
 Burger · Heart Attack · Shawarmer Egypt · Maestro Pizza (KSA) · Burgerizzr (KSA).
 Screens asked for: empty cart · cart with 2-3 items, top and bottom · a promo code applied. `07-cart_redesign.md` waits: this
 round may change it.
+
+### Reference 1 · Kasa, a packaging store (`docs/brief/references/cart/01-kasa.jpg`)
+
+**The user likes:** the product card · the promo code part · the points part («shows everything clearly»).
+Sizes are read from the screenshot, taken as 360 wide, so about.
+
+| Part | What it does | For Hika |
+|---|---|---|
+| Product card (liked) | One card per product. Top: photo 50, name, × to remove, variant in grey. Thin line. Bottom: «180 × 50» small in grey over a big coloured line total, stepper 109 × 40 in a bordered box at the other end | Take: the two-part card, × apart from the stepper, unit price × quantity over the total. Today: all lines in one card, trash only at quantity 1, no unit price |
+| Promo code (liked) | Own title. Field and dark «تطبيق» joined in one 45 high box, always open | Take: the joined box. To decide: always open, against R1 / Baymard (hidden behind «هل لديك كود خصم») and the cart/04 plan |
+| Points (liked) | Own green card: title, switch, why it is off («تحتاج 100 نقطة على الأقل») in orange, what the order earns («ستكسب 900 نقطة») | Take: balance and points in one card. Today the balance is in «الخصومات» and the points line is in the bill |
+| Footer | Total in big type at the start, button at the other end (half the width) | To decide: today the total is inside the full width button |
+| Section titles | Big title, count at the other end («1 منتج») | Possible: pieces count next to «طلبك» |
+| Header | Dark bar with a back button | No: the cart is a tab, like «طلباتي» and «حسابي» |
+
+Not to copy: the English labels over each title · the promo field is broken in it (a small box inside the big one) · one
+product fills about half the screen over the footer, so a 4-line order needs a tighter card.
+
+Waits for reference 2. Nothing is decided yet.
