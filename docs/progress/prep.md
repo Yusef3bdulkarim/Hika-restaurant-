@@ -6,10 +6,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 
 Order (Build comes first):
 
-1. **cart/03 design round:** the design came back (artifact `1797641937-8386`, not copied to `project/` yet). V2-V5 are in
-   it. Empty cart (V1) is open: the user wants the pattern of the big apps in Hika colours, no food photos. Waits for the
-   user: the pick of one 3D bag out of three (icon + text + button, nothing else), and whether the drawn pizza coin stays → agree the layout → Claude
-   Design → re-pull → fix tasks in the cart/03 plan → docs PR → Build goes on (`feat/cart-screen`, PR #54)
+1. **Plan cart/07** `docs/plan/cart/07-cart_redesign.md` (the design round after the cart/03 phone run): draft, waits for
+   «موافق» → docs PR → Build runs it right after cart/04
 2. **Plan E6/02** `docs/plan/address/02-address_data.md`: draft saved, paused, waits for «موافق» on H1-H20. Build does not need
    it yet (cart 03-06 and address/01 come before it)
 
@@ -32,7 +30,7 @@ Order (Build comes first):
 - Step 12: E6 breakdown ✓ approved (D1-D4 = (a), A1-A14, 5 sub-features ≈ 56 tasks) → `docs/plan/address/00-breakdown.md`
 - Step 13: plan E6/01 `address_backend` ✓ approved (P1 = (a), G1-G15) → `docs/plan/address/01-address_backend.md`
 - Step 14: plan E6/02 `address_data`: draft in `docs/plan/address/02-address_data.md`, paused, waits for the user (H1-H20)
-- Step 15: cart/03 design round: research ✓, V1-V5 ✓ decided, prompt ready (`docs/plan/cart/00-design-review.md` § Round 2)
+- Step 15: cart design round 2: V2-V5 ✓, re-pulled and checked (artifact `1797641937-8386`) → plan cart/07 draft
 
 ## Ready for Build
 
@@ -47,6 +45,8 @@ Order (Build comes first):
 
 ## Open decisions
 
+- **Empty cart (V1), before the release:** postponed. Waits for one screenshot of an empty cart from a restaurant app the user
+  likes, then made the same way in Hika colours. Do not invent options (`docs/plan/cart/00-design-review.md` § Round 2)
 - Before address/03: restaurant phone for `config/app` on `hika-dev` (user) · real areas list from the restaurant
 - For E7, E8, E10 from the E6 review: fee by area only, no kilometers, «out of range» = an area with its fee by phone
   (`docs/plan/address/00-design-review.md` § For other epics)

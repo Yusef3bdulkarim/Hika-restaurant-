@@ -328,7 +328,7 @@ or KFC Egypt. Anything said about them in this round is from general knowledge, 
 
 | # | Topic | Decision |
 |---|---|---|
-| V1 | Empty cart | ✓ quiet page (user, 2026-12-19) |
+| V1 | Empty cart | postponed (user, 2026-12-19) |
 | V2 | Header | ✓ «إفراغ السلة» leaves the header (user, 2026-12-19) |
 | V3 | Old price struck on an offer line | ✓ struck price means an offer only (user, 2026-12-19) |
 | V4 | Savings: look and icon | ✓ the savings box goes (user, 2026-12-19) |
@@ -389,13 +389,10 @@ Update screen 15 «السلة» (M5-15-Cart), all its variants, and the icon boa
 Adjust the height of the long variants after removing the box. Copy rule for every Arabic text, including aria labels: no tashkeel and no punctuation, except ج.م, numbers, times and the minus in «−50 ج.م». RTL everywhere.
 ```
 
-### After the re-pull: changes for Build
+### Changes for Build
 
-A fix round in the cart/03 plan, on `feat/cart-screen`, before the next phone run:
-- `previewCart` returns the line price before the offer, and the app reads it (V3)
-- line: struck price for an offer only, «كان 170 ج.م» for a changed price (V3) · bill without the savings box (V4)
-- header and the last row of «طلبك» (V2) · quiet empty page with the new SVG, its best sellers and offers code out (V1)
-- new points icon, drawn untinted (V5)
+→ `07-cart_redesign.md` (cart/03 was merged before this round ended, so it has its own plan). No server change: the app
+takes the price before an offer from the live menu.
 
 ### After the first re-pull look (2026-12-19, artifact `1797641937-8386`, not copied to `project/` yet)
 
@@ -441,3 +438,14 @@ A fix round in the cart/03 plan, on `feat/cart-screen`, before the next phone ru
   Source: the [3dicons](https://3dicons.co/icons/f71a3e-bag) bag (made by a designer, CC0), recoloured in Hika red. Shown:
   1 open bag, gold handles · 2 open bag, light handles · 3 closed bag, gold handles, Hika logo in white (my pick). Waits
   for the pick
+- **V1 postponed (user, 2026-12-19):** all the mocks above are refused, the three bags too. When the user sends one
+  screenshot of an empty cart from a restaurant app, it is made the same way in Hika colours, nothing added and no new
+  options invented. Until then the built view stays, and it must change before the release
+
+### Re-pull check · M5-15 round 2 (2026-12-19, artifact `1797641937-8386`)
+
+4 files copied (M5-15-Cart, -Full, -NoArea, M1-Icons), sha256 checked.
+- ✓ title only in the header · «إفراغ السلة» in the last row of «طلبك» in every variant with lines · offer lines green with
+  the old price struck · «كان 170 ج.م» in `alerts` · no «وفرت» anywhere · the points coin at 22 · no name in the small
+  placeholder
+- Not valid: the `empty` and `cleared` drawing (refused, V1) · the `closed` banner (the user took it out of the cart)
