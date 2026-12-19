@@ -330,8 +330,8 @@ or KFC Egypt. Anything said about them in this round is from general knowledge, 
 |---|---|---|
 | V1 | Empty cart | ✓ quiet page (user, 2026-12-19) |
 | V2 | Header | ✓ «إفراغ السلة» leaves the header (user, 2026-12-19) |
-| V3 | Old price struck on an offer line | ✓ no struck price in the cart at all (user, 2026-12-19) |
-| V4 | Savings: look and icon | open |
+| V3 | Old price struck on an offer line | ✓ struck price means an offer only (user, 2026-12-19) |
+| V4 | Savings: look and icon | ✓ the savings box goes (user, 2026-12-19) |
 | V5 | Points icon | open |
 
 ### Agreed changes
@@ -341,6 +341,10 @@ or KFC Egypt. Anything said about them in this round is from general knowledge, 
   `cleared` = the same page + snackbar «تم إفراغ السلة» + «تراجع»
 - **V2** ✓ header = the title «السلة» only, same as «طلباتي» and «حسابي» · «إفراغ السلة» moves to the last row of the
   «طلبك» card, at the other end from «إضافة أصناف أخرى» · no dialog, undo stays
-- **V3** ✓ no struck price on any cart line: an offer line shows the price to pay only, and a changed price shows the new
-  one only (the built struck old price goes) · the alert on top stays: one change names the item with both prices, more
-  than one gives the count only · no `previewCart` change
+- **V3** ✓ (first «no struck price at all», then changed by the user to this) struck price = an item offer, nothing else:
+  the price to pay in `positiveDeep` and the price before the offer struck next to it, as on the item page, both × qty ·
+  a changed price shows the new one only, with a small line under it «كان 170 ج.م» · the alert on top stays · a meal is
+  never struck in the cart (its old price compares with buying the items alone) · Build: `previewCart` has to return
+  the line price before the offer
+- **V4** ✓ replaces R5: no «وفرت» box in the bill, in any variant · the rows «خصم الكود» and «رسوم التوصيل» «مجانا» stay ·
+  `savings` stays in the `previewCart` answer, unused by the cart page
