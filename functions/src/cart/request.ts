@@ -1,6 +1,7 @@
-// Payload check for previewCart (plan cart/01 task 01): the unknown payload becomes a typed
-// cart request, or it is refused as a whole. Every listed key is required, since a missing
-// key fails its value check (promoCode may be absent = null); unknown keys are refused.
+// Payload check for previewCart (plan cart/01 task 01; areaId: plan address/01 task 05): the
+// unknown payload becomes a typed cart request, or it is refused as a whole. Every listed key is
+// required, since a missing key fails its value check (promoCode and areaId may be absent =
+// null); unknown keys are refused.
 // Codes and strings are kept as sent: normalizing is the code check's job.
 // Lengths are UTF-16 units (String.length).
 
@@ -37,6 +38,7 @@ export interface CartRequest {
   lines: (ItemLineInput | MealLineInput)[];
   promoCode: string | null;
   useBalance: boolean;
+  areaId: string | null;
 }
 
 export type CartRequestResult = { ok: true; value: CartRequest } | { ok: false };
@@ -52,7 +54,7 @@ const PICKS_MAX = 10;
 const PROMO_CODE_MAX = 30;
 const SIZES: readonly SizeKey[] = ['small', 'medium', 'large'];
 
-const PAYLOAD_KEYS = ['lines', 'promoCode', 'useBalance'];
+const PAYLOAD_KEYS = ['lines', 'promoCode', 'useBalance', 'areaId'];
 const ITEM_LINE_KEYS = ['key', 'type', 'itemId', 'size', 'addonIds', 'flavors', 'qty', 'unitPrice'];
 const MEAL_LINE_KEYS = ['key', 'type', 'mealId', 'picks', 'qty', 'unitPrice'];
 const PICK_KEYS = ['itemId', 'size'];
@@ -65,10 +67,16 @@ export function parseCartRequest(data: unknown): CartRequestResult {
 
   const lines = parseLines(payload.lines);
   const promoCode = parsePromoCode(payload);
-  if (lines === null || promoCode === undefined || typeof payload.useBalance !== 'boolean') {
+  const areaId = parseAreaId(payload);
+  if (
+    lines === null ||
+    promoCode === undefined ||
+    typeof payload.useBalance !== 'boolean' ||
+    areaId === undefined
+  ) {
     return REFUSED;
   }
-  return { ok: true, value: { lines, promoCode, useBalance: payload.useBalance } };
+  return { ok: true, value: { lines, promoCode, useBalance: payload.useBalance, areaId } };
 }
 
 function parseLines(value: unknown): (ItemLineInput | MealLineInput)[] | null {
@@ -172,6 +180,13 @@ function parsePromoCode(payload: Record<string, unknown>): string | null | undef
   if (code === undefined || code === null) return null;
   if (typeof code !== 'string' || code.length < 1 || code.length > PROMO_CODE_MAX) return undefined;
   return code;
+}
+
+// undefined = refused; absent or null = no area.
+function parseAreaId(payload: Record<string, unknown>): string | null | undefined {
+  const { areaId } = payload;
+  if (areaId === undefined || areaId === null) return null;
+  return isDocId(areaId) ? areaId : undefined;
 }
 
 function isKey(value: unknown): value is string {

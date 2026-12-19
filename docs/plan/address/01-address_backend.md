@@ -207,7 +207,8 @@ New files: `functions/src/core/doc-fields.ts` · `payload.ts` · `delivery-area.
   clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviation. A bad area doc and a missing one both give `missing`. The «2 `getAll` calls» test now sends an area too. 14 new tests.
 
 ## 06 — Rules
 

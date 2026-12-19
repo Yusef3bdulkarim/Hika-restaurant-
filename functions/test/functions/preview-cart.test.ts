@@ -79,6 +79,16 @@ const hika20 = {
 
 const vip30 = { public: false, active: true, type: 'percent', value: 30, endsAt: later };
 
+const village = {
+  name: 'كفر شبرا',
+  group: 'village',
+  fee: 25,
+  minutes: 40,
+  minOrder: 600,
+  open: true,
+  center: { lat: 30.5, lng: 31.2 },
+};
+
 const pizzaLine = {
   key: 'line-pizza',
   type: 'item',
@@ -127,6 +137,7 @@ const baseDocs: Record<string, Record<string, unknown>> = {
   'combos/meal-single': meal,
   'promo_codes/HIKA20': hika20,
   'promo_codes/VIP30': vip30,
+  'delivery_areas/village-1': village,
 };
 
 async function writeDocs(docs: Record<string, Record<string, unknown>>): Promise<void> {
@@ -147,6 +158,10 @@ function readPaths(getAllSpy: { mock: { calls: unknown[][] } }): string[] {
 
 function cart(lines: unknown[], promoCode: string | null, useBalance = false) {
   return { lines, promoCode, useBalance };
+}
+
+function cartTo(areaId: string | null, lines: unknown[], promoCode: string | null = null, useBalance = false) {
+  return { ...cart(lines, promoCode, useBalance), areaId };
 }
 
 beforeAll(() => {
@@ -280,11 +295,110 @@ describe('handlePreviewCart', () => {
     expect(bill.savings).toBe(0);
   });
 
-  test('should call getAll at most twice when the cart has items, a meal and a code', async () => {
+  test('should return the full bill with the fee when the area is open', async () => {
+    await writeDocs(baseDocs);
+
+    const bill = await handlePreviewCart(
+      cartTo('village-1', [pizzaLine, mealLine], 'HIKA20', true),
+      auth,
+      now,
+    );
+
+    // As the full bill with no area (438), + the fee 25. The minimum 600 is checked on 588.
+    expect(bill).toEqual({
+      lines: [
+        { key: 'line-pizza', status: 'ok', unitPrice: 194, oldUnitPrice: null, outItemId: null },
+        { key: 'line-meal', status: 'priceChanged', unitPrice: 200, oldUnitPrice: 190, outItemId: null },
+      ],
+      subtotal: 588,
+      code: { code: 'HIKA20', state: 'applied', discount: 50 },
+      freeDelivery: { minOrder: 700, left: 162 },
+      balance: { available: 100, minUse: 50, applied: 100, left: 0 },
+      points: { points: 340, value: 17 },
+      deliveryFee: 25,
+      delivery: { areaId: 'village-1', state: 'ok', fee: 25, free: false, minOrder: 600, left: 12 },
+      savings: 82,
+      total: 463,
+    });
+  });
+
+  test('should waive the fee when the cart reaches the free delivery minimum', async () => {
+    await writeDocs(baseDocs);
+
+    const bill = await handlePreviewCart(cartTo('village-1', [{ ...pizzaLine, qty: 4 }]), auth, now);
+
+    // 194 × 4 = 776, over 700 · savings: the item offer 16 × 4 + the waived fee 25.
+    expect(bill).toMatchObject({
+      freeDelivery: { minOrder: 700, left: 0 },
+      deliveryFee: 0,
+      delivery: { areaId: 'village-1', state: 'ok', fee: 25, free: true, minOrder: 600, left: 0 },
+      savings: 89,
+      total: 776,
+    });
+  });
+
+  test('should return byPhone with no fee when the area has a null fee', async () => {
+    await writeDocs({ ...baseDocs, 'delivery_areas/village-1': { ...village, fee: null, minutes: null } });
+
+    const bill = await handlePreviewCart(cartTo('village-1', [canLine]), auth, now);
+
+    expect(bill).toMatchObject({
+      freeDelivery: null,
+      deliveryFee: null,
+      delivery: { areaId: 'village-1', state: 'byPhone', minOrder: 600, left: 580 },
+      total: 20,
+    });
+  });
+
+  test('should return closed with no fee when the area is closed', async () => {
+    await writeDocs({ ...baseDocs, 'delivery_areas/village-1': { ...village, open: false } });
+
+    const bill = await handlePreviewCart(cartTo('village-1', [canLine]), auth, now);
+
+    expect(bill.delivery).toEqual({ areaId: 'village-1', state: 'closed' });
+    expect(bill.deliveryFee).toBeNull();
+    expect(bill.total).toBe(20);
+  });
+
+  test('should return missing with no fee when the area has no doc', async () => {
+    await writeDocs(docsWithout('delivery_areas/village-1'));
+
+    const bill = await handlePreviewCart(cartTo('village-1', [canLine]), auth, now);
+
+    expect(bill.delivery).toEqual({ areaId: 'village-1', state: 'missing' });
+    expect(bill.deliveryFee).toBeNull();
+    expect(bill.total).toBe(20);
+  });
+
+  test('should return missing with no fee when the area doc is bad', async () => {
+    await writeDocs({ ...baseDocs, 'delivery_areas/village-1': { ...village, fee: '25' } });
+
+    const bill = await handlePreviewCart(cartTo('village-1', [canLine]), auth, now);
+
+    expect(bill.delivery).toEqual({ areaId: 'village-1', state: 'missing' });
+    expect(bill.deliveryFee).toBeNull();
+    expect(bill.total).toBe(20);
+  });
+
+  test.each([
+    ['absent', cart([canLine], null)],
+    ['null', cartTo(null, [canLine])],
+  ])('should return no delivery and read no area doc when areaId is %s', async (_, data) => {
     await writeDocs(baseDocs);
     const getAllSpy = vi.spyOn(Firestore.prototype, 'getAll');
 
-    await handlePreviewCart(cart([pizzaLine, mealLine, canLine], 'HIKA20'), auth, now);
+    const bill = await handlePreviewCart(data, auth, now);
+
+    expect(bill).toMatchObject({ deliveryFee: null, delivery: null, total: 20 });
+    const paths = readPaths(getAllSpy);
+    expect(paths.some((path) => path.startsWith('delivery_areas/'))).toBe(false);
+  });
+
+  test('should call getAll at most twice when the cart has items, a meal, a code and an area', async () => {
+    await writeDocs(baseDocs);
+    const getAllSpy = vi.spyOn(Firestore.prototype, 'getAll');
+
+    await handlePreviewCart(cartTo('village-1', [pizzaLine, mealLine, canLine], 'HIKA20'), auth, now);
 
     expect(getAllSpy.mock.calls.length).toBeLessThanOrEqual(2);
   });

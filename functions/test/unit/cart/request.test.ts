@@ -79,6 +79,7 @@ describe('parseCartRequest', () => {
           ],
           promoCode: 'HIKA10',
           useBalance: false,
+          areaId: null,
         },
       });
     });
@@ -106,6 +107,7 @@ describe('parseCartRequest', () => {
           ],
           promoCode: null,
           useBalance: true,
+          areaId: null,
         },
       });
     });
@@ -287,6 +289,42 @@ describe('parseCartRequest', () => {
 
     test('should refuse the payload when promoCode is an empty string', () => {
       const data = payload({ promoCode: '' });
+
+      expect(parseCartRequest(data)).toEqual({ ok: false });
+    });
+  });
+
+  describe('areaId', () => {
+    test('should return the area id when areaId is valid', () => {
+      const data = payload({ areaId: 'kafr-shubra_1' });
+
+      const result = parseCartRequest(data);
+
+      expect(result.ok && result.value.areaId).toBe('kafr-shubra_1');
+    });
+
+    test('should return a null area when areaId is null', () => {
+      const data = payload({ areaId: null });
+
+      const result = parseCartRequest(data);
+
+      expect(result.ok && result.value.areaId).toBeNull();
+    });
+
+    test('should return a null area when areaId is absent', () => {
+      const data = payload();
+
+      const result = parseCartRequest(data);
+
+      expect(result.ok && result.value.areaId).toBeNull();
+    });
+
+    test.each([
+      ['an empty string', ''],
+      ['a string with a slash', 'delivery_areas/kafr-shubra'],
+      ['a number', 7],
+    ])('should refuse the payload when areaId is %s', (_, areaId) => {
+      const data = payload({ areaId });
 
       expect(parseCartRequest(data)).toEqual({ ok: false });
     });

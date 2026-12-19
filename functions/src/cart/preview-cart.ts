@@ -1,12 +1,14 @@
-// previewCart (plan cart/01 task 09, B10, B11, B13): reads the docs the cart names and joins the
-// pure parts: price every line, check the code on the billed subtotal, build the bill. The only
-// cart file that reads Firestore. Logs hold the uid and an error code only.
+// previewCart (plan cart/01 task 09, B10, B11, B13; area: plan address/01 task 05): reads the
+// docs the cart names and joins the pure parts: price every line, check the code on the billed
+// subtotal, build the bill. The only cart file that reads Firestore. Logs hold the uid and an
+// error code only.
 
 import { type DocumentSnapshot, type Firestore, getFirestore } from 'firebase-admin/firestore';
 import { HttpsError } from 'firebase-functions/https';
 
+import { readDeliveryArea } from '../core/delivery-area.js';
 import { toHttpsError } from '../core/errors.js';
-import { type Bill, buildBill, billedSubtotal, type PricedLine } from './bill.js';
+import { type Bill, type BillInput, buildBill, billedSubtotal, type PricedLine } from './bill.js';
 import { readBalance, readFreeDelivery, readLoyalty } from './config-docs.js';
 import { type CategoryDoc, type ItemDoc, type MealDoc, readCategory, readItem, readMeal } from './menu-docs.js';
 import { priceItemLine } from './price-item.js';
@@ -34,6 +36,7 @@ interface CodeRead {
 const ITEMS = 'menu_items';
 const MEALS = 'combos';
 const CATEGORIES = 'menu_categories';
+const AREAS = 'delivery_areas';
 
 export async function handlePreviewCart(
   data: unknown,
@@ -66,7 +69,8 @@ async function previewCart(db: Firestore, uid: string, cart: CartRequest, now: D
   const itemIds = unique(cart.lines.flatMap((line) => (line.type === 'item' ? [line.itemId] : [])));
   const mealIds = unique(cart.lines.flatMap((line) => (line.type === 'meal' ? [line.mealId] : [])));
 
-  // Round 1 (B11): the user, the configs, the line items and meals, the code and its redemption.
+  // Round 1 (B11): the user, the configs, the line items and meals, the code and its redemption,
+  // the chosen area.
   const userPath = `users/${uid}`;
   const first = await readDocs(db, [
     userPath,
@@ -75,6 +79,7 @@ async function previewCart(db: Firestore, uid: string, cart: CartRequest, now: D
     ...itemIds.map((id) => `${ITEMS}/${id}`),
     ...mealIds.map((id) => `${MEALS}/${id}`),
     ...(codeRead === null ? [] : [codeRead.docPath, codeRead.redemptionPath]),
+    ...(cart.areaId === null ? [] : [`${AREAS}/${cart.areaId}`]),
   ]);
 
   const user = snapshot(first, userPath);
@@ -124,7 +129,7 @@ async function previewCart(db: Firestore, uid: string, cart: CartRequest, now: D
     loyalty,
     balance,
     useBalance: cart.useBalance,
-    delivery: null,
+    delivery: deliveryInput(cart.areaId, first),
   });
 }
 
@@ -145,6 +150,12 @@ function codeResult(
     subtotal,
     now,
   });
+}
+
+// No area sent → null · a missing or a bad doc → a null area, which the bill shows as missing (G1).
+function deliveryInput(areaId: string | null, snaps: Snapshots): BillInput['delivery'] {
+  if (areaId === null) return null;
+  return { areaId, area: readDeliveryArea(areaId, snapshot(snaps, `${AREAS}/${areaId}`).data()) };
 }
 
 // One `getAll` for the paths (none when empty), keyed by path.
