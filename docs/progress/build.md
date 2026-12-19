@@ -73,3 +73,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-19 · cart/07 task 11: the user okayed the phone run · PR #64 merged · no `hika-dev` deploy needed · «كان» not seen on the phone
 - 2026-12-19 · cart/06 task 01: `pickCrossSell`: the first 4 flagged extras that are not in the cart (15 tests)
 - 2026-12-19 · cart/06 task 02: `CartMenuBloc.crossSell`: the row chosen once per visit, follows the live menu (17 tests)
+- 2026-12-19 · cart/06 task 03: `CrossSellCard`, `CrossSellRow`, `QuickAddButton.flies` (31 tests)

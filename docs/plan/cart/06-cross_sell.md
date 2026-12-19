@@ -107,7 +107,8 @@ _Status: **approved** · 2026-12-18 · P1-P3 = (a) · assumptions X1-X12 confirm
   → no title · the stepper fits the card, two-line name, 130 % font at 360 wide, no overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `app_en.arb` stays empty as in the architecture · the button area keeps its own taps (the count, + at 20), so they do not open the item page. 31 tests · 4634 / 4634
 
 ## 04 — In the cart page
 

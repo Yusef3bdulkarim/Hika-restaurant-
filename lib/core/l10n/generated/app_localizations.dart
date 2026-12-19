@@ -680,6 +680,12 @@ abstract class AppLocalizations {
   /// **'إضافة أصناف أخرى'**
   String get cartAddMore;
 
+  /// Title over the row of small extras in the cart.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف إلى طلبك'**
+  String get cartCrossSell;
+
   /// Title over the bill of the cart.
   ///
   /// In ar, this message translates to:

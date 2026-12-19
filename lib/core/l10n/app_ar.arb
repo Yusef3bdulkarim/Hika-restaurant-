@@ -472,6 +472,10 @@
   "@cartAddMore": {
     "description": "Last row of the card with the cart lines; opens the Menu tab."
   },
+  "cartCrossSell": "أضف إلى طلبك",
+  "@cartCrossSell": {
+    "description": "Title over the row of small extras in the cart."
+  },
   "cartBill": "الفاتورة",
   "@cartBill": {
     "description": "Title over the bill of the cart."
