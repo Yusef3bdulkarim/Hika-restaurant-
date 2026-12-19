@@ -244,7 +244,8 @@ New feature folder: `lib/features/address/`. The cart never imports it: it gets 
   accounts do not mix · the stored map has ids only · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** stored as `kind` and ids only, `NoPlace` as `kind: none`. An empty id is a bad value too. `load` fails only when the read itself fails: the bloc (12) turns that into no place (H18). 34 new tests.
 
 ## 09 — Delivery in the bill
 

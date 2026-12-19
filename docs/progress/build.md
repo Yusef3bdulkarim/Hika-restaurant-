@@ -92,3 +92,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-20 · address/02 task 05: live areas: the model with the server's rules, data source, shared listener (91 tests)
 - 2026-12-20 · address/02 task 06: the saved addresses, live and oldest first (43 tests)
 - 2026-12-20 · address/02 task 07: save and delete an address, `mapCallableException` shared with the cart (56 tests)
+- 2026-12-20 · address/02 task 08: the current place kept on the phone per account (34 tests)

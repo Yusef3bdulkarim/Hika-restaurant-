@@ -66,3 +66,4 @@ _Owner: Build. One entry per issue; delete it when fixed. Moved from the old pro
 - cart 07: `HikaSwitchRow.positive`, `hintText` and `errorDetail` of `HikaTextField` are used only by the design gallery, `HikaIcons.points` and `discountTag` by nothing → remove when next touched, if still unused
 - cart 06 review nit 2: the row of the last visit may show for about one frame when the cart opens again (`cart_menu_bloc.dart` picks after that frame; from reading the code, not seen)
 - cart 06: a + during a running fling lets the row move down by one line, on purpose (`keep_below_in_place.dart`)
+- address 02 task 08: a stored cart that is not JSON makes `CartRepositoryImpl.load` return `CacheFailure` and is not removed (a parsed but bad one is) → the cart fails to load at every start until something is saved over it. Very rare, from reading the code. Fix: treat `CacheException` with a `FormatException` cause as a bad value, as `DeliveryPlaceRepositoryImpl` does
