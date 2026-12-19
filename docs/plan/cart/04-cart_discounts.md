@@ -195,7 +195,9 @@ An answer counts only for the code it priced: `CartPageState` keeps the last ans
   the text cleared · controllers disposed · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 95 tests, full suite 4067. «تطبيق» closes the keyboard, so the footer is back while checking. Once the chip shows, pricing
+  again keeps it. Unlike the board: floating label (P4), and the reason is as wide as the field, so it wraps at 360 wide.
 
 ## 07 — Balance part and bill row
 

@@ -479,6 +479,32 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get cartHaveCode => 'هل لديك كود خصم';
+
+  @override
+  String get cartCodeLabel => 'كود الخصم';
+
+  @override
+  String get cartCodeExample => 'مثلا HIKA20';
+
+  @override
+  String get cartCodeApply => 'تطبيق';
+
+  @override
+  String get cartCodeNotFound => 'هذا الكود غير موجود';
+
+  @override
+  String get cartCodeNotFoundHint => 'لا فرق بين الحروف الكبيرة والصغيرة';
+
+  @override
+  String cartCodeExpired(String day) {
+    return 'انتهت صلاحية هذا الكود يوم $day';
+  }
+
+  @override
+  String get cartCodeUsed => 'سبق استخدام هذا الكود على حسابك';
+
+  @override
   String menuStartsFrom(String price) {
     return 'يبدأ من $price';
   }

@@ -878,6 +878,54 @@ abstract class AppLocalizations {
   /// **'تبقى {amount}'**
   String cartCodeLeft(String amount);
 
+  /// Row of the cart discounts card that opens the promo code field.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل لديك كود خصم'**
+  String get cartHaveCode;
+
+  /// Label of the promo code field of the cart.
+  ///
+  /// In ar, this message translates to:
+  /// **'كود الخصم'**
+  String get cartCodeLabel;
+
+  /// Example inside the empty promo code field of the cart, under its label cartCodeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثلا HIKA20'**
+  String get cartCodeExample;
+
+  /// Button next to the promo code field of the cart.
+  ///
+  /// In ar, this message translates to:
+  /// **'تطبيق'**
+  String get cartCodeApply;
+
+  /// Error under the promo code field of the cart: no such code.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الكود غير موجود'**
+  String get cartCodeNotFound;
+
+  /// Second line under cartCodeNotFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا فرق بين الحروف الكبيرة والصغيرة'**
+  String get cartCodeNotFoundHint;
+
+  /// Error under the promo code field of the cart: the code ended. day is its last day, already formatted with dayMonth().
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت صلاحية هذا الكود يوم {day}'**
+  String cartCodeExpired(String day);
+
+  /// Error under the promo code field of the cart: the customer already used the code in an order.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبق استخدام هذا الكود على حسابك'**
+  String get cartCodeUsed;
+
   /// Price of an item with several sizes: the lowest size. price is a formatted amount (moneyAmount).
   ///
   /// In ar, this message translates to:

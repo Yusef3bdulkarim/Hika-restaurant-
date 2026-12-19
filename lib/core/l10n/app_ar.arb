@@ -677,6 +677,44 @@
       }
     }
   },
+  "cartHaveCode": "هل لديك كود خصم",
+  "@cartHaveCode": {
+    "description": "Row of the cart discounts card that opens the promo code field."
+  },
+  "cartCodeLabel": "كود الخصم",
+  "@cartCodeLabel": {
+    "description": "Label of the promo code field of the cart."
+  },
+  "cartCodeExample": "مثلا HIKA20",
+  "@cartCodeExample": {
+    "description": "Example inside the empty promo code field of the cart, under its label cartCodeLabel."
+  },
+  "cartCodeApply": "تطبيق",
+  "@cartCodeApply": {
+    "description": "Button next to the promo code field of the cart."
+  },
+  "cartCodeNotFound": "هذا الكود غير موجود",
+  "@cartCodeNotFound": {
+    "description": "Error under the promo code field of the cart: no such code."
+  },
+  "cartCodeNotFoundHint": "لا فرق بين الحروف الكبيرة والصغيرة",
+  "@cartCodeNotFoundHint": {
+    "description": "Second line under cartCodeNotFound."
+  },
+  "cartCodeExpired": "انتهت صلاحية هذا الكود يوم {day}",
+  "@cartCodeExpired": {
+    "description": "Error under the promo code field of the cart: the code ended. day is its last day, already formatted with dayMonth().",
+    "placeholders": {
+      "day": {
+        "type": "String",
+        "example": "15 أكتوبر"
+      }
+    }
+  },
+  "cartCodeUsed": "سبق استخدام هذا الكود على حسابك",
+  "@cartCodeUsed": {
+    "description": "Error under the promo code field of the cart: the customer already used the code in an order."
+  },
   "menuStartsFrom": "يبدأ من {price}",
   "@menuStartsFrom": {
     "description": "Price of an item with several sizes: the lowest size. price is a formatted amount (moneyAmount).",
