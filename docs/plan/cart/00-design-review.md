@@ -437,3 +437,7 @@ A fix round in the cart/03 plan, on `feat/cart-screen`, before the next phone ru
   Not found: Talabat, Uber Eats, DoorDash, McDonald's, KFC
 - Two Hika versions shown next to them, with the app's own cart icon, no drawing: (a) like Swiggy and Etsy (my pick) ·
   (b) like Walmart, with the «الأكثر طلبا» row that cart/03 already has. Waits for the pick
+- The user approved going on («هنعتمد»), read as version (a), with a professionally designed bag in place of the line icon.
+  Source: the [3dicons](https://3dicons.co/icons/f71a3e-bag) bag (made by a designer, CC0), recoloured in Hika red. Shown:
+  1 open bag, gold handles · 2 open bag, light handles · 3 closed bag, gold handles, Hika logo in white (my pick). Waits
+  for the pick
