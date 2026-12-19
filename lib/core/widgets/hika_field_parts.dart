@@ -9,18 +9,21 @@ import 'hika_icon.dart';
 // Screens use those fields, not these parts.
 
 /// The [field] (its label sits inside it), then the error (announced) or the
-/// helper under it.
+/// helper under it. [errorDetail] is a second line under the error, read with it.
+/// Without an error it is not shown.
 class HikaFieldFrame extends StatelessWidget {
   const HikaFieldFrame({
     required this.errorText,
     required this.helperText,
     required this.field,
+    this.errorDetail,
     super.key,
   });
 
   final String? errorText;
   final String? helperText;
   final Widget field;
+  final String? errorDetail;
 
   static const _errorIconSize = 16.0;
 
@@ -30,6 +33,7 @@ class HikaFieldFrame extends StatelessWidget {
     final styles = context.textStyles;
     final errorText = this.errorText;
     final helperText = this.helperText;
+    final errorDetail = this.errorDetail;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -54,9 +58,21 @@ class HikaFieldFrame extends StatelessWidget {
                 ),
                 const SizedBox(width: HikaSpacing.inline),
                 Expanded(
-                  child: Text(
-                    errorText,
-                    style: styles.caption.copyWith(color: colors.errorFg),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        errorText,
+                        style: styles.caption.copyWith(color: colors.errorFg),
+                      ),
+                      if (errorDetail != null)
+                        Text(
+                          errorDetail,
+                          style: styles.caption.copyWith(
+                            color: colors.textSecondary,
+                          ),
+                        ),
+                    ],
                   ),
                 ),
               ],
@@ -86,7 +102,8 @@ TextStyle hikaFieldTextStyle(BuildContext context, {required bool enabled}) =>
 
 /// Borders, fill, the floating [label] and the disabled lock for every state.
 /// The label rests inside the empty field and floats onto the border when the
-/// field is focused or filled. There is no placeholder.
+/// field is focused or filled. [hintText] shows only while the label floats over
+/// an empty field, on the [hintAlign] side.
 /// [top] / [bottom] / [end] set the inner padding (start is 16, or the lock when disabled).
 InputDecoration hikaFieldDecoration(
   BuildContext context, {
@@ -97,6 +114,8 @@ InputDecoration hikaFieldDecoration(
   required double bottom,
   double end = HikaSpacing.lg,
   Widget? suffixIcon,
+  String? hintText,
+  TextAlign hintAlign = TextAlign.start,
 }) {
   final colors = context.colors;
   final body = context.textStyles.body;
@@ -128,6 +147,17 @@ InputDecoration hikaFieldDecoration(
     labelText: label,
     labelStyle: labelStyle,
     floatingLabelStyle: labelStyle,
+    // A widget, not `hintText`: the hint keeps the layout's reading order
+    // (Arabic first) even when it sits on the side of an LTR text.
+    hint: hintText == null
+        ? null
+        : Text(
+            hintText,
+            textAlign: hintAlign,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: body.copyWith(color: colors.textDisabled),
+          ),
     filled: true,
     fillColor: enabled ? colors.surface : colors.surfaceMuted,
     isDense: true,

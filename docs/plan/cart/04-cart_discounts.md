@@ -143,7 +143,9 @@ An answer counts only for the code it priced: `CartPageState` keeps the last ans
   the existing field tests pass unchanged · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 19 tests, full suite 3941. The hint is `textDisabled` as on the board (`HikaSearchField` uses `textSecondary`) and
+  keeps the Arabic reading order on the left side of an `ltr` field. Two gallery samples added.
 
 ## 04 — Core switch row
 

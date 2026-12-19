@@ -9,6 +9,7 @@ import '../../widgets/hika_text_field.dart';
 import 'gallery_section.dart';
 
 /// Every field state from `M1-Inputs`: empty, filled, error, disabled, LTR with helper,
+/// LTR with a hint on focus, error with a detail line (`M5-15-Parts`),
 /// password, multiline with counter (empty and error), dropdown (value, empty,
 /// disabled), search (empty, typed, disabled with a reason).
 /// Texts are the design's Arabic examples.
@@ -25,6 +26,8 @@ class _InputsSectionState extends State<InputsSection> {
   final _error = TextEditingController(text: '0101234');
   final _disabled = TextEditingController(text: 'ahmed@gmail.com');
   final _phone = TextEditingController();
+  final _code = TextEditingController();
+  final _codeError = TextEditingController(text: 'HIKA2O');
   final _password = TextEditingController(text: 'hika2026');
   final _description = TextEditingController();
   final _descriptionError = TextEditingController();
@@ -41,6 +44,8 @@ class _InputsSectionState extends State<InputsSection> {
       _error,
       _disabled,
       _phone,
+      _code,
+      _codeError,
       _password,
       _description,
       _descriptionError,
@@ -87,6 +92,21 @@ class _InputsSectionState extends State<InputsSection> {
             ltr: true,
             keyboardType: TextInputType.phone,
             helperText: 'يتصل المندوب بهذا الرقم إذا لم يجد المكان',
+          ),
+          gap,
+          HikaTextField(
+            label: 'كود الخصم',
+            controller: _code,
+            ltr: true,
+            hintText: 'مثلا HIKA20',
+          ),
+          gap,
+          HikaTextField(
+            label: 'كود الخصم',
+            controller: _codeError,
+            ltr: true,
+            errorText: 'هذا الكود غير موجود',
+            errorDetail: 'لا فرق بين الحروف الكبيرة والصغيرة',
           ),
           gap,
           HikaPasswordField(
