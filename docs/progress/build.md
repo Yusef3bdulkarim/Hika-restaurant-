@@ -62,3 +62,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-19 · cart/04 review fixes: leaving the tab closes the keyboard of the code field · each failed retry after «تطبيق» says it again (10 tests) · 4174 / 4174
 - 2026-12-19 · cart/04: `@code-reviewer` pass after the fix round (nits → known-issues) · 4174 / 4174 · PR #56 open · dev APK built
 - 2026-12-19 · cart/04: the user okayed the phone run, live alerts included · PR #56 merged · no `hika-dev` deploy needed
+- 2026-12-19 · address/01 task 01: shared strict readers in `core/doc-fields.ts` and `core/payload.ts` (75 tests)

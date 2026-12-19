@@ -129,7 +129,8 @@ New files: `functions/src/core/doc-fields.ts` · `payload.ts` · `delivery-area.
   missing, fraction, id with `/` · build, lint, `test:unit` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `isId` is now `isDocId` (same pattern). The `menu-docs` and `promo` copies were identical, so nothing changed for a caller. 75 new tests (unit 542).
 
 ## 02 — `ConfigError` in core
 
