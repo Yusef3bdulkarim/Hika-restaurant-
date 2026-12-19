@@ -671,7 +671,7 @@ abstract class AppLocalizations {
   /// Title over the card with the cart lines.
   ///
   /// In ar, this message translates to:
-  /// **'طلبك'**
+  /// **'أصنافك'**
   String get cartYourOrder;
 
   /// Last row of the card with the cart lines; opens the Menu tab.
@@ -763,6 +763,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أصبح سعر {name} {price} بدلا من {oldPrice}'**
   String cartPriceChanged(String name, String price, String oldPrice);
+
+  /// Small text under the new price of a cart line when its price changed, also read by screen readers. price is the old one for all the pieces, already formatted with money().
+  ///
+  /// In ar, this message translates to:
+  /// **'كان {price}'**
+  String cartPriceWas(String price);
 
   /// Cart alert when the prices of 2 or more lines changed; one line uses cartPriceChanged.
   ///

@@ -12,6 +12,7 @@ import 'package:hika_app/features/cart/domain/entities/cart_preview.dart';
 import 'package:hika_app/features/cart/domain/utils/line_edit.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_line_alert.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_line_row.dart';
+import 'package:hika_app/features/menu/domain/entities/meal.dart';
 import 'package:hika_app/features/menu/domain/entities/menu.dart';
 import 'package:hika_app/features/menu/domain/entities/menu_item.dart';
 
@@ -72,6 +73,29 @@ Menu _menu({
   meals: const [],
 );
 
+final _meal = MealLine(
+  mealId: 'solo',
+  name: 'وجبة الفرد',
+  picks: const [MealPick(itemId: 'mix')],
+  qty: 2,
+  unitPrice: 190,
+);
+
+/// [_meal] costs 190 in place of 240, at its live price.
+const _mealMenu = Menu(
+  categories: [],
+  meals: [
+    Meal(
+      id: 'solo',
+      name: 'وجبة الفرد',
+      price: 190,
+      oldPrice: 240,
+      soldOut: false,
+      slots: [],
+    ),
+  ],
+);
+
 void main() {
   const colors = HikaColors.light;
   final l10n = lookupAppLocalizations(const Locale('ar'));
@@ -120,6 +144,12 @@ void main() {
 
   TextStyle styleOf(WidgetTester tester, String text) =>
       tester.widget<Text>(find.text(text)).style!;
+
+  /// The texts of the row that are struck.
+  List<String?> struck(WidgetTester tester) => [
+    for (final text in tester.widgetList<Text>(find.byType(Text)))
+      if (text.style?.decoration == TextDecoration.lineThrough) text.data,
+  ];
 
   Finder icon(HikaIcons value) =>
       find.byWidgetPredicate((w) => w is HikaIcon && w.icon == value);
@@ -199,18 +229,38 @@ void main() {
         expect(styleOf(tester, l10n.money(60)).color, colors.textPrimary);
       });
 
-      testWidgets('should show the live price with the old one struck when the '
-          'price changed', (tester) async {
+      testWidgets('should show the live price in textPrimary when the price '
+          'changed', (tester) async {
         // Arrange + Act
         await pump(tester, _line(), status: changed);
 
         // Assert
         expect(styleOf(tester, l10n.money(180)).color, colors.textPrimary);
-        final old = styleOf(tester, l10n.money(170));
+      });
+
+      testWidgets('should put «كان» right under the live price when the price '
+          'changed', (tester) async {
+        // Arrange + Act
+        await pump(tester, _line(), status: changed);
+
+        // Assert
+        final was = find.text('كان ${l10n.money(170)}');
+        final style = tester.widget<Text>(was).style!;
+        expect((style.fontSize, style.color), (12, colors.textSecondary));
         expect(
-          (old.decoration, old.color),
-          (TextDecoration.lineThrough, colors.textSecondary),
+          tester.getTopRight(was),
+          tester.getBottomRight(find.text(l10n.money(180))),
         );
+      });
+
+      testWidgets('should strike nothing when the price changed', (
+        tester,
+      ) async {
+        // Arrange + Act
+        await pump(tester, _line(), status: changed);
+
+        // Assert
+        expect(struck(tester), isEmpty);
       });
 
       testWidgets('should multiply both prices by the quantity when the price '
@@ -220,7 +270,7 @@ void main() {
 
         // Assert
         expect(find.text(l10n.money(540)), findsOneWidget);
-        expect(find.text(l10n.money(510)), findsOneWidget);
+        expect(find.text('كان ${l10n.money(510)}'), findsOneWidget);
       });
 
       testWidgets('should show one price in textPrimary when the line is ok', (
@@ -249,7 +299,7 @@ void main() {
           );
 
           // Assert
-          expect(styleOf(tester, l10n.money(420)).color, colors.textPrimary);
+          expect(styleOf(tester, l10n.money(420)).color, colors.positiveDeep);
           final old = styleOf(tester, l10n.money(510));
           expect(
             (old.decoration, old.color),
@@ -258,8 +308,8 @@ void main() {
         });
       }
 
-      testWidgets('should strike the old price and not the one before the '
-          'offer when the price changed', (tester) async {
+      testWidgets('should show «كان» and strike nothing when the price of an '
+          'item on offer changed', (tester) async {
         // Arrange + Act: 190 is the price the line had.
         await pump(
           tester,
@@ -269,8 +319,40 @@ void main() {
         );
 
         // Assert
-        expect(find.text(l10n.money(190)), findsOneWidget);
-        expect(find.text(l10n.money(170)), findsNothing);
+        expect(styleOf(tester, l10n.money(140)).color, colors.textPrimary);
+        expect(find.text('كان ${l10n.money(190)}'), findsOneWidget);
+        expect(find.textContaining(l10n.money(170)), findsNothing);
+        expect(struck(tester), isEmpty);
+      });
+
+      testWidgets('should show one price in textPrimary when a meal costs less '
+          'than its items', (tester) async {
+        // Arrange + Act
+        await pump(
+          tester,
+          _meal,
+          menu: _mealMenu,
+          status: const LineOk(unitPrice: 190),
+        );
+
+        // Assert
+        expect(styleOf(tester, l10n.money(380)).color, colors.textPrimary);
+        expect(find.textContaining('ج.م'), findsOneWidget);
+      });
+
+      testWidgets('should show «كان» and strike nothing when the price of a '
+          'meal changed', (tester) async {
+        // Arrange + Act
+        await pump(
+          tester,
+          _meal,
+          menu: _mealMenu,
+          status: const LinePriceChanged(unitPrice: 190, oldUnitPrice: 180),
+        );
+
+        // Assert
+        expect(find.text('كان ${l10n.money(360)}'), findsOneWidget);
+        expect(struck(tester), isEmpty);
       });
 
       // The live price differs, to pin that the line keeps its own.
@@ -293,9 +375,8 @@ void main() {
           expect(styleOf(tester, l10n.money(340)).color, colors.textDisabled);
         });
 
-        testWidgets('should strike nothing when an item on offer is $name', (
-          tester,
-        ) async {
+        testWidgets('should show one price in textDisabled when an item on '
+            'offer is $name', (tester) async {
           // Arrange + Act
           await pump(
             tester,
@@ -305,6 +386,7 @@ void main() {
           );
 
           // Assert
+          expect(styleOf(tester, l10n.money(140)).color, colors.textDisabled);
           expect(find.textContaining('ج.م'), findsOneWidget);
         });
       }
@@ -624,7 +706,7 @@ void main() {
         );
       });
 
-      testWidgets('should speak the old price with بدلا من when the price '
+      testWidgets('should speak the old price with كان when the price '
           'changed', (tester) async {
         // Arrange + Act
         await pump(tester, _line(), status: changed);
@@ -632,7 +714,7 @@ void main() {
         // Assert
         expect(
           find.bySemanticsLabel(
-            RegExp('${l10n.money(180)}\nبدلا من ${l10n.money(170)}\$'),
+            RegExp('${l10n.money(180)}\nكان ${l10n.money(170)}\$'),
           ),
           findsOneWidget,
         );

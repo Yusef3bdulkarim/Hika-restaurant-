@@ -14,13 +14,14 @@ import '../../domain/utils/line_details.dart';
 import '../../domain/utils/line_offer.dart';
 import '../line_choices_text.dart';
 
-/// One line of «طلبك» (design `M5-15-Cart`): 64 photo, name, choices, the
+/// One line of «أصنافك» (design `M5-15-Cart`): 64 photo, name, choices, the
 /// price of all its pieces and the stepper.
 ///
-/// A changed price shows the live one with the old one struck. An item on offer
-/// shows the price before the offer struck (a meal does not: the server counts
-/// no saving for it). A line that is not billed shows its price in
-/// `textDisabled`. [alert] says why, under the line and inside its border.
+/// Only an offer strikes a price (V3): the one to pay in `positiveDeep`, the one
+/// before the offer next to it. A meal never does: the server counts no saving
+/// for it. A changed price shows the live one with «كان» under it, on offer too.
+/// A line that is not billed shows its price in `textDisabled`. [alert] says
+/// why, under the line and inside its border.
 /// With [onEdit], «تعديل» is under the choices, and a tap on the photo, the name
 /// or the choices does the same (E1).
 /// Screen readers hear the line as one label; «تعديل», the stepper and [alert]
@@ -78,20 +79,25 @@ class CartLineRow extends StatelessWidget {
     final details = lineDetails(line, menu);
     final choices = lineChoicesText(l10n, details);
 
-    final (unitPrice, oldUnitPrice) = switch (status) {
+    String money(int unitPrice) => l10n.money(unitPrice * line.qty);
+    final (price, struckPrice, priceWas) = switch (status) {
       LinePriceChanged(:final unitPrice, :final oldUnitPrice) => (
-        unitPrice,
-        oldUnitPrice,
+        money(unitPrice),
+        null,
+        l10n.cartPriceWas(money(oldUnitPrice)),
       ),
-      null || LineOk() => (line.unitPrice, priceBeforeOffer(line, menu, now)),
+      null || LineOk() => (
+        money(line.unitPrice),
+        switch (priceBeforeOffer(line, menu, now)) {
+          final full? => money(full),
+          null => null,
+        },
+        null,
+      ),
       LineSoldOut() ||
       LineMealPartOut() ||
-      LineRemoved() => (line.unitPrice, null),
+      LineRemoved() => (money(line.unitPrice), null, null),
     };
-    final price = l10n.money(unitPrice * line.qty);
-    final oldPrice = oldUnitPrice == null
-        ? null
-        : l10n.money(oldUnitPrice * line.qty);
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -119,7 +125,8 @@ class CartLineRow extends StatelessWidget {
                 line.name,
                 ?choices,
                 price,
-                if (oldPrice != null) l10n.menuOldPriceLabel(oldPrice),
+                if (struckPrice != null) l10n.menuOldPriceLabel(struckPrice),
+                ?priceWas,
               ].join('\n'),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -134,7 +141,8 @@ class CartLineRow extends StatelessWidget {
                       context,
                       choices: choices,
                       price: price,
-                      oldPrice: oldPrice,
+                      struckPrice: struckPrice,
+                      priceWas: priceWas,
                     ),
                   ),
                 ],
@@ -158,11 +166,9 @@ class CartLineRow extends StatelessWidget {
     BuildContext context, {
     required String? choices,
     required String price,
-    required String? oldPrice,
+    required String? struckPrice,
+    required String? priceWas,
   }) {
-    final c = context.colors;
-    final t = context.textStyles;
-
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -178,28 +184,11 @@ class CartLineRow extends StatelessWidget {
             children: [
               Expanded(
                 child: ExcludeSemantics(
-                  child: Wrap(
-                    spacing: HikaSpacing.inline,
-                    crossAxisAlignment: WrapCrossAlignment.end,
-                    children: [
-                      Text(
-                        price,
-                        style: t.bodySemibold.copyWith(
-                          color: status?.isBilled ?? true
-                              ? c.textPrimary
-                              : c.textDisabled,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      if (oldPrice != null)
-                        Text(
-                          oldPrice,
-                          style: t.caption.copyWith(
-                            color: c.textSecondary,
-                            decoration: TextDecoration.lineThrough,
-                          ),
-                        ),
-                    ],
+                  child: _price(
+                    context,
+                    price: price,
+                    struckPrice: struckPrice,
+                    priceWas: priceWas,
                   ),
                 ),
               ),
@@ -207,6 +196,51 @@ class CartLineRow extends StatelessWidget {
             ],
           ),
         ),
+      ],
+    );
+  }
+
+  Widget _price(
+    BuildContext context, {
+    required String price,
+    required String? struckPrice,
+    required String? priceWas,
+  }) {
+    final c = context.colors;
+    final t = context.textStyles;
+    final isBilled = status?.isBilled ?? true;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(
+          spacing: HikaSpacing.inline,
+          crossAxisAlignment: WrapCrossAlignment.end,
+          children: [
+            Text(
+              price,
+              style: t.bodySemibold.copyWith(
+                color: !isBilled
+                    ? c.textDisabled
+                    : struckPrice == null
+                    ? c.textPrimary
+                    : c.positiveDeep,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            if (struckPrice != null)
+              Text(
+                struckPrice,
+                style: t.caption.copyWith(
+                  color: c.textSecondary,
+                  decoration: TextDecoration.lineThrough,
+                ),
+              ),
+          ],
+        ),
+        if (priceWas != null)
+          Text(priceWas, style: t.micro.copyWith(color: c.textSecondary)),
       ],
     );
   }

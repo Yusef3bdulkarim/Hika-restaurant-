@@ -186,7 +186,8 @@ Deleted: `cartSavings`, `cartHaveCode`, `cartCodeExample`, `cartEmptyOffers`.
   wide · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** The server's `LinePriceChanged` decides «كان», `priceBeforeOffer` decides the struck price. «كان» uses the `micro` style (12), the only one of that size. The line title comment of `cart_page.dart` goes with task 10.
 
 ## 09 — What the sheet says
 

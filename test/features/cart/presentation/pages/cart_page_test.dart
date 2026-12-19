@@ -75,7 +75,7 @@ class _FakeCartBloc extends Bloc<CartEvent, CartState> implements CartBloc {
 }
 
 const _clear = 'إفراغ السلة';
-const _yourOrder = 'طلبك';
+const _yourOrder = 'أصنافك';
 const _addMore = 'إضافة أصناف أخرى';
 const _billTitle = 'الفاتورة';
 const _loadFailed = 'تعذر تحميل السلة';

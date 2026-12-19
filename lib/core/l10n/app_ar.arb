@@ -464,7 +464,7 @@
   "@cartClear": {
     "description": "Button in the header of the cart: removes every line. A snackbar offers to undo it."
   },
-  "cartYourOrder": "طلبك",
+  "cartYourOrder": "أصنافك",
   "@cartYourOrder": {
     "description": "Title over the card with the cart lines."
   },
@@ -555,6 +555,16 @@
         "example": "180 ج.م"
       },
       "oldPrice": {
+        "type": "String",
+        "example": "170 ج.م"
+      }
+    }
+  },
+  "cartPriceWas": "كان {price}",
+  "@cartPriceWas": {
+    "description": "Small text under the new price of a cart line when its price changed, also read by screen readers. price is the old one for all the pieces, already formatted with money().",
+    "placeholders": {
+      "price": {
         "type": "String",
         "example": "170 ج.م"
       }

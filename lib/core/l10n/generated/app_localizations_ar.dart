@@ -337,7 +337,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cartClear => 'إفراغ السلة';
 
   @override
-  String get cartYourOrder => 'طلبك';
+  String get cartYourOrder => 'أصنافك';
 
   @override
   String get cartAddMore => 'إضافة أصناف أخرى';
@@ -396,6 +396,11 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String cartPriceChanged(String name, String price, String oldPrice) {
     return 'أصبح سعر $name $price بدلا من $oldPrice';
+  }
+
+  @override
+  String cartPriceWas(String price) {
+    return 'كان $price';
   }
 
   @override
