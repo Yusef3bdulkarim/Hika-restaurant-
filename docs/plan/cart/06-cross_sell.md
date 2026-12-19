@@ -89,7 +89,8 @@ _Status: **approved** · 2026-12-18 · P1-P3 = (a) · assumptions X1-X12 confirm
   request with one of them in the cart → out, the next one in · menu failure → empty · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** as planned. Two requests before the first menu: the last cart wins. 17 tests · 4603 / 4603 (`test_all.dart 2`, low memory)
 
 ## 03 — Card and row
 

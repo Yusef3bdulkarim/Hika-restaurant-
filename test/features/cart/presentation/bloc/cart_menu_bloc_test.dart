@@ -4,6 +4,8 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/core/error/failure.dart';
 import 'package:hika_app/core/result/api_result.dart';
+import 'package:hika_app/features/cart/domain/entities/cart.dart';
+import 'package:hika_app/features/cart/domain/entities/cart_line.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_menu_bloc.dart';
 import 'package:hika_app/features/menu/domain/entities/menu.dart';
 import 'package:hika_app/features/menu/domain/entities/menu_item.dart';
@@ -50,6 +52,31 @@ MenuItem _item(
 Menu _menu(List<MenuItem> items) => Menu(
   categories: [MenuCategory(id: 'pizza', name: 'بيتزا', items: items)],
   meals: const [],
+);
+
+/// An item the cart may offer as an extra.
+MenuItem _extra(
+  String id, {
+  int price = 20,
+  bool soldOut = false,
+  bool showInCart = true,
+}) => MenuItem(
+  id: id,
+  categoryId: 'extras',
+  name: 'صنف',
+  price: price,
+  isBestSeller: false,
+  isNew: false,
+  soldOut: soldOut,
+  showInCart: showInCart,
+);
+
+/// A cart with one plain line per id.
+Cart _cart(List<String> itemIds) => Cart(
+  lines: [
+    for (final id in itemIds)
+      ItemLine(itemId: id, name: 'صنف', qty: 1, unitPrice: 20),
+  ],
 );
 
 /// The tiles of [_menu] when something in it is not sold out.
@@ -342,6 +369,254 @@ void main() {
         skip: 1,
         expect: () => const [CartMenuState()],
       );
+    });
+
+    group('cross-sell', () {
+      final can = _extra('can');
+      final fries = _extra('fries');
+      final ranch = _extra('ranch');
+      final cheese = _extra('cheese');
+      final garlic = _extra('garlic');
+      final five = _menu([can, fries, ranch, cheese, garlic]);
+
+      // Starts a bloc that has [menu] and the row picked for [cart].
+      Future<CartMenuBloc> openCart(Menu menu, {Cart? cart}) async {
+        final bloc = buildBloc();
+        addTearDown(bloc.close);
+        await start(bloc);
+        await sendMenu(ApiSuccess(menu));
+        bloc.add(CartCrossSellRequested(cart ?? _cart(['tuna'])));
+        await flush();
+        return bloc;
+      }
+
+      test('should be the picked items when requested', () async {
+        // Act
+        final bloc = await openCart(five, cart: _cart(['fries']));
+
+        // Assert
+        expect(bloc.state.crossSell, [can, ranch, cheese, garlic]);
+      });
+
+      test('should be empty when nothing was requested', () async {
+        // Arrange
+        final bloc = buildBloc();
+        addTearDown(bloc.close);
+        await start(bloc);
+
+        // Act
+        await sendMenu(ApiSuccess(five));
+
+        // Assert
+        expect(bloc.state.crossSell, isEmpty);
+      });
+
+      test('should be empty when requested before the menu', () async {
+        // Arrange
+        final bloc = buildBloc();
+        addTearDown(bloc.close);
+        await start(bloc);
+
+        // Act
+        bloc.add(CartCrossSellRequested(_cart(['tuna'])));
+        await flush();
+
+        // Assert
+        expect(bloc.state.crossSell, isEmpty);
+      });
+
+      test('should be picked for the requested cart when the first menu '
+          'arrives after the request', () async {
+        // Arrange
+        final bloc = buildBloc();
+        addTearDown(bloc.close);
+        await start(bloc);
+        bloc.add(CartCrossSellRequested(_cart(['can'])));
+        await flush();
+
+        // Act
+        await sendMenu(ApiSuccess(five));
+
+        // Assert
+        expect(bloc.state.crossSell, [fries, ranch, cheese, garlic]);
+      });
+
+      test('should be picked when the first menu arrives after the promo '
+          'codes', () async {
+        // Arrange
+        final bloc = buildBloc();
+        addTearDown(bloc.close);
+        await start(bloc);
+        bloc.add(CartCrossSellRequested(_cart(['tuna'])));
+        await flush();
+        await sendCodes(ApiSuccess([_code(days: 10)]));
+
+        // Act
+        await sendMenu(ApiSuccess(five));
+
+        // Assert
+        expect(bloc.state.crossSell, [can, fries, ranch, cheese]);
+      });
+
+      test('should be empty when the menu fails', () async {
+        // Arrange
+        final bloc = buildBloc();
+        addTearDown(bloc.close);
+        await start(bloc);
+        bloc.add(CartCrossSellRequested(_cart(['tuna'])));
+        await flush();
+
+        // Act
+        await sendMenu(menuFailed);
+
+        // Assert
+        expect(bloc.state.crossSell, isEmpty);
+      });
+
+      test('should be picked when the first menu arrives after a '
+          'failure', () async {
+        // Arrange
+        final bloc = buildBloc();
+        addTearDown(bloc.close);
+        await start(bloc);
+        bloc.add(CartCrossSellRequested(_cart(['tuna'])));
+        await flush();
+        await sendMenu(menuFailed);
+
+        // Act
+        await sendMenu(ApiSuccess(five));
+
+        // Assert
+        expect(bloc.state.crossSell, [can, fries, ranch, cheese]);
+      });
+
+      test('should stay when the menu fails later', () async {
+        // Arrange
+        final bloc = await openCart(_menu([can, fries]));
+
+        // Act
+        await sendMenu(menuFailed);
+
+        // Assert
+        expect(bloc.state.crossSell, [can, fries]);
+      });
+
+      test('should stay when the promo codes change', () async {
+        // Arrange
+        final bloc = await openCart(_menu([can, fries]));
+
+        // Act
+        await sendCodes(ApiSuccess([_code(days: 10)]));
+
+        // Assert
+        expect(bloc.state.crossSell, [can, fries]);
+      });
+
+      test('should have the new price when it changes', () async {
+        // Arrange
+        final bloc = await openCart(_menu([can, fries]));
+        final newCan = _extra('can', price: 30);
+
+        // Act
+        await sendMenu(ApiSuccess(_menu([newCan, fries])));
+
+        // Assert
+        expect(bloc.state.crossSell, [newCan, fries]);
+      });
+
+      test('should lose an item with no replacement when it is sold '
+          'out', () async {
+        // Arrange
+        final bloc = await openCart(five);
+        final soldOutCan = _extra('can', soldOut: true);
+
+        // Act
+        await sendMenu(
+          ApiSuccess(_menu([soldOutCan, fries, ranch, cheese, garlic])),
+        );
+
+        // Assert
+        expect(bloc.state.crossSell, [fries, ranch, cheese]);
+      });
+
+      test('should lose an item with no replacement when it is not flagged '
+          'any more', () async {
+        // Arrange
+        final bloc = await openCart(five);
+        final plainCan = _extra('can', showInCart: false);
+
+        // Act
+        await sendMenu(
+          ApiSuccess(_menu([plainCan, fries, ranch, cheese, garlic])),
+        );
+
+        // Assert
+        expect(bloc.state.crossSell, [fries, ranch, cheese]);
+      });
+
+      test('should lose an item with no replacement when it is gone from the '
+          'menu', () async {
+        // Arrange
+        final bloc = await openCart(five);
+
+        // Act
+        await sendMenu(ApiSuccess(_menu([fries, ranch, cheese, garlic])));
+
+        // Assert
+        expect(bloc.state.crossSell, [fries, ranch, cheese]);
+      });
+
+      test('should have an item back in its place when it is available '
+          'again', () async {
+        // Arrange
+        final bloc = await openCart(_menu([can, fries, ranch]));
+        final soldOutFries = _extra('fries', soldOut: true);
+        await sendMenu(ApiSuccess(_menu([can, soldOutFries, ranch])));
+
+        // Act
+        await sendMenu(ApiSuccess(_menu([can, fries, ranch])));
+
+        // Assert
+        expect(bloc.state.crossSell, [can, fries, ranch]);
+      });
+
+      test('should not have a newly flagged item when the menu '
+          'changes', () async {
+        // Arrange
+        final bloc = await openCart(_menu([fries]));
+
+        // Act
+        await sendMenu(ApiSuccess(_menu([can, fries])));
+
+        // Assert
+        expect(bloc.state.crossSell, [fries]);
+      });
+
+      test('should have a newly flagged item when requested again', () async {
+        // Arrange
+        final bloc = await openCart(_menu([fries]));
+        await sendMenu(ApiSuccess(_menu([can, fries])));
+
+        // Act
+        bloc.add(CartCrossSellRequested(_cart(['tuna'])));
+        await flush();
+
+        // Assert
+        expect(bloc.state.crossSell, [can, fries]);
+      });
+
+      test('should replace an item with the next one when it is in the cart '
+          'of the next request', () async {
+        // Arrange
+        final bloc = await openCart(five);
+
+        // Act
+        bloc.add(CartCrossSellRequested(_cart(['tuna', 'can'])));
+        await flush();
+
+        // Assert
+        expect(bloc.state.crossSell, [fries, ranch, cheese, garlic]);
+      });
     });
   });
 }

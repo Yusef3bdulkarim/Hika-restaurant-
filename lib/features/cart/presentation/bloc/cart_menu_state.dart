@@ -6,6 +6,7 @@ final class CartMenuState extends Equatable {
     this.bestSellers = const [],
     this.tiles = const [],
     this.offer,
+    this.crossSell = const [],
   });
 
   /// Null while there is no menu to read: not loaded yet, or it failed.
@@ -20,6 +21,10 @@ final class CartMenuState extends Equatable {
   /// The offer of the empty cart, null when there is none to show.
   final Offer? offer;
 
+  /// The extras chosen for this visit that can still be offered, as they are
+  /// in [menu] now.
+  final List<MenuItem> crossSell;
+
   @override
-  List<Object?> get props => [menu, bestSellers, tiles, offer];
+  List<Object?> get props => [menu, bestSellers, tiles, offer, crossSell];
 }
