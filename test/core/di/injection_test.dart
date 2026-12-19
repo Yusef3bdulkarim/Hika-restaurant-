@@ -181,15 +181,10 @@ void main() {
         },
       );
 
-      test('should return a new CartPageBloc when resolved twice', () async {
+      test('should return the same CartPageBloc when resolved twice', () async {
         await configureWithFakeFunctions();
 
-        final first = sl<CartPageBloc>();
-        final second = sl<CartPageBloc>();
-        addTearDown(first.close);
-        addTearDown(second.close);
-
-        expect(first, isNot(same(second)));
+        expect(sl<CartPageBloc>(), same(sl<CartPageBloc>()));
       });
 
       test('should return a new CartMenuBloc when resolved twice', () async {

@@ -16,7 +16,9 @@ part 'cart_page_state.dart';
 
 typedef _PricingRequest = ({String uid, Cart cart, bool useBalance});
 
-/// The bill of the open cart. The lines come from the global `CartBloc`.
+/// The bill of the cart, whose lines come from the global `CartBloc`. It lives
+/// as long as the app: a change made from any page is priced in the background,
+/// so the cart opens on a ready bill.
 class CartPageBloc extends Bloc<CartPageEvent, CartPageState> {
   CartPageBloc(
     this._previewCart,
@@ -24,8 +26,15 @@ class CartPageBloc extends Bloc<CartPageEvent, CartPageState> {
     this._debounce = const Duration(milliseconds: 400),
   }) : super(const CartPageState()) {
     // One handler for all of them: a new event always ends the pricing that
-    // runs, so an older answer never reaches the state.
-    on<CartPricingEvent>(_onPricingEvent, transformer: restartable());
+    // runs, so an older answer never reaches the state. An event with nothing
+    // new is dropped before that, so it ends nothing.
+    on<CartPricingEvent>(
+      _onPricingEvent,
+      transformer: (events, mapper) => restartable<CartPricingEvent>()(
+        events.where((event) => !_isCovered(event)),
+        mapper,
+      ),
+    );
     on<CartCheckoutTapped>(_onCheckoutTapped, transformer: droppable());
   }
 
@@ -38,6 +47,20 @@ class CartPageBloc extends Bloc<CartPageEvent, CartPageState> {
   /// The account the state is about.
   String? _uid;
   bool _online = true;
+
+  /// Whether the state already is, or will be, what [event] asks for.
+  bool _isCovered(CartPricingEvent event) => switch (event) {
+    CartPageOpened(:final uid, :final cart, :final online) =>
+      state.pricing == CartPricing.pricing &&
+          uid == _uid &&
+          cart == state.cart &&
+          online == _online,
+    // [CartPageOpened] can come first with the new account.
+    CartPageAccountChanged(:final uid) => uid == _uid,
+    CartPageCartChanged() ||
+    CartPageOnlineChanged() ||
+    CartPageRetried() => false,
+  };
 
   Future<void> _onPricingEvent(
     CartPricingEvent event,
@@ -55,6 +78,9 @@ class CartPageBloc extends Bloc<CartPageEvent, CartPageState> {
         if (request == null) return;
         if (_online) await Future<void>.delayed(_debounce);
         await _price(request, emit);
+      case CartPageAccountChanged(:final uid):
+        _uid = uid;
+        emit(const CartPageState());
       case CartPageOnlineChanged(:final online):
         _online = online;
         if (!online && state.pricing == CartPricing.offline) return;

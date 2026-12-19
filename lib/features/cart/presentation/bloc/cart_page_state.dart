@@ -1,7 +1,8 @@
 part of 'cart_page_bloc.dart';
 
 enum CartPricing {
-  /// Nothing to price: no account, or an empty cart.
+  /// Nothing to price: no account, an empty cart, or a stored cart that was
+  /// not opened or changed yet.
   idle,
 
   /// The server is asked, or will be after the debounce.

@@ -88,9 +88,10 @@ class CartPage extends StatelessWidget {
 
 enum _CartView { loadFailed, empty, lines }
 
-/// Tells the [CartPageBloc] what happens while the page is the visible one,
-/// and answers its checkout outcomes. While the page is hidden (another tab, or
-/// a page over it) everything is ignored: it is priced again when shown.
+/// Tells the [CartPageBloc] when the page is the visible one and when the
+/// connection changes, and answers its checkout outcomes. While the page is
+/// hidden (another tab, or a page over it) the outcomes are ignored. The cart
+/// changes come from the shell, which sees them from every page.
 class _PageLife extends StatefulWidget {
   const _PageLife({required this.child});
 
@@ -120,9 +121,7 @@ class _PageLifeState extends State<_PageLife> {
     if (visible == _visible) return;
     _visible = visible;
     if (visible) {
-      final CartState(:uid, :cart) = _cartBloc.state;
-      final online = _isOnline(context.read<ConnectivityBloc>().state);
-      _pageBloc.add(CartPageOpened(uid: uid, cart: cart, online: online));
+      _open();
     } else {
       _acceptPrices();
     }
@@ -132,6 +131,12 @@ class _PageLifeState extends State<_PageLife> {
   void dispose() {
     if (_visible) _acceptPrices();
     super.dispose();
+  }
+
+  void _open() {
+    final CartState(:uid, :cart) = _cartBloc.state;
+    final online = _isOnline(context.read<ConnectivityBloc>().state);
+    _pageBloc.add(CartPageOpened(uid: uid, cart: cart, online: online));
   }
 
   /// The customer leaves after seeing the new prices.
@@ -147,15 +152,13 @@ class _PageLifeState extends State<_PageLife> {
   static bool _isOnline(ConnectivityState state) =>
       state is! ConnectivityOffline;
 
-  void _onCartChanged(BuildContext context, CartState state) {
-    if (!_visible) return;
-    _pageBloc.add(CartPageCartChanged(uid: state.uid, cart: state.cart));
+  void _onAccountChanged(BuildContext context, CartState state) {
+    if (_visible) _open();
   }
 
-  void _onConnectionChanged(BuildContext context, ConnectivityState state) {
-    if (!_visible) return;
-    _pageBloc.add(CartPageOnlineChanged(online: _isOnline(state)));
-  }
+  /// Also while hidden, so a cart left offline gets its bill.
+  void _onConnectionChanged(BuildContext context, ConnectivityState state) =>
+      _pageBloc.add(CartPageOnlineChanged(online: _isOnline(state)));
 
   void _onCheckoutOutcome(BuildContext context, CartPageState state) {
     if (!_visible) return;
@@ -184,9 +187,8 @@ class _PageLifeState extends State<_PageLife> {
   Widget build(BuildContext context) => MultiBlocListener(
     listeners: [
       BlocListener<CartBloc, CartState>(
-        listenWhen: (prev, curr) =>
-            prev.uid != curr.uid || prev.cart != curr.cart,
-        listener: _onCartChanged,
+        listenWhen: (prev, curr) => prev.uid != curr.uid,
+        listener: _onAccountChanged,
       ),
       BlocListener<ConnectivityBloc, ConnectivityState>(
         listenWhen: (prev, curr) => _isOnline(prev) != _isOnline(curr),

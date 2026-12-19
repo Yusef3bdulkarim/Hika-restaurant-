@@ -10,6 +10,7 @@ import 'core/theme/hika_theme.dart';
 import 'features/app_config/presentation/bloc/app_config_bloc.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
 import 'features/cart/presentation/bloc/cart_bloc.dart';
+import 'features/cart/presentation/bloc/cart_page_bloc.dart';
 import 'features/cart/presentation/cart_account_listener.dart';
 import 'features/connectivity/presentation/bloc/connectivity_bloc.dart';
 
@@ -55,6 +56,7 @@ class _AppState extends State<App> {
         ),
         BlocProvider<AuthBloc>.value(value: sl<AuthBloc>()),
         BlocProvider<CartBloc>.value(value: sl<CartBloc>()),
+        BlocProvider<CartPageBloc>.value(value: sl<CartPageBloc>()),
       ],
       child: CartAccountListener(
         child: MaterialApp.router(

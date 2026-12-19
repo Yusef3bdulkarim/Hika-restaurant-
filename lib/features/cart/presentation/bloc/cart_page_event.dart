@@ -7,13 +7,13 @@ sealed class CartPageEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-/// What can change the bill on the page. The page sends these only while it
-/// is the visible one.
+/// What can change the bill.
 sealed class CartPricingEvent extends CartPageEvent {
   const CartPricingEvent();
 }
 
-/// The page is shown, for the first time or again.
+/// The page is shown, for the first time or again, or it is shown and the
+/// account changed. The same cart already being priced is not priced twice.
 final class CartPageOpened extends CartPricingEvent {
   const CartPageOpened({
     required this.uid,
@@ -29,7 +29,7 @@ final class CartPageOpened extends CartPricingEvent {
   List<Object?> get props => [uid, cart, online];
 }
 
-/// The cart or its account changed while the page is shown.
+/// The cart of the same account changed, from any page.
 final class CartPageCartChanged extends CartPricingEvent {
   const CartPageCartChanged({required this.uid, required this.cart});
 
@@ -40,6 +40,18 @@ final class CartPageCartChanged extends CartPricingEvent {
   List<Object?> get props => [uid, cart];
 }
 
+/// Another account, or none: its bill must not show the last one's. The new
+/// account's cart is not priced until it changes or [CartPageOpened].
+final class CartPageAccountChanged extends CartPricingEvent {
+  const CartPageAccountChanged({required this.uid});
+
+  final String? uid;
+
+  @override
+  List<Object?> get props => [uid];
+}
+
+/// Sent since the first visit of the page, also while it is hidden.
 final class CartPageOnlineChanged extends CartPricingEvent {
   const CartPageOnlineChanged({required this.online});
 

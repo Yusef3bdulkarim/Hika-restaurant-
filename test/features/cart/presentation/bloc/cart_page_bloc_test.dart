@@ -368,6 +368,206 @@ void main() {
       );
     });
 
+    group('CartPageOpened while the cart is being priced', () {
+      test(
+        'should keep the running call and show its answer when nothing is new',
+        () async {
+          await onFakeClock((clock, bloc, states) async {
+            // Arrange
+            final answer = stubSlowPreview(cart2);
+            bloc.add(changed(cart2));
+            await clock.elapse(debounce);
+
+            // Act
+            bloc.add(opened(cart2));
+            await clock.settle();
+            answer.complete(ApiSuccess(preview2));
+            await clock.settle();
+
+            // Assert
+            expect(states, [pricingState(cart2), readyState(cart2, preview2)]);
+            verify(() => mockPreviewCart(any())).called(1);
+          });
+        },
+      );
+
+      test('should wait for the debounce when the cart just changed', () async {
+        await onFakeClock((clock, bloc, states) async {
+          // Arrange
+          stubPreview(cart2, ApiSuccess(preview2));
+
+          // Act
+          bloc
+            ..add(changed(cart2))
+            ..add(opened(cart2));
+          await clock.elapse(debounce - const Duration(milliseconds: 1));
+          verifyNever(() => mockPreviewCart(any()));
+          await clock.elapse(const Duration(milliseconds: 1));
+
+          // Assert
+          expect(states, [pricingState(cart2), readyState(cart2, preview2)]);
+          verify(() => mockPreviewCart(any())).called(1);
+        });
+      });
+
+      test(
+        'should price the other cart when the cart is not the same',
+        () async {
+          await onFakeClock((clock, bloc, states) async {
+            // Arrange
+            stubSlowPreview(cart1);
+            stubPreview(cart2, ApiSuccess(preview2));
+            bloc.add(opened(cart1));
+            await clock.settle();
+
+            // Act
+            bloc.add(opened(cart2));
+            await clock.settle();
+
+            // Assert
+            expect(bloc.state, readyState(cart2, preview2));
+          });
+        },
+      );
+
+      test(
+        'should be offline when the connection is known to be gone',
+        () async {
+          await onFakeClock((clock, bloc, states) async {
+            // Arrange
+            stubLastBill(localBill);
+            stubSlowPreview(cart1);
+            bloc.add(changed(cart1));
+            await clock.elapse(debounce);
+
+            // Act
+            bloc.add(opened(cart1, online: false));
+            await clock.settle();
+
+            // Assert
+            expect(bloc.state, localState(cart1, CartPricing.offline));
+          });
+        },
+      );
+    });
+
+    group('CartPageAccountChanged', () {
+      const toU2 = CartPageAccountChanged(uid: 'u2');
+
+      void stubPreviewOfU2() {
+        when(() => mockPreviewCart(request(cart1, account: 'u2')))
+            .thenAnswer((_) async => ApiSuccess(preview2));
+      }
+
+      test(
+        'should be empty and idle with no call when a bill is ready',
+        () async {
+          await onFakeClock((clock, bloc, states) async {
+            // Arrange
+            stubPreview(cart1, ApiSuccess(preview(200, bothStatuses)));
+            bloc.add(opened(cart1));
+            await clock.settle();
+            states.clear();
+            clearInteractions(mockPreviewCart);
+
+            // Act
+            bloc.add(toU2);
+            await clock.elapse(debounce);
+
+            // Assert
+            expect(states, [const CartPageState()]);
+            verifyNever(() => mockPreviewCart(any()));
+          });
+        },
+      );
+
+      test(
+        'should not show the answer for the last account when it comes after',
+        () async {
+          await onFakeClock((clock, bloc, states) async {
+            // Arrange
+            final answer = stubSlowPreview(cart1);
+            bloc.add(opened(cart1));
+            await clock.settle();
+
+            // Act
+            bloc.add(toU2);
+            await clock.settle();
+            answer.complete(ApiSuccess(preview1));
+            await clock.settle();
+
+            // Assert
+            expect(bloc.state, const CartPageState());
+          });
+        },
+      );
+
+      for (final accountFirst in [true, false]) {
+        test('should price the new account once when the page opens '
+            '${accountFirst ? 'after' : 'before'} it', () async {
+          await onFakeClock((clock, bloc, states) async {
+            // Arrange
+            stubPreview(cart1, ApiSuccess(preview(200, bothStatuses)));
+            stubPreviewOfU2();
+            bloc.add(opened(cart1));
+            await clock.settle();
+            states.clear();
+            clearInteractions(mockPreviewCart);
+
+            // Act
+            final open = opened(cart1, account: 'u2');
+            (accountFirst ? [toU2, open] : [open, toU2]).forEach(bloc.add);
+            await clock.settle();
+
+            // Assert
+            expect(states, [
+              if (accountFirst) const CartPageState(),
+              pricingState(cart1),
+              readyState(cart1, preview2),
+            ]);
+            verify(() => mockPreviewCart(any())).called(1);
+          });
+        });
+      }
+
+      test(
+        'should price nothing when the connection comes back after it',
+        () async {
+          await onFakeClock((clock, bloc, states) async {
+            // Arrange
+            bloc.add(opened(cart1, online: false));
+            await clock.settle();
+            bloc.add(toU2);
+            await clock.settle();
+
+            // Act
+            bloc.add(const CartPageOnlineChanged(online: true));
+            await clock.elapse(debounce);
+
+            // Assert
+            expect(bloc.state, const CartPageState());
+            verifyNever(() => mockPreviewCart(any()));
+          });
+        },
+      );
+
+      test('should price the cart when the new account changes it', () async {
+        await onFakeClock((clock, bloc, states) async {
+          // Arrange
+          stubPreviewOfU2();
+          bloc.add(toU2);
+          await clock.settle();
+
+          // Act
+          bloc.add(changed(cart1, account: 'u2'));
+          await clock.elapse(debounce);
+
+          // Assert
+          expect(bloc.state, readyState(cart1, preview2));
+        });
+      });
+    });
+
     group('CartPageCartChanged', () {
       test('should show the skeleton at once when the cart changes', () async {
         await onFakeClock((clock, bloc, states) async {
@@ -596,6 +796,26 @@ void main() {
           expect(bloc.state, readyState(cart1, preview1));
         });
       });
+
+      test(
+        'should price the cart when it was changed with no network',
+        () async {
+          await onFakeClock((clock, bloc, states) async {
+            // Arrange
+            stubPreview(cart2, const ApiFailure(NetworkFailure()));
+            bloc.add(changed(cart2));
+            await clock.elapse(debounce);
+            stubPreview(cart2, ApiSuccess(preview2));
+
+            // Act
+            bloc.add(const CartPageOnlineChanged(online: true));
+            await clock.settle();
+
+            // Assert
+            expect(bloc.state, readyState(cart2, preview2));
+          });
+        },
+      );
 
       blocTest<CartPageBloc, CartPageState>(
         'should do nothing when the page was never opened',

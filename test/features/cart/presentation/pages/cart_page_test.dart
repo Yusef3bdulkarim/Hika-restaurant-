@@ -36,9 +36,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/mock_app_config_bloc.dart';
 import '../../../../helpers/mock_cart_bloc.dart';
-
-class _MockCartPageBloc extends MockBloc<CartPageEvent, CartPageState>
-    implements CartPageBloc {}
+import '../../../../helpers/mock_cart_page_bloc.dart';
 
 class _MockCartMenuBloc extends MockBloc<CartMenuEvent, CartMenuState>
     implements CartMenuBloc {}
@@ -145,7 +143,7 @@ void main() {
   });
 
   late MockCartBloc cartBloc;
-  late _MockCartPageBloc pageBloc;
+  late MockCartPageBloc pageBloc;
   late GoRouter router;
 
   Future<void> pump(
@@ -175,8 +173,10 @@ void main() {
     addTearDown(tester.platformDispatcher.clearAllTestValues);
 
     cartBloc = mockCartBloc(initial: cart, changes: cartChanges);
-    pageBloc = _MockCartPageBloc();
-    whenListen(pageBloc, pageChanges, initialState: page ?? _priced(cart.cart));
+    pageBloc = mockCartPageBloc(
+      initial: page ?? _priced(cart.cart),
+      changes: pageChanges,
+    );
     final menuBloc = _MockCartMenuBloc();
     whenListen(
       menuBloc,
@@ -191,11 +191,8 @@ void main() {
       routes: [
         GoRoute(
           path: '/',
-          builder: (_, _) => MultiBlocProvider(
-            providers: [
-              BlocProvider<CartPageBloc>.value(value: pageBloc),
-              BlocProvider<CartMenuBloc>.value(value: menuBloc),
-            ],
+          builder: (_, _) => BlocProvider<CartMenuBloc>.value(
+            value: menuBloc,
             // As go_router does for a tab that is not the open one.
             child: ValueListenableBuilder(
               valueListenable: shown,
@@ -232,6 +229,7 @@ void main() {
       MultiBlocProvider(
         providers: [
           BlocProvider<CartBloc>.value(value: cartBloc),
+          BlocProvider<CartPageBloc>.value(value: pageBloc),
           BlocProvider<ConnectivityBloc>.value(value: connectivityBloc),
           BlocProvider<AppConfigBloc>.value(
             value: mockAppConfigBloc(
@@ -924,37 +922,59 @@ void main() {
         verifyNever(() => pageBloc.add(any()));
       });
 
-      testWidgets('should price the new cart when it changes', (tester) async {
+      testWidgets('should leave the cart change to the shell when the account '
+          'is the same', (tester) async {
         // Arrange
         await pump(tester, cart: loaded(_cart()), cartChanges: carts.stream);
         clearInteractions(pageBloc);
 
         // Act
-        final changed = _cart(pizzas: 3);
-        carts.add(loaded(changed));
+        carts.add(loaded(_cart(pizzas: 3)));
         await tester.pump();
 
         // Assert
-        verify(
-          () => pageBloc.add(CartPageCartChanged(uid: 'u1', cart: changed)),
-        ).called(1);
         verifyNever(() => pageBloc.add(any()));
       });
 
-      testWidgets('should price the cart again when only its account changes', (
-        tester,
-      ) async {
+      testWidgets('should open the pricing again when only the account '
+          'changes', (tester) async {
         // Arrange
         final cart = _cart();
         await pump(tester, cart: loaded(cart), cartChanges: carts.stream);
+        clearInteractions(pageBloc);
 
         // Act
         carts.add(CartState(uid: 'u2', cart: cart));
         await tester.pump();
 
         // Assert
-        verify(() => pageBloc.add(CartPageCartChanged(uid: 'u2', cart: cart)))
-            .called(1);
+        verify(
+          () =>
+              pageBloc.add(CartPageOpened(uid: 'u2', cart: cart, online: true)),
+        ).called(1);
+        verifyNever(() => pageBloc.add(any()));
+      });
+
+      testWidgets('should send nothing when the account changes while the page '
+          'is hidden', (tester) async {
+        // Arrange
+        final cart = _cart();
+        await pump(
+          tester,
+          cart: loaded(cart),
+          cartChanges: carts.stream,
+          visible: visible,
+        );
+        visible.value = false;
+        await tester.pump();
+        clearInteractions(pageBloc);
+
+        // Act
+        carts.add(CartState(uid: 'u2', cart: cart));
+        await tester.pump();
+
+        // Assert
+        verifyNever(() => pageBloc.add(any()));
       });
 
       testWidgets('should send nothing when only a notice comes', (
@@ -1298,8 +1318,8 @@ void main() {
         verifyNever(() => pageBloc.add(any()));
       });
 
-      testWidgets('should send nothing when the connection changes while the '
-          'page is hidden', (tester) async {
+      testWidgets('should tell when the connection changes while the page is '
+          'hidden', (tester) async {
         // Arrange
         await pump(
           tester,
@@ -1316,6 +1336,8 @@ void main() {
         await tester.pump();
 
         // Assert
+        verify(() => pageBloc.add(const CartPageOnlineChanged(online: false)))
+            .called(1);
         verifyNever(() => pageBloc.add(any()));
       });
     });

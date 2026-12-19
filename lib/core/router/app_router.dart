@@ -18,7 +18,6 @@ import '../../features/auth/presentation/bloc/sign_in_bloc.dart';
 import '../../features/auth/presentation/pages/auth_page.dart';
 import '../../features/auth/presentation/pages/phone_page.dart';
 import '../../features/cart/presentation/bloc/cart_menu_bloc.dart';
-import '../../features/cart/presentation/bloc/cart_page_bloc.dart';
 import '../../features/cart/presentation/pages/cart_page.dart';
 import '../../features/home/presentation/bloc/home_bloc.dart';
 import '../../features/home/presentation/pages/home_page.dart';
@@ -231,15 +230,9 @@ GoRouter createRouter({
               GoRoute(
                 path: AppRoutes.cart,
                 name: AppRoutes.cartName,
-                builder: (context, state) => MultiBlocProvider(
-                  providers: [
-                    // The page sends its events: it knows when it is visible.
-                    BlocProvider(create: (_) => sl<CartPageBloc>()),
-                    BlocProvider(
-                      create: (_) =>
-                          sl<CartMenuBloc>()..add(const CartMenuStarted()),
-                    ),
-                  ],
+                builder: (context, state) => BlocProvider(
+                  create: (_) =>
+                      sl<CartMenuBloc>()..add(const CartMenuStarted()),
                   child: const CartPage(),
                 ),
               ),

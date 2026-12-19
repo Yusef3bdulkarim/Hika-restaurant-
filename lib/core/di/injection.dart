@@ -210,6 +210,7 @@ void configureDependencies() {
     ..registerLazySingleton<CartBloc>(
       () => CartBloc(sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl()),
     )
+    ..registerLazySingleton<CartPageBloc>(() => CartPageBloc(sl(), sl()))
     ..registerLazySingleton<FavoritesRemoteDataSource>(
       () => FavoritesRemoteDataSource(sl()),
     )
@@ -282,9 +283,6 @@ void configureDependencies() {
         sl<WatchPromoCodes>(),
         sl<StartPromoCodesSync>(),
       ),
-    )
-    ..registerFactory<CartPageBloc>(
-      () => CartPageBloc(sl<PreviewCart>(), sl<LoadLastBill>()),
     )
     ..registerFactory<CartMenuBloc>(
       () => CartMenuBloc(sl<WatchMenu>(), sl<WatchPromoCodes>()),
