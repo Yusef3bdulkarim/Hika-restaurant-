@@ -510,8 +510,63 @@ buttons. «تعديل» opens the product page to change the extras. (The sheet 
   line moves here from the bill: «ستكسب 260 نقطة بقيمة 13 ج.م بعد التوصيل» (points paused → no line). No points icon: V5 and
   its coin are cancelled
 - **W6** ✓ the footer stays as it is: free delivery strip, then the full width red button with the total inside
+- **W7** ✓ header and lines stay as they are in the app today: «السلة» + «إفراغ السلة» in the header (V2 cancelled), one card
+  with all the lines, trash at quantity 1, last row «إضافة أصناف أخرى». So W3's card per line, × and «127 × 2» are cancelled.
+  New on the line: «عرض التفاصيل» only, in the place of «تعديل». The W3 sheet stays · «طلبك» → «أصنافك»
 
-### To discuss, one by one
+Still valid from round 2: V3 (struck = offer, «كان 170 ج.م») and V4 (no «وفرت» box). Cancelled: V2, V5. Empty cart (V1):
+postponed, waits for a screenshot from the user.
 
-5 the count next to the title, and the place of «إضافة أصناف أخرى» and «إفراغ السلة» now that the lines are separate cards (V2
-put them in the last row of the single card) · 6 the empty cart
+### Claude Design prompt · M5-15 round 3
+
+```
+Update screen 15 «السلة» (M5-15-Cart) and the board M5-15-Parts, and add one new board, M5-15-Details. Change only what is named here. Everything else stays exactly as it is: tokens, components, delivery row, cross-sell row, bill rows, footer strip, main button, bottom nav.
+
+1. Header
+- Bring back the text button «إفراغ السلة» at the other end of the title «السلة», in every variant that has lines, as it was before the last round.
+
+2. The lines
+- All lines stay in one white card with a thin line between them, as now. The section title «طلبك» becomes «أصنافك» in every variant.
+- The last row of the card has only «إضافة أصناف أخرى» with its + icon. Remove «إفراغ السلة» from it.
+- On a line with choices, the text button «تعديل» becomes «عرض التفاصيل» with a small down chevron after it, same place, same primary text style, 48 px tap area. Simple lines (sauce, can) have none.
+- Photo, name, choices line, price, struck offer price, «كان 170 ج.م» and stepper do not change.
+
+3. New board M5-15-Details: the bottom sheet that «عرض التفاصيل» opens
+- The app's usual bottom sheet with a drag handle, over the dimmed cart.
+- Top: the product photo, the name and the unit price.
+- Then one row for each choice, its name at the start and its price at the other end, thin lines between the rows. Pizza sample: «بيتزا ميكس لحوم» 265 ج.م · rows «الحجم متوسط» 240 ج.م and «بطاطس بالجبن» 25 ج.م.
+- Then the customer's note if there is one: a small title «ملاحظة» and the text «بدون بصل».
+- Bottom: two buttons side by side, «تعديل» primary and «إغلاق» secondary.
+- Variants: pizza with an extra and a note · pizza with a size only · meal «وجبة الفرد» 190 ج.م with its parts «صاروخ جمبري», «باكيت بطاطس», «صوص شيدر» and no price next to a part · a long list of extras that scrolls with the two buttons fixed at the bottom.
+
+4. Card «الخصومات»: code and balance stay together in this one card, with a new look
+Promo code, on top. It is always visible. Remove the closed state «هل لديك كود خصم» everywhere.
+- One rounded box about 48 high. The field fills it, and the button is joined to it at the end, with no gap and the same outer corners. The button is dark (#2B2523) with white text. Red stays for the main button only.
+- Empty: placeholder «أدخل كود الخصم» and the button «تطبيق».
+- Checking: a small spinner in place of the word «تطبيق».
+- Applied: light green box with a green border, the code «HIKA20» and «خصم 50 ج.م», and the button reads «إزالة».
+- Wrong, expired, used: red border, and the reason under the box with the same texts as now.
+- Below its minimum: the same box, and under it «يطبق HIKA20 على الطلبات من 200 ج.م» and «تبقى 35 ج.م».
+- Applied, then back below its minimum: the code stays in the box with «إزالة», no green, the same two texts under it with «تبقى 30 ج.م».
+- The field must fill the box cleanly, with no second box or border inside it.
+
+Balance and points, under the code in the same card: one light green rounded panel with a soft green border.
+- Title «استخدام الرصيد» at the start, the switch at the other end. The switch is a squared one: a rectangle with lightly rounded corners and a squared thumb, green when on, grey when off. Not the round phone-settings switch.
+- Off: «رصيدك 17 ج.م». On: «سيخصم 17 ج.م من الإجمالي».
+- Below the minimum: the switch is dimmed, and the reason is in the app's warning orange «يستخدم الرصيد بدءا من 15 ج.م», readable on the green.
+- More than the items: «سيخصم 60 ج.م ويتبقى 40 ج.م».
+- The last line of the panel, small: «ستكسب 260 نقطة بقيمة 13 ج.م بعد التوصيل». No icon next to it. Keep the points numbers each variant has now.
+- No balance: no title and no switch, only the points line. Points paused: no points line. Neither: no panel.
+
+5. Card «الفاتورة»
+- Remove the points line and its coin icon. «الإجمالي» is the last row.
+
+6. Other
+- M1-Icons: remove the pizza coin and bring back the previous «نقاط» icon.
+- Remove the variant «closed»: the cart has no closed banner.
+- Do not touch «empty» and «cleared». They are designed later.
+- M5-15-Parts shows every code state, every balance state and the points line with the new look.
+- In «loading», the points line is a small grey bar inside the green panel.
+
+Adjust the heights of the long variants. Copy rule for every Arabic text, including aria labels: no tashkeel and no punctuation, except ج.م, numbers, times and the minus in «−50 ج.م». RTL everywhere.
+```
