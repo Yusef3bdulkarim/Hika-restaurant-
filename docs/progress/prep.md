@@ -2,6 +2,13 @@
 
 _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/pipeline.md`. Max 100 lines._
 
+## Waiting for user
+
+- What: approve plan E6/02 `docs/plan/address/02-address_data.md` (14 tasks, assumptions H1-H20)
+- Why: H1-H20 are product and data rules that the breakdown did not settle in detail
+- Steps: read the assumptions, answer «موافق» or name the ones to change
+- After: status approved → docs PR merged → listed in «Ready for Build» → Step 15: plan E6/03 `cart_delivery`
+
 ## Now
 
 - Step 1: E5-E11 design pull ✓ (231 pages, artifact version `1797545463-d6cd`) → list in
@@ -20,7 +27,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
   re-pulled and checked (artifact `1797635600-e24d`)
 - Step 12: E6 breakdown ✓ approved (D1-D4 = (a), A1-A14, 5 sub-features ≈ 56 tasks) → `docs/plan/address/00-breakdown.md`
 - Step 13: plan E6/01 `address_backend` ✓ approved (P1 = (a), G1-G15) → `docs/plan/address/01-address_backend.md`
-- Step 14: plan E6/02 `address_data` ← next
+- Step 14: plan E6/02 `address_data`: draft in `docs/plan/address/02-address_data.md`, waits for the user (H1-H20)
 
 ## Ready for Build
 
