@@ -1,6 +1,6 @@
 # Address / 04 — Address form
 
-_Status: **draft** · 2026-12-19 · waiting for the user: P1-P3 and assumptions M1-M22._
+_Status: **approved** · 2026-12-19 · P1, P2 = (a), P3 texts · assumptions M1-M22 and `geolocator` confirmed (user)._
 
 - **Goal:** a signed-in customer adds an address or edits a saved one: area, description, name, and the phone's location
   when they want to share it. The saved address becomes the delivery place of the cart.
@@ -8,14 +8,14 @@ _Status: **draft** · 2026-12-19 · waiting for the user: P1-P3 and assumptions 
 - **API:** callable `saveAddress` through `SaveAddress` (02) · live `delivery_areas` and `users/{uid}/addresses` (02) · no new call
 - **Design:** `M2-07C-Address*` (19 variants)
 - **New package:** `geolocator` ^14.2.0 (baseflow.com, latest stable on 2026-12-19, Dart ≥ 3.12, Flutter ≥ 3.44, compileSdk 36
-  and AGP ≥ 8.9.1: the project has 3.13.5, 3.47, 36 and 9.1.0). In the architecture since discovery. Approving this plan
-  approves it
+  and AGP ≥ 8.9.1: the project has 3.13.5, 3.47, 36 and 9.1.0). In the architecture since discovery. Approved
+  with this plan (user)
 - **Out of scope:** «التوصيل إلى» sheet, my addresses, delete, «تراجع», the real ways into this page (05) · the address in checkout
   (E7) · a map · any `functions/` or Rules change
-- **Decision points for the user:** P1-P3
+- **Decision points for the user:** resolved (P1-P3)
 - **Starts after:** `address/02` and `address/03` are merged
 
-## Decisions (waiting for the user)
+## Decisions (user, 2026-12-19: P1, P2 = (a), P3 texts as listed)
 
 - **P1 How the form opens until 05 is built.** Its two real ways in, «التوصيل إلى» and my addresses, come in 05, but the
   location needs a try on a real phone now.
@@ -36,7 +36,7 @@ _Status: **draft** · 2026-12-19 · waiting for the user: P1-P3 and assumptions 
   | screen readers: «تحديث» · «إزالة» | «تحديث الموقع» · «إزالة الموقع» |
   | reason in the iOS permission alert | «يساعد المندوب على الوصول إليك ويحفظ الموقع مع العنوان فقط» |
 
-## Assumptions (waiting for the user)
+## Assumptions (user confirmed, 2026-12-19)
 
 **Form**
 - M1 The app's fields as built (cart/04 P4): the label is inside the field and floats, the example shows once the field has the

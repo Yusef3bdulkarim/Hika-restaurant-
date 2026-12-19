@@ -2,13 +2,6 @@
 
 _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/pipeline.md`. Max 100 lines._
 
-## Waiting for user
-
-- **What:** plan E6/04 `address_form` is a draft → `docs/plan/address/04-address_form.md`
-- **Why:** P1 (how the form opens until 05), P2 (color of the short description error), P3 (texts), M1-M22, and the new package `geolocator`
-- **Steps:** answer in the Prep chat: «موافق», or what to change
-- **After it:** plan approved → docs PR merged → listed in «Ready for Build»
-
 ## Now
 
 - Step 1: E5-E11 design pull ✓ (231 pages, artifact version `1797545463-d6cd`) → list in
@@ -30,7 +23,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 14: plan E6/02 `address_data` ✓ approved (H1-H20, H18 = (b)) → `docs/plan/address/02-address_data.md`
 - Step 15: cart design rounds 2 and 3 ✓ (artifact `1797697192-6606`) → plan cart/07 `cart_redesign` ✓ approved (P1 = (a), J1-J14)
 - Step 16: plan E6/03 `cart_delivery` ✓ approved (P1, P2 = (a), P3 texts, K1-K22) → `docs/plan/address/03-cart_delivery.md`
-- Next: plan E6/04 `address_form`, see `docs/plan/address/00-breakdown.md`
+- Step 17: plan E6/04 `address_form` ✓ approved (P1, P2 = (a), P3 texts, M1-M22, new package `geolocator`) → `docs/plan/address/04-address_form.md`
+- Next: plan E6/05 `my_addresses`, see `docs/plan/address/00-breakdown.md`
 
 ## Ready for Build
 
@@ -48,6 +42,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 
 ## Open decisions
 
+- Before the address/04 phone run (task 12): a public point near the user, for the test areas on `hika-dev` (never written in a file)
 - Before the address/03 phone run (task 13): restaurant phone for `config/app` on `hika-dev` (user) · real areas list from the
   restaurant (test areas until then)
 - For E7, E8, E10 from the E6 review: fee by area only, no kilometers, «out of range» = an area with its fee by phone
