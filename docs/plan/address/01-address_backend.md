@@ -222,7 +222,8 @@ New files: `functions/src/core/doc-fields.ts` · `payload.ts` · `delivery-area.
   other tests pass unchanged · `test:rules` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviation. The collection group query is refused for a guest too. 21 new tests (rules 132).
 
 ## 07 — Address request parser
 
