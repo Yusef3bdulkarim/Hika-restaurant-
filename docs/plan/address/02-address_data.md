@@ -170,7 +170,8 @@ New feature folder: `lib/features/address/`. The cart never imports it: it gets 
   `package:flutter` import
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** repository signatures as planned. `SaveAddress` and `SaveDeliveryPlace` take a record; `SaveAddress` only cleans, the form calls `checkAddress` first. 17 new tests.
 
 ## 05 — Areas data
 
