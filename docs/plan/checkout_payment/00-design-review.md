@@ -95,7 +95,7 @@ or Domino's Egypt checkout. Whether InstaPay shows the receiver's name before se
 |---|---|---|---|
 | S1 | **First slot**: closed variant offers 11:00 ص, the opening minute, but the food needs 45 minutes | first slot = opening + the area time (pickup: the pickup time), rounded up to the half hour · last slot ends at closing | ✓ |
 | S2 | **«مكتمل» slots** need a number of orders per slot that nobody has set, and a counter on the server | drop it in v1 | ✓ |
-| S3 | **Tomorrow is not drawn**: up to 32 slots from 11:00 ص to 3:00 ص | three titles «الظهر» «المساء» «بعد منتصف الليل», one scrolling list | |
+| S3 | **Tomorrow is not drawn**: up to 32 slots from 11:00 ص to 3:00 ص | three titles «الظهر» «المساء» «بعد منتصف الليل», one scrolling list | ✓ |
 
 ### 18 transfer
 
@@ -161,3 +161,6 @@ Discussed one by one with the user (from 2026-12-19).
   closing (45 minutes → 2:15 ص), this is the «انتهى استقبال الطلبات الفورية» case
 - **S2** ✓ no full slots in v1: every slot shown can be chosen, «مكتمل» goes from all the variants of `M5-17`, no limit per
   slot in the admin config and no counter on the server
+- **S3** ✓ one scrolling list in both days, 3 slots in a row, under three titles: «الظهر» 12:00 – 5:00, «المساء» 5:00 – 12:00,
+  «بعد منتصف الليل» 12:00 – 3:00 · a title with no slots left is hidden · «تأكيد الوقت» stays at the bottom · tomorrow is a
+  new drawing (30 slots for a 45 minute area)
