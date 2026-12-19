@@ -1,6 +1,6 @@
 # E7 — Checkout and payment · Breakdown
 
-_Status: **draft, waiting for the user** · 2026-12-20 · D1-D5 and A1-A24 not confirmed yet.
+_Status: **draft, waiting for the user** · 2026-12-20 · D1-D4 and A1-A24 not confirmed yet, D5 moved to the bot talk.
 Built on the design review `00-design-review.md` (artifact version `1797720211-3c60`), the E5 cart and the E6 address plans._
 
 Goal: a signed-in customer turns the cart into a real order: delivery or pickup, as soon as possible or at a set time,
@@ -42,7 +42,7 @@ Cart «إتمام الطلب» ──▶ 16 checkout ── time ──▶ 17 ti
 | 01 | `checkout_options` (backend) | `feat/checkout-options` | Pure times module in Cairo time: as soon as possible or not, first and last slot, today / tomorrow, the last moment of a transfer (S1, T1, L8) · strict readers: opening hours, pickup time, `config/payments` · callable `checkoutOptions`: times, payment methods on or off with the reason · config seed | E6 01 | 8 |
 | 02 | `place_order` (backend) | `feat/place-order` | `orders/{id}` schema · the pricing of `previewCart` becomes one function that also runs inside a transaction · callable `placeOrder`: same request id → same order, compares with what the customer saw, answers `placed` or `changed` with the new bill, checks area, time, method, phone, waiting transfer, maintenance and version · order number, code used, balance taken, all in one transaction · rules: own orders read only · emulator tests, two calls at once included | 01 | 13 |
 | 03 | `transfer_backend` | `feat/transfer-backend` | Storage rules for `receipts/{uid}/{orderId}/` (own waiting order, image, max size) · callables `startReceiptUpload`, `submitReceipt`, `changePayment`, `cancelWaitingOrder` · job every minute that ends the holds · one shared cancel step that gives the code and the balance back | 02 | 11 |
-| 04 | `staff_telegram` (backend) | `feat/staff-telegram` | Bot token and group id as Functions secrets · messages: new order, receipt with its picture, changed to cash, hold over, cancelled by the customer (D5) · sent after the order is saved, retried, never blocks the order | 02, 03 | 7 |
+| 04 | `staff_telegram` (backend) | `feat/staff-telegram` | Bot token and group id as Functions secrets · messages: new order, receipt with its picture, changed to cash, hold over, cancelled by the customer (D5) · sent after the order is saved, retried, never blocks the order · **the staff change the order status from the bot (user, 2026-12-20): scope and size open until the bot talk** | 02, 03 | 7 + the bot talk |
 | 05 | `checkout_data` (app data) | `feat/checkout-data` | New features `lib/features/orders/` (order entity and statuses, live order, waiting transfer; E8 grows it) and `lib/features/checkout/` (options, draft, what changed between two bills as a sealed list, phone for this order) · repositories, use cases, failures mapped, request id kept until a sure answer | 02, 03 | 13 |
 | 06 | `checkout_screen` | `feat/checkout-screen` | Page 16 up to the button: method switch, address block with the E6 card and sheets, time block, time sheet 17, phone sheet, 3 payment cards, bill · closed, by phone area, pickup with maps and call, first time, area only, transfer off | 05, E6 05 | 15 |
 | 07 | `confirm_order` | `feat/confirm-order` | Sending, offline, error, the 11 cases at confirm, stacked alerts and scroll · cart emptied after the order · page 19 with the stamp: cash, set time, pickup, by phone area · **first real order on the phone** | 06 | 14 |
@@ -93,7 +93,11 @@ changePayment({ orderId, method }) · cancelWaitingOrder({ orderId })
   (a) the sheet and the system permission now, with `firebase_messaging` (in the architecture since discovery), E8 adds the
   token and the messages · (b) all of it moves to E8. **My pick: (a)**: nothing is released in between and E8 is already the
   biggest epic
-- **D5 What a Telegram message holds.** v1 has no admin panel.
+- **The bot changes the order status** (user, 2026-12-20), not the Firebase console only. Talked through with the user before
+  plan 04, nothing about it is decided yet: which changes (start, on the way, delivered, confirm or reject a receipt, cancel) ·
+  who in the group may tap · a wrong tap · what is built in E7 and what in E8, which owns the status rules. It does not
+  change 01-03
+- **D5 What a Telegram message holds** (part of the same talk). v1 has no admin panel.
   (a) the full order: number, name, phone, area, description, map link, items with their choices, notes, total, payment, time ·
   the group is private and the privacy text (E10) says it · (b) number, total and time only, the rest is read in the
   Firebase console. **My pick: (a)**: the kitchen can work from the message alone. The cost: names, phones and addresses
@@ -172,7 +176,7 @@ changePayment({ orderId, method }) · cancelWaitingOrder({ orderId })
 
 ## Doc updates on approval
 
-- `00-project-overview.md`: checkout (no courier notes), payment (sender number, shorter hold, one waiting transfer)
+- `00-project-overview.md`: staff change the order status from the Telegram bot (details after the bot talk) · checkout (no courier notes), payment (sender number, shorter hold, one waiting transfer)
 - `00-roadmap.md`: E7 row · `00-architecture.md` §5 and §6: `orders`, `config/payments`, the callables, no compression package
 
 ## Review
