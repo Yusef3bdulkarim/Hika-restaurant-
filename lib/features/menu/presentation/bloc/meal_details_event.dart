@@ -7,14 +7,18 @@ sealed class MealDetailsEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-/// Starts following meal [mealId] in the live menu.
+/// Starts following meal [mealId] in the live menu, filled from [line] when
+/// a cart line is being edited. [outItemId] is the part of [line] to change,
+/// when the page opens for it (E4).
 final class MealDetailsStarted extends MealDetailsEvent {
-  const MealDetailsStarted(this.mealId);
+  const MealDetailsStarted(this.mealId, {this.line, this.outItemId});
 
   final String mealId;
+  final MealLine? line;
+  final String? outItemId;
 
   @override
-  List<Object?> get props => [mealId];
+  List<Object?> get props => [mealId, line, outItemId];
 }
 
 /// Shows the skeleton and starts the menu listener again after a failure.
@@ -31,6 +35,11 @@ final class MealPickChosen extends MealDetailsEvent {
 
   @override
   List<Object?> get props => [slotIndex, option];
+}
+
+/// The page has taken the slot to open, so it is not opened again.
+final class MealSlotOpened extends MealDetailsEvent {
+  const MealSlotOpened();
 }
 
 final class MealNoteChanged extends MealDetailsEvent {

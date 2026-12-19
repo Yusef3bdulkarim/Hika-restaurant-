@@ -131,7 +131,9 @@ Reused: `mealSlotChangeLabel`, `mealSlotChange`, `mealSwapNotice`, `cartLineMerg
   retry → the line's picks · no line → as today · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 16 tests. `openSlot` is set once in the life of the bloc, and a menu update clears it when the slot can no longer open: 07 reads it
+  from the live state after the animation.
 
 ## 04 — `addToCart`: replace
 
