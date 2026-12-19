@@ -123,10 +123,10 @@ or Domino's Egypt checkout. Whether InstaPay shows the receiver's name before se
 
 | # | Design | Rule | Fix | Decision |
 |---|---|---|---|---|
-| K1 | offline banner and a disabled button | offline policy 2026-12-10 · cart: button active, snackbar on tap | no banner · snackbar «لا يوجد اتصال بالإنترنت» + «إعادة المحاولة» | |
-| K2 | kilometers, «الموقع محدد», «خارج نطاق التوصيل», apartment samples | E6 D2, D4, L3, A3 | E6 card and «يحددها المطعم عند التواصل» | |
-| K3 | 267 points (13.35) · the code row still shows −50 after the code was removed | points rounded down to the pound: 260 points, 13 ج.م | fix the numbers in every variant | |
-| K4 | «·» in the button, tashkeel, «؟» «،» «( )» «...» | app text rule · cart button W6 (total inside) | copy list in the prompt | |
+| K1 | offline banner and a disabled button | offline policy 2026-12-10 · cart: button active, snackbar on tap | no banner · snackbar «لا يوجد اتصال بالإنترنت» + «إعادة المحاولة» | ✓ |
+| K2 | kilometers, «الموقع محدد», «خارج نطاق التوصيل», apartment samples | E6 D2, D4, L3, A3 | E6 card and «يحددها المطعم عند التواصل» | ✓ |
+| K3 | 267 points (13.35) · the code row still shows −50 after the code was removed | points rounded down to the pound: 260 points, 13 ج.م | fix the numbers in every variant | ✓ |
+| K4 | «·» in the button, tashkeel, «؟» «،» «( )» «...» | app text rule · cart button W6 (total inside) | copy list in the prompt | ✓ |
 
 ## For the breakdown
 
@@ -203,3 +203,109 @@ Discussed one by one with the user (from 2026-12-19).
     its value ([web.dev](https://web.dev/articles/push-notifications-permissions-ux) and opt-in guides, search results only)
   - ✓ (a): red brand panel with the rings on top, two sample notifications (faded «تم تأكيد طلبك», in front «طلبك في الطريق»
     with the delivery icon), then title, line and the two buttons · transfer variant: the front sample is «تم تأكيد الدفع»
+- **K1-K4** ✓ all four fixes as listed
+- **Follows from the approved minimum balance (15 ج.م):** `cbalance` shows a balance that fell to 5 ج.م and still takes it
+  off. Below 15 it cannot be used: no balance row, total 420 ج.م
+
+Added by Claude in the prompt to complete the states, same patterns as the rest of the app (check them in the result): the
+alert for «انتهى استقبال الطلبات الفورية» moves from the bill to the time part · text of the «تعذر فتح هذه الصورة» case ·
+texts of the phone sheet.
+
+### Claude Design prompt · E7
+
+```
+Update the checkout and payment pages: 16 checkout (M5-16-Checkout), 17 time sheet (M5-17-Time), 18 transfer (M5-18-Transfer), 19 confirmation (M5-19-Confirm), and all their variant pages. Keep the app tokens and components (beige page, white cards, Readex Pro, Baloo Bhaijaan 2 titles, primary red, 48 px tap areas, RTL). Change only what is named here. A variant marked (new) gets its own page, named like the others (for example M5-16-PhoneSheet).
+
+RULES FOR EVERY PAGE
+- Copy: no tashkeel and no punctuation in any Arabic text, including aria labels (no ، . ؟ ! : · ( ) « » ... and no shadda, tanween or harakat). Exceptions: ج.م, numbers, times, the range «10:00 – 10:30 م», the minus in «−50 ج.م», the order number #1024, and the square brackets of the placeholder names. Use separate texts instead of «·».
+- No kilometers, no «الموقع محدد» chip, no «خارج نطاق التوصيل», no apartment buildings in the samples.
+- Main button as in the cart: the label at the start and the total at the other end inside the same red button, for example «تأكيد الطلب» and «403 ج.م».
+- Points line: «ستكسب 260 نقطة بقيمة 13 ج.م بعد التوصيل», on pickup «بعد الاستلام», no icon next to it.
+- Sample bill: «المجموع» 445 ج.م, «خصم الكود» −50 ج.م, «رسوم التوصيل» 25 ج.م, «الرصيد» −17 ج.م, «الإجمالي» 403 ج.م.
+
+A. 16 CHECKOUT (M5-16-Checkout)
+Keep one page with the same order of parts: delivery or pickup, address, time, phone, payment as three open cards, bill.
+1. Remove the part «ملاحظات للمندوب» from every variant.
+2. Address part
+   - Saved address: the same card as in M5-15-Place: icon, name «البيت», area [منطقة ج], description on one line cut when long «بجوار مسجد النور والبوابة الخضراء», text button «تغيير» (opens the sheet M5-15-Place).
+   - firsttime: remove the form. One card with the pin icon, «إضافة عنوان التوصيل» and the line «لتوصيل الطلب إلى المكان الصحيح». Tapping it opens the address page M2-07C-Address.
+   - areaonly (new): the customer chose only an area in the cart. The card shows [منطقة ج], «رسوم التوصيل 25 ج.م» and the button «إكمال العنوان».
+   - missing: the button was tapped without an address. The card of firsttime has a red border and under it «أضف عنوان التوصيل».
+3. Phone: the number, «تغيير», and the line «يتصل المندوب بهذا الرقم عند الحاجة».
+   - phonesheet (new): small bottom sheet over the page. Title «رقم التواصل لهذا الطلب», line «رقم الحساب لن يتغير», one phone field, button «حفظ», text button «استخدام رقم الحساب». Show the error «اكتب رقم موبايل صحيح» in a second drawing.
+4. Payment cards: «الدفع نقدا» with «للمندوب عند الاستلام», «Vodafone Cash» and «InstaPay» with «التحويل ثم رفع صورة الإيصال».
+   - transfer: the button label is «متابعة إلى التحويل» with the total.
+   - transferoff (new): less than 15 minutes are left for a transfer. The two transfer cards are disabled, with the line «الدفع نقدا فقط لضيق الوقت».
+   - transferwaiting (new): bottom sheet over the page. Title «يوجد طلب في انتظار التحويل», line «يمكن إرسال طلب واحد بالتحويل في المرة الواحدة», button «متابعة الدفع», text button «إلغاء الطلب السابق» in the error colour.
+5. pickup
+   - Branch card: «فرع هيكا», [عنوان الفرع], «يوميا من 11:00 ص حتى 3:00 ص», buttons «فتح في الخرائط» and «الاتصال بالفرع».
+   - Time «في أقرب وقت» with «حوالي 20 دقيقة». Phone line «يتصل المطعم بهذا الرقم عند الحاجة». Under cash «في الفرع عند الاستلام». No fee row, total 378 ج.م. Draw the full page height, so the payment cards and the bill are seen.
+6. outrange and outrangepay: the cause is an area whose fee is set by phone, never the distance. Address «بيت العائلة», [قرية د], «خلف الجمعية الزراعية البيت الأبيض». Note under it «رسوم التوصيل إلى [قرية د] يحددها المطعم عند التواصل والدفع نقدا فقط». Time «في أقرب وقت» with «يحدد المطعم وقت الوصول عند التواصل». The transfer cards are disabled with «الدفع نقدا فقط لهذه المنطقة». Bill row «رسوم التوصيل» shows «يحددها المطعم عند التواصل», total 378 ج.م.
+7. closed: «في أقرب وقت» disabled with «مغلق الآن ونفتح الساعة 11:00 ص». «وقت محدد» chosen with «اليوم» and «12:00 – 12:30 م» as two texts and «تغيير».
+8. offline: no banner, the button is active. After a tap: snackbar «لا يوجد اتصال بالإنترنت» with «إعادة المحاولة».
+9. sending: button «جار إرسال الطلب». senderror: snackbar «تعذر إرسال الطلب» with «إعادة المحاولة».
+10. Changes found when the customer confirms. The order is not sent, the page has scrolled to the alert by itself, the changed row is highlighted, the button has the new total. Draw each one scrolled to its alert.
+   - cprice: «أصبح سعر بيتزا السجق المتوسطة 180 ج.م بدلا من 170 ج.م», items 455, total 413, 260 points and 13 ج.م
+   - cout: «نفد صاروخ الجمبري اليوم وأزيل من الطلب», items 295, total 253, 160 points and 8 ج.م
+   - cfee: «أصبحت رسوم التوصيل إلى [منطقة ج] 20 ج.م», total 398
+   - ccode: «لم يعد الكود HIKA20 متاحا وأزيل من الطلب». The row «خصم الكود» is gone, total 453
+   - cbalance: «رصيدك الآن 5 ج.م ويستخدم الرصيد بدءا من 15 ج.م». The row «الرصيد» is gone, total 420
+   - cinstant: the alert moves to the time part: «انتهى استقبال الطلبات الفورية اليوم». «في أقرب وقت» is disabled, button in the alert «اختيار وقت محدد»
+   - cslot (new), at the time part: «لم يعد الوقت المختار متاحا», button in the alert «اختيار وقت آخر»
+   - carea (new), at the address part: «توقف التوصيل إلى [منطقة ج] الآن», buttons in the alert «تغيير العنوان» and «استلام من الفرع»
+   - cmin (new), at the bill: «نفد صاروخ الجمبري اليوم وأزيل من الطلب» and «تبقى 60 ج.م للحد الأدنى للطلب». Items 40 ج.م, fee 25 ج.م, total 65 ج.م, no code and no balance, 20 points and 1 ج.م. The main button is «تعديل السلة» without a total
+   - callout (new): every item sold out. «نفدت كل الأصناف في طلبك اليوم», no bill rows, the main button is «العودة إلى السلة» without a total
+   - cnetcheck: «جار التأكد من وصول طلبك», button «جار التأكد»
+   - cnetfail: «لم يصل الطلب» with «لم يسجل الطلب ولم يخصم أي مبلغ», button «إعادة المحاولة»
+
+B. 17 TIME SHEET (M5-17-Time)
+- Remove «مكتمل» and every disabled slot. Every slot shown can be chosen.
+- The slots are in three parts, 3 in a row: «الظهر» from 12:00 to 5:00, «المساء» from 5:00 to 12:00, «بعد منتصف الليل» from 12:00 to 3:00. The last slot of the day is 2:30 – 3:00 ص. A part with no slots left is hidden.
+- The list scrolls, the button «تأكيد الوقت» stays fixed at the bottom. It is disabled until a slot is chosen.
+- today, selected, pickup: the first slot is 10:00 – 10:30 م.
+- tomorrow (new): tab «غدا» open, all 30 slots from 12:00 – 12:30 م to 2:30 – 3:00 ص. Draw it at phone height, and once more at full height.
+- midnight: tabs «الليلة» with «حتى 3:00 ص» and «اليوم» with «من 12:00 م». Slots 1:30 – 2:00 ص, 2:00 – 2:30 ص, 2:30 – 3:00 ص.
+- passed: «لم تعد هذه الفترة متاحة وتوجد فترات أقرب بالأسفل». none: «انتهت فترات اليوم وتتوفر فترات غدا» with «عرض فترات الغد».
+
+C. 18 TRANSFER (M5-18-Transfer)
+- Top strip: «طلب #1024» and «محجوز حتى 10:05 م» as two texts.
+- The line «التحويل بالمبلغ نفسه يسرع المراجعة» stays under the amount and the number.
+- Receipt: «من المعرض» comes first, then «الكاميرا». Help line «صورة الشاشة التي تظهر المبلغ ورقم العملية والتاريخ».
+- Vodafone Cash: the field «الرقم المحول منه» is required and empty, with the text button «استخدام رقمي» next to its label. Not optional any more.
+- sendermissing (new): the picture is uploaded, the number is empty, «إرسال الإيصال» was tapped. Error under the field «اكتب الرقم المحول منه».
+- instapay: address hika@instapay, «باسم [اسم الحساب]», button «فتح InstaPay». The last field is «اسم المحول أو عنوانه» with «اختياري» as a small separate text. Also draw instapaynolink (new): the same page without the button «فتح InstaPay».
+- Remove the sentence «يستمر الرفع حتى لو أُغلقت الصفحة» from every variant.
+- Delete the variant toobig and its page M5-18-TooBig. In its place badfile (new): «تعذر فتح هذه الصورة» with the button «اختيار صورة أخرى».
+- «الدفع نقداً بدلاً من التحويل» becomes the text button «تغيير طريقة الدفع» in every variant, while the receipt is not sent.
+- cash: replace the dialog with a bottom sheet, title «تغيير طريقة الدفع», line «رقم الطلب ووقت الحجز لن يتغيرا», and two cards: the other two methods («InstaPay» and «الدفع نقدا» on the Vodafone Cash page), button «تأكيد التغيير». Rename this variant to method.
+- failed: «لم يكتمل الرفع وقد يكون الاتصال ضعيفا» with «إعادة المحاولة». denied: «الوصول إلى الكاميرا غير مسموح» and «يمكن تفعيل الإذن من إعدادات الهاتف أو اختيار الصورة من المعرض». holdextended: «جار رفع الإيصال ويبقى الطلب محجوزا حتى ينتهي الرفع».
+- back sheet: title «الطلب محجوز حتى 10:05 م», line «يمكن رفع الإيصال لاحقا من الرئيسية», buttons «متابعة الدفع» and «العودة إلى الرئيسية».
+- expired: «انتهت مدة الحجز», «ألغي الطلب لعدم وصول صورة الإيصال وأعيدت الأصناف إلى السلة», button «العودة إلى السلة».
+- expiredcart (new): the cart already has new items. «انتهت مدة الحجز», «ألغي الطلب لعدم وصول صورة الإيصال والسلة فيها أصناف أخرى», button «إضافة الأصناف إلى السلة», text button «العودة إلى الرئيسية».
+
+D. 19 CONFIRMATION (M5-19-Confirm)
+- Remove the bottom nav from every variant. Keep the stamp, its motion, and the two buttons «تتبع الطلب» and «العودة إلى الرئيسية».
+- New row in the card of every variant, after the address: «الأصناف» with «3 أصناف».
+- cash: «تم تسجيل طلبك», «جار التحضير والوصول المتوقع 9:40 م». Address row: [منطقة ج] with «بجوار مسجد النور» under it.
+- transfer: «تم استلام الإيصال», «نراجع الدفع خلال 10 دقائق عادة وسيصلك إشعار عند التأكيد». Payment row: «Vodafone Cash» with «قيد المراجعة» as a separate text.
+- scheduled: «تم حجز طلبك», «موعد الوصول غدا بين 10:00 و 10:30 م».
+- pickup: branch row with the button «فتح في الخرائط». Payment row «نقدا في الفرع». Points line «بعد الاستلام».
+- outrange: [قرية د] with «خلف الجمعية الزراعية», «يتواصل المطعم معك لتحديد رسوم التوصيل ووقت الوصول», fee row «يحددها المطعم عند التواصل».
+
+E. NEW LOOK FOR THE NOTIFICATIONS SHEET (permcash and permtransfer in M5-19)
+Replace the old sheet and its line-drawn bell. It should look rich and be the most beautiful sheet in the app, with the brand at the front.
+- Bottom sheet with 28 px top corners over the dimmed page, small light handle on top.
+- The top part is a full width panel about 220 px high in the brand red, a soft radial gradient from #A8232F through #8E1B25 to #5C1118, with the Hika oven rings as large quiet circles behind.
+- On the panel, two notification cards like the ones on a phone lock screen, white, 18 px corners, soft deep shadow. The back one is smaller, higher and faded. The front one is clear and slightly wider.
+  Each card: a red rounded square with a white filled icon, a title, one line, and the time at the other end.
+  permcash, back: check icon, «تم تأكيد طلبك», «المطعم بدأ تحضير الطلب», 9:02 م. Front: delivery scooter icon, «طلبك في الطريق», «المندوب خرج بالطلب الآن», 9:28 م.
+  permtransfer, back: receipt icon, «تم استلام الإيصال», «المطعم يراجع الدفع», 9:07 م. Front: check icon, «تم تأكيد الدفع», «المطعم بدأ تحضير الطلب», 9:12 م.
+- Under the panel, centered on white. permcash: title «إشعارات بكل خطوة في طلبك», line «تصلك الإشعارات عند تأكيد الطلب وخروجه للتوصيل». permtransfer: title «إشعار فوري عند تأكيد الدفع», line «يصلك إشعار لحظة تأكيد الدفع ثم مع كل خطوة في الطلب».
+- Main button «تفعيل الإشعارات», text button «ليس الآن».
+- Motion: the sheet opens about one second after the stamp ends. Then the back card slides down into place, then the front card, about 250 ms each with a soft ease out. Reduced motion: both appear with the sheet. Add a small storyboard (new page M5-19-PermStory).
+
+F. BOARDS
+- M5-00-States and M5-00-Flow: update the rows of 16, 17, 18 and 19 to the variants above.
+- HO-00-Decisions, module 5: no courier note in checkout, no full slots, the sender number is required for Vodafone Cash, only one order waits for a transfer at a time, the hold gets shorter near closing or near the set time, no bottom nav on the confirmation, no minimum order on pickup.
+- Do not touch the cart, the address pages, M6 or M7.
+```

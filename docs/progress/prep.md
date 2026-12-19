@@ -4,7 +4,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 
 ## Waiting for user
 
-- What: decide the E7 design points one by one, next is K1-K4 (conflicts with approved rules)
+- What: decide the E7 design points one by one, all decided and the prompt is written, L7 and L8 (found while writing it) are open
 - Why: no design change is made without the user's decision
 - Steps: answer each point in the Prep chat
 - After: Claude Design prompt for pages 16-19 → re-pull → E7 breakdown
