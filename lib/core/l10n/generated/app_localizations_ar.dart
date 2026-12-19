@@ -349,6 +349,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cartLoadFailed => 'تعذر تحميل السلة';
 
   @override
+  String get cartLoadFailedMessage => 'حاول مرة أخرى';
+
+  @override
   String get cartItemSoldOut => 'نفد هذا الصنف اليوم ولن يحسب في الطلب';
 
   @override

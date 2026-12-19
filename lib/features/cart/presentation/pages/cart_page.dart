@@ -67,6 +67,8 @@ class CartPage extends StatelessWidget {
                     child: switch (view) {
                       _CartView.loadFailed => ErrorFullScreen(
                         title: AppLocalizations.of(context).cartLoadFailed,
+                        message: AppLocalizations.of(context)
+                            .cartLoadFailedMessage,
                         onRetry: () =>
                             context.read<CartBloc>().add(const CartReloaded()),
                       ),

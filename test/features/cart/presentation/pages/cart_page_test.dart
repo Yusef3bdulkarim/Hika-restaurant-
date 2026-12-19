@@ -853,6 +853,7 @@ void main() {
         // Assert
         expect(find.byType(ErrorFullScreen), findsOneWidget);
         expect(find.text(_loadFailed), findsOneWidget);
+        expect(find.text('حاول مرة أخرى'), findsOneWidget);
         expect(find.byType(CartEmptyView), findsNothing);
         expect(find.text(_clear), findsNothing);
       });

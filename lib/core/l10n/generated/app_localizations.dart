@@ -692,6 +692,12 @@ abstract class AppLocalizations {
   /// **'تعذر تحميل السلة'**
   String get cartLoadFailed;
 
+  /// Line under cartLoadFailed, above the retry button.
+  ///
+  /// In ar, this message translates to:
+  /// **'حاول مرة أخرى'**
+  String get cartLoadFailedMessage;
+
   /// Warning under a cart line whose item is sold out today.
   ///
   /// In ar, this message translates to:
