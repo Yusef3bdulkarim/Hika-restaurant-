@@ -329,5 +329,30 @@ The restaurant has no minimum order any more, for delivery or pickup.
 - Keep the minimum of a promo code («يطبق HIKA20 على الطلبات من 200 ج.م») and the 15 ج.م needed to use the balance. They are different rules.
 ```
 
-**All points decided (2026-12-20).** Next: the user runs the prompt → re-pull and check → address plans without the minimum
-order → E7 breakdown.
+### Re-pull check · E7 (2026-12-20)
+
+Artifact version `1797720211-3c60`: 29 files pulled (12 changed, 17 new), `M5-15-MinOrder`, `M5-18-Cash` and `M5-18-TooBig`
+deleted upstream and here · sha256 checked · text of every variant of 16-19 read, and every variant looked at as an image (own
+render: the stamp ring and the oven rings on the notifications sheet do not load in it, only their code was checked).
+
+- ✓ 16 (29 variants): no courier note, address card instead of the form, `areaonly`, phone sheet, `transferoff`,
+  `transferwaiting`, pickup at full height, area with its fee by phone, `outrangeclosed`, offline as a snackbar
+- ✓ 16 changes at confirm: each one scrolled to its alert, the changed row highlighted, every total and points number right
+- ✓ 17 (9): no «مكتمل», three parts, tomorrow with its 30 slots, button fixed at the bottom
+- ✓ 18 (15): required sender number and its error, InstaPay with and without the link, `badfile`, method sheet, `expiredcart`,
+  nothing about the upload going on after the page is closed
+- ✓ 19: no nav, «الأصناف» row, maps button on pickup, new notifications sheet (cash, transfer) and its storyboard
+- ✓ no minimum order in 7A, the cart, the cart parts, `M5-00-States` and `HO-00-Decisions`
+- ✓ copy: no tashkeel or punctuation found in the app text of 16-19 and 7A
+- Stale boards, not app pages, these files win: `HO-00-States` still lists the three deleted pages and misses the new ones ·
+  `HO-C-Feedback` still shows the minimum order alert
+- For the plans: some rows are drawn with 4 px at the start and 16 at the end (time sheet title, snackbars, address and phone
+  cards). This was there before E7 and looks like left / right padding not turned for RTL: build 16 at the start
+
+Open for the breakdown, not settled by the drawings:
+
+- `cinstant`: no time is chosen and «تأكيد الطلب» is active · `carea`: the area is closed and the button is active. What does a
+  second tap do
+- Method sheet on a pickup order: the line under cash should be «في الفرع عند الاستلام», only the delivery one is drawn
+
+**E7 design review done, okayed by the user (2026-12-20).** Next: address plans without the minimum order → E7 breakdown.

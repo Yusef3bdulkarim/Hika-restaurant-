@@ -2,13 +2,6 @@
 
 _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/pipeline.md`. Max 100 lines._
 
-## Waiting for user
-
-- What: run the E7 prompt in Claude Design (`docs/plan/checkout_payment/00-design-review.md` § Claude Design prompt · E7)
-- Why: the design of pages 16-19 changes, and the minimum order leaves the cart and the areas sheet
-- Steps: copy the whole prompt block → paste it in the Hika Claude Design project → wait for it to finish → say «خلص» here
-- After: re-pull and check → change the plans address/02 and address/03 (no minimum order) → E7 breakdown
-
 ## Now
 
 - Step 1: E5-E11 design pull ✓ (231 pages, artifact version `1797545463-d6cd`) → list in
@@ -33,8 +26,9 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 17: plan E6/04 `address_form` ✓ approved (P1, P2 = (a), P3 texts, M1-M22, new package `geolocator`) → `docs/plan/address/04-address_form.md`
 - Step 18: plan E6/05 `my_addresses` ✓ approved (P1 = (b), P2 = (a), P3 texts, N1-N22) → `docs/plan/address/05-my_addresses.md`
 - Step 19: E7 design review: research ✓, every point decided ✓, prompt written → `docs/plan/checkout_payment/00-design-review.md`
-- Step 20 (next): re-pull after the prompt · plans address/02 and address/03 without the minimum order, plus a small backend
-  task (address/01 is built with it)
+- Step 20: E7 re-pull ✓ checked and okayed, review closed, no new prompt needed (artifact `1797720211-3c60`)
+- Step 21 (next): plans address/02 and address/03 without the minimum order, plus a small backend task (address/01 is built
+  with it)
 
 ## Ready for Build
 
