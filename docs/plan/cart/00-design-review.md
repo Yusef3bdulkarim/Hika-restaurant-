@@ -330,7 +330,7 @@ or KFC Egypt. Anything said about them in this round is from general knowledge, 
 |---|---|---|
 | V1 | Empty cart | ✓ quiet page (user, 2026-12-19) |
 | V2 | Header | ✓ «إفراغ السلة» leaves the header (user, 2026-12-19) |
-| V3 | Old price struck on an offer line | open |
+| V3 | Old price struck on an offer line | ✓ no struck price in the cart at all (user, 2026-12-19) |
 | V4 | Savings: look and icon | open |
 | V5 | Points icon | open |
 
@@ -341,3 +341,6 @@ or KFC Egypt. Anything said about them in this round is from general knowledge, 
   `cleared` = the same page + snackbar «تم إفراغ السلة» + «تراجع»
 - **V2** ✓ header = the title «السلة» only, same as «طلباتي» and «حسابي» · «إفراغ السلة» moves to the last row of the
   «طلبك» card, at the other end from «إضافة أصناف أخرى» · no dialog, undo stays
+- **V3** ✓ no struck price on any cart line: an offer line shows the price to pay only, and a changed price shows the new
+  one only (the built struck old price goes) · the alert on top stays: one change names the item with both prices, more
+  than one gives the count only · no `previewCart` change
