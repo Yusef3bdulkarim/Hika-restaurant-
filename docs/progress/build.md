@@ -37,6 +37,9 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - address/04: keys of the `ValidationFailure` of `SaveAddress`: `description: invalid` · `name: invalid | taken` · `area: missing | closed` ·
   `addresses: limit` · `profile: missing`
 - address/05: «تراجع» calls `SaveAddress` directly, never `checkAddress`: it would refuse an undo into a closed area, the server accepts it
+- address/04: `DeliveryPlaceChosen` has no uid: if the account changes while `saveAddress` runs, the form must not send it
+- address/05: after an error the address listener of `DeliveryPlaceBloc` is finished until the next account change or app start (the retry of
+  the page does not restart it) · an undo that ends before the live list showed the delete can end with no place (rare)
 
 ## Log
 
@@ -73,3 +76,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-20 · address/02 task 09: `CartDelivery` in `CartPreview`, a fee that does not fit its state is refused (39 tests)
 - 2026-12-20 · address/02 task 10: the area goes with every pricing and with the last bill, `null` until 03 (18 tests) · 5151 / 5151
 - 2026-12-20 · address/02 task 11: `AppConfig.maxAddresses` (8 tests)
+- 2026-12-20 · address/02 task 12: `DeliveryPlaceBloc`: the current place with its live area and address (53 tests) · 5212 / 5212

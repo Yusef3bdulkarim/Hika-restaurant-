@@ -362,7 +362,8 @@ New feature folder: `lib/features/address/`. The cart never imports it: it gets 
   · guest → empty state · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** a choice with no account is ignored. Areas that fail after they arrived → `AreaPending` again; a failed address list keeps the last address. The area comes from `place` / `area`, never from `address.areaId` (it can be behind after an edit). Each race guard has a test that fails without it. 53 new tests.
 
 ## 13 — Wiring
 
