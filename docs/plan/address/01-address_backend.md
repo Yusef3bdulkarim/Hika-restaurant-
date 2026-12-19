@@ -348,7 +348,8 @@ New files: `functions/src/core/doc-fields.ts` · `payload.ts` · `delivery-area.
 - **Done when:** the steps ran · a cart opened in the E5 app still gets its bill · `build.md` has the log line
 - **Model:** Opus
 - **Owner:** Shared
-- **Status:** todo
+- **Status:** done
+- **Result:** deployed from `develop`; only `maxAddresses` changed in `config/app`. The user checked the cart on the phone (2026-12-19).
 
 ---
 

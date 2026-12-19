@@ -22,7 +22,9 @@ import '../../../../core/widgets/state_views.dart';
 import '../../../auth/domain/entities/auth_reason.dart';
 import '../../../auth/presentation/account_gate.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../../cart/domain/entities/cart_line.dart';
 import '../../../cart/presentation/add_to_cart.dart';
+import '../../domain/entities/item_selection.dart';
 import '../../domain/entities/menu_item.dart';
 import '../../domain/utils/item_pricing.dart';
 import '../../domain/utils/menu_item_display.dart';
@@ -36,6 +38,7 @@ import '../widgets/item_flavors_section.dart';
 import '../widgets/item_info_block.dart';
 import '../widgets/item_notes_row.dart';
 import '../widgets/item_size_picker.dart';
+import '../widgets/item_size_swap_notice.dart';
 import '../widgets/item_sold_out_block.dart';
 import '../widgets/item_stage_hero.dart';
 
@@ -45,8 +48,14 @@ import '../widgets/item_stage_hero.dart';
 /// heart at the top end. The flavor max and favorite failed notices show as
 /// snackbars. A sold out item shows the sold out block and similar items in
 /// place of the choices, with no bottom bar.
+///
+/// With [editing] the button saves the choices over that cart line (design
+/// `M4-12-Edit`).
 class ItemDetailsPage extends StatelessWidget {
-  const ItemDetailsPage({super.key});
+  const ItemDetailsPage({this.editing, super.key});
+
+  /// The cart line being edited, null to add a new one.
+  final ItemLine? editing;
 
   @override
   Widget build(BuildContext context) {
@@ -71,7 +80,7 @@ class ItemDetailsPage extends StatelessWidget {
                       ViewStatus.offlineCached,
                   final MenuItem item,
                 ) =>
-                  _ItemContent(item: item),
+                  _ItemContent(item: item, editing: editing),
                 (ViewStatus.empty, _) => const _WithBack(child: _ItemRemoved()),
                 (ViewStatus.offlineEmpty, _) => _WithBack(
                   child: OfflineFullScreen(
@@ -249,9 +258,10 @@ class _ItemRemoved extends StatelessWidget {
 /// The stage and the sheet in one scroll, with the collapsed bar over them
 /// once the stage has gone under it. Only the bar rebuilds on scroll.
 class _ItemContent extends StatefulWidget {
-  const _ItemContent({required this.item});
+  const _ItemContent({required this.item, required this.editing});
 
   final MenuItem item;
+  final ItemLine? editing;
 
   @override
   State<_ItemContent> createState() => _ItemContentState();
@@ -312,7 +322,8 @@ class _ItemContentState extends State<_ItemContent> {
     _flavorsKey.currentState?.flash();
   }
 
-  /// Adds the line behind the account gate, then closes the page (I2).
+  /// Adds the line, or saves it over the edited one, behind the account gate,
+  /// then closes the page (I2, E10).
   ///
   /// The line is built from the live item and selection once the gate is
   /// passed, so a price change while it was open is added at the new price
@@ -331,7 +342,7 @@ class _ItemContentState extends State<_ItemContent> {
         ),
         _ => null,
       };
-    });
+    }, replacing: widget.editing?.key);
     if (added && mounted) context.pop();
   }
 
@@ -405,6 +416,7 @@ class _ItemContentState extends State<_ItemContent> {
                     context.read<ItemDetailsBloc>().add(ItemQtyChanged(qty)),
                 onAdd: bar.ready ? _add : null,
                 onMissingTap: _revealFlavors,
+                isEdit: widget.editing != null,
               ),
               null => const SizedBox.shrink(),
             },
@@ -508,6 +520,7 @@ class _SheetBody extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ItemInfoBlock(item: item, now: now),
+        const _SizeSwapNotice(),
         if (item.sizes.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: _sectionGap),
@@ -578,6 +591,28 @@ class _SheetBody extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The notice over the sizes that the edited line's size was out (P1), while
+/// the size picked in its place is still the selected one.
+class _SizeSwapNotice extends StatelessWidget {
+  const _SizeSwapNotice();
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocSelector<ItemDetailsBloc, ItemDetailsState, SizeSwap?>(
+      selector: (state) => switch (state.sizeSwap) {
+        final swap? when swap.picked == state.selection?.size => swap,
+        _ => null,
+      },
+      builder: (context, swap) => swap == null
+          ? const SizedBox.shrink()
+          : Padding(
+              padding: const EdgeInsets.only(top: HikaSpacing.lg),
+              child: ItemSizeSwapNotice(swap: swap),
+            ),
     );
   }
 }

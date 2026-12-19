@@ -94,7 +94,9 @@ Reused: `mealSlotChangeLabel`, `mealSlotChange`, `mealSwapNotice`, `cartLineMerg
   clean · tests pass · no `package:flutter` import
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 22 tests. A pick whose item is on the menu without that size counts as gone from the menu (slot's first pick, no swap). `SizeSwap` is also
+  set when the size left the item, and can be set on an item that is out: the notice must stay off the sold-out view (06).
 
 ## 02 — `ItemDetailsBloc`: start from a line
 
@@ -110,7 +112,9 @@ Reused: `mealSlotChangeLabel`, `mealSlotChange`, `mealSwapNotice`, `cartLineMerg
   again · no line → as today · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 10 tests. A menu change keeps `sizeSwap`, so when the picked size goes out too the swap names a size no longer selected:
+  06 shows the notice only while the selected size is the swap's `picked` one.
 
 ## 03 — `MealDetailsBloc`: start from a line
 
@@ -127,7 +131,9 @@ Reused: `mealSlotChangeLabel`, `mealSlotChange`, `mealSwapNotice`, `cartLineMerg
   retry → the line's picks · no line → as today · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 16 tests. `openSlot` is set once in the life of the bloc, and a menu update clears it when the slot can no longer open: 07 reads it
+  from the live state after the animation.
 
 ## 04 — `addToCart`: replace
 
@@ -141,7 +147,8 @@ Reused: `mealSlotChangeLabel`, `mealSlotChange`, `mealSwapNotice`, `cartLineMerg
   pass unchanged · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 4 tests. The guard is shared: an add and a save of an edit block each other while one is running.
 
 ## 05 — Page widgets for edit
 
@@ -157,7 +164,9 @@ Reused: `mealSlotChangeLabel`, `mealSlotChange`, `mealSwapNotice`, `cartLineMerg
   sizes, live region · 130 % font at 360 wide, no overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 20 tests. One built test edited (add-ons: the tap that opened the list is gone, E5 opens it). `SizeKey` large is the ICU `other`.
+  `app_en.arb` holds only the locale, as built.
 
 ## 06 — Item page: edit
 
@@ -173,7 +182,9 @@ Reused: `mealSlotChangeLabel`, `mealSlotChange`, `mealSwapNotice`, `cartLineMerg
   button · a similar item opens the add page · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 17 tests. The size notice shows only while the picked size is still the selected one, 16 over it and 28 under it (no design, the spacing of
+  the meal page). 10 gives the same `ItemLine` to the event and to the page.
 
 ## 07 — Meal page: edit
 
@@ -189,7 +200,9 @@ Reused: `mealSlotChangeLabel`, `mealSlotChange`, `mealSwapNotice`, `cartLineMerg
   the animation ends → no sheet, no error · no `openSlot` → no sheet · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 23 tests. When the customer has already opened something over the page as it comes in, the sheet does not open over it and is not tried
+  again. The page tests use `MaterialPage` like the router.
 
 ## 08 — What a line allows
 
@@ -207,7 +220,9 @@ Reused: `mealSlotChangeLabel`, `mealSlotChange`, `mealSwapNotice`, `cartLineMerg
   the item · analyze clean · tests pass · no `package:flutter` import
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 54 tests. A part that is out in a meal that left the loaded menu: no edit, no fix. `slotName` is also null when no slot that can change
+  holds the item. The rule for the out slot is one helper, `outSlotIndex` (menu domain), used here and by `MealDetailsBloc`.
 
 ## 09 — Line and alert
 
@@ -223,7 +238,9 @@ Reused: `mealSlotChangeLabel`, `mealSlotChange`, `mealSwapNotice`, `cartLineMerg
   130 % font, no overflow · the 03 tests pass unchanged · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 40 tests. Name, choices and «تعديل» are one tap target, the photo is a second one (a failed photo keeps its retry). The alert buttons wrap: check
+  «تغيير الصاروخ» and «إزالة» on one row at 360 wide and 130 % on the phone. The look of «تعديل» is from `M5-15-Cart` before round 3.
 
 ## 10 — Wiring
 
@@ -241,7 +258,8 @@ Reused: `mealSlotChangeLabel`, `mealSlotChange`, `mealSwapNotice`, `cartLineMerg
   analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 21 tests, 11 over the real router and blocs. `extra` is matched by type, not cast: null or another type opens the add page.
 
 ## 11 — Phone run
 
@@ -258,7 +276,8 @@ Reused: `mealSlotChangeLabel`, `mealSlotChange`, `mealSwapNotice`, `cartLineMerg
 - **Done when:** the user says «تمام»
 - **Model:** Opus
 - **Owner:** Shared
-- **Status:** todo
+- **Status:** done
+- **Result:** the user okayed both parts on the phone (2026-12-19). The dev data is back as it was.
 
 ---
 

@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/core/error/failure.dart';
 import 'package:hika_app/core/presentation/view_status.dart';
 import 'package:hika_app/core/result/api_result.dart';
+import 'package:hika_app/features/cart/domain/entities/cart_line.dart';
 import 'package:hika_app/features/favorites/domain/usecases/set_favorite.dart';
 import 'package:hika_app/features/favorites/domain/usecases/watch_is_favorite.dart';
 import 'package:hika_app/features/menu/domain/entities/item_selection.dart';
@@ -33,7 +34,11 @@ const _sausage = FlavorOption(id: 'sausage', name: 'سجق');
 ItemSize _size(SizeKey key, {bool soldOut = false}) =>
     ItemSize(key: key, price: 100, soldOut: soldOut);
 
-MenuItem _pizza({bool largeSoldOut = false, bool soldOut = false}) => MenuItem(
+MenuItem _pizza({
+  bool smallSoldOut = false,
+  bool largeSoldOut = false,
+  bool soldOut = false,
+}) => MenuItem(
   id: _itemId,
   categoryId: 'pizza',
   name: 'بيتزا مشكل',
@@ -41,7 +46,7 @@ MenuItem _pizza({bool largeSoldOut = false, bool soldOut = false}) => MenuItem(
   isNew: false,
   soldOut: soldOut,
   sizes: [
-    _size(SizeKey.small),
+    _size(SizeKey.small, soldOut: smallSoldOut),
     _size(SizeKey.medium),
     _size(SizeKey.large, soldOut: largeSoldOut),
   ],
@@ -270,6 +275,198 @@ void main() {
             ),
           ),
         ],
+      );
+    });
+
+    group('ItemDetailsStarted with a line', () {
+      const swap = (out: SizeKey.large, picked: SizeKey.medium);
+      final line = ItemLine(
+        itemId: _itemId,
+        name: 'بيتزا مشكل',
+        qty: 2,
+        unitPrice: 125,
+        size: SizeKey.large,
+        addonIds: const ['cheese'],
+        flavorCounts: const {'tuna': 2},
+        note: 'بدون بصل',
+      );
+
+      ItemSelection lineSelection({
+        SizeKey size = SizeKey.large,
+        int qty = 2,
+      }) => ItemSelection(
+        size: size,
+        addonIds: const {'cheese'},
+        flavorCounts: const {'tuna': 2},
+        note: 'بدون بصل',
+        qty: qty,
+      );
+
+      final filled = ItemDetailsState(
+        status: ViewStatus.success,
+        item: pizza,
+        selection: lineSelection(),
+      );
+      final swapped = ItemDetailsState(
+        status: ViewStatus.success,
+        item: _pizza(largeSoldOut: true),
+        selection: lineSelection(size: SizeKey.medium),
+        sizeSwap: swap,
+      );
+
+      // Starts the bloc from [line] and shows [items].
+      Future<void> edit(ItemDetailsBloc bloc, List<MenuItem> items) async {
+        bloc.add(ItemDetailsStarted(_itemId, line: line));
+        await flush();
+        menuController.add(ApiSuccess(_menu(items)));
+        await flush();
+      }
+
+      blocTest<ItemDetailsBloc, ItemDetailsState>(
+        'should emit the choices of the line when the item arrives',
+        build: buildBloc,
+        act: (bloc) => edit(bloc, [pizza]),
+        expect: () => [filled],
+      );
+
+      blocTest<ItemDetailsBloc, ItemDetailsState>(
+        'should emit the size swap when the size of the line is sold out',
+        build: buildBloc,
+        act: (bloc) => edit(bloc, [_pizza(largeSoldOut: true)]),
+        expect: () => [swapped],
+      );
+
+      blocTest<ItemDetailsBloc, ItemDetailsState>(
+        'should clear the size swap when another size is chosen',
+        build: buildBloc,
+        act: (bloc) async {
+          await edit(bloc, [_pizza(largeSoldOut: true)]);
+          bloc.add(const ItemSizeChosen(SizeKey.small));
+        },
+        skip: 1,
+        expect: () => [
+          ItemDetailsState(
+            status: ViewStatus.success,
+            item: _pizza(largeSoldOut: true),
+            selection: lineSelection(size: SizeKey.small),
+          ),
+        ],
+      );
+
+      blocTest<ItemDetailsBloc, ItemDetailsState>(
+        'should clear the size swap when the picked size is chosen again',
+        build: buildBloc,
+        act: (bloc) async {
+          await edit(bloc, [_pizza(largeSoldOut: true)]);
+          bloc.add(const ItemSizeChosen(SizeKey.medium));
+        },
+        skip: 1,
+        expect: () => [
+          ItemDetailsState(
+            status: ViewStatus.success,
+            item: _pizza(largeSoldOut: true),
+            selection: lineSelection(size: SizeKey.medium),
+          ),
+        ],
+      );
+
+      blocTest<ItemDetailsBloc, ItemDetailsState>(
+        'should keep the size swap when a sold-out size is chosen',
+        build: buildBloc,
+        act: (bloc) async {
+          await edit(bloc, [_pizza(largeSoldOut: true)]);
+          bloc.add(const ItemSizeChosen(SizeKey.large));
+        },
+        expect: () => [swapped],
+      );
+
+      blocTest<ItemDetailsBloc, ItemDetailsState>(
+        'should keep the size swap when the menu changes',
+        build: buildBloc,
+        act: (bloc) async {
+          await edit(bloc, [_pizza(largeSoldOut: true)]);
+          menuController.add(ApiSuccess(menu));
+        },
+        skip: 1,
+        expect: () => [
+          ItemDetailsState(
+            status: ViewStatus.success,
+            item: pizza,
+            selection: lineSelection(size: SizeKey.medium),
+            sizeSwap: swap,
+          ),
+        ],
+      );
+
+      blocTest<ItemDetailsBloc, ItemDetailsState>(
+        'should keep the size swap when the favorite changes',
+        build: buildBloc,
+        act: (bloc) async {
+          await edit(bloc, [_pizza(largeSoldOut: true)]);
+          bloc.add(const ItemAccountChanged(_uid));
+          await flush();
+          favoriteController.add(const ApiSuccess(true));
+        },
+        skip: 1,
+        expect: () => [
+          ItemDetailsState(
+            status: ViewStatus.success,
+            item: _pizza(largeSoldOut: true),
+            selection: lineSelection(size: SizeKey.medium),
+            sizeSwap: swap,
+            isFavorite: true,
+          ),
+        ],
+      );
+
+      blocTest<ItemDetailsBloc, ItemDetailsState>(
+        'should keep the change of the user when the menu changes after it',
+        build: buildBloc,
+        act: (bloc) async {
+          await edit(bloc, [pizza]);
+          bloc.add(const ItemQtyChanged(5));
+          await flush();
+          menuController.add(ApiSuccess(_menu([_pizza(smallSoldOut: true)])));
+        },
+        skip: 2,
+        expect: () => [
+          ItemDetailsState(
+            status: ViewStatus.success,
+            item: _pizza(smallSoldOut: true),
+            selection: lineSelection(qty: 5),
+          ),
+        ],
+      );
+
+      blocTest<ItemDetailsBloc, ItemDetailsState>(
+        'should emit the choices of the line when the menu arrives after a retry',
+        build: buildBloc,
+        act: (bloc) async {
+          bloc.add(ItemDetailsStarted(_itemId, line: line));
+          await flush();
+          menuController.add(const ApiFailure(NetworkFailure()));
+          await flush();
+          bloc.add(const ItemDetailsRetried());
+          await flush();
+          menuController.add(ApiSuccess(menu));
+        },
+        skip: 2,
+        expect: () => [filled],
+      );
+
+      blocTest<ItemDetailsBloc, ItemDetailsState>(
+        'should emit the choices of the line again when a removed item is back',
+        build: buildBloc,
+        act: (bloc) async {
+          await edit(bloc, [pizza]);
+          bloc.add(const ItemQtyChanged(5));
+          await flush();
+          menuController.add(ApiSuccess(_menu([_other('a')])));
+          await flush();
+          menuController.add(ApiSuccess(menu));
+        },
+        skip: 3,
+        expect: () => [filled],
       );
     });
 

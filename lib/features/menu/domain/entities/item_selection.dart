@@ -113,6 +113,9 @@ final class ItemSelection extends Equatable {
   List<Object?> get props => [size, addonIds, flavorCounts, note, qty];
 }
 
+/// A size that could not be kept, and the one [picked] in its place.
+typedef SizeSwap = ({SizeKey out, SizeKey picked});
+
 /// The selection the item page opens with: medium when the item has it and
 /// it is not sold out, else the first available size from small to large.
 /// A fixed-price item, or one with every size sold out, has no size. Qty 1,

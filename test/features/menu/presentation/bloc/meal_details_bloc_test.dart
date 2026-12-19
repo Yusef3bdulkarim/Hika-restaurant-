@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/core/error/failure.dart';
 import 'package:hika_app/core/presentation/view_status.dart';
 import 'package:hika_app/core/result/api_result.dart';
+import 'package:hika_app/features/cart/domain/entities/cart_line.dart';
 import 'package:hika_app/features/menu/domain/entities/meal.dart';
 import 'package:hika_app/features/menu/domain/entities/meal_selection.dart';
 import 'package:hika_app/features/menu/domain/entities/menu.dart';
@@ -226,6 +227,313 @@ void main() {
           ),
         ],
       );
+    });
+
+    group('MealDetailsStarted with a line', () {
+      const friesPick = MealPick(itemId: 'fries');
+      final shrimpOut = _option('sarokh-shrimp', priceDiff: 30, soldOut: true);
+      final shrimpOutMeal = _meal(rockets: [_chicken, _mix, shrimpOut]);
+
+      MealLine lineOf(List<MealPick> picks) => MealLine(
+        mealId: _mealId,
+        name: 'وجبة',
+        picks: picks,
+        qty: 2,
+        unitPrice: 190,
+        note: 'بدون بصل',
+      );
+      final line = lineOf(const [MealPick(itemId: 'sarokh-shrimp'), friesPick]);
+
+      MealSelection lineSelection(MealOption rocket, {int qty = 2}) =>
+          MealSelection.from(
+            picks: [rocket, _fries],
+            note: 'بدون بصل',
+            qty: qty,
+          );
+
+      final filled = MealDetailsState(
+        status: ViewStatus.success,
+        meal: meal,
+        selection: lineSelection(_shrimp),
+      );
+      MealDetailsState swapped({int? openSlot}) => MealDetailsState(
+        status: ViewStatus.success,
+        meal: shrimpOutMeal,
+        selection: lineSelection(_chicken),
+        swaps: [MealSwap(slotIndex: 0, out: shrimpOut, picked: _chicken)],
+        openSlot: openSlot,
+      );
+
+      // [meal] with its items in the menu, where the line finds its picks.
+      Menu menuWith(Meal meal) => Menu(
+        categories: [
+          MenuCategory(
+            id: 'cat',
+            name: 'قسم',
+            items: {
+              for (final slot in meal.slots)
+                for (final option in slot.options) option.item,
+            }.toList(),
+          ),
+        ],
+        meals: [meal],
+      );
+
+      // Two slots to pick from, both with the pizza of [pizzaLine].
+      Meal pizzaMeal({bool largeSoldOut = false}) {
+        const medium = ItemSize(
+          key: SizeKey.medium,
+          price: 100,
+          soldOut: false,
+        );
+        final large = ItemSize(
+          key: SizeKey.large,
+          price: 150,
+          soldOut: largeSoldOut,
+        );
+        final pizza = MenuItem(
+          id: 'pizza',
+          categoryId: 'cat',
+          name: 'pizza',
+          isBestSeller: false,
+          isNew: false,
+          soldOut: false,
+          sizes: [medium, large],
+        );
+        MealSlot slot(ItemSize size) => MealSlot(
+          name: 'البيتزا',
+          fixed: false,
+          options: [
+            _chicken,
+            MealOption(item: pizza, size: size, priceDiff: 0),
+          ],
+          defaultOption: _chicken,
+        );
+        return Meal(
+          id: _mealId,
+          name: 'وجبة',
+          price: 160,
+          soldOut: false,
+          slots: [slot(medium), slot(large)],
+        );
+      }
+
+      final pizzaLine = lineOf(const [
+        MealPick(itemId: 'pizza', size: SizeKey.medium),
+        MealPick(itemId: 'pizza', size: SizeKey.large),
+      ]);
+
+      // Starts the bloc from [line] and shows [meal].
+      Future<void> edit(
+        MealDetailsBloc bloc,
+        Meal meal, {
+        required MealLine line,
+        String? outItemId,
+      }) async {
+        bloc.add(MealDetailsStarted(_mealId, line: line, outItemId: outItemId));
+        await flush();
+        menuController.add(ApiSuccess(menuWith(meal)));
+        await flush();
+      }
+
+      // Starts the bloc to change the shrimp, which is out.
+      Future<void> changeShrimp(MealDetailsBloc bloc) =>
+          edit(bloc, shrimpOutMeal, line: line, outItemId: 'sarokh-shrimp');
+
+      Matcher opens(int? slot) =>
+          isA<MealDetailsState>().having((s) => s.openSlot, 'openSlot', slot);
+
+      blocTest<MealDetailsBloc, MealDetailsState>(
+        'should emit the picks, note and qty of the line when the meal arrives',
+        build: buildBloc,
+        act: (bloc) => edit(bloc, meal, line: line),
+        expect: () => [filled],
+      );
+
+      blocTest<MealDetailsBloc, MealDetailsState>(
+        'should emit the swap and its slot to open when the part is out',
+        build: buildBloc,
+        act: changeShrimp,
+        expect: () => [swapped(openSlot: 0)],
+      );
+
+      blocTest<MealDetailsBloc, MealDetailsState>(
+        'should open the second slot when both hold the item and it is out '
+        'there',
+        build: buildBloc,
+        act: (bloc) => edit(
+          bloc,
+          pizzaMeal(largeSoldOut: true),
+          line: pizzaLine,
+          outItemId: 'pizza',
+        ),
+        expect: () => [opens(1)],
+      );
+
+      blocTest<MealDetailsBloc, MealDetailsState>(
+        'should open the first slot that holds the part when the menu does not '
+        'know it is out',
+        build: buildBloc,
+        act: (bloc) =>
+            edit(bloc, pizzaMeal(), line: pizzaLine, outItemId: 'pizza'),
+        expect: () => [opens(0)],
+      );
+
+      blocTest<MealDetailsBloc, MealDetailsState>(
+        'should open no slot when the part is in a fixed one',
+        build: buildBloc,
+        act: (bloc) => edit(bloc, meal, line: line, outItemId: 'fries'),
+        expect: () => [filled],
+      );
+
+      blocTest<MealDetailsBloc, MealDetailsState>(
+        'should open no slot when the meal is out',
+        build: buildBloc,
+        act: (bloc) => edit(
+          bloc,
+          _meal(soldOut: true),
+          line: line,
+          outItemId: 'sarokh-shrimp',
+        ),
+        expect: () => [opens(null)],
+      );
+
+      blocTest<MealDetailsBloc, MealDetailsState>(
+        'should open no slot when the line does not hold the part',
+        build: buildBloc,
+        act: (bloc) =>
+            edit(bloc, shrimpOutMeal, line: line, outItemId: 'sarokh-mix'),
+        expect: () => [swapped()],
+      );
+
+      blocTest<MealDetailsBloc, MealDetailsState>(
+        'should open no slot when there is no part to change',
+        build: buildBloc,
+        act: (bloc) => edit(bloc, shrimpOutMeal, line: line),
+        expect: () => [swapped()],
+      );
+
+      blocTest<MealDetailsBloc, MealDetailsState>(
+        'should keep the slot to open when the menu changes before it opens',
+        build: buildBloc,
+        act: (bloc) async {
+          await changeShrimp(bloc);
+          menuController.add(ApiSuccess(menuWith(meal)));
+        },
+        skip: 1,
+        expect: () => [opens(0)],
+      );
+
+      blocTest<MealDetailsBloc, MealDetailsState>(
+        'should clear the slot to open when the meal goes out before it opens',
+        build: buildBloc,
+        act: (bloc) async {
+          await changeShrimp(bloc);
+          menuController.add(ApiSuccess(menuWith(_meal(soldOut: true))));
+        },
+        skip: 1,
+        expect: () => [opens(null)],
+      );
+
+      blocTest<MealDetailsBloc, MealDetailsState>(
+        'should clear the slot to open when it leaves the meal before it opens',
+        build: buildBloc,
+        act: (bloc) async {
+          await changeShrimp(bloc);
+          menuController.add(
+            ApiSuccess(
+              menuWith(
+                const Meal(
+                  id: _mealId,
+                  name: 'وجبة',
+                  price: 160,
+                  soldOut: false,
+                  slots: [],
+                ),
+              ),
+            ),
+          );
+        },
+        skip: 1,
+        expect: () => [opens(null)],
+      );
+
+      blocTest<MealDetailsBloc, MealDetailsState>(
+        'should keep the change of the user when the menu changes after it',
+        build: buildBloc,
+        act: (bloc) async {
+          await edit(bloc, meal, line: line);
+          bloc.add(const MealQtyChanged(5));
+          await flush();
+          menuController.add(
+            ApiSuccess(menuWith(_meal(rockets: [_chicken, _shrimp]))),
+          );
+        },
+        skip: 2,
+        expect: () => [
+          MealDetailsState(
+            status: ViewStatus.success,
+            meal: _meal(rockets: [_chicken, _shrimp]),
+            selection: lineSelection(_shrimp, qty: 5),
+          ),
+        ],
+      );
+
+      blocTest<MealDetailsBloc, MealDetailsState>(
+        'should emit the picks of the line when the menu arrives after a retry',
+        build: buildBloc,
+        act: (bloc) async {
+          bloc.add(MealDetailsStarted(_mealId, line: line));
+          await flush();
+          menuController.add(const ApiFailure(NetworkFailure()));
+          await flush();
+          bloc.add(const MealDetailsRetried());
+          await flush();
+          menuController.add(ApiSuccess(menuWith(meal)));
+        },
+        skip: 2,
+        expect: () => [filled],
+      );
+
+      blocTest<MealDetailsBloc, MealDetailsState>(
+        'should emit the picks of the line again with no slot to open when a '
+        'removed meal is back',
+        build: buildBloc,
+        act: (bloc) async {
+          await changeShrimp(bloc);
+          menuController.add(ApiSuccess(_menu(const [])));
+          await flush();
+          menuController.add(ApiSuccess(menuWith(shrimpOutMeal)));
+        },
+        skip: 2,
+        expect: () => [swapped()],
+      );
+
+      group('MealSlotOpened', () {
+        blocTest<MealDetailsBloc, MealDetailsState>(
+          'should clear only the slot to open when the page has opened it',
+          build: buildBloc,
+          act: (bloc) async {
+            await changeShrimp(bloc);
+            bloc.add(const MealSlotOpened());
+          },
+          skip: 1,
+          expect: () => [swapped()],
+        );
+
+        blocTest<MealDetailsBloc, MealDetailsState>(
+          'should not set the slot again when the menu changes after it',
+          build: buildBloc,
+          act: (bloc) async {
+            await changeShrimp(bloc);
+            bloc.add(const MealSlotOpened());
+            await flush();
+            menuController.add(ApiSuccess(menuWith(meal)));
+          },
+          skip: 2,
+          expect: () => [opens(null)],
+        );
+      });
     });
 
     group('live menu change', () {

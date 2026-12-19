@@ -7,9 +7,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hika_app/core/l10n/generated/app_localizations.dart';
 import 'package:hika_app/core/presentation/view_status.dart';
+import 'package:hika_app/core/result/api_result.dart';
 import 'package:hika_app/core/router/app_routes.dart';
+import 'package:hika_app/core/theme/hika_motion.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
+import 'package:hika_app/core/utils/formatters.dart';
 import 'package:hika_app/core/widgets/hika_button.dart';
+import 'package:hika_app/core/widgets/hika_pressable.dart';
 import 'package:hika_app/core/widgets/state_views.dart';
 import 'package:hika_app/features/auth/domain/entities/app_user.dart';
 import 'package:hika_app/features/auth/presentation/bloc/auth_bloc.dart';
@@ -17,7 +21,10 @@ import 'package:hika_app/features/cart/domain/entities/cart_line.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:hika_app/features/menu/domain/entities/meal.dart';
 import 'package:hika_app/features/menu/domain/entities/meal_selection.dart';
+import 'package:hika_app/features/menu/domain/entities/menu.dart';
 import 'package:hika_app/features/menu/domain/entities/menu_item.dart';
+import 'package:hika_app/features/menu/domain/usecases/start_menu_sync.dart';
+import 'package:hika_app/features/menu/domain/usecases/watch_menu.dart';
 import 'package:hika_app/features/menu/presentation/bloc/meal_details_bloc.dart';
 import 'package:hika_app/features/menu/presentation/pages/meal_details_page.dart';
 import 'package:hika_app/features/menu/presentation/widgets/item_bottom_bar.dart';
@@ -38,6 +45,10 @@ import '../../../../helpers/mock_meal_details_bloc.dart';
 
 class _MockAuthBloc extends MockBloc<AuthEvent, AuthState>
     implements AuthBloc {}
+
+class _MockWatchMenu extends Mock implements WatchMenu {}
+
+class _MockStartMenuSync extends Mock implements StartMenuSync {}
 
 const _pizza = MenuItem(
   id: 'i1',
@@ -127,6 +138,7 @@ const _otherMeals = [
 
 const _menuText = 'صفحة القائمة';
 const _otherMealText = 'وجبة تانية';
+const _extraText = 'مع بيانات';
 const _closeGateKey = Key('close-gate');
 const _passGateKey = Key('pass-gate');
 
@@ -166,21 +178,21 @@ void main() {
     );
   });
 
-  /// Pumps [MealDetailsPage] over a mock bloc in [initial] then [changes],
-  /// pushed over the Menu tab at [textScale], with [authState] and
-  /// [cartBloc] above, and returns the bloc. One frame only: the loading
-  /// shimmer never settles.
-  Future<MockMealDetailsBloc> pump(
+  /// Pumps the app at [initialLocation], with [MealDetailsPage] over [bloc]
+  /// at `/menu/meal`, at [textScale], with [authState] and [cartBloc] above,
+  /// and returns its router. [editing] is the cart line the page edits. One
+  /// frame only: the loading shimmer never settles.
+  Future<GoRouter> pumpApp(
     WidgetTester tester,
-    MealDetailsState initial, {
-    Stream<MealDetailsState> changes = const Stream.empty(),
+    MealDetailsBloc bloc, {
+    required String initialLocation,
     double textScale = 1,
+    MealLine? editing,
     CartBloc? cartBloc,
     AuthState authState = const AuthSignedIn(
       AppUser(uid: 'u1', hasProfile: true),
     ),
   }) async {
-    final bloc = mockMealDetailsBloc(initial: initial, changes: changes);
     final authBloc = _MockAuthBloc();
     whenListen(
       authBloc,
@@ -188,7 +200,7 @@ void main() {
       initialState: authState,
     );
     final router = GoRouter(
-      initialLocation: '${AppRoutes.menu}/meal',
+      initialLocation: initialLocation,
       routes: [
         GoRoute(
           path: AppRoutes.menu,
@@ -197,9 +209,13 @@ void main() {
           routes: [
             GoRoute(
               path: 'meal',
-              builder: (_, _) => BlocProvider<MealDetailsBloc>.value(
-                value: bloc,
-                child: const MealDetailsPage(),
+              // A page with the theme's transition, as in the app router.
+              pageBuilder: (_, state) => MaterialPage(
+                key: state.pageKey,
+                child: BlocProvider<MealDetailsBloc>.value(
+                  value: bloc,
+                  child: MealDetailsPage(editing: editing),
+                ),
               ),
             ),
           ],
@@ -209,7 +225,12 @@ void main() {
           path: AppRoutes.meal,
           name: AppRoutes.mealName,
           builder: (_, state) => Scaffold(
-            body: Text('$_otherMealText ${state.pathParameters['id']}'),
+            body: Column(
+              children: [
+                Text('$_otherMealText ${state.pathParameters['id']}'),
+                if (state.extra != null) const Text(_extraText),
+              ],
+            ),
           ),
         ),
       ],
@@ -236,6 +257,33 @@ void main() {
       ),
     );
     await tester.pump();
+    return router;
+  }
+
+  /// Pumps [MealDetailsPage] over a mock bloc in [initial] then [changes],
+  /// pushed over the Menu tab, and returns the bloc. See [pumpApp] for the
+  /// rest.
+  Future<MockMealDetailsBloc> pump(
+    WidgetTester tester,
+    MealDetailsState initial, {
+    Stream<MealDetailsState> changes = const Stream.empty(),
+    double textScale = 1,
+    MealLine? editing,
+    CartBloc? cartBloc,
+    AuthState authState = const AuthSignedIn(
+      AppUser(uid: 'u1', hasProfile: true),
+    ),
+  }) async {
+    final bloc = mockMealDetailsBloc(initial: initial, changes: changes);
+    await pumpApp(
+      tester,
+      bloc,
+      initialLocation: '${AppRoutes.menu}/meal',
+      textScale: textScale,
+      editing: editing,
+      cartBloc: cartBloc,
+      authState: authState,
+    );
     return bloc;
   }
 
@@ -1030,6 +1078,555 @@ void main() {
         // Assert
         expect(find.byType(ItemBottomBar), findsOneWidget);
         expect(tester.takeException(), isNull);
+      });
+    });
+
+    group('edit', () {
+      // Saved at an old price: the live one is 250.
+      final line = MealLine(
+        mealId: 'm1',
+        name: 'وجبة العيلة',
+        picks: const [
+          MealPick(itemId: 'i1'),
+          MealPick(itemId: 'i3'),
+        ],
+        qty: 2,
+        unitPrice: 200,
+        note: 'بدون بصل',
+      );
+      final opened = MealDetailsState(
+        status: ViewStatus.success,
+        meal: _meal,
+        selection: MealSelection.from(
+          picks: const [_option, _pepsiOption],
+          note: 'بدون بصل',
+          qty: 2,
+        ),
+      );
+      final changed = opened.copyWith(
+        selection: MealSelection.from(
+          picks: const [_option, _spritePaid],
+          note: 'بدون بصل',
+          qty: 3,
+        ),
+      );
+
+      testWidgets('should show the save label when a line is edited', (
+        tester,
+      ) async {
+        // Act
+        await pump(tester, opened, editing: line);
+
+        // Assert
+        expect(find.text(l10n.itemSaveEdit), findsOneWidget);
+        expect(find.text(l10n.itemAddToCart), findsNothing);
+      });
+
+      testWidgets(
+        'should show the total at the live price when the line has an old one',
+        (tester) async {
+          // Act
+          await pump(tester, opened, editing: line);
+
+          // Assert
+          expect(
+            find.descendant(
+              of: find.byType(ItemBottomBar),
+              matching: find.text(l10n.money(500)),
+            ),
+            findsOneWidget,
+          );
+        },
+      );
+
+      testWidgets('should show the note of the line when a line is edited', (
+        tester,
+      ) async {
+        // Act
+        await pump(tester, opened, editing: line);
+
+        // Assert
+        expect(
+          find.descendant(
+            of: find.byType(ItemNotesRow),
+            matching: find.text('بدون بصل'),
+          ),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets(
+        'should replace the old line with the new one and close the page when save is tapped',
+        (tester) async {
+          // Arrange
+          final cartBloc = mockCartBloc();
+          await pump(tester, changed, editing: line, cartBloc: cartBloc);
+
+          // Act
+          await tester.tap(find.text(l10n.itemSaveEdit));
+          await tester.pumpAndSettle();
+
+          // Assert
+          final sent = verify(() => cartBloc.add(captureAny())).captured;
+          expect(sent, [
+            CartLineReplaced(
+              line.key,
+              MealLine(
+                mealId: 'm1',
+                name: 'وجبة العيلة',
+                picks: const [
+                  MealPick(itemId: 'i1'),
+                  MealPick(itemId: 'i4'),
+                ],
+                qty: 3,
+                unitPrice: 280,
+                note: 'بدون بصل',
+              ),
+            ),
+          ]);
+          expect(find.byType(MealDetailsPage), findsNothing);
+          expect(find.text(_menuText), findsOneWidget);
+        },
+      );
+
+      testWidgets(
+        'should replace the line at the live price and close the page when save is tapped with no change',
+        (tester) async {
+          // Arrange
+          final cartBloc = mockCartBloc();
+          await pump(tester, opened, editing: line, cartBloc: cartBloc);
+
+          // Act
+          await tester.tap(find.text(l10n.itemSaveEdit));
+          await tester.pumpAndSettle();
+
+          // Assert
+          final sent = verify(() => cartBloc.add(captureAny())).captured;
+          expect(sent, [CartLineReplaced(line.key, line.withUnitPrice(250))]);
+          expect(find.byType(MealDetailsPage), findsNothing);
+          expect(find.text(_menuText), findsOneWidget);
+        },
+      );
+
+      testWidgets(
+        'should send nothing to the cart when back is tapped after a change',
+        (tester) async {
+          // Arrange
+          final cartBloc = mockCartBloc();
+          final changes = StreamController<MealDetailsState>();
+          addTearDown(changes.close);
+          await pump(
+            tester,
+            opened,
+            changes: changes.stream,
+            editing: line,
+            cartBloc: cartBloc,
+          );
+          changes.add(changed);
+          await tester.pump();
+
+          // Act
+          await tester.tap(find.bySemanticsLabel(l10n.appBarBack));
+          await tester.pumpAndSettle();
+
+          // Assert
+          verifyNever(() => cartBloc.add(any()));
+          expect(find.byType(MealDetailsPage), findsNothing);
+          expect(find.text(_menuText), findsOneWidget);
+        },
+      );
+
+      for (final (name, state) in [
+        ('the meal is sold out', out),
+        ('the meal is removed', removed),
+        ('the menu failed', failed),
+        ('the phone is offline with no menu', offline),
+      ]) {
+        testWidgets('should show no save button when $name', (tester) async {
+          // Act
+          await pump(tester, state, editing: line);
+
+          // Assert
+          expect(find.byType(ItemBottomBar), findsNothing);
+          expect(find.text(l10n.itemSaveEdit), findsNothing);
+        });
+      }
+
+      testWidgets('should open the other meal to add when its card is tapped', (
+        tester,
+      ) async {
+        // Arrange
+        await pump(
+          tester,
+          MealDetailsState(
+            status: ViewStatus.success,
+            meal: _outMeal,
+            selection: out.selection,
+            others: _otherMeals,
+          ),
+          editing: line,
+        );
+        final card = find.byType(OtherMealCard).first;
+        await tester.ensureVisible(card);
+        await tester.pump();
+
+        // Act
+        await tester.tap(card);
+        await tester.pumpAndSettle();
+
+        // Assert: no line goes with it.
+        expect(find.text('$_otherMealText m2'), findsOneWidget);
+        expect(find.text(_extraText), findsNothing);
+      });
+
+      // Over the real bloc: the sheet, the pick and the notice follow each
+      // other through it.
+      group('sheet of the part that is out', () {
+        const halfway = Duration(milliseconds: 150);
+        final colaLine = MealLine(
+          mealId: 'm1',
+          name: 'وجبة العيلة',
+          picks: const [
+            MealPick(itemId: 'i1'),
+            MealPick(itemId: 'i2'),
+          ],
+          qty: 1,
+          unitPrice: 250,
+        );
+        // The meal's items are on the menu too: the line's picks are read
+        // from there.
+        const categories = [
+          MenuCategory(id: 'cat', name: 'بيتزا', items: [_pizza]),
+          MenuCategory(
+            id: 'drinks',
+            name: 'مشروبات',
+            items: [_cola, _pepsi, _sprite],
+          ),
+        ];
+        const menu = Menu(categories: categories, meals: [_meal]);
+        const outMenu = Menu(categories: categories, meals: [_outMeal]);
+        const pricierMenu = Menu(
+          categories: categories,
+          meals: [
+            Meal(
+              id: 'm1',
+              name: 'وجبة العيلة',
+              price: 300,
+              soldOut: false,
+              slots: _slots,
+            ),
+          ],
+        );
+
+        late StreamController<ApiResult<Menu>> menus;
+
+        setUp(() => menus = StreamController());
+
+        // Not awaited: close() never completes on a stream nobody listened to.
+        tearDown(() => unawaited(menus.close()));
+
+        /// Sends [menu] to the page, as a menu update does.
+        Future<void> sendMenu(WidgetTester tester, Menu menu) async {
+          menus.add(ApiSuccess(menu));
+          await tester.pump();
+          await tester.pump();
+        }
+
+        /// Pushes the page for [colaLine] over the Menu tab, for its part
+        /// [outItemId], with [menu] already loaded unless null. Stops on the
+        /// first frame of the page's entrance and returns the router.
+        Future<GoRouter> pushPage(
+          WidgetTester tester, {
+          Menu? menu = menu,
+          String? outItemId = 'i2',
+        }) async {
+          final watchMenu = _MockWatchMenu();
+          when(() => watchMenu()).thenAnswer((_) => menus.stream);
+          final bloc = MealDetailsBloc(watchMenu, _MockStartMenuSync())
+            ..add(
+              MealDetailsStarted('m1', line: colaLine, outItemId: outItemId),
+            );
+          addTearDown(() => unawaited(bloc.close()));
+          final router = await pumpApp(
+            tester,
+            bloc,
+            initialLocation: AppRoutes.menu,
+            editing: colaLine,
+          );
+          if (menu != null) await sendMenu(tester, menu);
+          unawaited(router.push('${AppRoutes.menu}/meal'));
+          await tester.pump();
+          await tester.pump();
+          expect(find.byType(MealDetailsPage), findsOneWidget);
+          return router;
+        }
+
+        Finder sheet() => find.byType(BottomSheet);
+
+        List<MealOption> picks(WidgetTester tester) =>
+            tester.widget<MealInfoBlock>(find.byType(MealInfoBlock)).picks;
+
+        Future<void> closeSheet(WidgetTester tester) async {
+          await tester.tap(find.bySemanticsLabel(l10n.sheetClose));
+          await tester.pumpAndSettle();
+        }
+
+        testWidgets('should open no sheet when the page is still coming in', (
+          tester,
+        ) async {
+          // Arrange
+          await pushPage(tester);
+
+          // Act
+          await tester.pump(halfway);
+
+          // Assert
+          expect(sheet(), findsNothing);
+        });
+
+        testWidgets(
+          'should open one sheet of the part when the page is in place',
+          (tester) async {
+            // Arrange
+            await pushPage(tester);
+
+            // Act
+            await tester.pumpAndSettle();
+
+            // Assert
+            expect(sheet(), findsOneWidget);
+            expect(
+              find.text(l10n.mealSwapTitle(_drinkSlotName)),
+              findsOneWidget,
+            );
+          },
+        );
+
+        testWidgets('should open one sheet when motion is reduced', (
+          tester,
+        ) async {
+          // Arrange
+          tester.platformDispatcher.accessibilityFeaturesTestValue =
+              const FakeAccessibilityFeatures(disableAnimations: true);
+          addTearDown(
+            tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+          );
+          await pushPage(tester);
+
+          // Act
+          await tester.pumpAndSettle();
+
+          // Assert
+          expect(sheet(), findsOneWidget);
+        });
+
+        testWidgets(
+          'should open one sheet when the menu loads after the page is in place',
+          (tester) async {
+            // Arrange
+            await pushPage(tester, menu: null);
+            await tester.pump(HikaMotion.slowIn);
+            await tester.pump();
+            expect(find.byType(ItemDetailsSkeleton), findsOneWidget);
+
+            // Act
+            await sendMenu(tester, menu);
+            await tester.pumpAndSettle();
+
+            // Assert
+            expect(sheet(), findsOneWidget);
+          },
+        );
+
+        testWidgets(
+          "should open the sheet on the line's own part when the menu does not know it is out",
+          (tester) async {
+            // Arrange
+            const cola = MenuItem(
+              id: 'i2',
+              categoryId: 'drinks',
+              name: 'كوكاكولا',
+              price: 20,
+              isBestSeller: false,
+              isNew: false,
+              soldOut: false,
+            );
+            const colaOption = MealOption(item: cola, priceDiff: 0);
+            await pushPage(
+              tester,
+              menu: const Menu(
+                categories: [
+                  MenuCategory(
+                    id: 'cat',
+                    name: 'كل الاصناف',
+                    items: [_pizza, _pepsi, cola],
+                  ),
+                ],
+                meals: [
+                  Meal(
+                    id: 'm1',
+                    name: 'وجبة العيلة',
+                    price: 250,
+                    soldOut: false,
+                    slots: [
+                      MealSlot(
+                        name: 'البيتزا',
+                        fixed: true,
+                        options: [_option],
+                        defaultOption: _option,
+                      ),
+                      MealSlot(
+                        name: _drinkSlotName,
+                        fixed: false,
+                        options: [_pepsiOption, colaOption],
+                        defaultOption: _pepsiOption,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            );
+
+            // Act
+            await tester.pumpAndSettle();
+
+            // Assert
+            final checked = find.descendant(
+              of: sheet(),
+              matching: find.byWidgetPredicate(
+                (widget) => widget is HikaPressable && widget.checked == true,
+              ),
+            );
+            expect(
+              find.descendant(of: checked, matching: find.text('كوكاكولا')),
+              findsWidgets,
+            );
+          },
+        );
+
+        testWidgets(
+          'should change the pick and hide the notice when an option is chosen',
+          (tester) async {
+            // Arrange
+            await pushPage(tester);
+            await tester.pumpAndSettle();
+            expect(find.byType(MealSwapNotice), findsOneWidget);
+
+            // Act
+            await tester.tap(
+              find
+                  .descendant(of: sheet(), matching: find.text(_sprite.name))
+                  .last,
+            );
+            await tester.pumpAndSettle();
+
+            // Assert
+            expect(sheet(), findsNothing);
+            expect(picks(tester), const [_option, _spritePaid]);
+            expect(find.byType(MealSwapNotice), findsNothing);
+          },
+        );
+
+        testWidgets(
+          'should keep the pick and the notice when the sheet is closed',
+          (tester) async {
+            // Arrange
+            await pushPage(tester);
+            await tester.pumpAndSettle();
+
+            // Act
+            await closeSheet(tester);
+
+            // Assert
+            expect(sheet(), findsNothing);
+            expect(picks(tester), const [_option, _pepsiOption]);
+            expect(find.byType(MealSwapNotice), findsOneWidget);
+          },
+        );
+
+        testWidgets(
+          'should open no second sheet when the menu changes after it is closed',
+          (tester) async {
+            // Arrange
+            await pushPage(tester);
+            await tester.pumpAndSettle();
+            await closeSheet(tester);
+
+            // Act
+            await sendMenu(tester, pricierMenu);
+            await tester.pumpAndSettle();
+
+            // Assert
+            expect(find.text(l10n.money(300)), findsWidgets);
+            expect(sheet(), findsNothing);
+          },
+        );
+
+        testWidgets(
+          'should open no sheet when the meal goes out while the page comes in',
+          (tester) async {
+            // Arrange
+            await pushPage(tester);
+            await tester.pump(halfway);
+
+            // Act
+            await sendMenu(tester, outMenu);
+            await tester.pumpAndSettle();
+
+            // Assert
+            expect(find.byType(MealSoldOutBlock), findsOneWidget);
+            expect(sheet(), findsNothing);
+          },
+        );
+
+        testWidgets(
+          'should open no sheet when the page is closed while it comes in',
+          (tester) async {
+            // Arrange
+            final router = await pushPage(tester);
+            await tester.pump(halfway);
+
+            // Act
+            router.pop();
+            await tester.pumpAndSettle();
+
+            // Assert
+            expect(find.byType(MealDetailsPage), findsNothing);
+            expect(sheet(), findsNothing);
+            expect(tester.takeException(), isNull);
+          },
+        );
+
+        testWidgets(
+          'should open no second sheet when the user opens it while the page comes in',
+          (tester) async {
+            // Arrange
+            await pushPage(tester);
+            await tester.ensureVisible(find.text(l10n.mealSlotChange));
+            await tester.pump(halfway);
+
+            // Act
+            await tester.tap(find.text(l10n.mealSlotChange));
+            await tester.pumpAndSettle();
+
+            // Assert
+            expect(sheet(), findsOneWidget);
+          },
+        );
+
+        testWidgets('should open no sheet when the page opens for no part', (
+          tester,
+        ) async {
+          // Arrange
+          await pushPage(tester, outItemId: null);
+
+          // Act
+          await tester.pumpAndSettle();
+
+          // Assert
+          expect(find.byType(MealSwapNotice), findsOneWidget);
+          expect(sheet(), findsNothing);
+        });
       });
     });
   });

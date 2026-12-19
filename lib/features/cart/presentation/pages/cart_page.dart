@@ -21,6 +21,7 @@ import '../../../connectivity/presentation/bloc/connectivity_bloc.dart';
 import '../../domain/entities/cart_bill.dart';
 import '../../domain/entities/cart_line.dart';
 import '../../domain/entities/cart_preview.dart';
+import '../../domain/utils/line_edit.dart';
 import '../bloc/cart_bloc.dart';
 import '../bloc/cart_menu_bloc.dart';
 import '../bloc/cart_page_bloc.dart';
@@ -520,6 +521,7 @@ class _Line extends StatelessWidget {
     void changeQty(int qty) =>
         context.read<CartBloc>().add(CartLineQtyChanged(lineKey, qty));
     void remove() => changeQty(0);
+    final fix = lineFix(line, menu, status);
 
     return CartLineRow(
       line: line,
@@ -532,6 +534,9 @@ class _Line extends StatelessWidget {
         context,
         AppLocalizations.of(context).cartQtyCapped(maxLineQty),
       ),
+      onEdit: canEditLine(line, menu, status)
+          ? () => _openToEdit(context, line)
+          : null,
       alert: status == null || status.isBilled
           ? null
           : CartLineAlert(
@@ -539,7 +544,31 @@ class _Line extends StatelessWidget {
               status: status,
               menu: menu,
               onRemove: remove,
+              fix: fix,
+              onFix: () => _openToEdit(context, line, fix: fix),
             ),
+    );
+  }
+
+  /// Opens the item or meal page filled with [line]. With a [ChangePart] the
+  /// meal page opens on the part that is out (E4).
+  static void _openToEdit(BuildContext context, CartLine line, {LineFix? fix}) {
+    final (name, id, extra) = switch (line) {
+      ItemLine(:final itemId) => (AppRoutes.itemName, itemId, line),
+      MealLine(:final mealId) => (
+        AppRoutes.mealName,
+        mealId,
+        (
+          line: line,
+          outItemId: switch (fix) {
+            ChangePart(:final outItemId) => outItemId,
+            ChangeSize() || null => null,
+          },
+        ),
+      ),
+    };
+    unawaited(
+      context.pushNamed(name, pathParameters: {'id': id}, extra: extra),
     );
   }
 }

@@ -9,6 +9,8 @@ import 'package:hika_app/core/widgets/hika_network_image.dart';
 import 'package:hika_app/core/widgets/qty_stepper.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_line.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_preview.dart';
+import 'package:hika_app/features/cart/domain/utils/line_edit.dart';
+import 'package:hika_app/features/cart/presentation/widgets/cart_line_alert.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_line_row.dart';
 import 'package:hika_app/features/menu/domain/entities/menu.dart';
 import 'package:hika_app/features/menu/domain/entities/menu_item.dart';
@@ -83,6 +85,7 @@ void main() {
     ValueChanged<int>? onQtyChanged,
     VoidCallback? onRemove,
     VoidCallback? onMaxTap,
+    VoidCallback? onEdit,
     Widget? alert,
     double width = 400,
     double textScale = 1,
@@ -106,6 +109,7 @@ void main() {
               onQtyChanged: onQtyChanged ?? (_) {},
               onRemove: onRemove ?? () {},
               onMaxTap: onMaxTap ?? () {},
+              onEdit: onEdit,
               alert: alert,
             ),
           ),
@@ -372,6 +376,235 @@ void main() {
         // Assert
         expect(maxTaps, 1);
         expect(sent, isEmpty);
+      });
+    });
+
+    group('edit', () {
+      const edit = 'تعديل';
+      const choices = 'متوسط وبطاطس بالجبن';
+      final targets = <(String, Finder)>[
+        ('the photo', find.byType(HikaNetworkImage)),
+        ('the name', find.text(_name)),
+        ('the choices', find.text(choices)),
+      ];
+
+      for (final (name, target) in [...targets, (edit, find.text(edit))]) {
+        testWidgets('should call onEdit once when $name is tapped', (
+          tester,
+        ) async {
+          // Arrange
+          var edits = 0;
+          await pump(
+            tester,
+            _line(),
+            menu: _menu(imageUrl: 'https://img/mix.webp'),
+            onEdit: () => edits++,
+          );
+
+          // Act
+          await tester.tap(target);
+
+          // Assert
+          expect(edits, 1);
+        });
+      }
+
+      for (final (name, qty, target) in [
+        ('plus', 3, icon(HikaIcons.plus)),
+        ('minus', 3, icon(HikaIcons.minus)),
+        ('the trash', 1, icon(HikaIcons.trash)),
+        ('plus at 20', maxLineQty, icon(HikaIcons.plus)),
+        ('the quantity', 3, find.text('3')),
+      ]) {
+        testWidgets('should not call onEdit when $name is tapped', (
+          tester,
+        ) async {
+          // Arrange
+          var edits = 0;
+          await pump(tester, _line(qty: qty), onEdit: () => edits++);
+
+          // Act
+          await tester.tap(target, warnIfMissed: false);
+
+          // Assert
+          expect(edits, 0);
+        });
+      }
+
+      for (final (name, text) in [
+        ('its text', 'نفد الحجم المتوسط اليوم ولن يحسب الصنف في الطلب'),
+        ('its fix', 'تغيير الحجم'),
+        ('its remove', 'إزالة'),
+      ]) {
+        testWidgets(
+          'should not call onEdit when $name in the alert is tapped',
+          (tester) async {
+            // Arrange
+            var edits = 0;
+            final line = _line();
+            const status = LineSoldOut(unitPrice: 170);
+            await pump(
+              tester,
+              line,
+              status: status,
+              onEdit: () => edits++,
+              alert: CartLineAlert(
+                line: line,
+                status: status,
+                menu: null,
+                onRemove: () {},
+                fix: const ChangeSize(SizeKey.medium),
+                onFix: () {},
+              ),
+            );
+
+            // Act
+            await tester.tap(find.text(text), warnIfMissed: false);
+
+            // Assert
+            expect(edits, 0);
+          },
+        );
+      }
+
+      testWidgets('should show no edit button when onEdit is null', (
+        tester,
+      ) async {
+        // Arrange + Act
+        await pump(tester, _line(), menu: _menu());
+
+        // Assert
+        expect(find.text(edit), findsNothing);
+      });
+
+      for (final (name, target) in targets) {
+        testWidgets('should have no tap on $name when onEdit is null', (
+          tester,
+        ) async {
+          // Arrange + Act
+          await pump(
+            tester,
+            _line(),
+            menu: _menu(imageUrl: 'https://img/mix.webp'),
+          );
+
+          // Assert
+          expect(
+            find.ancestor(of: target, matching: find.byType(GestureDetector)),
+            findsNothing,
+          );
+        });
+      }
+
+      testWidgets('should show edit in primaryDeep when onEdit is given', (
+        tester,
+      ) async {
+        // Arrange + Act
+        await pump(tester, _line(), menu: _menu(), onEdit: () {});
+
+        // Assert
+        final style = styleOf(tester, edit);
+        expect((style.fontSize, style.color), (14, colors.primaryDeep));
+      });
+
+      testWidgets('should put edit 6 under the choices when there are any', (
+        tester,
+      ) async {
+        // Arrange + Act
+        await pump(tester, _line(), menu: _menu(), onEdit: () {});
+
+        // Assert
+        expect(
+          tester.getTopLeft(find.text(edit)).dy -
+              tester.getBottomLeft(find.text(choices)).dy,
+          6,
+        );
+      });
+
+      testWidgets(
+        'should put edit 6 under the name when there are no choices',
+        (tester) async {
+          // Arrange + Act
+          await pump(
+            tester,
+            _line(size: null, addonIds: const []),
+            menu: _menu(),
+            onEdit: () {},
+          );
+
+          // Assert
+          expect(
+            tester.getTopLeft(find.text(edit)).dy -
+                tester.getBottomLeft(find.text(_name)).dy,
+            6,
+          );
+        },
+      );
+
+      testWidgets('should have a tap area over 48 high when there are no '
+          'choices', (tester) async {
+        // Arrange + Act
+        await pump(
+          tester,
+          _line(size: null, addonIds: const []),
+          menu: _menu(),
+          onEdit: () {},
+        );
+
+        // Assert
+        final target = find.ancestor(
+          of: find.text(edit),
+          matching: find.byType(GestureDetector),
+        );
+        expect(tester.getSize(target).height, greaterThanOrEqualTo(48));
+      });
+
+      testWidgets('should have one edit action with the name for screen '
+          'readers when onEdit is given', (tester) async {
+        // Arrange + Act
+        await pump(tester, _line(), menu: _menu(), onEdit: () {});
+
+        // Assert: the other two buttons are the ones of the stepper.
+        final buttons = tester.semantics
+            .simulatedAccessibilityTraversal()
+            .where((node) => node.getSemanticsData().flagsCollection.isButton);
+        expect(buttons, hasLength(3));
+        expect(
+          buttons.first,
+          isSemantics(
+            label: 'تعديل $_name',
+            isButton: true,
+            hasTapAction: true,
+          ),
+        );
+      });
+
+      testWidgets('should still read the line as one label when onEdit is '
+          'given', (tester) async {
+        // Arrange + Act
+        await pump(tester, _line(), menu: _menu(), onEdit: () {});
+
+        // Assert
+        expect(
+          find.bySemanticsLabel([_name, choices, l10n.money(170)].join('\n')),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('should not overflow at 130% font on a 360 wide screen when '
+          'onEdit is given', (tester) async {
+        // Arrange + Act
+        await pump(
+          tester,
+          _line(qty: maxLineQty, unitPrice: 1250),
+          menu: _menu(addonName: 'بطاطس بالجبن الشيدر والصوص الحار'),
+          onEdit: () {},
+          width: 326,
+          textScale: 1.3,
+        );
+
+        // Assert
+        expect(tester.takeException(), isNull);
       });
     });
 

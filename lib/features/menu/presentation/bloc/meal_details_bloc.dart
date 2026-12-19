@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/error/failure.dart';
 import '../../../../core/presentation/view_status.dart';
 import '../../../../core/result/api_result.dart';
+import '../../../cart/domain/entities/cart_line.dart';
 import '../../domain/entities/meal.dart';
 import '../../domain/entities/meal_selection.dart';
 import '../../domain/entities/menu.dart';
@@ -24,6 +25,9 @@ class MealDetailsBloc extends Bloc<MealDetailsEvent, MealDetailsState> {
     on<MealDetailsStarted>(_onStarted, transformer: restartable());
     on<MealDetailsRetried>(_onRetried, transformer: droppable());
     on<MealPickChosen>(_onPickChosen);
+    on<MealSlotOpened>(
+      (event, emit) => emit(state.copyWith(clearOpenSlot: true)),
+    );
     on<MealNoteChanged>(
       (event, emit) => _change(emit, (s) => s.withNote(event.note)),
     );
@@ -35,13 +39,17 @@ class MealDetailsBloc extends Bloc<MealDetailsEvent, MealDetailsState> {
   final WatchMenu _watchMenu;
   final StartMenuSync _startMenuSync;
 
+  // The slot to open is read once, with the first content: a removed meal
+  // that comes back does not open it again.
+  bool _openSlotRead = false;
+
   Future<void> _onStarted(
     MealDetailsStarted event,
     Emitter<MealDetailsState> emit,
   ) => emit.forEach<ApiResult<Menu>>(
     _watchMenu(),
     onData: (result) => switch (result) {
-      ApiSuccess(:final data) => _fromMenu(data, event.mealId),
+      ApiSuccess(:final data) => _fromMenu(data, event),
       ApiFailure(:final failure) => _fromFailure(failure),
     },
   );
@@ -87,25 +95,45 @@ class MealDetailsBloc extends Bloc<MealDetailsEvent, MealDetailsState> {
     emit(state.copyWith(selection: change(selection)));
   }
 
-  // The first time the meal is seen it gets the defaults (or auto swaps);
-  // after that a menu change keeps the user's picks that are still valid
-  // (A6). A new swap in a slot replaces the one it had.
-  MealDetailsState _fromMenu(Menu menu, String mealId) {
-    final meal = menu.mealById(mealId);
+  // The first time the meal is seen it gets the edited line's picks (E5), or
+  // the defaults (or auto swaps); after that a menu change keeps the user's
+  // picks that are still valid (A6). A new swap in a slot replaces the one it
+  // had.
+  MealDetailsState _fromMenu(Menu menu, MealDetailsStarted started) {
+    final meal = menu.mealById(started.mealId);
     if (meal == null) return const MealDetailsState(status: ViewStatus.empty);
-    final selection = state.selection;
-    final next = selection == null
-        ? initialMealSelection(meal)
-        : reconcileMeal(meal, selection);
+    final next = switch ((state.selection, started.line)) {
+      (final current?, _) => reconcileMeal(meal, current),
+      (null, final line?) => mealSelectionFromLine(menu, meal, line),
+      (null, null) => initialMealSelection(meal),
+    };
+    final openSlot = _openSlotRead
+        ? state.openSlot
+        : _slotToOpen(meal, started, next.swaps);
+    _openSlotRead = true;
     final isOut = meal.isOut;
     return MealDetailsState(
       status: ViewStatus.success,
       meal: meal,
       selection: next.selection,
       swaps: isOut ? const [] : _mergeSwaps(state.swaps, next.swaps, meal),
+      openSlot: openSlot != null && _canOpen(meal, openSlot) ? openSlot : null,
       others: isOut ? otherMeals(menu, meal) : const [],
     );
   }
+
+  int? _slotToOpen(
+    Meal meal,
+    MealDetailsStarted started,
+    List<MealSwap> swaps,
+  ) {
+    final (line, outItemId) = (started.line, started.outItemId);
+    if (line == null || outItemId == null) return null;
+    return outSlotIndex(meal, line, swaps, outItemId);
+  }
+
+  bool _canOpen(Meal meal, int index) =>
+      !meal.isOut && index < meal.slots.length && !meal.slots[index].fixed;
 
   // The swaps still shown plus the new ones, in slot order. A new swap in a
   // slot replaces the old one, and a slot the meal no longer has loses its.

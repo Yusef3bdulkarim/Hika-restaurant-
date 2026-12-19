@@ -373,6 +373,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cartRemoveLine => 'إزالة';
 
   @override
+  String get cartEditLine => 'تعديل';
+
+  @override
+  String cartEditLineLabel(String name) {
+    return 'تعديل $name';
+  }
+
+  @override
+  String get cartChangeSize => 'تغيير الحجم';
+
+  @override
+  String cartSizeOut(String size) {
+    String _temp0 = intl.Intl.selectLogic(size, {
+      'small': 'الصغير',
+      'medium': 'المتوسط',
+      'other': 'الكبير',
+    });
+    return 'نفد الحجم $_temp0 اليوم ولن يحسب الصنف في الطلب';
+  }
+
+  @override
   String cartPriceChanged(String name, String price, String oldPrice) {
     return 'أصبح سعر $name $price بدلا من $oldPrice';
   }
@@ -773,6 +794,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get itemOptional => 'اختياري';
 
   @override
+  String itemSizeSwapNotice(String out, String picked) {
+    String _temp0 = intl.Intl.selectLogic(out, {
+      'small': 'الصغير',
+      'medium': 'المتوسط',
+      'other': 'الكبير',
+    });
+    String _temp1 = intl.Intl.selectLogic(picked, {
+      'small': 'الصغير',
+      'medium': 'المتوسط',
+      'other': 'الكبير',
+    });
+    return 'نفد الحجم $_temp0 فاخترنا الحجم $_temp1 بدلا منه';
+  }
+
+  @override
   String get itemAddonsTitle => 'إضافات';
 
   @override
@@ -861,6 +897,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get itemAddToCart => 'إضافة إلى السلة';
+
+  @override
+  String get itemSaveEdit => 'حفظ التعديل';
 
   @override
   String itemAddMissing(int count) {

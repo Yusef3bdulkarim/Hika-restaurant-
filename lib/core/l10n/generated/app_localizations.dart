@@ -734,6 +734,30 @@ abstract class AppLocalizations {
   /// **'إزالة'**
   String get cartRemoveLine;
 
+  /// Text button under the choices of a cart line; opens the item or meal page filled with them.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل'**
+  String get cartEditLine;
+
+  /// Screen reader label of cartEditLine, with the item or meal name.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل {name}'**
+  String cartEditLineLabel(String name);
+
+  /// Text button in the warning cartSizeOut; opens the item page to pick another size.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير الحجم'**
+  String get cartChangeSize;
+
+  /// Warning under a cart line when only its size is sold out today. size is a SizeKey name: small, medium or large.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفد الحجم {size, select, small{الصغير} medium{المتوسط} other{الكبير}} اليوم ولن يحسب الصنف في الطلب'**
+  String cartSizeOut(String size);
+
   /// Cart alert when the price of one line changed. name is the item with its size name, prices are for one piece and already formatted with money().
   ///
   /// In ar, this message translates to:
@@ -1334,6 +1358,12 @@ abstract class AppLocalizations {
   /// **'اختياري'**
   String get itemOptional;
 
+  /// Item page opened from a cart line: its size is sold out, so another one was picked in its place. out and picked are SizeKey names: small, medium or large.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفد الحجم {out, select, small{الصغير} medium{المتوسط} other{الكبير}} فاخترنا الحجم {picked, select, small{الصغير} medium{المتوسط} other{الكبير}} بدلا منه'**
+  String itemSizeSwapNotice(String out, String picked);
+
   /// Item page: title of the add-ons section.
   ///
   /// In ar, this message translates to:
@@ -1423,6 +1453,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إضافة إلى السلة'**
   String get itemAddToCart;
+
+  /// Item and meal pages opened from a cart line, bottom bar: save button label, followed by the total.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ التعديل'**
+  String get itemSaveEdit;
 
   /// Item page bottom bar: soft add button while flavors are missing; a tap scrolls to the flavors. count is how many are left, at least 1.
   ///
@@ -1520,13 +1556,13 @@ abstract class AppLocalizations {
   /// **'مكونات الوجبة'**
   String get mealSlotsTitle;
 
-  /// Meal page: action on a component row that opens the other choices.
+  /// Meal page: action on a component row that opens the other choices. Also in the warning under a cart line, when the name of the sold-out component is not known.
   ///
   /// In ar, this message translates to:
   /// **'تغيير'**
   String get mealSlotChange;
 
-  /// Meal page: screen reader label of the change action, with the component name.
+  /// Meal page: screen reader label of the change action, with the component name. Also the text button in the warning under a cart line whose component is sold out.
   ///
   /// In ar, this message translates to:
   /// **'تغيير {slot}'**
