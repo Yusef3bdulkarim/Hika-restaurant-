@@ -40,7 +40,7 @@ const NAME_MIN = 1;
 const NAME_MAX = 20;
 const LAT_MAX = 90;
 const LNG_MAX = 180;
-const LABELS: readonly AddressLabel[] = ['home', 'work', 'other'];
+export const ADDRESS_LABELS: readonly AddressLabel[] = ['home', 'work', 'other'];
 
 const SAVE_KEYS = ['id', 'label', 'name', 'areaId', 'description', 'location', 'restoreCreatedAt'];
 const LOCATION_KEYS = ['lat', 'lng'];
@@ -68,7 +68,7 @@ export function parseSaveAddress(data: unknown, now: Date): SaveAddressResult {
   if (payload === null || !hasOnlyKeys(payload, SAVE_KEYS)) return badPayload();
 
   const { id, areaId } = payload;
-  const label = LABELS.find((known) => known === payload.label);
+  const label = ADDRESS_LABELS.find((known) => known === payload.label);
   const description = parseText(payload.description, RAW_DESCRIPTION_MAX);
   const location = parseLocation(payload.location);
   const restoreCreatedAt = parseRestoreCreatedAt(payload.restoreCreatedAt, now);

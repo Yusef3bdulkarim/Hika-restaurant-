@@ -261,7 +261,8 @@ New files: `functions/src/core/doc-fields.ts` · `payload.ts` · `delivery-area.
   `test:unit` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** one input more than planned: `exists` (a doc with this id is stored, also a bad one), so a customer can repair a bad address: it counts as an edit, and a closed area is accepted because the old one is unknown. A bad doc never causes `nameTaken`. `ADDRESS_LABELS` is exported from `request.ts`. 69 new tests.
 
 ## 09 — `saveAddress` callable
 
