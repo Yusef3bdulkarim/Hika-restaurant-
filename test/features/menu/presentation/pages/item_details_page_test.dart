@@ -9,6 +9,7 @@ import 'package:hika_app/core/l10n/generated/app_localizations.dart';
 import 'package:hika_app/core/presentation/view_status.dart';
 import 'package:hika_app/core/router/app_routes.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
+import 'package:hika_app/core/utils/formatters.dart';
 import 'package:hika_app/core/widgets/hika_button.dart';
 import 'package:hika_app/core/widgets/hika_icon.dart';
 import 'package:hika_app/core/widgets/state_views.dart';
@@ -30,6 +31,7 @@ import 'package:hika_app/features/menu/presentation/widgets/item_flavors_section
 import 'package:hika_app/features/menu/presentation/widgets/item_info_block.dart';
 import 'package:hika_app/features/menu/presentation/widgets/item_notes_row.dart';
 import 'package:hika_app/features/menu/presentation/widgets/item_size_picker.dart';
+import 'package:hika_app/features/menu/presentation/widgets/item_size_swap_notice.dart';
 import 'package:hika_app/features/menu/presentation/widgets/item_sold_out_block.dart';
 import 'package:hika_app/features/menu/presentation/widgets/item_stage_hero.dart';
 import 'package:hika_app/features/menu/presentation/widgets/similar_item_card.dart';
@@ -122,6 +124,7 @@ const _similarItems = [_item, _sizedItem, _addonItem];
 
 const _menuText = 'صفحة القائمة';
 const _otherItemText = 'صفحة صنف';
+const _extraText = 'مع بيانات';
 const _closeGateKey = Key('close-gate');
 const _passGateKey = Key('pass-gate');
 
@@ -166,13 +169,14 @@ void main() {
 
   /// Pumps [ItemDetailsPage] over a mock bloc in [initial] then [changes],
   /// pushed over the Menu tab, with [authState] then [authChanges] and
-  /// [cartBloc] above, and returns the bloc. One frame only: the loading
-  /// shimmer never settles.
+  /// [cartBloc] above, and returns the bloc. [editing] is the cart line the
+  /// page edits. One frame only: the loading shimmer never settles.
   Future<MockItemDetailsBloc> pump(
     WidgetTester tester,
     ItemDetailsState initial, {
     Stream<ItemDetailsState> changes = const Stream.empty(),
     double textScale = 1,
+    ItemLine? editing,
     CartBloc? cartBloc,
     AuthState authState = const AuthSignedIn(
       AppUser(uid: 'u1', hasProfile: true),
@@ -194,7 +198,7 @@ void main() {
               path: 'item',
               builder: (_, _) => BlocProvider<ItemDetailsBloc>.value(
                 value: bloc,
-                child: const ItemDetailsPage(),
+                child: ItemDetailsPage(editing: editing),
               ),
             ),
           ],
@@ -208,7 +212,12 @@ void main() {
           path: AppRoutes.item,
           name: AppRoutes.itemName,
           builder: (_, state) => Scaffold(
-            body: Text('$_otherItemText ${state.pathParameters['id']}'),
+            body: Column(
+              children: [
+                Text('$_otherItemText ${state.pathParameters['id']}'),
+                if (state.extra != null) const Text(_extraText),
+              ],
+            ),
           ),
         ),
       ],
@@ -1119,6 +1128,299 @@ void main() {
 
         // Assert
         expect(tester.takeException(), isNull);
+      });
+    });
+
+    group('edit', () {
+      // Saved at an old price: the live one is 120.
+      final line = ItemLine(
+        itemId: 'i2',
+        name: 'بيتزا خضار',
+        qty: 2,
+        unitPrice: 100,
+        size: SizeKey.medium,
+        note: 'بدون بصل',
+      );
+      final opened = ItemDetailsState(
+        status: ViewStatus.success,
+        item: _sizedItem,
+        selection: ItemSelection(
+          size: SizeKey.medium,
+          note: 'بدون بصل',
+          qty: 2,
+        ),
+      );
+      final changed = opened.copyWith(
+        selection: ItemSelection(size: SizeKey.large, note: 'بدون بصل', qty: 3),
+      );
+
+      testWidgets('should show the save label when a line is edited', (
+        tester,
+      ) async {
+        // Act
+        await pump(tester, opened, editing: line);
+
+        // Assert
+        expect(find.text(l10n.itemSaveEdit), findsOneWidget);
+        expect(find.text(l10n.itemAddToCart), findsNothing);
+      });
+
+      testWidgets(
+        'should show the total at the live price when the line has an old one',
+        (tester) async {
+          // Act
+          await pump(tester, opened, editing: line);
+
+          // Assert
+          expect(
+            find.descendant(
+              of: find.byType(ItemBottomBar),
+              matching: find.text(l10n.money(240)),
+            ),
+            findsOneWidget,
+          );
+        },
+      );
+
+      testWidgets('should show the note of the line when a line is edited', (
+        tester,
+      ) async {
+        // Act
+        await pump(tester, opened, editing: line);
+
+        // Assert
+        expect(
+          find.descendant(
+            of: find.byType(ItemNotesRow),
+            matching: find.text('بدون بصل'),
+          ),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets(
+        'should replace the old line with the new one and close the page when save is tapped',
+        (tester) async {
+          // Arrange
+          final cartBloc = mockCartBloc();
+          await pump(tester, changed, editing: line, cartBloc: cartBloc);
+
+          // Act
+          await tester.tap(find.text(l10n.itemSaveEdit));
+          await tester.pumpAndSettle();
+
+          // Assert
+          final sent = verify(() => cartBloc.add(captureAny())).captured;
+          expect(sent, [
+            CartLineReplaced(
+              line.key,
+              ItemLine(
+                itemId: 'i2',
+                name: 'بيتزا خضار',
+                qty: 3,
+                unitPrice: 150,
+                size: SizeKey.large,
+                note: 'بدون بصل',
+              ),
+            ),
+          ]);
+          expect(find.byType(ItemDetailsPage), findsNothing);
+          expect(find.text(_menuText), findsOneWidget);
+        },
+      );
+
+      testWidgets(
+        'should replace the line at the live price and close the page when save is tapped with no change',
+        (tester) async {
+          // Arrange
+          final cartBloc = mockCartBloc();
+          await pump(tester, opened, editing: line, cartBloc: cartBloc);
+
+          // Act
+          await tester.tap(find.text(l10n.itemSaveEdit));
+          await tester.pumpAndSettle();
+
+          // Assert
+          final sent = verify(() => cartBloc.add(captureAny())).captured;
+          expect(sent, [CartLineReplaced(line.key, line.withUnitPrice(120))]);
+          expect(find.byType(ItemDetailsPage), findsNothing);
+          expect(find.text(_menuText), findsOneWidget);
+        },
+      );
+
+      testWidgets(
+        'should send nothing to the cart when back is tapped after a change',
+        (tester) async {
+          // Arrange
+          final cartBloc = mockCartBloc();
+          final changes = StreamController<ItemDetailsState>();
+          addTearDown(changes.close);
+          await pump(
+            tester,
+            opened,
+            changes: changes.stream,
+            editing: line,
+            cartBloc: cartBloc,
+          );
+          changes.add(changed);
+          await tester.pump();
+
+          // Act
+          await tester.tap(find.bySemanticsLabel(l10n.appBarBack));
+          await tester.pumpAndSettle();
+
+          // Assert
+          verifyNever(() => cartBloc.add(any()));
+          expect(find.byType(ItemDetailsPage), findsNothing);
+          expect(find.text(_menuText), findsOneWidget);
+        },
+      );
+
+      for (final (name, state) in [
+        (
+          'the item is sold out',
+          ItemDetailsState(
+            status: ViewStatus.success,
+            item: _soldOutItem,
+            selection: ItemSelection(),
+          ),
+        ),
+        ('the item is removed', removed),
+        ('the menu failed', failed),
+        ('the phone is offline with no menu', offline),
+      ]) {
+        testWidgets('should show no save button when $name', (tester) async {
+          // Act
+          await pump(tester, state, editing: line);
+
+          // Assert
+          expect(find.byType(ItemBottomBar), findsNothing);
+          expect(find.text(l10n.itemSaveEdit), findsNothing);
+        });
+      }
+
+      testWidgets(
+        'should open the similar item to add when its card is tapped',
+        (tester) async {
+          // Arrange
+          await pump(
+            tester,
+            ItemDetailsState(
+              status: ViewStatus.success,
+              item: _soldOutItem,
+              selection: ItemSelection(),
+              similar: _similarItems,
+            ),
+            editing: line,
+          );
+          final card = find.byType(SimilarItemCard).first;
+          await tester.ensureVisible(card);
+          await tester.pump();
+
+          // Act
+          await tester.tap(card);
+          await tester.pumpAndSettle();
+
+          // Assert: no line goes with it.
+          expect(find.text('$_otherItemText i1'), findsOneWidget);
+          expect(find.text(_extraText), findsNothing);
+        },
+      );
+
+      group('size notice', () {
+        const swap = (out: SizeKey.large, picked: SizeKey.medium);
+        final swapped = ItemDetailsState(
+          status: ViewStatus.success,
+          item: _sizedItem,
+          selection: ItemSelection(size: SizeKey.medium),
+          sizeSwap: swap,
+        );
+
+        testWidgets(
+          'should show the notice over the sizes when the size was swapped',
+          (tester) async {
+            // Act
+            await pump(tester, swapped, editing: line);
+
+            // Assert
+            final notice = find.byType(ItemSizeSwapNotice);
+            expect(tester.widget<ItemSizeSwapNotice>(notice).swap, swap);
+            expect(
+              tester.getBottomLeft(notice).dy,
+              lessThan(tester.getTopLeft(find.byType(ItemSizePicker)).dy),
+            );
+          },
+        );
+
+        testWidgets('should hide the notice when a size is chosen', (
+          tester,
+        ) async {
+          // Arrange
+          final changes = StreamController<ItemDetailsState>();
+          addTearDown(changes.close);
+          await pump(tester, swapped, changes: changes.stream, editing: line);
+
+          // Act: the picked size itself, so only the swap goes.
+          changes.add(swapped.copyWith(clearSizeSwap: true));
+          await tester.pump();
+          await tester.pump();
+
+          // Assert
+          expect(find.byType(ItemSizeSwapNotice), findsNothing);
+        });
+
+        testWidgets(
+          'should hide the notice when the selected size is not the picked one',
+          (tester) async {
+            // Act
+            await pump(
+              tester,
+              swapped.copyWith(selection: ItemSelection(size: SizeKey.small)),
+              editing: line,
+            );
+
+            // Assert
+            expect(find.byType(ItemSizeSwapNotice), findsNothing);
+          },
+        );
+
+        for (final (name, state) in [
+          (
+            'the item is sold out',
+            ItemDetailsState(
+              status: ViewStatus.success,
+              item: _soldOutItem,
+              selection: ItemSelection(size: SizeKey.medium),
+              sizeSwap: swap,
+            ),
+          ),
+          (
+            'the item is removed',
+            ItemDetailsState(
+              status: ViewStatus.empty,
+              selection: ItemSelection(size: SizeKey.medium),
+              sizeSwap: swap,
+            ),
+          ),
+        ]) {
+          testWidgets('should not show the notice when $name', (tester) async {
+            // Act
+            await pump(tester, state, editing: line);
+
+            // Assert
+            expect(find.byType(ItemSizeSwapNotice), findsNothing);
+          });
+        }
+
+        testWidgets('should not overflow at font 1.3 when the notice shows', (
+          tester,
+        ) async {
+          // Act
+          await pump(tester, swapped, editing: line, textScale: 1.3);
+
+          // Assert
+          expect(tester.takeException(), isNull);
+        });
       });
     });
 

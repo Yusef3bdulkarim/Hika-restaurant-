@@ -182,7 +182,9 @@ Reused: `mealSlotChangeLabel`, `mealSlotChange`, `mealSwapNotice`, `cartLineMerg
   button · a similar item opens the add page · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 17 tests. The size notice shows only while the picked size is still the selected one, 16 over it and 28 under it (no design, the spacing of
+  the meal page). 10 gives the same `ItemLine` to the event and to the page.
 
 ## 07 — Meal page: edit
 
