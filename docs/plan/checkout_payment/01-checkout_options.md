@@ -1,6 +1,6 @@
 # Checkout and payment / 01 — Checkout options
 
-_Status: **draft, waiting for the user** · 2026-12-20 · P1, P2 and V1-V15 not confirmed yet._
+_Status: **approved** · 2026-12-20 · P1, P2 = (a) · assumptions V1-V15 confirmed (user)._
 
 - **Goal:** the server tells the checkout page what can be chosen right now: as soon as possible or not, the slots of two
   days, and the transfer methods, all in Cairo time.
@@ -8,10 +8,10 @@ _Status: **draft, waiting for the user** · 2026-12-20 · P1, P2 and V1-V15 not 
 - **API (`onCall`, region and instance cap from the global options):** `checkoutOptions` (new)
 - **Out of scope:** any Flutter code (05, 06) · prices and fees (`previewCart`) · `placeOrder`, the real hold, maintenance and
   version checks (02) · receipts (03) · anything on prod
-- **Decision points for the user:** P1, P2
+- **Decision points for the user:** resolved (P1, P2)
 - **Starts after:** `address/02` task 06a is merged (both change `functions/src/core/delivery-area.ts`)
 
-## Decisions
+## Decisions (user, 2026-12-20: both (a))
 
 Both are about the page (06), but they decide what the server sends.
 
@@ -24,7 +24,7 @@ Both are about the page (06), but they decide what the server sends.
   (a) «في أقرب وقت» alone, with no minutes · a tap on «وقت محدد» marks the address card «أضف عنوان التوصيل», as the confirm
   button does · (b) a general number from the config, which may change after the address is chosen. **My pick: (a)**
 
-## Assumptions (to confirm)
+## Assumptions (user confirmed, 2026-12-20)
 
 **Days and hours**
 - V1 A day here is a working day, from the opening to the closing: 2:00 ص on Friday still belongs to Thursday. The server
