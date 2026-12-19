@@ -158,7 +158,8 @@ Deleted: `cartSavings`, `cartHaveCode`, `cartCodeExample`, `cartEmptyOffers`.
   of cart/04 still passes, except the ones of the closed row · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** The box remembers the code it sent, so only that one shows the spinner; a code from Offers is neutral (J8). No offers icon before the code and no focus color, as drawn. `hintText` and `errorDetail` of `HikaTextField` are left for the gallery only.
 
 ## 07 — Bill
 

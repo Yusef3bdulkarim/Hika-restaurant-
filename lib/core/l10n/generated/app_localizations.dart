@@ -920,23 +920,17 @@ abstract class AppLocalizations {
   /// **'الخصومات'**
   String get cartDiscounts;
 
-  /// Row of the cart discounts card that opens the promo code field.
-  ///
-  /// In ar, this message translates to:
-  /// **'هل لديك كود خصم'**
-  String get cartHaveCode;
-
-  /// Label of the promo code field of the cart.
+  /// Screen reader name of the promo code field of the cart.
   ///
   /// In ar, this message translates to:
   /// **'كود الخصم'**
   String get cartCodeLabel;
 
-  /// Example inside the empty promo code field of the cart, under its label cartCodeLabel.
+  /// Hint inside the empty promo code field of the cart. The field has no visible label.
   ///
   /// In ar, this message translates to:
-  /// **'مثلا HIKA20'**
-  String get cartCodeExample;
+  /// **'أدخل كود الخصم'**
+  String get cartCodeHint;
 
   /// Button next to the promo code field of the cart.
   ///

@@ -159,8 +159,6 @@ void main() {
     ) async {
       // Arrange
       await pump(tester);
-      await tester.tap(find.text('هل لديك كود خصم'));
-      await tester.pump(const Duration(milliseconds: 300));
       await tester.enterText(find.byType(TextField), 'HIKA');
 
       // Act

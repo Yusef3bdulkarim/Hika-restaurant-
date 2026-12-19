@@ -10,7 +10,7 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
   plans of cart/05 and cart/06 did not change. cart/07 (PR #58) covers the empty cart, the icons and the line prices
 - **cart/05 `edit_from_cart`** merged (PR #63). **Now: cart/07 `cart_redesign`** on `feat/cart-redesign`, started at task 01
 - Full test suite: `dart run tool/test_all.dart` (about 1 minute, every test file, same count as `flutter test`). A test that
-  fails there: confirm it alone with `flutter test <file>`
+  fails there: confirm it alone with `flutter test <file>`. Out of memory («did not complete»): `test_all.dart 3`
 - No closed banner in the cart (user): the `closed` variant of `M5-15-Cart` is out
 - `hika-dev` has the cart/01 rules, `previewCart` and seeds (from `develop`, 2026-12-18). cart/03 and cart/04 need no deploy
 
@@ -27,6 +27,7 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - Offline with a saved full bill: no points line (plan J9), but the design's offline variant draws it. Keep the plan?
 - Points paused and no balance: the green panel shows a loading bar, then goes when the answer comes. Keep it, or remember the last answer?
 - The balance switch moves with a tap only, not by dragging it
+- The border of the code field stays grey while typing (nothing drawn). The other fields of the app turn dark red on focus. Is grey fine?
 
 ## Log
 
@@ -63,3 +64,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-19 · cart/07 task 03: empty cart: card, best sellers, one offer ticket and the category tiles; pizza box drawing out (27 tests)
 - 2026-12-19 · cart/07 task 04: `HikaSwitch.positive` is squared, green on and grey off (22 tests)
 - 2026-12-19 · cart/07 task 05: `CartBalancePanel`: balance switch and points in one green panel (66 tests)
+- 2026-12-19 · cart/07 task 06: promo code box, always open: field with «تطبيق», or the code with «إزالة» (118 tests)

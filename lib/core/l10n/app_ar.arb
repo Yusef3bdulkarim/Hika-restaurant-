@@ -717,17 +717,13 @@
   "@cartDiscounts": {
     "description": "Title over the card with the promo code and the balance switch of the cart."
   },
-  "cartHaveCode": "هل لديك كود خصم",
-  "@cartHaveCode": {
-    "description": "Row of the cart discounts card that opens the promo code field."
-  },
   "cartCodeLabel": "كود الخصم",
   "@cartCodeLabel": {
-    "description": "Label of the promo code field of the cart."
+    "description": "Screen reader name of the promo code field of the cart."
   },
-  "cartCodeExample": "مثلا HIKA20",
-  "@cartCodeExample": {
-    "description": "Example inside the empty promo code field of the cart, under its label cartCodeLabel."
+  "cartCodeHint": "أدخل كود الخصم",
+  "@cartCodeHint": {
+    "description": "Hint inside the empty promo code field of the cart. The field has no visible label."
   },
   "cartCodeApply": "تطبيق",
   "@cartCodeApply": {

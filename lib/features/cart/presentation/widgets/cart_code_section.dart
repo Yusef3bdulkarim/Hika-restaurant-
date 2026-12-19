@@ -4,20 +4,18 @@ import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/theme/hika_spacing.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/utils/formatters.dart';
-import '../../../../core/widgets/hika_button.dart';
 import '../../../../core/widgets/hika_icon.dart';
-import '../../../../core/widgets/hika_pressable.dart';
-import '../../../../core/widgets/hika_text_field.dart';
 import '../../../offers/domain/utils/days_left.dart';
 import '../../domain/entities/cart_preview.dart';
-import '../code_input_formatter.dart';
-import 'cart_code_chip.dart';
+import 'cart_code_box.dart';
 
-/// The promo code part of the discounts card (design `M5-15-Parts`): «هل لديك
-/// كود خصم», the field it opens, or the [CartCodeChip] of the code on the cart.
-/// A refused code stays in the field, in red with its reason.
+/// The promo code part of the discounts card (design `M5-15-Parts`): one box,
+/// always there. A field while no code is on the cart or the one on it is
+/// refused, the code itself otherwise. Under it, why the code is refused or
+/// how much is left to its lowest order, read by screen readers when it
+/// appears.
 ///
-/// It has no background: the discounts card draws it.
+/// It has no background and no padding: the discounts card brings both.
 class CartCodeSection extends StatefulWidget {
   const CartCodeSection({
     required this.promoCode,
@@ -39,7 +37,7 @@ class CartCodeSection extends StatefulWidget {
   /// The answer for [promoCode] is on its way.
   final bool isPricing;
 
-  /// False with a `LocalBill`: the chip shows no amounts.
+  /// False with a `LocalBill`: the code shows as not checked.
   final bool showAmounts;
 
   /// Gets the typed code, never empty.
@@ -57,8 +55,13 @@ class _CartCodeSectionState extends State<CartCodeSection> {
   final _controller = TextEditingController();
   final _focusNode = FocusNode();
 
-  /// The field is shown.
-  bool _isOpen = false;
+  /// The field is shown, not the code on the cart.
+  late bool _isField;
+
+  /// The code sent from the field, until it is accepted or another one takes
+  /// its place. Only this one is checked in the field: a code from Offers is
+  /// not.
+  String? _sent;
 
   /// The text changed since the code on the cart was refused: no red.
   bool _isEdited = false;
@@ -66,25 +69,26 @@ class _CartCodeSectionState extends State<CartCodeSection> {
   bool _reportedFocus = false;
 
   bool get _isChecking =>
-      _isOpen && widget.promoCode != null && widget.codeState == null;
+      _isField && widget.promoCode != null && widget.codeState == null;
 
   @override
   void initState() {
     super.initState();
     _focusNode.addListener(_reportFocus);
-    _isOpen = _showsField();
+    _isField = _showsField();
     _followCart();
   }
 
   @override
   void didUpdateWidget(CartCodeSection oldWidget) {
     super.didUpdateWidget(oldWidget);
-    final wasOpen = _isOpen;
+    final wasField = _isField;
     final codeChanged = widget.promoCode != oldWidget.promoCode;
-    // A code that leaves the cart closes its field too.
-    _isOpen = (widget.promoCode != null || !codeChanged) && _showsField();
-    if (codeChanged || !_isOpen) _followCart();
-    if (wasOpen && !_isOpen) {
+    if (codeChanged && widget.promoCode != _sent) _sent = null;
+    _isField = _showsField();
+    if (!_isField) _sent = null;
+    if (codeChanged || !_isField) _followCart();
+    if (wasField && !_isField) {
       // A focus node that leaves the tree tells its listeners nothing.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _reportFocus();
@@ -99,12 +103,12 @@ class _CartCodeSectionState extends State<CartCodeSection> {
     super.dispose();
   }
 
-  /// Whether the field is next. Once the chip shows, pricing again keeps it.
+  /// Once the code on the cart shows, pricing it again keeps it.
   bool _showsField() => switch ((widget.promoCode, widget.codeState)) {
-    (null, _) => _isOpen,
+    (null, _) => true,
     (_, CodeNotFound() || CodeExpired() || CodeUsed()) => true,
     (_, CodeApplied() || CodeBelowMin()) => false,
-    (_, null) => _isOpen && widget.isPricing,
+    (final code, null) => code == _sent && widget.isPricing,
   };
 
   void _followCart() {
@@ -120,11 +124,6 @@ class _CartCodeSectionState extends State<CartCodeSection> {
     widget.onFocusChanged(hasFocus);
   }
 
-  void _open() {
-    setState(() => _isOpen = true);
-    _focusNode.requestFocus();
-  }
-
   void _onEdited() {
     if (!_isEdited) setState(() => _isEdited = true);
   }
@@ -136,6 +135,7 @@ class _CartCodeSectionState extends State<CartCodeSection> {
       return;
     }
     _focusNode.unfocus();
+    _sent = code;
     // The same refused code: the cart does not change, so the red comes back
     // from here.
     if (code == widget.promoCode) setState(() => _isEdited = false);
@@ -144,150 +144,124 @@ class _CartCodeSectionState extends State<CartCodeSection> {
 
   @override
   Widget build(BuildContext context) {
-    if (_isOpen) {
-      return _CodeField(
+    final code = widget.promoCode;
+    final (box, reason) = _isField || code == null
+        ? _field(context)
+        : _onCart(context, code);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: HikaSpacing.sm,
+      children: [box, ?reason],
+    );
+  }
+
+  (Widget, Widget?) _field(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final refused = _isEdited ? null : widget.codeState;
+    final reason = switch (refused) {
+      CodeNotFound() => l10n.cartCodeNotFound,
+      CodeExpired(:final endsAt) => l10n.cartCodeExpired(
+        l10n.dayMonth(lastDayOf(endsAt)),
+      ),
+      CodeUsed() => l10n.cartCodeUsed,
+      CodeApplied() || CodeBelowMin() || null => null,
+    };
+    return (
+      CartCodeField(
         controller: _controller,
         focusNode: _focusNode,
-        refused: _isEdited ? null : widget.codeState,
+        isRefused: reason != null,
         isChecking: _isChecking,
         onEdited: _onEdited,
         onSubmit: _submit,
-      );
-    }
-    final code = widget.promoCode;
-    if (code == null) return _CollapsedRow(onTap: _open);
-    return CartCodeChip(
-      code: code,
-      state: widget.codeState,
-      showAmounts: widget.showAmounts,
-      onRemove: widget.onRemove,
-    );
-  }
-}
-
-class _CollapsedRow extends StatelessWidget {
-  const _CollapsedRow({required this.onTap});
-
-  final VoidCallback onTap;
-
-  // Design values.
-  static const _minHeight = 56.0;
-  static const _gap = 10.0;
-  static const _iconSize = 22.0;
-  static const _chevronSize = 20.0;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return HikaPressable(
-      onTap: onTap,
-      builder: (context, _) => Container(
-        constraints: const BoxConstraints(minHeight: _minHeight),
-        padding: const EdgeInsets.symmetric(horizontal: HikaSpacing.lg),
-        child: Row(
-          spacing: _gap,
-          children: [
-            HikaIcon(HikaIcons.offers, size: _iconSize, color: c.textSecondary),
-            Expanded(
-              child: Text(
-                AppLocalizations.of(context).cartHaveCode,
-                style: context.textStyles.bodyStrong.copyWith(
-                  color: c.textPrimary,
-                ),
-              ),
-            ),
-            HikaIcon(
-              HikaIcons.chevronDown,
-              size: _chevronSize,
-              color: c.textSecondary,
-            ),
-          ],
-        ),
       ),
+      reason == null
+          ? null
+          : _Reason(
+              icon: HikaIcons.error,
+              color: context.colors.errorFg,
+              text: reason,
+              detail: refused is CodeNotFound
+                  ? l10n.cartCodeNotFoundHint
+                  : null,
+            ),
+    );
+  }
+
+  (Widget, Widget?) _onCart(BuildContext context, String code) {
+    final l10n = AppLocalizations.of(context);
+    final state = widget.showAmounts ? widget.codeState : null;
+    return (
+      CartCodeOnCart(
+        code: code,
+        isApplied: state is CodeApplied,
+        discount: switch (state) {
+          CodeApplied(:final discount) when discount > 0 => discount,
+          _ => null,
+        },
+        onRemove: widget.onRemove,
+      ),
+      switch (state) {
+        CodeBelowMin(:final code, :final minOrder, :final left) => _Reason(
+          icon: HikaIcons.info,
+          color: context.colors.warningFg,
+          text: l10n.cartCodeBelowMin(code, l10n.money(minOrder)),
+          detail: l10n.cartCodeLeft(l10n.money(left)),
+        ),
+        _ => null,
+      },
     );
   }
 }
 
-/// The field and «تطبيق».
-class _CodeField extends StatelessWidget {
-  const _CodeField({
-    required this.controller,
-    required this.focusNode,
-    required this.refused,
-    required this.isChecking,
-    required this.onEdited,
-    required this.onSubmit,
+/// What the box says about its code: [text] in [color], then [detail].
+class _Reason extends StatelessWidget {
+  const _Reason({
+    required this.icon,
+    required this.color,
+    required this.text,
+    required this.detail,
   });
 
-  final TextEditingController controller;
-  final FocusNode focusNode;
+  final HikaIcons icon;
+  final Color color;
+  final String text;
+  final String? detail;
 
-  /// Why the text is refused, null when it is not.
-  final CodeState? refused;
-  final bool isChecking;
-  final VoidCallback onEdited;
-  final VoidCallback onSubmit;
+  static const _iconSize = 16.0;
 
-  // Design values. The top is off the 4 scale.
-  static const _topPadding = 14.0;
-  static const _buttonMinWidth = 88.0;
+  /// Centers the icon on the first line.
+  static const _iconTop = 2.0;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        HikaSpacing.lg,
-        _topPadding,
-        HikaSpacing.lg,
-        HikaSpacing.lg,
-      ),
+    final caption = context.textStyles.caption;
+    final detail = this.detail;
+    return Semantics(
+      container: true,
+      liveRegion: true,
       child: Row(
-        // The reason under the field does not move the button.
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: HikaSpacing.sm,
+        spacing: HikaSpacing.inline,
         children: [
-          Expanded(
-            // A tap would still focus a read-only field.
-            child: IgnorePointer(
-              ignoring: isChecking,
-              child: HikaTextField(
-                label: l10n.cartCodeLabel,
-                hintText: l10n.cartCodeExample,
-                controller: controller,
-                focusNode: focusNode,
-                ltr: true,
-                readOnly: isChecking,
-                textInputAction: TextInputAction.done,
-                textCapitalization: TextCapitalization.characters,
-                inputFormatters: const [CodeInputFormatter()],
-                errorText: switch (refused) {
-                  CodeNotFound() => l10n.cartCodeNotFound,
-                  CodeExpired(:final endsAt) => l10n.cartCodeExpired(
-                    l10n.dayMonth(lastDayOf(endsAt)),
-                  ),
-                  CodeUsed() => l10n.cartCodeUsed,
-                  CodeApplied() || CodeBelowMin() || null => null,
-                },
-                errorDetail: refused is CodeNotFound
-                    ? l10n.cartCodeNotFoundHint
-                    : null,
-                onChanged: (_) => onEdited(),
-                // Checking needs no test: a read-only field has no keyboard.
-                onSubmitted: (_) => onSubmit(),
-              ),
-            ),
+          Padding(
+            padding: const EdgeInsets.only(top: _iconTop),
+            child: HikaIcon(icon, size: _iconSize, color: color),
           ),
-          ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: _buttonMinWidth),
-            // The button fills the width it gets.
-            child: IntrinsicWidth(
-              child: HikaButton.secondary(
-                label: l10n.cartCodeApply,
-                size: HikaButtonSize.large,
-                isLoading: isChecking,
-                onPressed: onSubmit,
-              ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(text, style: caption.copyWith(color: color)),
+                if (detail != null)
+                  Text(
+                    detail,
+                    style: caption.copyWith(
+                      color: context.colors.textSecondary,
+                    ),
+                  ),
+              ],
             ),
           ),
         ],

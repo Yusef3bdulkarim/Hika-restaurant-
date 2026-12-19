@@ -5,19 +5,18 @@ import 'package:hika_app/core/l10n/generated/app_localizations.dart';
 import 'package:hika_app/core/theme/hika_colors.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/core/utils/formatters.dart';
-import 'package:hika_app/core/widgets/hika_button.dart';
-import 'package:hika_app/core/widgets/hika_field_parts.dart';
 import 'package:hika_app/core/widgets/hika_icon.dart';
 import 'package:hika_app/core/widgets/hika_spinner.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_preview.dart';
+import 'package:hika_app/features/cart/presentation/widgets/cart_code_box.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_code_section.dart';
 
 void main() {
   const colors = HikaColors.light;
   const code = 'HIKA20';
   const wrong = 'HIKA2O';
-  const haveCode = 'هل لديك كود خصم';
-  const label = 'كود الخصم';
+  const hint = 'أدخل كود الخصم';
+  const apply = 'تطبيق';
   const remove = 'إزالة';
   const longCode = 'ABCDEFGHIJKLMNOPQRST';
   const notFound = 'هذا الكود غير موجود';
@@ -61,8 +60,9 @@ void main() {
             child: Align(
               alignment: Alignment.topCenter,
               child: SizedBox(
-                // A 360 screen, less the page margins and the card border.
-                width: 326,
+                // A 360 screen, less the page margins, the card border and its
+                // padding.
+                width: 294,
                 child: CartCodeSection(
                   promoCode: promoCode,
                   codeState: state,
@@ -78,42 +78,43 @@ void main() {
         ),
       ),
     );
-    // The post-frame focus report, and the label moving to its place.
-    await tester.pump(const Duration(milliseconds: 300));
+    // The post-frame focus report.
+    await tester.pump();
   }
 
   final field = find.byType(TextField);
 
-  /// Every text under [of], in reading order.
-  List<String> textsIn(WidgetTester tester, Finder of) => [
+  /// Every text of the section, in reading order.
+  List<String> textsOf(WidgetTester tester) => [
     for (final text in tester.widgetList<Text>(
-      find.descendant(of: of, matching: find.byType(Text)),
+      find.descendant(
+        of: find.byType(CartCodeSection),
+        matching: find.byType(Text),
+      ),
     ))
       text.data!,
   ];
-
-  List<String> textsOf(WidgetTester tester) =>
-      textsIn(tester, find.byType(CartCodeSection));
 
   TextField fieldOf(WidgetTester tester) => tester.widget<TextField>(field);
   String textOf(WidgetTester tester) => fieldOf(tester).controller!.text;
   bool hasFocus(WidgetTester tester) => fieldOf(tester).focusNode!.hasFocus;
 
-  Color borderOf(WidgetTester tester) =>
-      fieldOf(tester).decoration!.enabledBorder!.borderSide.color;
+  bool isRed(WidgetTester tester) =>
+      tester.widget<CartCodeField>(find.byType(CartCodeField)).isRefused;
 
-  Finder iconOf(HikaIcons icon) =>
-      find.byWidgetPredicate((w) => w is HikaIcon && w.icon == icon);
+  CartCodeOnCart onCartOf(WidgetTester tester) =>
+      tester.widget<CartCodeOnCart>(find.byType(CartCodeOnCart));
 
-  /// Opens the field of a cart with no code.
-  Future<void> open(WidgetTester tester) async {
+  /// Focuses the field of a cart with no code.
+  Future<void> focus(WidgetTester tester) async {
     await pump(tester);
-    await tester.tap(find.text(haveCode));
-    await tester.pumpAndSettle();
+    await tester.tap(field);
+    await tester.pump();
   }
 
   Future<void> tapApply(WidgetTester tester) async {
-    await tester.tap(find.byType(HikaButton));
+    // At its place: while checking, the label takes no taps.
+    await tester.tapAt(tester.getCenter(find.text(apply)));
     await tester.pump();
   }
 
@@ -122,128 +123,55 @@ void main() {
     await tester.pump();
   }
 
-  /// Opens the field, types [text] and applies it: [text] is being checked.
+  /// Types [text] in the field and applies it: [text] is being checked.
   Future<void> check(WidgetTester tester, String text) async {
-    await open(tester);
+    await focus(tester);
     await tester.enterText(field, text);
     await tapApply(tester);
     await pump(tester, promoCode: text, isPricing: true);
   }
 
   group('CartCodeSection', () {
-    group('collapsed', () {
-      testWidgets('should show only the closed row when there is no code', (
+    group('empty', () {
+      testWidgets('should show the hint and «تطبيق» when there is no code', (
         tester,
       ) async {
         // Arrange + Act
         await pump(tester);
 
         // Assert
-        expect(textsOf(tester), [haveCode]);
+        expect(textsOf(tester), [hint, apply]);
       });
 
-      testWidgets('should be 56 high when closed', (tester) async {
-        // Arrange + Act
-        await pump(tester);
-
-        // Assert
-        expect(tester.getSize(find.byType(CartCodeSection)).height, 56);
-      });
-
-      testWidgets(
-        'should have the offers icon first and the chevron last when closed',
-        (tester) async {
-          // Arrange + Act
-          await pump(tester);
-
-          // Assert
-          final text = tester.getRect(find.text(haveCode));
-          expect(
-            (
-              tester.getRect(iconOf(HikaIcons.offers)).left > text.right,
-              tester.getRect(iconOf(HikaIcons.chevronDown)).right < text.left,
-            ),
-            (true, true),
-          );
-        },
-      );
-
-      testWidgets('should color both icons as secondary text when closed', (
+      testWidgets('should not take the focus by itself when shown', (
         tester,
       ) async {
         // Arrange + Act
         await pump(tester);
 
         // Assert
-        expect(
-          [
-            for (final icon in tester.widgetList<HikaIcon>(
-              find.byType(HikaIcon),
-            ))
-              icon.color,
-          ],
-          [colors.textSecondary, colors.textSecondary],
-        );
+        expect(hasFocus(tester), isFalse);
+        expect(focusChanges, isEmpty);
       });
 
-      testWidgets('should be read as a button when closed', (tester) async {
+      testWidgets('should bring no padding when shown', (tester) async {
         // Arrange + Act
         await pump(tester);
 
         // Assert
         expect(
-          tester.getSemantics(find.text(haveCode)),
-          isSemantics(label: haveCode, isButton: true, hasTapAction: true),
+          tester.getRect(find.byType(CartCodeField)),
+          tester.getRect(find.byType(CartCodeSection)),
         );
-      });
-
-      testWidgets('should open the field when tapped', (tester) async {
-        // Arrange
-        await pump(tester);
-
-        // Act
-        await tester.tap(find.text(haveCode));
-        await tester.pumpAndSettle();
-
-        // Assert
-        expect(field, findsOneWidget);
-      });
-
-      testWidgets('should focus the field when tapped', (tester) async {
-        // Arrange
-        await pump(tester);
-
-        // Act
-        await tester.tap(find.text(haveCode));
-        await tester.pumpAndSettle();
-
-        // Assert
-        expect(hasFocus(tester), isTrue);
       });
     });
 
-    group('open', () {
-      testWidgets('should show its label and the example when empty', (
-        tester,
-      ) async {
-        // Arrange + Act
-        await open(tester);
-
-        // Assert
-        expect(
-          (
-            find.text(label).evaluate().length,
-            find.text('مثلا HIKA20').evaluate().length,
-          ),
-          (1, 1),
-        );
-      });
-
+    group('typing', () {
       testWidgets('should keep letters and digits in capitals when typed', (
         tester,
       ) async {
         // Arrange
-        await open(tester);
+        await focus(tester);
 
         // Act
         await tester.enterText(field, 'hika 20');
@@ -267,7 +195,7 @@ void main() {
             null,
           ),
         );
-        await open(tester);
+        await focus(tester);
 
         // Act
         await tester
@@ -283,7 +211,7 @@ void main() {
         tester,
       ) async {
         // Arrange
-        await open(tester);
+        await focus(tester);
         await tester.enterText(field, longCode);
 
         // Act
@@ -293,47 +221,11 @@ void main() {
         expect(textOf(tester), longCode);
       });
 
-      testWidgets('should read left to right when the page is Arabic', (
-        tester,
-      ) async {
-        // Arrange + Act
-        await open(tester);
-
-        // Assert
-        expect(fieldOf(tester).textDirection, TextDirection.ltr);
-      });
-
-      testWidgets(
-        'should have a button 88 wide and 52 high when its label is short',
-        (tester) async {
-          // Arrange
-          await open(tester);
-
-          // Act: the letters of the test font are wider than the real ones.
-          await pump(tester, textScale: 0.5);
-
-          // Assert
-          expect(tester.getSize(find.byType(HikaButton)), const Size(88, 52));
-        },
-      );
-
-      testWidgets('should line the button up with the field when open', (
-        tester,
-      ) async {
-        // Arrange + Act
-        await open(tester);
-
-        // Assert
-        final box = tester.getRect(field);
-        final button = tester.getRect(find.byType(HikaButton));
-        expect((button.top, button.bottom), (box.top, box.bottom));
-      });
-
       testWidgets('should keep the text when the cart is priced again', (
         tester,
       ) async {
         // Arrange
-        await open(tester);
+        await focus(tester);
         await tester.enterText(field, code);
 
         // Act
@@ -347,7 +239,7 @@ void main() {
         tester,
       ) async {
         // Arrange
-        await open(tester);
+        await focus(tester);
 
         // Act
         await pump(tester, isPricing: true);
@@ -360,7 +252,7 @@ void main() {
         tester,
       ) async {
         // Arrange
-        await open(tester);
+        await focus(tester);
         await tester.enterText(field, code);
 
         // Act
@@ -374,7 +266,7 @@ void main() {
     group('apply', () {
       testWidgets('should send the code when tapped', (tester) async {
         // Arrange
-        await open(tester);
+        await focus(tester);
         await tester.enterText(field, 'hika20');
 
         // Act
@@ -388,7 +280,7 @@ void main() {
         tester,
       ) async {
         // Arrange
-        await open(tester);
+        await focus(tester);
         await tester.enterText(field, code);
 
         // Act
@@ -402,7 +294,7 @@ void main() {
         tester,
       ) async {
         // Arrange
-        await open(tester);
+        await focus(tester);
 
         // Act
         await tapApply(tester);
@@ -415,7 +307,7 @@ void main() {
         tester,
       ) async {
         // Arrange
-        await open(tester);
+        await focus(tester);
         await tester.enterText(field, 'hika20');
 
         // Act
@@ -429,7 +321,7 @@ void main() {
         'should take the focus off the field when sent from the keyboard',
         (tester) async {
           // Arrange
-          await open(tester);
+          await focus(tester);
           await tester.enterText(field, code);
 
           // Act
@@ -444,7 +336,7 @@ void main() {
         'should send nothing when sent from the keyboard with an empty field',
         (tester) async {
           // Arrange
-          await open(tester);
+          await focus(tester);
 
           // Act
           await sendDone(tester);
@@ -458,7 +350,7 @@ void main() {
         tester,
       ) async {
         // Arrange
-        await open(tester);
+        await focus(tester);
         fieldOf(tester).focusNode!.unfocus();
         await tester.pump();
 
@@ -473,7 +365,7 @@ void main() {
         'should keep the focus when sent from the keyboard with an empty field',
         (tester) async {
           // Arrange
-          await open(tester);
+          await focus(tester);
 
           // Act
           await sendDone(tester);
@@ -487,7 +379,7 @@ void main() {
         tester,
       ) async {
         // Arrange
-        await open(tester);
+        await focus(tester);
         await tester.enterText(field, code);
         await tapApply(tester);
 
@@ -509,7 +401,7 @@ void main() {
           // Assert
           expect(
             find.descendant(
-              of: find.byType(HikaButton),
+              of: find.byType(CartCodeField),
               matching: find.byType(HikaSpinner),
             ),
             findsOneWidget,
@@ -569,7 +461,7 @@ void main() {
 
     group('not checked', () {
       testWidgets(
-        'should show the chip with no amount when a code from Offers is priced',
+        'should show the code with no amount when a code from Offers is priced',
         (tester) async {
           // Arrange + Act
           await pump(tester, promoCode: code, isPricing: true);
@@ -580,7 +472,7 @@ void main() {
       );
 
       testWidgets(
-        'should show the chip with no amount when the app is offline',
+        'should show the code with no amount when the app is offline',
         (tester) async {
           // Arrange + Act
           await pump(tester, promoCode: code);
@@ -590,7 +482,32 @@ void main() {
         },
       );
 
-      testWidgets('should show the chip when the network fails after apply', (
+      testWidgets('should show the code with no amount when a code from Offers '
+          'comes to the empty field', (tester) async {
+        // Arrange
+        await pump(tester);
+
+        // Act
+        await pump(tester, promoCode: code, isPricing: true);
+
+        // Assert
+        expect(textsOf(tester), [code, remove]);
+      });
+
+      testWidgets('should show the code with no amount when a code from Offers '
+          'takes the place of a refused one', (tester) async {
+        // Arrange
+        await check(tester, wrong);
+        await pump(tester, promoCode: wrong, state: refused);
+
+        // Act
+        await pump(tester, promoCode: code, isPricing: true);
+
+        // Assert
+        expect(textsOf(tester), [code, remove]);
+      });
+
+      testWidgets('should show the code when the network fails after apply', (
         tester,
       ) async {
         // Arrange
@@ -604,7 +521,7 @@ void main() {
       });
 
       testWidgets(
-        'should keep the chip when it is priced again after a failure',
+        'should keep the code when it is priced again after a failure',
         (tester) async {
           // Arrange
           await check(tester, code);
@@ -621,7 +538,7 @@ void main() {
 
     group('accepted', () {
       testWidgets(
-        'should show the chip with its discount when the code is applied',
+        'should show the code with its discount when the code is applied',
         (tester) async {
           // Arrange
           await check(tester, code);
@@ -634,7 +551,7 @@ void main() {
         },
       );
 
-      testWidgets('should show the chip with what is left when below min', (
+      testWidgets('should show the code with what is left when below min', (
         tester,
       ) async {
         // Arrange
@@ -662,7 +579,7 @@ void main() {
         expect(textsOf(tester), [code, remove]);
       });
 
-      testWidgets('should keep the chip when priced again after applied', (
+      testWidgets('should keep the code when priced again after applied', (
         tester,
       ) async {
         // Arrange
@@ -676,7 +593,7 @@ void main() {
         expect(textsOf(tester), [code, remove]);
       });
 
-      testWidgets('should keep the chip when priced again after below min', (
+      testWidgets('should keep the code when priced again after below min', (
         tester,
       ) async {
         // Arrange
@@ -685,6 +602,63 @@ void main() {
 
         // Act
         await pump(tester, promoCode: code, isPricing: true);
+
+        // Assert
+        expect(textsOf(tester), [code, remove]);
+      });
+
+      testWidgets('should be green when the code is applied', (tester) async {
+        // Arrange + Act
+        await pump(tester, promoCode: code, state: applied);
+
+        // Assert
+        expect(onCartOf(tester).isApplied, isTrue);
+      });
+
+      for (final (name, state, showAmounts) in [
+        ('not checked yet', null, true),
+        ('below min', belowMin, true),
+        ('applied and the amounts are off', applied, false),
+      ]) {
+        testWidgets('should not be green when the code is $name', (
+          tester,
+        ) async {
+          // Arrange + Act
+          await pump(
+            tester,
+            promoCode: code,
+            state: state,
+            showAmounts: showAmounts,
+          );
+
+          // Assert
+          expect(onCartOf(tester).isApplied, isFalse);
+        });
+      }
+
+      testWidgets('should show no amount when the discount is 0', (
+        tester,
+      ) async {
+        // Arrange + Act
+        await pump(
+          tester,
+          promoCode: code,
+          state: const CodeApplied(code: code, discount: 0),
+        );
+
+        // Assert
+        expect(textsOf(tester), [code, remove]);
+      });
+
+      testWidgets('should show the code only when it is below min and the '
+          'amounts are off', (tester) async {
+        // Arrange + Act
+        await pump(
+          tester,
+          promoCode: code,
+          state: belowMin,
+          showAmounts: false,
+        );
 
         // Assert
         expect(textsOf(tester), [code, remove]);
@@ -716,8 +690,8 @@ void main() {
           // Arrange + Act
           await pump(tester, promoCode: wrong, state: state);
 
-          // Assert, after the label and the hidden example
-          expect(textsIn(tester, find.byType(HikaFieldFrame)).skip(2), reasons);
+          // Assert, after the hidden hint and «تطبيق»
+          expect(textsOf(tester).skip(2), reasons);
         });
 
         testWidgets(
@@ -727,7 +701,7 @@ void main() {
             await pump(tester, promoCode: wrong, state: state);
 
             // Assert
-            expect((textOf(tester), borderOf(tester)), (wrong, colors.errorFg));
+            expect((textOf(tester), isRed(tester)), (wrong, true));
           },
         );
       }
@@ -742,7 +716,7 @@ void main() {
         await pump(tester, promoCode: wrong, state: refused);
 
         // Assert
-        expect((textOf(tester), borderOf(tester)), (wrong, colors.errorFg));
+        expect((textOf(tester), isRed(tester)), (wrong, true));
       });
 
       testWidgets('should take typing again when the code is refused', (
@@ -776,18 +750,6 @@ void main() {
         },
       );
 
-      testWidgets('should keep the button on the field when the reason shows', (
-        tester,
-      ) async {
-        // Arrange + Act
-        await pump(tester, promoCode: wrong, state: refused);
-
-        // Assert
-        final box = tester.getRect(field);
-        final button = tester.getRect(find.byType(HikaButton));
-        expect((button.top, button.bottom), (box.top, box.bottom));
-      });
-
       testWidgets(
         'should stay red with no spinner when the cart is priced again',
         (tester) async {
@@ -799,8 +761,8 @@ void main() {
 
           // Assert
           expect(
-            (borderOf(tester), find.byType(HikaSpinner).evaluate().length),
-            (colors.errorFg, 0),
+            (isRed(tester), find.byType(HikaSpinner).evaluate().length),
+            (true, 0),
           );
         },
       );
@@ -817,8 +779,8 @@ void main() {
 
         // Assert
         expect(
-          (find.text(notFound).evaluate().length, borderOf(tester)),
-          (0, colors.borderInput),
+          (find.text(notFound).evaluate().length, isRed(tester)),
+          (0, false),
         );
       });
 
@@ -834,8 +796,8 @@ void main() {
 
           // Assert
           expect(
-            (find.text(notFound).evaluate().length, borderOf(tester)),
-            (0, colors.borderInput),
+            (find.text(notFound).evaluate().length, isRed(tester)),
+            (0, false),
           );
         },
       );
@@ -852,8 +814,8 @@ void main() {
 
           // Assert
           expect(
-            (find.text(notFound).evaluate().length, borderOf(tester)),
-            (0, colors.borderInput),
+            (find.text(notFound).evaluate().length, isRed(tester)),
+            (0, false),
           );
         },
       );
@@ -890,8 +852,8 @@ void main() {
 
         // Assert
         expect(
-          (find.text(notFound).evaluate().length, borderOf(tester)),
-          (1, colors.errorFg),
+          (find.text(notFound).evaluate().length, isRed(tester)),
+          (1, true),
         );
       });
 
@@ -912,7 +874,7 @@ void main() {
       });
 
       testWidgets(
-        'should hold the code of the cart when it is refused after an edit and a chip',
+        'should hold the code of the cart when it is refused after an edit and an answer',
         (tester) async {
           // Arrange
           await pump(
@@ -931,7 +893,7 @@ void main() {
           );
 
           // Assert
-          expect((textOf(tester), borderOf(tester)), (code, colors.errorFg));
+          expect((textOf(tester), isRed(tester)), (code, true));
         },
       );
 
@@ -954,10 +916,115 @@ void main() {
       );
     });
 
+    group('reason', () {
+      final belowMinText = 'يطبق HIKA20 على الطلبات من ${l10n.money(200)}';
+      final leftText = 'تبقى ${l10n.money(35)}';
+
+      for (final (name, promoCode, state, icon, color, first, second) in [
+        (
+          'below min',
+          code,
+          belowMin,
+          HikaIcons.info,
+          colors.warningFg,
+          belowMinText,
+          leftText,
+        ),
+        (
+          'not found',
+          wrong,
+          refused,
+          HikaIcons.error,
+          colors.errorFg,
+          notFound,
+          notFoundHint,
+        ),
+      ]) {
+        testWidgets('should color only its first line when the code is $name', (
+          tester,
+        ) async {
+          // Arrange + Act
+          await pump(tester, promoCode: promoCode, state: state);
+
+          // Assert
+          Color? colorOf(String text) =>
+              tester.widget<Text>(find.text(text)).style!.color;
+          expect(
+            (colorOf(first), colorOf(second)),
+            (color, colors.textSecondary),
+          );
+        });
+
+        testWidgets('should have its icon when the code is $name', (
+          tester,
+        ) async {
+          // Arrange + Act
+          await pump(tester, promoCode: promoCode, state: state);
+
+          // Assert
+          final shown = tester.widget<HikaIcon>(find.byType(HikaIcon));
+          expect((shown.icon, shown.color), (icon, color));
+        });
+
+        testWidgets(
+          'should be one live region with both lines when the code is $name',
+          (tester) async {
+            // Arrange + Act
+            await pump(tester, promoCode: promoCode, state: state);
+
+            // Assert
+            expect(
+              tester.getSemantics(find.text(first)),
+              isSemantics(label: '$first\n$second', isLiveRegion: true),
+            );
+          },
+        );
+      }
+
+      testWidgets('should be 8 under the box when shown', (tester) async {
+        // Arrange + Act
+        await pump(tester, promoCode: wrong, state: refused);
+
+        // Assert
+        expect(
+          tester.getTopLeft(find.text(notFound)).dy,
+          tester.getBottomLeft(find.byType(CartCodeField)).dy + 8,
+        );
+      });
+    });
+
     group('gone from the cart', () {
-      testWidgets('should close when an applied code is removed', (
-        tester,
-      ) async {
+      for (final (name, promoCode, state) in [
+        ('an applied code is removed', code, applied),
+        ('a refused code is dropped', wrong, refused),
+      ]) {
+        testWidgets('should show the empty field when $name', (tester) async {
+          // Arrange
+          await pump(tester, promoCode: promoCode, state: state);
+
+          // Act
+          await pump(tester);
+
+          // Assert
+          expect(textsOf(tester), [hint, apply]);
+          expect(textOf(tester), isEmpty);
+        });
+
+        testWidgets('should not take the focus when $name', (tester) async {
+          // Arrange
+          await pump(tester, promoCode: promoCode, state: state);
+
+          // Act
+          await pump(tester);
+
+          // Assert
+          expect(hasFocus(tester), isFalse);
+          expect(focusChanges, isEmpty);
+        });
+      }
+
+      testWidgets('should not take the focus back when a code typed here is '
+          'removed', (tester) async {
         // Arrange
         await check(tester, code);
         await pump(tester, promoCode: code, state: applied);
@@ -966,44 +1033,35 @@ void main() {
         await pump(tester);
 
         // Assert
-        expect(textsOf(tester), [haveCode]);
+        expect(hasFocus(tester), isFalse);
+        expect(focusChanges, [true, false]);
       });
 
-      testWidgets('should close when a refused code is dropped', (
-        tester,
-      ) async {
+      testWidgets('should not check a code in the field when it comes again '
+          'from Offers', (tester) async {
         // Arrange
-        await pump(tester, promoCode: wrong, state: refused);
-
-        // Act
-        await pump(tester);
-
-        // Assert
-        expect(textsOf(tester), [haveCode]);
-      });
-
-      testWidgets('should be empty when opened again', (tester) async {
-        // Arrange
-        await pump(tester, promoCode: wrong, state: refused);
+        await check(tester, code);
+        await pump(tester, promoCode: code, state: applied);
         await pump(tester);
 
         // Act
-        await tester.tap(find.text(haveCode));
-        await tester.pumpAndSettle();
+        await pump(tester, promoCode: code, isPricing: true);
 
         // Assert
-        expect(textOf(tester), isEmpty);
+        expect(textsOf(tester), [code, remove]);
       });
     });
 
     group('onFocusChanged', () {
-      testWidgets('should report true when the row is tapped', (tester) async {
+      testWidgets('should report true when the field is tapped', (
+        tester,
+      ) async {
         // Arrange
         await pump(tester);
 
         // Act
-        await tester.tap(find.text(haveCode));
-        await tester.pumpAndSettle();
+        await tester.tap(field);
+        await tester.pump();
 
         // Assert
         expect(focusChanges, [true]);
@@ -1011,7 +1069,7 @@ void main() {
 
       testWidgets('should report false when a code is applied', (tester) async {
         // Arrange
-        await open(tester);
+        await focus(tester);
         await tester.enterText(field, code);
 
         // Act
@@ -1025,7 +1083,7 @@ void main() {
         tester,
       ) async {
         // Arrange
-        await open(tester);
+        await focus(tester);
 
         // Act
         await sendDone(tester);
@@ -1035,10 +1093,10 @@ void main() {
       });
 
       testWidgets(
-        'should report false when the chip takes the place of the field',
+        'should report false when the code on the cart takes its place',
         (tester) async {
           // Arrange
-          await open(tester);
+          await focus(tester);
 
           // Act
           await pump(tester, promoCode: code, state: applied);
@@ -1049,42 +1107,27 @@ void main() {
       );
 
       testWidgets(
-        'should report false when the closed row takes the place of the field',
+        'should report true again when the field is back and tapped',
         (tester) async {
           // Arrange
-          await pump(tester, promoCode: wrong, state: refused);
-          await tester.showKeyboard(field);
-          await tester.pump();
-
-          // Act
+          await focus(tester);
+          await pump(tester, promoCode: code, state: applied);
           await pump(tester);
 
+          // Act
+          await tester.tap(field);
+          await tester.pump();
+
           // Assert
-          expect(focusChanges, [true, false]);
+          expect(focusChanges, [true, false, true]);
         },
       );
-
-      testWidgets('should report true again when the field is opened again', (
-        tester,
-      ) async {
-        // Arrange
-        await open(tester);
-        await pump(tester, promoCode: code, state: applied);
-        await pump(tester);
-
-        // Act
-        await tester.tap(find.text(haveCode));
-        await tester.pumpAndSettle();
-
-        // Assert
-        expect(focusChanges, [true, false, true]);
-      });
 
       testWidgets('should report nothing when the section goes while focused', (
         tester,
       ) async {
         // Arrange
-        await open(tester);
+        await focus(tester);
 
         // Act
         await tester.pumpWidget(const SizedBox());
@@ -1100,7 +1143,7 @@ void main() {
         'should dispose the controller and the focus node when removed',
         (tester) async {
           // Arrange
-          await open(tester);
+          await focus(tester);
           final TextField(:controller, :focusNode) = fieldOf(tester);
 
           // Act
@@ -1114,37 +1157,35 @@ void main() {
     });
 
     group('360 wide and 130 % font', () {
-      for (final (name, promoCode, state, isOpen) in [
-        ('closed', null, null, false),
-        ('open', null, null, true),
-        ('checking', longCode, null, true),
-        ('not found', longCode, const CodeNotFound(code: longCode), false),
+      for (final (name, promoCode, state) in [
+        ('empty', null, null),
+        ('not checked yet', longCode, null),
+        ('not found', longCode, const CodeNotFound(code: longCode)),
         (
           'expired',
           longCode,
           CodeExpired(code: longCode, endsAt: DateTime(2026, 9, 30)),
-          false,
         ),
-        ('used', longCode, const CodeUsed(code: longCode), false),
+        ('used', longCode, const CodeUsed(code: longCode)),
         (
-          'applied',
+          'applied with a long amount',
           longCode,
-          const CodeApplied(code: longCode, discount: 50),
-          false,
+          const CodeApplied(code: longCode, discount: 12500),
+        ),
+        (
+          'below min',
+          longCode,
+          const CodeBelowMin(code: longCode, minOrder: 12500, left: 12460),
         ),
       ]) {
         testWidgets('should not overflow when the code part is $name', (
           tester,
         ) async {
-          // Arrange
-          if (isOpen) await open(tester);
-
-          // Act
+          // Arrange + Act
           await pump(
             tester,
             promoCode: promoCode,
             state: state,
-            isPricing: true,
             textScale: 1.3,
           );
 
@@ -1152,6 +1193,25 @@ void main() {
           expect(tester.takeException(), isNull);
         });
       }
+
+      testWidgets('should not overflow when a long code is checked', (
+        tester,
+      ) async {
+        // Arrange
+        await check(tester, longCode);
+
+        // Act
+        await pump(
+          tester,
+          promoCode: longCode,
+          isPricing: true,
+          textScale: 1.3,
+        );
+
+        // Assert
+        expect(find.byType(HikaSpinner), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
     });
   });
 }

@@ -509,13 +509,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cartDiscounts => 'الخصومات';
 
   @override
-  String get cartHaveCode => 'هل لديك كود خصم';
-
-  @override
   String get cartCodeLabel => 'كود الخصم';
 
   @override
-  String get cartCodeExample => 'مثلا HIKA20';
+  String get cartCodeHint => 'أدخل كود الخصم';
 
   @override
   String get cartCodeApply => 'تطبيق';
