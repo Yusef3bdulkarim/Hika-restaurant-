@@ -464,6 +464,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cartEmptyOffers => 'تصفح العروض وأكواد الخصم';
 
   @override
+  String cartCodeRemove(String code) {
+    return 'إزالة الكود $code';
+  }
+
+  @override
+  String cartCodeBelowMin(String code, String amount) {
+    return 'يطبق $code على الطلبات من $amount';
+  }
+
+  @override
+  String cartCodeLeft(String amount) {
+    return 'تبقى $amount';
+  }
+
+  @override
   String menuStartsFrom(String price) {
     return 'يبدأ من $price';
   }

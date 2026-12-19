@@ -860,6 +860,24 @@ abstract class AppLocalizations {
   /// **'تصفح العروض وأكواد الخصم'**
   String get cartEmptyOffers;
 
+  /// Screen reader text of the cartRemoveLine button next to the promo code of the cart.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة الكود {code}'**
+  String cartCodeRemove(String code);
+
+  /// Warning under the promo code of the cart when the items are below its lowest order. amount is formatted with money().
+  ///
+  /// In ar, this message translates to:
+  /// **'يطبق {code} على الطلبات من {amount}'**
+  String cartCodeBelowMin(String code, String amount);
+
+  /// Line under cartCodeBelowMin: how much is missing to the lowest order of the code. amount is formatted with money().
+  ///
+  /// In ar, this message translates to:
+  /// **'تبقى {amount}'**
+  String cartCodeLeft(String amount);
+
   /// Price of an item with several sizes: the lowest size. price is a formatted amount (moneyAmount).
   ///
   /// In ar, this message translates to:

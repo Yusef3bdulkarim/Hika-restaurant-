@@ -643,6 +643,40 @@
   "@cartEmptyOffers": {
     "description": "Link at the end of the empty cart while an offer runs; opens the Offers page."
   },
+  "cartCodeRemove": "إزالة الكود {code}",
+  "@cartCodeRemove": {
+    "description": "Screen reader text of the cartRemoveLine button next to the promo code of the cart.",
+    "placeholders": {
+      "code": {
+        "type": "String",
+        "example": "HIKA20"
+      }
+    }
+  },
+  "cartCodeBelowMin": "يطبق {code} على الطلبات من {amount}",
+  "@cartCodeBelowMin": {
+    "description": "Warning under the promo code of the cart when the items are below its lowest order. amount is formatted with money().",
+    "placeholders": {
+      "code": {
+        "type": "String",
+        "example": "HIKA20"
+      },
+      "amount": {
+        "type": "String",
+        "example": "200 ج.م"
+      }
+    }
+  },
+  "cartCodeLeft": "تبقى {amount}",
+  "@cartCodeLeft": {
+    "description": "Line under cartCodeBelowMin: how much is missing to the lowest order of the code. amount is formatted with money().",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "35 ج.م"
+      }
+    }
+  },
   "menuStartsFrom": "يبدأ من {price}",
   "@menuStartsFrom": {
     "description": "Price of an item with several sizes: the lowest size. price is a formatted amount (moneyAmount).",

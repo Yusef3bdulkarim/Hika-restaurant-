@@ -52,3 +52,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-19 · cart/04 task 02: `CartPromoCodeSet.announceReplaced`: a code typed over a refused one says nothing (3 tests)
 - 2026-12-19 · cart/04 task 03: `HikaTextField`: hint, error detail, focus node, submit, read-only, formatters (19 tests)
 - 2026-12-19 · cart/04 task 04: `HikaSwitchRow.detail`: a second line, only the last one is green (10 tests)
+- 2026-12-19 · cart/04 task 05: `CartCodeChip`: the code on the cart, its discount, below min, «إزالة» (21 tests)

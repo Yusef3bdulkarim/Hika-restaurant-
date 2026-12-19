@@ -175,7 +175,9 @@ An answer counts only for the code it priced: `CartPageState` keeps the last ans
   20-character code at 360 wide and 130 % font, no overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 21 tests, full suite 3972. `HikaIcons.offers` stands for the coupon glyph of the board, which `HikaIcons` does not have.
+  The amount goes under the code when both do not fit on one line (a long code, or 130 % font at 360 wide).
 
 ## 06 — Code part
 
