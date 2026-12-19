@@ -2,6 +2,14 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines. Older log lines: `docs/progress/archive.md`._
 
+## Waiting for user
+
+- **What:** PR #72 (address/02 `address_data`): read the 5 totals below and say «تمام»
+- **Why:** nothing new on the screen, so there is no phone run; a sub-feature is merged only after the user's okay
+- **Totals** (cart of 185: medium tuna pizza, 2 add-ons): `city-c` 185 + 25 = 210 · `village-d` (by phone) 185 · closed area 185 ·
+  unknown area 185 · no area 185
+- **After «تمام»:** merge → `hika-dev` from `develop`: functions first, then `seed:areas --dev` with the same `--center` as now → address/03
+
 ## Now
 
 - **address/01 `address_backend`** merged (PR #57), before E5 ends by the user's decision. `hika-dev` has its rules, `saveAddress`,
