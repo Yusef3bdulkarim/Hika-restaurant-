@@ -190,7 +190,8 @@ New feature folder: `lib/features/address/`. The cart never imports it: it gets 
   analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** compared with the server's reader on 4970 docs: same answer but for a name made only of U+0085 (the app drops it) and whole numbers past 64 bits (clamped); both come from `json_readers.dart`, left as is. 91 new tests.
 
 ## 06 — Addresses: live list
 

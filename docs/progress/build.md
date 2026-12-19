@@ -87,3 +87,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-20 · address/02 task 02: distance, nearest area and the far check (12 tests)
 - 2026-12-20 · address/02 task 03: `cleanAddressText`, `checkAddress`: the server's cleaning and rules before sending (95 tests)
 - 2026-12-20 · address/02 task 04: repository contracts and the 8 use cases (17 tests)
+- 2026-12-20 · address/02 task 05: live areas: the model with the server's rules, data source, shared listener (91 tests)
