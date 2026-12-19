@@ -2,6 +2,13 @@
 
 _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/pipeline.md`. Max 100 lines._
 
+## Waiting for user
+
+- **What:** approve `docs/plan/checkout_payment/03-transfer_backend.md`: P1, P2 and R1-R20
+- **Why:** Build runs only approved plans
+- **Steps:** read § Decisions and § Assumptions, answer in the Prep chat
+- **After:** status approved, docs PR merged, «Ready for Build» gets its line, then the bot talk before plan E7/04 in a new chat
+
 ## Now
 
 - Step 1: E5-E11 design pull ✓ (231 pages, artifact version `1797545463-d6cd`) → list in
@@ -32,7 +39,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 22: E7 breakdown ✓ approved (D1-D4 = (a), A1-A24, 9 sub-features ≈ 103 tasks) → `docs/plan/checkout_payment/00-breakdown.md`
 - Step 23: plan E7/01 `checkout_options` ✓ approved (P1, P2 = (a), V1-V15) → `docs/plan/checkout_payment/01-checkout_options.md`
 - Step 24: plan E7/02 `place_order` ✓ approved (P1, P2 = (a), W1-W21) → `docs/plan/checkout_payment/02-place_order.md`
-- Step 25 (next): plan E7/03 `transfer_backend`
+- Step 25: plan E7/03 `transfer_backend` written, waiting for the user (P1, P2, R1-R20) → `docs/plan/checkout_payment/03-transfer_backend.md`
+- Step 26 (next): the bot talk, then plan E7/04 `staff_telegram`
 
 ## Ready for Build
 
