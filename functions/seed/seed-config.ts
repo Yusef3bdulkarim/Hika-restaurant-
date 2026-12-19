@@ -26,6 +26,7 @@ const configData = {
   kitchenBusy: false,
   closedNow: false,
   freeDelivery: { enabled: true, minOrder: 300 },
+  maxAddresses: 5,
 };
 
 // Points and balance rules (plan cart/01 Firestore). Only bronze is read until E9.

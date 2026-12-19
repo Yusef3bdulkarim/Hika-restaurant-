@@ -129,7 +129,8 @@ New files: `functions/src/core/doc-fields.ts` · `payload.ts` · `delivery-area.
   missing, fraction, id with `/` · build, lint, `test:unit` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `isId` is now `isDocId` (same pattern). The `menu-docs` and `promo` copies were identical, so nothing changed for a caller. 75 new tests (unit 542).
 
 ## 02 — `ConfigError` in core
 
@@ -147,7 +148,8 @@ New files: `functions/src/core/doc-fields.ts` · `payload.ts` · `delivery-area.
   missing `config/loyalty` passes unchanged · build, lint, `test:unit`, `test:functions` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no behavior change. The readers of `config-docs.ts` throw `BadDoc`, and one private helper turns it into a `ConfigError` with the doc name. The reason text inside the error changed a little; it is never logged or sent. 4 new tests.
 
 ## 03 — Delivery area reader
 
@@ -163,7 +165,8 @@ New files: `functions/src/core/doc-fields.ts` · `payload.ts` · `delivery-area.
   build, lint, `test:unit` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviation. A by phone area may leave `minutes` out, but a value there must be a whole number ≥ 1. `center` is a `{ lat, lng }` map: a Firestore `GeoPoint` is a bad doc. 66 new tests.
 
 ## 04 — Delivery in the bill
 
@@ -187,7 +190,8 @@ New files: `functions/src/core/doc-fields.ts` · `payload.ts` · `delivery-area.
   pay the fee · nothing billed → total = fee · mutation check · build, lint, `test:unit`, `test:functions` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviation. `deliveryOf`: first match of missing, closed, by phone, ok. 29 new tests, 28 mutations all caught.
 
 ## 05 — `previewCart` takes the area
 
@@ -203,7 +207,8 @@ New files: `functions/src/core/doc-fields.ts` · `payload.ts` · `delivery-area.
   clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviation. A bad area doc and a missing one both give `missing`. The «2 `getAll` calls» test now sends an area too. 14 new tests.
 
 ## 06 — Rules
 
@@ -219,7 +224,8 @@ New files: `functions/src/core/doc-fields.ts` · `payload.ts` · `delivery-area.
   other tests pass unchanged · `test:rules` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviation. The collection group query is refused for a guest too. 21 new tests (rules 132).
 
 ## 07 — Address request parser
 
@@ -236,7 +242,8 @@ New files: `functions/src/core/doc-fields.ts` · `payload.ts` · `delivery-area.
   build, lint, `test:unit` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `other` with `name: null` → `fields: ['name']`, like a blank one; a bad payload wins over field errors. Length = UTF-16 units, as Dart's `String.length`. NFC runs after the hidden characters are removed, so a split letter is composed. 113 new tests. For 02: Dart has no built-in NFC.
 
 ## 08 — Address checks
 
@@ -255,7 +262,8 @@ New files: `functions/src/core/doc-fields.ts` · `payload.ts` · `delivery-area.
   `test:unit` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** one input more than planned: `exists` (a doc with this id is stored, also a bad one), so a customer can repair a bad address: it counts as an edit, and a closed area is accepted because the old one is unknown. A bad doc never causes `nameTaken`. `ADDRESS_LABELS` is exported from `request.ts`. 69 new tests.
 
 ## 09 — `saveAddress` callable
 
@@ -277,7 +285,8 @@ New files: `functions/src/core/doc-fields.ts` · `payload.ts` · `delivery-area.
   no address text · another user's address with the same id is untouched · build, lint, `test:unit`, `test:functions` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** a stored `createdAt` is kept when it is a real timestamp, also on an undo of an address that still exists; a bad one is replaced, so the save repairs the doc. The export-list test has a shorter title. 28 new tests (functions 73).
 
 ## 10 — `deleteAddress` callable
 
@@ -292,7 +301,8 @@ New files: `functions/src/core/doc-fields.ts` · `payload.ts` · `delivery-area.
   `test:functions` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviation. A plain delete with no existence check, so a missing address succeeds. The functions emulator loads both new callables in `europe-west1`. 10 new tests (unit 867, functions 81).
 
 ## 11 — Seed
 
@@ -323,7 +333,8 @@ New files: `functions/src/core/doc-fields.ts` · `payload.ts` · `delivery-area.
   nothing · no prod project id in `seed/` · build, lint clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviation. `city-a` sits on the center, the default center is made up (27, 29). Use `npm run seed:areas -- --center="<lat>,<lng>"` (with `=`, needed for a negative latitude). An unknown argument exits 1. 34 new tests. Bad `--center` with `--dev` not run: it is checked before Firebase starts.
 
 ## 12 — Deploy to `hika-dev`
 

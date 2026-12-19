@@ -5,6 +5,17 @@
 // `active == true` (its query); the server reads by id, so `active` is a required bool here
 // and the pricing decides. Meal options are not resolved against items here (price-meal).
 
+import {
+  asDocMap,
+  BadDoc,
+  type DocMap,
+  isPresent,
+  readBool,
+  readDoc,
+  readInt,
+  readNonEmptyString,
+  toDate,
+} from '../core/doc-fields.js';
 import type { SizeKey } from './request.js';
 
 export interface CategoryDoc {
@@ -66,14 +77,9 @@ export interface MealDoc {
   slots: MealSlotDoc[];
 }
 
-type DocMap = Record<string, unknown>;
-
 const SIZE_KEYS: readonly SizeKey[] = ['small', 'medium', 'large'];
 const DISCOUNT_PERCENT_MIN = 1;
 const DISCOUNT_PERCENT_MAX = 99;
-
-// Thrown by the field readers on a bad value; the doc reader turns it into null.
-class BadDoc extends Error {}
 
 export function readCategory(id: string, data: unknown): CategoryDoc | null {
   return readDoc(data, (doc) => {
@@ -198,49 +204,9 @@ function readOption(option: DocMap): MealOptionDoc {
   };
 }
 
-function readDoc<T>(data: unknown, read: (doc: DocMap) => T): T | null {
-  try {
-    return read(asDocMap(data));
-  } catch (error) {
-    if (error instanceof BadDoc) return null;
-    throw error;
-  }
-}
-
-// A Firestore Timestamp (anything with `toDate()`) as a valid Date.
-function toDate(value: unknown): Date {
-  if (!hasToDate(value)) throw new BadDoc('Not a timestamp');
-  const date = value.toDate();
-  if (!(date instanceof Date) || Number.isNaN(date.getTime())) throw new BadDoc('Not a date');
-  return date;
-}
-
-function hasToDate(value: unknown): value is { toDate(): unknown } {
-  return typeof value === 'object' && value !== null && typeof (value as DocMap).toDate === 'function';
-}
-
-// A whole number; `130.0` is the same number as `130` in JS. A fraction, NaN or Infinity throws.
-function readInt(doc: DocMap, key: string): number {
-  const value = doc[key];
-  if (typeof value !== 'number' || !Number.isInteger(value)) throw new BadDoc(`Not a whole number: ${key}`);
-  return value;
-}
-
-function readNonEmptyString(doc: DocMap, key: string): string {
-  const value = doc[key];
-  if (typeof value !== 'string' || value.trim() === '') throw new BadDoc(`Empty ${key}`);
-  return value;
-}
-
 function readOptionalString(doc: DocMap, key: string): void {
   const value = doc[key];
   if (isPresent(value) && typeof value !== 'string') throw new BadDoc(`Not a string: ${key}`);
-}
-
-function readBool(doc: DocMap, key: string): boolean {
-  const value = doc[key];
-  if (typeof value !== 'boolean') throw new BadDoc(`Not a bool: ${key}`);
-  return value;
 }
 
 function readSizeKey(doc: DocMap, key: string): SizeKey {
@@ -257,16 +223,6 @@ function readOptionalList(doc: DocMap, key: string): DocMap[] {
   return value.map(asDocMap);
 }
 
-function asDocMap(value: unknown): DocMap {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new BadDoc('Not a map');
-  return value as DocMap;
-}
-
 function requireUnique(values: string[]): void {
   if (new Set(values).size !== values.length) throw new BadDoc('Duplicate value');
-}
-
-// Present = neither absent nor null, as the app's `!= null`.
-function isPresent(value: unknown): boolean {
-  return value !== undefined && value !== null;
 }

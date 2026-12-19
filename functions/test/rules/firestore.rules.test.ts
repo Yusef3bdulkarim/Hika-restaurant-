@@ -150,7 +150,7 @@ describe('firestore.rules (users)', () => {
   test('should deny get on a sub-collection of own profile when signed in', async () => {
     const db = testEnv.authenticatedContext('alice').firestore();
 
-    await assertFails(db.doc('users/alice/addresses/home').get());
+    await assertFails(db.doc('users/alice/wallet_transactions/tx1').get());
   });
 });
 
@@ -258,6 +258,90 @@ describe('firestore.rules (favorites)', () => {
     const db = testEnv.authenticatedContext('alice').firestore();
 
     await assertFails(db.doc(favorite).set(favoriteBody()));
+  });
+});
+
+describe('firestore.rules (addresses)', () => {
+  const addresses = 'users/alice/addresses';
+  const address = `${addresses}/address1`;
+  const addressBody = {
+    label: 'home',
+    name: null,
+    areaId: 'city-a',
+    description: 'Next to the old mosque',
+    location: { lat: 30.5, lng: 31.5 },
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  };
+
+  beforeEach(async () => {
+    await seed(address, addressBody);
+  });
+
+  test('should allow get on own address when signed in', async () => {
+    const db = testEnv.authenticatedContext('alice').firestore();
+
+    await assertSucceeds(db.doc(address).get());
+  });
+
+  test('should allow list on own addresses when signed in', async () => {
+    const db = testEnv.authenticatedContext('alice').firestore();
+
+    await assertSucceeds(db.collection(addresses).get());
+  });
+
+  test('should deny get on another user address when signed in', async () => {
+    const db = testEnv.authenticatedContext('bob').firestore();
+
+    await assertFails(db.doc(address).get());
+  });
+
+  test('should deny list on another user addresses when signed in', async () => {
+    const db = testEnv.authenticatedContext('bob').firestore();
+
+    await assertFails(db.collection(addresses).get());
+  });
+
+  test('should deny get on an address when unauthenticated', async () => {
+    const db = testEnv.unauthenticatedContext().firestore();
+
+    await assertFails(db.doc(address).get());
+  });
+
+  test('should deny list on addresses when unauthenticated', async () => {
+    const db = testEnv.unauthenticatedContext().firestore();
+
+    await assertFails(db.collection(addresses).get());
+  });
+
+  test('should deny create on own address when signed in', async () => {
+    const db = testEnv.authenticatedContext('alice').firestore();
+
+    await assertFails(db.doc(`${addresses}/address2`).set(addressBody));
+  });
+
+  test('should deny update on own address when signed in', async () => {
+    const db = testEnv.authenticatedContext('alice').firestore();
+
+    await assertFails(db.doc(address).update({ areaId: 'city-b' }));
+  });
+
+  test('should deny delete on own address when signed in', async () => {
+    const db = testEnv.authenticatedContext('alice').firestore();
+
+    await assertFails(db.doc(address).delete());
+  });
+
+  test('should deny a collection group query on addresses when signed in', async () => {
+    const db = testEnv.authenticatedContext('alice').firestore();
+
+    await assertFails(db.collectionGroup('addresses').get());
+  });
+
+  test('should deny a collection group query on addresses when unauthenticated', async () => {
+    const db = testEnv.unauthenticatedContext().firestore();
+
+    await assertFails(db.collectionGroup('addresses').get());
   });
 });
 
@@ -393,6 +477,36 @@ describe('firestore.rules (banners)', () => {
 
     test(`should deny delete on a banner when ${context.name}`, async () => {
       await assertFails(banners().doc('doc1').delete());
+    });
+  }
+});
+
+describe('firestore.rules (delivery_areas)', () => {
+  beforeEach(async () => {
+    await seed('delivery_areas/doc1', { open: true });
+  });
+
+  for (const context of contexts) {
+    const areas = () => context.firestore().collection('delivery_areas');
+
+    test(`should allow get on an area when ${context.name}`, async () => {
+      await assertSucceeds(areas().doc('doc1').get());
+    });
+
+    test(`should allow list of areas when ${context.name}`, async () => {
+      await assertSucceeds(areas().get());
+    });
+
+    test(`should deny create on an area when ${context.name}`, async () => {
+      await assertFails(areas().doc('doc2').set({ open: true }));
+    });
+
+    test(`should deny update on an area when ${context.name}`, async () => {
+      await assertFails(areas().doc('doc1').update({ open: false }));
+    });
+
+    test(`should deny delete on an area when ${context.name}`, async () => {
+      await assertFails(areas().doc('doc1').delete());
     });
   }
 });

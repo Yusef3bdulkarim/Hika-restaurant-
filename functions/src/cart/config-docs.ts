@@ -3,17 +3,8 @@
 // doc: pricing cannot go on without it, so the reader throws a `ConfigError` naming the doc
 // (B10: the handler turns it into `internal` + a log).
 
-export type ConfigDocName = 'loyalty' | 'app' | 'user';
-
-export class ConfigError extends Error {
-  readonly doc: ConfigDocName;
-
-  constructor(doc: ConfigDocName, reason: string) {
-    super(`Bad ${doc} doc: ${reason}`);
-    this.name = 'ConfigError';
-    this.doc = doc;
-  }
-}
+import { asDocMap, BadDoc, type DocMap, isPresent, readBool, readInt } from '../core/doc-fields.js';
+import { type ConfigDocName, ConfigError } from '../core/errors.js';
 
 export interface Loyalty {
   pointsPaused: boolean;
@@ -26,8 +17,6 @@ export interface FreeDelivery {
   minOrder: number;
 }
 
-type DocMap = Record<string, unknown>;
-
 type TierKey = 'bronze' | 'silver' | 'gold';
 
 const TIER_KEYS: readonly TierKey[] = ['bronze', 'silver', 'gold'];
@@ -37,78 +26,63 @@ const TIER_RATE_MAX = 100;
 // Every tier entry is checked (key known, unique, rate 1-100), though only bronze is used
 // until E9: a bad tier means a bad doc.
 export function readLoyalty(data: unknown): Loyalty {
-  const fail = (reason: string): never => {
-    throw new ConfigError('loyalty', reason);
-  };
-  const doc = asDocMap(data) ?? fail('Missing doc');
+  return readConfigDoc('loyalty', data, (doc) => {
+    const pointsPaused = readBool(doc, 'pointsPaused');
+    const pointsPerPound = readInt(doc, 'pointsPerPound');
+    if (pointsPerPound < 1) throw new BadDoc('pointsPerPound below 1');
+    const minBalanceUse = readInt(doc, 'minBalanceUse');
+    if (minBalanceUse < 0) throw new BadDoc('Negative minBalanceUse');
 
-  const pointsPaused = readBool(doc, 'pointsPaused') ?? fail('pointsPaused');
-  const pointsPerPound = readInt(doc, 'pointsPerPound') ?? fail('pointsPerPound');
-  if (pointsPerPound < 1) fail('pointsPerPound below 1');
-  const minBalanceUse = readInt(doc, 'minBalanceUse') ?? fail('minBalanceUse');
-  if (minBalanceUse < 0) fail('Negative minBalanceUse');
+    if (!Array.isArray(doc.tiers)) throw new BadDoc('tiers not a list');
+    const tiers = doc.tiers.map(readTier);
+    if (new Set(tiers.map((tier) => tier.key)).size !== tiers.length) throw new BadDoc('Duplicate tier key');
+    const bronze = tiers.find((tier) => tier.key === 'bronze');
+    if (bronze === undefined) throw new BadDoc('No bronze tier');
 
-  const tierList: unknown[] = Array.isArray(doc.tiers) ? doc.tiers : fail('tiers not a list');
-  const tiers = tierList.map((value) => {
-    const tier = asDocMap(value) ?? fail('Tier not a map');
-    const key = TIER_KEYS.find((tierKey) => tierKey === tier.key) ?? fail('Unknown tier key');
-    const rate = readInt(tier, 'rate') ?? fail('Tier rate');
-    if (rate < TIER_RATE_MIN || rate > TIER_RATE_MAX) fail('Tier rate out of 1-100');
-    return { key, rate };
+    return { pointsPaused, pointsPerPound, minBalanceUse, bronzeRate: bronze.rate };
   });
-  if (new Set(tiers.map((tier) => tier.key)).size !== tiers.length) fail('Duplicate tier key');
-  const bronze = tiers.find((tier) => tier.key === 'bronze') ?? fail('No bronze tier');
-
-  return { pointsPaused, pointsPerPound, minBalanceUse, bronzeRate: bronze.rate };
 }
 
 // Same rule as the app (`AppConfig._freeDeliveryMinOrder`): a missing map or `enabled: false`
 // is off and `minOrder` is not read then; when on, `minOrder` is a whole number ≥ 1.
 export function readFreeDelivery(appData: unknown): FreeDelivery | null {
-  const fail = (reason: string): never => {
-    throw new ConfigError('app', reason);
-  };
-  const doc = asDocMap(appData) ?? fail('Missing doc');
-  if (!isPresent(doc.freeDelivery)) return null;
+  return readConfigDoc('app', appData, (doc) => {
+    if (!isPresent(doc.freeDelivery)) return null;
 
-  const freeDelivery = asDocMap(doc.freeDelivery) ?? fail('freeDelivery not a map');
-  const enabled = readBool(freeDelivery, 'enabled') ?? fail('freeDelivery.enabled');
-  if (!enabled) return null;
-  const minOrder = readInt(freeDelivery, 'minOrder') ?? fail('freeDelivery.minOrder');
-  if (minOrder < 1) fail('freeDelivery.minOrder below 1');
-  return { minOrder };
+    const freeDelivery = asDocMap(doc.freeDelivery);
+    if (!readBool(freeDelivery, 'enabled')) return null;
+    const minOrder = readInt(freeDelivery, 'minOrder');
+    if (minOrder < 1) throw new BadDoc('freeDelivery.minOrder below 1');
+    return { minOrder };
+  });
 }
 
 // `users/{uid}.balance`: absent (or null) = 0, for users made before E5.
 export function readBalance(userData: unknown): number {
-  const fail = (reason: string): never => {
-    throw new ConfigError('user', reason);
-  };
-  const doc = asDocMap(userData) ?? fail('Missing doc');
-  if (!isPresent(doc.balance)) return 0;
+  return readConfigDoc('user', userData, (doc) => {
+    if (!isPresent(doc.balance)) return 0;
 
-  const balance = readInt(doc, 'balance') ?? fail('balance');
-  if (balance < 0) fail('Negative balance');
-  return balance;
+    const balance = readInt(doc, 'balance');
+    if (balance < 0) throw new BadDoc('Negative balance');
+    return balance;
+  });
 }
 
-// A whole number, or null; `130.0` is the same number as `130` in JS.
-function readInt(doc: DocMap, key: string): number | null {
-  const value = doc[key];
-  return typeof value === 'number' && Number.isInteger(value) ? value : null;
+// Like `readDoc`, but a bad value is a ConfigError naming the doc, not null.
+function readConfigDoc<T>(name: ConfigDocName, data: unknown, read: (doc: DocMap) => T): T {
+  try {
+    return read(asDocMap(data));
+  } catch (error) {
+    if (error instanceof BadDoc) throw new ConfigError(name, error.message);
+    throw error;
+  }
 }
 
-function readBool(doc: DocMap, key: string): boolean | null {
-  const value = doc[key];
-  return typeof value === 'boolean' ? value : null;
-}
-
-function asDocMap(value: unknown): DocMap | null {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) return null;
-  return value as DocMap;
-}
-
-// Present = neither absent nor null, as the app's `!= null`.
-function isPresent(value: unknown): boolean {
-  return value !== undefined && value !== null;
+function readTier(value: unknown): { key: TierKey; rate: number } {
+  const tier = asDocMap(value);
+  const key = TIER_KEYS.find((tierKey) => tierKey === tier.key);
+  if (key === undefined) throw new BadDoc('Unknown tier key');
+  const rate = readInt(tier, 'rate');
+  if (rate < TIER_RATE_MIN || rate > TIER_RATE_MAX) throw new BadDoc('Tier rate out of 1-100');
+  return { key, rate };
 }

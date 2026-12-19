@@ -4,6 +4,8 @@
 // `public == true` and `active == true` (its query); the server reads by id, so both are
 // required bools here, private codes work and `active` is decided by the check.
 
+import { BadDoc, type DocMap, isPresent, readBool, readDoc, readInt, toDate } from '../core/doc-fields.js';
+
 const CODE_SHAPE = /^[A-Za-z0-9]{3,20}$/;
 const PERCENT_MIN = 1;
 const PERCENT_MAX = 99;
@@ -38,11 +40,6 @@ export interface CodeCheckInput {
   now: Date;
 }
 
-type DocMap = Record<string, unknown>;
-
-// Thrown by the field readers on a bad value; readPromoCode turns it into null.
-class BadDoc extends Error {}
-
 // Trimmed and upper-cased, or null when it is not 3-20 ASCII letters or digits. The shape is
 // checked before upper-casing, so a non-ASCII letter that upper-cases to ASCII is refused.
 export function normalizeCode(raw: string): string | null {
@@ -52,8 +49,7 @@ export function normalizeCode(raw: string): string | null {
 
 // A typed code, or null for a bad doc (wrong type, fraction, value out of range, missing field).
 export function readPromoCode(data: unknown): PromoCodeDoc | null {
-  try {
-    const doc = asDocMap(data);
+  return readDoc(data, (doc) => {
     readBool(doc, 'public');
     return {
       active: readBool(doc, 'active'),
@@ -61,10 +57,7 @@ export function readPromoCode(data: unknown): PromoCodeDoc | null {
       minOrder: readOptionalAmount(doc, 'minOrder'),
       endsAt: toDate(doc.endsAt),
     };
-  } catch (error) {
-    if (error instanceof BadDoc) return null;
-    throw error;
-  }
+  });
 }
 
 // First match wins: notFound · expired · used · belowMin · applied.
@@ -109,37 +102,5 @@ function readAmount(doc: DocMap, key: string): number {
 
 // Absent or null = none, as the app's `== null`.
 function readOptionalAmount(doc: DocMap, key: string): number | null {
-  const value = doc[key];
-  return value === undefined || value === null ? null : readAmount(doc, key);
-}
-
-// A whole number; `130.0` is the same number as `130` in JS. A fraction, NaN or Infinity throws.
-function readInt(doc: DocMap, key: string): number {
-  const value = doc[key];
-  if (typeof value !== 'number' || !Number.isInteger(value)) throw new BadDoc(`Not a whole number: ${key}`);
-  return value;
-}
-
-function readBool(doc: DocMap, key: string): boolean {
-  const value = doc[key];
-  if (typeof value !== 'boolean') throw new BadDoc(`Not a bool: ${key}`);
-  return value;
-}
-
-function asDocMap(value: unknown): DocMap {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new BadDoc('Not a map');
-  return value as DocMap;
-}
-
-// A Firestore Timestamp (anything with `toDate()`) as a valid Date. Same rule as menu-docs.ts,
-// which does not export its reader.
-function toDate(value: unknown): Date {
-  if (!hasToDate(value)) throw new BadDoc('Not a timestamp');
-  const date = value.toDate();
-  if (!(date instanceof Date) || Number.isNaN(date.getTime())) throw new BadDoc('Not a date');
-  return date;
-}
-
-function hasToDate(value: unknown): value is { toDate(): unknown } {
-  return typeof value === 'object' && value !== null && typeof (value as DocMap).toDate === 'function';
+  return isPresent(doc[key]) ? readAmount(doc, key) : null;
 }

@@ -2,10 +2,20 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines. Older log lines: `docs/progress/archive.md`._
 
+## Waiting for user
+
+- **What:** address/01 `address_backend` is built (tasks 01-11), PR #57 is open to `develop`. No app change, so no phone run
+- **Why:** the merge, then the deploy to `hika-dev` (task 12), need the user's «تمام»
+- **Steps:** read the 5 sample bills in the chat (fixed fee, free delivery, below the minimum, by phone, closed) → «تمام» or the problem
+- **After it:** merge the PR → from `develop`: read `config/app` on `hika-dev`, deploy rules and functions, `seed:config --dev` (hand-typed values
+  written back), `seed:areas --dev` → a cart in the app still gets its bill → log line
+
 ## Now
 
-- E5 cart/04 `cart_discounts` okayed by the user and merged (PR #56). Next: cart/05 `edit_from_cart`
-  (plan `docs/plan/cart/05-edit_from_cart.md`) on `feat/cart-edit` from `develop`
+- **address/01 `address_backend`** runs now on `feat/address-backend` (plan `docs/plan/address/01-address_backend.md`), before
+  E5 ends: the user's decision (2026-12-19), it changes only `functions/` and the rules, nothing of the cart app
+- **On hold (user, 2026-12-19): cart/05 `edit_from_cart`** (the user brings changes, Prep updates the plan) and cart/06 `cross_sell`
+  (built on cart/05). Not started. Build waits for the new plan to be merged
 - **Coming from Prep: a cart redesign round** (user, 2026-12-19; Claude Design + brief, then its own plan). Build does not
   touch these before that plan is merged:
   - empty cart: the pizza box drawing is refused, the whole view is redesigned
@@ -60,3 +70,15 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-19 · cart/04 review fixes: leaving the tab closes the keyboard of the code field · each failed retry after «تطبيق» says it again (10 tests) · 4174 / 4174
 - 2026-12-19 · cart/04: `@code-reviewer` pass after the fix round (nits → known-issues) · 4174 / 4174 · PR #56 open · dev APK built
 - 2026-12-19 · cart/04: the user okayed the phone run, live alerts included · PR #56 merged · no `hika-dev` deploy needed
+- 2026-12-19 · address/01 task 01: shared strict readers in `core/doc-fields.ts` and `core/payload.ts` (75 tests)
+- 2026-12-19 · address/01 task 03: `readDeliveryArea`: a raw area doc → typed area, or null (66 tests)
+- 2026-12-19 · address/01 task 02: `ConfigError` in `core/errors.ts`, `toHttpsError` logs `config-<doc>` (4 tests)
+- 2026-12-19 · address/01 task 06: rules: public `delivery_areas`, own `addresses` read only by the owner (21 tests)
+- 2026-12-19 · address/01 task 07: `parseSaveAddress`, `parseDeleteAddress` and `cleanText` (113 tests)
+- 2026-12-19 · address/01 task 11: `seed:areas` with the 8 design areas and `--center`, `maxAddresses` in `seed:config` (34 tests)
+- 2026-12-19 · address/01 task 04: delivery fee, free delivery and minimum order in `buildBill` (29 tests)
+- 2026-12-19 · address/01 task 08: `checkAddress`: limit, missing and closed area, taken name (69 tests)
+- 2026-12-19 · address/01 task 05: `previewCart` takes `areaId` and prices with the area (14 tests)
+- 2026-12-19 · address/01 task 09: `saveAddress`: create, edit and undo in one transaction (28 tests)
+- 2026-12-19 · address/01 task 10: `deleteAddress` (10 tests)
+- 2026-12-19 · address/01: `@code-reviewer` pass (3 nits → known-issues) · unit 867, functions 81, rules 132 · PR #57 open

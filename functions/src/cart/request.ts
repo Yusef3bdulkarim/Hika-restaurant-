@@ -1,8 +1,11 @@
-// Payload check for previewCart (plan cart/01 task 01): the unknown payload becomes a typed
-// cart request, or it is refused as a whole. Every listed key is required, since a missing
-// key fails its value check (promoCode may be absent = null); unknown keys are refused.
+// Payload check for previewCart (plan cart/01 task 01; areaId: plan address/01 task 05): the
+// unknown payload becomes a typed cart request, or it is refused as a whole. Every listed key is
+// required, since a missing key fails its value check (promoCode and areaId may be absent =
+// null); unknown keys are refused.
 // Codes and strings are kept as sent: normalizing is the code check's job.
 // Lengths are UTF-16 units (String.length).
+
+import { asRecord, hasOnlyKeys, isDocId } from '../core/payload.js';
 
 export type SizeKey = 'small' | 'medium' | 'large';
 
@@ -35,14 +38,13 @@ export interface CartRequest {
   lines: (ItemLineInput | MealLineInput)[];
   promoCode: string | null;
   useBalance: boolean;
+  areaId: string | null;
 }
 
 export type CartRequestResult = { ok: true; value: CartRequest } | { ok: false };
 
 const LINES_MAX = 50;
 const KEY_MAX = 1000;
-// A Firestore doc id, never a path.
-const ID_PATTERN = /^[A-Za-z0-9_-]{1,100}$/;
 const QTY_MAX = 20;
 const UNIT_PRICE_MAX = 100_000;
 const ADDONS_MAX = 20;
@@ -52,7 +54,7 @@ const PICKS_MAX = 10;
 const PROMO_CODE_MAX = 30;
 const SIZES: readonly SizeKey[] = ['small', 'medium', 'large'];
 
-const PAYLOAD_KEYS = ['lines', 'promoCode', 'useBalance'];
+const PAYLOAD_KEYS = ['lines', 'promoCode', 'useBalance', 'areaId'];
 const ITEM_LINE_KEYS = ['key', 'type', 'itemId', 'size', 'addonIds', 'flavors', 'qty', 'unitPrice'];
 const MEAL_LINE_KEYS = ['key', 'type', 'mealId', 'picks', 'qty', 'unitPrice'];
 const PICK_KEYS = ['itemId', 'size'];
@@ -65,10 +67,16 @@ export function parseCartRequest(data: unknown): CartRequestResult {
 
   const lines = parseLines(payload.lines);
   const promoCode = parsePromoCode(payload);
-  if (lines === null || promoCode === undefined || typeof payload.useBalance !== 'boolean') {
+  const areaId = parseAreaId(payload);
+  if (
+    lines === null ||
+    promoCode === undefined ||
+    typeof payload.useBalance !== 'boolean' ||
+    areaId === undefined
+  ) {
     return REFUSED;
   }
-  return { ok: true, value: { lines, promoCode, useBalance: payload.useBalance } };
+  return { ok: true, value: { lines, promoCode, useBalance: payload.useBalance, areaId } };
 }
 
 function parseLines(value: unknown): (ItemLineInput | MealLineInput)[] | null {
@@ -105,7 +113,7 @@ function parseItemLine(line: Record<string, unknown>): ItemLineInput | null {
   const flavors = parseFlavors(line.flavors);
   if (
     !isKey(key) ||
-    !isId(itemId) ||
+    !isDocId(itemId) ||
     size === undefined ||
     addonIds === null ||
     flavors === null ||
@@ -121,7 +129,7 @@ function parseMealLine(line: Record<string, unknown>): MealLineInput | null {
   if (!hasOnlyKeys(line, MEAL_LINE_KEYS)) return null;
   const { key, mealId, qty, unitPrice } = line;
   const picks = parsePicks(line.picks);
-  if (!isKey(key) || !isId(mealId) || picks === null || !isQty(qty) || !isUnitPrice(unitPrice)) {
+  if (!isKey(key) || !isDocId(mealId) || picks === null || !isQty(qty) || !isUnitPrice(unitPrice)) {
     return null;
   }
   return { key, type: 'meal', mealId, picks, qty, unitPrice };
@@ -134,7 +142,7 @@ function parsePicks(value: unknown): MealPickInput[] | null {
     const pick = asRecord(raw);
     if (pick === null || !hasOnlyKeys(pick, PICK_KEYS)) return null;
     const size = parseSize(pick.size);
-    if (!isId(pick.itemId) || size === undefined) return null;
+    if (!isDocId(pick.itemId) || size === undefined) return null;
     picks.push({ itemId: pick.itemId, size });
   }
   return picks;
@@ -144,7 +152,7 @@ function parseAddonIds(value: unknown): string[] | null {
   if (!Array.isArray(value) || value.length > ADDONS_MAX) return null;
   const ids: string[] = [];
   for (const id of value) {
-    if (!isId(id) || ids.includes(id)) return null;
+    if (!isDocId(id) || ids.includes(id)) return null;
     ids.push(id);
   }
   return ids;
@@ -155,7 +163,7 @@ function parseFlavors(value: unknown): Record<string, number> | null {
   if (flavors === null) return null;
   const entries = Object.entries(flavors);
   if (entries.length > FLAVORS_MAX) return null;
-  const valid = entries.every(([id, count]) => isId(id) && isIntInRange(count, 1, FLAVOR_COUNT_MAX));
+  const valid = entries.every(([id, count]) => isDocId(id) && isIntInRange(count, 1, FLAVOR_COUNT_MAX));
   // fromEntries defines own properties, so an id like `__proto__` stays a plain key.
   return valid ? Object.fromEntries(entries) as Record<string, number> : null;
 }
@@ -174,12 +182,15 @@ function parsePromoCode(payload: Record<string, unknown>): string | null | undef
   return code;
 }
 
-function isKey(value: unknown): value is string {
-  return typeof value === 'string' && value.length >= 1 && value.length <= KEY_MAX;
+// undefined = refused; absent or null = no area.
+function parseAreaId(payload: Record<string, unknown>): string | null | undefined {
+  const { areaId } = payload;
+  if (areaId === undefined || areaId === null) return null;
+  return isDocId(areaId) ? areaId : undefined;
 }
 
-function isId(value: unknown): value is string {
-  return typeof value === 'string' && ID_PATTERN.test(value);
+function isKey(value: unknown): value is string {
+  return typeof value === 'string' && value.length >= 1 && value.length <= KEY_MAX;
 }
 
 function isQty(value: unknown): value is number {
@@ -192,13 +203,4 @@ function isUnitPrice(value: unknown): value is number {
 
 function isIntInRange(value: unknown, min: number, max: number): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value >= min && value <= max;
-}
-
-function asRecord(value: unknown): Record<string, unknown> | null {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) return null;
-  return value as Record<string, unknown>;
-}
-
-function hasOnlyKeys(record: Record<string, unknown>, allowed: string[]): boolean {
-  return Object.keys(record).every((key) => allowed.includes(key));
 }
