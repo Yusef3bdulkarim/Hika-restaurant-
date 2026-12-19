@@ -198,3 +198,6 @@ Discussed one by one with the user (from 2026-12-19).
 - **O4** ✓ (b): the permission sheet opens about a second after the stamp ends, never when the permission is already given ·
   after «ليس الآن» it opens once more, after the second order, then never again · the sheet gets a new design and a new icon
   (user), look still to be agreed
+  - three directions drawn by Claude (`docs/brief/references/checkout/01-permission-sheet-options.png`): (a) sample
+    notifications on the brand red · (b) golden kitchen bell · (c) the order steps · a sample of the real notification shows
+    its value ([web.dev](https://web.dev/articles/push-notifications-permissions-ux) and opt-in guides, search results only)
