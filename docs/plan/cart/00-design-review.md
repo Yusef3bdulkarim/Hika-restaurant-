@@ -400,4 +400,12 @@ A fix round in the cart/03 plan, on `feat/cart-screen`, before the next phone ru
 ### After the first re-pull look (2026-12-19, artifact `1797641937-8386`, not copied to `project/` yet)
 
 - **V1 reopened by the user:** the pizza box drawing is refused, and so is any drawing that looks sketched or AI-made.
-  The page must look natural. The quiet layout stays. What replaces the drawing: open
+  The page must look natural. The quiet layout stays. What replaces the drawing: a real photo (user)
+- Photo candidates, all Pexels, cut out on the page colour, until a Hika photo arrives. The user picks one:
+  1 [9394680](https://www.pexels.com/photo/top-view-of-a-pizza-and-bell-peppers-9394680/) (my pick) ·
+  2 [27582711](https://www.pexels.com/photo/a-pizza-with-cheese-pepperoni-and-other-toppings-27582711/) ·
+  3 [19260786](https://www.pexels.com/photo/top-view-of-pizza-19260786/) ·
+  4 [5419283](https://www.pexels.com/photo/pizza-with-cheese-toppings-on-a-white-surface-5419283/)
+- To check on the photo page before use: the license line, and that it is not marked as AI-made (the pages refuse
+  automated reads)
+- Open: does the drawn pizza coin (V5) stay
