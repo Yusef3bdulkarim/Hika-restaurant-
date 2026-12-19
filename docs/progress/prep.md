@@ -27,8 +27,9 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 18: plan E6/05 `my_addresses` ✓ approved (P1 = (b), P2 = (a), P3 texts, N1-N22) → `docs/plan/address/05-my_addresses.md`
 - Step 19: E7 design review: research ✓, every point decided ✓, prompt written → `docs/plan/checkout_payment/00-design-review.md`
 - Step 20: E7 re-pull ✓ checked and okayed, review closed, no new prompt needed (artifact `1797720211-3c60`)
-- Step 21 (next): plans address/02 and address/03 without the minimum order, plus a small backend task (address/01 is built
-  with it)
+- Step 21: plans address/02 (new tasks 06a backend, 06b app) and address/03 (task 02 dropped) without the minimum order ✓
+  approved · contract in address/01, E6 breakdown, overview and roadmap follow
+- Step 22 (next): E7 breakdown
 
 ## Ready for Build
 
@@ -41,10 +42,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - cart/07 cart_redesign ✓ merged (PR #58), runs after cart/05 and before cart/06
 - cart/06 cross_sell ✓ merged (PR #50)
 - address/01 address_backend ✓ merged (PR #55), built (PR #57)
-- **On hold (2026-12-19): address/02 and address/03.** The user dropped the minimum order from the whole app; Build waits for the
-  changed plans
-- address/02 address_data ✓ merged (PR #59), after E5
-- address/03 cart_delivery ✓ merged (PR #60), after address/02
+- address/02 address_data ✓ merged (PR #59), changed (PR #68): 06a and 06b before 09 · the hold is lifted (2026-12-20)
+- address/03 cart_delivery ✓ merged (PR #60), changed (PR #68): no task 02 · after address/02
 - address/04 address_form ✓ merged (PR #61), after address/03
 - address/05 my_addresses ✓ merged (PR #62), after address/04
 
@@ -57,7 +56,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - For E7, E8, E10 from the E6 review: fee by area only, no kilometers, «out of range» = an area with its fee by phone
   (`docs/plan/address/00-design-review.md` § For other epics)
 - `M2-GS-*` guest sheet pages are obsolete in every epic (cart review K1): skip them in the E8, E9, E10 reviews
-- E6 takes the cart area row, fee, min order strip and area variants
+- E6 takes the cart area row, fee and area variants
   (cart breakdown D1)
 
 - Discovery: Telegram cost decision + iOS-later confirmation still marked pending in `docs/plan/00-discovery-notes.md`
