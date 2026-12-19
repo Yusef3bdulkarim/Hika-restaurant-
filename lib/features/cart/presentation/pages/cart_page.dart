@@ -627,11 +627,15 @@ class _CrossSell extends StatelessWidget {
   const _CrossSell();
 
   @override
-  Widget build(BuildContext context) => CrossSellRow(
-    items: context.select((CartMenuBloc bloc) => bloc.state.crossSell),
-    now: DateTime.now(),
-    onOpen: (item) => _openItem(context, item),
-  );
+  Widget build(BuildContext context) {
+    // Builds again on every visit: a discount can end between two of them.
+    TickerMode.valuesOf(context);
+    return CrossSellRow(
+      items: context.select((CartMenuBloc bloc) => bloc.state.crossSell),
+      now: DateTime.now(),
+      onOpen: (item) => _openItem(context, item),
+    );
+  }
 }
 
 class _DiscountsTitle extends StatelessWidget {

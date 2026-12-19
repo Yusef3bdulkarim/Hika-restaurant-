@@ -441,6 +441,24 @@ void main() {
         expect(bloc.state.crossSell, [fries, ranch, cheese, garlic]);
       });
 
+      test('should be picked for the last cart when requested twice before the '
+          'first menu', () async {
+        // Arrange
+        final bloc = buildBloc();
+        addTearDown(bloc.close);
+        await start(bloc);
+        bloc
+          ..add(CartCrossSellRequested(_cart(['tuna'])))
+          ..add(CartCrossSellRequested(_cart(['can'])));
+        await flush();
+
+        // Act
+        await sendMenu(ApiSuccess(five));
+
+        // Assert
+        expect(bloc.state.crossSell, [fries, ranch, cheese, garlic]);
+      });
+
       test('should be picked when the first menu arrives after the promo '
           'codes', () async {
         // Arrange

@@ -3469,6 +3469,22 @@ void main() {
         expect(find.text('item can'), findsOneWidget);
       });
 
+      testWidgets('should price the same extras again when the page is shown '
+          'again', (tester) async {
+        // Arrange
+        await pumpPage(tester);
+        visible.value = false;
+        await tester.pumpAndSettle();
+        final before = tester.widget(row);
+
+        // Act
+        visible.value = true;
+        await tester.pumpAndSettle();
+
+        // Assert: a new row takes a new `now`.
+        expect(tester.widget(row), isNot(same(before)));
+      });
+
       testWidgets('should not build the lines again when the extras change', (
         tester,
       ) async {

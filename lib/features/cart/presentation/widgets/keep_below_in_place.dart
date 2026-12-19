@@ -78,8 +78,8 @@ class _RenderKeepBelowInPlace extends RenderProxyBox {
     final oldHeight = position == null ? null : size.height;
     _hasNewLine = false;
     super.performLayout();
-    // Past the end of a short page, the viewport brings it back in range in
-    // this same layout.
+    // Past the end of a short page, the viewport of a SingleChildScrollView
+    // brings it back in range in this same layout.
     if (oldHeight != null) position?.correctBy(size.height - oldHeight);
   }
 
