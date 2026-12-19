@@ -29,7 +29,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 20: E7 re-pull ✓ checked and okayed, review closed, no new prompt needed (artifact `1797720211-3c60`)
 - Step 21: plans address/02 (new tasks 06a backend, 06b app) and address/03 (task 02 dropped) without the minimum order ✓
   approved · contract in address/01, E6 breakdown, overview and roadmap follow
-- Step 22 (next): E7 breakdown
+- Step 22: E7 breakdown ✓ approved (D1-D4 = (a), A1-A24, 9 sub-features ≈ 103 tasks) → `docs/plan/checkout_payment/00-breakdown.md`
+- Step 23 (next): plan E7/01 `checkout_options`
 
 ## Ready for Build
 
@@ -49,6 +50,9 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 
 ## Open decisions
 
+- Before plan E7/08 `transfer_screen`: a small Claude Design prompt for the Home card «بانتظار صورة الإيصال» (E7 D1)
+- Before plan E7/04 `staff_telegram`: the bot talk with the user. Decided: the staff change the order status from the bot
+  (user, 2026-12-20). Open: the rest, and D5 (`docs/plan/checkout_payment/00-breakdown.md` § Decisions)
 - Before the E7 transfer plan: the InstaPay payment link of the restaurant, tried on a real phone (user)
 - Before the address/04 phone run (task 12): a public point near the user, for the test areas on `hika-dev` (never written in a file)
 - Before the address/03 phone run (task 13): restaurant phone for `config/app` on `hika-dev` (user) · real areas list from the

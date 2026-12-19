@@ -73,8 +73,8 @@ firestore.rules · storage.rules · firebase.json · firestore.indexes.json
 
 ## 5. Backend (Firebase)
 - **Auth:** email/password, Google, Apple. Login lock (10 attempts → 5 min) and reset-link limits (60 s, 5/h) enforced server-side.
-- **Firestore (high level):** `config/app` · `menu_categories` · `menu_items` · `combos` · `banners` · `offers` · `users/{uid}` (+ `addresses`, `favorites`, `notifications`, `wallet_transactions`) · `orders/{orderId}` · `promo_codes` (client reads only docs with `public == true`, for Offers; validation server-only) · `delivery_areas` (public read, admin written, E6) · `users/{uid}/addresses` (owner read, written by `saveAddress` / `deleteAddress` only, E6) · `promo_redemptions` and `config/loyalty` (server only, E5) · `users/{uid}.balance` (server written only, E5). Exact schema per epic.
-- **Cloud Functions (TypeScript, Node, `functions/`):** callable APIs from D1 (E5 `previewCart`: one pricing module that E7 `placeOrder` reuses) + triggers (order status → push + Telegram) + scheduled jobs (hold expiry, late/review-overdue flags, scheduled-order reminders, balance expiry, daily summary).
+- **Firestore (high level):** `config/app` · `menu_categories` · `menu_items` · `combos` · `banners` · `offers` · `users/{uid}` (+ `addresses`, `favorites`, `notifications`, `wallet_transactions`) · `orders/{orderId}` · `promo_codes` (client reads only docs with `public == true`, for Offers; validation server-only) · `delivery_areas` (public read, admin written, E6) · `users/{uid}/addresses` (owner read, written by `saveAddress` / `deleteAddress` only, E6) · `promo_redemptions` and `config/loyalty` (server only, E5) · `config/payments` and `counters/orders` (server only, E7) · `orders/{id}` owner read, written by the server only (E7) · `users/{uid}.balance` (server written only, E5). Exact schema per epic.
+- **Cloud Functions (TypeScript, Node, `functions/`):** callable APIs from D1 (E5 `previewCart`: one pricing module that E7 `placeOrder` reuses; E7 also `checkoutOptions`, `startReceiptUpload`, `submitReceipt`, `changePayment`, `cancelWaitingOrder`) + triggers (order status → push + Telegram) + scheduled jobs (hold expiry, late/review-overdue flags, scheduled-order reminders, balance expiry, daily summary).
 - **Storage:** `receipts/{uid}/{orderId}/…`, image compressed on device before upload; Rules: owner write once per attempt, size/type limits.
 - **Push:** FCM, deep links routed by go_router.
 - **Telegram:** bot token in Functions secrets (never in the app or repo).
@@ -89,7 +89,7 @@ firestore.rules · storage.rules · firebase.json · firestore.indexes.json
 | Social login | `google_sign_in`, `sign_in_with_apple` | Auth |
 | Local | `shared_preferences` | D2 |
 | Connectivity | `connectivity_plus` | Offline bar/states |
-| Images | `cached_network_image`, `image_picker` (+ image compression pkg, chosen in payment epic) | Menu images, receipts |
+| Images | `cached_network_image`, `image_picker` (it makes the receipt smaller itself, no compression package) | Menu images, receipts |
 | SVG | `flutter_svg` | Custom icons, illustrations, stamp |
 | Location | `geolocator` | GPS on address save only |
 | Links | `url_launcher` | Call / WhatsApp |
