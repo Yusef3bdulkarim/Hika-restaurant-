@@ -28,6 +28,12 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
   grey border on the code field while typing · a one-size item with extras has no row for its own price in the sheet
 - For Prep: the design still draws «لا فرق بين الحروف الكبيرة والصغيرة» under a wrong code, the app does not (user)
 
+## Notes from address/02 for the next plans
+
+- address/04: the server counts the 200 and 20 limits in UTF-16 units, `maxLength` counts visible characters: text with emoji can
+  pass the field and be refused by the server → count with `String.length`
+- address/05: «تراجع» calls `SaveAddress` directly, never `checkAddress`: it would refuse an undo into a closed area, the server accepts it
+
 ## Log
 
 - 2026-12-18 · pipeline started · history before this date is in `docs/progress/archive.md`
@@ -79,3 +85,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-19 · cart/06 task 05: the user okayed the phone run · the price error stays while the cart is priced again (user, 6 tests) · 4704 / 4704 · PR #65 merged · no `hika-dev` deploy needed
 - 2026-12-20 · address/02 task 01: areas, addresses and the delivery place as typed entities (46 tests)
 - 2026-12-20 · address/02 task 02: distance, nearest area and the far check (12 tests)
+- 2026-12-20 · address/02 task 03: `cleanAddressText`, `checkAddress`: the server's cleaning and rules before sending (95 tests)

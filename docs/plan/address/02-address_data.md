@@ -147,7 +147,8 @@ New feature folder: `lib/features/address/`. The cart never imports it: it gets 
   errors at once · all good → no errors · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** cleaning compared with the server's patterns over every Unicode character: identical, NFC aside (desktop Dart, not run on a phone). `checkAddress` takes raw text and cleans it itself. Left as is: the Turkish `İ` counts as `i` in the app only. 95 new tests.
 
 ## 04 — Contracts and use cases
 
