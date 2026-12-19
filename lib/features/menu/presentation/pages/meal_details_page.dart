@@ -17,6 +17,7 @@ import '../../../../core/widgets/hika_icon.dart';
 import '../../../../core/widgets/hika_icon_button.dart';
 import '../../../../core/widgets/hika_illustration.dart';
 import '../../../../core/widgets/state_views.dart';
+import '../../../cart/domain/entities/cart_line.dart';
 import '../../../cart/presentation/add_to_cart.dart';
 import '../../domain/entities/meal.dart';
 import '../../domain/utils/meal_display.dart';
@@ -36,8 +37,14 @@ import '../widgets/meal_swap_sheet.dart';
 /// The meal page (design `M4-13`): the cream stage, the sheet over it and
 /// the collapsed bar once the stage has scrolled away. Every state keeps a
 /// round back button at the top start. No favorite heart (D4).
+///
+/// With [editing] the button saves the choices over that cart line (design
+/// `M4-13-Edit`), and the sheet of its part that is out opens by itself (E4).
 class MealDetailsPage extends StatelessWidget {
-  const MealDetailsPage({super.key});
+  const MealDetailsPage({this.editing, super.key});
+
+  /// The cart line being edited, null to add a new one.
+  final MealLine? editing;
 
   @override
   Widget build(BuildContext context) {
@@ -57,7 +64,7 @@ class MealDetailsPage extends StatelessWidget {
                   ViewStatus.offlineCached,
               final Meal meal,
             ) =>
-              _MealContent(meal: meal),
+              _MealContent(meal: meal, editing: editing),
             (ViewStatus.empty, _) => const _WithBack(child: _MealRemoved()),
             (ViewStatus.offlineEmpty, _) => _WithBack(
               child: OfflineFullScreen(
@@ -140,9 +147,10 @@ class _MealRemoved extends StatelessWidget {
 /// The stage and the sheet in one scroll, with the collapsed bar over them
 /// once the stage has gone under it. Only the bar rebuilds on scroll.
 class _MealContent extends StatefulWidget {
-  const _MealContent({required this.meal});
+  const _MealContent({required this.meal, required this.editing});
 
   final Meal meal;
+  final MealLine? editing;
 
   @override
   State<_MealContent> createState() => _MealContentState();
@@ -173,7 +181,8 @@ class _MealContentState extends State<_MealContent> {
     _barShown.value = _scroll.offset >= sheetTop - barBottom;
   }
 
-  /// Adds the line behind the account gate, then closes the page (A11).
+  /// Adds the line, or saves it over the edited one, behind the account gate,
+  /// then closes the page (A11, E10).
   ///
   /// The line is built from the live meal and selection once the gate is
   /// passed, so a price change while it was open is added at the new price
@@ -191,7 +200,7 @@ class _MealContentState extends State<_MealContent> {
         ),
         _ => null,
       };
-    });
+    }, replacing: widget.editing?.key);
     if (added && mounted) context.pop();
   }
 
@@ -253,6 +262,7 @@ class _MealContentState extends State<_MealContent> {
                     context.read<MealDetailsBloc>().add(MealQtyChanged(qty)),
                 onAdd: _add,
                 onMissingTap: () {},
+                isEdit: widget.editing != null,
               ),
               null => const SizedBox.shrink(),
             },
@@ -346,13 +356,70 @@ class _SheetBody extends StatelessWidget {
 /// The info block, one notice per auto swap (or, for a meal out, the out
 /// line and the other meals) and the slot rows. Follows only the picks, the
 /// swaps and the other meals.
-class _MealPicks extends StatelessWidget {
+///
+/// Opens the swap sheet of the state's `openSlot` by itself, once the page is
+/// in place (E4).
+class _MealPicks extends StatefulWidget {
   const _MealPicks({required this.meal});
 
   final Meal meal;
 
   @override
+  State<_MealPicks> createState() => _MealPicksState();
+}
+
+class _MealPicksState extends State<_MealPicks> {
+  /// The page's entrance, while the slot to open waits for its end.
+  Animation<double>? _entrance;
+
+  @override
+  void initState() {
+    super.initState();
+    // The bloc sets the slot only with the first content, so it is never set
+    // later than this.
+    if (context.read<MealDetailsBloc>().state.openSlot == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _awaitEntrance());
+  }
+
+  @override
+  void dispose() {
+    _entrance?.removeStatusListener(_onEntranceStatus);
+    super.dispose();
+  }
+
+  void _awaitEntrance() {
+    if (!mounted) return;
+    final entrance = ModalRoute.of(context)?.animation;
+    if (entrance == null || entrance.isCompleted) {
+      _openSlot();
+      return;
+    }
+    _entrance = entrance..addStatusListener(_onEntranceStatus);
+  }
+
+  void _onEntranceStatus(AnimationStatus status) {
+    if (!status.isCompleted) return;
+    _entrance?.removeStatusListener(_onEntranceStatus);
+    _entrance = null;
+    _openSlot();
+  }
+
+  /// Read from the live state: a menu update can clear the slot while the page
+  /// comes in. Nothing opens over a page or a sheet the user has opened.
+  void _openSlot() {
+    if (!mounted || ModalRoute.isCurrentOf(context) == false) return;
+    final bloc = context.read<MealDetailsBloc>();
+    final MealDetailsState(:meal, :selection, :openSlot) = bloc.state;
+    if (meal == null || selection == null || openSlot == null) return;
+    bloc.add(const MealSlotOpened());
+    unawaited(
+      _changePick(openSlot, meal.slots[openSlot], selection.picks[openSlot]),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final meal = widget.meal;
     final isOut = meal.isOut;
     return BlocBuilder<MealDetailsBloc, MealDetailsState>(
       buildWhen: (previous, current) =>
@@ -389,7 +456,7 @@ class _MealPicks extends StatelessWidget {
                 picks: selection.picks,
                 onChange: isOut
                     ? null
-                    : (i) => _changePick(context, i, selection.picks[i]),
+                    : (i) => _changePick(i, meal.slots[i], selection.picks[i]),
               ),
             ),
           ],
@@ -398,18 +465,18 @@ class _MealPicks extends StatelessWidget {
     );
   }
 
-  /// Opens the swap sheet of the slot at [slotIndex] and sends the pick.
+  /// Opens the swap sheet of [slot], at [slotIndex], and sends the pick.
   Future<void> _changePick(
-    BuildContext context,
     int slotIndex,
+    MealSlot slot,
     MealOption current,
   ) async {
     final picked = await showMealSwapSheet(
       context,
-      slot: meal.slots[slotIndex],
+      slot: slot,
       current: current,
     );
-    if (picked == null || !context.mounted) return;
+    if (picked == null || !mounted) return;
     context.read<MealDetailsBloc>().add(MealPickChosen(slotIndex, picked));
   }
 }

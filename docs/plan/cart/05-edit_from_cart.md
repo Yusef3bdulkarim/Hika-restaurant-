@@ -200,7 +200,9 @@ Reused: `mealSlotChangeLabel`, `mealSlotChange`, `mealSwapNotice`, `cartLineMerg
   the animation ends → no sheet, no error · no `openSlot` → no sheet · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 23 tests. When the customer has already opened something over the page as it comes in, the sheet does not open over it and is not tried
+  again. The page tests use `MaterialPage` like the router.
 
 ## 08 — What a line allows
 
