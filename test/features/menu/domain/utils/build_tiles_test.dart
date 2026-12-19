@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hika_app/features/home/domain/entities/home_content.dart';
-import 'package:hika_app/features/home/domain/utils/build_tiles.dart';
 import 'package:hika_app/features/menu/domain/entities/meal.dart';
 import 'package:hika_app/features/menu/domain/entities/menu.dart';
 import 'package:hika_app/features/menu/domain/entities/menu_item.dart';
+import 'package:hika_app/features/menu/domain/entities/menu_tile.dart';
+import 'package:hika_app/features/menu/domain/utils/build_tiles.dart';
 
 MenuItem _item({bool soldOut = false, List<ItemSize> sizes = const []}) =>
     MenuItem(
@@ -44,7 +44,7 @@ List<MenuCategory> _categories(int count) => [
 ];
 
 /// The category id, `meals` or `all` of each tile.
-List<String> _ids(List<HomeTile> tiles) => [
+List<String> _ids(List<MenuTile> tiles) => [
   for (final tile in tiles)
     switch (tile) {
       MealsTile() => 'meals',

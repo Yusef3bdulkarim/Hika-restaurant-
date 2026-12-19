@@ -65,6 +65,7 @@ import 'package:hika_app/features/home/presentation/pages/home_page.dart';
 import 'package:hika_app/features/menu/domain/entities/meal.dart';
 import 'package:hika_app/features/menu/domain/entities/menu.dart';
 import 'package:hika_app/features/menu/domain/entities/menu_item.dart';
+import 'package:hika_app/features/menu/domain/entities/menu_tile.dart';
 import 'package:hika_app/features/menu/domain/usecases/start_menu_sync.dart';
 import 'package:hika_app/features/menu/domain/usecases/watch_menu.dart';
 import 'package:hika_app/features/menu/domain/utils/menu_sections.dart';

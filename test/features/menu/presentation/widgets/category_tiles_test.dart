@@ -6,8 +6,8 @@ import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/core/widgets/hika_icon.dart';
 import 'package:hika_app/core/widgets/hika_network_image.dart';
 import 'package:hika_app/core/widgets/hika_pressable.dart';
-import 'package:hika_app/features/home/domain/entities/home_content.dart';
-import 'package:hika_app/features/home/presentation/widgets/category_tiles.dart';
+import 'package:hika_app/features/menu/domain/entities/menu_tile.dart';
+import 'package:hika_app/features/menu/presentation/widgets/category_tiles.dart';
 
 import '../../../../helpers/fake_cache_manager.dart';
 
@@ -39,8 +39,8 @@ void main() {
   /// On a 375 wide screen.
   Future<void> pump(
     WidgetTester tester,
-    List<HomeTile> tiles, {
-    ValueChanged<HomeTile>? onOpen,
+    List<MenuTile> tiles, {
+    ValueChanged<MenuTile>? onOpen,
     FakeCacheManager? cacheManager,
     double textScale = 1,
   }) => tester.pumpWidget(
@@ -298,7 +298,7 @@ void main() {
     group('tap', () {
       testWidgets('should open the tapped tile', (tester) async {
         // Arrange
-        final opened = <HomeTile>[];
+        final opened = <MenuTile>[];
         await pump(tester, _full, onOpen: opened.add);
 
         // Act
@@ -310,7 +310,7 @@ void main() {
 
       testWidgets('should open a sold out tile', (tester) async {
         // Arrange
-        final opened = <HomeTile>[];
+        final opened = <MenuTile>[];
         final soldOut = _category('كريب', soldOut: true);
         await pump(tester, [soldOut], onOpen: opened.add);
 
@@ -325,7 +325,7 @@ void main() {
         tester,
       ) async {
         // Arrange
-        final opened = <HomeTile>[];
+        final opened = <MenuTile>[];
         final cache = FakeCacheManager.failing();
         final failed = _category(
           'بيتزا',

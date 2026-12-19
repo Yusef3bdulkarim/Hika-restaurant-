@@ -77,7 +77,8 @@ Deleted: `cartSavings`, `cartHaveCode`, `cartCodeExample`, `cartEmptyOffers`.
   its section, all → menu tab · analyze clean · tests pass · no `package:flutter` import under `domain/`
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `openMenuAt` is public too, the Home banners use it. One import added in `app_router_test.dart`.
 
 ## 02 — What the empty cart shows
 

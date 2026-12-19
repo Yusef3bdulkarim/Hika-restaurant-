@@ -14,10 +14,11 @@ import '../../../../core/widgets/state_views.dart';
 import '../../../app_config/presentation/bloc/app_config_bloc.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../menu/domain/entities/menu_item.dart';
+import '../../../menu/presentation/open_menu_tile.dart';
+import '../../../menu/presentation/widgets/category_tiles.dart';
 import '../../domain/entities/home_banner.dart';
 import '../../domain/entities/home_content.dart';
 import '../bloc/home_bloc.dart';
-import '../widgets/category_tiles.dart';
 import '../widgets/home_alert.dart';
 import '../widgets/home_banners.dart';
 import '../widgets/home_header.dart';
@@ -170,7 +171,7 @@ List<Widget> _contentSlivers(
           title: AppLocalizations.of(context).searchCategoriesTitle,
           child: CategoryTiles(
             tiles: content.tiles,
-            onOpen: (tile) => _openTile(context, tile),
+            onOpen: (tile) => openMenuTile(context, tile),
           ),
         ),
       if (content.bestSellers.isNotEmpty)
@@ -215,26 +216,9 @@ class _PointsCard extends StatelessWidget {
 void _openBanner(BuildContext context, BannerTarget target) => switch (target) {
   ItemBannerTarget(:final itemId) => _openItem(context, itemId),
   MealBannerTarget(:final mealId) => _openMeal(context, mealId),
-  CategoryBannerTarget(:final categoryId) => _openMenuAt(context, categoryId),
+  CategoryBannerTarget(:final categoryId) => openMenuAt(context, categoryId),
   OffersBannerTarget() => _openOffers(context),
 };
-
-void _openTile(BuildContext context, HomeTile tile) => switch (tile) {
-  MealsTile() => _openMenuAt(context, _menuTop),
-  CategoryTile(:final categoryId) => _openMenuAt(context, categoryId),
-  // Where the customer left it, like the bottom nav.
-  AllMenuTile() => context.goNamed(AppRoutes.menuName),
-};
-
-/// The menu goes to its top, where the meals are, for a category it does not
-/// have. Firestore keeps ids like `__x__` for itself, so no category has this
-/// one.
-const _menuTop = '__top__';
-
-void _openMenuAt(BuildContext context, String categoryId) => context.goNamed(
-  AppRoutes.menuName,
-  queryParameters: {'category': categoryId},
-);
 
 void _openItem(BuildContext context, String id) => unawaited(
   context.pushNamed(AppRoutes.itemName, pathParameters: {'id': id}),

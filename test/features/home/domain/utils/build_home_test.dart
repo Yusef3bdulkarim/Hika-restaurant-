@@ -5,6 +5,7 @@ import 'package:hika_app/features/home/domain/utils/build_home.dart';
 import 'package:hika_app/features/menu/domain/entities/meal.dart';
 import 'package:hika_app/features/menu/domain/entities/menu.dart';
 import 'package:hika_app/features/menu/domain/entities/menu_item.dart';
+import 'package:hika_app/features/menu/domain/entities/menu_tile.dart';
 import 'package:hika_app/features/offers/domain/entities/offers.dart';
 import 'package:hika_app/features/offers/domain/entities/promo_code.dart';
 

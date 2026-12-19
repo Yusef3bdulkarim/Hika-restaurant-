@@ -7,9 +7,9 @@ import '../../../../core/theme/theme_context.dart';
 import '../../../../core/widgets/hika_icon.dart';
 import '../../../../core/widgets/hika_network_image.dart';
 import '../../../../core/widgets/hika_pressable.dart';
-import '../../domain/entities/home_content.dart';
+import '../../domain/entities/menu_tile.dart';
 
-/// The category grid of Home (design `M3-08`): 4 square photos in a row with
+/// The category grid (design `M3-08`): 4 square photos in a row with
 /// the name under each. Not a `GridView`: its rows have one fixed height, and
 /// here they grow with the names and the font size.
 class CategoryTiles extends StatelessWidget {
@@ -20,8 +20,8 @@ class CategoryTiles extends StatelessWidget {
     super.key,
   });
 
-  final List<HomeTile> tiles;
-  final ValueChanged<HomeTile> onOpen;
+  final List<MenuTile> tiles;
+  final ValueChanged<MenuTile> onOpen;
 
   /// Null = the package's default disk cache.
   final BaseCacheManager? cacheManager;
@@ -72,7 +72,7 @@ class _Tile extends StatelessWidget {
     required this.cacheManager,
   });
 
-  final HomeTile tile;
+  final MenuTile tile;
   final VoidCallback onTap;
   final BaseCacheManager? cacheManager;
 

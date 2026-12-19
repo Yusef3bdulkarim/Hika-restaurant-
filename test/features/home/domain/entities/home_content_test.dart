@@ -3,6 +3,7 @@ import 'package:hika_app/features/home/domain/entities/home_banner.dart';
 import 'package:hika_app/features/home/domain/entities/home_content.dart';
 import 'package:hika_app/features/menu/domain/entities/meal.dart';
 import 'package:hika_app/features/menu/domain/entities/menu_item.dart';
+import 'package:hika_app/features/menu/domain/entities/menu_tile.dart';
 import 'package:hika_app/features/menu/domain/utils/menu_item_display.dart';
 import 'package:hika_app/features/offers/domain/entities/offers.dart';
 
@@ -42,7 +43,7 @@ ShownBanner _banner({
 
 HomeContent _content({
   List<ShownBanner>? banners,
-  List<HomeTile>? tiles,
+  List<MenuTile>? tiles,
   List<MenuItem>? bestSellers,
   List<Meal>? meals,
   List<MenuItem>? newItems,
@@ -101,53 +102,6 @@ void main() {
     for (final MapEntry(key: name, value: other) in others.entries) {
       test('should differ when the $name differs', () {
         expect(other, isNot(_banner()));
-      });
-    }
-  });
-
-  group('MealsTile', () {
-    MealsTile tile({String? imageUrl = 'a.jpg', bool soldOut = false}) =>
-        MealsTile(imageUrl: imageUrl, soldOut: soldOut);
-
-    test('should be equal when every field is the same', () {
-      expect(tile(), tile());
-    });
-
-    test('should differ when the photo differs', () {
-      expect(tile(imageUrl: null), isNot(tile()));
-    });
-
-    test('should differ when only one is sold out', () {
-      expect(tile(soldOut: true), isNot(tile()));
-    });
-  });
-
-  group('CategoryTile', () {
-    CategoryTile tile({
-      String categoryId = 'pizza',
-      String name = 'بيتزا',
-      String? imageUrl = 'a.jpg',
-      bool soldOut = false,
-    }) => CategoryTile(
-      categoryId: categoryId,
-      name: name,
-      imageUrl: imageUrl,
-      soldOut: soldOut,
-    );
-
-    test('should be equal when every field is the same', () {
-      expect(tile(), tile());
-    });
-
-    final others = {
-      'category id': tile(categoryId: 'crepe'),
-      'name': tile(name: 'كريب'),
-      'photo': tile(imageUrl: null),
-      'sold out mark': tile(soldOut: true),
-    };
-    for (final MapEntry(key: name, value: other) in others.entries) {
-      test('should differ when the $name differs', () {
-        expect(other, isNot(tile()));
       });
     }
   });

@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import '../../../menu/domain/entities/meal.dart';
 import '../../../menu/domain/entities/menu_item.dart';
+import '../../../menu/domain/entities/menu_tile.dart';
 import '../../../menu/domain/utils/menu_item_display.dart';
 import '../../../offers/domain/entities/offers.dart';
 import 'home_banner.dart';
@@ -18,7 +19,7 @@ final class HomeContent extends Equatable {
   });
 
   final List<ShownBanner> banners;
-  final List<HomeTile> tiles;
+  final List<MenuTile> tiles;
   final List<MenuItem> bestSellers;
   final List<Meal> meals;
 
@@ -63,45 +64,4 @@ final class ShownBanner extends Equatable {
 
   @override
   List<Object?> get props => [id, title, target, imageUrl, badge, price];
-}
-
-/// One square of the category grid. A sold out tile still opens.
-sealed class HomeTile extends Equatable {
-  const HomeTile();
-}
-
-/// «الوجبات»
-final class MealsTile extends HomeTile {
-  const MealsTile({required this.soldOut, this.imageUrl});
-
-  final String? imageUrl;
-  final bool soldOut;
-
-  @override
-  List<Object?> get props => [imageUrl, soldOut];
-}
-
-final class CategoryTile extends HomeTile {
-  const CategoryTile({
-    required this.categoryId,
-    required this.name,
-    required this.soldOut,
-    this.imageUrl,
-  });
-
-  final String categoryId;
-  final String name;
-  final String? imageUrl;
-  final bool soldOut;
-
-  @override
-  List<Object?> get props => [categoryId, name, imageUrl, soldOut];
-}
-
-/// «كل القائمة»
-final class AllMenuTile extends HomeTile {
-  const AllMenuTile();
-
-  @override
-  List<Object> get props => [];
 }
