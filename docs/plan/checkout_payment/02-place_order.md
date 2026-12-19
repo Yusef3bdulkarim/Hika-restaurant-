@@ -1,6 +1,6 @@
 # Checkout and payment / 02 — Place order
 
-_Status: **draft, waiting for the user** · 2026-12-20 · P1, P2 and W1-W21 not confirmed yet._
+_Status: **approved** · 2026-12-20 · P1, P2 = (a) · assumptions W1-W21 confirmed (user)._
 
 - **Goal:** one callable turns the cart into an order. It prices and checks everything again, never makes the same order
   twice, and stops when anything differs from what the customer saw.
@@ -8,10 +8,10 @@ _Status: **draft, waiting for the user** · 2026-12-20 · P1, P2 and W1-W21 not 
 - **API (`onCall`, region and instance cap from the global options):** `placeOrder` (new). `previewCart` keeps its contract
 - **Out of scope:** any Flutter code (05-08) · receipt, changing the method, cancelling, the end of the hold (03) · Telegram
   (04) · status changes by the staff (the bot talk, E8) · adding points (E9) · anything on prod
-- **Decision points for the user:** P1, P2
+- **Decision points for the user:** resolved (P1, P2)
 - **Starts after:** 01 is merged
 
-## Decisions
+## Decisions (user, 2026-12-20: both (a))
 
 - **P1 An order for tomorrow with an item that is out today.** Sold out flags are cleared every night and the app says «يعود غدا».
   (a) out today is out of every order, for tomorrow too, as the cart shows it now · (b) allowed when the slot is tomorrow: the
@@ -20,7 +20,7 @@ _Status: **draft, waiting for the user** · 2026-12-20 · P1, P2 and W1-W21 not 
   (a) stop and show it, like every other change · (b) send the order with the lower total. **My pick: (a)**: the design
   already stops for a lower fee (`cfee`, 25 → 20), and one rule is easier to trust
 
-## Assumptions (to confirm)
+## Assumptions (user confirmed, 2026-12-20)
 
 **One order only**
 - W1 The app makes the order id (a Firestore auto id), as for the addresses. The same id again → the same order comes back,
