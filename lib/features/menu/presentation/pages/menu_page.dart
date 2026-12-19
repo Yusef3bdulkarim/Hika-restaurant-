@@ -24,7 +24,7 @@ import '../../domain/entities/meal.dart';
 import '../../domain/entities/menu_item.dart';
 import '../../domain/utils/menu_sections.dart';
 import '../bloc/menu_bloc.dart';
-import '../widgets/best_seller_card.dart';
+import '../widgets/best_sellers_row.dart';
 import '../widgets/closed_banner.dart';
 import '../widgets/item_add_button.dart';
 import '../widgets/meal_card.dart';
@@ -580,7 +580,11 @@ class _MealsSection extends StatelessWidget {
             child: MenuSectionHeader(title: l10n.menuSectionBestSellers),
           ),
           SliverToBoxAdapter(
-            child: _BestSellersRow(items: bestSellers, now: now),
+            child: BestSellersRow(
+              items: bestSellers,
+              now: now,
+              onOpen: (item) => _openItem(context, item),
+            ),
           ),
         ],
       ],
@@ -604,36 +608,12 @@ class _BestSellersSection extends StatelessWidget {
           ),
         ),
         SliverToBoxAdapter(
-          child: _BestSellersRow(items: section.items, now: now),
-        ),
-      ],
-    );
-  }
-}
-
-/// The best seller cards, under «الوجبات» or in their own section.
-class _BestSellersRow extends StatelessWidget {
-  const _BestSellersRow({required this.items, required this.now});
-
-  final List<MenuItem> items;
-  final DateTime now;
-
-  @override
-  Widget build(BuildContext context) {
-    return CardRow(
-      children: [
-        for (final item in items)
-          BestSellerCard(
-            key: ValueKey(item.id),
-            item: item,
+          child: BestSellersRow(
+            items: section.items,
             now: now,
-            trailing: ItemAddButton(
-              item: item,
-              now: now,
-              onOpen: () => _openItem(context, item),
-            ),
-            onTap: () => _openItem(context, item),
+            onOpen: (item) => _openItem(context, item),
           ),
+        ),
       ],
     );
   }

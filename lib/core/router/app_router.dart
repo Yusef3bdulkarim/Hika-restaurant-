@@ -17,6 +17,8 @@ import '../../features/auth/presentation/bloc/phone_bloc.dart';
 import '../../features/auth/presentation/bloc/sign_in_bloc.dart';
 import '../../features/auth/presentation/pages/auth_page.dart';
 import '../../features/auth/presentation/pages/phone_page.dart';
+import '../../features/cart/presentation/bloc/cart_menu_bloc.dart';
+import '../../features/cart/presentation/pages/cart_page.dart';
 import '../../features/home/presentation/bloc/home_bloc.dart';
 import '../../features/home/presentation/pages/home_page.dart';
 import '../../features/menu/presentation/bloc/item_details_bloc.dart';
@@ -164,6 +166,17 @@ GoRouter createRouter({
           ),
         ),
       ),
+      // Placeholder until the real checkout (E7).
+      GoRoute(
+        path: AppRoutes.checkout,
+        name: AppRoutes.checkoutName,
+        pageBuilder: (context, state) => MaterialPage(
+          key: state.pageKey,
+          child: PlaceholderTabPage(
+            title: AppLocalizations.of(context).cartCheckout,
+          ),
+        ),
+      ),
       StatefulShellRoute.indexedStack(
         pageBuilder: (context, state, shell) =>
             fadePage(state, ShellPage(shell: shell)),
@@ -217,8 +230,10 @@ GoRouter createRouter({
               GoRoute(
                 path: AppRoutes.cart,
                 name: AppRoutes.cartName,
-                builder: (context, state) => PlaceholderTabPage(
-                  title: AppLocalizations.of(context).navCart,
+                builder: (context, state) => BlocProvider(
+                  create: (_) =>
+                      sl<CartMenuBloc>()..add(const CartMenuStarted()),
+                  child: const CartPage(),
                 ),
               ),
             ],

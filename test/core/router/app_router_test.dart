@@ -11,6 +11,7 @@ import 'package:hika_app/core/di/injection.dart';
 import 'package:hika_app/core/l10n/generated/app_localizations.dart';
 import 'package:hika_app/core/launcher/url_launcher_service.dart';
 import 'package:hika_app/core/presentation/view_status.dart';
+import 'package:hika_app/core/result/api_result.dart';
 import 'package:hika_app/core/router/app_router.dart';
 import 'package:hika_app/core/router/app_routes.dart';
 import 'package:hika_app/core/router/not_found_page.dart';
@@ -32,7 +33,18 @@ import 'package:hika_app/features/auth/presentation/bloc/phone_bloc.dart';
 import 'package:hika_app/features/auth/presentation/bloc/sign_in_bloc.dart';
 import 'package:hika_app/features/auth/presentation/pages/auth_page.dart';
 import 'package:hika_app/features/auth/presentation/pages/phone_page.dart';
+import 'package:hika_app/features/cart/domain/entities/cart.dart';
+import 'package:hika_app/features/cart/domain/entities/cart_bill.dart';
+import 'package:hika_app/features/cart/domain/entities/cart_line.dart';
+import 'package:hika_app/features/cart/domain/entities/cart_preview.dart';
+import 'package:hika_app/features/cart/domain/usecases/load_last_bill.dart';
+import 'package:hika_app/features/cart/domain/usecases/preview_cart.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
+import 'package:hika_app/features/cart/presentation/bloc/cart_menu_bloc.dart';
+import 'package:hika_app/features/cart/presentation/bloc/cart_page_bloc.dart';
+import 'package:hika_app/features/cart/presentation/pages/cart_page.dart';
+import 'package:hika_app/features/cart/presentation/widgets/cart_bill_card.dart';
+import 'package:hika_app/features/cart/presentation/widgets/cart_bill_skeleton.dart';
 import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bloc.dart';
 import 'package:hika_app/features/home/domain/entities/home_content.dart';
 import 'package:hika_app/features/home/presentation/bloc/home_bloc.dart';
@@ -53,6 +65,7 @@ import 'package:hika_app/features/offers/presentation/pages/offers_page.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/mock_cart_bloc.dart';
+import '../../helpers/mock_cart_page_bloc.dart';
 import '../../helpers/mock_home_bloc.dart';
 import '../../helpers/mock_item_details_bloc.dart';
 import '../../helpers/mock_meal_details_bloc.dart';
@@ -90,6 +103,36 @@ _MockAuthBloc _guestAuthBloc() {
   );
   return bloc;
 }
+
+class _MockPreviewCart extends Mock implements PreviewCart {}
+
+class _MockLoadLastBill extends Mock implements LoadLastBill {}
+
+class _MockCartMenuBloc extends MockBloc<CartMenuEvent, CartMenuState>
+    implements CartMenuBloc {}
+
+/// A server answer with nothing but a [total].
+ApiResult<CartPreview> _previewOf(int total) => ApiSuccess(
+  CartPreview(
+    lines: const {},
+    subtotal: total,
+    code: null,
+    freeDelivery: null,
+    balance: null,
+    points: null,
+    deliveryFee: null,
+    savings: 0,
+    total: total,
+  ),
+);
+
+/// The cart of [uid] with two sauces.
+CartState _cartOf(String uid) => CartState(
+  uid: uid,
+  cart: Cart(
+    lines: [ItemLine(itemId: 'ranch', name: 'صوص رانش', qty: 2, unitPrice: 30)],
+  ),
+);
 
 class _MockUrlLauncherService extends Mock implements UrlLauncherService {}
 
@@ -197,6 +240,9 @@ void main() {
     WidgetTester tester,
     Flavor flavor, {
     String initialLocation = AppRoutes.home,
+    CartState cart = const CartState(),
+    Stream<CartState> cartChanges = const Stream.empty(),
+    CartPageBloc? cartPageBloc,
   }) async {
     final router = createRouter(
       flavor: flavor,
@@ -211,7 +257,12 @@ void main() {
           ),
           BlocProvider<AuthBloc>.value(value: _guestAuthBloc()),
           BlocProvider<AppConfigBloc>.value(value: _initialAppConfigBloc()),
-          BlocProvider<CartBloc>.value(value: mockCartBloc()),
+          BlocProvider<CartBloc>.value(
+            value: mockCartBloc(initial: cart, changes: cartChanges),
+          ),
+          BlocProvider<CartPageBloc>.value(
+            value: cartPageBloc ?? mockCartPageBloc(),
+          ),
         ],
         child: MaterialApp.router(
           locale: const Locale('ar'),
@@ -224,6 +275,14 @@ void main() {
     );
     await tester.pumpAndSettle();
     return router;
+  }
+
+  /// Made in the test and not in `setUp`, so its events run on the test clock.
+  CartPageBloc realPageBloc(PreviewCart previewCart, LoadLastBill lastBill) {
+    final bloc = CartPageBloc(previewCart, lastBill);
+    // Not awaited: the pumped clock is gone by then.
+    addTearDown(() => unawaited(bloc.close()));
+    return bloc;
   }
 
   group('createRouter', () {
@@ -627,6 +686,358 @@ void main() {
 
       // Assert
       expect(listOf(tester).offset, offset);
+    });
+  });
+
+  group('createRouter cart', () {
+    final cart = _cartOf('u1');
+    final request = (uid: 'u1', cart: cart.cart, useBalance: false);
+
+    late _MockPreviewCart previewCart;
+    late _MockCartMenuBloc menuBloc;
+    late _MockLoadLastBill loadLastBill;
+
+    // The real page bloc: the calls it makes follow go_router's tabs.
+    setUp(() {
+      previewCart = _MockPreviewCart();
+      when(() => previewCart(request)).thenAnswer((_) async => _previewOf(60));
+      loadLastBill = _MockLoadLastBill();
+      when(() => loadLastBill(request)).thenAnswer(
+        (_) async => ApiSuccess(LocalBill(subtotal: 60, unavailable: const {})),
+      );
+      menuBloc = _MockCartMenuBloc();
+      whenListen(
+        menuBloc,
+        const Stream<CartMenuState>.empty(),
+        initialState: const CartMenuState(),
+      );
+      sl.registerFactory<CartMenuBloc>(() => menuBloc);
+    });
+
+    Future<GoRouter> pumpCart(WidgetTester tester) async {
+      final router = await pumpRouter(
+        tester,
+        Flavor.prod,
+        cart: cart,
+        cartPageBloc: realPageBloc(previewCart, loadLastBill),
+      );
+      router.go(AppRoutes.cart);
+      await tester.pumpAndSettle();
+      return router;
+    }
+
+    testWidgets('should show the cart page in the shell when navigating to '
+        '/cart', (tester) async {
+      // Arrange + Act
+      await pumpCart(tester);
+
+      // Assert
+      expect(find.byType(CartPage), findsOneWidget);
+      expect(find.byType(HikaBottomNav), findsOneWidget);
+    });
+
+    testWidgets('should start the cart menu once when navigating to /cart', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pumpCart(tester);
+
+      // Assert
+      verify(() => menuBloc.add(const CartMenuStarted())).called(1);
+    });
+
+    testWidgets('should price the cart once when navigating to /cart', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pumpCart(tester);
+
+      // Assert
+      verify(() => previewCart(request)).called(1);
+    });
+
+    testWidgets('should price the cart once more when switching to another '
+        'tab and back', (tester) async {
+      // Arrange
+      final router = await pumpCart(tester);
+      clearInteractions(previewCart);
+
+      // Act
+      router.go(AppRoutes.menu);
+      await tester.pumpAndSettle();
+      router.go(AppRoutes.cart);
+      await tester.pumpAndSettle();
+
+      // Assert
+      verify(() => previewCart(request)).called(1);
+    });
+
+    testWidgets('should price the cart once more when a page pushed over it '
+        'is popped', (tester) async {
+      // Arrange
+      final router = await pumpCart(tester);
+      clearInteractions(previewCart);
+
+      // Act
+      unawaited(router.pushNamed(AppRoutes.offersName));
+      await tester.pumpAndSettle();
+      router.pop();
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.byType(CartPage), findsOneWidget);
+      verify(() => previewCart(request)).called(1);
+    });
+
+    testWidgets('should open checkout over the bottom nav with a back button '
+        'when «إتمام الطلب» is tapped', (tester) async {
+      // Arrange
+      final router = await pumpCart(tester);
+
+      // Act
+      await tester.tap(find.text('إتمام الطلب'));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(router.state.uri.path, AppRoutes.checkout);
+      expect(
+        find.descendant(
+          of: find.byType(PlaceholderTabPage),
+          matching: find.bySemanticsLabel('رجوع'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byType(HikaBottomNav), findsNothing);
+    });
+
+    testWidgets('should return to the cart when back is tapped on checkout', (
+      tester,
+    ) async {
+      // Arrange
+      final router = await pumpCart(tester);
+      unawaited(router.pushNamed(AppRoutes.checkoutName));
+      await tester.pumpAndSettle();
+
+      // Act
+      await tester.tap(find.bySemanticsLabel('رجوع'));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(router.state.uri.path, AppRoutes.cart);
+      expect(find.byType(CartPage), findsOneWidget);
+    });
+  });
+
+  group('createRouter cart priced in the background', () {
+    const debounce = Duration(milliseconds: 400);
+    const emptyCart = CartState(uid: 'u1');
+
+    /// One per call, in order: a call waits until its answer is given.
+    late List<Completer<ApiResult<CartPreview>>> calls;
+    late List<String> pricedUids;
+    late _MockPreviewCart previewCart;
+    late StreamController<CartState> changes;
+    late _MockLoadLastBill loadLastBill;
+
+    setUpAll(
+      () =>
+          registerFallbackValue((uid: '', cart: Cart.empty, useBalance: false)),
+    );
+
+    setUp(() {
+      calls = [];
+      pricedUids = [];
+      previewCart = _MockPreviewCart();
+      when(() => previewCart(any())).thenAnswer((invocation) {
+        final request =
+            invocation.positionalArguments.single
+                as ({String uid, Cart cart, bool useBalance});
+        pricedUids.add(request.uid);
+        calls.add(Completer());
+        return calls.last.future;
+      });
+      loadLastBill = _MockLoadLastBill();
+      when(() => loadLastBill(any())).thenAnswer(
+        (_) async => ApiSuccess(LocalBill(subtotal: 60, unavailable: const {})),
+      );
+      changes = StreamController<CartState>();
+      addTearDown(changes.close);
+      sl.registerFactory<CartMenuBloc>(() {
+        final bloc = _MockCartMenuBloc();
+        whenListen(
+          bloc,
+          const Stream<CartMenuState>.empty(),
+          initialState: const CartMenuState(),
+        );
+        return bloc;
+      });
+    });
+
+    Future<GoRouter> pumpHome(WidgetTester tester, CartState cart) =>
+        pumpRouter(
+          tester,
+          Flavor.prod,
+          cart: cart,
+          cartChanges: changes.stream,
+          cartPageBloc: realPageBloc(previewCart, loadLastBill),
+        );
+
+    /// Delivers [cart] and waits out the debounce.
+    Future<void> change(WidgetTester tester, CartState cart) async {
+      changes.add(cart);
+      await tester.pump();
+      await tester.pump(debounce);
+    }
+
+    Future<void> answerLast(WidgetTester tester, int total) async {
+      calls.last.complete(_previewOf(total));
+      await tester.pump();
+      await tester.pump();
+    }
+
+    /// The total of the bill on the screen, null when there is none.
+    int? shownTotal(WidgetTester tester) {
+      final cards = tester.widgetList<CartBillCard>(find.byType(CartBillCard));
+      return switch (cards.firstOrNull?.bill) {
+        FullBill(:final preview) => preview.total,
+        _ => null,
+      };
+    }
+
+    testWidgets('should price the cart once after the debounce when a line is '
+        'added on home', (tester) async {
+      // Arrange
+      await pumpHome(tester, emptyCart);
+
+      // Act
+      changes.add(_cartOf('u1'));
+      await tester.pump();
+      await tester.pump(debounce - const Duration(milliseconds: 1));
+      final early = calls.length;
+      await tester.pump(const Duration(milliseconds: 1));
+
+      // Assert
+      expect((early, calls.length), (0, 1));
+    });
+
+    testWidgets('should show the bill on the first frame of the cart when it '
+        'was priced before', (tester) async {
+      // Arrange
+      final router = await pumpHome(tester, emptyCart);
+      await change(tester, _cartOf('u1'));
+      await answerLast(tester, 60);
+
+      // Act
+      router.go(AppRoutes.cart);
+      await tester.pump();
+
+      // Assert
+      expect(find.byType(CartPage), findsOneWidget);
+      expect(find.byType(CartBillSkeleton), findsNothing);
+      expect(shownTotal(tester), 60);
+    });
+
+    testWidgets('should keep the bill on the screen when the visit checks it '
+        'again', (tester) async {
+      // Arrange
+      final router = await pumpHome(tester, emptyCart);
+      await change(tester, _cartOf('u1'));
+      await answerLast(tester, 60);
+
+      // Act
+      router.go(AppRoutes.cart);
+      await tester.pump();
+      await tester.pump();
+
+      // Assert: the second call has no answer yet.
+      expect(calls, hasLength(2));
+      expect(shownTotal(tester), 60);
+    });
+
+    testWidgets('should show the running answer with no second call when the '
+        'cart opens before it', (tester) async {
+      // Arrange
+      final router = await pumpHome(tester, emptyCart);
+      await change(tester, _cartOf('u1'));
+
+      // Act
+      router.go(AppRoutes.cart);
+      await tester.pump();
+      await tester.pump(debounce);
+      await answerLast(tester, 60);
+
+      // Assert
+      expect(calls, hasLength(1));
+      expect(shownTotal(tester), 60);
+    });
+
+    testWidgets('should not price the stored cart when it is loaded at start', (
+      tester,
+    ) async {
+      // Arrange
+      await pumpHome(tester, const CartState());
+
+      // Act
+      await change(tester, _cartOf('u1'));
+
+      // Assert
+      expect(calls, isEmpty);
+    });
+
+    testWidgets('should price the stored cart once when it is loaded with the '
+        'cart tab open', (tester) async {
+      // Arrange
+      final router = await pumpHome(tester, const CartState());
+      router.go(AppRoutes.cart);
+      await tester.pumpAndSettle();
+
+      // Act
+      await change(tester, _cartOf('u1'));
+      await answerLast(tester, 60);
+
+      // Assert
+      expect(pricedUids, ['u1']);
+      expect(shownTotal(tester), 60);
+    });
+
+    group('account changes to one with an equal cart, with the cart tab open', () {
+      Future<void> arrange(WidgetTester tester) async {
+        final router = await pumpHome(tester, _cartOf('u1'));
+        router.go(AppRoutes.cart);
+        await tester.pump();
+        await tester.pump();
+        await answerLast(tester, 60);
+        expect(shownTotal(tester), 60);
+      }
+
+      testWidgets('should not show the old bill when the next frame is drawn', (
+        tester,
+      ) async {
+        // Arrange
+        await arrange(tester);
+
+        // Act
+        changes.add(_cartOf('u2'));
+        // With a duration: the change is delivered first, then one frame drawn.
+        await tester.pump(Duration.zero);
+
+        // Assert
+        expect(shownTotal(tester), isNull);
+      });
+
+      testWidgets('should show the bill of the new account when its answer '
+          'comes', (tester) async {
+        // Arrange
+        await arrange(tester);
+
+        // Act
+        await change(tester, _cartOf('u2'));
+        await answerLast(tester, 50);
+
+        // Assert
+        expect(pricedUids, ['u1', 'u2']);
+        expect(shownTotal(tester), 50);
+      });
     });
   });
 

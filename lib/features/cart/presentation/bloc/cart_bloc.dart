@@ -61,6 +61,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
   Future<void> _onEvent(CartEvent event, Emitter<CartState> emit) =>
       switch (event) {
         CartUserChanged(:final uid) => _changeUser(uid, emit),
+        CartReloaded() => _reload(emit),
         CartLineAdded(:final line) => _add(line, emit),
         CartLineQtyChanged(:final key, :final qty) => _changeQty(
           key,
@@ -90,6 +91,19 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       // The read failed: show empty, but never save over the unread cart.
       ApiFailure() => CartState(uid: uid, loadFailed: true),
     });
+  }
+
+  Future<void> _reload(Emitter<CartState> emit) async {
+    final uid = state.uid;
+    if (uid == null || !state.loadFailed) return;
+    switch (await _loadCart(uid)) {
+      case ApiSuccess(:final data):
+        emit(CartState(uid: uid, cart: data));
+      case ApiFailure():
+        // Without its notice this state would equal the last one, and the
+        // retry would show nothing.
+        _saveFailed(emit);
+    }
   }
 
   /// The cart a change for [uid] applies to: the one in the state, or the

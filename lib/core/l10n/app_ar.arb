@@ -172,7 +172,7 @@
   "@navAccount": {
     "description": "Bottom nav tab label: my account."
   },
-  "navCartItems": "{count, plural, =0{السلة فارغة} other{السلة {count} قطعة}}",
+  "navCartItems": "{count, plural, =0{السلة فارغة} one{السلة قطعة واحدة} two{السلة قطعتان} few{السلة {count} قطع} many{السلة {count} قطعة} other{السلة {count} قطعة}}",
   "@navCartItems": {
     "description": "Screen reader label of the cart tab in the bottom nav, with the number of items (quantities, not lines).",
     "placeholders": {
@@ -434,7 +434,7 @@
   "@sessionLostLater": {
     "description": "Session lost sheet button that closes the sheet."
   },
-  "cartQtyCapped": "الحد الأقصى {max} من نفس الصنف",
+  "cartQtyCapped": "الحد الأقصى {max} قطعة",
   "@cartQtyCapped": {
     "description": "Snackbar when an add would pass the max quantity of one cart line; the line was set to the max.",
     "placeholders": {
@@ -459,6 +459,189 @@
   "cartSaveFailed": "تعذر تحديث السلة",
   "@cartSaveFailed": {
     "description": "Error snackbar when a cart change could not be saved; the cart stayed as it was."
+  },
+  "cartClear": "إفراغ السلة",
+  "@cartClear": {
+    "description": "Button in the header of the cart: removes every line. A snackbar offers to undo it."
+  },
+  "cartYourOrder": "طلبك",
+  "@cartYourOrder": {
+    "description": "Title over the card with the cart lines."
+  },
+  "cartAddMore": "إضافة أصناف أخرى",
+  "@cartAddMore": {
+    "description": "Last row of the card with the cart lines; opens the Menu tab."
+  },
+  "cartBill": "الفاتورة",
+  "@cartBill": {
+    "description": "Title over the bill of the cart."
+  },
+  "cartLoadFailed": "تعذر تحميل السلة",
+  "@cartLoadFailed": {
+    "description": "Title of the full-screen error when the saved cart could not be read."
+  },
+  "cartLoadFailedMessage": "حاول مرة أخرى",
+  "@cartLoadFailedMessage": {
+    "description": "Line under cartLoadFailed, above the retry button."
+  },
+  "cartItemSoldOut": "نفد هذا الصنف اليوم ولن يحسب في الطلب",
+  "@cartItemSoldOut": {
+    "description": "Warning under a cart line whose item is sold out today."
+  },
+  "cartMealSoldOut": "نفدت هذه الوجبة اليوم ولن تحسب في الطلب",
+  "@cartMealSoldOut": {
+    "description": "Warning under a cart line whose whole meal is sold out today."
+  },
+  "cartMealPartOut": "نفد {item} اليوم ولن تحسب الوجبة في الطلب",
+  "@cartMealPartOut": {
+    "description": "Warning under a meal line when one item picked for it is sold out today.",
+    "placeholders": {
+      "item": {
+        "type": "String",
+        "example": "صاروخ جمبري"
+      }
+    }
+  },
+  "cartMealPartOutUnknown": "نفد صنف من هذه الوجبة اليوم ولن تحسب في الطلب",
+  "@cartMealPartOutUnknown": {
+    "description": "Same as cartMealPartOut when the menu does not know the name of the sold-out item."
+  },
+  "cartLineGone": "لم يعد هذا الاختيار متاحا ولن يحسب في الطلب",
+  "@cartLineGone": {
+    "description": "Warning under a cart line whose item, meal or one of its choices left the menu."
+  },
+  "cartRemoveLine": "إزالة",
+  "@cartRemoveLine": {
+    "description": "Text button in the warning under a cart line; takes the line out of the cart."
+  },
+  "cartPriceChanged": "أصبح سعر {name} {price} بدلا من {oldPrice}",
+  "@cartPriceChanged": {
+    "description": "Cart alert when the price of one line changed. name is the item with its size name, prices are for one piece and already formatted with money().",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "بيتزا سجق متوسط"
+      },
+      "price": {
+        "type": "String",
+        "example": "180 ج.م"
+      },
+      "oldPrice": {
+        "type": "String",
+        "example": "170 ج.م"
+      }
+    }
+  },
+  "cartPricesChanged": "{count, plural, two{تغيرت أسعار صنفين في السلة} few{تغيرت أسعار {count} أصناف في السلة} many{تغيرت أسعار {count} صنفا في السلة} other{تغيرت أسعار {count} صنف في السلة}}",
+  "@cartPricesChanged": {
+    "description": "Cart alert when the prices of 2 or more lines changed; one line uses cartPriceChanged.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cartPriceErrorTitle": "تعذر تحديث الأسعار",
+  "@cartPriceErrorTitle": {
+    "description": "Title of the cart alert when the server could not price the cart."
+  },
+  "cartPriceErrorMessage": "الأسعار المعروضة من آخر تحديث وقد تتغير عند إتمام الطلب",
+  "@cartPriceErrorMessage": {
+    "description": "Line under cartPriceErrorTitle, above the retry link."
+  },
+  "cartLoadingLabel": "جار تحميل السلة",
+  "@cartLoadingLabel": {
+    "description": "Screen-reader text of the cart bill skeleton, while the server prices the cart."
+  },
+  "cartSubtotal": "المجموع",
+  "@cartSubtotal": {
+    "description": "Bill row: the items total before the discounts."
+  },
+  "cartCodeDiscount": "خصم الكود",
+  "@cartCodeDiscount": {
+    "description": "Bill row: what the promo code takes off."
+  },
+  "cartDeliveryFee": "رسوم التوصيل",
+  "@cartDeliveryFee": {
+    "description": "Bill row: the delivery fee."
+  },
+  "cartDeliveryFeeLater": "تحدد بعد اختيار المنطقة",
+  "@cartDeliveryFeeLater": {
+    "description": "In place of the delivery fee while the customer has no area yet."
+  },
+  "cartDeliveryFree": "مجانا",
+  "@cartDeliveryFree": {
+    "description": "In place of the delivery fee when the order reached free delivery."
+  },
+  "cartTotal": "الإجمالي",
+  "@cartTotal": {
+    "description": "Last bill row: what the customer pays."
+  },
+  "cartPoints": "{count, plural, one{ستضاف نقطة واحدة بقيمة {value} إلى رصيدك بعد التوصيل} two{ستضاف نقطتان بقيمة {value} إلى رصيدك بعد التوصيل} few{ستضاف {points} نقاط بقيمة {value} إلى رصيدك بعد التوصيل} many{ستضاف {points} نقطة بقيمة {value} إلى رصيدك بعد التوصيل} other{ستضاف {points} نقطة بقيمة {value} إلى رصيدك بعد التوصيل}}",
+  "@cartPoints": {
+    "description": "Line under the bill total: the loyalty points this order earns. count picks the plural, points is the same number already formatted, value is their worth formatted with money().",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "260"
+      },
+      "points": {
+        "type": "String",
+        "example": "260"
+      },
+      "value": {
+        "type": "String",
+        "example": "13 ج.م"
+      }
+    }
+  },
+  "cartSavings": "وفرت {amount} في هذا الطلب",
+  "@cartSavings": {
+    "description": "Green box at the end of the bill: the code discount and the item offers together. amount is formatted with money().",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "50 ج.م"
+      }
+    }
+  },
+  "cartFreeDeliveryLeft": "تبقى {amount} للتوصيل المجاني",
+  "@cartFreeDeliveryLeft": {
+    "description": "Strip over the checkout button: how much is missing to free delivery. amount is formatted with money().",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "75 ج.م"
+      }
+    }
+  },
+  "cartFreeDeliveryReached": "التوصيل مجاني لهذا الطلب",
+  "@cartFreeDeliveryReached": {
+    "description": "Strip over the checkout button, in place of cartFreeDeliveryLeft when the order reached free delivery."
+  },
+  "cartCheckout": "إتمام الطلب",
+  "@cartCheckout": {
+    "description": "Main button of the cart, with the bill total at its end."
+  },
+  "cartNothingToOrder": "لا توجد أصناف متاحة في السلة",
+  "@cartNothingToOrder": {
+    "description": "Reason under the disabled checkout button when every cart line is sold out or removed."
+  },
+  "cartEmptyTitle": "السلة فارغة",
+  "@cartEmptyTitle": {
+    "description": "Title of the cart when it has no lines."
+  },
+  "cartEmptyMessage": "اختر من القائمة وابدأ طلبك",
+  "@cartEmptyMessage": {
+    "description": "Line under cartEmptyTitle."
+  },
+  "cartEmptyAction": "تصفح القائمة",
+  "@cartEmptyAction": {
+    "description": "Main button of the empty cart; opens the Menu tab."
+  },
+  "cartEmptyOffers": "تصفح العروض وأكواد الخصم",
+  "@cartEmptyOffers": {
+    "description": "Link at the end of the empty cart while an offer runs; opens the Offers page."
   },
   "menuStartsFrom": "يبدأ من {price}",
   "@menuStartsFrom": {

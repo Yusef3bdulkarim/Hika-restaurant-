@@ -269,7 +269,7 @@ abstract class AppLocalizations {
   /// Screen reader label of the cart tab in the bottom nav, with the number of items (quantities, not lines).
   ///
   /// In ar, this message translates to:
-  /// **'{count, plural, =0{السلة فارغة} other{السلة {count} قطعة}}'**
+  /// **'{count, plural, =0{السلة فارغة} one{السلة قطعة واحدة} two{السلة قطعتان} few{السلة {count} قطع} many{السلة {count} قطعة} other{السلة {count} قطعة}}'**
   String navCartItems(int count);
 
   /// Screen reader label of the orders tab in the bottom nav while an order is not yet delivered or cancelled.
@@ -635,7 +635,7 @@ abstract class AppLocalizations {
   /// Snackbar when an add would pass the max quantity of one cart line; the line was set to the max.
   ///
   /// In ar, this message translates to:
-  /// **'الحد الأقصى {max} من نفس الصنف'**
+  /// **'الحد الأقصى {max} قطعة'**
   String cartQtyCapped(int max);
 
   /// Success snackbar when an edited cart line became the same as another line and joined it.
@@ -661,6 +661,204 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تعذر تحديث السلة'**
   String get cartSaveFailed;
+
+  /// Button in the header of the cart: removes every line. A snackbar offers to undo it.
+  ///
+  /// In ar, this message translates to:
+  /// **'إفراغ السلة'**
+  String get cartClear;
+
+  /// Title over the card with the cart lines.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبك'**
+  String get cartYourOrder;
+
+  /// Last row of the card with the cart lines; opens the Menu tab.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة أصناف أخرى'**
+  String get cartAddMore;
+
+  /// Title over the bill of the cart.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفاتورة'**
+  String get cartBill;
+
+  /// Title of the full-screen error when the saved cart could not be read.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل السلة'**
+  String get cartLoadFailed;
+
+  /// Line under cartLoadFailed, above the retry button.
+  ///
+  /// In ar, this message translates to:
+  /// **'حاول مرة أخرى'**
+  String get cartLoadFailedMessage;
+
+  /// Warning under a cart line whose item is sold out today.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفد هذا الصنف اليوم ولن يحسب في الطلب'**
+  String get cartItemSoldOut;
+
+  /// Warning under a cart line whose whole meal is sold out today.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفدت هذه الوجبة اليوم ولن تحسب في الطلب'**
+  String get cartMealSoldOut;
+
+  /// Warning under a meal line when one item picked for it is sold out today.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفد {item} اليوم ولن تحسب الوجبة في الطلب'**
+  String cartMealPartOut(String item);
+
+  /// Same as cartMealPartOut when the menu does not know the name of the sold-out item.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفد صنف من هذه الوجبة اليوم ولن تحسب في الطلب'**
+  String get cartMealPartOutUnknown;
+
+  /// Warning under a cart line whose item, meal or one of its choices left the menu.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يعد هذا الاختيار متاحا ولن يحسب في الطلب'**
+  String get cartLineGone;
+
+  /// Text button in the warning under a cart line; takes the line out of the cart.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة'**
+  String get cartRemoveLine;
+
+  /// Cart alert when the price of one line changed. name is the item with its size name, prices are for one piece and already formatted with money().
+  ///
+  /// In ar, this message translates to:
+  /// **'أصبح سعر {name} {price} بدلا من {oldPrice}'**
+  String cartPriceChanged(String name, String price, String oldPrice);
+
+  /// Cart alert when the prices of 2 or more lines changed; one line uses cartPriceChanged.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, two{تغيرت أسعار صنفين في السلة} few{تغيرت أسعار {count} أصناف في السلة} many{تغيرت أسعار {count} صنفا في السلة} other{تغيرت أسعار {count} صنف في السلة}}'**
+  String cartPricesChanged(int count);
+
+  /// Title of the cart alert when the server could not price the cart.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحديث الأسعار'**
+  String get cartPriceErrorTitle;
+
+  /// Line under cartPriceErrorTitle, above the retry link.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسعار المعروضة من آخر تحديث وقد تتغير عند إتمام الطلب'**
+  String get cartPriceErrorMessage;
+
+  /// Screen-reader text of the cart bill skeleton, while the server prices the cart.
+  ///
+  /// In ar, this message translates to:
+  /// **'جار تحميل السلة'**
+  String get cartLoadingLabel;
+
+  /// Bill row: the items total before the discounts.
+  ///
+  /// In ar, this message translates to:
+  /// **'المجموع'**
+  String get cartSubtotal;
+
+  /// Bill row: what the promo code takes off.
+  ///
+  /// In ar, this message translates to:
+  /// **'خصم الكود'**
+  String get cartCodeDiscount;
+
+  /// Bill row: the delivery fee.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسوم التوصيل'**
+  String get cartDeliveryFee;
+
+  /// In place of the delivery fee while the customer has no area yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحدد بعد اختيار المنطقة'**
+  String get cartDeliveryFeeLater;
+
+  /// In place of the delivery fee when the order reached free delivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجانا'**
+  String get cartDeliveryFree;
+
+  /// Last bill row: what the customer pays.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي'**
+  String get cartTotal;
+
+  /// Line under the bill total: the loyalty points this order earns. count picks the plural, points is the same number already formatted, value is their worth formatted with money().
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{ستضاف نقطة واحدة بقيمة {value} إلى رصيدك بعد التوصيل} two{ستضاف نقطتان بقيمة {value} إلى رصيدك بعد التوصيل} few{ستضاف {points} نقاط بقيمة {value} إلى رصيدك بعد التوصيل} many{ستضاف {points} نقطة بقيمة {value} إلى رصيدك بعد التوصيل} other{ستضاف {points} نقطة بقيمة {value} إلى رصيدك بعد التوصيل}}'**
+  String cartPoints(int count, String points, String value);
+
+  /// Green box at the end of the bill: the code discount and the item offers together. amount is formatted with money().
+  ///
+  /// In ar, this message translates to:
+  /// **'وفرت {amount} في هذا الطلب'**
+  String cartSavings(String amount);
+
+  /// Strip over the checkout button: how much is missing to free delivery. amount is formatted with money().
+  ///
+  /// In ar, this message translates to:
+  /// **'تبقى {amount} للتوصيل المجاني'**
+  String cartFreeDeliveryLeft(String amount);
+
+  /// Strip over the checkout button, in place of cartFreeDeliveryLeft when the order reached free delivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'التوصيل مجاني لهذا الطلب'**
+  String get cartFreeDeliveryReached;
+
+  /// Main button of the cart, with the bill total at its end.
+  ///
+  /// In ar, this message translates to:
+  /// **'إتمام الطلب'**
+  String get cartCheckout;
+
+  /// Reason under the disabled checkout button when every cart line is sold out or removed.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد أصناف متاحة في السلة'**
+  String get cartNothingToOrder;
+
+  /// Title of the cart when it has no lines.
+  ///
+  /// In ar, this message translates to:
+  /// **'السلة فارغة'**
+  String get cartEmptyTitle;
+
+  /// Line under cartEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر من القائمة وابدأ طلبك'**
+  String get cartEmptyMessage;
+
+  /// Main button of the empty cart; opens the Menu tab.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصفح القائمة'**
+  String get cartEmptyAction;
+
+  /// Link at the end of the empty cart while an offer runs; opens the Offers page.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصفح العروض وأكواد الخصم'**
+  String get cartEmptyOffers;
 
   /// Price of an item with several sizes: the lowest size. price is a formatted amount (moneyAmount).
   ///

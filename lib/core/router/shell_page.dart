@@ -8,6 +8,7 @@ import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../features/auth/presentation/widgets/session_lost_sheet.dart';
 import '../../features/cart/domain/entities/cart_line.dart';
 import '../../features/cart/presentation/bloc/cart_bloc.dart';
+import '../../features/cart/presentation/bloc/cart_page_bloc.dart';
 import '../../features/cart/presentation/fly_to_cart.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../widgets/hika_bottom_nav.dart';
@@ -24,7 +25,8 @@ const _gatedTabs = {
 /// no offline bar (offline policy: each page shows its own offline state).
 /// The cart tab shows the pieces in [CartBloc] and carries [cartTabKey] (the
 /// [flyToCart] target), and each new [CartNotice] shows its snackbar here,
-/// once for the whole app.
+/// once for the whole app. Each cart change goes to the [CartPageBloc], so the
+/// bill is ready before the cart tab opens.
 ///
 /// A gated tab goes through [requireAccount] first and switches only when it
 /// returns `true`. A lost session is shown once: a snackbar when it was
@@ -38,10 +40,30 @@ class ShellPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _SessionLostListener(
-      child: BlocListener<CartBloc, CartState>(
-        listenWhen: (prev, curr) =>
-            curr.notice != null && curr.notice != prev.notice,
-        listener: (context, state) => _showCartNotice(context, state.notice!),
+      child: MultiBlocListener(
+        listeners: [
+          BlocListener<CartBloc, CartState>(
+            listenWhen: (prev, curr) =>
+                curr.notice != null && curr.notice != prev.notice,
+            listener: (context, state) =>
+                _showCartNotice(context, state.notice!),
+          ),
+          // The stored cart read at app start comes with its account, so it is
+          // not priced until it is opened or changed.
+          BlocListener<CartBloc, CartState>(
+            listenWhen: (prev, curr) => prev.uid != curr.uid,
+            listener: (context, state) => context.read<CartPageBloc>().add(
+              CartPageAccountChanged(uid: state.uid),
+            ),
+          ),
+          BlocListener<CartBloc, CartState>(
+            listenWhen: (prev, curr) =>
+                prev.uid == curr.uid && prev.cart != curr.cart,
+            listener: (context, state) => context.read<CartPageBloc>().add(
+              CartPageCartChanged(uid: state.uid, cart: state.cart),
+            ),
+          ),
+        ],
         child: Scaffold(
           body: Column(
             children: [

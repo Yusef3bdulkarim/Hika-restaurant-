@@ -5,6 +5,9 @@ import 'package:flutter_svg/flutter_svg.dart';
 /// Colors are baked in from the tokens, so they are never tinted.
 enum HikaIllustrations {
   emptyCart('empty_cart'),
+
+  /// Drawn 120 × 96 (design `M5-15-Cart`).
+  emptyPizzaBox('empty_pizza_box', aspectRatio: 120 / 96),
   noOrders('no_orders'),
   noNotifications('no_notifications'),
   noOffers('no_offers'),
@@ -20,14 +23,17 @@ enum HikaIllustrations {
   notificationPermission('notification_permission'),
   restaurantClosed('restaurant_closed');
 
-  const HikaIllustrations(this._file);
+  const HikaIllustrations(this._file, {this.aspectRatio = 1});
 
   final String _file;
+
+  /// Width over height of the drawing.
+  final double aspectRatio;
 
   String get asset => 'assets/illustrations/ill_$_file.svg';
 }
 
-/// The sizes in the design.
+/// The widths in the design.
 enum HikaIllustrationSize {
   /// Above the title inside a bottom sheet (`M8-33-Optional`).
   sheet(96),
@@ -59,7 +65,7 @@ class HikaIllustration extends StatelessWidget {
     return SvgPicture.asset(
       illustration.asset,
       width: size.dimension,
-      height: size.dimension,
+      height: size.dimension / illustration.aspectRatio,
       excludeFromSemantics: true,
     );
   }

@@ -126,7 +126,10 @@ The page uses `bill` only when `state.cart` equals the `CartBloc` cart; else it 
   size only, no photo · analyze clean · tests pass · no `package:flutter` import
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 15 tests. A meal pick always keeps its size (as on the meal page); the «more than one size» rule is for item
+  lines. Item gone or `null` menu → the size stays as saved. The record holds lists, so it has no value equality: do
+  not select on it.
 
 ## 02 — Core button and stepper
 
@@ -143,7 +146,9 @@ The page uses `bill` only when `state.cart` equals the `CartBloc` cart; else it 
   without it + stays disabled · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 11 tests. Side padding with a price = 14 for all three pages (the designs draw 14, 14 and 20), gap at least 6, so
+  «إضافة إلى السلة» + 3 digits fit one line at 360 wide; 4 digits wrap there (no overflow). To see in task 16.
 
 ## 03 — `CartPageBloc`: pricing
 
@@ -161,7 +166,10 @@ The page uses `bill` only when `state.cart` equals the `CartBloc` cart; else it 
   analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 37 tests. While pricing only a `FullBill` is shown, a `LocalBill` goes back to the skeleton. Statuses come from the
+  bill: on a `LocalBill` the price alerts go and the sold-out lines stay. Offline while `ready` keeps the bill. The
+  debounce timer can live 400 ms after the bloc closes: router tests (15) may need one more pump.
 
 ## 04 — `CartPageBloc`: checkout tap
 
@@ -175,7 +183,10 @@ The page uses `bill` only when `state.cart` equals the `CartBloc` cart; else it 
   analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 25 tests. `CartPageState.nothingToOrder` says no line is billed (footer, 10). A pending tap whose answer bills no
+  line ends with no outcome. An `open` can arrive while the cart is hidden: the page must ignore it then (14). An
+  offline tap can show the skeleton for a moment before the snackbar: to see in task 16.
 
 ## 05 — `CartMenuBloc`
 
@@ -189,7 +200,9 @@ The page uses `bill` only when `state.cart` equals the `CartBloc` cart; else it 
   · codes failure → items only · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 17 tests. A failure after good data keeps it. `hasOffers` has no timer: an offer that ends while the cart stays open
+  keeps the line until the next change. It counts a sold-out discounted item, like the Offers page.
 
 ## 06 — Shared menu widgets
 
@@ -205,7 +218,10 @@ The page uses `bill` only when `state.cart` equals the `CartBloc` cart; else it 
   clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 15 tests. `BestSellersRow` takes `onOpen` (11 passes it). 100 reads «السلة 100 قطعة». The `closed` design draws the
+  banner line in `textSecondary`, `InlineAlert` draws it in `textPrimary`: left as is, for the user in task 16. The
+  banner keeps the Menu's outer padding: 13 sets the cart's spacing.
 
 ## 07 — Cart line
 
@@ -221,7 +237,10 @@ The page uses `bill` only when `state.cart` equals the `CartBloc` cart; else it 
   analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 27 tests. Added an optional `alert` slot: the design draws the alert box inside the line's border. Only a price
+  change shows the live price, with the old one struck; the other statuses keep the line's own. A flavor always shows its
+  count («باربكيو 1»). No photo at 64: the name's second line is cut (core widget) → asked in task 16.
 
 ## 08 — Alerts
 
@@ -236,7 +255,9 @@ The page uses `bill` only when `state.cart` equals the `CartBloc` cart; else it 
   · ok lines → nothing · «إزالة» and retry call back · live region · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 31 tests. Wording added in the same sentence: 2 «صنفين», 11+ «11 صنفا», 100+ «100 صنف» (asked in task 16). The count
+  is of cart lines. 13 passes `CartLineAlert` only when the status is not billed, else the row adds its alert gap.
 
 ## 09 — Bill card
 
@@ -251,7 +272,10 @@ The page uses `bill` only when `state.cart` equals the `CartBloc` cart; else it 
   3 rows · total equals the preview's total · 130 % font, no overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 30 tests. A `LocalBill` says «تحدد بعد اختيار المنطقة» for the fee. A code that takes 0 off has no row. A known fee
+  shows as an amount (server sends none yet). The star icon stands for the coins of the design (asked in task 16). The
+  card has no title and no margin: 13 adds «الفاتورة».
 
 ## 10 — Footer
 
@@ -265,7 +289,10 @@ The page uses `bill` only when `state.cart` equals the `CartBloc` cart; else it 
   order → disabled + reason · button total = bill total · 130 % font · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 21 tests. The button keeps the bill total when nothing can be ordered («0 ج.م», R8). Min order strip: nothing (E6).
+  The strip uses the app's scooter icon, the design a truck. It hides while pricing, so the footer height moves (asked
+  in task 16).
 
 ## 11 — Empty state
 
@@ -280,7 +307,9 @@ The page uses `bill` only when `state.cart` equals the `CartBloc` cart; else it 
   Menu tab · 360 × 640 scrolls, no overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 13 tests. `HikaIllustrations` got an `aspectRatio` (default 1): the drawing is 120 x 96. The view only reports taps,
+  13 wires the routes. «تصفح القائمة» has the core 16 side padding, the design draws 24.
 
 ## 12 — `CartBloc`: read the cart again
 
@@ -294,7 +323,9 @@ The page uses `bill` only when `state.cart` equals the `CartBloc` cart; else it 
   tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 6 tests. A failed retry sends the existing `CartSaveFailedNotice`, so the shell also shows «تعذر تحديث السلة». No
+  «reading» state: the error screen stays until the answer.
 
 ## 13 — Cart page
 
@@ -311,7 +342,10 @@ The page uses `bill` only when `state.cart` equals the `CartBloc` cart; else it 
   tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 36 tests. `CartLineQtyChanged` sends no capped notice, so the page shows the «الحد الأقصى 20 قطعة» snackbar. The load
+  error uses `ErrorFullScreen` with its default second line (asked in task 16). 14 sends the `CartPage*` events, 15 adds
+  `CartMenuStarted`. «إزالة» in `CartLineAlert` sat 12 too far in: fixed in its own commit.
 
 ## 14 — Page life and checkout
 
@@ -326,7 +360,10 @@ The page uses `bill` only when `state.cart` equals the `CartBloc` cart; else it 
   analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 30 tests. Added `AppRoutes.checkout` (route in 15). Closing the page while visible counts as leaving. Only lines still
+  at the old price are accepted. Connection not known yet = online. A pending checkout tap survives leaving and coming
+  back; an answer that arrives while hidden is dropped.
 
 ## 15 — Wiring
 
@@ -342,7 +379,9 @@ The page uses `bill` only when `state.cart` equals the `CartBloc` cart; else it 
   back button · DI resolves · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 9 tests, with the real router: one more preview per visit, as S2 says. `CartMenuBloc` only watches: the menu and codes
+  syncs are started at app start and by Home, Offers and Menu.
 
 ## 16 — Phone run
 
@@ -358,7 +397,10 @@ The page uses `bill` only when `state.cart` equals the `CartBloc` cart; else it 
 - **Done when:** the user says «تمام»
 - **Model:** Opus
 - **Owner:** Shared
-- **Status:** todo
+- **Status:** done
+- **Result:** «تمام» on 2026-12-19, after a fix round. Changed by the user from the plan: the cart is priced in the
+  background after a change from any page (A2 / S2, one `CartPageBloc` for the app) · the strip stays while pricing (P2) ·
+  an item on offer shows its old price struck · no closed banner (S13). The live alerts step (`hika-dev`) was not run.
 
 ---
 

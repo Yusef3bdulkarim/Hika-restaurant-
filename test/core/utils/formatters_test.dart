@@ -152,4 +152,34 @@ void main() {
       expect(l10n.money(-20), '-20$nbspج.م');
     });
   });
+
+  group('HikaFormatters.moneyOff', () {
+    test('should put a minus before the amount when money is taken off', () {
+      expect(l10n.moneyOff(1250), '\u200E\u22121,250$nbspج.م');
+    });
+
+    test('should draw the minus on the left of the number when the text is '
+        'right to left', () {
+      // Arrange
+      final text = l10n.moneyOff(50);
+      final painter = TextPainter(
+        text: TextSpan(text: text),
+        textDirection: TextDirection.rtl,
+      )..layout();
+      addTearDown(painter.dispose);
+      double leftOf(String char) {
+        final at = text.indexOf(char);
+        return painter
+            .getBoxesForSelection(
+              TextSelection(baseOffset: at, extentOffset: at + 1),
+            )
+            .single
+            .left;
+      }
+
+      // Act + Assert
+      expect(leftOf('\u2212'), lessThan(leftOf('5')));
+      expect(leftOf('ج'), lessThan(leftOf('\u2212')));
+    });
+  });
 }

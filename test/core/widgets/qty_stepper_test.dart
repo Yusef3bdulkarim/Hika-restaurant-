@@ -146,6 +146,72 @@ void main() {
     });
 
     testWidgets(
+      'should call onMaxTap when plus is tapped and onIncrement is null',
+      (tester) async {
+        // Arrange
+        var maxTaps = 0;
+        await pump(
+          tester,
+          QtyStepper.compact(
+            quantity: 20,
+            onIncrement: null,
+            onDecrement: noop,
+            onMaxTap: () => maxTaps++,
+          ),
+        );
+
+        // Act
+        await tester.tap(button(HikaIcons.plus));
+
+        // Assert
+        expect(maxTaps, 1);
+      },
+    );
+
+    testWidgets('should draw plus as off when only onMaxTap is given', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(
+        tester,
+        QtyStepper.compact(
+          quantity: 20,
+          onIncrement: null,
+          onDecrement: noop,
+          onMaxTap: noop,
+        ),
+      );
+
+      // Assert
+      expect(
+        tester.widget<HikaIcon>(icon(HikaIcons.plus)).color,
+        colors.textDisabled,
+      );
+    });
+
+    testWidgets('should ignore onMaxTap when onIncrement is given', (
+      tester,
+    ) async {
+      // Arrange
+      var maxTaps = 0;
+      await pump(
+        tester,
+        QtyStepper.compact(
+          quantity: 2,
+          onIncrement: noop,
+          onDecrement: noop,
+          onMaxTap: () => maxTaps++,
+        ),
+      );
+
+      // Act
+      await tester.tap(button(HikaIcons.plus));
+
+      // Assert
+      expect(maxTaps, 0);
+    });
+
+    testWidgets(
       'should give each button a 40 x 48 touch area while the pill is 40',
       (tester) async {
         // Arrange + Act

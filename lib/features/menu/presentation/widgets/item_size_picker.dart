@@ -11,6 +11,7 @@ import '../../../../core/widgets/hika_icon.dart';
 import '../../../../core/widgets/hika_pressable.dart';
 import '../../domain/entities/menu_item.dart';
 import '../../domain/utils/menu_item_display.dart';
+import 'meal_pick_labels.dart';
 
 /// «الحجم» with one card per size [item] has (design `M4-12`): a circle that
 /// grows with the size, the size name and its price at [now] (after an active
@@ -128,11 +129,7 @@ class _SizeCard extends StatelessWidget {
     final t = context.textStyles;
     final l10n = AppLocalizations.of(context);
     final soldOut = size.soldOut;
-    final name = switch (size.key) {
-      SizeKey.small => l10n.itemSizeSmall,
-      SizeKey.medium => l10n.itemSizeMedium,
-      SizeKey.large => l10n.itemSizeLarge,
-    };
+    final name = sizeName(l10n, size.key);
     final detail = soldOut ? l10n.menuSoldOutToday : l10n.money(price);
 
     final (Color background, BoxBorder border) = switch ((chosen, soldOut)) {
