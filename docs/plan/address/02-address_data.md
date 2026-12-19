@@ -126,7 +126,8 @@ New feature folder: `lib/features/address/`. The cart never imports it: it gets 
   pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviations. Earth radius 6371 km, the known pair comes from a published example. Two areas at exactly the same distance: the first in the list wins. 12 new tests.
 
 ## 03 — Address rules
 
