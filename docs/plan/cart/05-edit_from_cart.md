@@ -220,7 +220,9 @@ Reused: `mealSlotChangeLabel`, `mealSlotChange`, `mealSwapNotice`, `cartLineMerg
   the item · analyze clean · tests pass · no `package:flutter` import
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 54 tests. A part that is out in a meal that left the loaded menu: no edit, no fix. `slotName` is also null when no slot that can change
+  holds the item. Left: the rule for the out slot is here and in `MealDetailsBloc._slotToOpen` → one helper in the review round.
 
 ## 09 — Line and alert
 

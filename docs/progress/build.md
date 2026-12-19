@@ -83,3 +83,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-19 · cart/05 task 05: `ItemBottomBar.isEdit`, add-ons that start open, `SwapNotice`, `ItemSizeSwapNotice` (20 tests)
 - 2026-12-19 · cart/05 task 06: `ItemDetailsPage(editing:)`: «حفظ التعديل», size notice (17 tests)
 - 2026-12-19 · cart/05 task 07: `MealDetailsPage(editing:)`: «حفظ التعديل», the sheet of the part that is out opens by itself (23 tests)
+- 2026-12-19 · cart/05 task 08: `canEditLine`, `lineFix`: what a cart line allows (54 tests)
