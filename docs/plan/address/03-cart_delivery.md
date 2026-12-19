@@ -1,6 +1,6 @@
 # Address / 03 — Cart delivery
 
-_Status: **draft** · 2026-12-19 · waiting for the user: P1-P3 and assumptions K1-K22._
+_Status: **approved** · 2026-12-19 · P1, P2 = (a), P3 texts · assumptions K1-K22 confirmed (user)._
 
 - **Goal:** the customer picks the delivery area from the cart and sees its fee, its minimum order and what happens when
   the area closes or its fee changes.
@@ -11,10 +11,10 @@ _Status: **draft** · 2026-12-19 · waiting for the user: P1-P3 and assumptions 
 - **Out of scope:** address form (04) · «التوصيل إلى» sheet and my addresses (05): until then the row always opens the areas ·
   real checkout, real pickup, minimum order on pickup, cash only (E7) · areas in About (E10) · any `functions/` or Rules
   change · new packages (none needed)
-- **Decision points for the user:** P1-P3
+- **Decision points for the user:** resolved (P1-P3)
 - **Starts after:** E5 and `address/02` are merged
 
-## Decisions (waiting for the user)
+## Decisions (user, 2026-12-19: P1, P2 = (a), P3 texts as listed)
 
 - **P1 The current area in the list.** The customer taps «تغيير» with [منطقة ج] already chosen. The design marks no row.
   (a) its name in the app's red with the check icon next to it, nothing else changes · (b) no mark, as drawn.
@@ -30,7 +30,7 @@ _Status: **draft** · 2026-12-19 · waiting for the user: P1-P3 and assumptions 
   | the place is chosen but cannot be saved on the phone (02 H18), snackbar | «تم اختيار المنطقة لكن تعذر حفظها على الهاتف» |
   | «منطقتك غير موجودة» with no restaurant phone in the config | «يمكن الاستلام من الفرع وستبقى السلة كما هي» |
 
-## Assumptions (waiting for the user)
+## Assumptions (user confirmed, 2026-12-19)
 
 **Areas sheet (7A)**
 - K1 Alphabetical order inside each part, as the name is written (أ إ آ count as ا). A part with no areas has no title
