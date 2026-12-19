@@ -4,10 +4,10 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 
 ## Waiting for user
 
-- What: run the E7 prompt in Claude Design (`docs/plan/checkout_payment/00-design-review.md` § Claude Design prompt · E7)
-- Why: the design of pages 16-19 changes, and the minimum order leaves the cart and the areas sheet
-- Steps: copy the whole prompt block → paste it in the Hika Claude Design project → wait for it to finish → say «خلص» here
-- After: re-pull and check → change the plans address/02 and address/03 (no minimum order) → E7 breakdown
+- What: okay the E7 re-pull (`docs/plan/checkout_payment/00-design-review.md` § Re-pull check · E7)
+- Why: the design review of E7 closes with it, and the docs PR is merged only after the okay
+- Steps: look at pages 16-19 in Claude Design if you want → say «تمام» or what is wrong
+- After: docs PR merged → plans address/02 and address/03 without the minimum order → E7 breakdown
 
 ## Now
 
@@ -33,8 +33,9 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 17: plan E6/04 `address_form` ✓ approved (P1, P2 = (a), P3 texts, M1-M22, new package `geolocator`) → `docs/plan/address/04-address_form.md`
 - Step 18: plan E6/05 `my_addresses` ✓ approved (P1 = (b), P2 = (a), P3 texts, N1-N22) → `docs/plan/address/05-my_addresses.md`
 - Step 19: E7 design review: research ✓, every point decided ✓, prompt written → `docs/plan/checkout_payment/00-design-review.md`
-- Step 20 (next): re-pull after the prompt · plans address/02 and address/03 without the minimum order, plus a small backend
-  task (address/01 is built with it)
+- Step 20: E7 re-pull ✓ checked against the prompt, no new prompt needed (artifact `1797720211-3c60`)
+- Step 21 (next): plans address/02 and address/03 without the minimum order, plus a small backend task (address/01 is built
+  with it)
 
 ## Ready for Build
 
