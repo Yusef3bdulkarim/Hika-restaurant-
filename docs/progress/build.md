@@ -8,6 +8,8 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - **Steps:** task 11 of `docs/plan/cart/05-edit_from_cart.md`. Part 1, alone: edit, merge, flavors, meal, back, can, airplane mode, big font.
   Part 2, with Claude: a meal, a pizza with a size and one more item in the cart → Claude marks a part and a size sold out and
   hides the item on `hika-dev` → «تغيير الصاروخ», «تغيير الحجم», «إزالة» → Claude puts all of it back
+- **To put back on `hika-dev` (`menu_items`), changed 2026-12-19 for part 2:** `sarokh-chicken.soldOut` → `false` ·
+  `pizza-margherita.sizes[large].soldOut` → `false` · `sarokh-sausage.active` → `true`
 - **After it:** «تمام» → merge → cart/07 `cart_redesign`
 
 ## Now
