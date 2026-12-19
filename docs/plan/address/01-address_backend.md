@@ -240,7 +240,8 @@ New files: `functions/src/core/doc-fields.ts` · `payload.ts` · `delivery-area.
   build, lint, `test:unit` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `other` with `name: null` → `fields: ['name']`, like a blank one; a bad payload wins over field errors. Length = UTF-16 units, as Dart's `String.length`. NFC runs after the hidden characters are removed, so a split letter is composed. 113 new tests. For 02: Dart has no built-in NFC.
 
 ## 08 — Address checks
 
