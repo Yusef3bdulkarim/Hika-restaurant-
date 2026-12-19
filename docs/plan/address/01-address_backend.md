@@ -328,7 +328,8 @@ New files: `functions/src/core/doc-fields.ts` · `payload.ts` · `delivery-area.
   nothing · no prod project id in `seed/` · build, lint clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviation. `city-a` sits on the center, the default center is made up (27, 29). Use `npm run seed:areas -- --center="<lat>,<lng>"` (with `=`, needed for a negative latitude). An unknown argument exits 1. 34 new tests. Bad `--center` with `--dev` not run: it is checked before Firebase starts.
 
 ## 12 — Deploy to `hika-dev`
 
