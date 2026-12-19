@@ -449,3 +449,12 @@ takes the price before an offer from the live menu.
   the old price struck · «كان 170 ج.م» in `alerts` · no «وفرت» anywhere · the points coin at 22 · no name in the small
   placeholder
 - Not valid: the `empty` and `cleared` drawing (refused, V1) · the `closed` banner (the user took it out of the cart)
+
+## Round 3 · redesign of the whole cart (asked by the user, 2026-12-19)
+
+The user wants to redesign the whole cart from the apps of mid-size restaurants, and brings the screenshots. No options are
+invented before they come. Apps given to the user (both stores checked, store screenshots seen except Heart Attack):
+Dushka Burger (closest: red and beige, its cart shows lines, points, code and payment details) · Pizza King Egypt · Buffalo
+Burger · Heart Attack · Shawarmer Egypt · Maestro Pizza (KSA) · Burgerizzr (KSA).
+Screens asked for: empty cart · cart with 2-3 items, top and bottom · a promo code applied. `07-cart_redesign.md` waits: this
+round may change it.

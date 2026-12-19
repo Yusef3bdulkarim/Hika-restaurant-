@@ -1,6 +1,6 @@
 # Cart / 07 — Cart redesign round
 
-_Status: **draft** · 2026-12-19 · waits for the user._
+_Status: **draft, on hold** · 2026-12-19 · the user wants to redesign the whole cart first (review § Round 3)._
 
 - **Goal:** the cart page follows the design round after the cart/03 phone run: a quiet header, «إفراغ السلة» in the order
   card, a struck price that means an offer only, no «وفرت» box, the points coin.

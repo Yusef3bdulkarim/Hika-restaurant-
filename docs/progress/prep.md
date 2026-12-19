@@ -6,8 +6,9 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 
 Order (Build comes first):
 
-1. **Plan cart/07** `docs/plan/cart/07-cart_redesign.md` (the design round after the cart/03 phone run): draft, waits for
-   «موافق» → docs PR → Build runs it right after cart/04
+1. **Cart redesign, round 3** (`docs/plan/cart/00-design-review.md` § Round 3): the user installs the restaurant apps and brings
+   screenshots of their carts (empty and full) → review one by one → Claude Design prompt → re-pull → plan cart/07 updated.
+   The cart/07 draft is on hold until then, not merged
 2. **Plan E6/02** `docs/plan/address/02-address_data.md`: draft saved, paused, waits for «موافق» on H1-H20. Build does not need
    it yet (cart 03-06 and address/01 come before it)
 
