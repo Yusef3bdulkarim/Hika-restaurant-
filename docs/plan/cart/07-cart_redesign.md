@@ -1,6 +1,6 @@
 # Cart / 07 — Cart redesign
 
-_Status: **draft** · 2026-12-19 · waits for the user (P1, then the plan)._
+_Status: **approved** · 2026-12-19 · P1 = (a) · assumptions J1-J14 confirmed (user)._
 
 - **Goal:** the cart follows design round 3: details sheet on a line, promo code box always open, balance and points in
   one green panel, a shorter bill, clear line prices, and an empty cart full of things to order.
@@ -11,9 +11,9 @@ _Status: **draft** · 2026-12-19 · waits for the user (P1, then the plan)._
   W1-W7 and the new V1 in `00-design-review.md`
 - **Out of scope:** header, stepper, alerts, footer, checkout (they stay as built) · delivery row (E6) · cross-sell (06) ·
   any `functions/` change · a new package
-- **Decision points for the user:** P1
+- **Decision points for the user:** resolved (P1)
 
-## Decisions
+## Decisions (user, 2026-12-19: P1 = (a))
 
 - **P1 A product that can take extras, but has none chosen** (صاروخ فراخ with no extra). The design draws no «عرض التفاصيل»
   on it. Then the customer has no way to add an extra from the cart, which cart/05 allows today. (a) it has «عرض التفاصيل»,
