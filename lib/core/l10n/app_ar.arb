@@ -623,16 +623,6 @@
       }
     }
   },
-  "cartSavings": "وفرت {amount} في هذا الطلب",
-  "@cartSavings": {
-    "description": "Green box at the end of the bill: the code discount and the item offers together. amount is formatted with money().",
-    "placeholders": {
-      "amount": {
-        "type": "String",
-        "example": "50 ج.م"
-      }
-    }
-  },
   "cartFreeDeliveryLeft": "تبقى {amount} للتوصيل المجاني",
   "@cartFreeDeliveryLeft": {
     "description": "Strip over the checkout button: how much is missing to free delivery. amount is formatted with money().",

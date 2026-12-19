@@ -172,7 +172,8 @@ Deleted: `cartSavings`, `cartHaveCode`, `cartCodeExample`, `cartEmptyOffers`.
   «مجانا» rows still there · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** No layout change was needed. `HikaIcons.points` and `discountTag` have no user now (left, out of the Touch list).
 
 ## 08 — Line prices and title
 

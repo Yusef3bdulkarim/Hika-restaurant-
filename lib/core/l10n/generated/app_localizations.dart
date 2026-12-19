@@ -830,12 +830,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, one{ستكسب نقطة واحدة بقيمة {value} بعد التوصيل} two{ستكسب نقطتين بقيمة {value} بعد التوصيل} few{ستكسب {points} نقاط بقيمة {value} بعد التوصيل} many{ستكسب {points} نقطة بقيمة {value} بعد التوصيل} other{ستكسب {points} نقطة بقيمة {value} بعد التوصيل}}'**
   String cartPoints(int count, String points, String value);
 
-  /// Green box at the end of the bill: the code discount and the item offers together. amount is formatted with money().
-  ///
-  /// In ar, this message translates to:
-  /// **'وفرت {amount} في هذا الطلب'**
-  String cartSavings(String amount);
-
   /// Strip over the checkout button: how much is missing to free delivery. amount is formatted with money().
   ///
   /// In ar, this message translates to:

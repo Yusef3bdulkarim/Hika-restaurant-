@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/generated/app_localizations.dart';
-import '../../../../core/theme/hika_spacing.dart';
 import '../../../../core/widgets/skeleton.dart';
 import 'cart_bill_card.dart';
 
 /// The bill while the server prices the cart (design `M5-15-Cart` loading):
-/// four rows, the total and the points line.
+/// four rows and the total.
 class CartBillSkeleton extends StatelessWidget {
   const CartBillSkeleton({super.key});
 
@@ -44,22 +43,11 @@ class CartBillSkeleton extends StatelessWidget {
             // Out of the shimmer, which gives everything inside it one color.
             const CartBillDivider(),
             const HikaShimmer(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: HikaSpacing.lg,
-                children: [
-                  _Bars(
-                    startPercent: 28,
-                    startHeight: 18,
-                    endPercent: 24,
-                    endHeight: 22,
-                  ),
-                  FractionallySizedBox(
-                    alignment: AlignmentDirectional.centerStart,
-                    widthFactor: 0.80,
-                    child: SkeletonBox(height: _lineHeight),
-                  ),
-                ],
+              child: _Bars(
+                startPercent: 28,
+                startHeight: 18,
+                endPercent: 24,
+                endHeight: 22,
               ),
             ),
           ],

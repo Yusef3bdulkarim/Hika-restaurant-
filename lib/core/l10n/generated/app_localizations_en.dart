@@ -454,11 +454,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String cartSavings(String amount) {
-    return 'وفرت $amount في هذا الطلب';
-  }
-
-  @override
   String cartFreeDeliveryLeft(String amount) {
     return 'تبقى $amount للتوصيل المجاني';
   }
