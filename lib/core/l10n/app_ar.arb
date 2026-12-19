@@ -1135,6 +1135,20 @@
   "@itemOptional": {
     "description": "Item page: tag next to a section the user may skip (add-ons, notes)."
   },
+  "itemSizeSwapNotice": "نفد الحجم {out, select, small{الصغير} medium{المتوسط} other{الكبير}} فاخترنا الحجم {picked, select, small{الصغير} medium{المتوسط} other{الكبير}} بدلا منه",
+  "@itemSizeSwapNotice": {
+    "description": "Item page opened from a cart line: its size is sold out, so another one was picked in its place. out and picked are SizeKey names: small, medium or large.",
+    "placeholders": {
+      "out": {
+        "type": "String",
+        "example": "large"
+      },
+      "picked": {
+        "type": "String",
+        "example": "medium"
+      }
+    }
+  },
   "itemAddonsTitle": "إضافات",
   "@itemAddonsTitle": {
     "description": "Item page: title of the add-ons section."
@@ -1256,6 +1270,10 @@
   "itemAddToCart": "إضافة إلى السلة",
   "@itemAddToCart": {
     "description": "Item page bottom bar: add button label, followed by the total."
+  },
+  "itemSaveEdit": "حفظ التعديل",
+  "@itemSaveEdit": {
+    "description": "Item and meal pages opened from a cart line, bottom bar: save button label, followed by the total."
   },
   "itemAddMissing": "{count, plural, one{اختيار نكهة إضافية} two{اختيار نكهتين إضافيتين} few{اختيار {count} نكهات إضافية} many{اختيار {count} نكهة إضافية} other{اختيار {count} نكهة إضافية}}",
   "@itemAddMissing": {

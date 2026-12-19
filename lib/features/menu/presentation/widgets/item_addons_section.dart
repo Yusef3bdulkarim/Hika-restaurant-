@@ -12,7 +12,8 @@ import '../../domain/entities/menu_item.dart';
 
 /// «إضافات» with one checkbox row per add-on on a warm surface (design
 /// `M4-12`). Only the first [collapsedCount] show until «N إضافات أخرى»
-/// opens the rest in place. [selected] holds the checked add-on ids. The
+/// opens the rest in place, or from the start when one of the rest is already
+/// checked (E5 of cart/05). [selected] holds the checked add-on ids. The
 /// caller hides the section when the item has no add-ons.
 class ItemAddonsSection extends StatefulWidget {
   const ItemAddonsSection({
@@ -36,10 +37,18 @@ class ItemAddonsSection extends StatefulWidget {
 }
 
 class _ItemAddonsSectionState extends State<ItemAddonsSection> {
-  bool _expanded = false;
+  late bool _expanded;
 
   /// Off the spacing scale, from the design.
   static const _titleMinHeight = 28.0;
+
+  @override
+  void initState() {
+    super.initState();
+    _expanded = widget.addons
+        .skip(ItemAddonsSection.collapsedCount)
+        .any((addon) => widget.selected.contains(addon.id));
+  }
 
   @override
   Widget build(BuildContext context) {

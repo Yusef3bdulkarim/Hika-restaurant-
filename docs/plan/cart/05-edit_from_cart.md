@@ -164,7 +164,9 @@ Reused: `mealSlotChangeLabel`, `mealSlotChange`, `mealSwapNotice`, `cartLineMerg
   sizes, live region · 130 % font at 360 wide, no overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 20 tests. One built test edited (add-ons: the tap that opened the list is gone, E5 opens it). `SizeKey` large is the ICU `other`.
+  `app_en.arb` holds only the locale, as built.
 
 ## 06 — Item page: edit
 

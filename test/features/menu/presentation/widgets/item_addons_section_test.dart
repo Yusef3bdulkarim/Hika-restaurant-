@@ -212,6 +212,59 @@ void main() {
       });
     });
 
+    group('start', () {
+      testWidgets('should show all 6 rows when the 5th add-on is selected', (
+        tester,
+      ) async {
+        // Act
+        await pump(tester, selected: const {'sausage'});
+
+        // Assert
+        expect(rows(), findsNWidgets(6));
+        expect(chevron(), findsNothing);
+      });
+
+      testWidgets('should stay collapsed when only the first 4 are selected', (
+        tester,
+      ) async {
+        // Act
+        await pump(
+          tester,
+          selected: const {'cheese', 'olives', 'pepper', 'mushroom'},
+        );
+
+        // Assert
+        expect(rows(), findsNWidgets(ItemAddonsSection.collapsedCount));
+        expect(find.text(l10n.itemAddonsMore(2)), findsOneWidget);
+      });
+
+      testWidgets('should stay open when the 5th add-on is unchecked later', (
+        tester,
+      ) async {
+        // Arrange
+        await pump(tester, selected: const {'sausage'});
+
+        // Act
+        await pump(tester);
+
+        // Assert
+        expect(rows(), findsNWidgets(6));
+      });
+
+      testWidgets('should stay collapsed when an add-on is checked later', (
+        tester,
+      ) async {
+        // Arrange
+        await pump(tester);
+
+        // Act
+        await pump(tester, selected: const {'sausage'});
+
+        // Assert
+        expect(rows(), findsNWidgets(ItemAddonsSection.collapsedCount));
+      });
+    });
+
     group('checked', () {
       testWidgets('should check the rows of the selected add-ons', (
         tester,
@@ -235,19 +288,16 @@ void main() {
         }
       });
 
-      testWidgets('should check a selected add-on that was hidden', (
-        tester,
-      ) async {
-        // Arrange
-        await pump(tester, selected: const {'corn'});
+      testWidgets(
+        'should check a selected add-on when it is past the first 4',
+        (tester) async {
+          // Act
+          await pump(tester, selected: const {'corn'});
 
-        // Act
-        await tester.tap(find.text(l10n.itemAddonsMore(2)));
-        await tester.pump();
-
-        // Assert
-        expect(tester.widget<HikaCheckRow>(row('ذرة')).value, isTrue);
-      });
+          // Assert
+          expect(tester.widget<HikaCheckRow>(row('ذرة')).value, isTrue);
+        },
+      );
     });
 
     group('toggle', () {

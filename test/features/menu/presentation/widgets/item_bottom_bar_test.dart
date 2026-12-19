@@ -21,6 +21,7 @@ void main() {
     List<int>? qtys,
     List<String>? taps,
     bool canAdd = true,
+    bool isEdit = false,
     double textScale = 1,
   }) => tester.pumpWidget(
     MaterialApp(
@@ -43,6 +44,7 @@ void main() {
             onQtyChanged: (value) => qtys?.add(value),
             onAdd: canAdd ? () => taps?.add('add') : null,
             onMissingTap: () => taps?.add('missing'),
+            isEdit: isEdit,
           ),
         ),
       ),
@@ -122,6 +124,74 @@ void main() {
         // Assert
         expect(taps, ['missing']);
       });
+    });
+
+    group('edit', () {
+      testWidgets('should show the save label with the total when editing', (
+        tester,
+      ) async {
+        // Act
+        await pump(tester, total: 240, isEdit: true);
+
+        // Assert
+        expect(
+          find.bySemanticsLabel(
+            l10n.buttonWithPrice(l10n.itemSaveEdit, l10n.money(240)),
+          ),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('should call onAdd when the save button is tapped', (
+        tester,
+      ) async {
+        // Arrange
+        final taps = <String>[];
+        await pump(tester, taps: taps, isEdit: true);
+
+        // Act
+        await tester.tap(find.byType(HikaButton));
+        await tester.pump();
+
+        // Assert
+        expect(taps, ['add']);
+      });
+
+      testWidgets('should name the missing flavor when editing without it', (
+        tester,
+      ) async {
+        // Act
+        await pump(tester, missing: 1, isEdit: true);
+
+        // Assert
+        expect(find.text(l10n.itemAddMissing(1)), findsOneWidget);
+        expect(find.byType(HikaButton), findsNothing);
+      });
+
+      for (final missing in [0, 1]) {
+        testWidgets(
+          'should not overflow at font 1.3 and 360 wide when editing and missing is $missing',
+          (tester) async {
+            // Arrange
+            tester.view.physicalSize = const Size(360, 640);
+            tester.view.devicePixelRatio = 1;
+            addTearDown(tester.view.reset);
+
+            // Act
+            await pump(
+              tester,
+              qty: maxLineQty,
+              total: 25000,
+              missing: missing,
+              isEdit: true,
+              textScale: 1.3,
+            );
+
+            // Assert
+            expect(tester.takeException(), isNull);
+          },
+        );
+      }
     });
 
     group('stepper', () {

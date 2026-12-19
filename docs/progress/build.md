@@ -80,3 +80,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-19 · cart/05 task 02: `ItemDetailsBloc` starts from a cart line, `sizeSwap` (10 tests)
 - 2026-12-19 · cart/05 task 03: `MealDetailsBloc` starts from a cart line, `openSlot` (16 tests)
 - 2026-12-19 · cart/05 task 04: `addToCart(replacing:)`: an edited line takes the place of the old one (4 tests)
+- 2026-12-19 · cart/05 task 05: `ItemBottomBar.isEdit`, add-ons that start open, `SwapNotice`, `ItemSizeSwapNotice` (20 tests)

@@ -773,6 +773,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get itemOptional => 'اختياري';
 
   @override
+  String itemSizeSwapNotice(String out, String picked) {
+    String _temp0 = intl.Intl.selectLogic(out, {
+      'small': 'الصغير',
+      'medium': 'المتوسط',
+      'other': 'الكبير',
+    });
+    String _temp1 = intl.Intl.selectLogic(picked, {
+      'small': 'الصغير',
+      'medium': 'المتوسط',
+      'other': 'الكبير',
+    });
+    return 'نفد الحجم $_temp0 فاخترنا الحجم $_temp1 بدلا منه';
+  }
+
+  @override
   String get itemAddonsTitle => 'إضافات';
 
   @override
@@ -861,6 +876,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get itemAddToCart => 'إضافة إلى السلة';
+
+  @override
+  String get itemSaveEdit => 'حفظ التعديل';
 
   @override
   String itemAddMissing(int count) {

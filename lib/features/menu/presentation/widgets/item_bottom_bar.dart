@@ -12,9 +12,9 @@ import '../../../../core/widgets/qty_stepper.dart';
 import '../../../cart/domain/entities/cart_line.dart';
 
 /// The bar under the item page (design `M4-12`): the quantity stepper and
-/// the add button with the live [total]. While flavors are [missing] the
-/// button turns soft, names what is left and calls [onMissingTap] instead.
-/// At a large font the stepper sits above the button.
+/// the add button with the live [total], «حفظ التعديل» when [isEdit]. While
+/// flavors are [missing] the button turns soft, names what is left and calls
+/// [onMissingTap] instead. At a large font the stepper sits above the button.
 class ItemBottomBar extends StatelessWidget {
   const ItemBottomBar({
     required this.qty,
@@ -23,6 +23,7 @@ class ItemBottomBar extends StatelessWidget {
     required this.onQtyChanged,
     required this.onAdd,
     required this.onMissingTap,
+    this.isEdit = false,
     super.key,
   });
 
@@ -41,6 +42,9 @@ class ItemBottomBar extends StatelessWidget {
   /// Null disables the button.
   final VoidCallback? onAdd;
   final VoidCallback onMissingTap;
+
+  /// The page edits a cart line (design `M4-12-Edit`, `M4-13-Edit`).
+  final bool isEdit;
 
   /// From this text scale up, the stepper goes above the button.
   static const stackedFromScale = 1.2;
@@ -61,7 +65,7 @@ class ItemBottomBar extends StatelessWidget {
             onTap: onMissingTap,
           )
         : HikaButton.primary(
-            label: l10n.itemAddToCart,
+            label: isEdit ? l10n.itemSaveEdit : l10n.itemAddToCart,
             price: l10n.money(total),
             size: HikaButtonSize.large,
             onPressed: onAdd,

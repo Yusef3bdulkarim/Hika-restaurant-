@@ -1334,6 +1334,12 @@ abstract class AppLocalizations {
   /// **'اختياري'**
   String get itemOptional;
 
+  /// Item page opened from a cart line: its size is sold out, so another one was picked in its place. out and picked are SizeKey names: small, medium or large.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفد الحجم {out, select, small{الصغير} medium{المتوسط} other{الكبير}} فاخترنا الحجم {picked, select, small{الصغير} medium{المتوسط} other{الكبير}} بدلا منه'**
+  String itemSizeSwapNotice(String out, String picked);
+
   /// Item page: title of the add-ons section.
   ///
   /// In ar, this message translates to:
@@ -1423,6 +1429,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إضافة إلى السلة'**
   String get itemAddToCart;
+
+  /// Item and meal pages opened from a cart line, bottom bar: save button label, followed by the total.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ التعديل'**
+  String get itemSaveEdit;
 
   /// Item page bottom bar: soft add button while flavors are missing; a tap scrolls to the flavors. count is how many are left, at least 1.
   ///
