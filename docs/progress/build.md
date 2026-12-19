@@ -2,6 +2,14 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines. Older log lines: `docs/progress/archive.md`._
 
+## Waiting for user
+
+- **What:** address/01 `address_backend` is built (tasks 01-11), PR #57 is open to `develop`. No app change, so no phone run
+- **Why:** the merge, then the deploy to `hika-dev` (task 12), need the user's «تمام»
+- **Steps:** read the 5 sample bills in the chat (fixed fee, free delivery, below the minimum, by phone, closed) → «تمام» or the problem
+- **After it:** merge the PR → from `develop`: read `config/app` on `hika-dev`, deploy rules and functions, `seed:config --dev` (hand-typed values
+  written back), `seed:areas --dev` → a cart in the app still gets its bill → log line
+
 ## Now
 
 - **address/01 `address_backend`** runs now on `feat/address-backend` (plan `docs/plan/address/01-address_backend.md`), before
@@ -73,3 +81,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-19 · address/01 task 05: `previewCart` takes `areaId` and prices with the area (14 tests)
 - 2026-12-19 · address/01 task 09: `saveAddress`: create, edit and undo in one transaction (28 tests)
 - 2026-12-19 · address/01 task 10: `deleteAddress` (10 tests)
+- 2026-12-19 · address/01: `@code-reviewer` pass (3 nits → known-issues) · unit 867, functions 81, rules 132 · PR #57 open
