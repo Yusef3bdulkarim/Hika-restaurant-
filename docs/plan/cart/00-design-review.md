@@ -509,8 +509,9 @@ buttons. «تعديل» opens the product page to change the extras. (The sheet 
   بدءا من 15 ج.م» · more than the items «سيخصم 60 ج.م ويتبقى 40 ج.م» · no balance: no switch, the points line only. The points
   line moves here from the bill: «ستكسب 260 نقطة بقيمة 13 ج.م بعد التوصيل» (points paused → no line). No points icon: V5 and
   its coin are cancelled
+- **W6** ✓ the footer stays as it is: free delivery strip, then the full width red button with the total inside
 
 ### To discuss, one by one
 
-4 the footer: total apart from the button · 5 the
-pieces count next to the title · 6 the empty cart
+5 the count next to the title, and the place of «إضافة أصناف أخرى» and «إفراغ السلة» now that the lines are separate cards (V2
+put them in the last row of the single card) · 6 the empty cart
