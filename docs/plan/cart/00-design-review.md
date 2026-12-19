@@ -409,3 +409,10 @@ A fix round in the cart/03 plan, on `feat/cart-screen`, before the next phone ru
 - To check on the photo page before use: the license line, and that it is not marked as AI-made (the pages refuse
   automated reads)
 - Open: does the drawn pizza coin (V5) stay
+- **User, 2026-12-19:** pizza alone is wrong, Hika is a whole restaurant → several natural photos in one composition:
+  pizza (Pexels 9394680) · feteer ([Wikimedia](https://commons.wikimedia.org/wiki/File:Egyptian-feteer.jpg), CC BY-SA
+  4.0) · sandwich for «صاروخ» ([Pexels 10095837](https://www.pexels.com/photo/close-up-photo-of-baguette-sandwich-10095837/))
+  · fries ([Pexels 4109273](https://www.pexels.com/photo/french-fries-in-brown-paper-bag-4109273/))
+- Two layouts shown: (a) the dishes grouped over the text · (b) the dishes cut by the screen edges, text in the middle
+- The feteer photo is for trying the look only: its license asks for credit and the same license on edited versions, so
+  it never ships. A Hika feteer photo replaces it before release
