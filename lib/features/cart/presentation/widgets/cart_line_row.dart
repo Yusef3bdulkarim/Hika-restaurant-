@@ -10,14 +10,16 @@ import '../../../menu/domain/entities/menu.dart';
 import '../../domain/entities/cart_line.dart';
 import '../../domain/entities/cart_preview.dart';
 import '../../domain/utils/line_details.dart';
+import '../../domain/utils/line_offer.dart';
 import '../line_choices_text.dart';
 
 /// One line of «طلبك» (design `M5-15-Cart`): 64 photo, name, choices, the
 /// price of all its pieces and the stepper.
 ///
-/// A changed price shows the live one with the old one struck. A line that is
-/// not billed shows its price in `textDisabled`. [alert] says why, under the
-/// line and inside its border.
+/// A changed price shows the live one with the old one struck. An item on offer
+/// shows the price before the offer struck (a meal does not: the server counts
+/// no saving for it). A line that is not billed shows its price in
+/// `textDisabled`. [alert] says why, under the line and inside its border.
 /// Screen readers hear the line as one label; the stepper and [alert] stay
 /// their own nodes.
 class CartLineRow extends StatelessWidget {
@@ -25,6 +27,7 @@ class CartLineRow extends StatelessWidget {
     required this.line,
     required this.menu,
     required this.status,
+    required this.now,
     required this.onQtyChanged,
     required this.onRemove,
     required this.onMaxTap,
@@ -39,6 +42,9 @@ class CartLineRow extends StatelessWidget {
 
   /// Null until the server priced the line.
   final LineStatus? status;
+
+  /// Decides whether an offer still runs.
+  final DateTime now;
 
   /// Called with the new quantity, 1 to [maxLineQty].
   final ValueChanged<int> onQtyChanged;
@@ -70,8 +76,7 @@ class CartLineRow extends StatelessWidget {
         unitPrice,
         oldUnitPrice,
       ),
-      null ||
-      LineOk() ||
+      null || LineOk() => (line.unitPrice, priceBeforeOffer(line, menu, now)),
       LineSoldOut() ||
       LineMealPartOut() ||
       LineRemoved() => (line.unitPrice, null),

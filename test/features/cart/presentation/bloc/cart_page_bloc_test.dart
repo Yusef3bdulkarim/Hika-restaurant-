@@ -54,18 +54,21 @@ void main() {
   final cart3 = Cart(lines: [pizza(3), feteer]);
   final cart4 = Cart(lines: [pizza(4), feteer]);
 
-  CartPreview preview(int total, [Map<String, LineStatus> lines = const {}]) =>
-      CartPreview(
-        lines: lines,
-        subtotal: total,
-        code: null,
-        freeDelivery: null,
-        balance: null,
-        points: null,
-        deliveryFee: null,
-        savings: 0,
-        total: total,
-      );
+  CartPreview preview(
+    int total, [
+    Map<String, LineStatus> lines = const {},
+    FreeDelivery? freeDelivery,
+  ]) => CartPreview(
+    lines: lines,
+    subtotal: total,
+    code: null,
+    freeDelivery: freeDelivery,
+    balance: null,
+    points: null,
+    deliveryFee: null,
+    savings: 0,
+    total: total,
+  );
 
   const soldOut = LineSoldOut(unitPrice: 80);
   const priceChanged = LinePriceChanged(unitPrice: 120, oldUnitPrice: 100);
@@ -1483,6 +1486,181 @@ void main() {
           expect(states.map((s) => s.outcome).toSet(), {open1});
         });
       });
+    });
+
+    group('strip', () {
+      const left75 = FreeDeliveryLeft(left: 75, progress: 0.85);
+      final preview75 = preview(
+        425,
+        const {},
+        const FreeDelivery(minOrder: 500, left: 75),
+      );
+      final previewReached = preview(
+        525,
+        const {},
+        const FreeDelivery(minOrder: 500, left: 0),
+      );
+
+      /// [cart1] is priced, with [left75] as its strip.
+      Future<void> openPriced(_FakeClock clock, CartPageBloc bloc) async {
+        stubPreview(cart1, ApiSuccess(preview75));
+        bloc.add(opened(cart1));
+        await clock.settle();
+        expect(bloc.state.strip, left75);
+      }
+
+      test('should be none when the first answer has not come', () async {
+        await onFakeClock((clock, bloc, states) async {
+          // Arrange
+          stubSlowPreview(cart1);
+
+          // Act
+          bloc.add(opened(cart1));
+          await clock.settle();
+
+          // Assert
+          expect(bloc.state.pricing, CartPricing.pricing);
+          expect(bloc.state.strip, const NoStrip());
+        });
+      });
+
+      test('should be of the saved bill when it shows while pricing', () async {
+        await onFakeClock((clock, bloc, states) async {
+          // Arrange
+          stubLastBill(FullBill(preview: preview75));
+          stubSlowPreview(cart1);
+
+          // Act
+          bloc.add(opened(cart1));
+          await clock.settle();
+
+          // Assert
+          expect(bloc.state.pricing, CartPricing.pricing);
+          expect(bloc.state.strip, left75);
+        });
+      });
+
+      test('should stay with no bill when a changed cart is being '
+          'priced', () async {
+        await onFakeClock((clock, bloc, states) async {
+          // Arrange
+          await openPriced(clock, bloc);
+
+          // Act
+          bloc.add(changed(cart2));
+          await clock.settle();
+
+          // Assert
+          expect(bloc.state.bill, isNull);
+          expect(bloc.state.strip, left75);
+        });
+      });
+
+      test('should stay when the saved bill of a changed cart is '
+          'local', () async {
+        await onFakeClock((clock, bloc, states) async {
+          // Arrange
+          await openPriced(clock, bloc);
+          stubLastBill(localBill);
+          stubSlowPreview(cart2);
+
+          // Act
+          bloc.add(opened(cart2));
+          await clock.settle();
+
+          // Assert
+          expect(bloc.state.statuses, localBill.unavailable);
+          expect(bloc.state.strip, left75);
+        });
+      });
+
+      test('should stay when a checkout tap waits for the pricing', () async {
+        await onFakeClock((clock, bloc, states) async {
+          // Arrange
+          await openPriced(clock, bloc);
+          bloc.add(changed(cart2));
+          await clock.settle();
+
+          // Act
+          bloc.add(const CartCheckoutTapped());
+          await clock.settle();
+
+          // Assert
+          expect(bloc.state.checkoutPending, isTrue);
+          expect(bloc.state.strip, left75);
+        });
+      });
+
+      test('should be the new one when the answer comes', () async {
+        await onFakeClock((clock, bloc, states) async {
+          // Arrange
+          await openPriced(clock, bloc);
+          stubPreview(cart2, ApiSuccess(previewReached));
+
+          // Act
+          bloc.add(changed(cart2));
+          await clock.elapse(debounce);
+
+          // Assert
+          expect(bloc.state.strip, const FreeDeliveryReached());
+        });
+      });
+
+      for (final (name, failure, pricing) in [
+        ('there is no network', const NetworkFailure(), CartPricing.offline),
+        ('the server fails', const ServerFailure(), CartPricing.failed),
+      ]) {
+        test('should go when $name and the last bill is local', () async {
+          await onFakeClock((clock, bloc, states) async {
+            // Arrange
+            await openPriced(clock, bloc);
+            stubLastBill(localBill);
+            stubPreview(cart2, ApiFailure(failure));
+
+            // Act
+            bloc.add(changed(cart2));
+            await clock.elapse(debounce);
+
+            // Assert
+            expect(bloc.state.pricing, pricing);
+            expect(bloc.state.strip, const NoStrip());
+          });
+        });
+      }
+
+      test('should go when the cart is emptied', () async {
+        await onFakeClock((clock, bloc, states) async {
+          // Arrange
+          await openPriced(clock, bloc);
+
+          // Act
+          bloc.add(changed(Cart.empty));
+          await clock.settle();
+
+          // Assert
+          expect(bloc.state.strip, const NoStrip());
+        });
+      });
+
+      for (final (name, event) in <(String, CartPageEvent)>[
+        ('there is no account', changed(cart2, account: null)),
+        ('another account changes the cart', changed(cart2, account: 'u2')),
+        ('the account changes', const CartPageAccountChanged(uid: 'u2')),
+      ]) {
+        test('should go when $name', () async {
+          await onFakeClock((clock, bloc, states) async {
+            // Arrange
+            await openPriced(clock, bloc);
+
+            // Act
+            bloc.add(event);
+            await clock.settle();
+
+            // Assert
+            expect(bloc.state.strip, const NoStrip());
+          });
+        });
+      }
     });
 
     group('nothingToOrder', () {

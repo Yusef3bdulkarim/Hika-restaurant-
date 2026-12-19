@@ -36,6 +36,7 @@ final class CartPageState extends Equatable {
     this.pricing = CartPricing.idle,
     this.bill,
     this.statuses = const {},
+    this.strip = const NoStrip(),
     this.checkoutPending = false,
     this.outcome,
   });
@@ -50,6 +51,10 @@ final class CartPageState extends Equatable {
   /// Cart line key → its status in [bill], or in the last answer while there
   /// is no bill.
   final Map<String, LineStatus> statuses;
+
+  /// The strip of the last server answer. A new pricing keeps it, also of a
+  /// changed cart, so the footer does not move while the server is asked.
+  final FooterStrip strip;
 
   /// A checkout tap waits for the pricing of [cart].
   final bool checkoutPending;
@@ -70,6 +75,7 @@ final class CartPageState extends Equatable {
         pricing: pricing,
         bill: bill,
         statuses: statuses,
+        strip: strip,
         checkoutPending: checkoutPending ?? this.checkoutPending,
         outcome: outcome ?? this.outcome,
       );
@@ -80,6 +86,7 @@ final class CartPageState extends Equatable {
     pricing,
     bill,
     statuses,
+    strip,
     checkoutPending,
     outcome,
   ];

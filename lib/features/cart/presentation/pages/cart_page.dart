@@ -452,6 +452,7 @@ class _Line extends StatelessWidget {
       line: line,
       menu: menu,
       status: status,
+      now: DateTime.now(),
       onQtyChanged: changeQty,
       onRemove: remove,
       onMaxTap: () => showHikaSnackbar(
@@ -530,14 +531,16 @@ class _Footer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (:checkoutPending, :nothingToOrder) = context.select(
+    final (:strip, :checkoutPending, :nothingToOrder) = context.select(
       (CartPageBloc bloc) => (
+        strip: bloc.state.strip,
         checkoutPending: bloc.state.checkoutPending,
         nothingToOrder: bloc.state.nothingToOrder,
       ),
     );
     return CartFooter(
       bill: _watchBill(context),
+      strip: strip,
       checkoutPending: checkoutPending,
       nothingToOrder: nothingToOrder,
       onCheckout: () =>

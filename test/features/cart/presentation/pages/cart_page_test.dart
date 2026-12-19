@@ -367,6 +367,52 @@ void main() {
         expect(inRow(_pizza(), find.text(l10n.itemSizeMedium)), findsOneWidget);
       });
 
+      testWidgets('should strike the price before the offer when an item is on '
+          'offer', (tester) async {
+        // Arrange
+        final sauce = ItemLine(
+          itemId: 'ranch',
+          name: 'صوص رانش',
+          qty: 2,
+          unitPrice: 30,
+        );
+        final menu = Menu(
+          categories: [
+            MenuCategory(
+              id: 'sauces',
+              name: 'صوصات',
+              items: [
+                MenuItem(
+                  id: 'ranch',
+                  categoryId: 'sauces',
+                  name: 'صوص رانش',
+                  price: 40,
+                  discount: ItemDiscount(
+                    percent: 25,
+                    endsAt: DateTime.now().add(const Duration(days: 1)),
+                  ),
+                  isBestSeller: false,
+                  isNew: false,
+                  soldOut: false,
+                ),
+              ],
+            ),
+          ],
+          meals: const [],
+        );
+
+        // Act
+        await pump(
+          tester,
+          cart: loaded(Cart(lines: [sauce])),
+          menu: CartMenuState(menu: menu),
+        );
+
+        // Assert
+        expect(inRow(sauce, find.text(l10n.money(60))), findsOneWidget);
+        expect(inRow(sauce, find.text(l10n.money(80))), findsOneWidget);
+      });
+
       testWidgets('should go to the Menu tab when «إضافة أصناف أخرى» is '
           'tapped', (tester) async {
         // Arrange
@@ -423,6 +469,29 @@ void main() {
         expect(find.byType(CartBillSkeleton), findsOneWidget);
         expect(find.byType(CartBillCard), findsNothing);
         expect(footerOf(tester).bill, isNull);
+      });
+
+      testWidgets('should keep the strip of the last answer in the footer when '
+          'the bill is of another cart', (tester) async {
+        // Arrange
+        const strip = FreeDeliveryLeft(left: 75, progress: 0.85);
+        final priced = _cart();
+
+        // Act
+        await pump(
+          tester,
+          cart: loaded(_cart(pizzas: 3)),
+          page: CartPageState(
+            cart: priced,
+            pricing: CartPricing.ready,
+            bill: _bill(),
+            strip: strip,
+          ),
+        );
+
+        // Assert
+        expect(footerOf(tester).bill, isNull);
+        expect(footerOf(tester).strip, strip);
       });
 
       testWidgets('should keep the line alert when the cart is priced again', (

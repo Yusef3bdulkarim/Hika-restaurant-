@@ -30,7 +30,15 @@ ItemLine _line({
   addonIds: addonIds,
 );
 
-Menu _menu({String addonName = 'بطاطس بالجبن', String? imageUrl}) => Menu(
+final _now = DateTime(2026, 12, 19, 12);
+
+/// 150 + 20 is 170, the price of [_line]; with 20 percent off 120 + 20 is 140.
+Menu _menu({
+  String addonName = 'بطاطس بالجبن',
+  String? imageUrl,
+  int price = 150,
+  int? percent,
+}) => Menu(
   categories: [
     MenuCategory(
       id: 'pizza',
@@ -41,11 +49,17 @@ Menu _menu({String addonName = 'بطاطس بالجبن', String? imageUrl}) => 
           categoryId: 'pizza',
           name: _name,
           imageUrl: imageUrl,
-          sizes: const [
-            ItemSize(key: SizeKey.medium, price: 150, soldOut: false),
-            ItemSize(key: SizeKey.large, price: 200, soldOut: false),
+          sizes: [
+            ItemSize(key: SizeKey.medium, price: price, soldOut: false),
+            const ItemSize(key: SizeKey.large, price: 200, soldOut: false),
           ],
           addons: [Addon(id: 'potato', name: addonName, price: 20)],
+          discount: percent == null
+              ? null
+              : ItemDiscount(
+                  percent: percent,
+                  endsAt: _now.add(const Duration(days: 1)),
+                ),
           isBestSeller: false,
           isNew: false,
           soldOut: false,
@@ -88,6 +102,7 @@ void main() {
               line: line,
               menu: menu,
               status: status,
+              now: _now,
               onQtyChanged: onQtyChanged ?? (_) {},
               onRemove: onRemove ?? () {},
               onMaxTap: onMaxTap ?? () {},
@@ -215,6 +230,45 @@ void main() {
         expect(find.textContaining('ج.م'), findsOneWidget);
       });
 
+      for (final (name, status) in <(String, LineStatus?)>[
+        ('is ok', const LineOk(unitPrice: 140)),
+        ('is not priced yet', null),
+      ]) {
+        testWidgets('should strike the price before the offer times the '
+            'quantity when the line $name', (tester) async {
+          // Arrange + Act
+          await pump(
+            tester,
+            _line(qty: 3, unitPrice: 140),
+            menu: _menu(percent: 20),
+            status: status,
+          );
+
+          // Assert
+          expect(styleOf(tester, l10n.money(420)).color, colors.textPrimary);
+          final old = styleOf(tester, l10n.money(510));
+          expect(
+            (old.decoration, old.color),
+            (TextDecoration.lineThrough, colors.textSecondary),
+          );
+        });
+      }
+
+      testWidgets('should strike the old price and not the one before the '
+          'offer when the price changed', (tester) async {
+        // Arrange + Act: 190 is the price the line had.
+        await pump(
+          tester,
+          _line(unitPrice: 140),
+          menu: _menu(percent: 20),
+          status: const LinePriceChanged(unitPrice: 140, oldUnitPrice: 190),
+        );
+
+        // Assert
+        expect(find.text(l10n.money(190)), findsOneWidget);
+        expect(find.text(l10n.money(170)), findsNothing);
+      });
+
       // The live price differs, to pin that the line keeps its own.
       const notBilled = <(String, LineStatus)>[
         ('sold out', LineSoldOut(unitPrice: 999)),
@@ -233,6 +287,21 @@ void main() {
 
           // Assert
           expect(styleOf(tester, l10n.money(340)).color, colors.textDisabled);
+        });
+
+        testWidgets('should strike nothing when an item on offer is $name', (
+          tester,
+        ) async {
+          // Arrange + Act
+          await pump(
+            tester,
+            _line(unitPrice: 140),
+            menu: _menu(percent: 20),
+            status: status,
+          );
+
+          // Assert
+          expect(find.textContaining('ج.م'), findsOneWidget);
         });
       }
     });
@@ -336,6 +405,24 @@ void main() {
         );
       });
 
+      testWidgets('should speak the price before the offer with بدلا من when '
+          'the item is on offer', (tester) async {
+        // Arrange + Act
+        await pump(
+          tester,
+          _line(qty: 2, unitPrice: 140),
+          menu: _menu(percent: 20),
+        );
+
+        // Assert
+        expect(
+          find.bySemanticsLabel(
+            RegExp('${l10n.money(280)}\nبدلا من ${l10n.money(340)}\$'),
+          ),
+          findsOneWidget,
+        );
+      });
+
       testWidgets('should name the line in the stepper group', (tester) async {
         // Arrange + Act
         await pump(tester, _line());
@@ -408,6 +495,23 @@ void main() {
         );
 
         // Assert
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('should not overflow at 130% font on a 360 wide screen when '
+          'the item is on offer', (tester) async {
+        // Arrange + Act: 1250 with 20 percent off, and the add-on.
+        await pump(
+          tester,
+          _line(qty: maxLineQty, unitPrice: 1020),
+          menu: _menu(price: 1250, percent: 20),
+          status: const LineOk(unitPrice: 1020),
+          width: 326,
+          textScale: 1.3,
+        );
+
+        // Assert
+        expect(find.text(l10n.money(25400)), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
     });

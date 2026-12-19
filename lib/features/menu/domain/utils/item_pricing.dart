@@ -11,13 +11,13 @@ import 'menu_item_display.dart';
 int unitPrice(MenuItem item, ItemSelection selection, DateTime now) {
   final active = item.discountAt(now);
   final base = _basePrice(item, selection);
-  final addons = selection.addonIds.fold(
-    0,
-    (sum, id) => sum + _addon(item, id).price,
-  );
   return (active == null ? base : discountedPrice(base, active.percent)) +
-      addons;
+      _addonsPrice(item, selection);
 }
+
+/// [unitPrice] as if the item had no discount.
+int fullUnitPrice(MenuItem item, ItemSelection selection) =>
+    _basePrice(item, selection) + _addonsPrice(item, selection);
 
 /// [unitPrice] times the selection's qty.
 int totalPrice(MenuItem item, ItemSelection selection, DateTime now) =>
@@ -72,6 +72,9 @@ int _basePrice(MenuItem item, ItemSelection selection) {
   }
   throw StateError('size ${selection.size} is not on item ${item.id}');
 }
+
+int _addonsPrice(MenuItem item, ItemSelection selection) =>
+    selection.addonIds.fold(0, (sum, id) => sum + _addon(item, id).price);
 
 Addon _addon(MenuItem item, String id) {
   for (final a in item.addons) {

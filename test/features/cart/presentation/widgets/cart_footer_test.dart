@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/core/l10n/generated/app_localizations.dart';
 import 'package:hika_app/core/theme/hika_colors.dart';
+import 'package:hika_app/core/theme/hika_motion.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/core/utils/formatters.dart';
 import 'package:hika_app/core/widgets/hika_button.dart';
@@ -14,15 +15,14 @@ const _checkout = 'إتمام الطلب';
 const _reached = 'التوصيل مجاني لهذا الطلب';
 const _nothing = 'لا توجد أصناف متاحة في السلة';
 
-FullBill _full({
-  FreeDelivery? freeDelivery = const FreeDelivery(minOrder: 500, left: 75),
-  int total = 395,
-}) => FullBill(
+const _left75 = FreeDeliveryLeft(left: 75, progress: 0.85);
+
+FullBill _full({int total = 395}) => FullBill(
   preview: CartPreview(
     lines: const {},
     subtotal: 445,
     code: null,
-    freeDelivery: freeDelivery,
+    freeDelivery: null,
     balance: null,
     points: null,
     deliveryFee: null,
@@ -41,10 +41,12 @@ void main() {
   Future<void> pump(
     WidgetTester tester, {
     CartBill? bill,
+    FooterStrip strip = const NoStrip(),
     bool checkoutPending = false,
     bool nothingToOrder = false,
     VoidCallback? onCheckout,
     double textScale = 1,
+    bool reducedMotion = false,
   }) => tester.pumpWidget(
     MaterialApp(
       theme: HikaTheme.light(),
@@ -52,13 +54,17 @@ void main() {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: MediaQuery(
-        data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
+        data: MediaQueryData(
+          textScaler: TextScaler.linear(textScale),
+          disableAnimations: reducedMotion,
+        ),
         child: Align(
           alignment: Alignment.bottomCenter,
           child: SizedBox(
             width: 360,
             child: CartFooter(
               bill: bill,
+              strip: strip,
               checkoutPending: checkoutPending,
               nothingToOrder: nothingToOrder,
               onCheckout: onCheckout ?? () {},
@@ -87,7 +93,7 @@ void main() {
       testWidgets('should say how much is left when free delivery is not '
           'reached', (tester) async {
         // Arrange + Act
-        await pump(tester, bill: _full());
+        await pump(tester, bill: _full(), strip: _left75);
 
         // Assert
         expect(find.text(left75), findsOneWidget);
@@ -96,7 +102,7 @@ void main() {
       testWidgets('should fill the bar from the right up to the progress when '
           'free delivery is not reached', (tester) async {
         // Arrange + Act
-        await pump(tester, bill: _full());
+        await pump(tester, bill: _full(), strip: _left75);
 
         // Assert: 425 of 500, on 328 between the side paddings.
         final fill = tester.getRect(barFill);
@@ -111,10 +117,7 @@ void main() {
         tester,
       ) async {
         // Arrange + Act
-        await pump(
-          tester,
-          bill: _full(freeDelivery: const FreeDelivery(minOrder: 300, left: 0)),
-        );
+        await pump(tester, bill: _full(), strip: const FreeDeliveryReached());
 
         // Assert
         expect(colorOf(tester, _reached), colors.positiveDeep);
@@ -123,41 +126,140 @@ void main() {
       testWidgets('should show a full green bar when free delivery is '
           'reached', (tester) async {
         // Arrange + Act
-        await pump(
-          tester,
-          bill: _full(freeDelivery: const FreeDelivery(minOrder: 300, left: 0)),
-        );
+        await pump(tester, bill: _full(), strip: const FreeDeliveryReached());
 
         // Assert
         expect(tester.getSize(barFill), const Size(328, 4));
         expect(barColor(tester), colors.positive);
       });
 
-      for (final (name, bill) in <(String, CartBill?)>[
-        ('there is no free delivery offer', _full(freeDelivery: null)),
-        ('the bill is local', _local),
-        ('there is no bill yet', null),
-      ]) {
-        testWidgets('should show no strip when $name', (tester) async {
-          // Arrange + Act
-          await pump(tester, bill: bill);
+      testWidgets('should show only the button when there is no strip', (
+        tester,
+      ) async {
+        // Arrange + Act
+        await pump(tester, bill: _full());
 
-          // Assert
-          expect(bar, findsNothing);
-          expect(find.textContaining('التوصيل'), findsNothing);
-          expect(find.textContaining('للتوصيل'), findsNothing);
-        });
-      }
+        // Assert
+        expect(bar, findsNothing);
+        expect(find.textContaining('التوصيل'), findsNothing);
+        expect(find.textContaining('للتوصيل'), findsNothing);
+      });
 
       testWidgets('should be read as a live region', (tester) async {
         // Arrange + Act
-        await pump(tester, bill: _full());
+        await pump(tester, bill: _full(), strip: _left75);
 
         // Assert
         expect(
           tester.getSemantics(find.text(left75)),
           isSemantics(label: left75, isLiveRegion: true),
         );
+      });
+
+      testWidgets('should keep its semantics node when the cart is priced', (
+        tester,
+      ) async {
+        // Arrange
+        await pump(tester, bill: _full(), strip: _left75);
+        final before = tester.getSemantics(find.text(left75));
+
+        // Act
+        await pump(tester, strip: _left75);
+
+        // Assert: the same node with the same label is not spoken again.
+        final after = tester.getSemantics(find.text(left75));
+        expect((after.id, after.label), (before.id, left75));
+      });
+
+      testWidgets('should go away when the new bill has none', (tester) async {
+        // Arrange
+        await pump(tester, strip: _left75);
+
+        // Act
+        await pump(tester, bill: _local);
+
+        // Assert
+        expect(bar, findsNothing);
+        expect(find.text(left75), findsNothing);
+      });
+    });
+
+    group('strip while the cart is priced', () {
+      testWidgets('should keep the footer height', (tester) async {
+        // Arrange
+        final footer = find.byType(CartFooter);
+        await pump(tester, bill: _full(), strip: _left75);
+        final priced = tester.getSize(footer);
+
+        // Act
+        await pump(tester, strip: _left75);
+
+        // Assert
+        expect(tester.getSize(footer), priced);
+      });
+
+      testWidgets('should keep the bar and the text', (tester) async {
+        // Arrange
+        await pump(tester, bill: _full(), strip: _left75);
+
+        // Act
+        await pump(tester, strip: _left75);
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(find.text(left75), findsOneWidget);
+        expect(tester.getSize(barFill).width, moreOrLessEquals(328 * 0.85));
+      });
+    });
+
+    group('strip when the answer comes', () {
+      const left250 = FreeDeliveryLeft(left: 250, progress: 0.5);
+
+      testWidgets('should move the bar from the old to the new progress', (
+        tester,
+      ) async {
+        // Arrange
+        await pump(tester, strip: left250);
+
+        // Act
+        await pump(tester, bill: _full(), strip: _left75);
+
+        // Assert
+        final widths = [tester.getSize(barFill).width];
+        for (var i = 0; i < 2; i++) {
+          await tester.pump(HikaMotion.base ~/ 2);
+          widths.add(tester.getSize(barFill).width);
+        }
+        expect(widths, [
+          moreOrLessEquals(328 * 0.5),
+          allOf(greaterThan(328 * 0.5), lessThan(328 * 0.85)),
+          moreOrLessEquals(328 * 0.85),
+        ]);
+      });
+
+      testWidgets('should move the bar at once with reduced motion', (
+        tester,
+      ) async {
+        // Arrange
+        await pump(tester, strip: left250, reducedMotion: true);
+
+        // Act
+        await pump(tester, bill: _full(), strip: _left75, reducedMotion: true);
+
+        // Assert
+        expect(tester.getSize(barFill).width, moreOrLessEquals(328 * 0.85));
+      });
+
+      testWidgets('should change the text', (tester) async {
+        // Arrange
+        await pump(tester, strip: left250);
+
+        // Act
+        await pump(tester, bill: _full(), strip: _left75);
+
+        // Assert
+        expect(find.text(left75), findsOneWidget);
+        expect(find.textContaining(l10n.money(250)), findsNothing);
       });
     });
 
@@ -284,20 +386,16 @@ void main() {
     });
 
     group('layout', () {
-      for (final (name, freeDelivery, nothingToOrder) in [
+      for (final (name, strip, nothingToOrder) in [
         (
           'something is left',
-          const FreeDelivery(minOrder: 12500, left: 12250),
+          const FreeDeliveryLeft(left: 12250, progress: 0.02),
           false,
         ),
-        (
-          'free delivery is reached',
-          const FreeDelivery(minOrder: 1, left: 0),
-          false,
-        ),
+        ('free delivery is reached', const FreeDeliveryReached(), false),
         (
           'nothing can be ordered',
-          const FreeDelivery(minOrder: 500, left: 500),
+          const FreeDeliveryLeft(left: 500, progress: 0),
           true,
         ),
       ]) {
@@ -306,7 +404,8 @@ void main() {
           // Arrange + Act
           await pump(
             tester,
-            bill: _full(freeDelivery: freeDelivery, total: 11195),
+            bill: _full(total: 11195),
+            strip: strip,
             nothingToOrder: nothingToOrder,
             textScale: 1.3,
           );

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/generated/app_localizations.dart';
+import '../../../../core/theme/hika_motion.dart';
 import '../../../../core/theme/hika_spacing.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/utils/formatters.dart';
@@ -14,6 +15,7 @@ import '../../domain/entities/cart_preview.dart';
 class CartFooter extends StatelessWidget {
   const CartFooter({
     required this.bill,
+    required this.strip,
     required this.checkoutPending,
     required this.nothingToOrder,
     required this.onCheckout,
@@ -22,6 +24,10 @@ class CartFooter extends StatelessWidget {
 
   /// Null while the cart is being priced: the button has no total then.
   final CartBill? bill;
+
+  /// Not read from [bill]: it stays while the cart is being priced, so the
+  /// footer keeps its height.
+  final FooterStrip strip;
 
   /// A tap waits for the pricing: the button shows its spinner.
   final bool checkoutPending;
@@ -37,10 +43,10 @@ class CartFooter extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final c = context.colors;
-    final (total, strip) = switch (bill) {
-      null => (null, const NoStrip()),
-      FullBill(:final preview) => (preview.total, preview.footerStrip),
-      LocalBill(:final subtotal) => (subtotal, const NoStrip()),
+    final total = switch (bill) {
+      null => null,
+      FullBill(:final preview) => preview.total,
+      LocalBill(:final subtotal) => subtotal,
     };
 
     return Container(
@@ -95,8 +101,9 @@ class CartFooter extends StatelessWidget {
   }
 }
 
-/// [text] over a thin bar filled up to [progress]. Screen readers hear the
-/// text when it changes; the bar says nothing more.
+/// [text] over a thin bar filled up to [progress]. The bar moves to a new
+/// progress over [HikaMotion.base], or at once with reduced motion. Screen
+/// readers hear the text when it changes; the bar says nothing more.
 class _Strip extends StatelessWidget {
   const _Strip({
     required this.icon,
@@ -143,7 +150,10 @@ class _Strip extends StatelessWidget {
             color: context.colors.surfaceMuted,
             shape: const StadiumBorder(),
           ),
-          child: FractionallySizedBox(
+          child: AnimatedFractionallySizedBox(
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : HikaMotion.base,
             widthFactor: progress,
             heightFactor: 1,
             child: DecoratedBox(
