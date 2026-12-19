@@ -114,7 +114,7 @@ or Domino's Egypt checkout. Whether InstaPay shows the receiver's name before se
 
 | # | Point | My pick | Decision |
 |---|---|---|---|
-| O1 | **«جارٍ التحضير»** right after sending, before the restaurant has seen the order | «وصل طلبك إلى المطعم» | |
+| O1 | **«جارٍ التحضير»** right after sending, before the restaurant has seen the order | «وصل طلبك إلى المطعم» | (b): text stays |
 | O2 | **No items**, and pickup has no way to the branch | row with the number of items · pickup: «فتح في الخرائط» | |
 | O3 | **Bottom nav with a «0» badge** on a page that has its own two exits | no nav, as on the tracking page | |
 | O4 | **Permission sheet** covers the stamp | opens after the stamp ends, once, only when the permission is not given yet | |
@@ -189,3 +189,5 @@ Discussed one by one with the user (from 2026-12-19).
 - **T8** ✓ changed: only one order at a time can wait for its transfer (no receipt sent yet) · a second order by cash goes
   through · a second order by transfer: «متابعة إلى التحويل» opens a sheet «يوجد طلب في انتظار التحويل» with «متابعة الدفع»
   (opens the first order) and «إلغاء الطلب السابق» (new variant)
+- **O1** ✓ (b), not my pick: the cash confirmation keeps «جار التحضير والوصول المتوقع 9:40 م» · for E8: tracking opens on
+  the stage «تم الاستلام» until the restaurant starts, check that the two texts do not clash
