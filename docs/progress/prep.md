@@ -8,7 +8,7 @@ Order (Build comes first):
 
 1. **cart/03 design round:** the design came back (artifact `1797641937-8386`, not copied to `project/` yet). V2-V5 are in
    it. Empty cart (V1) is open: the user wants the pattern of the big apps in Hika colours, no food photos. Waits for the
-   user: screenshots of the empty cart in 2-3 apps, and whether the drawn pizza coin stays → agree the layout → Claude
+   user: the pick between (a) icon + text + button and (b) the same + best sellers, and whether the drawn pizza coin stays → agree the layout → Claude
    Design → re-pull → fix tasks in the cart/03 plan → docs PR → Build goes on (`feat/cart-screen`, PR #54)
 2. **Plan E6/02** `docs/plan/address/02-address_data.md`: draft saved, paused, waits for «موافق» on H1-H20. Build does not need
    it yet (cart 03-06 and address/01 come before it)

@@ -428,3 +428,12 @@ A fix round in the cart/03 plan, on `feat/cart-screen`, before the next phone ru
 - Evidence so far: none. Search gave no real screenshots · Talabat, Uber Eats, DoorDash and McDonald's refuse automated
   reads · Papa Johns opened on an error page · Burger King and Popeyes gave no capture, Chipotle only a privacy popup. Waits for screenshots
   of the empty cart from the user's phone
+- Real empty carts found (2026-12-19), all seen as screenshots: [Swiggy](https://www.swiggy.com/checkout) (food, live
+  site) · on Mobbin: [Etsy](https://mobbin.com/explore/screens/4aca0b94-1802-448c-adf0-1ce8fa4c426a) (2018),
+  [Walmart](https://mobbin.com/explore/screens/24b27475-d09c-40e2-a83d-f80b297ed105) (2025),
+  [Groupon](https://mobbin.com/explore/screens/9e721825-95bc-4d55-b295-8c29e52719a2) (2022),
+  [Fancy](https://mobbin.com/explore/screens/b126ba96-c66b-4844-a956-5f147b83cde6). All: one picture, «cart is empty»,
+  one button, most with one line between them. Swiggy and Etsy stop there, Walmart, Groupon and Fancy add a product row.
+  Not found: Talabat, Uber Eats, DoorDash, McDonald's, KFC
+- Two Hika versions shown next to them, with the app's own cart icon, no drawing: (a) like Swiggy and Etsy (my pick) ·
+  (b) like Walmart, with the «الأكثر طلبا» row that cart/03 already has. Waits for the pick
