@@ -848,24 +848,117 @@ void main() {
         );
       }
 
-      testWidgets('should open the item page with the line when «تعديل» is '
-          'tapped', (tester) async {
+      /// Opens the details sheet of the only line.
+      Future<void> openDetails(WidgetTester tester) async {
+        await tester.tap(find.text(l10n.cartLineDetails));
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('should open the details sheet and no page when «عرض '
+          'التفاصيل» is tapped', (tester) async {
         // Arrange
         await pumpLine(tester, _pizza());
+
+        // Act
+        await openDetails(tester);
+
+        // Assert
+        expect(find.byType(BottomSheet), findsOneWidget);
+        expect(find.text('الحجم متوسط'), findsOneWidget);
+        expect(openedExtra, isNull);
+      });
+
+      testWidgets('should open one sheet when the link is tapped twice at '
+          'once', (tester) async {
+        // Arrange
+        await pumpLine(tester, _pizza());
+        final link = find.text(l10n.cartLineDetails);
+
+        // Act
+        await tester.tap(link);
+        await tester.tap(link, warnIfMissed: false);
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(find.byType(BottomSheet, skipOffstage: false), findsOneWidget);
+      });
+
+      testWidgets('should close the sheet and open one item page with the line '
+          'when «تعديل» is tapped twice at once', (tester) async {
+        // Arrange
+        await pumpLine(tester, _pizza());
+        await openDetails(tester);
+        final edit = find.text(l10n.cartEditLine);
+
+        // Act
+        await tester.tap(edit);
+        await tester.tap(edit, warnIfMissed: false);
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(find.byType(BottomSheet, skipOffstage: false), findsNothing);
+        expect(find.text('item mix', skipOffstage: false), findsOneWidget);
+        expect(openedExtra, _pizza());
+      });
+
+      for (final (name, cart) in [
+        ('left the cart', Cart(lines: [_sauce()])),
+        ('went with the whole cart', Cart.empty),
+      ]) {
+        testWidgets('should only close the sheet when «تعديل» is tapped and '
+            'the line $name', (tester) async {
+          // Arrange
+          final changes = StreamController<CartState>();
+          addTearDown(changes.close);
+          await pump(
+            tester,
+            cart: loaded(Cart(lines: [_pizza()])),
+            cartChanges: changes.stream,
+            menu: const CartMenuState(menu: menu),
+          );
+          await openDetails(tester);
+          changes.add(loaded(cart));
+          await tester.pumpAndSettle();
+
+          // Act
+          await tester.tap(find.text(l10n.cartEditLine));
+          await tester.pumpAndSettle();
+
+          // Assert
+          expect(find.byType(BottomSheet), findsNothing);
+          expect(find.byType(CartPage), findsOneWidget);
+          expect(openedExtra, isNull);
+        });
+      }
+
+      testWidgets('should open the page with the line as it is now when it '
+          'changed under the sheet', (tester) async {
+        // Arrange
+        final changes = StreamController<CartState>();
+        addTearDown(changes.close);
+        await pump(
+          tester,
+          cart: loaded(Cart(lines: [_pizza()])),
+          cartChanges: changes.stream,
+          menu: const CartMenuState(menu: menu),
+        );
+        await openDetails(tester);
+        changes.add(loaded(Cart(lines: [_pizza(qty: 5)])));
+        await tester.pumpAndSettle();
 
         // Act
         await tester.tap(find.text(l10n.cartEditLine));
         await tester.pumpAndSettle();
 
         // Assert
-        expect(find.text('item mix'), findsOneWidget);
-        expect(openedExtra, _pizza());
+        expect(openedExtra, _pizza(qty: 5));
       });
 
       testWidgets('should open the meal page with the line and no part when '
           '«تعديل» is tapped', (tester) async {
         // Arrange
         await pumpLine(tester, meal, status: partOut);
+        await openDetails(tester);
 
         // Act
         await tester.tap(find.text(l10n.cartEditLine));
@@ -909,14 +1002,14 @@ void main() {
       });
 
       testWidgets(
-        'should have no «تعديل» when the line has nothing to choose',
+        'should have no «عرض التفاصيل» when the line has nothing to choose',
         (tester) async {
           // Arrange + Act
           await pumpLine(tester, _sauce());
 
           // Assert
           expect(rowOf(_sauce()), findsOneWidget);
-          expect(find.text(l10n.cartEditLine), findsNothing);
+          expect(find.text(l10n.cartLineDetails), findsNothing);
         },
       );
 
@@ -927,7 +1020,7 @@ void main() {
 
         // Assert
         expect(find.text(_remove), findsOneWidget);
-        expect(find.text(l10n.cartEditLine), findsNothing);
+        expect(find.text(l10n.cartLineDetails), findsNothing);
         expect(find.text(l10n.cartChangeSize), findsNothing);
       });
     });

@@ -19,6 +19,7 @@ import 'package:hika_app/core/router/placeholder_tab_page.dart';
 import 'package:hika_app/core/router/shell_page.dart';
 import 'package:hika_app/core/theme/hika_motion.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
+import 'package:hika_app/core/utils/formatters.dart';
 import 'package:hika_app/core/widgets/category_circle.dart';
 import 'package:hika_app/core/widgets/hika_bottom_nav.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/app_config_bloc.dart';
@@ -1414,15 +1415,84 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    /// Opens the first line that has «تعديل».
-    Future<void> openEdit(WidgetTester tester) =>
-        tapAndSettle(tester, find.text(l10n.cartEditLine).first);
+    /// Opens the sheet of the first line that has «عرض التفاصيل».
+    Future<void> openDetails(WidgetTester tester) =>
+        tapAndSettle(tester, find.text(l10n.cartLineDetails).first);
+
+    /// Opens the edit page of that line, through its sheet.
+    Future<void> openEdit(WidgetTester tester) async {
+      await openDetails(tester);
+      await tapAndSettle(tester, find.text(l10n.cartEditLine));
+    }
 
     Future<void> chooseLarge(WidgetTester tester) =>
         tapAndSettle(tester, find.text(l10n.itemSizeLarge));
 
     Future<void> save(WidgetTester tester) =>
         tapAndSettle(tester, find.text(l10n.itemSaveEdit));
+
+    testWidgets('should close the sheet and fill the item page with the line '
+        'when «تعديل» is tapped', (tester) async {
+      // Arrange
+      await pumpCart(tester, [pizza(SizeKey.large), sauce]);
+      await openDetails(tester);
+
+      // Act
+      await tapAndSettle(tester, find.text(l10n.cartEditLine));
+
+      // Assert
+      expect(find.byType(BottomSheet, skipOffstage: false), findsNothing);
+      expect(find.byType(ItemDetailsPage), findsOneWidget);
+      expect(find.text(l10n.itemSaveEdit), findsOneWidget);
+      // Two pieces of the large size, 220 each.
+      expect(find.text(l10n.money(440)), findsOneWidget);
+    });
+
+    for (final (name, close) in <(String, Future<void> Function(WidgetTester))>[
+      (
+        '«إغلاق» is tapped',
+        (tester) => tester.tap(find.text(l10n.cartDetailsClose)),
+      ),
+      (
+        'it is swiped down',
+        (tester) =>
+            tester.fling(find.byType(BottomSheet), const Offset(0, 400), 1000),
+      ),
+      (
+        'the space over it is tapped',
+        (tester) => tester.tapAt(const Offset(200, 20)),
+      ),
+    ]) {
+      testWidgets('should go back to the same cart when $name', (tester) async {
+        // Arrange
+        final lines = [pizza(SizeKey.medium), sauce];
+        await pumpCart(tester, lines);
+        await openDetails(tester);
+
+        // Act
+        await close(tester);
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(find.byType(BottomSheet), findsNothing);
+        expect(find.byType(CartPage), findsOneWidget);
+        expect(cartBloc.state.cart, Cart(lines: lines));
+      });
+    }
+
+    testWidgets('should cover the bottom nav when the sheet is open', (
+      tester,
+    ) async {
+      // Arrange
+      await pumpCart(tester, [pizza(SizeKey.medium)]);
+
+      // Act
+      await openDetails(tester);
+
+      // Assert: 1600 is the height of the screen.
+      expect(tester.getBottomLeft(find.byType(BottomSheet)).dy, 1600);
+      expect(find.text(l10n.navMenu).hitTestable(), findsNothing);
+    });
 
     testWidgets('should show the new choices in the same place when an item is '
         'saved', (tester) async {

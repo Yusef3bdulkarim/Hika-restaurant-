@@ -35,6 +35,7 @@ import '../widgets/cart_empty_view.dart';
 import '../widgets/cart_footer.dart';
 import '../widgets/cart_line_alert.dart';
 import '../widgets/cart_line_row.dart';
+import '../widgets/cart_line_sheet.dart';
 import '../widgets/cart_price_alert.dart';
 import '../widgets/cart_price_error.dart';
 import '../widgets/cart_section_title.dart';
@@ -445,7 +446,7 @@ class _PriceAlert extends StatelessWidget {
   }
 }
 
-/// «طلبك»: the lines, then «إضافة أصناف أخرى». It is built again only when a
+/// «أصنافك»: the lines, then «إضافة أصناف أخرى». It is built again only when a
 /// line comes or goes; each line follows its own changes.
 class _LinesCard extends StatelessWidget {
   const _LinesCard();
@@ -481,11 +482,7 @@ class _Line extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final line = context.select(
-      (CartBloc bloc) => bloc.state.cart.lines
-          .where((line) => line.key == lineKey)
-          .firstOrNull,
-    );
+    final line = context.select(_lineOf);
     final status = context.select(
       (CartPageBloc bloc) => bloc.state.statuses[lineKey],
     );
@@ -509,8 +506,8 @@ class _Line extends StatelessWidget {
         context,
         AppLocalizations.of(context).cartQtyCapped(maxLineQty),
       ),
-      onEdit: canEditLine(line, menu, status)
-          ? () => _openToEdit(context, line)
+      onDetails: canEditLine(line, menu, status)
+          ? () => unawaited(_openDetails(context, line))
           : null,
       alert: status == null || status.isBilled
           ? null
@@ -523,6 +520,19 @@ class _Line extends StatelessWidget {
               onFix: () => _openToEdit(context, line, fix: fix),
             ),
     );
+  }
+
+  CartLine? _lineOf(CartBloc bloc) =>
+      bloc.state.cart.lines.where((line) => line.key == lineKey).firstOrNull;
+
+  /// Opens the details sheet of [line], then its edit page after «تعديل». A line
+  /// that left the cart while the sheet was open has nothing to edit: saving it
+  /// would put it back in.
+  Future<void> _openDetails(BuildContext context, CartLine line) async {
+    final edit = await showCartLineSheet(context, line);
+    if (!edit || !context.mounted) return;
+    final current = _lineOf(context.read<CartBloc>());
+    if (current != null) _openToEdit(context, current);
   }
 
   /// Opens the item or meal page filled with [line]. With a [ChangePart] the

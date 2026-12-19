@@ -373,12 +373,29 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cartRemoveLine => 'إزالة';
 
   @override
+  String get cartLineDetails => 'عرض التفاصيل';
+
+  @override
+  String cartLineDetailsLabel(String name) {
+    return 'عرض تفاصيل $name';
+  }
+
+  @override
+  String cartDetailsSize(String size) {
+    return 'الحجم $size';
+  }
+
+  @override
+  String get cartDetailsNoExtras => 'بدون إضافات';
+
+  @override
+  String get cartDetailsNote => 'ملاحظة';
+
+  @override
   String get cartEditLine => 'تعديل';
 
   @override
-  String cartEditLineLabel(String name) {
-    return 'تعديل $name';
-  }
+  String get cartDetailsClose => 'إغلاق';
 
   @override
   String get cartChangeSize => 'تغيير الحجم';

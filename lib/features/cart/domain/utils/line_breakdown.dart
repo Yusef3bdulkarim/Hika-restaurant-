@@ -53,6 +53,20 @@ LineBreakdown lineBreakdown(CartLine line, Menu? menu, DateTime now) {
   );
 }
 
+/// Whether [line] has no choice at all, though its item can take add-ons (P1).
+///
+/// Empty rows alone do not say so: they also come from a menu that is not
+/// loaded, or that lost a choice of the line.
+bool hasNoExtras(CartLine line, Menu? menu) {
+  if (line is! ItemLine) return false;
+  final item = menu?.itemById(line.itemId);
+  return item != null &&
+      item.addons.isNotEmpty &&
+      lineDetails(line, menu).size == null &&
+      line.addonIds.isEmpty &&
+      line.flavorCounts.isEmpty;
+}
+
 /// A sold-out choice counts: the menu still has its price.
 bool _hasEveryChoice(MenuItem item, ItemLine line) {
   final hasSize = item.sizes.isEmpty

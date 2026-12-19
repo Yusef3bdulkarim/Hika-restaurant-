@@ -219,7 +219,8 @@ Deleted: `cartSavings`, `cartHaveCode`, `cartCodeExample`, `cartEmptyOffers`.
   name · 130 % font at 360 wide · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `hasNoExtras` (P1) is in `line_breakdown.dart`: «بدون إضافات» shows only when there is no size row either, as the `size` variant is drawn. A line that left the cart while the sheet was open: «تعديل» only closes it. The thin line over the buttons is always there (`showHikaBottomSheet`).
 
 ## 11 — Phone run
 

@@ -734,17 +734,47 @@ abstract class AppLocalizations {
   /// **'إزالة'**
   String get cartRemoveLine;
 
-  /// Text button under the choices of a cart line; opens the item or meal page filled with them.
+  /// Text button under the choices of a cart line; opens the sheet with its choices and their prices.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض التفاصيل'**
+  String get cartLineDetails;
+
+  /// Screen reader label of cartLineDetails, with the item or meal name.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض تفاصيل {name}'**
+  String cartLineDetailsLabel(String name);
+
+  /// Row of the details sheet of a cart line: the chosen size.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحجم {size}'**
+  String cartDetailsSize(String size);
+
+  /// Row of the details sheet when the item can take add-ons and nothing is chosen.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون إضافات'**
+  String get cartDetailsNoExtras;
+
+  /// Small title over the customer's note in the details sheet of a cart line.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة'**
+  String get cartDetailsNote;
+
+  /// Main button of the details sheet of a cart line; opens the item or meal page filled with its choices.
   ///
   /// In ar, this message translates to:
   /// **'تعديل'**
   String get cartEditLine;
 
-  /// Screen reader label of cartEditLine, with the item or meal name.
+  /// Second button of the details sheet of a cart line; closes it.
   ///
   /// In ar, this message translates to:
-  /// **'تعديل {name}'**
-  String cartEditLineLabel(String name);
+  /// **'إغلاق'**
+  String get cartDetailsClose;
 
   /// Text button in the warning cartSizeOut; opens the item page to pick another size.
   ///

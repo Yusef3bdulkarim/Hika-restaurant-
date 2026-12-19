@@ -24,6 +24,10 @@ MenuItem _item({
   String id = 'pizza',
   String name = 'بيتزا ميكس لحوم',
   List<ItemSize> sizes = const [_medium, _large],
+  List<Addon> addons = const [
+    Addon(id: 'potato', name: 'بطاطس بالجبن', price: 25),
+    Addon(id: 'cheese', name: 'جبنة موتزاريلا زيادة', price: 30),
+  ],
   bool onOffer = false,
   bool soldOut = false,
 }) => MenuItem(
@@ -32,10 +36,7 @@ MenuItem _item({
   name: name,
   price: sizes.isEmpty ? 120 : null,
   sizes: sizes,
-  addons: const [
-    Addon(id: 'potato', name: 'بطاطس بالجبن', price: 25),
-    Addon(id: 'cheese', name: 'جبنة موتزاريلا زيادة', price: 30),
-  ],
+  addons: addons,
   flavors: _flavors,
   discount: onOffer
       ? ItemDiscount(percent: 15, endsAt: _now.add(const Duration(days: 1)))
@@ -352,5 +353,58 @@ void main() {
         expect(breakdown.note, 'بدون شطة');
       });
     });
+  });
+
+  group('hasNoExtras', () {
+    final plain = _item(sizes: const []);
+
+    for (final (label, item, size) in [
+      ('a fixed price', plain, null),
+      ('one size', _item(sizes: const [_medium]), SizeKey.medium),
+    ]) {
+      test('should be true when nothing is chosen on an item with $label that '
+          'can take add-ons', () {
+        // Act
+        final result = hasNoExtras(_line(size: size), _menu([item]));
+
+        // Assert
+        expect(result, isTrue);
+      });
+    }
+
+    for (final (label, line, menu) in <(String, CartLine, Menu?)>[
+      (
+        'an add-on is chosen',
+        _line(size: null, addonIds: ['potato']),
+        _menu([plain]),
+      ),
+      (
+        'the chosen add-on is gone from the menu',
+        _line(size: null, addonIds: ['gone']),
+        _menu([plain]),
+      ),
+      (
+        'the flavors are chosen',
+        _line(size: null, flavorCounts: {'ranch': 3}),
+        _menu([plain]),
+      ),
+      ('the size has a row', _line(), _menu([_item()])),
+      ('the menu is null', _line(size: null), null),
+      ('the item is gone from the menu', _line(size: null), _menu(const [])),
+      (
+        'the item takes no add-ons',
+        _line(size: null),
+        _menu([_item(sizes: const [], addons: const [])]),
+      ),
+      ('the line is a meal', _mealLine(const []), _menu([plain])),
+    ]) {
+      test('should be false when $label', () {
+        // Act
+        final result = hasNoExtras(line, menu);
+
+        // Assert
+        expect(result, isFalse);
+      });
+    }
   });
 }

@@ -4,6 +4,7 @@ import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/theme/hika_spacing.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/hika_icon.dart';
 import '../../../../core/widgets/hika_network_image.dart';
 import '../../../../core/widgets/hika_pressable.dart';
 import '../../../../core/widgets/qty_stepper.dart';
@@ -22,10 +23,10 @@ import '../line_choices_text.dart';
 /// for it. A changed price shows the live one with «كان» under it, on offer too.
 /// A line that is not billed shows its price in `textDisabled`. [alert] says
 /// why, under the line and inside its border.
-/// With [onEdit], «تعديل» is under the choices, and a tap on the photo, the name
-/// or the choices does the same (E1).
-/// Screen readers hear the line as one label; «تعديل», the stepper and [alert]
-/// stay their own nodes.
+/// With [onDetails], «عرض التفاصيل» is under the choices, and a tap on the photo,
+/// the name or the choices does the same (J1).
+/// Screen readers hear the line as one label; «عرض التفاصيل», the stepper and
+/// [alert] stay their own nodes.
 class CartLineRow extends StatelessWidget {
   const CartLineRow({
     required this.line,
@@ -35,7 +36,7 @@ class CartLineRow extends StatelessWidget {
     required this.onQtyChanged,
     required this.onRemove,
     required this.onMaxTap,
-    this.onEdit,
+    this.onDetails,
     this.alert,
     super.key,
   });
@@ -60,11 +61,12 @@ class CartLineRow extends StatelessWidget {
   /// Called by plus at [maxLineQty].
   final VoidCallback onMaxTap;
 
-  /// Opens the line to edit, null when it has nothing to edit.
-  final VoidCallback? onEdit;
+  /// Opens the details of the line, null when it has nothing to edit.
+  final VoidCallback? onDetails;
   final Widget? alert;
 
   static const _photoSize = 64.0;
+  static const _chevronSize = 16.0;
   static const _verticalPadding = 14.0;
   static const _alertGap = 10.0;
   static const _lineGap = 2.0;
@@ -157,9 +159,9 @@ class CartLineRow extends StatelessWidget {
 
   Widget _photo(String? url) {
     final photo = HikaNetworkImage(url: url, name: line.name);
-    final onEdit = this.onEdit;
-    if (onEdit == null) return photo;
-    return HikaPressable(onTap: onEdit, builder: (_, _) => photo);
+    final onDetails = this.onDetails;
+    if (onDetails == null) return photo;
+    return HikaPressable(onTap: onDetails, builder: (_, _) => photo);
   }
 
   Widget _details(
@@ -245,13 +247,13 @@ class CartLineRow extends StatelessWidget {
     );
   }
 
-  /// With «تعديل» under them, they are one tap target and one button for screen
-  /// readers: with the name alone it is already over 48 high.
+  /// With «عرض التفاصيل» under them, they are one tap target and one button for
+  /// screen readers: with the name alone it is already over 48 high.
   Widget _nameAndChoices(BuildContext context, String? choices) {
     final c = context.colors;
     final t = context.textStyles;
     final l10n = AppLocalizations.of(context);
-    final onEdit = this.onEdit;
+    final onDetails = this.onDetails;
 
     final content = Column(
       mainAxisSize: MainAxisSize.min,
@@ -261,23 +263,35 @@ class CartLineRow extends StatelessWidget {
         Text(line.name, style: t.bodySemibold.copyWith(color: c.textPrimary)),
         if (choices != null)
           Text(choices, style: t.caption.copyWith(color: c.textSecondary)),
-        if (onEdit != null)
+        if (onDetails != null)
           Padding(
             padding: const EdgeInsets.only(
               top: HikaSpacing.xs,
               bottom: _lineGap,
             ),
-            child: Text(
-              l10n.cartEditLine,
-              style: t.labelStrong.copyWith(color: c.primaryDeep),
+            child: Row(
+              spacing: HikaSpacing.xs,
+              children: [
+                Flexible(
+                  child: Text(
+                    l10n.cartLineDetails,
+                    style: t.labelStrong.copyWith(color: c.primaryDeep),
+                  ),
+                ),
+                HikaIcon(
+                  HikaIcons.chevronDown,
+                  size: _chevronSize,
+                  color: c.primaryDeep,
+                ),
+              ],
             ),
           ),
       ],
     );
-    if (onEdit == null) return ExcludeSemantics(child: content);
+    if (onDetails == null) return ExcludeSemantics(child: content);
     return HikaPressable(
-      onTap: onEdit,
-      semanticLabel: l10n.cartEditLineLabel(line.name),
+      onTap: onDetails,
+      semanticLabel: l10n.cartLineDetailsLabel(line.name),
       builder: (_, _) => content,
     );
   }

@@ -109,7 +109,7 @@ void main() {
     ValueChanged<int>? onQtyChanged,
     VoidCallback? onRemove,
     VoidCallback? onMaxTap,
-    VoidCallback? onEdit,
+    VoidCallback? onDetails,
     Widget? alert,
     double width = 400,
     double textScale = 1,
@@ -133,7 +133,7 @@ void main() {
               onQtyChanged: onQtyChanged ?? (_) {},
               onRemove: onRemove ?? () {},
               onMaxTap: onMaxTap ?? () {},
-              onEdit: onEdit,
+              onDetails: onDetails,
               alert: alert,
             ),
           ),
@@ -461,8 +461,8 @@ void main() {
       });
     });
 
-    group('edit', () {
-      const edit = 'تعديل';
+    group('details', () {
+      const details = 'عرض التفاصيل';
       const choices = 'متوسط وبطاطس بالجبن';
       final targets = <(String, Finder)>[
         ('the photo', find.byType(HikaNetworkImage)),
@@ -470,24 +470,27 @@ void main() {
         ('the choices', find.text(choices)),
       ];
 
-      for (final (name, target) in [...targets, (edit, find.text(edit))]) {
-        testWidgets('should call onEdit once when $name is tapped', (
+      for (final (name, target) in [
+        ...targets,
+        (details, find.text(details)),
+      ]) {
+        testWidgets('should call onDetails once when $name is tapped', (
           tester,
         ) async {
           // Arrange
-          var edits = 0;
+          var opened = 0;
           await pump(
             tester,
             _line(),
             menu: _menu(imageUrl: 'https://img/mix.webp'),
-            onEdit: () => edits++,
+            onDetails: () => opened++,
           );
 
           // Act
           await tester.tap(target);
 
           // Assert
-          expect(edits, 1);
+          expect(opened, 1);
         });
       }
 
@@ -498,18 +501,18 @@ void main() {
         ('plus at 20', maxLineQty, icon(HikaIcons.plus)),
         ('the quantity', 3, find.text('3')),
       ]) {
-        testWidgets('should not call onEdit when $name is tapped', (
+        testWidgets('should not call onDetails when $name is tapped', (
           tester,
         ) async {
           // Arrange
-          var edits = 0;
-          await pump(tester, _line(qty: qty), onEdit: () => edits++);
+          var opened = 0;
+          await pump(tester, _line(qty: qty), onDetails: () => opened++);
 
           // Act
           await tester.tap(target, warnIfMissed: false);
 
           // Assert
-          expect(edits, 0);
+          expect(opened, 0);
         });
       }
 
@@ -519,17 +522,17 @@ void main() {
         ('its remove', 'إزالة'),
       ]) {
         testWidgets(
-          'should not call onEdit when $name in the alert is tapped',
+          'should not call onDetails when $name in the alert is tapped',
           (tester) async {
             // Arrange
-            var edits = 0;
+            var opened = 0;
             final line = _line();
             const status = LineSoldOut(unitPrice: 170);
             await pump(
               tester,
               line,
               status: status,
-              onEdit: () => edits++,
+              onDetails: () => opened++,
               alert: CartLineAlert(
                 line: line,
                 status: status,
@@ -544,23 +547,23 @@ void main() {
             await tester.tap(find.text(text), warnIfMissed: false);
 
             // Assert
-            expect(edits, 0);
+            expect(opened, 0);
           },
         );
       }
 
-      testWidgets('should show no edit button when onEdit is null', (
+      testWidgets('should show no details link when onDetails is null', (
         tester,
       ) async {
         // Arrange + Act
         await pump(tester, _line(), menu: _menu());
 
         // Assert
-        expect(find.text(edit), findsNothing);
+        expect(find.text(details), findsNothing);
       });
 
       for (final (name, target) in targets) {
-        testWidgets('should have no tap on $name when onEdit is null', (
+        testWidgets('should have no tap on $name when onDetails is null', (
           tester,
         ) async {
           // Arrange + Act
@@ -578,45 +581,62 @@ void main() {
         });
       }
 
-      testWidgets('should show edit in primaryDeep when onEdit is given', (
-        tester,
-      ) async {
+      testWidgets(
+        'should show the link in primaryDeep when onDetails is given',
+        (tester) async {
+          // Arrange + Act
+          await pump(tester, _line(), menu: _menu(), onDetails: () {});
+
+          // Assert
+          final style = styleOf(tester, details);
+          expect((style.fontSize, style.color), (14, colors.primaryDeep));
+        },
+      );
+
+      testWidgets('should have a 16 chevron after the link when onDetails is '
+          'given', (tester) async {
         // Arrange + Act
-        await pump(tester, _line(), menu: _menu(), onEdit: () {});
+        await pump(tester, _line(), menu: _menu(), onDetails: () {});
 
         // Assert
-        final style = styleOf(tester, edit);
-        expect((style.fontSize, style.color), (14, colors.primaryDeep));
-      });
-
-      testWidgets('should put edit 6 under the choices when there are any', (
-        tester,
-      ) async {
-        // Arrange + Act
-        await pump(tester, _line(), menu: _menu(), onEdit: () {});
-
-        // Assert
+        final chevron = icon(HikaIcons.chevronDown);
+        expect(tester.getSize(chevron), const Size.square(16));
         expect(
-          tester.getTopLeft(find.text(edit)).dy -
-              tester.getBottomLeft(find.text(choices)).dy,
-          6,
+          tester.getTopLeft(find.text(details)).dx -
+              tester.getTopRight(chevron).dx,
+          4,
         );
       });
 
       testWidgets(
-        'should put edit 6 under the name when there are no choices',
+        'should put the link 6 under the choices when there are any',
+        (tester) async {
+          // Arrange + Act
+          await pump(tester, _line(), menu: _menu(), onDetails: () {});
+
+          // Assert
+          expect(
+            tester.getTopLeft(find.text(details)).dy -
+                tester.getBottomLeft(find.text(choices)).dy,
+            6,
+          );
+        },
+      );
+
+      testWidgets(
+        'should put the link 6 under the name when there are no choices',
         (tester) async {
           // Arrange + Act
           await pump(
             tester,
             _line(size: null, addonIds: const []),
             menu: _menu(),
-            onEdit: () {},
+            onDetails: () {},
           );
 
           // Assert
           expect(
-            tester.getTopLeft(find.text(edit)).dy -
+            tester.getTopLeft(find.text(details)).dy -
                 tester.getBottomLeft(find.text(_name)).dy,
             6,
           );
@@ -630,21 +650,21 @@ void main() {
           tester,
           _line(size: null, addonIds: const []),
           menu: _menu(),
-          onEdit: () {},
+          onDetails: () {},
         );
 
         // Assert
         final target = find.ancestor(
-          of: find.text(edit),
+          of: find.text(details),
           matching: find.byType(GestureDetector),
         );
         expect(tester.getSize(target).height, greaterThanOrEqualTo(48));
       });
 
-      testWidgets('should have one edit action with the name for screen '
-          'readers when onEdit is given', (tester) async {
+      testWidgets('should have one details action with the name for screen '
+          'readers when onDetails is given', (tester) async {
         // Arrange + Act
-        await pump(tester, _line(), menu: _menu(), onEdit: () {});
+        await pump(tester, _line(), menu: _menu(), onDetails: () {});
 
         // Assert: the other two buttons are the ones of the stepper.
         final buttons = tester.semantics
@@ -654,17 +674,17 @@ void main() {
         expect(
           buttons.first,
           isSemantics(
-            label: 'تعديل $_name',
+            label: 'عرض تفاصيل $_name',
             isButton: true,
             hasTapAction: true,
           ),
         );
       });
 
-      testWidgets('should still read the line as one label when onEdit is '
+      testWidgets('should still read the line as one label when onDetails is '
           'given', (tester) async {
         // Arrange + Act
-        await pump(tester, _line(), menu: _menu(), onEdit: () {});
+        await pump(tester, _line(), menu: _menu(), onDetails: () {});
 
         // Assert
         expect(
@@ -674,13 +694,13 @@ void main() {
       });
 
       testWidgets('should not overflow at 130% font on a 360 wide screen when '
-          'onEdit is given', (tester) async {
+          'onDetails is given', (tester) async {
         // Arrange + Act
         await pump(
           tester,
           _line(qty: maxLineQty, unitPrice: 1250),
           menu: _menu(addonName: 'بطاطس بالجبن الشيدر والصوص الحار'),
-          onEdit: () {},
+          onDetails: () {},
           width: 326,
           textScale: 1.3,
         );
