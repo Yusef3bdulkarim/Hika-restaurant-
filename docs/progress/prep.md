@@ -2,6 +2,13 @@
 
 _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/pipeline.md`. Max 100 lines._
 
+## Waiting for user
+
+- **What:** plan E6/04 `address_form` is a draft → `docs/plan/address/04-address_form.md`
+- **Why:** P1 (how the form opens until 05), P2 (color of the short description error), P3 (texts), M1-M22, and the new package `geolocator`
+- **Steps:** answer in the Prep chat: «موافق», or what to change
+- **After it:** plan approved → docs PR merged → listed in «Ready for Build»
+
 ## Now
 
 - Step 1: E5-E11 design pull ✓ (231 pages, artifact version `1797545463-d6cd`) → list in
