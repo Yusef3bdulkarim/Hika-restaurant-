@@ -202,7 +202,8 @@ Deleted: `cartSavings`, `cartHaveCode`, `cartCodeExample`, `cartEmptyOffers`.
   nothing chosen → empty rows · analyze clean · tests pass · no `package:flutter` import
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `LineBreakdown` also has `unitPrice`, the sum of its rows; null for a meal or when a choice is gone, then no row has a price. A one-size item with add-ons has its own price on no row (J3, nothing drawn) → asked at the phone run.
 
 ## 10 — Details sheet
 

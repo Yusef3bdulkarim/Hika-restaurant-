@@ -28,6 +28,7 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - Points paused and no balance: the green panel shows a loading bar, then goes when the answer comes. Keep it, or remember the last answer?
 - The balance switch moves with a tap only, not by dragging it
 - The border of the code field stays grey while typing (nothing drawn). The other fields of the app turn dark red on focus. Is grey fine?
+- The sheet of a one-size item with extras: 145 on top and only «بطاطس بالجبن 25» under it, the 120 of the item is on no row (no row drawn). Fine, or a new row?
 
 ## Log
 
@@ -67,3 +68,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-19 · cart/07 task 06: promo code box, always open: field with «تطبيق», or the code with «إزالة» (118 tests)
 - 2026-12-19 · cart/07 task 07: the bill ends with the total: no points line, no savings box (4 new tests, 8 went with them)
 - 2026-12-19 · cart/07 task 08: line prices: green and struck for an offer, «كان» for a changed price; the title is «أصنافك» (4 new tests)
+- 2026-12-19 · cart/07 task 09: `lineBreakdown`: the rows of one piece of a line with their prices (21 tests)
