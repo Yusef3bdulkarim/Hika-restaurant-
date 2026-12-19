@@ -1328,6 +1328,45 @@ void main() {
         ],
         verify: (_) => verifyNever(() => mockSetPromoCode(any())),
       );
+
+      blocTest<CartBloc, CartState>(
+        'should emit the new code with no notice when another code is replaced '
+        'and announceReplaced is false',
+        build: () {
+          stubPromo(ApiSuccess(promoCart));
+          return buildBloc();
+        },
+        seed: () => CartState(uid: uid, cart: oldPromoCart),
+        act: (bloc) =>
+            bloc.add(const CartPromoCodeSet('HIKA20', announceReplaced: false)),
+        expect: () => [CartState(uid: uid, cart: promoCart)],
+      );
+
+      blocTest<CartBloc, CartState>(
+        'should emit a save failed notice when the save fails and '
+        'announceReplaced is false',
+        build: () {
+          stubPromo(const ApiFailure(CacheFailure()));
+          return buildBloc();
+        },
+        seed: () => CartState(uid: uid, cart: oldPromoCart),
+        act: (bloc) =>
+            bloc.add(const CartPromoCodeSet('HIKA20', announceReplaced: false)),
+        expect: () => [
+          CartState(
+            uid: uid,
+            cart: oldPromoCart,
+            notice: const CartSaveFailedNotice(1),
+          ),
+        ],
+      );
+
+      test('should not be equal when only announceReplaced differs', () {
+        const announced = CartPromoCodeSet('HIKA20');
+        const silent = CartPromoCodeSet('HIKA20', announceReplaced: false);
+
+        expect(silent, isNot(announced));
+      });
     });
   });
 }

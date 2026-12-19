@@ -61,10 +61,11 @@ class HikaSwitch extends StatelessWidget {
   }
 }
 
-/// A settings-style row: title, optional subtitle, switch on the end.
+/// A settings-style row: title, optional [subtitle] and [detail] lines, switch
+/// on the end.
 ///
-/// The whole row toggles. Title, subtitle and the switch are read as one
-/// toggle node. With [positive] on, the subtitle turns `positiveDeep`
+/// The whole row toggles. The texts and the switch are read as one toggle
+/// node. With [positive] on, only the last line turns `positiveDeep`
 /// («سيخصم 17 ج.م من الإجمالي»). A null [onChanged] disables the row.
 class HikaSwitchRow extends StatelessWidget {
   const HikaSwitchRow({
@@ -72,6 +73,7 @@ class HikaSwitchRow extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.subtitle,
+    this.detail,
     this.positive = false,
     super.key,
   });
@@ -80,6 +82,10 @@ class HikaSwitchRow extends StatelessWidget {
 
   /// Already formatted by the caller (balance texts come from E7).
   final String? subtitle;
+
+  /// Second line under [subtitle], already formatted too
+  /// («سيخصم 60 ج.م ويتبقى 40 ج.م»).
+  final String? detail;
   final bool value;
   final ValueChanged<bool>? onChanged;
 
@@ -94,6 +100,7 @@ class HikaSwitchRow extends StatelessWidget {
     final t = context.textStyles;
     final onChanged = this.onChanged;
     final subtitle = this.subtitle;
+    final detail = this.detail;
 
     return MergeSemantics(
       child: GestureDetector(
@@ -123,7 +130,16 @@ class HikaSwitchRow extends StatelessWidget {
                       Text(
                         subtitle,
                         style: t.caption.copyWith(
-                          color: positive && value
+                          color: positive && value && detail == null
+                              ? c.positiveDeep
+                              : c.textSecondary,
+                        ),
+                      ),
+                    if (detail != null)
+                      Text(
+                        detail,
+                        style: t.caption.copyWith(
+                          color: positive && value && onChanged != null
                               ? c.positiveDeep
                               : c.textSecondary,
                         ),

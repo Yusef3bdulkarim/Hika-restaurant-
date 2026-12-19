@@ -64,6 +64,12 @@ class CartBillCard extends StatelessWidget {
         )
       else
         _feeLaterRow(context),
+      if (preview.balance case BalanceState(:final applied) when applied > 0)
+        _BillRow(
+          label: l10n.cartBalanceRow,
+          value: l10n.moneyOff(applied),
+          valueStyle: t.bodyStrong.copyWith(color: c.positiveDeep),
+        ),
       const CartBillDivider(),
       _TotalRow(total: preview.total),
       if (preview.points case final points?) _PointsLine(points: points),

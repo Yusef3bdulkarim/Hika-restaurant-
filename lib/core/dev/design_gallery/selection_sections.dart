@@ -212,6 +212,7 @@ class _SegmentedSectionState extends State<SegmentedSection> {
   var _method = 'delivery';
   var _period = 1;
   var _useBalance = true;
+  var _usePartOfBalance = true;
   var _offers = true;
 
   @override
@@ -249,12 +250,18 @@ class _SegmentedSectionState extends State<SegmentedSection> {
           ),
           HikaSwitchRow(
             title: 'استخدام الرصيد',
-            subtitle: _useBalance
-                ? 'سيخصم 17 ج.م من الإجمالي'
-                : 'رصيدك 17 ج.م',
+            subtitle: _useBalance ? 'سيخصم 17 ج.م من الإجمالي' : 'رصيدك 17 ج.م',
             value: _useBalance,
             positive: true,
             onChanged: (value) => setState(() => _useBalance = value),
+          ),
+          HikaSwitchRow(
+            title: 'استخدام الرصيد',
+            subtitle: 'رصيدك 100 ج.م',
+            detail: _usePartOfBalance ? 'سيخصم 60 ج.م ويتبقى 40 ج.م' : null,
+            value: _usePartOfBalance,
+            positive: true,
+            onChanged: (value) => setState(() => _usePartOfBalance = value),
           ),
           HikaSwitchRow(
             title: 'إشعارات العروض',
@@ -265,6 +272,14 @@ class _SegmentedSectionState extends State<SegmentedSection> {
             title: 'استخدام الرصيد',
             subtitle: 'يستخدم الرصيد بدءا من 15 ج.م ورصيدك 12 ج.م',
             value: false,
+            onChanged: null,
+          ),
+          const HikaSwitchRow(
+            title: 'استخدام الرصيد',
+            subtitle: 'رصيدك 12 ج.م',
+            detail: 'يستخدم الرصيد بدءا من 15 ج.م',
+            value: false,
+            positive: true,
             onChanged: null,
           ),
         ],

@@ -643,6 +643,134 @@
   "@cartEmptyOffers": {
     "description": "Link at the end of the empty cart while an offer runs; opens the Offers page."
   },
+  "cartCodeRemove": "إزالة الكود {code}",
+  "@cartCodeRemove": {
+    "description": "Screen reader text of the cartRemoveLine button next to the promo code of the cart.",
+    "placeholders": {
+      "code": {
+        "type": "String",
+        "example": "HIKA20"
+      }
+    }
+  },
+  "cartCodeBelowMin": "يطبق {code} على الطلبات من {amount}",
+  "@cartCodeBelowMin": {
+    "description": "Warning under the promo code of the cart when the items are below its lowest order. amount is formatted with money().",
+    "placeholders": {
+      "code": {
+        "type": "String",
+        "example": "HIKA20"
+      },
+      "amount": {
+        "type": "String",
+        "example": "200 ج.م"
+      }
+    }
+  },
+  "cartCodeLeft": "تبقى {amount}",
+  "@cartCodeLeft": {
+    "description": "Line under cartCodeBelowMin: how much is missing to the lowest order of the code. amount is formatted with money().",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "35 ج.م"
+      }
+    }
+  },
+  "cartDiscounts": "الخصومات",
+  "@cartDiscounts": {
+    "description": "Title over the card with the promo code and the balance switch of the cart."
+  },
+  "cartHaveCode": "هل لديك كود خصم",
+  "@cartHaveCode": {
+    "description": "Row of the cart discounts card that opens the promo code field."
+  },
+  "cartCodeLabel": "كود الخصم",
+  "@cartCodeLabel": {
+    "description": "Label of the promo code field of the cart."
+  },
+  "cartCodeExample": "مثلا HIKA20",
+  "@cartCodeExample": {
+    "description": "Example inside the empty promo code field of the cart, under its label cartCodeLabel."
+  },
+  "cartCodeApply": "تطبيق",
+  "@cartCodeApply": {
+    "description": "Button next to the promo code field of the cart."
+  },
+  "cartCodeNotFound": "هذا الكود غير موجود",
+  "@cartCodeNotFound": {
+    "description": "Error under the promo code field of the cart: no such code."
+  },
+  "cartCodeNotFoundHint": "لا فرق بين الحروف الكبيرة والصغيرة",
+  "@cartCodeNotFoundHint": {
+    "description": "Second line under cartCodeNotFound."
+  },
+  "cartCodeExpired": "انتهت صلاحية هذا الكود يوم {day}",
+  "@cartCodeExpired": {
+    "description": "Error under the promo code field of the cart: the code ended. day is its last day, already formatted with dayMonth().",
+    "placeholders": {
+      "day": {
+        "type": "String",
+        "example": "15 أكتوبر"
+      }
+    }
+  },
+  "cartCodeUsed": "سبق استخدام هذا الكود على حسابك",
+  "@cartCodeUsed": {
+    "description": "Error under the promo code field of the cart: the customer already used the code in an order."
+  },
+  "cartUseBalance": "استخدام الرصيد",
+  "@cartUseBalance": {
+    "description": "Title of the switch of the cart discounts card that pays with the balance."
+  },
+  "cartBalanceYours": "رصيدك {amount}",
+  "@cartBalanceYours": {
+    "description": "Line under cartUseBalance: the balance of the customer. amount is formatted with money().",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "17 ج.م"
+      }
+    }
+  },
+  "cartBalanceMin": "يستخدم الرصيد بدءا من {amount}",
+  "@cartBalanceMin": {
+    "description": "Second line under cartBalanceYours when the balance is below the least one that can be used; the switch is disabled. amount is formatted with money().",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "15 ج.م"
+      }
+    }
+  },
+  "cartBalanceOff": "سيخصم {amount} من الإجمالي",
+  "@cartBalanceOff": {
+    "description": "Line under cartUseBalance when it is on and this bill uses the whole balance. amount is formatted with money().",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "17 ج.م"
+      }
+    }
+  },
+  "cartBalancePart": "سيخصم {amount} ويتبقى {left}",
+  "@cartBalancePart": {
+    "description": "Second line under cartBalanceYours when the switch is on and this bill uses a part of the balance. amount and left are formatted with money().",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "60 ج.م"
+      },
+      "left": {
+        "type": "String",
+        "example": "40 ج.م"
+      }
+    }
+  },
+  "cartBalanceRow": "الرصيد",
+  "@cartBalanceRow": {
+    "description": "Bill row: what the balance takes off."
+  },
   "menuStartsFrom": "يبدأ من {price}",
   "@menuStartsFrom": {
     "description": "Price of an item with several sizes: the lowest size. price is a formatted amount (moneyAmount).",

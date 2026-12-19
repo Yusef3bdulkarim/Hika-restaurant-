@@ -860,6 +860,114 @@ abstract class AppLocalizations {
   /// **'تصفح العروض وأكواد الخصم'**
   String get cartEmptyOffers;
 
+  /// Screen reader text of the cartRemoveLine button next to the promo code of the cart.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة الكود {code}'**
+  String cartCodeRemove(String code);
+
+  /// Warning under the promo code of the cart when the items are below its lowest order. amount is formatted with money().
+  ///
+  /// In ar, this message translates to:
+  /// **'يطبق {code} على الطلبات من {amount}'**
+  String cartCodeBelowMin(String code, String amount);
+
+  /// Line under cartCodeBelowMin: how much is missing to the lowest order of the code. amount is formatted with money().
+  ///
+  /// In ar, this message translates to:
+  /// **'تبقى {amount}'**
+  String cartCodeLeft(String amount);
+
+  /// Title over the card with the promo code and the balance switch of the cart.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخصومات'**
+  String get cartDiscounts;
+
+  /// Row of the cart discounts card that opens the promo code field.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل لديك كود خصم'**
+  String get cartHaveCode;
+
+  /// Label of the promo code field of the cart.
+  ///
+  /// In ar, this message translates to:
+  /// **'كود الخصم'**
+  String get cartCodeLabel;
+
+  /// Example inside the empty promo code field of the cart, under its label cartCodeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثلا HIKA20'**
+  String get cartCodeExample;
+
+  /// Button next to the promo code field of the cart.
+  ///
+  /// In ar, this message translates to:
+  /// **'تطبيق'**
+  String get cartCodeApply;
+
+  /// Error under the promo code field of the cart: no such code.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الكود غير موجود'**
+  String get cartCodeNotFound;
+
+  /// Second line under cartCodeNotFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا فرق بين الحروف الكبيرة والصغيرة'**
+  String get cartCodeNotFoundHint;
+
+  /// Error under the promo code field of the cart: the code ended. day is its last day, already formatted with dayMonth().
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت صلاحية هذا الكود يوم {day}'**
+  String cartCodeExpired(String day);
+
+  /// Error under the promo code field of the cart: the customer already used the code in an order.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبق استخدام هذا الكود على حسابك'**
+  String get cartCodeUsed;
+
+  /// Title of the switch of the cart discounts card that pays with the balance.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدام الرصيد'**
+  String get cartUseBalance;
+
+  /// Line under cartUseBalance: the balance of the customer. amount is formatted with money().
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيدك {amount}'**
+  String cartBalanceYours(String amount);
+
+  /// Second line under cartBalanceYours when the balance is below the least one that can be used; the switch is disabled. amount is formatted with money().
+  ///
+  /// In ar, this message translates to:
+  /// **'يستخدم الرصيد بدءا من {amount}'**
+  String cartBalanceMin(String amount);
+
+  /// Line under cartUseBalance when it is on and this bill uses the whole balance. amount is formatted with money().
+  ///
+  /// In ar, this message translates to:
+  /// **'سيخصم {amount} من الإجمالي'**
+  String cartBalanceOff(String amount);
+
+  /// Second line under cartBalanceYours when the switch is on and this bill uses a part of the balance. amount and left are formatted with money().
+  ///
+  /// In ar, this message translates to:
+  /// **'سيخصم {amount} ويتبقى {left}'**
+  String cartBalancePart(String amount, String left);
+
+  /// Bill row: what the balance takes off.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد'**
+  String get cartBalanceRow;
+
   /// Price of an item with several sizes: the lowest size. price is a formatted amount (moneyAmount).
   ///
   /// In ar, this message translates to:

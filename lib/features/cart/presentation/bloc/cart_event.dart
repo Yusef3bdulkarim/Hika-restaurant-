@@ -79,10 +79,13 @@ final class CartRestoreRequested extends CartEvent {
 
 /// Stored as given, not validated. Null or blank clears it.
 final class CartPromoCodeSet extends CartEvent {
-  const CartPromoCodeSet(this.code);
+  const CartPromoCodeSet(this.code, {this.announceReplaced = true});
 
   final String? code;
 
+  /// False shows no [CartPromoReplacedNotice]. A failed save is still told.
+  final bool announceReplaced;
+
   @override
-  List<Object?> get props => [code];
+  List<Object?> get props => [code, announceReplaced];
 }
