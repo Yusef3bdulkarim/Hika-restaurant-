@@ -37,6 +37,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - cart/06 cross_sell ✓ merged (PR #50)
 - address/01 address_backend ✓ merged (PR #55), built (PR #57)
 - address/02 address_data ✓ merged (PR #59), after E5
+- address/03 cart_delivery ✓ merged (PR #60), after address/02
 
 ## Open decisions
 
