@@ -2,6 +2,13 @@
 
 _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/pipeline.md`. Max 100 lines._
 
+## Waiting for user
+
+- What: run the E7 prompt in Claude Design (`docs/plan/checkout_payment/00-design-review.md` § Claude Design prompt · E7)
+- Why: the design of pages 16-19 changes, and the minimum order leaves the cart and the areas sheet
+- Steps: copy the whole prompt block → paste it in the Hika Claude Design project → wait for it to finish → say «خلص» here
+- After: re-pull and check → change the plans address/02 and address/03 (no minimum order) → E7 breakdown
+
 ## Now
 
 - Step 1: E5-E11 design pull ✓ (231 pages, artifact version `1797545463-d6cd`) → list in
@@ -25,7 +32,9 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 16: plan E6/03 `cart_delivery` ✓ approved (P1, P2 = (a), P3 texts, K1-K22) → `docs/plan/address/03-cart_delivery.md`
 - Step 17: plan E6/04 `address_form` ✓ approved (P1, P2 = (a), P3 texts, M1-M22, new package `geolocator`) → `docs/plan/address/04-address_form.md`
 - Step 18: plan E6/05 `my_addresses` ✓ approved (P1 = (b), P2 = (a), P3 texts, N1-N22) → `docs/plan/address/05-my_addresses.md`
-- E6 plans done. Next: E7 checkout_payment design review (research first)
+- Step 19: E7 design review: research ✓, every point decided ✓, prompt written → `docs/plan/checkout_payment/00-design-review.md`
+- Step 20 (next): re-pull after the prompt · plans address/02 and address/03 without the minimum order, plus a small backend
+  task (address/01 is built with it)
 
 ## Ready for Build
 
@@ -38,19 +47,23 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - cart/07 cart_redesign ✓ merged (PR #58), runs after cart/05 and before cart/06
 - cart/06 cross_sell ✓ merged (PR #50)
 - address/01 address_backend ✓ merged (PR #55), built (PR #57)
+- **On hold (2026-12-19): address/02 and address/03.** The user dropped the minimum order from the whole app; Build waits for the
+  changed plans
 - address/02 address_data ✓ merged (PR #59), after E5
 - address/03 cart_delivery ✓ merged (PR #60), after address/02
 - address/04 address_form ✓ merged (PR #61), after address/03
+- address/05 my_addresses ✓ merged (PR #62), after address/04
 
 ## Open decisions
 
+- Before the E7 transfer plan: the InstaPay payment link of the restaurant, tried on a real phone (user)
 - Before the address/04 phone run (task 12): a public point near the user, for the test areas on `hika-dev` (never written in a file)
 - Before the address/03 phone run (task 13): restaurant phone for `config/app` on `hika-dev` (user) · real areas list from the
   restaurant (test areas until then)
 - For E7, E8, E10 from the E6 review: fee by area only, no kilometers, «out of range» = an area with its fee by phone
   (`docs/plan/address/00-design-review.md` § For other epics)
 - `M2-GS-*` guest sheet pages are obsolete in every epic (cart review K1): skip them in the E8, E9, E10 reviews
-- For E7: min order on pickup (cart review C2) · E6 takes the cart area row, fee, min order strip and area variants
+- E6 takes the cart area row, fee, min order strip and area variants
   (cart breakdown D1)
 
 - Discovery: Telegram cost decision + iOS-later confirmation still marked pending in `docs/plan/00-discovery-notes.md`
