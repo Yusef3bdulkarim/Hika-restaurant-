@@ -52,3 +52,4 @@ _Owner: Build. One entry per issue; delete it when fixed. Moved from the old pro
 - cart 04 review nit 5: with a hardware keyboard, or one that never opened, the checkout footer stays hidden while the code field has the focus (it comes back on «تطبيق» or when the focus goes)
 - cart 04 review nit 6: moving the balance switch while a checkout tap waits for the price drops the tap with no message, as a cart change does
 - cart 04: with the balance switch on and only «رصيدك» shown (new price pending, or offline), that line is green: `HikaSwitchRow` paints its last line
+- cart 04 fix round, review nits (`cart_page.dart`): `_retryPricing` also runs while the pricing is `idle` (account just changed) → a stray offline snackbar is possible · a failed quantity save while «تطبيق» is queued drops the offline message of that tap
