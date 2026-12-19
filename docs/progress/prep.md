@@ -4,7 +4,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 
 ## Waiting for user
 
-- What: decide the E7 design points one by one, next is O2 (items and branch on the confirmation)
+- What: decide the E7 design points one by one, next is O3 (bottom nav on the confirmation)
 - Why: no design change is made without the user's decision
 - Steps: answer each point in the Prep chat
 - After: Claude Design prompt for pages 16-19 → re-pull → E7 breakdown
@@ -32,7 +32,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 16: plan E6/03 `cart_delivery` ✓ approved (P1, P2 = (a), P3 texts, K1-K22) → `docs/plan/address/03-cart_delivery.md`
 - Step 17: plan E6/04 `address_form` ✓ approved (P1, P2 = (a), P3 texts, M1-M22, new package `geolocator`) → `docs/plan/address/04-address_form.md`
 - Step 18: plan E6/05 `my_addresses` ✓ approved (P1 = (b), P2 = (a), P3 texts, N1-N22) → `docs/plan/address/05-my_addresses.md`
-- E6 plans done. Step 19: E7 design review in progress: research ✓, 21 points + 4 conflicts listed, L1-L6, S1-S3, T1-T8 and O1 decided →
+- E6 plans done. Step 19: E7 design review in progress: research ✓, 21 points + 4 conflicts listed, L1-L6, S1-S3, T1-T8 and O1-O2 decided →
   `docs/plan/checkout_payment/00-design-review.md`
 
 ## Ready for Build
