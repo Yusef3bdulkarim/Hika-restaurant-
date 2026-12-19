@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/error/failure.dart';
 import '../../../../core/presentation/view_status.dart';
 import '../../../../core/result/api_result.dart';
+import '../../../cart/domain/entities/cart_line.dart';
 import '../../../favorites/domain/usecases/set_favorite.dart';
 import '../../../favorites/domain/usecases/watch_is_favorite.dart';
 import '../../domain/entities/item_selection.dart';
@@ -29,9 +30,7 @@ class ItemDetailsBloc extends Bloc<ItemDetailsEvent, ItemDetailsState> {
   ) : super(const ItemDetailsState()) {
     on<ItemDetailsStarted>(_onStarted, transformer: restartable());
     on<ItemDetailsRetried>(_onRetried, transformer: droppable());
-    on<ItemSizeChosen>(
-      (event, emit) => _change(emit, (item, s) => s.withSize(item, event.size)),
-    );
+    on<ItemSizeChosen>(_onSizeChosen);
     on<ItemAddonToggled>(
       (event, emit) => _change(emit, (_, s) => s.toggleAddon(event.addonId)),
     );
@@ -77,7 +76,7 @@ class ItemDetailsBloc extends Bloc<ItemDetailsEvent, ItemDetailsState> {
     return emit.forEach<ApiResult<Menu>>(
       _watchMenu(),
       onData: (result) => switch (result) {
-        ApiSuccess(:final data) => _fromMenu(data, event.itemId),
+        ApiSuccess(:final data) => _fromMenu(data, event),
         ApiFailure(:final failure) => _fromFailure(failure),
       },
     );
@@ -146,6 +145,17 @@ class ItemDetailsBloc extends Bloc<ItemDetailsEvent, ItemDetailsState> {
     _startMenuSync();
   }
 
+  // Once the item has the chosen size the user has seen the swap, so its
+  // notice goes (P1), also when that size was already the pick.
+  void _onSizeChosen(ItemSizeChosen event, Emitter<ItemDetailsState> emit) {
+    final (item, selection) = (state.item, state.selection);
+    if (item == null || selection == null) return;
+    final next = selection.withSize(item, event.size);
+    emit(
+      state.copyWith(selection: next, clearSizeSwap: next.size == event.size),
+    );
+  }
+
   // At the flavor count the selection stays and the page is told why.
   void _onFlavorAdded(ItemFlavorAdded event, Emitter<ItemDetailsState> emit) {
     final (item, selection) = (state.item, state.selection);
@@ -170,10 +180,11 @@ class ItemDetailsBloc extends Bloc<ItemDetailsEvent, ItemDetailsState> {
     emit(state.copyWith(selection: change(item, selection)));
   }
 
-  // The first time the item is seen it gets the preselection; after that a
-  // menu change keeps the user's choices that are still valid (A2).
-  ItemDetailsState _fromMenu(Menu menu, String itemId) {
-    final item = menu.itemById(itemId);
+  // The first time the item is seen it gets the edited line's choices (E5), or
+  // the preselection; after that a menu change keeps the user's choices that
+  // are still valid (A2).
+  ItemDetailsState _fromMenu(Menu menu, ItemDetailsStarted started) {
+    final item = menu.itemById(started.itemId);
     if (item == null) {
       return ItemDetailsState(
         status: ViewStatus.empty,
@@ -181,13 +192,19 @@ class ItemDetailsBloc extends Bloc<ItemDetailsEvent, ItemDetailsState> {
         notice: state.notice,
       );
     }
-    final selection = state.selection;
+    final (:selection, :swap) = switch ((state.selection, started.line)) {
+      (final current?, _) => (
+        selection: reconcile(item, current),
+        swap: state.sizeSwap,
+      ),
+      (null, final line?) => selectionFromLine(item, line),
+      (null, null) => (selection: initialSelection(item), swap: null),
+    };
     return ItemDetailsState(
       status: ViewStatus.success,
       item: item,
-      selection: selection == null
-          ? initialSelection(item)
-          : reconcile(item, selection),
+      selection: selection,
+      sizeSwap: swap,
       similar: item.isSoldOut ? similarItems(menu, item) : const [],
       isFavorite: state.isFavorite,
       notice: state.notice,

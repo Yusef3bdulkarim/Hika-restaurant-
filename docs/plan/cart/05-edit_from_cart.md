@@ -112,7 +112,9 @@ Reused: `mealSlotChangeLabel`, `mealSlotChange`, `mealSwapNotice`, `cartLineMerg
   again · no line → as today · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 10 tests. A menu change keeps `sizeSwap`, so when the picked size goes out too the swap names a size no longer selected:
+  06 shows the notice only while the selected size is the swap's `picked` one.
 
 ## 03 — `MealDetailsBloc`: start from a line
 

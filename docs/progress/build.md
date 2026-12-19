@@ -77,3 +77,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-19 · address/01: `@code-reviewer` pass (3 nits → known-issues) · unit 867, functions 81, rules 132 · PR #57 open
 - 2026-12-19 · address/01: the user okayed the sample bills · PR #57 merged · task 12: rules, 5 functions, `seed:config`, `seed:areas` on `hika-dev` (only `maxAddresses` changed in `config/app`); the phone check of the cart is left
 - 2026-12-19 · cart/05 task 01: `selectionFromLine`, `mealSelectionFromLine`: a cart line → the page's first selection (22 tests)
+- 2026-12-19 · cart/05 task 02: `ItemDetailsBloc` starts from a cart line, `sizeSwap` (10 tests)

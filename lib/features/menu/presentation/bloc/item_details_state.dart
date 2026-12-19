@@ -5,6 +5,7 @@ final class ItemDetailsState extends Equatable {
     this.status = ViewStatus.initial,
     this.item,
     this.selection,
+    this.sizeSwap,
     this.similar = const [],
     this.failure,
     this.isFavorite = false,
@@ -18,6 +19,10 @@ final class ItemDetailsState extends Equatable {
 
   /// What the user picked. Set together with [item].
   final ItemSelection? selection;
+
+  /// The size picked in place of the edited line's, to tell the user about
+  /// (P1). Choosing a size clears it.
+  final SizeSwap? sizeSwap;
 
   /// Items to offer instead (I4). Empty unless [item] is sold out.
   final List<MenuItem> similar;
@@ -34,12 +39,14 @@ final class ItemDetailsState extends Equatable {
 
   ItemDetailsState copyWith({
     ItemSelection? selection,
+    bool clearSizeSwap = false,
     bool? isFavorite,
     ItemDetailsNotice? notice,
   }) => ItemDetailsState(
     status: status,
     item: item,
     selection: selection ?? this.selection,
+    sizeSwap: clearSizeSwap ? null : sizeSwap,
     similar: similar,
     failure: failure,
     isFavorite: isFavorite ?? this.isFavorite,
@@ -51,6 +58,7 @@ final class ItemDetailsState extends Equatable {
     status,
     item,
     selection,
+    sizeSwap,
     similar,
     failure,
     isFavorite,

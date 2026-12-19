@@ -7,14 +7,16 @@ sealed class ItemDetailsEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-/// Starts following item [itemId] in the live menu.
+/// Starts following item [itemId] in the live menu, filled from [line] when
+/// a cart line is being edited.
 final class ItemDetailsStarted extends ItemDetailsEvent {
-  const ItemDetailsStarted(this.itemId);
+  const ItemDetailsStarted(this.itemId, {this.line});
 
   final String itemId;
+  final ItemLine? line;
 
   @override
-  List<Object?> get props => [itemId];
+  List<Object?> get props => [itemId, line];
 }
 
 /// Shows the skeleton and starts the menu listener again after a failure.
