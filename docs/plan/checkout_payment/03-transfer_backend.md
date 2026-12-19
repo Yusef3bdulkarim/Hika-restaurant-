@@ -1,6 +1,6 @@
 # Checkout and payment / 03 — Transfer backend
 
-_Status: **draft** · 2026-12-20 · waiting for the user: P1, P2, R1-R20._
+_Status: **draft** · 2026-12-20 · P1 settled (30 days, user) · waiting for the user: P2, R1-R20._
 
 - **Goal:** everything that can happen to an order that waits for its transfer: the receipt is uploaded and sent, the method
   changes, the customer cancels, or the hold ends. A cancelled order always gives the code and the balance back.
@@ -9,15 +9,14 @@ _Status: **draft** · 2026-12-20 · waiting for the user: P1, P2, R1-R20._
   `cancelWaitingOrder` (all new) · scheduled job `endHolds`, every minute · Storage `receipts/{uid}/{orderId}/{file}`
 - **Out of scope:** any Flutter code (05, 08) · Telegram messages (04) · accepting or rejecting a receipt, attempts 2 and 3,
   cancelling a cash order (E8) · wallet history (E9) · anything on prod
-- **Decision points for the user:** P1, P2
+- **Decision points for the user:** P2 (P1 resolved)
 - **Starts after:** 02 is merged
 
 ## Decisions (user)
 
 - **P1 How long a receipt picture is kept.** It holds a name, a number and an amount, and nobody has set a limit.
-  (a) Storage deletes every picture by itself 90 days after its upload, sent or not · (b) kept until the account is deleted
-  (E10). **My pick: (a)**: enough for any argument about money, and less private data to keep. The copy in the Telegram group
-  is not touched by this
+  **Decided (user, 2026-12-20): 30 days.** Storage deletes every picture by itself 30 days after its upload, sent or not. The copy
+  in the Telegram group is not touched by this
 - **P2 The hold ends with a picture uploaded but «إرسال الإيصال» not tapped.** This customer has probably paid.
   (a) the order is cancelled as agreed (breakdown A15), and the Telegram message says that a picture is there, so the staff
   call the customer · (b) the server sends the picture itself: no order is lost, but it may be a wrong picture and the sender number is
@@ -110,7 +109,7 @@ Checked on 2026-12-20 on a separate Emulator (firebase-tools 15.11.0): a Storage
 the right upload, and refuses another name, a cancelled or missing order, another user, a PDF and 6 MB.
 
 New files: `functions/src/orders/{order-doc,transfer-request,cancel-order,waiting-order,start-receipt-upload,submit-receipt,
-change-payment,cancel-waiting-order,end-holds}.ts` · `functions/seed/setup-storage.ts` (P1 (a)).
+change-payment,cancel-waiting-order,end-holds}.ts` · `functions/seed/setup-storage.ts` (P1).
 
 ---
 
@@ -253,9 +252,9 @@ change-payment,cancel-waiting-order,end-holds}.ts` · `functions/seed/setup-stor
 
 ## 11 — Old pictures are deleted
 
-- **Layer:** backend (setup script, only with P1 (a))
-- **Goal:** Storage deletes `receipts/` pictures after 90 days by itself.
-- **Touch:** create `functions/seed/setup-storage.ts` (a lifecycle rule on the bucket: delete, age 90, prefix `receipts/`; the same `--dev` guard
+- **Layer:** backend (setup script, P1)
+- **Goal:** Storage deletes `receipts/` pictures after 30 days by itself.
+- **Touch:** create `functions/seed/setup-storage.ts` (a lifecycle rule on the bucket: delete, age 30, prefix `receipts/`; the same `--dev` guard
   as the other seeds) · `functions/package.json` (`setup:storage`) · `functions/test/unit/seed/setup-storage.test.ts`
 - **Do NOT touch:** the other seeds
 - **Done when:** tests: the rule is added once, a second run changes nothing, another rule on the bucket stays · prints what it did
@@ -268,7 +267,8 @@ change-payment,cancel-waiting-order,end-holds}.ts` · `functions/seed/setup-stor
 - **Layer:** wiring
 - **Goal:** the user sees the life of a transfer order before the merge, then `hika-dev` gets it.
 - **Touch:** none (Build's progress files only)
-- **User first:** Storage switched on in the Firebase console of `hika-dev`, region `europe-west1`. The region cannot be changed later
+- **User first:** Storage switched on in the Firebase console of `hika-dev`, region `europe-west1`. The region cannot be changed later.
+  Checked 2026-12-20: not on yet, `hika-dev` and prod have no Storage bucket (only the two that Functions made)
 - **Steps:** `@code-reviewer` opus on the whole branch, money and Rules first · PR · for the user, from the Emulator, the same order (403 ج.م, code
   and 17 ج.م of balance) after each ending: receipt sent, changed to cash, cancelled, hold over, with the balance and the code before and after ·
   → «تمام» → merge → from `develop`: Firestore index (wait until it is ready), Storage rules (the CLI asks once to let Storage read Firestore: yes), then the 4 callables,
