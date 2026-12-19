@@ -18,6 +18,7 @@ import '../../../../core/widgets/hika_pressable.dart';
 import '../../../../core/widgets/hika_snackbar.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../../connectivity/presentation/bloc/connectivity_bloc.dart';
+import '../../../menu/presentation/open_menu_tile.dart';
 import '../../domain/entities/cart_bill.dart';
 import '../../domain/entities/cart_line.dart';
 import '../../domain/entities/cart_preview.dart';
@@ -25,7 +26,7 @@ import '../../domain/utils/line_edit.dart';
 import '../bloc/cart_bloc.dart';
 import '../bloc/cart_menu_bloc.dart';
 import '../bloc/cart_page_bloc.dart';
-import '../widgets/cart_balance_row.dart';
+import '../widgets/cart_balance_panel.dart';
 import '../widgets/cart_bill_card.dart';
 import '../widgets/cart_bill_skeleton.dart';
 import '../widgets/cart_code_section.dart';
@@ -34,8 +35,10 @@ import '../widgets/cart_empty_view.dart';
 import '../widgets/cart_footer.dart';
 import '../widgets/cart_line_alert.dart';
 import '../widgets/cart_line_row.dart';
+import '../widgets/cart_line_sheet.dart';
 import '../widgets/cart_price_alert.dart';
 import '../widgets/cart_price_error.dart';
+import '../widgets/cart_section_title.dart';
 
 /// The cart tab (design `M5-15-Cart`): the «السلة» header over the lines, the
 /// discounts, the bill and the checkout footer, or over the empty view.
@@ -284,7 +287,9 @@ class _EmptyCart extends StatelessWidget {
       BlocBuilder<CartMenuBloc, CartMenuState>(
         builder: (context, state) => CartEmptyView(
           bestSellers: state.bestSellers,
-          hasOffers: state.hasOffers,
+          // A code can come before the menu: the card stays alone until then.
+          offer: state.menu == null ? null : state.offer,
+          tiles: state.tiles,
           now: DateTime.now(),
           onBrowseMenu: () => context.goNamed(AppRoutes.menuName),
           onOpenItem: (item) => unawaited(
@@ -295,6 +300,7 @@ class _EmptyCart extends StatelessWidget {
           ),
           onOpenOffers: () =>
               unawaited(context.pushNamed(AppRoutes.offersName)),
+          onOpenTile: (tile) => openMenuTile(context, tile),
         ),
       );
 }
@@ -370,16 +376,16 @@ class _CartContentState extends State<_CartContent>
               children: [
                 const _PriceError(),
                 const _PriceAlert(),
-                _SectionTitle(
+                CartSectionTitle(
                   l10n.cartYourOrder,
-                  topPadding: _SectionTitle.gap - HikaSpacing.sm,
+                  topPadding: CartSectionTitle.gap - HikaSpacing.sm,
                 ),
                 const _LinesCard(),
-                _SectionTitle(l10n.cartDiscounts),
+                CartSectionTitle(l10n.cartDiscounts),
                 _Discounts(
                   onCodeFocusChanged: (focused) => _codeFocused.value = focused,
                 ),
-                _SectionTitle(l10n.cartBill),
+                CartSectionTitle(l10n.cartBill),
                 const _Bill(),
               ],
             ),
@@ -394,36 +400,6 @@ class _CartContentState extends State<_CartContent>
       ],
     );
   }
-}
-
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.title, {this.topPadding = gap});
-
-  final String title;
-  final double topPadding;
-
-  // Design values, off the 4 scale.
-  static const gap = 20.0;
-  static const _bottomPadding = 10.0;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.fromLTRB(
-      HikaSpacing.screenMargin,
-      topPadding,
-      HikaSpacing.screenMargin,
-      _bottomPadding,
-    ),
-    child: Semantics(
-      header: true,
-      child: Text(
-        title,
-        style: context.textStyles.title.copyWith(
-          color: context.colors.textPrimary,
-        ),
-      ),
-    ),
-  );
 }
 
 /// The space around an alert over the lines.
@@ -470,7 +446,7 @@ class _PriceAlert extends StatelessWidget {
   }
 }
 
-/// «طلبك»: the lines, then «إضافة أصناف أخرى». It is built again only when a
+/// «أصنافك»: the lines, then «إضافة أصناف أخرى». It is built again only when a
 /// line comes or goes; each line follows its own changes.
 class _LinesCard extends StatelessWidget {
   const _LinesCard();
@@ -506,11 +482,7 @@ class _Line extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final line = context.select(
-      (CartBloc bloc) => bloc.state.cart.lines
-          .where((line) => line.key == lineKey)
-          .firstOrNull,
-    );
+    final line = context.select(_lineOf);
     final status = context.select(
       (CartPageBloc bloc) => bloc.state.statuses[lineKey],
     );
@@ -534,8 +506,8 @@ class _Line extends StatelessWidget {
         context,
         AppLocalizations.of(context).cartQtyCapped(maxLineQty),
       ),
-      onEdit: canEditLine(line, menu, status)
-          ? () => _openToEdit(context, line)
+      onDetails: canEditLine(line, menu, status)
+          ? () => unawaited(_openDetails(context, line))
           : null,
       alert: status == null || status.isBilled
           ? null
@@ -548,6 +520,19 @@ class _Line extends StatelessWidget {
               onFix: () => _openToEdit(context, line, fix: fix),
             ),
     );
+  }
+
+  CartLine? _lineOf(CartBloc bloc) =>
+      bloc.state.cart.lines.where((line) => line.key == lineKey).firstOrNull;
+
+  /// Opens the details sheet of [line], then its edit page after «تعديل». A line
+  /// that left the cart while the sheet was open has nothing to edit: saving it
+  /// would put it back in.
+  Future<void> _openDetails(BuildContext context, CartLine line) async {
+    final edit = await showCartLineSheet(context, line);
+    if (!edit || !context.mounted) return;
+    final current = _lineOf(context.read<CartBloc>());
+    if (current != null) _openToEdit(context, current);
   }
 
   /// Opens the item or meal page filled with [line]. With a [ChangePart] the
@@ -704,14 +689,9 @@ class _DiscountsState extends State<_Discounts> {
     final promoCode = context.select(
       (CartBloc bloc) => bloc.state.cart.promoCode,
     );
-    final (
-      :codeState,
-      :isPricing,
-      :showAmounts,
-      :balance,
-      :useBalance,
-      :pricedWithBalance,
-    ) = context.select((CartPageBloc bloc) {
+    final (:codeState, :isPricing, :showAmounts) = context.select((
+      CartPageBloc bloc,
+    ) {
       final state = bloc.state;
       final codeState = state.codeOf(_cartBloc.state.cart);
       return (
@@ -723,9 +703,6 @@ class _DiscountsState extends State<_Discounts> {
             (state.pricing == CartPricing.pricing ||
                 state.cart.promoCode != promoCode),
         showAmounts: state.bill is! LocalBill,
-        balance: state.answer?.balance,
-        useBalance: state.useBalance,
-        pricedWithBalance: state.answer?.useBalance ?? false,
       );
     });
 
@@ -738,7 +715,7 @@ class _DiscountsState extends State<_Discounts> {
         padding: const EdgeInsets.symmetric(
           horizontal: HikaSpacing.screenMargin,
         ),
-        child: CartDiscountsCard(
+        child: _DiscountsCard(
           code: CartCodeSection(
             promoCode: promoCode,
             codeState: codeState,
@@ -748,17 +725,59 @@ class _DiscountsState extends State<_Discounts> {
             onRemove: () => _cartBloc.add(const CartPromoCodeSet(null)),
             onFocusChanged: widget.onCodeFocusChanged,
           ),
-          balance: balance == null
-              ? null
-              : CartBalanceRow(
-                  balance: balance,
-                  useBalance: useBalance,
-                  pricedWithBalance: pricedWithBalance,
-                  showAmounts: showAmounts,
-                  onChanged: _toggleBalance,
-                ),
+          onBalanceToggled: _toggleBalance,
         ),
       ),
+    );
+  }
+}
+
+/// Apart from [_Discounts], so a new price does not build [code] again.
+class _DiscountsCard extends StatelessWidget {
+  const _DiscountsCard({required this.code, required this.onBalanceToggled});
+
+  final CartCodeSection code;
+  final ValueChanged<bool> onBalanceToggled;
+
+  @override
+  Widget build(BuildContext context) {
+    final bill = _watchBill(context);
+    final (
+      :balance,
+      :useBalance,
+      :pricedWithBalance,
+      :showAmounts,
+      :isOffline,
+    ) = context.select((CartPageBloc bloc) {
+      final state = bloc.state;
+      return (
+        balance: state.answer?.balance,
+        useBalance: state.useBalance,
+        pricedWithBalance: state.answer?.useBalance ?? false,
+        showAmounts: state.bill is! LocalBill,
+        isOffline: state.pricing == CartPricing.offline,
+      );
+    });
+    // Offline the points are not shown, also with a full bill.
+    final points = switch (bill) {
+      FullBill(:final preview) when !isOffline => preview.points,
+      _ => null,
+    };
+    final isPointsPending = bill == null && !isOffline;
+
+    return CartDiscountsCard(
+      code: code,
+      panel: balance == null && points == null && !isPointsPending
+          ? null
+          : CartBalancePanel(
+              balance: balance,
+              useBalance: useBalance,
+              pricedWithBalance: pricedWithBalance,
+              showAmounts: showAmounts,
+              onChanged: onBalanceToggled,
+              points: points,
+              isPointsPending: isPointsPending,
+            ),
     );
   }
 }

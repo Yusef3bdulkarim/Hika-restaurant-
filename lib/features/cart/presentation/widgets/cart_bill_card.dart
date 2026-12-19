@@ -5,12 +5,10 @@ import '../../../../core/theme/hika_radii.dart';
 import '../../../../core/theme/hika_spacing.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/utils/formatters.dart';
-import '../../../../core/widgets/hika_icon.dart';
 import '../../domain/entities/cart_bill.dart';
 import '../../domain/entities/cart_preview.dart';
 
-/// The bill of the cart (design `M5-15-Cart`): its rows, the total, then the
-/// points the order earns and what it saves.
+/// The bill of the cart (design `M5-15-Cart`): its rows, then the total.
 ///
 /// A [LocalBill] knows the items only: subtotal, delivery fee and total.
 /// Screen readers hear each row as one node.
@@ -72,8 +70,6 @@ class CartBillCard extends StatelessWidget {
         ),
       const CartBillDivider(),
       _TotalRow(total: preview.total),
-      if (preview.points case final points?) _PointsLine(points: points),
-      if (preview.savings > 0) _SavingsBox(savings: preview.savings),
     ];
   }
 
@@ -211,107 +207,4 @@ class _LabelValue extends StatelessWidget {
       ],
     ),
   );
-}
-
-class _PointsLine extends StatelessWidget {
-  const _PointsLine({required this.points});
-
-  final Points points;
-
-  // Design values.
-  static const _circle = 22.0;
-  static const _icon = 15.0;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final c = context.colors;
-    return Semantics(
-      container: true,
-      child: Padding(
-        padding: const EdgeInsets.only(top: HikaSpacing.md),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: HikaSpacing.sm,
-          children: [
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: c.surfaceMuted,
-                shape: BoxShape.circle,
-              ),
-              child: SizedBox.square(
-                dimension: _circle,
-                child: Center(
-                  child: HikaIcon(
-                    HikaIcons.points,
-                    size: _icon,
-                    color: c.textSecondary,
-                  ),
-                ),
-              ),
-            ),
-            Expanded(
-              child: Text(
-                l10n.cartPoints(
-                  points.points,
-                  formatNumber(points.points),
-                  l10n.money(points.value),
-                ),
-                style: context.textStyles.caption.copyWith(
-                  color: c.textSecondary,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _SavingsBox extends StatelessWidget {
-  const _SavingsBox({required this.savings});
-
-  final int savings;
-
-  // Design values, off the scales.
-  static const _topGap = 10.0;
-  static const _minHeight = 40.0;
-  static const _radius = 10.0;
-  static const _icon = 18.0;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final c = context.colors;
-    return Semantics(
-      container: true,
-      child: Container(
-        margin: const EdgeInsets.only(top: _topGap),
-        constraints: const BoxConstraints(minHeight: _minHeight),
-        padding: const EdgeInsets.symmetric(
-          horizontal: HikaSpacing.md,
-          vertical: HikaSpacing.sm,
-        ),
-        decoration: BoxDecoration(
-          color: c.positiveTint,
-          borderRadius: BorderRadius.circular(_radius),
-        ),
-        child: Row(
-          spacing: HikaSpacing.sm,
-          children: [
-            HikaIcon(HikaIcons.discountTag, size: _icon, color: c.positiveDeep),
-            Expanded(
-              child: Text(
-                l10n.cartSavings(l10n.money(savings)),
-                style: context.textStyles.labelStrong.copyWith(
-                  color: c.positiveDeep,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }

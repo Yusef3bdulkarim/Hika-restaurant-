@@ -4,6 +4,7 @@ import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/theme/hika_spacing.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/hika_icon.dart';
 import '../../../../core/widgets/hika_network_image.dart';
 import '../../../../core/widgets/hika_pressable.dart';
 import '../../../../core/widgets/qty_stepper.dart';
@@ -14,17 +15,18 @@ import '../../domain/utils/line_details.dart';
 import '../../domain/utils/line_offer.dart';
 import '../line_choices_text.dart';
 
-/// One line of «طلبك» (design `M5-15-Cart`): 64 photo, name, choices, the
+/// One line of «أصنافك» (design `M5-15-Cart`): 64 photo, name, choices, the
 /// price of all its pieces and the stepper.
 ///
-/// A changed price shows the live one with the old one struck. An item on offer
-/// shows the price before the offer struck (a meal does not: the server counts
-/// no saving for it). A line that is not billed shows its price in
-/// `textDisabled`. [alert] says why, under the line and inside its border.
-/// With [onEdit], «تعديل» is under the choices, and a tap on the photo, the name
-/// or the choices does the same (E1).
-/// Screen readers hear the line as one label; «تعديل», the stepper and [alert]
-/// stay their own nodes.
+/// Only an offer strikes a price (V3): the one to pay in `positiveDeep`, the one
+/// before the offer next to it. A meal never does: the server counts no saving
+/// for it. A changed price shows the live one with «كان» under it, on offer too.
+/// A line that is not billed shows its price in `textDisabled`. [alert] says
+/// why, under the line and inside its border.
+/// With [onDetails], «عرض التفاصيل» is under the choices, and a tap on the photo,
+/// the name or the choices does the same (J1).
+/// Screen readers hear the line as one label; «عرض التفاصيل», the stepper and
+/// [alert] stay their own nodes.
 class CartLineRow extends StatelessWidget {
   const CartLineRow({
     required this.line,
@@ -34,7 +36,7 @@ class CartLineRow extends StatelessWidget {
     required this.onQtyChanged,
     required this.onRemove,
     required this.onMaxTap,
-    this.onEdit,
+    this.onDetails,
     this.alert,
     super.key,
   });
@@ -59,11 +61,12 @@ class CartLineRow extends StatelessWidget {
   /// Called by plus at [maxLineQty].
   final VoidCallback onMaxTap;
 
-  /// Opens the line to edit, null when it has nothing to edit.
-  final VoidCallback? onEdit;
+  /// Opens the details of the line, null when it has nothing to edit.
+  final VoidCallback? onDetails;
   final Widget? alert;
 
   static const _photoSize = 64.0;
+  static const _chevronSize = 16.0;
   static const _verticalPadding = 14.0;
   static const _alertGap = 10.0;
   static const _lineGap = 2.0;
@@ -78,20 +81,25 @@ class CartLineRow extends StatelessWidget {
     final details = lineDetails(line, menu);
     final choices = lineChoicesText(l10n, details);
 
-    final (unitPrice, oldUnitPrice) = switch (status) {
+    String money(int unitPrice) => l10n.money(unitPrice * line.qty);
+    final (price, struckPrice, priceWas) = switch (status) {
       LinePriceChanged(:final unitPrice, :final oldUnitPrice) => (
-        unitPrice,
-        oldUnitPrice,
+        money(unitPrice),
+        null,
+        l10n.cartPriceWas(money(oldUnitPrice)),
       ),
-      null || LineOk() => (line.unitPrice, priceBeforeOffer(line, menu, now)),
+      null || LineOk() => (
+        money(line.unitPrice),
+        switch (priceBeforeOffer(line, menu, now)) {
+          final full? => money(full),
+          null => null,
+        },
+        null,
+      ),
       LineSoldOut() ||
       LineMealPartOut() ||
-      LineRemoved() => (line.unitPrice, null),
+      LineRemoved() => (money(line.unitPrice), null, null),
     };
-    final price = l10n.money(unitPrice * line.qty);
-    final oldPrice = oldUnitPrice == null
-        ? null
-        : l10n.money(oldUnitPrice * line.qty);
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -119,7 +127,8 @@ class CartLineRow extends StatelessWidget {
                 line.name,
                 ?choices,
                 price,
-                if (oldPrice != null) l10n.menuOldPriceLabel(oldPrice),
+                if (struckPrice != null) l10n.menuOldPriceLabel(struckPrice),
+                ?priceWas,
               ].join('\n'),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -134,7 +143,8 @@ class CartLineRow extends StatelessWidget {
                       context,
                       choices: choices,
                       price: price,
-                      oldPrice: oldPrice,
+                      struckPrice: struckPrice,
+                      priceWas: priceWas,
                     ),
                   ),
                 ],
@@ -149,20 +159,18 @@ class CartLineRow extends StatelessWidget {
 
   Widget _photo(String? url) {
     final photo = HikaNetworkImage(url: url, name: line.name);
-    final onEdit = this.onEdit;
-    if (onEdit == null) return photo;
-    return HikaPressable(onTap: onEdit, builder: (_, _) => photo);
+    final onDetails = this.onDetails;
+    if (onDetails == null) return photo;
+    return HikaPressable(onTap: onDetails, builder: (_, _) => photo);
   }
 
   Widget _details(
     BuildContext context, {
     required String? choices,
     required String price,
-    required String? oldPrice,
+    required String? struckPrice,
+    required String? priceWas,
   }) {
-    final c = context.colors;
-    final t = context.textStyles;
-
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -178,28 +186,11 @@ class CartLineRow extends StatelessWidget {
             children: [
               Expanded(
                 child: ExcludeSemantics(
-                  child: Wrap(
-                    spacing: HikaSpacing.inline,
-                    crossAxisAlignment: WrapCrossAlignment.end,
-                    children: [
-                      Text(
-                        price,
-                        style: t.bodySemibold.copyWith(
-                          color: status?.isBilled ?? true
-                              ? c.textPrimary
-                              : c.textDisabled,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      if (oldPrice != null)
-                        Text(
-                          oldPrice,
-                          style: t.caption.copyWith(
-                            color: c.textSecondary,
-                            decoration: TextDecoration.lineThrough,
-                          ),
-                        ),
-                    ],
+                  child: _price(
+                    context,
+                    price: price,
+                    struckPrice: struckPrice,
+                    priceWas: priceWas,
                   ),
                 ),
               ),
@@ -211,13 +202,58 @@ class CartLineRow extends StatelessWidget {
     );
   }
 
-  /// With «تعديل» under them, they are one tap target and one button for screen
-  /// readers: with the name alone it is already over 48 high.
+  Widget _price(
+    BuildContext context, {
+    required String price,
+    required String? struckPrice,
+    required String? priceWas,
+  }) {
+    final c = context.colors;
+    final t = context.textStyles;
+    final isBilled = status?.isBilled ?? true;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(
+          spacing: HikaSpacing.inline,
+          crossAxisAlignment: WrapCrossAlignment.end,
+          children: [
+            Text(
+              price,
+              style: t.bodySemibold.copyWith(
+                color: !isBilled
+                    ? c.textDisabled
+                    : struckPrice == null
+                    ? c.textPrimary
+                    : c.positiveDeep,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            if (struckPrice != null)
+              Text(
+                struckPrice,
+                style: t.caption.copyWith(
+                  color: c.textSecondary,
+                  decoration: TextDecoration.lineThrough,
+                ),
+              ),
+          ],
+        ),
+        if (priceWas != null)
+          Text(priceWas, style: t.micro.copyWith(color: c.textSecondary)),
+      ],
+    );
+  }
+
+  /// With «عرض التفاصيل» under them, they are one tap target and one button for
+  /// screen readers: with the name alone it is already over 48 high.
   Widget _nameAndChoices(BuildContext context, String? choices) {
     final c = context.colors;
     final t = context.textStyles;
     final l10n = AppLocalizations.of(context);
-    final onEdit = this.onEdit;
+    final onDetails = this.onDetails;
 
     final content = Column(
       mainAxisSize: MainAxisSize.min,
@@ -227,23 +263,35 @@ class CartLineRow extends StatelessWidget {
         Text(line.name, style: t.bodySemibold.copyWith(color: c.textPrimary)),
         if (choices != null)
           Text(choices, style: t.caption.copyWith(color: c.textSecondary)),
-        if (onEdit != null)
+        if (onDetails != null)
           Padding(
             padding: const EdgeInsets.only(
               top: HikaSpacing.xs,
               bottom: _lineGap,
             ),
-            child: Text(
-              l10n.cartEditLine,
-              style: t.labelStrong.copyWith(color: c.primaryDeep),
+            child: Row(
+              spacing: HikaSpacing.xs,
+              children: [
+                Flexible(
+                  child: Text(
+                    l10n.cartLineDetails,
+                    style: t.labelStrong.copyWith(color: c.primaryDeep),
+                  ),
+                ),
+                HikaIcon(
+                  HikaIcons.chevronDown,
+                  size: _chevronSize,
+                  color: c.primaryDeep,
+                ),
+              ],
             ),
           ),
       ],
     );
-    if (onEdit == null) return ExcludeSemantics(child: content);
+    if (onDetails == null) return ExcludeSemantics(child: content);
     return HikaPressable(
-      onTap: onEdit,
-      semanticLabel: l10n.cartEditLineLabel(line.name),
+      onTap: onDetails,
+      semanticLabel: l10n.cartLineDetailsLabel(line.name),
       builder: (_, _) => content,
     );
   }

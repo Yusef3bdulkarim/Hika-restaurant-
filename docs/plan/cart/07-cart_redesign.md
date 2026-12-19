@@ -77,7 +77,8 @@ Deleted: `cartSavings`, `cartHaveCode`, `cartCodeExample`, `cartEmptyOffers`.
   its section, all → menu tab · analyze clean · tests pass · no `package:flutter` import under `domain/`
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `openMenuAt` is public too, the Home banners use it. One import added in `app_router_test.dart`.
 
 ## 02 — What the empty cart shows
 
@@ -91,7 +92,8 @@ Deleted: `cartSavings`, `cartHaveCode`, `cartCodeExample`, `cartEmptyOffers`.
   menu → offer, no tiles · a failure on one side keeps the other · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `cart_page.dart` got one line so it compiles (03 rewrites the view). Offers that are all sold out no longer count as offers.
 
 ## 03 — Empty cart
 
@@ -108,7 +110,8 @@ Deleted: `cartSavings`, `cartHaveCode`, `cartCodeExample`, `cartEmptyOffers`.
   brings it back · 130 % font at 360 wide, no overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** «الأقسام» uses the text Home has for the same tiles. `aspectRatio` of `HikaIllustrations` went with the pizza box. The three whole-flow tests are in `app_router_test.dart`.
 
 ## 04 — Squared balance switch
 
@@ -121,7 +124,8 @@ Deleted: `cartSavings`, `cartHaveCode`, `cartCodeExample`, `cartEmptyOffers`.
   a switch with its state · reduced motion → no animation · LTR and RTL thumb side · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** Off = `borderInput` (the design's color), disabled = 35 %. Only a tap moves it, no dragging, and the keyboard focus has no visible ring. `cart_balance_row_test.dart` finds `HikaSwitch` in place of the Material one.
 
 ## 05 — Balance and points panel
 
@@ -137,7 +141,8 @@ Deleted: `cartSavings`, `cartHaveCode`, `cartCodeExample`, `cartEmptyOffers`.
   tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** The panel draws its own row, not `HikaSwitchRow`. Offline shows no points also with a full bill (J9; the design's offline variant draws them). Points paused and no balance: the bar shows until the first answer, then the panel goes → asked at the phone run.
 
 ## 06 — Promo code box
 
@@ -153,7 +158,8 @@ Deleted: `cartSavings`, `cartHaveCode`, `cartCodeExample`, `cartEmptyOffers`.
   of cart/04 still passes, except the ones of the closed row · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** The box remembers the code it sent, so only that one shows the spinner; a code from Offers is neutral (J8). No offers icon before the code and no focus color, as drawn. `hintText` and `errorDetail` of `HikaTextField` are left for the gallery only. Phone run (user): no «لا فرق بين الحروف الكبيرة والصغيرة» under a wrong code, the design still draws it.
 
 ## 07 — Bill
 
@@ -166,7 +172,8 @@ Deleted: `cartSavings`, `cartHaveCode`, `cartCodeExample`, `cartEmptyOffers`.
   «مجانا» rows still there · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** No layout change was needed. `HikaIcons.points` and `discountTag` have no user now (left, out of the Touch list).
 
 ## 08 — Line prices and title
 
@@ -179,7 +186,8 @@ Deleted: `cartSavings`, `cartHaveCode`, `cartCodeExample`, `cartEmptyOffers`.
   wide · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** The server's `LinePriceChanged` decides «كان», `priceBeforeOffer` decides the struck price. «كان» uses the `micro` style (12), the only one of that size. The line title comment of `cart_page.dart` goes with task 10.
 
 ## 09 — What the sheet says
 
@@ -194,7 +202,8 @@ Deleted: `cartSavings`, `cartHaveCode`, `cartCodeExample`, `cartEmptyOffers`.
   nothing chosen → empty rows · analyze clean · tests pass · no `package:flutter` import
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `LineBreakdown` also has `unitPrice`, the sum of its rows; null for a meal or when a choice is gone, then no row has a price. A one-size item with add-ons has its own price on no row (J3, nothing drawn) → asked at the phone run.
 
 ## 10 — Details sheet
 
@@ -210,7 +219,8 @@ Deleted: `cartSavings`, `cartHaveCode`, `cartCodeExample`, `cartEmptyOffers`.
   name · 130 % font at 360 wide · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `hasNoExtras` (P1) is in `line_breakdown.dart`: «بدون إضافات» shows only when there is no size row either, as the `size` variant is drawn. A line that left the cart while the sheet was open: «تعديل» only closes it. The thin line over the buttons is always there (`showHikaBottomSheet`).
 
 ## 11 — Phone run
 
@@ -225,7 +235,8 @@ Deleted: `cartSavings`, `cartHaveCode`, `cartCodeExample`, `cartEmptyOffers`.
 - **Done when:** the user says «تمام»
 - **Model:** Opus
 - **Owner:** Shared
-- **Status:** todo
+- **Status:** done
+- **Result:** the user okayed the phone run after one fix (one line only under a wrong code). «كان» was not seen on the phone (no price was changed on `hika-dev`), tests cover it. The five open points stay as built.
 
 ---
 

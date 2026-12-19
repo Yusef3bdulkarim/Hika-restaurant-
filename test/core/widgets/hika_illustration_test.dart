@@ -62,20 +62,6 @@ void main() {
       expect((picture.width, picture.height), (140, 140));
     });
 
-    testWidgets('should keep the shape of the drawing when it is not square', (
-      tester,
-    ) async {
-      final picture = await pumpPicture(
-        tester,
-        const HikaIllustration(
-          HikaIllustrations.emptyPizzaBox,
-          size: HikaIllustrationSize.inline,
-        ),
-      );
-
-      expect((picture.width, picture.height), (120, 96));
-    });
-
     testWidgets('should be excluded from semantics when rendered', (
       tester,
     ) async {

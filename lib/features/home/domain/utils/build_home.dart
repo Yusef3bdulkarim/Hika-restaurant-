@@ -1,4 +1,5 @@
 import '../../../menu/domain/entities/menu.dart';
+import '../../../menu/domain/utils/build_tiles.dart';
 import '../../../menu/domain/utils/meal_display.dart';
 import '../../../menu/domain/utils/menu_item_display.dart';
 import '../../../menu/domain/utils/menu_sections.dart';
@@ -8,7 +9,6 @@ import '../../../offers/domain/utils/build_offers.dart';
 import '../entities/home_banner.dart';
 import '../entities/home_content.dart';
 import 'build_banners.dart';
-import 'build_tiles.dart';
 
 const _maxOffers = 5;
 

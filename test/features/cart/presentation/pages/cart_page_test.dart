@@ -27,10 +27,10 @@ import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_menu_bloc.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_page_bloc.dart';
 import 'package:hika_app/features/cart/presentation/pages/cart_page.dart';
-import 'package:hika_app/features/cart/presentation/widgets/cart_balance_row.dart';
+import 'package:hika_app/features/cart/presentation/widgets/cart_balance_panel.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_bill_card.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_bill_skeleton.dart';
-import 'package:hika_app/features/cart/presentation/widgets/cart_code_chip.dart';
+import 'package:hika_app/features/cart/presentation/widgets/cart_code_box.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_code_section.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_discounts_card.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_empty_view.dart';
@@ -43,6 +43,9 @@ import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bl
 import 'package:hika_app/features/menu/domain/entities/meal.dart';
 import 'package:hika_app/features/menu/domain/entities/menu.dart';
 import 'package:hika_app/features/menu/domain/entities/menu_item.dart';
+import 'package:hika_app/features/menu/domain/entities/menu_tile.dart';
+import 'package:hika_app/features/offers/domain/entities/offers.dart';
+import 'package:hika_app/features/offers/domain/entities/promo_code.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/mock_app_config_bloc.dart';
@@ -72,7 +75,7 @@ class _FakeCartBloc extends Bloc<CartEvent, CartState> implements CartBloc {
 }
 
 const _clear = 'إفراغ السلة';
-const _yourOrder = 'طلبك';
+const _yourOrder = 'أصنافك';
 const _addMore = 'إضافة أصناف أخرى';
 const _billTitle = 'الفاتورة';
 const _loadFailed = 'تعذر تحميل السلة';
@@ -81,7 +84,7 @@ const _remove = 'إزالة';
 const _checkout = 'إتمام الطلب';
 const _offline = 'لا يوجد اتصال بالإنترنت';
 const _discounts = 'الخصومات';
-const _haveCode = 'هل لديك كود خصم';
+const _codeHint = 'أدخل كود الخصم';
 const _apply = 'تطبيق';
 const _notFound = 'هذا الكود غير موجود';
 const _code = 'HIKA20';
@@ -114,6 +117,16 @@ const _ranch = MenuItem(
   soldOut: false,
 );
 
+final _codeOffer = CodeOffer(
+  code: PromoCode(
+    code: _code,
+    value: const PercentOff(20),
+    endsAt: DateTime(2026, 12, 20, 23),
+  ),
+  lastDay: DateTime.utc(2026, 12, 20),
+  daysLeft: 1,
+);
+
 const _menu = Menu(
   categories: [
     MenuCategory(
@@ -139,19 +152,20 @@ const _menu = Menu(
   meals: [],
 );
 
-FullBill _bill({Map<String, LineStatus> lines = const {}}) => FullBill(
-  preview: CartPreview(
-    lines: lines,
-    subtotal: 370,
-    code: null,
-    freeDelivery: null,
-    balance: null,
-    points: null,
-    deliveryFee: null,
-    savings: 0,
-    total: 370,
-  ),
-);
+FullBill _bill({Map<String, LineStatus> lines = const {}, Points? points}) =>
+    FullBill(
+      preview: CartPreview(
+        lines: lines,
+        subtotal: 370,
+        code: null,
+        freeDelivery: null,
+        balance: null,
+        points: points,
+        deliveryFee: null,
+        savings: 0,
+        total: 370,
+      ),
+    );
 
 /// The answer of the server for [cart].
 CartPageState _priced(
@@ -834,24 +848,117 @@ void main() {
         );
       }
 
-      testWidgets('should open the item page with the line when «تعديل» is '
-          'tapped', (tester) async {
+      /// Opens the details sheet of the only line.
+      Future<void> openDetails(WidgetTester tester) async {
+        await tester.tap(find.text(l10n.cartLineDetails));
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('should open the details sheet and no page when «عرض '
+          'التفاصيل» is tapped', (tester) async {
         // Arrange
         await pumpLine(tester, _pizza());
+
+        // Act
+        await openDetails(tester);
+
+        // Assert
+        expect(find.byType(BottomSheet), findsOneWidget);
+        expect(find.text('الحجم متوسط'), findsOneWidget);
+        expect(openedExtra, isNull);
+      });
+
+      testWidgets('should open one sheet when the link is tapped twice at '
+          'once', (tester) async {
+        // Arrange
+        await pumpLine(tester, _pizza());
+        final link = find.text(l10n.cartLineDetails);
+
+        // Act
+        await tester.tap(link);
+        await tester.tap(link, warnIfMissed: false);
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(find.byType(BottomSheet, skipOffstage: false), findsOneWidget);
+      });
+
+      testWidgets('should close the sheet and open one item page with the line '
+          'when «تعديل» is tapped twice at once', (tester) async {
+        // Arrange
+        await pumpLine(tester, _pizza());
+        await openDetails(tester);
+        final edit = find.text(l10n.cartEditLine);
+
+        // Act
+        await tester.tap(edit);
+        await tester.tap(edit, warnIfMissed: false);
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(find.byType(BottomSheet, skipOffstage: false), findsNothing);
+        expect(find.text('item mix', skipOffstage: false), findsOneWidget);
+        expect(openedExtra, _pizza());
+      });
+
+      for (final (name, cart) in [
+        ('left the cart', Cart(lines: [_sauce()])),
+        ('went with the whole cart', Cart.empty),
+      ]) {
+        testWidgets('should only close the sheet when «تعديل» is tapped and '
+            'the line $name', (tester) async {
+          // Arrange
+          final changes = StreamController<CartState>();
+          addTearDown(changes.close);
+          await pump(
+            tester,
+            cart: loaded(Cart(lines: [_pizza()])),
+            cartChanges: changes.stream,
+            menu: const CartMenuState(menu: menu),
+          );
+          await openDetails(tester);
+          changes.add(loaded(cart));
+          await tester.pumpAndSettle();
+
+          // Act
+          await tester.tap(find.text(l10n.cartEditLine));
+          await tester.pumpAndSettle();
+
+          // Assert
+          expect(find.byType(BottomSheet), findsNothing);
+          expect(find.byType(CartPage), findsOneWidget);
+          expect(openedExtra, isNull);
+        });
+      }
+
+      testWidgets('should open the page with the line as it is now when it '
+          'changed under the sheet', (tester) async {
+        // Arrange
+        final changes = StreamController<CartState>();
+        addTearDown(changes.close);
+        await pump(
+          tester,
+          cart: loaded(Cart(lines: [_pizza()])),
+          cartChanges: changes.stream,
+          menu: const CartMenuState(menu: menu),
+        );
+        await openDetails(tester);
+        changes.add(loaded(Cart(lines: [_pizza(qty: 5)])));
+        await tester.pumpAndSettle();
 
         // Act
         await tester.tap(find.text(l10n.cartEditLine));
         await tester.pumpAndSettle();
 
         // Assert
-        expect(find.text('item mix'), findsOneWidget);
-        expect(openedExtra, _pizza());
+        expect(openedExtra, _pizza(qty: 5));
       });
 
       testWidgets('should open the meal page with the line and no part when '
           '«تعديل» is tapped', (tester) async {
         // Arrange
         await pumpLine(tester, meal, status: partOut);
+        await openDetails(tester);
 
         // Act
         await tester.tap(find.text(l10n.cartEditLine));
@@ -895,14 +1002,14 @@ void main() {
       });
 
       testWidgets(
-        'should have no «تعديل» when the line has nothing to choose',
+        'should have no «عرض التفاصيل» when the line has nothing to choose',
         (tester) async {
           // Arrange + Act
           await pumpLine(tester, _sauce());
 
           // Assert
           expect(rowOf(_sauce()), findsOneWidget);
-          expect(find.text(l10n.cartEditLine), findsNothing);
+          expect(find.text(l10n.cartLineDetails), findsNothing);
         },
       );
 
@@ -913,7 +1020,7 @@ void main() {
 
         // Assert
         expect(find.text(_remove), findsOneWidget);
-        expect(find.text(l10n.cartEditLine), findsNothing);
+        expect(find.text(l10n.cartLineDetails), findsNothing);
         expect(find.text(l10n.cartChangeSize), findsNothing);
       });
     });
@@ -1097,21 +1204,59 @@ void main() {
         expect(find.text('item ranch'), findsOneWidget);
       });
 
-      testWidgets('should open the Offers page when the offers line is '
+      testWidgets('should open the Offers page when «كل العروض» is tapped', (
+        tester,
+      ) async {
+        // Arrange
+        await pump(
+          tester,
+          cart: loaded(Cart.empty),
+          menu: CartMenuState(menu: _menu, offer: _codeOffer),
+        );
+
+        // Act
+        await tester.tap(find.text(l10n.cartEmptyOffersAll));
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(find.text('offers page'), findsOneWidget);
+      });
+
+      testWidgets('should open the category on the menu when its tile is '
           'tapped', (tester) async {
         // Arrange
         await pump(
           tester,
           cart: loaded(Cart.empty),
-          menu: const CartMenuState(menu: _menu, hasOffers: true),
+          menu: const CartMenuState(
+            menu: _menu,
+            tiles: [
+              CategoryTile(categoryId: 'pizza', name: 'بيتزا', soldOut: false),
+            ],
+          ),
         );
 
         // Act
-        await tester.tap(find.text(l10n.cartEmptyOffers));
+        await tester.tap(find.bySemanticsLabel('بيتزا'));
         await tester.pumpAndSettle();
 
         // Assert
-        expect(find.text('offers page'), findsOneWidget);
+        expect(find.text('menu tab'), findsOneWidget);
+        expect(router.state.uri.queryParameters, {'category': 'pizza'});
+      });
+
+      testWidgets('should show only the card when a code came before the '
+          'menu', (tester) async {
+        // Arrange + Act
+        await pump(
+          tester,
+          cart: loaded(Cart.empty),
+          menu: CartMenuState(offer: _codeOffer),
+        );
+
+        // Assert
+        expect(find.text(l10n.cartEmptyMessage), findsOneWidget);
+        expect(find.text(l10n.cartEmptyOffersTitle), findsNothing);
       });
     });
 
@@ -1771,6 +1916,7 @@ void main() {
         applied: 0,
         left: 17,
       );
+      const points = Points(points: 260, value: 13);
       const applied = CodeApplied(code: _code, discount: 50);
       final discount = l10n.offerAmountOff(l10n.money(50));
       final field = find.byType(TextField);
@@ -1837,8 +1983,6 @@ void main() {
       }
 
       Future<void> typeCode(WidgetTester tester) async {
-        await tester.tap(find.text(_haveCode));
-        await tester.pump();
         await tester.enterText(field, _code);
         await tester.pump();
       }
@@ -1868,6 +2012,9 @@ void main() {
         visible.value = false;
         await tester.pump();
       }
+
+      CartBalancePanel panelOf(WidgetTester tester) =>
+          tester.widget<CartBalancePanel>(find.byType(CartBalancePanel));
 
       String textOf(WidgetTester tester) =>
           tester.widget<TextField>(field).controller!.text;
@@ -1935,8 +2082,91 @@ void main() {
           await pumpPage(tester);
 
           // Assert
-          expect(find.byType(CartBalanceRow), findsNothing);
+          expect(find.byType(HikaSwitch), findsNothing);
         });
+
+        testWidgets('should have no panel when there is no balance and no '
+            'points', (tester) async {
+          // Arrange + Act
+          await pumpPage(tester, page: answered(_cart()));
+
+          // Assert
+          expect(find.byType(CartBalancePanel), findsNothing);
+        });
+
+        testWidgets('should show the points when the bill earns some', (
+          tester,
+        ) async {
+          // Arrange + Act
+          await pumpPage(
+            tester,
+            page: answered(_cart(), bill: _bill(points: points)),
+          );
+
+          // Assert
+          expect(panelOf(tester).points, points);
+        });
+
+        testWidgets('should keep the points when a full bill is priced again', (
+          tester,
+        ) async {
+          // Arrange + Act
+          await pumpPage(
+            tester,
+            page: answered(
+              _cart(),
+              pricing: CartPricing.pricing,
+              bill: _bill(points: points),
+            ),
+          );
+
+          // Assert
+          final panel = panelOf(tester);
+          expect((panel.points, panel.isPointsPending), (points, false));
+        });
+
+        for (final (name, page) in [
+          ('the cart is priced', unchecked(_cart(), CartPricing.pricing)),
+          (
+            'the bill is of another cart',
+            answered(_cart(pizzas: 3), bill: _bill(points: points)),
+          ),
+        ]) {
+          testWidgets('should show a bar in place of the points when $name', (
+            tester,
+          ) async {
+            // Arrange + Act
+            await pumpPage(tester, page: page);
+
+            // Assert
+            final panel = panelOf(tester);
+            expect((panel.points, panel.isPointsPending), (null, true));
+          });
+        }
+
+        for (final (name, bill) in [
+          ('a full bill', _bill(points: points)),
+          ('a local bill', LocalBill(subtotal: 370, unavailable: const {})),
+        ]) {
+          testWidgets('should show no points when offline with $name', (
+            tester,
+          ) async {
+            // Arrange + Act
+            await pumpPage(
+              tester,
+              page: answered(
+                _cart(),
+                balance: balance,
+                pricing: CartPricing.offline,
+                bill: bill,
+              ),
+            );
+
+            // Assert
+            final panel = panelOf(tester);
+            expect((panel.points, panel.isPointsPending), (null, false));
+          });
+        }
 
         testWidgets('should show the switch when the answer has a balance', (
           tester,
@@ -2002,7 +2232,7 @@ void main() {
           );
 
           // Assert
-          expect(find.byType(CartCodeChip), findsOneWidget);
+          expect(find.byType(CartCodeOnCart), findsOneWidget);
           expect(find.text(discount), findsNothing);
         });
 
@@ -2051,12 +2281,13 @@ void main() {
               coded(),
               code: const CodeBelowMin(code: _code, minOrder: 400, left: 30),
               balance: balance,
+              bill: _bill(points: const Points(points: 12460, value: 623)),
             ),
             textScale: 1.3,
           );
 
           // Assert
-          expect(find.byType(CartBalanceRow), findsOneWidget);
+          expect(find.byType(CartBalancePanel), findsOneWidget);
           expect(tester.takeException(), isNull);
         });
       });
@@ -2157,7 +2388,7 @@ void main() {
           await pumpPage(tester, page: answered(_cart(), balance: balance));
 
           // Act
-          await tester.tap(find.byType(HikaSwitchRow));
+          await tester.tap(find.byType(HikaSwitch));
 
           // Assert
           verify(() => pageBloc.add(const CartBalanceToggled(true))).called(1);
@@ -2177,7 +2408,7 @@ void main() {
             page: answered(_cart(), balance: balance),
             connection: const ConnectivityOffline(),
           );
-          await tester.tap(find.byType(HikaSwitchRow));
+          await tester.tap(find.byType(HikaSwitch));
           await settle(tester);
         }
 
@@ -2264,7 +2495,7 @@ void main() {
 
           // Assert
           expect(
-            tester.widget<HikaSwitchRow>(find.byType(HikaSwitchRow)).value,
+            tester.widget<HikaSwitch>(find.byType(HikaSwitch)).value,
             isFalse,
           );
         });
@@ -2295,7 +2526,7 @@ void main() {
           await send(tester, unchecked(coded(), CartPricing.pricing));
         }
 
-        testWidgets('should say it over the chip when the pricing ends '
+        testWidgets('should say it over the code when the pricing ends '
             'offline', (tester) async {
           // Arrange
           await applyOnline(tester);
@@ -2305,7 +2536,7 @@ void main() {
 
           // Assert
           expect(find.text(_offline), findsOneWidget);
-          expect(find.byType(CartCodeChip), findsOneWidget);
+          expect(find.byType(CartCodeOnCart), findsOneWidget);
         });
 
         testWidgets('should price again when the retry is tapped', (
@@ -2600,18 +2831,47 @@ void main() {
           await tester.pump();
         }
 
-        Future<void> openField(WidgetTester tester) async {
+        Future<void> focusField(WidgetTester tester) async {
           await pumpPage(tester);
-          await tester.tap(find.text(_haveCode));
+          await tester.tap(field);
           await tester.pump();
           await tester.pump();
         }
+
+        testWidgets('should be there when the page opens and nothing is '
+            'tapped', (tester) async {
+          // Arrange + Act
+          await pumpPage(tester);
+          await settle(tester);
+
+          // Assert
+          expect(hasFocus(tester), isFalse);
+          expect(footer, findsOneWidget);
+        });
+
+        testWidgets('should stay when the code is removed and the field comes '
+            'back', (tester) async {
+          // Arrange
+          await pumpPage(
+            tester,
+            cart: coded(),
+            page: answered(coded(), code: applied),
+          );
+
+          // Act
+          await tapText(tester, _remove);
+          await sendCart(tester, _cart());
+
+          // Assert
+          expect(hasFocus(tester), isFalse);
+          expect(footer, findsOneWidget);
+        });
 
         testWidgets('should be hidden when the code field has the focus', (
           tester,
         ) async {
           // Arrange + Act
-          await openField(tester);
+          await focusField(tester);
 
           // Assert
           expect(hasFocus(tester), isTrue);
@@ -2622,7 +2882,7 @@ void main() {
           tester,
         ) async {
           // Arrange
-          await openField(tester);
+          await focusField(tester);
 
           // Act
           FocusManager.instance.primaryFocus!.unfocus();
@@ -2636,7 +2896,7 @@ void main() {
         testWidgets('should stay hidden when the keyboard opens after the '
             'focus', (tester) async {
           // Arrange
-          await openField(tester);
+          await focusField(tester);
 
           // Act
           await setKeyboard(tester, 0);
@@ -2651,7 +2911,7 @@ void main() {
         testWidgets('should be back when the keyboard closes and the field '
             'kept the focus', (tester) async {
           // Arrange
-          await openField(tester);
+          await focusField(tester);
           await setKeyboard(tester, 300);
 
           // Act
@@ -2665,7 +2925,7 @@ void main() {
         testWidgets('should hide again when the field is focused after the '
             'keyboard closed', (tester) async {
           // Arrange
-          await openField(tester);
+          await focusField(tester);
           await setKeyboard(tester, 300);
           await setKeyboard(tester, 0);
 
@@ -2682,7 +2942,7 @@ void main() {
         testWidgets('should be there when lines come back to a cart emptied '
             'with the field focused', (tester) async {
           // Arrange
-          await openField(tester);
+          await focusField(tester);
           await sendCart(tester, Cart.empty);
 
           // Act
@@ -2806,7 +3066,7 @@ void main() {
             'a quantity changes',
             unchecked(_cart(pizzas: 3), CartPricing.pricing),
           ),
-          ('the balance row comes', answered(_cart(), balance: balance)),
+          ('the balance panel comes', answered(_cart(), balance: balance)),
           (
             'the price error comes',
             answered(_cart(), pricing: CartPricing.failed),
@@ -2895,7 +3155,7 @@ void main() {
           when(() => previewCart(any())).thenAnswer((_) => answer.future);
           await typeCode(tester);
           await tester.tap(find.text(_apply));
-          // Frame by frame: one wrong frame turns the field into the chip.
+          // Frame by frame: one wrong frame turns «تطبيق» into «إزالة».
           for (var i = 0; i < 5; i++) {
             await tester.pump();
           }
@@ -2914,10 +3174,10 @@ void main() {
           // Assert
           expect(realCart.state.cart.promoCode, _code);
           expect(spinner, findsOneWidget);
-          expect(find.byType(CartCodeChip), findsNothing);
+          expect(find.byType(CartCodeOnCart), findsNothing);
         });
 
-        testWidgets('should show the chip with the discount when the code is '
+        testWidgets('should show the code with the discount when it is '
             'applied', (tester) async {
           // Arrange
           await applyCode(tester);
@@ -2927,7 +3187,7 @@ void main() {
           await settle(tester);
 
           // Assert
-          expect(find.byType(CartCodeChip), findsOneWidget);
+          expect(find.byType(CartCodeOnCart), findsOneWidget);
           expect(find.text(discount), findsOneWidget);
           expect(spinner, findsNothing);
         });
@@ -2946,7 +3206,7 @@ void main() {
           expect(textOf(tester), _code);
         });
 
-        testWidgets('should show the chip and the message when the network '
+        testWidgets('should show the code and the message when the network '
             'fails', (tester) async {
           // Arrange
           await applyCode(tester);
@@ -2956,7 +3216,7 @@ void main() {
           await settle(tester);
 
           // Assert
-          expect(find.byType(CartCodeChip), findsOneWidget);
+          expect(find.byType(CartCodeOnCart), findsOneWidget);
           expect(find.text(_offline), findsOneWidget);
         });
 
@@ -2976,23 +3236,28 @@ void main() {
           expect(find.text(_offline), findsOneWidget);
         });
 
-        testWidgets('should start collapsed when the page is left with a '
-            'refused code and opened again', (tester) async {
-          // Arrange
-          await applyCode(tester);
-          answer.complete(priced(const CodeNotFound(code: _code)));
-          await settle(tester);
+        testWidgets(
+          'should start with an empty field when the page is left with a '
+          'refused code and opened again',
+          (tester) async {
+            // Arrange
+            await applyCode(tester);
+            answer.complete(priced(const CodeNotFound(code: _code)));
+            await settle(tester);
 
-          // Act
-          unawaited(router.pushNamed(AppRoutes.offersName));
-          await tester.pumpAndSettle();
-          router.pop();
-          await tester.pumpAndSettle();
+            // Act
+            unawaited(router.pushNamed(AppRoutes.offersName));
+            await tester.pumpAndSettle();
+            router.pop();
+            await tester.pumpAndSettle();
 
-          // Assert
-          expect(realCart.state.cart.promoCode, isNull);
-          expect(find.text(_haveCode), findsOneWidget);
-        });
+            // Assert
+            expect(realCart.state.cart.promoCode, isNull);
+            expect(textOf(tester), isEmpty);
+            expect(find.text(_codeHint), findsOneWidget);
+            expect(hasFocus(tester), isFalse);
+          },
+        );
       });
     });
 

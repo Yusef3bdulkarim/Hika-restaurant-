@@ -5,7 +5,7 @@ import 'package:hika_app/core/theme/hika_colors.dart';
 import 'package:hika_app/core/theme/hika_radii.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_preview.dart';
-import 'package:hika_app/features/cart/presentation/widgets/cart_balance_row.dart';
+import 'package:hika_app/features/cart/presentation/widgets/cart_balance_panel.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_code_section.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_discounts_card.dart';
 
@@ -37,8 +37,8 @@ void main() {
         home: MediaQuery(
           data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
           child: Material(
-            child: Align(
-              alignment: Alignment.topCenter,
+            // The cart scrolls.
+            child: SingleChildScrollView(
               child: SizedBox(
                 // A 360 screen, less the page margins.
                 width: 328,
@@ -52,14 +52,16 @@ void main() {
                     onRemove: () {},
                     onFocusChanged: (_) {},
                   ),
-                  balance: balance == null
+                  panel: balance == null
                       ? null
-                      : CartBalanceRow(
+                      : CartBalancePanel(
                           balance: balance,
                           useBalance: true,
                           pricedWithBalance: true,
                           showAmounts: true,
                           onChanged: (_) {},
+                          points: const Points(points: 12460, value: 623),
+                          isPointsPending: false,
                         ),
                 ),
               ),
@@ -72,45 +74,61 @@ void main() {
   }
 
   group('CartDiscountsCard', () {
-    testWidgets('should hold the code only when there is no balance', (
+    testWidgets('should hold the code only when there is no panel', (
       tester,
     ) async {
       // Arrange + Act
       await pump(tester);
 
-      // Assert
-      expect(find.byType(CartCodeSection), findsOneWidget);
-      expect(find.byType(Divider), findsNothing);
-      expect(find.byType(CartBalanceRow), findsNothing);
+      // Assert: 16 padding and a 1 border.
+      final card = tester.getRect(find.byType(CartDiscountsCard));
+      expect(tester.getRect(find.byType(CartCodeSection)), card.deflate(17));
+      expect(find.byType(CartBalancePanel), findsNothing);
     });
 
-    testWidgets(
-      'should show a line between the code and the balance when there '
-      'is a balance',
-      (tester) async {
-        // Arrange + Act
-        await pump(tester, balance: balance);
-
-        // Assert
-        final tops = [
-          for (final type in [CartCodeSection, Divider, CartBalanceRow])
-            tester.getTopLeft(find.byType(type)).dy,
-        ];
-        expect(tops, [...tops]..sort());
-        expect(tops.toSet(), hasLength(3));
-      },
-    );
-
-    testWidgets('should keep the line 1 high and 16 from both sides when there '
-        'is a balance', (tester) async {
+    testWidgets('should put the panel 12 under the code when there is one', (
+      tester,
+    ) async {
       // Arrange + Act
       await pump(tester, balance: balance);
 
       // Assert
-      final line = tester.widget<Divider>(find.byType(Divider));
-      expect(tester.getSize(find.byType(Divider)).height, 1);
-      expect((line.thickness, line.indent, line.endIndent), (1, 16, 16));
-      expect(line.color, colors.border);
+      final code = tester.getRect(find.byType(CartCodeSection));
+      final panel = tester.getRect(find.byType(CartBalancePanel));
+      expect(panel.top, code.bottom + 12);
+    });
+
+    testWidgets('should keep 16 around the two parts when there is a panel', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(tester, balance: balance);
+
+      // Assert: and a 1 border.
+      final card = tester.getRect(find.byType(CartDiscountsCard));
+      expect(
+        tester
+            .getRect(find.byType(CartCodeSection))
+            .expandToInclude(tester.getRect(find.byType(CartBalancePanel))),
+        card.deflate(17),
+      );
+    });
+
+    testWidgets('should draw no line between the parts when there is a panel', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(tester, balance: balance);
+
+      // Assert
+      expect(
+        find.ancestor(
+          of: find.byType(Divider),
+          matching: find.byType(CartBalancePanel),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byType(Divider), findsOneWidget);
     });
 
     testWidgets('should look like the other cards when shown', (tester) async {
@@ -136,13 +154,11 @@ void main() {
       );
     });
 
-    testWidgets('should keep the typed text when the balance comes', (
+    testWidgets('should keep the typed text when the panel comes', (
       tester,
     ) async {
       // Arrange
       await pump(tester);
-      await tester.tap(find.text('هل لديك كود خصم'));
-      await tester.pump(const Duration(milliseconds: 300));
       await tester.enterText(find.byType(TextField), 'HIKA');
 
       // Act

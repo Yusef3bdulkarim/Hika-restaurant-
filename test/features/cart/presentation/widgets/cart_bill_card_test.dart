@@ -4,6 +4,7 @@ import 'package:hika_app/core/l10n/generated/app_localizations.dart';
 import 'package:hika_app/core/theme/hika_colors.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/core/utils/formatters.dart';
+import 'package:hika_app/core/widgets/hika_icon.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_bill.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_preview.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_bill_card.dart';
@@ -78,8 +79,8 @@ void main() {
 
   group('CartBillCard', () {
     group('full bill', () {
-      testWidgets('should show the rows, total, points and savings in order '
-          'when the code is applied', (tester) async {
+      testWidgets('should show the rows with the total last when the code '
+          'is applied', (tester) async {
         // Arrange + Act
         await pump(tester, _full());
 
@@ -93,8 +94,6 @@ void main() {
           _feeLater,
           _totalLabel,
           l10n.money(395),
-          'ستضاف 260 نقطة بقيمة ${l10n.money(13)} إلى رصيدك بعد التوصيل',
-          'وفرت ${l10n.money(50)} في هذا الطلب',
         ]);
       });
 
@@ -291,55 +290,30 @@ void main() {
     });
 
     group('points and savings', () {
-      testWidgets('should show no points line when the order earns none', (
-        tester,
-      ) async {
-        // Arrange + Act
-        await pump(tester, _full(points: null));
+      testWidgets('should draw nothing for the points when the order earns '
+          'some', (tester) async {
+        // Arrange + Act: 260 points, in no row.
+        await pump(tester, _full(savings: 0));
 
         // Assert
-        expect(find.textContaining('ستضاف'), findsNothing);
+        expect(find.textContaining('260'), findsNothing);
+        expect(find.byType(HikaIcon), findsNothing);
       });
 
-      testWidgets('should show no savings box when nothing is saved', (
+      testWidgets('should draw nothing for the savings when they are over 0', (
         tester,
       ) async {
-        // Arrange + Act
-        await pump(tester, _full(code: null, savings: 0, total: 445));
+        // Arrange + Act: 77 is in no row.
+        await pump(tester, _full(points: null, savings: 77));
 
         // Assert
-        expect(find.textContaining('وفرت'), findsNothing);
+        expect(find.textContaining('77'), findsNothing);
+        expect(find.byType(HikaIcon), findsNothing);
       });
-
-      for (final (count, words) in [
-        (1, 'نقطة واحدة'),
-        (2, 'نقطتان'),
-        (5, '5 نقاط'),
-        (20, '20 نقطة'),
-        (260, '260 نقطة'),
-        (1260, '1,260 نقطة'),
-      ]) {
-        testWidgets('should say «$words» when the order earns $count', (
-          tester,
-        ) async {
-          // Arrange + Act
-          await pump(tester, _full(points: Points(points: count, value: 7)));
-
-          // Assert
-          expect(
-            find.text(
-              'ستضاف $words بقيمة ${l10n.money(7)} إلى رصيدك بعد التوصيل',
-            ),
-            findsOneWidget,
-          );
-        });
-      }
     });
 
     group('local bill', () {
-      testWidgets('should show three rows with the sum as the total', (
-        tester,
-      ) async {
+      testWidgets('should show the sum as the total, last', (tester) async {
         // Arrange + Act
         await pump(tester, LocalBill(subtotal: 445, unavailable: const {}));
 
@@ -356,9 +330,7 @@ void main() {
     });
 
     group('semantics', () {
-      testWidgets('should read each row and each line as its own node', (
-        tester,
-      ) async {
+      testWidgets('should read each row as its own node', (tester) async {
         // Arrange + Act
         await pump(tester, _full());
 
@@ -368,8 +340,6 @@ void main() {
           '$_codeLabel\n${l10n.moneyOff(50)}',
           '$_feeLabel\n$_feeLater',
           '$_totalLabel\n${l10n.money(395)}',
-          l10n.cartPoints(260, '260', l10n.money(13)),
-          l10n.cartSavings(l10n.money(50)),
         ]) {
           expect(find.bySemanticsLabel(label), findsOneWidget, reason: label);
         }
@@ -377,6 +347,24 @@ void main() {
     });
 
     group('layout', () {
+      for (final (name, bill) in [
+        ('the bill is full', _full()),
+        ('the bill is local', LocalBill(subtotal: 445, unavailable: const {})),
+      ]) {
+        testWidgets('should end with the total when $name', (tester) async {
+          // Arrange + Act
+          await pump(tester, bill);
+
+          // Assert: 16 padding and a 1 border under it.
+          final card = tester.getRect(find.byType(CartBillCard));
+          final row = find.ancestor(
+            of: find.text(_totalLabel),
+            matching: find.byType(Row),
+          );
+          expect(card.bottom - tester.getRect(row).bottom, 17);
+        });
+      }
+
       testWidgets('should put the labels at the right and the values at the '
           'left', (tester) async {
         // Arrange + Act

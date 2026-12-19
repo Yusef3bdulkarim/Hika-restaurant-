@@ -20,7 +20,6 @@ import 'package:hika_app/features/home/domain/entities/home_banner.dart';
 import 'package:hika_app/features/home/domain/entities/home_content.dart';
 import 'package:hika_app/features/home/presentation/bloc/home_bloc.dart';
 import 'package:hika_app/features/home/presentation/pages/home_page.dart';
-import 'package:hika_app/features/home/presentation/widgets/category_tiles.dart';
 import 'package:hika_app/features/home/presentation/widgets/home_alert.dart';
 import 'package:hika_app/features/home/presentation/widgets/home_banners.dart';
 import 'package:hika_app/features/home/presentation/widgets/home_points_card.dart';
@@ -28,6 +27,8 @@ import 'package:hika_app/features/home/presentation/widgets/home_rows.dart';
 import 'package:hika_app/features/home/presentation/widgets/home_skeleton.dart';
 import 'package:hika_app/features/menu/domain/entities/meal.dart';
 import 'package:hika_app/features/menu/domain/entities/menu_item.dart';
+import 'package:hika_app/features/menu/domain/entities/menu_tile.dart';
+import 'package:hika_app/features/menu/presentation/widgets/category_tiles.dart';
 import 'package:hika_app/features/offers/domain/entities/offers.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -92,7 +93,7 @@ const _tiles = [
 
 HomeState _state({
   List<ShownBanner>? banners,
-  List<HomeTile> tiles = _tiles,
+  List<MenuTile> tiles = _tiles,
   List<MenuItem> bestSellers = const [_mix],
   List<Meal> meals = const [_single],
   List<MenuItem> newItems = const [_feteer],

@@ -19,6 +19,7 @@ import 'package:hika_app/core/router/placeholder_tab_page.dart';
 import 'package:hika_app/core/router/shell_page.dart';
 import 'package:hika_app/core/theme/hika_motion.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
+import 'package:hika_app/core/utils/formatters.dart';
 import 'package:hika_app/core/widgets/category_circle.dart';
 import 'package:hika_app/core/widgets/hika_bottom_nav.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/app_config_bloc.dart';
@@ -65,6 +66,7 @@ import 'package:hika_app/features/home/presentation/pages/home_page.dart';
 import 'package:hika_app/features/menu/domain/entities/meal.dart';
 import 'package:hika_app/features/menu/domain/entities/menu.dart';
 import 'package:hika_app/features/menu/domain/entities/menu_item.dart';
+import 'package:hika_app/features/menu/domain/entities/menu_tile.dart';
 import 'package:hika_app/features/menu/domain/usecases/start_menu_sync.dart';
 import 'package:hika_app/features/menu/domain/usecases/watch_menu.dart';
 import 'package:hika_app/features/menu/domain/utils/menu_sections.dart';
@@ -76,6 +78,8 @@ import 'package:hika_app/features/menu/presentation/pages/item_details_page.dart
 import 'package:hika_app/features/menu/presentation/pages/meal_details_page.dart';
 import 'package:hika_app/features/menu/presentation/pages/menu_page.dart';
 import 'package:hika_app/features/menu/presentation/pages/search_page.dart';
+import 'package:hika_app/features/offers/domain/entities/offers.dart';
+import 'package:hika_app/features/offers/domain/entities/promo_code.dart';
 import 'package:hika_app/features/offers/presentation/bloc/offers_bloc.dart';
 import 'package:hika_app/features/offers/presentation/pages/offers_page.dart';
 import 'package:mocktail/mocktail.dart';
@@ -1293,6 +1297,7 @@ void main() {
       WidgetTester tester,
       List<CartLine> lines, {
       Menu? menu,
+      CartMenuState? cartMenu,
       Map<String, LineStatus> statuses = const {},
     }) async {
       tester.view
@@ -1326,7 +1331,7 @@ void main() {
           whenListen(
             bloc,
             const Stream<CartMenuState>.empty(),
-            initialState: CartMenuState(menu: liveMenu),
+            initialState: cartMenu ?? CartMenuState(menu: liveMenu),
           );
           return bloc;
         })
@@ -1410,15 +1415,84 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    /// Opens the first line that has «تعديل».
-    Future<void> openEdit(WidgetTester tester) =>
-        tapAndSettle(tester, find.text(l10n.cartEditLine).first);
+    /// Opens the sheet of the first line that has «عرض التفاصيل».
+    Future<void> openDetails(WidgetTester tester) =>
+        tapAndSettle(tester, find.text(l10n.cartLineDetails).first);
+
+    /// Opens the edit page of that line, through its sheet.
+    Future<void> openEdit(WidgetTester tester) async {
+      await openDetails(tester);
+      await tapAndSettle(tester, find.text(l10n.cartEditLine));
+    }
 
     Future<void> chooseLarge(WidgetTester tester) =>
         tapAndSettle(tester, find.text(l10n.itemSizeLarge));
 
     Future<void> save(WidgetTester tester) =>
         tapAndSettle(tester, find.text(l10n.itemSaveEdit));
+
+    testWidgets('should close the sheet and fill the item page with the line '
+        'when «تعديل» is tapped', (tester) async {
+      // Arrange
+      await pumpCart(tester, [pizza(SizeKey.large), sauce]);
+      await openDetails(tester);
+
+      // Act
+      await tapAndSettle(tester, find.text(l10n.cartEditLine));
+
+      // Assert
+      expect(find.byType(BottomSheet, skipOffstage: false), findsNothing);
+      expect(find.byType(ItemDetailsPage), findsOneWidget);
+      expect(find.text(l10n.itemSaveEdit), findsOneWidget);
+      // Two pieces of the large size, 220 each.
+      expect(find.text(l10n.money(440)), findsOneWidget);
+    });
+
+    for (final (name, close) in <(String, Future<void> Function(WidgetTester))>[
+      (
+        '«إغلاق» is tapped',
+        (tester) => tester.tap(find.text(l10n.cartDetailsClose)),
+      ),
+      (
+        'it is swiped down',
+        (tester) =>
+            tester.fling(find.byType(BottomSheet), const Offset(0, 400), 1000),
+      ),
+      (
+        'the space over it is tapped',
+        (tester) => tester.tapAt(const Offset(200, 20)),
+      ),
+    ]) {
+      testWidgets('should go back to the same cart when $name', (tester) async {
+        // Arrange
+        final lines = [pizza(SizeKey.medium), sauce];
+        await pumpCart(tester, lines);
+        await openDetails(tester);
+
+        // Act
+        await close(tester);
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(find.byType(BottomSheet), findsNothing);
+        expect(find.byType(CartPage), findsOneWidget);
+        expect(cartBloc.state.cart, Cart(lines: lines));
+      });
+    }
+
+    testWidgets('should cover the bottom nav when the sheet is open', (
+      tester,
+    ) async {
+      // Arrange
+      await pumpCart(tester, [pizza(SizeKey.medium)]);
+
+      // Act
+      await openDetails(tester);
+
+      // Assert: 1600 is the height of the screen.
+      expect(tester.getBottomLeft(find.byType(BottomSheet)).dy, 1600);
+      expect(find.text(l10n.navMenu).hitTestable(), findsNothing);
+    });
 
     testWidgets('should show the new choices in the same place when an item is '
         'saved', (tester) async {
@@ -1610,6 +1684,79 @@ void main() {
 
       // Assert
       expect(cartBloc.state.cart.lines, [pizza(SizeKey.large), sauce]);
+    });
+
+    group('empty', () {
+      const ranch = MenuItem(
+        id: 'ranch',
+        categoryId: 'c',
+        name: 'صوص رانش',
+        price: 30,
+        isBestSeller: true,
+        isNew: false,
+        soldOut: false,
+      );
+      const code = 'HIKA20';
+      final cartMenu = CartMenuState(
+        menu: menuWith(),
+        bestSellers: const [ranch],
+        offer: CodeOffer(
+          code: PromoCode(
+            code: code,
+            value: const PercentOff(20),
+            endsAt: DateTime(2026, 12, 20, 23),
+          ),
+          lastDay: DateTime.utc(2026, 12, 20),
+          daysLeft: 1,
+        ),
+      );
+
+      testWidgets('should stay empty with the code on the cart when «استخدام» '
+          'is tapped', (tester) async {
+        // Arrange
+        await pumpCart(tester, const [], cartMenu: cartMenu);
+
+        // Act
+        await tapAndSettle(tester, find.text(l10n.offerUse));
+
+        // Assert
+        expect(cartBloc.state.cart, Cart(promoCode: code));
+        expect(find.text(l10n.cartEmptyTitle), findsOneWidget);
+        expect(find.text(l10n.offerCodeInCart), findsOneWidget);
+      });
+
+      testWidgets('should show the cart with the line when the plus of a '
+          'simple item is tapped', (tester) async {
+        // Arrange
+        await pumpCart(tester, const [], cartMenu: cartMenu);
+
+        // Act
+        await tapAndSettle(
+          tester,
+          find.bySemanticsLabel(l10n.menuAddItem(ranch.name)),
+        );
+
+        // Assert
+        expect(cartBloc.state.cart.lines, [sauce]);
+        expect(find.byType(CartLineRow), findsOneWidget);
+        expect(find.text(l10n.cartEmptyTitle), findsNothing);
+      });
+
+      testWidgets('should bring the lines back when «تراجع» is tapped after '
+          'clearing the cart', (tester) async {
+        // Arrange
+        final lines = [pizza(SizeKey.medium), sauce];
+        await pumpCart(tester, lines, cartMenu: cartMenu);
+        await tapAndSettle(tester, find.text(l10n.cartClear));
+        expect(find.text(l10n.cartEmptyTitle), findsOneWidget);
+
+        // Act
+        await tapAndSettle(tester, find.text(l10n.snackbarUndo));
+
+        // Assert
+        expect(cartBloc.state.cart.lines, lines);
+        expect(find.byType(CartLineRow), findsNWidgets(2));
+      });
     });
 
     for (final (name, page) in [

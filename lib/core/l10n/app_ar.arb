@@ -464,7 +464,7 @@
   "@cartClear": {
     "description": "Button in the header of the cart: removes every line. A snackbar offers to undo it."
   },
-  "cartYourOrder": "طلبك",
+  "cartYourOrder": "أصنافك",
   "@cartYourOrder": {
     "description": "Title over the card with the cart lines."
   },
@@ -514,19 +514,45 @@
   "@cartRemoveLine": {
     "description": "Text button in the warning under a cart line; takes the line out of the cart."
   },
-  "cartEditLine": "تعديل",
-  "@cartEditLine": {
-    "description": "Text button under the choices of a cart line; opens the item or meal page filled with them."
+  "cartLineDetails": "عرض التفاصيل",
+  "@cartLineDetails": {
+    "description": "Text button under the choices of a cart line; opens the sheet with its choices and their prices."
   },
-  "cartEditLineLabel": "تعديل {name}",
-  "@cartEditLineLabel": {
-    "description": "Screen reader label of cartEditLine, with the item or meal name.",
+  "cartLineDetailsLabel": "عرض تفاصيل {name}",
+  "@cartLineDetailsLabel": {
+    "description": "Screen reader label of cartLineDetails, with the item or meal name.",
     "placeholders": {
       "name": {
         "type": "String",
         "example": "بيتزا ميكس لحوم"
       }
     }
+  },
+  "cartDetailsSize": "الحجم {size}",
+  "@cartDetailsSize": {
+    "description": "Row of the details sheet of a cart line: the chosen size.",
+    "placeholders": {
+      "size": {
+        "type": "String",
+        "example": "متوسط"
+      }
+    }
+  },
+  "cartDetailsNoExtras": "بدون إضافات",
+  "@cartDetailsNoExtras": {
+    "description": "Row of the details sheet when the item can take add-ons and nothing is chosen."
+  },
+  "cartDetailsNote": "ملاحظة",
+  "@cartDetailsNote": {
+    "description": "Small title over the customer's note in the details sheet of a cart line."
+  },
+  "cartEditLine": "تعديل",
+  "@cartEditLine": {
+    "description": "Main button of the details sheet of a cart line; opens the item or meal page filled with its choices."
+  },
+  "cartDetailsClose": "إغلاق",
+  "@cartDetailsClose": {
+    "description": "Second button of the details sheet of a cart line; closes it."
   },
   "cartChangeSize": "تغيير الحجم",
   "@cartChangeSize": {
@@ -555,6 +581,16 @@
         "example": "180 ج.م"
       },
       "oldPrice": {
+        "type": "String",
+        "example": "170 ج.م"
+      }
+    }
+  },
+  "cartPriceWas": "كان {price}",
+  "@cartPriceWas": {
+    "description": "Small text under the new price of a cart line when its price changed, also read by screen readers. price is the old one for all the pieces, already formatted with money().",
+    "placeholders": {
+      "price": {
         "type": "String",
         "example": "170 ج.م"
       }
@@ -605,9 +641,9 @@
   "@cartTotal": {
     "description": "Last bill row: what the customer pays."
   },
-  "cartPoints": "{count, plural, one{ستضاف نقطة واحدة بقيمة {value} إلى رصيدك بعد التوصيل} two{ستضاف نقطتان بقيمة {value} إلى رصيدك بعد التوصيل} few{ستضاف {points} نقاط بقيمة {value} إلى رصيدك بعد التوصيل} many{ستضاف {points} نقطة بقيمة {value} إلى رصيدك بعد التوصيل} other{ستضاف {points} نقطة بقيمة {value} إلى رصيدك بعد التوصيل}}",
+  "cartPoints": "{count, plural, one{ستكسب نقطة واحدة بقيمة {value} بعد التوصيل} two{ستكسب نقطتين بقيمة {value} بعد التوصيل} few{ستكسب {points} نقاط بقيمة {value} بعد التوصيل} many{ستكسب {points} نقطة بقيمة {value} بعد التوصيل} other{ستكسب {points} نقطة بقيمة {value} بعد التوصيل}}",
   "@cartPoints": {
-    "description": "Line under the bill total: the loyalty points this order earns. count picks the plural, points is the same number already formatted, value is their worth formatted with money().",
+    "description": "Last line of the balance panel of the cart: the loyalty points this order earns. count picks the plural, points is the same number already formatted, value is their worth formatted with money().",
     "placeholders": {
       "count": {
         "type": "int",
@@ -620,16 +656,6 @@
       "value": {
         "type": "String",
         "example": "13 ج.م"
-      }
-    }
-  },
-  "cartSavings": "وفرت {amount} في هذا الطلب",
-  "@cartSavings": {
-    "description": "Green box at the end of the bill: the code discount and the item offers together. amount is formatted with money().",
-    "placeholders": {
-      "amount": {
-        "type": "String",
-        "example": "50 ج.م"
       }
     }
   },
@@ -661,15 +687,23 @@
   },
   "cartEmptyMessage": "اختر من القائمة وابدأ طلبك",
   "@cartEmptyMessage": {
-    "description": "Line under cartEmptyTitle."
+    "description": "Line under cartEmptyTitle when nothing follows the card (no menu yet)."
+  },
+  "cartEmptySuggest": "ابدأ طلبك من القائمة أو من الأصناف التالية",
+  "@cartEmptySuggest": {
+    "description": "Line under cartEmptyTitle when the best sellers, an offer or the categories follow the card."
   },
   "cartEmptyAction": "تصفح القائمة",
   "@cartEmptyAction": {
     "description": "Main button of the empty cart; opens the Menu tab."
   },
-  "cartEmptyOffers": "تصفح العروض وأكواد الخصم",
-  "@cartEmptyOffers": {
-    "description": "Link at the end of the empty cart while an offer runs; opens the Offers page."
+  "cartEmptyOffersTitle": "عروض وأكواد",
+  "@cartEmptyOffersTitle": {
+    "description": "Section title of the empty cart, over one offer or promo code."
+  },
+  "cartEmptyOffersAll": "كل العروض",
+  "@cartEmptyOffersAll": {
+    "description": "Link at the end of the cartEmptyOffersTitle line; opens the Offers page."
   },
   "cartCodeRemove": "إزالة الكود {code}",
   "@cartCodeRemove": {
@@ -709,17 +743,13 @@
   "@cartDiscounts": {
     "description": "Title over the card with the promo code and the balance switch of the cart."
   },
-  "cartHaveCode": "هل لديك كود خصم",
-  "@cartHaveCode": {
-    "description": "Row of the cart discounts card that opens the promo code field."
-  },
   "cartCodeLabel": "كود الخصم",
   "@cartCodeLabel": {
-    "description": "Label of the promo code field of the cart."
+    "description": "Screen reader name of the promo code field of the cart."
   },
-  "cartCodeExample": "مثلا HIKA20",
-  "@cartCodeExample": {
-    "description": "Example inside the empty promo code field of the cart, under its label cartCodeLabel."
+  "cartCodeHint": "أدخل كود الخصم",
+  "@cartCodeHint": {
+    "description": "Hint inside the empty promo code field of the cart. The field has no visible label."
   },
   "cartCodeApply": "تطبيق",
   "@cartCodeApply": {
@@ -728,10 +758,6 @@
   "cartCodeNotFound": "هذا الكود غير موجود",
   "@cartCodeNotFound": {
     "description": "Error under the promo code field of the cart: no such code."
-  },
-  "cartCodeNotFoundHint": "لا فرق بين الحروف الكبيرة والصغيرة",
-  "@cartCodeNotFoundHint": {
-    "description": "Second line under cartCodeNotFound."
   },
   "cartCodeExpired": "انتهت صلاحية هذا الكود يوم {day}",
   "@cartCodeExpired": {

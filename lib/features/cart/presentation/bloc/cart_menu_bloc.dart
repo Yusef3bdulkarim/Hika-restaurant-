@@ -6,12 +6,15 @@ import '../../../../core/result/api_result.dart';
 import '../../../../core/result/live_source.dart';
 import '../../../menu/domain/entities/menu.dart';
 import '../../../menu/domain/entities/menu_item.dart';
+import '../../../menu/domain/entities/menu_tile.dart';
 import '../../../menu/domain/usecases/watch_menu.dart';
+import '../../../menu/domain/utils/build_tiles.dart';
 import '../../../menu/domain/utils/menu_sections.dart';
 import '../../../offers/domain/entities/offers.dart';
 import '../../../offers/domain/entities/promo_code.dart';
 import '../../../offers/domain/usecases/watch_promo_codes.dart';
 import '../../../offers/domain/utils/build_offers.dart';
+import '../../../offers/domain/utils/featured_offer.dart';
 
 part 'cart_menu_event.dart';
 part 'cart_menu_state.dart';
@@ -63,7 +66,8 @@ class CartMenuBloc extends Bloc<CartMenuEvent, CartMenuState> {
     return CartMenuState(
       menu: menu,
       bestSellers: menu == null ? const [] : bestSellersOf(menu),
-      hasOffers: !offers.isEmpty,
+      tiles: menu == null ? const [] : buildTiles(menu),
+      offer: featuredOffer(offers),
     );
   }
 }

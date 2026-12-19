@@ -50,7 +50,6 @@ _Owner: Build. One entry per issue; delete it when fixed. Moved from the old pro
 - cart 04 review nit 3: «تطبيق», then leaving the cart while the code is checked: a refused answer that comes after that is not dropped → the next visit opens on the red field, and leaving it drops the code (as a dead code from Offers, P2)
 - cart 04 review nit 5: with a hardware keyboard, or one that never opened, the checkout footer stays hidden while the code field has the focus (it comes back on «تطبيق» or when the focus goes)
 - cart 04 review nit 6: moving the balance switch while a checkout tap waits for the price drops the tap with no message, as a cart change does
-- cart 04: with the balance switch on and only «رصيدك» shown (new price pending, or offline), that line is green: `HikaSwitchRow` paints its last line
 - cart 04 fix round, review nits (`cart_page.dart`): `_retryPricing` also runs while the pricing is `idle` (account just changed) → a stray offline snackbar is possible · a failed quantity save while «تطبيق» is queued drops the offline message of that tap
 - address 01 task 05: `isDocId` (`functions/src/core/payload.ts`) accepts ids like `__x__`, reserved by Firestore → such a call should end as `internal`, not `invalid-argument` (not tested; only a script can send it)
 - address 01 review nit 1: `mayUseClosedArea` (`functions/src/address/check-address.ts`) checks `restoreCreatedAt` before `exists` → an edit that also sends it can move a stored address to a closed area (only a script or an app bug; the cart checks the area again). Fix: `if (!exists) return request.restoreCreatedAt !== null;` + one test
@@ -60,3 +59,8 @@ _Owner: Build. One entry per issue; delete it when fixed. Moved from the old pro
 - cart 05 review nit 2: session lost on the edit page, then a sign-in to another account whose cart holds a line with the same key → that line is replaced by the edited one (very rare)
 - cart 05 review nit 3: `cart_page.dart` computes `lineFix` for billed lines too (always null, cheap)
 - cart 05 review nit 4: the sheet that opens by itself on the meal page has no spoken cue of its own → check with TalkBack
+- cart 07 review nit 1: `_sent` (`cart_code_section.dart`) stays after an «تطبيق» that never reached the cart (offline, or a failed save) → the same code coming later from Offers shows the spinner until the answer, not the neutral box. Fix: clear it when the text is edited or the page is left, keep it for the offline retry
+- cart 07 review nit 2: the price on top of the details sheet is the live menu price, the line shows the server's (or its own before an answer) → the two can differ for a moment after a price change (`cart_line_sheet.dart`)
+- cart 07 review nit 3: the offer of the empty cart is picked at the last menu or codes event → one that ends while the page stays open keeps its ticket until the next event (as on the Offers page)
+- cart 07 task 04: the squared balance switch shows no ring when it has the keyboard focus
+- cart 07: `HikaSwitchRow.positive`, `hintText` and `errorDetail` of `HikaTextField` are used only by the design gallery, `HikaIcons.points` and `discountTag` by nothing → remove when next touched, if still unused

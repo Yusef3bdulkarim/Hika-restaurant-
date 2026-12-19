@@ -12,6 +12,7 @@ import 'package:hika_app/features/cart/domain/entities/cart_preview.dart';
 import 'package:hika_app/features/cart/domain/utils/line_edit.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_line_alert.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_line_row.dart';
+import 'package:hika_app/features/menu/domain/entities/meal.dart';
 import 'package:hika_app/features/menu/domain/entities/menu.dart';
 import 'package:hika_app/features/menu/domain/entities/menu_item.dart';
 
@@ -72,6 +73,29 @@ Menu _menu({
   meals: const [],
 );
 
+final _meal = MealLine(
+  mealId: 'solo',
+  name: 'وجبة الفرد',
+  picks: const [MealPick(itemId: 'mix')],
+  qty: 2,
+  unitPrice: 190,
+);
+
+/// [_meal] costs 190 in place of 240, at its live price.
+const _mealMenu = Menu(
+  categories: [],
+  meals: [
+    Meal(
+      id: 'solo',
+      name: 'وجبة الفرد',
+      price: 190,
+      oldPrice: 240,
+      soldOut: false,
+      slots: [],
+    ),
+  ],
+);
+
 void main() {
   const colors = HikaColors.light;
   final l10n = lookupAppLocalizations(const Locale('ar'));
@@ -85,7 +109,7 @@ void main() {
     ValueChanged<int>? onQtyChanged,
     VoidCallback? onRemove,
     VoidCallback? onMaxTap,
-    VoidCallback? onEdit,
+    VoidCallback? onDetails,
     Widget? alert,
     double width = 400,
     double textScale = 1,
@@ -109,7 +133,7 @@ void main() {
               onQtyChanged: onQtyChanged ?? (_) {},
               onRemove: onRemove ?? () {},
               onMaxTap: onMaxTap ?? () {},
-              onEdit: onEdit,
+              onDetails: onDetails,
               alert: alert,
             ),
           ),
@@ -120,6 +144,12 @@ void main() {
 
   TextStyle styleOf(WidgetTester tester, String text) =>
       tester.widget<Text>(find.text(text)).style!;
+
+  /// The texts of the row that are struck.
+  List<String?> struck(WidgetTester tester) => [
+    for (final text in tester.widgetList<Text>(find.byType(Text)))
+      if (text.style?.decoration == TextDecoration.lineThrough) text.data,
+  ];
 
   Finder icon(HikaIcons value) =>
       find.byWidgetPredicate((w) => w is HikaIcon && w.icon == value);
@@ -199,18 +229,38 @@ void main() {
         expect(styleOf(tester, l10n.money(60)).color, colors.textPrimary);
       });
 
-      testWidgets('should show the live price with the old one struck when the '
-          'price changed', (tester) async {
+      testWidgets('should show the live price in textPrimary when the price '
+          'changed', (tester) async {
         // Arrange + Act
         await pump(tester, _line(), status: changed);
 
         // Assert
         expect(styleOf(tester, l10n.money(180)).color, colors.textPrimary);
-        final old = styleOf(tester, l10n.money(170));
+      });
+
+      testWidgets('should put «كان» right under the live price when the price '
+          'changed', (tester) async {
+        // Arrange + Act
+        await pump(tester, _line(), status: changed);
+
+        // Assert
+        final was = find.text('كان ${l10n.money(170)}');
+        final style = tester.widget<Text>(was).style!;
+        expect((style.fontSize, style.color), (12, colors.textSecondary));
         expect(
-          (old.decoration, old.color),
-          (TextDecoration.lineThrough, colors.textSecondary),
+          tester.getTopRight(was),
+          tester.getBottomRight(find.text(l10n.money(180))),
         );
+      });
+
+      testWidgets('should strike nothing when the price changed', (
+        tester,
+      ) async {
+        // Arrange + Act
+        await pump(tester, _line(), status: changed);
+
+        // Assert
+        expect(struck(tester), isEmpty);
       });
 
       testWidgets('should multiply both prices by the quantity when the price '
@@ -220,7 +270,7 @@ void main() {
 
         // Assert
         expect(find.text(l10n.money(540)), findsOneWidget);
-        expect(find.text(l10n.money(510)), findsOneWidget);
+        expect(find.text('كان ${l10n.money(510)}'), findsOneWidget);
       });
 
       testWidgets('should show one price in textPrimary when the line is ok', (
@@ -249,7 +299,7 @@ void main() {
           );
 
           // Assert
-          expect(styleOf(tester, l10n.money(420)).color, colors.textPrimary);
+          expect(styleOf(tester, l10n.money(420)).color, colors.positiveDeep);
           final old = styleOf(tester, l10n.money(510));
           expect(
             (old.decoration, old.color),
@@ -258,8 +308,8 @@ void main() {
         });
       }
 
-      testWidgets('should strike the old price and not the one before the '
-          'offer when the price changed', (tester) async {
+      testWidgets('should show «كان» and strike nothing when the price of an '
+          'item on offer changed', (tester) async {
         // Arrange + Act: 190 is the price the line had.
         await pump(
           tester,
@@ -269,8 +319,40 @@ void main() {
         );
 
         // Assert
-        expect(find.text(l10n.money(190)), findsOneWidget);
-        expect(find.text(l10n.money(170)), findsNothing);
+        expect(styleOf(tester, l10n.money(140)).color, colors.textPrimary);
+        expect(find.text('كان ${l10n.money(190)}'), findsOneWidget);
+        expect(find.textContaining(l10n.money(170)), findsNothing);
+        expect(struck(tester), isEmpty);
+      });
+
+      testWidgets('should show one price in textPrimary when a meal costs less '
+          'than its items', (tester) async {
+        // Arrange + Act
+        await pump(
+          tester,
+          _meal,
+          menu: _mealMenu,
+          status: const LineOk(unitPrice: 190),
+        );
+
+        // Assert
+        expect(styleOf(tester, l10n.money(380)).color, colors.textPrimary);
+        expect(find.textContaining('ج.م'), findsOneWidget);
+      });
+
+      testWidgets('should show «كان» and strike nothing when the price of a '
+          'meal changed', (tester) async {
+        // Arrange + Act
+        await pump(
+          tester,
+          _meal,
+          menu: _mealMenu,
+          status: const LinePriceChanged(unitPrice: 190, oldUnitPrice: 180),
+        );
+
+        // Assert
+        expect(find.text('كان ${l10n.money(360)}'), findsOneWidget);
+        expect(struck(tester), isEmpty);
       });
 
       // The live price differs, to pin that the line keeps its own.
@@ -293,9 +375,8 @@ void main() {
           expect(styleOf(tester, l10n.money(340)).color, colors.textDisabled);
         });
 
-        testWidgets('should strike nothing when an item on offer is $name', (
-          tester,
-        ) async {
+        testWidgets('should show one price in textDisabled when an item on '
+            'offer is $name', (tester) async {
           // Arrange + Act
           await pump(
             tester,
@@ -305,6 +386,7 @@ void main() {
           );
 
           // Assert
+          expect(styleOf(tester, l10n.money(140)).color, colors.textDisabled);
           expect(find.textContaining('ج.م'), findsOneWidget);
         });
       }
@@ -379,8 +461,8 @@ void main() {
       });
     });
 
-    group('edit', () {
-      const edit = 'تعديل';
+    group('details', () {
+      const details = 'عرض التفاصيل';
       const choices = 'متوسط وبطاطس بالجبن';
       final targets = <(String, Finder)>[
         ('the photo', find.byType(HikaNetworkImage)),
@@ -388,24 +470,27 @@ void main() {
         ('the choices', find.text(choices)),
       ];
 
-      for (final (name, target) in [...targets, (edit, find.text(edit))]) {
-        testWidgets('should call onEdit once when $name is tapped', (
+      for (final (name, target) in [
+        ...targets,
+        (details, find.text(details)),
+      ]) {
+        testWidgets('should call onDetails once when $name is tapped', (
           tester,
         ) async {
           // Arrange
-          var edits = 0;
+          var opened = 0;
           await pump(
             tester,
             _line(),
             menu: _menu(imageUrl: 'https://img/mix.webp'),
-            onEdit: () => edits++,
+            onDetails: () => opened++,
           );
 
           // Act
           await tester.tap(target);
 
           // Assert
-          expect(edits, 1);
+          expect(opened, 1);
         });
       }
 
@@ -416,18 +501,18 @@ void main() {
         ('plus at 20', maxLineQty, icon(HikaIcons.plus)),
         ('the quantity', 3, find.text('3')),
       ]) {
-        testWidgets('should not call onEdit when $name is tapped', (
+        testWidgets('should not call onDetails when $name is tapped', (
           tester,
         ) async {
           // Arrange
-          var edits = 0;
-          await pump(tester, _line(qty: qty), onEdit: () => edits++);
+          var opened = 0;
+          await pump(tester, _line(qty: qty), onDetails: () => opened++);
 
           // Act
           await tester.tap(target, warnIfMissed: false);
 
           // Assert
-          expect(edits, 0);
+          expect(opened, 0);
         });
       }
 
@@ -437,17 +522,17 @@ void main() {
         ('its remove', 'إزالة'),
       ]) {
         testWidgets(
-          'should not call onEdit when $name in the alert is tapped',
+          'should not call onDetails when $name in the alert is tapped',
           (tester) async {
             // Arrange
-            var edits = 0;
+            var opened = 0;
             final line = _line();
             const status = LineSoldOut(unitPrice: 170);
             await pump(
               tester,
               line,
               status: status,
-              onEdit: () => edits++,
+              onDetails: () => opened++,
               alert: CartLineAlert(
                 line: line,
                 status: status,
@@ -462,23 +547,23 @@ void main() {
             await tester.tap(find.text(text), warnIfMissed: false);
 
             // Assert
-            expect(edits, 0);
+            expect(opened, 0);
           },
         );
       }
 
-      testWidgets('should show no edit button when onEdit is null', (
+      testWidgets('should show no details link when onDetails is null', (
         tester,
       ) async {
         // Arrange + Act
         await pump(tester, _line(), menu: _menu());
 
         // Assert
-        expect(find.text(edit), findsNothing);
+        expect(find.text(details), findsNothing);
       });
 
       for (final (name, target) in targets) {
-        testWidgets('should have no tap on $name when onEdit is null', (
+        testWidgets('should have no tap on $name when onDetails is null', (
           tester,
         ) async {
           // Arrange + Act
@@ -496,45 +581,62 @@ void main() {
         });
       }
 
-      testWidgets('should show edit in primaryDeep when onEdit is given', (
-        tester,
-      ) async {
+      testWidgets(
+        'should show the link in primaryDeep when onDetails is given',
+        (tester) async {
+          // Arrange + Act
+          await pump(tester, _line(), menu: _menu(), onDetails: () {});
+
+          // Assert
+          final style = styleOf(tester, details);
+          expect((style.fontSize, style.color), (14, colors.primaryDeep));
+        },
+      );
+
+      testWidgets('should have a 16 chevron after the link when onDetails is '
+          'given', (tester) async {
         // Arrange + Act
-        await pump(tester, _line(), menu: _menu(), onEdit: () {});
+        await pump(tester, _line(), menu: _menu(), onDetails: () {});
 
         // Assert
-        final style = styleOf(tester, edit);
-        expect((style.fontSize, style.color), (14, colors.primaryDeep));
-      });
-
-      testWidgets('should put edit 6 under the choices when there are any', (
-        tester,
-      ) async {
-        // Arrange + Act
-        await pump(tester, _line(), menu: _menu(), onEdit: () {});
-
-        // Assert
+        final chevron = icon(HikaIcons.chevronDown);
+        expect(tester.getSize(chevron), const Size.square(16));
         expect(
-          tester.getTopLeft(find.text(edit)).dy -
-              tester.getBottomLeft(find.text(choices)).dy,
-          6,
+          tester.getTopLeft(find.text(details)).dx -
+              tester.getTopRight(chevron).dx,
+          4,
         );
       });
 
       testWidgets(
-        'should put edit 6 under the name when there are no choices',
+        'should put the link 6 under the choices when there are any',
+        (tester) async {
+          // Arrange + Act
+          await pump(tester, _line(), menu: _menu(), onDetails: () {});
+
+          // Assert
+          expect(
+            tester.getTopLeft(find.text(details)).dy -
+                tester.getBottomLeft(find.text(choices)).dy,
+            6,
+          );
+        },
+      );
+
+      testWidgets(
+        'should put the link 6 under the name when there are no choices',
         (tester) async {
           // Arrange + Act
           await pump(
             tester,
             _line(size: null, addonIds: const []),
             menu: _menu(),
-            onEdit: () {},
+            onDetails: () {},
           );
 
           // Assert
           expect(
-            tester.getTopLeft(find.text(edit)).dy -
+            tester.getTopLeft(find.text(details)).dy -
                 tester.getBottomLeft(find.text(_name)).dy,
             6,
           );
@@ -548,21 +650,21 @@ void main() {
           tester,
           _line(size: null, addonIds: const []),
           menu: _menu(),
-          onEdit: () {},
+          onDetails: () {},
         );
 
         // Assert
         final target = find.ancestor(
-          of: find.text(edit),
+          of: find.text(details),
           matching: find.byType(GestureDetector),
         );
         expect(tester.getSize(target).height, greaterThanOrEqualTo(48));
       });
 
-      testWidgets('should have one edit action with the name for screen '
-          'readers when onEdit is given', (tester) async {
+      testWidgets('should have one details action with the name for screen '
+          'readers when onDetails is given', (tester) async {
         // Arrange + Act
-        await pump(tester, _line(), menu: _menu(), onEdit: () {});
+        await pump(tester, _line(), menu: _menu(), onDetails: () {});
 
         // Assert: the other two buttons are the ones of the stepper.
         final buttons = tester.semantics
@@ -572,17 +674,17 @@ void main() {
         expect(
           buttons.first,
           isSemantics(
-            label: 'تعديل $_name',
+            label: 'عرض تفاصيل $_name',
             isButton: true,
             hasTapAction: true,
           ),
         );
       });
 
-      testWidgets('should still read the line as one label when onEdit is '
+      testWidgets('should still read the line as one label when onDetails is '
           'given', (tester) async {
         // Arrange + Act
-        await pump(tester, _line(), menu: _menu(), onEdit: () {});
+        await pump(tester, _line(), menu: _menu(), onDetails: () {});
 
         // Assert
         expect(
@@ -592,13 +694,13 @@ void main() {
       });
 
       testWidgets('should not overflow at 130% font on a 360 wide screen when '
-          'onEdit is given', (tester) async {
+          'onDetails is given', (tester) async {
         // Arrange + Act
         await pump(
           tester,
           _line(qty: maxLineQty, unitPrice: 1250),
           menu: _menu(addonName: 'بطاطس بالجبن الشيدر والصوص الحار'),
-          onEdit: () {},
+          onDetails: () {},
           width: 326,
           textScale: 1.3,
         );
@@ -624,7 +726,7 @@ void main() {
         );
       });
 
-      testWidgets('should speak the old price with بدلا من when the price '
+      testWidgets('should speak the old price with كان when the price '
           'changed', (tester) async {
         // Arrange + Act
         await pump(tester, _line(), status: changed);
@@ -632,7 +734,7 @@ void main() {
         // Assert
         expect(
           find.bySemanticsLabel(
-            RegExp('${l10n.money(180)}\nبدلا من ${l10n.money(170)}\$'),
+            RegExp('${l10n.money(180)}\nكان ${l10n.money(170)}\$'),
           ),
           findsOneWidget,
         );

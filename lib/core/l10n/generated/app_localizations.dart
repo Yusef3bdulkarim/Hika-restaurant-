@@ -671,7 +671,7 @@ abstract class AppLocalizations {
   /// Title over the card with the cart lines.
   ///
   /// In ar, this message translates to:
-  /// **'طلبك'**
+  /// **'أصنافك'**
   String get cartYourOrder;
 
   /// Last row of the card with the cart lines; opens the Menu tab.
@@ -734,17 +734,47 @@ abstract class AppLocalizations {
   /// **'إزالة'**
   String get cartRemoveLine;
 
-  /// Text button under the choices of a cart line; opens the item or meal page filled with them.
+  /// Text button under the choices of a cart line; opens the sheet with its choices and their prices.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض التفاصيل'**
+  String get cartLineDetails;
+
+  /// Screen reader label of cartLineDetails, with the item or meal name.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض تفاصيل {name}'**
+  String cartLineDetailsLabel(String name);
+
+  /// Row of the details sheet of a cart line: the chosen size.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحجم {size}'**
+  String cartDetailsSize(String size);
+
+  /// Row of the details sheet when the item can take add-ons and nothing is chosen.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون إضافات'**
+  String get cartDetailsNoExtras;
+
+  /// Small title over the customer's note in the details sheet of a cart line.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة'**
+  String get cartDetailsNote;
+
+  /// Main button of the details sheet of a cart line; opens the item or meal page filled with its choices.
   ///
   /// In ar, this message translates to:
   /// **'تعديل'**
   String get cartEditLine;
 
-  /// Screen reader label of cartEditLine, with the item or meal name.
+  /// Second button of the details sheet of a cart line; closes it.
   ///
   /// In ar, this message translates to:
-  /// **'تعديل {name}'**
-  String cartEditLineLabel(String name);
+  /// **'إغلاق'**
+  String get cartDetailsClose;
 
   /// Text button in the warning cartSizeOut; opens the item page to pick another size.
   ///
@@ -763,6 +793,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أصبح سعر {name} {price} بدلا من {oldPrice}'**
   String cartPriceChanged(String name, String price, String oldPrice);
+
+  /// Small text under the new price of a cart line when its price changed, also read by screen readers. price is the old one for all the pieces, already formatted with money().
+  ///
+  /// In ar, this message translates to:
+  /// **'كان {price}'**
+  String cartPriceWas(String price);
 
   /// Cart alert when the prices of 2 or more lines changed; one line uses cartPriceChanged.
   ///
@@ -824,17 +860,11 @@ abstract class AppLocalizations {
   /// **'الإجمالي'**
   String get cartTotal;
 
-  /// Line under the bill total: the loyalty points this order earns. count picks the plural, points is the same number already formatted, value is their worth formatted with money().
+  /// Last line of the balance panel of the cart: the loyalty points this order earns. count picks the plural, points is the same number already formatted, value is their worth formatted with money().
   ///
   /// In ar, this message translates to:
-  /// **'{count, plural, one{ستضاف نقطة واحدة بقيمة {value} إلى رصيدك بعد التوصيل} two{ستضاف نقطتان بقيمة {value} إلى رصيدك بعد التوصيل} few{ستضاف {points} نقاط بقيمة {value} إلى رصيدك بعد التوصيل} many{ستضاف {points} نقطة بقيمة {value} إلى رصيدك بعد التوصيل} other{ستضاف {points} نقطة بقيمة {value} إلى رصيدك بعد التوصيل}}'**
+  /// **'{count, plural, one{ستكسب نقطة واحدة بقيمة {value} بعد التوصيل} two{ستكسب نقطتين بقيمة {value} بعد التوصيل} few{ستكسب {points} نقاط بقيمة {value} بعد التوصيل} many{ستكسب {points} نقطة بقيمة {value} بعد التوصيل} other{ستكسب {points} نقطة بقيمة {value} بعد التوصيل}}'**
   String cartPoints(int count, String points, String value);
-
-  /// Green box at the end of the bill: the code discount and the item offers together. amount is formatted with money().
-  ///
-  /// In ar, this message translates to:
-  /// **'وفرت {amount} في هذا الطلب'**
-  String cartSavings(String amount);
 
   /// Strip over the checkout button: how much is missing to free delivery. amount is formatted with money().
   ///
@@ -866,11 +896,17 @@ abstract class AppLocalizations {
   /// **'السلة فارغة'**
   String get cartEmptyTitle;
 
-  /// Line under cartEmptyTitle.
+  /// Line under cartEmptyTitle when nothing follows the card (no menu yet).
   ///
   /// In ar, this message translates to:
   /// **'اختر من القائمة وابدأ طلبك'**
   String get cartEmptyMessage;
+
+  /// Line under cartEmptyTitle when the best sellers, an offer or the categories follow the card.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ طلبك من القائمة أو من الأصناف التالية'**
+  String get cartEmptySuggest;
 
   /// Main button of the empty cart; opens the Menu tab.
   ///
@@ -878,11 +914,17 @@ abstract class AppLocalizations {
   /// **'تصفح القائمة'**
   String get cartEmptyAction;
 
-  /// Link at the end of the empty cart while an offer runs; opens the Offers page.
+  /// Section title of the empty cart, over one offer or promo code.
   ///
   /// In ar, this message translates to:
-  /// **'تصفح العروض وأكواد الخصم'**
-  String get cartEmptyOffers;
+  /// **'عروض وأكواد'**
+  String get cartEmptyOffersTitle;
+
+  /// Link at the end of the cartEmptyOffersTitle line; opens the Offers page.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل العروض'**
+  String get cartEmptyOffersAll;
 
   /// Screen reader text of the cartRemoveLine button next to the promo code of the cart.
   ///
@@ -908,23 +950,17 @@ abstract class AppLocalizations {
   /// **'الخصومات'**
   String get cartDiscounts;
 
-  /// Row of the cart discounts card that opens the promo code field.
-  ///
-  /// In ar, this message translates to:
-  /// **'هل لديك كود خصم'**
-  String get cartHaveCode;
-
-  /// Label of the promo code field of the cart.
+  /// Screen reader name of the promo code field of the cart.
   ///
   /// In ar, this message translates to:
   /// **'كود الخصم'**
   String get cartCodeLabel;
 
-  /// Example inside the empty promo code field of the cart, under its label cartCodeLabel.
+  /// Hint inside the empty promo code field of the cart. The field has no visible label.
   ///
   /// In ar, this message translates to:
-  /// **'مثلا HIKA20'**
-  String get cartCodeExample;
+  /// **'أدخل كود الخصم'**
+  String get cartCodeHint;
 
   /// Button next to the promo code field of the cart.
   ///
@@ -937,12 +973,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'هذا الكود غير موجود'**
   String get cartCodeNotFound;
-
-  /// Second line under cartCodeNotFound.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا فرق بين الحروف الكبيرة والصغيرة'**
-  String get cartCodeNotFoundHint;
 
   /// Error under the promo code field of the cart: the code ended. day is its last day, already formatted with dayMonth().
   ///

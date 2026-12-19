@@ -1110,3 +1110,35 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-18 · cart/02 task 11: contract check on the Emulator: 200, the answer equals the fixture (total 485), the 4 code states parse
 - 2026-12-18 · cart/02: `@code-reviewer` pass (nits → known-issues) · full suite 3490 / 3490 · PR #51 open
 - 2026-12-18 · cart/02: the user okayed it (P3) · iOS `unknown` = offline (a) · PR #51 merged · no `hika-dev` deploy needed
+- 2026-12-18 · cart/03 first commit: `unknown` from `previewCart` on iOS counts as offline (3 tests)
+- 2026-12-19 · cart/03 task 01: `lineDetails`: photo, size, flavors, add-ons and meal picks of a line (15 tests)
+- 2026-12-19 · cart/03 task 02: `HikaButton` label at the start and price at the end, `priceLoading`; `QtyStepper.compact` `onMaxTap` (11 tests)
+- 2026-12-19 · cart/03 task 03: `CartPageBloc` prices the open cart: skeleton, saved bill, offline, failed, retry (37 tests)
+- 2026-12-19 · cart/03 task 04: `CartCheckoutTapped`: opens, waits for the bill, or says offline (25 tests)
+- 2026-12-19 · cart/03 task 05: `CartMenuBloc`: live menu, best sellers and `hasOffers` for the cart (17 tests)
+- 2026-12-19 · cart/03 task 06: `BestSellersRow`, `ClosedBanner.tone`, `sizeName`, and the cart tab plurals (15 tests)
+- 2026-12-19 · cart/03 task 07: `CartLineRow` and `lineChoicesText`: photo, choices, price x qty, stepper (27 tests)
+- 2026-12-19 · cart/03 task 08: `CartLineAlert`, `CartPriceAlert`, `CartPriceError` with the P4 texts (31 tests)
+- 2026-12-19 · cart/03 task 09: `CartBillCard`, `CartBillSkeleton` and `moneyOff` (30 tests)
+- 2026-12-19 · cart/03 task 10: `CartFooter`: free delivery strip and the checkout button (21 tests)
+- 2026-12-19 · cart/03 task 11: `CartEmptyView` with the pizza box drawing, best sellers and offers line (13 tests)
+- 2026-12-19 · cart/03 task 12: `CartReloaded` reads a cart that failed to load again (6 tests)
+- 2026-12-19 · cart/03 task 13: `CartPage`: lines, alerts, bill, footer, empty and load error views (36 tests)
+- 2026-12-19 · cart/03 task 14: page life: priced when shown, quiet when hidden, prices accepted on leave, checkout outcome (30 tests)
+- 2026-12-19 · cart/03 task 15: wiring: cart tab → `CartPage`, `/checkout` placeholder, both blocs in `get_it` (9 tests)
+- 2026-12-19 · cart/03: `@code-reviewer` pass (nits → known-issues) · full suite 3814 / 3814 · PR #54 open · dev build on the phone
+- 2026-12-19 · cart/03 phone fixes: icon only in a photo placeholder under 80 · «حاول مرة أخرى» on the load error (3815 tests)
+- 2026-12-19 · cart/03 phone fixes: background pricing (27 tests) · strip stays while pricing + price before an offer (45 tests) · 3884 / 3884 · new build on the phone
+- 2026-12-19 · cart/03: closed banner out of the cart (user) · review of the fix round: pass · 3882 / 3882
+- 2026-12-19 · cart/03: the user okayed the phone run · PR #54 merged · no `hika-dev` deploy needed
+- 2026-12-19 · cart/04 task 01: `CartPageBloc`: balance switch, last answer, `codeOf`, no wait on a code change (37 tests)
+- 2026-12-19 · cart/04 task 02: `CartPromoCodeSet.announceReplaced`: a code typed over a refused one says nothing (3 tests)
+- 2026-12-19 · cart/04 task 03: `HikaTextField`: hint, error detail, focus node, submit, read-only, formatters (19 tests)
+- 2026-12-19 · cart/04 task 04: `HikaSwitchRow.detail`: a second line, only the last one is green (10 tests)
+- 2026-12-19 · cart/04 task 05: `CartCodeChip`: the code on the cart, its discount, below min, «إزالة» (21 tests)
+- 2026-12-19 · cart/04 task 06: `CartCodeSection` and `CodeInputFormatter`: collapsed, field, checking, refused, chip (95 tests)
+- 2026-12-19 · cart/04 task 07: `CartBalanceRow` and «الرصيد» in the bill (31 tests)
+- 2026-12-19 · cart/04 task 08: «الخصومات» card on `CartPage`: apply, remove, switch, offline, refused code dropped on leave (66 tests)
+- 2026-12-19 · cart/04 review fixes: leaving the tab closes the keyboard of the code field · each failed retry after «تطبيق» says it again (10 tests) · 4174 / 4174
+- 2026-12-19 · cart/04: `@code-reviewer` pass after the fix round (nits → known-issues) · 4174 / 4174 · PR #56 open · dev APK built
+- 2026-12-19 · cart/04: the user okayed the phone run, live alerts included · PR #56 merged · no `hika-dev` deploy needed

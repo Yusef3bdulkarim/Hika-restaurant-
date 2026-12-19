@@ -26,8 +26,8 @@ void main() {
       );
 
   group('CartBillSkeleton', () {
-    testWidgets('should draw four rows over the divider, the total and one '
-        'line under it', (tester) async {
+    testWidgets('should draw four rows over the divider and end with the '
+        'total', (tester) async {
       // Arrange + Act
       await pump(tester);
 
@@ -39,7 +39,7 @@ void main() {
           tester.getCenter(boxes.at(i)).dy,
       ];
       expect(centers.where((y) => y < divider), hasLength(4 * 2));
-      expect(centers.where((y) => y > divider), hasLength(2 + 1));
+      expect(centers.where((y) => y > divider), hasLength(2));
     });
 
     testWidgets('should start the bars at the right edge of the card', (
@@ -52,7 +52,10 @@ void main() {
       final card = tester.getRect(find.byType(CartBillSkeleton));
       final boxes = find.byType(SkeletonBox);
       expect(tester.getRect(boxes.first).right, card.right - 17);
-      expect(tester.getRect(boxes.last).right, card.right - 17);
+      expect(
+        tester.getRect(boxes.at(CartBillSkeleton.rowCount * 2)).right,
+        card.right - 17,
+      );
     });
 
     testWidgets('should read as one «جار تحميل السلة» node', (tester) async {

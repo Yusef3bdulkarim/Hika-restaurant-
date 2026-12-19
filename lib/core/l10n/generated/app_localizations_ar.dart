@@ -337,7 +337,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cartClear => 'إفراغ السلة';
 
   @override
-  String get cartYourOrder => 'طلبك';
+  String get cartYourOrder => 'أصنافك';
 
   @override
   String get cartAddMore => 'إضافة أصناف أخرى';
@@ -373,12 +373,29 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cartRemoveLine => 'إزالة';
 
   @override
+  String get cartLineDetails => 'عرض التفاصيل';
+
+  @override
+  String cartLineDetailsLabel(String name) {
+    return 'عرض تفاصيل $name';
+  }
+
+  @override
+  String cartDetailsSize(String size) {
+    return 'الحجم $size';
+  }
+
+  @override
+  String get cartDetailsNoExtras => 'بدون إضافات';
+
+  @override
+  String get cartDetailsNote => 'ملاحظة';
+
+  @override
   String get cartEditLine => 'تعديل';
 
   @override
-  String cartEditLineLabel(String name) {
-    return 'تعديل $name';
-  }
+  String get cartDetailsClose => 'إغلاق';
 
   @override
   String get cartChangeSize => 'تغيير الحجم';
@@ -396,6 +413,11 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String cartPriceChanged(String name, String price, String oldPrice) {
     return 'أصبح سعر $name $price بدلا من $oldPrice';
+  }
+
+  @override
+  String cartPriceWas(String price) {
+    return 'كان $price';
   }
 
   @override
@@ -444,18 +466,13 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'ستضاف $points نقطة بقيمة $value إلى رصيدك بعد التوصيل',
-      many: 'ستضاف $points نقطة بقيمة $value إلى رصيدك بعد التوصيل',
-      few: 'ستضاف $points نقاط بقيمة $value إلى رصيدك بعد التوصيل',
-      two: 'ستضاف نقطتان بقيمة $value إلى رصيدك بعد التوصيل',
-      one: 'ستضاف نقطة واحدة بقيمة $value إلى رصيدك بعد التوصيل',
+      other: 'ستكسب $points نقطة بقيمة $value بعد التوصيل',
+      many: 'ستكسب $points نقطة بقيمة $value بعد التوصيل',
+      few: 'ستكسب $points نقاط بقيمة $value بعد التوصيل',
+      two: 'ستكسب نقطتين بقيمة $value بعد التوصيل',
+      one: 'ستكسب نقطة واحدة بقيمة $value بعد التوصيل',
     );
     return '$_temp0';
-  }
-
-  @override
-  String cartSavings(String amount) {
-    return 'وفرت $amount في هذا الطلب';
   }
 
   @override
@@ -479,10 +496,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cartEmptyMessage => 'اختر من القائمة وابدأ طلبك';
 
   @override
+  String get cartEmptySuggest => 'ابدأ طلبك من القائمة أو من الأصناف التالية';
+
+  @override
   String get cartEmptyAction => 'تصفح القائمة';
 
   @override
-  String get cartEmptyOffers => 'تصفح العروض وأكواد الخصم';
+  String get cartEmptyOffersTitle => 'عروض وأكواد';
+
+  @override
+  String get cartEmptyOffersAll => 'كل العروض';
 
   @override
   String cartCodeRemove(String code) {
@@ -503,22 +526,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cartDiscounts => 'الخصومات';
 
   @override
-  String get cartHaveCode => 'هل لديك كود خصم';
-
-  @override
   String get cartCodeLabel => 'كود الخصم';
 
   @override
-  String get cartCodeExample => 'مثلا HIKA20';
+  String get cartCodeHint => 'أدخل كود الخصم';
 
   @override
   String get cartCodeApply => 'تطبيق';
 
   @override
   String get cartCodeNotFound => 'هذا الكود غير موجود';
-
-  @override
-  String get cartCodeNotFoundHint => 'لا فرق بين الحروف الكبيرة والصغيرة';
 
   @override
   String cartCodeExpired(String day) {

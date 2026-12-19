@@ -4,7 +4,8 @@ final class CartMenuState extends Equatable {
   const CartMenuState({
     this.menu,
     this.bestSellers = const [],
-    this.hasOffers = false,
+    this.tiles = const [],
+    this.offer,
   });
 
   /// Null while there is no menu to read: not loaded yet, or it failed.
@@ -13,10 +14,12 @@ final class CartMenuState extends Equatable {
   /// The best sellers of [menu] that are not sold out.
   final List<MenuItem> bestSellers;
 
-  /// Whether the Offers page has something to show: a running code or a
-  /// discounted item.
-  final bool hasOffers;
+  /// The category grid of [menu], the one Home shows.
+  final List<MenuTile> tiles;
+
+  /// The offer of the empty cart, null when there is none to show.
+  final Offer? offer;
 
   @override
-  List<Object?> get props => [menu, bestSellers, hasOffers];
+  List<Object?> get props => [menu, bestSellers, tiles, offer];
 }
