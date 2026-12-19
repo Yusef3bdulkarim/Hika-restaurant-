@@ -103,7 +103,7 @@ or Domino's Egypt checkout. Whether InstaPay shows the receiver's name before se
 |---|---|---|---|
 | T1 | **Hold of 1 hour near closing or near the set time**: ordered at 2:40 ص, held until 3:40 ص, the restaurant is closed | the hold ends at the earliest of: 1 hour · closing · the last moment that still makes the set time | ✓ |
 | T2 | **Sender number is optional**, and a picture alone proves nothing | Vodafone Cash: required, one tap fills in the account phone · InstaPay: sender name or address, optional | ✓ |
-| T3 | **Transfer fee** is not mentioned, so less than the total may arrive | line «رسوم التحويل على المرسل ويجب أن يصل المبلغ كاملا» | |
+| T3 | **Transfer fee** is not mentioned, so less than the total may arrive | line «رسوم التحويل على المرسل ويجب أن يصل المبلغ كاملا» | no fee line, text stays |
 | T4 | **«فتح InstaPay»** has no known way to open the app on the right page | the restaurant's InstaPay payment link from the admin config · no link → no button | |
 | T5 | **«يستمر الرفع حتى لو أُغلقت الصفحة»** cannot be promised once the system closes the app · «الصورة كبيرة» will almost never happen, the app compresses the picture first | drop the sentence and the «toobig» variant · upload goes on inside the app, and starts again when the app opens | |
 | T6 | **Wrong method chosen**: only cash is offered instead, no way from Vodafone Cash to InstaPay | «تغيير طريقة الدفع» → sheet with the other two methods | |
@@ -171,3 +171,5 @@ Discussed one by one with the user (from 2026-12-19).
 - **T2** ✓ Vodafone Cash: «الرقم المحول منه» is required, empty at the start, text button «استخدام رقمي» fills in the account
   phone · «إرسال الإيصال» without it → error under the field «اكتب الرقم المحول منه» · InstaPay: the field is «اسم المحول أو
   عنوانه», optional · staff see it next to the picture
+- **T3** ✓ not my pick: the app says nothing about transfer fees · the line under the amount stays «التحويل بالمبلغ نفسه يسرع
+  المراجعة»
