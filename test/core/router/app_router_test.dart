@@ -57,6 +57,7 @@ import 'package:hika_app/features/cart/presentation/pages/cart_page.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_bill_card.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_bill_skeleton.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_line_row.dart';
+import 'package:hika_app/features/cart/presentation/widgets/cross_sell_card.dart';
 import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bloc.dart';
 import 'package:hika_app/features/favorites/domain/usecases/set_favorite.dart';
 import 'package:hika_app/features/favorites/domain/usecases/watch_is_favorite.dart';
@@ -80,6 +81,7 @@ import 'package:hika_app/features/menu/presentation/pages/menu_page.dart';
 import 'package:hika_app/features/menu/presentation/pages/search_page.dart';
 import 'package:hika_app/features/offers/domain/entities/offers.dart';
 import 'package:hika_app/features/offers/domain/entities/promo_code.dart';
+import 'package:hika_app/features/offers/domain/usecases/watch_promo_codes.dart';
 import 'package:hika_app/features/offers/presentation/bloc/offers_bloc.dart';
 import 'package:hika_app/features/offers/presentation/pages/offers_page.dart';
 import 'package:mocktail/mocktail.dart';
@@ -127,6 +129,8 @@ class _MockLoadLastBill extends Mock implements LoadLastBill {}
 class _MockCartRepository extends Mock implements CartRepository {}
 
 class _MockWatchMenu extends Mock implements WatchMenu {}
+
+class _MockWatchPromoCodes extends Mock implements WatchPromoCodes {}
 
 class _MockStartMenuSync extends Mock implements StartMenuSync {}
 
@@ -1292,16 +1296,19 @@ void main() {
     });
 
     /// The cart tab on [lines], with the live [menu] and the server's
-    /// [statuses] by line key.
+    /// [statuses] by line key. With [realCartMenu] the extras are chosen from
+    /// [menu], and [cartMenu] is not used.
     Future<GoRouter> pumpCart(
       WidgetTester tester,
       List<CartLine> lines, {
       Menu? menu,
       CartMenuState? cartMenu,
+      bool realCartMenu = false,
       Map<String, LineStatus> statuses = const {},
+      Size size = const Size(400, 1600),
     }) async {
       tester.view
-        ..physicalSize = const Size(400, 1600)
+        ..physicalSize = size
         ..devicePixelRatio = 1;
       addTearDown(tester.view.reset);
 
@@ -1327,6 +1334,12 @@ void main() {
           ),
         )
         ..registerFactory<CartMenuBloc>(() {
+          if (realCartMenu) {
+            final watchPromoCodes = _MockWatchPromoCodes();
+            when(watchPromoCodes.call)
+                .thenAnswer((_) => Stream.value(const ApiSuccess([])));
+            return CartMenuBloc(watchMenu, watchPromoCodes);
+          }
           final bloc = _MockCartMenuBloc();
           whenListen(
             bloc,
@@ -1756,6 +1769,177 @@ void main() {
         // Assert
         expect(cartBloc.state.cart.lines, lines);
         expect(find.byType(CartLineRow), findsNWidgets(2));
+      });
+    });
+
+    group('extras', () {
+      MenuItem extra(String id, String name, int price) => MenuItem(
+        id: id,
+        categoryId: 'sides',
+        name: name,
+        price: price,
+        isBestSeller: false,
+        isNew: false,
+        soldOut: false,
+        showInCart: true,
+      );
+      final can = extra('can', 'كانز', 20);
+      final fries = extra('fries', 'باكيت بطاطس', 30);
+      final lines = [pizza(SizeKey.medium), sauce];
+      final canLine = ItemLine(
+        itemId: 'can',
+        name: 'كانز',
+        qty: 1,
+        unitPrice: 20,
+      );
+
+      /// The cart tab on [lines], with the extras chosen from the live menu.
+      Future<GoRouter> pumpExtras(
+        WidgetTester tester, {
+        Size size = const Size(400, 1600),
+      }) => pumpCart(
+        tester,
+        lines,
+        menu: Menu(
+          categories: [
+            ...menuWith().categories,
+            MenuCategory(id: 'sides', name: 'إضافات', items: [can, fries]),
+          ],
+          meals: const [],
+        ),
+        realCartMenu: true,
+        size: size,
+      );
+
+      Finder cardOf(MenuItem item) => find.byWidgetPredicate(
+        (w) => w is CrossSellCard && w.item.id == item.id,
+      );
+
+      Finder plusOf(MenuItem item) =>
+          find.bySemanticsLabel(l10n.menuAddItem(item.name));
+
+      Future<void> openPage(WidgetTester tester, MenuItem item) => tapAndSettle(
+        tester,
+        find.descendant(
+          of: cardOf(item),
+          matching: find.text(l10n.money(item.price!)),
+        ),
+      );
+
+      testWidgets('should open the page of the item when its card is tapped', (
+        tester,
+      ) async {
+        // Arrange
+        await pumpExtras(tester);
+
+        // Act
+        await openPage(tester, can);
+
+        // Assert
+        expect(find.byType(ItemDetailsPage), findsOneWidget);
+        expect(find.text(l10n.itemAddToCart), findsOneWidget);
+      });
+
+      testWidgets('should go back to the cart with the same cards when back is '
+          'tapped on that page', (tester) async {
+        // Arrange
+        await pumpExtras(tester);
+        await openPage(tester, can);
+
+        // Act
+        await tapAndSettle(tester, find.bySemanticsLabel(l10n.appBarBack));
+
+        // Assert
+        expect(find.byType(ItemDetailsPage), findsNothing);
+        expect(cardOf(can), findsOneWidget);
+        expect(cardOf(fries), findsOneWidget);
+      });
+
+      testWidgets('should hide the card with no scroll when its item was added '
+          'on that page', (tester) async {
+        // Arrange
+        await pumpExtras(tester, size: const Size(400, 800));
+        final titleTop = tester.getTopLeft(find.text(l10n.cartYourOrder)).dy;
+        await openPage(tester, can);
+
+        // Act
+        await tapAndSettle(tester, find.text(l10n.itemAddToCart));
+
+        // Assert
+        expect(cartBloc.state.cart.lines, [...lines, canLine]);
+        expect(cardOf(can), findsNothing);
+        expect(tester.getTopLeft(find.text(l10n.cartYourOrder)).dy, titleTop);
+      });
+
+      testWidgets('should keep the card in every frame at the same place when '
+          'its plus is tapped', (tester) async {
+        // Arrange
+        await pumpExtras(tester, size: const Size(400, 800));
+        final top = tester.getTopLeft(cardOf(can));
+
+        // Act
+        await tester.tap(plusOf(can));
+        final tops = <Offset>{};
+        for (var i = 0; i < 10; i++) {
+          await tester.pump(const Duration(milliseconds: 16));
+          tops.add(tester.getTopLeft(cardOf(can)));
+        }
+        // The pricing waits for its debounce.
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(find.byType(CartLineRow), findsNWidgets(3));
+        expect(tops, {top});
+      });
+
+      testWidgets('should hide the card of an item in the cart when another '
+          'tab is opened and the cart again', (tester) async {
+        // Arrange
+        final router = await pumpExtras(tester);
+        await tapAndSettle(tester, plusOf(can));
+
+        // Act
+        router.go(AppRoutes.menu);
+        await tester.pumpAndSettle();
+        router.go(AppRoutes.cart);
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(cardOf(can), findsNothing);
+        expect(cardOf(fries), findsOneWidget);
+      });
+
+      testWidgets('should choose the cards again when «تراجع» is tapped after '
+          'clearing the cart', (tester) async {
+        // Arrange
+        await pumpExtras(tester);
+        await tapAndSettle(tester, plusOf(can));
+        expect(cardOf(can), findsOneWidget);
+        await tapAndSettle(tester, find.text(l10n.cartClear));
+
+        // Act
+        await tapAndSettle(tester, find.text(l10n.snackbarUndo));
+
+        // Assert
+        expect(cardOf(can), findsNothing);
+        expect(cardOf(fries), findsOneWidget);
+      });
+
+      testWidgets('should price the cart once when a plus is tapped', (
+        tester,
+      ) async {
+        // Arrange
+        await pumpExtras(tester);
+        priced.clear();
+
+        // Act
+        await tapAndSettle(tester, plusOf(can));
+        await tester.pump(const Duration(seconds: 1));
+
+        // Assert
+        expect(priced, [
+          Cart(lines: [...lines, canLine]),
+        ]);
       });
     });
 

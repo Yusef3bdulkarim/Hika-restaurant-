@@ -14,6 +14,7 @@ import 'package:hika_app/core/utils/formatters.dart';
 import 'package:hika_app/core/widgets/hika_spinner.dart';
 import 'package:hika_app/core/widgets/hika_switch.dart';
 import 'package:hika_app/core/widgets/inline_alert.dart';
+import 'package:hika_app/core/widgets/qty_stepper.dart';
 import 'package:hika_app/core/widgets/state_views.dart';
 import 'package:hika_app/features/app_config/domain/entities/app_config.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/app_config_bloc.dart';
@@ -39,6 +40,9 @@ import 'package:hika_app/features/cart/presentation/widgets/cart_line_alert.dart
 import 'package:hika_app/features/cart/presentation/widgets/cart_line_row.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_price_alert.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_price_error.dart';
+import 'package:hika_app/features/cart/presentation/widgets/cross_sell_card.dart';
+import 'package:hika_app/features/cart/presentation/widgets/cross_sell_row.dart';
+import 'package:hika_app/features/cart/presentation/widgets/keep_below_in_place.dart';
 import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bloc.dart';
 import 'package:hika_app/features/menu/domain/entities/meal.dart';
 import 'package:hika_app/features/menu/domain/entities/menu.dart';
@@ -88,6 +92,7 @@ const _codeHint = 'أدخل كود الخصم';
 const _apply = 'تطبيق';
 const _notFound = 'هذا الكود غير موجود';
 const _code = 'HIKA20';
+const _crossSell = 'أضف إلى طلبك';
 
 ItemLine _pizza({int qty = 2}) => ItemLine(
   itemId: 'mix',
@@ -116,6 +121,22 @@ const _ranch = MenuItem(
   isNew: false,
   soldOut: false,
 );
+
+MenuItem _extra(String id, String name, int price) => MenuItem(
+  id: id,
+  categoryId: 'sides',
+  name: name,
+  price: price,
+  isBestSeller: false,
+  isNew: false,
+  soldOut: false,
+  showInCart: true,
+);
+
+final _can = _extra('can', 'كانز', 20);
+final _fries = _extra('fries', 'باكيت بطاطس', 30);
+
+final _canLine = ItemLine(itemId: 'can', name: 'كانز', qty: 1, unitPrice: 20);
 
 final _codeOffer = CodeOffer(
   code: PromoCode(
@@ -185,10 +206,12 @@ void main() {
   setUpAll(() {
     registerFallbackValue(const CartCleared());
     registerFallbackValue(const CartPageRetried());
+    registerFallbackValue(const CartMenuStarted());
   });
 
   late MockCartBloc cartBloc;
   late MockCartPageBloc pageBloc;
+  late _MockCartMenuBloc menuBloc;
   late GoRouter router;
 
   /// The `extra` the item or meal page was opened with.
@@ -202,6 +225,7 @@ void main() {
     CartMenuState menu = const CartMenuState(menu: _menu),
     Stream<CartState> cartChanges = const Stream.empty(),
     Stream<CartPageState> pageChanges = const Stream.empty(),
+    Stream<CartMenuState> menuChanges = const Stream.empty(),
     ConnectivityState connection = const ConnectivityOnline(),
     Stream<ConnectivityState> connectionChanges = const Stream.empty(),
     ValueNotifier<bool>? visible,
@@ -228,12 +252,8 @@ void main() {
       initial: page ?? _priced(cart.cart),
       changes: pageChanges,
     );
-    final menuBloc = _MockCartMenuBloc();
-    whenListen(
-      menuBloc,
-      const Stream<CartMenuState>.empty(),
-      initialState: menu,
-    );
+    menuBloc = _MockCartMenuBloc();
+    whenListen(menuBloc, menuChanges, initialState: menu);
     final connectivityBloc = _MockConnectivityBloc();
     whenListen(connectivityBloc, connectionChanges, initialState: connection);
     final shown = visible ?? ValueNotifier(true);
@@ -3258,6 +3278,456 @@ void main() {
             expect(hasFocus(tester), isFalse);
           },
         );
+      });
+    });
+
+    group('extras', () {
+      final withExtras = CartMenuState(menu: _menu, crossSell: [_can, _fries]);
+
+      late StreamController<CartState> carts;
+      late StreamController<CartPageState> pages;
+      late StreamController<CartMenuState> menus;
+      late ValueNotifier<bool> visible;
+
+      setUp(() {
+        carts = StreamController<CartState>.broadcast();
+        pages = StreamController<CartPageState>.broadcast();
+        menus = StreamController<CartMenuState>.broadcast();
+        visible = ValueNotifier(true);
+        addTearDown(carts.close);
+        addTearDown(pages.close);
+        addTearDown(menus.close);
+        addTearDown(visible.dispose);
+      });
+
+      final row = find.byType(CrossSellRow);
+      final canCard = find.byWidgetPredicate(
+        (w) => w is CrossSellCard && w.item == _can,
+      );
+
+      /// The page on [cart] with the extras, following [carts], [pages],
+      /// [menus] and [visible].
+      Future<void> pumpPage(
+        WidgetTester tester, {
+        CartState? cart,
+        CartPageState? page,
+        CartMenuState? menu,
+        Size size = const Size(360, 640),
+        bool closed = false,
+      }) => pump(
+        tester,
+        cart: cart ?? loaded(_cart()),
+        page: page,
+        menu: menu ?? withExtras,
+        cartChanges: carts.stream,
+        pageChanges: pages.stream,
+        menuChanges: menus.stream,
+        visible: visible,
+        size: size,
+        closed: closed,
+      );
+
+      /// Delivers [cart], then draws one frame.
+      Future<void> sendCart(WidgetTester tester, Cart cart) async {
+        carts.add(loaded(cart));
+        await tester.pump(Duration.zero);
+      }
+
+      ScrollPosition position(WidgetTester tester) =>
+          tester.state<ScrollableState>(find.byType(Scrollable).first).position;
+
+      /// Checks that the extras were asked for once, with [cart].
+      void expectOneRequest(Cart cart) {
+        verify(() => menuBloc.add(CartCrossSellRequested(cart))).called(1);
+        verifyNever(() => menuBloc.add(any()));
+      }
+
+      group('place', () {
+        testWidgets('should be between the lines and the discounts when there '
+            'are extras', (tester) async {
+          // Arrange + Act
+          await pumpPage(tester, size: const Size(360, 1600));
+
+          // Assert
+          final tops = [
+            for (final finder in [
+              find.text(_addMore),
+              find.text(_crossSell),
+              canCard,
+              find.text(_discounts),
+            ])
+              tester.getTopLeft(finder).dy,
+          ];
+          expect(tops, [...tops]..sort());
+        });
+
+        for (final (name, menu) in [
+          ('there are extras', withExtras),
+          ('there are no extras', const CartMenuState(menu: _menu)),
+        ]) {
+          testWidgets('should keep 20 over the discounts title when $name', (
+            tester,
+          ) async {
+            // Arrange + Act
+            await pumpPage(tester, menu: menu, size: const Size(360, 1600));
+
+            // Assert: without its own space, the row ends with the cards.
+            final above = menu.crossSell.isEmpty
+                ? tester.getBottomLeft(find.byType(KeepBelowInPlace)).dy
+                : tester.getBottomLeft(row).dy - 8;
+            expect(tester.getTopLeft(find.text(_discounts)).dy - above, 20);
+          });
+        }
+
+        testWidgets('should have no title when there are no extras', (
+          tester,
+        ) async {
+          // Arrange + Act
+          await pumpPage(tester, menu: const CartMenuState(menu: _menu));
+
+          // Assert
+          expect(find.text(_crossSell), findsNothing);
+        });
+
+        testWidgets('should not be there when the cart is empty', (
+          tester,
+        ) async {
+          // Arrange + Act
+          await pumpPage(tester, cart: loaded(Cart.empty));
+
+          // Assert
+          expect(row, findsNothing);
+        });
+
+        testWidgets('should come with the menu when it is loaded after the '
+            'page opened', (tester) async {
+          // Arrange
+          await pumpPage(tester, menu: const CartMenuState());
+
+          // Act
+          menus.add(withExtras);
+          await tester.pumpAndSettle();
+
+          // Assert
+          expect(canCard, findsOneWidget);
+        });
+
+        final cart = _cart();
+        for (final (name, page, closed) in [
+          ('the restaurant is closed', _priced(cart), true),
+          (
+            'there is no connection',
+            CartPageState(
+              cart: cart,
+              pricing: CartPricing.offline,
+              bill: LocalBill(subtotal: 370, unavailable: const {}),
+            ),
+            false,
+          ),
+          (
+            'the cart could not be priced',
+            _priced(cart, pricing: CartPricing.failed),
+            false,
+          ),
+          (
+            'the cart is being priced',
+            CartPageState(cart: cart, pricing: CartPricing.pricing),
+            false,
+          ),
+          (
+            'a line is sold out',
+            _priced(
+              cart,
+              statuses: {_sauce().key: const LineSoldOut(unitPrice: 30)},
+            ),
+            false,
+          ),
+        ]) {
+          testWidgets('should be there when $name', (tester) async {
+            // Arrange + Act
+            await pumpPage(tester, page: page, closed: closed);
+
+            // Assert
+            expect(canCard, findsOneWidget);
+          });
+        }
+      });
+
+      testWidgets('should open the item page when a card is tapped', (
+        tester,
+      ) async {
+        // Arrange
+        await pumpPage(tester, size: const Size(360, 1600));
+
+        // Act
+        await tester.tap(
+          find.descendant(of: canCard, matching: find.text(l10n.money(20))),
+        );
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(find.text('item can'), findsOneWidget);
+      });
+
+      testWidgets('should not build the lines again when the extras change', (
+        tester,
+      ) async {
+        // Arrange
+        await pumpPage(tester);
+        final before = tester.widget(rowOf(_pizza()));
+
+        // Act
+        menus.add(CartMenuState(menu: _menu, crossSell: [_fries]));
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(canCard, findsNothing);
+        expect(tester.widget(rowOf(_pizza())), same(before));
+      });
+
+      group('request', () {
+        testWidgets('should be sent once with the cart when the page is shown '
+            'with lines', (tester) async {
+          // Arrange + Act
+          await pumpPage(tester);
+
+          // Assert
+          expectOneRequest(_cart());
+        });
+
+        testWidgets('should not be sent when the page is shown with an empty '
+            'cart', (tester) async {
+          // Arrange + Act
+          await pumpPage(tester, cart: loaded(Cart.empty));
+
+          // Assert
+          verifyNever(() => menuBloc.add(any()));
+        });
+
+        testWidgets('should not be sent when the page is built hidden', (
+          tester,
+        ) async {
+          // Arrange
+          visible.value = false;
+
+          // Act
+          await pumpPage(tester);
+
+          // Assert
+          verifyNever(() => menuBloc.add(any()));
+        });
+
+        testWidgets('should be sent once more with the current cart when the '
+            'page is shown again', (tester) async {
+          // Arrange
+          await pumpPage(tester);
+          visible.value = false;
+          await tester.pump();
+          final changed = Cart(lines: [..._cart().lines, _canLine]);
+          await sendCart(tester, changed);
+          clearInteractions(menuBloc);
+
+          // Act
+          visible.value = true;
+          await tester.pump();
+
+          // Assert
+          expectOneRequest(changed);
+        });
+
+        testWidgets('should not be sent when a line is added to a cart with '
+            'lines', (tester) async {
+          // Arrange
+          await pumpPage(tester);
+          clearInteractions(menuBloc);
+
+          // Act
+          await sendCart(tester, Cart(lines: [..._cart().lines, _canLine]));
+
+          // Assert
+          verifyNever(() => menuBloc.add(any()));
+        });
+
+        testWidgets('should not be sent when the cart is cleared', (
+          tester,
+        ) async {
+          // Arrange
+          await pumpPage(tester);
+          clearInteractions(menuBloc);
+
+          // Act
+          await sendCart(tester, Cart.empty);
+
+          // Assert
+          verifyNever(() => menuBloc.add(any()));
+        });
+
+        testWidgets('should be sent once when the cleared lines come back', (
+          tester,
+        ) async {
+          // Arrange
+          await pumpPage(tester);
+          await sendCart(tester, Cart.empty);
+          clearInteractions(menuBloc);
+
+          // Act
+          await sendCart(tester, _cart());
+
+          // Assert
+          expectOneRequest(_cart());
+        });
+
+        testWidgets('should be sent once when the stored cart is loaded after '
+            'the page opened', (tester) async {
+          // Arrange
+          await pumpPage(tester, cart: const CartState());
+
+          // Act
+          await sendCart(tester, _cart());
+
+          // Assert
+          expectOneRequest(_cart());
+        });
+
+        testWidgets('should not be sent when an empty cart gets lines while '
+            'the page is hidden', (tester) async {
+          // Arrange
+          visible.value = false;
+          await pumpPage(tester, cart: loaded(Cart.empty));
+
+          // Act
+          await sendCart(tester, _cart());
+
+          // Assert
+          verifyNever(() => menuBloc.add(any()));
+        });
+
+        testWidgets('should be sent once when the account changes', (
+          tester,
+        ) async {
+          // Arrange
+          await pumpPage(tester);
+          clearInteractions(menuBloc);
+
+          // Act
+          carts.add(CartState(uid: 'u2', cart: _cart()));
+          await tester.pump(Duration.zero);
+
+          // Assert
+          expectOneRequest(_cart());
+        });
+      });
+
+      group('steady', () {
+        Future<void> addCan(WidgetTester tester) =>
+            sendCart(tester, Cart(lines: [..._cart().lines, _canLine]));
+
+        testWidgets('should have the card at the same place on the next frame '
+            'when its line is added', (tester) async {
+          // Arrange
+          await pumpPage(tester);
+          final before = tester.getTopLeft(canCard);
+
+          // Act
+          await addCan(tester);
+
+          // Assert
+          expect(rowOf(_canLine), findsOneWidget);
+          expect(tester.getTopLeft(canCard), before);
+        });
+
+        testWidgets('should keep the card with its stepper when its line is '
+            'added', (tester) async {
+          // Arrange
+          await pumpPage(tester);
+
+          // Act
+          await addCan(tester);
+
+          // Assert
+          expect(
+            find.descendant(of: canCard, matching: find.byType(QtyStepper)),
+            findsOneWidget,
+          );
+        });
+
+        testWidgets('should not scroll when a line is removed', (tester) async {
+          // Arrange
+          await pumpPage(tester);
+          position(tester).jumpTo(40);
+          await tester.pump();
+
+          // Act
+          await sendCart(tester, Cart(lines: [_pizza()]));
+
+          // Assert
+          expect(rowOf(_sauce()), findsNothing);
+          expect(position(tester).pixels, 40);
+        });
+
+        testWidgets('should not scroll when a quantity changes', (
+          tester,
+        ) async {
+          // Arrange
+          await pumpPage(tester);
+          position(tester).jumpTo(40);
+          await tester.pump();
+
+          // Act
+          await sendCart(tester, _cart(pizzas: 3));
+
+          // Assert
+          expect(position(tester).pixels, 40);
+        });
+
+        testWidgets('should not scroll when the alert of a line comes', (
+          tester,
+        ) async {
+          // Arrange
+          await pumpPage(tester);
+          position(tester).jumpTo(40);
+          await tester.pump();
+
+          // Act
+          pages.add(
+            _priced(
+              _cart(),
+              statuses: {_sauce().key: const LineSoldOut(unitPrice: 30)},
+            ),
+          );
+          await tester.pump(Duration.zero);
+
+          // Assert
+          expect(find.byType(CartLineAlert), findsOneWidget);
+          expect(position(tester).pixels, 40);
+        });
+
+        testWidgets('should stay at the top when the page fits the screen', (
+          tester,
+        ) async {
+          // Arrange
+          await pumpPage(tester, size: const Size(360, 1600));
+
+          // Act
+          await addCan(tester);
+
+          // Assert
+          expect(position(tester).maxScrollExtent, 0);
+          expect(position(tester).pixels, 0);
+        });
+
+        testWidgets('should start at the top when an empty cart gets lines', (
+          tester,
+        ) async {
+          // Arrange
+          await pumpPage(tester, cart: loaded(Cart.empty));
+
+          // Act
+          await sendCart(tester, _cart());
+
+          // Assert
+          expect(position(tester).pixels, 0);
+        });
       });
     });
 

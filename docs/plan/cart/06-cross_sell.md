@@ -128,7 +128,8 @@ _Status: **approved** · 2026-12-18 · P1-P3 = (a) · assumptions X1-X12 confirm
   one + → one preview · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** as planned. No scroll correction while the page is hidden, while a scroll runs, or when the end of the lines card is under the screen. 62 tests · 4696 / 4696
 
 ## 05 — Phone run
 
