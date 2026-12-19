@@ -1,6 +1,6 @@
 # Address / 05 — My addresses
 
-_Status: **draft** · 2026-12-19 · waiting for the user: P1, P2, P3 and the assumptions N1-N22._
+_Status: **approved** · 2026-12-19 · P1 = (b), P2 = (a), P3 texts · assumptions N1-N22 confirmed (user)._
 
 - **Goal:** the customer sees the saved addresses, picks where the order goes from the cart or from the account tab, and
   edits, deletes and brings back an address. Last part of E6.
@@ -10,16 +10,16 @@ _Status: **draft** · 2026-12-19 · waiting for the user: P1, P2, P3 and the ass
 - **Design:** `M7-27-*` (9 variants) · `M5-15-Place*` (4) · the row of `M7-26-Account`
 - **Out of scope:** the form (04) · the rest of the account tab, deleting the account (E10) · the address in checkout (E7) ·
   any `functions/` or Rules change · new packages (none needed)
-- **Decision points for the user:** P1-P3
+- **Decision points for the user:** resolved (P1-P3)
 - **Starts after:** `address/04` is merged
 
-## Decisions (waiting for the user)
+## Decisions (user, 2026-12-19: P1 = (b), P2 = (a), P3 texts as listed)
 
 - **P1 While an address is being deleted.** The server needs a second or two, sometimes more. The design goes from the menu
   straight to «تم حذف العنوان».
-  (a) the card stays, locked, with a small spinner in place of its menu button, and goes when the server answers · (b) the card
-  goes at once, and comes back by itself when the delete fails. **My pick: (a)**: breakdown D4 says the screen always shows
-  what is really saved, and a card that comes back looks like a bug
+  (a) the card stays, locked, with a small spinner in place of its menu button, and goes when the server answers ·
+  (b) ✓ the card goes at once, and comes back by itself when the delete fails, with the failure message. The user's choice,
+  not my pick. It is the one exception to «the screen always shows what is really saved» (breakdown D4)
 - **P2 «تراجع» for the current address, when another place was chosen in those 6 seconds.**
   (a) the address comes back to the list, and the new choice stays · (b) it comes back as the current one, as L4 says.
   **My pick: (a)**: the last thing the customer chose wins. With no new choice it comes back as the current one, as agreed
@@ -31,9 +31,8 @@ _Status: **draft** · 2026-12-19 · waiting for the user: P1, P2, P3 and the ass
   | «تراجع» failed (not the connection), snackbar + «إعادة المحاولة» | «تعذر استرجاع العنوان» |
   | no connection and nothing saved on the phone, under «لا يوجد اتصال بالإنترنت» | «ستظهر العناوين عند عودة الاتصال» |
   | an address is chosen but cannot be saved on the phone (today the text says «المنطقة») | «تم اختيار العنوان لكن تعذر حفظه على الهاتف» |
-  | screen readers: the spinner of P1 | «جار حذف البيت» |
 
-## Assumptions (waiting for the user)
+## Assumptions (user confirmed, 2026-12-19)
 
 **Card (both places)**
 - N1 Order = oldest first (02 H6). Choosing or editing never moves a card
@@ -55,12 +54,13 @@ _Status: **draft** · 2026-12-19 · waiting for the user: P1, P2, P3 and the ass
 - N13 The session ends while the page is open → the empty view. Its button asks for the account first
 
 **Delete and «تراجع»**
-- N14 «تم حذف العنوان» comes after the server's answer. It stays 6 seconds, also on another page, and a new message replaces it
+- N14 The card goes at the tap (P1), «تم حذف العنوان» comes after the server's answer. It stays 6 seconds, also on another page, and a new message replaces it
 - N15 «تراجع» brings back the same address: text, location, old place in the list, also when its area is closed (01 P1). It takes a
   second or two, with no spinner
 - N16 A failed «تراجع» offers «إعادة المحاولة». If the customer lets that message go, the address stays deleted
 - N17 «تراجع» refused because there are 5 again, or its name is used again → the two texts of the form, with no retry
-- N18 Deleting the current address → the cart goes back to «اختيار منطقة التوصيل» (L4)
+- N18 Deleting the current address → the cart goes back to «اختيار منطقة التوصيل» (L4) when the server has deleted it, not at the tap.
+  A delete that fails leaves the cart as it was, and the card comes back with «الحالي»
 
 **«التوصيل إلى» (cart)**
 - N19 The row and «تغيير المنطقة» open it only when the list has an address. No address, or the list is not here yet → the areas (7A)
@@ -72,8 +72,7 @@ _Status: **draft** · 2026-12-19 · waiting for the user: P1, P2, P3 and the ass
 ## Texts (ARB, `app_ar.arb` + `app_en.arb` + `flutter gen-l10n` in the task that uses them)
 
 `addressesTitle` عناويني (also the account row) · `addressCurrent` الحالي · `addressAddLocation` إضافة الموقع · `addressAddLocationLabel`
-«إضافة الموقع إلى العمل» · `addressOptions` «خيارات البيت» · `addressMenuEdit` تعديل · `addressMenuDelete` حذف · `addressDeleting` (P3) ·
-`addressAdd` إضافة عنوان · `addressesEmpty` لا توجد عناوين محفوظة · `addressesEmptyMessage` العناوين المحفوظة تجعل الطلب أسرع ·
+«إضافة الموقع إلى العمل» · `addressOptions` «خيارات البيت» · `addressMenuEdit` تعديل · `addressMenuDelete` حذف · `addressAdd` إضافة عنوان · `addressesEmpty` لا توجد عناوين محفوظة · `addressesEmptyMessage` العناوين المحفوظة تجعل الطلب أسرع ·
 `addressesLoading` جار تحميل العناوين · `addressesLoadFailed` تعذر تحميل العناوين · `addressesOfflineMessage` (P3) · `addressDeleted` تم
 حذف العنوان · `addressDeleteFailed`, `addressRestoreFailed` (P3) · `placeTitle` التوصيل إلى · `placeAddNew` إضافة عنوان جديد ·
 `placeAreaOnly` اختيار المنطقة فقط · `placeLimit` «الحد الأقصى 5 عناوين» (the number from the config, plural) · `placeAddressSaveFailed` (P3)
@@ -84,7 +83,7 @@ Reused: `addressHome`, `addressWork`, `cartPlaceFee`, `cartPlaceFeeByPhone`, `ad
 
 ```
 AddressesBloc             global, lazy singleton: «تراجع» must work after the page is closed
-AddressesState            uid? · status: ViewStatus · addresses: List<SavedAddress> · deletingIds · notice?
+AddressesState            uid? · status: ViewStatus · addresses: List<SavedAddress> (without the ones being deleted) · notice?
 SavedAddress              address · area: PlaceArea                             (PlaceArea of 02: pending · found · missing)
 DeletedAddress            uid · address · wasCurrent
 events                    AddressesUserChanged(uid?) · AddressesRetried
@@ -120,16 +119,18 @@ sealed PlaceSheetResult   PlaceAddressPicked(place) · PlaceAddNew · PlaceAreaO
 ## 02 — `AddressesBloc`: delete and bring back
 
 - **Layer:** presentation (bloc)
-- **Goal:** delete on the server, then «تراجع» (P1, N9, N14-N17).
+- **Goal:** hide, delete on the server, then «تراجع» (P1, N9, N14-N18).
 - **Touch:** the three bloc files: `AddressDeleteRequested`, `AddressRestoreRequested` (`SaveAddress` with the old id and
   `restoreCreatedAt`) · the bloc test
-- **Rules:** one delete at a time per address, two addresses can be deleted together · after the server's «yes» the card goes at once, even
-  if the live list is late, and it never comes back for a moment · a restored address shows when the live list has it
+- **Rules:** at the tap the address leaves the state, before the call. The bloc keeps its hidden ids: a failure shows the address
+  again in its place, a «yes» keeps it hidden until the live list drops it, so it never comes back for a moment · one delete
+  at a time per address, two addresses can be deleted together · a restored address is no longer hidden, and shows when the
+  live list has it
 - **Do NOT touch:** the behavior of 01 (its tests pass unchanged)
-- **Done when:** tests: delete → in `deletingIds`, then gone, with the notice · the live list drops it before the answer → one notice ·
-  answer before the live list → gone, and an old list that still has it does not bring it back · offline, other failure → the card
-  is free again, with its notice · same address twice → one call · unknown id → nothing · two addresses → two calls, two
-  notices · last address deleted → `empty` · restore → exact draft for home, work, other, with and without a location, with
+- **Done when:** tests: delete → gone before the answer, no notice yet; the answer → the notice · the live list drops it before the answer → one notice ·
+  a new live list that still has it, before or after the answer → still hidden · offline, other failure → back in its old place,
+  with its notice · failed, then deleted again → works · same address twice → one call · unknown id → nothing · two addresses → two calls, two
+  notices · last address deleted → `empty` at once; failed → `success` with it · restore → exact draft for home, work, other, with and without a location, with
   the old `createdAt` · restored → shown again when the live list has it · each failure: offline, limit, name taken, other · same
   failure twice → two notices · account changed: a running delete gives no notice, and a restore of the old account is **never
   sent** · analyze clean · tests pass
@@ -157,13 +158,13 @@ sealed PlaceSheetResult   PlaceAddressPicked(place) · PlaceAddNew · PlaceAreaO
 ## 04 — Card menu
 
 - **Layer:** presentation
-- **Goal:** «تعديل» and «حذف» next to the card's button (P1, N8).
+- **Goal:** «تعديل» and «حذف» next to the card's button (N8).
 - **Touch:** create `lib/features/address/presentation/widgets/address_menu_button.dart` (`HikaIconButton.bare` with the `more` icon, Flutter's
-  `showMenu` with the app's colors and radius; `isDeleting` → `HikaSpinner` in the same 48 box) · ARB · its test
+  `showMenu` with the app's colors and radius) · ARB · its test
 - **Do NOT touch:** core widgets
 - **Done when:** tests: opens under the button, inside the screen for the first and the last card · «تعديل», «حذف» → its callback once ·
-  tap outside, back → nothing · the card goes while the menu is open → no error, nothing called · `isDeleting` → spinner, no tap,
-  its label read · each row at least 48 high · reduced motion · 130 % font at 360 wide, no overflow · analyze clean · tests pass
+  tap outside, back → nothing · the card goes while the menu is open → no error, nothing called ·
+  each row at least 48 high · reduced motion · 130 % font at 360 wide, no overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
 - **Status:** todo
@@ -198,8 +199,8 @@ sealed PlaceSheetResult   PlaceAddressPicked(place) · PlaceAddNew · PlaceAreaO
 - **Do NOT touch:** the blocs and the widgets of 01-04 (a bug found → its own commit, say so in `Result:`)
 - **Done when:** tests: every variant · tap → `DeliveryPlaceChosen` with its area, the page stays; current → nothing; the badge
   follows the bloc · menu edit, «إضافة الموقع» → the form with this address · add → the form with no address · 5 of 5 → text and
-  disabled button; one deleted → enabled; no number in the config → never disabled · delete → spinner on this card only, the
-  others still work · delete of the current one sends `wasCurrent` · retry from error and from offline · last card deleted → empty
+  disabled button; one deleted → enabled; no number in the config → never disabled · delete → the card goes at once, the
+  others still work; failed → the card is back, with its badge when it is the current one · delete of the current one sends `wasCurrent` · retry from error and from offline · last card deleted → empty
   view with the snackbar still there · signed out → empty view, its button asks for the account · 5 cards scroll, the last one
   is not under the button · 130 % font at 360 wide, no overflow · analyze clean · tests pass
 - **Model:** Opus
@@ -234,7 +235,7 @@ sealed PlaceSheetResult   PlaceAddressPicked(place) · PlaceAddNew · PlaceAreaO
 - **Done when:** tests: bar with one button → as today; with two and a text → it grows · each variant · no menu and no «إضافة الموقع» on the
   cards · pick → `PlaceAddressPicked` with its area, one pop · the current one, close, swipe, tap outside, back → `null` · the two buttons →
   their result · limit → text with the number and a disabled button, «اختيار المنطقة فقط» still works · live: an area closes → faded; an
-  address goes → its card goes; a card being deleted cannot be chosen · 5 cards at 360 × 640 and 130 % font: the list
+  address goes → its card goes · 5 cards at 360 × 640 and 130 % font: the list
   scrolls, both buttons on the screen · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude

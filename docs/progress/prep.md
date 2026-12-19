@@ -2,12 +2,6 @@
 
 _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/pipeline.md`. Max 100 lines._
 
-## Waiting for user
-
-- **What:** plan E6/05 `my_addresses` · **Why:** P1-P3 and N1-N22 are product decisions
-- **Steps:** answer P1-P3 in the Prep chat, and say if any of N1-N22 is wrong
-- **After it:** status approved → docs PR merged → «Ready for Build» · E6 plans done
-
 ## Now
 
 - Step 1: E5-E11 design pull ✓ (231 pages, artifact version `1797545463-d6cd`) → list in
@@ -30,7 +24,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 15: cart design rounds 2 and 3 ✓ (artifact `1797697192-6606`) → plan cart/07 `cart_redesign` ✓ approved (P1 = (a), J1-J14)
 - Step 16: plan E6/03 `cart_delivery` ✓ approved (P1, P2 = (a), P3 texts, K1-K22) → `docs/plan/address/03-cart_delivery.md`
 - Step 17: plan E6/04 `address_form` ✓ approved (P1, P2 = (a), P3 texts, M1-M22, new package `geolocator`) → `docs/plan/address/04-address_form.md`
-- Step 18: plan E6/05 `my_addresses` drafted → `docs/plan/address/05-my_addresses.md`, waits for the user (P1-P3, N1-N22)
+- Step 18: plan E6/05 `my_addresses` ✓ approved (P1 = (b), P2 = (a), P3 texts, N1-N22) → `docs/plan/address/05-my_addresses.md`
+- E6 plans done. Next: E7 checkout_payment design review (research first)
 
 ## Ready for Build
 
