@@ -119,7 +119,8 @@ and one listener** read `DeliveryPlaceBloc`. `address` never imports `cart`.
   clean · tests pass · no `package:flutter` import
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviations. `AreaSection` is in `area_sections.dart`. One letter already filters (the menu search starts at 2). The order uses the whole search form, so ة sorts as ه and ى as ي. 17 new tests.
 
 ## 02 — Dropped (2026-12-20)
 

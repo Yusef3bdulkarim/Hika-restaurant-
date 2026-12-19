@@ -82,3 +82,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-20 · address/02 task 14: the app's models against the real server on the Emulator: no difference, 5 totals in the plan
 - 2026-12-20 · address/02: the user okayed the 5 totals · PR #72 merged
 - 2026-12-20 · address/02: `hika-dev` deployed from `develop`: 5 functions, then `seed:areas --dev`; read back: 8 areas, none with `minOrder`
+- 2026-12-20 · address/03 task 01: the areas in two sorted parts, with search; `search_text` moved to core (17 tests) · 5241 / 5241

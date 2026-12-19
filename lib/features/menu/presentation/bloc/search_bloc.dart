@@ -6,6 +6,7 @@ import '../../../../core/error/failure.dart';
 import '../../../../core/presentation/view_status.dart';
 import '../../../../core/result/api_result.dart';
 import '../../../../core/usecase/usecase.dart';
+import '../../../../core/utils/search_text.dart';
 import '../../domain/entities/menu.dart';
 import '../../domain/entities/menu_item.dart';
 import '../../domain/entities/search_results.dart';
@@ -17,7 +18,6 @@ import '../../domain/usecases/start_menu_sync.dart';
 import '../../domain/usecases/watch_menu.dart';
 import '../../domain/utils/menu_sections.dart';
 import '../../domain/utils/search_menu.dart';
-import '../../domain/utils/search_text.dart';
 
 part 'search_event.dart';
 part 'search_state.dart';

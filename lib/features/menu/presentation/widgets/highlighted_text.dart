@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/theme_context.dart';
-import '../../domain/utils/search_text.dart';
+import '../../../../core/utils/search_text.dart';
 
 /// [text] with its search [matches] in the brand red, at the same weight
 /// (design `M3-09`, review V7). With no matches it is a plain [Text].

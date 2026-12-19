@@ -1,6 +1,6 @@
 import '../../../../core/result/api_result.dart';
+import '../../../../core/utils/search_text.dart';
 import 'search_menu.dart';
-import 'search_text.dart';
 
 /// The most recent searches kept (V9).
 const maxRecentSearches = 8;

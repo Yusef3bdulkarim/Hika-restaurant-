@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-import '../utils/search_text.dart';
+import '../../../../core/utils/search_text.dart';
 import 'meal.dart';
 import 'menu.dart';
 import 'menu_item.dart';
