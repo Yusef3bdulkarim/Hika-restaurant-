@@ -2,23 +2,13 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines. Older log lines: `docs/progress/archive.md`._
 
-## Waiting for user
-
-- **What:** cart/05 is ready: PR open, `@code-reviewer` pass, dev build on the phone (2026-12-19 19:53)
-- **Steps:** task 11 of `docs/plan/cart/05-edit_from_cart.md`. Part 1, alone: edit, merge, flavors, meal, back, can, airplane mode, big font.
-  Part 2, with Claude: a meal, a pizza with a size and one more item in the cart → Claude marks a part and a size sold out and
-  hides the item on `hika-dev` → «تغيير الصاروخ», «تغيير الحجم», «إزالة» → Claude puts all of it back
-- **To put back on `hika-dev` (`menu_items`), changed 2026-12-19 for part 2:** `sarokh-chicken.soldOut` → `false` ·
-  `pizza-margherita.sizes[large].soldOut` → `false` · `sarokh-sausage.active` → `true`
-- **After it:** «تمام» → merge → cart/07 `cart_redesign`
-
 ## Now
 
 - **address/01 `address_backend`** merged (PR #57), before E5 ends by the user's decision. `hika-dev` has its rules, `saveAddress`,
   `deleteAddress`, `maxAddresses` and the 8 test areas around a made-up center (address/04 needs `--center`)
 - **Order (user, 2026-12-19): cart/05 `edit_from_cart` → cart/07 `cart_redesign` → cart/06 `cross_sell`.** The hold is off, the
   plans of cart/05 and cart/06 did not change. cart/07 (PR #58) covers the empty cart, the icons and the line prices
-- **cart/05 `edit_from_cart`** on `feat/cart-edit`: tasks 01-10 done, `@code-reviewer` pass, waits for the phone run (11)
+- **cart/05 `edit_from_cart`** merged (PR #63). **Next: cart/07 `cart_redesign`** on `feat/cart-redesign`, from task 01
 - Full test suite: `dart run tool/test_all.dart` (about 1 minute, every test file, same count as `flutter test`). A test that
   fails there: confirm it alone with `flutter test <file>`
 - No closed banner in the cart (user): the `closed` variant of `M5-15-Cart` is out
@@ -93,3 +83,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-19 · cart/05: the rule for the part that is out is one helper, `outSlotIndex` (4 tests) · 4405 / 4405
 - 2026-12-19 · address/01 task 12 done: the user okayed the cart on the phone against the new `previewCart`
 - 2026-12-19 · cart/05: `@code-reviewer` pass (4 nits → known-issues) · 4405 / 4405 · PR open · dev build on the phone
+- 2026-12-19 · cart/05 task 11: the user okayed the phone run, sold-out cases included · PR #63 merged · no `hika-dev` deploy needed
