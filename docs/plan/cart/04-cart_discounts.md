@@ -211,7 +211,9 @@ An answer counts only for the code it priced: `CartPageState` keeps the last ans
   total from the preview · applied 0 → no row · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 31 tests, full suite 4098. With the switch on and only «رصيدك» shown (new price pending, `LocalBill`), that line is green:
+  `HikaSwitchRow` paints its last line. To check on the phone.
 
 ## 08 — Discounts card on the page
 

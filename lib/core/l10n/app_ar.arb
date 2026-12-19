@@ -715,6 +715,58 @@
   "@cartCodeUsed": {
     "description": "Error under the promo code field of the cart: the customer already used the code in an order."
   },
+  "cartUseBalance": "استخدام الرصيد",
+  "@cartUseBalance": {
+    "description": "Title of the switch of the cart discounts card that pays with the balance."
+  },
+  "cartBalanceYours": "رصيدك {amount}",
+  "@cartBalanceYours": {
+    "description": "Line under cartUseBalance: the balance of the customer. amount is formatted with money().",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "17 ج.م"
+      }
+    }
+  },
+  "cartBalanceMin": "يستخدم الرصيد بدءا من {amount}",
+  "@cartBalanceMin": {
+    "description": "Second line under cartBalanceYours when the balance is below the least one that can be used; the switch is disabled. amount is formatted with money().",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "15 ج.م"
+      }
+    }
+  },
+  "cartBalanceOff": "سيخصم {amount} من الإجمالي",
+  "@cartBalanceOff": {
+    "description": "Line under cartUseBalance when it is on and this bill uses the whole balance. amount is formatted with money().",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "17 ج.م"
+      }
+    }
+  },
+  "cartBalancePart": "سيخصم {amount} ويتبقى {left}",
+  "@cartBalancePart": {
+    "description": "Second line under cartBalanceYours when the switch is on and this bill uses a part of the balance. amount and left are formatted with money().",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "60 ج.م"
+      },
+      "left": {
+        "type": "String",
+        "example": "40 ج.م"
+      }
+    }
+  },
+  "cartBalanceRow": "الرصيد",
+  "@cartBalanceRow": {
+    "description": "Bill row: what the balance takes off."
+  },
   "menuStartsFrom": "يبدأ من {price}",
   "@menuStartsFrom": {
     "description": "Price of an item with several sizes: the lowest size. price is a formatted amount (moneyAmount).",

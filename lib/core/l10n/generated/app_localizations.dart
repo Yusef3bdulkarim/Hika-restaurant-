@@ -926,6 +926,42 @@ abstract class AppLocalizations {
   /// **'سبق استخدام هذا الكود على حسابك'**
   String get cartCodeUsed;
 
+  /// Title of the switch of the cart discounts card that pays with the balance.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدام الرصيد'**
+  String get cartUseBalance;
+
+  /// Line under cartUseBalance: the balance of the customer. amount is formatted with money().
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيدك {amount}'**
+  String cartBalanceYours(String amount);
+
+  /// Second line under cartBalanceYours when the balance is below the least one that can be used; the switch is disabled. amount is formatted with money().
+  ///
+  /// In ar, this message translates to:
+  /// **'يستخدم الرصيد بدءا من {amount}'**
+  String cartBalanceMin(String amount);
+
+  /// Line under cartUseBalance when it is on and this bill uses the whole balance. amount is formatted with money().
+  ///
+  /// In ar, this message translates to:
+  /// **'سيخصم {amount} من الإجمالي'**
+  String cartBalanceOff(String amount);
+
+  /// Second line under cartBalanceYours when the switch is on and this bill uses a part of the balance. amount and left are formatted with money().
+  ///
+  /// In ar, this message translates to:
+  /// **'سيخصم {amount} ويتبقى {left}'**
+  String cartBalancePart(String amount, String left);
+
+  /// Bill row: what the balance takes off.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد'**
+  String get cartBalanceRow;
+
   /// Price of an item with several sizes: the lowest size. price is a formatted amount (moneyAmount).
   ///
   /// In ar, this message translates to:

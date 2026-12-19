@@ -505,6 +505,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cartCodeUsed => 'سبق استخدام هذا الكود على حسابك';
 
   @override
+  String get cartUseBalance => 'استخدام الرصيد';
+
+  @override
+  String cartBalanceYours(String amount) {
+    return 'رصيدك $amount';
+  }
+
+  @override
+  String cartBalanceMin(String amount) {
+    return 'يستخدم الرصيد بدءا من $amount';
+  }
+
+  @override
+  String cartBalanceOff(String amount) {
+    return 'سيخصم $amount من الإجمالي';
+  }
+
+  @override
+  String cartBalancePart(String amount, String left) {
+    return 'سيخصم $amount ويتبقى $left';
+  }
+
+  @override
+  String get cartBalanceRow => 'الرصيد';
+
+  @override
   String menuStartsFrom(String price) {
     return 'يبدأ من $price';
   }

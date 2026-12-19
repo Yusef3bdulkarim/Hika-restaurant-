@@ -11,6 +11,7 @@ import 'package:hika_app/features/cart/presentation/widgets/cart_bill_card.dart'
 const _subtotalLabel = 'المجموع';
 const _codeLabel = 'خصم الكود';
 const _feeLabel = 'رسوم التوصيل';
+const _balanceLabel = 'الرصيد';
 const _totalLabel = 'الإجمالي';
 const _feeLater = 'تحدد بعد اختيار المنطقة';
 const _feeFree = 'مجانا';
@@ -181,6 +182,111 @@ void main() {
         // Assert
         expect(find.text(l10n.money(25)), findsOneWidget);
         expect(find.text(_feeLater), findsNothing);
+      });
+    });
+
+    group('balance', () {
+      const applied = BalanceState(
+        available: 100,
+        minUse: 15,
+        applied: 60,
+        left: 40,
+      );
+
+      testWidgets('should show the balance after the fee with the total of the '
+          'preview when it pays for all the items', (tester) async {
+        // Arrange + Act
+        await pump(
+          tester,
+          _full(
+            subtotal: 60,
+            code: null,
+            balance: applied,
+            points: null,
+            deliveryFee: 20,
+            savings: 0,
+            total: 20,
+          ),
+        );
+
+        // Assert
+        expect(textsOf(tester), [
+          _subtotalLabel,
+          l10n.money(60),
+          _feeLabel,
+          l10n.money(20),
+          _balanceLabel,
+          l10n.moneyOff(60),
+          _totalLabel,
+          l10n.money(20),
+        ]);
+      });
+
+      testWidgets('should sit over the divider when shown', (tester) async {
+        // Arrange + Act
+        await pump(tester, _full(balance: applied));
+
+        // Assert
+        expect(
+          tester.getBottomLeft(find.text(_balanceLabel)).dy,
+          lessThan(tester.getTopLeft(find.byType(CartBillDivider)).dy),
+        );
+      });
+
+      testWidgets('should draw the amount in green when shown', (tester) async {
+        // Arrange + Act
+        await pump(tester, _full(balance: applied));
+
+        // Assert
+        expect(colorOf(tester, l10n.moneyOff(60)), colors.positiveDeep);
+      });
+
+      testWidgets('should read the label and the amount as one node when '
+          'shown', (tester) async {
+        // Arrange + Act
+        await pump(tester, _full(balance: applied));
+
+        // Assert
+        expect(
+          find.bySemanticsLabel('$_balanceLabel\n${l10n.moneyOff(60)}'),
+          findsOneWidget,
+        );
+      });
+
+      for (final (name, balance) in const <(String, BalanceState?)>[
+        ('there is no balance', null),
+        (
+          'nothing of it is applied',
+          BalanceState(available: 17, minUse: 15, applied: 0, left: 17),
+        ),
+      ]) {
+        testWidgets('should show no balance row when $name', (tester) async {
+          // Arrange + Act
+          await pump(tester, _full(balance: balance));
+
+          // Assert
+          expect(find.text(_balanceLabel), findsNothing);
+        });
+      }
+
+      testWidgets('should not overflow when the font is 130% on a 360 wide '
+          'screen', (tester) async {
+        // Arrange + Act
+        await pump(
+          tester,
+          _full(
+            balance: const BalanceState(
+              available: 12500,
+              minUse: 15,
+              applied: 12445,
+              left: 55,
+            ),
+          ),
+          textScale: 1.3,
+        );
+
+        // Assert
+        expect(tester.takeException(), isNull);
       });
     });
 
