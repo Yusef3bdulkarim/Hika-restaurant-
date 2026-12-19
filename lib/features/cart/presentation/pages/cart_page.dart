@@ -284,7 +284,7 @@ class _EmptyCart extends StatelessWidget {
       BlocBuilder<CartMenuBloc, CartMenuState>(
         builder: (context, state) => CartEmptyView(
           bestSellers: state.bestSellers,
-          hasOffers: state.hasOffers,
+          hasOffers: state.offer != null,
           now: DateTime.now(),
           onBrowseMenu: () => context.goNamed(AppRoutes.menuName),
           onOpenItem: (item) => unawaited(

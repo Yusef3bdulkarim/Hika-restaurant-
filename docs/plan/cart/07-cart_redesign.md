@@ -92,7 +92,8 @@ Deleted: `cartSavings`, `cartHaveCode`, `cartCodeExample`, `cartEmptyOffers`.
   menu → offer, no tiles · a failure on one side keeps the other · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `cart_page.dart` got one line so it compiles (03 rewrites the view). Offers that are all sold out no longer count as offers.
 
 ## 03 — Empty cart
 

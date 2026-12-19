@@ -43,6 +43,7 @@ import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bl
 import 'package:hika_app/features/menu/domain/entities/meal.dart';
 import 'package:hika_app/features/menu/domain/entities/menu.dart';
 import 'package:hika_app/features/menu/domain/entities/menu_item.dart';
+import 'package:hika_app/features/offers/domain/entities/offers.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/mock_app_config_bloc.dart';
@@ -1103,7 +1104,14 @@ void main() {
         await pump(
           tester,
           cart: loaded(Cart.empty),
-          menu: const CartMenuState(menu: _menu, hasOffers: true),
+          menu: CartMenuState(
+            menu: _menu,
+            offer: ItemOffer(
+              item: _ranch,
+              lastDay: DateTime.utc(2026, 12, 20),
+              daysLeft: 5,
+            ),
+          ),
         );
 
         // Act
