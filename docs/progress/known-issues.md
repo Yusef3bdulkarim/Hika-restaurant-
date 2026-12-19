@@ -56,3 +56,7 @@ _Owner: Build. One entry per issue; delete it when fixed. Moved from the old pro
 - address 01 review nit 1: `mayUseClosedArea` (`functions/src/address/check-address.ts`) checks `restoreCreatedAt` before `exists` → an edit that also sends it can move a stored address to a closed area (only a script or an app bug; the cart checks the area again). Fix: `if (!exists) return request.restoreCreatedAt !== null;` + one test
 - address 01 review nit 2: `cleanText` (`functions/src/address/request.ts`) keeps U+FE0F, U+034F, U+3164 and U+2800 → an address name can look blank, or look like «البيت» and not count as taken. Only the customer's own list; normal typing does not make them
 - address 01 review nit 3: `readPositiveInt` (`functions/src/core/delivery-area.ts`) and `readAmount` (`functions/src/cart/promo.ts`) are the same helper → one in `core/doc-fields.ts` when next touched
+- cart 05 review nit 1: `_openSlot` (`meal_details_page.dart`) returns without `MealSlotOpened` when something is already open over the page → `openSlot` stays set (nothing reads it again today). Fix: send the event before the `isCurrentOf` guard
+- cart 05 review nit 2: session lost on the edit page, then a sign-in to another account whose cart holds a line with the same key → that line is replaced by the edited one (very rare)
+- cart 05 review nit 3: `cart_page.dart` computes `lineFix` for billed lines too (always null, cheap)
+- cart 05 review nit 4: the sheet that opens by itself on the meal page has no spoken cue of its own → check with TalkBack
