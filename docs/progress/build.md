@@ -54,3 +54,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-19 · cart/05 task 11: the user okayed the phone run, sold-out cases included · PR #63 merged · no `hika-dev` deploy needed
 - 2026-12-19 · cart/07 task 01: category tiles, their types and `openMenuTile` moved from Home to the menu feature (4 tests)
 - 2026-12-19 · cart/07 task 02: `featuredOffer`, and the tiles and one offer in `CartMenuState` (10 tests)
+- 2026-12-19 · cart/07 task 03: empty cart: card, best sellers, one offer ticket and the category tiles; pizza box drawing out (27 tests)

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hika_app/core/l10n/generated/app_localizations.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/core/utils/formatters.dart';
+import 'package:hika_app/core/widgets/hika_icon.dart';
 import 'package:hika_app/core/widgets/hika_illustration.dart';
 import 'package:hika_app/features/auth/domain/entities/app_user.dart';
 import 'package:hika_app/features/auth/presentation/bloc/auth_bloc.dart';
@@ -13,7 +14,13 @@ import 'package:hika_app/features/cart/domain/entities/cart_line.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_empty_view.dart';
 import 'package:hika_app/features/menu/domain/entities/menu_item.dart';
+import 'package:hika_app/features/menu/domain/entities/menu_tile.dart';
 import 'package:hika_app/features/menu/presentation/widgets/best_sellers_row.dart';
+import 'package:hika_app/features/menu/presentation/widgets/category_tiles.dart';
+import 'package:hika_app/features/offers/domain/entities/offers.dart';
+import 'package:hika_app/features/offers/domain/entities/promo_code.dart';
+import 'package:hika_app/features/offers/presentation/widgets/code_ticket.dart';
+import 'package:hika_app/features/offers/presentation/widgets/item_ticket.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/mock_cart_bloc.dart';
@@ -22,10 +29,13 @@ class _MockAuthBloc extends MockBloc<AuthEvent, AuthState>
     implements AuthBloc {}
 
 const _title = 'السلة فارغة';
-const _message = 'اختر من القائمة وابدأ طلبك';
+const _suggest = 'ابدأ طلبك من القائمة أو من الأصناف التالية';
+const _noMenuMessage = 'اختر من القائمة وابدأ طلبك';
 const _browse = 'تصفح القائمة';
 const _bestSellers = 'الأكثر طلبا';
-const _offers = 'تصفح العروض وأكواد الخصم';
+const _offers = 'عروض وأكواد';
+const _allOffers = 'كل العروض';
+const _categories = 'الأقسام';
 
 const _simple = MenuItem(
   id: 'b1',
@@ -50,6 +60,37 @@ const _sized = MenuItem(
   soldOut: false,
 );
 
+final _codeOffer = CodeOffer(
+  code: PromoCode(
+    code: 'HIKA20',
+    value: const PercentOff(20, maxDiscount: 50),
+    minOrder: 200,
+    endsAt: DateTime(2026, 12, 20, 23),
+  ),
+  lastDay: DateTime.utc(2026, 12, 20),
+  daysLeft: 1,
+);
+
+final _itemOffer = ItemOffer(
+  item: MenuItem(
+    id: 'o1',
+    categoryId: 'cat',
+    name: 'بيتزا تونة',
+    price: 100,
+    discount: ItemDiscount(percent: 20, endsAt: DateTime(2026, 12, 20, 23)),
+    isBestSeller: false,
+    isNew: false,
+    soldOut: false,
+  ),
+  lastDay: DateTime.utc(2026, 12, 20),
+  daysLeft: 1,
+);
+
+const _tiles = <MenuTile>[
+  CategoryTile(categoryId: 'pizza', name: 'بيتزا', soldOut: false),
+  AllMenuTile(),
+];
+
 final _simpleLine = ItemLine(
   itemId: 'b1',
   name: 'بطاطس',
@@ -67,22 +108,26 @@ void main() {
   late List<MenuItem> opened;
   late int browsed;
   late int offersOpened;
+  late List<MenuTile> openedTiles;
 
   setUp(() {
     cartBloc = mockCartBloc();
     opened = [];
     browsed = 0;
     offersOpened = 0;
+    openedTiles = [];
   });
 
   Future<void> pump(
     WidgetTester tester, {
     List<MenuItem> bestSellers = const [_simple, _sized],
-    bool hasOffers = true,
+    Offer? offer,
+    List<MenuTile> tiles = _tiles,
+    Size size = const Size(360, 1200),
     double textScale = 1,
   }) async {
     tester.view
-      ..physicalSize = const Size(360, 640)
+      ..physicalSize = size
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final authBloc = _MockAuthBloc();
@@ -99,11 +144,13 @@ void main() {
           builder: (_, _) => Scaffold(
             body: CartEmptyView(
               bestSellers: bestSellers,
-              hasOffers: hasOffers,
+              offer: offer,
+              tiles: tiles,
               now: now,
               onBrowseMenu: () => browsed++,
               onOpenItem: opened.add,
               onOpenOffers: () => offersOpened++,
+              onOpenTile: openedTiles.add,
             ),
           ),
         ),
@@ -132,32 +179,93 @@ void main() {
     );
   }
 
+  double topOf(WidgetTester tester, Finder finder) =>
+      tester.getTopLeft(finder).dy;
+
   group('CartEmptyView', () {
-    group('top', () {
-      testWidgets('should show the empty pizza box when shown', (tester) async {
-        // Arrange + Act
-        await pump(tester);
+    testWidgets('should show the card, the best sellers, the offer and the '
+        'categories in this order when it has them all', (tester) async {
+      // Arrange + Act
+      await pump(tester, offer: _codeOffer);
 
-        // Assert
-        final art = tester.widget<HikaIllustration>(
-          find.byType(HikaIllustration),
-        );
-        expect(art.illustration, HikaIllustrations.emptyPizzaBox);
-        expect(
-          tester.getSize(find.byType(HikaIllustration)),
-          const Size(120, 96),
-        );
-      });
+      // Assert
+      final tops = [
+        for (final finder in [
+          find.text(_title),
+          find.text(_browse),
+          find.text(_bestSellers),
+          find.byType(BestSellersRow),
+          find.text(_offers),
+          find.byType(CodeTicket),
+          find.text(_categories),
+          find.byType(CategoryTiles),
+        ])
+          topOf(tester, finder),
+      ];
+      expect(tops, [...tops]..sort());
+    });
 
-      testWidgets('should show the title and the line when shown', (
-        tester,
-      ) async {
+    testWidgets('should keep 20 over the title when it follows the ticket', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(tester, offer: _codeOffer);
+
+      // Assert
+      expect(
+        topOf(tester, find.text(_categories)) -
+            tester.getBottomLeft(find.byType(CodeTicket)).dy,
+        20,
+      );
+    });
+
+    testWidgets('should keep 12 over the title when it follows the best '
+        'sellers', (tester) async {
+      // Arrange + Act
+      await pump(tester);
+
+      // Assert: the row keeps the other 8 under its cards.
+      expect(
+        topOf(tester, find.text(_categories)) -
+            tester.getBottomLeft(find.byType(BestSellersRow)).dy,
+        12,
+      );
+    });
+
+    group('card', () {
+      testWidgets('should show the title and suggest what follows when there '
+          'are sections', (tester) async {
         // Arrange + Act
         await pump(tester);
 
         // Assert
         expect(find.text(_title), findsOneWidget);
-        expect(find.text(_message), findsOneWidget);
+        expect(find.text(_suggest), findsOneWidget);
+        expect(find.text(_noMenuMessage), findsNothing);
+      });
+
+      testWidgets('should be alone with its own line when there is nothing to '
+          'show', (tester) async {
+        // Arrange + Act
+        await pump(tester, bestSellers: const [], tiles: const []);
+
+        // Assert
+        expect(find.text(_noMenuMessage), findsOneWidget);
+        expect(find.text(_suggest), findsNothing);
+        expect(find.text(_bestSellers), findsNothing);
+        expect(find.text(_offers), findsNothing);
+        expect(find.text(_categories), findsNothing);
+      });
+
+      testWidgets('should have no drawing and no icon when shown', (
+        tester,
+      ) async {
+        // Arrange + Act
+        await pump(tester, bestSellers: const [], tiles: const []);
+
+        // Assert
+        expect(find.byType(HikaIllustration), findsNothing);
+        expect(find.byType(HikaIcon), findsNothing);
       });
 
       testWidgets('should ask for the menu when the button is tapped', (
@@ -175,26 +283,16 @@ void main() {
     });
 
     group('best sellers', () {
-      testWidgets('should show the row under its title when there are items', (
-        tester,
-      ) async {
+      testWidgets('should leave out only the row and its title when there are '
+          'no items', (tester) async {
         // Arrange + Act
-        await pump(tester);
-
-        // Assert
-        final row = tester.widget<BestSellersRow>(find.byType(BestSellersRow));
-        expect(row.items, [_simple, _sized]);
-        expect(find.text(_bestSellers), findsOneWidget);
-      });
-
-      testWidgets('should leave out the row and its title when there are no '
-          'items', (tester) async {
-        // Arrange + Act
-        await pump(tester, bestSellers: const []);
+        await pump(tester, bestSellers: const [], offer: _codeOffer);
 
         // Assert
         expect(find.byType(BestSellersRow), findsNothing);
         expect(find.text(_bestSellers), findsNothing);
+        expect(find.byType(CodeTicket), findsOneWidget);
+        expect(find.byType(CategoryTiles), findsOneWidget);
       });
 
       testWidgets('should open the item when its card is tapped', (
@@ -239,51 +337,104 @@ void main() {
       });
     });
 
-    group('offers line', () {
-      testWidgets('should ask for the offers when it is tapped', (
+    group('offer', () {
+      testWidgets('should leave out only the ticket and its title when there '
+          'is no offer', (tester) async {
+        // Arrange + Act
+        await pump(tester);
+
+        // Assert
+        expect(find.text(_offers), findsNothing);
+        expect(find.text(_allOffers), findsNothing);
+        expect(find.byType(CodeTicket), findsNothing);
+        expect(find.byType(ItemTicket), findsNothing);
+        expect(find.byType(BestSellersRow), findsOneWidget);
+        expect(find.byType(CategoryTiles), findsOneWidget);
+      });
+
+      testWidgets('should show the ticket of the item when the offer is an '
+          'item', (tester) async {
+        // Arrange + Act
+        await pump(tester, offer: _itemOffer);
+
+        // Assert
+        final ticket = tester.widget<ItemTicket>(find.byType(ItemTicket));
+        expect(ticket.offer, _itemOffer);
+        expect(find.byType(CodeTicket), findsNothing);
+      });
+
+      testWidgets('should open the item when its ticket is tapped', (
         tester,
       ) async {
         // Arrange
-        await pump(tester);
+        await pump(tester, offer: _itemOffer);
 
         // Act
-        await tester.tap(find.text(_offers));
+        await tester.tap(find.text(l10n.money(80)));
+
+        // Assert
+        expect(opened, [_itemOffer.item]);
+      });
+
+      testWidgets('should ask for the offers when «كل العروض» is tapped', (
+        tester,
+      ) async {
+        // Arrange
+        await pump(tester, offer: _codeOffer);
+
+        // Act
+        await tester.tap(find.text(_allOffers));
 
         // Assert
         expect(offersOpened, 1);
       });
+    });
 
-      testWidgets('should be left out when no offer runs', (tester) async {
+    group('categories', () {
+      testWidgets('should leave out only the tiles and their title when there '
+          'are none', (tester) async {
         // Arrange + Act
-        await pump(tester, hasOffers: false);
+        await pump(tester, tiles: const [], offer: _codeOffer);
 
         // Assert
-        expect(find.text(_offers), findsNothing);
+        expect(find.byType(CategoryTiles), findsNothing);
+        expect(find.text(_categories), findsNothing);
+        expect(find.byType(BestSellersRow), findsOneWidget);
+        expect(find.byType(CodeTicket), findsOneWidget);
       });
 
-      testWidgets('should show without best sellers when an offer runs', (
-        tester,
-      ) async {
-        // Arrange + Act
-        await pump(tester, bestSellers: const []);
+      testWidgets('should open the tile when it is tapped', (tester) async {
+        // Arrange
+        await pump(tester);
+
+        // Act
+        await tester.tap(find.text(l10n.homeAllMenu));
 
         // Assert
-        expect(find.text(_offers), findsOneWidget);
+        expect(openedTiles, [const AllMenuTile()]);
       });
     });
 
-    testWidgets('should scroll to the offers line when the font is 200 % on '
-        '360 × 640', (tester) async {
-      // Arrange
-      await pump(tester, textScale: 2);
-      expect(tester.getRect(find.text(_offers)).bottom, greaterThan(640));
+    for (final (name, offer) in [('code', _codeOffer), ('item', _itemOffer)]) {
+      testWidgets('should scroll to the last tile with the $name ticket when '
+          'the font is 130 % on 360 × 640', (tester) async {
+        // Arrange
+        await pump(
+          tester,
+          offer: offer,
+          size: const Size(360, 640),
+          textScale: 1.3,
+        );
+        final last = find.text(l10n.homeAllMenu);
+        expect(tester.getRect(last).bottom, greaterThan(640));
 
-      // Act
-      await tester.ensureVisible(find.text(_offers));
-      await tester.pump();
+        // Act
+        await tester.ensureVisible(last);
+        await tester.pump();
 
-      // Assert: an overflow would fail the test by itself.
-      expect(tester.getRect(find.text(_offers)).bottom, lessThanOrEqualTo(640));
-    });
+        // Assert: an overflow would fail the test by itself.
+        expect(tester.getRect(last).bottom, lessThanOrEqualTo(640));
+      });
+    }
   });
 }

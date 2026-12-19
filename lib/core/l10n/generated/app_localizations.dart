@@ -866,11 +866,17 @@ abstract class AppLocalizations {
   /// **'السلة فارغة'**
   String get cartEmptyTitle;
 
-  /// Line under cartEmptyTitle.
+  /// Line under cartEmptyTitle when nothing follows the card (no menu yet).
   ///
   /// In ar, this message translates to:
   /// **'اختر من القائمة وابدأ طلبك'**
   String get cartEmptyMessage;
+
+  /// Line under cartEmptyTitle when the best sellers, an offer or the categories follow the card.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ طلبك من القائمة أو من الأصناف التالية'**
+  String get cartEmptySuggest;
 
   /// Main button of the empty cart; opens the Menu tab.
   ///
@@ -878,11 +884,17 @@ abstract class AppLocalizations {
   /// **'تصفح القائمة'**
   String get cartEmptyAction;
 
-  /// Link at the end of the empty cart while an offer runs; opens the Offers page.
+  /// Section title of the empty cart, over one offer or promo code.
   ///
   /// In ar, this message translates to:
-  /// **'تصفح العروض وأكواد الخصم'**
-  String get cartEmptyOffers;
+  /// **'عروض وأكواد'**
+  String get cartEmptyOffersTitle;
+
+  /// Link at the end of the cartEmptyOffersTitle line; opens the Offers page.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل العروض'**
+  String get cartEmptyOffersAll;
 
   /// Screen reader text of the cartRemoveLine button next to the promo code of the cart.
   ///

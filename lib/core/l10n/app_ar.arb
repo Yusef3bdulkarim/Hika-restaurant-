@@ -661,15 +661,23 @@
   },
   "cartEmptyMessage": "اختر من القائمة وابدأ طلبك",
   "@cartEmptyMessage": {
-    "description": "Line under cartEmptyTitle."
+    "description": "Line under cartEmptyTitle when nothing follows the card (no menu yet)."
+  },
+  "cartEmptySuggest": "ابدأ طلبك من القائمة أو من الأصناف التالية",
+  "@cartEmptySuggest": {
+    "description": "Line under cartEmptyTitle when the best sellers, an offer or the categories follow the card."
   },
   "cartEmptyAction": "تصفح القائمة",
   "@cartEmptyAction": {
     "description": "Main button of the empty cart; opens the Menu tab."
   },
-  "cartEmptyOffers": "تصفح العروض وأكواد الخصم",
-  "@cartEmptyOffers": {
-    "description": "Link at the end of the empty cart while an offer runs; opens the Offers page."
+  "cartEmptyOffersTitle": "عروض وأكواد",
+  "@cartEmptyOffersTitle": {
+    "description": "Section title of the empty cart, over one offer or promo code."
+  },
+  "cartEmptyOffersAll": "كل العروض",
+  "@cartEmptyOffersAll": {
+    "description": "Link at the end of the cartEmptyOffersTitle line; opens the Offers page."
   },
   "cartCodeRemove": "إزالة الكود {code}",
   "@cartCodeRemove": {

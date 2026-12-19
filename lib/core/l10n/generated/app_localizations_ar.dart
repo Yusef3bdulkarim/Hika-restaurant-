@@ -479,10 +479,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cartEmptyMessage => 'اختر من القائمة وابدأ طلبك';
 
   @override
+  String get cartEmptySuggest => 'ابدأ طلبك من القائمة أو من الأصناف التالية';
+
+  @override
   String get cartEmptyAction => 'تصفح القائمة';
 
   @override
-  String get cartEmptyOffers => 'تصفح العروض وأكواد الخصم';
+  String get cartEmptyOffersTitle => 'عروض وأكواد';
+
+  @override
+  String get cartEmptyOffersAll => 'كل العروض';
 
   @override
   String cartCodeRemove(String code) {

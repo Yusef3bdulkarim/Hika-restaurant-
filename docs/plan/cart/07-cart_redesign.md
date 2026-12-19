@@ -110,7 +110,8 @@ Deleted: `cartSavings`, `cartHaveCode`, `cartCodeExample`, `cartEmptyOffers`.
   brings it back · 130 % font at 360 wide, no overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** «الأقسام» uses the text Home has for the same tiles. `aspectRatio` of `HikaIllustrations` went with the pizza box. The three whole-flow tests are in `app_router_test.dart`.
 
 ## 04 — Squared balance switch
 

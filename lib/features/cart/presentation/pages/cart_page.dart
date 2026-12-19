@@ -18,6 +18,7 @@ import '../../../../core/widgets/hika_pressable.dart';
 import '../../../../core/widgets/hika_snackbar.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../../connectivity/presentation/bloc/connectivity_bloc.dart';
+import '../../../menu/presentation/open_menu_tile.dart';
 import '../../domain/entities/cart_bill.dart';
 import '../../domain/entities/cart_line.dart';
 import '../../domain/entities/cart_preview.dart';
@@ -36,6 +37,7 @@ import '../widgets/cart_line_alert.dart';
 import '../widgets/cart_line_row.dart';
 import '../widgets/cart_price_alert.dart';
 import '../widgets/cart_price_error.dart';
+import '../widgets/cart_section_title.dart';
 
 /// The cart tab (design `M5-15-Cart`): the «السلة» header over the lines, the
 /// discounts, the bill and the checkout footer, or over the empty view.
@@ -284,7 +286,9 @@ class _EmptyCart extends StatelessWidget {
       BlocBuilder<CartMenuBloc, CartMenuState>(
         builder: (context, state) => CartEmptyView(
           bestSellers: state.bestSellers,
-          hasOffers: state.offer != null,
+          // A code can come before the menu: the card stays alone until then.
+          offer: state.menu == null ? null : state.offer,
+          tiles: state.tiles,
           now: DateTime.now(),
           onBrowseMenu: () => context.goNamed(AppRoutes.menuName),
           onOpenItem: (item) => unawaited(
@@ -295,6 +299,7 @@ class _EmptyCart extends StatelessWidget {
           ),
           onOpenOffers: () =>
               unawaited(context.pushNamed(AppRoutes.offersName)),
+          onOpenTile: (tile) => openMenuTile(context, tile),
         ),
       );
 }
@@ -370,16 +375,16 @@ class _CartContentState extends State<_CartContent>
               children: [
                 const _PriceError(),
                 const _PriceAlert(),
-                _SectionTitle(
+                CartSectionTitle(
                   l10n.cartYourOrder,
-                  topPadding: _SectionTitle.gap - HikaSpacing.sm,
+                  topPadding: CartSectionTitle.gap - HikaSpacing.sm,
                 ),
                 const _LinesCard(),
-                _SectionTitle(l10n.cartDiscounts),
+                CartSectionTitle(l10n.cartDiscounts),
                 _Discounts(
                   onCodeFocusChanged: (focused) => _codeFocused.value = focused,
                 ),
-                _SectionTitle(l10n.cartBill),
+                CartSectionTitle(l10n.cartBill),
                 const _Bill(),
               ],
             ),
@@ -394,36 +399,6 @@ class _CartContentState extends State<_CartContent>
       ],
     );
   }
-}
-
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.title, {this.topPadding = gap});
-
-  final String title;
-  final double topPadding;
-
-  // Design values, off the 4 scale.
-  static const gap = 20.0;
-  static const _bottomPadding = 10.0;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.fromLTRB(
-      HikaSpacing.screenMargin,
-      topPadding,
-      HikaSpacing.screenMargin,
-      _bottomPadding,
-    ),
-    child: Semantics(
-      header: true,
-      child: Text(
-        title,
-        style: context.textStyles.title.copyWith(
-          color: context.colors.textPrimary,
-        ),
-      ),
-    ),
-  );
 }
 
 /// The space around an alert over the lines.

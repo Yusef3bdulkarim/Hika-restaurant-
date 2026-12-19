@@ -43,7 +43,9 @@ import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bl
 import 'package:hika_app/features/menu/domain/entities/meal.dart';
 import 'package:hika_app/features/menu/domain/entities/menu.dart';
 import 'package:hika_app/features/menu/domain/entities/menu_item.dart';
+import 'package:hika_app/features/menu/domain/entities/menu_tile.dart';
 import 'package:hika_app/features/offers/domain/entities/offers.dart';
+import 'package:hika_app/features/offers/domain/entities/promo_code.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/mock_app_config_bloc.dart';
@@ -113,6 +115,16 @@ const _ranch = MenuItem(
   isBestSeller: true,
   isNew: false,
   soldOut: false,
+);
+
+final _codeOffer = CodeOffer(
+  code: PromoCode(
+    code: _code,
+    value: const PercentOff(20),
+    endsAt: DateTime(2026, 12, 20, 23),
+  ),
+  lastDay: DateTime.utc(2026, 12, 20),
+  daysLeft: 1,
 );
 
 const _menu = Menu(
@@ -1098,28 +1110,59 @@ void main() {
         expect(find.text('item ranch'), findsOneWidget);
       });
 
-      testWidgets('should open the Offers page when the offers line is '
+      testWidgets('should open the Offers page when «كل العروض» is tapped', (
+        tester,
+      ) async {
+        // Arrange
+        await pump(
+          tester,
+          cart: loaded(Cart.empty),
+          menu: CartMenuState(menu: _menu, offer: _codeOffer),
+        );
+
+        // Act
+        await tester.tap(find.text(l10n.cartEmptyOffersAll));
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(find.text('offers page'), findsOneWidget);
+      });
+
+      testWidgets('should open the category on the menu when its tile is '
           'tapped', (tester) async {
         // Arrange
         await pump(
           tester,
           cart: loaded(Cart.empty),
-          menu: CartMenuState(
+          menu: const CartMenuState(
             menu: _menu,
-            offer: ItemOffer(
-              item: _ranch,
-              lastDay: DateTime.utc(2026, 12, 20),
-              daysLeft: 5,
-            ),
+            tiles: [
+              CategoryTile(categoryId: 'pizza', name: 'بيتزا', soldOut: false),
+            ],
           ),
         );
 
         // Act
-        await tester.tap(find.text(l10n.cartEmptyOffers));
+        await tester.tap(find.bySemanticsLabel('بيتزا'));
         await tester.pumpAndSettle();
 
         // Assert
-        expect(find.text('offers page'), findsOneWidget);
+        expect(find.text('menu tab'), findsOneWidget);
+        expect(router.state.uri.queryParameters, {'category': 'pizza'});
+      });
+
+      testWidgets('should show only the card when a code came before the '
+          'menu', (tester) async {
+        // Arrange + Act
+        await pump(
+          tester,
+          cart: loaded(Cart.empty),
+          menu: CartMenuState(offer: _codeOffer),
+        );
+
+        // Assert
+        expect(find.text(l10n.cartEmptyMessage), findsOneWidget);
+        expect(find.text(l10n.cartEmptyOffersTitle), findsNothing);
       });
     });
 
