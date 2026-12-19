@@ -1,15 +1,17 @@
 # Address / 03 — Cart delivery
 
 _Status: **approved** · 2026-12-19 · P1, P2 = (a), P3 texts · assumptions K1-K22 confirmed (user)._
+_Change 2026-12-20, **waiting for approval**: no minimum order for the areas (user, E7 review L7) · task 02, K18 and K19 dropped,
+the other numbers stay as they were._
 
-- **Goal:** the customer picks the delivery area from the cart and sees its fee, its minimum order and what happens when
-  the area closes or its fee changes.
+- **Goal:** the customer picks the delivery area from the cart and sees its fee and what happens when the area closes or its
+  fee changes.
 - **Branch:** `feat/cart-delivery` (from `develop`)
 - **API:** none new. `previewCart` with `areaId` · live `delivery_areas` (both in the app since 02)
-- **Design:** `M2-07A-Area*` (7) · `M5-15-Cart`: `noarea`, `location`, `areaclosed`, `minorder`, `free`, `outrange`,
+- **Design:** `M2-07A-Area*` (7) · `M5-15-Cart`: `noarea`, `location`, `areaclosed`, `free`, `outrange`,
   `outrangesum`, `feechanged`
 - **Out of scope:** address form (04) · «التوصيل إلى» sheet and my addresses (05): until then the row always opens the areas ·
-  real checkout, real pickup, minimum order on pickup, cash only (E7) · areas in About (E10) · any `functions/` or Rules
+  real checkout, real pickup, cash only (E7) · areas in About (E10) · any `functions/` or Rules
   change · new packages (none needed)
 - **Decision points for the user:** resolved (P1-P3)
 - **Starts after:** E5 and `address/02` are merged
@@ -38,7 +40,7 @@ _Status: **approved** · 2026-12-19 · P1, P2 = (a), P3 texts · assumptions K1-
   word, any order, أ = ا, ة = ه
 - K3 The core sheet and search field as built: close button, gray pill field. The design draws neither. The sheet keeps one
   height while the list gets shorter, and the keyboard never covers the list
-- K4 «الحد الأدنى» is not shown for an area whose minimum is 0. A by phone area shows no time, as drawn
+- K4 A row is the area name, then the fee with the time under it at the other end. A by phone area shows no time, as drawn
 - K5 A closed area cannot be tapped. It is faded, and it keeps its place in the list
 - K6 A tap on an area closes the sheet at once. A tap on the current one only closes it
 - K7 The list follows live changes while it is open. No areas at all on the server = «تعذر تحميل المناطق»
@@ -58,12 +60,10 @@ _Status: **approved** · 2026-12-19 · P1, P2 = (a), P3 texts · assumptions K1-
 - K15 The row and the closed alert follow the live area. They come after the price alerts and before «أصنافك»
 
 **Bill and footer**
-- K16 Choosing an area, or a change of its fee, minimum or state by the admin, prices the cart again at once, with the
+- K16 Choosing an area, or a change of its fee or state by the admin, prices the cart again at once, with the
   skeleton: never an old fee next to a new area. A cart that was not opened or changed yet is not priced
 - K17 The cart is not priced before the stored place is read from the phone, a matter of milliseconds
-- K18 Below the minimum the button is disabled, with the strip as the only reason. While a change is priced the button keeps
-  its last state. Minimum first, then free delivery (R2)
-- K19 A tap on «إتمام الطلب» that waits for the bill does nothing when the answer is below the minimum: the strip says why
+- K18, K19 dropped (2026-12-20): the total never disables the button, and the strip shows free delivery only, as built in E5
 - K20 «مجانا» with the old fee struck when an area is chosen. Before an area, «مجانا» alone, as today. Never for a by phone area
 
 **Fee snackbar**
@@ -75,7 +75,7 @@ _Status: **approved** · 2026-12-19 · P1, P2 = (a), P3 texts · assumptions K1-
 
 **Areas:** `areasTitle` إلى أين التوصيل · `areasSubtitle` لحساب رسوم التوصيل (also the second line of the empty row) ·
 `areasSearch` البحث باسم المنطقة · `areasLabel` المناطق · `areasLoading` جار تحميل المناطق · `areasCity` داخل المدينة · `areasVillages`
-القرى · `areaMinOrder` «الحد الأدنى 100 ج.م» · `areaMinutes` «45 دقيقة» (plural: «دقيقة واحدة», «دقيقتان», 3-10 «دقائق») ·
+القرى · `areaMinutes` «45 دقيقة» (plural: «دقيقة واحدة», «دقيقتان», 3-10 «دقائق») ·
 `areaFeeByPhone` يحددها المطعم · `areaClosed` التوصيل غير متاح الآن · `areasNotListed` منطقتي غير موجودة · `areasNoResults` لا توجد منطقة
 بهذا الاسم · `areasNoResultsMessage` قد يكون الاسم مكتوبا بطريقة أخرى أو المنطقة غير مضافة بعد · `areasOfflineMessage` ستظهر المناطق عند
 عودة الاتصال · `areasLoadFailed` تعذر تحميل المناطق · `areasLoadFailedMessage` يمكن المحاولة مرة أخرى بعد لحظات · `areaNotFoundTitle` منطقتك
@@ -83,8 +83,8 @@ _Status: **approved** · 2026-12-19 · P1, P2 = (a), P3 texts · assumptions K1-
 (P3) · `areaPickup` استلام من الفرع · `areasBack` الرجوع إلى المناطق
 **Cart:** `cartPlaceChoose` اختيار منطقة التوصيل · `cartPlacePick` اختيار · `cartPlaceChange` تغيير · `cartPlaceTo` «التوصيل إلى البيت» ·
 `addressHome` البيت · `addressWork` العمل · `cartPlaceFee` «رسوم التوصيل 25 ج.م» · `cartPlaceFeeByPhone` رسوم التوصيل يحددها المطعم عند
-التواصل · `cartDeliveryFeeByPhone` يحددها المطعم عند التواصل · `cartDeliveryFeeOffline` (P2) · `cartMinOrderLeft` «تبقى 20 ج.م للحد الأدنى
-للتوصيل» · `cartAreaClosed` «توقف التوصيل إلى [منطقة ج] الآن» · `cartAreaClosedMessage` يمكن اختيار منطقة أخرى أو الاستلام من الفرع ·
+التواصل · `cartDeliveryFeeByPhone` يحددها المطعم عند التواصل · `cartDeliveryFeeOffline` (P2) ·
+`cartAreaClosed` «توقف التوصيل إلى [منطقة ج] الآن» · `cartAreaClosedMessage` يمكن اختيار منطقة أخرى أو الاستلام من الفرع ·
 `cartAreaChange` تغيير المنطقة · `cartFeeChanged` «تغيرت رسوم التوصيل إلى 35 ج.م» · `placeSaveFailed` (P3)
 Reused: `offlineTitle`, `retry`, `cartDeliveryFeeLater`, `cartDeliveryFree`, `maintenanceCall`, `callOpenFailed`.
 
@@ -94,9 +94,8 @@ Reused: `offlineTitle`, `retry`, `cartDeliveryFeeLater`, `cartDeliveryFree`, `ma
 AreaSection             group · areas                                        (address domain)
 AreasState              status: ViewStatus · sections · query · showSearch
 sealed AreaPickResult   AreaPicked(areaId) · AreaCallChosen · AreaPickupChosen   (null = closed)
-FooterStrip             + MinOrderLeft(left, progress)                        (cart domain)
 CartPageEvent           + CartPageAreaChanged(uid, areaId) [pricing] · CartFeeChangeSeen
-CartPageState           + belowMinOrder · feeChange: ({int from, int to})?
+CartPageState           + feeChange: ({int from, int to})?
 CartAnswer              + delivery: CartDelivery?
 ```
 
@@ -122,21 +121,9 @@ and one listener** read `DeliveryPlaceBloc`. `address` never imports `cart`.
 - **Owner:** Claude
 - **Status:** todo
 
-## 02 — Minimum order in the bill
+## 02 — Dropped (2026-12-20)
 
-- **Layer:** domain (cart)
-- **Goal:** the strip and the rule that stops the checkout (K18).
-- **Touch:** `lib/features/cart/domain/entities/cart_preview.dart` (`MinOrderLeft`; `footerStrip`: a minimum not reached
-  first, from a priced or a by phone area, then free delivery as today) · `cart_footer.dart` (draws the new strip: `info`
-  icon, `primary` bar, so the `switch` compiles) · ARB (`cartMinOrderLeft`) · their tests
-- **Do NOT touch:** the parser, the button, other fields
-- **Done when:** tests: 80 of 100 → left 20, progress 0.8 · reached → the free delivery strip · both not reached → the minimum ·
-  minimum not reached but free delivery reached → the minimum · by phone below its minimum → left; reached → no strip ·
-  closed, missing, no area → as today · minimum 0 → never · footer: text and bar, 130 % font at 360 wide · analyze clean ·
-  tests pass
-- **Model:** Opus
-- **Owner:** Claude
-- **Status:** todo
+Was the minimum order strip. Nothing to build, `footerStrip` stays as it is.
 
 ## 03 — `CartPageBloc`: price with the area
 
@@ -157,16 +144,16 @@ and one listener** read `DeliveryPlaceBloc`. `address` never imports `cart`.
 - **Owner:** Claude
 - **Status:** todo
 
-## 04 — `CartPageBloc`: minimum order and fee change
+## 04 — `CartPageBloc`: fee change
 
 - **Layer:** presentation (bloc)
-- **Goal:** no checkout below the minimum, and a notice when the fee changes (K18, K19, K21, K22).
-- **Touch:** `lib/features/cart/presentation/bloc/cart_page_{bloc,event,state}.dart`: `belowMinOrder` (the strip is
-  `MinOrderLeft`) · `CartAnswer.delivery` · `feeChange`, in `props`, set when a new full bill has a priced, not free fee that
+- **Goal:** a notice when the fee changes (K21, K22).
+- **Touch:** `lib/features/cart/presentation/bloc/cart_page_{bloc,event,state}.dart`: `CartAnswer.delivery` · `feeChange`, in
+  `props`, set when a new full bill has a priced, not free fee that
   differs from the one of the last answer, kept until `CartFeeChangeSeen` · `cart_page_bloc_test.dart`
 - **Do NOT touch:** the pricing handlers' behavior (the tests of 03 pass unchanged)
-- **Done when:** tests: tap below the minimum → nothing · tap while pricing, answer below → no outcome, not pending · answer above
-  → `open` · below in a saved bill offline → nothing · fee 25 → 35, other area or the same one → `(25, 35)` · same fee →
+- **Done when:** tests: a small cart (80) with an area → the checkout tap still gives `open` · fee 25 → 35,
+  other area or the same one → `(25, 35)` · same fee →
   null · first area → null · from by phone, closed, missing → null · to by phone, closed, free → null · free 25 → paid 35 →
   set · 25 → 35 → 25 before it is seen → null · 25 → 35 → 40 → `(25, 40)` · seen → null, the same bill again → still null · saved
   bill 25 on open, server says 35 → set · another account → null · analyze clean · tests pass
@@ -213,7 +200,7 @@ and one listener** read `DeliveryPlaceBloc`. `address` never imports `cart`.
 - **Touch:** create under `lib/features/address/presentation/widgets/`: `area_row.dart` · `areas_list.dart` (sections, the
   state blocks, «منطقتي غير موجودة») · `areas_skeleton.dart` · ARB (areas) · tests mirrored
 - **Do NOT touch:** core widgets
-- **Done when:** tests: each variant · row: name, minimum, fee, time · minimum 0 → no line · by phone → «يحددها المطعم», no time ·
+- **Done when:** tests: each variant · row: name, fee, time · by phone → «يحددها المطعم», no time ·
   closed → faded, «التوصيل غير متاح الآن», no fee, a tap does nothing · current row as P1 · a tap gives the area id once ·
   minutes 1, 2, 5, 45 · fewer than 8 areas → no search field · «منطقتي غير موجودة» in the list and under no results, not in
   loading, offline or error · each row is one node for screen readers, with selected and disabled, the titles are headers ·
@@ -256,18 +243,17 @@ and one listener** read `DeliveryPlaceBloc`. `address` never imports `cart`.
 - **Owner:** Claude
 - **Status:** todo
 
-## 10 — Fee row and button
+## 10 — Fee row
 
 - **Layer:** presentation
-- **Goal:** the bill says the fee of the area, the button respects the minimum (P2, K18, K20).
+- **Goal:** the bill says the fee of the area (P2, K20).
 - **Touch:** `lib/features/cart/presentation/widgets/cart_bill_card.dart` (the fee row from `preview.delivery`; `hasArea` for a
-  `LocalBill`) · `cart_footer.dart` (`belowMinOrder`: disabled, no text under it) · ARB · their tests
-- **Do NOT touch:** `HikaButton`, the other rows, `cart_bill_skeleton.dart`
+  `LocalBill`) · ARB · its test
+- **Do NOT touch:** `cart_footer.dart`, `HikaButton`, the other rows, `cart_bill_skeleton.dart`
 - **Done when:** tests: 25 → «25 ج.م», total 403 · free → 25 struck + «مجانا», spoken with «بدلا من» · free before an area → «مجانا»
   alone · free delivery reached but a by phone area → «يحددها المطعم عند التواصل», total with no fee · closed, missing → «تحدد بعد
-  اختيار المنطقة» · below the minimum and free reached → still «مجانا» in the row · `LocalBill` with an area → P2, without →
-  as today · button: below → disabled with its total, no reason text; nothing to order → its reason as today · 130 % font
-  at 360 wide, no overflow · analyze clean · tests pass
+  اختيار المنطقة» · `LocalBill` with an area → P2, without → as today · the footer tests pass unchanged · 130 % font at 360
+  wide, no overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
 - **Status:** todo
@@ -277,12 +263,12 @@ and one listener** read `DeliveryPlaceBloc`. `address` never imports `cart`.
 - **Layer:** wiring
 - **Goal:** the pricing follows the place from app start, on every page (K16, K17, P3).
 - **Touch:** create `lib/features/cart/presentation/cart_area_listener.dart` (next to `CartAccountListener`; sends
-  `CartPageAreaChanged` when the place is first ready, its area id changes, or the fee, minimum or open state of its live
+  `CartPageAreaChanged` when the place is first ready, its area id changes, or the fee or open state of its live
   area changes, or the area goes missing or comes back) · `lib/app.dart` · `lib/core/router/shell_page.dart` (snackbar of
   `DeliveryPlaceSaveFailedNotice`, as the cart notices) · ARB · create `cart_area_listener_test.dart`, `shell_page_test.dart`
 - **Do NOT touch:** `PlaceAccountListener`, `CartAccountListener`, the other notices
 - **Done when:** tests: not ready → nothing · ready with no place → one event with `null` · stored area, then its live data →
-  one event, not two · fee, minimum, closed, open again, removed → one event each · name or time changed → nothing · address
+  one event, not two · fee, closed, open again, removed → one event each · name or time changed → nothing · address
   chosen with the same area → nothing · address whose area changed → one · another account → its own, with its uid · notice
   → snackbar, twice → twice · analyze clean · tests pass
 - **Model:** Opus
@@ -294,7 +280,7 @@ and one listener** read `DeliveryPlaceBloc`. `address` never imports `cart`.
 - **Layer:** presentation + wiring
 - **Goal:** all of it on the real cart.
 - **Touch:** `lib/features/cart/presentation/pages/cart_page.dart` (alert and row over «أصنافك» · opens the picker: area →
-  `DeliveryPlaceChosen(AreaPlace)`, call → `dialPhone`, pickup → `/checkout` · `belowMinOrder`, `hasArea` · fee snackbar while
+  `DeliveryPlaceChosen(AreaPlace)`, call → `dialPhone`, pickup → `/checkout` · `hasArea` · fee snackbar while
   visible, then `CartFeeChangeSeen`) · `lib/core/router/app_router.dart` (cart route: `AreasBloc`, the launcher · `/checkout`
   documents `?method=pickup`) · `app_routes.dart` · `lib/core/di/injection.dart` (`AreasBloc`, `registerFactory`) ·
   `cart_page_test.dart`, `app_router_test.dart`, `injection_test.dart`
@@ -315,8 +301,8 @@ and one listener** read `DeliveryPlaceBloc`. `address` never imports `cart`.
 - **Before it:** the restaurant phone (from the user) is written in `config/app` on `hika-dev`
 - **Steps (check list for the user):** cart with no area → «اختيار» → the two parts, search «قرية», a name that is not there → «منطقتي غير
   موجودة» → call opens the dialer, pickup opens the temporary page, back to the areas → منطقة ج → row, fee and total change · «تغيير» → the
-  current one is marked · قرية د → «يحددها المطعم عند التواصل», no fee in the total · a small cart → the minimum strip and a disabled button, +
-  until it opens · a big cart → fee struck, «مجانا» · منطقة أ after منطقة ج → the snackbar with the new fee · Claude changes the fee on
+  current one is marked · قرية د → «يحددها المطعم عند التواصل», no fee in the total · a cart with one cheap
+  item → «إتمام الطلب» works · a big cart → fee struck, «مجانا» · منطقة أ after منطقة ج → the snackbar with the new fee · Claude changes the fee on
   `hika-dev`, with the cart open and from another page → snackbar · Claude closes the area → alert, «تغيير المنطقة»; opens it → the fee
   comes back; then Claude puts all of it back · close the app and open it → the same area · airplane mode: change the area, change a
   quantity, «إتمام الطلب» · biggest font
@@ -328,13 +314,12 @@ and one listener** read `DeliveryPlaceBloc`. `address` never imports `cart`.
 
 ---
 
-**Order:** 01 → 02 → … → 12 → `@code-reviewer` opus → PR → 13 (phone run) → «تمام» → merge. No `hika-dev` deploy (no backend
-change). 13 tasks (breakdown said 12).
+**Order:** 01 → 03 → … → 12 → `@code-reviewer` opus → PR → 13 (phone run) → «تمام» → merge. No `hika-dev` deploy (no backend
+change). 12 tasks, as the breakdown said (02 is dropped).
 
 **Needed from the user before 13:** the restaurant phone. The real areas list is not needed here, the 8 test areas are enough.
 
 **For 04:** `showAreaPicker(offersPickup: false)` for the area field · `addressHome`, `addressWork` · the core sheet and fields
 over the keyboard.
 **For 05:** the row and the alert open «التوصيل إلى» when there are saved addresses.
-**For E7:** `?method=pickup` · a pickup customer below the minimum is stopped by the disabled button, only «منطقتي غير موجودة» gets
-past it (cart review C2) · checkout checks the area and the minimum again.
+**For E7:** `?method=pickup` · checkout checks the area again.

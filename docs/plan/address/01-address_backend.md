@@ -1,6 +1,8 @@
 # Address / 01 — Address backend
 
 _Status: **approved** · 2026-12-19 · P1 = (a) · assumptions G1-G15 confirmed (user)._
+_Built with a minimum order per area. Dropped by the user after that (E7 review L7): `address/02` task 06a takes it out of the
+server and the seed. The contract and the schema below are the new ones; G2, G7, A4 and the task texts are as built._
 
 - **Goal:** the server knows the delivery areas, puts the fee, the minimum order and the free delivery of the chosen area
   in the cart bill, and saves and deletes the customer's addresses with all their rules.
@@ -68,8 +70,8 @@ previewCart({ lines, promoCode, useBalance, areaId?: string | null })
 → { …as cart/01,
     deliveryFee: int | null,                                    // G4
     delivery: null
-      | { areaId, state: 'ok', fee, free: bool, minOrder, left }  // fee = the area fee, also when free
-      | { areaId, state: 'byPhone', minOrder, left }
+      | { areaId, state: 'ok', fee, free: bool }                  // fee = the area fee, also when free
+      | { areaId, state: 'byPhone' }
       | { areaId, state: 'closed' }
       | { areaId, state: 'missing' } }
 
@@ -101,7 +103,7 @@ cleaning) · `lat` −90 to 90, `lng` −180 to 180, finite · `restoreCreatedAt
 ```
 delivery_areas/{id}         public read · admin / server write
   name string · group 'city' | 'village' · fee int ≥ 1 | null (by phone) · minutes int ≥ 1 | null
-  minOrder int ≥ 0 · open bool · center { lat, lng } · limitKm number > 0 | null | absent
+  open bool · center { lat, lng } · limitKm number > 0 | null | absent
 users/{uid}/addresses/{id}  owner get + list · written by the callables only
   label · name string | null · areaId · description · location { lat, lng } | null · createdAt · updatedAt
 config/app.maxAddresses     int ≥ 1 (5)

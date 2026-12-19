@@ -2,6 +2,14 @@
 
 _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/pipeline.md`. Max 100 lines._
 
+## Waiting for user
+
+- **What:** approve the changed plans address/02 and address/03 (no minimum order for the areas, E7 review L7)
+- **Why:** Build already runs address/02 (branch `feat/address-data`, tasks 01-06 done or close), built with `minOrder` in 01 and 05
+- **To decide:** the backend task goes in address/02 as 06a, the app clean up as 06b, both before 09 · task 02 of address/03 dropped
+- **Steps:** tell Build to stop before task 09 · say «تمام» here
+- **After the answer:** docs PR merged → hold lifted → Build runs `git merge origin/develop`, then 06a
+
 ## Now
 
 - Step 1: E5-E11 design pull ✓ (231 pages, artifact version `1797545463-d6cd`) → list in
@@ -27,8 +35,9 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 18: plan E6/05 `my_addresses` ✓ approved (P1 = (b), P2 = (a), P3 texts, N1-N22) → `docs/plan/address/05-my_addresses.md`
 - Step 19: E7 design review: research ✓, every point decided ✓, prompt written → `docs/plan/checkout_payment/00-design-review.md`
 - Step 20: E7 re-pull ✓ checked and okayed, review closed, no new prompt needed (artifact `1797720211-3c60`)
-- Step 21 (next): plans address/02 and address/03 without the minimum order, plus a small backend task (address/01 is built
-  with it)
+- Step 21: plans address/02 (new tasks 06a backend, 06b app) and address/03 (task 02 dropped) without the minimum order: written,
+  waiting for approval · contract in address/01, E6 breakdown, overview and roadmap follow
+- Step 22 (next): E7 breakdown
 
 ## Ready for Build
 
@@ -57,7 +66,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - For E7, E8, E10 from the E6 review: fee by area only, no kilometers, «out of range» = an area with its fee by phone
   (`docs/plan/address/00-design-review.md` § For other epics)
 - `M2-GS-*` guest sheet pages are obsolete in every epic (cart review K1): skip them in the E8, E9, E10 reviews
-- E6 takes the cart area row, fee, min order strip and area variants
+- E6 takes the cart area row, fee and area variants
   (cart breakdown D1)
 
 - Discovery: Telegram cost decision + iOS-later confirmation still marked pending in `docs/plan/00-discovery-notes.md`
