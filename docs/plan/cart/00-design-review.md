@@ -500,9 +500,13 @@ buttons. «تعديل» opens the product page to change the extras. (The sheet 
   small over the line total in big type, stepper at the other end. A line with no choices has no «عرض التفاصيل». Sheet: photo,
   name, each extra on its own row with its price, the note if there is one, buttons «تعديل» and «إغلاق» (the second one may
   follow the reference if the user sends the open sheet)
+- **W4** ✓ promo code always visible, no «هل لديك كود خصم» link (replaces that part of R1 and cart/04). One box in every state:
+  empty «أدخل كود الخصم» + dark «تطبيق» joined to the field (red stays for «إتمام الطلب») · checking: spinner in place of
+  «تطبيق» · applied: green box, code + «خصم 50 ج.م», the button turns into «إزالة» · wrong, expired, used: red border, the
+  reason under it · below the minimum: «تبقى 35 ج.م» under it. Why open: the public codes are in the app's own Offers page
 
 ### To discuss, one by one
 
-2 the promo part: always open or behind a link · 3 the balance part: switch shape,
+3 the balance part: switch shape,
 reason when off, and whether the points line moves in from the bill · 4 the footer: total apart from the button · 5 the
 pieces count next to the title · 6 the empty cart
