@@ -4,18 +4,15 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 
 ## Waiting for user
 
-**cart/03 phone run (task 16)** · PR #54 open · the dev build is on the phone (RMX2001, against `hika-dev`).
-Why: a sub-feature merges only after «تمام» on the phone. Steps:
-1. Add a pizza with a size and add-ons, a meal and a sauce → cart tab: lines, choices, bill
-2. + and − fast → one skeleton, then the right total · trash at 1 · 20 pieces → + looks off, snackbar
-3. «إفراغ السلة» → «تراجع» brings it back · a code from Offers → discount row
-4. Airplane mode, change a quantity → «المجموع» only, no banner, «إتمام الطلب» → snackbar · back online → full bill
-5. Empty cart: drawing, best sellers, offers line · biggest font · «إتمام الطلب» → placeholder page with back
-6. The user says «جاهز للأسعار» → Claude changes a price and marks an item sold out on `hika-dev` → alerts; leave the tab
-   and come back → the price alert is gone; then Claude puts both back
-7. Answers to the list below
-
-After «تمام»: merge PR #54, close task 16, no deploy, next = cart/04. A problem → a fix task first.
+**cart/03 phone run, round 1 (2026-12-19)** · PR #54 stays open, not approved yet. Done from the answers: no name in a small
+photo placeholder, «حاول مرة أخرى» under the cart load error. The user decides (my pick = (a) in each):
+1. **Price ready before the cart opens** (changes A2): (a) the app prices in the background after an add from any page, so
+   the cart opens on a ready bill, and opening still checks quietly · (b) as built
+2. **Free delivery strip while pricing:** (a) it stays with its last value and moves once to the new one · (b) as built
+3. **«وفرت 45 ج.م»:** right by R5 / B8 (45 = the 15 % offer on a large «فطير ميكس جبن», 27 = the points value). The source
+   is not visible: (a) the line of an item on offer shows its old price struck · (b) the box counts the code only
+Tap on a line → edit: cart/05, approved, not built. Design work for Prep (a redesign round): empty cart, header, savings
+and points icons, the look of 3. After the answers: fix tasks → new build → phone run again (rest of the list in task 16).
 
 ## Now
 
@@ -25,20 +22,15 @@ After «تمام»: merge PR #54, close task 16, no deploy, next = cart/04. A pr
 
 ## To ask at the cart/03 phone run
 
-- No photo at 64 (cart line): the second line of the name is cut in half (`HikaNetworkImage`, 12 px text; the design
-  draws 10 px, not a token). Choices: oven icon only under about 80 · or one line of the name
 - Closed banner line: design `textSecondary`, `InlineAlert` draws `textPrimary` (task 06)
 - `HikaButton` with a price: side padding 14 on the three pages, 4 digits wrap at 360 wide (task 02)
 - Wording not in P4: «تغيرت أسعار صنفين في السلة» (2) · «تغيرت أسعار 11 صنفا في السلة» (11+) (task 08)
 - 130 % font: the struck old price wraps under the new one, close to the line's border (task 07)
-- Points line icon: the design draws a stack of coins (Checkout, Confirm and Wallet too), not in the icon set; built
-  with the star icon `HikaIcons.points`. New asset or keep? (task 09)
+- Points line icon: the user wants another one, like the big apps → design round in Prep (task 09)
 - Points wording not in the plan: 1 «ستضاف نقطة واحدة بقيمة» · 2 «ستضاف نقطتان بقيمة» (task 09)
 - The bill skeleton has the 4 drawn rows, a bill has 2-3 until 04 adds the balance: the card shrinks a little (task 09)
-- The free delivery strip hides while a change is priced, so the footer gets shorter then taller on each + − (task 10)
 - All lines sold out: «تبقى 500 ج.م للتوصيل المجاني» still shows over the disabled button «0 ج.م» (task 10)
-- Cart load error: the second line is the app's default «المشكلة من جهتنا وغالبا تحل بإعادة المحاولة بعد دقيقة», but the
-  cart is read from the phone. Another text? (task 13) · a failed retry also shows «تعذر تحديث السلة» (task 12)
+- A failed retry of the cart load also shows «تعذر تحديث السلة» (task 12)
 - `InlineAlert`: icon gap 12 (design 10), retry link without the design's -6 bottom margin (core, task 13)
 - Before the saved cart is read (a moment at app start), the cart tab shows the empty view: `CartState` cannot tell
   «not read yet» from «no account» (task 13)
@@ -95,3 +87,4 @@ After «تمام»: merge PR #54, close task 16, no deploy, next = cart/04. A pr
 - 2026-12-19 · cart/03 task 14: page life: priced when shown, quiet when hidden, prices accepted on leave, checkout outcome (30 tests)
 - 2026-12-19 · cart/03 task 15: wiring: cart tab → `CartPage`, `/checkout` placeholder, both blocs in `get_it` (9 tests)
 - 2026-12-19 · cart/03: `@code-reviewer` pass (nits → known-issues) · full suite 3814 / 3814 · PR #54 open · dev build on the phone
+- 2026-12-19 · cart/03 phone fixes: icon only in a photo placeholder under 80 · «حاول مرة أخرى» on the load error (3815 tests)
