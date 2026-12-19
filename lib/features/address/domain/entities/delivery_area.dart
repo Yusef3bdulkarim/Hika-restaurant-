@@ -37,7 +37,6 @@ final class DeliveryArea extends Equatable {
     required this.name,
     required this.group,
     required this.fee,
-    required this.minOrder,
     required this.isOpen,
     required this.center,
     required this.limitKm,
@@ -48,9 +47,6 @@ final class DeliveryArea extends Equatable {
   final AreaGroup group;
   final AreaFee fee;
 
-  /// The lowest order total in whole pounds, 0 when there is none.
-  final int minOrder;
-
   /// Whether the restaurant delivers here now.
   final bool isOpen;
   final GeoLocation center;
@@ -59,14 +55,5 @@ final class DeliveryArea extends Equatable {
   final double limitKm;
 
   @override
-  List<Object?> get props => [
-    id,
-    name,
-    group,
-    fee,
-    minOrder,
-    isOpen,
-    center,
-    limitKm,
-  ];
+  List<Object?> get props => [id, name, group, fee, isOpen, center, limitKm];
 }

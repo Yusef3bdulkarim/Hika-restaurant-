@@ -29,7 +29,6 @@ void main() {
             name: 'وسط البلد',
             group: AreaGroup.city,
             fee: FixedFee(amount: 20, minutes: 30),
-            minOrder: 0,
             isOpen: true,
             center: GeoLocation(lat: 27.1, lng: 29.2),
             limitKm: 1,

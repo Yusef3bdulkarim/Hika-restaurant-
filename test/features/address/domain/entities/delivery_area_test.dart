@@ -12,7 +12,6 @@ DeliveryArea _area({
   String name = 'وسط البلد',
   AreaGroup group = AreaGroup.city,
   AreaFee? fee,
-  int minOrder = 100,
   bool isOpen = true,
   double centerLat = 27.1,
   double limitKm = 1,
@@ -21,7 +20,6 @@ DeliveryArea _area({
   name: name,
   group: group,
   fee: fee ?? _fixedFee(),
-  minOrder: minOrder,
   isOpen: isOpen,
   center: GeoLocation(lat: centerLat, lng: 29.2),
   limitKm: limitKm,
@@ -71,10 +69,6 @@ void main() {
 
     test('should differ when the fee differs', () {
       expect(_area(fee: _feeByPhone()), isNot(_area()));
-    });
-
-    test('should differ when the minimum order differs', () {
-      expect(_area(minOrder: 0), isNot(_area()));
     });
 
     test('should differ when it is closed', () {

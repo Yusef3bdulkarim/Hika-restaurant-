@@ -249,7 +249,8 @@ New feature folder: `lib/features/address/`. The cart never imports it: it gets 
   server in 06a) · no `minOrder` left under `lib/features/address/` · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviations. 5 tests for a doc that still has the old key, 8 of the dropped rule went with it.
 
 ## 07 — Addresses: save and delete
 

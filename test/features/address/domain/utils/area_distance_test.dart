@@ -27,7 +27,6 @@ DeliveryArea _area({
   name: 'وسط البلد',
   group: group,
   fee: fee,
-  minOrder: 0,
   isOpen: isOpen,
   center: _north(kmAway),
   limitKm: limitKm,

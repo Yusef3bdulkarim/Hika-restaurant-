@@ -13,7 +13,6 @@ DeliveryArea deliveryAreaFromJson(String id, Map<String, dynamic> json) {
     name: readNonEmptyString(json, 'name'),
     group: _group(json),
     fee: _fee(json),
-    minOrder: _intFrom(0, json, 'minOrder'),
     isOpen: json['open'] as bool,
     center: geoLocationFromJson(
       Map<String, dynamic>.from(json['center'] as Map),
@@ -35,12 +34,12 @@ AreaGroup _group(Map<String, dynamic> json) {
 AreaFee _fee(Map<String, dynamic> json) {
   if (json.containsKey('fee') && json['fee'] == null) {
     return FeeByPhone(
-      minutes: json['minutes'] == null ? null : _intFrom(1, json, 'minutes'),
+      minutes: json['minutes'] == null ? null : _positiveInt(json, 'minutes'),
     );
   }
   return FixedFee(
-    amount: _intFrom(1, json, 'fee'),
-    minutes: _intFrom(1, json, 'minutes'),
+    amount: _positiveInt(json, 'fee'),
+    minutes: _positiveInt(json, 'minutes'),
   );
 }
 
@@ -52,9 +51,9 @@ double _limitKm(Map<String, dynamic> json) {
   return limitKm;
 }
 
-/// A whole number, [min] or more.
-int _intFrom(int min, Map<String, dynamic> json, String key) {
+/// A whole number, 1 or more.
+int _positiveInt(Map<String, dynamic> json, String key) {
   final value = readInt(json, key);
-  if (value < min) throw FormatException('Below $min: $key', value);
+  if (value < 1) throw FormatException('Below 1: $key', value);
   return value;
 }

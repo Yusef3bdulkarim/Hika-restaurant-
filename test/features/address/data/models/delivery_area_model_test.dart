@@ -11,7 +11,6 @@ void main() {
     'group': 'city',
     'fee': 25,
     'minutes': 30,
-    'minOrder': 100,
     'open': true,
     'center': {'lat': 30.5, 'lng': 31.2},
     'limitKm': 2,
@@ -38,7 +37,6 @@ void main() {
           name: 'وسط البلد',
           group: AreaGroup.city,
           fee: FixedFee(amount: 25, minutes: 30),
-          minOrder: 100,
           isOpen: true,
           center: GeoLocation(lat: 30.5, lng: 31.2),
           limitKm: 2,
@@ -69,11 +67,14 @@ void main() {
       expect(result.fee, const FixedFee(amount: 1, minutes: 1));
     });
 
-    test('should accept the minimum order when it is 0', () {
-      final result = parse(areaJson()..['minOrder'] = 0);
+    // Docs written before 2026-12-20 still have it.
+    for (final minOrder in [100, null, -1, 99.5, '100']) {
+      test('should ignore the old minimum order when it is $minOrder', () {
+        final result = parse(areaJson()..['minOrder'] = minOrder);
 
-      expect(result.minOrder, 0);
-    });
+        expect(result, parse(areaJson()));
+      });
+    }
 
     test('should read whole amounts when they come as doubles', () {
       final result = parse({...areaJson(), 'fee': 25.0, 'minutes': 30.0});
@@ -129,8 +130,6 @@ void main() {
           'it is by phone and the minutes are $minutes',
           byPhoneJson()..['minutes'] = minutes,
         ),
-      for (final minOrder in [-1, 99.5, double.infinity])
-        ('the minimum order is $minOrder', areaJson()..['minOrder'] = minOrder),
       for (final name in ['', '  ', '\u00A0', '\uFEFF'])
         ('the name is blank ${name.runes}', areaJson()..['name'] = name),
       for (final group in ['town', 'City'])
@@ -149,15 +148,7 @@ void main() {
     }
 
     final wrongType = <(String, Map<String, dynamic>)>[
-      for (final key in [
-        'name',
-        'group',
-        'fee',
-        'minutes',
-        'minOrder',
-        'open',
-        'center',
-      ])
+      for (final key in ['name', 'group', 'fee', 'minutes', 'open', 'center'])
         ('$key is missing', areaJson()..remove(key)),
       (
         'the fee key is missing and the rest is by phone',
@@ -173,8 +164,6 @@ void main() {
         'it is by phone and the minutes are a string',
         byPhoneJson()..['minutes'] = '45',
       ),
-      ('the minimum order is null', areaJson()..['minOrder'] = null),
-      ('the minimum order is a string', areaJson()..['minOrder'] = '100'),
       ('the name is null', areaJson()..['name'] = null),
       ('the name is a number', areaJson()..['name'] = 5),
       ('the group is null', areaJson()..['group'] = null),
