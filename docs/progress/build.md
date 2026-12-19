@@ -2,25 +2,32 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines. Older log lines: `docs/progress/archive.md`._
 
+## Waiting for user
+
+- **What:** cart/07 is ready: PR #64 open, `@code-reviewer` pass, dev build on the phone (2026-12-19 21:41)
+- **Steps:** task 11 of `docs/plan/cart/07-cart_redesign.md`. Part 1, alone: empty cart, details sheet, code box (`VIP30` works, `HIKA20` under 200,
+  a made-up one), balance, bill, offer price, clear and undo, airplane mode, big font. Part 2, with Claude: an item in the cart →
+  Claude changes its price on `hika-dev` → «كان» → Claude puts it back. Then the questions under «To ask» below
+- **After it:** «تمام» → merge → cart/06 `cross_sell`
+
 ## Now
 
 - **address/01 `address_backend`** merged (PR #57), before E5 ends by the user's decision. `hika-dev` has its rules, `saveAddress`,
   `deleteAddress`, `maxAddresses` and the 8 test areas around a made-up center (address/04 needs `--center`)
 - **Order (user, 2026-12-19): cart/05 `edit_from_cart` → cart/07 `cart_redesign` → cart/06 `cross_sell`.** The hold is off, the
   plans of cart/05 and cart/06 did not change. cart/07 (PR #58) covers the empty cart, the icons and the line prices
-- **cart/05 `edit_from_cart`** merged (PR #63). **Now: cart/07 `cart_redesign`** on `feat/cart-redesign`, started at task 01
+- **cart/05 `edit_from_cart`** merged (PR #63). **cart/07 `cart_redesign`** on `feat/cart-redesign`: tasks 01-10 done, waits for the phone run (11)
 - Full test suite: `dart run tool/test_all.dart` (about 1 minute, every test file, same count as `flutter test`). A test that
   fails there: confirm it alone with `flutter test <file>`. Out of memory («did not complete»): `test_all.dart 3`
 - No closed banner in the cart (user): the `closed` variant of `M5-15-Cart` is out
 - `hika-dev` has the cart/01 rules, `previewCart` and seeds (from `develop`, 2026-12-18). cart/03 and cart/04 need no deploy
 
-## To check at the cart/05 phone run
+## Small points left from cart/03-05
 
 - Small points the user has not answered (built as they are): `HikaButton` side padding 14, 4 digits wrap at 360 wide ·
-  «تغيرت أسعار صنفين في السلة», «11 صنفا» · «ستضاف نقطة واحدة», «نقطتان» · a struck price wraps under a long one · the bill skeleton has one
+  «تغيرت أسعار صنفين في السلة», «11 صنفا» · a struck price wraps under a long one · the bill skeleton has one
   row more than the bill with no code and no balance · all lines sold out still shows the delivery strip · a failed retry of the cart load
-  also shows «تعذر تحديث السلة» · `InlineAlert` icon gap 12 (design 10) · the empty view shows for a moment at app start ·
-  the offers icon for the coupon glyph of the code · «رصيدك» is green while the price is pending
+  also shows «تعذر تحديث السلة» · `InlineAlert` icon gap 12 (design 10) · the empty view shows for a moment at app start
 
 ## To ask at the cart/07 phone run
 
@@ -70,3 +77,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-19 · cart/07 task 08: line prices: green and struck for an offer, «كان» for a changed price; the title is «أصنافك» (4 new tests)
 - 2026-12-19 · cart/07 task 09: `lineBreakdown`: the rows of one piece of a line with their prices (21 tests)
 - 2026-12-19 · cart/07 task 10: details sheet of a line, opened by «عرض التفاصيل», the photo, the name or the choices (39 tests)
+- 2026-12-19 · cart/07: `@code-reviewer` pass (3 nits → known-issues) · 4571 / 4571 · PR #64 open · dev build on the phone
