@@ -102,7 +102,7 @@ or Domino's Egypt checkout. Whether InstaPay shows the receiver's name before se
 | # | Point | My pick | Decision |
 |---|---|---|---|
 | T1 | **Hold of 1 hour near closing or near the set time**: ordered at 2:40 ص, held until 3:40 ص, the restaurant is closed | the hold ends at the earliest of: 1 hour · closing · the last moment that still makes the set time | ✓ |
-| T2 | **Sender number is optional**, and a picture alone proves nothing | Vodafone Cash: required, one tap fills in the account phone · InstaPay: sender name or address, optional | |
+| T2 | **Sender number is optional**, and a picture alone proves nothing | Vodafone Cash: required, one tap fills in the account phone · InstaPay: sender name or address, optional | ✓ |
 | T3 | **Transfer fee** is not mentioned, so less than the total may arrive | line «رسوم التحويل على المرسل ويجب أن يصل المبلغ كاملا» | |
 | T4 | **«فتح InstaPay»** has no known way to open the app on the right page | the restaurant's InstaPay payment link from the admin config · no link → no button | |
 | T5 | **«يستمر الرفع حتى لو أُغلقت الصفحة»** cannot be promised once the system closes the app · «الصورة كبيرة» will almost never happen, the app compresses the picture first | drop the sentence and the «toobig» variant · upload goes on inside the app, and starts again when the app opens | |
@@ -168,3 +168,6 @@ Discussed one by one with the user (from 2026-12-19).
   area time for an order as soon as possible, the start of the slot − the area time for a set time (pickup: the branch
   pickup time) · examples for 45 minutes: ordered 2:00 ص → held until 2:15 ص, ordered 9:00 م for 10:00 م → 9:15 م · less
   than 15 minutes left → the transfer methods are disabled in checkout with «الدفع نقدا فقط لضيق الوقت» (new variant)
+- **T2** ✓ Vodafone Cash: «الرقم المحول منه» is required, empty at the start, text button «استخدام رقمي» fills in the account
+  phone · «إرسال الإيصال» without it → error under the field «اكتب الرقم المحول منه» · InstaPay: the field is «اسم المحول أو
+  عنوانه», optional · staff see it next to the picture
