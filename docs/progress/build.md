@@ -75,3 +75,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-19 · cart/06 task 02: `CartMenuBloc.crossSell`: the row chosen once per visit, follows the live menu (17 tests)
 - 2026-12-19 · cart/06 task 03: `CrossSellCard`, `CrossSellRow`, `QuickAddButton.flies` (31 tests)
 - 2026-12-19 · cart/06 task 04: the row in the cart page, `KeepBelowInPlace`: a new line does not move the row (62 tests)
+- 2026-12-19 · cart/06: `@code-reviewer` pass (2 minors: the discount price of a later visit fixed, the jump on a price error waits for the user; nits → known-issues) · 4698 / 4698
