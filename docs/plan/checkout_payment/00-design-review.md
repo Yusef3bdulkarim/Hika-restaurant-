@@ -101,7 +101,7 @@ or Domino's Egypt checkout. Whether InstaPay shows the receiver's name before se
 
 | # | Point | My pick | Decision |
 |---|---|---|---|
-| T1 | **Hold of 1 hour near closing or near the set time**: ordered at 2:40 ص, held until 3:40 ص, the restaurant is closed | the hold ends at the earliest of: 1 hour · closing · the last moment that still makes the set time | |
+| T1 | **Hold of 1 hour near closing or near the set time**: ordered at 2:40 ص, held until 3:40 ص, the restaurant is closed | the hold ends at the earliest of: 1 hour · closing · the last moment that still makes the set time | ✓ |
 | T2 | **Sender number is optional**, and a picture alone proves nothing | Vodafone Cash: required, one tap fills in the account phone · InstaPay: sender name or address, optional | |
 | T3 | **Transfer fee** is not mentioned, so less than the total may arrive | line «رسوم التحويل على المرسل ويجب أن يصل المبلغ كاملا» | |
 | T4 | **«فتح InstaPay»** has no known way to open the app on the right page | the restaurant's InstaPay payment link from the admin config · no link → no button | |
@@ -164,3 +164,7 @@ Discussed one by one with the user (from 2026-12-19).
 - **S3** ✓ one scrolling list in both days, 3 slots in a row, under three titles: «الظهر» 12:00 – 5:00, «المساء» 5:00 – 12:00,
   «بعد منتصف الليل» 12:00 – 3:00 · a title with no slots left is hidden · «تأكيد الوقت» stays at the bottom · tomorrow is a
   new drawing (30 slots for a 45 minute area)
+- **T1** ✓ the hold is 1 hour (admin), but never later than the last moment the order can still be delivered: closing − the
+  area time for an order as soon as possible, the start of the slot − the area time for a set time (pickup: the branch
+  pickup time) · examples for 45 minutes: ordered 2:00 ص → held until 2:15 ص, ordered 9:00 م for 10:00 م → 9:15 م · less
+  than 15 minutes left → the transfer methods are disabled in checkout with «الدفع نقدا فقط لضيق الوقت» (new variant)
