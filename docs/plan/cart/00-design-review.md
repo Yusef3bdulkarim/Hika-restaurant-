@@ -417,3 +417,6 @@ A fix round in the cart/03 plan, on `feat/cart-screen`, before the next phone ru
 - The feteer photo is for trying the look only: its license asks for credit and the same license on edited versions, so
   it never ships. A Hika feteer photo replaces it before release
 - **V1** ✓ layout (b) (user, 2026-12-19), with photos of Hika products that the user sends, not stock photos
+- The user sent 9 Hika photos (2026-12-19). Used: pizza cut in 8 · savoury feteer in squares · baked pasta tray · chicken
+  meal with fries. Mock 1 = these 4 · mock 2 = a stock sandwich (Pexels 10095837) in place of the pasta, no «صاروخ» photo
+  came · checked at 375 × 812 and 360 × 640. Waits for the pick between 1 and 2
