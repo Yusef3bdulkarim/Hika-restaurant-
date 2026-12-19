@@ -22,7 +22,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 13: plan E6/01 `address_backend` ✓ approved (P1 = (a), G1-G15) → `docs/plan/address/01-address_backend.md`
 - Step 14: plan E6/02 `address_data` ✓ approved (H1-H20, H18 = (b)) → `docs/plan/address/02-address_data.md`
 - Step 15: cart design rounds 2 and 3 ✓ (artifact `1797697192-6606`) → plan cart/07 `cart_redesign` ✓ approved (P1 = (a), J1-J14)
-- Next: plan E6/03 (cart delivery row, areas sheet, fee, minimum order), see `docs/plan/address/00-breakdown.md`
+- Step 16: plan E6/03 `cart_delivery` ✓ approved (P1, P2 = (a), P3 texts, K1-K22) → `docs/plan/address/03-cart_delivery.md`
+- Next: plan E6/04 `address_form`, see `docs/plan/address/00-breakdown.md`
 
 ## Ready for Build
 
@@ -35,10 +36,12 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - cart/07 cart_redesign ✓ merged (PR #58), runs after cart/05 and before cart/06
 - cart/06 cross_sell ✓ merged (PR #50)
 - address/01 address_backend ✓ merged (PR #55), built (PR #57)
+- address/02 address_data ✓ merged (PR #59), after E5
 
 ## Open decisions
 
-- Before address/03: restaurant phone for `config/app` on `hika-dev` (user) · real areas list from the restaurant
+- Before the address/03 phone run (task 13): restaurant phone for `config/app` on `hika-dev` (user) · real areas list from the
+  restaurant (test areas until then)
 - For E7, E8, E10 from the E6 review: fee by area only, no kilometers, «out of range» = an area with its fee by phone
   (`docs/plan/address/00-design-review.md` § For other epics)
 - `M2-GS-*` guest sheet pages are obsolete in every epic (cart review K1): skip them in the E8, E9, E10 reviews
