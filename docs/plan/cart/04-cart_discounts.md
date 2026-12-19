@@ -253,7 +253,9 @@ An answer counts only for the code it priced: `CartPageState` keeps the last ans
 - **Done when:** the user says «تمام»
 - **Model:** Opus
 - **Owner:** Shared
-- **Status:** todo
+- **Status:** done
+- **Result:** the user okayed every step on the phone (RMX2001, 2026-12-19), with balance 12 and 0, a changed price and a sold out item
+  set live on `hika-dev` and put back. Built as it is, no answer from the user: the offers icon for the coupon glyph, the green «رصيدك» line while pricing.
 
 ---
 
