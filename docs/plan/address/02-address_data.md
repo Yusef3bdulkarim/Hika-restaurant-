@@ -209,7 +209,8 @@ New feature folder: `lib/features/address/`. The cart never imports it: it gets 
   pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** the repository class declares `implements` in 07, when `save` and `delete` exist. A missing `name` or `location` key is a bad doc (the server always writes both). A bad doc is hidden here but still counts in the server's limit. 43 new tests.
 
 ## 07 — Addresses: save and delete
 
