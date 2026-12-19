@@ -1,15 +1,17 @@
 # Address / 02 — Address data (app)
 
 _Status: **approved** · 2026-12-19 · assumptions H1-H20 confirmed (user), H18 = (b)._
+_Change 2026-12-20, **approved** (user): no minimum order for the areas (user, E7 review L7) · new tasks 06a, 06b · 09 and 14 changed._
 
 - **Goal:** the app knows the delivery areas, the saved addresses and the current delivery place, can save and delete an
   address, and prices the cart with an area. No screen yet: 03, 04 and 05 show all of it.
 - **Branch:** `feat/address-data` (from `develop`)
 - **API:** Firestore `delivery_areas` and `users/{uid}/addresses` (live reads) · callables `saveAddress`,
-  `deleteAddress`, `previewCart` with `areaId` (contracts: `01-address_backend.md` § «Requests and responses (final)»)
-- **Out of scope:** areas sheet, cart row, fee row, min order strip, sending the area from the cart page (03) · address
+  `deleteAddress`, `previewCart` with `areaId` (contracts: `01-address_backend.md` § «Requests and responses (final)»,
+  with no minimum order since 06a)
+- **Out of scope:** areas sheet, cart row, fee row, sending the area from the cart page (03) · address
   form, phone location, `geolocator`, every message text (04) · my addresses, «التوصيل إلى», «تراجع» snackbar (05) · area
-  and address in the order (E7) · any `functions/` or Rules change · new packages (none needed)
+  and address in the order (E7) · any `functions/` change other than 06a · Rules · new packages (none needed)
 - **Decision points for the user:** resolved (D1, D4 and A1-A14 of the breakdown, H1-H20 below)
 - **Starts after:** E5 is merged (`address/01` ✓ merged and on `hika-dev`, PR #57)
 
@@ -77,14 +79,14 @@ _Status: **approved** · 2026-12-19 · assumptions H1-H20 confirmed (user), H18 
 GeoLocation            lat · lng                                     (plain Dart, no Firestore type)
 AreaGroup              city · village
 sealed AreaFee         FixedFee(amount, minutes) · FeeByPhone(minutes?)
-DeliveryArea           id · name · group · fee · minOrder · isOpen · center · limitKm
+DeliveryArea           id · name · group · fee · isOpen · center · limitKm
 sealed AddressLabel    HomeLabel · WorkLabel · OtherLabel(name)
 Address                id · label · areaId · description · location? · createdAt
 AddressDraft           id · label · areaId · description · location?          (what a save sends)
 AddressList            addresses · isFromServer                               (H15)
 sealed DeliveryPlace   NoPlace · AreaPlace(areaId) · AddressPlace(addressId, areaId)        areaId → String?
 
-sealed CartDelivery    DeliveryPriced(areaId, fee, isFree, minOrder, left) · DeliveryByPhone(areaId, minOrder, left)
+sealed CartDelivery    DeliveryPriced(areaId, fee, isFree) · DeliveryByPhone(areaId)
                        DeliveryClosed(areaId) · DeliveryAreaMissing(areaId)
 CartPreview            + delivery: CartDelivery?
 PricedCart             + areaId: String?
@@ -212,6 +214,42 @@ New feature folder: `lib/features/address/`. The cart never imports it: it gets 
 - **Status:** done
 - **Result:** the repository class declares `implements` in 07, when `save` and `delete` exist. A missing `name` or `location` key is a bad doc (the server always writes both). A bad doc is hidden here but still counts in the server's limit. 43 new tests.
 
+## 06a — No minimum order on the server
+
+- **Layer:** backend (pure TS + seed)
+- **Goal:** the areas and the `previewCart` answer have no minimum order (`address/01` was built with it).
+- **Touch:**
+  - `functions/src/core/delivery-area.ts`: `minOrder` leaves `DeliveryArea`; the reader neither needs nor checks the key
+  - `functions/src/cart/delivery.ts`: `subtotal` leaves `DeliveryInput`; `minOrder` and `left` leave both `BillDelivery`
+    states · `functions/src/cart/bill.ts`: the `deliveryOf` call only
+  - `functions/seed/areas-data.ts`: no `minOrder` in the 8 areas
+  - tests: `functions/test/unit/core/delivery-area.test.ts` · `unit/cart/delivery.test.ts` · `unit/cart/bill.test.ts` ·
+    `unit/address/check-address.test.ts` · `unit/seed/areas-data.test.ts` · `functions/test/functions/preview-cart.test.ts` ·
+    `save-address.test.ts` · `delete-address.test.ts`
+- **Do NOT touch:** the minimum of a promo code (`promo.ts`, `belowMin`), `freeDelivery.minOrder`, `minBalanceUse`: three
+  other rules that stay · every other number of the bill · Rules
+- **Done when:** tests: area doc without `minOrder` ✓ · a doc that still has the old key, even a bad value, is read the same ·
+  `delivery` is exactly `{ areaId, state, fee, free }` when ok and `{ areaId, state }` when by phone, closed or missing ·
+  80 with fee 25 → total 105, no `left` in `delivery` · the seeded areas have no `minOrder` and pass the reader · the code
+  and the free delivery offer keep their numbers in every test · build, lint, `test:unit`, `test:functions` clean
+- **Model:** Opus
+- **Owner:** Claude
+- **Status:** todo
+
+## 06b — No minimum order in the app's areas
+
+- **Layer:** domain + data
+- **Goal:** `DeliveryArea` has no minimum order (01 and 05 were built with it).
+- **Touch:** under `lib/features/address/`: `domain/entities/delivery_area.dart` · `data/models/delivery_area_model.dart` · their two
+  tests · one argument or key less only in: `delivery_areas_repository_impl_test`, `watch_delivery_areas_test`,
+  `address_rules_test`, `area_distance_test`
+- **Do NOT touch:** the minimum of a promo code, `AppConfig.freeDeliveryMinOrder`, the other rules of the model
+- **Done when:** tests: doc without `minOrder` ✓ · a doc that still has the old key, even a bad value, is read the same (as the
+  server in 06a) · no `minOrder` left under `lib/features/address/` · analyze clean · all tests pass
+- **Model:** Opus
+- **Owner:** Claude
+- **Status:** todo
+
 ## 07 — Addresses: save and delete
 
 - **Layer:** core + data
@@ -257,10 +295,11 @@ New feature folder: `lib/features/address/`. The cart never imports it: it gets 
   numbers of 01) · their two tests · one new argument only in the other tests that build a `CartPreview`:
   `app_router_test`, `cart_pricing_repository_impl_test`, `load_last_bill_test`, `preview_cart_test`,
   `cart_page_bloc_test`, `cart_page_test`, `cart_bill_card_test`, `cart_footer_test` (and any file E5 adds after cart/03)
-- **Do NOT touch:** `footerStrip`, the cart widgets (03 adds the minimum order strip and the fee row)
+- **Do NOT touch:** `footerStrip` (stays as it is: free delivery only), the cart widgets (03 adds the fee row)
 - **Done when:** tests: each state parses · free → `deliveryFee` 0 · `deliveryFee` must be: `fee` or 0 when priced, `null` in
-  every other state, else refused · `delivery` key missing → refused · unknown state → refused · missing `minOrder` /
-  `left` → refused · nested `Map<Object?, Object?>` · analyze clean · all tests pass
+  every other state, else refused · `delivery` key missing → refused · unknown state → refused · priced with no `fee` or
+  no `free` → refused · extra keys ignored (`hika-dev` still sends `minOrder` and `left` until 06a is deployed) · nested
+  `Map<Object?, Object?>` · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
 - **Status:** todo
@@ -338,28 +377,35 @@ New feature folder: `lib/features/address/`. The cart never imports it: it gets 
 ## 14 — Contract check on the Emulator
 
 - **Layer:** check (no code kept)
-- **Goal:** the real server accepts the app's requests, and the app reads its answers.
+- **Goal:** the real server, with 06a, accepts the app's requests, and the app reads its answers.
 - **Steps:** from this branch start the Firestore, Auth and Functions emulators · `seed:config`, `seed:areas`, `seed:menu`,
   `seed:offers` · an Emulator user with a `users/{uid}` doc · with the maps built by the app's models, in a throwaway test
   (not committed): `previewCart` for `city-c`, `village-d`, a closed area (closed by hand), an unknown id and no area ·
   `saveAddress` new, same request again, edit, second «البيت», a short description · `deleteAddress`, then undo · read the
   area and address docs back through the app's models · a difference → fix the model in its own commit, say so in `Result:`
-- **Do NOT touch:** `functions/`, Rules (a server bug → stop, write it in `build.md`)
-- **Done when:** every answer parses to the expected type · the 5 totals in `Result:` (3 lines max, no uid, no address text)
+- **Do NOT touch:** Rules, `functions/` (a server bug → stop, write it in `build.md`)
+- **Done when:** every answer parses to the expected type · no `minOrder` or `left` inside `delivery` · the 5 totals in `Result:`
+  (3 lines max, no uid, no address text)
 - **Model:** Opus
 - **Owner:** Claude
 - **Status:** todo
 
 ---
 
-**Order:** 01 → 02 → … → 14 → `@code-reviewer` opus → PR → stop → merge.
-14 tasks (breakdown said 11: the limit in the config, the Emulator check and the address save got their own tasks).
+**Order:** 01 → … → 06 → 06a → 06b → 07 → … → 14 → `@code-reviewer` opus → PR → stop → merge → deploy. 07 and 08 may come
+before 06a, 09 may not.
+16 tasks (breakdown said 11: the limit in the config, the Emulator check and the address save got their own tasks, 06a and
+06b came with the 2026-12-20 change).
 
 **Stop for the user** (nothing new on the screen, so no phone run, as in cart/02): the PR, the test counts and the numbers
-of task 14. «تمام» = merge. No `hika-dev` deploy: 01 already did it.
+of task 14. «تمام» = merge.
 
-**For 03:** `CartPageBloc` gets the area from `DeliveryPlaceBloc` (wait for `isReady`) · minimum order strip and button from
-`CartDelivery` · text of the H18 notice (the place is chosen but not saved on the phone) · alphabetical order and search of the areas.
+**Deploy to `hika-dev` after the merge, from `develop`, in this order:** functions first, then `seed:areas --dev` (the old
+`previewCart` treats an area doc without `minOrder` as missing). No `seed:config`, no Rules. The app works with the old and
+the new server.
+
+**For 03:** `CartPageBloc` gets the area from `DeliveryPlaceBloc` (wait for `isReady`) · fee row from `CartDelivery` · text of
+the H18 notice (the place is chosen but not saved on the phone) · alphabetical order and search of the areas.
 **For 04:** `NewAddressId` once per form · after a save send `DeliveryPlaceChosen(AddressPlace(id, areaId))`, also when the
 current address was edited · texts of the H9 and H12 errors.
 **For 05:** «تراجع» = `SaveAddress` with the old id and `restoreCreatedAt`, then choose it again if it was current (L4).
