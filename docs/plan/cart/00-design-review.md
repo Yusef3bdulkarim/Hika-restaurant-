@@ -294,3 +294,42 @@ Artifact version `1797565804-acb5`: 7 files pulled (M5-15-Cart, -Full, -Loading,
   alerts 140 / 7 · max 580 / 29 · every variant's points line now follows the rule
 
 **E5 design review done (2026-12-18).** Next: E5 breakdown.
+
+---
+
+## Round 2 · after the cart/03 phone run (2026-12-19)
+
+Source: phone run round 1 (`docs/progress/build.md` on `feat/cart-screen`, PR #54). Topics from the user: empty cart,
+header, savings and points icons, old price struck on a line with an offer. Discussed one by one.
+
+### Research (2026-12-19)
+
+| Finding | Source | Type |
+|---|---|---|
+| An empty cart is a way back into ordering, not a dead end: one clear next step, then content worth tapping | [BelVG](https://belvg.com/blog/best-practices-for-ecommerce-shopping-carts.html), [UX Planet](https://uxplanet.org/how-to-design-better-empty-states-f8787e2e320b) | opinion |
+| Old price struck next to a bolder new price leaves less doubt about what is paid (product page, not cart) | [Baymard](https://baymard.com/blog/product-page-price-discounts) | tested |
+| Line discount → old price struck on the line · order discount → a row between subtotal and total | [Shopify docs](https://shopify.dev/storefronts/themes/pricing-payments/discounts) | platform guide |
+
+Not found: real empty cart screens, cart headers or points icons of Talabat, Uber Eats, DoorDash, Domino's, McDonald's
+or KFC Egypt. Anything said about them in this round is from general knowledge, not checked.
+
+### What we have today (design rendered + code read)
+
+- **Empty:** the design fills the page with «طلبك السابق», but that card is built in E8. Until then, and for every new
+  customer after it, the page is a small drawing, one row of cards, then a blank lower part
+- **Header:** «إفراغ السلة» is a red text button of the same look as «تعديل» and «تغيير», always visible
+- **Struck price:** today it means «the price changed» (170 struck, 180 now). On an offer line it would mean a saving:
+  one look, two meanings. `previewCart` returns no price before the offer (`oldUnitPrice` is for `priceChanged` only)
+- **Savings:** one total for the code and the item offers, with no hint of the source
+- **Points icon:** the design draws a coin stack, the app draws a star in a circle (`HikaIcons.points`). The coin stack
+  is also in checkout, order confirm, track, order details, wallet and delete account: one choice for all of them
+
+### Points
+
+| # | Topic | Decision |
+|---|---|---|
+| V1 | Empty cart | open |
+| V2 | Header | open |
+| V3 | Old price struck on an offer line | open |
+| V4 | Savings: look and icon | open |
+| V5 | Points icon | open |

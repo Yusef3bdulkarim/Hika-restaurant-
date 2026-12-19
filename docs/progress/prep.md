@@ -31,6 +31,7 @@ Order (Build comes first):
 - Step 12: E6 breakdown ✓ approved (D1-D4 = (a), A1-A14, 5 sub-features ≈ 56 tasks) → `docs/plan/address/00-breakdown.md`
 - Step 13: plan E6/01 `address_backend` ✓ approved (P1 = (a), G1-G15) → `docs/plan/address/01-address_backend.md`
 - Step 14: plan E6/02 `address_data`: draft in `docs/plan/address/02-address_data.md`, paused, waits for the user (H1-H20)
+- Step 15: cart/03 design round, research ✓, points V1-V5 open (`docs/plan/cart/00-design-review.md` § Round 2)
 
 ## Ready for Build
 
