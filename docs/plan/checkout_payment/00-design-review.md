@@ -107,7 +107,7 @@ or Domino's Egypt checkout. Whether InstaPay shows the receiver's name before se
 | T4 | **«فتح InstaPay»** has no known way to open the app on the right page | the restaurant's InstaPay payment link from the admin config · no link → no button | ✓ |
 | T5 | **«يستمر الرفع حتى لو أُغلقت الصفحة»** cannot be promised once the system closes the app · «الصورة كبيرة» will almost never happen, the app compresses the picture first | drop the sentence and the «toobig» variant · upload goes on inside the app, and starts again when the app opens | ✓ |
 | T6 | **Wrong method chosen**: only cash is offered instead, no way from Vodafone Cash to InstaPay | «تغيير طريقة الدفع» → sheet with the other two methods | ✓ |
-| T7 | **Hold over, items return to the cart**: not defined when the cart has new items | cart empty → they return · cart has items → it stays as it is, button «إضافة الأصناف إلى السلة» | |
+| T7 | **Hold over, items return to the cart**: not defined when the cart has new items | cart empty → they return · cart has items → it stays as it is, button «إضافة الأصناف إلى السلة» | ✓ |
 | T8 | **A second order while one waits for its transfer** | one waiting transfer at a time: the confirm button leads to it | |
 
 ### 19 confirmation
@@ -183,3 +183,6 @@ Discussed one by one with the user (from 2026-12-19).
 - **T6** ✓ «تغيير طريقة الدفع» replaces «الدفع نقدا بدلا من التحويل» and its dialog (`M5-18-Cash`): small sheet with the
   other two methods · same order number, the hold keeps its end time · cash → the order goes on as a cash order, to the
   confirmation page · available until «إرسال الإيصال», not after
+- **T7** ✓ hold over, cart empty: the items return by themselves, as drawn · cart has items: it is not touched, the page
+  offers «إضافة الأصناف إلى السلة» (new variant) and the customer decides · in both cases the code and the balance used in
+  the cancelled order are given back
