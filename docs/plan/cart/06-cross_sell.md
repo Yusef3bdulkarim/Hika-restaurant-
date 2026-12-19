@@ -72,7 +72,8 @@ _Status: **approved** · 2026-12-18 · P1-P3 = (a) · assumptions X1-X12 confirm
   `package:flutter` import
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** as planned. 15 tests · 4586 / 4586
 
 ## 02 — `CartMenuBloc`: the row
 
