@@ -1,6 +1,6 @@
 # E7 — Checkout and payment · Breakdown
 
-_Status: **draft, waiting for the user** · 2026-12-20 · D1-D4 and A1-A24 not confirmed yet, D5 moved to the bot talk.
+_Status: **approved** · 2026-12-20 · D1-D4 = (a) · A1-A24 confirmed (user) · D5 is settled in the bot talk, before plan 04.
 Built on the design review `00-design-review.md` (artifact version `1797720211-3c60`), the E5 cart and the E6 address plans._
 
 Goal: a signed-in customer turns the cart into a real order: delivery or pickup, as soon as possible or at a set time,
@@ -74,7 +74,7 @@ startReceiptUpload({ orderId }) · submitReceipt({ orderId, file, sender? })
 changePayment({ orderId, method }) · cancelWaitingOrder({ orderId })
 ```
 
-## Decisions
+## Decisions (user, 2026-12-20: D1-D4 = (a))
 
 - **D1 Way back to a waiting transfer before E8.** The back sheet promises «يمكن رفع الإيصال لاحقا من الرئيسية», the Home
   order card is E8, and no page draws it for an order that waits for its receipt (only `M6-20-Hold` in tracking does).
@@ -103,7 +103,7 @@ changePayment({ orderId, method }) · cancelWaitingOrder({ orderId })
   Firebase console. **My pick: (a)**: the kitchen can work from the message alone. The cost: names, phones and addresses
   are kept on Telegram too
 
-## Assumptions (to confirm)
+## Assumptions (user confirmed, 2026-12-20)
 
 **Times**
 - A1 The server gives the times, the app only shows them: one place for the rules, always Cairo time, a wrong phone clock
@@ -174,7 +174,7 @@ changePayment({ orderId, method }) · cancelWaitingOrder({ orderId })
 - **E10:** privacy text with Telegram and receipts, account deletion removes receipts and orders data
 - **E11:** App Check and rate limits on the callables, `config/payments` and secrets on prod
 
-## Doc updates on approval
+## Doc updates on approval (✓ done 2026-12-20)
 
 - `00-project-overview.md`: staff change the order status from the Telegram bot (details after the bot talk) · checkout (no courier notes), payment (sender number, shorter hold, one waiting transfer)
 - `00-roadmap.md`: E7 row · `00-architecture.md` §5 and §6: `orders`, `config/payments`, the callables, no compression package
