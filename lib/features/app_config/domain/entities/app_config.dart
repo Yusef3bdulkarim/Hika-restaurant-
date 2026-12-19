@@ -19,6 +19,7 @@ final class AppConfig extends Equatable {
     this.closedNow = false,
     this.kitchenBusy = false,
     this.freeDeliveryMinOrder,
+    this.maxAddresses,
   });
 
   factory AppConfig.fromJson(Map<String, dynamic> json) {
@@ -37,6 +38,7 @@ final class AppConfig extends Equatable {
       closedNow: json['closedNow'] as bool? ?? false,
       kitchenBusy: json['kitchenBusy'] as bool? ?? false,
       freeDeliveryMinOrder: _freeDeliveryMinOrder(json['freeDelivery'] as Map?),
+      maxAddresses: _maxAddresses(json),
     );
   }
 
@@ -79,6 +81,17 @@ final class AppConfig extends Equatable {
       throw FormatException('Invalid freeDelivery.minOrder', minOrder);
     }
     return minOrder;
+  }
+
+  /// A missing value means "no limit known". A bad one fails the whole config
+  /// loudly.
+  static int? _maxAddresses(Map<String, dynamic> json) {
+    if (json['maxAddresses'] == null) return null;
+    final maxAddresses = readInt(json, 'maxAddresses');
+    if (maxAddresses < 1) {
+      throw FormatException('Invalid maxAddresses', maxAddresses);
+    }
+    return maxAddresses;
   }
 
   /// Strict `HH:mm`: two digits each, hour 0-23, minute 0-59.
@@ -134,6 +147,10 @@ final class AppConfig extends Equatable {
   /// Smallest order with free delivery, in EGP; `null` when the offer is off.
   final int? freeDeliveryMinOrder;
 
+  /// Most addresses a customer can save; `null` when the config has none set,
+  /// and then only the server checks the limit.
+  final int? maxAddresses;
+
   @override
   List<Object?> get props => [
     minSupportedVersion,
@@ -150,5 +167,6 @@ final class AppConfig extends Equatable {
     closedNow,
     kitchenBusy,
     freeDeliveryMinOrder,
+    maxAddresses,
   ];
 }

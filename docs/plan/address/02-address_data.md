@@ -339,7 +339,8 @@ New feature folder: `lib/features/address/`. The cart never imports it: it gets 
   tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** parsed in `AppConfig.fromJson` like `freeDelivery`. 8 new tests; `dart format` also re-wrapped the older tests of that file, no change in them.
 
 ## 12 — `DeliveryPlaceBloc`
 
