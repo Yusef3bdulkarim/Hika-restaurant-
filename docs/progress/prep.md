@@ -6,7 +6,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 
 Order (Build comes first):
 
-1. **Plan E6/02** `docs/plan/address/02-address_data.md`: draft saved, paused, waits for «موافق» on H1-H20. Build does not need
+1. **Plan E6/02** `docs/plan/address/02-address_data.md`: draft saved, paused, H6 and H18 decided, waits for «موافق» on the rest. Build does not need
    it yet (cart 03-06 and address/01 come before it)
 
 ## Now

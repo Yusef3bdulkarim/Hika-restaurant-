@@ -60,9 +60,10 @@ _Status: **draft** · 2026-12-19 · waiting for the user: assumptions H1-H20._
   never after a failed read. Deleted here or on another phone → no place (L4)
 - H16 An address just saved can become current before the live list has it. Its absence is ignored until the list shows it once
 - H17 An area that is closed or removed keeps the choice (A2). `AreaMissing` tells 03 to show it like no choice
-- H18 A choice that cannot be written on the phone is not applied and gives a notice, like the cart (text in 03). A change
-  the app makes by itself (H14, H15) is applied even when it cannot be written, with no notice: the live lists give it
-  again at the next start. A stored value that cannot be read = no place; a bad one is removed
+- H18 ✓ (user, 2026-12-19: (b)) A choice that cannot be written on the phone is applied all the same, with a notice that it
+  is not saved (text in 03): the customer can go on with the order, and the next start of the app shows the old place
+  again. This is not what the cart does (a change not saved is not applied there). A change the app makes by itself (H14,
+  H15) is applied too, with no notice: the live lists give it again at the next start. A stored value that cannot be read = no place; a bad one is removed
 
 **Cart**
 - H19 `areaId` is always sent, `null` when there is none. An answer about another area, or whose fee does not fit its state,
@@ -301,8 +302,8 @@ New feature folder: `lib/features/address/`. The cart never imports it: it gets 
 - **Done when:** tests: stored area → `AreaPending`, then `AreaFound` · stored address → its area id at once, then the live
   address · nothing stored → `NoPlace`, ready · area price changed live → new state · area closed → still the place ·
   area not in the list → `AreaMissing`, back → `AreaFound` · areas failed → `AreaPending` · choose an area after an
-  address → no address · choose → saved, then emitted · save fails → notice, place unchanged, twice = two states · an automatic
-  change whose save fails → applied, no notice · address
+  address → no address · choose → saved, then emitted · save fails → the new place with a notice, twice =
+  two notices · an automatic change whose save fails → applied, no notice · address
   area changed live → place follows and is saved · address not in the server's list → `NoPlace`, saved · not in the
   phone's copy → kept · list failure → kept · just saved address not in the list yet → kept, then seen, then deleted →
   `NoPlace` · deleted then chosen again (undo) → current · another account → its own place, the old lists no longer count
@@ -350,7 +351,7 @@ New feature folder: `lib/features/address/`. The cart never imports it: it gets 
 of task 14. «تمام» = merge. No `hika-dev` deploy: 01 already did it.
 
 **For 03:** `CartPageBloc` gets the area from `DeliveryPlaceBloc` (wait for `isReady`) · minimum order strip and button from
-`CartDelivery` · text of the H18 notice · alphabetical order and search of the areas.
+`CartDelivery` · text of the H18 notice (the place is chosen but not saved on the phone) · alphabetical order and search of the areas.
 **For 04:** `NewAddressId` once per form · after a save send `DeliveryPlaceChosen(AddressPlace(id, areaId))`, also when the
 current address was edited · texts of the H9 and H12 errors.
 **For 05:** «تراجع» = `SaveAddress` with the old id and `restoreCreatedAt`, then choose it again if it was current (L4).
