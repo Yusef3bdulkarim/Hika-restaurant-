@@ -318,23 +318,26 @@ void main() {
       expect(textStyle(tester, name).fontSize, styles.micro.fontSize);
     });
 
-    testWidgets(
-      'should show the oven icon only with no overflow when width is under 48',
-      (tester) async {
-        // Arrange + Act
-        await pump(
-          tester,
-          const HikaNetworkImage(url: null, name: name),
-          dimension: 36,
-        );
+    for (final dimension in [36.0, 64.0]) {
+      testWidgets(
+        'should show the oven icon only with no overflow when width is '
+        '$dimension',
+        (tester) async {
+          // Arrange + Act
+          await pump(
+            tester,
+            const HikaNetworkImage(url: null, name: name),
+            dimension: dimension,
+          );
 
-        // Assert
-        expect(icon(tester).icon, HikaIcons.oven);
-        expect(icon(tester).size, 18);
-        expect(find.text(name), findsNothing);
-        expect(tester.takeException(), isNull);
-      },
-    );
+          // Assert
+          expect(icon(tester).icon, HikaIcons.oven);
+          expect(icon(tester).size, 18);
+          expect(find.text(name), findsNothing);
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
 
     testWidgets(
       'should show the name only when shape is circle and url is null',

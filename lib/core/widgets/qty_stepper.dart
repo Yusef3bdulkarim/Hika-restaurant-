@@ -12,7 +12,9 @@ import 'hika_pressable.dart';
 ///
 /// The caller owns [quantity]. A null callback disables its button.
 /// At 1, [onRemove] turns minus into a red trash («حذف من السلة»);
-/// without it, minus is disabled. Plus sits on the start (right in RTL).
+/// without it, minus is disabled. At the maximum ([onIncrement] null),
+/// [onMaxTap] keeps plus answering taps while it looks off.
+/// Plus sits on the start (right in RTL).
 /// The count is a live region, so screen readers hear «الكمية n» on change.
 class QtyStepper extends StatelessWidget {
   /// 40 pill, each button 48 high to touch (cart row).
@@ -21,6 +23,7 @@ class QtyStepper extends StatelessWidget {
     required this.onIncrement,
     required this.onDecrement,
     this.onRemove,
+    this.onMaxTap,
     super.key,
   }) : _size = _StepperSize.compact,
        assert(quantity >= 1, 'A stepper starts at 1');
@@ -33,6 +36,7 @@ class QtyStepper extends StatelessWidget {
     this.onRemove,
     super.key,
   }) : _size = _StepperSize.large,
+       onMaxTap = null,
        assert(quantity >= 1, 'A stepper starts at 1');
 
   /// 1 or more (asserted). When the last one is removed, the caller drops
@@ -45,6 +49,9 @@ class QtyStepper extends StatelessWidget {
 
   /// Used at 1, in place of minus.
   final VoidCallback? onRemove;
+
+  /// Used when [onIncrement] is null, to say why plus is off.
+  final VoidCallback? onMaxTap;
   final _StepperSize _size;
 
   @override
@@ -75,9 +82,9 @@ class QtyStepper extends StatelessWidget {
             _StepButton(
               icon: HikaIcons.plus,
               label: l10n.qtyIncrease,
-              color: c.textPrimary,
+              color: onIncrement == null ? c.textDisabled : c.textPrimary,
               size: _size,
-              onTap: onIncrement,
+              onTap: onIncrement ?? onMaxTap,
             ),
             Semantics(
               liveRegion: true,

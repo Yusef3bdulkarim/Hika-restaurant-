@@ -44,8 +44,10 @@ enum HikaButtonSize {
 /// [HikaButton.secondary] and [HikaButton.danger] can lead with an [icon].
 ///
 /// [isLoading] swaps the label for a spinner at the same width and ignores taps.
-/// [HikaButton.primary] can show a [price] (already formatted with `l10n.money`)
-/// after the label. A price change fades over [HikaMotion.base].
+/// [HikaButton.primary] can show a [price] (already formatted with `l10n.money`):
+/// the label then sits at the start and the price at the end. A price change
+/// fades over [HikaMotion.base]. While the price is not known yet,
+/// [priceLoading] keeps the label at the start with nothing at the end.
 class HikaButton extends StatelessWidget {
   const HikaButton.primary({
     required this.label,
@@ -53,9 +55,11 @@ class HikaButton extends StatelessWidget {
     this.size = HikaButtonSize.medium,
     this.isLoading = false,
     this.price,
+    this.priceLoading = false,
     this.disabledReason,
     super.key,
-  }) : variant = HikaButtonVariant.primary,
+  }) : assert(price == null || !priceLoading, 'A loading price is null'),
+       variant = HikaButtonVariant.primary,
        icon = null;
 
   const HikaButton.secondary({
@@ -67,7 +71,8 @@ class HikaButton extends StatelessWidget {
     this.disabledReason,
     super.key,
   }) : variant = HikaButtonVariant.secondary,
-       price = null;
+       price = null,
+       priceLoading = false;
 
   const HikaButton.text({
     required this.label,
@@ -78,7 +83,8 @@ class HikaButton extends StatelessWidget {
   }) : variant = HikaButtonVariant.text,
        size = HikaButtonSize.medium,
        icon = null,
-       price = null;
+       price = null,
+       priceLoading = false;
 
   const HikaButton.danger({
     required this.label,
@@ -89,7 +95,8 @@ class HikaButton extends StatelessWidget {
     super.key,
   }) : variant = HikaButtonVariant.danger,
        size = HikaButtonSize.medium,
-       price = null;
+       price = null,
+       priceLoading = false;
 
   const HikaButton.dangerTonal({
     required this.label,
@@ -100,7 +107,8 @@ class HikaButton extends StatelessWidget {
     super.key,
   }) : variant = HikaButtonVariant.dangerTonal,
        icon = null,
-       price = null;
+       price = null,
+       priceLoading = false;
 
   const HikaButton.inverse({
     required this.label,
@@ -111,6 +119,7 @@ class HikaButton extends StatelessWidget {
   }) : variant = HikaButtonVariant.inverse,
        icon = null,
        price = null,
+       priceLoading = false,
        // The reason text is textSecondary, unreadable on a primary page.
        disabledReason = null;
 
@@ -121,9 +130,14 @@ class HikaButton extends StatelessWidget {
   final HikaIcons? icon;
   final bool isLoading;
   final String? price;
+  final bool priceLoading;
   final String? disabledReason;
 
   static const _iconSize = 20.0;
+
+  /// Side padding with a price, off the 4 scale (design `M4-12`): next to the
+  /// stepper on a 360 wide screen, the label and a 3 digit price fit one line.
+  static const _pricePadding = 14.0;
 
   bool get _fillsWidth =>
       variant == HikaButtonVariant.primary ||
@@ -136,18 +150,20 @@ class HikaButton extends StatelessWidget {
     final enabled = onPressed != null;
     final reason = enabled || isLoading ? null : disabledReason;
     final price = this.price;
-    final text = price == null
-        ? label
-        : AppLocalizations.of(context).buttonWithPrice(label, price);
+    final l10n = AppLocalizations.of(context);
 
     final button = HikaPressable(
       onTap: isLoading ? null : onPressed,
       semanticLabel: isLoading
-          ? AppLocalizations.of(context).buttonLoading(label)
-          : null,
+          ? l10n.buttonLoading(label)
+          : price == null
+          ? null
+          : l10n.buttonWithPrice(label, price),
       semanticHint: reason,
       builder: (context, pressed) => _ButtonBody(
-        text: text,
+        label: label,
+        price: price,
+        priceAtEnd: price != null || priceLoading,
         icon: icon,
         size: size,
         isLoading: isLoading,
@@ -193,7 +209,9 @@ class HikaButton extends StatelessWidget {
 
 class _ButtonBody extends StatelessWidget {
   const _ButtonBody({
-    required this.text,
+    required this.label,
+    required this.price,
+    required this.priceAtEnd,
     required this.icon,
     required this.size,
     required this.isLoading,
@@ -201,7 +219,12 @@ class _ButtonBody extends StatelessWidget {
     required this.style,
   });
 
-  final String text;
+  final String label;
+  final String? price;
+
+  /// Label at the start and [price] (null = empty place) at the end,
+  /// instead of a centered label.
+  final bool priceAtEnd;
   final HikaIcons? icon;
   final HikaButtonSize size;
   final bool isLoading;
@@ -211,37 +234,48 @@ class _ButtonBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final icon = this.icon;
+    final price = this.price;
     final content = Row(
-      mainAxisSize: MainAxisSize.min,
-      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: priceAtEnd ? MainAxisSize.max : MainAxisSize.min,
+      mainAxisAlignment: priceAtEnd
+          ? MainAxisAlignment.spaceBetween
+          : MainAxisAlignment.center,
       children: [
         if (icon != null) ...[
           HikaIcon(icon, size: HikaButton._iconSize, color: style.foreground),
           const SizedBox(width: HikaSpacing.inline),
         ],
         Flexible(
-          child: AnimatedSwitcher(
-            duration: MediaQuery.disableAnimationsOf(context)
-                ? Duration.zero
-                : HikaMotion.base,
-            child: Text(
-              text,
-              // A new key per text, so a price change fades instead of snapping.
-              key: ValueKey(text),
-              textAlign: TextAlign.center,
-              style: context.textStyles.bodySemibold.copyWith(
-                color: style.foreground,
-              ),
-            ),
+          child: _FadingText(
+            label,
+            color: style.foreground,
+            textAlign: priceAtEnd ? TextAlign.start : TextAlign.center,
+            alignment: priceAtEnd
+                ? AlignmentDirectional.centerStart
+                : Alignment.center,
           ),
         ),
+        if (price != null)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(
+              start: HikaSpacing.inline,
+            ),
+            child: _FadingText(
+              price,
+              color: style.foreground,
+              textAlign: TextAlign.end,
+              alignment: AlignmentDirectional.centerEnd,
+            ),
+          ),
       ],
     );
 
     return Container(
       // minHeight, not height: a long label at a large font scale wraps instead of overflowing.
       constraints: BoxConstraints(minHeight: size.height),
-      padding: const EdgeInsets.symmetric(horizontal: HikaSpacing.lg),
+      padding: EdgeInsets.symmetric(
+        horizontal: priceAtEnd ? HikaButton._pricePadding : HikaSpacing.lg,
+      ),
       decoration: ShapeDecoration(
         color: style.background,
         shape: StadiumBorder(
@@ -262,6 +296,39 @@ class _ButtonBody extends StatelessWidget {
               trackOpacity: spinnerTrackOpacity,
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// A button text that fades to its new value, staying on its [alignment] side.
+class _FadingText extends StatelessWidget {
+  const _FadingText(
+    this.text, {
+    required this.color,
+    required this.textAlign,
+    required this.alignment,
+  });
+
+  final String text;
+  final Color color;
+  final TextAlign textAlign;
+  final AlignmentGeometry alignment;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedSwitcher(
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : HikaMotion.base,
+      layoutBuilder: (current, previous) =>
+          Stack(alignment: alignment, children: [...previous, ?current]),
+      child: Text(
+        text,
+        // A new key per text, so a change fades instead of snapping.
+        key: ValueKey(text),
+        textAlign: textAlign,
+        style: context.textStyles.bodySemibold.copyWith(color: color),
       ),
     );
   }

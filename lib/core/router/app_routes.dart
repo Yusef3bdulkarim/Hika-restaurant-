@@ -56,6 +56,10 @@ abstract final class AppRoutes {
   static const offers = '/offers';
   static const offersName = 'offers';
 
+  /// Checkout, opened with `push` over the shell (no bottom nav).
+  static const checkout = '/checkout';
+  static const checkoutName = 'checkout';
+
   /// Dev flavor only.
   static const devGallery = '/dev/gallery';
   static const devGalleryName = 'devGallery';

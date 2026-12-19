@@ -118,6 +118,10 @@ class AppLocalizationsAr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'السلة $count قطعة',
+      many: 'السلة $count قطعة',
+      few: 'السلة $count قطع',
+      two: 'السلة قطعتان',
+      one: 'السلة قطعة واحدة',
       zero: 'السلة فارغة',
     );
     return '$_temp0';
@@ -314,7 +318,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String cartQtyCapped(int max) {
-    return 'الحد الأقصى $max من نفس الصنف';
+    return 'الحد الأقصى $max قطعة';
   }
 
   @override
@@ -328,6 +332,136 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get cartSaveFailed => 'تعذر تحديث السلة';
+
+  @override
+  String get cartClear => 'إفراغ السلة';
+
+  @override
+  String get cartYourOrder => 'طلبك';
+
+  @override
+  String get cartAddMore => 'إضافة أصناف أخرى';
+
+  @override
+  String get cartBill => 'الفاتورة';
+
+  @override
+  String get cartLoadFailed => 'تعذر تحميل السلة';
+
+  @override
+  String get cartLoadFailedMessage => 'حاول مرة أخرى';
+
+  @override
+  String get cartItemSoldOut => 'نفد هذا الصنف اليوم ولن يحسب في الطلب';
+
+  @override
+  String get cartMealSoldOut => 'نفدت هذه الوجبة اليوم ولن تحسب في الطلب';
+
+  @override
+  String cartMealPartOut(String item) {
+    return 'نفد $item اليوم ولن تحسب الوجبة في الطلب';
+  }
+
+  @override
+  String get cartMealPartOutUnknown =>
+      'نفد صنف من هذه الوجبة اليوم ولن تحسب في الطلب';
+
+  @override
+  String get cartLineGone => 'لم يعد هذا الاختيار متاحا ولن يحسب في الطلب';
+
+  @override
+  String get cartRemoveLine => 'إزالة';
+
+  @override
+  String cartPriceChanged(String name, String price, String oldPrice) {
+    return 'أصبح سعر $name $price بدلا من $oldPrice';
+  }
+
+  @override
+  String cartPricesChanged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تغيرت أسعار $count صنف في السلة',
+      many: 'تغيرت أسعار $count صنفا في السلة',
+      few: 'تغيرت أسعار $count أصناف في السلة',
+      two: 'تغيرت أسعار صنفين في السلة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cartPriceErrorTitle => 'تعذر تحديث الأسعار';
+
+  @override
+  String get cartPriceErrorMessage =>
+      'الأسعار المعروضة من آخر تحديث وقد تتغير عند إتمام الطلب';
+
+  @override
+  String get cartLoadingLabel => 'جار تحميل السلة';
+
+  @override
+  String get cartSubtotal => 'المجموع';
+
+  @override
+  String get cartCodeDiscount => 'خصم الكود';
+
+  @override
+  String get cartDeliveryFee => 'رسوم التوصيل';
+
+  @override
+  String get cartDeliveryFeeLater => 'تحدد بعد اختيار المنطقة';
+
+  @override
+  String get cartDeliveryFree => 'مجانا';
+
+  @override
+  String get cartTotal => 'الإجمالي';
+
+  @override
+  String cartPoints(int count, String points, String value) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ستضاف $points نقطة بقيمة $value إلى رصيدك بعد التوصيل',
+      many: 'ستضاف $points نقطة بقيمة $value إلى رصيدك بعد التوصيل',
+      few: 'ستضاف $points نقاط بقيمة $value إلى رصيدك بعد التوصيل',
+      two: 'ستضاف نقطتان بقيمة $value إلى رصيدك بعد التوصيل',
+      one: 'ستضاف نقطة واحدة بقيمة $value إلى رصيدك بعد التوصيل',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cartSavings(String amount) {
+    return 'وفرت $amount في هذا الطلب';
+  }
+
+  @override
+  String cartFreeDeliveryLeft(String amount) {
+    return 'تبقى $amount للتوصيل المجاني';
+  }
+
+  @override
+  String get cartFreeDeliveryReached => 'التوصيل مجاني لهذا الطلب';
+
+  @override
+  String get cartCheckout => 'إتمام الطلب';
+
+  @override
+  String get cartNothingToOrder => 'لا توجد أصناف متاحة في السلة';
+
+  @override
+  String get cartEmptyTitle => 'السلة فارغة';
+
+  @override
+  String get cartEmptyMessage => 'اختر من القائمة وابدأ طلبك';
+
+  @override
+  String get cartEmptyAction => 'تصفح القائمة';
+
+  @override
+  String get cartEmptyOffers => 'تصفح العروض وأكواد الخصم';
 
   @override
   String menuStartsFrom(String price) {

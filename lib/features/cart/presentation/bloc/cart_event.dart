@@ -18,6 +18,12 @@ final class CartUserChanged extends CartEvent {
   List<Object?> get props => [uid];
 }
 
+/// Reads the stored cart again after a failed load. Does nothing when the last
+/// load worked or there is no account.
+final class CartReloaded extends CartEvent {
+  const CartReloaded();
+}
+
 final class CartLineAdded extends CartEvent {
   const CartLineAdded(this.line);
 

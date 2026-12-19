@@ -16,11 +16,13 @@ import 'package:hika_app/features/app_config/presentation/pages/splash_page.dart
 import 'package:hika_app/features/auth/domain/entities/app_user.dart';
 import 'package:hika_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
+import 'package:hika_app/features/cart/presentation/bloc/cart_page_bloc.dart';
 import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bloc.dart';
 import 'package:hika_app/features/home/presentation/bloc/home_bloc.dart';
 import 'package:mocktail/mocktail.dart';
 
 import 'helpers/mock_cart_bloc.dart';
+import 'helpers/mock_cart_page_bloc.dart';
 import 'helpers/mock_home_bloc.dart';
 
 class _MockAppConfigBloc extends Mock implements AppConfigBloc {
@@ -88,6 +90,7 @@ void main() {
         ..registerLazySingleton<AppConfigBloc>(() => mockAppConfigBloc)
         ..registerLazySingleton<ConnectivityBloc>(() => mockConnectivityBloc)
         ..registerLazySingleton<CartBloc>(mockCartBloc)
+        ..registerLazySingleton<CartPageBloc>(mockCartPageBloc)
         ..registerFactory<HomeBloc>(() => mockHomeBloc(initial: _settledHome))
         ..registerFactory<SplashBloc>(_MockSplashBloc.new)
         ..registerLazySingleton<UrlLauncherService>(
@@ -156,6 +159,16 @@ void main() {
 
       final context = tester.element(find.byType(ShellPage));
       expect(context.read<CartBloc>(), isA<CartBloc>());
+    });
+
+    testWidgets('should provide the CartPageBloc of sl when app starts', (
+      tester,
+    ) async {
+      await tester.pumpWidget(const App(flavor: Flavor.prod));
+      await tester.pumpAndSettle();
+
+      final context = tester.element(find.byType(ShellPage));
+      expect(context.read<CartPageBloc>(), same(sl<CartPageBloc>()));
     });
 
     testWidgets(
@@ -288,6 +301,7 @@ void main() {
         ..registerLazySingleton<AppConfigBloc>(_MockAppConfigBloc.new)
         ..registerLazySingleton<ConnectivityBloc>(_MockConnectivityBloc.new)
         ..registerLazySingleton<CartBloc>(() => cartBloc)
+        ..registerLazySingleton<CartPageBloc>(mockCartPageBloc)
         ..registerFactory<HomeBloc>(() => mockHomeBloc(initial: _settledHome))
         ..registerFactory<SplashBloc>(_MockSplashBloc.new)
         ..registerLazySingleton<UrlLauncherService>(

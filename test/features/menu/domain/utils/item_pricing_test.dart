@@ -150,6 +150,34 @@ void main() {
     });
   });
 
+  group('fullUnitPrice', () {
+    test('should be the size price plus the add-ons when a discount runs', () {
+      // Arrange
+      final discounted = item(
+        sizes: const [small, medium],
+        addons: const [cheese, olives],
+        discount: discountEnding(now.add(const Duration(hours: 1))),
+      );
+
+      // Act
+      final price = fullUnitPrice(
+        discounted,
+        ItemSelection(size: SizeKey.medium, addonIds: {'cheese'}),
+      );
+
+      // Assert
+      expect(price, 149 + 25);
+    });
+
+    test('should be the fixed price when the item has no sizes', () {
+      // Act
+      final price = fullUnitPrice(item(price: 90), ItemSelection());
+
+      // Assert
+      expect(price, 90);
+    });
+  });
+
   group('totalPrice', () {
     test('should be the unit price times the qty when qty is above 1', () {
       // Arrange

@@ -187,6 +187,104 @@ void main() {
       );
     });
 
+    group('CartReloaded', () {
+      late Completer<ApiResult<Cart>> reload;
+
+      blocTest<CartBloc, CartState>(
+        'should emit the stored cart with load failed off when the read works',
+        build: () {
+          stubLoad(ApiSuccess(storedCart));
+          return buildBloc();
+        },
+        seed: () => loadFailed,
+        act: (bloc) => bloc.add(const CartReloaded()),
+        expect: () => [seeded],
+        verify: (_) => verify(() => mockLoadCart(uid)).called(1),
+      );
+
+      blocTest<CartBloc, CartState>(
+        'should emit a new load failed state each time when the read keeps '
+        'failing',
+        build: () {
+          stubLoad(const ApiFailure(CacheFailure()));
+          return buildBloc();
+        },
+        seed: () => loadFailed,
+        act: (bloc) => bloc
+          ..add(const CartReloaded())
+          ..add(const CartReloaded()),
+        expect: () => const [
+          CartState(
+            uid: uid,
+            loadFailed: true,
+            notice: CartSaveFailedNotice(1),
+          ),
+          CartState(
+            uid: uid,
+            loadFailed: true,
+            notice: CartSaveFailedNotice(2),
+          ),
+        ],
+      );
+
+      blocTest<CartBloc, CartState>(
+        'should emit nothing and not load when the last load worked',
+        build: buildBloc,
+        seed: () => seeded,
+        act: (bloc) => bloc.add(const CartReloaded()),
+        expect: () => const <CartState>[],
+        verify: (_) => verifyNever(() => mockLoadCart(any())),
+      );
+
+      blocTest<CartBloc, CartState>(
+        'should emit nothing and not load when there is no account',
+        build: buildBloc,
+        act: (bloc) => bloc.add(const CartReloaded()),
+        expect: () => const <CartState>[],
+        verify: (_) => verifyNever(() => mockLoadCart(any())),
+      );
+
+      blocTest<CartBloc, CartState>(
+        'should end with no cart when the account leaves during the read',
+        build: () {
+          reload = Completer<ApiResult<Cart>>();
+          when(() => mockLoadCart(any())).thenAnswer((_) => reload.future);
+          return buildBloc();
+        },
+        seed: () => loadFailed,
+        act: (bloc) async {
+          bloc
+            ..add(const CartReloaded())
+            ..add(const CartUserChanged(null));
+          await Future<void>.delayed(Duration.zero);
+          reload.complete(ApiSuccess(storedCart));
+        },
+        expect: () => [seeded, const CartState()],
+      );
+
+      blocTest<CartBloc, CartState>(
+        'should add to the cart read again when the add comes during the read',
+        build: () {
+          reload = Completer<ApiResult<Cart>>();
+          when(() => mockLoadCart(any())).thenAnswer((_) => reload.future);
+          stubAdd(ApiSuccess((cart: addedCart, capped: false)));
+          return buildBloc();
+        },
+        seed: () => loadFailed,
+        act: (bloc) async {
+          bloc
+            ..add(const CartReloaded())
+            ..add(CartLineAdded(line));
+          await Future<void>.delayed(Duration.zero);
+          reload.complete(ApiSuccess(storedCart));
+        },
+        expect: () => [seeded, CartState(uid: uid, cart: addedCart)],
+        verify: (_) => verify(
+          () => mockAddToCart((uid: uid, cart: storedCart, line: line)),
+        ).called(1),
+      );
+    });
+
     group('CartLineAdded', () {
       blocTest<CartBloc, CartState>(
         'should emit the saved cart with no notice when the add succeeds',

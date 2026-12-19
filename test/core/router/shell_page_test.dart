@@ -24,6 +24,7 @@ import 'package:hika_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:hika_app/features/cart/domain/entities/cart.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_line.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
+import 'package:hika_app/features/cart/presentation/bloc/cart_page_bloc.dart';
 import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bloc.dart';
 import 'package:hika_app/features/home/presentation/bloc/home_bloc.dart';
 import 'package:hika_app/features/menu/presentation/bloc/menu_bloc.dart';
@@ -31,6 +32,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/mock_app_config_bloc.dart';
 import '../../helpers/mock_cart_bloc.dart';
+import '../../helpers/mock_cart_page_bloc.dart';
 import '../../helpers/mock_home_bloc.dart';
 import '../../helpers/mock_menu_bloc.dart';
 
@@ -66,6 +68,7 @@ Future<GoRouter> pumpShell(
         ),
         BlocProvider<AuthBloc>.value(value: _authBloc(const AuthGuest())),
         BlocProvider<CartBloc>.value(value: mockCartBloc()),
+        BlocProvider<CartPageBloc>.value(value: mockCartPageBloc()),
         // The menu tab's closed banner reads it.
         BlocProvider<AppConfigBloc>.value(value: mockAppConfigBloc()),
       ],
@@ -286,7 +289,7 @@ void main() {
 
   group('ShellPage cart notices', () {
     final notices = [
-      (notice: const CartCappedNotice(1), text: 'الحد الأقصى 20 من نفس الصنف'),
+      (notice: const CartCappedNotice(1), text: 'الحد الأقصى 20 قطعة'),
       (notice: const CartMergedNotice(1), text: 'تم دمج الصنف مع صنف مماثل'),
       (notice: const CartClearedNotice(1), text: 'تم إفراغ السلة'),
       (
@@ -398,6 +401,114 @@ void main() {
 
       // Assert
       expect(find.byType(SnackBar), findsNothing);
+    });
+  });
+
+  group('ShellPage cart pricing', () {
+    late StreamController<CartState> changes;
+    late MockCartPageBloc pageBloc;
+
+    setUpAll(() => registerFallbackValue(const CartPageRetried()));
+
+    setUp(() {
+      changes = StreamController<CartState>();
+      addTearDown(changes.close);
+      pageBloc = mockCartPageBloc();
+    });
+
+    Future<GoRouter> pumpWith(WidgetTester tester, CartState initial) =>
+        _pumpGated(
+          tester,
+          _authBloc(_signedIn),
+          cartBloc: mockCartBloc(initial: initial, changes: changes.stream),
+          cartPageBloc: pageBloc,
+        );
+
+    final added = _cartWith([1, 2]);
+
+    for (final location in [AppRoutes.home, AppRoutes.cart]) {
+      testWidgets(
+        'should send the new cart once when it changes on $location',
+        (tester) async {
+          // Arrange
+          final router = await pumpWith(tester, _cartWith([1]));
+          router.go(location);
+          await tester.pumpAndSettle();
+
+          // Act
+          changes.add(added);
+          await tester.pumpAndSettle();
+
+          // Assert
+          verify(
+            () =>
+                pageBloc.add(CartPageCartChanged(uid: 'u1', cart: added.cart)),
+          ).called(1);
+          verifyNever(() => pageBloc.add(any()));
+        },
+      );
+    }
+
+    testWidgets(
+      'should send the new cart when it changes under a pushed page',
+      (tester) async {
+        // Arrange
+        final router = await pumpWith(tester, _cartWith([1]));
+        unawaited(router.push(AppRoutes.auth));
+        await tester.pumpAndSettle();
+
+        // Act
+        changes.add(added);
+        await tester.pumpAndSettle();
+
+        // Assert
+        verify(
+          () => pageBloc.add(CartPageCartChanged(uid: 'u1', cart: added.cart)),
+        ).called(1);
+      },
+    );
+
+    testWidgets('should send only the account when the stored cart is loaded '
+        'with it', (tester) async {
+      // Arrange
+      await pumpWith(tester, const CartState());
+
+      // Act
+      changes.add(added);
+      await tester.pumpAndSettle();
+
+      // Assert
+      verify(() => pageBloc.add(const CartPageAccountChanged(uid: 'u1')))
+          .called(1);
+      verifyNever(() => pageBloc.add(any()));
+    });
+
+    testWidgets('should send no account when the session is gone', (
+      tester,
+    ) async {
+      // Arrange
+      await pumpWith(tester, _cartWith([1]));
+
+      // Act
+      changes.add(const CartState());
+      await tester.pumpAndSettle();
+
+      // Assert
+      verify(() => pageBloc.add(const CartPageAccountChanged(uid: null)))
+          .called(1);
+      verifyNever(() => pageBloc.add(any()));
+    });
+
+    testWidgets('should send nothing when only a notice comes', (tester) async {
+      // Arrange
+      await pumpWith(tester, _cartWith([1]));
+
+      // Act
+      changes.add(_cartWith([1], notice: const CartSaveFailedNotice(1)));
+      await tester.pumpAndSettle();
+
+      // Assert
+      verifyNever(() => pageBloc.add(any()));
     });
   });
 
@@ -522,11 +633,12 @@ StatefulShellBranch _branch(String path) => StatefulShellBranch(
 );
 
 /// Pumps [ShellPage] in a router with stub `/auth` + `/phone` pages,
-/// [authBloc] and [cartBloc] (empty when null); starts on home.
+/// [authBloc], [cartBloc] and [cartPageBloc] (empty when null); starts on home.
 Future<GoRouter> _pumpGated(
   WidgetTester tester,
   AuthBloc authBloc, {
   CartBloc? cartBloc,
+  CartPageBloc? cartPageBloc,
 }) async {
   final router = GoRouter(
     routes: [
@@ -556,6 +668,9 @@ Future<GoRouter> _pumpGated(
       providers: [
         BlocProvider<AuthBloc>.value(value: authBloc),
         BlocProvider<CartBloc>.value(value: cartBloc ?? mockCartBloc()),
+        BlocProvider<CartPageBloc>.value(
+          value: cartPageBloc ?? mockCartPageBloc(),
+        ),
       ],
       child: MaterialApp.router(
         locale: const Locale('ar'),

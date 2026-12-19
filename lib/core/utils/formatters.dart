@@ -37,6 +37,12 @@ extension HikaFormatters on AppLocalizations {
   /// `220` → `220 ج.م` (non-breaking space). [amount] is in pounds.
   String money(num amount) => moneyAmount(formatNumber(amount));
 
+  /// `50` → `−50 ج.م`: an amount taken off the bill, given without its sign.
+  /// The left-to-right mark keeps the minus on the left of the number in
+  /// Arabic text.
+  String moneyOff(num amount) =>
+      moneyAmount('\u200E\u2212${formatNumber(amount)}');
+
   /// `21:30` → `9:30 م` (non-breaking space). Uses [value]'s hour and minute
   /// as given: convert a UTC time with `toLocal()` first.
   String time(DateTime value) {

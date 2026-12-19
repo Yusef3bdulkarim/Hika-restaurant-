@@ -419,49 +419,37 @@ void main() {
       expect(dotRing(tester), colors.surface);
     });
 
-    testWidgets('should read the cart count in the cart tab label', (
-      tester,
-    ) async {
-      // Arrange
-      final semantics = tester.ensureSemantics();
+    for (final (count, label) in [
+      (0, 'السلة فارغة'),
+      (1, 'السلة قطعة واحدة'),
+      (2, 'السلة قطعتان'),
+      (4, 'السلة 4 قطع'),
+      (22, 'السلة 22 قطعة'),
+      (100, 'السلة 100 قطعة'),
+    ]) {
+      testWidgets('should read $label in the cart tab label when cartCount '
+          'is $count', (tester) async {
+        // Arrange
+        final semantics = tester.ensureSemantics();
 
-      // Act
-      await pump(
-        tester,
-        const HikaBottomNav(
-          currentTab: HikaNavTab.home,
-          onTap: noTab,
-          cartCount: 3,
-        ),
-      );
+        // Act
+        await pump(
+          tester,
+          HikaBottomNav(
+            currentTab: HikaNavTab.home,
+            onTap: noTab,
+            cartCount: count,
+          ),
+        );
 
-      // Assert: the count is read once, in the label.
-      expect(
-        tester.getSemantics(find.text('السلة')),
-        isSemantics(label: 'السلة 3 قطعة', isButton: true),
-      );
-      semantics.dispose();
-    });
-
-    testWidgets('should read an empty cart in the cart tab label when 0', (
-      tester,
-    ) async {
-      // Arrange
-      final semantics = tester.ensureSemantics();
-
-      // Act
-      await pump(
-        tester,
-        const HikaBottomNav(currentTab: HikaNavTab.home, onTap: noTab),
-      );
-
-      // Assert
-      expect(
-        tester.getSemantics(find.text('السلة')),
-        isSemantics(label: 'السلة فارغة', isButton: true),
-      );
-      semantics.dispose();
-    });
+        // Assert: the count is read once, in the label.
+        expect(
+          tester.getSemantics(find.text('السلة')),
+          isSemantics(label: label, isButton: true),
+        );
+        semantics.dispose();
+      });
+    }
 
     testWidgets('should read the active order in the orders tab label', (
       tester,

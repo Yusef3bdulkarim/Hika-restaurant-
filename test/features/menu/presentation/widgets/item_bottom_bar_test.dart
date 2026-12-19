@@ -61,7 +61,7 @@ void main() {
         await pump(tester, total: 240);
 
         // Assert
-        expect(find.text(addText(240)), findsOneWidget);
+        expect(find.bySemanticsLabel(addText(240)), findsOneWidget);
         expect(find.text(l10n.itemAddMissing(1)), findsNothing);
       });
 
