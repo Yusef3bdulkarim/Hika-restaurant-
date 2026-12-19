@@ -4,10 +4,10 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 
 ## Waiting for user
 
-- What: decide the E7 design points one by one, all decided and the prompt is written, L7 decided (no minimum order in the app), L8 open
-- Why: no design change is made without the user's decision
-- Steps: answer each point in the Prep chat
-- After: Claude Design prompt for pages 16-19 → re-pull → E7 breakdown
+- What: run the E7 prompt in Claude Design (`docs/plan/checkout_payment/00-design-review.md` § Claude Design prompt · E7)
+- Why: the design of pages 16-19 changes, and the minimum order leaves the cart and the areas sheet
+- Steps: copy the whole prompt block → paste it in the Hika Claude Design project → wait for it to finish → say «خلص» here
+- After: re-pull and check → change the plans address/02 and address/03 (no minimum order) → E7 breakdown
 
 ## Now
 
@@ -32,8 +32,9 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 16: plan E6/03 `cart_delivery` ✓ approved (P1, P2 = (a), P3 texts, K1-K22) → `docs/plan/address/03-cart_delivery.md`
 - Step 17: plan E6/04 `address_form` ✓ approved (P1, P2 = (a), P3 texts, M1-M22, new package `geolocator`) → `docs/plan/address/04-address_form.md`
 - Step 18: plan E6/05 `my_addresses` ✓ approved (P1 = (b), P2 = (a), P3 texts, N1-N22) → `docs/plan/address/05-my_addresses.md`
-- E6 plans done. Step 19: E7 design review in progress: research ✓, 21 points + 4 conflicts listed, L1-L6, S1-S3, T1-T8 and O1-O4 decided (all points) →
-  `docs/plan/checkout_payment/00-design-review.md`
+- Step 19: E7 design review: research ✓, every point decided ✓, prompt written → `docs/plan/checkout_payment/00-design-review.md`
+- Step 20 (next): re-pull after the prompt · plans address/02 and address/03 without the minimum order, plus a small backend
+  task (address/01 is built with it)
 
 ## Ready for Build
 

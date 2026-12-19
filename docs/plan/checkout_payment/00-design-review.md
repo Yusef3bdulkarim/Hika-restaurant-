@@ -89,7 +89,7 @@ or Domino's Egypt checkout. Whether InstaPay shows the receiver's name before se
 | L5 | **Changes at confirm**: the alert is down in the summary, the customer may not see it | scroll to the alert, nothing is sent until a second tap · add the missing cases: below the minimum after a sold out line, all lines sold out, area closed, set time gone | ✓ |
 | L6 | **Pickup**: minimum order (open since cart review C2) · payment text says «للمندوب» · the phone line says «يتصل المندوب» | no minimum on pickup · «في الفرع عند الاستلام» · «يتصل المطعم» | ✓ |
 | L7 | **Minimum order**: the cart button is disabled below the minimum of the area, so a customer who wants pickup never reaches checkout | «استلام من الفرع» in the cart, only below the minimum | ✓ changed: no minimum order at all |
-| L8 | **Set time for an area with its fee by phone**: the first slot is counted from the area time, and such an area may have none | | |
+| L8 | **Set time for an area with its fee by phone**: the first slot is counted from the area time, and such an area may have none | no set time for these areas | ✓ |
 
 ### 17 time
 
@@ -211,12 +211,15 @@ Discussed one by one with the user (from 2026-12-19).
   - design: no `minorder` in the cart, no «الحد الأدنى» in the 7A rows, no `cmin` here
   - plans: address/02 and address/03 (not built) change · address/01 is built, `minOrder` leaves the areas, `previewCart`
     and the `hika-dev` seed · overview, roadmap and the E6 breakdown follow
+- **L8** ✓ an area with its fee by phone has no «وقت محدد», only «يحدد المطعم وقت الوصول عند التواصل»: the fee and the time are
+  agreed in the same call · restaurant closed → such an order cannot be sent until it opens, the customer can change the
+  address or pick up · this area has no time, so its orders are taken until closing (follows from S1)
 - **K1-K4** ✓ all four fixes as listed
 - **Follows from the approved minimum balance (15 ج.م):** `cbalance` shows a balance that fell to 5 ج.م and still takes it
   off. Below 15 it cannot be used: no balance row, total 420 ج.م
 
 Added by Claude in the prompt to complete the states, same patterns as the rest of the app (check them in the result): the
-alert for «انتهى استقبال الطلبات الفورية» moves from the bill to the time part · text of the «تعذر فتح هذه الصورة» case ·
+alert for «انتهى استقبال الطلبات الفورية» moves from the bill to the time part · the `outrangeclosed` variant · text of the «تعذر فتح هذه الصورة» case ·
 texts of the phone sheet.
 
 ### Claude Design prompt · E7
@@ -248,7 +251,8 @@ Keep one page with the same order of parts: delivery or pickup, address, time, p
 5. pickup
    - Branch card: «فرع هيكا», [عنوان الفرع], «يوميا من 11:00 ص حتى 3:00 ص», buttons «فتح في الخرائط» and «الاتصال بالفرع».
    - Time «في أقرب وقت» with «حوالي 20 دقيقة». Phone line «يتصل المطعم بهذا الرقم عند الحاجة». Under cash «في الفرع عند الاستلام». No fee row, total 378 ج.م. Draw the full page height, so the payment cards and the bill are seen.
-6. outrange and outrangepay: the cause is an area whose fee is set by phone, never the distance. Address «بيت العائلة», [قرية د], «خلف الجمعية الزراعية البيت الأبيض». Note under it «رسوم التوصيل إلى [قرية د] يحددها المطعم عند التواصل والدفع نقدا فقط». Time «في أقرب وقت» with «يحدد المطعم وقت الوصول عند التواصل». The transfer cards are disabled with «الدفع نقدا فقط لهذه المنطقة». Bill row «رسوم التوصيل» shows «يحددها المطعم عند التواصل», total 378 ج.م.
+6. outrange and outrangepay: the cause is an area whose fee is set by phone, never the distance. Address «بيت العائلة», [قرية د], «خلف الجمعية الزراعية البيت الأبيض». Note under it «رسوم التوصيل إلى [قرية د] يحددها المطعم عند التواصل والدفع نقدا فقط». The time part has no choices, no «وقت محدد»: one line with the clock icon «يحدد المطعم وقت الوصول عند التواصل». The transfer cards are disabled with «الدفع نقدا فقط لهذه المنطقة». Bill row «رسوم التوصيل» shows «يحددها المطعم عند التواصل», total 378 ج.م.
+   - outrangeclosed (new): the same address while the restaurant is closed. In the time part: «مغلق الآن ونفتح الساعة 11:00 ص» and «يمكن إرسال الطلب إلى هذه المنطقة بعد الفتح», with the text button «استلام من الفرع». The main button is disabled.
 7. closed: «في أقرب وقت» disabled with «مغلق الآن ونفتح الساعة 11:00 ص». «وقت محدد» chosen with «اليوم» and «12:00 – 12:30 م» as two texts and «تغيير».
 8. offline: no banner, the button is active. After a tap: snackbar «لا يوجد اتصال بالإنترنت» with «إعادة المحاولة».
 9. sending: button «جار إرسال الطلب». senderror: snackbar «تعذر إرسال الطلب» with «إعادة المحاولة».
@@ -324,3 +328,6 @@ The restaurant has no minimum order any more, for delivery or pickup.
 - M5-00-States and HO-00-Decisions: remove the minimum order of the area everywhere.
 - Keep the minimum of a promo code («يطبق HIKA20 على الطلبات من 200 ج.م») and the 15 ج.م needed to use the balance. They are different rules.
 ```
+
+**All points decided (2026-12-20).** Next: the user runs the prompt → re-pull and check → address plans without the minimum
+order → E7 breakdown.
