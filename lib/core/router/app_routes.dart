@@ -1,3 +1,9 @@
+import '../../features/cart/domain/entities/cart_line.dart';
+
+/// The `extra` of [AppRoutes.meal] to edit a cart line: the line, and the id of
+/// its sold-out item when the page opens on that part, null for none.
+typedef MealEdit = ({MealLine line, String? outItemId});
+
 /// Route paths and names. Navigate by name: `context.goNamed(AppRoutes.homeName)`.
 abstract final class AppRoutes {
   static const home = '/';
@@ -39,12 +45,14 @@ abstract final class AppRoutes {
   static const phoneName = 'phone';
 
   /// Item details, opened with `push` over the shell (no bottom nav).
-  /// `:id` is the menu item id.
+  /// `:id` is the menu item id. `extra` is the cart [ItemLine] to edit;
+  /// without it the page adds a new line.
   static const item = '/item/:id';
   static const itemName = 'item';
 
   /// Meal details, opened with `push` over the shell (no bottom nav).
-  /// `:id` is the meal id.
+  /// `:id` is the meal id. `extra` is the [MealEdit] of the cart line to edit;
+  /// without it the page adds a new line.
   static const meal = '/meal/:id';
   static const mealName = 'meal';
 

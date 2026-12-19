@@ -28,6 +28,7 @@ import 'package:hika_app/features/app_config/presentation/pages/force_update_pag
 import 'package:hika_app/features/app_config/presentation/pages/maintenance_page.dart';
 import 'package:hika_app/features/app_config/presentation/pages/splash_page.dart';
 import 'package:hika_app/features/app_config/presentation/pages/welcome_page.dart';
+import 'package:hika_app/features/auth/domain/entities/app_user.dart';
 import 'package:hika_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:hika_app/features/auth/presentation/bloc/phone_bloc.dart';
 import 'package:hika_app/features/auth/presentation/bloc/sign_in_bloc.dart';
@@ -37,20 +38,35 @@ import 'package:hika_app/features/cart/domain/entities/cart.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_bill.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_line.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_preview.dart';
+import 'package:hika_app/features/cart/domain/repositories/cart_repository.dart';
+import 'package:hika_app/features/cart/domain/usecases/accept_line_prices.dart';
+import 'package:hika_app/features/cart/domain/usecases/add_to_cart.dart';
+import 'package:hika_app/features/cart/domain/usecases/change_line_qty.dart';
+import 'package:hika_app/features/cart/domain/usecases/clear_cart.dart';
+import 'package:hika_app/features/cart/domain/usecases/load_cart.dart';
 import 'package:hika_app/features/cart/domain/usecases/load_last_bill.dart';
 import 'package:hika_app/features/cart/domain/usecases/preview_cart.dart';
+import 'package:hika_app/features/cart/domain/usecases/replace_line.dart';
+import 'package:hika_app/features/cart/domain/usecases/restore_cart.dart';
+import 'package:hika_app/features/cart/domain/usecases/set_promo_code.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_menu_bloc.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_page_bloc.dart';
 import 'package:hika_app/features/cart/presentation/pages/cart_page.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_bill_card.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_bill_skeleton.dart';
+import 'package:hika_app/features/cart/presentation/widgets/cart_line_row.dart';
 import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bloc.dart';
+import 'package:hika_app/features/favorites/domain/usecases/set_favorite.dart';
+import 'package:hika_app/features/favorites/domain/usecases/watch_is_favorite.dart';
 import 'package:hika_app/features/home/domain/entities/home_content.dart';
 import 'package:hika_app/features/home/presentation/bloc/home_bloc.dart';
 import 'package:hika_app/features/home/presentation/pages/home_page.dart';
+import 'package:hika_app/features/menu/domain/entities/meal.dart';
 import 'package:hika_app/features/menu/domain/entities/menu.dart';
 import 'package:hika_app/features/menu/domain/entities/menu_item.dart';
+import 'package:hika_app/features/menu/domain/usecases/start_menu_sync.dart';
+import 'package:hika_app/features/menu/domain/usecases/watch_menu.dart';
 import 'package:hika_app/features/menu/domain/utils/menu_sections.dart';
 import 'package:hika_app/features/menu/presentation/bloc/item_details_bloc.dart';
 import 'package:hika_app/features/menu/presentation/bloc/meal_details_bloc.dart';
@@ -94,19 +110,25 @@ class _MockAuthBloc extends MockBloc<AuthEvent, AuthState>
     implements AuthBloc {}
 
 /// App-wide in the app (`App`); the auth and phone pages need it above them.
-_MockAuthBloc _guestAuthBloc() {
+_MockAuthBloc _authBloc(AuthState state) {
   final bloc = _MockAuthBloc();
-  whenListen(
-    bloc,
-    const Stream<AuthState>.empty(),
-    initialState: const AuthGuest(),
-  );
+  whenListen(bloc, const Stream<AuthState>.empty(), initialState: state);
   return bloc;
 }
 
 class _MockPreviewCart extends Mock implements PreviewCart {}
 
 class _MockLoadLastBill extends Mock implements LoadLastBill {}
+
+class _MockCartRepository extends Mock implements CartRepository {}
+
+class _MockWatchMenu extends Mock implements WatchMenu {}
+
+class _MockStartMenuSync extends Mock implements StartMenuSync {}
+
+class _MockWatchIsFavorite extends Mock implements WatchIsFavorite {}
+
+class _MockSetFavorite extends Mock implements SetFavorite {}
 
 class _MockCartMenuBloc extends MockBloc<CartMenuEvent, CartMenuState>
     implements CartMenuBloc {}
@@ -243,6 +265,8 @@ void main() {
     CartState cart = const CartState(),
     Stream<CartState> cartChanges = const Stream.empty(),
     CartPageBloc? cartPageBloc,
+    CartBloc? realCart,
+    AuthState auth = const AuthGuest(),
   }) async {
     final router = createRouter(
       flavor: flavor,
@@ -255,10 +279,11 @@ void main() {
           BlocProvider<ConnectivityBloc>(
             create: (_) => _MockConnectivityBloc(),
           ),
-          BlocProvider<AuthBloc>.value(value: _guestAuthBloc()),
+          BlocProvider<AuthBloc>.value(value: _authBloc(auth)),
           BlocProvider<AppConfigBloc>.value(value: _initialAppConfigBloc()),
           BlocProvider<CartBloc>.value(
-            value: mockCartBloc(initial: cart, changes: cartChanges),
+            value:
+                realCart ?? mockCartBloc(initial: cart, changes: cartChanges),
           ),
           BlocProvider<CartPageBloc>.value(
             value: cartPageBloc ?? mockCartPageBloc(),
@@ -425,6 +450,124 @@ void main() {
 
       // Assert
       expect(find.byType(MealDetailsPage), findsOneWidget);
+      verify(() => mealBloc.add(const MealDetailsStarted('m1'))).called(1);
+    });
+
+    testWidgets('should give the line to the item bloc and page when it is the '
+        'extra', (tester) async {
+      // Arrange
+      final line = ItemLine(itemId: 'x1', name: 'x', qty: 2, unitPrice: 30);
+      final itemBloc = mockItemDetailsBloc(initial: _settledItem);
+      sl
+        ..unregister<ItemDetailsBloc>()
+        ..registerFactory<ItemDetailsBloc>(() => itemBloc);
+      final router = await pumpRouter(tester, Flavor.prod);
+
+      // Act
+      unawaited(
+        router.pushNamed(
+          AppRoutes.itemName,
+          pathParameters: {'id': 'x1'},
+          extra: line,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Assert
+      final page = tester.widget<ItemDetailsPage>(find.byType(ItemDetailsPage));
+      expect(page.editing, line);
+      verify(() => itemBloc.add(ItemDetailsStarted('x1', line: line)))
+          .called(1);
+    });
+
+    testWidgets('should give the line to the meal bloc and page, and the part '
+        'to the bloc, when they are the extra', (tester) async {
+      // Arrange
+      final line = MealLine(
+        mealId: 'm1',
+        name: 'm',
+        picks: const [MealPick(itemId: 'out')],
+        qty: 2,
+        unitPrice: 30,
+      );
+      final mealBloc = mockMealDetailsBloc(initial: _settledMeal);
+      sl
+        ..unregister<MealDetailsBloc>()
+        ..registerFactory<MealDetailsBloc>(() => mealBloc);
+      final router = await pumpRouter(tester, Flavor.prod);
+
+      // Act
+      unawaited(
+        router.pushNamed(
+          AppRoutes.mealName,
+          pathParameters: {'id': 'm1'},
+          extra: (line: line, outItemId: 'out'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Assert
+      final page = tester.widget<MealDetailsPage>(find.byType(MealDetailsPage));
+      expect(page.editing, line);
+      verify(
+        () => mealBloc.add(
+          MealDetailsStarted('m1', line: line, outItemId: 'out'),
+        ),
+      ).called(1);
+    });
+
+    testWidgets(
+      'should open the item page to add when the extra is not an item '
+      'line',
+      (tester) async {
+        // Arrange
+        final itemBloc = mockItemDetailsBloc(initial: _settledItem);
+        sl
+          ..unregister<ItemDetailsBloc>()
+          ..registerFactory<ItemDetailsBloc>(() => itemBloc);
+        final router = await pumpRouter(tester, Flavor.prod);
+
+        // Act
+        unawaited(
+          router.pushNamed(
+            AppRoutes.itemName,
+            pathParameters: {'id': 'x1'},
+            extra: 'other',
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Assert
+        final page = tester.widget<ItemDetailsPage>(
+          find.byType(ItemDetailsPage),
+        );
+        expect(page.editing, isNull);
+        verify(() => itemBloc.add(const ItemDetailsStarted('x1'))).called(1);
+      },
+    );
+
+    testWidgets('should open the meal page to add when the extra is not a meal '
+        'edit', (tester) async {
+      // Arrange
+      final mealBloc = mockMealDetailsBloc(initial: _settledMeal);
+      sl
+        ..unregister<MealDetailsBloc>()
+        ..registerFactory<MealDetailsBloc>(() => mealBloc);
+      final router = await pumpRouter(tester, Flavor.prod);
+
+      // Act
+      unawaited(
+        router.pushNamed(
+          AppRoutes.mealName,
+          pathParameters: {'id': 'm1'},
+          extra: 'other',
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Assert
+      final page = tester.widget<MealDetailsPage>(find.byType(MealDetailsPage));
+      expect(page.editing, isNull);
       verify(() => mealBloc.add(const MealDetailsStarted('m1'))).called(1);
     });
 
@@ -1039,6 +1182,456 @@ void main() {
         expect(shownTotal(tester), 50);
       });
     });
+  });
+
+  // The real cart, pricing and details blocs: an edit goes from the cart,
+  // through the page, and back.
+  group('createRouter cart edit', () {
+    final l10n = lookupAppLocalizations(const Locale('ar'));
+    const rocketSlot = 'الصاروخ';
+
+    ItemLine pizza(SizeKey size) => ItemLine(
+      itemId: 'mix',
+      name: 'بيتزا ميكس لحوم',
+      qty: 2,
+      unitPrice: size == SizeKey.medium ? 170 : 220,
+      size: size,
+    );
+    final sauce = ItemLine(
+      itemId: 'ranch',
+      name: 'صوص رانش',
+      qty: 1,
+      unitPrice: 30,
+    );
+    MealLine mealWith(String rocketId) => MealLine(
+      mealId: 'm1',
+      name: 'وجبة هيكا',
+      picks: [MealPick(itemId: rocketId)],
+      qty: 1,
+      unitPrice: 200,
+    );
+
+    MenuItem item(
+      String id,
+      String name, {
+      List<ItemSize> sizes = const [],
+      bool soldOut = false,
+    }) => MenuItem(
+      id: id,
+      categoryId: 'c',
+      name: name,
+      price: sizes.isEmpty ? 30 : null,
+      sizes: sizes,
+      isBestSeller: false,
+      isNew: false,
+      soldOut: soldOut,
+    );
+
+    Menu menuWith({bool mediumOut = false, bool shrimpOut = false}) {
+      final rockets = [
+        item('shrimp', 'صاروخ جمبري', soldOut: shrimpOut),
+        item('chicken', 'صاروخ فراخ'),
+      ];
+      final options = [
+        for (final rocket in rockets) MealOption(item: rocket, priceDiff: 0),
+      ];
+      return Menu(
+        categories: [
+          MenuCategory(
+            id: 'c',
+            name: 'قسم',
+            items: [
+              item(
+                'mix',
+                'بيتزا ميكس لحوم',
+                sizes: [
+                  ItemSize(key: SizeKey.medium, price: 170, soldOut: mediumOut),
+                  const ItemSize(
+                    key: SizeKey.large,
+                    price: 220,
+                    soldOut: false,
+                  ),
+                ],
+              ),
+              item('ranch', 'صوص رانش'),
+              ...rockets,
+            ],
+          ),
+        ],
+        meals: [
+          Meal(
+            id: 'm1',
+            name: 'وجبة هيكا',
+            price: 200,
+            soldOut: false,
+            slots: [
+              MealSlot(
+                name: rocketSlot,
+                fixed: false,
+                options: options,
+                defaultOption: options.first,
+              ),
+            ],
+          ),
+        ],
+      );
+    }
+
+    late CartBloc cartBloc;
+
+    /// Every cart that was priced, in order.
+    late List<Cart> priced;
+
+    setUpAll(() {
+      registerFallbackValue(Cart.empty);
+      registerFallbackValue((uid: '', cart: Cart.empty, useBalance: false));
+    });
+
+    /// The cart tab on [lines], with the live [menu] and the server's
+    /// [statuses] by line key.
+    Future<GoRouter> pumpCart(
+      WidgetTester tester,
+      List<CartLine> lines, {
+      Menu? menu,
+      Map<String, LineStatus> statuses = const {},
+    }) async {
+      tester.view
+        ..physicalSize = const Size(400, 1600)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      final liveMenu = menu ?? menuWith();
+      final watchMenu = _MockWatchMenu();
+      when(watchMenu.call)
+          .thenAnswer((_) => Stream.value(ApiSuccess(liveMenu)));
+      final watchIsFavorite = _MockWatchIsFavorite();
+      when(
+        () => watchIsFavorite(
+          uid: any(named: 'uid'),
+          itemId: any(named: 'itemId'),
+        ),
+      ).thenAnswer((_) => const Stream.empty());
+      sl
+        ..unregister<MenuBloc>()
+        ..registerFactory<MenuBloc>(
+          () => mockMenuBloc(
+            initial: MenuState(
+              status: ViewStatus.success,
+              sections: menuSections(liveMenu),
+            ),
+          ),
+        )
+        ..registerFactory<CartMenuBloc>(() {
+          final bloc = _MockCartMenuBloc();
+          whenListen(
+            bloc,
+            const Stream<CartMenuState>.empty(),
+            initialState: CartMenuState(menu: liveMenu),
+          );
+          return bloc;
+        })
+        ..unregister<ItemDetailsBloc>()
+        ..registerFactory<ItemDetailsBloc>(
+          () => ItemDetailsBloc(
+            watchMenu,
+            _MockStartMenuSync(),
+            watchIsFavorite,
+            _MockSetFavorite(),
+          ),
+        )
+        ..unregister<MealDetailsBloc>()
+        ..registerFactory<MealDetailsBloc>(
+          () => MealDetailsBloc(watchMenu, _MockStartMenuSync()),
+        );
+
+      priced = [];
+      final previewCart = _MockPreviewCart();
+      when(() => previewCart(any())).thenAnswer((invocation) async {
+        final (uid: _, :cart, useBalance: _) =
+            invocation.positionalArguments.single
+                as ({String uid, Cart cart, bool useBalance});
+        priced.add(cart);
+        return ApiSuccess(
+          CartPreview(
+            lines: {
+              for (final line in cart.lines)
+                line.key:
+                    statuses[line.key] ?? LineOk(unitPrice: line.unitPrice),
+            },
+            subtotal: 0,
+            code: null,
+            freeDelivery: null,
+            balance: null,
+            points: null,
+            deliveryFee: null,
+            savings: 0,
+            total: 0,
+          ),
+        );
+      });
+      final loadLastBill = _MockLoadLastBill();
+      when(() => loadLastBill(any())).thenAnswer(
+        (_) async => ApiSuccess(LocalBill(subtotal: 0, unavailable: const {})),
+      );
+
+      final repository = _MockCartRepository();
+      when(() => repository.load('u1'))
+          .thenAnswer((_) async => ApiSuccess(Cart(lines: lines)));
+      when(() => repository.save('u1', any()))
+          .thenAnswer((_) async => const ApiSuccess(null));
+      cartBloc = CartBloc(
+        LoadCart(repository),
+        AddToCart(repository),
+        ChangeLineQty(repository),
+        SetPromoCode(repository),
+        ReplaceLine(repository),
+        AcceptLinePrices(repository),
+        ClearCart(repository),
+        RestoreCart(repository),
+      )..add(const CartUserChanged('u1'));
+      addTearDown(() => unawaited(cartBloc.close()));
+
+      final router = await pumpRouter(
+        tester,
+        Flavor.prod,
+        realCart: cartBloc,
+        cartPageBloc: realPageBloc(previewCart, loadLastBill),
+        auth: const AuthSignedIn(AppUser(uid: 'u1', hasProfile: true)),
+      );
+      router.go(AppRoutes.cart);
+      await tester.pumpAndSettle();
+      return router;
+    }
+
+    Finder rowAt(int index) => find.byType(CartLineRow).at(index);
+
+    Future<void> tapAndSettle(WidgetTester tester, Finder finder) async {
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
+
+    /// Opens the first line that has «تعديل».
+    Future<void> openEdit(WidgetTester tester) =>
+        tapAndSettle(tester, find.text(l10n.cartEditLine).first);
+
+    Future<void> chooseLarge(WidgetTester tester) =>
+        tapAndSettle(tester, find.text(l10n.itemSizeLarge));
+
+    Future<void> save(WidgetTester tester) =>
+        tapAndSettle(tester, find.text(l10n.itemSaveEdit));
+
+    testWidgets('should show the new choices in the same place when an item is '
+        'saved', (tester) async {
+      // Arrange
+      await pumpCart(tester, [pizza(SizeKey.medium), sauce]);
+      await openEdit(tester);
+      await chooseLarge(tester);
+
+      // Act
+      await save(tester);
+
+      // Assert
+      expect(find.byType(CartLineRow), findsNWidgets(2));
+      expect(
+        find.descendant(of: rowAt(0), matching: find.text(l10n.itemSizeLarge)),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('should show the new part in the same place when a meal is '
+        'saved', (tester) async {
+      // Arrange
+      await pumpCart(tester, [mealWith('shrimp'), sauce]);
+      await openEdit(tester);
+      await tapAndSettle(tester, find.text(l10n.mealSlotChange));
+      // The first text stands in for the photo.
+      await tapAndSettle(
+        tester,
+        find
+            .descendant(
+              of: find.byType(BottomSheet),
+              matching: find.text('صاروخ فراخ'),
+            )
+            .last,
+      );
+
+      // Act
+      await save(tester);
+
+      // Assert
+      expect(find.byType(CartLineRow), findsNWidgets(2));
+      expect(
+        find.descendant(of: rowAt(0), matching: find.text('صاروخ فراخ')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('should price the cart once with the new choices when an item '
+        'is saved', (tester) async {
+      // Arrange
+      await pumpCart(tester, [pizza(SizeKey.medium), sauce]);
+      await openEdit(tester);
+      await chooseLarge(tester);
+      priced.clear();
+
+      // Act
+      await save(tester);
+
+      // Assert
+      expect(priced, [
+        Cart(lines: [pizza(SizeKey.large), sauce]),
+      ]);
+    });
+
+    testWidgets('should show one line and say it when the line becomes like '
+        'another one', (tester) async {
+      // Arrange
+      await pumpCart(tester, [pizza(SizeKey.medium), pizza(SizeKey.large)]);
+      await openEdit(tester);
+      await chooseLarge(tester);
+
+      // Act
+      await save(tester);
+
+      // Assert
+      expect(find.byType(CartLineRow), findsOneWidget);
+      expect(find.text(l10n.cartLineMerged), findsOneWidget);
+    });
+
+    testWidgets('should open the meal page and the sheet of the part when its '
+        'fix is tapped', (tester) async {
+      // Arrange
+      final line = mealWith('shrimp');
+      await pumpCart(
+        tester,
+        [line],
+        menu: menuWith(shrimpOut: true),
+        statuses: {
+          line.key: const LineMealPartOut(unitPrice: 200, outItemId: 'shrimp'),
+        },
+      );
+
+      // Act
+      await tapAndSettle(
+        tester,
+        find.text(l10n.mealSlotChangeLabel(rocketSlot)),
+      );
+
+      // Assert
+      expect(find.byType(MealDetailsPage), findsOneWidget);
+      expect(find.text(l10n.mealSwapTitle(rocketSlot)), findsOneWidget);
+    });
+
+    testWidgets(
+      'should open the meal page with no sheet when «تعديل» of a line '
+      'with a part out is tapped',
+      (tester) async {
+        // Arrange
+        final line = mealWith('shrimp');
+        await pumpCart(
+          tester,
+          [line],
+          menu: menuWith(shrimpOut: true),
+          statuses: {
+            line.key: const LineMealPartOut(
+              unitPrice: 200,
+              outItemId: 'shrimp',
+            ),
+          },
+        );
+
+        // Act
+        await openEdit(tester);
+
+        // Assert
+        expect(find.byType(MealDetailsPage), findsOneWidget);
+        expect(find.byType(BottomSheet), findsNothing);
+      },
+    );
+
+    testWidgets('should open the item page with the size notice when the size '
+        'fix is tapped', (tester) async {
+      // Arrange
+      final line = pizza(SizeKey.medium);
+      await pumpCart(
+        tester,
+        [line],
+        menu: menuWith(mediumOut: true),
+        statuses: {line.key: const LineSoldOut(unitPrice: 170)},
+      );
+
+      // Act
+      await tapAndSettle(tester, find.text(l10n.cartChangeSize));
+
+      // Assert
+      expect(find.byType(ItemDetailsPage), findsOneWidget);
+      expect(
+        find.text(
+          l10n.itemSizeSwapNotice(SizeKey.medium.name, SizeKey.large.name),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('should keep the cart when the page is left with no save', (
+      tester,
+    ) async {
+      // Arrange
+      final lines = [pizza(SizeKey.medium), sauce];
+      await pumpCart(tester, lines);
+      await openEdit(tester);
+      await chooseLarge(tester);
+
+      // Act
+      await tapAndSettle(tester, find.bySemanticsLabel(l10n.appBarBack));
+
+      // Assert
+      expect(find.byType(CartPage), findsOneWidget);
+      expect(cartBloc.state.cart, Cart(lines: lines));
+    });
+
+    testWidgets('should put the line in its place when its new price was '
+        'accepted on leaving', (tester) async {
+      // Arrange
+      final line = pizza(SizeKey.medium);
+      await pumpCart(
+        tester,
+        [line, sauce],
+        statuses: {
+          line.key: const LinePriceChanged(unitPrice: 180, oldUnitPrice: 170),
+        },
+      );
+      await openEdit(tester);
+      expect(cartBloc.state.cart.lines.first, line.withUnitPrice(180));
+      await chooseLarge(tester);
+
+      // Act
+      await save(tester);
+
+      // Assert
+      expect(cartBloc.state.cart.lines, [pizza(SizeKey.large), sauce]);
+    });
+
+    for (final (name, page) in [
+      ('بيتزا ميكس لحوم', ItemDetailsPage),
+      ('وجبة هيكا', MealDetailsPage),
+    ]) {
+      testWidgets('should open the page to add when «$name» is tapped on the '
+          'menu', (tester) async {
+        // Arrange
+        final router = await pumpCart(tester, [pizza(SizeKey.medium)]);
+        router.go(AppRoutes.menu);
+        await tester.pumpAndSettle();
+
+        // Act: the first text stands in for the photo.
+        await tapAndSettle(tester, find.text(name).last);
+
+        // Assert
+        expect(find.byType(page), findsOneWidget);
+        expect(find.text(l10n.itemAddToCart), findsOneWidget);
+        expect(find.text(l10n.itemSaveEdit), findsNothing);
+      });
+    }
   });
 
   group('createRouter auth', () {

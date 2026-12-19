@@ -40,6 +40,7 @@ import 'package:hika_app/features/cart/presentation/widgets/cart_line_row.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_price_alert.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_price_error.dart';
 import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bloc.dart';
+import 'package:hika_app/features/menu/domain/entities/meal.dart';
 import 'package:hika_app/features/menu/domain/entities/menu.dart';
 import 'package:hika_app/features/menu/domain/entities/menu_item.dart';
 import 'package:mocktail/mocktail.dart';
@@ -176,6 +177,9 @@ void main() {
   late MockCartPageBloc pageBloc;
   late GoRouter router;
 
+  /// The `extra` the item or meal page was opened with.
+  Object? openedExtra;
+
   /// [realCart] and [realPage] take the place of the mocks.
   Future<void> pump(
     WidgetTester tester, {
@@ -243,7 +247,18 @@ void main() {
         GoRoute(
           path: AppRoutes.item,
           name: AppRoutes.itemName,
-          builder: (_, state) => Text('item ${state.pathParameters['id']}'),
+          builder: (_, state) {
+            openedExtra = state.extra;
+            return Text('item ${state.pathParameters['id']}');
+          },
+        ),
+        GoRoute(
+          path: AppRoutes.meal,
+          name: AppRoutes.mealName,
+          builder: (_, state) {
+            openedExtra = state.extra;
+            return Text('meal ${state.pathParameters['id']}');
+          },
         ),
         GoRoute(
           path: AppRoutes.offers,
@@ -739,6 +754,167 @@ void main() {
 
         // Assert
         expect(footerOf(tester).nothingToOrder, isTrue);
+      });
+    });
+
+    group('edit', () {
+      const rocketSlot = 'الصاروخ';
+      const shrimp = MenuItem(
+        id: 'shrimp',
+        categoryId: 'rockets',
+        name: 'صاروخ جمبري',
+        price: 90,
+        isBestSeller: false,
+        isNew: false,
+        soldOut: true,
+      );
+      const option = MealOption(item: shrimp, priceDiff: 0);
+      const menu = Menu(
+        categories: [
+          MenuCategory(
+            id: 'pizza',
+            name: 'بيتزا',
+            items: [
+              MenuItem(
+                id: 'mix',
+                categoryId: 'pizza',
+                name: 'بيتزا ميكس لحوم',
+                sizes: [
+                  ItemSize(key: SizeKey.medium, price: 170, soldOut: true),
+                  ItemSize(key: SizeKey.large, price: 220, soldOut: false),
+                ],
+                isBestSeller: false,
+                isNew: false,
+                soldOut: false,
+              ),
+            ],
+          ),
+          MenuCategory(id: 'sauces', name: 'صوصات', items: [_ranch]),
+          MenuCategory(id: 'rockets', name: 'صواريخ', items: [shrimp]),
+        ],
+        meals: [
+          Meal(
+            id: 'm1',
+            name: 'وجبة هيكا',
+            price: 200,
+            soldOut: false,
+            slots: [
+              MealSlot(
+                name: rocketSlot,
+                fixed: false,
+                options: [option],
+                defaultOption: option,
+              ),
+            ],
+          ),
+        ],
+      );
+      final meal = MealLine(
+        mealId: 'm1',
+        name: 'وجبة هيكا',
+        picks: const [MealPick(itemId: 'shrimp')],
+        qty: 1,
+        unitPrice: 200,
+      );
+      const partOut = LineMealPartOut(unitPrice: 200, outItemId: 'shrimp');
+
+      setUp(() => openedExtra = null);
+
+      Future<void> pumpLine(
+        WidgetTester tester,
+        CartLine line, {
+        LineStatus? status,
+      }) {
+        final cart = Cart(lines: [line]);
+        return pump(
+          tester,
+          cart: loaded(cart),
+          page: _priced(cart, statuses: {line.key: ?status}),
+          menu: const CartMenuState(menu: menu),
+        );
+      }
+
+      testWidgets('should open the item page with the line when «تعديل» is '
+          'tapped', (tester) async {
+        // Arrange
+        await pumpLine(tester, _pizza());
+
+        // Act
+        await tester.tap(find.text(l10n.cartEditLine));
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(find.text('item mix'), findsOneWidget);
+        expect(openedExtra, _pizza());
+      });
+
+      testWidgets('should open the meal page with the line and no part when '
+          '«تعديل» is tapped', (tester) async {
+        // Arrange
+        await pumpLine(tester, meal, status: partOut);
+
+        // Act
+        await tester.tap(find.text(l10n.cartEditLine));
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(find.text('meal m1'), findsOneWidget);
+        expect(openedExtra, (line: meal, outItemId: null));
+      });
+
+      testWidgets('should open the meal page with the line and the part when '
+          'the fix of the part is tapped', (tester) async {
+        // Arrange
+        await pumpLine(tester, meal, status: partOut);
+
+        // Act
+        await tester.tap(find.text(l10n.mealSlotChangeLabel(rocketSlot)));
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(find.text('meal m1'), findsOneWidget);
+        expect(openedExtra, (line: meal, outItemId: 'shrimp'));
+      });
+
+      testWidgets('should open the item page with the line when the fix of the '
+          'size is tapped', (tester) async {
+        // Arrange
+        await pumpLine(
+          tester,
+          _pizza(),
+          status: const LineSoldOut(unitPrice: 170),
+        );
+
+        // Act
+        await tester.tap(find.text(l10n.cartChangeSize));
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(find.text('item mix'), findsOneWidget);
+        expect(openedExtra, _pizza());
+      });
+
+      testWidgets(
+        'should have no «تعديل» when the line has nothing to choose',
+        (tester) async {
+          // Arrange + Act
+          await pumpLine(tester, _sauce());
+
+          // Assert
+          expect(rowOf(_sauce()), findsOneWidget);
+          expect(find.text(l10n.cartEditLine), findsNothing);
+        },
+      );
+
+      testWidgets('should have only «إزالة» when the line was removed from the '
+          'menu', (tester) async {
+        // Arrange + Act
+        await pumpLine(tester, _pizza(), status: const LineRemoved());
+
+        // Assert
+        expect(find.text(_remove), findsOneWidget);
+        expect(find.text(l10n.cartEditLine), findsNothing);
+        expect(find.text(l10n.cartChangeSize), findsNothing);
       });
     });
 

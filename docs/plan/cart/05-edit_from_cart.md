@@ -258,7 +258,8 @@ Reused: `mealSlotChangeLabel`, `mealSlotChange`, `mealSwapNotice`, `cartLineMerg
   analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 21 tests, 11 over the real router and blocs. `extra` is matched by type, not cast: null or another type opens the add page.
 
 ## 11 — Phone run
 

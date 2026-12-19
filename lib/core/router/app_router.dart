@@ -17,6 +17,7 @@ import '../../features/auth/presentation/bloc/phone_bloc.dart';
 import '../../features/auth/presentation/bloc/sign_in_bloc.dart';
 import '../../features/auth/presentation/pages/auth_page.dart';
 import '../../features/auth/presentation/pages/phone_page.dart';
+import '../../features/cart/domain/entities/cart_line.dart';
 import '../../features/cart/presentation/bloc/cart_menu_bloc.dart';
 import '../../features/cart/presentation/pages/cart_page.dart';
 import '../../features/home/presentation/bloc/home_bloc.dart';
@@ -121,28 +122,46 @@ GoRouter createRouter({
       GoRoute(
         path: AppRoutes.item,
         name: AppRoutes.itemName,
-        pageBuilder: (context, state) => MaterialPage(
-          key: state.pageKey,
-          child: BlocProvider(
-            create: (_) =>
-                sl<ItemDetailsBloc>()
-                  ..add(ItemDetailsStarted(state.pathParameters['id']!)),
-            child: const ItemDetailsPage(),
-          ),
-        ),
+        pageBuilder: (context, state) {
+          final line = switch (state.extra) {
+            final ItemLine line => line,
+            _ => null,
+          };
+          return MaterialPage(
+            key: state.pageKey,
+            child: BlocProvider(
+              create: (_) => sl<ItemDetailsBloc>()
+                ..add(
+                  ItemDetailsStarted(state.pathParameters['id']!, line: line),
+                ),
+              child: ItemDetailsPage(editing: line),
+            ),
+          );
+        },
       ),
       GoRoute(
         path: AppRoutes.meal,
         name: AppRoutes.mealName,
-        pageBuilder: (context, state) => MaterialPage(
-          key: state.pageKey,
-          child: BlocProvider(
-            create: (_) =>
-                sl<MealDetailsBloc>()
-                  ..add(MealDetailsStarted(state.pathParameters['id']!)),
-            child: const MealDetailsPage(),
-          ),
-        ),
+        pageBuilder: (context, state) {
+          final edit = switch (state.extra) {
+            final MealEdit edit => edit,
+            _ => null,
+          };
+          return MaterialPage(
+            key: state.pageKey,
+            child: BlocProvider(
+              create: (_) => sl<MealDetailsBloc>()
+                ..add(
+                  MealDetailsStarted(
+                    state.pathParameters['id']!,
+                    line: edit?.line,
+                    outItemId: edit?.outItemId,
+                  ),
+                ),
+              child: MealDetailsPage(editing: edit?.line),
+            ),
+          );
+        },
       ),
       GoRoute(
         path: AppRoutes.search,
