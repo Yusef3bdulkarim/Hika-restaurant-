@@ -17,6 +17,29 @@ Address addressFromJson(String id, Map<String, dynamic> json) {
   );
 }
 
+/// The `saveAddress` request of [draft]. [restoreCreatedAt] is sent only when
+/// a deleted address is brought back.
+Map<String, dynamic> addressDraftToJson(
+  AddressDraft draft, {
+  DateTime? restoreCreatedAt,
+}) {
+  final (label, name) = switch (draft.label) {
+    HomeLabel() => ('home', null),
+    WorkLabel() => ('work', null),
+    OtherLabel(:final name) => ('other', name),
+  };
+  final location = draft.location;
+  return {
+    'id': draft.id,
+    'label': label,
+    'name': name,
+    'areaId': draft.areaId,
+    'description': draft.description,
+    'location': location == null ? null : geoLocationToJson(location),
+    'restoreCreatedAt': ?restoreCreatedAt?.millisecondsSinceEpoch,
+  };
+}
+
 AddressLabel _label(Map<String, dynamic> json) {
   return switch (json['label'] as String) {
     'home' => _unnamed(json, const HomeLabel()),

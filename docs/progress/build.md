@@ -32,6 +32,8 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 
 - address/04: the server counts the 200 and 20 limits in UTF-16 units, `maxLength` counts visible characters: text with emoji can
   pass the field and be refused by the server → count with `String.length`
+- address/04: keys of the `ValidationFailure` of `SaveAddress`: `description: invalid` · `name: invalid | taken` · `area: missing | closed` ·
+  `addresses: limit` · `profile: missing`
 - address/05: «تراجع» calls `SaveAddress` directly, never `checkAddress`: it would refuse an undo into a closed area, the server accepts it
 
 ## Log
@@ -89,3 +91,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-20 · address/02 task 04: repository contracts and the 8 use cases (17 tests)
 - 2026-12-20 · address/02 task 05: live areas: the model with the server's rules, data source, shared listener (91 tests)
 - 2026-12-20 · address/02 task 06: the saved addresses, live and oldest first (43 tests)
+- 2026-12-20 · address/02 task 07: save and delete an address, `mapCallableException` shared with the cart (56 tests)

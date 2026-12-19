@@ -117,4 +117,53 @@ void main() {
       });
     }
   });
+
+  group('addressDraftToJson', () {
+    AddressDraft draft(AddressLabel label, {GeoLocation? location}) =>
+        AddressDraft(
+          id: 'a1',
+          label: label,
+          areaId: 'downtown',
+          description: 'شارع الجيش جنب المسجد الكبير',
+          location: location,
+        );
+
+    for (final (label, labelJson, nameJson)
+        in const <(AddressLabel, String, String?)>[
+          (HomeLabel(), 'home', null),
+          (WorkLabel(), 'work', null),
+          (OtherLabel('بيت جدتي'), 'other', 'بيت جدتي'),
+        ]) {
+      test('should write exactly the request when the label is $labelJson', () {
+        expect(addressDraftToJson(draft(label)), {
+          'id': 'a1',
+          'label': labelJson,
+          'name': nameJson,
+          'areaId': 'downtown',
+          'description': 'شارع الجيش جنب المسجد الكبير',
+          'location': null,
+        });
+      });
+    }
+
+    test('should write the location when the draft has one', () {
+      final result = addressDraftToJson(
+        draft(
+          const HomeLabel(),
+          location: const GeoLocation(lat: 30.5, lng: 31.2),
+        ),
+      );
+
+      expect(result['location'], {'lat': 30.5, 'lng': 31.2});
+    });
+
+    test('should write restoreCreatedAt in ms when it is given', () {
+      final result = addressDraftToJson(
+        draft(const HomeLabel()),
+        restoreCreatedAt: DateTime.fromMillisecondsSinceEpoch(1766223000123),
+      );
+
+      expect(result['restoreCreatedAt'], 1766223000123);
+    });
+  });
 }

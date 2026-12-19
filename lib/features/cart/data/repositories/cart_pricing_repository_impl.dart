@@ -33,7 +33,7 @@ class CartPricingRepositoryImpl implements CartPricingRepository {
       );
       preview = cartPreviewFromJson(response);
     } on FirebaseException catch (e) {
-      return ApiFailure(_callFailure(e));
+      return ApiFailure(mapCallableException(e));
     } on Exception {
       return const ApiFailure(ServerFailure());
     } on Error {
@@ -77,13 +77,6 @@ class CartPricingRepositoryImpl implements CartPricingRepository {
     }
     return const ApiSuccess(null);
   }
-
-  /// On iOS a call with no network ends with `unknown`, where Android gives
-  /// `unavailable`: there every `unknown` counts as offline.
-  static Failure _callFailure(FirebaseException e) =>
-      e.code == 'unknown' && defaultTargetPlatform == TargetPlatform.iOS
-      ? const NetworkFailure()
-      : mapFirebaseException(e);
 
   /// Whether the lines of [preview] are the lines of [cart], in order.
   static bool _pricesEveryLine(CartPreview preview, Cart cart) => listEquals(

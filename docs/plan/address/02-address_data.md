@@ -228,7 +228,8 @@ New feature folder: `lib/features/address/`. The cart never imports it: it gets 
   pass unchanged · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** every row of H12 mapped. A `fields` list that also names an unknown field is a `ServerFailure`, not half an answer. `delete` uses the callable mapper only. The pricing repository uses the shared mapper, its tests are unchanged. 56 new tests.
 
 ## 08 — Stored place
 

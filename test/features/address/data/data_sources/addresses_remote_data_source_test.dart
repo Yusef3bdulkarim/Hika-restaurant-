@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/core/firebase/firestore_provider.dart';
+import 'package:hika_app/core/firebase/functions_provider.dart';
 import 'package:hika_app/features/address/data/data_sources/addresses_remote_data_source.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -31,6 +33,15 @@ class _MockQueryDocumentSnapshot extends Mock
     implements QueryDocumentSnapshot<Map<String, dynamic>> {}
 
 class _MockSnapshotMetadata extends Mock implements SnapshotMetadata {}
+
+class _MockFunctionsProvider extends Mock implements FunctionsProvider {}
+
+class _MockFirebaseFunctions extends Mock implements FirebaseFunctions {}
+
+class _MockHttpsCallable extends Mock implements HttpsCallable {}
+
+class _MockHttpsCallableResult extends Mock
+    implements HttpsCallableResult<void> {}
 
 typedef _Snapshot = QuerySnapshot<Map<String, dynamic>>;
 
@@ -64,6 +75,7 @@ QueryDocumentSnapshot<Map<String, dynamic>> _doc(
 void main() {
   late StreamController<_Snapshot> snapshots;
   late _MockCollectionReference addresses;
+  late _MockFirebaseFunctions functions;
   late AddressesRemoteDataSource dataSource;
 
   setUp(() {
@@ -85,7 +97,11 @@ void main() {
     when(() => oldestFirst.snapshots(includeMetadataChanges: true))
         .thenAnswer((_) => snapshots.stream);
 
-    dataSource = AddressesRemoteDataSource(provider);
+    final functionsProvider = _MockFunctionsProvider();
+    functions = _MockFirebaseFunctions();
+    when(() => functionsProvider.instance).thenReturn(functions);
+
+    dataSource = AddressesRemoteDataSource(provider, functionsProvider);
   });
 
   List<AddressesRaw> collect() {
@@ -202,6 +218,62 @@ void main() {
 
       verify(() => newDoc.id).called(1);
       verifyNoMoreInteractions(newDoc);
+    });
+  });
+
+  // Only the named callable is stubbed: a call to any other fails the test.
+  _MockHttpsCallable stubCallable(String name) {
+    final callable = _MockHttpsCallable();
+    when(() => functions.httpsCallable(name)).thenReturn(callable);
+    when(() => callable.call<void>(any<Object?>()))
+        .thenAnswer((_) async => _MockHttpsCallableResult());
+    return callable;
+  }
+
+  final callError = FirebaseException(
+    plugin: 'firebase_functions',
+    code: 'unavailable',
+  );
+
+  group('save', () {
+    const request = <String, dynamic>{'id': 'a1', 'label': 'home'};
+
+    test('should send the request as it is to saveAddress', () async {
+      final callable = stubCallable('saveAddress');
+
+      await dataSource.save(request);
+
+      final payload = verify(() => callable.call<void>(captureAny<Object?>()))
+          .captured
+          .single;
+      expect(payload, same(request));
+    });
+
+    test('should pass the error through when the call fails', () {
+      final callable = stubCallable('saveAddress');
+      when(() => callable.call<void>(any<Object?>())).thenThrow(callError);
+
+      expect(dataSource.save(request), throwsA(same(callError)));
+    });
+  });
+
+  group('delete', () {
+    test('should send only the id to deleteAddress', () async {
+      final callable = stubCallable('deleteAddress');
+
+      await dataSource.delete('a1');
+
+      final payload = verify(() => callable.call<void>(captureAny<Object?>()))
+          .captured
+          .single;
+      expect(payload, {'id': 'a1'});
+    });
+
+    test('should pass the error through when the call fails', () {
+      final callable = stubCallable('deleteAddress');
+      when(() => callable.call<void>(any<Object?>())).thenThrow(callError);
+
+      expect(dataSource.delete('a1'), throwsA(same(callError)));
     });
   });
 }

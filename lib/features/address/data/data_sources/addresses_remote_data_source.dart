@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../../core/firebase/firestore_provider.dart';
+import '../../../../core/firebase/functions_provider.dart';
 
 /// One `addresses` doc: its id and its data map.
 typedef AddressDoc = ({String id, Map<String, dynamic> data});
@@ -9,9 +10,10 @@ typedef AddressDoc = ({String id, Map<String, dynamic> data});
 typedef AddressesRaw = ({List<AddressDoc> addresses, bool fromCache});
 
 class AddressesRemoteDataSource {
-  AddressesRemoteDataSource(this._firestoreProvider);
+  AddressesRemoteDataSource(this._firestoreProvider, this._functionsProvider);
 
   final FirestoreProvider _firestoreProvider;
+  final FunctionsProvider _functionsProvider;
 
   /// Emits the addresses of [uid], oldest first, then every change. Snapshot
   /// errors are forwarded as is.
@@ -34,6 +36,22 @@ class AddressesRemoteDataSource {
 
   /// The id of a new doc reference. Made on the phone, nothing is written.
   String newId(String uid) => _addresses(uid).doc().id;
+
+  /// Saves the address in [json] with the callable `saveAddress`. The answer
+  /// is empty. Errors pass through untouched: the repository maps them.
+  Future<void> save(Map<String, dynamic> json) async {
+    await _functionsProvider.instance
+        .httpsCallable('saveAddress')
+        .call<void>(json);
+  }
+
+  /// Deletes the address [id] with the callable `deleteAddress`. Errors pass
+  /// through untouched, as in [save].
+  Future<void> delete(String id) async {
+    await _functionsProvider.instance.httpsCallable('deleteAddress').call<void>(
+      {'id': id},
+    );
+  }
 
   CollectionReference<Map<String, dynamic>> _addresses(String uid) {
     return _firestoreProvider.instance
