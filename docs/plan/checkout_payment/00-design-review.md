@@ -84,7 +84,7 @@ or Domino's Egypt checkout. Whether InstaPay shows the receiver's name before se
 |---|---|---|---|
 | L1 | **Long page (about 1560 px)**: the confirm button is active before the customer sees the payment method or the bill | one page still, shorter: payment as one row («الدفع نقدا» + «تغيير» → sheet with the 3 methods), phone as a row inside the address card, no notes (L3) → about 1.2 screens | (b): stays as drawn |
 | L2 | **First address**: the old form is drawn inside checkout, and E6 changed the form | no form in the page: card «إضافة عنوان التوصيل» opens the E6 page (7C) and comes back with the address chosen · only an area was chosen in the cart → the card shows it with «إكمال العنوان» · «تغيير» opens the E6 sheet «التوصيل إلى» | ✓ |
-| L3 | **Notes for the courier** repeat «وصف المكان», which E6 A3 made the courier note | drop the field | |
+| L3 | **Notes for the courier** repeat «وصف المكان», which E6 A3 made the courier note | drop the field | ✓ |
 | L4 | **Phone «تغيير»**: for this order or for the account? not defined, not drawn | this order only, small sheet with one field, the account phone is the default | |
 | L5 | **Changes at confirm**: the alert is down in the summary, the customer may not see it | scroll to the alert, nothing is sent until a second tap · add the missing cases: below the minimum after a sold out line, all lines sold out, area closed, set time gone | |
 | L6 | **Pickup**: minimum order (open since cart review C2) · payment text says «للمندوب» · the phone line says «يتصل المندوب» | no minimum on pickup · «في الفرع عند الاستلام» · «يتصل المطعم» | |
@@ -144,3 +144,5 @@ Discussed one by one with the user (from 2026-12-19).
   area and its fee with «إكمال العنوان», which opens 7C with the area filled in · saved addresses: «تغيير» opens the E6
   sheet «التوصيل إلى» · the switch «حفظ هذا العنوان» goes, the address is always saved · `M5-16-FirstTime` and `-Missing`
   are redrawn with the card
+- **L3** ✓ the field «ملاحظات للمندوب» is removed from checkout · «وصف المكان» in the address is the only courier note
+  (E6 A3) · a note for one order only has no place in the app, the courier calls
