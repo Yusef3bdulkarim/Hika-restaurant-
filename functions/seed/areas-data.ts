@@ -14,7 +14,6 @@ interface Area {
   group: 'city' | 'village';
   fee: number | null;
   minutes: number | null;
-  minOrder: number;
   limitKm: number | null;
   // Where the area is, seen from the center. The bearing is in degrees clockwise from north.
   km: number;
@@ -25,15 +24,15 @@ interface Area {
 export const defaultCenter: LatLng = { lat: 27, lng: 29 };
 
 const areas: Area[] = [
-  { id: 'city-a', name: 'منطقة أ', group: 'city', fee: 15, minutes: 30, minOrder: 100, limitKm: null, km: 0, bearing: 0 },
-  { id: 'city-b', name: 'منطقة ب', group: 'city', fee: 20, minutes: 40, minOrder: 100, limitKm: null, km: 1, bearing: 0 },
-  { id: 'city-c', name: 'منطقة ج', group: 'city', fee: 25, minutes: 45, minOrder: 100, limitKm: null, km: 1, bearing: 60 },
-  { id: 'city-d', name: 'منطقة د', group: 'city', fee: 30, minutes: 60, minOrder: 100, limitKm: null, km: 1, bearing: 120 },
-  { id: 'village-banayin', name: 'البنائين', group: 'village', fee: 40, minutes: 50, minOrder: 150, limitKm: null, km: 3, bearing: 210 },
-  { id: 'village-b', name: 'قرية ب', group: 'village', fee: 45, minutes: 55, minOrder: 150, limitKm: null, km: 4, bearing: 270 },
-  { id: 'village-c', name: 'قرية ج', group: 'village', fee: 50, minutes: 60, minOrder: 150, limitKm: 2, km: 5, bearing: 330 },
+  { id: 'city-a', name: 'منطقة أ', group: 'city', fee: 15, minutes: 30, limitKm: null, km: 0, bearing: 0 },
+  { id: 'city-b', name: 'منطقة ب', group: 'city', fee: 20, minutes: 40, limitKm: null, km: 1, bearing: 0 },
+  { id: 'city-c', name: 'منطقة ج', group: 'city', fee: 25, minutes: 45, limitKm: null, km: 1, bearing: 60 },
+  { id: 'city-d', name: 'منطقة د', group: 'city', fee: 30, minutes: 60, limitKm: null, km: 1, bearing: 120 },
+  { id: 'village-banayin', name: 'البنائين', group: 'village', fee: 40, minutes: 50, limitKm: null, km: 3, bearing: 210 },
+  { id: 'village-b', name: 'قرية ب', group: 'village', fee: 45, minutes: 55, limitKm: null, km: 4, bearing: 270 },
+  { id: 'village-c', name: 'قرية ج', group: 'village', fee: 50, minutes: 60, limitKm: 2, km: 5, bearing: 330 },
   // By phone: no fee and no time.
-  { id: 'village-d', name: 'قرية د', group: 'village', fee: null, minutes: null, minOrder: 150, limitKm: null, km: 6, bearing: 150 },
+  { id: 'village-d', name: 'قرية د', group: 'village', fee: null, minutes: null, limitKm: null, km: 6, bearing: 150 },
 ];
 
 export function deliveryAreas(center: LatLng): SeedDoc[] {

@@ -47,7 +47,7 @@ function storedAddress(overrides: Partial<StoredAddress> = {}): StoredAddress {
 }
 
 function areaOf(overrides: Partial<DeliveryArea> = {}): DeliveryArea {
-  return { id: 'city_center', fee: 25, minOrder: 100, open: true, ...overrides };
+  return { id: 'city_center', fee: 25, open: true, ...overrides };
 }
 
 const CLOSED = areaOf({ open: false });

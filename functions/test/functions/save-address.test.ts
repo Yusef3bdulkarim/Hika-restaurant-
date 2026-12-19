@@ -16,7 +16,6 @@ const openArea = {
   group: 'village',
   fee: 25,
   minutes: 40,
-  minOrder: 100,
   open: true,
   center: { lat: 30.5, lng: 31.2 },
 };

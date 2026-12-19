@@ -9,7 +9,9 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - **Order (user, 2026-12-19): cart/05 `edit_from_cart` → cart/07 `cart_redesign` → cart/06 `cross_sell`.** The hold is off, the
   plans of cart/05 and cart/06 did not change. cart/07 (PR #58) covers the empty cart, the icons and the line prices
 - **cart/05 `edit_from_cart`** merged (PR #63). **cart/07 `cart_redesign`** merged (PR #64).
-  **cart/06 `cross_sell`** merged (PR #65): **E5 cart is closed. Next: address/02 `address_data`** (plan merged, PR #59), from task 01
+  **cart/06 `cross_sell`** merged (PR #65): **E5 cart is closed**
+- **address/02 `address_data`** in progress on `feat/address-data`. The plan changed (PR #68, user, 2026-12-20): no minimum order for the areas,
+  new tasks 06a and 06b before 09. After the merge deploy from `develop`: functions first, then `seed:areas --dev`
 - Full test suite: `dart run tool/test_all.dart` (about 1 minute, every test file, same count as `flutter test`). A test that
   fails there: confirm it alone with `flutter test <file>`. Out of memory («did not complete»): `test_all.dart 3`
 - No closed banner in the cart (user): the `closed` variant of `M5-15-Cart` is out
@@ -93,3 +95,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-20 · address/02 task 06: the saved addresses, live and oldest first (43 tests)
 - 2026-12-20 · address/02 task 07: save and delete an address, `mapCallableException` shared with the cart (56 tests)
 - 2026-12-20 · address/02 task 08: the current place kept on the phone per account (34 tests)
+- 2026-12-20 · address/02 task 06a: no minimum order on the server and in the seeded areas (unit 859, functions 81)

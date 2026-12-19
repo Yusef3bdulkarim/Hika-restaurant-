@@ -234,7 +234,8 @@ New feature folder: `lib/features/address/`. The cart never imports it: it gets 
   and the free delivery offer keep their numbers in every test · build, lint, `test:unit`, `test:functions` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviations. An area doc that still has the old key is read the same. Promo code, free delivery and balance keep their numbers. Unit 859 (8 fewer: the cases of the dropped rule), functions 81. Not deployed yet.
 
 ## 06b — No minimum order in the app's areas
 
