@@ -355,4 +355,4 @@ Open for the breakdown, not settled by the drawings:
   second tap do
 - Method sheet on a pickup order: the line under cash should be «في الفرع عند الاستلام», only the delivery one is drawn
 
-**E7 design review done (2026-12-20), waits for the user's okay.** Next: address plans without the minimum order → E7 breakdown.
+**E7 design review done, okayed by the user (2026-12-20).** Next: address plans without the minimum order → E7 breakdown.
