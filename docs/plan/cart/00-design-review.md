@@ -496,9 +496,13 @@ buttons. «تعديل» opens the product page to change the extras. (The sheet 
   product page. Replaces the direct «تعديل» on the line (R4). cart/05 still builds the edit page; only its entry moves
 - **W2** ✓ promo code and balance stay together in one card, as today. Their look changes to reference 1: the field and
   «تطبيق» joined in one box, and another shape for the balance switch
+- **W3** ✓ one card per line. Top: photo, name, size, «عرض التفاصيل», × to remove at the far end. Thin line. Bottom: «127 × 2»
+  small over the line total in big type, stepper at the other end. A line with no choices has no «عرض التفاصيل». Sheet: photo,
+  name, each extra on its own row with its price, the note if there is one, buttons «تعديل» and «إغلاق» (the second one may
+  follow the reference if the user sends the open sheet)
 
 ### To discuss, one by one
 
-1 the line card and the details sheet · 2 the promo part: always open or behind a link · 3 the balance part: switch shape,
+2 the promo part: always open or behind a link · 3 the balance part: switch shape,
 reason when off, and whether the points line moves in from the bill · 4 the footer: total apart from the button · 5 the
 pieces count next to the title · 6 the empty cart
