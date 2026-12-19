@@ -974,12 +974,6 @@ abstract class AppLocalizations {
   /// **'هذا الكود غير موجود'**
   String get cartCodeNotFound;
 
-  /// Second line under cartCodeNotFound.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا فرق بين الحروف الكبيرة والصغيرة'**
-  String get cartCodeNotFoundHint;
-
   /// Error under the promo code field of the cart: the code ended. day is its last day, already formatted with dayMonth().
   ///
   /// In ar, this message translates to:

@@ -182,9 +182,6 @@ class _CartCodeSectionState extends State<CartCodeSection> {
               icon: HikaIcons.error,
               color: context.colors.errorFg,
               text: reason,
-              detail: refused is CodeNotFound
-                  ? l10n.cartCodeNotFoundHint
-                  : null,
             ),
     );
   }
@@ -221,7 +218,7 @@ class _Reason extends StatelessWidget {
     required this.icon,
     required this.color,
     required this.text,
-    required this.detail,
+    this.detail,
   });
 
   final HikaIcons icon;

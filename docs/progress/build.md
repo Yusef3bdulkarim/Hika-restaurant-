@@ -78,3 +78,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-19 · cart/07 task 09: `lineBreakdown`: the rows of one piece of a line with their prices (21 tests)
 - 2026-12-19 · cart/07 task 10: details sheet of a line, opened by «عرض التفاصيل», the photo, the name or the choices (39 tests)
 - 2026-12-19 · cart/07: `@code-reviewer` pass (3 nits → known-issues) · 4571 / 4571 · PR #64 open · dev build on the phone
+- 2026-12-19 · cart/07 phone fix: one line only under a wrong code, the line about letter case is out (user) · 4571 / 4571 · new build on the phone

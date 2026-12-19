@@ -538,9 +538,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cartCodeNotFound => 'هذا الكود غير موجود';
 
   @override
-  String get cartCodeNotFoundHint => 'لا فرق بين الحروف الكبيرة والصغيرة';
-
-  @override
   String cartCodeExpired(String day) {
     return 'انتهت صلاحية هذا الكود يوم $day';
   }

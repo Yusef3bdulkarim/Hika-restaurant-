@@ -759,10 +759,6 @@
   "@cartCodeNotFound": {
     "description": "Error under the promo code field of the cart: no such code."
   },
-  "cartCodeNotFoundHint": "لا فرق بين الحروف الكبيرة والصغيرة",
-  "@cartCodeNotFoundHint": {
-    "description": "Second line under cartCodeNotFound."
-  },
   "cartCodeExpired": "انتهت صلاحية هذا الكود يوم {day}",
   "@cartCodeExpired": {
     "description": "Error under the promo code field of the cart: the code ended. day is its last day, already formatted with dayMonth().",

@@ -20,7 +20,6 @@ void main() {
   const remove = 'إزالة';
   const longCode = 'ABCDEFGHIJKLMNOPQRST';
   const notFound = 'هذا الكود غير موجود';
-  const notFoundHint = 'لا فرق بين الحروف الكبيرة والصغيرة';
   const used = 'سبق استخدام هذا الكود على حسابك';
   const applied = CodeApplied(code: code, discount: 50);
   const belowMin = CodeBelowMin(code: code, minOrder: 200, left: 35);
@@ -680,7 +679,7 @@ void main() {
 
     group('refused', () {
       for (final (name, state, reasons) in [
-        ('not found', refused, [notFound, notFoundHint]),
+        ('not found', refused, [notFound]),
         ('expired', expired, ['انتهت صلاحية هذا الكود يوم 15\u00A0أكتوبر']),
         ('used', const CodeUsed(code: wrong), [used]),
       ]) {
@@ -920,15 +919,14 @@ void main() {
       final belowMinText = 'يطبق HIKA20 على الطلبات من ${l10n.money(200)}';
       final leftText = 'تبقى ${l10n.money(35)}';
 
-      for (final (name, promoCode, state, icon, color, first, second) in [
+      for (final (name, promoCode, state, icon, color, lines) in [
         (
           'below min',
           code,
           belowMin,
           HikaIcons.info,
           colors.warningFg,
-          belowMinText,
-          leftText,
+          [belowMinText, leftText],
         ),
         (
           'not found',
@@ -936,8 +934,7 @@ void main() {
           refused,
           HikaIcons.error,
           colors.errorFg,
-          notFound,
-          notFoundHint,
+          [notFound],
         ),
       ]) {
         testWidgets('should color only its first line when the code is $name', (
@@ -949,10 +946,10 @@ void main() {
           // Assert
           Color? colorOf(String text) =>
               tester.widget<Text>(find.text(text)).style!.color;
-          expect(
-            (colorOf(first), colorOf(second)),
-            (color, colors.textSecondary),
-          );
+          expect(lines.map(colorOf), [
+            color,
+            for (final _ in lines.skip(1)) colors.textSecondary,
+          ]);
         });
 
         testWidgets('should have its icon when the code is $name', (
@@ -967,15 +964,15 @@ void main() {
         });
 
         testWidgets(
-          'should be one live region with both lines when the code is $name',
+          'should be one live region with all its lines when the code is $name',
           (tester) async {
             // Arrange + Act
             await pump(tester, promoCode: promoCode, state: state);
 
             // Assert
             expect(
-              tester.getSemantics(find.text(first)),
-              isSemantics(label: '$first\n$second', isLiveRegion: true),
+              tester.getSemantics(find.text(lines.first)),
+              isSemantics(label: lines.join('\n'), isLiveRegion: true),
             );
           },
         );

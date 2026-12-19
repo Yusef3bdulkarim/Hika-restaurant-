@@ -159,7 +159,7 @@ Deleted: `cartSavings`, `cartHaveCode`, `cartCodeExample`, `cartEmptyOffers`.
 - **Model:** Opus
 - **Owner:** Claude
 - **Status:** done
-- **Result:** The box remembers the code it sent, so only that one shows the spinner; a code from Offers is neutral (J8). No offers icon before the code and no focus color, as drawn. `hintText` and `errorDetail` of `HikaTextField` are left for the gallery only.
+- **Result:** The box remembers the code it sent, so only that one shows the spinner; a code from Offers is neutral (J8). No offers icon before the code and no focus color, as drawn. `hintText` and `errorDetail` of `HikaTextField` are left for the gallery only. Phone run (user): no «لا فرق بين الحروف الكبيرة والصغيرة» under a wrong code, the design still draws it.
 
 ## 07 — Bill
 
