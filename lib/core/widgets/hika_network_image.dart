@@ -92,8 +92,9 @@ class HikaNetworkImage extends StatefulWidget {
 class _HikaNetworkImageState extends State<HikaNetworkImage> {
   static const _bigMinSide = 120.0;
 
-  /// Under this side a rounded box has no room for the name (a 36 thumb).
-  static const _iconOnlyMaxSide = 48.0;
+  /// Under this side a rounded box has no room for the name (the 64 photo of a
+  /// cart line).
+  static const _iconOnlyMaxSide = 80.0;
 
   /// Bumped on retry: a new key gives the photo a fresh load.
   int _attempt = 0;
