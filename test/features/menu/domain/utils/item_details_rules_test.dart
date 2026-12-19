@@ -1,8 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hika_app/features/cart/domain/entities/cart_line.dart';
 import 'package:hika_app/features/menu/domain/entities/item_selection.dart';
 import 'package:hika_app/features/menu/domain/entities/menu.dart';
 import 'package:hika_app/features/menu/domain/entities/menu_item.dart';
 import 'package:hika_app/features/menu/domain/utils/item_details_rules.dart';
+import 'package:hika_app/features/menu/domain/utils/item_pricing.dart';
 
 MenuItem _item({
   String id = 'pizza-margherita',
@@ -213,6 +215,157 @@ void main() {
 
       // Assert
       expect(result, same(selection));
+    });
+  });
+
+  group('selectionFromLine', () {
+    final item = _item(
+      sizes: [
+        _size(SizeKey.small),
+        _size(SizeKey.medium),
+        _size(SizeKey.large),
+      ],
+      addons: const [cheese, olives],
+      flavors: const FlavorGroup(count: 3, options: [tuna, sausage]),
+    );
+    ItemLine line({
+      SizeKey? size,
+      List<String> addonIds = const [],
+      Map<String, int> flavorCounts = const {},
+      String? note,
+      int qty = 1,
+    }) => ItemLine(
+      itemId: 'pizza-margherita',
+      name: 'صنف',
+      qty: qty,
+      unitPrice: 100,
+      size: size,
+      addonIds: addonIds,
+      flavorCounts: flavorCounts,
+      note: note,
+    );
+    final full = line(
+      size: SizeKey.large,
+      addonIds: ['olives', 'cheese'],
+      flavorCounts: {'tuna': 1, 'sausage': 2},
+      note: 'بدون بصل',
+      qty: 3,
+    );
+
+    test('should take every choice, the note and qty when all are there', () {
+      // Act
+      final result = selectionFromLine(item, full);
+
+      // Assert
+      expect(
+        result.selection,
+        ItemSelection(
+          size: SizeKey.large,
+          addonIds: {'cheese', 'olives'},
+          flavorCounts: {'tuna': 1, 'sausage': 2},
+          note: 'بدون بصل',
+          qty: 3,
+        ),
+      );
+    });
+
+    test('should give no swap when the size is kept', () {
+      // Act
+      final result = selectionFromLine(item, full);
+
+      // Assert
+      expect(result.swap, isNull);
+    });
+
+    test('should have an empty note when the line has none', () {
+      // Act
+      final result = selectionFromLine(item, line(size: SizeKey.large));
+
+      // Assert
+      expect(result.selection.note, isEmpty);
+    });
+
+    test('should pick another size with a swap when the size is sold out', () {
+      // Arrange
+      final changed = _item(
+        sizes: [
+          _size(SizeKey.small),
+          _size(SizeKey.medium),
+          _size(SizeKey.large, soldOut: true),
+        ],
+      );
+
+      // Act
+      final result = selectionFromLine(changed, line(size: SizeKey.large));
+
+      // Assert
+      expect(result.selection.size, SizeKey.medium);
+      expect(result.swap, (out: SizeKey.large, picked: SizeKey.medium));
+    });
+
+    test('should have no size and no swap when every size is sold out', () {
+      // Arrange
+      final changed = _item(
+        sizes: [
+          _size(SizeKey.medium, soldOut: true),
+          _size(SizeKey.large, soldOut: true),
+        ],
+      );
+
+      // Act
+      final result = selectionFromLine(changed, line(size: SizeKey.large));
+
+      // Assert
+      expect(result.selection.size, isNull);
+      expect(result.swap, isNull);
+    });
+
+    test('should drop an add-on when it is gone from the item', () {
+      // Arrange
+      final changed = _item(addons: const [cheese]);
+
+      // Act
+      final result = selectionFromLine(
+        changed,
+        line(addonIds: ['cheese', 'olives']),
+      );
+
+      // Assert
+      expect(result.selection.addonIds, {'cheese'});
+    });
+
+    test('should leave one flavor missing when a flavor is gone', () {
+      // Arrange
+      final changed = _item(
+        flavors: const FlavorGroup(count: 3, options: [sausage, chicken]),
+      );
+
+      // Act
+      final result = selectionFromLine(
+        changed,
+        line(flavorCounts: {'tuna': 1, 'sausage': 2}),
+      );
+
+      // Assert
+      expect(missingFlavors(changed, result.selection), 1);
+    });
+
+    test('should have no size and no swap when the item is fixed price', () {
+      // Act
+      final result = selectionFromLine(_item(), line(size: SizeKey.large));
+
+      // Assert
+      expect(result.selection.size, isNull);
+      expect(result.swap, isNull);
+    });
+
+    test('should give the same line key when nothing is touched', () {
+      // Act
+      final result = selectionFromLine(item, full);
+
+      // Assert
+      final saved = toLine(item, result.selection, DateTime(2026));
+      expect(saved.key, full.key);
     });
   });
 

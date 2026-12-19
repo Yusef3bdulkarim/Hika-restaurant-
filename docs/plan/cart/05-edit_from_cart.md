@@ -94,7 +94,9 @@ Reused: `mealSlotChangeLabel`, `mealSlotChange`, `mealSwapNotice`, `cartLineMerg
   clean · tests pass · no `package:flutter` import
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 22 tests. A pick whose item is on the menu without that size counts as gone from the menu (slot's first pick, no swap). `SizeSwap` is also
+  set when the size left the item, and can be set on an item that is out: the notice must stay off the sold-out view (06).
 
 ## 02 — `ItemDetailsBloc`: start from a line
 

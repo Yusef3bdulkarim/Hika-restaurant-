@@ -1,3 +1,4 @@
+import '../../../cart/domain/entities/cart_line.dart';
 import '../entities/item_selection.dart';
 import '../entities/menu.dart';
 import '../entities/menu_item.dart';
@@ -24,6 +25,35 @@ ItemSelection reconcile(MenuItem item, ItemSelection selection) {
     qty: selection.qty,
   );
   return next == selection ? selection : next;
+}
+
+/// The selection the item page opens with to edit [line], kept valid for
+/// [item] by [reconcile] (E5, E7).
+///
+/// The swap is set when another size was picked for the line's (P1). It is
+/// null when no size can be picked.
+({ItemSelection selection, SizeSwap? swap}) selectionFromLine(
+  MenuItem item,
+  ItemLine line,
+) {
+  final selection = reconcile(
+    item,
+    ItemSelection(
+      size: line.size,
+      addonIds: line.addonIds.toSet(),
+      flavorCounts: line.flavorCounts,
+      note: line.note ?? '',
+      qty: line.qty,
+    ),
+  );
+  final swap = switch ((line.size, selection.size)) {
+    (final out?, final picked?) when out != picked => (
+      out: out,
+      picked: picked,
+    ),
+    _ => null,
+  };
+  return (selection: selection, swap: swap);
 }
 
 /// Up to [maxSimilarItems] available items of [item]'s category, in category

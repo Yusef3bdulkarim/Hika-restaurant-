@@ -1,3 +1,4 @@
+import '../../../cart/domain/entities/cart_line.dart';
 import '../entities/meal.dart';
 import '../entities/meal_selection.dart';
 import '../entities/menu.dart';
@@ -50,6 +51,31 @@ const maxOtherMeals = 3;
   return (selection: _keep(selection, picks), swaps: List.unmodifiable(swaps));
 }
 
+/// The selection the meal page opens with to edit [line], kept valid for
+/// [meal] by [reconcileMeal] (E5, E7).
+///
+/// A pick that left its slot is named from [menu] for its [MealSwap]. One
+/// that left the menu too, by item id and size, gets the slot's pick from
+/// [initialMealSelection] with no swap.
+({MealSelection selection, List<MealSwap> swaps}) mealSelectionFromLine(
+  Menu menu,
+  Meal meal,
+  MealLine line,
+) {
+  final initial = initialMealSelection(meal).selection.picks;
+  final picks = [
+    for (final (index, pick) in line.picks.take(meal.slots.length).indexed)
+      switch (_fromMenu(menu, pick)) {
+        final option? => _find(meal.slots[index], option) ?? option,
+        null => initial[index],
+      },
+  ];
+  return reconcileMeal(
+    meal,
+    MealSelection.from(picks: picks, note: line.note ?? '', qty: line.qty),
+  );
+}
+
 /// The parts of a pick's label (M2, A8): the item name, and the size key
 /// when the option has a size (the page maps it to its word).
 ({String name, SizeKey? size}) pickLabel(MealOption option) =>
@@ -69,6 +95,16 @@ MealOption? _find(MealSlot slot, MealOption pick) {
     }
   }
   return null;
+}
+
+/// [pick] as an option with no price difference. Null when its item is not on
+/// [menu], or its size does not match the item.
+MealOption? _fromMenu(Menu menu, MealPick pick) {
+  final item = menu.itemById(pick.itemId);
+  if (item == null) return null;
+  final size = item.sizes.where((s) => s.key == pick.size).firstOrNull;
+  final fits = item.sizes.isEmpty ? pick.size == null : size != null;
+  return fits ? MealOption(item: item, size: size, priceDiff: 0) : null;
 }
 
 /// [selection] with [picks], or [selection] itself when nothing changed.
