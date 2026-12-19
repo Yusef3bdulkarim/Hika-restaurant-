@@ -29,7 +29,7 @@ _Status: **draft** · 2026-12-19 · waiting for the user: assumptions H1-H20._
   distance is a straight line, computed in the domain
 
 **Addresses**
-- H6 Order of the list: oldest first, so a new address comes last, above «إضافة عنوان جديد». Using or editing an address
+- H6 ✓ (user, 2026-12-19) Order of the list: oldest first, so a new address comes last, above «إضافة عنوان جديد». Using or editing an address
   never moves it, and «تراجع» brings it back to its old place
 - H7 A bad address doc is left out of the list. No addresses from the phone's copy while offline = `NetworkFailure`: the app
   cannot tell «none» from «not loaded yet»
