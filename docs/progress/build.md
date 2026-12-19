@@ -79,3 +79,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-20 · address/02 task 12: `DeliveryPlaceBloc`: the current place with its live area and address (53 tests) · 5212 / 5212
 - 2026-12-20 · address/02 task 13: the areas start with the app, the place follows the account (12 tests) · 5224 / 5224
 - 2026-12-20 · address/02: `@code-reviewer` pass (1 minor and 2 nits → known-issues)
+- 2026-12-20 · address/02 task 14: the app's models against the real server on the Emulator: no difference, 5 totals in the plan

@@ -395,7 +395,8 @@ New feature folder: `lib/features/address/`. The cart never imports it: it gets 
   (3 lines max, no uid, no address text)
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no model changed: every answer parsed, every H12 refusal a server can send matched. Cart of 185 (medium tuna pizza, 2 add-ons): `city-c` 210 (fee 25) · `village-d`, closed, unknown and no area 185. No `minOrder` or `left` in `delivery`. Over HTTP, not the Firebase plugins; `restoreCreatedAt` works as an int and as Android's Int64.
 
 ---
 
