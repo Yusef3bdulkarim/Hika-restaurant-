@@ -2,13 +2,6 @@
 
 _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/pipeline.md`. Max 100 lines._
 
-## Waiting for user
-
-Order (Build comes first):
-
-1. **Plan E6/02** `docs/plan/address/02-address_data.md`: draft saved, paused, waits for «موافق» on H1-H20. Build does not need
-   it yet (cart 03-06 and address/01 come before it)
-
 ## Now
 
 - Step 1: E5-E11 design pull ✓ (231 pages, artifact version `1797545463-d6cd`) → list in
@@ -27,8 +20,9 @@ Order (Build comes first):
   re-pulled and checked (artifact `1797635600-e24d`)
 - Step 12: E6 breakdown ✓ approved (D1-D4 = (a), A1-A14, 5 sub-features ≈ 56 tasks) → `docs/plan/address/00-breakdown.md`
 - Step 13: plan E6/01 `address_backend` ✓ approved (P1 = (a), G1-G15) → `docs/plan/address/01-address_backend.md`
-- Step 14: plan E6/02 `address_data`: draft in `docs/plan/address/02-address_data.md`, paused, waits for the user (H1-H20)
+- Step 14: plan E6/02 `address_data` ✓ approved (H1-H20, H18 = (b)) → `docs/plan/address/02-address_data.md`
 - Step 15: cart design rounds 2 and 3 ✓ (artifact `1797697192-6606`) → plan cart/07 `cart_redesign` ✓ approved (P1 = (a), J1-J14)
+- Next: plan E6/03 (cart delivery row, areas sheet, fee, minimum order), see `docs/plan/address/00-breakdown.md`
 
 ## Ready for Build
 
@@ -37,10 +31,10 @@ Order (Build comes first):
 - cart/02 cart_preview ✓ merged (PR #46)
 - cart/03 cart_screen ✓ merged (PR #47)
 - cart/04 cart_discounts ✓ merged (PR #48)
-- cart/05 edit_from_cart ✓ merged (PR #49)
-- cart/07 cart_redesign ✓ approved, runs after cart/05 and before cart/06
+- cart/05 edit_from_cart ✓ merged (PR #49), no plan change: the hold is lifted (user, 2026-12-19), its changes are in cart/07
+- cart/07 cart_redesign ✓ merged (PR #58), runs after cart/05 and before cart/06
 - cart/06 cross_sell ✓ merged (PR #50)
-- address/01 address_backend ✓ merged (PR #55), after E5
+- address/01 address_backend ✓ merged (PR #55), built (PR #57)
 
 ## Open decisions
 
