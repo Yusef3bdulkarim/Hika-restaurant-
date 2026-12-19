@@ -15,6 +15,8 @@ import '../../../offers/domain/entities/promo_code.dart';
 import '../../../offers/domain/usecases/watch_promo_codes.dart';
 import '../../../offers/domain/utils/build_offers.dart';
 import '../../../offers/domain/utils/featured_offer.dart';
+import '../../domain/entities/cart.dart';
+import '../../domain/utils/cross_sell.dart';
 
 part 'cart_menu_event.dart';
 part 'cart_menu_state.dart';
@@ -28,6 +30,7 @@ class CartMenuBloc extends Bloc<CartMenuEvent, CartMenuState> {
     this._clock = DateTime.now,
   }) : super(const CartMenuState()) {
     on<CartMenuStarted>(_onStarted, transformer: restartable());
+    on<CartCrossSellRequested>(_onCrossSellRequested);
   }
 
   final WatchMenu _watchMenu;
@@ -36,6 +39,13 @@ class CartMenuBloc extends Bloc<CartMenuEvent, CartMenuState> {
 
   final _menu = LiveSource<Menu>();
   final _codes = LiveSource<List<PromoCode>>();
+
+  /// The cart of a request that still waits for the first menu.
+  Cart? _cartToPick;
+
+  /// Kept for the whole visit, also for a card that left the row: it comes
+  /// back to its place.
+  List<String> _crossSellIds = const [];
 
   Future<void> _onStarted(CartMenuStarted event, Emitter<CartMenuState> emit) =>
       Future.wait([
@@ -51,9 +61,28 @@ class CartMenuBloc extends Bloc<CartMenuEvent, CartMenuState> {
     results,
     onData: (result) {
       source.take(result);
+      _pickCrossSell();
       return _build();
     },
   );
+
+  void _onCrossSellRequested(
+    CartCrossSellRequested event,
+    Emitter<CartMenuState> emit,
+  ) {
+    _cartToPick = event.cart;
+    _pickCrossSell();
+    emit(_build());
+  }
+
+  /// Chooses once per request, so a later menu does not change the choice.
+  void _pickCrossSell() {
+    final menu = _menu.value;
+    final cart = _cartToPick;
+    if (menu == null || cart == null) return;
+    _crossSellIds = pickCrossSell(menu, cart);
+    _cartToPick = null;
+  }
 
   CartMenuState _build() {
     final menu = _menu.value;
@@ -68,6 +97,10 @@ class CartMenuBloc extends Bloc<CartMenuEvent, CartMenuState> {
       bestSellers: menu == null ? const [] : bestSellersOf(menu),
       tiles: menu == null ? const [] : buildTiles(menu),
       offer: featuredOffer(offers),
+      crossSell: [
+        for (final id in _crossSellIds)
+          if (menu?.itemById(id) case final item? when isCrossSell(item)) item,
+      ],
     );
   }
 }

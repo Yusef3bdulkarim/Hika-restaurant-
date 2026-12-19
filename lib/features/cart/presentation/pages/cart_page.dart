@@ -18,7 +18,9 @@ import '../../../../core/widgets/hika_pressable.dart';
 import '../../../../core/widgets/hika_snackbar.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../../connectivity/presentation/bloc/connectivity_bloc.dart';
+import '../../../menu/domain/entities/menu_item.dart';
 import '../../../menu/presentation/open_menu_tile.dart';
+import '../../domain/entities/cart.dart';
 import '../../domain/entities/cart_bill.dart';
 import '../../domain/entities/cart_line.dart';
 import '../../domain/entities/cart_preview.dart';
@@ -39,13 +41,16 @@ import '../widgets/cart_line_sheet.dart';
 import '../widgets/cart_price_alert.dart';
 import '../widgets/cart_price_error.dart';
 import '../widgets/cart_section_title.dart';
+import '../widgets/cross_sell_row.dart';
+import '../widgets/keep_below_in_place.dart';
 
 /// The cart tab (design `M5-15-Cart`): the «السلة» header over the lines, the
-/// discounts, the bill and the checkout footer, or over the empty view.
+/// extras, the discounts, the bill and the checkout footer, or over the empty
+/// view.
 ///
 /// The lines and the promo code come from the global [CartBloc]. The bill, the
 /// line statuses, the answer for the code and the balance come from the
-/// [CartPageBloc], photos and choice names from the [CartMenuBloc].
+/// [CartPageBloc], photos, choice names and the extras from the [CartMenuBloc].
 /// A stored cart that could not be read shows an error, never the empty view.
 class CartPage extends StatelessWidget {
   const CartPage({super.key});
@@ -102,6 +107,10 @@ bool _isOnline(ConnectivityState state) => state is! ConnectivityOffline;
 /// hidden (another tab, or a page over it) the outcomes are ignored. Leaving
 /// the page accepts the new prices and drops a refused promo code. The cart
 /// changes come from the shell, which sees them from every page.
+///
+/// It also asks the [CartMenuBloc] for the extras, once each time the page opens
+/// with lines or an empty cart gets lines on it, so they stay the same while
+/// the customer adds them.
 class _PageLife extends StatefulWidget {
   const _PageLife({required this.child});
 
@@ -147,7 +156,11 @@ class _PageLifeState extends State<_PageLife> {
     final CartState(:uid, :cart) = _cartBloc.state;
     final online = _isOnline(context.read<ConnectivityBloc>().state);
     _pageBloc.add(CartPageOpened(uid: uid, cart: cart, online: online));
+    if (!cart.isEmpty) _requestCrossSell(cart);
   }
+
+  void _requestCrossSell(Cart cart) =>
+      context.read<CartMenuBloc>().add(CartCrossSellRequested(cart));
 
   /// The customer leaves after seeing the new prices and why a code is refused.
   void _leave() {
@@ -174,6 +187,10 @@ class _PageLifeState extends State<_PageLife> {
 
   void _onAccountChanged(BuildContext context, CartState state) {
     if (_visible) _open();
+  }
+
+  void _onCartFilled(BuildContext context, CartState state) {
+    if (_visible) _requestCrossSell(state.cart);
   }
 
   /// Also while hidden, so a cart left offline gets its bill.
@@ -209,6 +226,12 @@ class _PageLifeState extends State<_PageLife> {
       BlocListener<CartBloc, CartState>(
         listenWhen: (prev, curr) => prev.uid != curr.uid,
         listener: _onAccountChanged,
+      ),
+      BlocListener<CartBloc, CartState>(
+        // With another account, the page opens again and asks by itself.
+        listenWhen: (prev, curr) =>
+            prev.uid == curr.uid && prev.cart.isEmpty && !curr.cart.isEmpty,
+        listener: _onCartFilled,
       ),
       BlocListener<ConnectivityBloc, ConnectivityState>(
         listenWhen: (prev, curr) => _isOnline(prev) != _isOnline(curr),
@@ -279,6 +302,10 @@ class _CartHeader extends StatelessWidget {
   }
 }
 
+void _openItem(BuildContext context, MenuItem item) => unawaited(
+  context.pushNamed(AppRoutes.itemName, pathParameters: {'id': item.id}),
+);
+
 class _EmptyCart extends StatelessWidget {
   const _EmptyCart();
 
@@ -292,12 +319,7 @@ class _EmptyCart extends StatelessWidget {
           tiles: state.tiles,
           now: DateTime.now(),
           onBrowseMenu: () => context.goNamed(AppRoutes.menuName),
-          onOpenItem: (item) => unawaited(
-            context.pushNamed(
-              AppRoutes.itemName,
-              pathParameters: {'id': item.id},
-            ),
-          ),
+          onOpenItem: (item) => _openItem(context, item),
           onOpenOffers: () =>
               unawaited(context.pushNamed(AppRoutes.offersName)),
           onOpenTile: (tile) => openMenuTile(context, tile),
@@ -305,9 +327,9 @@ class _EmptyCart extends StatelessWidget {
       );
 }
 
-/// The scroll with the alerts, the lines, the discounts and the bill, over the
-/// footer. The footer is hidden while the promo code field has the focus: with
-/// the keyboard open, little would be left of the page.
+/// The scroll with the alerts, the lines, the extras, the discounts and the
+/// bill, over the footer. The footer is hidden while the promo code field has
+/// the focus: with the keyboard open, little would be left of the page.
 class _CartContent extends StatefulWidget {
   const _CartContent();
 
@@ -381,7 +403,8 @@ class _CartContentState extends State<_CartContent>
                   topPadding: CartSectionTitle.gap - HikaSpacing.sm,
                 ),
                 const _LinesCard(),
-                CartSectionTitle(l10n.cartDiscounts),
+                const _CrossSell(),
+                const _DiscountsTitle(),
                 _Discounts(
                   onCodeFocusChanged: (focused) => _codeFocused.value = focused,
                 ),
@@ -410,14 +433,17 @@ const _alertPadding = EdgeInsets.fromLTRB(
   HikaSpacing.sm,
 );
 
+/// Stays while a failed cart is priced again: if it went and came back with
+/// every change, the extras would move under the finger.
 class _PriceError extends StatelessWidget {
   const _PriceError();
 
   @override
   Widget build(BuildContext context) =>
-      BlocSelector<CartPageBloc, CartPageState, bool>(
-        selector: (state) => state.pricing == CartPricing.failed,
-        builder: (context, failed) => failed
+      BlocBuilder<CartPageBloc, CartPageState>(
+        buildWhen: (prev, curr) =>
+            curr.pricing != CartPricing.pricing && prev.pricing != curr.pricing,
+        builder: (context, state) => state.pricing == CartPricing.failed
             ? Padding(
                 padding: _alertPadding,
                 child: CartPriceError(
@@ -447,7 +473,9 @@ class _PriceAlert extends StatelessWidget {
 }
 
 /// «أصنافك»: the lines, then «إضافة أصناف أخرى». It is built again only when a
-/// line comes or goes; each line follows its own changes.
+/// line comes or goes; each line follows its own changes. A line that comes in
+/// does not move the extras under the card, so they can be added one after the
+/// other.
 class _LinesCard extends StatelessWidget {
   const _LinesCard();
 
@@ -457,19 +485,24 @@ class _LinesCard extends StatelessWidget {
     final keys = context.select(
       (CartBloc bloc) => [for (final line in bloc.state.cart.lines) line.key],
     );
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: HikaSpacing.screenMargin),
-      decoration: BoxDecoration(
-        color: c.surface,
-        border: Border.all(color: c.border),
-        borderRadius: BorderRadius.circular(HikaRadii.lg),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final key in keys) _Line(key, key: ValueKey(key)),
-          const _AddMore(),
-        ],
+    return KeepBelowInPlace(
+      lineCount: keys.length,
+      child: Container(
+        margin: const EdgeInsets.symmetric(
+          horizontal: HikaSpacing.screenMargin,
+        ),
+        decoration: BoxDecoration(
+          color: c.surface,
+          border: Border.all(color: c.border),
+          borderRadius: BorderRadius.circular(HikaRadii.lg),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final key in keys) _Line(key, key: ValueKey(key)),
+            const _AddMore(),
+          ],
+        ),
       ),
     );
   }
@@ -588,6 +621,40 @@ class _AddMore extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// «أضف إلى طلبك», only once there are extras to show.
+class _CrossSell extends StatelessWidget {
+  const _CrossSell();
+
+  @override
+  Widget build(BuildContext context) {
+    // Builds again on every visit: a discount can end between two of them.
+    TickerMode.valuesOf(context);
+    return CrossSellRow(
+      items: context.select((CartMenuBloc bloc) => bloc.state.crossSell),
+      now: DateTime.now(),
+      onOpen: (item) => _openItem(context, item),
+    );
+  }
+}
+
+class _DiscountsTitle extends StatelessWidget {
+  const _DiscountsTitle();
+
+  @override
+  Widget build(BuildContext context) {
+    final underCrossSell = context.select(
+      (CartMenuBloc bloc) => bloc.state.crossSell.isNotEmpty,
+    );
+    return CartSectionTitle(
+      AppLocalizations.of(context).cartDiscounts,
+      // The row keeps `sm` under its cards already.
+      topPadding: underCrossSell
+          ? CartSectionTitle.gap - HikaSpacing.sm
+          : CartSectionTitle.gap,
     );
   }
 }

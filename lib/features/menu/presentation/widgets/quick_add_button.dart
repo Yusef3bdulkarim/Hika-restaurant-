@@ -25,6 +25,7 @@ class QuickAddButton extends StatelessWidget {
     required this.item,
     required this.now,
     this.addBuilder,
+    this.flies = true,
     super.key,
   });
 
@@ -36,6 +37,9 @@ class QuickAddButton extends StatelessWidget {
   /// The look of the add button, which must call `onAdd` on tap. Null = the
   /// round `+`.
   final Widget Function(VoidCallback onAdd)? addBuilder;
+
+  /// Whether the added item flies to the cart tab. False inside the cart.
+  final bool flies;
 
   @override
   Widget build(BuildContext context) {
@@ -69,9 +73,11 @@ class QuickAddButton extends StatelessWidget {
     );
   }
 
-  /// Adds [line] through the gate, then the item flies to the cart tab.
+  /// Adds [line] through the gate, then the item flies to the cart tab when
+  /// [flies].
   Future<void> _add(BuildContext context, CartLine line) async {
-    if (!await addToCart(context, () => line) || !context.mounted) return;
+    final added = await addToCart(context, () => line);
+    if (!added || !flies || !context.mounted) return;
     flyToCart(context, imageUrl: item.imageUrl, name: item.name);
   }
 }

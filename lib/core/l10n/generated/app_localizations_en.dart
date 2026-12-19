@@ -343,6 +343,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cartAddMore => 'إضافة أصناف أخرى';
 
   @override
+  String get cartCrossSell => 'أضف إلى طلبك';
+
+  @override
   String get cartBill => 'الفاتورة';
 
   @override

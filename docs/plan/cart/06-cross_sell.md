@@ -72,7 +72,8 @@ _Status: **approved** · 2026-12-18 · P1-P3 = (a) · assumptions X1-X12 confirm
   `package:flutter` import
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** as planned. 15 tests · 4586 / 4586
 
 ## 02 — `CartMenuBloc`: the row
 
@@ -88,7 +89,8 @@ _Status: **approved** · 2026-12-18 · P1-P3 = (a) · assumptions X1-X12 confirm
   request with one of them in the cart → out, the next one in · menu failure → empty · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** as planned. Two requests before the first menu: the last cart wins. 17 tests · 4603 / 4603 (`test_all.dart 2`, low memory)
 
 ## 03 — Card and row
 
@@ -105,7 +107,8 @@ _Status: **approved** · 2026-12-18 · P1-P3 = (a) · assumptions X1-X12 confirm
   → no title · the stepper fits the card, two-line name, 130 % font at 360 wide, no overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `app_en.arb` stays empty as in the architecture · the button area keeps its own taps (the count, + at 20), so they do not open the item page. 31 tests · 4634 / 4634
 
 ## 04 — In the cart page
 
@@ -125,7 +128,8 @@ _Status: **approved** · 2026-12-18 · P1-P3 = (a) · assumptions X1-X12 confirm
   one + → one preview · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** as planned. No scroll correction while the page is hidden, while a scroll runs, or when the end of the lines card is under the screen. 62 tests · 4696 / 4696
 
 ## 05 — Phone run
 
@@ -141,7 +145,8 @@ _Status: **approved** · 2026-12-18 · P1-P3 = (a) · assumptions X1-X12 confirm
 - **Done when:** the user says «تمام»
 - **Model:** Opus
 - **Owner:** Shared
-- **Status:** todo
+- **Status:** done
+- **Result:** okayed on the phone (user, 2026-12-19). Decision of the user from the review: the price error stays while a failed cart is priced again, also after its retry, so the row does not jump (`cart_page.dart`, 6 tests, not seen on the phone) · 4704 / 4704
 
 ---
 

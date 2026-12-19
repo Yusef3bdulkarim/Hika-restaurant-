@@ -82,6 +82,7 @@ void main() {
       AppUser(uid: 'u1', hasProfile: true),
     ),
     Widget Function(VoidCallback onAdd)? addBuilder,
+    bool flies = true,
   }) async {
     final authBloc = _MockAuthBloc();
     whenListen(
@@ -99,6 +100,7 @@ void main() {
                 item: _item,
                 now: _now,
                 addBuilder: addBuilder,
+                flies: flies,
               ),
             ),
             bottomNavigationBar: SizedBox(key: cartTabKey, height: 64),
@@ -231,6 +233,22 @@ void main() {
 
       // Assert
       expect(flier(), findsOneWidget);
+    });
+
+    testWidgets('should send the add with no flight when flies is false', (
+      tester,
+    ) async {
+      // Arrange
+      final cartBloc = mockCartBloc();
+      await pump(tester, cartBloc: cartBloc, flies: false);
+
+      // Act
+      await tester.tap(plus());
+      await tester.pump();
+
+      // Assert
+      verify(() => cartBloc.add(CartLineAdded(_line))).called(1);
+      expect(flier(), findsNothing);
     });
 
     testWidgets('should show the stepper with the count when the line is in '
