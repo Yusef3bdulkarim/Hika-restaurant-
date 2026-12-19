@@ -583,9 +583,44 @@ Adjust the heights of the long variants. Copy rule for every Arabic text, includ
 ### Empty cart (V1), new direction (user, 2026-12-19)
 
 The user: no drawing at all, the page is full and organised, shows products, offers and buttons, and «السلة فارغة» is not bare
-text. Proposal shown as a mock, made only of components the app already has. Waits for the user:
+text. ✓ Approved as a mock (user, 2026-12-19), made only of components the app already has:
 1. White card: «السلة فارغة», «ابدأ طلبك من القائمة أو من الأصناف التالية», full width button «تصفح القائمة»
 2. «الأكثر طلبا»: the built row (+ adds, or opens the item when it has sizes)
 3. «عروض وأكواد» + link «كل العروض»: one code ticket from the Offers page (the one that ends first), with «استخدام»
 4. «الأقسام»: the category tiles of Home
 A section with nothing to show is left out. `cleared` = the same page + the snackbar with «تراجع».
+The menu did not load → the card only, with «اختر من القائمة وابدأ طلبك».
+
+### Claude Design prompt · M5-15 empty cart
+
+```
+Redesign only the variants «empty» and «cleared» of screen 15 «السلة» (M5-15-Cart). Do not touch any other variant or board. No drawing, no illustration and no cart icon anywhere on this page. Build it only from components this project already has, copied as they are, so it looks like the rest of the app.
+
+Page, top to bottom, on the beige background with the bottom nav (cart tab active, no badge):
+
+1. Header: only the title «السلة». No «إفراغ السلة» here.
+
+2. White card, same border and corners as the other cards of the cart, text aligned to the start:
+- «السلة فارغة» in bold
+- «ابدأ طلبك من القائمة أو من الأصناف التالية» in the secondary text colour
+- the primary button «تصفح القائمة», as wide as the card content
+
+3. Section «الأكثر طلبا»: the horizontal row of best seller cards from the cart and the menu (photo on the stone background, name, price, round + button). The + on an item with sizes opens its page, aria «اختيار حجم بيتزا ميكس لحوم». The last card is cut by the screen edge, so it is clear the row scrolls.
+
+4. Section «عروض وأكواد», with the text link «كل العروض» at the other end of the title: one code ticket, the same component as in M4-14-Offers (HIKA20, 20%, «ينتهي غدا», button «استخدام»).
+
+5. Section «الأقسام»: the category tiles from M3-08-Home, same grid, same names, the last one «كل القائمة».
+
+Use the same section title style and the same space between sections as the rest of the cart. On a 375 × 812 screen the card, the best sellers and the whole ticket are visible without scrolling.
+
+Variants:
+- empty: the first screen at 812 high.
+- emptyfull (new): the whole page at its full height.
+- emptynooffers (new): no offer is running, so section 4 is gone and «الأقسام» comes right after «الأكثر طلبا».
+- emptymin (new): the menu did not load. Only the white card, with the line «اختر من القائمة وابدأ طلبك».
+- cleared: same as empty, plus the snackbar «تم إفراغ السلة» with «تراجع», above the bottom nav.
+
+Remove the pizza box drawing and everything else the old empty variants had.
+
+Copy rule for every Arabic text, including aria labels: no tashkeel and no punctuation, except ج.م, numbers, times and %. RTL everywhere.
+```

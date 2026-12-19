@@ -6,9 +6,10 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 
 Order (Build comes first):
 
-1. **Cart redesign, round 3:** W1-W7 ✓, re-pulled and checked (artifact `1797696201-0857`). Waits for the user: the empty
-   cart (V1; mock shown: card + best sellers + code ticket + categories, no drawing) → rewrite plan cart/07 (on hold, V2 and V5 are cancelled) →
-   user approves → docs PR → Build
+1. **Cart redesign, round 3:** W1-W7 ✓, re-pulled and checked (artifact `1797696201-0857`). Empty cart (V1) ✓ approved: card +
+   best sellers + code ticket + categories, no drawing. The user runs the prompt in Claude Design
+   (`docs/plan/cart/00-design-review.md` § Claude Design prompt · M5-15 empty cart), then says «تم» → re-pull and check →
+   rewrite plan cart/07 (on hold, V2 and V5 are cancelled) → user approves → docs PR → Build
 2. **Plan E6/02** `docs/plan/address/02-address_data.md`: draft saved, paused, waits for «موافق» on H1-H20. Build does not need
    it yet (cart 03-06 and address/01 come before it)
 
@@ -46,8 +47,6 @@ Order (Build comes first):
 
 ## Open decisions
 
-- **Empty cart (V1), before the release:** postponed. Waits for one screenshot of an empty cart from a restaurant app the user
-  likes, then made the same way in Hika colours. Do not invent options (`docs/plan/cart/00-design-review.md` § Round 2)
 - Before address/03: restaurant phone for `config/app` on `hika-dev` (user) · real areas list from the restaurant
 - For E7, E8, E10 from the E6 review: fee by area only, no kilometers, «out of range» = an area with its fee by phone
   (`docs/plan/address/00-design-review.md` § For other epics)
