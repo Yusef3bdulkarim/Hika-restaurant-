@@ -76,7 +76,11 @@ class CartBloc extends Bloc<CartEvent, CartState> {
         CartPricesAccepted(:final prices) => _acceptPrices(prices, emit),
         CartCleared() => _clear(emit),
         CartRestoreRequested() => _restore(emit),
-        CartPromoCodeSet(:final code) => _setPromo(code, emit),
+        CartPromoCodeSet(:final code, :final announceReplaced) => _setPromo(
+          code,
+          announceReplaced,
+          emit,
+        ),
       };
 
   Future<void> _changeUser(String? uid, Emitter<CartState> emit) async {
@@ -262,7 +266,11 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     }
   }
 
-  Future<void> _setPromo(String? code, Emitter<CartState> emit) async {
+  Future<void> _setPromo(
+    String? code,
+    bool announceReplaced,
+    Emitter<CartState> emit,
+  ) async {
     final uid = state.uid;
     final current = uid == null ? null : await _cartToChange(uid);
     if (uid == null || current == null) {
@@ -281,7 +289,9 @@ class CartBloc extends Bloc<CartEvent, CartState> {
           CartState(
             uid: uid,
             cart: data,
-            notice: replaced ? CartPromoReplacedNotice(++_seq) : null,
+            notice: replaced && announceReplaced
+                ? CartPromoReplacedNotice(++_seq)
+                : null,
           ),
         );
       case ApiFailure():

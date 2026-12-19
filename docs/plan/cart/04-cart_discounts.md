@@ -110,7 +110,10 @@ An answer counts only for the code it priced: `CartPageState` keeps the last ans
   switch off and no answer · empty cart → no answer · toggle on an empty cart → no call · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 37 tests, full suite 3919. `answer` (`CartAnswer`) is not in `CartPageState.props`: the 03 tests compare whole states
+  and stay unchanged. A toggle drops the old bill and a pending checkout tap, as a cart change does. The first background
+  change of a stored cart that has a code is priced with no wait.
 
 ## 02 — `CartBloc`: no false «replaced»
 
@@ -123,7 +126,8 @@ An answer counts only for the code it priced: `CartPageState` keeps the last ans
   `CartSaveFailedNotice` · the existing promo tests pass unchanged · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 3 tests, full suite 3922. As planned.
 
 ## 03 — Core text field
 
@@ -139,7 +143,9 @@ An answer counts only for the code it priced: `CartPageState` keeps the last ans
   the existing field tests pass unchanged · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 19 tests, full suite 3941. The hint is `textDisabled` as on the board (`HikaSearchField` uses `textSecondary`) and
+  keeps the Arabic reading order on the left side of an `ltr` field. Two gallery samples added.
 
 ## 04 — Core switch row
 
@@ -153,7 +159,9 @@ An answer counts only for the code it priced: `CartPageState` keeps the last ans
   overflow · the existing tests pass unchanged · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 10 tests, full suite 3951. Two gallery samples added; the older one-line disabled sample still has the joined text.
+  The row keeps its 56 minimum: the 64 and the side padding of the board belong to the card (07, 08).
 
 ## 05 — Code chip
 
@@ -167,7 +175,9 @@ An answer counts only for the code it priced: `CartPageState` keeps the last ans
   20-character code at 360 wide and 130 % font, no overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 21 tests, full suite 3972. `HikaIcons.offers` stands for the coupon glyph of the board, which `HikaIcons` does not have.
+  The amount goes under the code when both do not fit on one line (a long code, or 130 % font at 360 wide).
 
 ## 06 — Code part
 
@@ -185,7 +195,9 @@ An answer counts only for the code it priced: `CartPageState` keeps the last ans
   the text cleared · controllers disposed · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 95 tests, full suite 4067. «تطبيق» closes the keyboard, so the footer is back while checking. Once the chip shows, pricing
+  again keeps it. Unlike the board: floating label (P4), and the reason is as wide as the field, so it wraps at 360 wide.
 
 ## 07 — Balance part and bill row
 
@@ -199,7 +211,9 @@ An answer counts only for the code it priced: `CartPageState` keeps the last ans
   total from the preview · applied 0 → no row · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 31 tests, full suite 4098. With the switch on and only «رصيدك» shown (new price pending, `LocalBill`), that line is green:
+  `HikaSwitchRow` paints its last line. To check on the phone.
 
 ## 08 — Discounts card on the page
 
@@ -218,7 +232,9 @@ An answer counts only for the code it priced: `CartPageState` keeps the last ans
   brings it back · a quantity change does not rebuild the code field or lose its text · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 66 tests, full suite 4164. Closing the keyboard takes the focus off the code field, so the footer comes back after the
+  Android back button. The network failure after «تطبيق» is told once; leaving the page first drops it.
 
 ## 09 — Phone run
 
@@ -237,7 +253,9 @@ An answer counts only for the code it priced: `CartPageState` keeps the last ans
 - **Done when:** the user says «تمام»
 - **Model:** Opus
 - **Owner:** Shared
-- **Status:** todo
+- **Status:** done
+- **Result:** the user okayed every step on the phone (RMX2001, 2026-12-19), with balance 12 and 0, a changed price and a sold out item
+  set live on `hika-dev` and put back. Built as it is, no answer from the user: the offers icon for the coupon glyph, the green «رصيدك» line while pricing.
 
 ---
 
