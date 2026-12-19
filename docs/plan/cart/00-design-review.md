@@ -579,3 +579,13 @@ Adjust the heights of the long variants. Copy rule for every Arabic text, includ
   states · green balance panel with the squared switch and the points line · bill ends with «الإجمالي» · no «وفرت», no coin ·
   no tashkeel or punctuation
 - Open: the empty cart (V1)
+
+### Empty cart (V1), new direction (user, 2026-12-19)
+
+The user: no drawing at all, the page is full and organised, shows products, offers and buttons, and «السلة فارغة» is not bare
+text. Proposal shown as a mock, made only of components the app already has. Waits for the user:
+1. White card: «السلة فارغة», «ابدأ طلبك من القائمة أو من الأصناف التالية», full width button «تصفح القائمة»
+2. «الأكثر طلبا»: the built row (+ adds, or opens the item when it has sizes)
+3. «عروض وأكواد» + link «كل العروض»: one code ticket from the Offers page (the one that ends first), with «استخدام»
+4. «الأقسام»: the category tiles of Home
+A section with nothing to show is left out. `cleared` = the same page + the snackbar with «تراجع».

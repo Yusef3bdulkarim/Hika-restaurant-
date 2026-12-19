@@ -7,7 +7,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 Order (Build comes first):
 
 1. **Cart redesign, round 3:** W1-W7 ✓, re-pulled and checked (artifact `1797696201-0857`). Waits for the user: the empty
-   cart (V1; suggestion: title, line and button, no picture) → rewrite plan cart/07 (on hold, V2 and V5 are cancelled) →
+   cart (V1; mock shown: card + best sellers + code ticket + categories, no drawing) → rewrite plan cart/07 (on hold, V2 and V5 are cancelled) →
    user approves → docs PR → Build
 2. **Plan E6/02** `docs/plan/address/02-address_data.md`: draft saved, paused, waits for «موافق» on H1-H20. Build does not need
    it yet (cart 03-06 and address/01 come before it)
