@@ -148,7 +148,8 @@ New files: `functions/src/core/doc-fields.ts` · `payload.ts` · `delivery-area.
   missing `config/loyalty` passes unchanged · build, lint, `test:unit`, `test:functions` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no behavior change. The readers of `config-docs.ts` throw `BadDoc`, and one private helper turns it into a `ConfigError` with the doc name. The reason text inside the error changed a little; it is never logged or sent. 4 new tests.
 
 ## 03 — Delivery area reader
 

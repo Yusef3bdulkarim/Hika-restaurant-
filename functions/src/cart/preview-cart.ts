@@ -3,12 +3,11 @@
 // cart file that reads Firestore. Logs hold the uid and an error code only.
 
 import { type DocumentSnapshot, type Firestore, getFirestore } from 'firebase-admin/firestore';
-import { logger } from 'firebase-functions';
 import { HttpsError } from 'firebase-functions/https';
 
 import { toHttpsError } from '../core/errors.js';
 import { type Bill, buildBill, billedSubtotal, type PricedLine } from './bill.js';
-import { ConfigError, readBalance, readFreeDelivery, readLoyalty } from './config-docs.js';
+import { readBalance, readFreeDelivery, readLoyalty } from './config-docs.js';
 import { type CategoryDoc, type ItemDoc, type MealDoc, readCategory, readItem, readMeal } from './menu-docs.js';
 import { priceItemLine } from './price-item.js';
 import { priceMealLine, resolveMeal } from './price-meal.js';
@@ -54,10 +53,6 @@ export async function handlePreviewCart(
   try {
     return await previewCart(getFirestore(), uid, parsed.value, now);
   } catch (error) {
-    if (error instanceof ConfigError) {
-      logger.error('previewCart failed', { uid, code: `config-${error.doc}` });
-      throw new HttpsError('internal', 'Internal error.');
-    }
     throw toHttpsError(error, { fn: 'previewCart', uid });
   }
 }

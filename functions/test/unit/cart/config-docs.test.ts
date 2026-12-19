@@ -1,12 +1,7 @@
 import { describe, expect, test } from 'vitest';
 
-import {
-  ConfigError,
-  readBalance,
-  readFreeDelivery,
-  readLoyalty,
-  type ConfigDocName,
-} from '../../../src/cart/config-docs.js';
+import { readBalance, readFreeDelivery, readLoyalty } from '../../../src/cart/config-docs.js';
+import { ConfigError, type ConfigDocName } from '../../../src/core/errors.js';
 
 function loyaltyDoc(overrides: Record<string, unknown> = {}): Record<string, unknown> {
   return {

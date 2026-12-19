@@ -2,7 +2,7 @@ import { logger } from 'firebase-functions';
 import { HttpsError } from 'firebase-functions/https';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
-import { errorCode, toHttpsError } from '../../../src/core/errors.js';
+import { type ConfigDocName, ConfigError, errorCode, toHttpsError } from '../../../src/core/errors.js';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -51,4 +51,25 @@ describe('toHttpsError', () => {
 
     expect(logSpy).toHaveBeenCalledWith('completeProfile failed', { uid: 'u1', code: 'aborted' });
   });
+
+  test('should return internal with no raw text when the error is a ConfigError', () => {
+    vi.spyOn(logger, 'error').mockImplementation(() => undefined);
+
+    const result = toHttpsError(new ConfigError('app', 'secret reason'), { fn: 'saveAddress', uid: 'u1' });
+
+    expect(result.code).toBe('internal');
+    expect(result.message).toBe('Internal error.');
+    expect(result.details).toBeUndefined();
+  });
+
+  test.each<ConfigDocName>(['loyalty', 'app', 'user'])(
+    'should log the uid and the doc name without the reason when the %s doc is bad',
+    (doc) => {
+      const logSpy = vi.spyOn(logger, 'error').mockImplementation(() => undefined);
+
+      toHttpsError(new ConfigError(doc, 'secret reason'), { fn: 'saveAddress', uid: 'u1' });
+
+      expect(logSpy.mock.calls).toEqual([['saveAddress failed', { uid: 'u1', code: `config-${doc}` }]]);
+    },
+  );
 });
