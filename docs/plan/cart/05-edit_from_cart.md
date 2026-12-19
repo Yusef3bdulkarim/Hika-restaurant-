@@ -238,7 +238,9 @@ Reused: `mealSlotChangeLabel`, `mealSlotChange`, `mealSwapNotice`, `cartLineMerg
   130 % font, no overflow · the 03 tests pass unchanged · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 40 tests. Name, choices and «تعديل» are one tap target, the photo is a second one (a failed photo keeps its retry). The alert buttons wrap: check
+  «تغيير الصاروخ» and «إزالة» on one row at 360 wide and 130 % on the phone. The look of «تعديل» is from `M5-15-Cart` before round 3.
 
 ## 10 — Wiring
 

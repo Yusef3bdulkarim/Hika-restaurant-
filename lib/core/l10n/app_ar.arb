@@ -514,6 +514,34 @@
   "@cartRemoveLine": {
     "description": "Text button in the warning under a cart line; takes the line out of the cart."
   },
+  "cartEditLine": "تعديل",
+  "@cartEditLine": {
+    "description": "Text button under the choices of a cart line; opens the item or meal page filled with them."
+  },
+  "cartEditLineLabel": "تعديل {name}",
+  "@cartEditLineLabel": {
+    "description": "Screen reader label of cartEditLine, with the item or meal name.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "بيتزا ميكس لحوم"
+      }
+    }
+  },
+  "cartChangeSize": "تغيير الحجم",
+  "@cartChangeSize": {
+    "description": "Text button in the warning cartSizeOut; opens the item page to pick another size."
+  },
+  "cartSizeOut": "نفد الحجم {size, select, small{الصغير} medium{المتوسط} other{الكبير}} اليوم ولن يحسب الصنف في الطلب",
+  "@cartSizeOut": {
+    "description": "Warning under a cart line when only its size is sold out today. size is a SizeKey name: small, medium or large.",
+    "placeholders": {
+      "size": {
+        "type": "String",
+        "example": "large"
+      }
+    }
+  },
   "cartPriceChanged": "أصبح سعر {name} {price} بدلا من {oldPrice}",
   "@cartPriceChanged": {
     "description": "Cart alert when the price of one line changed. name is the item with its size name, prices are for one piece and already formatted with money().",
@@ -1377,11 +1405,11 @@
   },
   "mealSlotChange": "تغيير",
   "@mealSlotChange": {
-    "description": "Meal page: action on a component row that opens the other choices."
+    "description": "Meal page: action on a component row that opens the other choices. Also in the warning under a cart line, when the name of the sold-out component is not known."
   },
   "mealSlotChangeLabel": "تغيير {slot}",
   "@mealSlotChangeLabel": {
-    "description": "Meal page: screen reader label of the change action, with the component name.",
+    "description": "Meal page: screen reader label of the change action, with the component name. Also the text button in the warning under a cart line whose component is sold out.",
     "placeholders": {
       "slot": {
         "type": "String",

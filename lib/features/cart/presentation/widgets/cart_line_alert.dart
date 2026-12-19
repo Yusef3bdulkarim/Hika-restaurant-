@@ -5,13 +5,16 @@ import '../../../../core/theme/hika_radii.dart';
 import '../../../../core/theme/hika_spacing.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/widgets/hika_icon.dart';
+import '../../../../core/widgets/hika_link_button.dart';
 import '../../../../core/widgets/hika_pressable.dart';
 import '../../../menu/domain/entities/menu.dart';
 import '../../domain/entities/cart_line.dart';
 import '../../domain/entities/cart_preview.dart';
+import '../../domain/utils/line_edit.dart';
 
 /// The warning box under a cart line that is not billed (design `M5-15-Cart`,
-/// alerts): why, and «إزالة». Read by screen readers when it appears.
+/// alerts): why, the [fix] when there is one, and «إزالة». Read by screen readers
+/// when it appears.
 ///
 /// A billed line gets nothing, but leave the `alert` of `CartLineRow` null
 /// then: the row spaces itself for any widget it gets.
@@ -21,8 +24,10 @@ class CartLineAlert extends StatelessWidget {
     required this.status,
     required this.menu,
     required this.onRemove,
+    this.fix,
+    this.onFix,
     super.key,
-  });
+  }) : assert(fix == null || onFix != null, 'A fix needs its onFix');
 
   final CartLine line;
   final LineStatus status;
@@ -30,6 +35,13 @@ class CartLineAlert extends StatelessWidget {
   /// The live menu, null until it is loaded.
   final Menu? menu;
   final VoidCallback onRemove;
+
+  /// What the customer can change to keep the line, null when it can only be
+  /// removed.
+  final LineFix? fix;
+
+  /// Called by the button of [fix].
+  final VoidCallback? onFix;
 
   static const _iconSize = 18.0;
 
@@ -43,6 +55,7 @@ class CartLineAlert extends StatelessWidget {
     final text = _text(l10n);
     if (text == null) return const SizedBox.shrink();
 
+    final fix = this.fix;
     final c = context.colors;
     final t = context.textStyles;
     return Semantics(
@@ -82,29 +95,36 @@ class CartLineAlert extends StatelessWidget {
                 ],
               ),
             ),
-            // Its touch area reaches the box edge, its text lines up with the
+            // The touch area reaches the box edge, the text lines up with the
             // icon.
-            HikaPressable(
-              onTap: onRemove,
-              builder: (context, _) => ConstrainedBox(
-                constraints: const BoxConstraints(
-                  minWidth: HikaSpacing.minTouchTarget,
-                  minHeight: HikaSpacing.minTouchTarget,
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: HikaSpacing.md,
-                  ),
-                  child: Align(
-                    widthFactor: 1,
-                    heightFactor: 1,
-                    child: Text(
-                      l10n.cartRemoveLine,
-                      style: t.labelStrong.copyWith(color: c.textPrimary),
+            Wrap(
+              spacing: HikaSpacing.sm,
+              children: [
+                if (fix != null)
+                  HikaLinkButton(label: _fixLabel(l10n, fix), onPressed: onFix),
+                HikaPressable(
+                  onTap: onRemove,
+                  builder: (context, _) => ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minWidth: HikaSpacing.minTouchTarget,
+                      minHeight: HikaSpacing.minTouchTarget,
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: HikaSpacing.md,
+                      ),
+                      child: Align(
+                        widthFactor: 1,
+                        heightFactor: 1,
+                        child: Text(
+                          l10n.cartRemoveLine,
+                          style: t.labelStrong.copyWith(color: c.textPrimary),
+                        ),
+                      ),
                     ),
                   ),
                 ),
-              ),
+              ],
             ),
           ],
         ),
@@ -112,12 +132,21 @@ class CartLineAlert extends StatelessWidget {
     );
   }
 
+  String _fixLabel(AppLocalizations l10n, LineFix fix) => switch (fix) {
+    ChangeSize() => l10n.cartChangeSize,
+    ChangePart(:final slotName?) => l10n.mealSlotChangeLabel(slotName),
+    ChangePart(slotName: null) => l10n.mealSlotChange,
+  };
+
   /// Null when the line is billed.
   String? _text(AppLocalizations l10n) => switch (status) {
     LineOk() || LinePriceChanged() => null,
-    LineSoldOut() => switch (line) {
-      ItemLine() => l10n.cartItemSoldOut,
-      MealLine() => l10n.cartMealSoldOut,
+    LineSoldOut() => switch (fix) {
+      ChangeSize(:final out) => l10n.cartSizeOut(out.name),
+      ChangePart() || null => switch (line) {
+        ItemLine() => l10n.cartItemSoldOut,
+        MealLine() => l10n.cartMealSoldOut,
+      },
     },
     LineMealPartOut(:final outItemId) => switch (menu?.itemById(outItemId)) {
       final item? => l10n.cartMealPartOut(item.name),

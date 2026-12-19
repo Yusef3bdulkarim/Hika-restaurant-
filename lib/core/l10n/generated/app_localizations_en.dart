@@ -373,6 +373,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cartRemoveLine => 'إزالة';
 
   @override
+  String get cartEditLine => 'تعديل';
+
+  @override
+  String cartEditLineLabel(String name) {
+    return 'تعديل $name';
+  }
+
+  @override
+  String get cartChangeSize => 'تغيير الحجم';
+
+  @override
+  String cartSizeOut(String size) {
+    String _temp0 = intl.Intl.selectLogic(size, {
+      'small': 'الصغير',
+      'medium': 'المتوسط',
+      'other': 'الكبير',
+    });
+    return 'نفد الحجم $_temp0 اليوم ولن يحسب الصنف في الطلب';
+  }
+
+  @override
   String cartPriceChanged(String name, String price, String oldPrice) {
     return 'أصبح سعر $name $price بدلا من $oldPrice';
   }
