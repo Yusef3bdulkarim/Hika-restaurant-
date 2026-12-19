@@ -294,3 +294,339 @@ Artifact version `1797565804-acb5`: 7 files pulled (M5-15-Cart, -Full, -Loading,
   alerts 140 / 7 · max 580 / 29 · every variant's points line now follows the rule
 
 **E5 design review done (2026-12-18).** Next: E5 breakdown.
+
+---
+
+## Round 2 · after the cart/03 phone run (2026-12-19)
+
+Source: phone run round 1 (`docs/progress/build.md` on `feat/cart-screen`, PR #54). Topics from the user: empty cart,
+header, savings and points icons, old price struck on a line with an offer. Discussed one by one.
+
+### Research (2026-12-19)
+
+| Finding | Source | Type |
+|---|---|---|
+| An empty cart is a way back into ordering, not a dead end: one clear next step, then content worth tapping | [BelVG](https://belvg.com/blog/best-practices-for-ecommerce-shopping-carts.html), [UX Planet](https://uxplanet.org/how-to-design-better-empty-states-f8787e2e320b) | opinion |
+| Old price struck next to a bolder new price leaves less doubt about what is paid (product page, not cart) | [Baymard](https://baymard.com/blog/product-page-price-discounts) | tested |
+| Line discount → old price struck on the line · order discount → a row between subtotal and total | [Shopify docs](https://shopify.dev/storefronts/themes/pricing-payments/discounts) | platform guide |
+
+Not found: real empty cart screens, cart headers or points icons of Talabat, Uber Eats, DoorDash, Domino's, McDonald's
+or KFC Egypt. Anything said about them in this round is from general knowledge, not checked.
+
+### What we have today (design rendered + code read)
+
+- **Empty:** the design fills the page with «طلبك السابق», but that card is built in E8. Until then, and for every new
+  customer after it, the page is a small drawing, one row of cards, then a blank lower part
+- **Header:** «إفراغ السلة» is a red text button of the same look as «تعديل» and «تغيير», always visible
+- **Struck price:** today it means «the price changed» (170 struck, 180 now). On an offer line it would mean a saving:
+  one look, two meanings. `previewCart` returns no price before the offer (`oldUnitPrice` is for `priceChanged` only)
+- **Savings:** one total for the code and the item offers, with no hint of the source
+- **Points icon:** the design draws a coin stack, the app draws a star in a circle (`HikaIcons.points`). The coin stack
+  is also in checkout, order confirm, track, order details, wallet and delete account: one choice for all of them
+
+### Points
+
+| # | Topic | Decision |
+|---|---|---|
+| V1 | Empty cart | postponed (user, 2026-12-19) |
+| V2 | Header | ✓ «إفراغ السلة» leaves the header (user, 2026-12-19) |
+| V3 | Old price struck on an offer line | ✓ struck price means an offer only (user, 2026-12-19) |
+| V4 | Savings: look and icon | ✓ the savings box goes (user, 2026-12-19) |
+| V5 | Points icon | ✓ gold coin with a pizza slice (user, 2026-12-19) |
+
+### Agreed changes
+
+- **V1** ✓ quiet empty page, replaces R6 and R6b: one large drawing, «السلة فارغة», one line, button «تصفح القائمة»,
+  centered in the page · out: «الأكثر طلبا», the offers line and the «طلبك السابق» card (reorder stays in «طلباتي», E8) ·
+  `cleared` = the same page + snackbar «تم إفراغ السلة» + «تراجع»
+- **V2** ✓ header = the title «السلة» only, same as «طلباتي» and «حسابي» · «إفراغ السلة» moves to the last row of the
+  «طلبك» card, at the other end from «إضافة أصناف أخرى» · no dialog, undo stays
+- **V3** ✓ (first «no struck price at all», then changed by the user to this) struck price = an item offer, nothing else:
+  the price to pay in `positiveDeep` and the price before the offer struck next to it, as on the item page, both × qty ·
+  a changed price shows the new one only, with a small line under it «كان 170 ج.م» · the alert on top stays · a meal is
+  never struck in the cart (its old price compares with buying the items alone) · Build: `previewCart` has to return
+  the line price before the offer
+- **V4** ✓ replaces R5: no «وفرت» box in the bill, in any variant · the rows «خصم الكود» and «رسوم التوصيل» «مجانا» stay ·
+  `savings` stays in the `previewCart` answer, unused by the cart page
+- **V5** ✓ points icon = a filled gold coin with a pizza slice, in full colour, no grey circle behind it · one icon for
+  points in the whole app: cart and the icon board now, then checkout, confirm, track, order details, wallet and delete
+  account in their epic reviews (E7-E10)
+
+### Claude Design prompt · M5-15 round 2
+
+```
+Update screen 15 «السلة» (M5-15-Cart), all its variants, and the icon board M1-Icons. Keep everything not named here exactly as it is: tokens, components, delivery row, cross-sell row, discounts card, sticky footer, bottom nav.
+
+1. Header
+- Only the title «السلة», in every variant, same as «طلباتي» and «حسابي». Remove the button «إفراغ السلة» from the header.
+
+2. Card «طلبك», last row
+- One row with two text buttons: «إضافة أصناف أخرى» with its + icon at the start (primary, as today) and «إفراغ السلة» at the other end in the quiet secondary text colour (#6B5F58), no icon. 48 px tap areas. If they do not fit on a narrow screen or with a large font, «إفراغ السلة» goes under the first one.
+- No confirm dialog. It leads to the «cleared» variant with «تراجع».
+
+3. Line prices
+- A struck price now means one thing only: the item is on offer. Show the price to pay in the green used for offers (#1F4D36) and the price before the offer struck next to it, smaller and in the secondary colour, the same look as the item page. Sample: the line «صاروخ فراخ» shows 120 ج.م with 150 ج.م struck, wherever this line appears. The bill does not change.
+- A price that changed while ordering is never struck. In the «alerts» variant the line «بيتزا سجق» shows 180 ج.م in the normal text colour, and a small secondary line under the price says «كان 170 ج.م». The alert on top stays «أصبح سعر بيتزا السجق المتوسطة 180 ج.م بدلا من 170 ج.م».
+- A meal line never shows a struck price.
+
+4. Card «الفاتورة»
+- Remove the green box «وفرت ... في هذا الطلب» from every variant, including «free». Everything else in the bill stays, including «خصم الكود» and the struck delivery fee with «مجانا». Close the gap: the points line is the last thing in the card.
+
+5. Points icon
+- New icon: a filled gold coin with a small pizza slice on it, in full colour. Gold from the app's rating gold (#F2A900) with a lighter inner face, the slice in the primary red (#8E1B25) with two or three dots. Simple enough to read at 22 px. No grey circle behind it.
+- Use it at 22 px in the points line «ستضاف 260 نقطة بقيمة 13 ج.م إلى رصيدك بعد التوصيل».
+- In M1-Icons replace the «نقاط» icon with it, shown large and at 22 px. It keeps its own colours and is not tinted.
+
+6. Variants «empty» and «cleared»: a quiet page
+- Centred in the space between the header and the bottom nav: one large drawing, the title «السلة فارغة», the line «اختر من القائمة وابدأ طلبك», and the primary button «تصفح القائمة». Nothing else.
+- Remove the card «طلبك السابق», the row «الأكثر طلبا» and the line «تصفح العروض وأكواد الخصم».
+- The drawing: redraw the open empty pizza box bigger (about 200 px wide) and richer, with clear contrast on the beige page, using the Hika red and warm cardboard tones. Friendly and appetizing, flat style, no text inside it. It must work as one SVG.
+- «cleared» is the same page plus the snackbar «تم إفراغ السلة» with «تراجع».
+
+7. Small line photos
+- A 64 px line photo placeholder shows the icon only, without the item name under it.
+
+Adjust the height of the long variants after removing the box. Copy rule for every Arabic text, including aria labels: no tashkeel and no punctuation, except ج.م, numbers, times and the minus in «−50 ج.م». RTL everywhere.
+```
+
+### Changes for Build
+
+→ `07-cart_redesign.md` (cart/03 was merged before this round ended, so it has its own plan). No server change: the app
+takes the price before an offer from the live menu.
+
+### After the first re-pull look (2026-12-19, artifact `1797641937-8386`, not copied to `project/` yet)
+
+- **V1 reopened by the user:** the pizza box drawing is refused, and so is any drawing that looks sketched or AI-made.
+  The page must look natural. The quiet layout stays. What replaces the drawing: a real photo (user)
+- Photo candidates, all Pexels, cut out on the page colour, until a Hika photo arrives. The user picks one:
+  1 [9394680](https://www.pexels.com/photo/top-view-of-a-pizza-and-bell-peppers-9394680/) (my pick) ·
+  2 [27582711](https://www.pexels.com/photo/a-pizza-with-cheese-pepperoni-and-other-toppings-27582711/) ·
+  3 [19260786](https://www.pexels.com/photo/top-view-of-pizza-19260786/) ·
+  4 [5419283](https://www.pexels.com/photo/pizza-with-cheese-toppings-on-a-white-surface-5419283/)
+- To check on the photo page before use: the license line, and that it is not marked as AI-made (the pages refuse
+  automated reads)
+- Open: does the drawn pizza coin (V5) stay
+- **User, 2026-12-19:** pizza alone is wrong, Hika is a whole restaurant → several natural photos in one composition:
+  pizza (Pexels 9394680) · feteer ([Wikimedia](https://commons.wikimedia.org/wiki/File:Egyptian-feteer.jpg), CC BY-SA
+  4.0) · sandwich for «صاروخ» ([Pexels 10095837](https://www.pexels.com/photo/close-up-photo-of-baguette-sandwich-10095837/))
+  · fries ([Pexels 4109273](https://www.pexels.com/photo/french-fries-in-brown-paper-bag-4109273/))
+- Two layouts shown: (a) the dishes grouped over the text · (b) the dishes cut by the screen edges, text in the middle
+- The feteer photo is for trying the look only: its license asks for credit and the same license on edited versions, so
+  it never ships. A Hika feteer photo replaces it before release
+- **V1** ✓ layout (b) (user, 2026-12-19), with photos of Hika products that the user sends, not stock photos
+- The user sent 9 Hika photos (2026-12-19). Used: pizza cut in 8 · savoury feteer in squares · baked pasta tray · chicken
+  meal with fries. Mock 1 = these 4 · mock 2 = a stock sandwich (Pexels 10095837) in place of the pasta, no «صاروخ» photo
+  came · checked at 375 × 812 and 360 × 640. Waits for the pick between 1 and 2
+- The user picked mock 2 (with the sandwich) and wants more matching products. Two fuller mocks: five dishes (pizza,
+  feteer, sandwich, pasta, meal; my pick, five is the limit) · the same five with loose tomatoes and a pepper. Waits for
+  the pick
+- **User, 2026-12-19: the food photo layout is refused.** New direction: show what the big apps show on an empty cart,
+  same layout pattern, in Hika colours, nothing added. Their logos and drawings are not copied
+- Evidence so far: none. Search gave no real screenshots · Talabat, Uber Eats, DoorDash and McDonald's refuse automated
+  reads · Papa Johns opened on an error page · Burger King and Popeyes gave no capture, Chipotle only a privacy popup. Waits for screenshots
+  of the empty cart from the user's phone
+- Real empty carts found (2026-12-19), all seen as screenshots: [Swiggy](https://www.swiggy.com/checkout) (food, live
+  site) · on Mobbin: [Etsy](https://mobbin.com/explore/screens/4aca0b94-1802-448c-adf0-1ce8fa4c426a) (2018),
+  [Walmart](https://mobbin.com/explore/screens/24b27475-d09c-40e2-a83d-f80b297ed105) (2025),
+  [Groupon](https://mobbin.com/explore/screens/9e721825-95bc-4d55-b295-8c29e52719a2) (2022),
+  [Fancy](https://mobbin.com/explore/screens/b126ba96-c66b-4844-a956-5f147b83cde6). All: one picture, «cart is empty»,
+  one button, most with one line between them. Swiggy and Etsy stop there, Walmart, Groupon and Fancy add a product row.
+  Not found: Talabat, Uber Eats, DoorDash, McDonald's, KFC
+- Two Hika versions shown next to them, with the app's own cart icon, no drawing: (a) like Swiggy and Etsy (my pick) ·
+  (b) like Walmart, with the «الأكثر طلبا» row that cart/03 already has. Waits for the pick
+- The user approved going on («هنعتمد»), read as version (a), with a professionally designed bag in place of the line icon.
+  Source: the [3dicons](https://3dicons.co/icons/f71a3e-bag) bag (made by a designer, CC0), recoloured in Hika red. Shown:
+  1 open bag, gold handles · 2 open bag, light handles · 3 closed bag, gold handles, Hika logo in white (my pick). Waits
+  for the pick
+- **V1 postponed (user, 2026-12-19):** all the mocks above are refused, the three bags too. When the user sends one
+  screenshot of an empty cart from a restaurant app, it is made the same way in Hika colours, nothing added and no new
+  options invented. Until then the built view stays, and it must change before the release
+
+### Re-pull check · M5-15 round 2 (2026-12-19, artifact `1797641937-8386`)
+
+4 files copied (M5-15-Cart, -Full, -NoArea, M1-Icons), sha256 checked.
+- ✓ title only in the header · «إفراغ السلة» in the last row of «طلبك» in every variant with lines · offer lines green with
+  the old price struck · «كان 170 ج.م» in `alerts` · no «وفرت» anywhere · the points coin at 22 · no name in the small
+  placeholder
+- Not valid: the `empty` and `cleared` drawing (refused, V1) · the `closed` banner (the user took it out of the cart)
+
+## Round 3 · redesign of the whole cart (asked by the user, 2026-12-19)
+
+The user wants to redesign the whole cart from the apps of mid-size restaurants, and brings the screenshots. No options are
+invented before they come. Apps given to the user (both stores checked, store screenshots seen except Heart Attack):
+Dushka Burger (closest: red and beige, its cart shows lines, points, code and payment details) · Pizza King Egypt · Buffalo
+Burger · Heart Attack · Shawarmer Egypt · Maestro Pizza (KSA) · Burgerizzr (KSA).
+Screens asked for: empty cart · cart with 2-3 items, top and bottom · a promo code applied. `07-cart_redesign.md` waits: this
+round may change it.
+
+### Reference 1 · Kasa, a packaging store (`docs/brief/references/cart/01-kasa.jpg`)
+
+**The user likes:** the product card · the promo code part · the points part («shows everything clearly»).
+Sizes are read from the screenshot, taken as 360 wide, so about.
+
+| Part | What it does | For Hika |
+|---|---|---|
+| Product card (liked) | One card per product. Top: photo 50, name, × to remove, variant in grey. Thin line. Bottom: «180 × 50» small in grey over a big coloured line total, stepper 109 × 40 in a bordered box at the other end | Take: the two-part card, × apart from the stepper, unit price × quantity over the total. Today: all lines in one card, trash only at quantity 1, no unit price |
+| Promo code (liked) | Own title. Field and dark «تطبيق» joined in one 45 high box, always open | Take: the joined box. To decide: always open, against R1 / Baymard (hidden behind «هل لديك كود خصم») and the cart/04 plan |
+| Points (liked) | Own green card: title, switch, why it is off («تحتاج 100 نقطة على الأقل») in orange, what the order earns («ستكسب 900 نقطة») | Take: balance and points in one card. Today the balance is in «الخصومات» and the points line is in the bill |
+| Footer | Total in big type at the start, button at the other end (half the width) | To decide: today the total is inside the full width button |
+| Section titles | Big title, count at the other end («1 منتج») | Possible: pieces count next to «طلبك» |
+| Header | Dark bar with a back button | No: the cart is a tab, like «طلباتي» and «حسابي» |
+
+Not to copy: the English labels over each title · the promo field is broken in it (a small box inside the big one) · one
+product fills about half the screen over the footer, so a 4-line order needs a tighter card.
+
+### Reference 2 · a pizza restaurant app, Egypt (`docs/brief/references/cart/02-my-box.jpg`)
+
+**The user likes:** «عرض التفاصيل» on the line. It opens a bottom sheet with the product and the extras added to it, and two
+buttons. «تعديل» opens the product page to change the extras. (The sheet is described by the user, not in the screenshot.)
+
+| Part | What it does | For Hika |
+|---|---|---|
+| Product card | Photo, name, price at the other end, «عرض التفاصيل», square trash / number / + | Details link: take. Trash at quantity 1 is what we have |
+| Footer | Red bar: photo, count, total, white button at the other end | Same idea as reference 1: total apart from the button |
+| «أكمل وجبتك» | Row of cards, each with a price and «+ إضافة» | Already planned (cart/06) |
+| Header | «(الصنف : 1)» next to the title | Count: as in reference 1 |
+| Delivery notes, no cutlery, no ketchup | Two cards between the items and the row | No: R7 (kitchen notes per item, driver notes with the address) |
+| «استكشف القائمة» | Card to the menu | Already there: «إضافة أصناف أخرى» |
+
+### Decided in round 3 (user, 2026-12-19)
+
+- **W1** ✓ «عرض التفاصيل» on a line with choices → bottom sheet: product, its choices and extras, two buttons, «تعديل» → the
+  product page. Replaces the direct «تعديل» on the line (R4). cart/05 still builds the edit page; only its entry moves
+- **W2** ✓ promo code and balance stay together in one card, as today. Their look changes to reference 1: the field and
+  «تطبيق» joined in one box, and another shape for the balance switch
+- **W3** ✓ one card per line. Top: photo, name, size, «عرض التفاصيل», × to remove at the far end. Thin line. Bottom: «127 × 2»
+  small over the line total in big type, stepper at the other end. A line with no choices has no «عرض التفاصيل». Sheet: photo,
+  name, each extra on its own row with its price, the note if there is one, buttons «تعديل» and «إغلاق» (the second one may
+  follow the reference if the user sends the open sheet)
+- **W4** ✓ promo code always visible, no «هل لديك كود خصم» link (replaces that part of R1 and cart/04). One box in every state:
+  empty «أدخل كود الخصم» + dark «تطبيق» joined to the field (red stays for «إتمام الطلب») · checking: spinner in place of
+  «تطبيق» · applied: green box, code + «خصم 50 ج.م», the button turns into «إزالة» · wrong, expired, used: red border, the
+  reason under it · below the minimum: «تبقى 35 ج.م» under it. Why open: the public codes are in the app's own Offers page
+- **W5** ✓ balance part, under the code in the same card: light green panel, squared switch as in reference 1. Off «استخدام
+  الرصيد» + «رصيدك 17 ج.م» · on «سيخصم 17 ج.م من الإجمالي» · below the minimum: dimmed switch, reason in orange «يستخدم الرصيد
+  بدءا من 15 ج.م» · more than the items «سيخصم 60 ج.م ويتبقى 40 ج.م» · no balance: no switch, the points line only. The points
+  line moves here from the bill: «ستكسب 260 نقطة بقيمة 13 ج.م بعد التوصيل» (points paused → no line). No points icon: V5 and
+  its coin are cancelled
+- **W6** ✓ the footer stays as it is: free delivery strip, then the full width red button with the total inside
+- **W7** ✓ header and lines stay as they are in the app today: «السلة» + «إفراغ السلة» in the header (V2 cancelled), one card
+  with all the lines, trash at quantity 1, last row «إضافة أصناف أخرى». So W3's card per line, × and «127 × 2» are cancelled.
+  New on the line: «عرض التفاصيل» only, in the place of «تعديل». The W3 sheet stays · «طلبك» → «أصنافك»
+
+Still valid from round 2: V3 (struck = offer, «كان 170 ج.م») and V4 (no «وفرت» box). Cancelled: V2, V5. Empty cart (V1):
+postponed, waits for a screenshot from the user.
+
+### Claude Design prompt · M5-15 round 3
+
+```
+Update screen 15 «السلة» (M5-15-Cart) and the board M5-15-Parts, and add one new board, M5-15-Details. Change only what is named here. Everything else stays exactly as it is: tokens, components, delivery row, cross-sell row, bill rows, footer strip, main button, bottom nav.
+
+1. Header
+- Bring back the text button «إفراغ السلة» at the other end of the title «السلة», in every variant that has lines, as it was before the last round.
+
+2. The lines
+- All lines stay in one white card with a thin line between them, as now. The section title «طلبك» becomes «أصنافك» in every variant.
+- The last row of the card has only «إضافة أصناف أخرى» with its + icon. Remove «إفراغ السلة» from it.
+- On a line with choices, the text button «تعديل» becomes «عرض التفاصيل» with a small down chevron after it, same place, same primary text style, 48 px tap area. Simple lines (sauce, can) have none.
+- Photo, name, choices line, price, struck offer price, «كان 170 ج.م» and stepper do not change.
+
+3. New board M5-15-Details: the bottom sheet that «عرض التفاصيل» opens
+- The app's usual bottom sheet with a drag handle, over the dimmed cart.
+- Top: the product photo, the name and the unit price.
+- Then one row for each choice, its name at the start and its price at the other end, thin lines between the rows. Pizza sample: «بيتزا ميكس لحوم» 265 ج.م · rows «الحجم متوسط» 240 ج.م and «بطاطس بالجبن» 25 ج.م.
+- Then the customer's note if there is one: a small title «ملاحظة» and the text «بدون بصل».
+- Bottom: two buttons side by side, «تعديل» primary and «إغلاق» secondary.
+- Variants: pizza with an extra and a note · pizza with a size only · meal «وجبة الفرد» 190 ج.م with its parts «صاروخ جمبري», «باكيت بطاطس», «صوص شيدر» and no price next to a part · a long list of extras that scrolls with the two buttons fixed at the bottom.
+
+4. Card «الخصومات»: code and balance stay together in this one card, with a new look
+Promo code, on top. It is always visible. Remove the closed state «هل لديك كود خصم» everywhere.
+- One rounded box about 48 high. The field fills it, and the button is joined to it at the end, with no gap and the same outer corners. The button is dark (#2B2523) with white text. Red stays for the main button only.
+- Empty: placeholder «أدخل كود الخصم» and the button «تطبيق».
+- Checking: a small spinner in place of the word «تطبيق».
+- Applied: light green box with a green border, the code «HIKA20» and «خصم 50 ج.م», and the button reads «إزالة».
+- Wrong, expired, used: red border, and the reason under the box with the same texts as now.
+- Below its minimum: the same box, and under it «يطبق HIKA20 على الطلبات من 200 ج.م» and «تبقى 35 ج.م».
+- Applied, then back below its minimum: the code stays in the box with «إزالة», no green, the same two texts under it with «تبقى 30 ج.م».
+- The field must fill the box cleanly, with no second box or border inside it.
+
+Balance and points, under the code in the same card: one light green rounded panel with a soft green border.
+- Title «استخدام الرصيد» at the start, the switch at the other end. The switch is a squared one: a rectangle with lightly rounded corners and a squared thumb, green when on, grey when off. Not the round phone-settings switch.
+- Off: «رصيدك 17 ج.م». On: «سيخصم 17 ج.م من الإجمالي».
+- Below the minimum: the switch is dimmed, and the reason is in the app's warning orange «يستخدم الرصيد بدءا من 15 ج.م», readable on the green.
+- More than the items: «سيخصم 60 ج.م ويتبقى 40 ج.م».
+- The last line of the panel, small: «ستكسب 260 نقطة بقيمة 13 ج.م بعد التوصيل». No icon next to it. Keep the points numbers each variant has now.
+- No balance: no title and no switch, only the points line. Points paused: no points line. Neither: no panel.
+
+5. Card «الفاتورة»
+- Remove the points line and its coin icon. «الإجمالي» is the last row.
+
+6. Other
+- M1-Icons: remove the pizza coin and bring back the previous «نقاط» icon.
+- Remove the variant «closed»: the cart has no closed banner.
+- Do not touch «empty» and «cleared». They are designed later.
+- M5-15-Parts shows every code state, every balance state and the points line with the new look.
+- In «loading», the points line is a small grey bar inside the green panel.
+
+Adjust the heights of the long variants. Copy rule for every Arabic text, including aria labels: no tashkeel and no punctuation, except ج.م, numbers, times and the minus in «−50 ج.م». RTL everywhere.
+```
+
+### Re-pull check · M5-15 round 3 (2026-12-19, artifact `1797696201-0857`)
+
+11 files copied (4 new `M5-15-Details*`), `M5-15-Closed` deleted upstream and here, sha256 checked. Seen rendered: `full`,
+`loading`, `minorder`, the 4 sheets, Parts. Texts checked in every variant.
+- ✓ header with «إفراغ السلة» · «أصنافك» · «عرض التفاصيل» on lines with choices only · details sheet · code box in all its
+  states · green balance panel with the squared switch and the points line · bill ends with «الإجمالي» · no «وفرت», no coin ·
+  no tashkeel or punctuation
+- Open: the empty cart (V1)
+
+### Empty cart (V1), new direction (user, 2026-12-19)
+
+The user: no drawing at all, the page is full and organised, shows products, offers and buttons, and «السلة فارغة» is not bare
+text. ✓ Approved as a mock (user, 2026-12-19), made only of components the app already has:
+1. White card: «السلة فارغة», «ابدأ طلبك من القائمة أو من الأصناف التالية», full width button «تصفح القائمة»
+2. «الأكثر طلبا»: the built row (+ adds, or opens the item when it has sizes)
+3. «عروض وأكواد» + link «كل العروض»: one code ticket from the Offers page (the one that ends first), with «استخدام»
+4. «الأقسام»: the category tiles of Home
+A section with nothing to show is left out. `cleared` = the same page + the snackbar with «تراجع».
+The menu did not load → the card only, with «اختر من القائمة وابدأ طلبك».
+
+### Claude Design prompt · M5-15 empty cart
+
+```
+Redesign only the variants «empty» and «cleared» of screen 15 «السلة» (M5-15-Cart). Do not touch any other variant or board. No drawing, no illustration and no cart icon anywhere on this page. Build it only from components this project already has, copied as they are, so it looks like the rest of the app.
+
+Page, top to bottom, on the beige background with the bottom nav (cart tab active, no badge):
+
+1. Header: only the title «السلة». No «إفراغ السلة» here.
+
+2. White card, same border and corners as the other cards of the cart, text aligned to the start:
+- «السلة فارغة» in bold
+- «ابدأ طلبك من القائمة أو من الأصناف التالية» in the secondary text colour
+- the primary button «تصفح القائمة», as wide as the card content
+
+3. Section «الأكثر طلبا»: the horizontal row of best seller cards from the cart and the menu (photo on the stone background, name, price, round + button). The + on an item with sizes opens its page, aria «اختيار حجم بيتزا ميكس لحوم». The last card is cut by the screen edge, so it is clear the row scrolls.
+
+4. Section «عروض وأكواد», with the text link «كل العروض» at the other end of the title: one code ticket, the same component as in M4-14-Offers (HIKA20, 20%, «ينتهي غدا», button «استخدام»).
+
+5. Section «الأقسام»: the category tiles from M3-08-Home, same grid, same names, the last one «كل القائمة».
+
+Use the same section title style and the same space between sections as the rest of the cart. On a 375 × 812 screen the card, the best sellers and the whole ticket are visible without scrolling.
+
+Variants:
+- empty: the first screen at 812 high.
+- emptyfull (new): the whole page at its full height.
+- emptynooffers (new): no offer is running, so section 4 is gone and «الأقسام» comes right after «الأكثر طلبا».
+- emptymin (new): the menu did not load. Only the white card, with the line «اختر من القائمة وابدأ طلبك».
+- cleared: same as empty, plus the snackbar «تم إفراغ السلة» with «تراجع», above the bottom nav.
+
+Remove the pizza box drawing and everything else the old empty variants had.
+
+Copy rule for every Arabic text, including aria labels: no tashkeel and no punctuation, except ج.م, numbers, times and %. RTL everywhere.
+```
+
+### Re-pull check · M5-15 empty cart (2026-12-19, artifact `1797697192-6606`)
+
+4 files copied (`M5-15-Cart`, new `-EmptyFull`, `-EmptyMin`, `-EmptyNoOffers`), sha256 checked, all five variants seen
+rendered. ✓ four parts in order, no drawing, no tashkeel or punctuation, the other variants did not change. V1 is closed.
+**Round 3 done.** Next: `07-cart_redesign.md`.
