@@ -624,3 +624,9 @@ Remove the pizza box drawing and everything else the old empty variants had.
 
 Copy rule for every Arabic text, including aria labels: no tashkeel and no punctuation, except ج.م, numbers, times and %. RTL everywhere.
 ```
+
+### Re-pull check · M5-15 empty cart (2026-12-19, artifact `1797697192-6606`)
+
+4 files copied (`M5-15-Cart`, new `-EmptyFull`, `-EmptyMin`, `-EmptyNoOffers`), sha256 checked, all five variants seen
+rendered. ✓ four parts in order, no drawing, no tashkeel or punctuation, the other variants did not change. V1 is closed.
+**Round 3 done.** Next: `07-cart_redesign.md`.

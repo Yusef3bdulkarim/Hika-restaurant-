@@ -6,10 +6,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 
 Order (Build comes first):
 
-1. **Cart redesign, round 3:** W1-W7 ✓, re-pulled and checked (artifact `1797696201-0857`). Empty cart (V1) ✓ approved: card +
-   best sellers + code ticket + categories, no drawing. The user runs the prompt in Claude Design
-   (`docs/plan/cart/00-design-review.md` § Claude Design prompt · M5-15 empty cart), then says «تم» → re-pull and check →
-   rewrite plan cart/07 (on hold, V2 and V5 are cancelled) → user approves → docs PR → Build
+1. **Plan cart/07** `docs/plan/cart/07-cart_redesign.md` (design round 3, artifact `1797697192-6606`, pulled and checked): draft,
+   waits for P1 and «موافق» → docs PR → Build runs it after cart/05, before cart/06
 2. **Plan E6/02** `docs/plan/address/02-address_data.md`: draft saved, paused, waits for «موافق» on H1-H20. Build does not need
    it yet (cart 03-06 and address/01 come before it)
 
@@ -32,7 +30,7 @@ Order (Build comes first):
 - Step 12: E6 breakdown ✓ approved (D1-D4 = (a), A1-A14, 5 sub-features ≈ 56 tasks) → `docs/plan/address/00-breakdown.md`
 - Step 13: plan E6/01 `address_backend` ✓ approved (P1 = (a), G1-G15) → `docs/plan/address/01-address_backend.md`
 - Step 14: plan E6/02 `address_data`: draft in `docs/plan/address/02-address_data.md`, paused, waits for the user (H1-H20)
-- Step 15: cart design round 2: V2-V5 ✓, re-pulled and checked (artifact `1797641937-8386`) → plan cart/07 draft
+- Step 15: cart design rounds 2 and 3 ✓ closed, re-pulled and checked (artifact `1797697192-6606`) → plan cart/07 draft
 
 ## Ready for Build
 
