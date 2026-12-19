@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/core/theme/hika_colors.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
@@ -362,6 +363,365 @@ void main() {
 
       // Assert
       expect(controller.text, 'أحمد');
+    });
+
+    group('hintText', () {
+      const hint = 'مثلا HIKA20';
+
+      HikaTextField hinted({bool ltr = false}) => HikaTextField(
+        label: label,
+        controller: controller,
+        hintText: hint,
+        ltr: ltr,
+      );
+
+      double hintOpacity(WidgetTester tester) => tester
+          .widget<FadeTransition>(
+            find
+                .ancestor(
+                  of: find.text(hint),
+                  matching: find.byType(FadeTransition),
+                )
+                .first,
+          )
+          .opacity
+          .value;
+
+      // The drawn characters, not the paragraph box: the box is always as
+      // wide as the field.
+      Rect glyphs(RenderParagraph paragraph, int length) {
+        final box = paragraph
+            .getBoxesForSelection(
+              TextSelection(baseOffset: 0, extentOffset: length),
+            )
+            .map((b) => b.toRect())
+            .reduce((a, b) => a.expandToInclude(b));
+        return box.shift(paragraph.localToGlobal(Offset.zero));
+      }
+
+      testWidgets('should be hidden when the field rests empty', (
+        tester,
+      ) async {
+        // Arrange + Act
+        await pump(tester, hinted());
+
+        // Assert
+        expect(hintOpacity(tester), 0);
+      });
+
+      testWidgets('should show when the empty field is focused', (
+        tester,
+      ) async {
+        // Arrange
+        await pump(tester, hinted());
+
+        // Act
+        await focus(tester);
+
+        // Assert
+        expect(hintOpacity(tester), 1);
+      });
+
+      testWidgets('should go away when text is typed', (tester) async {
+        // Arrange
+        await pump(tester, hinted());
+        await focus(tester);
+
+        // Act
+        await tester.enterText(find.byType(TextField), 'H');
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(hintOpacity(tester), 0);
+      });
+
+      testWidgets('should keep the field 52 high when the hint shows', (
+        tester,
+      ) async {
+        // Arrange
+        await pump(tester, hinted());
+
+        // Act
+        await focus(tester);
+
+        // Assert
+        expect(tester.getSize(find.byType(TextField)).height, 52);
+      });
+
+      testWidgets('should start where typed text starts when ltr is true', (
+        tester,
+      ) async {
+        // Arrange
+        await pump(tester, hinted(ltr: true));
+
+        // Act
+        await focus(tester);
+
+        // Assert
+        final hintLeft = glyphs(
+          tester.renderObject<RenderParagraph>(find.text(hint)),
+          hint.length,
+        ).left;
+        expect(
+          hintLeft,
+          moreOrLessEquals(
+            tester.getTopLeft(find.byType(EditableText)).dx,
+            epsilon: 1,
+          ),
+        );
+      });
+
+      testWidgets('should end at the right edge when ltr is false', (
+        tester,
+      ) async {
+        // Arrange
+        await pump(tester, hinted());
+
+        // Act
+        await focus(tester);
+
+        // Assert
+        final hintRight = glyphs(
+          tester.renderObject<RenderParagraph>(find.text(hint)),
+          hint.length,
+        ).right;
+        expect(
+          hintRight,
+          moreOrLessEquals(
+            tester.getTopRight(find.byType(EditableText)).dx,
+            epsilon: 1,
+          ),
+        );
+      });
+
+      testWidgets('should keep the Arabic word first when ltr is true', (
+        tester,
+      ) async {
+        // Arrange + Act
+        await pump(tester, hinted(ltr: true));
+
+        // Assert: RTL reading order, so the code is left of «مثلا».
+        final paragraph = tester.renderObject<RenderParagraph>(find.text(hint));
+        expect(paragraph.textDirection, TextDirection.rtl);
+      });
+    });
+
+    group('errorDetail', () {
+      const detail = 'لا فرق بين الحروف الكبيرة والصغيرة';
+
+      HikaTextField detailed({String? errorText}) => HikaTextField(
+        label: label,
+        controller: controller,
+        errorText: errorText,
+        errorDetail: detail,
+      );
+
+      testWidgets('should sit under the error when there is an error', (
+        tester,
+      ) async {
+        // Arrange + Act
+        await pump(tester, detailed(errorText: error));
+
+        // Assert
+        expect(
+          tester.getTopRight(find.text(detail)),
+          tester.getBottomRight(find.text(error)),
+        );
+      });
+
+      testWidgets('should be secondary when shown', (tester) async {
+        // Arrange + Act
+        await pump(tester, detailed(errorText: error));
+
+        // Assert
+        expect(
+          tester.widget<Text>(find.text(detail)).style!.color,
+          colors.textSecondary,
+        );
+      });
+
+      testWidgets('should read as one live region with the error when shown', (
+        tester,
+      ) async {
+        // Arrange
+        final semantics = tester.ensureSemantics();
+
+        // Act
+        await pump(tester, detailed(errorText: error));
+
+        // Assert
+        expect(
+          tester.getSemantics(find.text(detail)),
+          isSemantics(label: '$error\n$detail', isLiveRegion: true),
+        );
+        semantics.dispose();
+      });
+
+      testWidgets('should not show when there is no error', (tester) async {
+        // Arrange + Act
+        await pump(tester, detailed());
+
+        // Assert
+        expect(find.text(detail), findsNothing);
+      });
+
+      testWidgets(
+        'should not overflow when width is 360 and font scale is 130%',
+        (tester) async {
+          // Arrange
+          tester.view.physicalSize = const Size(360, 800);
+          tester.view.devicePixelRatio = 1;
+          tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+          addTearDown(tester.view.reset);
+          addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+          // Act
+          await pump(tester, detailed(errorText: error));
+
+          // Assert
+          expect(tester.takeException(), isNull);
+        },
+      );
+    });
+
+    group('focusNode', () {
+      testWidgets('should focus the field when the caller asks for focus', (
+        tester,
+      ) async {
+        // Arrange
+        final node = FocusNode();
+        addTearDown(node.dispose);
+        await pump(
+          tester,
+          HikaTextField(label: label, controller: controller, focusNode: node),
+        );
+
+        // Act
+        node.requestFocus();
+        await tester.pump();
+
+        // Assert
+        expect(tester.testTextInput.isVisible, isTrue);
+      });
+    });
+
+    group('onSubmitted', () {
+      testWidgets('should send the text when done is tapped on the keyboard', (
+        tester,
+      ) async {
+        // Arrange
+        final submitted = <String>[];
+        await pump(
+          tester,
+          HikaTextField(
+            label: label,
+            controller: controller,
+            onSubmitted: submitted.add,
+          ),
+        );
+        await tester.enterText(find.byType(TextField), 'HIKA20');
+
+        // Act
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+
+        // Assert
+        expect(submitted, ['HIKA20']);
+      });
+    });
+
+    group('readOnly', () {
+      HikaTextField readOnly() =>
+          HikaTextField(label: label, controller: controller, readOnly: true);
+
+      testWidgets('should keep the fill, border and text color of a normal '
+          'field when readOnly is true', (tester) async {
+        // Arrange
+        controller.text = 'HIKA20';
+
+        // Act
+        await pump(tester, readOnly());
+
+        // Assert
+        final textField = tester.widget<TextField>(find.byType(TextField));
+        expect(
+          (
+            textField.decoration!.fillColor,
+            textField.decoration!.enabledBorder!.borderSide.color,
+            textField.style!.color,
+            textField.enabled,
+          ),
+          (colors.surface, colors.borderInput, colors.textPrimary, true),
+        );
+      });
+
+      testWidgets('should show no lock icon when readOnly is true', (
+        tester,
+      ) async {
+        // Arrange + Act
+        await pump(tester, readOnly());
+
+        // Assert
+        expect(find.byType(HikaIcon), findsNothing);
+      });
+
+      testWidgets('should open no keyboard when tapped and readOnly is true', (
+        tester,
+      ) async {
+        // Arrange
+        await pump(tester, readOnly());
+
+        // Act
+        await focus(tester);
+
+        // Assert
+        expect(tester.testTextInput.isVisible, isFalse);
+      });
+    });
+
+    group('inputFormatters', () {
+      testWidgets('should change typed text when a formatter is given', (
+        tester,
+      ) async {
+        // Arrange
+        await pump(
+          tester,
+          HikaTextField(
+            label: label,
+            controller: controller,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          ),
+        );
+
+        // Act
+        await tester.enterText(find.byType(TextField), '20 HIKA');
+
+        // Assert
+        expect(controller.text, '20');
+      });
+    });
+
+    group('textCapitalization', () {
+      testWidgets('should ask the keyboard for capitals when characters is '
+          'given', (tester) async {
+        // Arrange
+        await pump(
+          tester,
+          HikaTextField(
+            label: label,
+            controller: controller,
+            textCapitalization: TextCapitalization.characters,
+          ),
+        );
+
+        // Act
+        await focus(tester);
+
+        // Assert
+        expect(
+          tester.testTextInput.setClientArgs!['textCapitalization'],
+          'TextCapitalization.characters',
+        );
+      });
     });
   });
 }

@@ -24,8 +24,11 @@ import '../../domain/entities/cart_preview.dart';
 import '../bloc/cart_bloc.dart';
 import '../bloc/cart_menu_bloc.dart';
 import '../bloc/cart_page_bloc.dart';
+import '../widgets/cart_balance_row.dart';
 import '../widgets/cart_bill_card.dart';
 import '../widgets/cart_bill_skeleton.dart';
+import '../widgets/cart_code_section.dart';
+import '../widgets/cart_discounts_card.dart';
 import '../widgets/cart_empty_view.dart';
 import '../widgets/cart_footer.dart';
 import '../widgets/cart_line_alert.dart';
@@ -34,10 +37,11 @@ import '../widgets/cart_price_alert.dart';
 import '../widgets/cart_price_error.dart';
 
 /// The cart tab (design `M5-15-Cart`): the «السلة» header over the lines, the
-/// bill and the checkout footer, or over the empty view.
+/// discounts, the bill and the checkout footer, or over the empty view.
 ///
-/// The lines come from the global [CartBloc], the bill and the line statuses
-/// from the [CartPageBloc], photos and choice names from the [CartMenuBloc].
+/// The lines and the promo code come from the global [CartBloc]. The bill, the
+/// line statuses, the answer for the code and the balance come from the
+/// [CartPageBloc], photos and choice names from the [CartMenuBloc].
 /// A stored cart that could not be read shows an error, never the empty view.
 class CartPage extends StatelessWidget {
   const CartPage({super.key});
@@ -86,9 +90,13 @@ class CartPage extends StatelessWidget {
 
 enum _CartView { loadFailed, empty, lines }
 
+/// Not known yet counts as online: the call itself will tell.
+bool _isOnline(ConnectivityState state) => state is! ConnectivityOffline;
+
 /// Tells the [CartPageBloc] when the page is the visible one and when the
 /// connection changes, and answers its checkout outcomes. While the page is
-/// hidden (another tab, or a page over it) the outcomes are ignored. The cart
+/// hidden (another tab, or a page over it) the outcomes are ignored. Leaving
+/// the page accepts the new prices and drops a refused promo code. The cart
 /// changes come from the shell, which sees them from every page.
 class _PageLife extends StatefulWidget {
   const _PageLife({required this.child});
@@ -121,13 +129,13 @@ class _PageLifeState extends State<_PageLife> {
     if (visible) {
       _open();
     } else {
-      _acceptPrices();
+      _leave();
     }
   }
 
   @override
   void dispose() {
-    if (_visible) _acceptPrices();
+    if (_visible) _leave();
     super.dispose();
   }
 
@@ -137,7 +145,12 @@ class _PageLifeState extends State<_PageLife> {
     _pageBloc.add(CartPageOpened(uid: uid, cart: cart, online: online));
   }
 
-  /// The customer leaves after seeing the new prices.
+  /// The customer leaves after seeing the new prices and why a code is refused.
+  void _leave() {
+    _acceptPrices();
+    _dropRefusedCode();
+  }
+
   void _acceptPrices() {
     final prices = _changedPrices(
       _cartBloc.state.cart.lines,
@@ -146,9 +159,14 @@ class _PageLifeState extends State<_PageLife> {
     if (prices.isNotEmpty) _cartBloc.add(CartPricesAccepted(prices));
   }
 
-  /// Not known yet counts as online: the call itself will tell.
-  static bool _isOnline(ConnectivityState state) =>
-      state is! ConnectivityOffline;
+  void _dropRefusedCode() {
+    switch (_pageBloc.state.codeOf(_cartBloc.state.cart)) {
+      case CodeNotFound() || CodeExpired() || CodeUsed():
+        _cartBloc.add(const CartPromoCodeSet(null));
+      case CodeApplied() || CodeBelowMin() || null:
+        break;
+    }
+  }
 
   void _onAccountChanged(BuildContext context, CartState state) {
     if (_visible) _open();
@@ -280,9 +298,58 @@ class _EmptyCart extends StatelessWidget {
       );
 }
 
-/// The scroll with the alerts, the lines and the bill, over the footer.
-class _CartContent extends StatelessWidget {
+/// The scroll with the alerts, the lines, the discounts and the bill, over the
+/// footer. The footer is hidden while the promo code field has the focus: with
+/// the keyboard open, little would be left of the page.
+class _CartContent extends StatefulWidget {
   const _CartContent();
+
+  @override
+  State<_CartContent> createState() => _CartContentState();
+}
+
+class _CartContentState extends State<_CartContent>
+    with WidgetsBindingObserver {
+  final _codeFocused = ValueNotifier(false);
+
+  /// How much of the screen the keyboard covered last.
+  double _keyboardInset = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  /// Another tab hides the page but leaves the focus and the keyboard on it.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!TickerMode.valuesOf(context).enabled) _unfocusCode();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _codeFocused.dispose();
+    super.dispose();
+  }
+
+  /// Closing the keyboard with the back button of Android leaves the focus on
+  /// the field, and the footer would not come back.
+  @override
+  void didChangeMetrics() {
+    // Not from the MediaQuery: the scaffold of the shell takes the inset out.
+    final inset = View.of(context).viewInsets.bottom;
+    final closed = _keyboardInset > 0 && inset == 0;
+    _keyboardInset = inset;
+    if (closed) _unfocusCode();
+  }
+
+  /// Never takes the focus of a page over the cart.
+  void _unfocusCode() {
+    if (_codeFocused.value) FocusManager.instance.primaryFocus?.unfocus();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -307,13 +374,22 @@ class _CartContent extends StatelessWidget {
                   topPadding: _SectionTitle.gap - HikaSpacing.sm,
                 ),
                 const _LinesCard(),
+                _SectionTitle(l10n.cartDiscounts),
+                _Discounts(
+                  onCodeFocusChanged: (focused) => _codeFocused.value = focused,
+                ),
                 _SectionTitle(l10n.cartBill),
                 const _Bill(),
               ],
             ),
           ),
         ),
-        const _Footer(),
+        ValueListenableBuilder(
+          valueListenable: _codeFocused,
+          builder: (_, focused, footer) =>
+              focused ? const SizedBox.shrink() : footer!,
+          child: const _Footer(),
+        ),
       ],
     );
   }
@@ -496,6 +572,162 @@ class _AddMore extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// «الخصومات»: the promo code goes to the [CartBloc], the balance switch to the
+/// [CartPageBloc]. With no connection neither is sent, and a snackbar says so.
+/// Removing the code needs no connection.
+class _Discounts extends StatefulWidget {
+  const _Discounts({required this.onCodeFocusChanged});
+
+  final ValueChanged<bool> onCodeFocusChanged;
+
+  @override
+  State<_Discounts> createState() => _DiscountsState();
+}
+
+class _DiscountsState extends State<_Discounts> {
+  late final CartBloc _cartBloc;
+  late final CartPageBloc _pageBloc;
+  bool _visible = false;
+
+  /// The code, null for none, of the pricing the customer asked for with
+  /// «تطبيق» or its retry. Kept until that pricing ends, or the page is left.
+  ({String? code})? _asked;
+
+  @override
+  void initState() {
+    super.initState();
+    _cartBloc = context.read<CartBloc>();
+    _pageBloc = context.read<CartPageBloc>();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _visible = TickerMode.valuesOf(context).enabled;
+    if (!_visible) _asked = null;
+  }
+
+  void _apply(String code) {
+    if (!_isOnline(context.read<ConnectivityBloc>().state)) {
+      _showOffline(() => _apply(code));
+      return;
+    }
+    // The code that is already on the cart is not priced again.
+    if (code != _cartBloc.state.cart.promoCode) _asked = (code: code);
+    _cartBloc.add(CartPromoCodeSet(code, announceReplaced: false));
+  }
+
+  void _toggleBalance(bool useBalance) {
+    if (!_isOnline(context.read<ConnectivityBloc>().state)) {
+      _showOffline(() => _toggleBalance(useBalance));
+      return;
+    }
+    _pageBloc.add(CartBalanceToggled(useBalance));
+  }
+
+  /// Says it once when the network fails after «تطبيق» or its retry.
+  void _onPageState(BuildContext context, CartPageState state) {
+    if (_asked != (code: state.cart.promoCode) ||
+        state.pricing == CartPricing.pricing) {
+      return;
+    }
+    _asked = null;
+    if (state.pricing == CartPricing.offline) _showOffline(_retryPricing);
+  }
+
+  void _retryPricing() {
+    final CartPageState(:pricing, :cart) = _pageBloc.state;
+    // Priced since: no new pricing would come to end the wait.
+    if (pricing == CartPricing.ready) return;
+    _asked = (code: cart.promoCode);
+    _pageBloc.add(const CartPageRetried());
+  }
+
+  /// The code never reached the cart, so its pricing will not come.
+  void _onCartState(BuildContext context, CartState state) {
+    if (state.notice is CartSaveFailedNotice &&
+        _asked != (code: state.cart.promoCode)) {
+      _asked = null;
+    }
+  }
+
+  void _showOffline(VoidCallback retry) {
+    final l10n = AppLocalizations.of(context);
+    showHikaSnackbar(
+      context,
+      l10n.offlineTitle,
+      actionLabel: l10n.retry,
+      onAction: () {
+        // The snackbar stays for a moment after the page is left.
+        if (mounted && _visible) retry();
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final promoCode = context.select(
+      (CartBloc bloc) => bloc.state.cart.promoCode,
+    );
+    final (
+      :codeState,
+      :isPricing,
+      :showAmounts,
+      :balance,
+      :useBalance,
+      :pricedWithBalance,
+    ) = context.select((CartPageBloc bloc) {
+      final state = bloc.state;
+      final codeState = state.codeOf(_cartBloc.state.cart);
+      return (
+        codeState: codeState,
+        // A new code is on the cart a moment before its pricing starts.
+        isPricing:
+            promoCode != null &&
+            codeState == null &&
+            (state.pricing == CartPricing.pricing ||
+                state.cart.promoCode != promoCode),
+        showAmounts: state.bill is! LocalBill,
+        balance: state.answer?.balance,
+        useBalance: state.useBalance,
+        pricedWithBalance: state.answer?.useBalance ?? false,
+      );
+    });
+
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<CartPageBloc, CartPageState>(listener: _onPageState),
+        BlocListener<CartBloc, CartState>(listener: _onCartState),
+      ],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: HikaSpacing.screenMargin,
+        ),
+        child: CartDiscountsCard(
+          code: CartCodeSection(
+            promoCode: promoCode,
+            codeState: codeState,
+            isPricing: isPricing,
+            showAmounts: showAmounts,
+            onApply: _apply,
+            onRemove: () => _cartBloc.add(const CartPromoCodeSet(null)),
+            onFocusChanged: widget.onCodeFocusChanged,
+          ),
+          balance: balance == null
+              ? null
+              : CartBalanceRow(
+                  balance: balance,
+                  useBalance: useBalance,
+                  pricedWithBalance: pricedWithBalance,
+                  showAmounts: showAmounts,
+                  onChanged: _toggleBalance,
+                ),
         ),
       ),
     );

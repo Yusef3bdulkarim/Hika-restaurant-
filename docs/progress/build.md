@@ -2,10 +2,26 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines. Older log lines: `docs/progress/archive.md`._
 
+## Waiting for user
+
+- **What:** cart/04 task 09, the phone run of `cart_discounts` (PR #56). The dev APK is built from this branch
+  (`build/app/outputs/flutter-apk/app-dev-debug.apk`); the phone was not connected, so it is not installed yet
+- **Why:** PR #56 is merged only after «تمام» on the phone run
+- **Steps:** connect the phone over USB, Claude installs, then the check list (full list in the plan, task 09):
+  1. items over 200, `hika20` → capitals, spinner, chip, discount row · under 200 → «تبقى», no discount · back over → returns
+  2. «إزالة» · a wrong code, OLD10, FETEER15 → each reason · leave the cart and come back → collapsed
+  3. «استخدام» on HIKA20 in Offers → already in the cart
+  4. keyboard open: field and «تطبيق» visible · Android back → the checkout button returns · switch tab → the keyboard closes
+  5. balance on: sub line, bill row, total · items under 100 → «ويتبقى» · close and open the app → off
+  6. airplane mode: «تطبيق» and the switch → snackbar, «إزالة» works · biggest font
+  7. with Claude: balance 12 → disabled, 0 → no switch · a price changed and an item sold out → alerts, then put back
+- **Ready on `hika-dev`:** offers seeded again (HIKA20 ends 2026-12-20) · both test accounts: balance 100, FETEER15 used
+- **After the answer:** «تمام» → task 09 done, merge PR #56, no deploy, next cart/05 `edit_from_cart` · a problem → fix, new build
+
 ## Now
 
-- E5 cart/03 `cart_screen` okayed by the user and merged (PR #54). Next: cart/04 `cart_discounts`
-  (plan `docs/plan/cart/04-cart_discounts.md`) on `feat/cart-discounts` from `develop`
+- E5 cart/04 `cart_discounts` (plan `docs/plan/cart/04-cart_discounts.md`) on `feat/cart-discounts`: tasks 01-08 done, PR #56
+  open, task 09 (phone run) waits for the user
 - **Coming from Prep: a cart redesign round** (user, 2026-12-19; Claude Design + brief, then its own plan). Build does not
   touch these before that plan is merged:
   - empty cart: the pizza box drawing is refused, the whole view is redesigned
@@ -48,3 +64,13 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-19 · cart/03 phone fixes: background pricing (27 tests) · strip stays while pricing + price before an offer (45 tests) · 3884 / 3884 · new build on the phone
 - 2026-12-19 · cart/03: closed banner out of the cart (user) · review of the fix round: pass · 3882 / 3882
 - 2026-12-19 · cart/03: the user okayed the phone run · PR #54 merged · no `hika-dev` deploy needed
+- 2026-12-19 · cart/04 task 01: `CartPageBloc`: balance switch, last answer, `codeOf`, no wait on a code change (37 tests)
+- 2026-12-19 · cart/04 task 02: `CartPromoCodeSet.announceReplaced`: a code typed over a refused one says nothing (3 tests)
+- 2026-12-19 · cart/04 task 03: `HikaTextField`: hint, error detail, focus node, submit, read-only, formatters (19 tests)
+- 2026-12-19 · cart/04 task 04: `HikaSwitchRow.detail`: a second line, only the last one is green (10 tests)
+- 2026-12-19 · cart/04 task 05: `CartCodeChip`: the code on the cart, its discount, below min, «إزالة» (21 tests)
+- 2026-12-19 · cart/04 task 06: `CartCodeSection` and `CodeInputFormatter`: collapsed, field, checking, refused, chip (95 tests)
+- 2026-12-19 · cart/04 task 07: `CartBalanceRow` and «الرصيد» in the bill (31 tests)
+- 2026-12-19 · cart/04 task 08: «الخصومات» card on `CartPage`: apply, remove, switch, offline, refused code dropped on leave (66 tests)
+- 2026-12-19 · cart/04 review fixes: leaving the tab closes the keyboard of the code field · each failed retry after «تطبيق» says it again (10 tests) · 4174 / 4174
+- 2026-12-19 · cart/04: `@code-reviewer` pass after the fix round (nits → known-issues) · 4174 / 4174 · PR #56 open · dev APK built

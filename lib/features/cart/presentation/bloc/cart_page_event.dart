@@ -51,6 +51,16 @@ final class CartPageAccountChanged extends CartPricingEvent {
   List<Object?> get props => [uid];
 }
 
+/// The balance switch is moved. It stays so for every cart of the account.
+final class CartBalanceToggled extends CartPricingEvent {
+  const CartBalanceToggled(this.useBalance);
+
+  final bool useBalance;
+
+  @override
+  List<Object?> get props => [useBalance];
+}
+
 /// Sent since the first visit of the page, also while it is hidden.
 final class CartPageOnlineChanged extends CartPricingEvent {
   const CartPageOnlineChanged({required this.online});
