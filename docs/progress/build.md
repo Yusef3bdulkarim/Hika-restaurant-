@@ -2,6 +2,16 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines. Older log lines: `docs/progress/archive.md`._
 
+## Waiting for user
+
+**cart/06 `cross_sell`: phone run (task 05).** PR #65 is open, the dev build is on the phone (`hika-dev`). The last check of E5.
+1. The user runs the check list of task 05 in `docs/plan/cart/06-cross_sell.md`. For the sold-out step the user says so, then
+   Claude marks the can sold out on `hika-dev` and puts it back after
+2. The user decides: while the server fails to price the cart, the row jumps by the height of the error alert on every +.
+   Accept it, or keep the alert in place while the cart is priced again (a small fix)
+
+After «تمام»: task 05 done → merge PR #65 → no `hika-dev` deploy → E5 is closed → address/02 `address_data` is next (its plan is merged, PR #59).
+
 ## Now
 
 - **address/01 `address_backend`** merged (PR #57), before E5 ends by the user's decision. `hika-dev` has its rules, `saveAddress`,
@@ -9,7 +19,7 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - **Order (user, 2026-12-19): cart/05 `edit_from_cart` → cart/07 `cart_redesign` → cart/06 `cross_sell`.** The hold is off, the
   plans of cart/05 and cart/06 did not change. cart/07 (PR #58) covers the empty cart, the icons and the line prices
 - **cart/05 `edit_from_cart`** merged (PR #63). **cart/07 `cart_redesign`** merged (PR #64).
-  **Next: cart/06 `cross_sell`** on `feat/cart-cross-sell`, from task 01
+  **cart/06 `cross_sell`** on `feat/cart-cross-sell`: tasks 01-04 done, PR #65 open, task 05 (phone run) waits
 - Full test suite: `dart run tool/test_all.dart` (about 1 minute, every test file, same count as `flutter test`). A test that
   fails there: confirm it alone with `flutter test <file>`. Out of memory («did not complete»): `test_all.dart 3`
 - No closed banner in the cart (user): the `closed` variant of `M5-15-Cart` is out
