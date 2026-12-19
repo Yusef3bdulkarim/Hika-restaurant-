@@ -4,10 +4,13 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 
 ## Waiting for user
 
-- What: approve plan E6/02 `docs/plan/address/02-address_data.md` (14 tasks, assumptions H1-H20)
-- Why: H1-H20 are product and data rules that the breakdown did not settle in detail
-- Steps: read the assumptions, answer «موافق» or name the ones to change
-- After: status approved → docs PR merged → listed in «Ready for Build» → Step 15: plan E6/03 `cart_delivery`
+Order (Build comes first):
+
+1. **cart/03 design round** from the phone run (`docs/progress/build.md` on `feat/cart-screen`, PR #54): empty cart, header,
+   savings and points icons, old price struck on a line with an offer. The user brings the notes → review → Claude Design
+   prompt → re-pull → docs PR → Build goes on
+2. **Plan E6/02** `docs/plan/address/02-address_data.md`: draft saved, paused, waits for «موافق» on H1-H20. Build does not need
+   it yet (cart 03-06 and address/01 come before it)
 
 ## Now
 
@@ -27,7 +30,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
   re-pulled and checked (artifact `1797635600-e24d`)
 - Step 12: E6 breakdown ✓ approved (D1-D4 = (a), A1-A14, 5 sub-features ≈ 56 tasks) → `docs/plan/address/00-breakdown.md`
 - Step 13: plan E6/01 `address_backend` ✓ approved (P1 = (a), G1-G15) → `docs/plan/address/01-address_backend.md`
-- Step 14: plan E6/02 `address_data`: draft in `docs/plan/address/02-address_data.md`, waits for the user (H1-H20)
+- Step 14: plan E6/02 `address_data`: draft in `docs/plan/address/02-address_data.md`, paused, waits for the user (H1-H20)
 
 ## Ready for Build
 
