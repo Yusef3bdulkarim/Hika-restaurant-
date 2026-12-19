@@ -476,4 +476,29 @@ Sizes are read from the screenshot, taken as 360 wide, so about.
 Not to copy: the English labels over each title · the promo field is broken in it (a small box inside the big one) · one
 product fills about half the screen over the footer, so a 4-line order needs a tighter card.
 
-Waits for reference 2. Nothing is decided yet.
+### Reference 2 · a pizza restaurant app, Egypt (`docs/brief/references/cart/02-my-box.jpg`)
+
+**The user likes:** «عرض التفاصيل» on the line. It opens a bottom sheet with the product and the extras added to it, and two
+buttons. «تعديل» opens the product page to change the extras. (The sheet is described by the user, not in the screenshot.)
+
+| Part | What it does | For Hika |
+|---|---|---|
+| Product card | Photo, name, price at the other end, «عرض التفاصيل», square trash / number / + | Details link: take. Trash at quantity 1 is what we have |
+| Footer | Red bar: photo, count, total, white button at the other end | Same idea as reference 1: total apart from the button |
+| «أكمل وجبتك» | Row of cards, each with a price and «+ إضافة» | Already planned (cart/06) |
+| Header | «(الصنف : 1)» next to the title | Count: as in reference 1 |
+| Delivery notes, no cutlery, no ketchup | Two cards between the items and the row | No: R7 (kitchen notes per item, driver notes with the address) |
+| «استكشف القائمة» | Card to the menu | Already there: «إضافة أصناف أخرى» |
+
+### Decided in round 3 (user, 2026-12-19)
+
+- **W1** ✓ «عرض التفاصيل» on a line with choices → bottom sheet: product, its choices and extras, two buttons, «تعديل» → the
+  product page. Replaces the direct «تعديل» on the line (R4). cart/05 still builds the edit page; only its entry moves
+- **W2** ✓ promo code and balance stay together in one card, as today. Their look changes to reference 1: the field and
+  «تطبيق» joined in one box, and another shape for the balance switch
+
+### To discuss, one by one
+
+1 the line card and the details sheet · 2 the promo part: always open or behind a link · 3 the balance part: switch shape,
+reason when off, and whether the points line moves in from the bill · 4 the footer: total apart from the button · 5 the
+pieces count next to the title · 6 the empty cart
