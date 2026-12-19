@@ -4,8 +4,10 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 
 ## Now
 
-- E5 cart/04 `cart_discounts` okayed by the user and merged (PR #56). Next: cart/05 `edit_from_cart`
-  (plan `docs/plan/cart/05-edit_from_cart.md`) on `feat/cart-edit` from `develop`
+- **address/01 `address_backend`** runs now on `feat/address-backend` (plan `docs/plan/address/01-address_backend.md`), before
+  E5 ends: the user's decision (2026-12-19), it changes only `functions/` and the rules, nothing of the cart app
+- **On hold (user, 2026-12-19): cart/05 `edit_from_cart`** (the user brings changes, Prep updates the plan) and cart/06 `cross_sell`
+  (built on cart/05). Not started. Build waits for the new plan to be merged
 - **Coming from Prep: a cart redesign round** (user, 2026-12-19; Claude Design + brief, then its own plan). Build does not
   touch these before that plan is merged:
   - empty cart: the pizza box drawing is refused, the whole view is redesigned
