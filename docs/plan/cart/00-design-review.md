@@ -328,8 +328,14 @@ or KFC Egypt. Anything said about them in this round is from general knowledge, 
 
 | # | Topic | Decision |
 |---|---|---|
-| V1 | Empty cart | open |
+| V1 | Empty cart | ✓ quiet page (user, 2026-12-19) |
 | V2 | Header | open |
 | V3 | Old price struck on an offer line | open |
 | V4 | Savings: look and icon | open |
 | V5 | Points icon | open |
+
+### Agreed changes
+
+- **V1** ✓ quiet empty page, replaces R6 and R6b: one large drawing, «السلة فارغة», one line, button «تصفح القائمة»,
+  centered in the page · out: «الأكثر طلبا», the offers line and the «طلبك السابق» card (reorder stays in «طلباتي», E8) ·
+  `cleared` = the same page + snackbar «تم إفراغ السلة» + «تراجع»
