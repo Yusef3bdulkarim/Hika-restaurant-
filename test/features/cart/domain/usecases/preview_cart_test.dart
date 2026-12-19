@@ -39,12 +39,17 @@ void main() {
         balance: null,
         points: null,
         deliveryFee: null,
+        delivery: null,
         savings: 0,
         total: 180,
       );
       when(
-        () =>
-            mockRepository.preview(uid: 'uid-1', cart: cart, useBalance: true),
+        () => mockRepository.preview(
+          uid: 'uid-1',
+          cart: cart,
+          useBalance: true,
+          areaId: 'city-c',
+        ),
       ).thenAnswer((_) async => ApiSuccess(preview));
 
       // Act
@@ -52,6 +57,7 @@ void main() {
         uid: 'uid-1',
         cart: cart,
         useBalance: true,
+        areaId: 'city-c',
       ));
 
       // Assert
@@ -61,8 +67,12 @@ void main() {
     test('should pass the failure through when the repository fails', () async {
       // Arrange
       when(
-        () =>
-            mockRepository.preview(uid: 'uid-1', cart: cart, useBalance: false),
+        () => mockRepository.preview(
+          uid: 'uid-1',
+          cart: cart,
+          useBalance: false,
+          areaId: null,
+        ),
       ).thenAnswer((_) async => const ApiFailure(NetworkFailure()));
 
       // Act
@@ -70,6 +80,7 @@ void main() {
         uid: 'uid-1',
         cart: cart,
         useBalance: false,
+        areaId: null,
       ));
 
       // Assert
@@ -84,6 +95,7 @@ void main() {
           uid: 'uid-1',
           cart: Cart.empty,
           useBalance: false,
+          areaId: null,
         ));
 
         // Assert

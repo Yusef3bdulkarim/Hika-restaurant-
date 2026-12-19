@@ -65,6 +65,7 @@ void main() {
     'balance': null,
     'points': null,
     'deliveryFee': null,
+    'delivery': null,
     'savings': 50,
     'total': 250,
   };
@@ -80,10 +81,26 @@ void main() {
     balance: null,
     points: null,
     deliveryFee: null,
+    delivery: null,
     savings: 50,
     total: 250,
   );
-  final priced = PricedCart(cart: cart, useBalance: true, preview: preview);
+  final priced = PricedCart(
+    cart: cart,
+    useBalance: true,
+    areaId: null,
+    preview: preview,
+  );
+
+  /// [answer] priced with [areaId].
+  Map<Object?, Object?> answerFor(String areaId) => answer([pizza, fries])
+    ..['deliveryFee'] = 25
+    ..['delivery'] = <Object?, Object?>{
+      'areaId': areaId,
+      'state': 'ok',
+      'fee': 25,
+      'free': false,
+    };
 
   setUp(() {
     remote = _MockRemoteDataSource();
@@ -96,23 +113,109 @@ void main() {
       void stubAnswer(Object? response) =>
           when(() => remote.preview(any())).thenAnswer((_) async => response);
 
-      Future<ApiResult<CartPreview>> act() =>
-          repository.preview(uid: 'u1', cart: cart, useBalance: true);
+      Future<ApiResult<CartPreview>> act({String? areaId}) => repository
+          .preview(uid: 'u1', cart: cart, useBalance: true, areaId: areaId);
 
       setUp(() {
         stubAnswer(answer([pizza, fries]));
         when(() => local.write(any(), any())).thenAnswer((_) async {});
       });
 
-      test('should send the request of the cart when pricing it', () async {
+      for (final areaId in ['city-c', null]) {
+        test(
+          'should send the request of the cart when the area is $areaId',
+          () async {
+            // Act
+            await act(areaId: areaId);
+
+            // Assert
+            final request = verify(() => remote.preview(captureAny()))
+                .captured
+                .single;
+            expect(
+              request,
+              previewRequestToJson(cart, useBalance: true, areaId: areaId),
+            );
+          },
+        );
+      }
+
+      test(
+        'should return the preview when the answer is for the area sent',
+        () async {
+          // Arrange
+          stubAnswer(answerFor('city-c'));
+
+          // Act
+          final result = await act(areaId: 'city-c');
+
+          // Assert
+          expect(
+            result,
+            isA<ApiSuccess<CartPreview>>().having(
+              (success) => success.data.delivery,
+              'delivery',
+              const DeliveryPriced(areaId: 'city-c', fee: 25, isFree: false),
+            ),
+          );
+        },
+      );
+
+      test('should store the area with the answer when one was sent', () async {
+        // Arrange
+        stubAnswer(answerFor('city-c'));
+
         // Act
-        await act();
+        await act(areaId: 'city-c');
 
         // Assert
-        final request = verify(() => remote.preview(captureAny()))
+        final stored = verify(() => local.write('u1', captureAny()))
             .captured
             .single;
-        expect(request, previewRequestToJson(cart, useBalance: true));
+        expect(
+          stored,
+          pricedCartToJson(cart, true, 'city-c', answerFor('city-c')),
+        );
+      });
+
+      for (final (reason, sent, response) in [
+        ('is for another area', 'city-c', answerFor('village-a')),
+        ('has a delivery and no area was sent', null, answerFor('city-c')),
+        (
+          'has no delivery and an area was sent',
+          'city-c',
+          answer([pizza, fries]),
+        ),
+      ]) {
+        test('should return ServerFailure when the answer $reason', () async {
+          // Arrange
+          stubAnswer(response);
+
+          // Act
+          final result = await act(areaId: sent);
+
+          // Assert
+          expect(result, const ApiFailure<CartPreview>(ServerFailure()));
+        });
+
+        test('should store nothing when the answer $reason', () async {
+          // Arrange
+          stubAnswer(response);
+
+          // Act
+          await act(areaId: sent);
+
+          // Assert
+          verifyZeroInteractions(local);
+        });
+      }
+
+      test('should not hide a bug when an Error is thrown', () {
+        // Arrange
+        when(() => remote.preview(any())).thenThrow(StateError('bug'));
+
+        // Act and Assert
+        expect(act(), throwsStateError);
       });
 
       test('should return the preview when the answer is valid', () async {
@@ -133,7 +236,10 @@ void main() {
           final stored = verify(() => local.write('u1', captureAny()))
               .captured
               .single;
-          expect(stored, pricedCartToJson(cart, true, answer([pizza, fries])));
+          expect(
+            stored,
+            pricedCartToJson(cart, true, null, answer([pizza, fries])),
+          );
         },
       );
 
@@ -261,7 +367,7 @@ void main() {
 
     group('lastPreview', () {
       Map<String, dynamic> stored() => {
-        ...pricedCartToJson(cart, true, answer([pizza, fries])),
+        ...pricedCartToJson(cart, true, null, answer([pizza, fries])),
       };
 
       test('should return null when nothing is stored', () async {
@@ -277,6 +383,7 @@ void main() {
 
       for (final (reason, value) in <(String, Object)>[
         ('a required field is missing', stored()..remove('useBalance')),
+        ('it has no area key as in E5', stored()..remove('areaId')),
         (
           'the answer does not parse',
           stored()..['response'] = (answer([pizza])..remove('code')),
@@ -366,7 +473,12 @@ void main() {
             .thenAnswer((_) async => values['pricing_u1']);
         when(() => remote.preview(any()))
             .thenAnswer((_) async => answer([pizza, fries]));
-        await repository.preview(uid: 'u1', cart: cart, useBalance: true);
+        await repository.preview(
+          uid: 'u1',
+          cart: cart,
+          useBalance: true,
+          areaId: null,
+        );
 
         // Act
         final result = await repository.lastPreview('u1');

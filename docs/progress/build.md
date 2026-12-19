@@ -9,7 +9,9 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - **Order (user, 2026-12-19): cart/05 `edit_from_cart` → cart/07 `cart_redesign` → cart/06 `cross_sell`.** The hold is off, the
   plans of cart/05 and cart/06 did not change. cart/07 (PR #58) covers the empty cart, the icons and the line prices
 - **cart/05 `edit_from_cart`** merged (PR #63). **cart/07 `cart_redesign`** merged (PR #64).
-  **cart/06 `cross_sell`** merged (PR #65): **E5 cart is closed. Next: address/02 `address_data`** (plan merged, PR #59), from task 01
+  **cart/06 `cross_sell`** merged (PR #65): **E5 cart is closed**
+- **address/02 `address_data`** in progress on `feat/address-data`. The plan changed (PR #68, user, 2026-12-20): no minimum order for the areas,
+  new tasks 06a and 06b before 09. After the merge deploy from `develop`: functions first, then `seed:areas --dev`
 - Full test suite: `dart run tool/test_all.dart` (about 1 minute, every test file, same count as `flutter test`). A test that
   fails there: confirm it alone with `flutter test <file>`. Out of memory («did not complete»): `test_all.dart 3`
 - No closed banner in the cart (user): the `closed` variant of `M5-15-Cart` is out
@@ -28,36 +30,20 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
   grey border on the code field while typing · a one-size item with extras has no row for its own price in the sheet
 - For Prep: the design still draws «لا فرق بين الحروف الكبيرة والصغيرة» under a wrong code, the app does not (user)
 
+## Notes from address/02 for the next plans
+
+- address/04: the server counts the 200 and 20 limits in UTF-16 units, `maxLength` counts visible characters: text with emoji can
+  pass the field and be refused by the server → count with `String.length`
+- address/04: keys of the `ValidationFailure` of `SaveAddress`: `description: invalid` · `name: invalid | taken` · `area: missing | closed` ·
+  `addresses: limit` · `profile: missing`
+- address/05: «تراجع» calls `SaveAddress` directly, never `checkAddress`: it would refuse an undo into a closed area, the server accepts it
+- address/04: `DeliveryPlaceChosen` has no uid: if the account changes while `saveAddress` runs, the form must not send it
+- address/05: after an error the address listener of `DeliveryPlaceBloc` is finished until the next account change or app start (the retry of
+  the page does not restart it) · an undo that ends before the live list showed the delete can end with no place (rare)
+
 ## Log
 
 - 2026-12-18 · pipeline started · history before this date is in `docs/progress/archive.md`
-- 2026-12-19 · address/01 task 01: shared strict readers in `core/doc-fields.ts` and `core/payload.ts` (75 tests)
-- 2026-12-19 · address/01 task 03: `readDeliveryArea`: a raw area doc → typed area, or null (66 tests)
-- 2026-12-19 · address/01 task 02: `ConfigError` in `core/errors.ts`, `toHttpsError` logs `config-<doc>` (4 tests)
-- 2026-12-19 · address/01 task 06: rules: public `delivery_areas`, own `addresses` read only by the owner (21 tests)
-- 2026-12-19 · address/01 task 07: `parseSaveAddress`, `parseDeleteAddress` and `cleanText` (113 tests)
-- 2026-12-19 · address/01 task 11: `seed:areas` with the 8 design areas and `--center`, `maxAddresses` in `seed:config` (34 tests)
-- 2026-12-19 · address/01 task 04: delivery fee, free delivery and minimum order in `buildBill` (29 tests)
-- 2026-12-19 · address/01 task 08: `checkAddress`: limit, missing and closed area, taken name (69 tests)
-- 2026-12-19 · address/01 task 05: `previewCart` takes `areaId` and prices with the area (14 tests)
-- 2026-12-19 · address/01 task 09: `saveAddress`: create, edit and undo in one transaction (28 tests)
-- 2026-12-19 · address/01 task 10: `deleteAddress` (10 tests)
-- 2026-12-19 · address/01: `@code-reviewer` pass (3 nits → known-issues) · unit 867, functions 81, rules 132 · PR #57 open
-- 2026-12-19 · address/01: the user okayed the sample bills · PR #57 merged · task 12: rules, 5 functions, `seed:config`, `seed:areas` on `hika-dev` (only `maxAddresses` changed in `config/app`); the phone check of the cart is left
-- 2026-12-19 · cart/05 task 01: `selectionFromLine`, `mealSelectionFromLine`: a cart line → the page's first selection (22 tests)
-- 2026-12-19 · cart/05 task 02: `ItemDetailsBloc` starts from a cart line, `sizeSwap` (10 tests)
-- 2026-12-19 · cart/05 task 03: `MealDetailsBloc` starts from a cart line, `openSlot` (16 tests)
-- 2026-12-19 · cart/05 task 04: `addToCart(replacing:)`: an edited line takes the place of the old one (4 tests)
-- 2026-12-19 · cart/05 task 05: `ItemBottomBar.isEdit`, add-ons that start open, `SwapNotice`, `ItemSizeSwapNotice` (20 tests)
-- 2026-12-19 · cart/05 task 06: `ItemDetailsPage(editing:)`: «حفظ التعديل», size notice (17 tests)
-- 2026-12-19 · cart/05 task 07: `MealDetailsPage(editing:)`: «حفظ التعديل», the sheet of the part that is out opens by itself (23 tests)
-- 2026-12-19 · cart/05 task 08: `canEditLine`, `lineFix`: what a cart line allows (54 tests)
-- 2026-12-19 · cart/05 task 09: «تعديل» on `CartLineRow`, «تغيير الصاروخ» and «تغيير الحجم» in `CartLineAlert` (40 tests)
-- 2026-12-19 · cart/05 task 10: wiring: the cart opens the item and meal pages to edit a line (21 tests)
-- 2026-12-19 · cart/05: the rule for the part that is out is one helper, `outSlotIndex` (4 tests) · 4405 / 4405
-- 2026-12-19 · address/01 task 12 done: the user okayed the cart on the phone against the new `previewCart`
-- 2026-12-19 · cart/05: `@code-reviewer` pass (4 nits → known-issues) · 4405 / 4405 · PR open · dev build on the phone
-- 2026-12-19 · cart/05 task 11: the user okayed the phone run, sold-out cases included · PR #63 merged · no `hika-dev` deploy needed
 - 2026-12-19 · cart/07 task 01: category tiles, their types and `openMenuTile` moved from Home to the menu feature (4 tests)
 - 2026-12-19 · cart/07 task 02: `featuredOffer`, and the tiles and one offer in `CartMenuState` (10 tests)
 - 2026-12-19 · cart/07 task 03: empty cart: card, best sellers, one offer ticket and the category tiles; pizza box drawing out (27 tests)
@@ -77,3 +63,21 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-19 · cart/06 task 04: the row in the cart page, `KeepBelowInPlace`: a new line does not move the row (62 tests)
 - 2026-12-19 · cart/06: `@code-reviewer` pass (2 minors: the discount price of a later visit fixed, the jump on a price error waits for the user; nits → known-issues) · 4698 / 4698
 - 2026-12-19 · cart/06 task 05: the user okayed the phone run · the price error stays while the cart is priced again (user, 6 tests) · 4704 / 4704 · PR #65 merged · no `hika-dev` deploy needed
+- 2026-12-20 · address/02 task 01: areas, addresses and the delivery place as typed entities (46 tests)
+- 2026-12-20 · address/02 task 02: distance, nearest area and the far check (12 tests)
+- 2026-12-20 · address/02 task 03: `cleanAddressText`, `checkAddress`: the server's cleaning and rules before sending (95 tests)
+- 2026-12-20 · address/02 task 04: repository contracts and the 8 use cases (17 tests)
+- 2026-12-20 · address/02 task 05: live areas: the model with the server's rules, data source, shared listener (91 tests)
+- 2026-12-20 · address/02 task 06: the saved addresses, live and oldest first (43 tests)
+- 2026-12-20 · address/02 task 07: save and delete an address, `mapCallableException` shared with the cart (56 tests)
+- 2026-12-20 · address/02 task 08: the current place kept on the phone per account (34 tests)
+- 2026-12-20 · address/02 task 06a: no minimum order on the server and in the seeded areas (unit 859, functions 81)
+- 2026-12-20 · address/02 task 06b: no minimum order in the app's areas · 5095 / 5095
+- 2026-12-20 · address/02 task 09: `CartDelivery` in `CartPreview`, a fee that does not fit its state is refused (39 tests)
+- 2026-12-20 · address/02 task 10: the area goes with every pricing and with the last bill, `null` until 03 (18 tests) · 5151 / 5151
+- 2026-12-20 · address/02 task 11: `AppConfig.maxAddresses` (8 tests)
+- 2026-12-20 · address/02 task 12: `DeliveryPlaceBloc`: the current place with its live area and address (53 tests) · 5212 / 5212
+- 2026-12-20 · address/02 task 13: the areas start with the app, the place follows the account (12 tests) · 5224 / 5224
+- 2026-12-20 · address/02: `@code-reviewer` pass (1 minor and 2 nits → known-issues)
+- 2026-12-20 · address/02 task 14: the app's models against the real server on the Emulator: no difference, 5 totals in the plan
+- 2026-12-20 · address/02: the user okayed the 5 totals · PR #72 merged

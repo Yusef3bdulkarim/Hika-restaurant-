@@ -34,9 +34,15 @@ void main() {
   );
   final cart = Cart(lines: [pizza, meal], promoCode: 'HIKA20');
 
-  Map<String, dynamic> fixture() => jsonDecode(
-    File('test/fixtures/cart/preview_response.json').readAsStringSync(),
-  ) as Map<String, dynamic>;
+  Map<String, dynamic> readFixture(String name) =>
+      jsonDecode(File('test/fixtures/cart/$name.json').readAsStringSync())
+          as Map<String, dynamic>;
+
+  Map<String, dynamic> fixture() => readFixture('preview_response');
+
+  /// The answer for a cart priced with an area.
+  Map<String, dynamic> deliveryFixture() =>
+      readFixture('preview_response_delivery');
 
   /// [json] with every map as the callable plugin can give it.
   Object? asPluginValue(Object? json) => switch (json) {
@@ -70,6 +76,26 @@ void main() {
   CartPreview parseCode(Map<String, dynamic> code) =>
       cartPreviewFromJson(fixture()..['code'] = code);
 
+  Map<String, dynamic> pricedJson({bool free = false}) => {
+    'areaId': 'city-c',
+    'state': 'ok',
+    'fee': 25,
+    'free': free,
+  };
+
+  const byPhoneJson = <String, dynamic>{'areaId': 'city-c', 'state': 'byPhone'};
+  const closedJson = <String, dynamic>{'areaId': 'city-c', 'state': 'closed'};
+  const missingJson = <String, dynamic>{'areaId': 'city-c', 'state': 'missing'};
+
+  CartPreview parseDelivery(
+    Map<String, dynamic>? delivery, {
+    required int? deliveryFee,
+  }) => cartPreviewFromJson(
+    fixture()
+      ..['delivery'] = delivery
+      ..['deliveryFee'] = deliveryFee,
+  );
+
   final throwsFormat = throwsA(isA<FormatException>());
   final throwsType = throwsA(isA<TypeError>());
 
@@ -78,7 +104,11 @@ void main() {
       'should give the contract map when the cart has a pizza and a meal',
       () {
         // Act
-        final json = previewRequestToJson(cart, useBalance: true);
+        final json = previewRequestToJson(
+          cart,
+          useBalance: true,
+          areaId: 'city-c',
+        );
 
         // Assert
         expect(json, {
@@ -108,6 +138,7 @@ void main() {
           ],
           'promoCode': 'HIKA20',
           'useBalance': true,
+          'areaId': 'city-c',
         });
       },
     );
@@ -126,6 +157,7 @@ void main() {
       final json = previewRequestToJson(
         Cart(lines: [feteer]),
         useBalance: false,
+        areaId: null,
       );
 
       // Assert
@@ -145,7 +177,11 @@ void main() {
 
     test('should send a null promo code when the cart has none', () {
       // Act
-      final json = previewRequestToJson(Cart(lines: [meal]), useBalance: true);
+      final json = previewRequestToJson(
+        Cart(lines: [meal]),
+        useBalance: true,
+        areaId: null,
+      );
 
       // Assert
       expect(json, containsPair('promoCode', null));
@@ -153,10 +189,18 @@ void main() {
 
     test('should send useBalance false when the balance is off', () {
       // Act
-      final json = previewRequestToJson(cart, useBalance: false);
+      final json = previewRequestToJson(cart, useBalance: false, areaId: null);
 
       // Assert
       expect(json['useBalance'], isFalse);
+    });
+
+    test('should send a null area when none is chosen', () {
+      // Act
+      final json = previewRequestToJson(cart, useBalance: true, areaId: null);
+
+      // Assert
+      expect(json, containsPair('areaId', null));
     });
   });
 
@@ -177,8 +221,30 @@ void main() {
       ),
       points: const Points(points: 380, value: 19),
       deliveryFee: null,
+      delivery: null,
       savings: 130,
       total: 485,
+    );
+    final parsedDelivery = CartPreview(
+      lines: {
+        '["item","sweet-feteer-four-seasons",null,[],[["custard",1],["lotus",3]],null]':
+            const LineOk(unitPrice: 180),
+        meal.key: const LineOk(unitPrice: 265),
+      },
+      subtotal: 445,
+      code: const CodeApplied(code: 'HIKA20', discount: 50),
+      freeDelivery: const FreeDelivery(minOrder: 470, left: 75),
+      balance: const BalanceState(
+        available: 17,
+        minUse: 15,
+        applied: 17,
+        left: 0,
+      ),
+      points: const Points(points: 260, value: 13),
+      deliveryFee: 25,
+      delivery: const DeliveryPriced(areaId: 'city-c', fee: 25, isFree: false),
+      savings: 50,
+      total: 403,
     );
 
     group('the fixture', () {
@@ -204,6 +270,24 @@ void main() {
 
         // Assert
         expect(preview, parsed);
+      });
+    });
+
+    group('the delivery fixture', () {
+      test('should give every field when the cart has an area', () {
+        // Act
+        final preview = cartPreviewFromJson(deliveryFixture());
+
+        // Assert
+        expect(preview, parsedDelivery);
+      });
+
+      test('should parse when every map is a Map<Object?, Object?>', () {
+        // Act
+        final preview = cartPreviewFromJson(asPluginValue(deliveryFixture()));
+
+        // Assert
+        expect(preview, parsedDelivery);
       });
     });
 
@@ -329,6 +413,124 @@ void main() {
       }
     });
 
+    group('delivery', () {
+      for (final (name, json, deliveryFee, expected) in [
+        (
+          'a fee to pay',
+          pricedJson(),
+          25,
+          const DeliveryPriced(areaId: 'city-c', fee: 25, isFree: false),
+        ),
+        (
+          'free',
+          pricedJson(free: true),
+          0,
+          const DeliveryPriced(areaId: 'city-c', fee: 25, isFree: true),
+        ),
+        (
+          'by phone',
+          byPhoneJson,
+          null,
+          const DeliveryByPhone(areaId: 'city-c'),
+        ),
+        ('closed', closedJson, null, const DeliveryClosed(areaId: 'city-c')),
+        (
+          'missing',
+          missingJson,
+          null,
+          const DeliveryAreaMissing(areaId: 'city-c'),
+        ),
+      ]) {
+        test('should read the delivery when it is $name', () {
+          // Act
+          final preview = parseDelivery(json, deliveryFee: deliveryFee);
+
+          // Assert
+          expect(
+            (preview.delivery, preview.deliveryFee),
+            (expected, deliveryFee),
+          );
+        });
+      }
+
+      for (final (reason, json, deliveryFee) in [
+        ('a fee to pay is sent as 0', pricedJson(), 0),
+        ('a fee to pay is sent as null', pricedJson(), null),
+        ('a fee to pay is sent as another fee', pricedJson(), 35),
+        ('free delivery is sent with its fee', pricedJson(free: true), 25),
+        ('free delivery is sent as null', pricedJson(free: true), null),
+        ('a by phone area has a fee', byPhoneJson, 25),
+        ('a by phone area is sent as free', byPhoneJson, 0),
+        ('a closed area has a fee', closedJson, 25),
+        ('a missing area has a fee', missingJson, 25),
+        ('no area has a fee', null, 25),
+      ]) {
+        test('should throw FormatException when $reason', () {
+          expect(
+            () => parseDelivery(json, deliveryFee: deliveryFee),
+            throwsFormat,
+          );
+        });
+      }
+
+      for (final (name, json, deliveryFee, expected) in [
+        (
+          'a priced area',
+          pricedJson(),
+          25,
+          const DeliveryPriced(areaId: 'city-c', fee: 25, isFree: false),
+        ),
+        (
+          'a by phone area',
+          byPhoneJson,
+          null,
+          const DeliveryByPhone(areaId: 'city-c'),
+        ),
+      ]) {
+        test('should ignore the extra keys when $name has them', () {
+          // Act
+          final preview = parseDelivery({
+            ...json,
+            'minOrder': 100,
+            'left': 20,
+          }, deliveryFee: deliveryFee);
+
+          // Assert
+          expect(preview.delivery, expected);
+        });
+      }
+
+      test('should throw FormatException when the state is unknown', () {
+        expect(
+          () => parseDelivery({
+            'areaId': 'city-c',
+            'state': 'paused',
+          }, deliveryFee: null),
+          throwsFormat,
+        );
+      });
+
+      for (final (name, json, deliveryFee, fields) in [
+        ('a priced area', pricedJson(), 25, ['areaId', 'state', 'fee', 'free']),
+        ('a by phone area', byPhoneJson, null, ['areaId', 'state']),
+        ('a closed area', closedJson, null, ['areaId', 'state']),
+        ('a missing area', missingJson, null, ['areaId', 'state']),
+      ]) {
+        for (final field in fields) {
+          test('should throw TypeError when $name has no $field', () {
+            // Arrange
+            final delivery = {...json}..remove(field);
+
+            // Act and Assert
+            expect(
+              () => parseDelivery(delivery, deliveryFee: deliveryFee),
+              throwsType,
+            );
+          });
+        }
+      }
+    });
+
     group('nullable fields', () {
       for (final (field, read) in <(String, Object? Function(CartPreview))>[
         ('code', (preview) => preview.code),
@@ -336,6 +538,7 @@ void main() {
         ('balance', (preview) => preview.balance),
         ('points', (preview) => preview.points),
         ('deliveryFee', (preview) => preview.deliveryFee),
+        ('delivery', (preview) => preview.delivery),
       ]) {
         test('should give null when $field is null', () {
           // Arrange
@@ -449,17 +652,6 @@ void main() {
       );
     });
 
-    test('should read the delivery fee when it is known', () {
-      // Arrange
-      final json = fixture()..['deliveryFee'] = 25;
-
-      // Act
-      final preview = cartPreviewFromJson(json);
-
-      // Assert
-      expect(preview.deliveryFee, 25);
-    });
-
     test('should throw FormatException when an amount is a fraction', () {
       // Arrange
       final json = fixture()..['total'] = 485.5;
@@ -474,13 +666,14 @@ void main() {
   });
 
   group('pricedCartToJson and pricedCartFromJson', () {
-    Map<String, dynamic> stored(Object? response) =>
-        jsonDecode(jsonEncode(pricedCartToJson(cart, true, response)))
+    Map<String, dynamic> stored(Object? response, {String? areaId}) =>
+        jsonDecode(jsonEncode(pricedCartToJson(cart, true, areaId, response)))
             as Map<String, dynamic>;
 
     PricedCart priced() => PricedCart(
       cart: cart,
       useBalance: true,
+      areaId: null,
       preview: cartPreviewFromJson(fixture()),
     );
 
@@ -490,6 +683,32 @@ void main() {
 
       // Assert
       expect(result, priced());
+    });
+
+    test('should keep the area when round tripped with one', () {
+      // Act
+      final result = pricedCartFromJson(
+        stored(deliveryFixture(), areaId: 'city-c'),
+      );
+
+      // Assert
+      expect(
+        result,
+        PricedCart(
+          cart: cart,
+          useBalance: true,
+          areaId: 'city-c',
+          preview: cartPreviewFromJson(deliveryFixture()),
+        ),
+      );
+    });
+
+    test('should throw FormatException when areaId is missing', () {
+      // Arrange
+      final json = stored(fixture())..remove('areaId');
+
+      // Act and Assert
+      expect(() => pricedCartFromJson(json), throwsFormat);
     });
 
     test('should keep them when the answer has Map<Object?, Object?>', () {

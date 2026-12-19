@@ -183,6 +183,7 @@ FullBill _bill({Map<String, LineStatus> lines = const {}, Points? points}) =>
         balance: null,
         points: points,
         deliveryFee: null,
+        delivery: null,
         savings: 0,
         total: 370,
       ),
@@ -3191,6 +3192,7 @@ void main() {
             uid: '',
             cart: Cart.empty,
             useBalance: false,
+            areaId: null,
           )),
         );
 
@@ -3203,6 +3205,7 @@ void main() {
             balance: null,
             points: null,
             deliveryFee: null,
+            delivery: null,
             savings: 0,
             total: 370,
           ),

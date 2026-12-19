@@ -37,65 +37,132 @@ void main() {
       verify(() => mockDataSource.getAppConfig()).called(1);
     });
 
-    test('should return ServerFailure when data source throws ServerFailure',
-        () async {
-      when(() => mockDataSource.getAppConfig())
-          .thenThrow(const ServerFailure());
+    test(
+      'should return ServerFailure when data source throws ServerFailure',
+      () async {
+        when(() => mockDataSource.getAppConfig())
+            .thenThrow(const ServerFailure());
 
-      final result = await repository.getAppConfig();
+        final result = await repository.getAppConfig();
 
-      expect(result, isA<ApiFailure<AppConfig>>());
-      final failure = (result as ApiFailure<AppConfig>).failure;
-      expect(failure, isA<ServerFailure>());
-    });
+        expect(result, isA<ApiFailure<AppConfig>>());
+        final failure = (result as ApiFailure<AppConfig>).failure;
+        expect(failure, isA<ServerFailure>());
+      },
+    );
 
-    test('should return mapped failure when data source throws FirebaseException',
-        () async {
-      when(() => mockDataSource.getAppConfig()).thenThrow(
-        FirebaseException(plugin: 'firestore', code: 'unavailable'),
-      );
+    test(
+      'should return mapped failure when data source throws FirebaseException',
+      () async {
+        when(() => mockDataSource.getAppConfig()).thenThrow(
+          FirebaseException(plugin: 'firestore', code: 'unavailable'),
+        );
 
-      final result = await repository.getAppConfig();
+        final result = await repository.getAppConfig();
 
-      expect(result, isA<ApiFailure<AppConfig>>());
-      final failure = (result as ApiFailure<AppConfig>).failure;
-      expect(failure, isA<NetworkFailure>());
-    });
+        expect(result, isA<ApiFailure<AppConfig>>());
+        final failure = (result as ApiFailure<AppConfig>).failure;
+        expect(failure, isA<NetworkFailure>());
+      },
+    );
 
-    test('should return ServerFailure when data source throws unknown exception',
-        () async {
-      when(() => mockDataSource.getAppConfig()).thenThrow(Exception('unknown'));
+    test(
+      'should return ServerFailure when data source throws unknown exception',
+      () async {
+        when(() => mockDataSource.getAppConfig())
+            .thenThrow(Exception('unknown'));
 
-      final result = await repository.getAppConfig();
+        final result = await repository.getAppConfig();
 
-      expect(result, isA<ApiFailure<AppConfig>>());
-      final failure = (result as ApiFailure<AppConfig>).failure;
-      expect(failure, isA<ServerFailure>());
-    });
+        expect(result, isA<ApiFailure<AppConfig>>());
+        final failure = (result as ApiFailure<AppConfig>).failure;
+        expect(failure, isA<ServerFailure>());
+      },
+    );
 
-    test('should return ServerFailure when fromJson throws TypeError',
-        () async {
-      when(() => mockDataSource.getAppConfig()).thenAnswer(
-        (_) async => <String, dynamic>{'isUnderMaintenance': 'not a bool'},
-      );
+    test(
+      'should return ServerFailure when fromJson throws TypeError',
+      () async {
+        when(() => mockDataSource.getAppConfig()).thenAnswer(
+          (_) async => <String, dynamic>{'isUnderMaintenance': 'not a bool'},
+        );
 
-      final result = await repository.getAppConfig();
+        final result = await repository.getAppConfig();
 
-      expect(result, isA<ApiFailure<AppConfig>>());
-      final failure = (result as ApiFailure<AppConfig>).failure;
-      expect(failure, isA<ServerFailure>());
-    });
+        expect(result, isA<ApiFailure<AppConfig>>());
+        final failure = (result as ApiFailure<AppConfig>).failure;
+        expect(failure, isA<ServerFailure>());
+      },
+    );
 
     test('should return ServerFailure when a version is malformed', () async {
-      when(() => mockDataSource.getAppConfig()).thenAnswer(
-        (_) async => {...configJson, 'latestVersion': '1.2.0-beta'},
-      );
+      when(
+        () => mockDataSource.getAppConfig(),
+      ).thenAnswer((_) async => {...configJson, 'latestVersion': '1.2.0-beta'});
 
       final result = await repository.getAppConfig();
 
       expect(result, isA<ApiFailure<AppConfig>>());
       final failure = (result as ApiFailure<AppConfig>).failure;
       expect(failure, isA<ServerFailure>());
+    });
+
+    group('maxAddresses', () {
+      Future<ApiResult<AppConfig>> loadWith(Object? maxAddresses) {
+        when(() => mockDataSource.getAppConfig()).thenAnswer(
+          (_) async => {...configJson, 'maxAddresses': maxAddresses},
+        );
+        return repository.getAppConfig();
+      }
+
+      test(
+        'should return the limit when it is a whole number from 1',
+        () async {
+          for (final limit in [1, 5]) {
+            final result = await loadWith(limit);
+
+            expect((result as ApiSuccess<AppConfig>).data.maxAddresses, limit);
+          }
+        },
+      );
+
+      test('should return no limit when it is absent', () async {
+        when(() => mockDataSource.getAppConfig())
+            .thenAnswer((_) async => configJson);
+
+        final result = await repository.getAppConfig();
+
+        expect((result as ApiSuccess<AppConfig>).data.maxAddresses, isNull);
+      });
+
+      test('should return no limit when it is null', () async {
+        final result = await loadWith(null);
+
+        expect((result as ApiSuccess<AppConfig>).data.maxAddresses, isNull);
+      });
+
+      for (final bad in <Object>[0, -1, 4.5, '5']) {
+        test(
+          'should return ServerFailure when it is ${bad.runtimeType} $bad',
+          () async {
+            final result = await loadWith(bad);
+
+            expect(result, isA<ApiFailure<AppConfig>>());
+            final failure = (result as ApiFailure<AppConfig>).failure;
+            expect(failure, isA<ServerFailure>());
+          },
+        );
+      }
+
+      test(
+        'should return a different config when only the limit differs',
+        () async {
+          final five = await loadWith(5);
+          final six = await loadWith(6);
+
+          expect(five, isNot(six));
+        },
+      );
     });
   });
 }

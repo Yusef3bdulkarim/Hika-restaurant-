@@ -18,7 +18,6 @@ import {
 export interface DeliveryArea {
   id: string;
   fee: number | null;
-  minOrder: number;
   open: boolean;
 }
 
@@ -29,16 +28,13 @@ const LNG_MAX = 180;
 export function readDeliveryArea(id: string, data: unknown): DeliveryArea | null {
   return readDoc(data, (doc) => {
     const fee = readFee(doc);
-    const minOrder = readInt(doc, 'minOrder');
-    if (minOrder < 0) throw new BadDoc('Negative minOrder');
-
     readNonEmptyString(doc, 'name');
     if (!AREA_GROUPS.includes(doc.group)) throw new BadDoc('Unknown group');
     // Only a by phone area may have no minutes (G2).
     if (fee !== null || isPresent(doc.minutes)) readPositiveInt(doc, 'minutes');
     checkCenter(doc);
     checkLimitKm(doc);
-    return { id, fee, minOrder, open: readBool(doc, 'open') };
+    return { id, fee, open: readBool(doc, 'open') };
   });
 }
 

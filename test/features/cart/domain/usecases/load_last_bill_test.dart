@@ -44,6 +44,7 @@ void main() {
     balance: null,
     points: null,
     deliveryFee: null,
+    delivery: null,
     savings: 0,
     total: 500,
   );
@@ -52,8 +53,16 @@ void main() {
       when(() => mockRepository.lastPreview('uid-1'))
           .thenAnswer((_) async => ApiSuccess(last));
 
-  Future<ApiResult<CartBill>> load(Cart cart, {bool useBalance = false}) =>
-      useCase((uid: 'uid-1', cart: cart, useBalance: useBalance));
+  Future<ApiResult<CartBill>> load(
+    Cart cart, {
+    bool useBalance = false,
+    String? areaId,
+  }) => useCase((
+    uid: 'uid-1',
+    cart: cart,
+    useBalance: useBalance,
+    areaId: areaId,
+  ));
 
   setUp(() {
     mockRepository = _MockCartPricingRepository();
@@ -70,6 +79,7 @@ void main() {
           PricedCart(
             cart: Cart(lines: [feteer()], promoCode: 'HIKA10'),
             useBalance: true,
+            areaId: null,
             preview: last,
           ),
         );
@@ -94,6 +104,7 @@ void main() {
           PricedCart(
             cart: cart,
             useBalance: true,
+            areaId: null,
             preview: preview({feteer().key: const LineOk(unitPrice: 90)}),
           ),
         );
@@ -109,6 +120,62 @@ void main() {
       },
     );
 
+    test('should return the full bill when the area is the same too', () async {
+      // Arrange
+      final cart = Cart(lines: [feteer()]);
+      final last = preview({feteer().key: const LineOk(unitPrice: 90)});
+      stubLast(
+        PricedCart(
+          cart: cart,
+          useBalance: false,
+          areaId: 'city-c',
+          preview: last,
+        ),
+      );
+
+      // Act
+      final result = await load(cart, areaId: 'city-c');
+
+      // Assert
+      expect(result, ApiSuccess<CartBill>(FullBill(preview: last)));
+    });
+
+    for (final (name, priced, asked) in const [
+      ('another area is chosen', 'city-c', 'village-a'),
+      ('an area is chosen after a bill with none', null, 'city-c'),
+      ('no area is chosen after a bill with one', 'city-c', null),
+    ]) {
+      test('should return the local bill when $name', () async {
+        // Arrange
+        final cart = Cart(lines: [feteer(qty: 2), meal]);
+        stubLast(
+          PricedCart(
+            cart: cart,
+            useBalance: false,
+            areaId: priced,
+            preview: preview({
+              feteer().key: const LineOk(unitPrice: 90),
+              meal.key: const LineSoldOut(unitPrice: 350),
+            }),
+          ),
+        );
+
+        // Act
+        final result = await load(cart, areaId: asked);
+
+        // Assert
+        expect(
+          result,
+          ApiSuccess<CartBill>(
+            LocalBill(
+              subtotal: 180,
+              unavailable: {meal.key: const LineSoldOut(unitPrice: 350)},
+            ),
+          ),
+        );
+      });
+    }
+
     test(
       'should sum the lines on the device when a quantity changed',
       () async {
@@ -117,6 +184,7 @@ void main() {
           PricedCart(
             cart: Cart(lines: [feteer(), pizza()]),
             useBalance: false,
+            areaId: null,
             preview: preview({
               feteer().key: const LineOk(unitPrice: 90),
               pizza().key: const LinePriceChanged(
@@ -154,6 +222,7 @@ void main() {
           PricedCart(
             cart: Cart(lines: [feteer(), meal]),
             useBalance: false,
+            areaId: null,
             preview: preview({
               feteer().key: const LineOk(unitPrice: 90),
               meal.key: status,
@@ -180,6 +249,7 @@ void main() {
         PricedCart(
           cart: Cart(lines: [feteer(), meal]),
           useBalance: false,
+          areaId: null,
           preview: preview({
             feteer().key: const LineOk(unitPrice: 90),
             meal.key: const LineRemoved(),

@@ -1,0 +1,27 @@
+{
+  "lines": [
+    {
+      "key": "[\"item\",\"sweet-feteer-four-seasons\",null,[],[[\"custard\",1],[\"lotus\",3]],null]",
+      "status": "ok",
+      "unitPrice": 180,
+      "oldUnitPrice": null,
+      "outItemId": null
+    },
+    {
+      "key": "[\"meal\",\"combo-night\",[[\"pizza-mixed-meat\",\"medium\"],[\"extra-cheese-fries\",null],[\"extra-ranch-sauce\",null]],null]",
+      "status": "ok",
+      "unitPrice": 265,
+      "oldUnitPrice": null,
+      "outItemId": null
+    }
+  ],
+  "subtotal": 445,
+  "code": { "code": "HIKA20", "state": "applied", "discount": 50 },
+  "freeDelivery": { "minOrder": 470, "left": 75 },
+  "balance": { "available": 17, "minUse": 15, "applied": 17, "left": 0 },
+  "points": { "points": 260, "value": 13 },
+  "deliveryFee": 25,
+  "delivery": { "areaId": "city-c", "state": "ok", "fee": 25, "free": false },
+  "savings": 50,
+  "total": 403
+}

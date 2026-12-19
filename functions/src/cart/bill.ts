@@ -1,4 +1,4 @@
-// Bill (plan cart/01 task 07, B3, B5-B9; delivery: plan address/01 task 04, G3-G8): the priced
+// Bill (plan cart/01 task 07, B3, B5-B9; delivery: plan address/01 task 04, G3-G6, G8): the priced
 // lines, the code result, the configs, the user's balance and the chosen area give the full
 // `previewCart` response. Every field is always there (null, never absent) and the lines keep
 // the request order.
@@ -81,7 +81,7 @@ export function buildBill({
   const balanceBill = balanceOf(balance, loyalty.minBalanceUse, useBalance, afterCode);
 
   const freeReached = freeDelivery !== null && afterCode >= freeDelivery.minOrder;
-  const deliveryBill = delivery === null ? null : deliveryOf({ ...delivery, subtotal, freeReached });
+  const deliveryBill = delivery === null ? null : deliveryOf({ ...delivery, freeReached });
   const areaFee = deliveryBill?.state === 'ok' ? deliveryBill.fee : null;
   const waivedFee = deliveryBill?.state === 'ok' && deliveryBill.free ? deliveryBill.fee : 0;
   const deliveryFee = areaFee === null ? null : areaFee - waivedFee;

@@ -7,15 +7,20 @@ final class PricedCart extends Equatable {
   const PricedCart({
     required this.cart,
     required this.useBalance,
+    required this.areaId,
     required this.preview,
   });
 
   final Cart cart;
   final bool useBalance;
+
+  /// Null when it was priced with no area.
+  final String? areaId;
+
   final CartPreview preview;
 
   @override
-  List<Object?> get props => [cart, useBalance, preview];
+  List<Object?> get props => [cart, useBalance, areaId, preview];
 }
 
 /// The bill to show when the server cannot price the cart now. A hint: the

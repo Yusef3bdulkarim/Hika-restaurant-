@@ -111,7 +111,8 @@ New feature folder: `lib/features/address/`. The cart never imports it: it gets 
   analyze clean · tests pass · no `package:flutter` import
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** shapes as planned. `AddressPlace` takes named ids so the two cannot be swapped. Ranges are checked by the data layer, not here. 46 new tests.
 
 ## 02 — Distance and nearest area
 
@@ -127,7 +128,8 @@ New feature folder: `lib/features/address/`. The cart never imports it: it gets 
   pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviations. Earth radius 6371 km, the known pair comes from a published example. Two areas at exactly the same distance: the first in the list wins. 12 new tests.
 
 ## 03 — Address rules
 
@@ -147,7 +149,8 @@ New feature folder: `lib/features/address/`. The cart never imports it: it gets 
   errors at once · all good → no errors · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** cleaning compared with the server's patterns over every Unicode character: identical, NFC aside (desktop Dart, not run on a phone). `checkAddress` takes raw text and cleans it itself. Left as is: the Turkish `İ` counts as `i` in the app only. 95 new tests.
 
 ## 04 — Contracts and use cases
 
@@ -169,7 +172,8 @@ New feature folder: `lib/features/address/`. The cart never imports it: it gets 
   `package:flutter` import
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** repository signatures as planned. `SaveAddress` and `SaveDeliveryPlace` take a record; `SaveAddress` only cleans, the form calls `checkAddress` first. 17 new tests.
 
 ## 05 — Areas data
 
@@ -188,7 +192,8 @@ New feature folder: `lib/features/address/`. The cart never imports it: it gets 
   analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** compared with the server's reader on 4970 docs: same answer but for a name made only of U+0085 (the app drops it) and whole numbers past 64 bits (clamped); both come from `json_readers.dart`, left as is. 91 new tests.
 
 ## 06 — Addresses: live list
 
@@ -206,7 +211,8 @@ New feature folder: `lib/features/address/`. The cart never imports it: it gets 
   pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** the repository class declares `implements` in 07, when `save` and `delete` exist. A missing `name` or `location` key is a bad doc (the server always writes both). A bad doc is hidden here but still counts in the server's limit. 43 new tests.
 
 ## 06a — No minimum order on the server
 
@@ -228,7 +234,8 @@ New feature folder: `lib/features/address/`. The cart never imports it: it gets 
   and the free delivery offer keep their numbers in every test · build, lint, `test:unit`, `test:functions` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviations. An area doc that still has the old key is read the same. Promo code, free delivery and balance keep their numbers. Unit 859 (8 fewer: the cases of the dropped rule), functions 81. Not deployed yet.
 
 ## 06b — No minimum order in the app's areas
 
@@ -242,7 +249,8 @@ New feature folder: `lib/features/address/`. The cart never imports it: it gets 
   server in 06a) · no `minOrder` left under `lib/features/address/` · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviations. 5 tests for a doc that still has the old key, 8 of the dropped rule went with it.
 
 ## 07 — Addresses: save and delete
 
@@ -260,7 +268,8 @@ New feature folder: `lib/features/address/`. The cart never imports it: it gets 
   pass unchanged · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** every row of H12 mapped. A `fields` list that also names an unknown field is a `ServerFailure`, not half an answer. `delete` uses the callable mapper only. The pricing repository uses the shared mapper, its tests are unchanged. 56 new tests.
 
 ## 08 — Stored place
 
@@ -275,7 +284,8 @@ New feature folder: `lib/features/address/`. The cart never imports it: it gets 
   accounts do not mix · the stored map has ids only · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** stored as `kind` and ids only, `NoPlace` as `kind: none`. An empty id is a bad value too. `load` fails only when the read itself fails: the bloc (12) turns that into no place (H18). 34 new tests.
 
 ## 09 — Delivery in the bill
 
@@ -294,7 +304,8 @@ New feature folder: `lib/features/address/`. The cart never imports it: it gets 
   `Map<Object?, Object?>` · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** every rule checked against `delivery.ts` and `bill.ts`: none refuses a valid answer. One old test (a fee of 25 with no area) is now a refused answer, so it went. An answer with no `delivery` key is refused: the server of 01 must be on an environment before this app (E11, prod). 39 new tests.
 
 ## 10 — Price with the area
 
@@ -314,7 +325,8 @@ New feature folder: `lib/features/address/`. The cart never imports it: it gets 
   argument only · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** an area was sent but the answer has none → refused too. Known issue «cart 02 review nit 1» fixed; a `TypeError` inside the call itself still ends as `ServerFailure`, and no test can make the request building throw. `app_router_test` and `cart_page_test` got the argument too. 18 new tests.
 
 ## 11 — Max addresses in the config
 
@@ -327,7 +339,8 @@ New feature folder: `lib/features/address/`. The cart never imports it: it gets 
   tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** parsed in `AppConfig.fromJson` like `freeDelivery`. 8 new tests; `dart format` also re-wrapped the older tests of that file, no change in them.
 
 ## 12 — `DeliveryPlaceBloc`
 
@@ -349,7 +362,8 @@ New feature folder: `lib/features/address/`. The cart never imports it: it gets 
   · guest → empty state · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** a choice with no account is ignored. Areas that fail after they arrived → `AreaPending` again; a failed address list keeps the last address. The area comes from `place` / `area`, never from `address.areaId` (it can be behind after an edit). Each race guard has a test that fails without it. 53 new tests.
 
 ## 13 — Wiring
 
@@ -364,7 +378,8 @@ New feature folder: `lib/features/address/`. The cart never imports it: it gets 
   `null`, unknown → nothing · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `app_test.dart` changed too: the new bloc in its setup, and one test that the app sends the uid to it (fails without the listener). No test covers the `StartAreasSync` line of `bootstrap.dart`, as with the other syncs. 12 new tests.
 
 ## 14 — Contract check on the Emulator
 
@@ -380,7 +395,8 @@ New feature folder: `lib/features/address/`. The cart never imports it: it gets 
   (3 lines max, no uid, no address text)
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no model changed: every answer parsed, every H12 refusal a server can send matched. Cart of 185 (medium tuna pizza, 2 add-ons): `city-c` 210 (fee 25) · `village-d`, closed, unknown and no area 185. No `minOrder` or `left` in `delivery`. Over HTTP, not the Firebase plugins; `restoreCreatedAt` works as an int and as Android's Int64.
 
 ---
 

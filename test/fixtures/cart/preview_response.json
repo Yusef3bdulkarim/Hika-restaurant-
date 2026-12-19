@@ -21,6 +21,7 @@
   "balance": { "available": 100, "minUse": 15, "applied": 100, "left": 0 },
   "points": { "points": 380, "value": 19 },
   "deliveryFee": null,
+  "delivery": null,
   "savings": 130,
   "total": 485
 }

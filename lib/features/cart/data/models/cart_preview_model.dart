@@ -11,19 +11,30 @@ import 'cart_model.dart';
 Map<String, dynamic> previewRequestToJson(
   Cart cart, {
   required bool useBalance,
+  required String? areaId,
 }) => {
   'lines': [for (final line in cart.lines) _requestLine(line)],
   'promoCode': cart.promoCode,
   'useBalance': useBalance,
+  'areaId': areaId,
 };
 
 /// The bill in a `previewCart` answer. Every field must be there, null only
-/// where the contract allows it. A missing nullable field, an unknown code
-/// state, a line whose values do not fit its status, a repeated line key, a
-/// fraction or a bad date throws [FormatException]; any other missing or
-/// wrongly typed field throws [TypeError].
+/// where the contract allows it. A missing nullable field, an unknown code or
+/// delivery state, a line whose values do not fit its status, a delivery fee
+/// that does not fit the delivery, a repeated line key, a fraction or a bad
+/// date throws [FormatException]; any other missing or wrongly typed field
+/// throws [TypeError].
 CartPreview cartPreviewFromJson(Object? json) {
   final map = _map(json);
+  final deliveryFee = _nullableInt(map, 'deliveryFee');
+  final delivery = _nullable(map, 'delivery', _delivery);
+  if (deliveryFee != _feeToPay(delivery)) {
+    throw FormatException(
+      'Delivery fee that does not fit the delivery',
+      deliveryFee,
+    );
+  }
   return CartPreview(
     lines: _lines(map['lines'] as List<Object?>),
     subtotal: readInt(map, 'subtotal'),
@@ -31,19 +42,26 @@ CartPreview cartPreviewFromJson(Object? json) {
     freeDelivery: _nullable(map, 'freeDelivery', _freeDelivery),
     balance: _nullable(map, 'balance', _balance),
     points: _nullable(map, 'points', _points),
-    deliveryFee: _nullableInt(map, 'deliveryFee'),
+    deliveryFee: deliveryFee,
+    delivery: delivery,
     savings: readInt(map, 'savings'),
     total: readInt(map, 'total'),
   );
 }
 
 /// The stored form of the last preview: the raw server [response] with the
-/// [cart] and [useBalance] it priced.
+/// [cart], [useBalance] and [areaId] it priced.
 Map<String, dynamic> pricedCartToJson(
   Cart cart,
   bool useBalance,
+  String? areaId,
   Object? response,
-) => {'cart': cartToJson(cart), 'useBalance': useBalance, 'response': response};
+) => {
+  'cart': cartToJson(cart),
+  'useBalance': useBalance,
+  'areaId': areaId,
+  'response': response,
+};
 
 /// A stored preview read back from [json]. Throws as [cartFromJson]
 /// ([ArgumentError] too) and [cartPreviewFromJson] do.
@@ -52,6 +70,7 @@ PricedCart pricedCartFromJson(Object? json) {
   return PricedCart(
     cart: cartFromJson(map['cart']),
     useBalance: map['useBalance'] as bool,
+    areaId: _present(map, 'areaId') as String?,
     preview: cartPreviewFromJson(map['response']),
   );
 }
@@ -151,6 +170,30 @@ BalanceState _balance(Map<String, dynamic> json) => BalanceState(
 
 Points _points(Map<String, dynamic> json) =>
     Points(points: readInt(json, 'points'), value: readInt(json, 'value'));
+
+CartDelivery _delivery(Map<String, dynamic> json) {
+  final areaId = json['areaId'] as String;
+  return switch (json['state'] as String) {
+    'ok' => DeliveryPriced(
+      areaId: areaId,
+      fee: readInt(json, 'fee'),
+      isFree: json['free'] as bool,
+    ),
+    'byPhone' => DeliveryByPhone(areaId: areaId),
+    'closed' => DeliveryClosed(areaId: areaId),
+    'missing' => DeliveryAreaMissing(areaId: areaId),
+    final state => throw FormatException('Unknown delivery state', state),
+  };
+}
+
+/// The `deliveryFee` that goes with [delivery], null when there is none to add.
+int? _feeToPay(CartDelivery? delivery) => switch (delivery) {
+  DeliveryPriced(:final fee, :final isFree) => isFree ? 0 : fee,
+  DeliveryByPhone() ||
+  DeliveryClosed() ||
+  DeliveryAreaMissing() ||
+  null => null,
+};
 
 /// The callable plugin gives nested maps as `Map<Object?, Object?>`.
 Map<String, dynamic> _map(Object? json) =>

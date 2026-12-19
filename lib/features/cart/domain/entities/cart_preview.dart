@@ -176,6 +176,55 @@ final class FreeDelivery extends Equatable {
   List<Object?> get props => [minOrder, left];
 }
 
+/// What the server says about delivering to the chosen area.
+sealed class CartDelivery extends Equatable {
+  const CartDelivery({required this.areaId});
+
+  final String areaId;
+}
+
+/// The area is open and has a fee.
+final class DeliveryPriced extends CartDelivery {
+  const DeliveryPriced({
+    required super.areaId,
+    required this.fee,
+    required this.isFree,
+  });
+
+  /// The fee of the area, also when [isFree].
+  final int fee;
+
+  /// Whether the customer does not pay [fee].
+  final bool isFree;
+
+  @override
+  List<Object?> get props => [areaId, fee, isFree];
+}
+
+/// The area is open and its fee is told by phone.
+final class DeliveryByPhone extends CartDelivery {
+  const DeliveryByPhone({required super.areaId});
+
+  @override
+  List<Object?> get props => [areaId];
+}
+
+/// No delivery to the area now.
+final class DeliveryClosed extends CartDelivery {
+  const DeliveryClosed({required super.areaId});
+
+  @override
+  List<Object?> get props => [areaId];
+}
+
+/// The area is no longer there.
+final class DeliveryAreaMissing extends CartDelivery {
+  const DeliveryAreaMissing({required super.areaId});
+
+  @override
+  List<Object?> get props => [areaId];
+}
+
 /// The strip above the checkout button.
 sealed class FooterStrip extends Equatable {
   const FooterStrip();
@@ -218,6 +267,7 @@ final class CartPreview extends Equatable {
     required this.balance,
     required this.points,
     required this.deliveryFee,
+    required this.delivery,
     required this.savings,
     required this.total,
   }) : lines = Map.unmodifiable(lines);
@@ -240,10 +290,14 @@ final class CartPreview extends Equatable {
   /// Null when the order earns no points.
   final Points? points;
 
-  /// Null when the fee is not known yet.
+  /// What the customer pays for the delivery: 0 when it is free, null when
+  /// there is no fee to add.
   final int? deliveryFee;
 
-  /// The code discount and the item offers together.
+  /// Null when the cart was priced with no area.
+  final CartDelivery? delivery;
+
+  /// The code discount, the item offers and a waived delivery fee together.
   final int savings;
 
   /// What the customer pays.
@@ -273,6 +327,7 @@ final class CartPreview extends Equatable {
     balance,
     points,
     deliveryFee,
+    delivery,
     savings,
     total,
   ];

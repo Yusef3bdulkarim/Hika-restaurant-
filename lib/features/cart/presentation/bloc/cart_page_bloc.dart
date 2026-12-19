@@ -14,7 +14,12 @@ import '../../domain/usecases/preview_cart.dart';
 part 'cart_page_event.dart';
 part 'cart_page_state.dart';
 
-typedef _PricingRequest = ({String uid, Cart cart, bool useBalance});
+typedef _PricingRequest = ({
+  String uid,
+  Cart cart,
+  bool useBalance,
+  String? areaId,
+});
 
 /// The bill of the cart, whose lines come from the global `CartBloc`. It lives
 /// as long as the app: a change made from any page is priced in the background,
@@ -161,7 +166,12 @@ class CartPageBloc extends Bloc<CartPageEvent, CartPageState> {
       );
       return null;
     }
-    final request = (uid: uid, cart: cart, useBalance: withBalance);
+    final request = (
+      uid: uid,
+      cart: cart,
+      useBalance: withBalance,
+      areaId: null,
+    );
     final bill = state.bill;
     final sameRequest =
         sameAccount && cart == state.cart && withBalance == state.useBalance;

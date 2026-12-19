@@ -35,6 +35,7 @@ FullBill _full({
     balance: balance,
     points: points,
     deliveryFee: deliveryFee,
+    delivery: null,
     savings: savings,
     total: total,
   ),

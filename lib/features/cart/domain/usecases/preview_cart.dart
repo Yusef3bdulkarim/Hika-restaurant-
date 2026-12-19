@@ -8,14 +8,17 @@ import '../repositories/cart_pricing_repository.dart';
 /// empty: it has no bill.
 class PreviewCart
     implements
-        UseCase<CartPreview, ({String uid, Cart cart, bool useBalance})> {
+        UseCase<
+          CartPreview,
+          ({String uid, Cart cart, bool useBalance, String? areaId})
+        > {
   PreviewCart(this._repository);
 
   final CartPricingRepository _repository;
 
   @override
   Future<ApiResult<CartPreview>> call(
-    ({String uid, Cart cart, bool useBalance}) params,
+    ({String uid, Cart cart, bool useBalance, String? areaId}) params,
   ) async {
     if (params.cart.isEmpty) {
       throw ArgumentError.value(params.cart, 'cart', 'must not be empty');
@@ -24,6 +27,7 @@ class PreviewCart
       uid: params.uid,
       cart: params.cart,
       useBalance: params.useBalance,
+      areaId: params.areaId,
     );
   }
 }

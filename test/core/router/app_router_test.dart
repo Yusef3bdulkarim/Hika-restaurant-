@@ -151,6 +151,7 @@ ApiResult<CartPreview> _previewOf(int total) => ApiSuccess(
     balance: null,
     points: null,
     deliveryFee: null,
+    delivery: null,
     savings: 0,
     total: total,
   ),
@@ -842,7 +843,12 @@ void main() {
 
   group('createRouter cart', () {
     final cart = _cartOf('u1');
-    final request = (uid: 'u1', cart: cart.cart, useBalance: false);
+    final request = (
+      uid: 'u1',
+      cart: cart.cart,
+      useBalance: false,
+      areaId: null,
+    );
 
     late _MockPreviewCart previewCart;
     late _MockCartMenuBloc menuBloc;
@@ -991,8 +997,12 @@ void main() {
     late _MockLoadLastBill loadLastBill;
 
     setUpAll(
-      () =>
-          registerFallbackValue((uid: '', cart: Cart.empty, useBalance: false)),
+      () => registerFallbackValue((
+        uid: '',
+        cart: Cart.empty,
+        useBalance: false,
+        areaId: null,
+      )),
     );
 
     setUp(() {
@@ -1002,7 +1012,7 @@ void main() {
       when(() => previewCart(any())).thenAnswer((invocation) {
         final request =
             invocation.positionalArguments.single
-                as ({String uid, Cart cart, bool useBalance});
+                as ({String uid, Cart cart, bool useBalance, String? areaId});
         pricedUids.add(request.uid);
         calls.add(Completer());
         return calls.last.future;
@@ -1292,7 +1302,12 @@ void main() {
 
     setUpAll(() {
       registerFallbackValue(Cart.empty);
-      registerFallbackValue((uid: '', cart: Cart.empty, useBalance: false));
+      registerFallbackValue((
+        uid: '',
+        cart: Cart.empty,
+        useBalance: false,
+        areaId: null,
+      ));
     });
 
     /// The cart tab on [lines], with the live [menu] and the server's
@@ -1365,9 +1380,9 @@ void main() {
       priced = [];
       final previewCart = _MockPreviewCart();
       when(() => previewCart(any())).thenAnswer((invocation) async {
-        final (uid: _, :cart, useBalance: _) =
+        final (uid: _, :cart, useBalance: _, areaId: _) =
             invocation.positionalArguments.single
-                as ({String uid, Cart cart, bool useBalance});
+                as ({String uid, Cart cart, bool useBalance, String? areaId});
         priced.add(cart);
         return ApiSuccess(
           CartPreview(
@@ -1382,6 +1397,7 @@ void main() {
             balance: null,
             points: null,
             deliveryFee: null,
+            delivery: null,
             savings: 0,
             total: 0,
           ),

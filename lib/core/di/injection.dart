@@ -6,6 +6,24 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../features/address/data/data_sources/addresses_remote_data_source.dart';
+import '../../features/address/data/data_sources/delivery_areas_remote_data_source.dart';
+import '../../features/address/data/data_sources/delivery_place_local_data_source.dart';
+import '../../features/address/data/repositories/addresses_repository_impl.dart';
+import '../../features/address/data/repositories/delivery_areas_repository_impl.dart';
+import '../../features/address/data/repositories/delivery_place_repository_impl.dart';
+import '../../features/address/domain/repositories/addresses_repository.dart';
+import '../../features/address/domain/repositories/delivery_areas_repository.dart';
+import '../../features/address/domain/repositories/delivery_place_repository.dart';
+import '../../features/address/domain/usecases/delete_address.dart';
+import '../../features/address/domain/usecases/load_delivery_place.dart';
+import '../../features/address/domain/usecases/new_address_id.dart';
+import '../../features/address/domain/usecases/save_address.dart';
+import '../../features/address/domain/usecases/save_delivery_place.dart';
+import '../../features/address/domain/usecases/start_areas_sync.dart';
+import '../../features/address/domain/usecases/watch_addresses.dart';
+import '../../features/address/domain/usecases/watch_delivery_areas.dart';
+import '../../features/address/presentation/bloc/delivery_place_bloc.dart';
 import '../../features/app_config/data/data_sources/app_config_remote_data_source.dart';
 import '../../features/app_config/data/data_sources/first_launch_local_data_source.dart';
 import '../../features/app_config/data/repositories/app_config_repository_impl.dart';
@@ -237,6 +255,35 @@ void configureDependencies() {
     )
     ..registerLazySingleton<StartBannersSync>(() => StartBannersSync(sl()))
     ..registerLazySingleton<WatchBanners>(() => WatchBanners(sl()))
+    ..registerLazySingleton<DeliveryAreasRemoteDataSource>(
+      () => DeliveryAreasRemoteDataSource(sl()),
+    )
+    ..registerLazySingleton<DeliveryAreasRepository>(
+      () => DeliveryAreasRepositoryImpl(sl()),
+    )
+    ..registerLazySingleton<StartAreasSync>(() => StartAreasSync(sl()))
+    ..registerLazySingleton<WatchDeliveryAreas>(() => WatchDeliveryAreas(sl()))
+    ..registerLazySingleton<AddressesRemoteDataSource>(
+      () => AddressesRemoteDataSource(sl(), sl()),
+    )
+    ..registerLazySingleton<AddressesRepository>(
+      () => AddressesRepositoryImpl(sl()),
+    )
+    ..registerLazySingleton<WatchAddresses>(() => WatchAddresses(sl()))
+    ..registerLazySingleton<NewAddressId>(() => NewAddressId(sl()))
+    ..registerLazySingleton<SaveAddress>(() => SaveAddress(sl()))
+    ..registerLazySingleton<DeleteAddress>(() => DeleteAddress(sl()))
+    ..registerLazySingleton<DeliveryPlaceLocalDataSource>(
+      () => DeliveryPlaceLocalDataSource(sl()),
+    )
+    ..registerLazySingleton<DeliveryPlaceRepository>(
+      () => DeliveryPlaceRepositoryImpl(sl()),
+    )
+    ..registerLazySingleton<LoadDeliveryPlace>(() => LoadDeliveryPlace(sl()))
+    ..registerLazySingleton<SaveDeliveryPlace>(() => SaveDeliveryPlace(sl()))
+    ..registerLazySingleton<DeliveryPlaceBloc>(
+      () => DeliveryPlaceBloc(sl(), sl(), sl(), sl()),
+    )
     ..registerFactory<SplashBloc>(
       () => SplashBloc(
         sl<AppConfigBloc>(),

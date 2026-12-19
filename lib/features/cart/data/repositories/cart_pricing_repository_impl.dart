@@ -24,27 +24,36 @@ class CartPricingRepositoryImpl implements CartPricingRepository {
     required String uid,
     required Cart cart,
     required bool useBalance,
+    required String? areaId,
   }) async {
+    // Built outside the try: a bug here must not look like a server failure.
+    final request = previewRequestToJson(
+      cart,
+      useBalance: useBalance,
+      areaId: areaId,
+    );
     final Object? response;
     final CartPreview preview;
     try {
-      response = await _remote.preview(
-        previewRequestToJson(cart, useBalance: useBalance),
-      );
+      response = await _remote.preview(request);
       preview = cartPreviewFromJson(response);
     } on FirebaseException catch (e) {
-      return ApiFailure(_callFailure(e));
+      return ApiFailure(mapCallableException(e));
     } on Exception {
       return const ApiFailure(ServerFailure());
-    } on Error {
+    } on TypeError {
       return const ApiFailure(ServerFailure());
     }
-    if (!_pricesEveryLine(preview, cart)) {
+    if (!_pricesEveryLine(preview, cart) ||
+        preview.delivery?.areaId != areaId) {
       return const ApiFailure(ServerFailure());
     }
 
     try {
-      await _local.write(uid, pricedCartToJson(cart, useBalance, response));
+      await _local.write(
+        uid,
+        pricedCartToJson(cart, useBalance, areaId, response),
+      );
     } on CacheException {
       // The stored preview is only for the next time the server cannot price
       // the cart: this one is right without it.
@@ -77,13 +86,6 @@ class CartPricingRepositoryImpl implements CartPricingRepository {
     }
     return const ApiSuccess(null);
   }
-
-  /// On iOS a call with no network ends with `unknown`, where Android gives
-  /// `unavailable`: there every `unknown` counts as offline.
-  static Failure _callFailure(FirebaseException e) =>
-      e.code == 'unknown' && defaultTargetPlatform == TargetPlatform.iOS
-      ? const NetworkFailure()
-      : mapFirebaseException(e);
 
   /// Whether the lines of [preview] are the lines of [cart], in order.
   static bool _pricesEveryLine(CartPreview preview, Cart cart) => listEquals(

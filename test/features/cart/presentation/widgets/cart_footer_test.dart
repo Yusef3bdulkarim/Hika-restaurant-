@@ -26,6 +26,7 @@ FullBill _full({int total = 395}) => FullBill(
     balance: null,
     points: null,
     deliveryFee: null,
+    delivery: null,
     savings: 0,
     total: total,
   ),

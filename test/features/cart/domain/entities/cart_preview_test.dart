@@ -9,6 +9,7 @@ void main() {
     BalanceState? balance,
     Points? points,
     int? deliveryFee,
+    CartDelivery? delivery,
     int total = 325,
   }) => CartPreview(
     lines: lines,
@@ -18,6 +19,7 @@ void main() {
     balance: balance,
     points: points,
     deliveryFee: deliveryFee,
+    delivery: delivery,
     savings: 0,
     total: total,
   );
@@ -150,6 +152,40 @@ void main() {
       test('should be true when the balance is above the minimum', () {
         // Assert
         expect(balance(available: 21).canUse, isTrue);
+      });
+    });
+  });
+
+  group('CartDelivery', () {
+    group('equality', () {
+      DeliveryPriced priced({
+        String areaId = 'city-c',
+        int fee = 25,
+        bool isFree = false,
+      }) => DeliveryPriced(areaId: areaId, fee: fee, isFree: isFree);
+
+      test('should be equal when every value is the same', () {
+        // Assert
+        expect(priced(), priced());
+      });
+
+      for (final (field, other) in [
+        ('area', priced(areaId: 'city-b')),
+        ('fee', priced(fee: 35)),
+        ('free delivery', priced(isFree: true)),
+      ]) {
+        test('should not be equal when the $field differs', () {
+          // Assert
+          expect(other, isNot(priced()));
+        });
+      }
+
+      test('should not be equal when the state differs for one area', () {
+        // Assert
+        expect(
+          const DeliveryClosed(areaId: 'city-c'),
+          isNot(const DeliveryAreaMissing(areaId: 'city-c')),
+        );
       });
     });
   });
@@ -310,6 +346,14 @@ void main() {
       test('should not be equal when the delivery fee differs', () {
         // Assert
         expect(preview(deliveryFee: 25), isNot(preview()));
+      });
+
+      test('should not be equal when the delivery differs', () {
+        // Assert
+        expect(
+          preview(delivery: const DeliveryClosed(areaId: 'city-c')),
+          isNot(preview()),
+        );
       });
 
       test('should not be equal when the total differs', () {

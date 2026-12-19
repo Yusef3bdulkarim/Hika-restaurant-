@@ -35,25 +35,24 @@ describe('deliveryAreas', () => {
       data.group,
       data.fee,
       data.minutes,
-      data.minOrder,
       data.limitKm,
       data.open,
     ]);
 
     expect(rows).toEqual([
-      ['city-a', 'منطقة أ', 'city', 15, 30, 100, null, true],
-      ['city-b', 'منطقة ب', 'city', 20, 40, 100, null, true],
-      ['city-c', 'منطقة ج', 'city', 25, 45, 100, null, true],
-      ['city-d', 'منطقة د', 'city', 30, 60, 100, null, true],
-      ['village-banayin', 'البنائين', 'village', 40, 50, 150, null, true],
-      ['village-b', 'قرية ب', 'village', 45, 55, 150, null, true],
-      ['village-c', 'قرية ج', 'village', 50, 60, 150, 2, true],
-      ['village-d', 'قرية د', 'village', null, null, 150, null, true],
+      ['city-a', 'منطقة أ', 'city', 15, 30, null, true],
+      ['city-b', 'منطقة ب', 'city', 20, 40, null, true],
+      ['city-c', 'منطقة ج', 'city', 25, 45, null, true],
+      ['city-d', 'منطقة د', 'city', 30, 60, null, true],
+      ['village-banayin', 'البنائين', 'village', 40, 50, null, true],
+      ['village-b', 'قرية ب', 'village', 45, 55, null, true],
+      ['village-c', 'قرية ج', 'village', 50, 60, 2, true],
+      ['village-d', 'قرية د', 'village', null, null, null, true],
     ]);
   });
 
   test('should hold only the fields of the schema when seeded', () => {
-    const fields = ['center', 'fee', 'group', 'limitKm', 'minOrder', 'minutes', 'name', 'open'];
+    const fields = ['center', 'fee', 'group', 'limitKm', 'minutes', 'name', 'open'];
 
     for (const { data } of deliveryAreas(defaultCenter)) expect(Object.keys(data).sort()).toEqual(fields);
   });

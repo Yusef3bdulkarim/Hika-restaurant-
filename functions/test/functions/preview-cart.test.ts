@@ -84,7 +84,6 @@ const village = {
   group: 'village',
   fee: 25,
   minutes: 40,
-  minOrder: 600,
   open: true,
   center: { lat: 30.5, lng: 31.2 },
 };
@@ -304,7 +303,7 @@ describe('handlePreviewCart', () => {
       now,
     );
 
-    // As the full bill with no area (438), + the fee 25. The minimum 600 is checked on 588.
+    // As the full bill with no area (438), + the fee 25.
     expect(bill).toEqual({
       lines: [
         { key: 'line-pizza', status: 'ok', unitPrice: 194, oldUnitPrice: null, outItemId: null },
@@ -316,7 +315,7 @@ describe('handlePreviewCart', () => {
       balance: { available: 100, minUse: 50, applied: 100, left: 0 },
       points: { points: 340, value: 17 },
       deliveryFee: 25,
-      delivery: { areaId: 'village-1', state: 'ok', fee: 25, free: false, minOrder: 600, left: 12 },
+      delivery: { areaId: 'village-1', state: 'ok', fee: 25, free: false },
       savings: 82,
       total: 463,
     });
@@ -331,7 +330,7 @@ describe('handlePreviewCart', () => {
     expect(bill).toMatchObject({
       freeDelivery: { minOrder: 700, left: 0 },
       deliveryFee: 0,
-      delivery: { areaId: 'village-1', state: 'ok', fee: 25, free: true, minOrder: 600, left: 0 },
+      delivery: { areaId: 'village-1', state: 'ok', fee: 25, free: true },
       savings: 89,
       total: 776,
     });
@@ -345,7 +344,7 @@ describe('handlePreviewCart', () => {
     expect(bill).toMatchObject({
       freeDelivery: null,
       deliveryFee: null,
-      delivery: { areaId: 'village-1', state: 'byPhone', minOrder: 600, left: 580 },
+      delivery: { areaId: 'village-1', state: 'byPhone' },
       total: 20,
     });
   });

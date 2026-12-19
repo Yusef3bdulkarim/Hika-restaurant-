@@ -1,4 +1,5 @@
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/core/error/failure.dart';
 import 'package:hika_app/core/firebase/firebase_failure_mapper.dart';
@@ -25,6 +26,23 @@ void main() {
     for (final MapEntry(key: code, value: failure) in expected.entries) {
       test('should return ${failure.runtimeType} when code is $code', () {
         expect(mapFirebaseException(exceptionWith(code)), failure);
+      });
+    }
+  });
+
+  group('mapCallableException', () {
+    for (final (platform, code, failure) in <(TargetPlatform, String, Failure)>[
+      (TargetPlatform.iOS, 'unknown', const NetworkFailure()),
+      (TargetPlatform.android, 'unknown', const ServerFailure()),
+      (TargetPlatform.iOS, 'permission-denied', const PermissionFailure()),
+      (TargetPlatform.android, 'unavailable', const NetworkFailure()),
+    ]) {
+      test('should return ${failure.runtimeType} when code is $code on '
+          '${platform.name}', () {
+        debugDefaultTargetPlatformOverride = platform;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
+
+        expect(mapCallableException(exceptionWith(code)), failure);
       });
     }
   });
