@@ -190,7 +190,8 @@ New files: `functions/src/core/doc-fields.ts` · `payload.ts` · `delivery-area.
   pay the fee · nothing billed → total = fee · mutation check · build, lint, `test:unit`, `test:functions` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviation. `deliveryOf`: first match of missing, closed, by phone, ok. 29 new tests, 28 mutations all caught.
 
 ## 05 — `previewCart` takes the area
 

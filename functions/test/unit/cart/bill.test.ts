@@ -1,8 +1,9 @@
 import { describe, expect, test } from 'vitest';
 
 import { billedSubtotal, buildBill } from '../../../src/cart/bill.js';
-import type { BillInput, PricedLine } from '../../../src/cart/bill.js';
+import type { Bill, BillInput, PricedLine } from '../../../src/cart/bill.js';
 import type { Loyalty } from '../../../src/cart/config-docs.js';
+import type { DeliveryArea } from '../../../src/core/delivery-area.js';
 
 const loyalty: Loyalty = { pointsPaused: false, pointsPerPound: 20, minBalanceUse: 50, bronzeRate: 3 };
 
@@ -22,6 +23,7 @@ function input(overrides: Partial<BillInput> = {}): BillInput {
     loyalty,
     balance: 0,
     useBalance: false,
+    delivery: null,
     ...overrides,
   };
 }
@@ -241,10 +243,167 @@ describe('buildBill', () => {
     });
   });
 
+  describe('delivery', () => {
+    // The design numbers: free delivery from 470, code 50, balance 17.
+    const code = { code: 'HIKA', state: 'applied', discount: 50 } as const;
+    const area: DeliveryArea = { id: 'area-1', fee: 25, minOrder: 0, open: true };
+
+    function designBill(subtotal: number, chosen: DeliveryArea | null, overrides: Partial<BillInput> = {}): Bill {
+      return buildBill(
+        input({
+          lines: [item('a', subtotal)],
+          code,
+          freeDelivery: { minOrder: 470 },
+          loyalty: { ...loyalty, minBalanceUse: 10 },
+          balance: 17,
+          useBalance: true,
+          delivery: { areaId: 'area-1', area: chosen },
+          ...overrides,
+        }),
+      );
+    }
+
+    test.each([
+      [25, 403],
+      [35, 413],
+    ])('should add the fee to the total when the items are 445 and the fee is %i', (fee, total) => {
+      const bill = designBill(445, { ...area, fee });
+
+      expect(bill).toMatchObject({
+        deliveryFee: fee,
+        delivery: { areaId: 'area-1', state: 'ok', fee, free: false, minOrder: 0, left: 0 },
+        freeDelivery: { minOrder: 470, left: 75 },
+        savings: 50,
+        total,
+      });
+    });
+
+    test('should waive the fee and add it to the savings when the items are 565', () => {
+      const bill = designBill(565, area);
+
+      expect(bill).toMatchObject({
+        deliveryFee: 0,
+        delivery: { areaId: 'area-1', state: 'ok', fee: 25, free: true, minOrder: 0, left: 0 },
+        freeDelivery: { minOrder: 470, left: 0 },
+        savings: 75,
+        total: 498,
+      });
+    });
+
+    test.each([
+      [519, 25],
+      [520, 0],
+    ])('should compare the items after the code with the offer minimum when they are %i', (subtotal, deliveryFee) => {
+      expect(designBill(subtotal, area).deliveryFee).toBe(deliveryFee);
+    });
+
+    test.each([
+      [445, 378],
+      [565, 498],
+    ])('should have no fee and no free delivery when the area is by phone and the items are %i', (subtotal, total) => {
+      const bill = designBill(subtotal, { ...area, fee: null });
+
+      expect(bill).toMatchObject({
+        deliveryFee: null,
+        delivery: { areaId: 'area-1', state: 'byPhone', minOrder: 0, left: 0 },
+        freeDelivery: null,
+        savings: 50,
+        total,
+      });
+    });
+
+    test('should give what is left and keep the total when the items are below the area minimum', () => {
+      const bill = designBill(80, { ...area, minOrder: 100 }, { code: null, balance: 0 });
+
+      expect(bill).toMatchObject({ delivery: { minOrder: 100, left: 20 }, deliveryFee: 25, total: 105 });
+    });
+
+    test('should check the area minimum on the subtotal before the code when a code is applied', () => {
+      const bill = designBill(110, { ...area, minOrder: 100 }, { code: { ...code, discount: 20 } });
+
+      expect(bill.delivery).toMatchObject({ minOrder: 100, left: 0 });
+    });
+
+    test('should have nothing left when the items are exactly the area minimum', () => {
+      const bill = designBill(100, { ...area, minOrder: 100 });
+
+      expect(bill.delivery).toMatchObject({ minOrder: 100, left: 0 });
+    });
+
+    test('should give what is left when a by phone area is below its minimum', () => {
+      const bill = designBill(80, { ...area, fee: null, minOrder: 100 });
+
+      expect(bill.delivery).toEqual({ areaId: 'area-1', state: 'byPhone', minOrder: 100, left: 20 });
+    });
+
+    test.each([
+      ['closed', { ...area, minOrder: 500, open: false }],
+      ['missing', null],
+    ])('should have no fee and no minimum and keep freeDelivery when the area is %s', (state, chosen) => {
+      const bill = designBill(445, chosen);
+
+      expect(bill.delivery).toEqual({ areaId: 'area-1', state });
+      expect(bill).toMatchObject({
+        deliveryFee: null,
+        freeDelivery: { minOrder: 470, left: 75 },
+        savings: 50,
+        total: 378,
+      });
+    });
+
+    test('should add the fee when the free delivery offer is off', () => {
+      const bill = designBill(565, area, { freeDelivery: null });
+
+      expect(bill).toMatchObject({
+        deliveryFee: 25,
+        delivery: { free: false },
+        freeDelivery: null,
+        savings: 50,
+        total: 523,
+      });
+    });
+
+    test('should give the bill without delivery when no area was sent', () => {
+      const bill = designBill(565, null, { delivery: null });
+
+      expect(bill).toEqual({
+        lines: [{ key: 'a', status: 'ok', unitPrice: 565, oldUnitPrice: null, outItemId: null }],
+        subtotal: 565,
+        code: { code: 'HIKA', state: 'applied', discount: 50 },
+        freeDelivery: { minOrder: 470, left: 0 },
+        balance: { available: 17, minUse: 10, applied: 17, left: 0 },
+        points: { points: 320, value: 16 },
+        deliveryFee: null,
+        delivery: null,
+        savings: 50,
+        total: 498,
+      });
+    });
+
+    test('should leave the fee to pay when the balance is more than the items after the code', () => {
+      const bill = designBill(80, area, { balance: 100 });
+
+      expect(bill.balance).toEqual({ available: 100, minUse: 10, applied: 30, left: 70 });
+      expect(bill.total).toBe(25);
+    });
+
+    test('should not count the fee in the points when there is a fee', () => {
+      // 3 % of 80 is 2, of 105 is 3.
+      expect(designBill(80, area).points).toEqual({ points: 40, value: 2 });
+    });
+
+    test('should be the fee only when no line is billed', () => {
+      const bill = designBill(0, area, { lines: mixedLines.slice(2), code: null });
+
+      expect(bill).toMatchObject({ subtotal: 0, deliveryFee: 25, total: 25 });
+    });
+  });
+
   describe('shape', () => {
     const responseKeys = [
       'balance',
       'code',
+      'delivery',
       'deliveryFee',
       'freeDelivery',
       'lines',
@@ -258,7 +417,8 @@ describe('buildBill', () => {
       const bill = buildBill(input({ lines: [item('a', 10)], loyalty: { ...loyalty, pointsPaused: true } }));
 
       expect(sortedKeys(bill)).toEqual(responseKeys);
-      expect([bill.code, bill.freeDelivery, bill.balance, bill.points, bill.deliveryFee]).toEqual([
+      expect([bill.code, bill.freeDelivery, bill.balance, bill.points, bill.deliveryFee, bill.delivery]).toEqual([
+        null,
         null,
         null,
         null,

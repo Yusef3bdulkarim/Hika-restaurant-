@@ -202,6 +202,7 @@ describe('handlePreviewCart', () => {
       balance: { available: 100, minUse: 50, applied: 100, left: 0 },
       points: { points: 340, value: 17 },
       deliveryFee: null,
+      delivery: null,
       savings: 82,
       total: 438,
     });

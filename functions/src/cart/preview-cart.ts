@@ -124,6 +124,7 @@ async function previewCart(db: Firestore, uid: string, cart: CartRequest, now: D
     loyalty,
     balance,
     useBalance: cart.useBalance,
+    delivery: null,
   });
 }
 

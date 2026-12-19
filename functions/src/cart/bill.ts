@@ -1,8 +1,11 @@
-// Bill (plan cart/01 task 07, B3, B5-B9): the priced lines, the code result, the configs and the
-// user's balance give the full `previewCart` response. Every field is always there (null, never
-// absent) and the lines keep the request order.
+// Bill (plan cart/01 task 07, B3, B5-B9; delivery: plan address/01 task 04, G3-G8): the priced
+// lines, the code result, the configs, the user's balance and the chosen area give the full
+// `previewCart` response. Every field is always there (null, never absent) and the lines keep
+// the request order.
 
+import type { DeliveryArea } from '../core/delivery-area.js';
 import type { FreeDelivery, Loyalty } from './config-docs.js';
+import { type BillDelivery, deliveryOf } from './delivery.js';
 import type { ItemLinePrice } from './price-item.js';
 import type { MealLinePrice } from './price-meal.js';
 import type { CodeCheck } from './promo.js';
@@ -20,6 +23,8 @@ export interface BillInput {
   loyalty: Loyalty;
   balance: number;
   useBalance: boolean;
+  // Null when no area was sent; its `area` is null when the doc is missing or bad.
+  delivery: { areaId: string; area: DeliveryArea | null } | null;
 }
 
 export type LineStatus = 'ok' | 'priceChanged' | 'soldOut' | 'mealPartOut' | 'removed';
@@ -47,7 +52,9 @@ export interface Bill {
   freeDelivery: { minOrder: number; left: number } | null;
   balance: { available: number; minUse: number; applied: number; left: number } | null;
   points: { points: number; value: number } | null;
-  deliveryFee: null;
+  // What the customer pays: 0 when free, null when there is no fee to add (G4).
+  deliveryFee: number | null;
+  delivery: BillDelivery | null;
   savings: number;
   total: number;
 }
@@ -58,26 +65,43 @@ export function billedSubtotal(lines: readonly PricedLine[]): number {
   return lines.reduce((sum, line) => sum + billedUnitPrice(line) * line.qty, 0);
 }
 
-export function buildBill({ lines, code, freeDelivery, loyalty, balance, useBalance }: BillInput): Bill {
+export function buildBill({
+  lines,
+  code,
+  freeDelivery,
+  loyalty,
+  balance,
+  useBalance,
+  delivery,
+}: BillInput): Bill {
   const subtotal = billedSubtotal(lines);
   const discount = code?.state === 'applied' ? code.discount : 0;
   // checkCode never gives more than the subtotal; the floor keeps the balance math safe anyway.
   const afterCode = Math.max(0, subtotal - discount);
   const balanceBill = balanceOf(balance, loyalty.minBalanceUse, useBalance, afterCode);
 
+  const freeReached = freeDelivery !== null && afterCode >= freeDelivery.minOrder;
+  const deliveryBill = delivery === null ? null : deliveryOf({ ...delivery, subtotal, freeReached });
+  const areaFee = deliveryBill?.state === 'ok' ? deliveryBill.fee : null;
+  const waivedFee = deliveryBill?.state === 'ok' && deliveryBill.free ? deliveryBill.fee : 0;
+  const deliveryFee = areaFee === null ? null : areaFee - waivedFee;
+
   return {
     lines: lines.map(billLine),
     subtotal,
     code: code === null ? null : billCode(code),
+    // A by phone area is never free, so its bill does not show the offer (G6).
     freeDelivery:
-      freeDelivery === null
+      freeDelivery === null || deliveryBill?.state === 'byPhone'
         ? null
         : { minOrder: freeDelivery.minOrder, left: Math.max(0, freeDelivery.minOrder - afterCode) },
     balance: balanceBill,
     points: pointsOf(subtotal, loyalty),
-    deliveryFee: null,
-    savings: discount + offerSavings(lines),
-    total: Math.max(0, afterCode - (balanceBill?.applied ?? 0)),
+    deliveryFee,
+    delivery: deliveryBill,
+    savings: discount + offerSavings(lines) + waivedFee,
+    // The balance is capped at the items after the code, so it never pays the fee (G8).
+    total: Math.max(0, afterCode - (balanceBill?.applied ?? 0)) + (deliveryFee ?? 0),
   };
 }
 
