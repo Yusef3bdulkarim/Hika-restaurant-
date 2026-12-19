@@ -88,6 +88,8 @@ or Domino's Egypt checkout. Whether InstaPay shows the receiver's name before se
 | L4 | **Phone «تغيير»**: for this order or for the account? not defined, not drawn | this order only, small sheet with one field, the account phone is the default | ✓ |
 | L5 | **Changes at confirm**: the alert is down in the summary, the customer may not see it | scroll to the alert, nothing is sent until a second tap · add the missing cases: below the minimum after a sold out line, all lines sold out, area closed, set time gone | ✓ |
 | L6 | **Pickup**: minimum order (open since cart review C2) · payment text says «للمندوب» · the phone line says «يتصل المندوب» | no minimum on pickup · «في الفرع عند الاستلام» · «يتصل المطعم» | ✓ |
+| L7 | **Minimum order**: the cart button is disabled below the minimum of the area, so a customer who wants pickup never reaches checkout | «استلام من الفرع» in the cart, only below the minimum | ✓ changed: no minimum order at all |
+| L8 | **Set time for an area with its fee by phone**: the first slot is counted from the area time, and such an area may have none | | |
 
 ### 17 time
 
@@ -203,6 +205,12 @@ Discussed one by one with the user (from 2026-12-19).
     its value ([web.dev](https://web.dev/articles/push-notifications-permissions-ux) and opt-in guides, search results only)
   - ✓ (a): red brand panel with the rings on top, two sample notifications (faded «تم تأكيد طلبك», in front «طلبك في الطريق»
     with the delivery icon), then title, line and the two buttons · transfer variant: the front sample is «تم تأكيد الدفع»
+- **L7** ✓ changed, the user's own decision (2026-12-19): **no minimum order anywhere in the app**, for delivery or pickup, the
+  customer pays the delivery fee anyway · replaces cart review C2, E6 L1 and the «minimum order» part of L5 and L6 · not
+  touched: the minimum of a promo code and the 15 ج.م to use the balance
+  - design: no `minorder` in the cart, no «الحد الأدنى» in the 7A rows, no `cmin` here
+  - plans: address/02 and address/03 (not built) change · address/01 is built, `minOrder` leaves the areas, `previewCart`
+    and the `hika-dev` seed · overview, roadmap and the E6 breakdown follow
 - **K1-K4** ✓ all four fixes as listed
 - **Follows from the approved minimum balance (15 ج.م):** `cbalance` shows a balance that fell to 5 ج.م and still takes it
   off. Below 15 it cannot be used: no balance row, total 420 ج.م
@@ -253,7 +261,6 @@ Keep one page with the same order of parts: delivery or pickup, address, time, p
    - cinstant: the alert moves to the time part: «انتهى استقبال الطلبات الفورية اليوم». «في أقرب وقت» is disabled, button in the alert «اختيار وقت محدد»
    - cslot (new), at the time part: «لم يعد الوقت المختار متاحا», button in the alert «اختيار وقت آخر»
    - carea (new), at the address part: «توقف التوصيل إلى [منطقة ج] الآن», buttons in the alert «تغيير العنوان» and «استلام من الفرع»
-   - cmin (new), at the bill: «نفد صاروخ الجمبري اليوم وأزيل من الطلب» and «تبقى 60 ج.م للحد الأدنى للطلب». Items 40 ج.م, fee 25 ج.م, total 65 ج.م, no code and no balance, 20 points and 1 ج.م. The main button is «تعديل السلة» without a total
    - callout (new): every item sold out. «نفدت كل الأصناف في طلبك اليوم», no bill rows, the main button is «العودة إلى السلة» without a total
    - cnetcheck: «جار التأكد من وصول طلبك», button «جار التأكد»
    - cnetfail: «لم يصل الطلب» with «لم يسجل الطلب ولم يخصم أي مبلغ», button «إعادة المحاولة»
@@ -306,6 +313,14 @@ Replace the old sheet and its line-drawn bell. It should look rich and be the mo
 
 F. BOARDS
 - M5-00-States and M5-00-Flow: update the rows of 16, 17, 18 and 19 to the variants above.
-- HO-00-Decisions, module 5: no courier note in checkout, no full slots, the sender number is required for Vodafone Cash, only one order waits for a transfer at a time, the hold gets shorter near closing or near the set time, no bottom nav on the confirmation, no minimum order on pickup.
-- Do not touch the cart, the address pages, M6 or M7.
+- HO-00-Decisions, module 5: no courier note in checkout, no full slots, the sender number is required for Vodafone Cash, only one order waits for a transfer at a time, the hold gets shorter near closing or near the set time, no bottom nav on the confirmation, no minimum order in the whole app.
+- Apart from part G, do not touch the cart, the address pages, M6 or M7.
+
+G. NO MINIMUM ORDER IN THE APP
+The restaurant has no minimum order any more, for delivery or pickup.
+- M2-07A-Area, every variant: remove the line «الحد الأدنى 100 ج.م» (and 150) from the area rows. The row is the area name at the start, the fee and the time at the other end.
+- M5-15-Cart: delete the variant minorder and its page M5-15-MinOrder. The button «إتمام الطلب» is never disabled because of the total. The strip over the button shows free delivery only.
+- M5-15-Parts: delete the minimum order strip and the board line that says which strip comes first.
+- M5-00-States and HO-00-Decisions: remove the minimum order of the area everywhere.
+- Keep the minimum of a promo code («يطبق HIKA20 على الطلبات من 200 ج.م») and the 15 ج.م needed to use the balance. They are different rules.
 ```

@@ -4,7 +4,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 
 ## Waiting for user
 
-- What: decide the E7 design points one by one, all decided and the prompt is written, L7 and L8 (found while writing it) are open
+- What: decide the E7 design points one by one, all decided and the prompt is written, L7 decided (no minimum order in the app), L8 open
 - Why: no design change is made without the user's decision
 - Steps: answer each point in the Prep chat
 - After: Claude Design prompt for pages 16-19 → re-pull → E7 breakdown
@@ -46,6 +46,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - cart/07 cart_redesign ✓ merged (PR #58), runs after cart/05 and before cart/06
 - cart/06 cross_sell ✓ merged (PR #50)
 - address/01 address_backend ✓ merged (PR #55), built (PR #57)
+- **On hold (2026-12-19): address/02 and address/03.** The user dropped the minimum order from the whole app; Build waits for the
+  changed plans
 - address/02 address_data ✓ merged (PR #59), after E5
 - address/03 cart_delivery ✓ merged (PR #60), after address/02
 - address/04 address_form ✓ merged (PR #61), after address/03
