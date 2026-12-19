@@ -31,7 +31,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
   approved · contract in address/01, E6 breakdown, overview and roadmap follow
 - Step 22: E7 breakdown ✓ approved (D1-D4 = (a), A1-A24, 9 sub-features ≈ 103 tasks) → `docs/plan/checkout_payment/00-breakdown.md`
 - Step 23: plan E7/01 `checkout_options` ✓ approved (P1, P2 = (a), V1-V15) → `docs/plan/checkout_payment/01-checkout_options.md`
-- Step 24 (next): plan E7/02 `place_order`
+- Step 24: plan E7/02 `place_order` ✓ approved (P1, P2 = (a), W1-W21) → `docs/plan/checkout_payment/02-place_order.md`
+- Step 25 (next): plan E7/03 `transfer_backend`
 
 ## Ready for Build
 
@@ -49,6 +50,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - address/04 address_form ✓ merged (PR #61), after address/03
 - address/05 my_addresses ✓ merged (PR #62), after address/04
 - checkout_payment/01 checkout_options ✓ merged (PR #70), after address/02 task 06a
+- checkout_payment/02 place_order ✓ merged (PR #71), after checkout_payment/01
 
 ## Open decisions
 
