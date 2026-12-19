@@ -1,6 +1,6 @@
 # Address / 02 — Address data (app)
 
-_Status: **draft** · 2026-12-19 · waiting for the user: assumptions H1-H20._
+_Status: **approved** · 2026-12-19 · assumptions H1-H20 confirmed (user), H18 = (b)._
 
 - **Goal:** the app knows the delivery areas, the saved addresses and the current delivery place, can save and delete an
   address, and prices the cart with an area. No screen yet: 03, 04 and 05 show all of it.
@@ -10,10 +10,10 @@ _Status: **draft** · 2026-12-19 · waiting for the user: assumptions H1-H20._
 - **Out of scope:** areas sheet, cart row, fee row, min order strip, sending the area from the cart page (03) · address
   form, phone location, `geolocator`, every message text (04) · my addresses, «التوصيل إلى», «تراجع» snackbar (05) · area
   and address in the order (E7) · any `functions/` or Rules change · new packages (none needed)
-- **Decision points for the user:** no new ones (D1, D4 and A1-A14 of the breakdown cover them) · the assumptions below
+- **Decision points for the user:** resolved (D1, D4 and A1-A14 of the breakdown, H1-H20 below)
 - **Starts after:** E5 is merged (`address/01` ✓ merged and on `hika-dev`, PR #57)
 
-## Assumptions (waiting for the user)
+## Assumptions (user confirmed, 2026-12-19)
 
 **Areas**
 - H1 One live listener for the areas, started with the app like the menu and the codes: Firestore keeps the copy used
