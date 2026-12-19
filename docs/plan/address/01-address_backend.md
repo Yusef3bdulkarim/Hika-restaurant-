@@ -1,6 +1,6 @@
 # Address / 01 — Address backend
 
-_Status: **draft** · 2026-12-19 · waits for the user: P1 and the assumptions G1-G15._
+_Status: **approved** · 2026-12-19 · P1 = (a) · assumptions G1-G15 confirmed (user)._
 
 - **Goal:** the server knows the delivery areas, puts the fee, the minimum order and the free delivery of the chosen area
   in the cart bill, and saves and deletes the customer's addresses with all their rules.
@@ -9,10 +9,10 @@ _Status: **draft** · 2026-12-19 · waits for the user: P1 and the assumptions G
   `previewCart({ …, areaId })` (changed) · `saveAddress({ … })` (new) · `deleteAddress({ id })` (new)
 - **Out of scope:** any Flutter code (02-05) · the area check in `placeOrder`, cash only, min order on pickup (E7) ·
   distance and nearest area (app domain, 02) · admin screens for the areas · App Check (E11) · anything on prod
-- **Decision points for the user:** P1
+- **Decision points for the user:** resolved (P1)
 - **Starts after:** E5 is merged (breakdown)
 
-## Decision
+## Decision (user, 2026-12-19: (a))
 
 - **P1 «تراجع» after deleting an address whose area is closed.** Undo saves the address again (breakdown D4), but a new
   address needs an open area (A10), so this undo would fail and the customer loses the address. The design has this
@@ -21,7 +21,7 @@ _Status: **draft** · 2026-12-19 · waits for the user: P1 and the assumptions G
   the list · (b) undo is refused with «تعذر حفظ العنوان». **My pick: (a)**. No risk: the cart, and later the order,
   check the area again anyway
 
-## Assumptions
+## Assumptions (user confirmed, 2026-12-19)
 
 **Areas**
 - G1 An area doc is read strictly, with the same rules on the server and in the app (02). A bad doc = the area does not

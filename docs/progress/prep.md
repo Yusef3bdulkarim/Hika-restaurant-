@@ -2,13 +2,6 @@
 
 _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/pipeline.md`. Max 100 lines._
 
-## Waiting for user
-
-- **What:** approve plan E6/01 `address_backend` (draft, 12 tasks) → `docs/plan/address/01-address_backend.md`
-- **Why:** P1 (undo of an address in a closed area) is a product decision; G1-G15 need a yes
-- **Steps:** answer P1 with (a) or (b), and «تمام» or a note on the assumptions
-- **After:** plan approved → docs PR merged → Step 14: plan E6/02 `address_data`
-
 ## Now
 
 - Step 1: E5-E11 design pull ✓ (231 pages, artifact version `1797545463-d6cd`) → list in
@@ -26,7 +19,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 11: E6 address design review ✓ (22 points, `docs/plan/address/00-design-review.md`) → Claude Design redesign →
   re-pulled and checked (artifact `1797635600-e24d`)
 - Step 12: E6 breakdown ✓ approved (D1-D4 = (a), A1-A14, 5 sub-features ≈ 56 tasks) → `docs/plan/address/00-breakdown.md`
-- Step 13: plan E6/01 `address_backend` drafted, waits for the user ← now
+- Step 13: plan E6/01 `address_backend` ✓ approved (P1 = (a), G1-G15) → `docs/plan/address/01-address_backend.md`
+- Step 14: plan E6/02 `address_data` ← next
 
 ## Ready for Build
 
