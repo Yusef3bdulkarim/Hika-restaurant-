@@ -64,6 +64,5 @@ _Owner: Build. One entry per issue; delete it when fixed. Moved from the old pro
 - cart 07 review nit 3: the offer of the empty cart is picked at the last menu or codes event → one that ends while the page stays open keeps its ticket until the next event (as on the Offers page)
 - cart 07 task 04: the squared balance switch shows no ring when it has the keyboard focus
 - cart 07: `HikaSwitchRow.positive`, `hintText` and `errorDetail` of `HikaTextField` are used only by the design gallery, `HikaIcons.points` and `discountTag` by nothing → remove when next touched, if still unused
-- cart 06 review minor 1: while the server fails to price the cart, every + in «أضف إلى طلبك» takes the error alert over the lines away and brings it back → the row jumps by the height of the alert (only in that state; the plan says an alert corrects nothing). Waits for the user: accept it, or keep the alert while the cart is priced again
 - cart 06 review nit 2: the row of the last visit may show for about one frame when the cart opens again (`cart_menu_bloc.dart` picks after that frame; from reading the code, not seen)
 - cart 06: a + during a running fling lets the row move down by one line, on purpose (`keep_below_in_place.dart`)

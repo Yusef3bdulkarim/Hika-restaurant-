@@ -145,7 +145,8 @@ _Status: **approved** · 2026-12-18 · P1-P3 = (a) · assumptions X1-X12 confirm
 - **Done when:** the user says «تمام»
 - **Model:** Opus
 - **Owner:** Shared
-- **Status:** todo
+- **Status:** done
+- **Result:** okayed on the phone (user, 2026-12-19). Decision of the user from the review: the price error stays while a failed cart is priced again, also after its retry, so the row does not jump (`cart_page.dart`, 6 tests, not seen on the phone) · 4704 / 4704
 
 ---
 
