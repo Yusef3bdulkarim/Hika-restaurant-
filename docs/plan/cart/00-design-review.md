@@ -426,5 +426,5 @@ A fix round in the cart/03 plan, on `feat/cart-screen`, before the next phone ru
 - **User, 2026-12-19: the food photo layout is refused.** New direction: show what the big apps show on an empty cart,
   same layout pattern, in Hika colours, nothing added. Their logos and drawings are not copied
 - Evidence so far: none. Search gave no real screenshots · Talabat, Uber Eats, DoorDash and McDonald's refuse automated
-  reads · Papa Johns opened on an error page · Burger King, Popeyes and Chipotle gave no capture. Waits for screenshots
+  reads · Papa Johns opened on an error page · Burger King and Popeyes gave no capture, Chipotle only a privacy popup. Waits for screenshots
   of the empty cart from the user's phone
