@@ -4,16 +4,14 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 
 ## Waiting for user
 
-- **What:** address/01 `address_backend` is built (tasks 01-11), PR #57 is open to `develop`. No app change, so no phone run
-- **Why:** the merge, then the deploy to `hika-dev` (task 12), need the user's «تمام»
-- **Steps:** read the 5 sample bills in the chat (fixed fee, free delivery, below the minimum, by phone, closed) → «تمام» or the problem
-- **After it:** merge the PR → from `develop`: read `config/app` on `hika-dev`, deploy rules and functions, `seed:config --dev` (hand-typed values
-  written back), `seed:areas --dev` → a cart in the app still gets its bill → log line
+- **What:** address/01 is merged (PR #57) and live on `hika-dev`. One check is left in task 12: the cart of the app in use still gets its bill
+- **Steps:** open the app on the phone → two items in the cart → `HIKA20` on 200 or more → the balance switch → change a quantity → all as before
+- **After it:** task 12 done. A problem → `git revert` of the merge and a deploy of the old version
 
 ## Now
 
-- **address/01 `address_backend`** runs now on `feat/address-backend` (plan `docs/plan/address/01-address_backend.md`), before
-  E5 ends: the user's decision (2026-12-19), it changes only `functions/` and the rules, nothing of the cart app
+- **address/01 `address_backend`** merged (PR #57), before E5 ends by the user's decision. `hika-dev` has its rules, `saveAddress`,
+  `deleteAddress`, `maxAddresses` and the 8 test areas around a made-up center (address/04 needs `--center`)
 - **On hold (user, 2026-12-19): cart/05 `edit_from_cart`** (the user brings changes, Prep updates the plan) and cart/06 `cross_sell`
   (built on cart/05). Not started. Build waits for the new plan to be merged
 - **Coming from Prep: a cart redesign round** (user, 2026-12-19; Claude Design + brief, then its own plan). Build does not
@@ -82,3 +80,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-19 · address/01 task 09: `saveAddress`: create, edit and undo in one transaction (28 tests)
 - 2026-12-19 · address/01 task 10: `deleteAddress` (10 tests)
 - 2026-12-19 · address/01: `@code-reviewer` pass (3 nits → known-issues) · unit 867, functions 81, rules 132 · PR #57 open
+- 2026-12-19 · address/01: the user okayed the sample bills · PR #57 merged · task 12: rules, 5 functions, `seed:config`, `seed:areas` on `hika-dev` (only `maxAddresses` changed in `config/app`); the phone check of the cart is left
