@@ -126,7 +126,8 @@ An answer counts only for the code it priced: `CartPageState` keeps the last ans
   `CartSaveFailedNotice` · the existing promo tests pass unchanged · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 3 tests, full suite 3922. As planned.
 
 ## 03 — Core text field
 
