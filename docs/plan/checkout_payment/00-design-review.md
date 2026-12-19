@@ -116,7 +116,7 @@ or Domino's Egypt checkout. Whether InstaPay shows the receiver's name before se
 |---|---|---|---|
 | O1 | **«جارٍ التحضير»** right after sending, before the restaurant has seen the order | «وصل طلبك إلى المطعم» | (b): text stays |
 | O2 | **No items**, and pickup has no way to the branch | row with the number of items · pickup: «فتح في الخرائط» | ✓ |
-| O3 | **Bottom nav with a «0» badge** on a page that has its own two exits | no nav, as on the tracking page | |
+| O3 | **Bottom nav with a «0» badge** on a page that has its own two exits | no nav, as on the tracking page | ✓ |
 | O4 | **Permission sheet** covers the stamp | opens after the stamp ends, once, only when the permission is not given yet | |
 
 ### Conflicts with approved rules
@@ -193,3 +193,5 @@ Discussed one by one with the user (from 2026-12-19).
   the stage «تم الاستلام» until the restaurant starts, check that the two texts do not clash
 - **O2** ✓ new row in the confirmation card, every variant: «الأصناف» with «3 أصناف» · pickup: «فتح في الخرائط» at the branch
   row
+- **O3** ✓ no bottom nav on the confirmation page, only «تتبع الطلب» and «العودة إلى الرئيسية» · replaces the line in
+  `HO-00-Decisions` (nav without an active tab, badge 0) · system back goes to the home page, never back to checkout
