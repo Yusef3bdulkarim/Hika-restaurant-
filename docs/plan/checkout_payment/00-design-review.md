@@ -197,7 +197,9 @@ Discussed one by one with the user (from 2026-12-19).
   `HO-00-Decisions` (nav without an active tab, badge 0) · system back goes to the home page, never back to checkout
 - **O4** ✓ (b): the permission sheet opens about a second after the stamp ends, never when the permission is already given ·
   after «ليس الآن» it opens once more, after the second order, then never again · the sheet gets a new design and a new icon
-  (user), look still to be agreed
+  (user), look agreed below
   - three directions drawn by Claude (`docs/brief/references/checkout/01-permission-sheet-options.png`): (a) sample
     notifications on the brand red · (b) golden kitchen bell · (c) the order steps · a sample of the real notification shows
     its value ([web.dev](https://web.dev/articles/push-notifications-permissions-ux) and opt-in guides, search results only)
+  - ✓ (a): red brand panel with the rings on top, two sample notifications (faded «تم تأكيد طلبك», in front «طلبك في الطريق»
+    with the delivery icon), then title, line and the two buttons · transfer variant: the front sample is «تم تأكيد الدفع»
