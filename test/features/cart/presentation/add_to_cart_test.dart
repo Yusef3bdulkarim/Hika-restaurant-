@@ -268,6 +268,84 @@ void main() {
     });
   });
 
+  group('addToCart replacing', () {
+    const oldKey = 'old-key';
+
+    testWidgets('should send only CartLineReplaced with the old key and return '
+        'true when signed in', (tester) async {
+      // Arrange
+      final cartBloc = mockCartBloc();
+      final context = await _pump(tester, _signedIn, cartBloc);
+
+      // Act
+      final result = await addToCart(context, () => _line, replacing: oldKey);
+
+      // Assert
+      expect(result, isTrue);
+      final sent = verify(() => cartBloc.add(captureAny())).captured;
+      expect(sent, [CartLineReplaced(oldKey, _line)]);
+    });
+
+    testWidgets('should send no event and return false when the gate is '
+        'closed', (tester) async {
+      // Arrange
+      final cartBloc = mockCartBloc();
+      final context = await _pump(tester, const AuthGuest(), cartBloc);
+      final results = <bool>[];
+      unawaited(
+        addToCart(context, () => _line, replacing: oldKey).then(results.add),
+      );
+      await tester.pumpAndSettle();
+
+      // Act
+      await tester.tap(find.byKey(_falseKey));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(results, [false]);
+      verifyNever(() => cartBloc.add(any()));
+    });
+
+    testWidgets('should send no event and return false when the line callback '
+        'returns null', (tester) async {
+      // Arrange
+      final cartBloc = mockCartBloc();
+      final context = await _pump(tester, _signedIn, cartBloc);
+
+      // Act
+      final result = await addToCart(context, () => null, replacing: oldKey);
+
+      // Assert
+      expect(result, isFalse);
+      verifyNever(() => cartBloc.add(any()));
+    });
+
+    testWidgets('should send one CartLineReplaced and return false to the '
+        'second call when the first is still running', (tester) async {
+      // Arrange
+      final cartBloc = mockCartBloc();
+      final context = await _pump(tester, const AuthGuest(), cartBloc);
+      final results = <bool>[];
+      unawaited(
+        addToCart(context, () => _line, replacing: oldKey).then(results.add),
+      );
+      await tester.pumpAndSettle();
+
+      // Act
+      unawaited(
+        addToCart(context, () => _line, replacing: oldKey).then(results.add),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(_trueKey));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(results, [false, true]);
+      final sent = verify(() => cartBloc.add(captureAny())).captured;
+      expect(sent, [CartLineReplaced(oldKey, _line)]);
+    });
+  });
+
   group('addToCart flow', () {
     late StreamController<AuthState> authChanges;
     late _MockLoadCart loadCart;

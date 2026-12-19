@@ -147,7 +147,8 @@ Reused: `mealSlotChangeLabel`, `mealSlotChange`, `mealSwapNotice`, `cartLineMerg
   pass unchanged · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 4 tests. The guard is shared: an add and a save of an edit block each other while one is running.
 
 ## 05 — Page widgets for edit
 

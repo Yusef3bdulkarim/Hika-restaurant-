@@ -17,11 +17,18 @@ final _adding = Expando<bool>('addToCart');
 /// the gate says yes and [context] is still mounted, so the line is built from
 /// what is on screen then; `null` → nothing can be added, `false`.
 ///
+/// With [replacing], the key of an edited line, the line from [line] takes the
+/// place of that one instead of being added.
+///
 /// One add at a time per [CartBloc]: a call while another is still running
 /// returns `false` at once, with no gate and no event. The result of the add
 /// itself (added, capped, not saved) is shown by the shell from the [CartBloc]
 /// notice.
-Future<bool> addToCart(BuildContext context, CartLine? Function() line) async {
+Future<bool> addToCart(
+  BuildContext context,
+  CartLine? Function() line, {
+  String? replacing,
+}) async {
   final cart = context.read<CartBloc>();
   if (_adding[cart] ?? false) return false;
   _adding[cart] = true;
@@ -30,7 +37,11 @@ Future<bool> addToCart(BuildContext context, CartLine? Function() line) async {
     if (!context.mounted) return false;
     final added = line();
     if (added == null) return false;
-    cart.add(CartLineAdded(added));
+    cart.add(
+      replacing == null
+          ? CartLineAdded(added)
+          : CartLineReplaced(replacing, added),
+    );
     return true;
   } finally {
     _adding[cart] = null;
