@@ -4,7 +4,7 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 
 ## Waiting for user
 
-- **What:** address/01 is merged (PR #57) and live on `hika-dev`. One check is left in task 12: the cart of the app in use still gets its bill
+- **What (does not block cart/05):** address/01 is merged (PR #57) and live on `hika-dev`. One check is left in task 12: the cart of the app in use still gets its bill
 - **Steps:** open the app on the phone → two items in the cart → `HIKA20` on 200 or more → the balance switch → change a quantity → all as before
 - **After it:** task 12 done. A problem → `git revert` of the merge and a deploy of the old version
 
@@ -12,14 +12,9 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 
 - **address/01 `address_backend`** merged (PR #57), before E5 ends by the user's decision. `hika-dev` has its rules, `saveAddress`,
   `deleteAddress`, `maxAddresses` and the 8 test areas around a made-up center (address/04 needs `--center`)
-- **On hold (user, 2026-12-19): cart/05 `edit_from_cart`** (the user brings changes, Prep updates the plan) and cart/06 `cross_sell`
-  (built on cart/05). Not started. Build waits for the new plan to be merged
-- **Coming from Prep: a cart redesign round** (user, 2026-12-19; Claude Design + brief, then its own plan). Build does not
-  touch these before that plan is merged:
-  - empty cart: the pizza box drawing is refused, the whole view is redesigned
-  - header of the cart: several changes, to be agreed in Prep
-  - icons of «وفرت» and of the points line, in the look of the big apps
-  - the price before an offer, struck on the line: built without a design, to be drawn
+- **Order (user, 2026-12-19): cart/05 `edit_from_cart` → cart/07 `cart_redesign` → cart/06 `cross_sell`.** The hold is off, the
+  plans of cart/05 and cart/06 did not change. cart/07 (PR #58) covers the empty cart, the icons and the line prices
+- **cart/05 `edit_from_cart`** started on `feat/cart-edit`, from task 01
 - Full test suite: `dart run tool/test_all.dart` (about 1 minute, every test file, same count as `flutter test`). A test that
   fails there: confirm it alone with `flutter test <file>`
 - No closed banner in the cart (user): the `closed` variant of `M5-15-Cart` is out
