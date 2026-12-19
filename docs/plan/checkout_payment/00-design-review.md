@@ -86,7 +86,7 @@ or Domino's Egypt checkout. Whether InstaPay shows the receiver's name before se
 | L2 | **First address**: the old form is drawn inside checkout, and E6 changed the form | no form in the page: card «إضافة عنوان التوصيل» opens the E6 page (7C) and comes back with the address chosen · only an area was chosen in the cart → the card shows it with «إكمال العنوان» · «تغيير» opens the E6 sheet «التوصيل إلى» | ✓ |
 | L3 | **Notes for the courier** repeat «وصف المكان», which E6 A3 made the courier note | drop the field | ✓ |
 | L4 | **Phone «تغيير»**: for this order or for the account? not defined, not drawn | this order only, small sheet with one field, the account phone is the default | ✓ |
-| L5 | **Changes at confirm**: the alert is down in the summary, the customer may not see it | scroll to the alert, nothing is sent until a second tap · add the missing cases: below the minimum after a sold out line, all lines sold out, area closed, set time gone | |
+| L5 | **Changes at confirm**: the alert is down in the summary, the customer may not see it | scroll to the alert, nothing is sent until a second tap · add the missing cases: below the minimum after a sold out line, all lines sold out, area closed, set time gone | ✓ |
 | L6 | **Pickup**: minimum order (open since cart review C2) · payment text says «للمندوب» · the phone line says «يتصل المندوب» | no minimum on pickup · «في الفرع عند الاستلام» · «يتصل المطعم» | |
 
 ### 17 time
@@ -149,3 +149,7 @@ Discussed one by one with the user (from 2026-12-19).
 - **L4** ✓ «تغيير» next to the phone changes it for this order only: small sheet with one field, same phone rules as the
   account phone (`01` + 9 digits) but a number used by another account is accepted · the account phone never changes and is
   the default again in the next order · the sheet is a new drawing
+- **L5** ✓ something changed at confirm: the order is not sent, the page scrolls to the alert by itself, the changed row is
+  highlighted, the button has the new total, and only a second tap sends · 4 new cases: below the minimum after a sold out
+  line (the missing amount, button «تعديل السلة») · all lines sold out (button «العودة إلى السلة») · area closed (alert at
+  the address, «تغيير العنوان» or pickup) · the set time is gone (alert at the time, «اختيار وقت آخر»)
