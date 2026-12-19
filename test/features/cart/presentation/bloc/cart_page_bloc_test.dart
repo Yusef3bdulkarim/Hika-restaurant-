@@ -84,10 +84,10 @@ void main() {
     unavailable: {feteer.key: soldOut},
   );
 
-  ({String uid, Cart cart, bool useBalance}) request(
+  ({String uid, Cart cart, bool useBalance, String? areaId}) request(
     Cart cart, {
     String account = uid,
-  }) => (uid: account, cart: cart, useBalance: false);
+  }) => (uid: account, cart: cart, useBalance: false, areaId: null);
 
   CartPageState pricingState(
     Cart cart, {
@@ -1669,8 +1669,9 @@ void main() {
       const off = CartBalanceToggled(false);
       final balanceBill = FullBill(preview: preview(80));
 
-      ({String uid, Cart cart, bool useBalance}) onRequest(Cart cart) =>
-          (uid: uid, cart: cart, useBalance: true);
+      ({String uid, Cart cart, bool useBalance, String? areaId}) onRequest(
+        Cart cart,
+      ) => (uid: uid, cart: cart, useBalance: true, areaId: null);
 
       void stubOnPreview(Cart cart, ApiResult<CartPreview> result) {
         when(() => mockPreviewCart(onRequest(cart)))
@@ -2033,8 +2034,12 @@ void main() {
           // Arrange
           await openAnswered(clock, bloc);
           when(
-            () =>
-                mockPreviewCart((uid: uid, cart: codeCart1, useBalance: true)),
+            () => mockPreviewCart((
+              uid: uid,
+              cart: codeCart1,
+              useBalance: true,
+              areaId: null,
+            )),
           ).thenAnswer((_) async => ApiSuccess(answered));
 
           // Act

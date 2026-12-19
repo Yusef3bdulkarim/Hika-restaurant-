@@ -3192,6 +3192,7 @@ void main() {
             uid: '',
             cart: Cart.empty,
             useBalance: false,
+            areaId: null,
           )),
         );
 

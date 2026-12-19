@@ -325,7 +325,8 @@ New feature folder: `lib/features/address/`. The cart never imports it: it gets 
   argument only · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** an area was sent but the answer has none → refused too. Known issue «cart 02 review nit 1» fixed; a `TypeError` inside the call itself still ends as `ServerFailure`, and no test can make the request building throw. `app_router_test` and `cart_page_test` got the argument too. 18 new tests.
 
 ## 11 — Max addresses in the config
 

@@ -104,7 +104,11 @@ void main() {
       'should give the contract map when the cart has a pizza and a meal',
       () {
         // Act
-        final json = previewRequestToJson(cart, useBalance: true);
+        final json = previewRequestToJson(
+          cart,
+          useBalance: true,
+          areaId: 'city-c',
+        );
 
         // Assert
         expect(json, {
@@ -134,6 +138,7 @@ void main() {
           ],
           'promoCode': 'HIKA20',
           'useBalance': true,
+          'areaId': 'city-c',
         });
       },
     );
@@ -152,6 +157,7 @@ void main() {
       final json = previewRequestToJson(
         Cart(lines: [feteer]),
         useBalance: false,
+        areaId: null,
       );
 
       // Assert
@@ -171,7 +177,11 @@ void main() {
 
     test('should send a null promo code when the cart has none', () {
       // Act
-      final json = previewRequestToJson(Cart(lines: [meal]), useBalance: true);
+      final json = previewRequestToJson(
+        Cart(lines: [meal]),
+        useBalance: true,
+        areaId: null,
+      );
 
       // Assert
       expect(json, containsPair('promoCode', null));
@@ -179,10 +189,18 @@ void main() {
 
     test('should send useBalance false when the balance is off', () {
       // Act
-      final json = previewRequestToJson(cart, useBalance: false);
+      final json = previewRequestToJson(cart, useBalance: false, areaId: null);
 
       // Assert
       expect(json['useBalance'], isFalse);
+    });
+
+    test('should send a null area when none is chosen', () {
+      // Act
+      final json = previewRequestToJson(cart, useBalance: true, areaId: null);
+
+      // Assert
+      expect(json, containsPair('areaId', null));
     });
   });
 
@@ -648,13 +666,14 @@ void main() {
   });
 
   group('pricedCartToJson and pricedCartFromJson', () {
-    Map<String, dynamic> stored(Object? response) =>
-        jsonDecode(jsonEncode(pricedCartToJson(cart, true, response)))
+    Map<String, dynamic> stored(Object? response, {String? areaId}) =>
+        jsonDecode(jsonEncode(pricedCartToJson(cart, true, areaId, response)))
             as Map<String, dynamic>;
 
     PricedCart priced() => PricedCart(
       cart: cart,
       useBalance: true,
+      areaId: null,
       preview: cartPreviewFromJson(fixture()),
     );
 
@@ -664,6 +683,32 @@ void main() {
 
       // Assert
       expect(result, priced());
+    });
+
+    test('should keep the area when round tripped with one', () {
+      // Act
+      final result = pricedCartFromJson(
+        stored(deliveryFixture(), areaId: 'city-c'),
+      );
+
+      // Assert
+      expect(
+        result,
+        PricedCart(
+          cart: cart,
+          useBalance: true,
+          areaId: 'city-c',
+          preview: cartPreviewFromJson(deliveryFixture()),
+        ),
+      );
+    });
+
+    test('should throw FormatException when areaId is missing', () {
+      // Arrange
+      final json = stored(fixture())..remove('areaId');
+
+      // Act and Assert
+      expect(() => pricedCartFromJson(json), throwsFormat);
     });
 
     test('should keep them when the answer has Map<Object?, Object?>', () {

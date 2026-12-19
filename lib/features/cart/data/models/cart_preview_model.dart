@@ -11,10 +11,12 @@ import 'cart_model.dart';
 Map<String, dynamic> previewRequestToJson(
   Cart cart, {
   required bool useBalance,
+  required String? areaId,
 }) => {
   'lines': [for (final line in cart.lines) _requestLine(line)],
   'promoCode': cart.promoCode,
   'useBalance': useBalance,
+  'areaId': areaId,
 };
 
 /// The bill in a `previewCart` answer. Every field must be there, null only
@@ -48,12 +50,18 @@ CartPreview cartPreviewFromJson(Object? json) {
 }
 
 /// The stored form of the last preview: the raw server [response] with the
-/// [cart] and [useBalance] it priced.
+/// [cart], [useBalance] and [areaId] it priced.
 Map<String, dynamic> pricedCartToJson(
   Cart cart,
   bool useBalance,
+  String? areaId,
   Object? response,
-) => {'cart': cartToJson(cart), 'useBalance': useBalance, 'response': response};
+) => {
+  'cart': cartToJson(cart),
+  'useBalance': useBalance,
+  'areaId': areaId,
+  'response': response,
+};
 
 /// A stored preview read back from [json]. Throws as [cartFromJson]
 /// ([ArgumentError] too) and [cartPreviewFromJson] do.
@@ -62,6 +70,7 @@ PricedCart pricedCartFromJson(Object? json) {
   return PricedCart(
     cart: cartFromJson(map['cart']),
     useBalance: map['useBalance'] as bool,
+    areaId: _present(map, 'areaId') as String?,
     preview: cartPreviewFromJson(map['response']),
   );
 }
