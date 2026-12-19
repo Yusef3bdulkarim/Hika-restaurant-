@@ -301,7 +301,8 @@ New files: `functions/src/core/doc-fields.ts` · `payload.ts` · `delivery-area.
   `test:functions` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviation. A plain delete with no existence check, so a missing address succeeds. The functions emulator loads both new callables in `europe-west1`. 10 new tests (unit 867, functions 81).
 
 ## 11 — Seed
 

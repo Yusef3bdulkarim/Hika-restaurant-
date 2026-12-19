@@ -8,6 +8,7 @@ describe('exported functions', () => {
       'completeProfile',
       'previewCart',
       'saveAddress',
+      'deleteAddress',
       'resetSoldOut',
     ]);
   });
@@ -40,6 +41,16 @@ describe('saveAddress', () => {
 
   test('should deploy saveAddress to europe-west1 when deployed', () => {
     expect(functions.saveAddress.__endpoint.region).toEqual(['europe-west1']);
+  });
+});
+
+describe('deleteAddress', () => {
+  test('should cap deleteAddress at 10 instances when deployed', () => {
+    expect(functions.deleteAddress.__endpoint.maxInstances).toBe(10);
+  });
+
+  test('should deploy deleteAddress to europe-west1 when deployed', () => {
+    expect(functions.deleteAddress.__endpoint.region).toEqual(['europe-west1']);
   });
 });
 

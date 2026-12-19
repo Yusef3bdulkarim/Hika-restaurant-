@@ -4,6 +4,7 @@ import { logger, setGlobalOptions } from 'firebase-functions';
 import { onCall } from 'firebase-functions/https';
 import { onSchedule } from 'firebase-functions/scheduler';
 
+import { handleDeleteAddress } from './address/delete-address.js';
 import { handleSaveAddress } from './address/save-address.js';
 import { handleCompleteProfile } from './auth/complete-profile.js';
 import { handlePreviewCart } from './cart/preview-cart.js';
@@ -24,6 +25,10 @@ export const completeProfile = onCall((request) =>
 export const previewCart = onCall((request) => handlePreviewCart(request.data, request.auth));
 
 export const saveAddress = onCall((request) => handleSaveAddress(request.data, request.auth));
+
+export const deleteAddress = onCall((request) =>
+  handleDeleteAddress(request.data, request.auth),
+);
 
 // Every night at 03:00 Cairo time (plan menu/01, D3). The count shows the run in the function logs.
 export const resetSoldOut = onSchedule({ schedule: '0 3 * * *', timeZone: 'Africa/Cairo' }, async () => {
