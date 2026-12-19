@@ -82,7 +82,7 @@ or Domino's Egypt checkout. Whether InstaPay shows the receiver's name before se
 
 | # | Point | My pick | Decision |
 |---|---|---|---|
-| L1 | **Long page (about 1560 px)**: the confirm button is active before the customer sees the payment method or the bill | one page still, shorter: payment as one row («الدفع نقدا» + «تغيير» → sheet with the 3 methods), phone as a row inside the address card, no notes (L3) → about 1.2 screens | |
+| L1 | **Long page (about 1560 px)**: the confirm button is active before the customer sees the payment method or the bill | one page still, shorter: payment as one row («الدفع نقدا» + «تغيير» → sheet with the 3 methods), phone as a row inside the address card, no notes (L3) → about 1.2 screens | (b): stays as drawn |
 | L2 | **First address**: the old form is drawn inside checkout, and E6 changed the form | no form in the page: card «إضافة عنوان التوصيل» opens the E6 page (7C) and comes back with the address chosen · only an area was chosen in the cart → the card shows it with «إكمال العنوان» · «تغيير» opens the E6 sheet «التوصيل إلى» | |
 | L3 | **Notes for the courier** repeat «وصف المكان», which E6 A3 made the courier note | drop the field | |
 | L4 | **Phone «تغيير»**: for this order or for the account? not defined, not drawn | this order only, small sheet with one field, the account phone is the default | |
@@ -106,7 +106,7 @@ or Domino's Egypt checkout. Whether InstaPay shows the receiver's name before se
 | T3 | **Transfer fee** is not mentioned, so less than the total may arrive | line «رسوم التحويل على المرسل ويجب أن يصل المبلغ كاملا» | |
 | T4 | **«فتح InstaPay»** has no known way to open the app on the right page | the restaurant's InstaPay payment link from the admin config · no link → no button | |
 | T5 | **«يستمر الرفع حتى لو أُغلقت الصفحة»** cannot be promised once the system closes the app · «الصورة كبيرة» will almost never happen, the app compresses the picture first | drop the sentence and the «toobig» variant · upload goes on inside the app, and starts again when the app opens | |
-| T6 | **Wrong method chosen**: only cash is offered instead, no way from Vodafone Cash to InstaPay | «تغيير طريقة الدفع» → same sheet as L1 | |
+| T6 | **Wrong method chosen**: only cash is offered instead, no way from Vodafone Cash to InstaPay | «تغيير طريقة الدفع» → sheet with the other two methods | |
 | T7 | **Hold over, items return to the cart**: not defined when the cart has new items | cart empty → they return · cart has items → it stays as it is, button «إضافة الأصناف إلى السلة» | |
 | T8 | **A second order while one waits for its transfer** | one waiting transfer at a time: the confirm button leads to it | |
 
@@ -135,4 +135,7 @@ or Domino's Egypt checkout. Whether InstaPay shows the receiver's name before se
 
 ## Agreed changes
 
-_(none yet)_
+Discussed one by one with the user (from 2026-12-19).
+
+- **L1** ✓ (b), not my pick: the page keeps its current shape · the 3 payment methods stay open as cards, the phone keeps its
+  own card · no payment sheet in checkout
