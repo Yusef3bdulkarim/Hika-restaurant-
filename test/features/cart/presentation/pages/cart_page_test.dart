@@ -5,10 +5,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hika_app/core/error/failure.dart';
 import 'package:hika_app/core/l10n/generated/app_localizations.dart';
+import 'package:hika_app/core/result/api_result.dart';
 import 'package:hika_app/core/router/app_routes.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/core/utils/formatters.dart';
+import 'package:hika_app/core/widgets/hika_spinner.dart';
+import 'package:hika_app/core/widgets/hika_switch.dart';
 import 'package:hika_app/core/widgets/inline_alert.dart';
 import 'package:hika_app/core/widgets/state_views.dart';
 import 'package:hika_app/features/app_config/domain/entities/app_config.dart';
@@ -17,12 +21,18 @@ import 'package:hika_app/features/cart/domain/entities/cart.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_bill.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_line.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_preview.dart';
+import 'package:hika_app/features/cart/domain/usecases/load_last_bill.dart';
+import 'package:hika_app/features/cart/domain/usecases/preview_cart.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_menu_bloc.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_page_bloc.dart';
 import 'package:hika_app/features/cart/presentation/pages/cart_page.dart';
+import 'package:hika_app/features/cart/presentation/widgets/cart_balance_row.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_bill_card.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_bill_skeleton.dart';
+import 'package:hika_app/features/cart/presentation/widgets/cart_code_chip.dart';
+import 'package:hika_app/features/cart/presentation/widgets/cart_code_section.dart';
+import 'package:hika_app/features/cart/presentation/widgets/cart_discounts_card.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_empty_view.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_footer.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_line_alert.dart';
@@ -45,6 +55,21 @@ class _MockConnectivityBloc
     extends MockBloc<ConnectivityEvent, ConnectivityState>
     implements ConnectivityBloc {}
 
+class _MockPreviewCart extends Mock implements PreviewCart {}
+
+class _MockLoadLastBill extends Mock implements LoadLastBill {}
+
+/// Sets the code at once, with no storage.
+class _FakeCartBloc extends Bloc<CartEvent, CartState> implements CartBloc {
+  _FakeCartBloc(super.initialState) {
+    on<CartPromoCodeSet>(
+      (event, emit) => emit(
+        CartState(uid: state.uid, cart: state.cart.withPromoCode(event.code)),
+      ),
+    );
+  }
+}
+
 const _clear = 'إفراغ السلة';
 const _yourOrder = 'طلبك';
 const _addMore = 'إضافة أصناف أخرى';
@@ -54,6 +79,11 @@ const _retry = 'إعادة المحاولة';
 const _remove = 'إزالة';
 const _checkout = 'إتمام الطلب';
 const _offline = 'لا يوجد اتصال بالإنترنت';
+const _discounts = 'الخصومات';
+const _haveCode = 'هل لديك كود خصم';
+const _apply = 'تطبيق';
+const _notFound = 'هذا الكود غير موجود';
+const _code = 'HIKA20';
 
 ItemLine _pizza({int qty = 2}) => ItemLine(
   itemId: 'mix',
@@ -146,6 +176,7 @@ void main() {
   late MockCartPageBloc pageBloc;
   late GoRouter router;
 
+  /// [realCart] and [realPage] take the place of the mocks.
   Future<void> pump(
     WidgetTester tester, {
     required CartState cart,
@@ -159,6 +190,8 @@ void main() {
     bool closed = false,
     Size size = const Size(360, 1600),
     double textScale = 1,
+    CartBloc? realCart,
+    CartPageBloc? realPage,
   }) async {
     tester.view
       ..physicalSize = size
@@ -228,8 +261,8 @@ void main() {
     await tester.pumpWidget(
       MultiBlocProvider(
         providers: [
-          BlocProvider<CartBloc>.value(value: cartBloc),
-          BlocProvider<CartPageBloc>.value(value: pageBloc),
+          BlocProvider<CartBloc>.value(value: realCart ?? cartBloc),
+          BlocProvider<CartPageBloc>.value(value: realPage ?? pageBloc),
           BlocProvider<ConnectivityBloc>.value(value: connectivityBloc),
           BlocProvider<AppConfigBloc>.value(
             value: mockAppConfigBloc(
@@ -1552,6 +1585,1055 @@ void main() {
 
         // Assert
         verifyNever(() => pageBloc.add(const CartCheckoutTapped()));
+      });
+    });
+
+    group('discounts', () {
+      const balance = BalanceState(
+        available: 17,
+        minUse: 15,
+        applied: 0,
+        left: 17,
+      );
+      const applied = CodeApplied(code: _code, discount: 50);
+      final discount = l10n.offerAmountOff(l10n.money(50));
+      final field = find.byType(TextField);
+
+      late StreamController<CartState> carts;
+      late StreamController<CartPageState> pages;
+      late StreamController<ConnectivityState> connections;
+      late ValueNotifier<bool> visible;
+
+      setUp(() {
+        carts = StreamController<CartState>.broadcast();
+        pages = StreamController<CartPageState>.broadcast();
+        connections = StreamController<ConnectivityState>.broadcast();
+        visible = ValueNotifier(true);
+        addTearDown(carts.close);
+        addTearDown(pages.close);
+        addTearDown(connections.close);
+        addTearDown(visible.dispose);
+      });
+
+      Cart coded([String code = _code]) => _cart().withPromoCode(code);
+
+      /// The state of [cart], with what the answer for it says.
+      CartPageState answered(
+        Cart cart, {
+        CodeState? code,
+        BalanceState? balance,
+        CartPricing pricing = CartPricing.ready,
+        CartBill? bill,
+        Map<String, LineStatus> statuses = const {},
+      }) => CartPageState(
+        cart: cart,
+        pricing: pricing,
+        bill: bill ?? _bill(),
+        statuses: statuses,
+        answer: (cart: cart, useBalance: false, code: code, balance: balance),
+      );
+
+      CartPageState unchecked(Cart cart, CartPricing pricing) =>
+          CartPageState(cart: cart, pricing: pricing);
+
+      Future<void> pumpPage(
+        WidgetTester tester, {
+        Cart? cart,
+        CartPageState? page,
+        ConnectivityState connection = const ConnectivityOnline(),
+        double textScale = 1,
+      }) => pump(
+        tester,
+        cart: loaded(cart ?? _cart()),
+        page: page,
+        cartChanges: carts.stream,
+        pageChanges: pages.stream,
+        connection: connection,
+        connectionChanges: connections.stream,
+        visible: visible,
+        textScale: textScale,
+      );
+
+      // Not pumpAndSettle: the spinner of «تطبيق» never ends.
+      Future<void> settle(WidgetTester tester) async {
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+      }
+
+      Future<void> typeCode(WidgetTester tester) async {
+        await tester.tap(find.text(_haveCode));
+        await tester.pump();
+        await tester.enterText(field, _code);
+        await tester.pump();
+      }
+
+      Future<void> tapText(WidgetTester tester, String text) async {
+        await tester.tap(find.text(text));
+        await settle(tester);
+      }
+
+      Future<void> send(WidgetTester tester, CartPageState state) async {
+        pages.add(state);
+        await settle(tester);
+      }
+
+      Future<void> sendCart(WidgetTester tester, Cart cart) async {
+        carts.add(loaded(cart));
+        await tester.pump();
+        await tester.pump();
+      }
+
+      Future<void> goOnline(WidgetTester tester) async {
+        connections.add(const ConnectivityOnline());
+        await tester.pump();
+      }
+
+      Future<void> hide(WidgetTester tester) async {
+        visible.value = false;
+        await tester.pump();
+      }
+
+      String textOf(WidgetTester tester) =>
+          tester.widget<TextField>(field).controller!.text;
+
+      bool hasFocus(WidgetTester tester) =>
+          tester.widget<TextField>(field).focusNode!.hasFocus;
+
+      group('card', () {
+        testWidgets('should be between the lines and the bill when there are '
+            'lines', (tester) async {
+          // Arrange + Act
+          await pumpPage(tester);
+
+          // Assert
+          final tops = [
+            for (final finder in [
+              find.text(_addMore),
+              find.text(_discounts),
+              find.byType(CartDiscountsCard),
+              find.text(_billTitle),
+            ])
+              tester.getTopLeft(finder).dy,
+          ];
+          expect(tops, [...tops]..sort());
+        });
+
+        testWidgets('should be as wide as the bill when shown', (tester) async {
+          // Arrange + Act
+          await pumpPage(tester);
+
+          // Assert
+          final card = tester.getRect(find.byType(CartDiscountsCard));
+          final bill = tester.getRect(find.byType(CartBillCard));
+          expect((card.left, card.right), (bill.left, bill.right));
+        });
+
+        testWidgets('should not be there when the cart is empty', (
+          tester,
+        ) async {
+          // Arrange + Act
+          await pumpPage(tester, cart: Cart(promoCode: _code));
+
+          // Assert
+          expect(find.text(_discounts), findsNothing);
+          expect(find.byType(CartDiscountsCard), findsNothing);
+        });
+
+        testWidgets('should not be there when the cart could not be read', (
+          tester,
+        ) async {
+          // Arrange + Act
+          await pump(
+            tester,
+            cart: const CartState(uid: 'u1', loadFailed: true),
+          );
+
+          // Assert
+          expect(find.byType(CartDiscountsCard), findsNothing);
+        });
+
+        testWidgets('should have no switch when no answer told a balance', (
+          tester,
+        ) async {
+          // Arrange + Act
+          await pumpPage(tester);
+
+          // Assert
+          expect(find.byType(CartBalanceRow), findsNothing);
+        });
+
+        testWidgets('should show the switch when the answer has a balance', (
+          tester,
+        ) async {
+          // Arrange + Act
+          await pumpPage(tester, page: answered(_cart(), balance: balance));
+
+          // Assert
+          expect(
+            find.text(l10n.cartBalanceYours(l10n.money(17))),
+            findsOneWidget,
+          );
+        });
+
+        testWidgets('should show the discount when the code is applied', (
+          tester,
+        ) async {
+          // Arrange + Act
+          await pumpPage(
+            tester,
+            cart: coded(),
+            page: answered(coded(), code: applied),
+          );
+
+          // Assert
+          expect(find.text(discount), findsOneWidget);
+        });
+
+        testWidgets('should keep the discount when the cart is priced again', (
+          tester,
+        ) async {
+          // Arrange
+          final changed = _cart(pizzas: 3).withPromoCode(_code);
+
+          // Act
+          await pumpPage(
+            tester,
+            cart: changed,
+            page: CartPageState(
+              cart: changed,
+              pricing: CartPricing.pricing,
+              answer: answered(coded(), code: applied).answer,
+            ),
+          );
+
+          // Assert
+          expect(find.text(discount), findsOneWidget);
+        });
+
+        testWidgets('should show no discount when the bill is a local one', (
+          tester,
+        ) async {
+          // Arrange + Act
+          await pumpPage(
+            tester,
+            cart: coded(),
+            page: answered(
+              coded(),
+              code: applied,
+              pricing: CartPricing.offline,
+              bill: LocalBill(subtotal: 370, unavailable: const {}),
+            ),
+          );
+
+          // Assert
+          expect(find.byType(CartCodeChip), findsOneWidget);
+          expect(find.text(discount), findsNothing);
+        });
+
+        testWidgets('should say what the balance takes off when the answer is '
+            'for the switch on', (tester) async {
+          // Arrange
+          final cart = _cart();
+
+          // Act
+          await pumpPage(
+            tester,
+            page: CartPageState(
+              cart: cart,
+              pricing: CartPricing.ready,
+              bill: _bill(),
+              useBalance: true,
+              answer: (
+                cart: cart,
+                useBalance: true,
+                code: null,
+                balance: const BalanceState(
+                  available: 17,
+                  minUse: 15,
+                  applied: 17,
+                  left: 0,
+                ),
+              ),
+            ),
+          );
+
+          // Assert
+          expect(
+            find.text(l10n.cartBalanceOff(l10n.money(17))),
+            findsOneWidget,
+          );
+        });
+
+        testWidgets('should fit when the font is 130 % at 360 wide', (
+          tester,
+        ) async {
+          // Arrange + Act
+          await pumpPage(
+            tester,
+            cart: coded(),
+            page: answered(
+              coded(),
+              code: const CodeBelowMin(code: _code, minOrder: 400, left: 30),
+              balance: balance,
+            ),
+            textScale: 1.3,
+          );
+
+          // Assert
+          expect(find.byType(CartBalanceRow), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        });
+      });
+
+      group('actions', () {
+        testWidgets('should send the typed code with no «replaced» when '
+            '«تطبيق» is tapped', (tester) async {
+          // Arrange
+          await pumpPage(tester);
+          await typeCode(tester);
+
+          // Act
+          await tapText(tester, _apply);
+
+          // Assert
+          verify(
+            () => cartBloc.add(
+              const CartPromoCodeSet(_code, announceReplaced: false),
+            ),
+          ).called(1);
+        });
+
+        testWidgets('should send the code when the connection is not known '
+            'yet', (tester) async {
+          // Arrange
+          await pumpPage(tester, connection: const ConnectivityInitial());
+          await typeCode(tester);
+
+          // Act
+          await tapText(tester, _apply);
+
+          // Assert
+          verify(() => cartBloc.add(any(that: isA<CartPromoCodeSet>())))
+              .called(1);
+        });
+
+        testWidgets('should keep checking in the field when the code is on the '
+            'cart a frame before its pricing starts', (tester) async {
+          // Arrange
+          await pumpPage(tester);
+          await typeCode(tester);
+          await tester.tap(find.text(_apply));
+
+          // Act
+          await sendCart(tester, coded());
+          await send(tester, unchecked(coded(), CartPricing.pricing));
+
+          // Assert
+          expect(
+            find.descendant(
+              of: find.byType(CartCodeSection),
+              matching: find.byType(HikaSpinner),
+            ),
+            findsOneWidget,
+          );
+        });
+
+        testWidgets('should take the code off when «إزالة» is tapped', (
+          tester,
+        ) async {
+          // Arrange
+          await pumpPage(
+            tester,
+            cart: coded(),
+            page: answered(coded(), code: applied),
+          );
+
+          // Act
+          await tapText(tester, _remove);
+
+          // Assert
+          verify(() => cartBloc.add(const CartPromoCodeSet(null))).called(1);
+        });
+
+        testWidgets('should take the code off when «إزالة» is tapped offline', (
+          tester,
+        ) async {
+          // Arrange
+          await pumpPage(
+            tester,
+            cart: coded(),
+            page: unchecked(coded(), CartPricing.offline),
+            connection: const ConnectivityOffline(),
+          );
+
+          // Act
+          await tapText(tester, _remove);
+
+          // Assert
+          verify(() => cartBloc.add(const CartPromoCodeSet(null))).called(1);
+          expect(find.text(_offline), findsNothing);
+        });
+
+        testWidgets('should send the new position when the switch is tapped', (
+          tester,
+        ) async {
+          // Arrange
+          await pumpPage(tester, page: answered(_cart(), balance: balance));
+
+          // Act
+          await tester.tap(find.byType(HikaSwitchRow));
+
+          // Assert
+          verify(() => pageBloc.add(const CartBalanceToggled(true))).called(1);
+        });
+      });
+
+      group('offline', () {
+        Future<void> applyOffline(WidgetTester tester) async {
+          await pumpPage(tester, connection: const ConnectivityOffline());
+          await typeCode(tester);
+          await tapText(tester, _apply);
+        }
+
+        Future<void> toggleOffline(WidgetTester tester) async {
+          await pumpPage(
+            tester,
+            page: answered(_cart(), balance: balance),
+            connection: const ConnectivityOffline(),
+          );
+          await tester.tap(find.byType(HikaSwitchRow));
+          await settle(tester);
+        }
+
+        testWidgets('should say it and send nothing when «تطبيق» is tapped', (
+          tester,
+        ) async {
+          // Arrange + Act
+          await applyOffline(tester);
+
+          // Assert
+          expect(find.text(_offline), findsOneWidget);
+          verifyNever(() => cartBloc.add(any()));
+        });
+
+        testWidgets('should keep the text in the field when «تطبيق» is '
+            'tapped', (tester) async {
+          // Arrange + Act
+          await applyOffline(tester);
+
+          // Assert
+          expect(textOf(tester), _code);
+        });
+
+        testWidgets('should send the same code when the retry is tapped back '
+            'online', (tester) async {
+          // Arrange
+          await applyOffline(tester);
+          await goOnline(tester);
+
+          // Act
+          await tapText(tester, _retry);
+
+          // Assert
+          verify(
+            () => cartBloc.add(
+              const CartPromoCodeSet(_code, announceReplaced: false),
+            ),
+          ).called(1);
+        });
+
+        testWidgets('should say it again and send nothing when the retry is '
+            'tapped still offline', (tester) async {
+          // Arrange
+          await applyOffline(tester);
+
+          // Act
+          await tapText(tester, _retry);
+          await settle(tester);
+
+          // Assert
+          expect(find.text(_offline), findsOneWidget);
+          verifyNever(() => cartBloc.add(any()));
+        });
+
+        testWidgets('should send nothing when the retry is tapped after the '
+            'page is left', (tester) async {
+          // Arrange
+          await applyOffline(tester);
+          await goOnline(tester);
+          await hide(tester);
+
+          // Act
+          await tapText(tester, _retry);
+
+          // Assert
+          verifyNever(() => cartBloc.add(any()));
+        });
+
+        testWidgets('should say it and send nothing when the switch is '
+            'tapped', (tester) async {
+          // Arrange + Act
+          await toggleOffline(tester);
+
+          // Assert
+          expect(find.text(_offline), findsOneWidget);
+          verifyNever(() => pageBloc.add(any(that: isA<CartBalanceToggled>())));
+        });
+
+        testWidgets('should leave the switch off when it is tapped', (
+          tester,
+        ) async {
+          // Arrange + Act
+          await toggleOffline(tester);
+
+          // Assert
+          expect(
+            tester.widget<HikaSwitchRow>(find.byType(HikaSwitchRow)).value,
+            isFalse,
+          );
+        });
+
+        testWidgets('should send the same position when the retry of the '
+            'switch is tapped back online', (tester) async {
+          // Arrange
+          await toggleOffline(tester);
+          await goOnline(tester);
+
+          // Act
+          await tapText(tester, _retry);
+
+          // Assert
+          verify(() => pageBloc.add(const CartBalanceToggled(true))).called(1);
+        });
+      });
+
+      group('network fails after «تطبيق»', () {
+        final failedOffline = unchecked(coded(), CartPricing.offline);
+
+        /// «تطبيق», then the code is on the cart and being priced.
+        Future<void> applyOnline(WidgetTester tester) async {
+          await pumpPage(tester);
+          await typeCode(tester);
+          await tester.tap(find.text(_apply));
+          await sendCart(tester, coded());
+          await send(tester, unchecked(coded(), CartPricing.pricing));
+        }
+
+        testWidgets('should say it over the chip when the pricing ends '
+            'offline', (tester) async {
+          // Arrange
+          await applyOnline(tester);
+
+          // Act
+          await send(tester, failedOffline);
+
+          // Assert
+          expect(find.text(_offline), findsOneWidget);
+          expect(find.byType(CartCodeChip), findsOneWidget);
+        });
+
+        testWidgets('should price again when the retry is tapped', (
+          tester,
+        ) async {
+          // Arrange
+          await applyOnline(tester);
+          await send(tester, failedOffline);
+
+          // Act
+          await tapText(tester, _retry);
+
+          // Assert
+          verify(() => pageBloc.add(const CartPageRetried())).called(1);
+        });
+
+        testWidgets('should send nothing when the retry is tapped after the '
+            'page is left', (tester) async {
+          // Arrange
+          await applyOnline(tester);
+          await send(tester, failedOffline);
+          await hide(tester);
+
+          // Act
+          await tapText(tester, _retry);
+
+          // Assert
+          verifyNever(() => pageBloc.add(const CartPageRetried()));
+        });
+
+        testWidgets('should not say it again when a later pricing of the code '
+            'ends offline', (tester) async {
+          // Arrange
+          await applyOnline(tester);
+          await send(tester, failedOffline);
+          await tester.pump(const Duration(seconds: 5));
+          await settle(tester);
+
+          // Act
+          await send(tester, unchecked(coded(), CartPricing.pricing));
+          await send(tester, failedOffline);
+
+          // Assert
+          expect(find.text(_offline), findsNothing);
+        });
+
+        testWidgets('should say nothing when the code was answered and a later '
+            'pricing ends offline', (tester) async {
+          // Arrange
+          await applyOnline(tester);
+          await send(tester, answered(coded(), code: applied));
+
+          // Act
+          await send(tester, failedOffline);
+
+          // Assert
+          expect(find.text(_offline), findsNothing);
+        });
+
+        testWidgets('should say nothing when the same refused code is sent '
+            'again and a later pricing ends offline', (tester) async {
+          // Arrange
+          await pumpPage(
+            tester,
+            cart: coded(),
+            page: answered(coded(), code: const CodeNotFound(code: _code)),
+          );
+          await tapText(tester, _apply);
+
+          // Act
+          await send(tester, failedOffline);
+
+          // Assert
+          expect(find.text(_offline), findsNothing);
+        });
+
+        testWidgets('should say nothing when the code comes from Offers', (
+          tester,
+        ) async {
+          // Arrange
+          await pumpPage(
+            tester,
+            cart: coded(),
+            page: unchecked(coded(), CartPricing.pricing),
+          );
+
+          // Act
+          await send(tester, failedOffline);
+
+          // Assert
+          expect(find.text(_offline), findsNothing);
+        });
+
+        testWidgets('should show only the price error when the server could '
+            'not price the cart', (tester) async {
+          // Arrange
+          await applyOnline(tester);
+
+          // Act
+          await send(tester, unchecked(coded(), CartPricing.failed));
+
+          // Assert
+          expect(find.text(_offline), findsNothing);
+          expect(find.byType(CartPriceError), findsOneWidget);
+        });
+
+        testWidgets('should say nothing when the page is left before the '
+            'pricing ends', (tester) async {
+          // Arrange
+          await applyOnline(tester);
+          await hide(tester);
+
+          // Act
+          await send(tester, failedOffline);
+
+          // Assert
+          expect(find.text(_offline), findsNothing);
+        });
+      });
+
+      group('leaving', () {
+        const notFound = CodeNotFound(code: _code);
+
+        for (final (name, state) in <(String, CodeState)>[
+          ('not found', notFound),
+          ('expired', CodeExpired(code: _code, endsAt: DateTime(2026, 10, 15))),
+          ('already used', const CodeUsed(code: _code)),
+        ]) {
+          testWidgets('should drop the code once when it is $name', (
+            tester,
+          ) async {
+            // Arrange
+            await pumpPage(
+              tester,
+              cart: coded(),
+              page: answered(coded(), code: state),
+            );
+
+            // Act
+            await hide(tester);
+
+            // Assert
+            verify(() => cartBloc.add(const CartPromoCodeSet(null))).called(1);
+          });
+        }
+
+        for (final (name, page) in [
+          ('applied', answered(coded(), code: applied)),
+          (
+            'below its min',
+            answered(
+              coded(),
+              code: const CodeBelowMin(code: _code, minOrder: 400, left: 30),
+            ),
+          ),
+          ('not checked yet', unchecked(coded(), CartPricing.offline)),
+          (
+            'not the one that was refused',
+            answered(coded('OLD10'), code: const CodeNotFound(code: 'OLD10')),
+          ),
+        ]) {
+          testWidgets('should keep the code when it is $name', (tester) async {
+            // Arrange
+            await pumpPage(tester, cart: coded(), page: page);
+
+            // Act
+            await hide(tester);
+
+            // Assert
+            verifyNever(() => cartBloc.add(any()));
+          });
+        }
+
+        testWidgets('should drop a refused code when the page is removed while '
+            'shown', (tester) async {
+          // Arrange
+          await pumpPage(
+            tester,
+            cart: coded(),
+            page: answered(coded(), code: notFound),
+          );
+
+          // Act
+          await tester.pumpWidget(const SizedBox());
+
+          // Assert
+          verify(() => cartBloc.add(const CartPromoCodeSet(null))).called(1);
+        });
+
+        testWidgets('should not drop it again when the page is removed while '
+            'hidden', (tester) async {
+          // Arrange
+          await pumpPage(
+            tester,
+            cart: coded(),
+            page: answered(coded(), code: notFound),
+          );
+          await hide(tester);
+          clearInteractions(cartBloc);
+
+          // Act
+          await tester.pumpWidget(const SizedBox());
+
+          // Assert
+          verifyNever(() => cartBloc.add(any()));
+        });
+      });
+
+      group('footer', () {
+        final footer = find.byType(CartFooter);
+
+        Future<void> setKeyboard(WidgetTester tester, double height) async {
+          tester.view.viewInsets = FakeViewPadding(bottom: height);
+          await tester.pump();
+          await tester.pump();
+        }
+
+        Future<void> openField(WidgetTester tester) async {
+          await pumpPage(tester);
+          await tester.tap(find.text(_haveCode));
+          await tester.pump();
+          await tester.pump();
+        }
+
+        testWidgets('should be hidden when the code field has the focus', (
+          tester,
+        ) async {
+          // Arrange + Act
+          await openField(tester);
+
+          // Assert
+          expect(hasFocus(tester), isTrue);
+          expect(footer, findsNothing);
+        });
+
+        testWidgets('should be back when the field loses the focus', (
+          tester,
+        ) async {
+          // Arrange
+          await openField(tester);
+
+          // Act
+          FocusManager.instance.primaryFocus!.unfocus();
+          await tester.pump();
+          await tester.pump();
+
+          // Assert
+          expect(footer, findsOneWidget);
+        });
+
+        testWidgets('should stay hidden when the keyboard opens after the '
+            'focus', (tester) async {
+          // Arrange
+          await openField(tester);
+
+          // Act
+          await setKeyboard(tester, 0);
+          await setKeyboard(tester, 120);
+          await setKeyboard(tester, 300);
+
+          // Assert
+          expect(hasFocus(tester), isTrue);
+          expect(footer, findsNothing);
+        });
+
+        testWidgets('should be back when the keyboard closes and the field '
+            'kept the focus', (tester) async {
+          // Arrange
+          await openField(tester);
+          await setKeyboard(tester, 300);
+
+          // Act
+          await setKeyboard(tester, 0);
+
+          // Assert
+          expect(hasFocus(tester), isFalse);
+          expect(footer, findsOneWidget);
+        });
+
+        testWidgets('should hide again when the field is focused after the '
+            'keyboard closed', (tester) async {
+          // Arrange
+          await openField(tester);
+          await setKeyboard(tester, 300);
+          await setKeyboard(tester, 0);
+
+          // Act
+          await tester.tap(field);
+          await tester.pump();
+          await setKeyboard(tester, 300);
+
+          // Assert
+          expect(hasFocus(tester), isTrue);
+          expect(footer, findsNothing);
+        });
+
+        testWidgets('should be there when lines come back to a cart emptied '
+            'with the field focused', (tester) async {
+          // Arrange
+          await openField(tester);
+          await sendCart(tester, Cart.empty);
+
+          // Act
+          await sendCart(tester, _cart());
+
+          // Assert
+          expect(footer, findsOneWidget);
+        });
+      });
+
+      group('typed text', () {
+        testWidgets('should not build the code part again when a quantity '
+            'changes', (tester) async {
+          // Arrange
+          await pumpPage(tester);
+          await typeCode(tester);
+          final section = find.byType(CartCodeSection);
+          final before = tester.widget(section);
+
+          // Act
+          final changed = _cart(pizzas: 3);
+          await sendCart(tester, changed);
+          await send(tester, unchecked(changed, CartPricing.pricing));
+
+          // Assert: a widget that was not built again is the same instance.
+          expect(tester.widget(section), same(before));
+        });
+
+        for (final (name, next) in [
+          (
+            'a quantity changes',
+            unchecked(_cart(pizzas: 3), CartPricing.pricing),
+          ),
+          ('the balance row comes', answered(_cart(), balance: balance)),
+          (
+            'the price error comes',
+            answered(_cart(), pricing: CartPricing.failed),
+          ),
+          (
+            'a price alert comes',
+            answered(
+              _cart(),
+              statuses: {
+                _pizza().key: const LinePriceChanged(
+                  unitPrice: 180,
+                  oldUnitPrice: 170,
+                ),
+              },
+            ),
+          ),
+        ]) {
+          testWidgets('should stay with the focus when $name', (tester) async {
+            // Arrange
+            await pumpPage(tester);
+            await typeCode(tester);
+
+            // Act
+            await sendCart(tester, next.cart);
+            await send(tester, next);
+
+            // Assert
+            expect(textOf(tester), _code);
+            expect(hasFocus(tester), isTrue);
+          });
+        }
+      });
+
+      group('with the real pricing', () {
+        late _FakeCartBloc realCart;
+        late Completer<ApiResult<CartPreview>> answer;
+
+        setUpAll(
+          () => registerFallbackValue((
+            uid: '',
+            cart: Cart.empty,
+            useBalance: false,
+          )),
+        );
+
+        ApiResult<CartPreview> priced(CodeState? code) => ApiSuccess(
+          CartPreview(
+            lines: const {},
+            subtotal: 370,
+            code: code,
+            freeDelivery: null,
+            balance: null,
+            points: null,
+            deliveryFee: null,
+            savings: 0,
+            total: 370,
+          ),
+        );
+
+        /// The page on a priced cart, then «تطبيق»: the pricing of the code
+        /// waits for [answer].
+        Future<void> applyCode(WidgetTester tester) async {
+          final previewCart = _MockPreviewCart();
+          when(() => previewCart(any())).thenAnswer((_) async => priced(null));
+          final loadLastBill = _MockLoadLastBill();
+          when(() => loadLastBill(any())).thenAnswer(
+            (_) async =>
+                ApiSuccess(LocalBill(subtotal: 370, unavailable: const {})),
+          );
+          final cart = realCart = _FakeCartBloc(loaded(_cart()));
+          final page = CartPageBloc(previewCart, loadLastBill);
+          // As the shell does.
+          final changes = cart.stream.listen(
+            (state) =>
+                page.add(CartPageCartChanged(uid: state.uid, cart: state.cart)),
+          );
+          addTearDown(() {
+            unawaited(changes.cancel());
+            unawaited(cart.close());
+            unawaited(page.close());
+          });
+          await pump(tester, cart: cart.state, realCart: cart, realPage: page);
+          await settle(tester);
+
+          answer = Completer();
+          when(() => previewCart(any())).thenAnswer((_) => answer.future);
+          await typeCode(tester);
+          await tester.tap(find.text(_apply));
+          // Frame by frame: one wrong frame turns the field into the chip.
+          for (var i = 0; i < 5; i++) {
+            await tester.pump();
+          }
+        }
+
+        final spinner = find.descendant(
+          of: find.byType(CartCodeSection),
+          matching: find.byType(HikaSpinner),
+        );
+
+        testWidgets('should show the spinner in the field when «تطبيق» is '
+            'tapped', (tester) async {
+          // Arrange + Act
+          await applyCode(tester);
+
+          // Assert
+          expect(realCart.state.cart.promoCode, _code);
+          expect(spinner, findsOneWidget);
+          expect(find.byType(CartCodeChip), findsNothing);
+        });
+
+        testWidgets('should show the chip with the discount when the code is '
+            'applied', (tester) async {
+          // Arrange
+          await applyCode(tester);
+
+          // Act
+          answer.complete(priced(applied));
+          await settle(tester);
+
+          // Assert
+          expect(find.byType(CartCodeChip), findsOneWidget);
+          expect(find.text(discount), findsOneWidget);
+          expect(spinner, findsNothing);
+        });
+
+        testWidgets('should keep the code in the field with the reason when it '
+            'is refused', (tester) async {
+          // Arrange
+          await applyCode(tester);
+
+          // Act
+          answer.complete(priced(const CodeNotFound(code: _code)));
+          await settle(tester);
+
+          // Assert
+          expect(find.text(_notFound), findsOneWidget);
+          expect(textOf(tester), _code);
+        });
+
+        testWidgets('should show the chip and the message when the network '
+            'fails', (tester) async {
+          // Arrange
+          await applyCode(tester);
+
+          // Act
+          answer.complete(const ApiFailure(NetworkFailure()));
+          await settle(tester);
+
+          // Assert
+          expect(find.byType(CartCodeChip), findsOneWidget);
+          expect(find.text(_offline), findsOneWidget);
+        });
+
+        testWidgets('should start collapsed when the page is left with a '
+            'refused code and opened again', (tester) async {
+          // Arrange
+          await applyCode(tester);
+          answer.complete(priced(const CodeNotFound(code: _code)));
+          await settle(tester);
+
+          // Act
+          unawaited(router.pushNamed(AppRoutes.offersName));
+          await tester.pumpAndSettle();
+          router.pop();
+          await tester.pumpAndSettle();
+
+          // Assert
+          expect(realCart.state.cart.promoCode, isNull);
+          expect(find.text(_haveCode), findsOneWidget);
+        });
       });
     });
 

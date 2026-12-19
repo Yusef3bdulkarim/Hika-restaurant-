@@ -232,7 +232,9 @@ An answer counts only for the code it priced: `CartPageState` keeps the last ans
   brings it back · a quantity change does not rebuild the code field or lose its text · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 66 tests, full suite 4164. Closing the keyboard takes the focus off the code field, so the footer comes back after the
+  Android back button. The network failure after «تطبيق» is told once; leaving the page first drops it.
 
 ## 09 — Phone run
 

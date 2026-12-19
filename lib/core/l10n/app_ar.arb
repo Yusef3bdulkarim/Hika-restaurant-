@@ -677,6 +677,10 @@
       }
     }
   },
+  "cartDiscounts": "الخصومات",
+  "@cartDiscounts": {
+    "description": "Title over the card with the promo code and the balance switch of the cart."
+  },
   "cartHaveCode": "هل لديك كود خصم",
   "@cartHaveCode": {
     "description": "Row of the cart discounts card that opens the promo code field."

@@ -878,6 +878,12 @@ abstract class AppLocalizations {
   /// **'تبقى {amount}'**
   String cartCodeLeft(String amount);
 
+  /// Title over the card with the promo code and the balance switch of the cart.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخصومات'**
+  String get cartDiscounts;
+
   /// Row of the cart discounts card that opens the promo code field.
   ///
   /// In ar, this message translates to:

@@ -479,6 +479,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get cartDiscounts => 'الخصومات';
+
+  @override
   String get cartHaveCode => 'هل لديك كود خصم';
 
   @override

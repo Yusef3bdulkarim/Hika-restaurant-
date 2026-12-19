@@ -55,3 +55,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-19 · cart/04 task 05: `CartCodeChip`: the code on the cart, its discount, below min, «إزالة» (21 tests)
 - 2026-12-19 · cart/04 task 06: `CartCodeSection` and `CodeInputFormatter`: collapsed, field, checking, refused, chip (95 tests)
 - 2026-12-19 · cart/04 task 07: `CartBalanceRow` and «الرصيد» in the bill (31 tests)
+- 2026-12-19 · cart/04 task 08: «الخصومات» card on `CartPage`: apply, remove, switch, offline, refused code dropped on leave (66 tests)
