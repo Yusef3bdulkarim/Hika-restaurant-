@@ -12,6 +12,8 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
   - header of the cart: several changes, to be agreed in Prep
   - icons of «وفرت» and of the points line, in the look of the big apps
   - the price before an offer, struck on the line: built without a design, to be drawn
+- Full test suite: `dart run tool/test_all.dart` (about 1 minute, every test file, same count as `flutter test`). A test that
+  fails there: confirm it alone with `flutter test <file>`
 - No closed banner in the cart (user): the `closed` variant of `M5-15-Cart` is out
 - `hika-dev` has the cart/01 rules, `previewCart` and seeds (from `develop`, 2026-12-18). cart/03 and cart/04 need no deploy
 
