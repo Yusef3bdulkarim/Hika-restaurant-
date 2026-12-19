@@ -824,10 +824,10 @@ abstract class AppLocalizations {
   /// **'الإجمالي'**
   String get cartTotal;
 
-  /// Line under the bill total: the loyalty points this order earns. count picks the plural, points is the same number already formatted, value is their worth formatted with money().
+  /// Last line of the balance panel of the cart: the loyalty points this order earns. count picks the plural, points is the same number already formatted, value is their worth formatted with money().
   ///
   /// In ar, this message translates to:
-  /// **'{count, plural, one{ستضاف نقطة واحدة بقيمة {value} إلى رصيدك بعد التوصيل} two{ستضاف نقطتان بقيمة {value} إلى رصيدك بعد التوصيل} few{ستضاف {points} نقاط بقيمة {value} إلى رصيدك بعد التوصيل} many{ستضاف {points} نقطة بقيمة {value} إلى رصيدك بعد التوصيل} other{ستضاف {points} نقطة بقيمة {value} إلى رصيدك بعد التوصيل}}'**
+  /// **'{count, plural, one{ستكسب نقطة واحدة بقيمة {value} بعد التوصيل} two{ستكسب نقطتين بقيمة {value} بعد التوصيل} few{ستكسب {points} نقاط بقيمة {value} بعد التوصيل} many{ستكسب {points} نقطة بقيمة {value} بعد التوصيل} other{ستكسب {points} نقطة بقيمة {value} بعد التوصيل}}'**
   String cartPoints(int count, String points, String value);
 
   /// Green box at the end of the bill: the code discount and the item offers together. amount is formatted with money().

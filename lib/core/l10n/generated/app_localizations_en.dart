@@ -444,11 +444,11 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'ستضاف $points نقطة بقيمة $value إلى رصيدك بعد التوصيل',
-      many: 'ستضاف $points نقطة بقيمة $value إلى رصيدك بعد التوصيل',
-      few: 'ستضاف $points نقاط بقيمة $value إلى رصيدك بعد التوصيل',
-      two: 'ستضاف نقطتان بقيمة $value إلى رصيدك بعد التوصيل',
-      one: 'ستضاف نقطة واحدة بقيمة $value إلى رصيدك بعد التوصيل',
+      other: 'ستكسب $points نقطة بقيمة $value بعد التوصيل',
+      many: 'ستكسب $points نقطة بقيمة $value بعد التوصيل',
+      few: 'ستكسب $points نقاط بقيمة $value بعد التوصيل',
+      two: 'ستكسب نقطتين بقيمة $value بعد التوصيل',
+      one: 'ستكسب نقطة واحدة بقيمة $value بعد التوصيل',
     );
     return '$_temp0';
   }

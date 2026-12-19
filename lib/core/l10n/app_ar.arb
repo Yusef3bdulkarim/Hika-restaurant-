@@ -605,9 +605,9 @@
   "@cartTotal": {
     "description": "Last bill row: what the customer pays."
   },
-  "cartPoints": "{count, plural, one{ستضاف نقطة واحدة بقيمة {value} إلى رصيدك بعد التوصيل} two{ستضاف نقطتان بقيمة {value} إلى رصيدك بعد التوصيل} few{ستضاف {points} نقاط بقيمة {value} إلى رصيدك بعد التوصيل} many{ستضاف {points} نقطة بقيمة {value} إلى رصيدك بعد التوصيل} other{ستضاف {points} نقطة بقيمة {value} إلى رصيدك بعد التوصيل}}",
+  "cartPoints": "{count, plural, one{ستكسب نقطة واحدة بقيمة {value} بعد التوصيل} two{ستكسب نقطتين بقيمة {value} بعد التوصيل} few{ستكسب {points} نقاط بقيمة {value} بعد التوصيل} many{ستكسب {points} نقطة بقيمة {value} بعد التوصيل} other{ستكسب {points} نقطة بقيمة {value} بعد التوصيل}}",
   "@cartPoints": {
-    "description": "Line under the bill total: the loyalty points this order earns. count picks the plural, points is the same number already formatted, value is their worth formatted with money().",
+    "description": "Last line of the balance panel of the cart: the loyalty points this order earns. count picks the plural, points is the same number already formatted, value is their worth formatted with money().",
     "placeholders": {
       "count": {
         "type": "int",

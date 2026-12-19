@@ -141,7 +141,8 @@ Deleted: `cartSavings`, `cartHaveCode`, `cartCodeExample`, `cartEmptyOffers`.
   tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** The panel draws its own row, not `HikaSwitchRow`. Offline shows no points also with a full bill (J9; the design's offline variant draws them). Points paused and no balance: the bar shows until the first answer, then the panel goes → asked at the phone run.
 
 ## 06 — Promo code box
 

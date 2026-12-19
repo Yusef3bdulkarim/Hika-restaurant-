@@ -26,7 +26,7 @@ import '../../domain/utils/line_edit.dart';
 import '../bloc/cart_bloc.dart';
 import '../bloc/cart_menu_bloc.dart';
 import '../bloc/cart_page_bloc.dart';
-import '../widgets/cart_balance_row.dart';
+import '../widgets/cart_balance_panel.dart';
 import '../widgets/cart_bill_card.dart';
 import '../widgets/cart_bill_skeleton.dart';
 import '../widgets/cart_code_section.dart';
@@ -679,14 +679,9 @@ class _DiscountsState extends State<_Discounts> {
     final promoCode = context.select(
       (CartBloc bloc) => bloc.state.cart.promoCode,
     );
-    final (
-      :codeState,
-      :isPricing,
-      :showAmounts,
-      :balance,
-      :useBalance,
-      :pricedWithBalance,
-    ) = context.select((CartPageBloc bloc) {
+    final (:codeState, :isPricing, :showAmounts) = context.select((
+      CartPageBloc bloc,
+    ) {
       final state = bloc.state;
       final codeState = state.codeOf(_cartBloc.state.cart);
       return (
@@ -698,9 +693,6 @@ class _DiscountsState extends State<_Discounts> {
             (state.pricing == CartPricing.pricing ||
                 state.cart.promoCode != promoCode),
         showAmounts: state.bill is! LocalBill,
-        balance: state.answer?.balance,
-        useBalance: state.useBalance,
-        pricedWithBalance: state.answer?.useBalance ?? false,
       );
     });
 
@@ -713,7 +705,7 @@ class _DiscountsState extends State<_Discounts> {
         padding: const EdgeInsets.symmetric(
           horizontal: HikaSpacing.screenMargin,
         ),
-        child: CartDiscountsCard(
+        child: _DiscountsCard(
           code: CartCodeSection(
             promoCode: promoCode,
             codeState: codeState,
@@ -723,17 +715,59 @@ class _DiscountsState extends State<_Discounts> {
             onRemove: () => _cartBloc.add(const CartPromoCodeSet(null)),
             onFocusChanged: widget.onCodeFocusChanged,
           ),
-          balance: balance == null
-              ? null
-              : CartBalanceRow(
-                  balance: balance,
-                  useBalance: useBalance,
-                  pricedWithBalance: pricedWithBalance,
-                  showAmounts: showAmounts,
-                  onChanged: _toggleBalance,
-                ),
+          onBalanceToggled: _toggleBalance,
         ),
       ),
+    );
+  }
+}
+
+/// Apart from [_Discounts], so a new price does not build [code] again.
+class _DiscountsCard extends StatelessWidget {
+  const _DiscountsCard({required this.code, required this.onBalanceToggled});
+
+  final CartCodeSection code;
+  final ValueChanged<bool> onBalanceToggled;
+
+  @override
+  Widget build(BuildContext context) {
+    final bill = _watchBill(context);
+    final (
+      :balance,
+      :useBalance,
+      :pricedWithBalance,
+      :showAmounts,
+      :isOffline,
+    ) = context.select((CartPageBloc bloc) {
+      final state = bloc.state;
+      return (
+        balance: state.answer?.balance,
+        useBalance: state.useBalance,
+        pricedWithBalance: state.answer?.useBalance ?? false,
+        showAmounts: state.bill is! LocalBill,
+        isOffline: state.pricing == CartPricing.offline,
+      );
+    });
+    // Offline the points are not shown, also with a full bill.
+    final points = switch (bill) {
+      FullBill(:final preview) when !isOffline => preview.points,
+      _ => null,
+    };
+    final isPointsPending = bill == null && !isOffline;
+
+    return CartDiscountsCard(
+      code: code,
+      panel: balance == null && points == null && !isPointsPending
+          ? null
+          : CartBalancePanel(
+              balance: balance,
+              useBalance: useBalance,
+              pricedWithBalance: pricedWithBalance,
+              showAmounts: showAmounts,
+              onChanged: onBalanceToggled,
+              points: points,
+              isPointsPending: isPointsPending,
+            ),
     );
   }
 }

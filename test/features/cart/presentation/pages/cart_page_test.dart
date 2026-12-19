@@ -27,7 +27,7 @@ import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_menu_bloc.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_page_bloc.dart';
 import 'package:hika_app/features/cart/presentation/pages/cart_page.dart';
-import 'package:hika_app/features/cart/presentation/widgets/cart_balance_row.dart';
+import 'package:hika_app/features/cart/presentation/widgets/cart_balance_panel.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_bill_card.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_bill_skeleton.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_code_chip.dart';
@@ -152,19 +152,20 @@ const _menu = Menu(
   meals: [],
 );
 
-FullBill _bill({Map<String, LineStatus> lines = const {}}) => FullBill(
-  preview: CartPreview(
-    lines: lines,
-    subtotal: 370,
-    code: null,
-    freeDelivery: null,
-    balance: null,
-    points: null,
-    deliveryFee: null,
-    savings: 0,
-    total: 370,
-  ),
-);
+FullBill _bill({Map<String, LineStatus> lines = const {}, Points? points}) =>
+    FullBill(
+      preview: CartPreview(
+        lines: lines,
+        subtotal: 370,
+        code: null,
+        freeDelivery: null,
+        balance: null,
+        points: points,
+        deliveryFee: null,
+        savings: 0,
+        total: 370,
+      ),
+    );
 
 /// The answer of the server for [cart].
 CartPageState _priced(
@@ -1822,6 +1823,7 @@ void main() {
         applied: 0,
         left: 17,
       );
+      const points = Points(points: 260, value: 13);
       const applied = CodeApplied(code: _code, discount: 50);
       final discount = l10n.offerAmountOff(l10n.money(50));
       final field = find.byType(TextField);
@@ -1920,6 +1922,9 @@ void main() {
         await tester.pump();
       }
 
+      CartBalancePanel panelOf(WidgetTester tester) =>
+          tester.widget<CartBalancePanel>(find.byType(CartBalancePanel));
+
       String textOf(WidgetTester tester) =>
           tester.widget<TextField>(field).controller!.text;
 
@@ -1986,8 +1991,91 @@ void main() {
           await pumpPage(tester);
 
           // Assert
-          expect(find.byType(CartBalanceRow), findsNothing);
+          expect(find.byType(HikaSwitch), findsNothing);
         });
+
+        testWidgets('should have no panel when there is no balance and no '
+            'points', (tester) async {
+          // Arrange + Act
+          await pumpPage(tester, page: answered(_cart()));
+
+          // Assert
+          expect(find.byType(CartBalancePanel), findsNothing);
+        });
+
+        testWidgets('should show the points when the bill earns some', (
+          tester,
+        ) async {
+          // Arrange + Act
+          await pumpPage(
+            tester,
+            page: answered(_cart(), bill: _bill(points: points)),
+          );
+
+          // Assert
+          expect(panelOf(tester).points, points);
+        });
+
+        testWidgets('should keep the points when a full bill is priced again', (
+          tester,
+        ) async {
+          // Arrange + Act
+          await pumpPage(
+            tester,
+            page: answered(
+              _cart(),
+              pricing: CartPricing.pricing,
+              bill: _bill(points: points),
+            ),
+          );
+
+          // Assert
+          final panel = panelOf(tester);
+          expect((panel.points, panel.isPointsPending), (points, false));
+        });
+
+        for (final (name, page) in [
+          ('the cart is priced', unchecked(_cart(), CartPricing.pricing)),
+          (
+            'the bill is of another cart',
+            answered(_cart(pizzas: 3), bill: _bill(points: points)),
+          ),
+        ]) {
+          testWidgets('should show a bar in place of the points when $name', (
+            tester,
+          ) async {
+            // Arrange + Act
+            await pumpPage(tester, page: page);
+
+            // Assert
+            final panel = panelOf(tester);
+            expect((panel.points, panel.isPointsPending), (null, true));
+          });
+        }
+
+        for (final (name, bill) in [
+          ('a full bill', _bill(points: points)),
+          ('a local bill', LocalBill(subtotal: 370, unavailable: const {})),
+        ]) {
+          testWidgets('should show no points when offline with $name', (
+            tester,
+          ) async {
+            // Arrange + Act
+            await pumpPage(
+              tester,
+              page: answered(
+                _cart(),
+                balance: balance,
+                pricing: CartPricing.offline,
+                bill: bill,
+              ),
+            );
+
+            // Assert
+            final panel = panelOf(tester);
+            expect((panel.points, panel.isPointsPending), (null, false));
+          });
+        }
 
         testWidgets('should show the switch when the answer has a balance', (
           tester,
@@ -2102,12 +2190,13 @@ void main() {
               coded(),
               code: const CodeBelowMin(code: _code, minOrder: 400, left: 30),
               balance: balance,
+              bill: _bill(points: const Points(points: 12460, value: 623)),
             ),
             textScale: 1.3,
           );
 
           // Assert
-          expect(find.byType(CartBalanceRow), findsOneWidget);
+          expect(find.byType(CartBalancePanel), findsOneWidget);
           expect(tester.takeException(), isNull);
         });
       });
@@ -2208,7 +2297,7 @@ void main() {
           await pumpPage(tester, page: answered(_cart(), balance: balance));
 
           // Act
-          await tester.tap(find.byType(HikaSwitchRow));
+          await tester.tap(find.byType(HikaSwitch));
 
           // Assert
           verify(() => pageBloc.add(const CartBalanceToggled(true))).called(1);
@@ -2228,7 +2317,7 @@ void main() {
             page: answered(_cart(), balance: balance),
             connection: const ConnectivityOffline(),
           );
-          await tester.tap(find.byType(HikaSwitchRow));
+          await tester.tap(find.byType(HikaSwitch));
           await settle(tester);
         }
 
@@ -2315,7 +2404,7 @@ void main() {
 
           // Assert
           expect(
-            tester.widget<HikaSwitchRow>(find.byType(HikaSwitchRow)).value,
+            tester.widget<HikaSwitch>(find.byType(HikaSwitch)).value,
             isFalse,
           );
         });
@@ -2857,7 +2946,7 @@ void main() {
             'a quantity changes',
             unchecked(_cart(pizzas: 3), CartPricing.pricing),
           ),
-          ('the balance row comes', answered(_cart(), balance: balance)),
+          ('the balance panel comes', answered(_cart(), balance: balance)),
           (
             'the price error comes',
             answered(_cart(), pricing: CartPricing.failed),

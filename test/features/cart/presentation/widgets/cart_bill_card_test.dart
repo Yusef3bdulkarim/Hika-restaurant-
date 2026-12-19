@@ -93,7 +93,7 @@ void main() {
           _feeLater,
           _totalLabel,
           l10n.money(395),
-          'ستضاف 260 نقطة بقيمة ${l10n.money(13)} إلى رصيدك بعد التوصيل',
+          'ستكسب 260 نقطة بقيمة ${l10n.money(13)} بعد التوصيل',
           'وفرت ${l10n.money(50)} في هذا الطلب',
         ]);
       });
@@ -298,7 +298,7 @@ void main() {
         await pump(tester, _full(points: null));
 
         // Assert
-        expect(find.textContaining('ستضاف'), findsNothing);
+        expect(find.textContaining('ستكسب'), findsNothing);
       });
 
       testWidgets('should show no savings box when nothing is saved', (
@@ -313,7 +313,7 @@ void main() {
 
       for (final (count, words) in [
         (1, 'نقطة واحدة'),
-        (2, 'نقطتان'),
+        (2, 'نقطتين'),
         (5, '5 نقاط'),
         (20, '20 نقطة'),
         (260, '260 نقطة'),
@@ -327,9 +327,7 @@ void main() {
 
           // Assert
           expect(
-            find.text(
-              'ستضاف $words بقيمة ${l10n.money(7)} إلى رصيدك بعد التوصيل',
-            ),
+            find.text('ستكسب $words بقيمة ${l10n.money(7)} بعد التوصيل'),
             findsOneWidget,
           );
         });

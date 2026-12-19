@@ -22,6 +22,12 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
   also shows «تعذر تحديث السلة» · `InlineAlert` icon gap 12 (design 10) · the empty view shows for a moment at app start ·
   the offers icon for the coupon glyph of the code · «رصيدك» is green while the price is pending
 
+## To ask at the cart/07 phone run
+
+- Offline with a saved full bill: no points line (plan J9), but the design's offline variant draws it. Keep the plan?
+- Points paused and no balance: the green panel shows a loading bar, then goes when the answer comes. Keep it, or remember the last answer?
+- The balance switch moves with a tap only, not by dragging it
+
 ## Log
 
 - 2026-12-18 · pipeline started · history before this date is in `docs/progress/archive.md`
@@ -56,3 +62,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-19 · cart/07 task 02: `featuredOffer`, and the tiles and one offer in `CartMenuState` (10 tests)
 - 2026-12-19 · cart/07 task 03: empty cart: card, best sellers, one offer ticket and the category tiles; pizza box drawing out (27 tests)
 - 2026-12-19 · cart/07 task 04: `HikaSwitch.positive` is squared, green on and grey off (22 tests)
+- 2026-12-19 · cart/07 task 05: `CartBalancePanel`: balance switch and points in one green panel (66 tests)
