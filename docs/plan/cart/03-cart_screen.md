@@ -397,7 +397,10 @@ The page uses `bill` only when `state.cart` equals the `CartBloc` cart; else it 
 - **Done when:** the user says «تمام»
 - **Model:** Opus
 - **Owner:** Shared
-- **Status:** todo
+- **Status:** done
+- **Result:** «تمام» on 2026-12-19, after a fix round. Changed by the user from the plan: the cart is priced in the
+  background after a change from any page (A2 / S2, one `CartPageBloc` for the app) · the strip stays while pricing (P2) ·
+  an item on offer shows its old price struck · no closed banner (S13). The live alerts step (`hika-dev`) was not run.
 
 ---
 
