@@ -4,7 +4,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 
 ## Waiting for user
 
-- What: decide the E7 design points one by one, next is T4 (open InstaPay button)
+- What: decide the E7 design points one by one, next is T5 (receipt upload)
 - Why: no design change is made without the user's decision
 - Steps: answer each point in the Prep chat
 - After: Claude Design prompt for pages 16-19 → re-pull → E7 breakdown
@@ -32,7 +32,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 16: plan E6/03 `cart_delivery` ✓ approved (P1, P2 = (a), P3 texts, K1-K22) → `docs/plan/address/03-cart_delivery.md`
 - Step 17: plan E6/04 `address_form` ✓ approved (P1, P2 = (a), P3 texts, M1-M22, new package `geolocator`) → `docs/plan/address/04-address_form.md`
 - Step 18: plan E6/05 `my_addresses` ✓ approved (P1 = (b), P2 = (a), P3 texts, N1-N22) → `docs/plan/address/05-my_addresses.md`
-- E6 plans done. Step 19: E7 design review in progress: research ✓, 21 points + 4 conflicts listed, L1-L6, S1-S3 and T1-T3 decided →
+- E6 plans done. Step 19: E7 design review in progress: research ✓, 21 points + 4 conflicts listed, L1-L6, S1-S3 and T1-T4 decided →
   `docs/plan/checkout_payment/00-design-review.md`
 
 ## Ready for Build
@@ -53,6 +53,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 
 ## Open decisions
 
+- Before the E7 transfer plan: the InstaPay payment link of the restaurant, tried on a real phone (user)
 - Before the address/04 phone run (task 12): a public point near the user, for the test areas on `hika-dev` (never written in a file)
 - Before the address/03 phone run (task 13): restaurant phone for `config/app` on `hika-dev` (user) · real areas list from the
   restaurant (test areas until then)
