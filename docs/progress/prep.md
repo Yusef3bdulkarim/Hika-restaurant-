@@ -2,14 +2,6 @@
 
 _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/pipeline.md`. Max 100 lines._
 
-## Waiting for user
-
-- **What:** approve the changed plans address/02 and address/03 (no minimum order for the areas, E7 review L7)
-- **Why:** Build already runs address/02 (branch `feat/address-data`, tasks 01-06 done or close), built with `minOrder` in 01 and 05
-- **To decide:** the backend task goes in address/02 as 06a, the app clean up as 06b, both before 09 · task 02 of address/03 dropped
-- **Steps:** tell Build to stop before task 09 · say «تمام» here
-- **After the answer:** docs PR merged → hold lifted → Build runs `git merge origin/develop`, then 06a
-
 ## Now
 
 - Step 1: E5-E11 design pull ✓ (231 pages, artifact version `1797545463-d6cd`) → list in
@@ -35,8 +27,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 18: plan E6/05 `my_addresses` ✓ approved (P1 = (b), P2 = (a), P3 texts, N1-N22) → `docs/plan/address/05-my_addresses.md`
 - Step 19: E7 design review: research ✓, every point decided ✓, prompt written → `docs/plan/checkout_payment/00-design-review.md`
 - Step 20: E7 re-pull ✓ checked and okayed, review closed, no new prompt needed (artifact `1797720211-3c60`)
-- Step 21: plans address/02 (new tasks 06a backend, 06b app) and address/03 (task 02 dropped) without the minimum order: written,
-  waiting for approval · contract in address/01, E6 breakdown, overview and roadmap follow
+- Step 21: plans address/02 (new tasks 06a backend, 06b app) and address/03 (task 02 dropped) without the minimum order ✓
+  approved · contract in address/01, E6 breakdown, overview and roadmap follow
 - Step 22 (next): E7 breakdown
 
 ## Ready for Build
@@ -50,10 +42,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - cart/07 cart_redesign ✓ merged (PR #58), runs after cart/05 and before cart/06
 - cart/06 cross_sell ✓ merged (PR #50)
 - address/01 address_backend ✓ merged (PR #55), built (PR #57)
-- **On hold (2026-12-19): address/02 and address/03.** The user dropped the minimum order from the whole app; Build waits for the
-  changed plans
-- address/02 address_data ✓ merged (PR #59), after E5
-- address/03 cart_delivery ✓ merged (PR #60), after address/02
+- address/02 address_data ✓ merged (PR #59), changed (PR #68): 06a and 06b before 09 · the hold is lifted (2026-12-20)
+- address/03 cart_delivery ✓ merged (PR #60), changed (PR #68): no task 02 · after address/02
 - address/04 address_form ✓ merged (PR #61), after address/03
 - address/05 my_addresses ✓ merged (PR #62), after address/04
 

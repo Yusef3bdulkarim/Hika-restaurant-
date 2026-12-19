@@ -1,7 +1,7 @@
 # Address / 03 — Cart delivery
 
 _Status: **approved** · 2026-12-19 · P1, P2 = (a), P3 texts · assumptions K1-K22 confirmed (user)._
-_Change 2026-12-20, **waiting for approval**: no minimum order for the areas (user, E7 review L7) · task 02, K18 and K19 dropped,
+_Change 2026-12-20, **approved** (user): no minimum order for the areas (user, E7 review L7) · task 02, K18 and K19 dropped,
 the other numbers stay as they were._
 
 - **Goal:** the customer picks the delivery area from the cart and sees its fee and what happens when the area closes or its

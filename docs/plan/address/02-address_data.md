@@ -1,7 +1,7 @@
 # Address / 02 — Address data (app)
 
 _Status: **approved** · 2026-12-19 · assumptions H1-H20 confirmed (user), H18 = (b)._
-_Change 2026-12-20, **waiting for approval**: no minimum order for the areas (user, E7 review L7) · new tasks 06a, 06b · 09 and 14 changed._
+_Change 2026-12-20, **approved** (user): no minimum order for the areas (user, E7 review L7) · new tasks 06a, 06b · 09 and 14 changed._
 
 - **Goal:** the app knows the delivery areas, the saved addresses and the current delivery place, can save and delete an
   address, and prices the cart with an area. No screen yet: 03, 04 and 05 show all of it.
