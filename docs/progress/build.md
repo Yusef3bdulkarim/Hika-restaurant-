@@ -11,7 +11,9 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - **cart/05 `edit_from_cart`** merged (PR #63). **cart/07 `cart_redesign`** merged (PR #64).
   **cart/06 `cross_sell`** merged (PR #65): **E5 cart is closed**
 - **address/02 `address_data`** merged (PR #72). `hika-dev` has its functions and the 8 test areas with no minimum order (2026-12-20)
-- **address/03 `cart_delivery`** okayed on the phone (PR #79). `hika-dev`: `config/app.restaurantPhone` is a test number, the real one is needed before the release; `seed:config --dev` clears it
+- **address/03 `cart_delivery`** merged (PR #79), no deploy needed. `hika-dev`: `config/app.restaurantPhone` is a test number, the real one is
+  needed before the release; `seed:config --dev` clears it
+- **Next: address/04 `address_form`** on `feat/address-form` (branch made, no code yet), from task 01. `geolocator` is approved with the plan
 - Full test suite: `dart run tool/test_all.dart` (about 1 minute, every test file, same count as `flutter test`). A test that
   fails there: confirm it alone with `flutter test <file>`. Out of memory («did not complete»): `test_all.dart 3`
 - No closed banner in the cart (user): the `closed` variant of `M5-15-Cart` is out
@@ -84,3 +86,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-20 · address/03 task 12: the delivery row, the closed alert, the areas and the fee notice on the real cart (55 tests) · 5580 / 5580
 - 2026-12-20 · address/03: `@code-reviewer` pass (2 minors: the save-failed message stays on the screen, fixed, 1 test; the offline fee text waits for the user; nits → known-issues) · 5581 / 5581
 - 2026-12-20 · address/03 task 13: the user okayed the phone run · `hika-dev` areas put back · no deploy needed
+- 2026-12-20 · address/03: PR #79 merged
