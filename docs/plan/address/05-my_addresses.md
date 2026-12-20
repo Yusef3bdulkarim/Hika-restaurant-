@@ -287,7 +287,8 @@ sealed PlaceSheetResult   PlaceAddressPicked(place) · PlaceAddNew · PlaceAreaO
 - **Done when:** the user says «تمام»
 - **Model:** Opus
 - **Owner:** Shared
-- **Status:** todo
+- **Status:** done
+- **Result:** the user okayed it (2026-12-21) after the steps up to the cart sheet (list, choose, edit, the add location button, the four «تراجع» cases, airplane mode, the limit, the sheet). Not run, by the user's choice: a closed area on `hika-dev`, an area by phone, the app started again, the biggest font, TalkBack. `hika-dev` was not changed.
 
 ---
 

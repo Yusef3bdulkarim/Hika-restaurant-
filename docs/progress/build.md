@@ -2,15 +2,6 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines. Older log lines: `docs/progress/archive.md`._
 
-## Waiting for user
-
-- **What:** address/05 task 10, the phone run. PR #84 is open, review passed, 6449 / 6449
-- **Why:** the phone is not connected (`flutter devices` sees none)
-- **User's steps:** connect the phone with USB debugging, say «وصلت». Claude installs the dev build, then the user runs the list of task 10 in
-  the plan, plus: the empty view of «عناويني» (the app's centered one, the design draws it higher with a wider button) · «تراجع» on the
-  current address: the cart may show no area for a moment, then the address comes back
-- **After:** «تمام» → merge PR #84 → `develop`, no deploy needed · a problem → a fix task
-
 ## Now
 
 - **address/01 `address_backend`** merged (PR #57), before E5 ends by the user's decision. `hika-dev` has its rules, `saveAddress`,
@@ -97,3 +88,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-20 · address/05 task 09: the cart row and the closed alert open «التوصيل إلى» when there are addresses (42 tests) · 6449 / 6449
 - 2026-12-20 · address/05: `@code-reviewer` pass (0 major, 0 minor, 2 nits → known-issues) · 6449 / 6449
 - 2026-12-20 · address/05: user's answer (a): «اختيار المنطقة فقط» on the area of the current address keeps the address · no change
+- 2026-12-21 · address/05 task 10: the user okayed the phone run (closed area, by phone, restart, biggest font and TalkBack not run, user's choice) · no deploy needed
