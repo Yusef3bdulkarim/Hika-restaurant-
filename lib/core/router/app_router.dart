@@ -10,6 +10,7 @@ import '../../features/address/domain/entities/address.dart';
 import '../../features/address/presentation/bloc/address_form_bloc.dart';
 import '../../features/address/presentation/bloc/areas_bloc.dart';
 import '../../features/address/presentation/pages/address_form_page.dart';
+import '../../features/address/presentation/pages/addresses_page.dart';
 import '../../features/app_config/presentation/bloc/splash_bloc.dart';
 import '../../features/app_config/presentation/bloc/welcome_bloc.dart';
 import '../../features/app_config/presentation/pages/force_update_page.dart';
@@ -38,11 +39,11 @@ import '../../features/menu/presentation/pages/search_page.dart';
 import '../../features/offers/presentation/bloc/offers_bloc.dart';
 import '../../features/offers/presentation/pages/offers_page.dart';
 import '../config/flavor.dart';
-import '../dev/address_form_entry.dart';
 import '../dev/design_gallery/design_gallery_page.dart';
 import '../di/injection.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../launcher/url_launcher_service.dart';
+import 'account_tab_page.dart';
 import 'app_routes.dart';
 import 'fade_page.dart';
 import 'not_found_page.dart';
@@ -216,6 +217,12 @@ GoRouter createRouter({
           ),
         ),
       ),
+      GoRoute(
+        path: AppRoutes.addresses,
+        name: AppRoutes.addressesName,
+        pageBuilder: (context, state) =>
+            MaterialPage(key: state.pageKey, child: const _AddressesRoute()),
+      ),
       StatefulShellRoute.indexedStack(
         pageBuilder: (context, state, shell) =>
             fadePage(state, ShellPage(shell: shell)),
@@ -300,11 +307,7 @@ GoRouter createRouter({
               GoRoute(
                 path: AppRoutes.account,
                 name: AppRoutes.accountName,
-                builder: (context, state) => isDev
-                    ? const AddressFormEntry()
-                    : PlaceholderTabPage(
-                        title: AppLocalizations.of(context).navAccount,
-                      ),
+                builder: (context, state) => const AccountTabPage(),
               ),
             ],
           ),
@@ -367,4 +370,34 @@ class _AddressRouteState extends State<_AddressRoute> {
       child: AddressFormPage(uid: uid, launcher: sl<UrlLauncherService>()),
     );
   }
+}
+
+/// The saved addresses, when an account is signed in as it opens. With none it
+/// goes home.
+class _AddressesRoute extends StatefulWidget {
+  const _AddressesRoute();
+
+  @override
+  State<_AddressesRoute> createState() => _AddressesRouteState();
+}
+
+class _AddressesRouteState extends State<_AddressesRoute> {
+  /// Read once: the page has its own view for a session that ends while it is
+  /// open.
+  late final bool _isSignedIn;
+
+  @override
+  void initState() {
+    super.initState();
+    _isSignedIn = context.read<AuthBloc>().state is AuthSignedIn;
+    if (_isSignedIn) return;
+    // The router cannot change while it builds.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.goNamed(AppRoutes.homeName);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      _isSignedIn ? const AddressesPage() : const Scaffold();
 }

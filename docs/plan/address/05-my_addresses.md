@@ -227,7 +227,8 @@ sealed PlaceSheetResult   PlaceAddressPicked(place) · PlaceAddNew · PlaceAreaO
   delete, then back to the account tab → «تراجع» still works there · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviations. The dev buttons and their test are gone (11 tests out, 23 new). The chevron is `HikaIcons.seeAll`, the path of the design. A session that ends while the page is open keeps it, on its empty view (N13). `_AddressesRoute` repeats the «not signed in → home» of `_AddressRoute`, which was not to be touched.
 
 ## 08 — «التوصيل إلى» sheet
 

@@ -81,3 +81,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-20 · address/05 task 04: `AddressMenuButton`: «تعديل» and «حذف» (26 tests) · 6249 / 6249 · own commit: `test_all.dart` runs the files that load a font last
 - 2026-12-20 · address/05 task 05: the bloc follows the account, its messages show on any page, «تراجع» gives the place back (52 tests) · 6301 / 6301
 - 2026-12-20 · address/05 task 06: `AddressesPage`: «عناويني» with all its views (50 tests) · 6351 / 6351
+- 2026-12-20 · address/05 task 07: `/addresses` opens from the account tab, the dev buttons are gone (23 tests, 11 removed) · 6363 / 6363
