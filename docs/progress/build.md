@@ -77,3 +77,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-20 · address/03 fix: the areas search field stays while there is text in it, also under 8 areas (user, 1 test)
 - 2026-12-20 · address/03 task 09: `CartPlaceRow`, `CartAreaClosedAlert`: where the order goes, in every state (35 tests) · 5487 / 5487
 - 2026-12-20 · address/03 fix: `HikaButton.primary` can lead with an icon, the phone on «الاتصال بالمطعم» as drawn (user, 1 test)
+- 2026-12-20 · address/03 task 10: the bill says the fee of the area: paid, free with the old one struck, by phone, later or offline (9 tests) · 5497 / 5497

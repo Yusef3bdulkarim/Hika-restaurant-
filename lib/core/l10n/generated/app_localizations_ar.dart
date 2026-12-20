@@ -459,6 +459,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cartDeliveryFeeLater => 'تحدد بعد اختيار المنطقة';
 
   @override
+  String get cartDeliveryFeeByPhone => 'يحددها المطعم عند التواصل';
+
+  @override
+  String get cartDeliveryFeeOffline => 'تحدد عند عودة الاتصال';
+
+  @override
   String get cartDeliveryFree => 'مجانا';
 
   @override

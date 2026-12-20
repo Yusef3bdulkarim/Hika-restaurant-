@@ -13,9 +13,13 @@ import '../../domain/entities/cart_preview.dart';
 /// A [LocalBill] knows the items only: subtotal, delivery fee and total.
 /// Screen readers hear each row as one node.
 class CartBillCard extends StatelessWidget {
-  const CartBillCard({required this.bill, super.key});
+  const CartBillCard({required this.bill, this.hasArea = false, super.key});
 
   final CartBill bill;
+
+  /// Whether a delivery area is chosen. Read for a [LocalBill] only: a
+  /// [FullBill] has the area it was priced with.
+  final bool hasArea;
 
   @override
   Widget build(BuildContext context) => CartBillFrame(
@@ -26,7 +30,12 @@ class CartBillCard extends StatelessWidget {
         FullBill(:final preview) => _full(context, preview),
         LocalBill(:final subtotal) => [
           _subtotalRow(context, subtotal),
-          _feeLaterRow(context),
+          _feeNoteRow(
+            context,
+            hasArea
+                ? AppLocalizations.of(context).cartDeliveryFeeOffline
+                : AppLocalizations.of(context).cartDeliveryFeeLater,
+          ),
           const CartBillDivider(),
           _TotalRow(total: subtotal),
         ],
@@ -48,20 +57,7 @@ class CartBillCard extends StatelessWidget {
           value: l10n.moneyOff(discount),
           valueStyle: t.bodyStrong.copyWith(color: c.positiveDeep),
         ),
-      if (preview.footerStrip is FreeDeliveryReached)
-        _BillRow(
-          label: l10n.cartDeliveryFee,
-          value: l10n.cartDeliveryFree,
-          valueStyle: t.bodySemibold.copyWith(color: c.positiveDeep),
-        )
-      else if (preview.deliveryFee case final fee?)
-        _BillRow(
-          label: l10n.cartDeliveryFee,
-          value: l10n.money(fee),
-          valueStyle: t.bodyStrong.copyWith(color: c.textPrimary),
-        )
-      else
-        _feeLaterRow(context),
+      _feeRow(context, preview),
       if (preview.balance case BalanceState(:final applied) when applied > 0)
         _BillRow(
           label: l10n.cartBalanceRow,
@@ -84,16 +80,51 @@ class CartBillCard extends StatelessWidget {
     );
   }
 
-  Widget _feeLaterRow(BuildContext context) {
+  Widget _feeRow(BuildContext context, CartPreview preview) {
+    final l10n = AppLocalizations.of(context);
+    return switch (preview.delivery) {
+      DeliveryPriced(:final fee, isFree: false) => _BillRow(
+        label: l10n.cartDeliveryFee,
+        value: l10n.money(fee),
+        valueStyle: context.textStyles.bodyStrong.copyWith(
+          color: context.colors.textPrimary,
+        ),
+      ),
+      DeliveryPriced(:final fee, isFree: true) => _feeFreeRow(
+        context,
+        oldFee: fee,
+      ),
+      DeliveryByPhone() => _feeNoteRow(context, l10n.cartDeliveryFeeByPhone),
+      DeliveryClosed() ||
+      DeliveryAreaMissing() => _feeNoteRow(context, l10n.cartDeliveryFeeLater),
+      null when preview.footerStrip is FreeDeliveryReached => _feeFreeRow(
+        context,
+      ),
+      null => _feeNoteRow(context, l10n.cartDeliveryFeeLater),
+    };
+  }
+
+  /// [oldFee] is null while there is no area to take it from.
+  Widget _feeFreeRow(BuildContext context, {int? oldFee}) {
     final l10n = AppLocalizations.of(context);
     return _BillRow(
       label: l10n.cartDeliveryFee,
-      value: l10n.cartDeliveryFeeLater,
-      valueStyle: context.textStyles.label.copyWith(
-        color: context.colors.textSecondary,
+      value: l10n.cartDeliveryFree,
+      valueStyle: context.textStyles.bodySemibold.copyWith(
+        color: context.colors.positiveDeep,
       ),
+      oldValue: oldFee == null ? null : l10n.money(oldFee),
     );
   }
+
+  /// [note] stands in for a fee that is not known yet.
+  Widget _feeNoteRow(BuildContext context, String note) => _BillRow(
+    label: AppLocalizations.of(context).cartDeliveryFee,
+    value: note,
+    valueStyle: context.textStyles.label.copyWith(
+      color: context.colors.textSecondary,
+    ),
+  );
 }
 
 /// The card around the bill, shared with its skeleton.
@@ -139,11 +170,15 @@ class _BillRow extends StatelessWidget {
     required this.label,
     required this.value,
     required this.valueStyle,
+    this.oldValue,
   });
 
   final String label;
   final String value;
   final TextStyle valueStyle;
+
+  /// Struck before [value].
+  final String? oldValue;
 
   @override
   Widget build(BuildContext context) => ConstrainedBox(
@@ -155,6 +190,7 @@ class _BillRow extends StatelessWidget {
       ),
       value: value,
       valueStyle: valueStyle,
+      oldValue: oldValue,
     ),
   );
 }
@@ -186,12 +222,16 @@ class _LabelValue extends StatelessWidget {
     required this.labelStyle,
     required this.value,
     required this.valueStyle,
+    this.oldValue,
   });
 
   final String label;
   final TextStyle labelStyle;
   final String value;
   final TextStyle valueStyle;
+
+  /// Struck before [value], and read after it.
+  final String? oldValue;
 
   @override
   Widget build(BuildContext context) => MergeSemantics(
@@ -202,7 +242,29 @@ class _LabelValue extends StatelessWidget {
       children: [
         Text(label, style: labelStyle),
         Expanded(
-          child: Text(value, textAlign: TextAlign.end, style: valueStyle),
+          child: switch (oldValue) {
+            null => Text(value, textAlign: TextAlign.end, style: valueStyle),
+            final oldValue => Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: oldValue,
+                    style: context.textStyles.body.copyWith(
+                      color: context.colors.textSecondary,
+                      decoration: TextDecoration.lineThrough,
+                    ),
+                  ),
+                  TextSpan(text: ' $value'),
+                ],
+              ),
+              semanticsLabel: [
+                value,
+                AppLocalizations.of(context).menuOldPriceLabel(oldValue),
+              ].join('\n'),
+              textAlign: TextAlign.end,
+              style: valueStyle,
+            ),
+          },
         ),
       ],
     ),

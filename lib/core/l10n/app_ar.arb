@@ -635,7 +635,15 @@
   },
   "cartDeliveryFeeLater": "تحدد بعد اختيار المنطقة",
   "@cartDeliveryFeeLater": {
-    "description": "In place of the delivery fee while the customer has no area yet."
+    "description": "In place of the delivery fee while the customer has no area that can be delivered to."
+  },
+  "cartDeliveryFeeByPhone": "يحددها المطعم عند التواصل",
+  "@cartDeliveryFeeByPhone": {
+    "description": "In place of the delivery fee when the restaurant tells the fee of the area by phone."
+  },
+  "cartDeliveryFeeOffline": "تحدد عند عودة الاتصال",
+  "@cartDeliveryFeeOffline": {
+    "description": "In place of the delivery fee when an area is chosen and the cart cannot be priced with no connection."
   },
   "cartDeliveryFree": "مجانا",
   "@cartDeliveryFree": {

@@ -264,7 +264,8 @@ Was the minimum order strip. Nothing to build, `footerStrip` stays as it is.
   wide, no overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `hasArea` is `false` by default until 12 passes it, as `cart_page.dart` is not in Touch. A screen reader hears «مجانا» first, then «بدلا من 25 ج.م», as on a cart line. Presentation no longer reads `CartPreview.deliveryFee`. The test helper takes `delivery` now. 9 new tests.
 
 ## 11 — Area listener
 

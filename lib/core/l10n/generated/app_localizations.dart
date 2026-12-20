@@ -848,11 +848,23 @@ abstract class AppLocalizations {
   /// **'رسوم التوصيل'**
   String get cartDeliveryFee;
 
-  /// In place of the delivery fee while the customer has no area yet.
+  /// In place of the delivery fee while the customer has no area that can be delivered to.
   ///
   /// In ar, this message translates to:
   /// **'تحدد بعد اختيار المنطقة'**
   String get cartDeliveryFeeLater;
+
+  /// In place of the delivery fee when the restaurant tells the fee of the area by phone.
+  ///
+  /// In ar, this message translates to:
+  /// **'يحددها المطعم عند التواصل'**
+  String get cartDeliveryFeeByPhone;
+
+  /// In place of the delivery fee when an area is chosen and the cart cannot be priced with no connection.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحدد عند عودة الاتصال'**
+  String get cartDeliveryFeeOffline;
 
   /// In place of the delivery fee when the order reached free delivery.
   ///
