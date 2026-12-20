@@ -57,7 +57,7 @@ restaurant with its own couriers.
 | # | Point | My pick | Decision |
 |---|---|---|---|
 | **20 tracking and 23 details** | | | |
-| A1 | **One order, two pages**: a running order opens tracking with no items (the row with «›» leads nowhere, page 23 is for past orders only), and a delivered one is drawn twice | one page «طلب 1024» for its whole life: the top follows the status, under it address, items, bill, payment. After the end the stages fold away and rating and «إعادة الطلب» come in | |
+| A1 | **One order, two pages**: a running order opens tracking with no items (the row with «›» leads nowhere, page 23 is for past orders only), and a delivered one is drawn twice | one page «طلب 1024» for its whole life: the top follows the status, under it address, items, bill, payment. After the end the stages fold away and rating and «إعادة الطلب» come in | ✓ (a), the items are folded in one row while the order runs |
 | A2 | **Nobody can update the time**: «9:55 م · تم تحديث الوقت» is drawn, but the bot has no button for it (S1) | «تأخير 15 دقيقة» and «تأخير 30 دقيقة» in the bot → new time, one push, the line «تم تحديث الوقت». Nobody tapped → the alert «تأخر الطلب عن موعده» with the old time | |
 | A3 | **One exact time** «9:40 م» against a range | a range, «بين 9:30 و 9:50 م», here and on page 19. Late counts from its end | |
 | A4 | **Stages of a transfer**: 4 empty circles while the payment waits, so the order looks as if it never arrived. The same for a scheduled order | transfer: the first stage is «تأكيد الدفع», the current one · scheduled: «تم استلام الطلب» is ticked | |
