@@ -136,6 +136,7 @@ changePayment({ orderId, method }) · cancelWaitingOrder({ orderId })
 - A17 The hold ends on the server, up to a minute late. The app waits for the order itself to change, never for its own clock
 - A18 The hold ended while the app was closed: on the next open the items go back to an empty cart with a snackbar in the
   words of the `expired` page. A cart with items is not touched and the snackbar offers «إضافة الأصناف إلى السلة»
+  (changed in plan 08: «عرض التفاصيل», which opens the page with that button and a way to call)
 - A19 «إلغاء الطلب السابق» cancels at once, with no second question, and gives the code and the balance back. Its items do
   not return: the cart has the new order
 - A20 Method sheet on pickup: the line under cash is «في الفرع عند الاستلام» (only the delivery one is drawn)

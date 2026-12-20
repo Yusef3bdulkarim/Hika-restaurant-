@@ -1,6 +1,7 @@
 # Checkout and payment / 05 — Checkout data (app)
 
-_Status: **approved** · 2026-12-20 · P1-P3 = (a) · assumptions U1-U24 confirmed (user)._
+_Status: **approved** · 2026-12-20 · P1-P3 = (a) · assumptions U1-U24 confirmed (user).
+Changed 2026-12-20 with plan 08: no live query for a waiting order (U20 dropped), `Order` has `promoCode`._
 
 - **Goal:** the app can ask what is open for an order, build the order from what the customer saw, send it without ever making it
   twice, name every change that comes back, and follow the order live. No screen yet: 06, 07 and 08 show all of it.
@@ -65,12 +66,12 @@ _Status: **approved** · 2026-12-20 · P1-P3 = (a) · assumptions U1-U24 confirm
 - U16 The same food has the same key, so each change knows its row in the bill
 
 **Order on the phone**
-- U17 An order keeps what E7 shows or needs to return: number, status, place, time, items as cart lines, total, fee, points, payment, who cancelled.
+- U17 An order keeps what E7 shows or needs to return: number, status, place, time, items as cart lines, promo code, total, fee, points, payment, who cancelled.
   E8 adds the rest. The contact phone is not read
 - U18 Times of an order are shown in the time zone of the phone, as in the rest of the app. The slots come from the server ready to show
 - U19 An order not on the phone and no connection = `NetworkFailure`. The server says it is not there = `NotFoundFailure`
-- U20 Two waiting transfers are possible for a minute (one ended, the job has not run yet): the newest one counts
-- U21 An order doc the app cannot read: left out as a waiting one, `ServerFailure` when it is the open one. It still counts as «there» in U3
+- U20 Dropped (08 P3): the phone remembers its waiting order, the server is never asked for one
+- U21 An order doc the app cannot read: `ServerFailure`. It still counts as «there» in U3
 
 **Config and privacy**
 - U22 `config/app.branch` missing → no branch data, 06 decides what pickup shows. A bad one fails the whole config, as `freeDelivery` and
@@ -105,7 +106,7 @@ The four transfer calls:
 ```
 lib/features/orders/                        (imports cart entities)
 OrderStatus        awaitingReceipt · received · underReview · receiptRejected · preparing · onTheWay · ready · delivered · cancelled
-Order              id · number · status · createdAt · place · time? · lines: List<CartLine> · total · deliveryFee? · points? · payment · cancelledBy?
+Order              id · number · status · createdAt · place · time? · lines: List<CartLine> · promoCode? · total · deliveryFee? · points? · payment · cancelledBy?
 sealed OrderPlace      DeliveredTo(areaName, description) · PickedUp
 sealed OrderTime       ExpectedAt(at) · BookedFor(from, to)                         null = by phone
 PaymentMethod          cash · vodafoneCash · instapay
@@ -167,10 +168,10 @@ On the phone: `sent_order_{uid}` = `{ id, cart }`.
 - **Goal:** what 06-08 can call about an order.
 - **Touch:**
   - create under `lib/features/orders/domain/repositories/`: `orders_repository.dart` (`Stream<ApiResult<Order>> watchOrder(String id)` ·
-    `Stream<ApiResult<Order?>> watchWaitingOrder(String uid)` · `Future<ApiResult<bool>> exists(String id)`) · `transfer_repository.dart`
+    `Future<ApiResult<bool>> exists(String id)`) · `transfer_repository.dart`
     (`Future<ApiResult<String>> startUpload(String orderId)` · `submitReceipt({orderId, file, sender?})` ·
     `changePayment({orderId, method})` · `cancelWaiting(String orderId)`, the last three `Future<ApiResult<void>>`)
-  - create under `lib/features/orders/domain/usecases/`: `watch_order.dart` · `watch_waiting_order.dart` · `start_receipt_upload.dart` ·
+  - create under `lib/features/orders/domain/usecases/`: `watch_order.dart` · `start_receipt_upload.dart` ·
     `submit_receipt.dart` · `change_payment.dart` · `cancel_waiting_order.dart` · one test file each
 - **Do NOT touch:** the entities
 - **Done when:** tests with mocktail repositories: arguments, result and failure pass through · analyze clean · tests pass · no `package:flutter` import
@@ -187,7 +188,7 @@ On the phone: `sent_order_{uid}` = `{ id, cart }`.
 - **Do NOT touch:** `cart_model.dart` (a stored order line has another shape)
 - **Done when:** tests: every status · delivery, pickup · as soon as possible, slot, `null` time · item line (size, add-ons, the same flavor twice, note) and meal
   line → the cart line with the same key as before the order · both accounts, InstaPay with and without a link, a link that is not
-  `https` refused · `uploadFile`, `holdExtended`, `receipt`, `cancel` absent = not yet, present = read · `null` fee and points ·
+  `https` refused · `uploadFile`, `holdExtended`, `receipt`, `cancel` absent = not yet, present = read · `null` fee, points and code ·
   a missing field, unknown status, unknown method, quantity 21 → refused · extra keys ignored · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
@@ -196,15 +197,15 @@ On the phone: `sent_order_{uid}` = `{ id, cart }`.
 ## 05 — Live orders
 
 - **Layer:** data
-- **Goal:** one order live, the waiting one live, and «is it there» (U4, U19-U21).
-- **Touch:** create `lib/features/orders/data/data_sources/orders_remote_data_source.dart` (`orders/{id}` snapshots · query by `uid` and
-  `status == awaitingReceipt`, no index needed · `exists` with `Source.server` · metadata changes included, every `Timestamp`, nested ones too, →
+- **Goal:** one order live, and «is it there» (U4, U19, U21).
+- **Touch:** create `lib/features/orders/data/data_sources/orders_remote_data_source.dart` (`orders/{id}` snapshots ·
+  `exists` with `Source.server` · metadata changes included, every `Timestamp`, nested ones too, →
   `DateTime`) · `repositories/orders_repository_impl.dart` · their tests
 - **Do NOT touch:** the address and favorites files (same pattern, read only)
 - **Done when:** tests: order, then a change of its status · missing in the phone's copy → `NetworkFailure`, missing on the server → `NotFoundFailure` · bad doc →
-  `ServerFailure`, next good one → the order · listener error → an `ApiFailure` item, never a raw error · waiting: one, none from the server → `null`,
-  none from the copy → `NetworkFailure`, two → the newest, a bad one left out · `exists`: yes, no, a bad doc → yes, offline →
-  `NetworkFailure` · the query always has the uid · analyze clean · tests pass
+  `ServerFailure`, next good one → the order · listener error → an `ApiFailure` item, never a raw error ·
+  `exists`: yes, no, a bad doc → yes, offline →
+  `NetworkFailure` · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
 - **Status:** todo

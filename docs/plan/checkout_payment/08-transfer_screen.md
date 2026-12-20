@@ -1,6 +1,6 @@
 # Checkout and payment / 08 — Transfer screen
 
-_Status: **draft** · 2026-12-20 · waiting for the user: P1-P4, assumptions X1-X34._
+_Status: **approved** · 2026-12-20 · P1-P3 = (a), P4 texts as listed · assumptions X1-X34 confirmed (user)._
 
 - **Goal:** the customer pays by Vodafone Cash or InstaPay: copies the account, uploads the picture of the receipt and sends it inside the hold.
   Leaving the page, or the app, loses nothing: the upload goes on and Home has the way back.
@@ -12,10 +12,10 @@ _Status: **draft** · 2026-12-20 · waiting for the user: P1-P4, assumptions X1-
 - **Out of scope:** receipt rejected, attempts 2 and 3, tracking, the other Home order cards, the dot on «طلباتي» (E8) · notifications sheet (09) ·
   any `functions/` or Rules change
 - **New packages (approved, breakdown A23):** `firebase_storage` 14.2.0 · `image_picker` 1.2.4 (both the latest on pub.dev, checked 2026-12-20)
-- **Decision points for the user:** P1-P4
+- **Decision points for the user:** resolved (P1-P4)
 - **Starts after:** 07 is merged, 03 and 04 are on `hika-dev`
 
-## Decisions
+## Decisions (user, 2026-12-20: P1-P3 = (a), P4 texts as listed)
 
 - **P1 The hold is over, but the customer did pay.** The `expired` page only says that the order was cancelled.
   (a) both `expired` pages get one more line, «إذا تم التحويل بالفعل اتصل بالمطعم», with the text button «الاتصال بالمطعم». Always there: somebody may have paid
@@ -63,7 +63,7 @@ A normal transfer costs 2 calls and about 7 reads more than a cash order (estima
 2026-12-20). Ours is in `europe-west1`, and a region cannot be changed later. The price is small: about $0.02 for 1 GB a month and $0.005 for 1,000
 uploads. 50 transfers a day, about 0.5 MB each (a guess, measured in the phone run) and kept 30 days, are under 1 GB: some cents a month.
 
-## Assumptions
+## Assumptions (user confirmed, 2026-12-20)
 
 **The waiting order**
 - X1 The order itself decides what the page shows. The app never ends a hold by its own clock (breakdown A17)
@@ -179,7 +179,7 @@ The blocs know no other bloc. `WaitingTransferListener`, next to `SentOrderListe
 `TransferAccountChanged` · an order arrived that is a transfer, or may be one → `TransferFollowed` · `TransferHoldOver` with `pending` →
 `CartOrderReturned`, and its notice → `TransferItemsHandled`.
 
-**Changes in plans that are not built yet** (made with the approval of this one):
+**Changed in plans that are not built yet** (2026-12-20, with the approval of this one):
 - 05: `watchWaitingOrder` and its use case go, with U20 (P3) · `Order` gets `promoCode`, to return it (X27)
 - 03 task 07: `uploadFile` stays in the order after a change to the other transfer method, with a test (P2)
 

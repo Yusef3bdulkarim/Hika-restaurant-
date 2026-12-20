@@ -1,6 +1,7 @@
 # Checkout and payment / 03 — Transfer backend
 
-_Status: **approved** · 2026-12-20 · P1 = 30 days, P2 = (a) · assumptions R1-R20 confirmed (user)._
+_Status: **approved** · 2026-12-20 · P1 = 30 days, P2 = (a) · assumptions R1-R20 confirmed (user).
+Changed 2026-12-20 with plan 08: task 07 keeps `uploadFile` after a change to the other transfer method._
 
 - **Goal:** everything that can happen to an order that waits for its transfer: the receipt is uploaded and sent, the method
   changes, the customer cancels, or the hold ends. A cancelled order always gives the code and the balance back.
@@ -202,7 +203,8 @@ change-payment,cancel-waiting-order,end-holds}.ts` · `functions/seed/setup-stor
 - **Touch:** create `functions/src/orders/change-payment.ts` · `functions/src/index.ts` · `functions/test/functions/change-payment.test.ts` ·
   `functions/test/unit/index.test.ts`
 - **Do NOT touch:** `checkout/payments.ts`
-- **Done when:** Emulator tests: Vodafone Cash → InstaPay and back: new account, same number, same `holdUntil`, `holdExtended` kept · method
+- **Done when:** Emulator tests: Vodafone Cash → InstaPay and back: new account, same number, same `holdUntil`, `holdExtended` and `uploadFile` kept, and
+  `submitReceipt` takes that picture · method
   off → `methodOff` · to cash: `received`, `payment` has the method only, 9:00 for 9:45 changed at 9:50 → 10:35, pickup the same way, a set time stays ·
   cash with a broken `config/payments` still works · balance and code stay used · the same method again → nothing written · sent or cancelled →
   `notWaiting`

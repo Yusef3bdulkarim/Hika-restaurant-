@@ -2,14 +2,6 @@
 
 _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/pipeline.md`. Max 100 lines._
 
-## Waiting for user
-
-- **What:** plan E7/08 `transfer_screen` is a draft → `docs/plan/checkout_payment/08-transfer_screen.md`
-- **Why:** 4 decisions (P1 customer who paid but the hold ended · P2 picture after a method change · P3 how the app knows the waiting order ·
-  P4 texts) and the assumptions X1-X34
-- **User:** answers in the Prep chat
-- **Then:** plan approved, the small changes in plans 03 and 05 that it lists, docs PR merged, then plan E7/09
-
 ## Now
 
 - Step 1: E5-E11 design pull ✓ (231 pages, artifact version `1797545463-d6cd`) → list in
@@ -48,7 +40,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 29: plan E7/07 `confirm_order` ✓ approved (P1-P3 = (a), P4 texts, Z1-Z30) → `docs/plan/checkout_payment/07-confirm_order.md`
 - Step 30: Home card of a waiting transfer (E7 D1) ✓ C1-C4 okayed, drawn, re-pulled and checked (artifact `1797730545-88e3`)
 - Step 31: InstaPay link ✓ tried on an iPhone: opens the transfer to that address, the customer types the amount · Android in the phone run of 08
-- Step 32 (next): plan E7/08 `transfer_screen`
+- Step 32: plan E7/08 `transfer_screen` ✓ approved (P1-P3 = (a), P4 texts, X1-X34), plans 03 and 05 follow → `docs/plan/checkout_payment/08-transfer_screen.md`
+- Step 33 (next): plan E7/09 `order_permission`
 
 ## Ready for Build
 
@@ -84,9 +77,6 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - For the E8 breakdown: the points left open in `docs/plan/orders/00-staff-bot.md` (refund button, fee on the tracking page)
 - checkout_payment/03 task 12, «User first» is done: Storage is on in `hika-dev` (2026-12-20, checked: `hika-dev-3fb2e.firebasestorage.app`,
   `europe-west1`, rules closed). Prod: with the release (E11)
-- For plan E7/08, to settle with the user: words on `expired` for a customer who did pay · does an uploaded picture stay after a change to the
-  other transfer method · the server reads of the live waiting order (Home card, free limits). Also: «For 08» notes at the end of 03, 05 and 07 ·
-  the Home card § in the design review (no dot on «طلباتي» until E8) · InstaPay link on Android in its phone run
 - Before the address/04 phone run (task 12): a public point near the user, for the test areas on `hika-dev` (never written in a file)
 - Before the address/03 phone run (task 13): restaurant phone for `config/app` on `hika-dev` (user) · real areas list from the
   restaurant (test areas until then)
