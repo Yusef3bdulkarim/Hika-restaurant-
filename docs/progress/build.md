@@ -13,9 +13,9 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - **address/02 `address_data`** merged (PR #72). `hika-dev` has its functions and the 8 test areas with no minimum order (2026-12-20)
 - **address/03 `cart_delivery`** merged (PR #79), no deploy needed. `hika-dev`: `config/app.restaurantPhone` is a test number, the real one is
   needed before the release; `seed:config --dev` clears it
-- **Next: address/04 `address_form`** on `feat/address-form` , from task 02.
+- **Next: address/04 `address_form`** on `feat/address-form`, from task 02.
   No Linux part (user, 2026-12-20): `geolocator_android`, `geolocator_apple` and `geolocator_platform_interface` in place of `geolocator`, whose
-  `geolocator_linux` clashes with `connectivity_plus` 7.3.2 over `dbus` `geolocator` is approved with the plan
+  `geolocator_linux` clashes with `connectivity_plus` 7.3.2 over `dbus`
 - Full test suite: `dart run tool/test_all.dart` (about 1 minute, every test file, same count as `flutter test`). A test that
   fails there: confirm it alone with `flutter test <file>`. Out of memory («did not complete»): `test_all.dart 3`
 - No closed banner in the cart (user): the `closed` variant of `M5-15-Cart` is out
