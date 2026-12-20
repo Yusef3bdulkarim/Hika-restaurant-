@@ -90,3 +90,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-20 · address/03 task 13: the user okayed the phone run · `hika-dev` areas put back · no deploy needed
 - 2026-12-20 · address/03: PR #79 merged
 - 2026-12-20 · address/04 task 01: what the form can ask about the phone location (13 tests) · 5594 / 5594
+- 2026-12-20 · address/04 task 02: reads one good point from the phone, with a typed answer for the rest; Android and iOS parts of `geolocator` only (43 tests) · 5637 / 5637

@@ -171,7 +171,8 @@ Only the data source of task 02 imports `geolocator`.
   compiles · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** the Android and iOS packages of `geolocator` in place of the whole one (user: no Linux part, it clashes with `connectivity_plus`). No old point on Android 11 and newer (package, Play Services and AOSP source), the 1 s interval is needed for it. iOS gives one exception for everything taken away while reading: service and permission are checked again. For 12: an Android alert closed with no answer may read as «for good». 43 new tests.
 
 ## 03 — Small core additions
 
