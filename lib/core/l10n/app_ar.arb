@@ -2069,7 +2069,7 @@
   "@addressDescription": {
     "description": "Address form: label of the field that describes the place."
   },
-  "addressDescriptionExample": "بجوار مسجد النور والبوابة الخضراء",
+  "addressDescriptionExample": "بجوار البنك الزراعي",
   "@addressDescriptionExample": {
     "description": "Example of a description, shown while the field is open and empty."
   },

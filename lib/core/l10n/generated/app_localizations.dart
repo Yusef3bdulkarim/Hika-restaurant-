@@ -2345,7 +2345,7 @@ abstract class AppLocalizations {
   /// Example of a description, shown while the field is open and empty.
   ///
   /// In ar, this message translates to:
-  /// **'بجوار مسجد النور والبوابة الخضراء'**
+  /// **'بجوار البنك الزراعي'**
   String get addressDescriptionExample;
 
   /// Line under the description field: what to write.

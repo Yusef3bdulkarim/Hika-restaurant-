@@ -1437,7 +1437,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addressDescription => 'وصف المكان';
 
   @override
-  String get addressDescriptionExample => 'بجوار مسجد النور والبوابة الخضراء';
+  String get addressDescriptionExample => 'بجوار البنك الزراعي';
 
   @override
   String get addressDescriptionHint =>
