@@ -77,7 +77,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
   it before the next (user, 2026-12-20)
 - For the E8 breakdown: the points left open in `docs/plan/orders/00-staff-bot.md` (refund button, fee on the tracking page)
 - checkout_payment/03 task 12, «User first» is done: Storage is on in `hika-dev` (2026-12-20, checked: `hika-dev-3fb2e.firebasestorage.app`,
-  `europe-west1`, rules closed). Prod: with the release (E11)
+  `europe-west1`, rules closed). Prod: with the release (E11), in `europe-west1` too (user, 2026-12-20: not free there, some cents a month, accepted)
 - Before the address/04 phone run (task 12): a public point near the user, for the test areas on `hika-dev` (never written in a file)
 - Before the address/03 phone run (task 13): restaurant phone for `config/app` on `hika-dev` (user) · real areas list from the
   restaurant (test areas until then)
