@@ -207,7 +207,8 @@ Only the data source of task 02 imports `geolocator`.
   area removed → `area` is null · list failures → the form still works · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** two more state fields: `addressId` (the one id of the form) and `opened` (what `isDirty` compares with). A name is offered by the rule of the save, so a typed «البيت» hides the fixed one too. «آخر» chosen by itself stays if a later list frees another name. 42 new tests.
 
 ## 05 — `AddressFormBloc`: the location
 
