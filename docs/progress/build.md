@@ -83,3 +83,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-20 · address/05 task 06: `AddressesPage`: «عناويني» with all its views (50 tests) · 6351 / 6351
 - 2026-12-20 · address/05 task 07: `/addresses` opens from the account tab, the dev buttons are gone (23 tests, 11 removed) · 6363 / 6363
 - 2026-12-20 · address/05 task 08: `showPlaceSheet`: «التوصيل إلى», the bar of the core sheet grows with its content (45 tests) · 6408 / 6408
+- 2026-12-20 · address/05 task 09: the cart row and the closed alert open «التوصيل إلى» when there are addresses (42 tests) · 6449 / 6449

@@ -1399,6 +1399,7 @@ void main() {
     /// The area of each pricing, in order.
     late List<String?> pricedAreas;
     late DeliveryPlaceBloc placeBloc;
+    late AddressesBloc addressesBloc;
 
     setUpAll(() {
       registerFallbackValue((
@@ -1470,10 +1471,13 @@ void main() {
       await settlePricing(tester);
     }
 
-    /// The priced cart tab, with [stored] as the place of the account.
+    /// The priced cart tab, with [stored] as the place of the account and its
+    /// saved [addresses].
     Future<GoRouter> pumpCart(
       WidgetTester tester, {
       DeliveryPlace stored = const AreaPlace('station'),
+      List<Address> addresses = const [],
+      AuthState auth = const AuthGuest(),
     }) async {
       tester.platformDispatcher.accessibilityFeaturesTestValue =
           // The skeleton shines for ever, so it would never settle.
@@ -1499,15 +1503,39 @@ void main() {
       final savePlace = _MockSaveDeliveryPlace();
       when(() => savePlace(any()))
           .thenAnswer((_) async => const ApiSuccess(null));
-      final watchAddresses = _MockWatchAddresses();
-      when(() => watchAddresses(any())).thenAnswer((_) => const Stream.empty());
+      final repository = _FakeAddressesRepository(addresses);
+      final watchAddresses = WatchAddresses(repository);
+      final saveAddress = SaveAddress(repository);
+      final watchAreas = _watchAreas(() => areas, areaChanges.stream);
+      final startAreasSync = _MockStartAreasSync();
+      sl.registerFactory<AddressFormBloc>(
+        () => AddressFormBloc(
+          NewAddressId(repository),
+          watchAreas,
+          watchAddresses,
+          _MockReadLocation(),
+          _MockOpenLocationSettings(),
+          saveAddress,
+          startAreasSync,
+        ),
+      );
       placeBloc = DeliveryPlaceBloc(
         loadPlace,
         savePlace,
-        _watchAreas(() => areas, areaChanges.stream),
+        watchAreas,
         watchAddresses,
       );
-      addTearDown(() => unawaited(placeBloc.close()));
+      addressesBloc = AddressesBloc(
+        watchAddresses,
+        watchAreas,
+        startAreasSync,
+        DeleteAddress(repository),
+        saveAddress,
+      );
+      addTearDown(() {
+        unawaited(placeBloc.close());
+        unawaited(addressesBloc.close());
+      });
 
       final router = await pumpRouter(
         tester,
@@ -1515,9 +1543,12 @@ void main() {
         cart: _cartOf('u1'),
         cartPageBloc: cartPageBloc,
         realPlace: placeBloc,
+        realAddresses: addressesBloc,
+        auth: auth,
       );
       // As `PlaceAccountListener` does.
       placeBloc.add(const DeliveryPlaceUserChanged('u1'));
+      addressesBloc.add(const AddressesUserChanged('u1'));
       await goTo(tester, router, AppRoutes.cart);
       return router;
     }
@@ -1749,6 +1780,332 @@ void main() {
         // Assert
         expect(find.byType(SnackBar), findsNothing);
         expect(shownTotal(tester), 85);
+      });
+    });
+
+    // The real addresses and form blocs too, over addresses in memory.
+    group('with saved addresses', () {
+      const sheetTitle = 'التوصيل إلى';
+      const areaOnly = 'اختيار المنطقة فقط';
+      const addNew = 'إضافة عنوان جديد';
+      const atHome = AddressPlace(addressId: 'home', areaId: 'station');
+
+      Address address(String id, AddressLabel label, String areaId, int day) =>
+          Address(
+            id: id,
+            label: label,
+            areaId: areaId,
+            description: 'بجوار البنك الزراعي',
+            location: null,
+            createdAt: DateTime.utc(2026, 12, day),
+          );
+
+      final sheet = find.byType(BottomSheet, skipOffstage: false);
+
+      Future<void> tapText(WidgetTester tester, String text) async {
+        await tester.tap(find.text(text));
+        await tester.pumpAndSettle();
+      }
+
+      /// The open sheet over the priced cart tab. «البيت» is the place, with one
+      /// more address in its area and one in another.
+      Future<GoRouter> pumpSheet(
+        WidgetTester tester, {
+        AuthState auth = const AuthSignedIn(
+          AppUser(uid: 'u1', hasProfile: true),
+        ),
+      }) async {
+        final router = await pumpCart(
+          tester,
+          stored: atHome,
+          addresses: [
+            address('home', const HomeLabel(), 'station', 1),
+            address('family', const OtherLabel('بيت العائلة'), 'station', 2),
+            address('work', const WorkLabel(), 'market', 3),
+          ],
+          auth: auth,
+        );
+        pricedAreas.clear();
+        await tapText(tester, change);
+        expect(find.text(sheetTitle), findsOneWidget);
+        return router;
+      }
+
+      Future<void> tapArea(WidgetTester tester, String name) async {
+        await tester.tap(
+          find.byWidgetPredicate((w) => w is AreaRow && w.area.name == name),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('should show the new address at once over the skeleton when '
+          'one in another area is picked', (tester) async {
+        // Arrange
+        await pumpSheet(tester);
+
+        // Act
+        await tapText(tester, 'العمل');
+
+        // Assert
+        expect(placeText('التوصيل إلى العمل'), findsOneWidget);
+        expect(placeText('السوق'), findsOneWidget);
+        expect(find.byType(CartBillSkeleton), findsOneWidget);
+
+        // The pricing ends before the test does.
+        await settlePricing(tester);
+      });
+
+      testWidgets('should show the bill of its area, priced once, when the '
+          'answer comes', (tester) async {
+        // Arrange
+        await pumpSheet(tester);
+        await tapText(tester, 'العمل');
+
+        // Act
+        await settlePricing(tester);
+
+        // Assert
+        expect(pricedAreas, ['market']);
+        expect(shownTotal(tester), 95);
+      });
+
+      testWidgets('should change the row and price nothing when another one in '
+          'the same area is picked', (tester) async {
+        // Arrange
+        await pumpSheet(tester);
+
+        // Act
+        await tapText(tester, 'بيت العائلة');
+
+        // Assert
+        expect(placeText('التوصيل إلى بيت العائلة'), findsOneWidget);
+        expect(pricedAreas, isEmpty);
+        expect(shownTotal(tester), 85);
+      });
+
+      testWidgets('should change nothing when the current one is picked', (
+        tester,
+      ) async {
+        // Arrange
+        await pumpSheet(tester);
+
+        // Act
+        await tapText(tester, 'البيت');
+
+        // Assert
+        expect(sheet, findsNothing);
+        expect(placeText('التوصيل إلى البيت'), findsOneWidget);
+        expect(pricedAreas, isEmpty);
+      });
+
+      testWidgets('should show the area with no address when one is picked '
+          'after «اختيار المنطقة فقط»', (tester) async {
+        // Arrange
+        await pumpSheet(tester);
+        await tapText(tester, areaOnly);
+
+        // Act
+        await tapArea(tester, 'السوق');
+        await settlePricing(tester);
+
+        // Assert
+        expect(placeText('التوصيل إلى السوق'), findsOneWidget);
+        expect(placeBloc.state.place, const AreaPlace('market'));
+        expect(shownTotal(tester), 95);
+      });
+
+      testWidgets('should choose nothing when the session ended under the '
+          'sheet and an area is picked', (tester) async {
+        // Arrange
+        await pumpSheet(tester);
+        // As `PlaceAccountListener` does.
+        placeBloc.add(const DeliveryPlaceUserChanged(null));
+        addressesBloc.add(const AddressesUserChanged(null));
+        await tester.pumpAndSettle();
+
+        // Act
+        await tapText(tester, areaOnly);
+        await tapArea(tester, 'السوق');
+
+        // Assert
+        expect(tester.takeException(), isNull);
+        expect(placeBloc.state.place, const NoPlace());
+      });
+
+      testWidgets('should take the address with no error when the tab changed '
+          'under the sheet', (tester) async {
+        // Arrange
+        final router = await pumpSheet(tester);
+        await goTo(tester, router, AppRoutes.menu);
+
+        // Act
+        await tapText(tester, 'العمل');
+        await settlePricing(tester);
+
+        // Assert
+        expect(tester.takeException(), isNull);
+        expect(
+          placeBloc.state.place,
+          const AddressPlace(addressId: 'work', areaId: 'market'),
+        );
+      });
+
+      group('«إضافة عنوان جديد»', () {
+        testWidgets('should open a new form over the bottom nav when it is '
+            'tapped', (tester) async {
+          // Arrange
+          final router = await pumpSheet(tester);
+
+          // Act
+          await tapText(tester, addNew);
+
+          // Assert
+          expect(router.state.uri.path, AppRoutes.address);
+          expect(find.text(l10n.addressNew), findsOneWidget);
+          expect(find.byType(HikaBottomNav), findsNothing);
+          expect(sheet, findsNothing);
+        });
+
+        testWidgets('should open the form alone when the row is tapped as the '
+            'sheet closes', (tester) async {
+          // Arrange
+          await pumpSheet(tester);
+          final row = tester.widget<CartPlaceRow>(find.byType(CartPlaceRow));
+
+          // Act
+          await tester.tap(find.text(addNew));
+          row.onTap();
+          await tester.pumpAndSettle();
+
+          // Assert
+          expect(find.byType(AddressFormPage), findsOneWidget);
+          expect(sheet, findsNothing);
+        });
+
+        testWidgets('should go back to the cart with the new address and its '
+            'bill when it is saved', (tester) async {
+          // Arrange
+          final router = await pumpSheet(tester);
+          await tapText(tester, addNew);
+          await tester.tap(find.byType(HikaDropdownField));
+          await tester.pumpAndSettle();
+          await tapArea(tester, 'السوق');
+          await tester.enterText(
+            find.descendant(
+              of: find.byType(HikaMultilineField),
+              matching: find.byType(TextField),
+            ),
+            'خلف مدرسة الشهيد بيت من دورين لونه أصفر',
+          );
+          await tester.ensureVisible(find.text(l10n.addressOther));
+          await tester.pumpAndSettle();
+          await tapText(tester, l10n.addressOther);
+          await tester.enterText(find.byType(TextField).last, 'المحل');
+          await tester.pumpAndSettle();
+
+          // Act
+          await tapText(tester, l10n.addressSave);
+          await settlePricing(tester);
+
+          // Assert
+          expect(router.state.uri.path, AppRoutes.cart);
+          expect(sheet, findsNothing);
+          expect(placeText('التوصيل إلى المحل'), findsOneWidget);
+          expect(shownTotal(tester), 95);
+        });
+
+        testWidgets('should go back to the unchanged cart when the form is '
+            'closed', (tester) async {
+          // Arrange
+          final router = await pumpSheet(tester);
+          await tapText(tester, addNew);
+
+          // Act
+          await tester.tap(find.bySemanticsLabel(l10n.appBarBack));
+          await tester.pumpAndSettle();
+          await settlePricing(tester);
+
+          // Assert
+          expect(router.state.uri.path, AppRoutes.cart);
+          expect(sheet, findsNothing);
+          expect(placeBloc.state.place, atHome);
+          expect(shownTotal(tester), 85);
+        });
+
+        testWidgets('should open the sheet again when the form was closed', (
+          tester,
+        ) async {
+          // Arrange
+          final router = await pumpSheet(tester);
+          await tapText(tester, addNew);
+          router.pop();
+          await tester.pumpAndSettle();
+          await settlePricing(tester);
+
+          // Act
+          await tapText(tester, change);
+
+          // Assert
+          expect(find.text(sheetTitle), findsOneWidget);
+        });
+
+        testWidgets('should open the sheet again when the form went without '
+            'being closed', (tester) async {
+          // Arrange
+          final router = await pumpSheet(tester);
+          await tapText(tester, addNew);
+          await goTo(tester, router, AppRoutes.cart);
+
+          // Act
+          await tapText(tester, change);
+
+          // Assert
+          expect(find.text(sheetTitle), findsOneWidget);
+        });
+
+        testWidgets('should say the fee that changed under the sheet when the '
+            'form closes as it opens', (tester) async {
+          // Arrange
+          final router = await pumpSheet(tester);
+          await changeFee(tester, 40);
+          expect(feeMessage(40), findsNothing);
+          await tester.tap(find.text(addNew));
+          await tester.pump();
+
+          // Act
+          router.pop();
+          await tester.pumpAndSettle();
+
+          // Assert
+          expect(feeMessage(40), findsOneWidget);
+        });
+
+        testWidgets('should ask for the account, and open no form when that is '
+            'closed, when there is none', (tester) async {
+          // Arrange
+          sl.registerFactory<SignInBloc>(() {
+            final bloc = _MockSignInBloc();
+            whenListen(
+              bloc,
+              const Stream<SignInState>.empty(),
+              initialState: const SignInIdle(),
+            );
+            return bloc;
+          });
+          final router = await pumpSheet(tester, auth: const AuthGuest());
+          await tapText(tester, addNew);
+          expect(find.byType(AuthPage), findsOneWidget);
+
+          // Act
+          router.pop(false);
+          await tester.pumpAndSettle();
+          await settlePricing(tester);
+
+          // Assert
+          expect(router.state.uri.path, AppRoutes.cart);
+          expect(find.byType(AddressFormPage), findsNothing);
+          expect(placeBloc.state.place, atHome);
+        });
       });
     });
   });
