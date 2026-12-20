@@ -12,7 +12,7 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
   **cart/06 `cross_sell`** merged (PR #65): **E5 cart is closed**
 - **address/02 `address_data`** merged (PR #72). `hika-dev` has its functions and the 8 test areas with no minimum order (2026-12-20)
 - **address/03 `cart_delivery`** merged (PR #79), no deploy needed. `hika-dev`: `config/app.restaurantPhone` is a test number, the real one is
-  needed before the release; `seed:config --dev` clears it
+  needed before the release; `seed:config --dev` keeps it from checkout_payment/01 task 09 on
 - **address/05 `my_addresses`** merged (PR #84), no deploy needed: **E6 address is closed**
 - **Now: E7 `checkout_payment/01 checkout_options`** on `feat/checkout-options`. Build does 01-04 in order, no separate Backend lane
   (taken from the user's «كمل checkout_payment/01», 2026-12-21)
@@ -85,3 +85,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-21 · checkout_payment/01 task 06: `asapOf`: ok, ended or closed, with the last moment of a transfer (24 tests) · unit 1024 / 1024
 - 2026-12-21 · checkout_payment/01 task 07: `slotDays`: the two days with their half hour slots, clock change nights included (22 tests) · unit 1046 / 1046
 - 2026-12-21 · checkout_payment/01 task 08: the `checkoutOptions` callable, 3 docs at most (46 tests) · unit 1067 / 1067, functions 106 / 106
+- 2026-12-21 · checkout_payment/01 task 09: the config seed adds only missing keys, checkout test values, `config/payments` closed in the rules test (20 tests) · unit 1083 / 1083, rules 136 / 136

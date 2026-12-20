@@ -248,7 +248,9 @@ checkout-options}.ts` · `functions/seed/config-data.ts`. Only `checkout-options
   and 05 · rules: `config/payments` refused for a guest and a signed-in user · made-up numbers only, no real account
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviation. `missingKeys` looks at top level keys only: a key that is there is never changed, so a later change of a seeded value is
+  made by hand. Known issue cart 01 nit 4 is fixed and deleted. Made-up accounts only. 16 unit (1083), 4 rules (136).
 
 ## 10 — Review, sample answers, deploy
 
