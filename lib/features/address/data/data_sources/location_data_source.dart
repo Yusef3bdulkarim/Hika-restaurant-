@@ -31,12 +31,12 @@ class LocationDataSource {
 
   static const _askLimit = Duration(minutes: 2);
 
-  /// With [ask] the system permission alert can show. Throws
-  /// `TimeoutException` when no good point comes in time.
+  /// With [ask] the system permission alert and Android's «turn on» window can
+  /// show. Throws `TimeoutException` when no good point comes in time.
   Future<LocationReading> locate({required bool ask}) async {
     final isServiceOn = await _isServiceOn();
-    // Android goes on: the package offers to turn the service on.
-    if (!isServiceOn && platform == TargetPlatform.iOS) {
+    // Android goes on when it can ask: the package offers to turn it on.
+    if (!isServiceOn && (!ask || platform == TargetPlatform.iOS)) {
       return const LocationServiceOff();
     }
 

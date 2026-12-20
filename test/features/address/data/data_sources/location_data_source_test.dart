@@ -125,6 +125,22 @@ void main() {
         expect(reading, found);
       });
 
+      test(
+        'should return service off and not read when it is off on Android and '
+        'it cannot ask',
+        () async {
+          // Arrange
+          givenService([false]);
+
+          // Act
+          final reading = await on(TargetPlatform.android).locate(ask: false);
+
+          // Assert
+          expect(reading, const LocationServiceOff());
+          verifyNeverRead();
+        },
+      );
+
       test('should take it as off when the check throws', () async {
         // Arrange
         when(geolocator.isLocationServiceEnabled).thenAnswer(
