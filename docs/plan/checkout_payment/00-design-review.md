@@ -356,3 +356,54 @@ Open for the breakdown, not settled by the drawings:
 - Method sheet on a pickup order: the line under cash should be «في الفرع عند الاستلام», only the delivery one is drawn
 
 **E7 design review done, okayed by the user (2026-12-20).** Next: address plans without the minimum order → E7 breakdown.
+
+## Home card of a waiting transfer (E7 D1)
+
+_Status: **done** · 2026-12-20 · C1-C4 okayed by the user, drawn and re-pulled. Preview drawn by Claude: `docs/brief/references/checkout/02-home-waiting-card.png`_
+
+The back sheet of page 18 promises «يمكن رفع الإيصال لاحقا من الرئيسية». This card is that way back. 08 builds it, E8 adds the other stages.
+
+| # | Point | My pick | Decision |
+|---|---|---|---|
+| C1 | **Four states**, because the upload goes on after the customer leaves page 18 (T5) and an uploaded picture is not a sent receipt | `hold` nothing uploaded · `holdsoon` the last 10 minutes, with the countdown of page 18 · `holduploading` · `holdready` uploaded, not sent: without it the customer may think that it is done and lose the order | ✓ |
+| C2 | **Colour** | blue as in `M6-20-Hold` and page 18, amber in the last 10 minutes as in `M5-18-Expiring` | ✓ |
+| C3 | **No progress bars**, unlike the other order cards | the order has not started any stage, and the card stays short | ✓ |
+| C4 | **Place** | between the alert strip and the banners, as the other order cards, on the Home of version 1 | ✓ |
+
+Every button opens page 18, nothing is sent from Home.
+
+### Claude Design prompt · Home card
+
+```
+Update the Home page M3-08-Home: add one more order card, for an order that waits for its transfer receipt. Change only what is named here. Keep every other variant and block as it is.
+
+RULES
+- Copy: no tashkeel and no punctuation in any Arabic text, including aria labels. Exceptions: ج.م, numbers and times.
+- Keep the app tokens. Every text scales with the font size variable of the page, like the other order cards.
+
+THE CARD
+- Same shape as the card of the variant rejected: 20 px corners, 16 px padding, white round icon of 44 px at the start, title 16 and one line 13, «طلب 1024» at the other end, one full width button of 48 px at the bottom.
+- Same place as the other order cards: under the alert strip, over the banners.
+- No four progress bars in this card.
+- Draw it on the version 1 page: no points line, no «طلبك السابق», and no dot on the tab «طلباتي».
+
+FOUR NEW VARIANTS of M3-08-Home, each with its own page
+1. hold (page M3-08-OrderHold): background #E8F0FE, receipt icon in #1A5FD0. Title «بانتظار صورة الإيصال», line «الطلب محجوز حتى 10:05 م», red button «رفع الإيصال».
+2. holdsoon (page M3-08-OrderHoldSoon), the last 10 minutes: background #FFF1DC, clock icon in #E08A00. Same title, line and button. Under «طلب 1024» the countdown 04:12, 16 px, bold, #8A4B00, left to right, with role timer.
+3. holduploading (page M3-08-OrderHoldUploading), the picture is still uploading: background #E8F0FE, receipt icon in #1A5FD0. Title «جار رفع صورة الإيصال», line «الطلب محجوز حتى 10:05 م», white button with a thin border «متابعة الدفع».
+4. holdready (page M3-08-OrderHoldReady), the picture is uploaded but the receipt is not sent yet: background #E8F0FE, check icon in #1A5FD0. Title «الصورة جاهزة للإرسال», line «الطلب محجوز حتى 10:05 م», red button «متابعة الدفع».
+
+BOARDS
+- M3-08-Blocks: add the four cards to the order states.
+- M3-00-States: add the four variants to the row of Home.
+- Do not touch any other page.
+```
+
+### Re-pull check · Home card (2026-12-20)
+
+Artifact version `1797730545-88e3`: 7 files pulled (3 changed, 4 new), no other page changed upstream · sha256 checked · the four variants
+looked at as images, `holdsoon` also at 130 % font (own render, the photos do not load in it).
+
+- ✓ texts, colours, icons, buttons, place, no progress bars, no points line, no dot on «طلباتي» · at 130 % the title and the line wrap, nothing is cut
+- The countdown is read as «باقي 4 دقائق و12 ثانية»
+- For E8: a waiting transfer next to a running cash order (T8) is not drawn, decide there which card comes first
