@@ -2198,5 +2198,27 @@
   "addressesOfflineMessage": "ستظهر العناوين عند عودة الاتصال",
   "@addressesOfflineMessage": {
     "description": "Saved addresses page: line under the no internet title when none are saved on the phone yet."
+  },
+  "placeTitle": "التوصيل إلى",
+  "@placeTitle": {
+    "description": "Title of the cart sheet that picks a saved address to deliver to, and the name of the group of its cards for screen readers."
+  },
+  "placeAddNew": "إضافة عنوان جديد",
+  "@placeAddNew": {
+    "description": "Fixed button of the placeTitle sheet: opens the address form."
+  },
+  "placeAreaOnly": "اختيار المنطقة فقط",
+  "@placeAreaOnly": {
+    "description": "Fixed button of the placeTitle sheet, under placeAddNew: opens the areas, to order with no saved address."
+  },
+  "placeLimit": "{count, plural, one{الحد الأقصى عنوان واحد} two{الحد الأقصى عنوانان} few{الحد الأقصى {count} عناوين} many{الحد الأقصى {count} عنوانا} other{الحد الأقصى {count} عنوان}}",
+  "@placeLimit": {
+    "description": "Line over the disabled placeAddNew when the customer has the most addresses allowed. count is that number.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
   }
 }

@@ -2509,6 +2509,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ستظهر العناوين عند عودة الاتصال'**
   String get addressesOfflineMessage;
+
+  /// Title of the cart sheet that picks a saved address to deliver to, and the name of the group of its cards for screen readers.
+  ///
+  /// In ar, this message translates to:
+  /// **'التوصيل إلى'**
+  String get placeTitle;
+
+  /// Fixed button of the placeTitle sheet: opens the address form.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة عنوان جديد'**
+  String get placeAddNew;
+
+  /// Fixed button of the placeTitle sheet, under placeAddNew: opens the areas, to order with no saved address.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار المنطقة فقط'**
+  String get placeAreaOnly;
+
+  /// Line over the disabled placeAddNew when the customer has the most addresses allowed. count is that number.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{الحد الأقصى عنوان واحد} two{الحد الأقصى عنوانان} few{الحد الأقصى {count} عناوين} many{الحد الأقصى {count} عنوانا} other{الحد الأقصى {count} عنوان}}'**
+  String placeLimit(int count);
 }
 
 class _AppLocalizationsDelegate

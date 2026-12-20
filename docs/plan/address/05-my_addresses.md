@@ -246,7 +246,8 @@ sealed PlaceSheetResult   PlaceAddressPicked(place) · PlaceAddNew · PlaceAreaO
   scrolls, both buttons on the screen · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** the core bar had to change: cart/07 puts its two buttons side by side in the fixed 72. It is now 72 at least and grows with its content, every other sheet looks the same. The last address goes, or the session ends, while the sheet is open (not in the plan): it stays open with its two buttons. «Is it the current place» is private here too, the 4th file. 45 new tests.
 
 ## 09 — In the cart
 

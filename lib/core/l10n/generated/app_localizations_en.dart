@@ -1537,4 +1537,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addressesOfflineMessage => 'ستظهر العناوين عند عودة الاتصال';
+
+  @override
+  String get placeTitle => 'التوصيل إلى';
+
+  @override
+  String get placeAddNew => 'إضافة عنوان جديد';
+
+  @override
+  String get placeAreaOnly => 'اختيار المنطقة فقط';
+
+  @override
+  String placeLimit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'الحد الأقصى $count عنوان',
+      many: 'الحد الأقصى $count عنوانا',
+      few: 'الحد الأقصى $count عناوين',
+      two: 'الحد الأقصى عنوانان',
+      one: 'الحد الأقصى عنوان واحد',
+    );
+    return '$_temp0';
+  }
 }

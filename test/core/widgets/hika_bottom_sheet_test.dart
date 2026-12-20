@@ -5,6 +5,7 @@ import 'package:hika_app/core/theme/hika_colors.dart';
 import 'package:hika_app/core/theme/hika_spacing.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/core/widgets/hika_bottom_sheet.dart';
+import 'package:hika_app/core/widgets/hika_button.dart';
 import 'package:hika_app/core/widgets/hika_search_field.dart';
 
 void main() {
@@ -296,6 +297,58 @@ void main() {
         tester.getRect(find.text(bottomLabel)).bottom,
         lessThanOrEqualTo(screen.height - 34),
       );
+    });
+
+    testWidgets('should have a 72 high bar with the button in its middle when '
+        'the bottom widget is one large button', (tester) async {
+      // Arrange
+      await pump(tester);
+
+      // Act
+      show(
+        bottom: HikaButton.primary(
+          label: bottomLabel,
+          size: HikaButtonSize.large,
+          onPressed: () {},
+        ),
+      ).ignore();
+      await tester.pumpAndSettle();
+
+      // Assert
+      final button = tester.getRect(find.byType(HikaButton));
+      final bodyBottom = tester.getRect(find.byType(Scrollable)).bottom;
+      expect(screen.height - bodyBottom, HikaSpacing.fixedBottomBarHeight);
+      // Under the line of 1 at the top of the bar.
+      expect(button.top - bodyBottom - 1, screen.height - button.bottom);
+      expect(button.height, HikaButtonSize.large.height);
+    });
+
+    testWidgets('should grow the bar when the bottom widget is a text and two '
+        'buttons', (tester) async {
+      // Arrange
+      await pump(tester);
+
+      // Act
+      show(
+        bottom: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 20, child: Text(bottomLabel)),
+            for (var n = 1; n <= 2; n++)
+              HikaButton.secondary(
+                label: '$n',
+                size: HikaButtonSize.large,
+                onPressed: () {},
+              ),
+          ],
+        ),
+      ).ignore();
+      await tester.pumpAndSettle();
+
+      // Assert
+      final bodyBottom = tester.getRect(find.byType(Scrollable)).bottom;
+      expect(screen.height - bodyBottom, 1 + 8 + 20 + 52 + 52 + 8);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('should take 300 ms to open', (tester) async {
