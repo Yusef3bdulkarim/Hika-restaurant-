@@ -2,6 +2,14 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines. Older log lines: `docs/progress/archive.md`._
 
+## Waiting for user
+
+- **What:** checkout_payment/01 task 10. PR #86 is open, review passed. The table of sample answers from the local Emulator (Tue 2026-12-22,
+  hours 11:00 → 3:00, last order 2:30) is in the Build chat
+- **The user:** reads the table and says «تمام» or what is wrong
+- **After «تمام»:** merge PR #86 → `develop` → deploy `checkoutOptions` and `seed:config --dev` to `hika-dev` → check `restaurantPhone` and the
+  other hand values are unchanged → task 10 done → next: checkout_payment/02
+
 ## Now
 
 - **address/01 `address_backend`** merged (PR #57), before E5 ends by the user's decision. `hika-dev` has its rules, `saveAddress`,
