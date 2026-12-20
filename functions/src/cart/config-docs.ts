@@ -3,8 +3,8 @@
 // doc: pricing cannot go on without it, so the reader throws a `ConfigError` naming the doc
 // (B10: the handler turns it into `internal` + a log).
 
-import { asDocMap, BadDoc, type DocMap, isPresent, readBool, readInt } from '../core/doc-fields.js';
-import { type ConfigDocName, ConfigError } from '../core/errors.js';
+import { readConfigDoc } from '../core/config-doc.js';
+import { asDocMap, BadDoc, isPresent, readBool, readInt } from '../core/doc-fields.js';
 
 export interface Loyalty {
   pointsPaused: boolean;
@@ -66,16 +66,6 @@ export function readBalance(userData: unknown): number {
     if (balance < 0) throw new BadDoc('Negative balance');
     return balance;
   });
-}
-
-// Like `readDoc`, but a bad value is a ConfigError naming the doc, not null.
-function readConfigDoc<T>(name: ConfigDocName, data: unknown, read: (doc: DocMap) => T): T {
-  try {
-    return read(asDocMap(data));
-  } catch (error) {
-    if (error instanceof BadDoc) throw new ConfigError(name, error.message);
-    throw error;
-  }
 }
 
 function readTier(value: unknown): { key: TierKey; rate: number } {

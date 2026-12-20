@@ -130,7 +130,8 @@ checkout-options}.ts` · `functions/seed/config-data.ts`. Only `checkout-options
 - **Done when:** one copy only · build, lint, `test:unit` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviation. `readConfigDoc` had no other importer. Unit 904 and functions 81 pass unchanged.
 
 ## 03 — Opening hours and working days
 

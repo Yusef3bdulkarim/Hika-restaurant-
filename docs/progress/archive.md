@@ -1226,3 +1226,20 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-20 · address/03: `@code-reviewer` pass (2 minors: the save-failed message stays on the screen, fixed, 1 test; the offline fee text waits for the user; nits → known-issues) · 5581 / 5581
 - 2026-12-20 · address/03 task 13: the user okayed the phone run · `hika-dev` areas put back · no deploy needed
 - 2026-12-20 · address/03: PR #79 merged
+- 2026-12-20 · address/04 task 01: what the form can ask about the phone location (13 tests) · 5594 / 5594
+- 2026-12-20 · address/04 task 02: reads one good point from the phone, with a typed answer for the rest; Android and iOS parts of `geolocator` only (43 tests) · 5637 / 5637
+- 2026-12-20 · address/04 task 03: what the form needs from the core field, chip, button and dialog (16 tests) · 5653 / 5653
+- 2026-12-20 · address/04 task 04: `AddressFormBloc`: area, description and name with the live lists (42 tests) · 5695 / 5695
+- 2026-12-20 · address/04 task 05: `AddressFormBloc`: the location, the nearest area and the far warning (55 tests) · 5750 / 5750
+- 2026-12-20 · address/04 fix: coming back to the app never opens the Android «turn on» window (M13, 1 test) · 5751 / 5751
+- 2026-12-20 · address/04 task 06: `AddressFormBloc`: the save, what it waits for and how it ends (73 tests) · 5824 / 5824
+- 2026-12-20 · address/04 task 07: `AddressLocationBlock`: the location part of the form in its 7 looks (41 tests) · 5865 / 5865
+- 2026-12-20 · address/04 task 08: `AddressAreaField`, `FieldNoteLine`: the area with its fee, time and warnings (32 tests) · 5897 / 5897
+- 2026-12-20 · address/04 task 09: `AddressNameField`: the three names and the typed one (39 tests) · 5936 / 5936
+- 2026-12-20 · address/04 task 10: `AddressFormPage`: the whole form, new and edit (86 tests) · 6022 / 6022
+- 2026-12-20 · address/04 task 11: the form opens at `/address`, with two dev buttons in the account tab (25 tests) · 6047 / 6047
+- 2026-12-20 · address/04: `@code-reviewer` pass (3 minors: the old failure message fixed, 1 test, two wait for the user; nits → known-issues) · 6048 / 6048
+- 2026-12-20 · address/04: two decisions of the user after the review: the save asks for the account of the form again, back cancels the wait for the location (30 tests) · 6078 / 6078
+- 2026-12-20 · address/04 fix: the example of the description is «بجوار البنك الزراعي» (user) · 6078 / 6078
+- 2026-12-20 · address/04 task 12: the user okayed the phone run · `hika-dev` areas put back · no deploy needed
+- 2026-12-20 · address/04: PR #83 merged
