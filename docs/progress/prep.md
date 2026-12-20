@@ -2,6 +2,12 @@
 
 _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/pipeline.md`. Max 100 lines._
 
+## Waiting for user
+
+- **What:** plan E7/09 `order_permission` (`docs/plan/checkout_payment/09-order_permission.md`), draft · **why:** three points and the assumptions F1-F15 need an okay
+- **Steps:** answer P1 (refused in the system dialog), P2 (pickup words), P3 (texts) in the Prep chat, and okay the assumptions
+- **After it:** `approved` in the plan, E11 row of the roadmap follows, docs PR merged, then Prep starts the E8 design review
+
 ## Now
 
 - Step 1: E5-E11 design pull ✓ (231 pages, artifact version `1797545463-d6cd`) → list in
@@ -41,7 +47,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 30: Home card of a waiting transfer (E7 D1) ✓ C1-C4 okayed, drawn, re-pulled and checked (artifact `1797730545-88e3`)
 - Step 31: InstaPay link ✓ tried on an iPhone: opens the transfer to that address, the customer types the amount · Android in the phone run of 08
 - Step 32: plan E7/08 `transfer_screen` ✓ approved (P1-P3 = (a), P4 texts, X1-X34), plans 03 and 05 follow → `docs/plan/checkout_payment/08-transfer_screen.md`
-- Step 33 (next): plan E7/09 `order_permission`
+- Step 33: plan E7/09 `order_permission`, draft written, waits for the user
 
 ## Ready for Build
 
