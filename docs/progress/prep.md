@@ -2,6 +2,14 @@
 
 _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/pipeline.md`. Max 100 lines._
 
+## Waiting for user
+
+- **What:** plan E7/08 `transfer_screen` is a draft → `docs/plan/checkout_payment/08-transfer_screen.md`
+- **Why:** 4 decisions (P1 customer who paid but the hold ended · P2 picture after a method change · P3 how the app knows the waiting order ·
+  P4 texts) and the assumptions X1-X34
+- **User:** answers in the Prep chat
+- **Then:** plan approved, the small changes in plans 03 and 05 that it lists, docs PR merged, then plan E7/09
+
 ## Now
 
 - Step 1: E5-E11 design pull ✓ (231 pages, artifact version `1797545463-d6cd`) → list in
