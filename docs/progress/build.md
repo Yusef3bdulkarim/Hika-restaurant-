@@ -78,3 +78,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-20 · address/05 task 01: `AddressesBloc`: the saved addresses with their live areas (36 tests) · 6114 / 6114
 - 2026-12-20 · address/05 task 02: `AddressesBloc`: delete and bring back (58 tests) · 6172 / 6172
 - 2026-12-20 · address/05 task 03: `AddressCard`, `AddressesSkeleton` (50 tests) · 6222 / 6222
+- 2026-12-20 · address/05 task 04: `AddressMenuButton`: «تعديل» and «حذف» (26 tests) · 6249 / 6249 · own commit: `test_all.dart` runs the files that load a font last

@@ -1494,5 +1494,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String addressOptions(String name) {
+    return 'خيارات $name';
+  }
+
+  @override
+  String get addressMenuEdit => 'تعديل';
+
+  @override
+  String get addressMenuDelete => 'حذف';
+
+  @override
   String get addressesLoading => 'جار تحميل العناوين';
 }

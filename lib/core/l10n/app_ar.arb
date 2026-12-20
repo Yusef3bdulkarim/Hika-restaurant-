@@ -2137,6 +2137,24 @@
       }
     }
   },
+  "addressOptions": "خيارات {name}",
+  "@addressOptions": {
+    "description": "Screen reader name of the menu button on the card of a saved address, and of its menu. name is the name of the address (addressHome, addressWork or a typed one).",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "البيت"
+      }
+    }
+  },
+  "addressMenuEdit": "تعديل",
+  "@addressMenuEdit": {
+    "description": "In the menu of a saved address: opens the address form."
+  },
+  "addressMenuDelete": "حذف",
+  "@addressMenuDelete": {
+    "description": "In the menu of a saved address: deletes it with no question, a snackbar offers to bring it back."
+  },
   "addressesLoading": "جار تحميل العناوين",
   "@addressesLoading": {
     "description": "Screen reader text of the skeleton of the saved addresses."

@@ -2426,6 +2426,24 @@ abstract class AppLocalizations {
   /// **'إضافة الموقع إلى {name}'**
   String addressAddLocationLabel(String name);
 
+  /// Screen reader name of the menu button on the card of a saved address, and of its menu. name is the name of the address (addressHome, addressWork or a typed one).
+  ///
+  /// In ar, this message translates to:
+  /// **'خيارات {name}'**
+  String addressOptions(String name);
+
+  /// In the menu of a saved address: opens the address form.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل'**
+  String get addressMenuEdit;
+
+  /// In the menu of a saved address: deletes it with no question, a snackbar offers to bring it back.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف'**
+  String get addressMenuDelete;
+
   /// Screen reader text of the skeleton of the saved addresses.
   ///
   /// In ar, this message translates to:

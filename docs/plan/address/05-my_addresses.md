@@ -170,7 +170,8 @@ sealed PlaceSheetResult   PlaceAddressPicked(place) · PlaceAddNew · PlaceAreaO
   each row at least 48 high · reduced motion · 130 % font at 360 wide, no overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviations. The shadow is Flutter's elevation, the nearest to the drawn one (`showMenu` takes no box shadow) · near the bottom edge the menu moves up and can cover its button · a card that goes leaves its menu open, a tap then closes it and calls nothing. For 06: each card needs a key of its address id. `tool/test_all.dart` now runs the files that load a font last (own commit): the font of the test of 03 changed the widths of later files. 26 new tests.
 
 ## 05 — Account, messages, and the place
 
