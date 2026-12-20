@@ -726,6 +726,156 @@ void main() {
     });
   });
 
+  group('HikaButton loadingLabel', () {
+    const loadingLabel = 'جار الحفظ';
+
+    HikaButton saving({VoidCallback? onPressed}) => HikaButton.primary(
+      label: label,
+      size: HikaButtonSize.large,
+      onPressed: onPressed ?? noop,
+      isLoading: true,
+      loadingLabel: loadingLabel,
+    );
+
+    HikaButton locating({String text = loadingLabel}) => HikaButton.secondary(
+      label: label,
+      size: HikaButtonSize.large,
+      onPressed: noop,
+      isLoading: true,
+      loadingLabel: text,
+    );
+
+    (Color?, Color?) loadingColors(WidgetTester tester) => (
+      tester.widget<Text>(find.text(loadingLabel)).style!.color,
+      tester
+          .widget<CircularProgressIndicator>(
+            find.byType(CircularProgressIndicator),
+          )
+          .color,
+    );
+
+    testWidgets('should not show when the button is not loading', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(
+        tester,
+        HikaButton.primary(
+          label: label,
+          onPressed: noop,
+          loadingLabel: loadingLabel,
+        ),
+      );
+
+      // Assert
+      expect(find.text(loadingLabel), findsNothing);
+    });
+
+    testWidgets('should show 8 after the spinner when loading', (tester) async {
+      // Arrange + Act
+      await pump(tester, saving());
+
+      // Assert
+      // RTL: the spinner is right of the text.
+      expect(
+        tester.getTopLeft(find.byType(CircularProgressIndicator)).dx,
+        tester.getTopRight(find.text(loadingLabel)).dx + 8,
+      );
+    });
+
+    testWidgets('should hide the label when loading', (tester) async {
+      // Arrange + Act
+      await pump(tester, saving());
+
+      // Assert
+      final opacity = tester.widget<Opacity>(
+        find.ancestor(of: find.text(label), matching: find.byType(Opacity)),
+      );
+      expect(opacity.opacity, 0);
+    });
+
+    testWidgets('should size the spinner 20 when size is large', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(tester, saving());
+
+      // Assert
+      expect(
+        tester.getSize(find.byType(CircularProgressIndicator)),
+        const Size.square(20),
+      );
+    });
+
+    testWidgets('should use onPrimary when primary is loading', (tester) async {
+      // Arrange + Act
+      await pump(tester, saving());
+
+      // Assert
+      expect(loadingColors(tester), (colors.onPrimary, colors.onPrimary));
+    });
+
+    testWidgets(
+      'should use secondary text and a primary spinner when secondary is loading',
+      (tester) async {
+        // Arrange + Act
+        await pump(tester, locating());
+
+        // Assert
+        expect(loadingColors(tester), (colors.textSecondary, colors.primary));
+      },
+    );
+
+    testWidgets('should be read in place of the label when loading', (
+      tester,
+    ) async {
+      // Arrange
+      final semantics = tester.ensureSemantics();
+
+      // Act
+      await pump(tester, saving());
+
+      // Assert
+      expect(
+        tester.getSemantics(find.text(loadingLabel)),
+        matchesSemantics(
+          label: loadingLabel,
+          isButton: true,
+          hasEnabledState: true,
+        ),
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('should not call onPressed when loading', (tester) async {
+      // Arrange
+      var taps = 0;
+      await pump(tester, saving(onPressed: () => taps++));
+
+      // Act
+      await tester.tap(find.byType(HikaButton));
+
+      // Assert
+      expect(taps, 0);
+    });
+
+    testWidgets('should wrap when the font scale is 130 %', (tester) async {
+      // Arrange
+      const longText = 'جار تحديد الموقع على الخريطة الآن';
+
+      // Act
+      await pump(tester, locating(text: longText), textScale: 1.3);
+
+      // Assert
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.getSize(body()).height,
+        greaterThanOrEqualTo(tester.getSize(find.text(longText)).height),
+      );
+      expect(tester.getSize(find.text(longText)).height, greaterThan(40));
+    });
+  });
+
   group('HikaButton price', () {
     const addLabel = 'إتمام الطلب';
     const sidePadding = 14.0;

@@ -121,5 +121,34 @@ void main() {
       );
       semantics.dispose();
     });
+
+    testWidgets('should be read as a radio when exclusive', (tester) async {
+      // Arrange
+      final semantics = tester.ensureSemantics();
+
+      // Act
+      await pump(
+        tester,
+        HikaToggleChip(
+          label: label,
+          selected: true,
+          onTap: noop,
+          exclusive: true,
+        ),
+      );
+
+      // Assert
+      expect(
+        tester.getSemantics(find.byType(HikaToggleChip)),
+        isSemantics(
+          label: label,
+          hasCheckedState: true,
+          isChecked: true,
+          isInMutuallyExclusiveGroup: true,
+          hasTapAction: true,
+        ),
+      );
+      semantics.dispose();
+    });
   });
 }

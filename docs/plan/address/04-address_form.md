@@ -188,7 +188,8 @@ Only the data source of task 02 imports `geolocator`.
   today · the old tests pass unchanged · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviations. The spinner next to a text is 20 (drawn 20 in `saving`, 22 in `locating`), its track keeps the opacity of the app. While loading `onPressed` stays set, or the button takes the disabled colors. The hint is one line. 16 new tests.
 
 ## 04 — `AddressFormBloc`: the fields
 

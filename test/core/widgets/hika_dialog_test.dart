@@ -47,14 +47,16 @@ void main() {
 
   // Not awaited before closing: the future completes only when the dialog
   // closes.
-  Future<bool> show({bool destructive = false}) => showHikaDialog(
-    context,
-    title: title,
-    message: message,
-    actionLabel: action,
-    cancelLabel: cancel,
-    destructive: destructive,
-  );
+  Future<bool> show({bool destructive = false, bool backResult = false}) =>
+      showHikaDialog(
+        context,
+        title: title,
+        message: message,
+        actionLabel: action,
+        cancelLabel: cancel,
+        destructive: destructive,
+        backResult: backResult,
+      );
 
   HikaButton button(WidgetTester tester, String label) => tester.widget(
     find.ancestor(of: find.text(label), matching: find.byType(HikaButton)),
@@ -105,6 +107,41 @@ void main() {
       expect(await result, isFalse);
       expect(find.text(title), findsNothing);
     });
+
+    testWidgets(
+      'should return true when back is pressed and backResult is true',
+      (tester) async {
+        // Arrange
+        await pump(tester);
+        final result = show(backResult: true);
+        await tester.pumpAndSettle();
+
+        // Act
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(await result, isTrue);
+        expect(find.text(title), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'should return false when cancel is tapped and backResult is true',
+      (tester) async {
+        // Arrange
+        await pump(tester);
+        final result = show(backResult: true);
+        await tester.pumpAndSettle();
+
+        // Act
+        await tester.tap(find.text(cancel));
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(await result, isFalse);
+      },
+    );
 
     testWidgets('should not close when the scrim is tapped', (tester) async {
       // Arrange

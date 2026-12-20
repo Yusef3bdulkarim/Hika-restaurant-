@@ -45,6 +45,8 @@ enum HikaButtonSize {
 /// with an [icon], but not next to a price.
 ///
 /// [isLoading] swaps the label for a spinner at the same width and ignores taps.
+/// On [HikaButton.primary] and [HikaButton.secondary] a [loadingLabel] («جار
+/// الحفظ») is then shown next to the spinner and read in place of the label.
 /// [HikaButton.primary] can show a [price] (already formatted with `l10n.money`):
 /// the label then sits at the start and the price at the end. A price change
 /// fades over [HikaMotion.base]. While the price is not known yet,
@@ -56,6 +58,7 @@ class HikaButton extends StatelessWidget {
     this.size = HikaButtonSize.medium,
     this.icon,
     this.isLoading = false,
+    this.loadingLabel,
     this.price,
     this.priceLoading = false,
     this.disabledReason,
@@ -73,6 +76,7 @@ class HikaButton extends StatelessWidget {
     this.size = HikaButtonSize.medium,
     this.icon,
     this.isLoading = false,
+    this.loadingLabel,
     this.disabledReason,
     super.key,
   }) : variant = HikaButtonVariant.secondary,
@@ -86,6 +90,7 @@ class HikaButton extends StatelessWidget {
     this.disabledReason,
     super.key,
   }) : variant = HikaButtonVariant.text,
+       loadingLabel = null,
        size = HikaButtonSize.medium,
        icon = null,
        price = null,
@@ -99,6 +104,7 @@ class HikaButton extends StatelessWidget {
     this.disabledReason,
     super.key,
   }) : variant = HikaButtonVariant.danger,
+       loadingLabel = null,
        size = HikaButtonSize.medium,
        price = null,
        priceLoading = false;
@@ -111,6 +117,7 @@ class HikaButton extends StatelessWidget {
     this.disabledReason,
     super.key,
   }) : variant = HikaButtonVariant.dangerTonal,
+       loadingLabel = null,
        icon = null,
        price = null,
        priceLoading = false;
@@ -122,6 +129,7 @@ class HikaButton extends StatelessWidget {
     this.isLoading = false,
     super.key,
   }) : variant = HikaButtonVariant.inverse,
+       loadingLabel = null,
        icon = null,
        price = null,
        priceLoading = false,
@@ -134,6 +142,7 @@ class HikaButton extends StatelessWidget {
   final HikaButtonSize size;
   final HikaIcons? icon;
   final bool isLoading;
+  final String? loadingLabel;
   final String? price;
   final bool priceLoading;
   final String? disabledReason;
@@ -160,7 +169,7 @@ class HikaButton extends StatelessWidget {
     final button = HikaPressable(
       onTap: isLoading ? null : onPressed,
       semanticLabel: isLoading
-          ? l10n.buttonLoading(label)
+          ? loadingLabel ?? l10n.buttonLoading(label)
           : price == null
           ? null
           : l10n.buttonWithPrice(label, price),
@@ -172,6 +181,7 @@ class HikaButton extends StatelessWidget {
         icon: icon,
         size: size,
         isLoading: isLoading,
+        loadingLabel: loadingLabel,
         spinnerTrackOpacity: variant == HikaButtonVariant.primary ? 0.3 : 0.2,
         style: _ButtonStyle.of(context.colors, variant, enabled, pressed),
       ),
@@ -220,6 +230,7 @@ class _ButtonBody extends StatelessWidget {
     required this.icon,
     required this.size,
     required this.isLoading,
+    required this.loadingLabel,
     required this.spinnerTrackOpacity,
     required this.style,
   });
@@ -233,6 +244,7 @@ class _ButtonBody extends StatelessWidget {
   final HikaIcons? icon;
   final HikaButtonSize size;
   final bool isLoading;
+  final String? loadingLabel;
   final double spinnerTrackOpacity;
   final _ButtonStyle style;
 
@@ -240,6 +252,7 @@ class _ButtonBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final icon = this.icon;
     final price = this.price;
+    final loadingLabel = this.loadingLabel;
     final content = Row(
       mainAxisSize: priceAtEnd ? MainAxisSize.max : MainAxisSize.min,
       mainAxisAlignment: priceAtEnd
@@ -294,7 +307,14 @@ class _ButtonBody extends StatelessWidget {
         alignment: Alignment.center,
         children: [
           Opacity(opacity: isLoading ? 0 : 1, child: content),
-          if (isLoading)
+          if (isLoading && loadingLabel != null)
+            _LoadingLabel(
+              loadingLabel,
+              color: style.loadingLabel ?? style.foreground,
+              spinnerColor: style.loadingSpinner ?? style.foreground,
+              spinnerTrackOpacity: spinnerTrackOpacity,
+            )
+          else if (isLoading)
             HikaSpinner(
               size: size.spinner,
               color: style.foreground,
@@ -302,6 +322,44 @@ class _ButtonBody extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// The spinner with a text next to it (design `M2-07C-Address`). The spinner
+/// takes the place of a leading icon, so it has the icon's size.
+class _LoadingLabel extends StatelessWidget {
+  const _LoadingLabel(
+    this.text, {
+    required this.color,
+    required this.spinnerColor,
+    required this.spinnerTrackOpacity,
+  });
+
+  final String text;
+  final Color color;
+  final Color spinnerColor;
+  final double spinnerTrackOpacity;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: HikaSpacing.sm,
+      children: [
+        HikaSpinner(
+          size: HikaButton._iconSize,
+          color: spinnerColor,
+          trackOpacity: spinnerTrackOpacity,
+        ),
+        Flexible(
+          child: Text(
+            text,
+            textAlign: TextAlign.center,
+            style: context.textStyles.bodySemibold.copyWith(color: color),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -348,6 +406,8 @@ class _ButtonStyle {
     required this.background,
     required this.foreground,
     this.border,
+    this.loadingLabel,
+    this.loadingSpinner,
   });
 
   factory _ButtonStyle.of(
@@ -374,6 +434,8 @@ class _ButtonStyle {
         background: pressed ? c.surfaceMuted : c.surface,
         foreground: c.textPrimary,
         border: c.borderStrong,
+        loadingLabel: c.textSecondary,
+        loadingSpinner: c.primary,
       ),
       HikaButtonVariant.text when !enabled => _ButtonStyle(
         background: Colors.transparent,
@@ -416,4 +478,8 @@ class _ButtonStyle {
   final Color background;
   final Color foreground;
   final Color? border;
+
+  /// Colors of the loading label and its spinner, null = [foreground].
+  final Color? loadingLabel;
+  final Color? loadingSpinner;
 }

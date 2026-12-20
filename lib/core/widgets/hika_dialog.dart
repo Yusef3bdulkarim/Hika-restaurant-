@@ -14,8 +14,9 @@ import 'hika_button.dart';
 /// on top: [HikaButton.dangerTonal] when [destructive], else
 /// [HikaButton.primary]; cancel is [HikaButton.secondary] under it.
 ///
-/// Returns `true` only when the action is tapped. Cancel and back return
-/// `false`. Tapping the scrim does nothing.
+/// Returns `true` when the action is tapped and `false` on cancel. System back
+/// returns [backResult]: `true` when the action is the safe choice. Tapping the
+/// scrim does nothing.
 Future<bool> showHikaDialog(
   BuildContext context, {
   required String title,
@@ -23,6 +24,7 @@ Future<bool> showHikaDialog(
   required String actionLabel,
   required String cancelLabel,
   bool destructive = false,
+  bool backResult = false,
 }) async {
   final confirmed = await showDialog<bool>(
     context: context,
@@ -39,7 +41,7 @@ Future<bool> showHikaDialog(
       destructive: destructive,
     ),
   );
-  return confirmed ?? false;
+  return confirmed ?? backResult;
 }
 
 class _HikaDialog extends StatelessWidget {
