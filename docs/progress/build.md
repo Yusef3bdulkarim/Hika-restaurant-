@@ -13,7 +13,8 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - **address/02 `address_data`** merged (PR #72). `hika-dev` has its functions and the 8 test areas with no minimum order (2026-12-20)
 - **address/03 `cart_delivery`** merged (PR #79), no deploy needed. `hika-dev`: `config/app.restaurantPhone` is a test number, the real one is
   needed before the release; `seed:config --dev` clears it
-- **Next: address/04 `address_form`** on `feat/address-form`: okayed by the user, PR #83.
+- **Next: address/05 `my_addresses`** on `feat/my-addresses` (branch made, no code yet), from task 01. It removes `address_form_entry.dart`
+- **address/04 `address_form`** merged (PR #83), no deploy needed. `hika-dev` areas are back around the made-up center.
   For Prep: the example of the description is «بجوار البنك الزراعي» (user), the design still draws «بجوار مسجد النور والبوابة الخضراء»
   Design answers (user, 2026-12-20): `pin_off` icon added to core as drawn · the approximate note is orange, the other notes neutral · the icon of
   «أنا في هذا العنوان الآن» stays as the app's button draws it
@@ -57,22 +58,6 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 ## Log
 
 - 2026-12-18 · pipeline started · history before this date is in `docs/progress/archive.md`
-- 2026-12-20 · address/03 task 01: the areas in two sorted parts, with search; `search_text` moved to core (17 tests) · 5241 / 5241
-- 2026-12-20 · address/03 task 03: `CartPageBloc` waits for the area of the account and prices with it (34 tests) · 5275 / 5275
-- 2026-12-20 · address/03 task 04: `feeChange`: the delivery fee is not the one the customer knows, until it is seen (46 tests) · 5321 / 5321
-- 2026-12-20 · address/03 task 05: the core sheet takes a fixed header, a fixed height and stays above the keyboard (12 tests) · 5333 / 5333
-- 2026-12-20 · address/03 task 06: `AreasBloc`: the live areas and the query of the areas sheet (27 tests) · 5360 / 5360
-- 2026-12-20 · address/03 task 07: `AreaRow`, `AreasHeader`, `AreasList`, `AreasSkeleton`: the areas sheet in its 6 states (51 tests) · 5411 / 5411
-- 2026-12-20 · address/03 task 08: `showAreaPicker` with «منطقتي غير موجودة», `dialPhone` (40 tests) · 5451 / 5451
-- 2026-12-20 · address/03 fix: the areas search field stays while there is text in it, also under 8 areas (user, 1 test)
-- 2026-12-20 · address/03 task 09: `CartPlaceRow`, `CartAreaClosedAlert`: where the order goes, in every state (35 tests) · 5487 / 5487
-- 2026-12-20 · address/03 fix: `HikaButton.primary` can lead with an icon, the phone on «الاتصال بالمطعم» as drawn (user, 1 test)
-- 2026-12-20 · address/03 task 10: the bill says the fee of the area: paid, free with the old one struck, by phone, later or offline (9 tests) · 5497 / 5497
-- 2026-12-20 · address/03 task 11: `CartAreaListener`: the bill follows the place from app start; snackbar when the place is not saved (28 tests) · 5525 / 5525
-- 2026-12-20 · address/03 task 12: the delivery row, the closed alert, the areas and the fee notice on the real cart (55 tests) · 5580 / 5580
-- 2026-12-20 · address/03: `@code-reviewer` pass (2 minors: the save-failed message stays on the screen, fixed, 1 test; the offline fee text waits for the user; nits → known-issues) · 5581 / 5581
-- 2026-12-20 · address/03 task 13: the user okayed the phone run · `hika-dev` areas put back · no deploy needed
-- 2026-12-20 · address/03: PR #79 merged
 - 2026-12-20 · address/04 task 01: what the form can ask about the phone location (13 tests) · 5594 / 5594
 - 2026-12-20 · address/04 task 02: reads one good point from the phone, with a typed answer for the rest; Android and iOS parts of `geolocator` only (43 tests) · 5637 / 5637
 - 2026-12-20 · address/04 task 03: what the form needs from the core field, chip, button and dialog (16 tests) · 5653 / 5653
@@ -89,3 +74,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-20 · address/04: two decisions of the user after the review: the save asks for the account of the form again, back cancels the wait for the location (30 tests) · 6078 / 6078
 - 2026-12-20 · address/04 fix: the example of the description is «بجوار البنك الزراعي» (user) · 6078 / 6078
 - 2026-12-20 · address/04 task 12: the user okayed the phone run · `hika-dev` areas put back · no deploy needed
+- 2026-12-20 · address/04: PR #83 merged
