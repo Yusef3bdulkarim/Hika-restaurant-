@@ -70,6 +70,13 @@ abstract final class AppRoutes {
   static const checkoutName = 'checkout';
   static const checkoutPickup = {'method': 'pickup'};
 
+  /// Address form, opened with `push` over the shell (no bottom nav). `extra` is
+  /// the `Address` to edit; without it the form adds a new one. The caller asks
+  /// for the account first: with nobody signed in it goes home. Pops `true`
+  /// after a save.
+  static const address = '/address';
+  static const addressName = 'address';
+
   /// Dev flavor only.
   static const devGallery = '/dev/gallery';
   static const devGalleryName = 'devGallery';

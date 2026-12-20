@@ -83,3 +83,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-20 · address/04 task 08: `AddressAreaField`, `FieldNoteLine`: the area with its fee, time and warnings (32 tests) · 5897 / 5897
 - 2026-12-20 · address/04 task 09: `AddressNameField`: the three names and the typed one (39 tests) · 5936 / 5936
 - 2026-12-20 · address/04 task 10: `AddressFormPage`: the whole form, new and edit (86 tests) · 6022 / 6022
+- 2026-12-20 · address/04 task 11: the form opens at `/address`, with two dev buttons in the account tab (25 tests) · 6047 / 6047

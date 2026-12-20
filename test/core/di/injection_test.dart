@@ -1,19 +1,25 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/core/di/injection.dart';
 import 'package:hika_app/core/firebase/firestore_provider.dart';
 import 'package:hika_app/core/firebase/functions_provider.dart';
 import 'package:hika_app/core/storage/local_storage.dart';
+import 'package:hika_app/features/address/data/data_sources/location_data_source.dart';
 import 'package:hika_app/features/address/domain/repositories/addresses_repository.dart';
 import 'package:hika_app/features/address/domain/repositories/delivery_areas_repository.dart';
 import 'package:hika_app/features/address/domain/repositories/delivery_place_repository.dart';
+import 'package:hika_app/features/address/domain/repositories/location_repository.dart';
 import 'package:hika_app/features/address/domain/usecases/delete_address.dart';
 import 'package:hika_app/features/address/domain/usecases/load_delivery_place.dart';
 import 'package:hika_app/features/address/domain/usecases/new_address_id.dart';
+import 'package:hika_app/features/address/domain/usecases/open_location_settings.dart';
+import 'package:hika_app/features/address/domain/usecases/read_location.dart';
 import 'package:hika_app/features/address/domain/usecases/save_address.dart';
 import 'package:hika_app/features/address/domain/usecases/save_delivery_place.dart';
 import 'package:hika_app/features/address/domain/usecases/start_areas_sync.dart';
 import 'package:hika_app/features/address/domain/usecases/watch_addresses.dart';
 import 'package:hika_app/features/address/domain/usecases/watch_delivery_areas.dart';
+import 'package:hika_app/features/address/presentation/bloc/address_form_bloc.dart';
 import 'package:hika_app/features/address/presentation/bloc/areas_bloc.dart';
 import 'package:hika_app/features/address/presentation/bloc/delivery_place_bloc.dart';
 import 'package:hika_app/features/cart/domain/repositories/cart_pricing_repository.dart';
@@ -175,6 +181,50 @@ void main() {
           expect(sl<DeliveryPlaceBloc>(), same(sl<DeliveryPlaceBloc>()));
         },
       );
+
+      test('should resolve ReadLocation and OpenLocationSettings', () async {
+        configureDependencies();
+        await sl.allReady();
+
+        expect(sl<ReadLocation>(), isA<ReadLocation>());
+        expect(sl<OpenLocationSettings>(), isA<OpenLocationSettings>());
+      });
+
+      test(
+        'should return the same LocationRepository when resolved twice',
+        () async {
+          configureDependencies();
+          await sl.allReady();
+
+          expect(sl<LocationRepository>(), same(sl<LocationRepository>()));
+        },
+      );
+
+      for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+        test(
+          'should read the location as on ${platform.name} when the phone is '
+          'one',
+          () async {
+            debugDefaultTargetPlatformOverride = platform;
+            addTearDown(() => debugDefaultTargetPlatformOverride = null);
+            configureDependencies();
+            await sl.allReady();
+
+            expect(sl<LocationDataSource>().platform, platform);
+          },
+        );
+      }
+
+      test('should return a new AddressFormBloc when resolved twice', () async {
+        await configureWithFakeFirebase();
+
+        final first = sl<AddressFormBloc>();
+        final second = sl<AddressFormBloc>();
+        addTearDown(first.close);
+        addTearDown(second.close);
+
+        expect(first, isNot(same(second)));
+      });
 
       test('should return a new AreasBloc when resolved twice', () async {
         await configureWithFakeFirestore();

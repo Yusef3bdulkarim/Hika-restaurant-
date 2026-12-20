@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hika_app/core/config/flavor.dart';
+import 'package:hika_app/core/dev/address_form_entry.dart';
 import 'package:hika_app/core/dev/design_gallery/design_gallery_page.dart';
 import 'package:hika_app/core/di/injection.dart';
 import 'package:hika_app/core/l10n/generated/app_localizations.dart';
@@ -22,16 +23,25 @@ import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/core/utils/formatters.dart';
 import 'package:hika_app/core/widgets/category_circle.dart';
 import 'package:hika_app/core/widgets/hika_bottom_nav.dart';
+import 'package:hika_app/core/widgets/hika_dropdown_field.dart';
+import 'package:hika_app/core/widgets/hika_multiline_field.dart';
+import 'package:hika_app/features/address/domain/entities/address.dart';
 import 'package:hika_app/features/address/domain/entities/delivery_area.dart';
 import 'package:hika_app/features/address/domain/entities/delivery_place.dart';
 import 'package:hika_app/features/address/domain/entities/geo_location.dart';
 import 'package:hika_app/features/address/domain/usecases/load_delivery_place.dart';
+import 'package:hika_app/features/address/domain/usecases/new_address_id.dart';
+import 'package:hika_app/features/address/domain/usecases/open_location_settings.dart';
+import 'package:hika_app/features/address/domain/usecases/read_location.dart';
+import 'package:hika_app/features/address/domain/usecases/save_address.dart';
 import 'package:hika_app/features/address/domain/usecases/save_delivery_place.dart';
 import 'package:hika_app/features/address/domain/usecases/start_areas_sync.dart';
 import 'package:hika_app/features/address/domain/usecases/watch_addresses.dart';
 import 'package:hika_app/features/address/domain/usecases/watch_delivery_areas.dart';
+import 'package:hika_app/features/address/presentation/bloc/address_form_bloc.dart';
 import 'package:hika_app/features/address/presentation/bloc/areas_bloc.dart';
 import 'package:hika_app/features/address/presentation/bloc/delivery_place_bloc.dart';
+import 'package:hika_app/features/address/presentation/pages/address_form_page.dart';
 import 'package:hika_app/features/address/presentation/widgets/area_row.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/app_config_bloc.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/splash_bloc.dart';
@@ -130,9 +140,12 @@ class _MockAuthBloc extends MockBloc<AuthEvent, AuthState>
     implements AuthBloc {}
 
 /// App-wide in the app (`App`); the auth and phone pages need it above them.
-_MockAuthBloc _authBloc(AuthState state) {
+_MockAuthBloc _authBloc(
+  AuthState state, {
+  Stream<AuthState> changes = const Stream.empty(),
+}) {
   final bloc = _MockAuthBloc();
-  whenListen(bloc, const Stream<AuthState>.empty(), initialState: state);
+  whenListen(bloc, changes, initialState: state);
   return bloc;
 }
 
@@ -164,6 +177,14 @@ class _MockWatchAddresses extends Mock implements WatchAddresses {}
 class _MockWatchDeliveryAreas extends Mock implements WatchDeliveryAreas {}
 
 class _MockStartAreasSync extends Mock implements StartAreasSync {}
+
+class _MockNewAddressId extends Mock implements NewAddressId {}
+
+class _MockReadLocation extends Mock implements ReadLocation {}
+
+class _MockOpenLocationSettings extends Mock implements OpenLocationSettings {}
+
+class _MockSaveAddress extends Mock implements SaveAddress {}
 
 /// Gives the areas of [latest] to each listener, then [changes], as the
 /// repository does.
@@ -319,6 +340,7 @@ void main() {
     CartBloc? realCart,
     DeliveryPlaceBloc? realPlace,
     AuthState auth = const AuthGuest(),
+    Stream<AuthState> authChanges = const Stream.empty(),
   }) async {
     final router = createRouter(
       flavor: flavor,
@@ -331,7 +353,9 @@ void main() {
           BlocProvider<ConnectivityBloc>(
             create: (_) => _MockConnectivityBloc(),
           ),
-          BlocProvider<AuthBloc>.value(value: _authBloc(auth)),
+          BlocProvider<AuthBloc>.value(
+            value: _authBloc(auth, changes: authChanges),
+          ),
           BlocProvider<AppConfigBloc>.value(value: _initialAppConfigBloc()),
           BlocProvider<CartBloc>.value(
             value:
@@ -2416,6 +2440,301 @@ void main() {
         expect(find.byType(page), findsOneWidget);
         expect(find.text(l10n.itemAddToCart), findsOneWidget);
         expect(find.text(l10n.itemSaveEdit), findsNothing);
+      });
+    }
+  });
+
+  // The real form, areas and delivery place blocs.
+  group('createRouter address', () {
+    final l10n = lookupAppLocalizations(const Locale('ar'));
+    const signedIn = AuthSignedIn(AppUser(uid: 'u1', hasProfile: true));
+    const description = 'خلف مدرسة الشهيد بيت من دورين لونه أصفر';
+    const market = DeliveryArea(
+      id: 'market',
+      name: 'السوق',
+      group: AreaGroup.city,
+      fee: FixedFee(amount: 25, minutes: 45),
+      isOpen: true,
+      center: GeoLocation(lat: 30, lng: 31),
+      limitKm: 1,
+    );
+    final saved = Address(
+      id: 'a1',
+      label: const WorkLabel(),
+      areaId: market.id,
+      description: description,
+      location: null,
+      createdAt: DateTime.utc(2026, 12),
+    );
+
+    late _MockSaveAddress saveAddress;
+    late DeliveryPlaceBloc placeBloc;
+
+    /// The account of each form bloc that started a new address, in order.
+    late List<String> startedUids;
+
+    setUpAll(() {
+      registerFallbackValue((uid: '', place: const NoPlace()));
+      registerFallbackValue((
+        draft: const AddressDraft(
+          id: '',
+          label: HomeLabel(),
+          areaId: '',
+          description: '',
+          location: null,
+        ),
+        restoreCreatedAt: null,
+      ));
+    });
+
+    setUp(() {
+      startedUids = [];
+      final newAddressId = _MockNewAddressId();
+      when(() => newAddressId(any())).thenAnswer((invocation) {
+        startedUids.add(invocation.positionalArguments.single as String);
+        return 'new1';
+      });
+      saveAddress = _MockSaveAddress();
+      when(() => saveAddress(any()))
+          .thenAnswer((_) async => const ApiSuccess(null));
+      final watchAreas = _watchAreas(() => [market], const Stream.empty());
+      final watchAddresses = _MockWatchAddresses();
+      when(() => watchAddresses(any())).thenAnswer(
+        (_) => Stream.value(
+          ApiSuccess(AddressList(addresses: const [], isFromServer: true)),
+        ),
+      );
+      final loadPlace = _MockLoadDeliveryPlace();
+      when(() => loadPlace(any()))
+          .thenAnswer((_) async => const ApiSuccess(NoPlace()));
+      final savePlace = _MockSaveDeliveryPlace();
+      when(() => savePlace(any()))
+          .thenAnswer((_) async => const ApiSuccess(null));
+      sl
+        ..registerFactory<AddressFormBloc>(
+          () => AddressFormBloc(
+            newAddressId,
+            watchAreas,
+            watchAddresses,
+            _MockReadLocation(),
+            _MockOpenLocationSettings(),
+            saveAddress,
+            _MockStartAreasSync(),
+          ),
+        )
+        ..registerFactory<AreasBloc>(
+          () => AreasBloc(watchAreas, _MockStartAreasSync()),
+        )
+        ..registerFactory<DeliveryPlaceBloc>(
+          () =>
+              DeliveryPlaceBloc(
+                  loadPlace,
+                  savePlace,
+                  watchAreas,
+                  watchAddresses,
+                )
+                // As `PlaceAccountListener` does.
+                ..add(const DeliveryPlaceUserChanged('u1')),
+        );
+    });
+
+    /// The menu tab, with [auth] as the session.
+    Future<GoRouter> pumpMenu(
+      WidgetTester tester, {
+      AuthState auth = signedIn,
+      Stream<AuthState> authChanges = const Stream.empty(),
+    }) async {
+      // Made in the test and not in `setUp`, so it runs on the test clock.
+      placeBloc = sl<DeliveryPlaceBloc>();
+      addTearDown(() => unawaited(placeBloc.close()));
+      return pumpRouter(
+        tester,
+        Flavor.prod,
+        initialLocation: AppRoutes.menu,
+        realPlace: placeBloc,
+        auth: auth,
+        authChanges: authChanges,
+      );
+    }
+
+    /// Opens the form over the menu, and collects what it closes with.
+    Future<List<bool?>> push(
+      WidgetTester tester,
+      GoRouter router, {
+      Object? extra,
+    }) async {
+      final results = <bool?>[];
+      unawaited(
+        router.push<bool>(AppRoutes.address, extra: extra).then(results.add),
+      );
+      await tester.pumpAndSettle();
+      return results;
+    }
+
+    Future<void> tapAndSettle(WidgetTester tester, Finder finder) async {
+      await tester.ensureVisible(finder);
+      await tester.pumpAndSettle();
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
+
+    Finder descriptionField() => find.descendant(
+      of: find.byType(HikaMultilineField),
+      matching: find.byType(TextField),
+    );
+
+    testWidgets('should open a new address over the bottom nav when there is '
+        'no extra', (tester) async {
+      // Arrange
+      final router = await pumpMenu(tester);
+
+      // Act
+      await push(tester, router);
+
+      // Assert
+      expect(router.state.uri.path, AppRoutes.address);
+      expect(find.text(l10n.addressNew), findsOneWidget);
+      expect(find.byType(HikaBottomNav), findsNothing);
+      expect(startedUids, ['u1']);
+    });
+
+    testWidgets('should open the address over the bottom nav when it is the '
+        'extra', (tester) async {
+      // Arrange
+      final router = await pumpMenu(tester);
+
+      // Act
+      await push(tester, router, extra: saved);
+
+      // Assert
+      expect(find.text(l10n.addressEdit), findsOneWidget);
+      expect(find.text(description), findsOneWidget);
+      expect(find.byType(HikaBottomNav), findsNothing);
+    });
+
+    testWidgets('should open a new address when the extra is not an address', (
+      tester,
+    ) async {
+      // Arrange
+      final router = await pumpMenu(tester);
+
+      // Act
+      await push(tester, router, extra: 'other');
+
+      // Assert
+      expect(tester.takeException(), isNull);
+      expect(find.text(l10n.addressNew), findsOneWidget);
+    });
+
+    testWidgets('should offer the live areas when the area is tapped', (
+      tester,
+    ) async {
+      // Arrange
+      final router = await pumpMenu(tester);
+      await push(tester, router);
+
+      // Act
+      await tapAndSettle(tester, find.byType(HikaDropdownField));
+
+      // Assert
+      expect(find.widgetWithText(AreaRow, market.name), findsOneWidget);
+    });
+
+    for (final (name, auth) in <(String, AuthState)>[
+      ('a guest', const AuthGuest()),
+      ('not known yet', const AuthUnknown()),
+      (
+        'without a phone',
+        const AuthNeedsPhone(AppUser(uid: 'u1', hasProfile: false)),
+      ),
+    ]) {
+      testWidgets('should go home with nothing over it when the customer is '
+          '$name', (tester) async {
+        // Arrange
+        final router = await pumpMenu(tester, auth: auth);
+
+        // Act
+        await push(tester, router);
+
+        // Assert
+        expect(router.state.uri.path, AppRoutes.home);
+        expect(router.canPop(), isFalse);
+        expect(find.byType(HomePage), findsOneWidget);
+        expect(find.byType(AddressFormPage), findsNothing);
+        expect(startedUids, isEmpty);
+      });
+    }
+
+    testWidgets('should keep the same form and its text when the account is '
+        'lost and the route builds again', (tester) async {
+      // Arrange
+      final authChanges = StreamController<AuthState>();
+      addTearDown(() => unawaited(authChanges.close()));
+      final router = await pumpMenu(tester, authChanges: authChanges.stream);
+      await push(tester, router);
+      await tester.enterText(descriptionField(), description);
+
+      // Act
+      authChanges.add(const AuthGuest());
+      await tester.pumpAndSettle();
+      router.refresh();
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.text(description), findsOneWidget);
+      expect(
+        tester.widget<AddressFormPage>(find.byType(AddressFormPage)).uid,
+        'u1',
+      );
+      expect(startedUids, ['u1']);
+    });
+
+    testWidgets(
+      'should go back to the page below with the new place when a new '
+      'address is saved',
+      (tester) async {
+        // Arrange
+        final router = await pumpMenu(tester);
+        final results = await push(tester, router);
+        await tapAndSettle(tester, find.byType(HikaDropdownField));
+        await tapAndSettle(tester, find.widgetWithText(AreaRow, market.name));
+        await tester.enterText(descriptionField(), description);
+        await tapAndSettle(tester, find.text(l10n.addressHome));
+
+        // Act
+        await tapAndSettle(tester, find.text(l10n.addressSave));
+
+        // Assert
+        expect(router.state.uri.path, AppRoutes.menu);
+        expect(find.byType(MenuPage), findsOneWidget);
+        expect(results, [true]);
+        expect(
+          placeBloc.state.place,
+          AddressPlace(addressId: 'new1', areaId: market.id),
+        );
+      },
+    );
+  });
+
+  group('createRouter account', () {
+    for (final (flavor, finder) in [
+      (Flavor.dev, findsOneWidget),
+      (Flavor.prod, findsNothing),
+    ]) {
+      testWidgets('should show ${flavor == Flavor.dev ? 'the' : 'no'} address '
+          'form buttons when the flavor is ${flavor.name}', (tester) async {
+        // Arrange
+        final router = await pumpRouter(tester, flavor);
+
+        // Act
+        router.go(AppRoutes.account);
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(router.state.uri.path, AppRoutes.account);
+        expect(find.byType(AddressFormEntry), finder);
+        expect(find.text('New address'), finder);
+        expect(find.text('Edit last address'), finder);
       });
     }
   });

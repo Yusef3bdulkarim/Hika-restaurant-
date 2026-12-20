@@ -332,7 +332,8 @@ Only the data source of task 02 imports `geolocator`.
   first · with the real router: save → back on the page below, with the new place in `DeliveryPlaceBloc` · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviations. Signed out → home by the page of the route, not a `redirect` (a redirected `push` would put a second home over the tab). The uid is read once, so the form stays when the account is lost. The dev texts are plain English. 25 new tests, dev APK builds.
 
 ## 12 — Phone run
 
