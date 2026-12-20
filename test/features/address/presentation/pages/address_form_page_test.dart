@@ -4,10 +4,12 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hika_app/core/error/failure.dart';
 import 'package:hika_app/core/l10n/generated/app_localizations.dart';
 import 'package:hika_app/core/launcher/url_launcher_service.dart';
 import 'package:hika_app/core/result/api_result.dart';
+import 'package:hika_app/core/router/app_routes.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/core/widgets/hika_app_bar.dart';
 import 'package:hika_app/core/widgets/hika_button.dart';
@@ -111,10 +113,15 @@ const _call = 'الاتصال بالمطعم';
 const _pickup = 'استلام من الفرع';
 const _callFailed = 'تعذر فتح الاتصال';
 
+const _signedIn = AuthSignedIn(AppUser(uid: _uid, hasProfile: true));
+const _needsPhone = AuthNeedsPhone(AppUser(uid: _uid, hasProfile: false));
+const _otherSignedIn = AuthSignedIn(AppUser(uid: 'u2', hasProfile: true));
+
 const _uid = 'u1';
 const _newId = 'new1';
 const _phone = '+201000000000';
 const _openKey = Key('open the form');
+const _gateKey = Key('sign in');
 const _text = 'خلف مدرسة الشهيد بيت من دورين لونه أصفر وأمامه شجرة كبيرة';
 const _typedName = 'بيت العائلة';
 
@@ -179,6 +186,7 @@ void main() {
   late _MockAuthBloc authBloc;
   late StreamController<ApiResult<AddressList>> addresses;
   late GlobalKey<NavigatorState> navigator;
+  late GoRouter router;
 
   /// What the page returned, once per time it closed.
   late List<Object?> results;
@@ -264,7 +272,7 @@ void main() {
     whenListen(
       authBloc,
       const Stream<AuthState>.empty(),
-      initialState: const AuthSignedIn(AppUser(uid: _uid, hasProfile: true)),
+      initialState: _signedIn,
     );
 
     Widget form(BuildContext context) => MultiBlocProvider(
@@ -289,6 +297,36 @@ void main() {
       child: AddressFormPage(uid: _uid, launcher: launcher),
     );
 
+    Widget gate(BuildContext _, GoRouterState _) =>
+        const Scaffold(key: _gateKey);
+    router = GoRouter(
+      navigatorKey: navigator,
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, _) => Scaffold(
+            body: Center(
+              child: TextButton(
+                key: _openKey,
+                onPressed: () async =>
+                    results.add(await context.push<bool>(AppRoutes.address)),
+                child: const SizedBox.square(dimension: 48),
+              ),
+            ),
+          ),
+        ),
+        // As in the app.
+        GoRoute(
+          path: AppRoutes.address,
+          pageBuilder: (context, state) =>
+              MaterialPage(key: state.pageKey, child: form(context)),
+        ),
+        GoRoute(path: AppRoutes.auth, builder: gate),
+        GoRoute(path: AppRoutes.phone, builder: gate),
+      ],
+    );
+    addTearDown(router.dispose);
+
     await tester.pumpWidget(
       MultiBlocProvider(
         providers: [
@@ -298,26 +336,12 @@ void main() {
             value: mockAppConfigBloc(initial: config),
           ),
         ],
-        child: MaterialApp(
-          navigatorKey: navigator,
+        child: MaterialApp.router(
+          routerConfig: router,
           theme: HikaTheme.light(),
           locale: const Locale('ar'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: Builder(
-            builder: (context) => Scaffold(
-              body: Center(
-                child: TextButton(
-                  key: _openKey,
-                  onPressed: () async => results.add(
-                    await Navigator.of(context)
-                        .push<bool>(MaterialPageRoute(builder: form)),
-                  ),
-                  child: const SizedBox.square(dimension: 48),
-                ),
-              ),
-            ),
-          ),
         ),
       ),
     );
@@ -1101,7 +1125,7 @@ void main() {
       }
 
       for (final (name, auth) in const [
-        ('changes', AuthSignedIn(AppUser(uid: 'u2', hasProfile: true))),
+        ('changes', _otherSignedIn),
         ('signs out', AuthGuest()),
       ]) {
         testWidgets('should leave the place when the account $name while '
@@ -1140,6 +1164,211 @@ void main() {
         expect(results, [true]);
         expect(page(), findsNothing);
         expect(await sheet, isNull);
+      });
+    });
+
+    group('account', () {
+      Finder gate() => find.byKey(_gateKey, skipOffstage: false);
+
+      /// The form is filled, then the account is [auth].
+      Future<void> openAs(WidgetTester tester, AuthState auth) async {
+        await open(tester);
+        await fill(tester);
+        when(() => authBloc.state).thenReturn(auth);
+      }
+
+      /// The sign in closes with [result], the account is [auth] then.
+      Future<void> closeGate(
+        WidgetTester tester, {
+        required bool result,
+        required AuthState auth,
+      }) async {
+        when(() => authBloc.state).thenReturn(auth);
+        navigator.currentState!.pop(result);
+        await tester.pumpAndSettle();
+      }
+
+      void expectClosedNotSaved() {
+        expect(page(), findsNothing);
+        expect(find.byKey(_openKey), findsOneWidget);
+        expect(results, [null]);
+        expectTexts([_saveFailed]);
+        expect(find.text(_retry), findsNothing);
+        expect(find.text(_leaveTitle), findsNothing);
+        verifyNever(() => saveAddress(any()));
+      }
+
+      testWidgets('should save with no sign in when it is the one of the '
+          'form', (tester) async {
+        saveWaits();
+        await openAs(tester, _signedIn);
+
+        await tapText(tester, _save, isBusy: true);
+
+        expect(gate(), findsNothing);
+        expect(sentDrafts(), [_draft]);
+      });
+
+      for (final (name, auth) in const [
+        ('is signed out', AuthGuest()),
+        ('needs a phone', _needsPhone),
+      ]) {
+        testWidgets('should ask for the sign in and send nothing when it '
+            '$name', (tester) async {
+          await openAs(tester, auth);
+
+          await tapText(tester, _save);
+
+          expect(gate(), findsOneWidget);
+          verifyNever(() => saveAddress(any()));
+        });
+      }
+
+      testWidgets('should stay and send nothing when it is not known', (
+        tester,
+      ) async {
+        await openAs(tester, const AuthUnknown());
+
+        await tapText(tester, _save);
+
+        expect(gate(), findsNothing);
+        expectTexts([_save, _text]);
+        verifyNever(() => saveAddress(any()));
+      });
+
+      testWidgets('should save when the same one signs in', (tester) async {
+        await openAs(tester, const AuthGuest());
+        await tapText(tester, _save);
+
+        await closeGate(tester, result: true, auth: _signedIn);
+
+        expect(sentDrafts(), [_draft]);
+        expect(results, [true]);
+      });
+
+      testWidgets('should save when the phone step closes before the state '
+          'says it is done', (tester) async {
+        await openAs(tester, _needsPhone);
+        await tapText(tester, _save);
+
+        await closeGate(tester, result: true, auth: _needsPhone);
+
+        expect(sentDrafts(), [_draft]);
+      });
+
+      for (final (name, result, auth) in const [
+        ('sign in is closed', false, AuthGuest()),
+        ('phone step is closed', false, _needsPhone),
+        ('session is lost again', true, AuthGuest()),
+      ]) {
+        testWidgets('should stay with the text when the $name', (tester) async {
+          await openAs(tester, const AuthGuest());
+          await tapText(tester, _save);
+
+          await closeGate(tester, result: result, auth: auth);
+
+          expectTexts([_save, _market.name, _text]);
+          expect(results, isEmpty);
+          verifyNever(() => saveAddress(any()));
+        });
+      }
+
+      testWidgets('should close not saved when another one signs in', (
+        tester,
+      ) async {
+        await openAs(tester, const AuthGuest());
+        await tapText(tester, _save);
+
+        await closeGate(tester, result: true, auth: _otherSignedIn);
+
+        expectClosedNotSaved();
+      });
+
+      testWidgets('should close not saved when another one is signed in', (
+        tester,
+      ) async {
+        await openAs(tester, _otherSignedIn);
+
+        await tapText(tester, _save);
+
+        expect(gate(), findsNothing);
+        expectClosedNotSaved();
+      });
+
+      testWidgets('should ask for the sign in when the retry is tapped', (
+        tester,
+      ) async {
+        saveFails(const NetworkFailure());
+        await openAs(tester, _signedIn);
+        await tapText(tester, _save);
+        when(() => authBloc.state).thenReturn(const AuthGuest());
+
+        await tester.tap(find.text(_retry));
+        await tester.pumpAndSettle();
+
+        expect(gate(), findsOneWidget);
+        expect(sentDrafts(), hasLength(1));
+      });
+
+      testWidgets('should ask for one sign in when the button is tapped '
+          'twice', (tester) async {
+        await openAs(tester, const AuthGuest());
+
+        await tester.tap(find.text(_save));
+        await tester.tap(find.text(_save));
+        await tester.pumpAndSettle();
+
+        expect(gate(), findsOneWidget);
+      });
+
+      testWidgets('should close only the form when the button is tapped twice '
+          'and another one signs in', (tester) async {
+        await openAs(tester, const AuthGuest());
+        await tester.tap(find.text(_save));
+        await tester.tap(find.text(_save));
+        await tester.pumpAndSettle();
+
+        await closeGate(tester, result: true, auth: _otherSignedIn);
+
+        expect(tester.takeException(), isNull);
+        expectClosedNotSaved();
+      });
+
+      testWidgets('should leave the keyboard closed when the sign in is '
+          'closed', (tester) async {
+        await openAs(tester, const AuthGuest());
+        await tester.showKeyboard(description());
+        await tester.pump();
+
+        // Not a tap, which would be one outside the field.
+        tester
+            .widget<HikaButton>(find.widgetWithText(HikaButton, _save))
+            .onPressed!();
+        await tester.pumpAndSettle();
+        await closeGate(tester, result: false, auth: const AuthGuest());
+
+        expect(page(), findsOneWidget);
+        expect(tester.testTextInput.hasAnyClients, isFalse);
+      });
+
+      testWidgets('should not fail when the page goes while the sign in is '
+          'open', (tester) async {
+        await openAs(tester, const AuthGuest());
+        await tapText(tester, _save);
+        when(() => authBloc.state).thenReturn(_signedIn);
+
+        final signIn =
+            router.routerDelegate.currentConfiguration.last
+                as ImperativeRouteMatch;
+        router.go('/');
+        await tester.pumpAndSettle();
+        expect(find.byType(AddressFormPage, skipOffstage: false), findsNothing);
+        signIn.complete(true);
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        expect(page(), findsNothing);
+        verifyNever(() => saveAddress(any()));
       });
     });
 
@@ -1192,6 +1421,70 @@ void main() {
 
             expect(page(), findsOneWidget);
             expect(find.text(_leaveTitle), findsNothing);
+          });
+        });
+      }
+
+      for (final (name, back) in [
+        ('system back', systemBack),
+        ('the arrow', arrow),
+      ]) {
+        group('$name while the save waits for the location', () {
+          late Completer<ApiResult<LocationReading>> reading;
+
+          Future<void> saveAndGoBack(WidgetTester tester) async {
+            reading = phoneWaits();
+            await open(tester);
+            await fill(tester);
+            await tapText(tester, _locate, isBusy: true);
+            await tapText(tester, _save, isBusy: true);
+            expectTexts([_saving]);
+            await back(tester);
+            await pumpBusy(tester);
+          }
+
+          testWidgets('should end the save only', (tester) async {
+            await saveAndGoBack(tester);
+
+            expectTexts([_save, _locating, _text]);
+            expect(find.text(_saving), findsNothing);
+            expect(find.text(_leaveTitle), findsNothing);
+            expect(find.byType(SnackBar), findsNothing);
+            verifyNever(() => saveAddress(any()));
+          });
+
+          testWidgets('should take changes again', (tester) async {
+            const changed = 'بجوار مسجد النور';
+            await saveAndGoBack(tester);
+
+            await tester.tap(description());
+            await tester.pump();
+            tester.testTextInput.enterText(changed);
+            await pumpBusy(tester);
+
+            expectTexts([changed]);
+          });
+
+          testWidgets('should ask when back is used again', (tester) async {
+            await saveAndGoBack(tester);
+
+            await back(tester);
+            await pumpBusy(tester);
+
+            expectTexts([_leaveTitle]);
+          });
+
+          testWidgets('should save with the location when saved again', (
+            tester,
+          ) async {
+            await saveAndGoBack(tester);
+
+            await tapText(tester, _save, isBusy: true);
+            reading.complete(const ApiSuccess(LocationFound(_nearMarket)));
+            await tester.pumpAndSettle();
+
+            expect(sentDrafts().single.location, _nearMarket);
+            expect(results, [true]);
           });
         });
       }

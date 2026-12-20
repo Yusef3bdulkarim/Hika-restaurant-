@@ -17,6 +17,8 @@ import '../../../../core/widgets/hika_multiline_field.dart';
 import '../../../../core/widgets/hika_snackbar.dart';
 import '../../../app_config/domain/entities/app_config.dart';
 import '../../../app_config/presentation/bloc/app_config_bloc.dart';
+import '../../../auth/domain/entities/auth_reason.dart';
+import '../../../auth/presentation/account_gate.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../domain/entities/delivery_area.dart';
 import '../../domain/entities/delivery_place.dart';
@@ -34,11 +36,13 @@ import '../widgets/address_name_field.dart';
 /// button.
 ///
 /// Closes with `true` after a save, and with nothing on back, which asks first
-/// when something would be lost. A saved new address becomes the delivery place
-/// of the cart, an edited one only when it already was (M20).
+/// when something would be lost. A save while another account is signed in sends
+/// nothing: the page closes with nothing too, and says that it is not saved. A
+/// saved new address becomes the delivery place of the cart, an edited one only
+/// when it already was (M20).
 ///
 /// Needs a started [AddressFormBloc] and a started [AreasBloc] above it, and the
-/// [AuthBloc], [AppConfigBloc] and [DeliveryPlaceBloc] of the app.
+/// [AuthBloc], [AppConfigBloc], [DeliveryPlaceBloc] and router of the app.
 class AddressFormPage extends StatefulWidget {
   const AddressFormPage({required this.uid, required this.launcher, super.key});
 
@@ -95,16 +99,44 @@ class _AddressFormPageState extends State<AddressFormPage> {
     _otherName.text = state.otherName;
   }
 
-  void _save() {
+  /// The server saves for whoever is signed in, and the session can be lost or
+  /// change while the form is open.
+  Future<void> _save() async {
     // How the save before ended says nothing about this one.
     ScaffoldMessenger.of(context).clearSnackBars();
-    _bloc.add(const AddressSaveTapped());
+    final authBloc = context.read<AuthBloc>();
+    if (authBloc.state is! AuthSignedIn) {
+      // Else it opens again when the sign in closes.
+      _closeKeyboard(context);
+      final isSignedIn = await requireAccount(context, AuthReason.general);
+      if (!isSignedIn || !mounted) return;
+    }
+    // A tap before this one closed the page: one more would close the one below.
+    if (ModalRoute.of(context)?.isCurrent != true) return;
+    switch (authBloc.state) {
+      // The phone page closes a moment before the state says it is done.
+      case AuthSignedIn(:final user) || AuthNeedsPhone(:final user):
+        if (user.uid == widget.uid) {
+          _bloc.add(const AddressSaveTapped());
+        } else {
+          _closeNotSaved();
+        }
+      case AuthGuest() || AuthUnknown():
+        break;
+    }
+  }
+
+  void _closeNotSaved() {
+    showHikaSnackbar(context, AppLocalizations.of(context).addressSaveFailed);
+    Navigator.of(context).pop();
   }
 
   /// The snackbar stays for a moment after the page is closed, also while it
   /// moves out.
   void _retrySave() {
-    if (mounted && ModalRoute.isCurrentOf(context) == true) _save();
+    if (mounted && ModalRoute.isCurrentOf(context) == true) {
+      unawaited(_save());
+    }
   }
 
   /// Opens the areas, then does what the customer chose there.
@@ -131,9 +163,13 @@ class _AddressFormPageState extends State<AddressFormPage> {
     }
   }
 
-  /// Back was stopped: nothing while saving (M5), else the question.
+  /// Back was stopped: while saving it only cancels the wait for the location
+  /// (M5), else the question.
   Future<void> _onBackStopped() async {
-    if (_bloc.state.isSaving) return;
+    if (_bloc.state.isSaving) {
+      _bloc.add(const AddressSaveCancelled());
+      return;
+    }
     final l10n = AppLocalizations.of(context);
     final stays = await showHikaDialog(
       context,

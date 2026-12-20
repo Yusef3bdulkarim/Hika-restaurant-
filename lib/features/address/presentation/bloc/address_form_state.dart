@@ -93,7 +93,8 @@ final class AddressFormState extends Equatable {
   final AddressErrors errors;
 
   /// Whether a save is running, also while it waits for the location. Nothing
-  /// the customer does changes the form meanwhile (M5).
+  /// the customer does changes the form meanwhile (M5), and only that wait can be
+  /// cancelled.
   final bool isSaving;
 
   /// The last one stays until the next: react only when it changes. `seq` grows

@@ -49,6 +49,7 @@ class AddressFormBloc extends Bloc<AddressFormEvent, AddressFormState> {
     on<AddressLabelChosen>(_unlessSaving(_onLabelChosen));
     on<AddressOtherNameChanged>(_unlessSaving(_onOtherNameChanged));
     on<AddressSaveTapped>(_onSaveTapped, transformer: droppable());
+    on<AddressSaveCancelled>(_onSaveCancelled);
   }
 
   final NewAddressId _newAddressId;
@@ -224,11 +225,11 @@ class AddressFormBloc extends Bloc<AddressFormEvent, AddressFormState> {
       }
       emit(state.copyWith(isSaving: true, errors: early));
       await stream.firstWhere(
-        (state) => !state.isLocating,
+        (state) => !state.isLocating || !state.isSaving,
         orElse: () => state,
       );
-      // Closed while waiting: nothing is sent.
-      if (emit.isDone) return;
+      // Closed or cancelled while waiting: nothing is sent.
+      if (emit.isDone || !state.isSaving) return;
       if (!_isLocationFound) {
         emit(_saveEnded(AddressFormOutcome.notLocated));
         return;
@@ -260,6 +261,14 @@ class AddressFormBloc extends Bloc<AddressFormEvent, AddressFormState> {
       ApiSuccess() => _saveEnded(AddressFormOutcome.saved),
       ApiFailure(:final failure) => _saveFailed(failure),
     });
+  }
+
+  /// Once the request is on its way the save goes on (M5).
+  void _onSaveCancelled(
+    AddressSaveCancelled event,
+    Emitter<AddressFormState> emit,
+  ) {
+    if (state.isLocating) emit(state.copyWith(isSaving: false));
   }
 
   /// The mistakes of the form, without the ones that only the server can tell:

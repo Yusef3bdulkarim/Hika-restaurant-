@@ -1928,6 +1928,99 @@ void main() {
           expect(sentDrafts(), hasLength(1));
         });
 
+        group('AddressSaveCancelled', () {
+          Future<void> cancel() => send(const AddressSaveCancelled());
+
+          test('should end the save only when it waits', () async {
+            await startFilled();
+            await startReading();
+            final before = bloc.state;
+            await save();
+
+            await cancel();
+
+            // Not saving, no outcome, the same fields, still reading.
+            expect(bloc.state, before);
+            verifyNothingSent();
+          });
+
+          test(
+            'should use the location and send nothing when it is found after '
+            'it',
+            () async {
+              await startWithoutArea();
+              await receiveAreas([area1, area2]);
+              await startReading();
+              await save();
+              await cancel();
+
+              await answer(const ApiSuccess(LocationFound(nearArea2)));
+
+              expect(bloc.state.location, nearArea2);
+              expect(bloc.state.areaId, 'area2');
+              expect(bloc.state.isLocating, isFalse);
+              expect(bloc.state.outcome, isNull);
+              verifyNothingSent();
+            },
+          );
+
+          test('should show the note with no outcome when the location is not '
+              'found after it', () async {
+            await startFilled();
+            await startReading();
+            await save();
+            await cancel();
+
+            await answer(const ApiFailure(ServerFailure()));
+
+            expect(bloc.state.note, LocationNote.failed);
+            expect(bloc.state.outcome, isNull);
+          });
+
+          test('should wait again and send once when saved after it', () async {
+            await startFilled();
+            await startReading();
+            await save();
+            await cancel();
+
+            await save();
+            expect(bloc.state.isSaving, isTrue);
+            verifyNothingSent();
+            await answer(const ApiSuccess(LocationFound(nearArea1)));
+
+            expect(sentDrafts().single.location, nearArea1);
+            expect(outcome(), AddressFormOutcome.saved);
+          });
+
+          test('should go on with the save when the reading ended just before '
+              'it', () async {
+            await startFilled();
+            await startReading();
+            await save();
+            final saves = serverWaits();
+            // The reading ends, and back comes before the save goes on.
+            final ended = bloc.stream.firstWhere((state) => !state.isLocating);
+            reads.single.complete(const ApiSuccess(LocationFound(nearArea1)));
+            await ended;
+
+            await cancel();
+
+            expect(bloc.state.isSaving, isTrue);
+            expect(saves, hasLength(1));
+          });
+
+          test('should do nothing when the request is running', () async {
+            serverWaits();
+            await startFilled();
+            await save();
+            states.clear();
+
+            await cancel();
+
+            expect(states, isEmpty);
+          });
+        });
+
         test('should send nothing when it closes while it waits', () async {
           await startFilled();
           await locate(const LocationFound(nearArea1));

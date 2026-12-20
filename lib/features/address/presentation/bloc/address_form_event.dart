@@ -91,3 +91,9 @@ final class AddressOtherNameChanged extends AddressFormEvent {
 final class AddressSaveTapped extends AddressFormEvent {
   const AddressSaveTapped();
 }
+
+/// Back while saving. Ends a save that still waits for the location: nothing is
+/// sent, and the reading goes on. A sent one is not stopped.
+final class AddressSaveCancelled extends AddressFormEvent {
+  const AddressSaveCancelled();
+}
