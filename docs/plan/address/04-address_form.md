@@ -277,7 +277,8 @@ Only the data source of task 02 imports `geolocator`.
   long area name, 360 wide at 130 %, no overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** a removed area reads «اختر المنطقة». Not drawn, for the phone run: a closed area is one orange line as in `AreaRow`; while the areas are not here the field of an edit looks empty with no error. The label floats inside the field (M1), so «اختيار المنطقة» is not shown. 32 new tests.
 
 ## 09 — Name field
 

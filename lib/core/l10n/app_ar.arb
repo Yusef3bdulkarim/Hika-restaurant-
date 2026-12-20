@@ -1970,5 +1970,55 @@
   "addressLocateFailedMessage": "الوصف كاف وسيتصل المندوب عند الحاجة",
   "@addressLocateFailedMessage": {
     "description": "Line under addressLocateFailed, above the retry button."
+  },
+  "addressArea": "المنطقة",
+  "@addressArea": {
+    "description": "Address form: label of the field that opens the areas."
+  },
+  "addressMinutes": "{count, plural, one{حوالي دقيقة} two{حوالي دقيقتين} few{حوالي {count} دقائق} many{حوالي {count} دقيقة} other{حوالي {count} دقيقة}}",
+  "@addressMinutes": {
+    "description": "Address form, after cartPlaceFee under the area: about how long the delivery takes.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "45"
+      }
+    }
+  },
+  "addressAreaFilled": "اخترنا أقرب منطقة لموقعك ويمكن تغييرها",
+  "@addressAreaFilled": {
+    "description": "Address form: line under the area when the app chose it from the location."
+  },
+  "addressAreaByPhone": "رسوم التوصيل إلى {area} يحددها المطعم عند التواصل والدفع نقدا فقط",
+  "@addressAreaByPhone": {
+    "description": "Address form: in place of the fee and the time when the restaurant tells the fee of the area by phone.",
+    "placeholders": {
+      "area": {
+        "type": "String",
+        "example": "المحطة"
+      }
+    }
+  },
+  "addressAreaClosed": "التوصيل إلى هذه المنطقة غير متاح الآن",
+  "@addressAreaClosed": {
+    "description": "Address form: in place of the fee and the time when the area is closed, and the error of the field when the address cannot be saved with it."
+  },
+  "addressFar": "الموقع بعيد عن {area}",
+  "@addressFar": {
+    "description": "Address form: warning under the area when the location is far from it.",
+    "placeholders": {
+      "area": {
+        "type": "String",
+        "example": "المحطة"
+      }
+    }
+  },
+  "addressFarMessage": "تأكد من المنطقة أو الموقع",
+  "@addressFarMessage": {
+    "description": "Line under addressFar. The address can still be saved."
+  },
+  "addressAreaMissing": "اختر المنطقة",
+  "@addressAreaMissing": {
+    "description": "Error of the area field when no area is chosen, or the chosen one is gone."
   }
 }

@@ -1360,4 +1360,43 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get addressLocateFailedMessage =>
       'الوصف كاف وسيتصل المندوب عند الحاجة';
+
+  @override
+  String get addressArea => 'المنطقة';
+
+  @override
+  String addressMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'حوالي $count دقيقة',
+      many: 'حوالي $count دقيقة',
+      few: 'حوالي $count دقائق',
+      two: 'حوالي دقيقتين',
+      one: 'حوالي دقيقة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get addressAreaFilled => 'اخترنا أقرب منطقة لموقعك ويمكن تغييرها';
+
+  @override
+  String addressAreaByPhone(String area) {
+    return 'رسوم التوصيل إلى $area يحددها المطعم عند التواصل والدفع نقدا فقط';
+  }
+
+  @override
+  String get addressAreaClosed => 'التوصيل إلى هذه المنطقة غير متاح الآن';
+
+  @override
+  String addressFar(String area) {
+    return 'الموقع بعيد عن $area';
+  }
+
+  @override
+  String get addressFarMessage => 'تأكد من المنطقة أو الموقع';
+
+  @override
+  String get addressAreaMissing => 'اختر المنطقة';
 }

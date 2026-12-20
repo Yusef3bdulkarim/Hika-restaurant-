@@ -2221,6 +2221,54 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الوصف كاف وسيتصل المندوب عند الحاجة'**
   String get addressLocateFailedMessage;
+
+  /// Address form: label of the field that opens the areas.
+  ///
+  /// In ar, this message translates to:
+  /// **'المنطقة'**
+  String get addressArea;
+
+  /// Address form, after cartPlaceFee under the area: about how long the delivery takes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{حوالي دقيقة} two{حوالي دقيقتين} few{حوالي {count} دقائق} many{حوالي {count} دقيقة} other{حوالي {count} دقيقة}}'**
+  String addressMinutes(int count);
+
+  /// Address form: line under the area when the app chose it from the location.
+  ///
+  /// In ar, this message translates to:
+  /// **'اخترنا أقرب منطقة لموقعك ويمكن تغييرها'**
+  String get addressAreaFilled;
+
+  /// Address form: in place of the fee and the time when the restaurant tells the fee of the area by phone.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسوم التوصيل إلى {area} يحددها المطعم عند التواصل والدفع نقدا فقط'**
+  String addressAreaByPhone(String area);
+
+  /// Address form: in place of the fee and the time when the area is closed, and the error of the field when the address cannot be saved with it.
+  ///
+  /// In ar, this message translates to:
+  /// **'التوصيل إلى هذه المنطقة غير متاح الآن'**
+  String get addressAreaClosed;
+
+  /// Address form: warning under the area when the location is far from it.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموقع بعيد عن {area}'**
+  String addressFar(String area);
+
+  /// Line under addressFar. The address can still be saved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكد من المنطقة أو الموقع'**
+  String get addressFarMessage;
+
+  /// Error of the area field when no area is chosen, or the chosen one is gone.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر المنطقة'**
+  String get addressAreaMissing;
 }
 
 class _AppLocalizationsDelegate
