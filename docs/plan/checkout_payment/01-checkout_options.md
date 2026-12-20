@@ -146,7 +146,9 @@ checkout-options}.ts` · `functions/seed/config-data.ts`. Only `checkout-options
   3:00 (the day changes here) · hours that do not cross midnight · names of the two days at 0:30, 5:00 and 14:00
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** missing `openingHours` is an error here (V5), the app treats it as open. Hours that do not cross midnight, after the closing: [`today` (ended),
+  `tomorrow`], the only reading the response names allow. `closedByHand` is ignored by `workingDays` (06, 07 use it) · no last order → `lastOrderAt: null`. 51 new tests (unit 955).
 
 ## 04 — Minutes on the area
 

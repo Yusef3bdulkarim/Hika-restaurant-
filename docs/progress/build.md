@@ -79,3 +79,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-21 · address/05: PR #84 merged
 - 2026-12-21 · checkout_payment/01 task 01: Cairo time both ways, clock change nights included (45 tests) · unit 904 / 904
 - 2026-12-21 · checkout_payment/01 task 02: `readConfigDoc` moved to core, no behavior change · unit 904 / 904, functions 81 / 81
+- 2026-12-21 · checkout_payment/01 task 03: opening hours read as strictly as the app, and the two working days around now (51 tests) · unit 955 / 955
