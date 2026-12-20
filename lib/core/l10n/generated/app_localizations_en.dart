@@ -1305,4 +1305,59 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get areasBack => 'الرجوع إلى المناطق';
+
+  @override
+  String get addressLocate => 'أنا في هذا العنوان الآن';
+
+  @override
+  String get addressLocating => 'جار تحديد الموقع';
+
+  @override
+  String get addressLocateReason => 'يساعد المندوب على الوصول إليك';
+
+  @override
+  String get addressLocatePrivacy => 'يحفظ الموقع مع العنوان فقط';
+
+  @override
+  String get addressLocated => 'تم تحديد الموقع';
+
+  @override
+  String get addressLocationUpdate => 'تحديث';
+
+  @override
+  String get addressLocationUpdateLabel => 'تحديث الموقع';
+
+  @override
+  String get addressLocationRemove => 'إزالة';
+
+  @override
+  String get addressLocationRemoveLabel => 'إزالة الموقع';
+
+  @override
+  String get addressDenied => 'إذن الموقع غير مفعل';
+
+  @override
+  String get addressDeniedMessage => 'الوصف وحده كاف';
+
+  @override
+  String get addressDeniedAction => 'تفعيل الموقع من الإعدادات';
+
+  @override
+  String get addressApprox => 'الموقع تقريبي ولا يكفي ليصل المندوب';
+
+  @override
+  String get addressApproxAction => 'تفعيل الموقع الدقيق';
+
+  @override
+  String get addressGpsOff => 'خدمة الموقع مغلقة على الهاتف';
+
+  @override
+  String get addressGpsOffAction => 'تشغيل الموقع';
+
+  @override
+  String get addressLocateFailed => 'تعذر تحديد الموقع';
+
+  @override
+  String get addressLocateFailedMessage =>
+      'الوصف كاف وسيتصل المندوب عند الحاجة';
 }

@@ -261,7 +261,8 @@ Only the data source of task 02 imports `geolocator`.
   overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** design answers of the user: `pin_off` icon added to core as drawn, the approximate note orange, the button icon as the app draws it. While «تحديث» runs the busy button takes the place of the card (not drawn). Alert text and the privacy line use the tokens of the app. 41 new tests.
 
 ## 08 — Area field
 

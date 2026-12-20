@@ -2113,6 +2113,114 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الرجوع إلى المناطق'**
   String get areasBack;
+
+  /// Address form: button that saves where the phone is now with the address.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنا في هذا العنوان الآن'**
+  String get addressLocate;
+
+  /// In place of addressLocate while the phone looks for its location.
+  ///
+  /// In ar, this message translates to:
+  /// **'جار تحديد الموقع'**
+  String get addressLocating;
+
+  /// Line under addressLocate: why to share the location.
+  ///
+  /// In ar, this message translates to:
+  /// **'يساعد المندوب على الوصول إليك'**
+  String get addressLocateReason;
+
+  /// Line under addressLocateReason: where the location is kept.
+  ///
+  /// In ar, this message translates to:
+  /// **'يحفظ الموقع مع العنوان فقط'**
+  String get addressLocatePrivacy;
+
+  /// Address form: title of the card when the address has a location.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحديد الموقع'**
+  String get addressLocated;
+
+  /// Button of the addressLocated card that reads the location again.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث'**
+  String get addressLocationUpdate;
+
+  /// Screen reader name of the addressLocationUpdate button.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث الموقع'**
+  String get addressLocationUpdateLabel;
+
+  /// Button of the addressLocated card that removes the location from the address.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة'**
+  String get addressLocationRemove;
+
+  /// Screen reader name of the addressLocationRemove button.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة الموقع'**
+  String get addressLocationRemoveLabel;
+
+  /// Address form: title when the app is not allowed to read the location and cannot ask again.
+  ///
+  /// In ar, this message translates to:
+  /// **'إذن الموقع غير مفعل'**
+  String get addressDenied;
+
+  /// Line under addressDenied: the address can be saved without a location.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوصف وحده كاف'**
+  String get addressDeniedMessage;
+
+  /// Button under addressDeniedMessage that opens the app settings.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفعيل الموقع من الإعدادات'**
+  String get addressDeniedAction;
+
+  /// Address form: title when the app may read only the approximate location.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموقع تقريبي ولا يكفي ليصل المندوب'**
+  String get addressApprox;
+
+  /// Button under addressApprox that opens the app settings.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفعيل الموقع الدقيق'**
+  String get addressApproxAction;
+
+  /// Address form: title when the location service of the phone is off.
+  ///
+  /// In ar, this message translates to:
+  /// **'خدمة الموقع مغلقة على الهاتف'**
+  String get addressGpsOff;
+
+  /// Button under addressGpsOff that opens the location settings of the phone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تشغيل الموقع'**
+  String get addressGpsOffAction;
+
+  /// Address form: title when the phone did not find its location.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحديد الموقع'**
+  String get addressLocateFailed;
+
+  /// Line under addressLocateFailed, above the retry button.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوصف كاف وسيتصل المندوب عند الحاجة'**
+  String get addressLocateFailedMessage;
 }
 
 class _AppLocalizationsDelegate
