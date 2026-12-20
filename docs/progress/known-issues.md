@@ -19,7 +19,6 @@ _Owner: Build. One entry per issue; delete it when fixed. Moved from the old pro
 - Kotlin incremental compile disabled (`android/gradle.properties`) — cross-drive cache bug (project F:, pub cache C:)
 - Plain `flutter run` fails (no `lib/main.dart`) — always `--flavor dev -t lib/main_dev.dart`
 - `NotFoundPage` has no way back home — add a "go home" action in E2 (splash/shell) or E11 (deep links)
-- `showHikaBottomSheet` ignores keyboard insets — add `viewInsets` padding when the first sheet with a text field comes (06-07). Its 90 % cap is also read once at open (stale on rotation) — fix both together (review 06)
 - Auth stream errors reach `AuthBloc` as raw `FirebaseAuthException` — map to `AuthFailure` in the repository in auth 04 (review F5)
 - Splash waits for the session with no timeout — if `AuthBloc` stays `AuthUnknown`, the splash shows the slow hint forever (S1, low risk). Revisit if it shows up (review F6). Since 05 a signed-in user's splash also waits on the server profile read (up to ~10 s offline before `unavailable`), and a slow read delays later auth events (`asyncMap`, no cancel) → fix in 07 (review 05 R2)
 - Profile read failure → «has profile» (D3, fail-open) with no re-read and no report — client `hasProfile` is a UX gate only; every profile-needing callable must check `users/{uid}` on the server · no client re-read (plan 08 D2) → E7 maps the order call's «no profile» refusal → `/phone` · report non-network failures once crash reporting exists (E11) (review 05 R1)

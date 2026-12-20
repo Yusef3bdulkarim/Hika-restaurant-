@@ -179,7 +179,8 @@ Was the minimum order strip. Nothing to build, `footerStrip` stays as it is.
   clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviations. The 90 % cap counts the keyboard inside it, so the top of the sheet never goes higher than before. A sheet with a field must open from the root navigator, as the shell hides the keyboard from its tabs (in the doc comment). Known issue of `showHikaBottomSheet` closed. Not run on a device. 12 new tests.
 
 ## 06 — `AreasBloc`
 
