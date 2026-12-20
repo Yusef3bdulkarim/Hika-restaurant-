@@ -6,7 +6,10 @@ import 'package:hika_app/core/result/api_result.dart';
 import 'package:hika_app/features/address/domain/entities/address.dart';
 import 'package:hika_app/features/address/domain/entities/delivery_area.dart';
 import 'package:hika_app/features/address/domain/entities/geo_location.dart';
+import 'package:hika_app/features/address/domain/entities/location_reading.dart';
 import 'package:hika_app/features/address/domain/usecases/new_address_id.dart';
+import 'package:hika_app/features/address/domain/usecases/open_location_settings.dart';
+import 'package:hika_app/features/address/domain/usecases/read_location.dart';
 import 'package:hika_app/features/address/domain/usecases/watch_addresses.dart';
 import 'package:hika_app/features/address/domain/usecases/watch_delivery_areas.dart';
 import 'package:hika_app/features/address/domain/utils/address_rules.dart';
@@ -19,30 +22,41 @@ class _MockWatchDeliveryAreas extends Mock implements WatchDeliveryAreas {}
 
 class _MockWatchAddresses extends Mock implements WatchAddresses {}
 
-DeliveryArea _area(String id, {int fee = 25, bool isOpen = true}) =>
-    DeliveryArea(
-      id: id,
-      name: 'منطقة $id',
-      group: AreaGroup.city,
-      fee: FixedFee(amount: fee, minutes: 45),
-      isOpen: isOpen,
-      center: const GeoLocation(lat: 30, lng: 31),
-      limitKm: 1,
-    );
+class _MockReadLocation extends Mock implements ReadLocation {}
 
-Address _address(String id, AddressLabel label) => Address(
+class _MockOpenLocationSettings extends Mock implements OpenLocationSettings {}
+
+DeliveryArea _area(
+  String id, {
+  int fee = 25,
+  bool isOpen = true,
+  double lat = 30,
+}) => DeliveryArea(
   id: id,
-  label: label,
-  areaId: 'area1',
-  description: 'بجوار مسجد النور',
-  location: null,
-  createdAt: DateTime.utc(2026, 12),
+  name: 'منطقة $id',
+  group: AreaGroup.city,
+  fee: FixedFee(amount: fee, minutes: 45),
+  isOpen: isOpen,
+  center: GeoLocation(lat: lat, lng: 31),
+  limitKm: 1,
 );
+
+Address _address(String id, AddressLabel label, {GeoLocation? location}) =>
+    Address(
+      id: id,
+      label: label,
+      areaId: 'area1',
+      description: 'بجوار مسجد النور',
+      location: location,
+      createdAt: DateTime.utc(2026, 12),
+    );
 
 void main() {
   late _MockNewAddressId mockNewId;
   late _MockWatchDeliveryAreas mockWatchAreas;
   late _MockWatchAddresses mockWatchAddresses;
+  late _MockReadLocation mockReadLocation;
+  late _MockOpenLocationSettings mockOpenSettings;
   late StreamController<ApiResult<List<DeliveryArea>>> areas;
   late StreamController<ApiResult<AddressList>> addresses;
   late AddressFormBloc bloc;
@@ -62,6 +76,18 @@ void main() {
   final savedWork = _address('work1', const WorkLabel());
   final savedOther = _address('other1', const OtherLabel('بيت العائلة'));
 
+  // The areas are about 11 km apart, with a limit of 1 km.
+  final area1 = _area('area1');
+  final area2 = _area('area2', lat: 30.1);
+  const nearArea1 = GeoLocation(lat: 30.001, lng: 31);
+  const nearArea2 = GeoLocation(lat: 30.101, lng: 31);
+  const farFromAll = GeoLocation(lat: 31, lng: 31);
+
+  setUpAll(() {
+    registerFallbackValue((ask: true));
+    registerFallbackValue(LocationSettingsPage.app);
+  });
+
   setUp(() {
     mockNewId = _MockNewAddressId();
     mockWatchAreas = _MockWatchDeliveryAreas();
@@ -71,7 +97,15 @@ void main() {
     when(() => mockNewId(uid)).thenReturn(newId);
     when(() => mockWatchAreas()).thenAnswer((_) => areas.stream);
     when(() => mockWatchAddresses(uid)).thenAnswer((_) => addresses.stream);
-    bloc = AddressFormBloc(mockNewId, mockWatchAreas, mockWatchAddresses);
+    mockReadLocation = _MockReadLocation();
+    mockOpenSettings = _MockOpenLocationSettings();
+    bloc = AddressFormBloc(
+      mockNewId,
+      mockWatchAreas,
+      mockWatchAddresses,
+      mockReadLocation,
+      mockOpenSettings,
+    );
     states = [];
     bloc.stream.listen(states.add);
   });
@@ -94,6 +128,29 @@ void main() {
   Future<void> receiveAddresses(List<Address> list) {
     addresses.add(ApiSuccess(AddressList(addresses: list, isFromServer: true)));
     return pumpEventQueue();
+  }
+
+  void phoneAnswers(LocationReading reading) =>
+      when(() => mockReadLocation(any()))
+          .thenAnswer((_) async => ApiSuccess(reading));
+
+  void phoneFails() =>
+      when(() => mockReadLocation(any()))
+          .thenAnswer((_) async => const ApiFailure(ServerFailure()));
+
+  /// Every read waits for its own completer.
+  List<Completer<ApiResult<LocationReading>>> phoneWaits() {
+    final reads = <Completer<ApiResult<LocationReading>>>[];
+    when(() => mockReadLocation(any())).thenAnswer((_) {
+      reads.add(Completer());
+      return reads.last.future;
+    });
+    return reads;
+  }
+
+  Future<void> locate(LocationReading reading) {
+    phoneAnswers(reading);
+    return send(const AddressLocateTapped());
   }
 
   /// The save that finds them is not part of the fields.
@@ -131,6 +188,7 @@ void main() {
               addressId: address.id,
               isEdit: true,
               opened: (
+                location: null,
                 areaId: 'area1',
                 description: 'بجوار مسجد النور',
                 label: address.label,
@@ -508,6 +566,622 @@ void main() {
           description: DescriptionError.short,
           name: null,
         ));
+      });
+    });
+
+    group('AddressLocateTapped', () {
+      test('should locate then have the location, with no note, when it is '
+          'found', () async {
+        await start();
+        states.clear();
+
+        await locate(const LocationFound(nearArea1));
+
+        expect(states, const [
+          AddressFormState(addressId: newId, isLocating: true),
+          AddressFormState(addressId: newId, location: nearArea1),
+        ]);
+      });
+
+      test('should let the permission alert show', () async {
+        await start();
+
+        await locate(const LocationFound(nearArea1));
+
+        verify(() => mockReadLocation((ask: true))).called(1);
+      });
+
+      test('should be dirty when a location is found', () async {
+        await start();
+
+        await locate(const LocationFound(nearArea1));
+
+        expect(bloc.state.isDirty, isTrue);
+      });
+
+      test('should stay dirty when other is chosen by itself after a location '
+          'is found', () async {
+        await start();
+        await locate(const LocationFound(nearArea1));
+
+        await receiveAddresses([savedHome, savedWork]);
+
+        expect(bloc.state.labelChoice, other);
+        expect(bloc.state.isDirty, isTrue);
+      });
+
+      test('should be idle with no note when it is denied once', () async {
+        await start();
+        states.clear();
+
+        await locate(const LocationDenied());
+
+        expect(states, const [
+          AddressFormState(addressId: newId, isLocating: true),
+          AddressFormState(addressId: newId),
+        ]);
+      });
+
+      for (final (reading, note) in const [
+        (LocationDeniedForever(), LocationNote.denied),
+        (LocationApproximate(), LocationNote.approximate),
+        (LocationServiceOff(), LocationNote.serviceOff),
+      ]) {
+        test('should show the ${note.name} note when the phone answers '
+            '$reading', () async {
+          await start();
+
+          await locate(reading);
+
+          expect(bloc.state, AddressFormState(addressId: newId, note: note));
+        });
+      }
+
+      test('should show the failed note when the read fails', () async {
+        await start();
+        phoneFails();
+
+        await send(const AddressLocateTapped());
+
+        expect(
+          bloc.state,
+          const AddressFormState(addressId: newId, note: LocationNote.failed),
+        );
+      });
+
+      test('should clear the note when it is tried again', () async {
+        await start();
+        phoneFails();
+        await send(const AddressLocateTapped());
+        phoneWaits();
+
+        await send(const AddressLocateTapped());
+
+        expect(bloc.state.note, isNull);
+        expect(bloc.state.isLocating, isTrue);
+      });
+
+      test('should have no note when it is denied once after the denied '
+          'note', () async {
+        await start();
+        await locate(const LocationDeniedForever());
+
+        await locate(const LocationDenied());
+
+        expect(bloc.state.note, isNull);
+      });
+
+      test('should keep the old location with the note when an update '
+          'fails', () async {
+        await start();
+        await locate(const LocationFound(nearArea1));
+        phoneFails();
+
+        await send(const AddressLocateTapped());
+
+        expect(bloc.state.location, nearArea1);
+        expect(bloc.state.note, LocationNote.failed);
+      });
+
+      test('should read once when tapped twice', () async {
+        await start();
+        final reads = phoneWaits();
+
+        bloc.add(const AddressLocateTapped());
+        await send(const AddressLocateTapped());
+        reads.single.complete(const ApiSuccess(LocationFound(nearArea1)));
+        await pumpEventQueue();
+
+        expect(bloc.state.location, nearArea1);
+        verify(() => mockReadLocation(any())).called(1);
+      });
+
+      test('should keep what the customer changed when the location comes '
+          'after it', () async {
+        await start();
+        final reads = phoneWaits();
+        await send(const AddressLocateTapped());
+
+        await send(const AddressDescriptionChanged('بجوار البنك'));
+        reads.single.complete(const ApiSuccess(LocationFound(nearArea1)));
+        await pumpEventQueue();
+
+        expect(bloc.state.description, 'بجوار البنك');
+        expect(bloc.state.location, nearArea1);
+      });
+
+      test('should change nothing when it closes while reading', () async {
+        await start();
+        final reads = phoneWaits();
+        await send(const AddressLocateTapped());
+        states.clear();
+
+        await bloc.close();
+        reads.single.complete(const ApiSuccess(LocationFound(nearArea1)));
+        await pumpEventQueue();
+
+        expect(states, isEmpty);
+      });
+    });
+
+    group('nearest area', () {
+      test('should fill the nearest area when none is chosen', () async {
+        await start();
+        await receiveAreas([area1, area2]);
+
+        await locate(const LocationFound(nearArea2));
+
+        expect(bloc.state.area, area2);
+        expect(bloc.state.isAreaFilled, isTrue);
+      });
+
+      test('should clear the area error only when it fills the area', () async {
+        await start();
+        await receiveAreas([area1]);
+        showAllErrors();
+
+        await locate(const LocationFound(nearArea1));
+
+        expect(bloc.state.errors, (
+          area: null,
+          description: DescriptionError.short,
+          name: NameError.taken,
+        ));
+      });
+
+      test('should keep the area error when no area is near', () async {
+        await start();
+        await receiveAreas([area1]);
+        showAllErrors();
+
+        await locate(const LocationFound(farFromAll));
+
+        expect(bloc.state.errors, allErrors);
+      });
+
+      test('should fill nothing when the nearest area is closed', () async {
+        await start();
+        await receiveAreas([_area('area1', isOpen: false), area2]);
+
+        await locate(const LocationFound(nearArea1));
+
+        expect(bloc.state.areaId, isNull);
+        expect(bloc.state.isAreaFilled, isFalse);
+      });
+
+      test('should fill nothing when the nearest area is too far', () async {
+        await start();
+        await receiveAreas([area1, area2]);
+
+        await locate(const LocationFound(farFromAll));
+
+        expect(bloc.state.areaId, isNull);
+        expect(bloc.state.isAreaFilled, isFalse);
+      });
+
+      test('should fill the area when the areas come after the '
+          'location', () async {
+        await start();
+        await locate(const LocationFound(nearArea1));
+        expect(bloc.state.areaId, isNull);
+
+        await receiveAreas([area1, area2]);
+
+        expect(bloc.state.area, area1);
+        expect(bloc.state.isAreaFilled, isTrue);
+      });
+
+      test('should fill nothing when the areas come and there is no '
+          'location', () async {
+        await start();
+
+        await receiveAreas([area1]);
+
+        expect(bloc.state.areaId, isNull);
+      });
+
+      test('should keep the chosen area when a location is found near '
+          'another', () async {
+        await start();
+        await receiveAreas([area1, area2]);
+        await send(const AddressAreaPicked('area1'));
+
+        await locate(const LocationFound(nearArea2));
+
+        expect(bloc.state.areaId, 'area1');
+        expect(bloc.state.isAreaFilled, isFalse);
+      });
+
+      test('should keep the area chosen while reading', () async {
+        await start();
+        await receiveAreas([area1, area2]);
+        final reads = phoneWaits();
+        await send(const AddressLocateTapped());
+
+        await send(const AddressAreaPicked('area1'));
+        reads.single.complete(const ApiSuccess(LocationFound(nearArea2)));
+        await pumpEventQueue();
+
+        expect(bloc.state.areaId, 'area1');
+        expect(bloc.state.isAreaFilled, isFalse);
+      });
+
+      test('should keep the chosen area when the areas come after it and the '
+          'location', () async {
+        await start();
+        await send(const AddressAreaPicked('area1'));
+        await locate(const LocationFound(nearArea2));
+
+        await receiveAreas([area1, area2]);
+
+        expect(bloc.state.areaId, 'area1');
+      });
+
+      test('should fill the area when the chosen one was removed', () async {
+        await start(savedHome);
+        await receiveAreas([area2]);
+
+        await locate(const LocationFound(nearArea2));
+
+        expect(bloc.state.area, area2);
+        expect(bloc.state.isAreaFilled, isTrue);
+      });
+
+      test('should stay empty and not dirty when an edit with a location opens '
+          'on a removed area', () async {
+        await start(_address('home1', const HomeLabel(), location: nearArea2));
+
+        await receiveAreas([area2]);
+
+        expect(bloc.state.area, isNull);
+        expect(bloc.state.isDirty, isFalse);
+      });
+
+      test('should move the filled area when an update is elsewhere', () async {
+        await start();
+        await receiveAreas([area1, area2]);
+        await locate(const LocationFound(nearArea1));
+
+        await locate(const LocationFound(nearArea2));
+
+        expect(bloc.state.area, area2);
+        expect(bloc.state.isAreaFilled, isTrue);
+      });
+
+      test('should empty the filled area when an update is far from '
+          'every area', () async {
+        await start();
+        await receiveAreas([area1, area2]);
+        await locate(const LocationFound(nearArea1));
+
+        await locate(const LocationFound(farFromAll));
+
+        expect(bloc.state.areaId, isNull);
+        expect(bloc.state.isAreaFilled, isFalse);
+      });
+
+      test('should keep the area picked by hand over a filled one when an '
+          'update is elsewhere', () async {
+        await start();
+        await receiveAreas([area1, area2]);
+        await locate(const LocationFound(nearArea1));
+
+        await send(const AddressAreaPicked('area1'));
+        expect(bloc.state.isAreaFilled, isFalse);
+        await locate(const LocationFound(nearArea2));
+
+        expect(bloc.state.areaId, 'area1');
+      });
+    });
+
+    group('isFar', () {
+      final editNearArea1 = _address(
+        'home1',
+        const HomeLabel(),
+        location: nearArea1,
+      );
+      final editFar = _address('home1', const HomeLabel(), location: nearArea2);
+
+      test('should be far when an edit opens with a location past the limit of '
+          'its area', () async {
+        await start(editFar);
+
+        await receiveAreas([area1, area2]);
+
+        expect(bloc.state.isFar, isTrue);
+        expect(bloc.state.isDirty, isFalse);
+      });
+
+      test('should not be far when an edit opens with a location in its '
+          'area', () async {
+        await start(editNearArea1);
+
+        await receiveAreas([area1, area2]);
+
+        expect(bloc.state.isFar, isFalse);
+      });
+
+      test('should be far when another area is picked', () async {
+        await start(editNearArea1);
+        await receiveAreas([area1, area2]);
+
+        await send(const AddressAreaPicked('area2'));
+
+        expect(bloc.state.isFar, isTrue);
+      });
+
+      test('should not be far when there is no location', () async {
+        await start(savedHome);
+
+        await receiveAreas([area1]);
+
+        expect(bloc.state.isFar, isFalse);
+      });
+
+      test('should not be far when the areas are not here yet', () async {
+        await start(editFar);
+
+        expect(bloc.state.isFar, isFalse);
+      });
+    });
+
+    group('AddressLocationRemoved', () {
+      test('should have no location and keep the area, without its line, when '
+          'the area was filled', () async {
+        await start();
+        await receiveAreas([area1]);
+        await locate(const LocationFound(nearArea1));
+
+        await send(const AddressLocationRemoved());
+
+        expect(bloc.state.location, isNull);
+        expect(bloc.state.area, area1);
+        expect(bloc.state.isAreaFilled, isFalse);
+      });
+
+      test('should be dirty when the saved location is removed', () async {
+        await start(_address('home1', const HomeLabel(), location: nearArea1));
+
+        await send(const AddressLocationRemoved());
+
+        expect(bloc.state.isDirty, isTrue);
+      });
+
+      test('should not bring a location back when removed while '
+          'reading', () async {
+        await start();
+        await locate(const LocationFound(nearArea1));
+        final reads = phoneWaits();
+        await send(const AddressLocateTapped());
+
+        await send(const AddressLocationRemoved());
+        expect(bloc.state.isLocating, isFalse);
+        reads.single.complete(const ApiSuccess(LocationFound(nearArea2)));
+        await pumpEventQueue();
+
+        expect(bloc.state, const AddressFormState(addressId: newId));
+      });
+
+      test('should not bring a location back when the answer comes right after '
+          'the tap', () async {
+        await start();
+        await locate(const LocationFound(nearArea1));
+        final reads = phoneWaits();
+        await send(const AddressLocateTapped());
+
+        bloc.add(const AddressLocationRemoved());
+        reads.single.complete(const ApiSuccess(LocationFound(nearArea2)));
+        await pumpEventQueue();
+
+        expect(bloc.state.location, isNull);
+      });
+
+      test('should read again when tapped after a removal while '
+          'reading', () async {
+        await start();
+        await locate(const LocationFound(nearArea1));
+        final reads = phoneWaits();
+        await send(const AddressLocateTapped());
+        await send(const AddressLocationRemoved());
+
+        await send(const AddressLocateTapped());
+        reads.last.complete(const ApiSuccess(LocationFound(nearArea2)));
+        await pumpEventQueue();
+
+        expect(reads, hasLength(2));
+        expect(bloc.state.location, nearArea2);
+      });
+    });
+
+    group('AddressResumed', () {
+      for (final reading in const [
+        LocationDeniedForever(),
+        LocationApproximate(),
+        LocationServiceOff(),
+      ]) {
+        test('should locate then have the location when it is allowed after '
+            '$reading', () async {
+          await start();
+          await locate(reading);
+          clearInteractions(mockReadLocation);
+          phoneAnswers(const LocationFound(nearArea1));
+          states.clear();
+
+          await send(const AddressResumed());
+
+          expect(states, const [
+            AddressFormState(addressId: newId, isLocating: true),
+            AddressFormState(addressId: newId, location: nearArea1),
+          ]);
+          verify(() => mockReadLocation((ask: false))).called(1);
+          verifyNoMoreInteractions(mockReadLocation);
+        });
+      }
+
+      test('should keep the denied note when it is still denied', () async {
+        await start();
+        await locate(const LocationDeniedForever());
+        phoneAnswers(const LocationDenied());
+
+        await send(const AddressResumed());
+
+        expect(
+          bloc.state,
+          const AddressFormState(addressId: newId, note: LocationNote.denied),
+        );
+      });
+
+      test('should have no note when the service is on now but it can still '
+          'ask', () async {
+        await start();
+        await locate(const LocationServiceOff());
+        phoneAnswers(const LocationDenied());
+
+        await send(const AddressResumed());
+
+        expect(bloc.state, const AddressFormState(addressId: newId));
+      });
+
+      test('should not read when there is no note', () async {
+        await start();
+        states.clear();
+
+        await send(const AddressResumed());
+
+        expect(states, isEmpty);
+        verifyNever(() => mockReadLocation(any()));
+      });
+
+      test('should not read when the last read failed', () async {
+        await start();
+        phoneFails();
+        await send(const AddressLocateTapped());
+        clearInteractions(mockReadLocation);
+
+        await send(const AddressResumed());
+
+        expect(bloc.state.note, LocationNote.failed);
+        verifyNever(() => mockReadLocation(any()));
+      });
+
+      test('should not read again when a tap is reading, also after it '
+          'ends', () async {
+        await start();
+        await locate(const LocationDeniedForever());
+        clearInteractions(mockReadLocation);
+        final reads = phoneWaits();
+        await send(const AddressLocateTapped());
+
+        await send(const AddressResumed());
+        reads.single.complete(const ApiSuccess(LocationDeniedForever()));
+        await pumpEventQueue();
+
+        expect(bloc.state.note, LocationNote.denied);
+        verify(() => mockReadLocation(any())).called(1);
+      });
+
+      test('should read once when tapped while a resume is reading', () async {
+        await start();
+        await locate(const LocationServiceOff());
+        clearInteractions(mockReadLocation);
+        final reads = phoneWaits();
+        await send(const AddressResumed());
+
+        await send(const AddressLocateTapped());
+        reads.first.complete(const ApiSuccess(LocationFound(nearArea1)));
+        await pumpEventQueue();
+
+        expect(bloc.state.location, nearArea1);
+        verify(() => mockReadLocation(any())).called(1);
+      });
+    });
+
+    group('AddressSettingsTapped', () {
+      for (final (reading, page) in const [
+        (LocationDeniedForever(), LocationSettingsPage.app),
+        (LocationApproximate(), LocationSettingsPage.app),
+        (LocationServiceOff(), LocationSettingsPage.service),
+      ]) {
+        test('should open the ${page.name} page and change nothing when the '
+            'phone answered $reading', () async {
+          when(() => mockOpenSettings(any()))
+              .thenAnswer((_) async => const ApiSuccess(null));
+          await start();
+          await locate(reading);
+          states.clear();
+
+          await send(const AddressSettingsTapped());
+
+          verify(() => mockOpenSettings(page)).called(1);
+          verifyNoMoreInteractions(mockOpenSettings);
+          expect(states, isEmpty);
+        });
+      }
+
+      test('should open nothing when the note is not about the '
+          'settings', () async {
+        await start();
+        phoneFails();
+        await send(const AddressLocateTapped());
+
+        await send(const AddressSettingsTapped());
+
+        verifyNever(() => mockOpenSettings(any()));
+      });
+
+      test('should open the page once when tapped twice', () async {
+        final opened = Completer<ApiResult<void>>();
+        when(() => mockOpenSettings(any())).thenAnswer((_) => opened.future);
+        await start();
+        await locate(const LocationServiceOff());
+
+        bloc.add(const AddressSettingsTapped());
+        await send(const AddressSettingsTapped());
+        opened.complete(const ApiSuccess(null));
+        await pumpEventQueue();
+
+        verify(() => mockOpenSettings(any())).called(1);
+      });
+
+      test('should give a new outcome each time the page does not '
+          'open', () async {
+        when(() => mockOpenSettings(any()))
+            .thenAnswer((_) async => const ApiFailure(LaunchFailure()));
+        await start();
+        await locate(const LocationDeniedForever());
+
+        await send(const AddressSettingsTapped());
+        expect(bloc.state.outcome, (
+          kind: AddressFormOutcome.settingsFailed,
+          seq: 1,
+        ));
+        await send(const AddressSettingsTapped());
+
+        expect(bloc.state.outcome, (
+          kind: AddressFormOutcome.settingsFailed,
+          seq: 2,
+        ));
+        expect(bloc.state.note, LocationNote.denied);
       });
     });
   });

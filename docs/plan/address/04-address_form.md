@@ -226,7 +226,8 @@ Only the data source of task 02 imports `geolocator`.
   call · two taps → one read · settings failure → outcome · closed while reading → no error · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** «إزالة» while «تحديث» runs ends the reading · an area the app filled stays after «إزالة» and no longer moves · a new point with no near open area empties an area the app filled · a resume whose answer is «can ask again» keeps the note only when it was the denied one. The data source no longer opens the Android «turn on» window on a resume (M13, its own commit). 55 new tests.
 
 ## 06 — `AddressFormBloc`: save
 

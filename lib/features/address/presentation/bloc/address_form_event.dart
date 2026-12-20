@@ -20,6 +20,33 @@ final class AddressFormStarted extends AddressFormEvent {
   List<Object?> get props => [uid, address];
 }
 
+/// The phone's location is wanted. One at a time: another one while the phone
+/// is read is dropped, whichever of the two it is.
+sealed class AddressLocationRequested extends AddressFormEvent {
+  const AddressLocationRequested();
+}
+
+/// «أنا في هذا العنوان الآن», «تحديث» or a retry: the system alert can show.
+final class AddressLocateTapped extends AddressLocationRequested {
+  const AddressLocateTapped();
+}
+
+/// The app is in front again, maybe from the phone settings. Reads only when
+/// the note is about something that can change there, with no permission alert.
+final class AddressResumed extends AddressLocationRequested {
+  const AddressResumed();
+}
+
+/// «إزالة». Also ends a reading: its answer is not used.
+final class AddressLocationRemoved extends AddressFormEvent {
+  const AddressLocationRemoved();
+}
+
+/// The button of the note: opens the settings page that the note is about.
+final class AddressSettingsTapped extends AddressFormEvent {
+  const AddressSettingsTapped();
+}
+
 /// The customer picked an area from the list.
 final class AddressAreaPicked extends AddressFormEvent {
   const AddressAreaPicked(this.areaId);

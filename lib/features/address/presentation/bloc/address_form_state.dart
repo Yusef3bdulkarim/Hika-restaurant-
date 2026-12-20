@@ -3,8 +3,16 @@ part of 'address_form_bloc.dart';
 /// The names the form offers. [other] is the one the customer types.
 enum AddressLabelChoice { home, work, other }
 
+/// Why there is no new location. [denied] is for good: after a refusal that can
+/// be asked again there is no note (M11).
+enum LocationNote { denied, approximate, serviceOff, failed }
+
+/// What the page does once.
+enum AddressFormOutcome { settingsFailed }
+
 /// What the customer can change, as it was when the form opened.
 typedef AddressFormValues = ({
+  GeoLocation? location,
   String? areaId,
   String description,
   AddressLabel? label,
@@ -14,14 +22,19 @@ final class AddressFormState extends Equatable {
   const AddressFormState({
     this.addressId = '',
     this.isEdit = false,
-    this.opened = (areaId: null, description: '', label: null),
+    this.opened = (location: null, areaId: null, description: '', label: null),
+    this.location,
+    this.isLocating = false,
+    this.note,
     this.areaId,
+    this.isAreaFilled = false,
     this.areas,
     this.addresses = const [],
     this.description = '',
     this.labelChoice,
     this.otherName = '',
     this.errors = (area: null, description: null, name: null),
+    this.outcome,
   });
 
   /// The same on every save of this form, also for a new address (M19). Empty
@@ -34,8 +47,21 @@ final class AddressFormState extends Equatable {
   /// What [isDirty] compares with.
   final AddressFormValues opened;
 
+  /// Null when the customer did not share it. It stays while a new one is read,
+  /// and when that fails (M17).
+  final GeoLocation? location;
+
+  /// Whether the phone is being read. There is no [note] meanwhile.
+  final bool isLocating;
+
+  final LocationNote? note;
+
   /// The chosen area. It stays when the restaurant closes or removes it.
   final String? areaId;
+
+  /// Whether the app filled [areaId] from [location], and the customer did not
+  /// choose it (M15).
+  final bool isAreaFilled;
 
   /// The latest live areas, null when they are not here yet.
   final List<DeliveryArea>? areas;
@@ -54,10 +80,20 @@ final class AddressFormState extends Equatable {
 
   final AddressErrors errors;
 
+  /// The last one stays until the next: react only when it changes. `seq` grows
+  /// with each one, so the same twice is two.
+  final ({AddressFormOutcome kind, int seq})? outcome;
+
   /// The live [areaId], which can be closed. Null when nothing is chosen, the
   /// restaurant removed it, or the areas are not here yet.
   DeliveryArea? get area =>
       areas?.where((area) => area.id == areaId).firstOrNull;
+
+  /// Whether [location] is past the limit of [area]. Never stops the save.
+  bool get isFar => switch ((location, area)) {
+    (final location?, final area?) => area_distance.isFar(location, area),
+    _ => false,
+  };
 
   /// The name as it would be saved, null when none is chosen.
   AddressLabel? get label => switch (labelChoice) {
@@ -81,7 +117,13 @@ final class AddressFormState extends Equatable {
   /// Whether leaving now loses something (M7). A typed name counts only while
   /// it is the chosen one.
   bool get isDirty =>
-      (areaId: areaId, description: description, label: label) != opened;
+      (
+        location: location,
+        areaId: areaId,
+        description: description,
+        label: label,
+      ) !=
+      opened;
 
   /// Asks the rule of the save, so a typed «البيت» takes the name too.
   bool _isFree(AddressLabel label) =>
@@ -97,24 +139,37 @@ final class AddressFormState extends Equatable {
 
   AddressFormState copyWith({
     AddressFormValues? opened,
+    GeoLocation? location,
+    bool clearLocation = false,
+    bool? isLocating,
+    LocationNote? note,
+    bool clearNote = false,
     String? areaId,
+    bool clearArea = false,
+    bool? isAreaFilled,
     List<DeliveryArea>? areas,
     List<Address>? addresses,
     String? description,
     AddressLabelChoice? labelChoice,
     String? otherName,
     AddressErrors? errors,
+    ({AddressFormOutcome kind, int seq})? outcome,
   }) => AddressFormState(
     addressId: addressId,
     isEdit: isEdit,
     opened: opened ?? this.opened,
-    areaId: areaId ?? this.areaId,
+    location: clearLocation ? null : location ?? this.location,
+    isLocating: isLocating ?? this.isLocating,
+    note: clearNote ? null : note ?? this.note,
+    areaId: clearArea ? null : areaId ?? this.areaId,
+    isAreaFilled: isAreaFilled ?? this.isAreaFilled,
     areas: areas ?? this.areas,
     addresses: addresses ?? this.addresses,
     description: description ?? this.description,
     labelChoice: labelChoice ?? this.labelChoice,
     otherName: otherName ?? this.otherName,
     errors: errors ?? this.errors,
+    outcome: outcome ?? this.outcome,
   );
 
   @override
@@ -122,12 +177,17 @@ final class AddressFormState extends Equatable {
     addressId,
     isEdit,
     opened,
+    location,
+    isLocating,
+    note,
     areaId,
+    isAreaFilled,
     areas,
     addresses,
     description,
     labelChoice,
     otherName,
     errors,
+    outcome,
   ];
 }
