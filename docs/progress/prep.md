@@ -33,8 +33,9 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 23: plan E7/01 `checkout_options` ✓ approved (P1, P2 = (a), V1-V15) → `docs/plan/checkout_payment/01-checkout_options.md`
 - Step 24: plan E7/02 `place_order` ✓ approved (P1, P2 = (a), W1-W21) → `docs/plan/checkout_payment/02-place_order.md`
 - Step 25: plan E7/03 `transfer_backend` ✓ approved (P1 = 30 days, P2 = (a), R1-R20) → `docs/plan/checkout_payment/03-transfer_backend.md`
-- Step 26: the bot talk ✓ (8 points, S1-S8) → `docs/plan/orders/00-staff-bot.md` · plan E7/04 `staff_telegram` drafted (P1, P2, Y1-Y18) →
-  waits for the user → `docs/plan/checkout_payment/04-staff_telegram.md`
+- Step 26: the bot talk ✓ (8 points, S1-S8) → `docs/plan/orders/00-staff-bot.md` · plan E7/04 `staff_telegram` ✓ approved
+  (P1, P2 = (a), Y1-Y18) → `docs/plan/checkout_payment/04-staff_telegram.md`
+- Step 27 (next): plan E7/05 `checkout_data`
 
 ## Ready for Build
 
@@ -54,9 +55,12 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - checkout_payment/01 checkout_options ✓ merged (PR #70), after address/02 task 06a
 - checkout_payment/02 place_order ✓ merged (PR #71), after checkout_payment/01
 - checkout_payment/03 transfer_backend ✓ merged (PR #73), after checkout_payment/02
+- checkout_payment/04 staff_telegram ✓ merged (PR #PRNUM), after checkout_payment/03
 
 ## Open decisions
 
+- Every step that only the user can do (bot, Storage, InstaPay link, real data): the lane guides it in the chat, one step at a time, and checks
+  it before the next (user, 2026-12-20)
 - Before plan E7/08 `transfer_screen`: a small Claude Design prompt for the Home card «بانتظار صورة الإيصال» (E7 D1)
 - For the E8 breakdown: the points left open in `docs/plan/orders/00-staff-bot.md` (refund button, fee on the tracking page)
 - Before the checkout_payment/03 deploy (task 12): Storage switched on in the console of `hika-dev`, `europe-west1` (user). Checked

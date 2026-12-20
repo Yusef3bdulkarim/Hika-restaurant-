@@ -1,6 +1,6 @@
 # Checkout and payment / 04 — Staff messages on Telegram
 
-_Status: **draft** · 2026-12-20 · waits for the user: P1, P2 and the assumptions Y1-Y18._
+_Status: **approved** · 2026-12-20 · P1, P2 = (a) · assumptions Y1-Y18 and the texts confirmed (user)._
 
 - **Goal:** every order reaches the staff group on Telegram, with everything the kitchen and the courier need, and the group always
   shows where a transfer stands. Telegram being down never stops or slows an order.
@@ -9,10 +9,10 @@ _Status: **draft** · 2026-12-20 · waits for the user: P1, P2 and the assumptio
   `editMessageText`, `sendPhoto`, `sendDocument`
 - **Out of scope:** every button and every answer from the group (first sub-feature of E8, `docs/plan/orders/00-staff-bot.md`) · reminders, late
   orders, daily summary, sold out, rating (E8) · any Flutter code · anything on prod
-- **Decision points for the user:** P1, P2
+- **Decision points for the user:** resolved (P1, P2)
 - **Starts after:** 03 is merged
 
-## Decisions (open)
+## Decisions (user, 2026-12-20: both (a))
 
 - **P1 An order that changes: the same message or a new one.** Telegram makes no sound when a message is edited.
   (a) one message per order that always shows the last state, and a short reply to it when somebody has to act or know · (b) a
@@ -22,7 +22,7 @@ _Status: **draft** · 2026-12-20 · waits for the user: P1, P2 and the assumptio
   (a) the message carries the picture itself and the phone number · (b) words and the phone number only, the picture is opened in the Firebase
   console. **My pick: (a)**: they see at once whether money was sent
 
-## Assumptions (to confirm)
+## Assumptions (user confirmed, 2026-12-20)
 
 **What the group gets**
 - Y1 Cash order: the full message, with sound, at once, for a set time too (the slot is on its second line). The reminder before the slot is E8
@@ -53,7 +53,7 @@ _Status: **draft** · 2026-12-20 · waits for the user: P1, P2 and the assumptio
 - Y18 The picture is sent to Telegram by our server. No public link to it is ever made. Our own copy goes after 30 days (03 P1), the one
   in the group stays
 
-## Texts (final after approval)
+## Texts (final)
 
 Full message, the design example. A line without a value is left out.
 
@@ -272,7 +272,9 @@ No new package: Node's own `fetch` and `FormData`.
 - **Layer:** wiring
 - **Goal:** the user sees the messages in a real group before the merge, then `hika-dev` sends them by itself.
 - **Touch:** none (Build's progress files only)
-- **User first:**
+- **User first, with Build helping at every step (user, 2026-12-20):** one step at a time in the chat, in Egyptian Arabic: what to open, what to write,
+  what should appear. Build waits for «تم», checks the step itself where it can (the secret exists, the bot answers, the group is found), and only then
+  gives the next one. Build does everything that does not need the user's own account or the token
   1. In Telegram, `@BotFather` → `/newbot` → a name and a username. It gives the token. Never paste it in a chat or a file
   2. In a terminal in `F:\work\hika\hika_app`: `firebase functions:secrets:set TELEGRAM_BOT_TOKEN --project hika-dev-3fb2e`,
      then paste the token there
