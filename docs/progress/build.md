@@ -23,6 +23,8 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - **address/03 `cart_delivery`** merged (PR #79), no deploy needed. `hika-dev`: `config/app.restaurantPhone` is a test number, the real one is
   needed before the release; `seed:config --dev` clears it
 - **Now: address/05 `my_addresses`** on `feat/my-addresses`, the next task is the first `todo` in its plan. It removes `address_form_entry.dart`
+- For Prep (user, 2026-12-20, address/05 phone run): the look of the «عناويني» screen will be changed as a whole later. Built now with the app's
+  centered `EmptyState` for the empty view
 - **address/04 `address_form`** merged (PR #83), no deploy needed. `hika-dev` areas are back around the made-up center.
   For Prep: the example of the description is «بجوار البنك الزراعي» (user), the design still draws «بجوار مسجد النور والبوابة الخضراء»
   Design answers (user, 2026-12-20): `pin_off` icon added to core as drawn · the approximate note is orange, the other notes neutral · the icon of
