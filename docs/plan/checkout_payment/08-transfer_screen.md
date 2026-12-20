@@ -60,10 +60,9 @@ _Status: **approved** · 2026-12-20 · P1-P3 = (a), P4 texts as listed · assump
 A normal transfer costs 2 calls and about 7 reads more than a cash order (estimate from plan 03).
 
 **Storage:** the free part is only for buckets in three US regions ([Firebase pricing](https://firebase.google.com/pricing), read
-2026-12-20). `hika-dev` is in `europe-west1` and stays there. Prod will be in
-`us-east1` (user, 2026-12-20): 5 GB, 5,000 uploads and 100 GB of downloads a month for free, once it is tried (`docs/progress/prep.md`). The price
-without the free part is small: about $0.02 for 1 GB a month and $0.005 for 1,000
-uploads. 50 transfers a day, about 0.5 MB each (a guess, measured in the phone run) and kept 30 days, are under 1 GB: some cents a month.
+2026-12-20). Ours stays in `europe-west1`, prod too (user,
+2026-12-20). It costs about $0.02 for 1 GB a month and $0.005 for 1,000 uploads. Pictures are deleted after 2 days (03 P1), so 50 transfers a day, about
+0.5 MB each (a guess, measured in the phone run), keep about 0.1 GB: about 1 cent a month, nearly all of it for the uploads.
 
 ## Assumptions (user confirmed, 2026-12-20)
 
