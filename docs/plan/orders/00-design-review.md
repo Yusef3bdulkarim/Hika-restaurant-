@@ -88,7 +88,7 @@ restaurant with its own couriers.
 
 ## Older decisions to apply (no discussion)
 
-- Copy: no tashkeel, no punctuation, «طلب 1024» without `#` · no «العمارة», «الدور» or «البوابة» in samples, houses and landmarks only
+- Copy: no tashkeel, no punctuation, «طلب 1024» without `#` · no «العمارة», «الدور» or «البوابة» in samples, houses and landmarks only · the place description sample is «بجوار البنك الزراعي» (user, address/04), not «بجوار مسجد النور»
 - No courier note row (E7 L3) · «خارج نطاق التوصيل» becomes the fee by phone (E6) · upload sentence «حتى لو أُغلقت الصفحة» out (E7 T5) · sender
   number on the new receipt (E7 T2) · «تغيير طريقة الدفع» where it is still allowed
 - Points: rounded down, 260 points = 13 ج.م, not 267 = 13.35 · points and level on the delivered order are E9
