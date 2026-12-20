@@ -2,14 +2,6 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines. Older log lines: `docs/progress/archive.md`._
 
-## Waiting for user
-
-- **What:** address/04 phone run (task 12): the dev build is on the phone (Android 11), the test areas of `hika-dev` are around the point the user sent
-- **The user:** the check list in the chat (task 12 of the plan, without the approximate location: Android 12 and newer only), then «تمام» or the problem
-- **After «تمام»:** merge the PR → `npm run seed:areas -- --dev` with no center → `git switch develop` → address/05 `my_addresses`
-- For Prep: the example of the description is «بجوار البنك الزراعي» (user, 2026-12-20), the design still draws «بجوار مسجد النور والبوابة الخضراء»
-- To look at: the note blinks when an Android alert closes · «عنوان جديد» for one frame on an edit · the looks listed in the `Result:` of 08 and 09
-
 ## Now
 
 - **address/01 `address_backend`** merged (PR #57), before E5 ends by the user's decision. `hika-dev` has its rules, `saveAddress`,
@@ -21,7 +13,8 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - **address/02 `address_data`** merged (PR #72). `hika-dev` has its functions and the 8 test areas with no minimum order (2026-12-20)
 - **address/03 `cart_delivery`** merged (PR #79), no deploy needed. `hika-dev`: `config/app.restaurantPhone` is a test number, the real one is
   needed before the release; `seed:config --dev` clears it
-- **Next: address/04 `address_form`** on `feat/address-form`: tasks 01-11 done, waits (above).
+- **Next: address/04 `address_form`** on `feat/address-form`: okayed by the user, PR #83.
+  For Prep: the example of the description is «بجوار البنك الزراعي» (user), the design still draws «بجوار مسجد النور والبوابة الخضراء»
   Design answers (user, 2026-12-20): `pin_off` icon added to core as drawn · the approximate note is orange, the other notes neutral · the icon of
   «أنا في هذا العنوان الآن» stays as the app's button draws it
   No Linux part (user, 2026-12-20): `geolocator_android`, `geolocator_apple` and `geolocator_platform_interface` in place of `geolocator`, whose
@@ -95,3 +88,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-20 · address/04: `@code-reviewer` pass (3 minors: the old failure message fixed, 1 test, two wait for the user; nits → known-issues) · 6048 / 6048
 - 2026-12-20 · address/04: two decisions of the user after the review: the save asks for the account of the form again, back cancels the wait for the location (30 tests) · 6078 / 6078
 - 2026-12-20 · address/04 fix: the example of the description is «بجوار البنك الزراعي» (user) · 6078 / 6078
+- 2026-12-20 · address/04 task 12: the user okayed the phone run · `hika-dev` areas put back · no deploy needed

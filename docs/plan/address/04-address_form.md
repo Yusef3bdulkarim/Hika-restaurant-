@@ -359,7 +359,8 @@ Only the data source of task 02 imports `geolocator`.
 - **Done when:** the user says «تمام»
 - **Model:** Opus
 - **Owner:** Shared
-- **Status:** todo
+- **Status:** done
+- **Result:** the user okayed the phone run (Android 11, 2026-12-20). One change asked: the example of the description is «بجوار البنك الزراعي». Not tried: approximate location (Android 12 and newer), iOS.
 
 ---
 
