@@ -2,6 +2,15 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines. Older log lines: `docs/progress/archive.md`._
 
+## Waiting for user
+
+- **What:** address/05 task 10, the phone run. PR #84 is open, review passed, 6449 / 6449
+- **Why:** the phone is not connected (`flutter devices` sees none)
+- **User's steps:** connect the phone with USB debugging, say «وصلت». Claude installs the dev build, then the user runs the list of task 10 in
+  the plan, plus: the empty view of «عناويني» (the app's centered one, the design draws it higher with a wider button) · «تراجع» on the
+  current address: the cart may show no area for a moment, then the address comes back
+- **After:** «تمام» → merge PR #84 → `develop`, no deploy needed · a problem → a fix task
+
 ## Now
 
 - **address/01 `address_backend`** merged (PR #57), before E5 ends by the user's decision. `hika-dev` has its rules, `saveAddress`,
