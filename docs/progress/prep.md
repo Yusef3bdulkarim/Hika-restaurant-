@@ -33,7 +33,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 23: plan E7/01 `checkout_options` ✓ approved (P1, P2 = (a), V1-V15) → `docs/plan/checkout_payment/01-checkout_options.md`
 - Step 24: plan E7/02 `place_order` ✓ approved (P1, P2 = (a), W1-W21) → `docs/plan/checkout_payment/02-place_order.md`
 - Step 25: plan E7/03 `transfer_backend` ✓ approved (P1 = 30 days, P2 = (a), R1-R20) → `docs/plan/checkout_payment/03-transfer_backend.md`
-- Step 26 (next): the bot talk, then plan E7/04 `staff_telegram`
+- Step 26: the bot talk ✓ (8 points, S1-S8) → `docs/plan/orders/00-staff-bot.md` · plan E7/04 `staff_telegram` drafted (P1, P2, Y1-Y18) →
+  waits for the user → `docs/plan/checkout_payment/04-staff_telegram.md`
 
 ## Ready for Build
 
@@ -57,8 +58,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 ## Open decisions
 
 - Before plan E7/08 `transfer_screen`: a small Claude Design prompt for the Home card «بانتظار صورة الإيصال» (E7 D1)
-- Before plan E7/04 `staff_telegram`: the bot talk with the user. Decided: the staff change the order status from the bot
-  (user, 2026-12-20). Open: the rest, and D5 (`docs/plan/checkout_payment/00-breakdown.md` § Decisions)
+- For the E8 breakdown: the points left open in `docs/plan/orders/00-staff-bot.md` (refund button, fee on the tracking page)
 - Before the checkout_payment/03 deploy (task 12): Storage switched on in the console of `hika-dev`, `europe-west1` (user). Checked
   2026-12-20: not on yet, on prod neither
 - Before plan E7/08: the InstaPay payment link of the restaurant, tried on a real phone (user)
