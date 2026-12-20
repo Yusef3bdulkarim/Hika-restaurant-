@@ -2,15 +2,6 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines. Older log lines: `docs/progress/archive.md`._
 
-## Waiting for user
-
-- **What:** address/04 task 07 (location block) is stopped before any code, 3 answers. Tasks 01-06 are done
-- **1 Icon:** the crossed pin of `denied` and `gpsoff` is drawn in `M2-07C-Address.dc.html` only, not in the app's set, and the task may not touch
-  core. **My pick:** add it to `HikaIcons` as drawn (`pin_off`, its own commit; the fill file is the same line drawing, as `trend`)
-- **2 Color of the approximate note:** drawn orange with the warning icon, the plan says neutral for every note. **My pick:** orange as drawn
-- **3 Icon of «أنا في هذا العنوان الآن»:** drawn red at 22, `HikaButton.secondary` draws it dark at 20. **My pick:** keep the app's button
-- **After the answer:** task 07, then 08-11 (their icons were checked: all there)
-
 ## Now
 
 - **address/01 `address_backend`** merged (PR #57), before E5 ends by the user's decision. `hika-dev` has its rules, `saveAddress`,
@@ -22,7 +13,9 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - **address/02 `address_data`** merged (PR #72). `hika-dev` has its functions and the 8 test areas with no minimum order (2026-12-20)
 - **address/03 `cart_delivery`** merged (PR #79), no deploy needed. `hika-dev`: `config/app.restaurantPhone` is a test number, the real one is
   needed before the release; `seed:config --dev` clears it
-- **Next: address/04 `address_form`** on `feat/address-form`: tasks 01-06 done, 07 waits (above).
+- **Next: address/04 `address_form`** on `feat/address-form`: tasks 01-06 done, next 07.
+  Design answers (user, 2026-12-20): `pin_off` icon added to core as drawn · the approximate note is orange, the other notes neutral · the icon of
+  «أنا في هذا العنوان الآن» stays as the app's button draws it
   No Linux part (user, 2026-12-20): `geolocator_android`, `geolocator_apple` and `geolocator_platform_interface` in place of `geolocator`, whose
   `geolocator_linux` clashes with `connectivity_plus` 7.3.2 over `dbus`
 - Full test suite: `dart run tool/test_all.dart` (about 1 minute, every test file, same count as `flutter test`). A test that
