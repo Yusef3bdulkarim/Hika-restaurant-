@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/core/theme/hika_colors.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
-import 'package:hika_app/features/menu/domain/utils/search_text.dart';
+import 'package:hika_app/core/utils/search_text.dart';
 import 'package:hika_app/features/menu/presentation/widgets/highlighted_text.dart';
 
 /// 14 chars: «بيتزا» 0-5, a space, «مارجريتا» 6-14.

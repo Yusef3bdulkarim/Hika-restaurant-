@@ -16,6 +16,12 @@ const _balanceLabel = 'الرصيد';
 const _totalLabel = 'الإجمالي';
 const _feeLater = 'تحدد بعد اختيار المنطقة';
 const _feeFree = 'مجانا';
+const _feeByPhone = 'يحددها المطعم عند التواصل';
+const _feeOffline = 'تحدد عند عودة الاتصال';
+
+const _priced = DeliveryPriced(areaId: 'a', fee: 25, isFree: false);
+const _free = DeliveryPriced(areaId: 'a', fee: 25, isFree: true);
+const _freeReached = FreeDelivery(minOrder: 300, left: 0);
 
 FullBill _full({
   int subtotal = 445,
@@ -23,7 +29,7 @@ FullBill _full({
   FreeDelivery? freeDelivery = const FreeDelivery(minOrder: 500, left: 105),
   BalanceState? balance,
   Points? points = const Points(points: 260, value: 13),
-  int? deliveryFee,
+  CartDelivery? delivery,
   int savings = 50,
   int total = 395,
 }) => FullBill(
@@ -34,8 +40,11 @@ FullBill _full({
     freeDelivery: freeDelivery,
     balance: balance,
     points: points,
-    deliveryFee: deliveryFee,
-    delivery: null,
+    deliveryFee: switch (delivery) {
+      DeliveryPriced(:final fee, :final isFree) => isFree ? 0 : fee,
+      _ => null,
+    },
+    delivery: delivery,
     savings: savings,
     total: total,
   ),
@@ -48,6 +57,7 @@ void main() {
   Future<void> pump(
     WidgetTester tester,
     CartBill bill, {
+    bool hasArea = false,
     double width = 328,
     double textScale = 1,
   }) => tester.pumpWidget(
@@ -63,7 +73,9 @@ void main() {
           child: SizedBox(
             width: width,
             // The card scrolls with the cart page.
-            child: SingleChildScrollView(child: CartBillCard(bill: bill)),
+            child: SingleChildScrollView(
+              child: CartBillCard(bill: bill, hasArea: hasArea),
+            ),
           ),
         ),
       ),
@@ -152,22 +164,25 @@ void main() {
     });
 
     group('delivery fee', () {
-      testWidgets('should say مجانا in green when free delivery is reached', (
-        tester,
-      ) async {
-        // Arrange + Act
-        await pump(
-          tester,
-          _full(freeDelivery: const FreeDelivery(minOrder: 300, left: 0)),
-        );
+      const usedBalance = BalanceState(
+        available: 17,
+        minUse: 10,
+        applied: 17,
+        left: 0,
+      );
 
-        // Assert
+      testWidgets('should say مجانا alone in green when free delivery is '
+          'reached before an area', (tester) async {
+        // Arrange + Act
+        await pump(tester, _full(freeDelivery: _freeReached));
+
+        // Assert: no struck fee in the text.
         expect(colorOf(tester, _feeFree), colors.positiveDeep);
         expect(find.text(_feeLater), findsNothing);
       });
 
-      testWidgets('should say it comes later when there is no free delivery '
-          'offer', (tester) async {
+      testWidgets('should say it comes later when there is no area and no free '
+          'delivery offer', (tester) async {
         // Arrange + Act
         await pump(tester, _full(freeDelivery: null));
 
@@ -175,14 +190,127 @@ void main() {
         expect(find.text(_feeLater), findsOneWidget);
       });
 
-      testWidgets('should show the fee when it is known', (tester) async {
+      testWidgets('should show the fee of the area and the total with it when '
+          'it is known', (tester) async {
         // Arrange + Act
-        await pump(tester, _full(deliveryFee: 25, total: 420));
+        await pump(
+          tester,
+          _full(delivery: _priced, balance: usedBalance, total: 403),
+        );
 
         // Assert
-        expect(find.text(l10n.money(25)), findsOneWidget);
-        expect(find.text(_feeLater), findsNothing);
+        expect(textsOf(tester), [
+          _subtotalLabel,
+          l10n.money(445),
+          _codeLabel,
+          l10n.moneyOff(50),
+          _feeLabel,
+          l10n.money(25),
+          _balanceLabel,
+          l10n.moneyOff(17),
+          _totalLabel,
+          l10n.money(403),
+        ]);
       });
+
+      testWidgets('should strike the fee before مجانا when the delivery to the '
+          'area is free', (tester) async {
+        // Arrange + Act
+        await pump(tester, _full(delivery: _free, freeDelivery: _freeReached));
+
+        // Assert
+        final value = tester.widget<Text>(
+          find.text('${l10n.money(25)} $_feeFree'),
+        );
+        final [old as TextSpan, free as TextSpan] =
+            (value.textSpan! as TextSpan).children!;
+        expect(
+          (old.text, old.style!.decoration, old.style!.color),
+          (l10n.money(25), TextDecoration.lineThrough, colors.textSecondary),
+        );
+        expect((free.text, free.style), (' $_feeFree', null));
+        expect(
+          (value.style!.color, value.style!.decoration),
+          (colors.positiveDeep, null),
+        );
+      });
+
+      testWidgets('should read مجانا then the fee it replaces as one node when '
+          'the delivery to the area is free', (tester) async {
+        // Arrange + Act
+        await pump(tester, _full(delivery: _free, freeDelivery: _freeReached));
+
+        // Assert
+        expect(
+          find.bySemanticsLabel(
+            '$_feeLabel\n$_feeFree\nبدلا من ${l10n.money(25)}',
+          ),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('should say the restaurant tells it, with no fee in the '
+          'total, when the area is by phone and free delivery is reached', (
+        tester,
+      ) async {
+        // Arrange + Act
+        await pump(
+          tester,
+          _full(
+            delivery: const DeliveryByPhone(areaId: 'a'),
+            freeDelivery: _freeReached,
+          ),
+        );
+
+        // Assert
+        expect(textsOf(tester), [
+          _subtotalLabel,
+          l10n.money(445),
+          _codeLabel,
+          l10n.moneyOff(50),
+          _feeLabel,
+          _feeByPhone,
+          _totalLabel,
+          l10n.money(395),
+        ]);
+        expect(colorOf(tester, _feeByPhone), colors.textSecondary);
+      });
+
+      for (final (name, delivery) in const <(String, CartDelivery)>[
+        ('closed', DeliveryClosed(areaId: 'a')),
+        ('missing', DeliveryAreaMissing(areaId: 'a')),
+      ]) {
+        testWidgets('should say it comes later when the area is $name and free '
+            'delivery is reached', (tester) async {
+          // Arrange + Act
+          await pump(
+            tester,
+            _full(delivery: delivery, freeDelivery: _freeReached),
+          );
+
+          // Assert
+          expect(find.text(_feeLater), findsOneWidget);
+          expect(find.text(_feeFree), findsNothing);
+        });
+      }
+
+      for (final (name, delivery) in const <(String, CartDelivery)>[
+        ('free', DeliveryPriced(areaId: 'a', fee: 1250, isFree: true)),
+        ('by phone', DeliveryByPhone(areaId: 'a')),
+      ]) {
+        testWidgets('should not overflow at 130% font on a 360 wide screen '
+            'when the delivery is $name', (tester) async {
+          // Arrange + Act
+          await pump(
+            tester,
+            _full(delivery: delivery, freeDelivery: _freeReached),
+            textScale: 1.3,
+          );
+
+          // Assert
+          expect(tester.takeException(), isNull);
+        });
+      }
     });
 
     group('balance', () {
@@ -203,7 +331,7 @@ void main() {
             code: null,
             balance: applied,
             points: null,
-            deliveryFee: 20,
+            delivery: const DeliveryPriced(areaId: 'a', fee: 20, isFree: false),
             savings: 0,
             total: 20,
           ),
@@ -327,6 +455,40 @@ void main() {
           _totalLabel,
           l10n.money(445),
         ]);
+      });
+
+      testWidgets('should say the fee comes with the connection when an area '
+          'is chosen', (tester) async {
+        // Arrange + Act
+        await pump(
+          tester,
+          LocalBill(subtotal: 445, unavailable: const {}),
+          hasArea: true,
+        );
+
+        // Assert
+        expect(textsOf(tester), [
+          _subtotalLabel,
+          l10n.money(445),
+          _feeLabel,
+          _feeOffline,
+          _totalLabel,
+          l10n.money(445),
+        ]);
+      });
+
+      testWidgets('should not overflow at 130% font on a 360 wide screen when '
+          'an area is chosen', (tester) async {
+        // Arrange + Act
+        await pump(
+          tester,
+          LocalBill(subtotal: 12445, unavailable: const {}),
+          hasArea: true,
+          textScale: 1.3,
+        );
+
+        // Assert
+        expect(tester.takeException(), isNull);
       });
     });
 

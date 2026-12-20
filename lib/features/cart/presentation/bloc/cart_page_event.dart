@@ -51,6 +51,19 @@ final class CartPageAccountChanged extends CartPricingEvent {
   List<Object?> get props => [uid];
 }
 
+/// The delivery area of the account is known for the first time, is another one,
+/// or its fee or state changed. Until the first one the cart is not priced. A
+/// null [areaId] is an answer too: no area is chosen.
+final class CartPageAreaChanged extends CartPricingEvent {
+  const CartPageAreaChanged({required this.uid, required this.areaId});
+
+  final String uid;
+  final String? areaId;
+
+  @override
+  List<Object?> get props => [uid, areaId];
+}
+
 /// The balance switch is moved. It stays so for every cart of the account.
 final class CartBalanceToggled extends CartPricingEvent {
   const CartBalanceToggled(this.useBalance);
@@ -78,4 +91,10 @@ final class CartPageRetried extends CartPricingEvent {
 /// The checkout button, or the retry of its offline message, is tapped.
 final class CartCheckoutTapped extends CartPageEvent {
   const CartCheckoutTapped();
+}
+
+/// The customer was told about [CartPageState.feeChange]. It is not a
+/// [CartPricingEvent], so a running pricing goes on.
+final class CartFeeChangeSeen extends CartPageEvent {
+  const CartFeeChangeSeen();
 }

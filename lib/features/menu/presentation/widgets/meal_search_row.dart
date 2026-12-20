@@ -4,6 +4,7 @@ import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/theme/hika_spacing.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/utils/search_text.dart';
 import '../../../../core/widgets/hika_badge.dart';
 import '../../../../core/widgets/hika_icon.dart';
 import '../../../../core/widgets/hika_icon_button.dart';
@@ -11,7 +12,6 @@ import '../../../../core/widgets/hika_network_image.dart';
 import '../../domain/entities/meal.dart';
 import '../../domain/entities/search_results.dart';
 import '../../domain/utils/meal_display.dart';
-import '../../domain/utils/search_text.dart';
 import 'highlighted_text.dart';
 import 'menu_item_row.dart';
 

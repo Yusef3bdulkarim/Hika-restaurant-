@@ -4,11 +4,11 @@ import 'package:hika_app/core/l10n/generated/app_localizations.dart';
 import 'package:hika_app/core/theme/hika_colors.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/core/utils/formatters.dart';
+import 'package:hika_app/core/utils/search_text.dart';
 import 'package:hika_app/core/widgets/hika_badge.dart';
 import 'package:hika_app/core/widgets/hika_icon.dart';
 import 'package:hika_app/core/widgets/hika_network_image.dart';
 import 'package:hika_app/features/menu/domain/entities/menu_item.dart';
-import 'package:hika_app/features/menu/domain/utils/search_text.dart';
 import 'package:hika_app/features/menu/presentation/widgets/highlighted_text.dart';
 import 'package:hika_app/features/menu/presentation/widgets/menu_item_row.dart';
 

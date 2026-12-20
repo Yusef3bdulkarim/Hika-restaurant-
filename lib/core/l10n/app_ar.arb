@@ -635,7 +635,15 @@
   },
   "cartDeliveryFeeLater": "تحدد بعد اختيار المنطقة",
   "@cartDeliveryFeeLater": {
-    "description": "In place of the delivery fee while the customer has no area yet."
+    "description": "In place of the delivery fee while the customer has no area that can be delivered to."
+  },
+  "cartDeliveryFeeByPhone": "يحددها المطعم عند التواصل",
+  "@cartDeliveryFeeByPhone": {
+    "description": "In place of the delivery fee when the restaurant tells the fee of the area by phone."
+  },
+  "cartDeliveryFeeOffline": "تحدد عند عودة الاتصال",
+  "@cartDeliveryFeeOffline": {
+    "description": "In place of the delivery fee when an area is chosen and the cart cannot be priced with no connection."
   },
   "cartDeliveryFree": "مجانا",
   "@cartDeliveryFree": {
@@ -828,6 +836,82 @@
   "cartBalanceRow": "الرصيد",
   "@cartBalanceRow": {
     "description": "Bill row: what the balance takes off."
+  },
+  "cartPlaceChoose": "اختيار منطقة التوصيل",
+  "@cartPlaceChoose": {
+    "description": "Title of the cart delivery row when no area is chosen, or the chosen one is closed or gone."
+  },
+  "cartPlacePick": "اختيار",
+  "@cartPlacePick": {
+    "description": "Button of the cart delivery row that opens the areas when none is chosen."
+  },
+  "cartPlaceChange": "تغيير",
+  "@cartPlaceChange": {
+    "description": "Button of the cart delivery row that opens the areas to choose another one."
+  },
+  "cartPlaceTo": "التوصيل إلى {name}",
+  "@cartPlaceTo": {
+    "description": "Title of the cart delivery row. name is the name of the address (addressHome, addressWork or a typed one), or of the area.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "البيت"
+      }
+    }
+  },
+  "addressHome": "البيت",
+  "@addressHome": {
+    "description": "Name of the home address."
+  },
+  "addressWork": "العمل",
+  "@addressWork": {
+    "description": "Name of the work address."
+  },
+  "cartPlaceFee": "رسوم التوصيل {fee}",
+  "@cartPlaceFee": {
+    "description": "Cart delivery row: what the delivery to the area costs. fee is already formatted with money().",
+    "placeholders": {
+      "fee": {
+        "type": "String",
+        "example": "25 ج.م"
+      }
+    }
+  },
+  "cartPlaceFeeByPhone": "رسوم التوصيل يحددها المطعم عند التواصل",
+  "@cartPlaceFeeByPhone": {
+    "description": "Cart delivery row when the restaurant tells the delivery fee by phone."
+  },
+  "cartAreaClosed": "توقف التوصيل إلى {area} الآن",
+  "@cartAreaClosed": {
+    "description": "Title of the cart alert when the chosen area is closed.",
+    "placeholders": {
+      "area": {
+        "type": "String",
+        "example": "المحطة"
+      }
+    }
+  },
+  "cartAreaClosedMessage": "يمكن اختيار منطقة أخرى أو الاستلام من الفرع",
+  "@cartAreaClosedMessage": {
+    "description": "Line under cartAreaClosed."
+  },
+  "cartAreaChange": "تغيير المنطقة",
+  "@cartAreaChange": {
+    "description": "Action of the cart alert of a closed area: opens the areas."
+  },
+  "cartFeeChanged": "تغيرت رسوم التوصيل إلى {fee}",
+  "@cartFeeChanged": {
+    "description": "Cart snackbar when the delivery costs the customer another amount than before. fee is the new one, already formatted with money().",
+    "placeholders": {
+      "fee": {
+        "type": "String",
+        "example": "35 ج.م"
+      }
+    }
+  },
+  "placeSaveFailed": "تم اختيار المنطقة لكن تعذر حفظها على الهاتف",
+  "@placeSaveFailed": {
+    "description": "Error snackbar when the delivery area is chosen but could not be saved on the phone: the next start of the app has the old one."
   },
   "menuStartsFrom": "يبدأ من {price}",
   "@menuStartsFrom": {
@@ -1724,5 +1808,95 @@
   "offersShowAll": "عرض كل العروض",
   "@offersShowAll": {
     "description": "Offers page: button under offersNoCodes and offersNoItems; goes back to the filter that shows everything."
+  },
+  "areasTitle": "إلى أين التوصيل",
+  "@areasTitle": {
+    "description": "Title of the sheet that picks the delivery area."
+  },
+  "areasSubtitle": "لحساب رسوم التوصيل",
+  "@areasSubtitle": {
+    "description": "Areas sheet: line under its title, why the area is asked for."
+  },
+  "areasSearch": "البحث باسم المنطقة",
+  "@areasSearch": {
+    "description": "Areas sheet: placeholder and screen-reader label of the search field."
+  },
+  "areasLabel": "المناطق",
+  "@areasLabel": {
+    "description": "Screen-reader label of the group of areas in the areas sheet."
+  },
+  "areasLoading": "جار تحميل المناطق",
+  "@areasLoading": {
+    "description": "Screen-reader text of the skeleton of the areas sheet."
+  },
+  "areasCity": "داخل المدينة",
+  "@areasCity": {
+    "description": "Areas sheet: title over the areas inside the city."
+  },
+  "areasVillages": "القرى",
+  "@areasVillages": {
+    "description": "Areas sheet: title over the villages."
+  },
+  "areaMinutes": "{count, plural, one{دقيقة واحدة} two{دقيقتان} few{{count} دقائق} many{{count} دقيقة} other{{count} دقيقة}}",
+  "@areaMinutes": {
+    "description": "About how long the delivery to an area takes.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "45"
+      }
+    }
+  },
+  "areaFeeByPhone": "يحددها المطعم",
+  "@areaFeeByPhone": {
+    "description": "In place of the delivery fee of an area: the restaurant tells it by phone."
+  },
+  "areaClosed": "التوصيل غير متاح الآن",
+  "@areaClosed": {
+    "description": "Under the name of an area the restaurant does not deliver to now."
+  },
+  "areasNotListed": "منطقتي غير موجودة",
+  "@areasNotListed": {
+    "description": "Areas sheet: button under the areas, and under no results, for a customer whose area is not there."
+  },
+  "areasNoResults": "لا توجد منطقة بهذا الاسم",
+  "@areasNoResults": {
+    "description": "Areas sheet: title when the typed text matches no area."
+  },
+  "areasNoResultsMessage": "قد يكون الاسم مكتوبا بطريقة أخرى أو المنطقة غير مضافة بعد",
+  "@areasNoResultsMessage": {
+    "description": "Line under areasNoResults."
+  },
+  "areasOfflineMessage": "ستظهر المناطق عند عودة الاتصال",
+  "@areasOfflineMessage": {
+    "description": "Areas sheet: line under the no internet title when no area is saved yet."
+  },
+  "areasLoadFailed": "تعذر تحميل المناطق",
+  "@areasLoadFailed": {
+    "description": "Areas sheet: title when the areas could not be loaded for a server reason."
+  },
+  "areasLoadFailedMessage": "يمكن المحاولة مرة أخرى بعد لحظات",
+  "@areasLoadFailedMessage": {
+    "description": "Line under areasLoadFailed, above the retry button."
+  },
+  "areaNotFoundTitle": "منطقتك غير موجودة في القائمة",
+  "@areaNotFoundTitle": {
+    "description": "Title of the sheet after areasNotListed."
+  },
+  "areaNotFoundMessage": "يمكن الاتصال بالمطعم أو الاستلام من الفرع وستبقى السلة كما هي",
+  "@areaNotFoundMessage": {
+    "description": "Line under areaNotFoundTitle, above the call and pickup buttons."
+  },
+  "areaNotFoundMessageNoPhone": "يمكن الاستلام من الفرع وستبقى السلة كما هي",
+  "@areaNotFoundMessageNoPhone": {
+    "description": "Line under areaNotFoundTitle when the restaurant phone is not known, so there is no call button."
+  },
+  "areaPickup": "استلام من الفرع",
+  "@areaPickup": {
+    "description": "Button that takes the order from the branch instead of a delivery."
+  },
+  "areasBack": "الرجوع إلى المناطق",
+  "@areasBack": {
+    "description": "Text button that goes back to the areas sheet."
   }
 }

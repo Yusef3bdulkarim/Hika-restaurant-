@@ -7,15 +7,26 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hika_app/core/error/failure.dart';
 import 'package:hika_app/core/l10n/generated/app_localizations.dart';
+import 'package:hika_app/core/launcher/url_launcher_service.dart';
 import 'package:hika_app/core/result/api_result.dart';
 import 'package:hika_app/core/router/app_routes.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/core/utils/formatters.dart';
+import 'package:hika_app/core/widgets/hika_icon.dart';
 import 'package:hika_app/core/widgets/hika_spinner.dart';
 import 'package:hika_app/core/widgets/hika_switch.dart';
 import 'package:hika_app/core/widgets/inline_alert.dart';
 import 'package:hika_app/core/widgets/qty_stepper.dart';
 import 'package:hika_app/core/widgets/state_views.dart';
+import 'package:hika_app/features/address/domain/entities/address.dart';
+import 'package:hika_app/features/address/domain/entities/delivery_area.dart';
+import 'package:hika_app/features/address/domain/entities/delivery_place.dart';
+import 'package:hika_app/features/address/domain/entities/geo_location.dart';
+import 'package:hika_app/features/address/domain/usecases/start_areas_sync.dart';
+import 'package:hika_app/features/address/domain/usecases/watch_delivery_areas.dart';
+import 'package:hika_app/features/address/presentation/bloc/areas_bloc.dart';
+import 'package:hika_app/features/address/presentation/bloc/delivery_place_bloc.dart';
+import 'package:hika_app/features/address/presentation/widgets/area_row.dart';
 import 'package:hika_app/features/app_config/domain/entities/app_config.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/app_config_bloc.dart';
 import 'package:hika_app/features/cart/domain/entities/cart.dart';
@@ -28,6 +39,7 @@ import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_menu_bloc.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_page_bloc.dart';
 import 'package:hika_app/features/cart/presentation/pages/cart_page.dart';
+import 'package:hika_app/features/cart/presentation/widgets/cart_area_closed_alert.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_balance_panel.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_bill_card.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_bill_skeleton.dart';
@@ -38,6 +50,7 @@ import 'package:hika_app/features/cart/presentation/widgets/cart_empty_view.dart
 import 'package:hika_app/features/cart/presentation/widgets/cart_footer.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_line_alert.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_line_row.dart';
+import 'package:hika_app/features/cart/presentation/widgets/cart_place_row.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_price_alert.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_price_error.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cross_sell_card.dart';
@@ -55,6 +68,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../../../helpers/mock_app_config_bloc.dart';
 import '../../../../helpers/mock_cart_bloc.dart';
 import '../../../../helpers/mock_cart_page_bloc.dart';
+import '../../../../helpers/mock_delivery_place_bloc.dart';
 
 class _MockCartMenuBloc extends MockBloc<CartMenuEvent, CartMenuState>
     implements CartMenuBloc {}
@@ -66,6 +80,12 @@ class _MockConnectivityBloc
 class _MockPreviewCart extends Mock implements PreviewCart {}
 
 class _MockLoadLastBill extends Mock implements LoadLastBill {}
+
+class _MockWatchDeliveryAreas extends Mock implements WatchDeliveryAreas {}
+
+class _MockStartAreasSync extends Mock implements StartAreasSync {}
+
+class _MockUrlLauncherService extends Mock implements UrlLauncherService {}
 
 /// Sets the code at once, with no storage.
 class _FakeCartBloc extends Bloc<CartEvent, CartState> implements CartBloc {
@@ -93,6 +113,15 @@ const _apply = 'تطبيق';
 const _notFound = 'هذا الكود غير موجود';
 const _code = 'HIKA20';
 const _crossSell = 'أضف إلى طلبك';
+const _pick = 'اختيار';
+const _change = 'تغيير';
+const _changeArea = 'تغيير المنطقة';
+const _areasTitle = 'إلى أين التوصيل';
+const _notListed = 'منطقتي غير موجودة';
+const _call = 'الاتصال بالمطعم';
+const _pickup = 'استلام من الفرع';
+const _feeLater = 'تحدد بعد اختيار المنطقة';
+const _phone = '+201000000000';
 
 ItemLine _pizza({int qty = 2}) => ItemLine(
   itemId: 'mix',
@@ -189,6 +218,68 @@ FullBill _bill({Map<String, LineStatus> lines = const {}, Points? points}) =>
       ),
     );
 
+/// The stored place was read, and nothing is chosen.
+const _noPlace = DeliveryPlaceState(uid: 'u1', isReady: true);
+
+DeliveryArea _area(
+  String id,
+  String name, {
+  AreaFee fee = const FixedFee(amount: 25, minutes: 45),
+  bool isOpen = true,
+}) => DeliveryArea(
+  id: id,
+  name: name,
+  group: AreaGroup.city,
+  fee: fee,
+  isOpen: isOpen,
+  center: const GeoLocation(lat: 30, lng: 31),
+  limitKm: 1,
+);
+
+final _station = _area('station', 'المحطة');
+final _closedStation = _area('station', 'المحطة', isOpen: false);
+final _market = _area(
+  'market',
+  'السوق',
+  fee: const FixedFee(amount: 35, minutes: 45),
+);
+final _village = _area('village', 'العزبة', fee: const FeeByPhone(minutes: 60));
+
+/// The place is [area] alone, or an address in it when there is a [label].
+DeliveryPlaceState _placeIn(DeliveryArea area, {AddressLabel? label}) =>
+    DeliveryPlaceState(
+      uid: 'u1',
+      isReady: true,
+      place: label == null
+          ? AreaPlace(area.id)
+          : AddressPlace(addressId: 'a1', areaId: area.id),
+      address: label == null
+          ? null
+          : Address(
+              id: 'a1',
+              label: label,
+              areaId: area.id,
+              description: 'بجوار المسجد',
+              location: null,
+              createdAt: DateTime(2026),
+            ),
+      area: AreaFound(area),
+    );
+
+const _pendingPlace = DeliveryPlaceState(
+  uid: 'u1',
+  isReady: true,
+  place: AreaPlace('station'),
+  area: AreaPending(),
+);
+
+const _missingPlace = DeliveryPlaceState(
+  uid: 'u1',
+  isReady: true,
+  place: AreaPlace('station'),
+  area: AreaMissing(),
+);
+
 /// The answer of the server for [cart].
 CartPageState _priced(
   Cart cart, {
@@ -208,15 +299,21 @@ void main() {
     registerFallbackValue(const CartCleared());
     registerFallbackValue(const CartPageRetried());
     registerFallbackValue(const CartMenuStarted());
+    registerFallbackValue(const DeliveryPlaceUserChanged(null));
   });
 
   late MockCartBloc cartBloc;
   late MockCartPageBloc pageBloc;
   late _MockCartMenuBloc menuBloc;
+  late MockDeliveryPlaceBloc placeBloc;
+  late _MockUrlLauncherService launcher;
   late GoRouter router;
 
   /// The `extra` the item or meal page was opened with.
   Object? openedExtra;
+
+  /// The query the checkout was opened with.
+  Map<String, String>? checkoutQuery;
 
   /// [realCart] and [realPage] take the place of the mocks.
   Future<void> pump(
@@ -235,6 +332,10 @@ void main() {
     double textScale = 1,
     CartBloc? realCart,
     CartPageBloc? realPage,
+    DeliveryPlaceState place = _noPlace,
+    Stream<DeliveryPlaceState> placeChanges = const Stream.empty(),
+    List<DeliveryArea> areas = const [],
+    String? restaurantPhone,
   }) async {
     tester.view
       ..physicalSize = size
@@ -257,20 +358,31 @@ void main() {
     whenListen(menuBloc, menuChanges, initialState: menu);
     final connectivityBloc = _MockConnectivityBloc();
     whenListen(connectivityBloc, connectionChanges, initialState: connection);
+    placeBloc = mockDeliveryPlaceBloc(initial: place, changes: placeChanges);
+    final watchAreas = _MockWatchDeliveryAreas();
+    when(watchAreas.call).thenAnswer((_) => Stream.value(ApiSuccess(areas)));
+    launcher = _MockUrlLauncherService();
     final shown = visible ?? ValueNotifier(true);
     if (visible == null) addTearDown(shown.dispose);
     router = GoRouter(
       routes: [
         GoRoute(
           path: '/',
-          builder: (_, _) => BlocProvider<CartMenuBloc>.value(
-            value: menuBloc,
+          builder: (_, _) => MultiBlocProvider(
+            providers: [
+              BlocProvider<CartMenuBloc>.value(value: menuBloc),
+              BlocProvider<AreasBloc>(
+                create: (_) =>
+                    AreasBloc(watchAreas, _MockStartAreasSync())
+                      ..add(const AreasStarted()),
+              ),
+            ],
             // As go_router does for a tab that is not the open one.
             child: ValueListenableBuilder(
               valueListenable: shown,
               builder: (_, enabled, child) =>
                   TickerMode(enabled: enabled, child: child!),
-              child: const CartPage(),
+              child: CartPage(launcher: launcher),
             ),
           ),
         ),
@@ -303,7 +415,10 @@ void main() {
         GoRoute(
           path: AppRoutes.checkout,
           name: AppRoutes.checkoutName,
-          builder: (_, _) => const Text('checkout page'),
+          builder: (_, state) {
+            checkoutQuery = state.uri.queryParameters;
+            return const Text('checkout page');
+          },
         ),
       ],
     );
@@ -314,6 +429,7 @@ void main() {
           BlocProvider<CartBloc>.value(value: realCart ?? cartBloc),
           BlocProvider<CartPageBloc>.value(value: realPage ?? pageBloc),
           BlocProvider<ConnectivityBloc>.value(value: connectivityBloc),
+          BlocProvider<DeliveryPlaceBloc>.value(value: placeBloc),
           BlocProvider<AppConfigBloc>.value(
             value: mockAppConfigBloc(
               initial: AppConfigLoaded(
@@ -321,6 +437,7 @@ void main() {
                   minSupportedVersion: '1.0.0',
                   latestVersion: '1.0.0',
                   isUnderMaintenance: false,
+                  restaurantPhone: restaurantPhone,
                   closedNow: closed,
                 ),
               ),
@@ -667,10 +784,13 @@ void main() {
           page: _priced(cart, pricing: CartPricing.failed),
         );
 
-        // Assert: 56 header, then 8 over the alert and 20 under it.
+        // Assert: 56 header, then 8 over the alert and 8 to the delivery row.
         final alert = tester.getRect(find.byType(InlineAlert));
         expect(alert.top, 56 + 8);
-        expect(tester.getTopLeft(find.text(_yourOrder)).dy - alert.bottom, 20);
+        expect(
+          tester.getTopLeft(find.byType(CartPlaceRow)).dy - alert.bottom,
+          8,
+        );
       });
 
       testWidgets('should price again when the retry is tapped', (
@@ -2035,7 +2155,13 @@ void main() {
         pricing: pricing,
         bill: bill ?? _bill(),
         statuses: statuses,
-        answer: (cart: cart, useBalance: false, code: code, balance: balance),
+        answer: (
+          cart: cart,
+          useBalance: false,
+          code: code,
+          balance: balance,
+          delivery: null,
+        ),
       );
 
       CartPageState unchecked(Cart cart, CartPricing pricing) =>
@@ -2342,6 +2468,7 @@ void main() {
                   applied: 17,
                   left: 0,
                 ),
+                delivery: null,
               ),
             ),
           );
@@ -3222,7 +3349,8 @@ void main() {
                 ApiSuccess(LocalBill(subtotal: 370, unavailable: const {})),
           );
           final cart = realCart = _FakeCartBloc(loaded(_cart()));
-          final page = CartPageBloc(previewCart, loadLastBill);
+          final page = CartPageBloc(previewCart, loadLastBill)
+            ..add(const CartPageAreaChanged(uid: 'u1', areaId: null));
           // As the shell does.
           final changes = cart.stream.listen(
             (state) =>
@@ -3707,6 +3835,9 @@ void main() {
             'when its line is added', (tester) async {
           // Arrange
           await pumpPage(tester);
+          // Under the delivery row, the cards start below the screen.
+          position(tester).jumpTo(200);
+          await tester.pump();
           final before = tester.getTopLeft(canCard);
 
           // Act
@@ -3830,6 +3961,797 @@ void main() {
 
           // Assert
           expect(position(tester).pixels, 0);
+        });
+      });
+    });
+
+    group('delivery place', () {
+      final row = find.byType(CartPlaceRow);
+
+      FullBill billWith(
+        CartDelivery? delivery, {
+        int total = 370,
+        FreeDelivery? freeDelivery,
+      }) => FullBill(
+        preview: CartPreview(
+          lines: const {},
+          subtotal: 370,
+          code: null,
+          freeDelivery: freeDelivery,
+          balance: null,
+          points: null,
+          deliveryFee: null,
+          delivery: delivery,
+          savings: 0,
+          total: total,
+        ),
+      );
+
+      /// The page on [place], with the [bill] of the server.
+      Future<void> pumpPlace(
+        WidgetTester tester,
+        DeliveryPlaceState place, {
+        CartBill? bill,
+        CartPricing pricing = CartPricing.ready,
+        Map<String, LineStatus> statuses = const {},
+        Stream<CartPageState> pageChanges = const Stream.empty(),
+        Stream<DeliveryPlaceState> placeChanges = const Stream.empty(),
+        ValueNotifier<bool>? visible,
+        String? restaurantPhone = _phone,
+      }) => pump(
+        tester,
+        cart: loaded(_cart()),
+        page: CartPageState(
+          cart: _cart(),
+          pricing: pricing,
+          bill: bill ?? _bill(),
+          statuses: statuses,
+        ),
+        pageChanges: pageChanges,
+        place: place,
+        placeChanges: placeChanges,
+        visible: visible,
+        areas: [_station, _market, _village],
+        restaurantPhone: restaurantPhone,
+      );
+
+      Future<void> tapText(WidgetTester tester, String text) async {
+        await tester.tap(find.text(text));
+        await tester.pumpAndSettle();
+      }
+
+      /// Taps over the sheet.
+      Future<void> closeSheet(WidgetTester tester) async {
+        await tester.tapAt(const Offset(180, 10));
+        await tester.pumpAndSettle();
+      }
+
+      Finder inBill(String text) => find.descendant(
+        of: find.byType(CartBillCard),
+        matching: find.text(text, findRichText: true),
+      );
+
+      group('variants', () {
+        Finder inPlace(String text) =>
+            find.descendant(of: row, matching: find.text(text));
+
+        testWidgets('should ask for the area when none is chosen', (
+          tester,
+        ) async {
+          // Arrange + Act
+          await pumpPlace(tester, _noPlace);
+
+          // Assert
+          expect(inPlace('اختيار منطقة التوصيل'), findsOneWidget);
+          expect(inPlace('لحساب رسوم التوصيل'), findsOneWidget);
+          expect(inPlace(_pick), findsOneWidget);
+          expect(inBill(_feeLater), findsOneWidget);
+          expect(find.byType(CartAreaClosedAlert), findsNothing);
+        });
+
+        testWidgets('should show the address, its area and the fee when an '
+            'address is the place', (tester) async {
+          // Arrange + Act
+          await pumpPlace(
+            tester,
+            _placeIn(_station, label: const HomeLabel()),
+            bill: billWith(
+              const DeliveryPriced(areaId: 'station', fee: 25, isFree: false),
+              total: 395,
+            ),
+          );
+
+          // Assert
+          expect(inPlace('التوصيل إلى البيت'), findsOneWidget);
+          expect(inPlace('المحطة'), findsOneWidget);
+          expect(inPlace(l10n.cartPlaceFee(l10n.money(25))), findsOneWidget);
+          expect(inPlace(_change), findsOneWidget);
+          expect(inBill(l10n.money(25)), findsOneWidget);
+          expect(inBill(l10n.money(395)), findsOneWidget);
+        });
+
+        testWidgets('should show the alert over a row with no choice when the '
+            'area is closed', (tester) async {
+          // Arrange + Act
+          await pumpPlace(
+            tester,
+            _placeIn(_closedStation),
+            bill: billWith(const DeliveryClosed(areaId: 'station')),
+          );
+
+          // Assert
+          expect(find.text('توقف التوصيل إلى المحطة الآن'), findsOneWidget);
+          expect(inPlace('اختيار منطقة التوصيل'), findsOneWidget);
+          expect(inBill(_feeLater), findsOneWidget);
+        });
+
+        testWidgets(
+          'should keep the fee in the row when the delivery is free',
+          (tester) async {
+            // Arrange + Act
+            await pumpPlace(
+              tester,
+              _placeIn(_station),
+              bill: billWith(
+                const DeliveryPriced(areaId: 'station', fee: 25, isFree: true),
+                freeDelivery: const FreeDelivery(minOrder: 300, left: 0),
+              ),
+            );
+
+            // Assert
+            expect(inPlace('التوصيل إلى المحطة'), findsOneWidget);
+            expect(inPlace(l10n.cartPlaceFee(l10n.money(25))), findsOneWidget);
+            expect(
+              inBill('${l10n.money(25)} ${l10n.cartDeliveryFree}'),
+              findsOneWidget,
+            );
+          },
+        );
+
+        testWidgets('should say the restaurant tells the fee, with none in the '
+            'total, when the area is by phone', (tester) async {
+          // Arrange + Act
+          await pumpPlace(
+            tester,
+            _placeIn(_village),
+            bill: billWith(const DeliveryByPhone(areaId: 'village')),
+          );
+
+          // Assert
+          expect(
+            inPlace('رسوم التوصيل يحددها المطعم عند التواصل'),
+            findsOneWidget,
+          );
+          expect(inBill('يحددها المطعم عند التواصل'), findsOneWidget);
+          // The items, and the total.
+          expect(inBill(l10n.money(370)), findsNWidgets(2));
+        });
+
+        testWidgets('should show the new fee and the snackbar when the fee '
+            'changed', (tester) async {
+          // Arrange
+          final pages = StreamController<CartPageState>();
+          addTearDown(pages.close);
+          await pumpPlace(
+            tester,
+            _placeIn(_market, label: const WorkLabel()),
+            pageChanges: pages.stream,
+          );
+
+          // Act
+          pages.add(
+            CartPageState(
+              cart: _cart(),
+              pricing: CartPricing.ready,
+              bill: billWith(
+                const DeliveryPriced(areaId: 'market', fee: 35, isFree: false),
+                total: 405,
+              ),
+              feeChange: (from: 25, to: 35),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          // Assert
+          expect(inPlace('التوصيل إلى العمل'), findsOneWidget);
+          expect(inPlace(l10n.cartPlaceFee(l10n.money(35))), findsOneWidget);
+          expect(inBill(l10n.money(35)), findsOneWidget);
+          expect(
+            find.text('تغيرت رسوم التوصيل إلى ${l10n.money(35)}'),
+            findsOneWidget,
+          );
+        });
+      });
+
+      group('layout', () {
+        testWidgets('should be under the price error, the price alert and the '
+            'closed alert, and over the lines, when all are there', (
+          tester,
+        ) async {
+          // Arrange + Act
+          await pumpPlace(
+            tester,
+            _placeIn(_closedStation),
+            pricing: CartPricing.failed,
+            statuses: {
+              _pizza().key: const LinePriceChanged(
+                unitPrice: 180,
+                oldUnitPrice: 170,
+              ),
+            },
+          );
+
+          // Assert
+          final tops = [
+            for (final finder in [
+              find.byType(CartPriceError),
+              find.byType(CartPriceAlert),
+              find.byType(CartAreaClosedAlert),
+              row,
+              find.text(_yourOrder),
+            ])
+              tester.getTopLeft(finder).dy,
+          ];
+          expect(tops, [...tops]..sort());
+        });
+
+        testWidgets('should keep the space of the design around the row when '
+            'there is no alert', (tester) async {
+          // Arrange + Act
+          await pumpPlace(tester, _noPlace);
+
+          // Assert: 56 header, 8 over the row, 16 beside it, 20 under it.
+          final rect = tester.getRect(row);
+          expect((rect.left, rect.top, rect.right), (16, 56 + 8, 360 - 16));
+          expect(tester.getTopLeft(find.text(_yourOrder)).dy - rect.bottom, 20);
+        });
+
+        testWidgets('should keep the space of the design around the closed '
+            'alert when the area is closed', (tester) async {
+          // Arrange + Act
+          await pumpPlace(tester, _placeIn(_closedStation));
+
+          // Assert
+          final alert = tester.getRect(find.byType(InlineAlert));
+          expect((alert.left, alert.top, alert.right), (16, 56 + 8, 360 - 16));
+          expect(tester.getTopLeft(row).dy - alert.bottom, 8);
+        });
+
+        testWidgets('should have no row and no alert when the cart is empty', (
+          tester,
+        ) async {
+          // Arrange + Act
+          await pump(
+            tester,
+            cart: loaded(Cart.empty),
+            place: _placeIn(_closedStation),
+          );
+
+          // Assert
+          expect(row, findsNothing);
+          expect(find.byType(CartAreaClosedAlert), findsNothing);
+        });
+
+        testWidgets('should follow the live area when it closes and opens', (
+          tester,
+        ) async {
+          // Arrange
+          final places = StreamController<DeliveryPlaceState>();
+          addTearDown(places.close);
+          await pumpPlace(
+            tester,
+            _placeIn(_station),
+            placeChanges: places.stream,
+          );
+          final alert = find.byType(CartAreaClosedAlert);
+
+          // Act
+          places.add(_placeIn(_closedStation));
+          await tester.pumpAndSettle();
+          final whenClosed = alert.evaluate().length;
+          places.add(_placeIn(_station));
+          await tester.pumpAndSettle();
+
+          // Assert
+          expect((whenClosed, alert.evaluate().length), (1, 0));
+        });
+      });
+
+      group('fee of a bill with the items only', () {
+        final cases = [
+          (name: 'no area is chosen', place: _noPlace, hasArea: false),
+          (name: 'an area is chosen', place: _placeIn(_station), hasArea: true),
+          (
+            name: 'the data of the area is not here',
+            place: _pendingPlace,
+            hasArea: true,
+          ),
+          (
+            name: 'the area is closed',
+            place: _placeIn(_closedStation),
+            hasArea: false,
+          ),
+          (name: 'the area was removed', place: _missingPlace, hasArea: false),
+        ];
+        for (final (:name, :place, :hasArea) in cases) {
+          final says = hasArea ? 'wait for the connection' : 'ask for the area';
+          testWidgets('should $says when $name', (tester) async {
+            // Arrange + Act
+            await pumpPlace(
+              tester,
+              place,
+              bill: LocalBill(subtotal: 370, unavailable: const {}),
+              pricing: CartPricing.offline,
+            );
+
+            // Assert
+            expect(
+              inBill(hasArea ? 'تحدد عند عودة الاتصال' : _feeLater),
+              findsOneWidget,
+            );
+          });
+        }
+      });
+
+      group('picker', () {
+        final currentArea = find.byWidgetPredicate(
+          (w) => w is AreaRow && w.isCurrent,
+        );
+
+        final openers = [
+          (name: 'the row', place: _placeIn(_station), button: _change),
+          (
+            name: 'the closed alert',
+            place: _placeIn(_closedStation),
+            button: _changeArea,
+          ),
+        ];
+        for (final (:name, :place, :button) in openers) {
+          testWidgets(
+            'should open with the current area when $name is tapped',
+            (tester) async {
+              // Arrange
+              await pumpPlace(tester, place);
+
+              // Act
+              await tapText(tester, button);
+
+              // Assert
+              expect(find.text(_areasTitle), findsOneWidget);
+              expect(tester.widget<AreaRow>(currentArea).area, _station);
+            },
+          );
+        }
+
+        testWidgets('should open with no current area when none is chosen', (
+          tester,
+        ) async {
+          // Arrange
+          await pumpPlace(tester, _noPlace);
+
+          // Act
+          await tapText(tester, _pick);
+
+          // Assert
+          expect(find.byType(AreaRow), findsNWidgets(3));
+          expect(currentArea, findsNothing);
+        });
+
+        testWidgets('should open when the data of the area is not here', (
+          tester,
+        ) async {
+          // Arrange
+          await pumpPlace(tester, _pendingPlace);
+
+          // Act
+          await tapText(tester, _change);
+
+          // Assert
+          expect(find.text(_areasTitle), findsOneWidget);
+        });
+
+        testWidgets('should open once when the row and the alert are tapped at '
+            'once', (tester) async {
+          // Arrange
+          await pumpPlace(tester, _placeIn(_closedStation));
+
+          // Act
+          await tester.tap(find.text(_pick));
+          await tester.tap(find.text(_pick), warnIfMissed: false);
+          await tester.tap(find.text(_changeArea), warnIfMissed: false);
+          await tester.pumpAndSettle();
+
+          // Assert
+          expect(find.byType(BottomSheet, skipOffstage: false), findsOneWidget);
+        });
+
+        testWidgets('should send only the new place when another area is '
+            'picked', (tester) async {
+          // Arrange
+          await pumpPlace(tester, _placeIn(_station));
+          clearInteractions(pageBloc);
+          await tapText(tester, _change);
+
+          // Act
+          await tapText(tester, 'السوق');
+
+          // Assert
+          final sent = verify(() => placeBloc.add(captureAny())).captured;
+          expect(sent, const [DeliveryPlaceChosen(AreaPlace('market'))]);
+          verifyNever(() => pageBloc.add(any()));
+          expect(find.text(_areasTitle), findsNothing);
+        });
+
+        final currents = [
+          (name: 'an area', place: _placeIn(_station)),
+          (
+            name: 'an address',
+            place: _placeIn(_station, label: const HomeLabel()),
+          ),
+        ];
+        for (final (:name, :place) in currents) {
+          testWidgets('should send nothing when the area of the place is '
+              'picked and the place is $name', (tester) async {
+            // Arrange
+            await pumpPlace(tester, place);
+            clearInteractions(pageBloc);
+            await tapText(tester, _change);
+
+            // Act
+            await tester.tap(currentArea);
+            await tester.pumpAndSettle();
+
+            // Assert
+            verifyNever(() => placeBloc.add(any()));
+            verifyNever(() => pageBloc.add(any()));
+            expect(find.text(_areasTitle), findsNothing);
+          });
+        }
+
+        testWidgets('should send nothing when it is closed with no choice', (
+          tester,
+        ) async {
+          // Arrange
+          await pumpPlace(tester, _placeIn(_station));
+          await tapText(tester, _change);
+
+          // Act
+          await closeSheet(tester);
+
+          // Assert
+          expect(find.text(_areasTitle), findsNothing);
+          verifyNever(() => placeBloc.add(any()));
+        });
+
+        testWidgets('should call the restaurant when the call is chosen', (
+          tester,
+        ) async {
+          // Arrange
+          await pumpPlace(tester, _noPlace);
+          when(() => launcher.dial(any()))
+              .thenAnswer((_) async => const ApiSuccess(null));
+          await tapText(tester, _pick);
+          await tapText(tester, _notListed);
+
+          // Act
+          await tapText(tester, _call);
+
+          // Assert
+          verify(() => launcher.dial(_phone)).called(1);
+          verifyNever(() => placeBloc.add(any()));
+        });
+
+        testWidgets(
+          'should say it on the cart when the call cannot be opened',
+          (tester) async {
+            // Arrange
+            await pumpPlace(tester, _noPlace);
+            when(() => launcher.dial(any()))
+                .thenAnswer((_) async => const ApiFailure(LaunchFailure()));
+            await tapText(tester, _pick);
+            await tapText(tester, _notListed);
+
+            // Act
+            await tapText(tester, _call);
+
+            // Assert
+            expect(find.text(l10n.callOpenFailed), findsOneWidget);
+          },
+        );
+
+        testWidgets('should have no call when the config has no phone', (
+          tester,
+        ) async {
+          // Arrange
+          await pumpPlace(tester, _noPlace, restaurantPhone: null);
+          await tapText(tester, _pick);
+
+          // Act
+          await tapText(tester, _notListed);
+
+          // Assert
+          expect(find.text(_call), findsNothing);
+          expect(find.text(_pickup), findsOneWidget);
+        });
+
+        testWidgets('should open the checkout as a pickup and keep the place '
+            'when the pickup is chosen while the cart is priced', (
+          tester,
+        ) async {
+          // Arrange
+          checkoutQuery = null;
+          await pumpPlace(
+            tester,
+            _placeIn(_station),
+            pricing: CartPricing.pricing,
+          );
+          await tapText(tester, _change);
+          await tapText(tester, _notListed);
+
+          // Act
+          await tapText(tester, _pickup);
+
+          // Assert
+          expect(find.text('checkout page'), findsOneWidget);
+          expect(checkoutQuery, {'method': 'pickup'});
+          verifyNever(() => placeBloc.add(any()));
+        });
+
+        testWidgets('should throw nothing when the page goes while it is '
+            'open', (tester) async {
+          // Arrange
+          await pumpPlace(tester, _placeIn(_station));
+          await tapText(tester, _change);
+
+          // Act
+          router.go(AppRoutes.menu);
+          await tester.pumpAndSettle();
+
+          // Assert
+          expect(find.text('menu tab'), findsOneWidget);
+          expect(find.byType(CartPage, skipOffstage: false), findsNothing);
+          expect(tester.takeException(), isNull);
+        });
+      });
+
+      group('fee change', () {
+        final message = find.text('تغيرت رسوم التوصيل إلى ${l10n.money(35)}');
+        final bill35 = billWith(
+          const DeliveryPriced(areaId: 'station', fee: 35, isFree: false),
+          total: 405,
+        );
+
+        late StreamController<CartPageState> pages;
+        late ValueNotifier<bool> visible;
+
+        setUp(() {
+          pages = StreamController<CartPageState>();
+          visible = ValueNotifier(true);
+          addTearDown(pages.close);
+          addTearDown(visible.dispose);
+        });
+
+        CartPageState changed({
+          CartPricing pricing = CartPricing.ready,
+          CartBill? bill,
+        }) => CartPageState(
+          cart: _cart(),
+          pricing: pricing,
+          bill: bill ?? bill35,
+          feeChange: (from: 25, to: 35),
+        );
+
+        Future<void> pumpPage(WidgetTester tester) => pumpPlace(
+          tester,
+          _placeIn(_station),
+          pageChanges: pages.stream,
+          visible: visible,
+        );
+
+        Future<void> send(WidgetTester tester, CartPageState state) async {
+          pages.add(state);
+          await tester.pumpAndSettle();
+        }
+
+        void expectToldOnce() {
+          expect(message, findsOneWidget);
+          verify(() => pageBloc.add(const CartFeeChangeSeen())).called(1);
+        }
+
+        void expectNotTold() {
+          expect(message, findsNothing);
+          verifyNever(() => pageBloc.add(const CartFeeChangeSeen()));
+        }
+
+        testWidgets('should be said once, with no icon, when the new bill '
+            'comes', (tester) async {
+          // Arrange
+          await pumpPage(tester);
+
+          // Act
+          await send(tester, changed());
+
+          // Assert
+          expectToldOnce();
+          expect(
+            find.descendant(
+              of: find.byType(SnackBar),
+              matching: find.byType(HikaIcon),
+            ),
+            findsNothing,
+          );
+        });
+
+        testWidgets('should not be said again when it is seen', (tester) async {
+          // Arrange
+          await pumpPage(tester);
+          await send(tester, changed());
+          await tester.pump(const Duration(seconds: 5));
+          await tester.pumpAndSettle();
+          clearInteractions(pageBloc);
+
+          // Act
+          await send(tester, changed().copyWith(clearFeeChange: true));
+
+          // Assert
+          expectNotTold();
+        });
+
+        testWidgets('should be dropped when the place picked with the new fee '
+            'could not be saved', (tester) async {
+          // Arrange
+          await pumpPage(tester);
+          when(() => placeBloc.state).thenReturn(
+            DeliveryPlaceState(
+              uid: 'u1',
+              isReady: true,
+              place: AreaPlace(_station.id),
+              area: AreaFound(_station),
+              notice: const DeliveryPlaceSaveFailedNotice(1),
+            ),
+          );
+
+          // Act
+          await send(tester, changed());
+
+          // Assert
+          expect(message, findsNothing);
+          verify(() => pageBloc.add(const CartFeeChangeSeen())).called(1);
+        });
+
+        testWidgets('should not be said when the cart is still being priced', (
+          tester,
+        ) async {
+          // Arrange
+          await pumpPage(tester);
+
+          // Act
+          await send(tester, changed(pricing: CartPricing.pricing));
+
+          // Assert
+          expectNotTold();
+        });
+
+        testWidgets('should be said once when that pricing ends', (
+          tester,
+        ) async {
+          // Arrange
+          await pumpPage(tester);
+          await send(tester, changed(pricing: CartPricing.pricing));
+
+          // Act
+          await send(tester, changed());
+
+          // Assert
+          expectToldOnce();
+        });
+
+        testWidgets('should not be said when that pricing ends with the old '
+            'fee', (tester) async {
+          // Arrange
+          await pumpPage(tester);
+          await send(tester, changed(pricing: CartPricing.pricing));
+
+          // Act
+          await send(tester, _priced(_cart()));
+
+          // Assert
+          expectNotTold();
+        });
+
+        testWidgets('should be said when the pricing fails and the bill on the '
+            'screen has the new fee', (tester) async {
+          // Arrange
+          await pumpPage(tester);
+
+          // Act
+          await send(tester, changed(pricing: CartPricing.failed));
+
+          // Assert
+          expectToldOnce();
+        });
+
+        testWidgets('should not be said when the bill on the screen has no '
+            'fee', (tester) async {
+          // Arrange
+          await pumpPage(tester);
+
+          // Act
+          await send(
+            tester,
+            changed(
+              pricing: CartPricing.offline,
+              bill: LocalBill(subtotal: 370, unavailable: const {}),
+            ),
+          );
+
+          // Assert
+          expectNotTold();
+        });
+
+        testWidgets('should not be said when the page is hidden', (
+          tester,
+        ) async {
+          // Arrange
+          await pumpPage(tester);
+          visible.value = false;
+          await tester.pumpAndSettle();
+
+          // Act
+          await send(tester, changed());
+
+          // Assert
+          expectNotTold();
+        });
+
+        final sheets = [
+          (name: 'the areas sheet', button: _change),
+          (name: 'the details sheet of a line', button: l10n.cartLineDetails),
+        ];
+        for (final (:name, :button) in sheets) {
+          testWidgets(
+            'should not be said when the new bill comes under $name',
+            (tester) async {
+              // Arrange
+              await pumpPage(tester);
+              await tapText(tester, button);
+
+              // Act
+              await send(tester, changed());
+
+              // Assert
+              expectNotTold();
+            },
+          );
+
+          testWidgets('should be said once when $name over it is closed', (
+            tester,
+          ) async {
+            // Arrange
+            await pumpPage(tester);
+            await tapText(tester, button);
+            await send(tester, changed());
+
+            // Act
+            await closeSheet(tester);
+
+            // Assert
+            expectToldOnce();
+          });
+        }
+
+        testWidgets('should be left to the next bill when another area is '
+            'picked over it', (tester) async {
+          // Arrange
+          await pumpPage(tester);
+          await tapText(tester, _change);
+          await send(tester, changed());
+
+          // Act
+          await tapText(tester, 'السوق');
+
+          // Assert
+          expectNotTold();
         });
       });
     });

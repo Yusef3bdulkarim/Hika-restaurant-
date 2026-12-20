@@ -15,21 +15,31 @@ import 'hika_icon_button.dart';
 /// Without a [title] there is no header row and no close button: [child]
 /// draws its own title as a header (design `M8-33-Optional`).
 ///
-/// It is at most 90 % of the screen high. [bottom] (usually a large
-/// `HikaButton`) stays fixed in a bar under the body. Closes by the close
-/// button, a drag down, a scrim tap or back, and returns what the sheet pops.
+/// [header] (a search field) stays fixed between the title and the body. Like
+/// [child], it brings its own padding.
+///
+/// It is at most 90 % of the screen high, and always that high with
+/// [fillHeight], so it keeps its place while a list in it gets shorter. An open
+/// keyboard takes its space from the body, inside the 90 %: pass a [context] of
+/// the root navigator for a sheet with a field, as the shell hides the keyboard
+/// from its tabs.
+///
+/// [bottom] (usually a large `HikaButton`) stays fixed in a bar under the body.
+/// Closes by the close button, a drag down, a scrim tap or back, and returns
+/// what the sheet pops.
 Future<T?> showHikaBottomSheet<T>(
   BuildContext context, {
   String? title,
+  Widget? header,
   required Widget child,
   Widget? bottom,
+  bool fillHeight = false,
 }) => showModalBottomSheet<T>(
   context: context,
-  // Height comes from the content, up to the 90 % cap below.
+  // The body sets the height, as the values here are fixed at open. The empty
+  // constraints drop the 640 max width of Material.
   isScrollControlled: true,
-  constraints: BoxConstraints(
-    maxHeight: MediaQuery.sizeOf(context).height * _maxHeightRatio,
-  ),
+  constraints: const BoxConstraints(),
   barrierColor: context.colors.scrim,
   // The box, radius and shadow are drawn by the body; no clip so the
   // shadow shows.
@@ -42,32 +52,45 @@ Future<T?> showHikaBottomSheet<T>(
           duration: HikaMotion.slowIn,
           reverseDuration: HikaMotion.slowOut,
         ),
-  builder: (_) => _HikaBottomSheet(title: title, bottom: bottom, child: child),
+  builder: (_) => _HikaBottomSheet(
+    title: title,
+    header: header,
+    bottom: bottom,
+    fillHeight: fillHeight,
+    child: child,
+  ),
 );
-
-const _maxHeightRatio = 0.9;
 
 class _HikaBottomSheet extends StatelessWidget {
   const _HikaBottomSheet({
     required this.title,
+    required this.header,
     required this.bottom,
+    required this.fillHeight,
     required this.child,
   });
 
   final String? title;
+  final Widget? header;
   final Widget? bottom;
+  final bool fillHeight;
   final Widget child;
 
+  static const _maxHeightRatio = 0.9;
   static const _handleWidth = 36.0;
   static const _handleHeight = 4.0;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final header = this.header;
     final bottom = this.bottom;
     final title = this.title;
 
-    return DecoratedBox(
+    return Container(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * _maxHeightRatio,
+      ),
       decoration: BoxDecoration(
         color: c.surface,
         borderRadius: const BorderRadius.vertical(
@@ -77,6 +100,10 @@ class _HikaBottomSheet extends StatelessWidget {
       ),
       child: SafeArea(
         top: false,
+        // The sheet goes on behind the keyboard, its content stays above it.
+        minimum: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(context).bottom,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -119,7 +146,11 @@ class _HikaBottomSheet extends StatelessWidget {
                   ],
                 ),
               ),
-            Flexible(child: SingleChildScrollView(child: child)),
+            ?header,
+            Flexible(
+              fit: fillHeight ? FlexFit.tight : FlexFit.loose,
+              child: SingleChildScrollView(child: child),
+            ),
             if (bottom != null)
               Container(
                 height: HikaSpacing.fixedBottomBarHeight,

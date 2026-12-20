@@ -14,6 +14,7 @@ import 'package:hika_app/features/address/domain/usecases/save_delivery_place.da
 import 'package:hika_app/features/address/domain/usecases/start_areas_sync.dart';
 import 'package:hika_app/features/address/domain/usecases/watch_addresses.dart';
 import 'package:hika_app/features/address/domain/usecases/watch_delivery_areas.dart';
+import 'package:hika_app/features/address/presentation/bloc/areas_bloc.dart';
 import 'package:hika_app/features/address/presentation/bloc/delivery_place_bloc.dart';
 import 'package:hika_app/features/cart/domain/repositories/cart_pricing_repository.dart';
 import 'package:hika_app/features/cart/domain/usecases/accept_line_prices.dart';
@@ -174,6 +175,17 @@ void main() {
           expect(sl<DeliveryPlaceBloc>(), same(sl<DeliveryPlaceBloc>()));
         },
       );
+
+      test('should return a new AreasBloc when resolved twice', () async {
+        await configureWithFakeFirestore();
+
+        final first = sl<AreasBloc>();
+        final second = sl<AreasBloc>();
+        addTearDown(first.close);
+        addTearDown(second.close);
+
+        expect(first, isNot(same(second)));
+      });
     });
 
     group('menu', () {

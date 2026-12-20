@@ -64,9 +64,11 @@ abstract final class AppRoutes {
   static const offers = '/offers';
   static const offersName = 'offers';
 
-  /// Checkout, opened with `push` over the shell (no bottom nav).
+  /// Checkout, opened with `push` over the shell (no bottom nav). Optional
+  /// `?method=pickup` ([checkoutPickup]): the order is taken from the branch.
   static const checkout = '/checkout';
   static const checkoutName = 'checkout';
+  static const checkoutPickup = {'method': 'pickup'};
 
   /// Dev flavor only.
   static const devGallery = '/dev/gallery';

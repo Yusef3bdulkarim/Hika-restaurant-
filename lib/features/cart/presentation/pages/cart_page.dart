@@ -6,17 +6,25 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/l10n/generated/app_localizations.dart';
+import '../../../../core/launcher/dial_phone.dart';
+import '../../../../core/launcher/url_launcher_service.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/hika_radii.dart';
 import '../../../../core/theme/hika_spacing.dart';
 import '../../../../core/theme/hika_system_bars.dart';
 import '../../../../core/theme/theme_context.dart';
+import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/hika_app_bar.dart';
 import '../../../../core/widgets/hika_icon.dart';
 import '../../../../core/widgets/hika_link_button.dart';
 import '../../../../core/widgets/hika_pressable.dart';
 import '../../../../core/widgets/hika_snackbar.dart';
 import '../../../../core/widgets/state_views.dart';
+import '../../../address/domain/entities/delivery_place.dart';
+import '../../../address/presentation/area_picker.dart';
+import '../../../address/presentation/bloc/areas_bloc.dart';
+import '../../../address/presentation/bloc/delivery_place_bloc.dart';
+import '../../../app_config/presentation/bloc/app_config_bloc.dart';
 import '../../../connectivity/presentation/bloc/connectivity_bloc.dart';
 import '../../../menu/domain/entities/menu_item.dart';
 import '../../../menu/presentation/open_menu_tile.dart';
@@ -28,6 +36,7 @@ import '../../domain/utils/line_edit.dart';
 import '../bloc/cart_bloc.dart';
 import '../bloc/cart_menu_bloc.dart';
 import '../bloc/cart_page_bloc.dart';
+import '../widgets/cart_area_closed_alert.dart';
 import '../widgets/cart_balance_panel.dart';
 import '../widgets/cart_bill_card.dart';
 import '../widgets/cart_bill_skeleton.dart';
@@ -38,26 +47,32 @@ import '../widgets/cart_footer.dart';
 import '../widgets/cart_line_alert.dart';
 import '../widgets/cart_line_row.dart';
 import '../widgets/cart_line_sheet.dart';
+import '../widgets/cart_place_row.dart';
 import '../widgets/cart_price_alert.dart';
 import '../widgets/cart_price_error.dart';
 import '../widgets/cart_section_title.dart';
 import '../widgets/cross_sell_row.dart';
 import '../widgets/keep_below_in_place.dart';
 
-/// The cart tab (design `M5-15-Cart`): the «السلة» header over the lines, the
-/// extras, the discounts, the bill and the checkout footer, or over the empty
-/// view.
+/// The cart tab (design `M5-15-Cart`): the «السلة» header over the delivery
+/// place, the lines, the extras, the discounts, the bill and the checkout
+/// footer, or over the empty view.
 ///
 /// The lines and the promo code come from the global [CartBloc]. The bill, the
 /// line statuses, the answer for the code and the balance come from the
 /// [CartPageBloc], photos, choice names and the extras from the [CartMenuBloc].
+/// The place comes from the global [DeliveryPlaceBloc], and the [AreasBloc] has
+/// the areas to pick another one. [launcher] calls the restaurant.
 /// A stored cart that could not be read shows an error, never the empty view.
 class CartPage extends StatelessWidget {
-  const CartPage({super.key});
+  const CartPage({required this.launcher, super.key});
+
+  final UrlLauncherService launcher;
 
   @override
   Widget build(BuildContext context) {
     return _PageLife(
+      launcher: launcher,
       // No app bar here, and Home leaves light icons behind it.
       child: AnnotatedRegion<SystemUiOverlayStyle>(
         value: HikaSystemBars.onLight,
@@ -108,13 +123,20 @@ bool _isOnline(ConnectivityState state) => state is! ConnectivityOffline;
 /// the page accepts the new prices and drops a refused promo code. The cart
 /// changes come from the shell, which sees them from every page.
 ///
+/// It opens the sheets of the page, and says a changed delivery fee once the
+/// customer can see it: not while the page is hidden or under a sheet.
+///
 /// It also asks the [CartMenuBloc] for the extras, once each time the page opens
 /// with lines or an empty cart gets lines on it, so they stay the same while
 /// the customer adds them.
 class _PageLife extends StatefulWidget {
-  const _PageLife({required this.child});
+  const _PageLife({required this.launcher, required this.child});
 
+  final UrlLauncherService launcher;
   final Widget child;
+
+  static _PageLifeState of(BuildContext context) =>
+      context.findAncestorStateOfType<_PageLifeState>()!;
 
   @override
   State<_PageLife> createState() => _PageLifeState();
@@ -125,6 +147,9 @@ class _PageLifeState extends State<_PageLife> {
   late final CartBloc _cartBloc;
   late final CartPageBloc _pageBloc;
   bool _visible = false;
+
+  /// A sheet of the page is open. The page still counts as visible.
+  bool _underSheet = false;
 
   @override
   void initState() {
@@ -220,6 +245,80 @@ class _PageLifeState extends State<_PageLife> {
     if (mounted && _visible) _pageBloc.add(const CartCheckoutTapped());
   }
 
+  /// Waits for the pricing to end, as its answer can be another fee, and for a
+  /// full bill, so the bill on the screen says the same fee. Opening the page
+  /// prices the cart again, so a change that came while it was hidden is said
+  /// then.
+  void _tellFeeChange() {
+    final CartPageState(:pricing, :bill, :feeChange) = _pageBloc.state;
+    if (feeChange == null ||
+        pricing == CartPricing.pricing ||
+        bill is! FullBill ||
+        !_visible ||
+        _underSheet) {
+      return;
+    }
+    // The shell just said that the place picked with this fee is not saved. This
+    // snackbar would replace it, and the bill shows the fee anyway.
+    if (context.read<DeliveryPlaceBloc>().state.notice == null) {
+      final l10n = AppLocalizations.of(context);
+      showHikaSnackbar(context, l10n.cartFeeChanged(l10n.money(feeChange.to)));
+    }
+    _pageBloc.add(const CartFeeChangeSeen());
+  }
+
+  /// Runs [open], which shows a sheet and ends when it is closed.
+  Future<T> _openSheet<T>(Future<T> Function() open) async {
+    _underSheet = true;
+    final result = await open();
+    _underSheet = false;
+    return result;
+  }
+
+  /// Opens the details sheet of [line]. Returns true for «تعديل».
+  Future<bool> openDetails(CartLine line) async {
+    final edit = await _openSheet(() => showCartLineSheet(context, line));
+    if (mounted) _tellFeeChange();
+    return edit;
+  }
+
+  /// Opens the areas, then does what the customer chose there. The current area
+  /// changes nothing, so an address in it stays the place.
+  Future<void> pickArea() async {
+    final placeBloc = context.read<DeliveryPlaceBloc>();
+    final phone = switch (context.read<AppConfigBloc>().state) {
+      AppConfigLoaded(:final config) => config.restaurantPhone,
+      _ => null,
+    };
+    final result = await _openSheet(
+      () => showAreaPicker(
+        context,
+        bloc: context.read<AreasBloc>(),
+        currentAreaId: placeBloc.state.place.areaId,
+        restaurantPhone: phone,
+      ),
+    );
+    if (!mounted) return;
+    switch (result) {
+      case AreaPicked(:final areaId)
+          when areaId != placeBloc.state.place.areaId:
+        // The bill of the new area tells its fee.
+        placeBloc.add(DeliveryPlaceChosen(AreaPlace(areaId)));
+      case AreaPicked() || null:
+        _tellFeeChange();
+      case AreaCallChosen():
+        // Only offered with a phone.
+        if (phone != null) await dialPhone(context, widget.launcher, phone);
+      case AreaPickupChosen():
+        unawaited(
+          context.pushNamed(
+            AppRoutes.checkoutName,
+            queryParameters: AppRoutes.checkoutPickup,
+          ),
+        );
+    }
+  }
+
   @override
   Widget build(BuildContext context) => MultiBlocListener(
     listeners: [
@@ -240,6 +339,11 @@ class _PageLifeState extends State<_PageLife> {
       BlocListener<CartPageBloc, CartPageState>(
         listenWhen: (prev, curr) => prev.outcome != curr.outcome,
         listener: _onCheckoutOutcome,
+      ),
+      BlocListener<CartPageBloc, CartPageState>(
+        listenWhen: (prev, curr) =>
+            prev.feeChange != curr.feeChange || prev.pricing != curr.pricing,
+        listener: (_, _) => _tellFeeChange(),
       ),
     ],
     child: widget.child,
@@ -327,9 +431,10 @@ class _EmptyCart extends StatelessWidget {
       );
 }
 
-/// The scroll with the alerts, the lines, the extras, the discounts and the
-/// bill, over the footer. The footer is hidden while the promo code field has
-/// the focus: with the keyboard open, little would be left of the page.
+/// The scroll with the alerts, the delivery place, the lines, the extras, the
+/// discounts and the bill, over the footer. The footer is hidden while the
+/// promo code field has the focus: with the keyboard open, little would be left
+/// of the page.
 class _CartContent extends StatefulWidget {
   const _CartContent();
 
@@ -388,7 +493,8 @@ class _CartContentState extends State<_CartContent>
       children: [
         Expanded(
           child: SingleChildScrollView(
-            // Each alert keeps `sm` under it, so `sm` is over the first one.
+            // Each alert, and the place, keeps `sm` under it, so `sm` is over
+            // the first one.
             padding: const EdgeInsets.only(
               top: HikaSpacing.sm,
               bottom: HikaSpacing.xl,
@@ -398,6 +504,8 @@ class _CartContentState extends State<_CartContent>
               children: [
                 const _PriceError(),
                 const _PriceAlert(),
+                const _AreaClosedAlert(),
+                const _Place(),
                 CartSectionTitle(
                   l10n.cartYourOrder,
                   topPadding: CartSectionTitle.gap - HikaSpacing.sm,
@@ -425,7 +533,7 @@ class _CartContentState extends State<_CartContent>
   }
 }
 
-/// The space around an alert over the lines.
+/// The space around an alert or the place over the lines.
 const _alertPadding = EdgeInsets.fromLTRB(
   HikaSpacing.screenMargin,
   0,
@@ -470,6 +578,43 @@ class _PriceAlert extends StatelessWidget {
       child: CartPriceAlert(lines: lines, statuses: statuses, menu: menu),
     );
   }
+}
+
+class _AreaClosedAlert extends StatelessWidget {
+  const _AreaClosedAlert();
+
+  @override
+  Widget build(BuildContext context) {
+    final area = context.select((DeliveryPlaceBloc bloc) => bloc.state.area);
+    // The alert draws nothing then, but its padding would stay.
+    final isClosed = switch (area) {
+      AreaFound(:final area) => !area.isOpen,
+      NoArea() || AreaPending() || AreaMissing() => false,
+    };
+    if (!isClosed) return const SizedBox.shrink();
+    return Padding(
+      padding: _alertPadding,
+      child: CartAreaClosedAlert(
+        area: area,
+        onChange: () => unawaited(_PageLife.of(context).pickArea()),
+      ),
+    );
+  }
+}
+
+class _Place extends StatelessWidget {
+  const _Place();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: _alertPadding,
+    child: BlocBuilder<DeliveryPlaceBloc, DeliveryPlaceState>(
+      builder: (context, state) => CartPlaceRow(
+        state: state,
+        onTap: () => unawaited(_PageLife.of(context).pickArea()),
+      ),
+    ),
+  );
 }
 
 /// «أصنافك»: the lines, then «إضافة أصناف أخرى». It is built again only when a
@@ -562,7 +707,7 @@ class _Line extends StatelessWidget {
   /// that left the cart while the sheet was open has nothing to edit: saving it
   /// would put it back in.
   Future<void> _openDetails(BuildContext context, CartLine line) async {
-    final edit = await showCartLineSheet(context, line);
+    final edit = await _PageLife.of(context).openDetails(line);
     if (!edit || !context.mounted) return;
     final current = _lineOf(context.read<CartBloc>());
     if (current != null) _openToEdit(context, current);
@@ -864,10 +1009,23 @@ class _Bill extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(horizontal: HikaSpacing.screenMargin),
     child: switch (_watchBill(context)) {
-      final bill? => CartBillCard(bill: bill),
+      final bill? => CartBillCard(
+        bill: bill,
+        hasArea: context.select(
+          (DeliveryPlaceBloc bloc) => _hasArea(bloc.state.area),
+        ),
+      ),
       null => const CartBillSkeleton(),
     },
   );
+
+  /// A closed or removed area counts as none, as in the [CartPlaceRow]: the
+  /// customer has to choose another one.
+  static bool _hasArea(PlaceArea area) => switch (area) {
+    AreaFound(:final area) => area.isOpen,
+    AreaPending() => true,
+    NoArea() || AreaMissing() => false,
+  };
 }
 
 class _Footer extends StatelessWidget {

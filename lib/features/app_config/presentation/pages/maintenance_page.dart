@@ -3,8 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/l10n/generated/app_localizations.dart';
+import '../../../../core/launcher/dial_phone.dart';
 import '../../../../core/launcher/url_launcher_service.dart';
-import '../../../../core/result/api_result.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/hika_radii.dart';
 import '../../../../core/theme/hika_spacing.dart';
@@ -14,7 +14,6 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/hika_button.dart';
 import '../../../../core/widgets/hika_icon.dart';
 import '../../../../core/widgets/hika_illustration.dart';
-import '../../../../core/widgets/hika_snackbar.dart';
 import '../../domain/entities/app_config.dart';
 import '../bloc/app_config_bloc.dart';
 
@@ -25,17 +24,6 @@ class MaintenancePage extends StatelessWidget {
   const MaintenancePage({super.key, required this.launcher});
 
   final UrlLauncherService launcher;
-
-  Future<void> _call(BuildContext context, String phone) async {
-    final result = await launcher.dial(phone);
-    if (result is ApiFailure && context.mounted) {
-      showHikaSnackbar(
-        context,
-        AppLocalizations.of(context).callOpenFailed,
-        tone: HikaSnackbarTone.error,
-      );
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -76,7 +64,7 @@ class MaintenancePage extends StatelessWidget {
                         label: l10n.maintenanceCall,
                         size: HikaButtonSize.large,
                         icon: HikaIcons.phone,
-                        onPressed: () => _call(context, phone),
+                        onPressed: () => dialPhone(context, launcher, phone),
                       ),
                     ],
                   ],

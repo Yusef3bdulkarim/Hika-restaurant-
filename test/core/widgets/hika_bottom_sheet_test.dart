@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/core/l10n/generated/app_localizations.dart';
 import 'package:hika_app/core/theme/hika_colors.dart';
+import 'package:hika_app/core/theme/hika_spacing.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/core/widgets/hika_bottom_sheet.dart';
+import 'package:hika_app/core/widgets/hika_search_field.dart';
 
 void main() {
   const colors = HikaColors.light;
@@ -54,6 +56,47 @@ void main() {
   Future<Object?> showUntitled() => showHikaBottomSheet(
     context,
     child: const SizedBox(height: 100, child: Text(body)),
+  );
+
+  String row(int n) => 'منطقة $n';
+
+  // The areas sheet: a search field over a list of rows.
+  Future<Object?> showList({required int rows, Widget? bottom}) {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    return showHikaBottomSheet(
+      context,
+      title: title,
+      header: HikaSearchField(
+        semanticLabel: 'ابحث عن منطقتك',
+        controller: controller,
+      ),
+      fillHeight: true,
+      bottom: bottom,
+      child: Column(
+        children: [
+          for (var n = 1; n <= rows; n++)
+            SizedBox(height: 56, child: Text(row(n))),
+        ],
+      ),
+    );
+  }
+
+  final field = find.byType(HikaSearchField);
+
+  const keyboard = 300.0;
+
+  Future<void> setKeyboard(WidgetTester tester, double height) async {
+    tester.view.viewInsets = FakeViewPadding(bottom: height);
+    await tester.pumpAndSettle();
+  }
+
+  // The white box of the sheet.
+  Finder sheetBox() => find.byWidgetPredicate(
+    (w) =>
+        w is Container &&
+        w.decoration is BoxDecoration &&
+        (w.decoration! as BoxDecoration).color == colors.surface,
   );
 
   // A body taller than the screen.
@@ -353,6 +396,203 @@ void main() {
       // Assert
       expect(find.text(title), findsOneWidget);
       expect(tester.hasRunningAnimations, isFalse);
+    });
+
+    testWidgets('should be as wide as the screen when it is wider than 640', (
+      tester,
+    ) async {
+      // Arrange
+      await pump(tester);
+      tester.view.physicalSize = const Size(900, 800);
+
+      // Act
+      show().ignore();
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(tester.getSize(sheetBox()).width, 900);
+    });
+
+    testWidgets('should follow the new screen height when it changes while '
+        'open', (tester) async {
+      // Arrange
+      await pump(tester);
+      show(child: tallBody).ignore();
+      await tester.pumpAndSettle();
+
+      // Act
+      tester.view.physicalSize = Size(screen.height, screen.width);
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(tester.getSize(sheetBox()), const Size(800, 400 * 0.9));
+    });
+
+    testWidgets('should keep the header between the title and the body while '
+        'the body scrolls', (tester) async {
+      // Arrange
+      await pump(tester);
+      showList(rows: 30).ignore();
+      await tester.pumpAndSettle();
+      final before = tester.getRect(field);
+
+      // Act
+      await tester.drag(find.text(row(5)), const Offset(0, -300));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.text(row(1)).hitTestable(), findsNothing);
+      expect(tester.getRect(field), before);
+      expect(
+        before.top,
+        greaterThanOrEqualTo(tester.getRect(find.text(title)).bottom),
+      );
+    });
+
+    for (final rows in [1, 30]) {
+      testWidgets('should be 90 % of the screen high when it fills the height '
+          'with $rows rows', (tester) async {
+        // Arrange
+        await pump(tester);
+
+        // Act
+        showList(rows: rows).ignore();
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(tester.getSize(sheetBox()).height, screen.height * 0.9);
+      });
+    }
+
+    testWidgets('should keep the bottom widget at the bottom when it fills the '
+        'height with one row', (tester) async {
+      // Arrange
+      await pump(tester);
+
+      // Act
+      showList(rows: 1, bottom: const Text(bottomLabel)).ignore();
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(
+        tester.getRect(find.text(bottomLabel)).bottom,
+        greaterThan(screen.height - HikaSpacing.fixedBottomBarHeight),
+      );
+    });
+
+    testWidgets('should close when it fills the height and the scrim is '
+        'tapped with the keyboard open', (tester) async {
+      // Arrange
+      await pump(tester);
+      showList(rows: 30).ignore();
+      await tester.pumpAndSettle();
+      await setKeyboard(tester, keyboard);
+
+      // Act
+      await tester.tapAt(const Offset(200, 79));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.text(title), findsNothing);
+    });
+
+    testWidgets('should close when it fills the height and the empty space '
+        'under the rows is dragged down', (tester) async {
+      // Arrange
+      await pump(tester);
+      showList(rows: 1).ignore();
+      await tester.pumpAndSettle();
+
+      // Act
+      await tester.dragFrom(const Offset(200, 500), const Offset(0, 400));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.text(title), findsNothing);
+    });
+
+    testWidgets('should keep the title and the header in place when the '
+        'keyboard opens', (tester) async {
+      // Arrange
+      await pump(tester);
+      showList(rows: 30).ignore();
+      await tester.pumpAndSettle();
+      final titleBefore = tester.getRect(find.text(title));
+      final fieldBefore = tester.getRect(field);
+
+      // Act
+      await setKeyboard(tester, keyboard);
+
+      // Assert
+      expect(tester.getRect(find.text(title)), titleBefore);
+      expect(tester.getRect(field), fieldBefore);
+    });
+
+    testWidgets('should scroll to the last row above the keyboard when it is '
+        'open', (tester) async {
+      // Arrange
+      await pump(tester);
+      showList(rows: 30).ignore();
+      await tester.pumpAndSettle();
+      await setKeyboard(tester, keyboard);
+
+      // Act
+      await tester.drag(find.text(row(2)), const Offset(0, -3000));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(
+        tester.getRect(find.text(row(30))).bottom,
+        lessThanOrEqualTo(screen.height - keyboard),
+      );
+      expect(find.text(row(30)).hitTestable(), findsOneWidget);
+    });
+
+    testWidgets('should go back to its size when the keyboard closes', (
+      tester,
+    ) async {
+      // Arrange
+      await pump(tester);
+      show(bottom: const Text(bottomLabel)).ignore();
+      await tester.pumpAndSettle();
+      final sheetBefore = tester.getRect(sheetBox());
+      final bottomBefore = tester.getRect(find.text(bottomLabel));
+      await setKeyboard(tester, keyboard);
+      final bottomOpen = tester.getRect(find.text(bottomLabel));
+
+      // Act
+      await setKeyboard(tester, 0);
+
+      // Assert
+      expect(bottomOpen, bottomBefore.translate(0, -keyboard));
+      expect(tester.getRect(sheetBox()), sheetBefore);
+      expect(tester.getRect(find.text(bottomLabel)), bottomBefore);
+    });
+
+    testWidgets('should fit the title, the header and the last row when the '
+        'keyboard is open at 360 × 640 with 130 % text', (tester) async {
+      // Arrange
+      await pump(tester);
+      tester.view.physicalSize = const Size(360, 640);
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      showList(rows: 30).ignore();
+      await tester.pumpAndSettle();
+      await setKeyboard(tester, keyboard);
+
+      // Act
+      await tester.drag(find.text(row(1)), const Offset(0, -3000));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(tester.takeException(), isNull);
+      expect(find.text(title).hitTestable(), findsOneWidget);
+      expect(field.hitTestable(), findsOneWidget);
+      expect(find.text(row(30)).hitTestable(), findsOneWidget);
+      expect(
+        tester.getRect(find.text(row(30))).bottom,
+        lessThanOrEqualTo(640 - keyboard),
+      );
     });
   });
 }
