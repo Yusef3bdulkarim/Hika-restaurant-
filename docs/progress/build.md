@@ -4,13 +4,10 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 
 ## Waiting for user
 
-- **What:** address/04 is built (tasks 01-11) and `@code-reviewer` passed it. Two decisions before the PR, the plan does not have them
-- **1 The session is lost while the form is open, then save** (review 1): today it sends the address to whoever is signed in. **My pick:** nobody signed in →
-  the sign in sheet, the same account → the save goes on; another account → nothing is sent, the form closes with «تعذر حفظ العنوان»
-- **2 Save while the location is being read** (review 3): back does nothing until the read ends, 15 s, in rare cases 60 s or 2 minutes (M5 + M14 + M18).
-  **My pick:** back then cancels the save only and the customer stays in the form with the text; nothing was sent yet
-- **After the answer:** both fixes with tests → PR → the test areas around the point the user sent (in the chat only, ask again in a new chat) → phone run (task 12)
-- To look at in the phone run: the note blinks when an Android alert closes · «عنوان جديد» for one frame on an edit
+- **What:** address/04 phone run (task 12): the dev build is on the phone (Android 11), the test areas of `hika-dev` are around the point the user sent
+- **The user:** the check list in the chat (task 12 of the plan, without the approximate location: Android 12 and newer only), then «تمام» or the problem
+- **After «تمام»:** merge the PR → `npm run seed:areas -- --dev` with no center → `git switch develop` → address/05 `my_addresses`
+- To look at: the note blinks when an Android alert closes · «عنوان جديد» for one frame on an edit · the looks listed in the `Result:` of 08 and 09
 
 ## Now
 
@@ -95,3 +92,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-20 · address/04 task 10: `AddressFormPage`: the whole form, new and edit (86 tests) · 6022 / 6022
 - 2026-12-20 · address/04 task 11: the form opens at `/address`, with two dev buttons in the account tab (25 tests) · 6047 / 6047
 - 2026-12-20 · address/04: `@code-reviewer` pass (3 minors: the old failure message fixed, 1 test, two wait for the user; nits → known-issues) · 6048 / 6048
+- 2026-12-20 · address/04: two decisions of the user after the review: the save asks for the account of the form again, back cancels the wait for the location (30 tests) · 6078 / 6078
