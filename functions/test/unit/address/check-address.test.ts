@@ -1,12 +1,8 @@
 import { describe, expect, test } from 'vitest';
 
-import {
-  checkAddress,
-  readMaxAddresses,
-  readStoredAddress,
-  type StoredAddress,
-} from '../../../src/address/check-address.js';
+import { checkAddress, readMaxAddresses } from '../../../src/address/check-address.js';
 import type { SaveAddressRequest } from '../../../src/address/request.js';
+import { readStoredAddress, type StoredAddress } from '../../../src/core/address-doc.js';
 import type { DeliveryArea } from '../../../src/core/delivery-area.js';
 import { ConfigError } from '../../../src/core/errors.js';
 

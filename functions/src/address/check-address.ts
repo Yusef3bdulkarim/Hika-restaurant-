@@ -2,18 +2,11 @@
 // passes them in. The limit is for a new address only, and an open area for a new address or a
 // changed area (G12, G13), so a closed area or a lowered limit never blocks an edit.
 
+import type { StoredAddress } from '../core/address-doc.js';
 import type { DeliveryArea } from '../core/delivery-area.js';
-import { BadDoc, readDoc, readInt, readNonEmptyString } from '../core/doc-fields.js';
+import { readDoc, readInt } from '../core/doc-fields.js';
 import { ConfigError } from '../core/errors.js';
-import { ADDRESS_LABELS, type AddressLabel, type SaveAddressRequest } from './request.js';
-
-export interface StoredAddress {
-  id: string;
-  label: AddressLabel;
-  // The typed name of `other`; null for `home` and `work`.
-  name: string | null;
-  areaId: string;
-}
+import type { SaveAddressRequest } from './request.js';
 
 type RefusalReason = 'limit' | 'areaMissing' | 'areaClosed' | 'nameTaken';
 
@@ -33,17 +26,6 @@ interface AddressCheck {
 // The names the app shows for the two fixed labels.
 const HOME_NAME = 'البيت';
 const WORK_NAME = 'العمل';
-
-// null = a bad doc. It still counts in the limit, but has no name to compare.
-export function readStoredAddress(id: string, data: unknown): StoredAddress | null {
-  return readDoc(data, (doc) => {
-    const label = ADDRESS_LABELS.find((known) => known === doc.label);
-    if (label === undefined) throw new BadDoc('Unknown label');
-    if (label !== 'other' && doc.name !== null) throw new BadDoc(`Name on ${label}`);
-    const name = label === 'other' ? readNonEmptyString(doc, 'name') : null;
-    return { id, label, name, areaId: readNonEmptyString(doc, 'areaId') };
-  });
-}
 
 // A missing or bad limit stops the save: no silent 5 (G13).
 export function readMaxAddresses(appData: unknown): number {

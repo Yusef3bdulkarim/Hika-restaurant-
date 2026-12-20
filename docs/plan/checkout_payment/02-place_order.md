@@ -134,7 +134,9 @@ New files: `functions/src/core/{text,phone,version,address-doc}.ts` · `function
 - **Done when:** one copy of each · build, lint, `test:unit`, `test:functions` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `StoredAddress` moved with `readStoredAddress`. `payments.ts` had the same phone rule (`/^01\d{9}$/`), now `isPhone`. One deviation:
+  the `cleanText` tests moved as they are from `address/request.test.ts` to `core/text.test.ts`, none dropped. 16 `isPhone` tests. Unit 1099, functions 106.
 
 ## 02 — Names in the menu docs
 
