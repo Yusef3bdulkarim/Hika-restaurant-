@@ -265,7 +265,7 @@ sealed PlaceSheetResult   PlaceAddressPicked(place) · PlaceAddNew · PlaceAreaO
 - **Model:** Opus
 - **Owner:** Claude
 - **Status:** done
-- **Result:** as the plan, `pickArea` of 03 unchanged (now private, called by `pickPlace`). The one-sheet guard also clears when the page shows again: a `go` over the form leaves its push waiting for ever (go_router 18.1.4). Open question to the user: «اختيار المنطقة فقط», then the area of the current address → the address stays the place (rule of 03). 42 new tests.
+- **Result:** as the plan, `pickArea` of 03 unchanged (now private, called by `pickPlace`). The one-sheet guard also clears when the page shows again: a `go` over the form leaves its push waiting for ever (go_router 18.1.4). «اختيار المنطقة فقط», then the area of the current address → the address stays the place (rule of 03, user 2026-12-20). 42 new tests.
 
 ## 10 — Phone run
 

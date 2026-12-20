@@ -2,15 +2,6 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines. Older log lines: `docs/progress/archive.md`._
 
-## Waiting for user
-
-- **What:** address/05 task 09, a decision the plan does not settle. In the cart sheet «التوصيل إلى», the customer taps «اختيار المنطقة فقط»
-  and picks the area the current address is already in. Today (rule of 03) nothing changes: the address stays the place.
-  (a) as today: the address stays · (b) the area alone replaces the address: the row shows the area, no address
-- **User's step:** answer (a) or (b) in the Build chat
-- **After the answer:** (a) nothing to change · (b) one small fix in `cart_page.dart` with its test. Then the fix round of `@code-reviewer`
-  (passed: 0 major, 0 minor, 2 nits → known-issues), the PR to `develop`, and the phone run (task 10)
-
 ## Now
 
 - **address/01 `address_backend`** merged (PR #57), before E5 ends by the user's decision. `hika-dev` has its rules, `saveAddress`,
@@ -94,3 +85,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-20 · address/05 task 08: `showPlaceSheet`: «التوصيل إلى», the bar of the core sheet grows with its content (45 tests) · 6408 / 6408
 - 2026-12-20 · address/05 task 09: the cart row and the closed alert open «التوصيل إلى» when there are addresses (42 tests) · 6449 / 6449
 - 2026-12-20 · address/05: `@code-reviewer` pass (0 major, 0 minor, 2 nits → known-issues) · 6449 / 6449
+- 2026-12-20 · address/05: user's answer (a): «اختيار المنطقة فقط» on the area of the current address keeps the address · no change
