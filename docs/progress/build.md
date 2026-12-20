@@ -43,8 +43,6 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 
 ## address/03 points to ask the user at the end
 
-- The design has a phone icon on «الاتصال بالمطعم» (`area_not_found_sheet.dart`), `HikaButton.primary` takes no icon. Proposal: an optional
-  `icon` on it, as `HikaButton.secondary` has (own commit, the other buttons do not change)
 - For Prep, address/04: the texts of «منطقتك غير موجودة» speak of the pickup and the cart, also when the form opens it with no pickup button
 
 ## Log
@@ -97,3 +95,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-20 · address/03 task 08: `showAreaPicker` with «منطقتي غير موجودة», `dialPhone` (40 tests) · 5451 / 5451
 - 2026-12-20 · address/03 fix: the areas search field stays while there is text in it, also under 8 areas (user, 1 test)
 - 2026-12-20 · address/03 task 09: `CartPlaceRow`, `CartAreaClosedAlert`: where the order goes, in every state (35 tests) · 5487 / 5487
+- 2026-12-20 · address/03 fix: `HikaButton.primary` can lead with an icon, the phone on «الاتصال بالمطعم» as drawn (user, 1 test)

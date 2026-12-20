@@ -90,6 +90,7 @@ void main() {
       expect(variant(tester, _call), HikaButtonVariant.primary);
       expect(variant(tester, _pickup), HikaButtonVariant.secondary);
       expect(variant(tester, _back), HikaButtonVariant.text);
+      expect(icon(HikaIcons.phone), findsOneWidget);
       expect(icon(HikaIcons.branch), findsOneWidget);
     });
 

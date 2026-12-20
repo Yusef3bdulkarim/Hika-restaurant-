@@ -51,6 +51,7 @@ class AreaNotFoundSheet extends StatelessWidget {
             HikaButton.primary(
               label: l10n.maintenanceCall,
               size: HikaButtonSize.large,
+              icon: HikaIcons.phone,
               onPressed: () => onChosen(AreaNotFoundChoice.call),
             ),
             const SizedBox(height: _buttonGap),
