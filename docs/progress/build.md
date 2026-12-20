@@ -2,6 +2,16 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines. Older log lines: `docs/progress/archive.md`._
 
+## Waiting for user
+
+- **What:** address/04 is built (tasks 01-11) and `@code-reviewer` passed it. Two decisions before the PR, the plan does not have them
+- **1 The session is lost while the form is open, then save** (review 1): today it sends the address to whoever is signed in. **My pick:** nobody signed in →
+  the sign in sheet, the same account → the save goes on; another account → nothing is sent, the form closes with «تعذر حفظ العنوان»
+- **2 Save while the location is being read** (review 3): back does nothing until the read ends, 15 s, in rare cases 60 s or 2 minutes (M5 + M14 + M18).
+  **My pick:** back then cancels the save only and the customer stays in the form with the text; nothing was sent yet
+- **After the answer:** both fixes with tests → PR → the test areas around the point the user sent (in the chat only, ask again in a new chat) → phone run (task 12)
+- To look at in the phone run: the note blinks when an Android alert closes · «عنوان جديد» for one frame on an edit
+
 ## Now
 
 - **address/01 `address_backend`** merged (PR #57), before E5 ends by the user's decision. `hika-dev` has its rules, `saveAddress`,
@@ -13,7 +23,7 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - **address/02 `address_data`** merged (PR #72). `hika-dev` has its functions and the 8 test areas with no minimum order (2026-12-20)
 - **address/03 `cart_delivery`** merged (PR #79), no deploy needed. `hika-dev`: `config/app.restaurantPhone` is a test number, the real one is
   needed before the release; `seed:config --dev` clears it
-- **Next: address/04 `address_form`** on `feat/address-form`: tasks 01-06 done, next 07.
+- **Next: address/04 `address_form`** on `feat/address-form`: tasks 01-11 done, waits (above).
   Design answers (user, 2026-12-20): `pin_off` icon added to core as drawn · the approximate note is orange, the other notes neutral · the icon of
   «أنا في هذا العنوان الآن» stays as the app's button draws it
   No Linux part (user, 2026-12-20): `geolocator_android`, `geolocator_apple` and `geolocator_platform_interface` in place of `geolocator`, whose
@@ -84,3 +94,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-20 · address/04 task 09: `AddressNameField`: the three names and the typed one (39 tests) · 5936 / 5936
 - 2026-12-20 · address/04 task 10: `AddressFormPage`: the whole form, new and edit (86 tests) · 6022 / 6022
 - 2026-12-20 · address/04 task 11: the form opens at `/address`, with two dev buttons in the account tab (25 tests) · 6047 / 6047
+- 2026-12-20 · address/04: `@code-reviewer` pass (3 minors: the old failure message fixed, 1 test, two wait for the user; nits → known-issues) · 6048 / 6048
