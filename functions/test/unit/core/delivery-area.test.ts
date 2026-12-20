@@ -29,11 +29,11 @@ function isArea(data: unknown): boolean {
 
 describe('readDeliveryArea', () => {
   test('should keep only the fields the server uses when the fee is fixed', () => {
-    expect(readDeliveryArea('downtown', areaDoc())).toEqual({ id: 'downtown', fee: 25, open: true });
+    expect(readDeliveryArea('downtown', areaDoc())).toEqual({ id: 'downtown', fee: 25, minutes: 30, open: true });
   });
 
-  test('should read a null fee when the area is by phone', () => {
-    expect(readDeliveryArea('far', byPhoneDoc())).toEqual({ id: 'far', fee: null, open: true });
+  test('should read a null fee and null minutes when the area is by phone with null minutes', () => {
+    expect(readDeliveryArea('far', byPhoneDoc())).toEqual({ id: 'far', fee: null, minutes: null, open: true });
   });
 
   test('should read a closed area when open is false', () => {
@@ -43,7 +43,7 @@ describe('readDeliveryArea', () => {
   test('should read the area when the fee and the minutes are the smallest allowed', () => {
     const area = readDeliveryArea('downtown', areaDoc({ fee: 1, minutes: 1 }));
 
-    expect(area).toEqual({ id: 'downtown', fee: 1, open: true });
+    expect(area).toEqual({ id: 'downtown', fee: 1, minutes: 1, open: true });
   });
 
   test.each(['city', 'village'])('should read the area when the group is %s', (group) => {
@@ -73,12 +73,12 @@ describe('readDeliveryArea', () => {
     expect(isArea(areaDoc({ minutes }))).toBe(false);
   });
 
-  test('should read the area when it is by phone and the minutes key is missing', () => {
-    expect(isArea(without(byPhoneDoc(), 'minutes'))).toBe(true);
+  test('should read null minutes when it is by phone and the minutes key is missing', () => {
+    expect(readDeliveryArea('far', without(byPhoneDoc(), 'minutes'))?.minutes).toBeNull();
   });
 
-  test('should read the area when it is by phone and has minutes', () => {
-    expect(isArea(byPhoneDoc({ minutes: 45 }))).toBe(true);
+  test('should keep the minutes when it is by phone and has minutes', () => {
+    expect(readDeliveryArea('far', byPhoneDoc({ minutes: 45 }))?.minutes).toBe(45);
   });
 
   test.each([0, 2.5, '45'])('should return null when it is by phone and the minutes are %j', (minutes) => {
@@ -86,7 +86,7 @@ describe('readDeliveryArea', () => {
   });
 
   test.each([100, null, -1, 99.5, '100'])('should read the same area when the doc has the old minOrder key as %j', (minOrder) => {
-    expect(readDeliveryArea('downtown', areaDoc({ minOrder }))).toEqual({ id: 'downtown', fee: 25, open: true });
+    expect(readDeliveryArea('downtown', areaDoc({ minOrder }))).toEqual({ id: 'downtown', fee: 25, minutes: 30, open: true });
   });
 
   test.each(['', '  ', 5, null])('should return null when the name is %j', (name) => {

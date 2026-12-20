@@ -162,7 +162,9 @@ checkout-options}.ts` · `functions/seed/config-data.ts`. Only `checkout-options
   doc · every bill number unchanged · build, lint, `test:unit`, `test:functions` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviation. No new tests: the existing area tests now check the minutes (fixed 30, by phone 45 or `null`). `previewCart` builds its own
+  object, no minutes in the answer. Unit 955, functions 81.
 
 ## 05 — Payment and pickup config
 
