@@ -2,6 +2,20 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines. Older log lines: `docs/progress/archive.md`._
 
+## Waiting for user
+
+**What:** address/03 task 13, the phone run of `cart_delivery` (PR #79, dev build on the phone, against `hika-dev`). **Why:** no merge before «تمام».
+
+1. Cart with no area → «اختيار» → the two parts · search «قرية» · a name that is not there → «منطقتي غير موجودة» → call opens the dialer, pickup opens the
+   temporary page, «الرجوع إلى المناطق» → منطقة ج: the row, the fee (25) and the total change · «تغيير» → the current one is marked
+2. قرية د → «يحددها المطعم عند التواصل», no fee in the total · one cheap item → «إتمام الطلب» works · a cart over 300 → the fee struck, «مجانا»
+3. منطقة أ after منطقة ج with a small cart → the snackbar with the new fee (15) · close the app and open it → the same area
+4. Airplane mode: change the area, change a quantity, «إتمام الطلب» · the biggest font
+5. With Claude, when the user says «جاهز»: the fee of the area changes with the cart open, then from another page → snackbar · the area closes → alert,
+   «تغيير المنطقة» · it opens → the fee comes back · Claude puts all of it back
+
+**After «تمام»:** task 13 done → merge PR #79 → `develop` → address/04. No `hika-dev` deploy. Also answer: the points under «address/03 points».
+
 ## Now
 
 - **address/01 `address_backend`** merged (PR #57), before E5 ends by the user's decision. `hika-dev` has its rules, `saveAddress`,
