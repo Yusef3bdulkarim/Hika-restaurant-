@@ -315,7 +315,8 @@ Only the data source of task 02 imports `geolocator`.
   wide, no overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviations. The page takes its `uid` and checks it with `AuthBloc` before it sends the place. The limit message has no retry (same end). A sheet over the page closes with it after a save. While the keyboard opens the whole description stays visible. Differences from the drawing are of core (dialog text at the start, snackbar 8 over the bar). For 12: closing the Android alert is also a resume, the note may blink once. 86 new tests.
 
 ## 11 — Wiring
 

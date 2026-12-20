@@ -1417,4 +1417,68 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get addressNameTaken => 'هذا الاسم مستخدم لعنوان آخر';
+
+  @override
+  String get addressNew => 'عنوان جديد';
+
+  @override
+  String get addressEdit => 'تعديل العنوان';
+
+  @override
+  String get addressSave => 'حفظ العنوان';
+
+  @override
+  String get addressSaveEdit => 'حفظ التعديل';
+
+  @override
+  String get addressSaving => 'جار الحفظ';
+
+  @override
+  String get addressDescription => 'وصف المكان';
+
+  @override
+  String get addressDescriptionExample => 'بجوار مسجد النور والبوابة الخضراء';
+
+  @override
+  String get addressDescriptionHint =>
+      'اكتب علامة مميزة قريبة وأي ملاحظة للمندوب';
+
+  @override
+  String get addressDescriptionMissing => 'اكتب وصف المكان';
+
+  @override
+  String get addressDescriptionShort =>
+      'الوصف يحتاج إلى تفاصيل أكثر ليصل المندوب';
+
+  @override
+  String get addressSaveFailed => 'تعذر حفظ العنوان';
+
+  @override
+  String addressLimit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'الحد الأقصى $count عنوان ويمكن حذف عنوان قديم لإضافة جديد',
+      many: 'الحد الأقصى $count عنوانا ويمكن حذف عنوان قديم لإضافة جديد',
+      few: 'الحد الأقصى $count عناوين ويمكن حذف عنوان قديم لإضافة جديد',
+      two: 'الحد الأقصى عنوانان ويمكن حذف عنوان قديم لإضافة جديد',
+      one: 'الحد الأقصى عنوان واحد ويمكن حذف عنوان قديم لإضافة جديد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsOpenFailed => 'تعذر فتح الإعدادات';
+
+  @override
+  String get addressLeaveTitle => 'الخروج بدون حفظ';
+
+  @override
+  String get addressLeaveMessage => 'لن تحفظ البيانات المكتوبة';
+
+  @override
+  String get addressLeaveStay => 'متابعة الكتابة';
+
+  @override
+  String get addressLeaveExit => 'خروج';
 }

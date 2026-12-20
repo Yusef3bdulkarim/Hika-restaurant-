@@ -2044,5 +2044,79 @@
   "addressNameTaken": "هذا الاسم مستخدم لعنوان آخر",
   "@addressNameTaken": {
     "description": "Error of the name when another address of the customer has it."
+  },
+  "addressNew": "عنوان جديد",
+  "@addressNew": {
+    "description": "Title of the address form for a new address."
+  },
+  "addressEdit": "تعديل العنوان",
+  "@addressEdit": {
+    "description": "Title of the address form for a saved address."
+  },
+  "addressSave": "حفظ العنوان",
+  "@addressSave": {
+    "description": "Address form: fixed button for a new address."
+  },
+  "addressSaveEdit": "حفظ التعديل",
+  "@addressSaveEdit": {
+    "description": "Address form: fixed button for a saved address."
+  },
+  "addressSaving": "جار الحفظ",
+  "@addressSaving": {
+    "description": "In place of addressSave and addressSaveEdit while the address is being saved."
+  },
+  "addressDescription": "وصف المكان",
+  "@addressDescription": {
+    "description": "Address form: label of the field that describes the place."
+  },
+  "addressDescriptionExample": "بجوار مسجد النور والبوابة الخضراء",
+  "@addressDescriptionExample": {
+    "description": "Example of a description, shown while the field is open and empty."
+  },
+  "addressDescriptionHint": "اكتب علامة مميزة قريبة وأي ملاحظة للمندوب",
+  "@addressDescriptionHint": {
+    "description": "Line under the description field: what to write."
+  },
+  "addressDescriptionMissing": "اكتب وصف المكان",
+  "@addressDescriptionMissing": {
+    "description": "Error of the description field when it is empty."
+  },
+  "addressDescriptionShort": "الوصف يحتاج إلى تفاصيل أكثر ليصل المندوب",
+  "@addressDescriptionShort": {
+    "description": "Error of the description field when the text is too short."
+  },
+  "addressSaveFailed": "تعذر حفظ العنوان",
+  "@addressSaveFailed": {
+    "description": "Snackbar of the address form when the save failed, with a retry."
+  },
+  "addressLimit": "{count, plural, one{الحد الأقصى عنوان واحد ويمكن حذف عنوان قديم لإضافة جديد} two{الحد الأقصى عنوانان ويمكن حذف عنوان قديم لإضافة جديد} few{الحد الأقصى {count} عناوين ويمكن حذف عنوان قديم لإضافة جديد} many{الحد الأقصى {count} عنوانا ويمكن حذف عنوان قديم لإضافة جديد} other{الحد الأقصى {count} عنوان ويمكن حذف عنوان قديم لإضافة جديد}}",
+  "@addressLimit": {
+    "description": "Snackbar of the address form when the customer already has the most addresses allowed. count is that number.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "settingsOpenFailed": "تعذر فتح الإعدادات",
+  "@settingsOpenFailed": {
+    "description": "Snackbar when the phone settings could not be opened."
+  },
+  "addressLeaveTitle": "الخروج بدون حفظ",
+  "@addressLeaveTitle": {
+    "description": "Title of the question when the customer leaves the address form with changes."
+  },
+  "addressLeaveMessage": "لن تحفظ البيانات المكتوبة",
+  "@addressLeaveMessage": {
+    "description": "Line under addressLeaveTitle."
+  },
+  "addressLeaveStay": "متابعة الكتابة",
+  "@addressLeaveStay": {
+    "description": "Main button of addressLeaveTitle: back to the form."
+  },
+  "addressLeaveExit": "خروج",
+  "@addressLeaveExit": {
+    "description": "Second button of addressLeaveTitle: leaves without saving."
   }
 }
