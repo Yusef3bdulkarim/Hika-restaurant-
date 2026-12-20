@@ -37,7 +37,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
   (P1, P2 = (a), Y1-Y18) → `docs/plan/checkout_payment/04-staff_telegram.md`
 - Step 27: plan E7/05 `checkout_data` ✓ approved (P1-P3 = (a), U1-U24) → `docs/plan/checkout_payment/05-checkout_data.md`
 - Step 28: plan E7/06 `checkout_screen` ✓ approved (P1-P3 = (a), P4 texts, P5 = read once, Q1-Q33) → `docs/plan/checkout_payment/06-checkout_screen.md`
-- Step 29 (next): plan E7/07 `confirm_order`
+- Step 29: plan E7/07 `confirm_order` ✓ approved (P1-P3 = (a), P4 texts, Z1-Z30) → `docs/plan/checkout_payment/07-confirm_order.md`
+- Step 30 (next): the small Claude Design prompt for the Home card «بانتظار صورة الإيصال» (E7 D1), then plan E7/08 `transfer_screen`
 
 ## Ready for Build
 
@@ -60,6 +61,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - checkout_payment/04 staff_telegram ✓ merged (PR #74), after checkout_payment/03
 - checkout_payment/05 checkout_data ✓ merged (PR #75), after checkout_payment/03
 - checkout_payment/06 checkout_screen ✓ merged (PR #76), after checkout_payment/05 and address/05
+- checkout_payment/07 confirm_order ✓ merged (PR #77), after checkout_payment/06
 
 ## Open decisions
 
