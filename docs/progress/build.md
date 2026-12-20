@@ -2,14 +2,6 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines. Older log lines: `docs/progress/archive.md`._
 
-## Waiting for user
-
-- **What:** checkout_payment/01 task 10. PR #86 is open, review passed. The table of sample answers from the local Emulator (Tue 2026-12-22,
-  hours 11:00 → 3:00, last order 2:30) is in the Build chat
-- **The user:** reads the table and says «تمام» or what is wrong
-- **After «تمام»:** merge PR #86 → `develop` → deploy `checkoutOptions` and `seed:config --dev` to `hika-dev` → check `restaurantPhone` and the
-  other hand values are unchanged → task 10 done → next: checkout_payment/02
-
 ## Now
 
 - **address/01 `address_backend`** merged (PR #57), before E5 ends by the user's decision. `hika-dev` has its rules, `saveAddress`,
@@ -22,8 +14,9 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - **address/03 `cart_delivery`** merged (PR #79), no deploy needed. `hika-dev`: `config/app.restaurantPhone` is a test number, the real one is
   needed before the release; `seed:config --dev` keeps it from checkout_payment/01 task 09 on
 - **address/05 `my_addresses`** merged (PR #84), no deploy needed: **E6 address is closed**
-- **Now: E7 `checkout_payment/01 checkout_options`** on `feat/checkout-options`. Build does 01-04 in order, no separate Backend lane
-  (taken from the user's «كمل checkout_payment/01», 2026-12-21)
+- **checkout_payment/01 `checkout_options`** merged (PR #86). `hika-dev` has `checkoutOptions`, `pickupMinutes`, `branch` and `config/payments`
+  with made-up accounts (2026-12-21). Build does 01-04 in order, no separate Backend lane (from the user's «كمل checkout_payment/01»)
+- **Next: E7 `checkout_payment/02 place_order`** on `feat/place-order`
 - Open for the user, from address/05: one shared «is it the current place» check in place of 4 private ones (`addresses_notice`, `address_form_page`,
   `addresses_page`, `place_sheet`; `DeliveryPlaceState` was not to change) · `_addressName` in `cart_place_row.dart` repeats `addressLabelText`
 - For Prep (user, 2026-12-20, address/05 phone run): the look of the «عناويني» screen will be changed as a whole later. Built now with the app's
@@ -95,3 +88,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-21 · checkout_payment/01 task 08: the `checkoutOptions` callable, 3 docs at most (46 tests) · unit 1067 / 1067, functions 106 / 106
 - 2026-12-21 · checkout_payment/01 task 09: the config seed adds only missing keys, checkout test values, `config/payments` closed in the rules test (20 tests) · unit 1083 / 1083, rules 136 / 136
 - 2026-12-21 · checkout_payment/01: `@code-reviewer` pass (0 major, 3 minors and 2 nits → known-issues) · unit 1083, functions 106, rules 136
+- 2026-12-21 · checkout_payment/01 task 10: the user okayed the Emulator table · PR #86 merged · `checkoutOptions` and `seed:config --dev` on `hika-dev`, hand values kept
