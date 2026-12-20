@@ -86,3 +86,8 @@ final class AddressOtherNameChanged extends AddressFormEvent {
   @override
   List<Object?> get props => [text];
 }
+
+/// «حفظ العنوان», «حفظ التعديل» or a retry. Dropped while one is running.
+final class AddressSaveTapped extends AddressFormEvent {
+  const AddressSaveTapped();
+}

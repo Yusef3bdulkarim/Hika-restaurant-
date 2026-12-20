@@ -2,6 +2,7 @@ import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/error/failure.dart';
 import '../../../../core/result/api_result.dart';
 import '../../domain/entities/address.dart';
 import '../../domain/entities/delivery_area.dart';
@@ -10,6 +11,8 @@ import '../../domain/entities/location_reading.dart';
 import '../../domain/usecases/new_address_id.dart';
 import '../../domain/usecases/open_location_settings.dart';
 import '../../domain/usecases/read_location.dart';
+import '../../domain/usecases/save_address.dart';
+import '../../domain/usecases/start_areas_sync.dart';
 import '../../domain/usecases/watch_addresses.dart';
 import '../../domain/usecases/watch_delivery_areas.dart';
 import '../../domain/utils/address_rules.dart';
@@ -18,8 +21,8 @@ import '../../domain/utils/area_distance.dart' as area_distance;
 part 'address_form_event.dart';
 part 'address_form_state.dart';
 
-/// The form of a new or edited address, with the live areas and addresses and
-/// the phone's location.
+/// The form of a new or edited address, with the live areas and addresses, the
+/// phone's location and the save.
 class AddressFormBloc extends Bloc<AddressFormEvent, AddressFormState> {
   AddressFormBloc(
     this._newAddressId,
@@ -27,19 +30,25 @@ class AddressFormBloc extends Bloc<AddressFormEvent, AddressFormState> {
     this._watchAddresses,
     this._readLocation,
     this._openLocationSettings,
+    this._saveAddress,
+    this._startAreasSync,
   ) : super(const AddressFormState()) {
     // The first one listens until the bloc closes.
     on<AddressFormStarted>(_onStarted, transformer: droppable());
     on<AddressLocationRequested>(
-      _onLocationRequested,
+      _unlessSaving(_onLocationRequested),
       transformer: droppable(),
     );
-    on<AddressLocationRemoved>(_onLocationRemoved);
-    on<AddressSettingsTapped>(_onSettingsTapped, transformer: droppable());
-    on<AddressAreaPicked>(_onAreaPicked);
-    on<AddressDescriptionChanged>(_onDescriptionChanged);
-    on<AddressLabelChosen>(_onLabelChosen);
-    on<AddressOtherNameChanged>(_onOtherNameChanged);
+    on<AddressLocationRemoved>(_unlessSaving(_onLocationRemoved));
+    on<AddressSettingsTapped>(
+      _unlessSaving(_onSettingsTapped),
+      transformer: droppable(),
+    );
+    on<AddressAreaPicked>(_unlessSaving(_onAreaPicked));
+    on<AddressDescriptionChanged>(_unlessSaving(_onDescriptionChanged));
+    on<AddressLabelChosen>(_unlessSaving(_onLabelChosen));
+    on<AddressOtherNameChanged>(_unlessSaving(_onOtherNameChanged));
+    on<AddressSaveTapped>(_onSaveTapped, transformer: droppable());
   }
 
   final NewAddressId _newAddressId;
@@ -47,6 +56,21 @@ class AddressFormBloc extends Bloc<AddressFormEvent, AddressFormState> {
   final WatchAddresses _watchAddresses;
   final ReadLocation _readLocation;
   final OpenLocationSettings _openLocationSettings;
+  final SaveAddress _saveAddress;
+  final StartAreasSync _startAreasSync;
+
+  /// Why the areas are not here, null when nothing said it.
+  Failure? _areasFailure;
+
+  /// Whether the last read found the phone. The state cannot tell: a refusal
+  /// has no note (M11), and the old location stays (M17).
+  bool _isLocationFound = false;
+
+  /// The form is locked while saving (M5). What started before goes on.
+  EventHandler<E, AddressFormState> _unlessSaving<E extends AddressFormEvent>(
+    EventHandler<E, AddressFormState> handler,
+  ) =>
+      (event, emit) => state.isSaving ? null : handler(event, emit);
 
   Future<void> _onStarted(
     AddressFormStarted event,
@@ -58,13 +82,13 @@ class AddressFormBloc extends Bloc<AddressFormEvent, AddressFormState> {
           ? AddressFormState(addressId: _newAddressId(uid))
           : _fromAddress(address),
     );
-    // A failed list changes nothing: the form works without it.
+    // A failed list changes nothing: only the save needs the areas.
     await Future.wait([
       emit.forEach<ApiResult<List<DeliveryArea>>>(
         _watchDeliveryAreas(),
         onData: (result) => switch (result) {
           ApiSuccess(:final data) => _withAreas(data),
-          ApiFailure() => state,
+          ApiFailure(:final failure) => _withAreasFailure(failure),
         },
       ),
       emit.forEach<ApiResult<AddressList>>(
@@ -93,6 +117,10 @@ class AddressFormBloc extends Bloc<AddressFormEvent, AddressFormState> {
           .then((_) => null),
     ]);
     if (result == null || !state.isLocating) return;
+    _isLocationFound = switch (result) {
+      ApiSuccess(data: LocationFound()) => true,
+      _ => false,
+    };
     final answered = state.copyWith(isLocating: false);
     emit(switch (result) {
       ApiSuccess(data: LocationFound(:final location)) => _withLocation(
@@ -139,12 +167,7 @@ class AddressFormBloc extends Bloc<AddressFormEvent, AddressFormState> {
     if (page == null) return;
     final result = await _openLocationSettings(page);
     if (result is ApiSuccess) return;
-    final seq = (state.outcome?.seq ?? 0) + 1;
-    emit(
-      state.copyWith(
-        outcome: (kind: AddressFormOutcome.settingsFailed, seq: seq),
-      ),
-    );
+    emit(state.copyWith(outcome: _outcome(AddressFormOutcome.settingsFailed)));
   }
 
   void _onAreaPicked(AddressAreaPicked event, Emitter<AddressFormState> emit) {
@@ -184,6 +207,122 @@ class AddressFormBloc extends Bloc<AddressFormEvent, AddressFormState> {
     emit(state.copyWith(otherName: event.text, errors: _errorsWithoutName));
   }
 
+  Future<void> _onSaveTapped(
+    AddressSaveTapped event,
+    Emitter<AddressFormState> emit,
+  ) async {
+    // The areas listener may have ended with an error: only starting it again
+    // gives the next try its areas.
+    if (state.areas == null) _startAreasSync();
+
+    if (state.isLocating) {
+      final errors = _check();
+      final early = state._areaFollowsLocation ? _withoutArea(errors) : errors;
+      if (early != _noErrors) {
+        emit(_saveEnded(AddressFormOutcome.invalid, errors: early));
+        return;
+      }
+      emit(state.copyWith(isSaving: true, errors: early));
+      await stream.firstWhere(
+        (state) => !state.isLocating,
+        orElse: () => state,
+      );
+      // Closed while waiting: nothing is sent.
+      if (emit.isDone) return;
+      if (!_isLocationFound) {
+        emit(_saveEnded(AddressFormOutcome.notLocated));
+        return;
+      }
+    }
+
+    final errors = _check();
+    if (errors != _noErrors) {
+      emit(_saveEnded(AddressFormOutcome.invalid, errors: errors));
+      return;
+    }
+    if (state.areas == null) {
+      emit(_saveFailed(_areasFailure));
+      return;
+    }
+    emit(state.copyWith(isSaving: true, errors: errors));
+    final result = await _saveAddress((
+      draft: AddressDraft(
+        id: state.addressId,
+        // The check above refuses a form without them.
+        label: state.label!,
+        areaId: state.areaId!,
+        description: state.description,
+        location: state.location,
+      ),
+      restoreCreatedAt: null,
+    ));
+    emit(switch (result) {
+      ApiSuccess() => _saveEnded(AddressFormOutcome.saved),
+      ApiFailure(:final failure) => _saveFailed(failure),
+    });
+  }
+
+  /// The mistakes of the form, without the ones that only the server can tell:
+  /// a chosen area is not missing before the areas are here (M21), and an edit
+  /// can stay in a closed area, also before the addresses are here (M8).
+  AddressErrors _check() {
+    final errors = checkAddress(
+      areaId: state.areaId,
+      description: state.description,
+      label: state.label,
+      addressId: state.addressId,
+      addresses: state.addresses,
+      areas: state.areas ?? const [],
+    );
+    final isForServer = switch (errors.area) {
+      AreaError.missing => state.areas == null,
+      AreaError.closed => state.isEdit && state.areaId == state.opened.areaId,
+      AreaError.notChosen || null => false,
+    };
+    return isForServer ? _withoutArea(errors) : errors;
+  }
+
+  AddressFormState _saveEnded(
+    AddressFormOutcome kind, {
+    AddressErrors errors = _noErrors,
+  }) =>
+      state.copyWith(isSaving: false, errors: errors, outcome: _outcome(kind));
+
+  AddressFormState _saveFailed(Failure? failure) => switch (failure) {
+    NetworkFailure() => _saveEnded(AddressFormOutcome.offline),
+    ValidationFailure(:final fieldErrors) => _saveRefused(fieldErrors),
+    _ => _saveEnded(AddressFormOutcome.failed),
+  };
+
+  AddressFormState _saveRefused(Map<String, String> fieldErrors) {
+    final AddressErrors errors = (
+      area: switch (fieldErrors['area']) {
+        'missing' => AreaError.missing,
+        'closed' => AreaError.closed,
+        _ => null,
+      },
+      description: fieldErrors['description'] == 'invalid'
+          ? DescriptionError.short
+          : null,
+      name: switch (fieldErrors['name']) {
+        'invalid' => NameError.empty,
+        'taken' => NameError.taken,
+        _ => null,
+      },
+    );
+    if (errors != _noErrors) {
+      return _saveEnded(AddressFormOutcome.invalid, errors: errors);
+    }
+    return _saveEnded(
+      fieldErrors['addresses'] == 'limit'
+          ? AddressFormOutcome.limit
+          : AddressFormOutcome.failed,
+    );
+  }
+
+  ({AddressFormOutcome kind, int seq}) _outcome(AddressFormOutcome kind) =>
+      (kind: kind, seq: (state.outcome?.seq ?? 0) + 1);
+
   AddressFormState _fromAddress(Address address) {
     final Address(:id, :location, :areaId, :description, :label) = address;
     final (choice, otherName) = switch (label) {
@@ -215,6 +354,11 @@ class AddressFormBloc extends Bloc<AddressFormEvent, AddressFormState> {
     LocationNote.failed || null => null,
   };
 
+  AddressFormState _withAreasFailure(Failure failure) {
+    _areasFailure = failure;
+    return state;
+  }
+
   /// Areas that come after the location still fill the empty field.
   AddressFormState _withAreas(List<DeliveryArea> areas) {
     final next = state.copyWith(areas: areas);
@@ -228,7 +372,7 @@ class AddressFormBloc extends Bloc<AddressFormEvent, AddressFormState> {
   AddressFormState _withLocation(AddressFormState from, GeoLocation location) {
     final next = from.copyWith(location: location);
     final areas = next.areas;
-    if (areas == null || (next.area != null && !next.isAreaFilled)) return next;
+    if (areas == null || !next._areaFollowsLocation) return next;
     return _withNearestArea(next, location, areas);
   }
 
@@ -267,11 +411,10 @@ class AddressFormBloc extends Bloc<AddressFormEvent, AddressFormState> {
     );
   }
 
-  AddressErrors get _errorsWithoutArea => (
-    area: null,
-    description: state.errors.description,
-    name: state.errors.name,
-  );
+  AddressErrors get _errorsWithoutArea => _withoutArea(state.errors);
+
+  AddressErrors _withoutArea(AddressErrors errors) =>
+      (area: null, description: errors.description, name: errors.name);
 
   AddressErrors get _errorsWithoutName => (
     area: state.errors.area,

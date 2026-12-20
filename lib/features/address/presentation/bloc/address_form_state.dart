@@ -7,8 +7,19 @@ enum AddressLabelChoice { home, work, other }
 /// be asked again there is no note (M11).
 enum LocationNote { denied, approximate, serviceOff, failed }
 
-/// What the page does once.
-enum AddressFormOutcome { settingsFailed }
+/// What the page does once. [notLocated] is a save that waited for a location
+/// that did not come: nothing is saved, and there can be no note (M11, M18).
+enum AddressFormOutcome {
+  invalid,
+  notLocated,
+  offline,
+  failed,
+  limit,
+  settingsFailed,
+  saved,
+}
+
+const AddressErrors _noErrors = (area: null, description: null, name: null);
 
 /// What the customer can change, as it was when the form opened.
 typedef AddressFormValues = ({
@@ -33,7 +44,8 @@ final class AddressFormState extends Equatable {
     this.description = '',
     this.labelChoice,
     this.otherName = '',
-    this.errors = (area: null, description: null, name: null),
+    this.errors = _noErrors,
+    this.isSaving = false,
     this.outcome,
   });
 
@@ -80,6 +92,10 @@ final class AddressFormState extends Equatable {
 
   final AddressErrors errors;
 
+  /// Whether a save is running, also while it waits for the location. Nothing
+  /// the customer does changes the form meanwhile (M5).
+  final bool isSaving;
+
   /// The last one stays until the next: react only when it changes. `seq` grows
   /// with each one, so the same twice is two.
   final ({AddressFormOutcome kind, int seq})? outcome;
@@ -88,6 +104,10 @@ final class AddressFormState extends Equatable {
   /// restaurant removed it, or the areas are not here yet.
   DeliveryArea? get area =>
       areas?.where((area) => area.id == areaId).firstOrNull;
+
+  /// Whether a new location can change the area: the customer chose none, or
+  /// the restaurant removed it (M15).
+  bool get _areaFollowsLocation => area == null || isAreaFilled;
 
   /// Whether [location] is past the limit of [area]. Never stops the save.
   bool get isFar => switch ((location, area)) {
@@ -153,6 +173,7 @@ final class AddressFormState extends Equatable {
     AddressLabelChoice? labelChoice,
     String? otherName,
     AddressErrors? errors,
+    bool? isSaving,
     ({AddressFormOutcome kind, int seq})? outcome,
   }) => AddressFormState(
     addressId: addressId,
@@ -169,6 +190,7 @@ final class AddressFormState extends Equatable {
     labelChoice: labelChoice ?? this.labelChoice,
     otherName: otherName ?? this.otherName,
     errors: errors ?? this.errors,
+    isSaving: isSaving ?? this.isSaving,
     outcome: outcome ?? this.outcome,
   );
 
@@ -188,6 +210,7 @@ final class AddressFormState extends Equatable {
     labelChoice,
     otherName,
     errors,
+    isSaving,
     outcome,
   ];
 }

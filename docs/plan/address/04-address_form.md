@@ -246,7 +246,8 @@ Only the data source of task 02 imports `geolocator`.
   here: offline → `offline`, other failure → `failed`, no call · two taps → one call · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** the bloc also takes `StartAreasSync`: a save with no areas starts their listener again, or the retry could never work · an edit that stays in its closed area is sent also before the saved addresses are here, the server decides (M8) · no areas and no reason yet → `failed` · refused once while saving → `notLocated` with no note. 73 new tests.
 
 ## 07 — Location block
 

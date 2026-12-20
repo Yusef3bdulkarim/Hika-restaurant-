@@ -95,3 +95,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-20 · address/04 task 04: `AddressFormBloc`: area, description and name with the live lists (42 tests) · 5695 / 5695
 - 2026-12-20 · address/04 task 05: `AddressFormBloc`: the location, the nearest area and the far warning (55 tests) · 5750 / 5750
 - 2026-12-20 · address/04 fix: coming back to the app never opens the Android «turn on» window (M13, 1 test) · 5751 / 5751
+- 2026-12-20 · address/04 task 06: `AddressFormBloc`: the save, what it waits for and how it ends (73 tests) · 5824 / 5824
