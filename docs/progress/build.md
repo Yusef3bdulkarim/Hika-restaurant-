@@ -9,7 +9,7 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
   (a) as today: the address stays · (b) the area alone replaces the address: the row shows the area, no address
 - **User's step:** answer (a) or (b) in the Build chat
 - **After the answer:** (a) nothing to change · (b) one small fix in `cart_page.dart` with its test. Then the fix round of `@code-reviewer`
-  (it runs now), the PR to `develop`, and the phone run (task 10)
+  (passed: 0 major, 0 minor, 2 nits → known-issues), the PR to `develop`, and the phone run (task 10)
 
 ## Now
 
@@ -93,3 +93,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-20 · address/05 task 07: `/addresses` opens from the account tab, the dev buttons are gone (23 tests, 11 removed) · 6363 / 6363
 - 2026-12-20 · address/05 task 08: `showPlaceSheet`: «التوصيل إلى», the bar of the core sheet grows with its content (45 tests) · 6408 / 6408
 - 2026-12-20 · address/05 task 09: the cart row and the closed alert open «التوصيل إلى» when there are addresses (42 tests) · 6449 / 6449
+- 2026-12-20 · address/05: `@code-reviewer` pass (0 major, 0 minor, 2 nits → known-issues) · 6449 / 6449
