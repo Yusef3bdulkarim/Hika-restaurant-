@@ -95,7 +95,11 @@ class _AddressFormPageState extends State<AddressFormPage> {
     _otherName.text = state.otherName;
   }
 
-  void _save() => _bloc.add(const AddressSaveTapped());
+  void _save() {
+    // How the save before ended says nothing about this one.
+    ScaffoldMessenger.of(context).clearSnackBars();
+    _bloc.add(const AddressSaveTapped());
+  }
 
   /// The snackbar stays for a moment after the page is closed, also while it
   /// moves out.

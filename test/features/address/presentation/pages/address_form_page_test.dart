@@ -907,6 +907,20 @@ void main() {
         });
       }
 
+      testWidgets('should take the message away when the button saves after a '
+          'failure', (tester) async {
+        saveFails(const NetworkFailure());
+        await open(tester);
+        await fill(tester);
+        await tapText(tester, _save);
+        when(() => saveAddress(any()))
+            .thenAnswer((_) async => const ApiSuccess(null));
+
+        await tapText(tester, _save);
+
+        expect(find.text(_offline), findsNothing);
+      });
+
       testWidgets('should say it again when the retry fails too', (
         tester,
       ) async {
