@@ -231,7 +231,9 @@ checkout-options}.ts` · `functions/seed/config-data.ts`. Only `checkout-options
   `test:unit`, `test:functions` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** a bad area doc → `missing`, as `previewCart`. One `getAll`: 2 docs for pickup and no area, 3 with an area. `pickupMinutes` is read for
+  pickup only. Bad payments: one `warn` with the field names. 21 unit (1067), 25 functions (106).
 
 ## 09 — Seed and rules test
 

@@ -84,3 +84,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-21 · checkout_payment/01 task 05: `config/payments` read without ever stopping cash, and the pickup minutes (45 tests) · unit 1000 / 1000
 - 2026-12-21 · checkout_payment/01 task 06: `asapOf`: ok, ended or closed, with the last moment of a transfer (24 tests) · unit 1024 / 1024
 - 2026-12-21 · checkout_payment/01 task 07: `slotDays`: the two days with their half hour slots, clock change nights included (22 tests) · unit 1046 / 1046
+- 2026-12-21 · checkout_payment/01 task 08: the `checkoutOptions` callable, 3 docs at most (46 tests) · unit 1067 / 1067, functions 106 / 106
