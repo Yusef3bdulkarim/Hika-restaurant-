@@ -1,6 +1,6 @@
 # Checkout and payment / 06 — Checkout screen
 
-_Status: **draft** · 2026-12-20 · P1-P5 resolved (user) · waits for the user: assumptions Q1-Q33._
+_Status: **approved** · 2026-12-20 · P1-P3 = (a), P4 texts, P5 = read once while nothing changes · assumptions Q1-Q33 confirmed (user)._
 
 - **Goal:** the real checkout page up to its button: delivery or pickup, address, time, phone, payment and the bill, with a clear way
   forward for everything that stops the order.
@@ -63,7 +63,7 @@ daily reads are the tight one, and `previewCart` is the heavy call (P5).
 A normal visit is one light call. 1,000 visits a day are about 3,000 of the 50,000 reads, and the phone number costs nothing: the app already
 reads `users/{uid}` at every start (does this account have a profile), and that copy stays on the phone.
 
-## Assumptions (waiting for the user)
+## Assumptions (user confirmed, 2026-12-20)
 
 **Fewer calls**
 - Q31 The times are the one answer that gets old by itself: they change with the clock. They are kept 30 minutes (the length of one slot) per method and area, in memory only, also after the page is closed. A

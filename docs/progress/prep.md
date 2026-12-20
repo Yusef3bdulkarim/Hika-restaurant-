@@ -2,13 +2,6 @@
 
 _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/pipeline.md`. Max 100 lines._
 
-## Waiting for user
-
-- **What:** plan E7/06 `checkout_screen` (draft, P1-P5 resolved): assumptions Q1-Q33, the user has a change
-- **Why:** they decide parts of the checkout page that the design does not draw
-- **Steps:** say which assumption changes and how, or okay them
-- **After the answer:** status approved → docs PR → merged → line in «Ready for Build» → plan E7/07 `confirm_order`
-
 ## Now
 
 - Step 1: E5-E11 design pull ✓ (231 pages, artifact version `1797545463-d6cd`) → list in
@@ -43,7 +36,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 26: the bot talk ✓ (8 points, S1-S8) → `docs/plan/orders/00-staff-bot.md` · plan E7/04 `staff_telegram` ✓ approved
   (P1, P2 = (a), Y1-Y18) → `docs/plan/checkout_payment/04-staff_telegram.md`
 - Step 27: plan E7/05 `checkout_data` ✓ approved (P1-P3 = (a), U1-U24) → `docs/plan/checkout_payment/05-checkout_data.md`
-- Step 28: plan E7/06 `checkout_screen`: draft written, waits for the user → `docs/plan/checkout_payment/06-checkout_screen.md`
+- Step 28: plan E7/06 `checkout_screen` ✓ approved (P1-P3 = (a), P4 texts, P5 = read once, Q1-Q33) → `docs/plan/checkout_payment/06-checkout_screen.md`
+- Step 29 (next): plan E7/07 `confirm_order`
 
 ## Ready for Build
 
