@@ -2,6 +2,17 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines. Older log lines: `docs/progress/archive.md`._
 
+## Waiting for user
+
+- **What:** address/04 task 02 is stopped before any code: `geolocator` 14.2.0 does not resolve with `connectivity_plus` 7.3.2
+- **Why:** `geolocator_linux` needs `dbus ^0.7.3`, `connectivity_plus` 7.3.2 needs `nm 0.6.0` → `dbus ^0.8.0`. Linux code only, the app does not ship it
+- **The user picks:** (a) `connectivity_plus: ^7.3.1` (resolves to 7.3.1; same Dart and Android code, without one iOS fix for apps with several
+  Flutter engines), **my pick** · (b) keep 7.3.2 with `dependency_overrides: dbus: ^0.8.1`, a version `geolocator_linux` does not support
+- **After the answer:** task 02 goes on as planned, with that line of `pubspec.yaml` added to its scope
+- **Found for task 02 (package source):** `intervalDuration: 1 s` must be passed, then Google's service gives no point older than 1 s on
+  Android 12 and older (phones without Google services not checked) · `accuracy` is 0.0 when unknown → check `hasAccuracy` ·
+  `getLocationAccuracy` throws a raw `PlatformException` `PERMISSION_DENIED` · `getPositionStream` is cached until cancelled
+
 ## Now
 
 - **address/01 `address_backend`** merged (PR #57), before E5 ends by the user's decision. `hika-dev` has its rules, `saveAddress`,
@@ -13,7 +24,7 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - **address/02 `address_data`** merged (PR #72). `hika-dev` has its functions and the 8 test areas with no minimum order (2026-12-20)
 - **address/03 `cart_delivery`** merged (PR #79), no deploy needed. `hika-dev`: `config/app.restaurantPhone` is a test number, the real one is
   needed before the release; `seed:config --dev` clears it
-- **Next: address/04 `address_form`** on `feat/address-form` (branch made, no code yet), from task 01. `geolocator` is approved with the plan
+- **Next: address/04 `address_form`** on `feat/address-form` : task 01 done, task 02 waits (above). `geolocator` is approved with the plan
 - Full test suite: `dart run tool/test_all.dart` (about 1 minute, every test file, same count as `flutter test`). A test that
   fails there: confirm it alone with `flutter test <file>`. Out of memory («did not complete»): `test_all.dart 3`
 - No closed banner in the cart (user): the `closed` variant of `M5-15-Cart` is out
