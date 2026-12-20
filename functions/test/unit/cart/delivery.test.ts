@@ -4,7 +4,7 @@ import { deliveryOf } from '../../../src/cart/delivery.js';
 import type { DeliveryInput } from '../../../src/cart/delivery.js';
 import type { DeliveryArea } from '../../../src/core/delivery-area.js';
 
-const openArea: DeliveryArea = { id: 'area-1', fee: 25, open: true };
+const openArea: DeliveryArea = { id: 'area-1', fee: 25, minutes: 30, open: true };
 
 function input(overrides: Partial<DeliveryInput> = {}): DeliveryInput {
   return { areaId: 'area-1', area: openArea, freeReached: false, ...overrides };

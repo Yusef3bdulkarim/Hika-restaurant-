@@ -8,6 +8,7 @@ import { handleDeleteAddress } from './address/delete-address.js';
 import { handleSaveAddress } from './address/save-address.js';
 import { handleCompleteProfile } from './auth/complete-profile.js';
 import { handlePreviewCart } from './cart/preview-cart.js';
+import { handleCheckoutOptions } from './checkout/checkout-options.js';
 import { resetSoldOut as clearSoldOut } from './menu/reset-sold-out.js';
 
 // Admin SDK for all functions. Functions are exported from here as epics add them.
@@ -28,6 +29,10 @@ export const saveAddress = onCall((request) => handleSaveAddress(request.data, r
 
 export const deleteAddress = onCall((request) =>
   handleDeleteAddress(request.data, request.auth),
+);
+
+export const checkoutOptions = onCall((request) =>
+  handleCheckoutOptions(request.data, request.auth, new Date()),
 );
 
 // Every night at 03:00 Cairo time (plan menu/01, D3). The count shows the run in the function logs.

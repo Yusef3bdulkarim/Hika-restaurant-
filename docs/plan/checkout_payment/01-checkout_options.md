@@ -116,7 +116,9 @@ checkout-options}.ts` · `functions/seed/config-data.ts`. Only `checkout-options
   depend on the machine's own time zone (`TZ` changed) · build, lint, `test:unit` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** one addition: a bad date, minute or day count throws `RangeError` in place of a quiet `NaN`. A skipped time on the spring night moves
+  forward by the hour, a repeated one on the autumn night takes its first showing (+3). 45 new tests (unit 904), a change to local time getters fails 7 of them.
 
 ## 02 — Config reader in core
 
@@ -128,7 +130,8 @@ checkout-options}.ts` · `functions/seed/config-data.ts`. Only `checkout-options
 - **Done when:** one copy only · build, lint, `test:unit` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviation. `readConfigDoc` had no other importer. Unit 904 and functions 81 pass unchanged.
 
 ## 03 — Opening hours and working days
 
@@ -143,7 +146,9 @@ checkout-options}.ts` · `functions/seed/config-data.ts`. Only `checkout-options
   3:00 (the day changes here) · hours that do not cross midnight · names of the two days at 0:30, 5:00 and 14:00
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** missing `openingHours` is an error here (V5), the app treats it as open. Hours that do not cross midnight, after the closing: [`today` (ended),
+  `tomorrow`], the only reading the response names allow. `closedByHand` is ignored by `workingDays` (06, 07 use it) · no last order → `lastOrderAt: null`. 51 new tests (unit 955).
 
 ## 04 — Minutes on the area
 
@@ -157,7 +162,9 @@ checkout-options}.ts` · `functions/seed/config-data.ts`. Only `checkout-options
   doc · every bill number unchanged · build, lint, `test:unit`, `test:functions` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviation. No new tests: the existing area tests now check the minutes (fixed 30, by phone 45 or `null`). `previewCart` builds its own
+  object, no minutes in the answer. Unit 955, functions 81.
 
 ## 05 — Payment and pickup config
 
@@ -172,7 +179,9 @@ checkout-options}.ts` · `functions/seed/config-data.ts`. Only `checkout-options
   or 0 → `ConfigError('app')`
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** a bad `holdMinutes` or `reviewMinutes` is `null`, both methods off. An absent method key or `link` is a bad value (off and logged), only `null`
+  is the owner's switch. Problems are top level names (`payments` for a missing doc), extra keys ignored. 45 new tests (unit 1000).
 
 ## 06 — As soon as possible
 
@@ -186,7 +195,9 @@ checkout-options}.ts` · `functions/seed/config-data.ts`. Only `checkout-options
   no transfer · no minutes → `ok` until 2:29 · closed by hand → `closed` with `null`, even inside the hours · 5:00 → `closed`
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviation. Seconds are cut before every check. `minutes: null` → `ok` with `transfer: true`: the by phone `false` is about the place,
+  08 sets it. No last order → closed from the closing. 24 new tests (unit 1024).
 
 ## 07 — Slots
 
@@ -201,7 +212,9 @@ checkout-options}.ts` · `functions/seed/config-data.ts`. Only `checkout-options
   clock change nights: no overlap, no slot after the closing
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviation. `minutes` is a number in the type: 08 calls `slotDays` only for place ok. Slots are 30 real minutes, labels are true clock
+  readings (V3): spring shows 11:30 م – 1:00 ص, autumn 11:30 م – 11:00 م then 11:00 – 11:30 م twice. For 06: that label. 22 new tests (unit 1046).
 
 ## 08 — `checkoutOptions`
 
@@ -218,7 +231,9 @@ checkout-options}.ts` · `functions/seed/config-data.ts`. Only `checkout-options
   `test:unit`, `test:functions` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** a bad area doc → `missing`, as `previewCart`. One `getAll`: 2 docs for pickup and no area, 3 with an area. `pickupMinutes` is read for
+  pickup only. Bad payments: one `warn` with the field names. 21 unit (1067), 25 functions (106).
 
 ## 09 — Seed and rules test
 
@@ -233,7 +248,9 @@ checkout-options}.ts` · `functions/seed/config-data.ts`. Only `checkout-options
   and 05 · rules: `config/payments` refused for a guest and a signed-in user · made-up numbers only, no real account
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviation. `missingKeys` looks at top level keys only: a key that is there is never changed, so a later change of a seeded value is
+  made by hand. Known issue cart 01 nit 4 is fixed and deleted. Made-up accounts only. 16 unit (1083), 4 rules (136).
 
 ## 10 — Review, sample answers, deploy
 

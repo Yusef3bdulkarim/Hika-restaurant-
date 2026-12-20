@@ -72,6 +72,32 @@ describe('firestore.rules (config)', () => {
 
     await assertFails(db.doc('config/loyalty').get());
   });
+
+  test('should deny get on config/payments when unauthenticated', async () => {
+    await seed('config/payments', { holdMinutes: 60, reviewMinutes: 10 });
+    const db = testEnv.unauthenticatedContext().firestore();
+
+    await assertFails(db.doc('config/payments').get());
+  });
+
+  test('should deny get on config/payments when authenticated', async () => {
+    await seed('config/payments', { holdMinutes: 60, reviewMinutes: 10 });
+    const db = testEnv.authenticatedContext('alice').firestore();
+
+    await assertFails(db.doc('config/payments').get());
+  });
+
+  test('should deny write on config/payments when unauthenticated', async () => {
+    const db = testEnv.unauthenticatedContext().firestore();
+
+    await assertFails(db.doc('config/payments').set({ holdMinutes: 15 }));
+  });
+
+  test('should deny write on config/payments when authenticated', async () => {
+    const db = testEnv.authenticatedContext('alice').firestore();
+
+    await assertFails(db.doc('config/payments').set({ holdMinutes: 15 }));
+  });
 });
 
 const aliceProfile = {

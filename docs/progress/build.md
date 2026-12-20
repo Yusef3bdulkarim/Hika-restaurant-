@@ -2,6 +2,14 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines. Older log lines: `docs/progress/archive.md`._
 
+## Waiting for user
+
+- **What:** checkout_payment/01 task 10. PR #86 is open, review passed. The table of sample answers from the local Emulator (Tue 2026-12-22,
+  hours 11:00 → 3:00, last order 2:30) is in the Build chat
+- **The user:** reads the table and says «تمام» or what is wrong
+- **After «تمام»:** merge PR #86 → `develop` → deploy `checkoutOptions` and `seed:config --dev` to `hika-dev` → check `restaurantPhone` and the
+  other hand values are unchanged → task 10 done → next: checkout_payment/02
+
 ## Now
 
 - **address/01 `address_backend`** merged (PR #57), before E5 ends by the user's decision. `hika-dev` has its rules, `saveAddress`,
@@ -12,10 +20,10 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
   **cart/06 `cross_sell`** merged (PR #65): **E5 cart is closed**
 - **address/02 `address_data`** merged (PR #72). `hika-dev` has its functions and the 8 test areas with no minimum order (2026-12-20)
 - **address/03 `cart_delivery`** merged (PR #79), no deploy needed. `hika-dev`: `config/app.restaurantPhone` is a test number, the real one is
-  needed before the release; `seed:config --dev` clears it
+  needed before the release; `seed:config --dev` keeps it from checkout_payment/01 task 09 on
 - **address/05 `my_addresses`** merged (PR #84), no deploy needed: **E6 address is closed**
-- **Next: E7 `checkout_payment/01`**. First a decision of the user (pipeline §1): a separate Backend lane for 01-04 (`functions/` and rules
-  only, breakdown line 53) or Build does them in order
+- **Now: E7 `checkout_payment/01 checkout_options`** on `feat/checkout-options`. Build does 01-04 in order, no separate Backend lane
+  (taken from the user's «كمل checkout_payment/01», 2026-12-21)
 - Open for the user, from address/05: one shared «is it the current place» check in place of 4 private ones (`addresses_notice`, `address_form_page`,
   `addresses_page`, `place_sheet`; `DeliveryPlaceState` was not to change) · `_addressName` in `cart_place_row.dart` repeats `addressLabelText`
 - For Prep (user, 2026-12-20, address/05 phone run): the look of the «عناويني» screen will be changed as a whole later. Built now with the app's
@@ -64,23 +72,6 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 ## Log
 
 - 2026-12-18 · pipeline started · history before this date is in `docs/progress/archive.md`
-- 2026-12-20 · address/04 task 01: what the form can ask about the phone location (13 tests) · 5594 / 5594
-- 2026-12-20 · address/04 task 02: reads one good point from the phone, with a typed answer for the rest; Android and iOS parts of `geolocator` only (43 tests) · 5637 / 5637
-- 2026-12-20 · address/04 task 03: what the form needs from the core field, chip, button and dialog (16 tests) · 5653 / 5653
-- 2026-12-20 · address/04 task 04: `AddressFormBloc`: area, description and name with the live lists (42 tests) · 5695 / 5695
-- 2026-12-20 · address/04 task 05: `AddressFormBloc`: the location, the nearest area and the far warning (55 tests) · 5750 / 5750
-- 2026-12-20 · address/04 fix: coming back to the app never opens the Android «turn on» window (M13, 1 test) · 5751 / 5751
-- 2026-12-20 · address/04 task 06: `AddressFormBloc`: the save, what it waits for and how it ends (73 tests) · 5824 / 5824
-- 2026-12-20 · address/04 task 07: `AddressLocationBlock`: the location part of the form in its 7 looks (41 tests) · 5865 / 5865
-- 2026-12-20 · address/04 task 08: `AddressAreaField`, `FieldNoteLine`: the area with its fee, time and warnings (32 tests) · 5897 / 5897
-- 2026-12-20 · address/04 task 09: `AddressNameField`: the three names and the typed one (39 tests) · 5936 / 5936
-- 2026-12-20 · address/04 task 10: `AddressFormPage`: the whole form, new and edit (86 tests) · 6022 / 6022
-- 2026-12-20 · address/04 task 11: the form opens at `/address`, with two dev buttons in the account tab (25 tests) · 6047 / 6047
-- 2026-12-20 · address/04: `@code-reviewer` pass (3 minors: the old failure message fixed, 1 test, two wait for the user; nits → known-issues) · 6048 / 6048
-- 2026-12-20 · address/04: two decisions of the user after the review: the save asks for the account of the form again, back cancels the wait for the location (30 tests) · 6078 / 6078
-- 2026-12-20 · address/04 fix: the example of the description is «بجوار البنك الزراعي» (user) · 6078 / 6078
-- 2026-12-20 · address/04 task 12: the user okayed the phone run · `hika-dev` areas put back · no deploy needed
-- 2026-12-20 · address/04: PR #83 merged
 - 2026-12-20 · address/05 task 01: `AddressesBloc`: the saved addresses with their live areas (36 tests) · 6114 / 6114
 - 2026-12-20 · address/05 task 02: `AddressesBloc`: delete and bring back (58 tests) · 6172 / 6172
 - 2026-12-20 · address/05 task 03: `AddressCard`, `AddressesSkeleton` (50 tests) · 6222 / 6222
@@ -94,3 +85,13 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-20 · address/05: user's answer (a): «اختيار المنطقة فقط» on the area of the current address keeps the address · no change
 - 2026-12-21 · address/05 task 10: the user okayed the phone run (closed area, by phone, restart, biggest font and TalkBack not run, user's choice) · no deploy needed
 - 2026-12-21 · address/05: PR #84 merged
+- 2026-12-21 · checkout_payment/01 task 01: Cairo time both ways, clock change nights included (45 tests) · unit 904 / 904
+- 2026-12-21 · checkout_payment/01 task 02: `readConfigDoc` moved to core, no behavior change · unit 904 / 904, functions 81 / 81
+- 2026-12-21 · checkout_payment/01 task 03: opening hours read as strictly as the app, and the two working days around now (51 tests) · unit 955 / 955
+- 2026-12-21 · checkout_payment/01 task 04: the area keeps its minutes, the bill does not change · unit 955 / 955, functions 81 / 81
+- 2026-12-21 · checkout_payment/01 task 05: `config/payments` read without ever stopping cash, and the pickup minutes (45 tests) · unit 1000 / 1000
+- 2026-12-21 · checkout_payment/01 task 06: `asapOf`: ok, ended or closed, with the last moment of a transfer (24 tests) · unit 1024 / 1024
+- 2026-12-21 · checkout_payment/01 task 07: `slotDays`: the two days with their half hour slots, clock change nights included (22 tests) · unit 1046 / 1046
+- 2026-12-21 · checkout_payment/01 task 08: the `checkoutOptions` callable, 3 docs at most (46 tests) · unit 1067 / 1067, functions 106 / 106
+- 2026-12-21 · checkout_payment/01 task 09: the config seed adds only missing keys, checkout test values, `config/payments` closed in the rules test (20 tests) · unit 1083 / 1083, rules 136 / 136
+- 2026-12-21 · checkout_payment/01: `@code-reviewer` pass (0 major, 3 minors and 2 nits → known-issues) · unit 1083, functions 106, rules 136

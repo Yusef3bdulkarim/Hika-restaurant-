@@ -14,10 +14,11 @@ import {
   readNonEmptyString,
 } from './doc-fields.js';
 
-// `fee: null` = the fee is agreed by phone.
+// `fee: null` = the fee is agreed by phone. `minutes: null` = a by phone area with no minutes.
 export interface DeliveryArea {
   id: string;
   fee: number | null;
+  minutes: number | null;
   open: boolean;
 }
 
@@ -31,10 +32,10 @@ export function readDeliveryArea(id: string, data: unknown): DeliveryArea | null
     readNonEmptyString(doc, 'name');
     if (!AREA_GROUPS.includes(doc.group)) throw new BadDoc('Unknown group');
     // Only a by phone area may have no minutes (G2).
-    if (fee !== null || isPresent(doc.minutes)) readPositiveInt(doc, 'minutes');
+    const minutes = fee !== null || isPresent(doc.minutes) ? readPositiveInt(doc, 'minutes') : null;
     checkCenter(doc);
     checkLimitKm(doc);
-    return { id, fee, open: readBool(doc, 'open') };
+    return { id, fee, minutes, open: readBool(doc, 'open') };
   });
 }
 
