@@ -63,8 +63,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
   it before the next (user, 2026-12-20)
 - Before plan E7/08 `transfer_screen`: a small Claude Design prompt for the Home card «بانتظار صورة الإيصال» (E7 D1)
 - For the E8 breakdown: the points left open in `docs/plan/orders/00-staff-bot.md` (refund button, fee on the tracking page)
-- Before the checkout_payment/03 deploy (task 12): Storage switched on in the console of `hika-dev`, `europe-west1` (user). Checked
-  2026-12-20: not on yet, on prod neither
+- checkout_payment/03 task 12, «User first» is done: Storage is on in `hika-dev` (2026-12-20, checked: `hika-dev-3fb2e.firebasestorage.app`,
+  `europe-west1`, rules closed). Prod: with the release (E11)
 - Before plan E7/08: the InstaPay payment link of the restaurant, tried on a real phone (user)
 - Before the address/04 phone run (task 12): a public point near the user, for the test areas on `hika-dev` (never written in a file)
 - Before the address/03 phone run (task 13): restaurant phone for `config/app` on `hika-dev` (user) · real areas list from the
