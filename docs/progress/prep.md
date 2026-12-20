@@ -2,6 +2,13 @@
 
 _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/pipeline.md`. Max 100 lines._
 
+## Waiting for user
+
+- What: the Home card of a waiting transfer (E7 D1), 4 points C1-C4 and its prompt → `docs/plan/checkout_payment/00-design-review.md` § Home card
+- Why: design changes need an approval before Claude Design
+- Steps: look at `docs/brief/references/checkout/02-home-waiting-card.png`, say «تمام» or what to change, then run the prompt in Claude Design
+- After: re-pull and check → the InstaPay payment link, tried on the user's phone step by step → plan E7/08
+
 ## Now
 
 - Step 1: E5-E11 design pull ✓ (231 pages, artifact version `1797545463-d6cd`) → list in
