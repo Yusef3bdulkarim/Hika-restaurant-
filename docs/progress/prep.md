@@ -4,9 +4,9 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 
 ## Waiting for user
 
-- **What:** plan E7/06 `checkout_screen` (draft): decisions P1-P4 and assumptions Q1-Q30
+- **What:** plan E7/06 `checkout_screen` (draft, P1-P3 = (a)): decisions P4, P5 and assumptions Q1-Q33
 - **Why:** they decide parts of the checkout page that the design does not draw
-- **Steps:** answer P1-P4 in the chat, then okay the assumptions or change them
+- **Steps:** answer P4 and P5 in the chat, then okay the assumptions or change them
 - **After the answer:** status approved → docs PR → merged → line in «Ready for Build» → plan E7/07 `confirm_order`
 
 ## Now
@@ -68,6 +68,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 
 ## Open decisions
 
+- Every plan from here on counts its server calls and Firestore reads: stay in the free limits as much as possible (user, 2026-12-20). Example: «Server calls»
+  in `docs/plan/checkout_payment/06-checkout_screen.md`
 - Every step that only the user can do (bot, Storage, InstaPay link, real data): the lane guides it in the chat, one step at a time, and checks
   it before the next (user, 2026-12-20)
 - Before plan E7/08 `transfer_screen`: a small Claude Design prompt for the Home card «بانتظار صورة الإيصال» (E7 D1)
