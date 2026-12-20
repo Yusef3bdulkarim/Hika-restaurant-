@@ -116,7 +116,9 @@ checkout-options}.ts` · `functions/seed/config-data.ts`. Only `checkout-options
   depend on the machine's own time zone (`TZ` changed) · build, lint, `test:unit` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** one addition: a bad date, minute or day count throws `RangeError` in place of a quiet `NaN`. A skipped time on the spring night moves
+  forward by the hour, a repeated one on the autumn night takes its first showing (+3). 45 new tests (unit 904), a change to local time getters fails 7 of them.
 
 ## 02 — Config reader in core
 
