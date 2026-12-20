@@ -13,7 +13,7 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - **address/02 `address_data`** merged (PR #72). `hika-dev` has its functions and the 8 test areas with no minimum order (2026-12-20)
 - **address/03 `cart_delivery`** merged (PR #79), no deploy needed. `hika-dev`: `config/app.restaurantPhone` is a test number, the real one is
   needed before the release; `seed:config --dev` clears it
-- **Next: address/05 `my_addresses`** on `feat/my-addresses` (branch made, no code yet), from task 01. It removes `address_form_entry.dart`
+- **Now: address/05 `my_addresses`** on `feat/my-addresses`, the next task is the first `todo` in its plan. It removes `address_form_entry.dart`
 - **address/04 `address_form`** merged (PR #83), no deploy needed. `hika-dev` areas are back around the made-up center.
   For Prep: the example of the description is «بجوار البنك الزراعي» (user), the design still draws «بجوار مسجد النور والبوابة الخضراء»
   Design answers (user, 2026-12-20): `pin_off` icon added to core as drawn · the approximate note is orange, the other notes neutral · the icon of
@@ -75,3 +75,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-20 · address/04 fix: the example of the description is «بجوار البنك الزراعي» (user) · 6078 / 6078
 - 2026-12-20 · address/04 task 12: the user okayed the phone run · `hika-dev` areas put back · no deploy needed
 - 2026-12-20 · address/04: PR #83 merged
+- 2026-12-20 · address/05 task 01: `AddressesBloc`: the saved addresses with their live areas (36 tests) · 6114 / 6114

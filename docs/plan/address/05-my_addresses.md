@@ -114,7 +114,8 @@ sealed PlaceSheetResult   PlaceAddressPicked(place) · PlaceAddNew · PlaceAreaO
   clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviations. A retry listens to both lists again. Areas that fail after they were found go back to pending, as in `DeliveryPlaceBloc`. An empty list stays empty when the connection goes. 36 new tests.
 
 ## 02 — `AddressesBloc`: delete and bring back
 
