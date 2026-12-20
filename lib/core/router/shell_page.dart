@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/address/domain/entities/delivery_place.dart';
+import '../../features/address/presentation/addresses_notice.dart';
 import '../../features/address/presentation/bloc/delivery_place_bloc.dart';
 import '../../features/auth/domain/entities/auth_reason.dart';
 import '../../features/auth/presentation/account_gate.dart';
@@ -25,9 +27,10 @@ const _gatedTabs = {
 /// The root shell: wraps the 5-tab navigator with [HikaBottomNav]. It shows
 /// no offline bar (offline policy: each page shows its own offline state).
 /// The cart tab shows the pieces in [CartBloc] and carries [cartTabKey] (the
-/// [flyToCart] target), and each new [CartNotice] or [DeliveryPlaceNotice]
-/// shows its snackbar here, once for the whole app. Each cart change goes to
-/// the [CartPageBloc], so the bill is ready before the cart tab opens.
+/// [flyToCart] target), and each new [CartNotice], [DeliveryPlaceNotice] or
+/// notice of the saved addresses ([AddressesNoticeListener]) shows its snackbar
+/// here, once for the whole app. Each cart change goes to the [CartPageBloc],
+/// so the bill is ready before the cart tab opens.
 ///
 /// A gated tab goes through [requireAccount] first and switches only when it
 /// returns `true`. A lost session is shown once: a snackbar when it was
@@ -53,7 +56,7 @@ class ShellPage extends StatelessWidget {
             listenWhen: (prev, curr) =>
                 curr.notice != null && curr.notice != prev.notice,
             listener: (context, state) =>
-                _showPlaceNotice(context, state.notice!),
+                _showPlaceNotice(context, state.place, state.notice!),
           ),
           // The stored cart read at app start comes with its account, so it is
           // not priced until it is opened or changed.
@@ -71,21 +74,23 @@ class ShellPage extends StatelessWidget {
             ),
           ),
         ],
-        child: Scaffold(
-          body: Column(
-            children: [
-              Expanded(child: shell),
-              BlocSelector<CartBloc, CartState, (int, String?)>(
-                selector: (state) => (state.cart.pieces, state.uid),
-                builder: (context, cart) => HikaBottomNav(
-                  currentTab: HikaNavTab.values[shell.currentIndex],
-                  onTap: (tab) => _onTabTap(context, tab),
-                  cartCount: cart.$1,
-                  cartOwner: cart.$2,
-                  cartTabKey: cartTabKey,
+        child: AddressesNoticeListener(
+          child: Scaffold(
+            body: Column(
+              children: [
+                Expanded(child: shell),
+                BlocSelector<CartBloc, CartState, (int, String?)>(
+                  selector: (state) => (state.cart.pieces, state.uid),
+                  builder: (context, cart) => HikaBottomNav(
+                    currentTab: HikaNavTab.values[shell.currentIndex],
+                    onTap: (tab) => _onTabTap(context, tab),
+                    cartCount: cart.$1,
+                    cartOwner: cart.$2,
+                    cartTabKey: cartTabKey,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -126,14 +131,19 @@ class ShellPage extends StatelessWidget {
     }
   }
 
-  void _showPlaceNotice(BuildContext context, DeliveryPlaceNotice notice) {
+  void _showPlaceNotice(
+    BuildContext context,
+    DeliveryPlace place,
+    DeliveryPlaceNotice notice,
+  ) {
+    final l10n = AppLocalizations.of(context);
     switch (notice) {
       case DeliveryPlaceSaveFailedNotice():
-        showHikaSnackbar(
-          context,
-          AppLocalizations.of(context).placeSaveFailed,
-          tone: HikaSnackbarTone.error,
-        );
+        final message = switch (place) {
+          AddressPlace() => l10n.placeAddressSaveFailed,
+          AreaPlace() || NoPlace() => l10n.placeSaveFailed,
+        };
+        showHikaSnackbar(context, message, tone: HikaSnackbarTone.error);
     }
   }
 

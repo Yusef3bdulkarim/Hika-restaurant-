@@ -10,6 +10,7 @@ import 'package:hika_app/core/di/injection.dart';
 import 'package:hika_app/core/launcher/url_launcher_service.dart';
 import 'package:hika_app/core/presentation/view_status.dart';
 import 'package:hika_app/core/router/shell_page.dart';
+import 'package:hika_app/features/address/presentation/bloc/addresses_bloc.dart';
 import 'package:hika_app/features/address/presentation/bloc/delivery_place_bloc.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/app_config_bloc.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/splash_bloc.dart';
@@ -22,6 +23,7 @@ import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bl
 import 'package:hika_app/features/home/presentation/bloc/home_bloc.dart';
 import 'package:mocktail/mocktail.dart';
 
+import 'helpers/mock_addresses_bloc.dart';
 import 'helpers/mock_cart_bloc.dart';
 import 'helpers/mock_cart_page_bloc.dart';
 import 'helpers/mock_delivery_place_bloc.dart';
@@ -94,6 +96,7 @@ void main() {
         ..registerLazySingleton<CartBloc>(mockCartBloc)
         ..registerLazySingleton<CartPageBloc>(mockCartPageBloc)
         ..registerLazySingleton<DeliveryPlaceBloc>(mockDeliveryPlaceBloc)
+        ..registerLazySingleton<AddressesBloc>(mockAddressesBloc)
         ..registerFactory<HomeBloc>(() => mockHomeBloc(initial: _settledHome))
         ..registerFactory<SplashBloc>(_MockSplashBloc.new)
         ..registerLazySingleton<UrlLauncherService>(
@@ -288,6 +291,7 @@ void main() {
     late StreamController<AuthState> authChanges;
     late MockCartBloc cartBloc;
     late MockDeliveryPlaceBloc placeBloc;
+    late MockAddressesBloc addressesBloc;
 
     setUpAll(() => registerFallbackValue(const CartUserChanged(null)));
 
@@ -301,6 +305,7 @@ void main() {
       );
       cartBloc = mockCartBloc();
       placeBloc = mockDeliveryPlaceBloc();
+      addressesBloc = mockAddressesBloc();
       sl
         ..registerLazySingleton<AuthBloc>(() => authBloc)
         ..registerLazySingleton<AppConfigBloc>(_MockAppConfigBloc.new)
@@ -308,6 +313,7 @@ void main() {
         ..registerLazySingleton<CartBloc>(() => cartBloc)
         ..registerLazySingleton<CartPageBloc>(mockCartPageBloc)
         ..registerLazySingleton<DeliveryPlaceBloc>(() => placeBloc)
+        ..registerLazySingleton<AddressesBloc>(() => addressesBloc)
         ..registerFactory<HomeBloc>(() => mockHomeBloc(initial: _settledHome))
         ..registerFactory<SplashBloc>(_MockSplashBloc.new)
         ..registerLazySingleton<UrlLauncherService>(
@@ -333,6 +339,15 @@ void main() {
 
       verify(
         () => placeBloc.add(DeliveryPlaceUserChanged(_signedIn.user.uid)),
+      ).called(1);
+    });
+
+    testWidgets('should send the uid to AddressesBloc when the user signs '
+        'in', (tester) async {
+      await emitAuth(tester, _signedIn);
+
+      verify(
+        () => addressesBloc.add(AddressesUserChanged(_signedIn.user.uid)),
       ).called(1);
     });
 

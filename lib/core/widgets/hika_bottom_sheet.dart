@@ -25,6 +25,7 @@ import 'hika_icon_button.dart';
 /// from its tabs.
 ///
 /// [bottom] (usually a large `HikaButton`) stays fixed in a bar under the body.
+/// The bar grows with it.
 /// Closes by the close button, a drag down, a scrim tap or back, and returns
 /// what the sheet pops.
 Future<T?> showHikaBottomSheet<T>(
@@ -153,9 +154,12 @@ class _HikaBottomSheet extends StatelessWidget {
             ),
             if (bottom != null)
               Container(
-                height: HikaSpacing.fixedBottomBarHeight,
+                constraints: const BoxConstraints(
+                  minHeight: HikaSpacing.fixedBottomBarHeight,
+                ),
                 padding: const EdgeInsets.symmetric(
                   horizontal: HikaSpacing.screenMargin,
+                  vertical: HikaSpacing.sm,
                 ),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(

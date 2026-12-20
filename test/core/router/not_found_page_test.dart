@@ -12,6 +12,7 @@ import 'package:hika_app/core/router/app_routes.dart';
 import 'package:hika_app/core/router/not_found_page.dart';
 import 'package:hika_app/core/router/shell_page.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
+import 'package:hika_app/features/address/presentation/bloc/addresses_bloc.dart';
 import 'package:hika_app/features/address/presentation/bloc/delivery_place_bloc.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/app_config_bloc.dart';
 import 'package:hika_app/features/auth/presentation/bloc/auth_bloc.dart';
@@ -21,6 +22,7 @@ import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bl
 import 'package:hika_app/features/home/presentation/bloc/home_bloc.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../helpers/mock_addresses_bloc.dart';
 import '../../helpers/mock_app_config_bloc.dart';
 import '../../helpers/mock_cart_bloc.dart';
 import '../../helpers/mock_cart_page_bloc.dart';
@@ -72,6 +74,7 @@ void main() {
           BlocProvider<CartBloc>.value(value: mockCartBloc()),
           BlocProvider<CartPageBloc>.value(value: mockCartPageBloc()),
           BlocProvider<DeliveryPlaceBloc>.value(value: mockDeliveryPlaceBloc()),
+          BlocProvider<AddressesBloc>.value(value: mockAddressesBloc()),
           BlocProvider<AppConfigBloc>.value(value: mockAppConfigBloc()),
         ],
         child: MaterialApp.router(

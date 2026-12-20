@@ -1118,6 +1118,12 @@ abstract class AppLocalizations {
   /// **'تم اختيار المنطقة لكن تعذر حفظها على الهاتف'**
   String get placeSaveFailed;
 
+  /// As placeSaveFailed, when a saved address is chosen.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم اختيار العنوان لكن تعذر حفظه على الهاتف'**
+  String get placeAddressSaveFailed;
+
   /// Price of an item with several sizes: the lowest size. price is a formatted amount (moneyAmount).
   ///
   /// In ar, this message translates to:
@@ -2407,6 +2413,126 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'خروج'**
   String get addressLeaveExit;
+
+  /// Badge on the card of the saved address the order goes to.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحالي'**
+  String get addressCurrent;
+
+  /// Button on the card of a saved address with no location: opens the address form.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة الموقع'**
+  String get addressAddLocation;
+
+  /// Screen reader name of the addressAddLocation button. name is the name of the address (addressHome, addressWork or a typed one).
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة الموقع إلى {name}'**
+  String addressAddLocationLabel(String name);
+
+  /// Screen reader name of the menu button on the card of a saved address, and of its menu. name is the name of the address (addressHome, addressWork or a typed one).
+  ///
+  /// In ar, this message translates to:
+  /// **'خيارات {name}'**
+  String addressOptions(String name);
+
+  /// In the menu of a saved address: opens the address form.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل'**
+  String get addressMenuEdit;
+
+  /// In the menu of a saved address: deletes it with no question, a snackbar offers to bring it back.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف'**
+  String get addressMenuDelete;
+
+  /// Snackbar after a saved address is deleted, with an undo.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حذف العنوان'**
+  String get addressDeleted;
+
+  /// Snackbar when a saved address could not be deleted and is back in the list, with a retry.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر حذف العنوان'**
+  String get addressDeleteFailed;
+
+  /// Snackbar when the undo of a delete failed: the address stays deleted. It has a retry, except when the customer has the most addresses allowed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر استرجاع العنوان'**
+  String get addressRestoreFailed;
+
+  /// Screen reader text of the skeleton of the saved addresses.
+  ///
+  /// In ar, this message translates to:
+  /// **'جار تحميل العناوين'**
+  String get addressesLoading;
+
+  /// Title of the page of the saved addresses, and the name of their group for screen readers.
+  ///
+  /// In ar, this message translates to:
+  /// **'عناويني'**
+  String get addressesTitle;
+
+  /// Saved addresses page: fixed button under the list, and the button of the empty view. Opens the address form.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة عنوان'**
+  String get addressAdd;
+
+  /// Saved addresses page: title when there are none.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد عناوين محفوظة'**
+  String get addressesEmpty;
+
+  /// Line under addressesEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'العناوين المحفوظة تجعل الطلب أسرع'**
+  String get addressesEmptyMessage;
+
+  /// Saved addresses page: title when they could not be loaded for a server reason, over areasLoadFailedMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل العناوين'**
+  String get addressesLoadFailed;
+
+  /// Saved addresses page: line under the no internet title when none are saved on the phone yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستظهر العناوين عند عودة الاتصال'**
+  String get addressesOfflineMessage;
+
+  /// Title of the cart sheet that picks a saved address to deliver to, and the name of the group of its cards for screen readers.
+  ///
+  /// In ar, this message translates to:
+  /// **'التوصيل إلى'**
+  String get placeTitle;
+
+  /// Fixed button of the placeTitle sheet: opens the address form.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة عنوان جديد'**
+  String get placeAddNew;
+
+  /// Fixed button of the placeTitle sheet, under placeAddNew: opens the areas, to order with no saved address.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار المنطقة فقط'**
+  String get placeAreaOnly;
+
+  /// Line over the disabled placeAddNew when the customer has the most addresses allowed. count is that number.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{الحد الأقصى عنوان واحد} two{الحد الأقصى عنوانان} few{الحد الأقصى {count} عناوين} many{الحد الأقصى {count} عنوانا} other{الحد الأقصى {count} عنوان}}'**
+  String placeLimit(int count);
 }
 
 class _AppLocalizationsDelegate

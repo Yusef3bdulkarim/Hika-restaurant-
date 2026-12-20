@@ -913,6 +913,10 @@
   "@placeSaveFailed": {
     "description": "Error snackbar when the delivery area is chosen but could not be saved on the phone: the next start of the app has the old one."
   },
+  "placeAddressSaveFailed": "تم اختيار العنوان لكن تعذر حفظه على الهاتف",
+  "@placeAddressSaveFailed": {
+    "description": "As placeSaveFailed, when a saved address is chosen."
+  },
   "menuStartsFrom": "يبدأ من {price}",
   "@menuStartsFrom": {
     "description": "Price of an item with several sizes: the lowest size. price is a formatted amount (moneyAmount).",
@@ -2118,5 +2122,103 @@
   "addressLeaveExit": "خروج",
   "@addressLeaveExit": {
     "description": "Second button of addressLeaveTitle: leaves without saving."
+  },
+  "addressCurrent": "الحالي",
+  "@addressCurrent": {
+    "description": "Badge on the card of the saved address the order goes to."
+  },
+  "addressAddLocation": "إضافة الموقع",
+  "@addressAddLocation": {
+    "description": "Button on the card of a saved address with no location: opens the address form."
+  },
+  "addressAddLocationLabel": "إضافة الموقع إلى {name}",
+  "@addressAddLocationLabel": {
+    "description": "Screen reader name of the addressAddLocation button. name is the name of the address (addressHome, addressWork or a typed one).",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "العمل"
+      }
+    }
+  },
+  "addressOptions": "خيارات {name}",
+  "@addressOptions": {
+    "description": "Screen reader name of the menu button on the card of a saved address, and of its menu. name is the name of the address (addressHome, addressWork or a typed one).",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "البيت"
+      }
+    }
+  },
+  "addressMenuEdit": "تعديل",
+  "@addressMenuEdit": {
+    "description": "In the menu of a saved address: opens the address form."
+  },
+  "addressMenuDelete": "حذف",
+  "@addressMenuDelete": {
+    "description": "In the menu of a saved address: deletes it with no question, a snackbar offers to bring it back."
+  },
+  "addressDeleted": "تم حذف العنوان",
+  "@addressDeleted": {
+    "description": "Snackbar after a saved address is deleted, with an undo."
+  },
+  "addressDeleteFailed": "تعذر حذف العنوان",
+  "@addressDeleteFailed": {
+    "description": "Snackbar when a saved address could not be deleted and is back in the list, with a retry."
+  },
+  "addressRestoreFailed": "تعذر استرجاع العنوان",
+  "@addressRestoreFailed": {
+    "description": "Snackbar when the undo of a delete failed: the address stays deleted. It has a retry, except when the customer has the most addresses allowed."
+  },
+  "addressesLoading": "جار تحميل العناوين",
+  "@addressesLoading": {
+    "description": "Screen reader text of the skeleton of the saved addresses."
+  },
+  "addressesTitle": "عناويني",
+  "@addressesTitle": {
+    "description": "Title of the page of the saved addresses, and the name of their group for screen readers."
+  },
+  "addressAdd": "إضافة عنوان",
+  "@addressAdd": {
+    "description": "Saved addresses page: fixed button under the list, and the button of the empty view. Opens the address form."
+  },
+  "addressesEmpty": "لا توجد عناوين محفوظة",
+  "@addressesEmpty": {
+    "description": "Saved addresses page: title when there are none."
+  },
+  "addressesEmptyMessage": "العناوين المحفوظة تجعل الطلب أسرع",
+  "@addressesEmptyMessage": {
+    "description": "Line under addressesEmpty."
+  },
+  "addressesLoadFailed": "تعذر تحميل العناوين",
+  "@addressesLoadFailed": {
+    "description": "Saved addresses page: title when they could not be loaded for a server reason, over areasLoadFailedMessage."
+  },
+  "addressesOfflineMessage": "ستظهر العناوين عند عودة الاتصال",
+  "@addressesOfflineMessage": {
+    "description": "Saved addresses page: line under the no internet title when none are saved on the phone yet."
+  },
+  "placeTitle": "التوصيل إلى",
+  "@placeTitle": {
+    "description": "Title of the cart sheet that picks a saved address to deliver to, and the name of the group of its cards for screen readers."
+  },
+  "placeAddNew": "إضافة عنوان جديد",
+  "@placeAddNew": {
+    "description": "Fixed button of the placeTitle sheet: opens the address form."
+  },
+  "placeAreaOnly": "اختيار المنطقة فقط",
+  "@placeAreaOnly": {
+    "description": "Fixed button of the placeTitle sheet, under placeAddNew: opens the areas, to order with no saved address."
+  },
+  "placeLimit": "{count, plural, one{الحد الأقصى عنوان واحد} two{الحد الأقصى عنوانان} few{الحد الأقصى {count} عناوين} many{الحد الأقصى {count} عنوانا} other{الحد الأقصى {count} عنوان}}",
+  "@placeLimit": {
+    "description": "Line over the disabled placeAddNew when the customer has the most addresses allowed. count is that number.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
   }
 }

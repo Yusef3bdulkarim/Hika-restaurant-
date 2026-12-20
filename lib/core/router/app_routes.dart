@@ -77,6 +77,11 @@ abstract final class AppRoutes {
   static const address = '/address';
   static const addressName = 'address';
 
+  /// Saved addresses, opened with `push` over the shell (no bottom nav). The
+  /// caller asks for the account first: with nobody signed in it goes home.
+  static const addresses = '/addresses';
+  static const addressesName = 'addresses';
+
   /// Dev flavor only.
   static const devGallery = '/dev/gallery';
   static const devGalleryName = 'devGallery';

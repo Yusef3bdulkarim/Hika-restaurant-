@@ -629,6 +629,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get placeSaveFailed => 'تم اختيار المنطقة لكن تعذر حفظها على الهاتف';
 
   @override
+  String get placeAddressSaveFailed =>
+      'تم اختيار العنوان لكن تعذر حفظه على الهاتف';
+
+  @override
   String menuStartsFrom(String price) {
     return 'يبدأ من $price';
   }
@@ -1481,4 +1485,79 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get addressLeaveExit => 'خروج';
+
+  @override
+  String get addressCurrent => 'الحالي';
+
+  @override
+  String get addressAddLocation => 'إضافة الموقع';
+
+  @override
+  String addressAddLocationLabel(String name) {
+    return 'إضافة الموقع إلى $name';
+  }
+
+  @override
+  String addressOptions(String name) {
+    return 'خيارات $name';
+  }
+
+  @override
+  String get addressMenuEdit => 'تعديل';
+
+  @override
+  String get addressMenuDelete => 'حذف';
+
+  @override
+  String get addressDeleted => 'تم حذف العنوان';
+
+  @override
+  String get addressDeleteFailed => 'تعذر حذف العنوان';
+
+  @override
+  String get addressRestoreFailed => 'تعذر استرجاع العنوان';
+
+  @override
+  String get addressesLoading => 'جار تحميل العناوين';
+
+  @override
+  String get addressesTitle => 'عناويني';
+
+  @override
+  String get addressAdd => 'إضافة عنوان';
+
+  @override
+  String get addressesEmpty => 'لا توجد عناوين محفوظة';
+
+  @override
+  String get addressesEmptyMessage => 'العناوين المحفوظة تجعل الطلب أسرع';
+
+  @override
+  String get addressesLoadFailed => 'تعذر تحميل العناوين';
+
+  @override
+  String get addressesOfflineMessage => 'ستظهر العناوين عند عودة الاتصال';
+
+  @override
+  String get placeTitle => 'التوصيل إلى';
+
+  @override
+  String get placeAddNew => 'إضافة عنوان جديد';
+
+  @override
+  String get placeAreaOnly => 'اختيار المنطقة فقط';
+
+  @override
+  String placeLimit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'الحد الأقصى $count عنوان',
+      many: 'الحد الأقصى $count عنوانا',
+      few: 'الحد الأقصى $count عناوين',
+      two: 'الحد الأقصى عنوانان',
+      one: 'الحد الأقصى عنوان واحد',
+    );
+    return '$_temp0';
+  }
 }

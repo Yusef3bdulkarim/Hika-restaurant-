@@ -13,6 +13,7 @@ import 'package:hika_app/features/address/domain/entities/address.dart';
 import 'package:hika_app/features/address/domain/entities/delivery_area.dart';
 import 'package:hika_app/features/address/domain/entities/delivery_place.dart';
 import 'package:hika_app/features/address/domain/entities/geo_location.dart';
+import 'package:hika_app/features/address/presentation/bloc/addresses_bloc.dart';
 import 'package:hika_app/features/address/presentation/bloc/delivery_place_bloc.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/app_config_bloc.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/splash_bloc.dart';
@@ -24,6 +25,7 @@ import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bl
 import 'package:hika_app/features/home/presentation/bloc/home_bloc.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../helpers/mock_addresses_bloc.dart';
 import '../../../helpers/mock_app_config_bloc.dart';
 import '../../../helpers/mock_cart_bloc.dart';
 import '../../../helpers/mock_cart_page_bloc.dart';
@@ -281,6 +283,7 @@ void main() {
         ..registerLazySingleton<CartBloc>(mockCartBloc)
         ..registerLazySingleton<CartPageBloc>(() => pageBloc)
         ..registerLazySingleton<DeliveryPlaceBloc>(() => placeBloc)
+        ..registerLazySingleton<AddressesBloc>(mockAddressesBloc)
         ..registerFactory<HomeBloc>(
           () =>
               mockHomeBloc(initial: const HomeState(status: ViewStatus.empty)),

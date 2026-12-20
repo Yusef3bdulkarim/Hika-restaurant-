@@ -20,6 +20,7 @@ import 'package:hika_app/features/address/domain/usecases/start_areas_sync.dart'
 import 'package:hika_app/features/address/domain/usecases/watch_addresses.dart';
 import 'package:hika_app/features/address/domain/usecases/watch_delivery_areas.dart';
 import 'package:hika_app/features/address/presentation/bloc/address_form_bloc.dart';
+import 'package:hika_app/features/address/presentation/bloc/addresses_bloc.dart';
 import 'package:hika_app/features/address/presentation/bloc/areas_bloc.dart';
 import 'package:hika_app/features/address/presentation/bloc/delivery_place_bloc.dart';
 import 'package:hika_app/features/cart/domain/repositories/cart_pricing_repository.dart';
@@ -179,6 +180,15 @@ void main() {
           await configureWithFakeFirebase();
 
           expect(sl<DeliveryPlaceBloc>(), same(sl<DeliveryPlaceBloc>()));
+        },
+      );
+
+      test(
+        'should return the same AddressesBloc when resolved twice',
+        () async {
+          await configureWithFakeFirebase();
+
+          expect(sl<AddressesBloc>(), same(sl<AddressesBloc>()));
         },
       );
 

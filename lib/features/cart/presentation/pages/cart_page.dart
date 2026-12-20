@@ -22,9 +22,13 @@ import '../../../../core/widgets/hika_snackbar.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../../address/domain/entities/delivery_place.dart';
 import '../../../address/presentation/area_picker.dart';
+import '../../../address/presentation/bloc/addresses_bloc.dart';
 import '../../../address/presentation/bloc/areas_bloc.dart';
 import '../../../address/presentation/bloc/delivery_place_bloc.dart';
+import '../../../address/presentation/widgets/place_sheet.dart';
 import '../../../app_config/presentation/bloc/app_config_bloc.dart';
+import '../../../auth/domain/entities/auth_reason.dart';
+import '../../../auth/presentation/account_gate.dart';
 import '../../../connectivity/presentation/bloc/connectivity_bloc.dart';
 import '../../../menu/domain/entities/menu_item.dart';
 import '../../../menu/presentation/open_menu_tile.dart';
@@ -61,8 +65,9 @@ import '../widgets/keep_below_in_place.dart';
 /// The lines and the promo code come from the global [CartBloc]. The bill, the
 /// line statuses, the answer for the code and the balance come from the
 /// [CartPageBloc], photos, choice names and the extras from the [CartMenuBloc].
-/// The place comes from the global [DeliveryPlaceBloc], and the [AreasBloc] has
-/// the areas to pick another one. [launcher] calls the restaurant.
+/// The place comes from the global [DeliveryPlaceBloc]. The global
+/// [AddressesBloc] has the saved addresses to pick another one, and the
+/// [AreasBloc] the areas. [launcher] calls the restaurant.
 /// A stored cart that could not be read shows an error, never the empty view.
 class CartPage extends StatelessWidget {
   const CartPage({required this.launcher, super.key});
@@ -151,6 +156,10 @@ class _PageLifeState extends State<_PageLife> {
   /// A sheet of the page is open. The page still counts as visible.
   bool _underSheet = false;
 
+  /// From the tap until the last sheet or page of [pickPlace] closes, so a
+  /// double tap opens one.
+  bool _isPicking = false;
+
   @override
   void initState() {
     super.initState();
@@ -165,6 +174,8 @@ class _PageLifeState extends State<_PageLife> {
     if (visible == _visible) return;
     _visible = visible;
     if (visible) {
+      // A `go` that takes the form away leaves its push waiting for ever.
+      _isPicking = false;
       _open();
     } else {
       _leave();
@@ -282,9 +293,57 @@ class _PageLifeState extends State<_PageLife> {
     return edit;
   }
 
+  /// Opens the saved addresses, then does what the customer chose there. With
+  /// none in the list now, the areas open at once.
+  Future<void> pickPlace() async {
+    if (_isPicking) return;
+    _isPicking = true;
+    try {
+      if (context.read<AddressesBloc>().state.addresses.isEmpty) {
+        await _pickArea();
+        return;
+      }
+      final result = await _openSheet(() => showPlaceSheet(context));
+      if (!mounted) return;
+      switch (result) {
+        case PlaceAddressPicked(:final place):
+          _chooseAddress(place);
+        case PlaceAddNew():
+          await _addAddress();
+        case PlaceAreaOnly():
+          await _pickArea();
+        case null:
+          _tellFeeChange();
+      }
+    } finally {
+      _isPicking = false;
+    }
+  }
+
+  void _chooseAddress(AddressPlace place) {
+    final placeBloc = context.read<DeliveryPlaceBloc>();
+    final isSameArea = place.areaId == placeBloc.state.place.areaId;
+    // It can leave the list, or the account change, just before the tap.
+    final isSaved = context.read<AddressesBloc>().state.addresses.any(
+      (saved) => saved.address.id == place.addressId,
+    );
+    if (isSaved) placeBloc.add(DeliveryPlaceChosen(place));
+    // The bill of another area tells its fee.
+    if (isSameArea || !isSaved) _tellFeeChange();
+  }
+
+  /// Opens the form, which chooses the address it saves.
+  Future<void> _addAddress() async {
+    if (await requireAccount(context, AuthReason.general) && mounted) {
+      await context.push(AppRoutes.address);
+    }
+    // A form closed while it still moved in never hid the page.
+    if (mounted) _tellFeeChange();
+  }
+
   /// Opens the areas, then does what the customer chose there. The current area
   /// changes nothing, so an address in it stays the place.
-  Future<void> pickArea() async {
+  Future<void> _pickArea() async {
     final placeBloc = context.read<DeliveryPlaceBloc>();
     final phone = switch (context.read<AppConfigBloc>().state) {
       AppConfigLoaded(:final config) => config.restaurantPhone,
@@ -596,7 +655,7 @@ class _AreaClosedAlert extends StatelessWidget {
       padding: _alertPadding,
       child: CartAreaClosedAlert(
         area: area,
-        onChange: () => unawaited(_PageLife.of(context).pickArea()),
+        onChange: () => unawaited(_PageLife.of(context).pickPlace()),
       ),
     );
   }
@@ -611,7 +670,7 @@ class _Place extends StatelessWidget {
     child: BlocBuilder<DeliveryPlaceBloc, DeliveryPlaceState>(
       builder: (context, state) => CartPlaceRow(
         state: state,
-        onTap: () => unawaited(_PageLife.of(context).pickArea()),
+        onTap: () => unawaited(_PageLife.of(context).pickPlace()),
       ),
     ),
   );

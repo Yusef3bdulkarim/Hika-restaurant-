@@ -114,7 +114,8 @@ sealed PlaceSheetResult   PlaceAddressPicked(place) · PlaceAddNew · PlaceAreaO
   clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviations. A retry listens to both lists again. Areas that fail after they were found go back to pending, as in `DeliveryPlaceBloc`. An empty list stays empty when the connection goes. 36 new tests.
 
 ## 02 — `AddressesBloc`: delete and bring back
 
@@ -136,7 +137,8 @@ sealed PlaceSheetResult   PlaceAddressPicked(place) · PlaceAddNew · PlaceAreaO
   sent** · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviations. Two cases the plan did not name: a delete whose answer was lost, while the server's list dropped the address, says «تم حذف العنوان» · a retry of a failed delete is sent also when the list dropped the address since. For 05: two restores of one address before an answer are two calls; the failed delete notice has no uid, its retry does nothing on another account. 58 new tests.
 
 ## 03 — Address card
 
@@ -153,7 +155,8 @@ sealed PlaceSheetResult   PlaceAddressPicked(place) · PlaceAddNew · PlaceAreaO
   no overflow · skeleton read as «جار تحميل العناوين» · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no change of behavior. The location button is 48 high (drawn 40), the card height stays as drawn · a closed current card keeps its badge, faded with the name · a removed area has no area line · at 130 % the fee and the time take two lines. `addressLabelText` is in `address_card.dart`; the same text is still private in `cart_place_row.dart` (outside the plan). 50 new tests.
 
 ## 04 — Card menu
 
@@ -167,7 +170,8 @@ sealed PlaceSheetResult   PlaceAddressPicked(place) · PlaceAddNew · PlaceAreaO
   each row at least 48 high · reduced motion · 130 % font at 360 wide, no overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviations. The shadow is Flutter's elevation, the nearest to the drawn one (`showMenu` takes no box shadow) · near the bottom edge the menu moves up and can cover its button · a card that goes leaves its menu open, a tap then closes it and calls nothing. For 06: each card needs a key of its address id. `tool/test_all.dart` now runs the files that load a font last (own commit): the font of the test of 03 changed the widths of later files. 26 new tests.
 
 ## 05 — Account, messages, and the place
 
@@ -187,7 +191,8 @@ sealed PlaceSheetResult   PlaceAddressPicked(place) · PlaceAddNew · PlaceAreaO
   and after that page is closed · place notice: area text for an area, address text for an address · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** one choice of the restored address is not enough when «تراجع» ends before the live list dropped it: the late list clears the place. So `AddressesNoticeListener` (in `addresses_notice.dart`, used by the shell) chooses it once more, `DeliveryPlaceBloc` is as it was; the cart can show no area for a moment in between. A retried delete counts as current also when the card was chosen before the retry. The failures stay 4 s, «تم حذف العنوان» 6 s. Setup only, outside `Touch`: `app_test`, `app_router_test`, `not_found_page_test`, `cart_area_listener_test`. 52 new tests.
 
 ## 06 — My addresses page
 
@@ -205,7 +210,8 @@ sealed PlaceSheetResult   PlaceAddressPicked(place) · PlaceAddNew · PlaceAreaO
   is not under the button · 130 % font at 360 wide, no overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** the empty view is the app's `EmptyState`, as on the other pages (centered, 48 high button); drawn 96 from the top with a 52 high one: for the phone run. The form gets the address as it is after `requireAccount`; gone by then → nothing opens. A guest who signs in from here to an account with 5 addresses hears the limit on save. «Is it the current place» is now private in 3 files (`addresses_notice`, `address_form_page`, `addresses_page`). 50 new tests.
 
 ## 07 — Route and account row
 
@@ -221,7 +227,8 @@ sealed PlaceSheetResult   PlaceAddressPicked(place) · PlaceAddNew · PlaceAreaO
   delete, then back to the account tab → «تراجع» still works there · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviations. The dev buttons and their test are gone (11 tests out, 23 new). The chevron is `HikaIcons.seeAll`, the path of the design. A session that ends while the page is open keeps it, on its empty view (N13). `_AddressesRoute` repeats the «not signed in → home» of `_AddressRoute`, which was not to be touched.
 
 ## 08 — «التوصيل إلى» sheet
 
@@ -239,7 +246,8 @@ sealed PlaceSheetResult   PlaceAddressPicked(place) · PlaceAddNew · PlaceAreaO
   scrolls, both buttons on the screen · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** the core bar had to change: cart/07 puts its two buttons side by side in the fixed 72. It is now 72 at least and grows with its content, every other sheet looks the same. The last address goes, or the session ends, while the sheet is open (not in the plan): it stays open with its two buttons. «Is it the current place» is private here too, the 4th file. 45 new tests.
 
 ## 09 — In the cart
 
@@ -256,7 +264,8 @@ sealed PlaceSheetResult   PlaceAddressPicked(place) · PlaceAddNew · PlaceAreaO
   with an empty `AddressesBloc` in their setup only · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** as the plan, `pickArea` of 03 unchanged (now private, called by `pickPlace`). The one-sheet guard also clears when the page shows again: a `go` over the form leaves its push waiting for ever (go_router 18.1.4). «اختيار المنطقة فقط», then the area of the current address → the address stays the place (rule of 03, user 2026-12-20). 42 new tests.
 
 ## 10 — Phone run
 
@@ -278,7 +287,8 @@ sealed PlaceSheetResult   PlaceAddressPicked(place) · PlaceAddNew · PlaceAreaO
 - **Done when:** the user says «تمام»
 - **Model:** Opus
 - **Owner:** Shared
-- **Status:** todo
+- **Status:** done
+- **Result:** the user okayed it (2026-12-21) after the steps up to the cart sheet (list, choose, edit, the add location button, the four «تراجع» cases, airplane mode, the limit, the sheet). Not run, by the user's choice: a closed area on `hika-dev`, an area by phone, the app started again, the biggest font, TalkBack. `hika-dev` was not changed.
 
 ---
 
