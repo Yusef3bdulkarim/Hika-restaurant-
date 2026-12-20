@@ -1,6 +1,6 @@
 # Checkout and payment / 09 — Order permission
 
-_Status: **draft** · 2026-12-20 · waits for the user: P1, P2, P3 texts, assumptions F1-F15._
+_Status: **approved** · 2026-12-20 · P1 = (b), P2 = (a), P3 texts as listed · assumptions F1-F15 confirmed (user), F6 and F14 follow P1._
 
 - **Goal:** after the stamp, a sheet shows what the notifications look like and asks to turn them on. Twice at most in the life of the app on a phone, and
   never when they are already on.
@@ -11,15 +11,15 @@ _Status: **draft** · 2026-12-20 · waits for the user: P1, P2, P3 texts, assump
   «closed from the phone» state (E10) · the list of notifications (E11) · any `functions/` or Rules change
 - **New package (approved, breakdown A23):** `firebase_messaging` 17.2.0 (the latest on pub.dev, checked 2026-12-20 · Dart ≥ 3.12, Flutter ≥ 3.44, `firebase_core` ^5.1.0,
   Android 7 and up: all fit)
-- **Decision points for the user:** P1-P3
+- **Decision points for the user:** resolved (P1-P3)
 - **Starts after:** 08 is merged
 
-## Decisions
+## Decisions (user, 2026-12-20: P1 = (b), P2 = (a), P3 texts as listed)
 
 - **P1 The customer taps «تفعيل الإشعارات», then refuses in the system dialog.** The review (O4) only settled «ليس الآن».
   (a) the sheet never opens again: the phone was asked and the answer was no. The way back is the settings page (E10, already drawn) ·
-  (b) the sheet opens once more after the second order, and its button opens the system dialog, or the phone settings when the system does not ask any
-  more. **My pick: (a)**
+  (b) ✓ the sheet opens once more after the second order, and its button opens the system dialog, or the phone settings when the system does not ask any
+  more. My pick was (a), the user chose (b)
 - **P2 Pickup.** The cash sheet says «خروجه للتوصيل» and «المندوب خرج بالطلب الآن», which is wrong for an order the customer collects. No page draws it.
   (a) the same sheet with the pickup words of P3 and the bag icon, no Claude Design round · (b) as drawn for every order. **My pick: (a)**
 - **P3 Texts the design does not have.** **My pick:**
@@ -28,7 +28,7 @@ _Status: **draft** · 2026-12-20 · waits for the user: P1, P2, P3 texts, assump
   |---|---|
   | pickup, line under the title | «تصلك الإشعارات عند تأكيد الطلب وتجهيزه» |
   | pickup, front card (bag icon, 9:20 م) | «طلبك جاهز» · «يمكن استلامه من الفرع الآن» |
-  | the system dialog could not be opened, snackbar | «تعذر تفعيل الإشعارات» |
+  | the system dialog or the phone settings could not be opened, snackbar | «تعذر تفعيل الإشعارات» |
 
 ## Server calls
 
@@ -44,8 +44,8 @@ using it before E8, so this is switched off here (F13).
 - F4 It counts from the moment it opens, so an app that was closed over it counts too. The count cannot be read or written on the phone → no sheet: better
   never than three times
 - F5 The count belongs to the phone, not to the account, as the permission does
-- F6 Only when the phone was never asked. Already on, or refused (P1) → no sheet. On Android 12 and older the notifications are on from the start, so the sheet
-  never opens there
+- F6 Never when the notifications are on. The first time only when the phone was never asked: off without our sheet means that the customer switched them off in the
+  phone settings. The second time also after a refusal (P1). On Android 12 and older they are on from the start, so the sheet never opens there
 - F7 The customer left the page inside that second → no sheet, not counted. Nothing opens over another page later. The app went to the background only → the
   sheet is there on the return
 - F8 An order that is already delivered, cancelled or has a rejected receipt (the page opened late from a message) → no sheet
@@ -61,7 +61,8 @@ using it before E8, so this is switched off here (F13).
 **The permission**
 - F13 The registration for push is off in both native files. E8 turns it on, together with the token
 - F14 «تفعيل الإشعارات» opens the system dialog over the sheet. Any answer closes the sheet, with no message: the customer has just seen the answer. An error
-  closes it with the snackbar of P3, and the second order asks again
+  closes it with the snackbar of P3, and the second order asks again. When the system does not ask any more (iOS after one refusal, Android after two, or after its
+  dialog was closed with no answer) the button opens the settings page of the app and the sheet closes. The app does not check on the return
 - F15 iOS: the same code and the same sheet, tried on a device when the iOS build starts
 
 ## Texts (ARB, `app_ar.arb` + `app_en.arb` + `flutter gen-l10n` in task 05)
@@ -76,12 +77,13 @@ Reused: `placedReceipt` (08), the time formatter.
 
 ```
 lib/features/notifications/          new: E8, E10 and E11 grow it
-NotificationPermission   granted | notAsked | refused
-PushPrompt (stored)      times · lastOrderId          canOpenFor(orderId): never opened, or opened once for another order
-NotificationPermissionRepository   status() · request()             → ApiResult<NotificationPermission>
+NotificationPermission   granted | notAsked | refused (the system asks again) | blocked (only the phone settings)
+PushPrompt (stored)      times · lastOrderId
+canOpenPushPrompt(prompt?, orderId, permission)     never opened → notAsked · opened once, for another order → notAsked, refused, blocked · else no
+NotificationPermissionRepository   status() · request() → ApiResult<NotificationPermission> · openSettings() → ApiResult<void>
 PushPromptRepository               load() → ApiResult<PushPrompt?> · save(prompt) → ApiResult<void>
 OpenPushPrompt(orderId)            → ApiResult<bool>: the count, then the status, then the new count is saved. true = open the sheet
-RequestNotificationPermission()    → ApiResult<NotificationPermission>
+TurnOnNotifications()              → ApiResult<void>: reads the status first. blocked → openSettings, else request
 
 PushPromptBloc   PushPromptDue(orderId) · PushPromptAccepted
 sealed state     PushPromptIdle · PushPromptReady · PushPromptAsking · PushPromptDone · PushPromptFailed
@@ -89,7 +91,9 @@ PushPromptKind   delivery | pickup | transfer
 ```
 
 On the phone: `push_prompt` = `{ times, orderId }`.
-Status of the package → ours: `authorized`, `provisional` → granted · `notDetermined` → notAsked · `denied`, `deniedPermanently` → refused.
+Status of the package → ours: `authorized`, `provisional` → granted · `notDetermined` → notAsked · `denied` → refused on Android, blocked on iOS ·
+`deniedPermanently` → blocked.
+The settings open with `GeolocatorPlatform.openAppSettings()`, in the app since address/04, so no new package: the page of the app, where «الإشعارات» is one more tap.
 
 ---
 
@@ -112,11 +116,11 @@ Status of the package → ours: `authorized`, `provisional` → granted · `notD
 - **Goal:** open the sheet, or not (F3-F6, P1).
 - **Touch:** create under `lib/features/notifications/domain/`: `entities/notification_permission.dart` · `entities/push_prompt.dart` ·
   `repositories/notification_permission_repository.dart` · `repositories/push_prompt_repository.dart` · `usecases/open_push_prompt.dart` ·
-  `usecases/request_notification_permission.dart` · their tests
+  `usecases/turn_on_notifications.dart` · their tests
 - **Do NOT touch:** the orders feature
-- **Done when:** tests: never opened · once for another order · once for the same order · twice · granted, refused → `false` and nothing is saved · opened twice → the phone is
-  not asked for its status · the new count is saved before `true` · reading, status or saving fails → its failure, never `true` · analyze clean · tests pass ·
-  no `package:flutter` import
+- **Done when:** tests: each count (never, once for another order, once for the same one, twice) with each of the four permissions · `false` → nothing is saved · opened twice →
+  the phone is not asked for its status · the new count is saved before `true` · reading, status or saving fails → its failure, never `true` · turn on: not asked and refused →
+  the dialog, never the settings after its answer; blocked → the settings, no dialog; granted → neither; each failure · analyze clean · tests pass · no `package:flutter` import
 - **Model:** Opus
 - **Owner:** Claude
 - **Status:** todo
@@ -125,12 +129,13 @@ Status of the package → ours: `authorized`, `provisional` → granted · `notD
 
 - **Layer:** data
 - **Goal:** the permission and the count (F4, F5).
-- **Touch:** create under `lib/features/notifications/data/`: `data_sources/notification_permission_data_source.dart` (takes `FirebaseMessaging`: `getNotificationSettings`,
-  `requestPermission`) · `data_sources/push_prompt_local_data_source.dart` (`LocalStorage`) · `models/push_prompt_model.dart` · `repositories/` (both) · tests mirrored
-- **Rules:** `FirebaseException` → `mapFirebaseException`, any other exception of the plugin → `ServerFailure` · a stored value that cannot be read → `CacheFailure`, and it stays:
+- **Touch:** create under `lib/features/notifications/data/`: `data_sources/notification_permission_data_source.dart` (takes `FirebaseMessaging`,
+  `GeolocatorPlatform` and `TargetPlatform`) · `data_sources/push_prompt_local_data_source.dart` (`LocalStorage`) · `models/push_prompt_model.dart` · `repositories/` (both) · tests mirrored
+- **Rules:** `FirebaseException` → `mapFirebaseException`, any other exception of the plugin → `ServerFailure` · settings that answer `false` or
+  throw → `LaunchFailure` · a stored value that cannot be read → `CacheFailure`, and it stays:
   it is not «never opened»
 - **Do NOT touch:** `local_storage.dart`, `firebase_failure_mapper.dart`
-- **Done when:** tests: each status of the package → ours, for both calls · each failure · round trip · nothing stored → `null` · bad values: not a map, times missing, 0 or
+- **Done when:** tests: each status of the package → ours, for both calls and both systems · each failure · round trip · nothing stored → `null` · bad values: not a map, times missing, 0 or
   a text, no order id · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
@@ -140,9 +145,9 @@ Status of the package → ours: `authorized`, `provisional` → granted · `notD
 
 - **Layer:** presentation (bloc)
 - **Goal:** one question, one answer (F4, F14).
-- **Touch:** create `lib/features/notifications/presentation/bloc/push_prompt_{bloc,event,state}.dart` (`OpenPushPrompt`, `RequestNotificationPermission`, `droppable`) · create
+- **Touch:** create `lib/features/notifications/presentation/bloc/push_prompt_{bloc,event,state}.dart` (`OpenPushPrompt`, `TurnOnNotifications`, `droppable`) · create
   its test
-- **Rules:** `Due` → `Ready` or stays `Idle`, a failure is `Idle` too · `Accepted` → `Asking`, then `Done` for granted and for refused, `Failed` for an error
+- **Rules:** `Due` → `Ready` or stays `Idle`, a failure is `Idle` too · `Accepted` → `Asking`, then `Done` for any answer and for settings that opened, `Failed` for an error
 - **Do NOT touch:** the domain and data of 02 and 03
 - **Done when:** tests: each rule · two `Due` → one · two taps → one system dialog · `Accepted` before `Ready` → nothing · closed while the dialog is open → no error · analyze
   clean · tests pass
@@ -195,7 +200,8 @@ Status of the package → ours: `authorized`, `provisional` → granted · `notD
   - a cash order → the stamp → one second → the sheet and its two cards → «ليس الآن»
   - a second order → the sheet again → swipe it down · a third one → no sheet
   - from the start again: «تفعيل الإشعارات» → the system dialog → allow → the sheet closes · the next order → no sheet
-  - from the start again: → refuse → the next order → no sheet (P1)
+  - from the start again: → refuse → the next order → the sheet again → «تفعيل الإشعارات» → the dialog once more · the third order → no sheet
+  - from the start again: → close the dialog with no answer → the next order → «تفعيل الإشعارات» → the phone settings → switch them on → back · the next order → no sheet
   - a transfer → the blue stamp → the payment sheet · pickup → its words
   - «تتبع الطلب» at once after the stamp → no sheet on the other page
   - biggest font · TalkBack · «تقليل الحركة»
@@ -213,5 +219,5 @@ and the phone run have their own). **E7 is closed after it.**
 
 **For E8:** turns the registration on, after the permission is granted · saves the token · the Android channel · iOS: push entitlement and the APNs key · the real notifications use
 the words of the cards.
-**For E10:** the settings page reads the same `NotificationPermission`, and is the only way back after a refusal.
+**For E10:** the settings page reads the same `NotificationPermission`, with the same way to the phone settings.
 **For E11:** the permission sheet is done here: `M3-10-Perm` (the same sheet over Home) is not built.
