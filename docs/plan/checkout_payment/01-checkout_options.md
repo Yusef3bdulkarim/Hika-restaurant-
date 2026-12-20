@@ -195,7 +195,9 @@ checkout-options}.ts` · `functions/seed/config-data.ts`. Only `checkout-options
   no transfer · no minutes → `ok` until 2:29 · closed by hand → `closed` with `null`, even inside the hours · 5:00 → `closed`
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviation. Seconds are cut before every check. `minutes: null` → `ok` with `transfer: true`: the by phone `false` is about the place,
+  08 sets it. No last order → closed from the closing. 24 new tests (unit 1024).
 
 ## 07 — Slots
 
