@@ -899,6 +899,16 @@
   "@cartAreaChange": {
     "description": "Action of the cart alert of a closed area: opens the areas."
   },
+  "cartFeeChanged": "تغيرت رسوم التوصيل إلى {fee}",
+  "@cartFeeChanged": {
+    "description": "Cart snackbar when the delivery costs the customer another amount than before. fee is the new one, already formatted with money().",
+    "placeholders": {
+      "fee": {
+        "type": "String",
+        "example": "35 ج.م"
+      }
+    }
+  },
   "placeSaveFailed": "تم اختيار المنطقة لكن تعذر حفظها على الهاتف",
   "@placeSaveFailed": {
     "description": "Error snackbar when the delivery area is chosen but could not be saved on the phone: the next start of the app has the old one."

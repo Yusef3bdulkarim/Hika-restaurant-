@@ -13,7 +13,7 @@ import '../../domain/entities/cart_preview.dart';
 /// A [LocalBill] knows the items only: subtotal, delivery fee and total.
 /// Screen readers hear each row as one node.
 class CartBillCard extends StatelessWidget {
-  const CartBillCard({required this.bill, this.hasArea = false, super.key});
+  const CartBillCard({required this.bill, required this.hasArea, super.key});
 
   final CartBill bill;
 

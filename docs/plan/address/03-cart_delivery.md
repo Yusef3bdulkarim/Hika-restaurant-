@@ -302,7 +302,8 @@ Was the minimum order strip. Nothing to build, `footerStrip` stays as it is.
   → still there, one preview per visit · guest flow as today · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** one assertion of «should keep the space of the design around the error» follows K15 now: the row is 8 under the alert, a new test keeps the 20 over «أصنافك». A fee change is said when the pricing ended on a full bill and no sheet is open. `hasArea` is false for a closed or removed area. An open checkout tap can open the checkout over a sheet, as before (E7). 55 new tests.
 
 ## 13 — Phone run
 

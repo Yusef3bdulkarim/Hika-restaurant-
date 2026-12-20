@@ -1106,6 +1106,12 @@ abstract class AppLocalizations {
   /// **'تغيير المنطقة'**
   String get cartAreaChange;
 
+  /// Cart snackbar when the delivery costs the customer another amount than before. fee is the new one, already formatted with money().
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيرت رسوم التوصيل إلى {fee}'**
+  String cartFeeChanged(String fee);
+
   /// Error snackbar when the delivery area is chosen but could not be saved on the phone: the next start of the app has the old one.
   ///
   /// In ar, this message translates to:

@@ -22,7 +22,17 @@ import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/core/utils/formatters.dart';
 import 'package:hika_app/core/widgets/category_circle.dart';
 import 'package:hika_app/core/widgets/hika_bottom_nav.dart';
+import 'package:hika_app/features/address/domain/entities/delivery_area.dart';
+import 'package:hika_app/features/address/domain/entities/delivery_place.dart';
+import 'package:hika_app/features/address/domain/entities/geo_location.dart';
+import 'package:hika_app/features/address/domain/usecases/load_delivery_place.dart';
+import 'package:hika_app/features/address/domain/usecases/save_delivery_place.dart';
+import 'package:hika_app/features/address/domain/usecases/start_areas_sync.dart';
+import 'package:hika_app/features/address/domain/usecases/watch_addresses.dart';
+import 'package:hika_app/features/address/domain/usecases/watch_delivery_areas.dart';
+import 'package:hika_app/features/address/presentation/bloc/areas_bloc.dart';
 import 'package:hika_app/features/address/presentation/bloc/delivery_place_bloc.dart';
+import 'package:hika_app/features/address/presentation/widgets/area_row.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/app_config_bloc.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/splash_bloc.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/welcome_bloc.dart';
@@ -54,10 +64,12 @@ import 'package:hika_app/features/cart/domain/usecases/set_promo_code.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_menu_bloc.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_page_bloc.dart';
+import 'package:hika_app/features/cart/presentation/cart_area_listener.dart';
 import 'package:hika_app/features/cart/presentation/pages/cart_page.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_bill_card.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_bill_skeleton.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_line_row.dart';
+import 'package:hika_app/features/cart/presentation/widgets/cart_place_row.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cross_sell_card.dart';
 import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bloc.dart';
 import 'package:hika_app/features/favorites/domain/usecases/set_favorite.dart';
@@ -142,6 +154,33 @@ class _MockSetFavorite extends Mock implements SetFavorite {}
 
 class _MockCartMenuBloc extends MockBloc<CartMenuEvent, CartMenuState>
     implements CartMenuBloc {}
+
+class _MockLoadDeliveryPlace extends Mock implements LoadDeliveryPlace {}
+
+class _MockSaveDeliveryPlace extends Mock implements SaveDeliveryPlace {}
+
+class _MockWatchAddresses extends Mock implements WatchAddresses {}
+
+class _MockWatchDeliveryAreas extends Mock implements WatchDeliveryAreas {}
+
+class _MockStartAreasSync extends Mock implements StartAreasSync {}
+
+/// Gives the areas of [latest] to each listener, then [changes], as the
+/// repository does.
+WatchDeliveryAreas _watchAreas(
+  List<DeliveryArea> Function() latest,
+  Stream<ApiResult<List<DeliveryArea>>> changes,
+) {
+  final watch = _MockWatchDeliveryAreas();
+  when(watch.call).thenAnswer(
+    (_) => Stream.multi((listener) {
+      listener.add(ApiSuccess(latest()));
+      final subscription = changes.listen(listener.add);
+      listener.onCancel = subscription.cancel;
+    }),
+  );
+  return watch;
+}
 
 /// A server answer with nothing but a [total].
 ApiResult<CartPreview> _previewOf(int total) => ApiSuccess(
@@ -249,9 +288,10 @@ const _settledOffers = OffersState(status: ViewStatus.empty);
 
 void main() {
   // The home and menu tabs and the item, meal, search and offers pages get
-  // their blocs from sl.
+  // their blocs from sl, and the cart the launcher.
   setUp(
     () => sl
+      ..registerLazySingleton<UrlLauncherService>(_MockUrlLauncherService.new)
       ..registerFactory<HomeBloc>(() => mockHomeBloc(initial: _settledHome))
       ..registerFactory<MenuBloc>(() => mockMenuBloc(initial: _settledMenu))
       ..registerFactory<ItemDetailsBloc>(
@@ -277,6 +317,7 @@ void main() {
     Stream<CartState> cartChanges = const Stream.empty(),
     CartPageBloc? cartPageBloc,
     CartBloc? realCart,
+    DeliveryPlaceBloc? realPlace,
     AuthState auth = const AuthGuest(),
   }) async {
     final router = createRouter(
@@ -299,14 +340,23 @@ void main() {
           BlocProvider<CartPageBloc>.value(
             value: cartPageBloc ?? mockCartPageBloc(),
           ),
-          BlocProvider<DeliveryPlaceBloc>.value(value: mockDeliveryPlaceBloc()),
+          BlocProvider<DeliveryPlaceBloc>.value(
+            value:
+                realPlace ??
+                mockDeliveryPlaceBloc(
+                  // Ready, as the skeleton of the cart row never settles.
+                  initial: const DeliveryPlaceState(uid: 'u1', isReady: true),
+                ),
+          ),
         ],
-        child: MaterialApp.router(
-          locale: const Locale('ar'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          theme: HikaTheme.light(),
-          routerConfig: router,
+        child: CartAreaListener(
+          child: MaterialApp.router(
+            locale: const Locale('ar'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            theme: HikaTheme.light(),
+            routerConfig: router,
+          ),
         ),
       ),
     );
@@ -1210,6 +1260,387 @@ void main() {
     });
   });
 
+  // The real cart pricing and delivery place blocs: a picked area, or a change
+  // of the admin, goes through the place and the pricing to the bill.
+  group('createRouter cart delivery place', () {
+    final l10n = lookupAppLocalizations(const Locale('ar'));
+    const change = 'تغيير';
+    const areasTitle = 'إلى أين التوصيل';
+
+    /// How long the server takes to price a cart.
+    const pricingTime = Duration(seconds: 1);
+
+    DeliveryArea area(String id, String name, int fee) => DeliveryArea(
+      id: id,
+      name: name,
+      group: AreaGroup.city,
+      fee: FixedFee(amount: fee, minutes: 45),
+      isOpen: true,
+      center: const GeoLocation(lat: 30, lng: 31),
+      limitKm: 1,
+    );
+
+    /// What the admin has now. The server prices with it too.
+    late List<DeliveryArea> areas;
+    late StreamController<ApiResult<List<DeliveryArea>>> areaChanges;
+
+    /// The area of each pricing, in order.
+    late List<String?> pricedAreas;
+    late DeliveryPlaceBloc placeBloc;
+
+    setUpAll(() {
+      registerFallbackValue((
+        uid: '',
+        cart: Cart.empty,
+        useBalance: false,
+        areaId: null,
+      ));
+      registerFallbackValue((uid: '', place: const NoPlace()));
+    });
+
+    setUp(() {
+      areas = [area('station', 'المحطة', 25), area('market', 'السوق', 35)];
+      areaChanges = StreamController.broadcast();
+      addTearDown(areaChanges.close);
+      pricedAreas = [];
+      sl
+        ..registerFactory<CartMenuBloc>(() {
+          final bloc = _MockCartMenuBloc();
+          whenListen(
+            bloc,
+            const Stream<CartMenuState>.empty(),
+            initialState: const CartMenuState(),
+          );
+          return bloc;
+        })
+        ..registerFactory<AreasBloc>(
+          () => AreasBloc(
+            _watchAreas(() => areas, areaChanges.stream),
+            _MockStartAreasSync(),
+          ),
+        );
+    });
+
+    Future<ApiResult<CartPreview>> price(String? areaId) async {
+      pricedAreas.add(areaId);
+      final fee = switch (areas.where((a) => a.id == areaId).firstOrNull?.fee) {
+        FixedFee(:final amount) => amount,
+        _ => null,
+      };
+      await Future<void>.delayed(pricingTime);
+      return ApiSuccess(
+        CartPreview(
+          lines: const {},
+          subtotal: 60,
+          code: null,
+          freeDelivery: null,
+          balance: null,
+          points: null,
+          deliveryFee: fee,
+          delivery: fee == null
+              ? null
+              : DeliveryPriced(areaId: areaId!, fee: fee, isFree: false),
+          savings: 0,
+          total: 60 + (fee ?? 0),
+        ),
+      );
+    }
+
+    /// Ends the pricing that runs.
+    Future<void> settlePricing(WidgetTester tester) async {
+      await tester.pump(pricingTime);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> goTo(WidgetTester tester, GoRouter router, String path) async {
+      router.go(path);
+      await tester.pumpAndSettle();
+      await settlePricing(tester);
+    }
+
+    /// The priced cart tab, with [stored] as the place of the account.
+    Future<GoRouter> pumpCart(
+      WidgetTester tester, {
+      DeliveryPlace stored = const AreaPlace('station'),
+    }) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          // The skeleton shines for ever, so it would never settle.
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+
+      final previewCart = _MockPreviewCart();
+      when(() => previewCart(any())).thenAnswer((invocation) {
+        final request =
+            invocation.positionalArguments.single
+                as ({String uid, Cart cart, bool useBalance, String? areaId});
+        return price(request.areaId);
+      });
+      final loadLastBill = _MockLoadLastBill();
+      when(() => loadLastBill(any())).thenAnswer(
+        (_) async => ApiSuccess(LocalBill(subtotal: 60, unavailable: const {})),
+      );
+      final cartPageBloc = CartPageBloc(previewCart, loadLastBill);
+      addTearDown(() => unawaited(cartPageBloc.close()));
+
+      final loadPlace = _MockLoadDeliveryPlace();
+      when(() => loadPlace(any())).thenAnswer((_) async => ApiSuccess(stored));
+      final savePlace = _MockSaveDeliveryPlace();
+      when(() => savePlace(any()))
+          .thenAnswer((_) async => const ApiSuccess(null));
+      final watchAddresses = _MockWatchAddresses();
+      when(() => watchAddresses(any())).thenAnswer((_) => const Stream.empty());
+      placeBloc = DeliveryPlaceBloc(
+        loadPlace,
+        savePlace,
+        _watchAreas(() => areas, areaChanges.stream),
+        watchAddresses,
+      );
+      addTearDown(() => unawaited(placeBloc.close()));
+
+      final router = await pumpRouter(
+        tester,
+        Flavor.prod,
+        cart: _cartOf('u1'),
+        cartPageBloc: cartPageBloc,
+        realPlace: placeBloc,
+      );
+      // As `PlaceAccountListener` does.
+      placeBloc.add(const DeliveryPlaceUserChanged('u1'));
+      await goTo(tester, router, AppRoutes.cart);
+      return router;
+    }
+
+    Future<void> changeFee(WidgetTester tester, int fee) async {
+      areas = [area('station', 'المحطة', fee), areas.last];
+      areaChanges.add(ApiSuccess(areas));
+      await tester.pumpAndSettle();
+      await settlePricing(tester);
+    }
+
+    Future<void> pick(WidgetTester tester, String name) async {
+      await tester.tap(find.text(change));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byWidgetPredicate((w) => w is AreaRow && w.area.name == name),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    Finder placeText(String text) => find.descendant(
+      of: find.byType(CartPlaceRow),
+      matching: find.text(text),
+    );
+
+    Finder feeMessage(int fee) =>
+        find.text('تغيرت رسوم التوصيل إلى ${l10n.money(fee)}');
+
+    int? shownTotal(WidgetTester tester) => switch (tester
+        .widgetList<CartBillCard>(find.byType(CartBillCard))
+        .firstOrNull
+        ?.bill) {
+      FullBill(:final preview) => preview.total,
+      _ => null,
+    };
+
+    testWidgets('should show the new area at once over the skeleton when one '
+        'is picked', (tester) async {
+      // Arrange
+      await pumpCart(tester);
+      expect(shownTotal(tester), 85);
+
+      // Act
+      await pick(tester, 'السوق');
+
+      // Assert
+      expect(placeText('التوصيل إلى السوق'), findsOneWidget);
+      expect(find.byType(CartBillSkeleton), findsOneWidget);
+      expect(shownTotal(tester), isNull);
+
+      // The pricing ends before the test does.
+      await settlePricing(tester);
+    });
+
+    testWidgets('should show the bill of the new area, priced once, when its '
+        'answer comes', (tester) async {
+      // Arrange
+      await pumpCart(tester);
+      pricedAreas.clear();
+      await pick(tester, 'السوق');
+
+      // Act
+      await settlePricing(tester);
+
+      // Assert
+      expect(pricedAreas, ['market']);
+      expect(shownTotal(tester), 95);
+      expect(feeMessage(35), findsOneWidget);
+    });
+
+    testWidgets('should price nothing when the current area is picked', (
+      tester,
+    ) async {
+      // Arrange
+      await pumpCart(tester);
+      pricedAreas.clear();
+
+      // Act
+      await pick(tester, 'المحطة');
+      await settlePricing(tester);
+
+      // Assert
+      expect(pricedAreas, isEmpty);
+      expect(shownTotal(tester), 85);
+    });
+
+    testWidgets('should keep the picked area with one pricing per visit when '
+        'the menu is opened and the cart again', (tester) async {
+      // Arrange
+      final router = await pumpCart(tester);
+      await pick(tester, 'السوق');
+      await settlePricing(tester);
+      pricedAreas.clear();
+
+      // Act
+      await goTo(tester, router, AppRoutes.menu);
+      await goTo(tester, router, AppRoutes.cart);
+
+      // Assert
+      expect(placeText('التوصيل إلى السوق'), findsOneWidget);
+      expect(shownTotal(tester), 95);
+      expect(pricedAreas, ['market']);
+    });
+
+    testWidgets('should open the live areas when the cart is opened again', (
+      tester,
+    ) async {
+      // Arrange
+      final router = await pumpCart(tester);
+      await tester.tap(find.text(change));
+      await tester.pumpAndSettle();
+      await tester.tapAt(const Offset(180, 10));
+      await tester.pumpAndSettle();
+      await goTo(tester, router, AppRoutes.menu);
+      areas = [...areas, area('school', 'المدارس', 40)];
+      areaChanges.add(ApiSuccess(areas));
+      await goTo(tester, router, AppRoutes.cart);
+
+      // Act
+      await tester.tap(find.text(change));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.byType(AreaRow), findsNWidgets(3));
+    });
+
+    testWidgets('should open the checkout as a pickup and keep the place when '
+        'the pickup is chosen', (tester) async {
+      // Arrange
+      final router = await pumpCart(tester);
+      await tester.tap(find.text(change));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.areasNotListed));
+      await tester.pumpAndSettle();
+
+      // Act
+      await tester.tap(find.text(l10n.areaPickup));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(router.state.uri.toString(), '/checkout?method=pickup');
+      expect(placeBloc.state.place, const AreaPlace('station'));
+    });
+
+    testWidgets('should take the area with no error when the tab changed under '
+        'the areas', (tester) async {
+      // Arrange
+      final router = await pumpCart(tester);
+      await tester.tap(find.text(change));
+      await tester.pumpAndSettle();
+      await goTo(tester, router, AppRoutes.menu);
+      expect(find.text(areasTitle), findsOneWidget);
+
+      // Act
+      await tester.tap(
+        find.byWidgetPredicate((w) => w is AreaRow && w.area.name == 'السوق'),
+      );
+      await tester.pumpAndSettle();
+      await settlePricing(tester);
+
+      // Assert
+      expect(tester.takeException(), isNull);
+      expect(placeBloc.state.place, const AreaPlace('market'));
+    });
+
+    testWidgets(
+      'should say the new fee once when it changes on the open cart',
+      (tester) async {
+        // Arrange
+        final router = await pumpCart(tester);
+
+        // Act
+        await changeFee(tester, 40);
+        final first = feeMessage(40).evaluate().length;
+        await tester.pump(const Duration(seconds: 5));
+        await goTo(tester, router, AppRoutes.menu);
+        await goTo(tester, router, AppRoutes.cart);
+
+        // Assert
+        expect((first, feeMessage(40).evaluate().length), (1, 0));
+        expect(shownTotal(tester), 100);
+      },
+    );
+
+    group('fee that changes while the menu is open', () {
+      testWidgets('should not be said on the menu when it is priced', (
+        tester,
+      ) async {
+        // Arrange
+        final router = await pumpCart(tester);
+        await goTo(tester, router, AppRoutes.menu);
+
+        // Act
+        await changeFee(tester, 40);
+
+        // Assert
+        expect(pricedAreas.last, 'station');
+        expect(feeMessage(40), findsNothing);
+      });
+
+      testWidgets('should be said once when the cart opens', (tester) async {
+        // Arrange
+        final router = await pumpCart(tester);
+        await goTo(tester, router, AppRoutes.menu);
+        await changeFee(tester, 40);
+
+        // Act
+        await goTo(tester, router, AppRoutes.cart);
+        final first = feeMessage(40).evaluate().length;
+        await tester.pump(const Duration(seconds: 5));
+        await goTo(tester, router, AppRoutes.menu);
+        await goTo(tester, router, AppRoutes.cart);
+
+        // Assert
+        expect((first, feeMessage(40).evaluate().length), (1, 0));
+      });
+
+      testWidgets('should not be said when it changed back before the cart '
+          'opens', (tester) async {
+        // Arrange
+        final router = await pumpCart(tester);
+        await goTo(tester, router, AppRoutes.menu);
+        await changeFee(tester, 40);
+        await changeFee(tester, 25);
+
+        // Act
+        await goTo(tester, router, AppRoutes.cart);
+
+        // Assert
+        expect(find.byType(SnackBar), findsNothing);
+        expect(shownTotal(tester), 85);
+      });
+    });
+  });
+
   // The real cart, pricing and details blocs: an edit goes from the cart,
   // through the page, and back.
   group('createRouter cart edit', () {
@@ -1882,7 +2313,7 @@ void main() {
       testWidgets('should hide the card with no scroll when its item was added '
           'on that page', (tester) async {
         // Arrange
-        await pumpExtras(tester, size: const Size(400, 800));
+        await pumpExtras(tester, size: const Size(400, 900));
         final titleTop = tester.getTopLeft(find.text(l10n.cartYourOrder)).dy;
         await openPage(tester, can);
 
@@ -1898,7 +2329,7 @@ void main() {
       testWidgets('should keep the card in every frame at the same place when '
           'its plus is tapped', (tester) async {
         // Arrange
-        await pumpExtras(tester, size: const Size(400, 800));
+        await pumpExtras(tester, size: const Size(400, 900));
         final top = tester.getTopLeft(cardOf(can));
 
         // Act
@@ -1994,19 +2425,15 @@ void main() {
     const orders = 'سجل دخولك عشان تتابع طلباتك';
 
     setUp(() {
-      sl
-        ..registerFactory<SignInBloc>(() {
-          final bloc = _MockSignInBloc();
-          whenListen(
-            bloc,
-            const Stream<SignInState>.empty(),
-            initialState: const SignInIdle(),
-          );
-          return bloc;
-        })
-        ..registerLazySingleton<UrlLauncherService>(
-          _MockUrlLauncherService.new,
+      sl.registerFactory<SignInBloc>(() {
+        final bloc = _MockSignInBloc();
+        whenListen(
+          bloc,
+          const Stream<SignInState>.empty(),
+          initialState: const SignInIdle(),
         );
+        return bloc;
+      });
     });
 
     tearDown(() => sl.reset());
@@ -2102,10 +2529,7 @@ void main() {
             initialState: const SignInIdle(),
           );
           return bloc;
-        })
-        ..registerLazySingleton<UrlLauncherService>(
-          _MockUrlLauncherService.new,
-        );
+        });
     });
 
     tearDown(() => sl.reset());

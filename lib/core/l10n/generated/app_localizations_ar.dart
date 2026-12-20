@@ -621,6 +621,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cartAreaChange => 'تغيير المنطقة';
 
   @override
+  String cartFeeChanged(String fee) {
+    return 'تغيرت رسوم التوصيل إلى $fee';
+  }
+
+  @override
   String get placeSaveFailed => 'تم اختيار المنطقة لكن تعذر حفظها على الهاتف';
 
   @override
