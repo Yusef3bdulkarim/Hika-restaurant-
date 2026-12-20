@@ -39,6 +39,9 @@ class CartPageBloc extends Bloc<CartPageEvent, CartPageState> {
           restartable<CartPricingEvent>()(events.where(_isForHandler), mapper),
     );
     on<CartCheckoutTapped>(_onCheckoutTapped, transformer: droppable());
+    on<CartFeeChangeSeen>(
+      (_, emit) => emit(state.copyWith(clearFeeChange: true)),
+    );
   }
 
   final PreviewCart _previewCart;
@@ -231,6 +234,7 @@ class CartPageBloc extends Bloc<CartPageEvent, CartPageState> {
           outcome: state.outcome,
           useBalance: withBalance,
           answer: sameAccount ? state.answer : null,
+          feeChange: sameAccount ? state.feeChange : null,
         ),
       );
     }
@@ -268,6 +272,7 @@ class CartPageBloc extends Bloc<CartPageEvent, CartPageState> {
             outcome: state.outcome,
             useBalance: request.useBalance,
             answer: state.answer,
+            feeChange: state.feeChange,
           ),
         );
       case null:
@@ -344,12 +349,35 @@ class CartPageBloc extends Bloc<CartPageEvent, CartPageState> {
           useBalance: request.useBalance,
           code: preview.code,
           balance: preview.balance,
+          delivery: preview.delivery,
         ),
         LocalBill() || null => state.answer,
+      },
+      feeChange: switch (bill) {
+        FullBill(:final preview) => _feeChangeTo(preview.delivery),
+        LocalBill() || null => state.feeChange,
       },
     );
     return next.checkoutPending && pricing != CartPricing.pricing
         ? _answerTap(next)
         : next;
+  }
+
+  /// The change from the last full bill to [delivery], or from the fee before
+  /// the change not seen yet. Null when the customer has no fee to pay, or the
+  /// last bill had none.
+  CartFeeChange? _feeChangeTo(CartDelivery? delivery) {
+    if (delivery is! DeliveryPriced || delivery.isFree) return null;
+    final from =
+        state.feeChange?.from ??
+        switch (state.answer?.delivery) {
+          DeliveryPriced(:final fee) => fee,
+          DeliveryByPhone() ||
+          DeliveryClosed() ||
+          DeliveryAreaMissing() ||
+          null => null,
+        };
+    if (from == null || from == delivery.fee) return null;
+    return (from: from, to: delivery.fee);
   }
 }

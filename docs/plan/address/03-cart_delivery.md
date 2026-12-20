@@ -161,7 +161,8 @@ Was the minimum order strip. Nothing to build, `footerStrip` stays as it is.
   bill 25 on open, server says 35 → set · another account → null · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `delivery: null` added to 2 fixtures of `cart_page_test.dart` (not in Touch, it did not compile without it). An unseen notice is dropped by a free, by phone, closed or missing bill, and the next paid bill is compared with that last one only: 25 → 35 → closed → 40 says nothing. For 12: `feeChange` can be set while the saved bill shows and the server is still asked. 46 new tests.
 
 ## 05 — Core sheet with a field
 

@@ -2035,7 +2035,13 @@ void main() {
         pricing: pricing,
         bill: bill ?? _bill(),
         statuses: statuses,
-        answer: (cart: cart, useBalance: false, code: code, balance: balance),
+        answer: (
+          cart: cart,
+          useBalance: false,
+          code: code,
+          balance: balance,
+          delivery: null,
+        ),
       );
 
       CartPageState unchecked(Cart cart, CartPricing pricing) =>
@@ -2342,6 +2348,7 @@ void main() {
                   applied: 17,
                   left: 0,
                 ),
+                delivery: null,
               ),
             ),
           );

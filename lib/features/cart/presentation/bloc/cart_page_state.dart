@@ -5,7 +5,8 @@ enum CartPricing {
   /// not opened or changed yet.
   idle,
 
-  /// The server is asked, or will be after the debounce.
+  /// The server is asked, or will be after the debounce or once the area of
+  /// the account is known.
   pricing,
 
   /// The bill is the server's answer.
@@ -30,13 +31,17 @@ enum CheckoutResult {
 /// twice is still a change.
 typedef CheckoutOutcome = ({CheckoutResult result, int seq});
 
-/// What the last full bill says about the code and the balance, with the cart
-/// and the switch position it priced.
+/// A delivery fee that is not the one the customer knows.
+typedef CartFeeChange = ({int from, int to});
+
+/// What the last full bill says about the code, the balance and the delivery,
+/// with the cart and the switch position it priced.
 typedef CartAnswer = ({
   Cart cart,
   bool useBalance,
   CodeState? code,
   BalanceState? balance,
+  CartDelivery? delivery,
 });
 
 final class CartPageState extends Equatable {
@@ -50,13 +55,15 @@ final class CartPageState extends Equatable {
     this.outcome,
     this.useBalance = false,
     this.answer,
+    this.feeChange,
   });
 
   /// The cart that [pricing], [bill] and [statuses] are about.
   final Cart cart;
   final CartPricing pricing;
 
-  /// Null while there is no bill to show for [cart] and [useBalance].
+  /// Null while there is no bill to show for [cart], [useBalance] and the area
+  /// of the account.
   final CartBill? bill;
 
   /// Cart line key → its status in [bill], or in the last answer while there
@@ -79,10 +86,15 @@ final class CartPageState extends Equatable {
   final bool useBalance;
 
   /// Null until the first full bill of the account, and for an empty cart. It
-  /// can be about an older cart or switch position than [cart] and
-  /// [useBalance]: a new pricing keeps it, also when that pricing fails. Not in
-  /// [props]: two states that differ only here are equal.
+  /// can be about an older cart, switch position or area than the state: a
+  /// new pricing keeps it, also when that pricing fails. Not in [props]: two
+  /// states that differ only here are equal.
   final CartAnswer? answer;
+
+  /// The change the customer was not told about yet. It stays until
+  /// [CartFeeChangeSeen], a full bill that has no changed fee to pay, an empty
+  /// cart or another account.
+  final CartFeeChange? feeChange;
 
   /// What [answer] says about the code of [cart]. Null when there is no code,
   /// or when the server has not checked this one yet.
@@ -98,18 +110,22 @@ final class CartPageState extends Equatable {
       !cart.isEmpty &&
       cart.lines.every((line) => statuses[line.key]?.isBilled == false);
 
-  CartPageState copyWith({bool? checkoutPending, CheckoutOutcome? outcome}) =>
-      CartPageState(
-        cart: cart,
-        pricing: pricing,
-        bill: bill,
-        statuses: statuses,
-        strip: strip,
-        checkoutPending: checkoutPending ?? this.checkoutPending,
-        outcome: outcome ?? this.outcome,
-        useBalance: useBalance,
-        answer: answer,
-      );
+  CartPageState copyWith({
+    bool? checkoutPending,
+    CheckoutOutcome? outcome,
+    bool clearFeeChange = false,
+  }) => CartPageState(
+    cart: cart,
+    pricing: pricing,
+    bill: bill,
+    statuses: statuses,
+    strip: strip,
+    checkoutPending: checkoutPending ?? this.checkoutPending,
+    outcome: outcome ?? this.outcome,
+    useBalance: useBalance,
+    answer: answer,
+    feeChange: clearFeeChange ? null : feeChange,
+  );
 
   @override
   List<Object?> get props => [
@@ -121,5 +137,6 @@ final class CartPageState extends Equatable {
     checkoutPending,
     outcome,
     useBalance,
+    feeChange,
   ];
 }

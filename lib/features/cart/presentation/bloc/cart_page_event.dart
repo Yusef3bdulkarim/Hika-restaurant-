@@ -92,3 +92,9 @@ final class CartPageRetried extends CartPricingEvent {
 final class CartCheckoutTapped extends CartPageEvent {
   const CartCheckoutTapped();
 }
+
+/// The customer was told about [CartPageState.feeChange]. It is not a
+/// [CartPricingEvent], so a running pricing goes on.
+final class CartFeeChangeSeen extends CartPageEvent {
+  const CartFeeChangeSeen();
+}
