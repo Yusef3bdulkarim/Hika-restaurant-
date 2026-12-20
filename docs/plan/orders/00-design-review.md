@@ -1,0 +1,94 @@
+# E8 orders · Design review
+
+_Started 2026-12-20. Step 1 of E8: agree design changes here → Claude Design prompt → re-pull → breakdown._
+
+Scope: `M6-20-Track` (22 variants) · `M6-21-Reject` (8) · `M6-22-Orders` (10) · `M6-23-Details` (11) · `M6-24-Rate` (8) · the order
+cards, previous order and reorder of `M3-08-Home`. Skipped: `M2-GS-Orders` (obsolete, cart review K1), `M6-22-Guest` is checked against
+the full Auth screen. Input: `00-staff-bot.md` (S1-S8), «Moved out of E7», the «For E8» lines of the E7 plans.
+All pages were rendered and looked at (the photos and the stamp ring do not load in the render).
+
+---
+
+## Current design
+
+- **20 tracking:** alert (only when there is something to say) · card with a title, the expected time in big digits · 4 stages with their
+  times · address, phone, courier note · row «3 أصناف · 403 ج.م · نقدا» · «الاتصال بالمطعم» · «إلغاء الطلب» when allowed · «المساعدة» on top
+  opens a sheet with call, WhatsApp and cancel again
+- **21 receipt rejected:** reason, the rejected picture with «المحاولة 1 من 3», then the two steps of page 18 again
+- **22 my orders:** tabs «الحالية» and «السابقة», card with number, status, pictures, names, date and total · «تتبع الطلب» or «إعادة الطلب» · rating
+- **23 details:** past orders only: address, items, bill, payment, points, rating · sticky «إعادة الطلب» · «مشكلة في الطلب» → WhatsApp with a ready message
+- **24 rating:** sheet, 5 stars → tags that follow the number of stars → comment · a bad one offers WhatsApp
+- **Home:** one order card (the closest one, «طلب آخر») · «طلبك السابق» with «إعادة الطلب» · dialog when the cart has items
+
+## Research (2026-12-20)
+
+### Checked sources (page opened)
+
+| Finding | Source | Type |
+|---|---|---|
+| A time range is liked more than one exact time, if it is not too wide. For 45 minutes: 35-55 worked, 15-75 did not. With it people say «late» less | [Chicago Booth 2025](https://www.chicagobooth.edu/review/late-deliveries-annoy-customers-dont-have-to) | online studies |
+| 10 minutes late: almost 3 orders fewer in the next month. 10 minutes early: 0.74 more | [UCLA Anderson 2020](https://anderson-review.ucla.edu/meal-delivery) | data, 41,000 orders, one city in China |
+| Every time shown becomes a promise. Bad news once is better than in small pieces. A complaint quoted there: «First it was supposed to be 6:15. Then the time jumped to 6:28» | [LSE 2023](https://blogs.lse.ac.uk/businessreview/?p=43898) | theory, anecdotes |
+| People look for a past order on the home page as much as in the order history · the last order itself on Home works better than a link · picture + short description next to «order again» | [Baymard 2022](https://baymard.com/research-articles/grocery-food-delivery-orders) | tested |
+| Order histories «too sparse to identify them by» in 8 food apps | [Baymard 2026](https://baymard.com/research-articles/food-delivery-and-takeout-ux-benchmark-2026) | expert review |
+| A late or cancelled order: say what is happening and why | [Uber Eats 2019](https://www.uber.com/newsroom/eatsredesign) | company post |
+| A listener costs one read per change of a document, and a full new read after 30 minutes offline · 50,000 reads a day are free | [Firebase](https://firebase.google.com/docs/firestore/pricing) | docs |
+
+### Seen in search results only (page not opened)
+
+- Uber Eats: 5 steps, and «latest arrival by» next to the expected time
+- Just Eat: some customers watch the tracking page all the time, others hardly look · the time and the updates are its core
+- Talabat Egypt: cancel in the first 5 minutes, not after the restaurant started · help from inside the order
+- DoorDash: the tags follow the rating, food and delivery are asked apart
+
+### Not found
+
+Talabat, DoorDash help and the Just Eat article refused the fetch (403). No public study of rating sheets or of the tracking page of a single
+restaurant with its own couriers.
+
+### Hika vs the apps
+
+- **Ahead:** the bad cases are drawn (rejected receipt, long review, refund) · tags follow the stars · the missing item is named in a reorder
+- **Behind:** one exact time that nobody can update · the items of a running order are hidden · tabs that open on an empty page most of the time ·
+  four ways to the same phone call
+
+## Points (discussed one by one)
+
+| # | Point | My pick | Decision |
+|---|---|---|---|
+| **20 tracking and 23 details** | | | |
+| A1 | **One order, two pages**: a running order opens tracking with no items (the row with «›» leads nowhere, page 23 is for past orders only), and a delivered one is drawn twice | one page «طلب 1024» for its whole life: the top follows the status, under it address, items, bill, payment. After the end the stages fold away and rating and «إعادة الطلب» come in | |
+| A2 | **Nobody can update the time**: «9:55 م · تم تحديث الوقت» is drawn, but the bot has no button for it (S1) | «تأخير 15 دقيقة» and «تأخير 30 دقيقة» in the bot → new time, one push, the line «تم تحديث الوقت». Nobody tapped → the alert «تأخر الطلب عن موعده» with the old time | |
+| A3 | **One exact time** «9:40 م» against a range | a range, «بين 9:30 و 9:50 م», here and on page 19. Late counts from its end | |
+| A4 | **Stages of a transfer**: 4 empty circles while the payment waits, so the order looks as if it never arrived. The same for a scheduled order | transfer: the first stage is «تأكيد الدفع», the current one · scheduled: «تم استلام الطلب» is ticked | |
+| A5 | **Page 19 says «جار التحضير»** (stays, E7 O1), then tracking says «تم استلام طلبك» | to discuss | |
+| A6 | **Help**: call is on the page, in the sheet and in the alert, cancel is there twice | no sheet: call and WhatsApp side by side on the page, «إلغاء الطلب» under them | |
+| A7 | **Cancel by the customer**: a reason is already chosen · a failed cancel does not say why (the restaurant started a second earlier) · balance and code are named when none was used | nothing chosen · «بدأ تحضير الطلب ولا يمكن إلغاؤه من التطبيق» · the line only for what was used | |
+| A8 | **Cancelled**: title and alert say the same, 3 empty stages under it · «خلال 24 ساعة» can be read as a deadline for the customer | one card: who, why, what comes back · no stages · clear words for the refund | |
+| A9 | **Refund**: ready and collected are drawn, nobody records them | admin button «تم رد المبلغ» in the bot · states waiting, ready, collected · the sum is what really arrived | |
+| A10 | **Fee by phone** (S6): no state after the call | before: «يتصل بك المطعم لتحديد رسوم التوصيل» · after: the fee and the new total on the page, and a push | |
+| A11 | **«مشكلة في الطلب»**: for how long, and on which orders | to discuss | |
+| **21 receipt rejected** | | | |
+| B1 | **The deadline after a rejection**: the old hold (10:05 م) may be over when the receipt is rejected, and the customer may have paid already | no automatic cancel once a receipt was sent: the staff get a reminder and decide · no deadline on the page | |
+| B2 | **After 3 attempts** the amount and «نسخ» still ask for a transfer | only the message and the call | |
+| B3 | **The rejected picture** has to be downloaded from Storage every time | to discuss | |
+| **22 my orders** | | | |
+| C1 | **Two tabs**: without a running order the page opens on «لا توجد طلبات حالية» | one list: running orders on top, past ones under a title | |
+| C2 | **Reorder**: what if a size, an add-on or a flavor is gone, or the price changed | today's prices · a line that cannot be made the same way is not added and is named · then the cart opens | |
+| C3 | **A waiting or rejected transfer in the list** has only «تتبع الطلب» | its own button, as on Home | |
+| **24 rating** | | | |
+| D1 | **12 hours, push after 20 minutes**: an order at 1:00 ص asks at 2 ص and closes at noon | 24 hours · no rating push at night, it comes the next day | |
+| D2 | **Stars in the card**: what a tap does is not defined | opens the sheet with that number chosen | |
+| **Home** | | | |
+| E1 | **Which card first**: waiting transfer next to a running cash order (E7 T8) | the one that needs the customer, then the closest one · «طلب آخر» opens «طلباتي» | |
+| E2 | **Rejected card**: a second red button above the banner (menu review) | to discuss | |
+| E3 | **«طلبك السابق» next to a running order**, and the dot on «طلباتي» | to discuss | |
+| **Notifications** | | | |
+| F1 | **Which steps send a push**, and their words | to discuss, after A and B | |
+
+## Older decisions to apply (no discussion)
+
+- Copy: no tashkeel, no punctuation, «طلب 1024» without `#` · no «العمارة», «الدور» or «البوابة» in samples, houses and landmarks only
+- No courier note row (E7 L3) · «خارج نطاق التوصيل» becomes the fee by phone (E6) · upload sentence «حتى لو أُغلقت الصفحة» out (E7 T5) · sender
+  number on the new receipt (E7 T2) · «تغيير طريقة الدفع» where it is still allowed
+- Points: rounded down, 260 points = 13 ج.م, not 267 = 13.35 · points and level on the delivered order are E9
