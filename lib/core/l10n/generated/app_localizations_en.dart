@@ -575,6 +575,46 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cartBalanceRow => 'الرصيد';
 
   @override
+  String get cartPlaceChoose => 'اختيار منطقة التوصيل';
+
+  @override
+  String get cartPlacePick => 'اختيار';
+
+  @override
+  String get cartPlaceChange => 'تغيير';
+
+  @override
+  String cartPlaceTo(String name) {
+    return 'التوصيل إلى $name';
+  }
+
+  @override
+  String get addressHome => 'البيت';
+
+  @override
+  String get addressWork => 'العمل';
+
+  @override
+  String cartPlaceFee(String fee) {
+    return 'رسوم التوصيل $fee';
+  }
+
+  @override
+  String get cartPlaceFeeByPhone => 'رسوم التوصيل يحددها المطعم عند التواصل';
+
+  @override
+  String cartAreaClosed(String area) {
+    return 'توقف التوصيل إلى $area الآن';
+  }
+
+  @override
+  String get cartAreaClosedMessage =>
+      'يمكن اختيار منطقة أخرى أو الاستلام من الفرع';
+
+  @override
+  String get cartAreaChange => 'تغيير المنطقة';
+
+  @override
   String menuStartsFrom(String price) {
     return 'يبدأ من $price';
   }

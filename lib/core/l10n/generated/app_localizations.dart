@@ -1028,6 +1028,72 @@ abstract class AppLocalizations {
   /// **'الرصيد'**
   String get cartBalanceRow;
 
+  /// Title of the cart delivery row when no area is chosen, or the chosen one is closed or gone.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار منطقة التوصيل'**
+  String get cartPlaceChoose;
+
+  /// Button of the cart delivery row that opens the areas when none is chosen.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار'**
+  String get cartPlacePick;
+
+  /// Button of the cart delivery row that opens the areas to choose another one.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير'**
+  String get cartPlaceChange;
+
+  /// Title of the cart delivery row. name is the name of the address (addressHome, addressWork or a typed one), or of the area.
+  ///
+  /// In ar, this message translates to:
+  /// **'التوصيل إلى {name}'**
+  String cartPlaceTo(String name);
+
+  /// Name of the home address.
+  ///
+  /// In ar, this message translates to:
+  /// **'البيت'**
+  String get addressHome;
+
+  /// Name of the work address.
+  ///
+  /// In ar, this message translates to:
+  /// **'العمل'**
+  String get addressWork;
+
+  /// Cart delivery row: what the delivery to the area costs. fee is already formatted with money().
+  ///
+  /// In ar, this message translates to:
+  /// **'رسوم التوصيل {fee}'**
+  String cartPlaceFee(String fee);
+
+  /// Cart delivery row when the restaurant tells the delivery fee by phone.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسوم التوصيل يحددها المطعم عند التواصل'**
+  String get cartPlaceFeeByPhone;
+
+  /// Title of the cart alert when the chosen area is closed.
+  ///
+  /// In ar, this message translates to:
+  /// **'توقف التوصيل إلى {area} الآن'**
+  String cartAreaClosed(String area);
+
+  /// Line under cartAreaClosed.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكن اختيار منطقة أخرى أو الاستلام من الفرع'**
+  String get cartAreaClosedMessage;
+
+  /// Action of the cart alert of a closed area: opens the areas.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير المنطقة'**
+  String get cartAreaChange;
+
   /// Price of an item with several sizes: the lowest size. price is a formatted amount (moneyAmount).
   ///
   /// In ar, this message translates to:

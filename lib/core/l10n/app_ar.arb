@@ -829,6 +829,68 @@
   "@cartBalanceRow": {
     "description": "Bill row: what the balance takes off."
   },
+  "cartPlaceChoose": "اختيار منطقة التوصيل",
+  "@cartPlaceChoose": {
+    "description": "Title of the cart delivery row when no area is chosen, or the chosen one is closed or gone."
+  },
+  "cartPlacePick": "اختيار",
+  "@cartPlacePick": {
+    "description": "Button of the cart delivery row that opens the areas when none is chosen."
+  },
+  "cartPlaceChange": "تغيير",
+  "@cartPlaceChange": {
+    "description": "Button of the cart delivery row that opens the areas to choose another one."
+  },
+  "cartPlaceTo": "التوصيل إلى {name}",
+  "@cartPlaceTo": {
+    "description": "Title of the cart delivery row. name is the name of the address (addressHome, addressWork or a typed one), or of the area.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "البيت"
+      }
+    }
+  },
+  "addressHome": "البيت",
+  "@addressHome": {
+    "description": "Name of the home address."
+  },
+  "addressWork": "العمل",
+  "@addressWork": {
+    "description": "Name of the work address."
+  },
+  "cartPlaceFee": "رسوم التوصيل {fee}",
+  "@cartPlaceFee": {
+    "description": "Cart delivery row: what the delivery to the area costs. fee is already formatted with money().",
+    "placeholders": {
+      "fee": {
+        "type": "String",
+        "example": "25 ج.م"
+      }
+    }
+  },
+  "cartPlaceFeeByPhone": "رسوم التوصيل يحددها المطعم عند التواصل",
+  "@cartPlaceFeeByPhone": {
+    "description": "Cart delivery row when the restaurant tells the delivery fee by phone."
+  },
+  "cartAreaClosed": "توقف التوصيل إلى {area} الآن",
+  "@cartAreaClosed": {
+    "description": "Title of the cart alert when the chosen area is closed.",
+    "placeholders": {
+      "area": {
+        "type": "String",
+        "example": "المحطة"
+      }
+    }
+  },
+  "cartAreaClosedMessage": "يمكن اختيار منطقة أخرى أو الاستلام من الفرع",
+  "@cartAreaClosedMessage": {
+    "description": "Line under cartAreaClosed."
+  },
+  "cartAreaChange": "تغيير المنطقة",
+  "@cartAreaChange": {
+    "description": "Action of the cart alert of a closed area: opens the areas."
+  },
   "menuStartsFrom": "يبدأ من {price}",
   "@menuStartsFrom": {
     "description": "Price of an item with several sizes: the lowest size. price is a formatted amount (moneyAmount).",

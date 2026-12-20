@@ -248,7 +248,8 @@ Was the minimum order strip. Nothing to build, `footerStrip` stays as it is.
   font at 360 wide, no overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviations. An area with no address reads «التوصيل إلى [منطقة ج]», as drawn. Pending has no drawing: two bars as in the areas skeleton, the button says «تغيير». A name that starts with a digit then Latin letters can show in swapped order. 35 new tests.
 
 ## 10 — Fee row
 
