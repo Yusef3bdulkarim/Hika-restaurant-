@@ -23,7 +23,9 @@ const _blockGap = 14.0;
 
 /// The fixed part of the areas sheet (design `M2-07A-Area`), under its title:
 /// why the area is asked for, and the search field when the list is long
-/// enough. Reads the [AreasBloc] of the context.
+/// enough, or while there is text in it: a live change that makes the list
+/// short must not leave it filtered with no way to clear it. Reads the
+/// [AreasBloc] of the context.
 ///
 /// The field starts empty, so the query of the bloc must be blank when the
 /// sheet opens.
@@ -64,7 +66,7 @@ class _AreasHeaderState extends State<AreasHeader> {
             ),
           ),
           BlocSelector<AreasBloc, AreasState, bool>(
-            selector: (state) => state.showSearch,
+            selector: (state) => state.showSearch || state.query.isNotEmpty,
             builder: (context, showSearch) => showSearch
                 ? Padding(
                     padding: const EdgeInsets.only(top: _blockGap),

@@ -178,6 +178,27 @@ void main() {
       verify(() => bloc.add(const AreasQueryChanged('سوق'))).called(1);
     });
 
+    testWidgets('should keep the search field when there is text in it and '
+        'the list gets short', (tester) async {
+      // Arrange
+      final changes = StreamController<AreasState>();
+      addTearDown(changes.close);
+      await open(tester, shown, changes: changes.stream);
+
+      // Act
+      changes.add(
+        AreasState(
+          status: ViewStatus.success,
+          sections: [city],
+          query: 'السوق',
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.byType(HikaSearchField), findsOneWidget);
+    });
+
     testWidgets('should keep the typed text when the field goes and comes '
         'back', (tester) async {
       // Arrange

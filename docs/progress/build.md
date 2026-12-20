@@ -43,8 +43,9 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 
 ## address/03 points to ask the user at the end
 
-- A search is typed, then the live list goes from 8 areas to 7: the field goes (K2) and the list stays filtered until the sheet opens again.
-  Proposal: keep the field while there is text in it (one line in `AreasHeader`)
+- The design has a phone icon on «الاتصال بالمطعم» (`area_not_found_sheet.dart`), `HikaButton.primary` takes no icon. Proposal: an optional
+  `icon` on it, as `HikaButton.secondary` has (own commit, the other buttons do not change)
+- For Prep, address/04: the texts of «منطقتك غير موجودة» speak of the pickup and the cart, also when the form opens it with no pickup button
 
 ## Log
 
@@ -94,3 +95,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-20 · address/03 task 06: `AreasBloc`: the live areas and the query of the areas sheet (27 tests) · 5360 / 5360
 - 2026-12-20 · address/03 task 07: `AreaRow`, `AreasHeader`, `AreasList`, `AreasSkeleton`: the areas sheet in its 6 states (51 tests) · 5411 / 5411
 - 2026-12-20 · address/03 task 08: `showAreaPicker` with «منطقتي غير موجودة», `dialPhone` (40 tests) · 5451 / 5451
+- 2026-12-20 · address/03 fix: the areas search field stays while there is text in it, also under 8 areas (user, 1 test)
