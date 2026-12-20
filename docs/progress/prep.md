@@ -36,7 +36,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 26: the bot talk ✓ (8 points, S1-S8) → `docs/plan/orders/00-staff-bot.md` · plan E7/04 `staff_telegram` ✓ approved
   (P1, P2 = (a), Y1-Y18) → `docs/plan/checkout_payment/04-staff_telegram.md`
 - Step 27: plan E7/05 `checkout_data` ✓ approved (P1-P3 = (a), U1-U24) → `docs/plan/checkout_payment/05-checkout_data.md`
-- Step 28 (next): plan E7/06 `checkout_screen`
+- Step 28: plan E7/06 `checkout_screen` ✓ approved (P1-P3 = (a), P4 texts, P5 = read once, Q1-Q33) → `docs/plan/checkout_payment/06-checkout_screen.md`
+- Step 29 (next): plan E7/07 `confirm_order`
 
 ## Ready for Build
 
@@ -58,9 +59,14 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - checkout_payment/03 transfer_backend ✓ merged (PR #73), after checkout_payment/02
 - checkout_payment/04 staff_telegram ✓ merged (PR #74), after checkout_payment/03
 - checkout_payment/05 checkout_data ✓ merged (PR #75), after checkout_payment/03
+- checkout_payment/06 checkout_screen ✓ merged (PR #76), after checkout_payment/05 and address/05
 
 ## Open decisions
 
+- Every plan from here on counts its server calls and Firestore reads: stay in the free limits as much as possible. Whole app: read
+  once, ask again only when something changed or the server is really needed (user, 2026-12-20). Example: «Server calls»
+  in `docs/plan/checkout_payment/06-checkout_screen.md`
+- To offer after plan E7/06: a look at what the built parts read today (menu, offers, areas, config, favorites, the profile at every start) against the same rule
 - Every step that only the user can do (bot, Storage, InstaPay link, real data): the lane guides it in the chat, one step at a time, and checks
   it before the next (user, 2026-12-20)
 - Before plan E7/08 `transfer_screen`: a small Claude Design prompt for the Home card «بانتظار صورة الإيصال» (E7 D1)
