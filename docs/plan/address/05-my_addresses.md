@@ -137,7 +137,8 @@ sealed PlaceSheetResult   PlaceAddressPicked(place) · PlaceAddNew · PlaceAreaO
   sent** · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviations. Two cases the plan did not name: a delete whose answer was lost, while the server's list dropped the address, says «تم حذف العنوان» · a retry of a failed delete is sent also when the list dropped the address since. For 05: two restores of one address before an answer are two calls; the failed delete notice has no uid, its retry does nothing on another account. 58 new tests.
 
 ## 03 — Address card
 

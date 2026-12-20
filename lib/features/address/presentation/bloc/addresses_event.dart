@@ -24,6 +24,31 @@ final class AddressesRetried extends AddressesEvent {
   const AddressesRetried();
 }
 
+/// Deletes a saved address, also again after a failure. Does nothing for an
+/// address the list never had, or one that is being deleted already.
+final class AddressDeleteRequested extends AddressesEvent {
+  const AddressDeleteRequested({required this.id, required this.wasCurrent});
+
+  final String id;
+
+  /// Whether the order goes to this address at the tap.
+  final bool wasCurrent;
+
+  @override
+  List<Object?> get props => [id, wasCurrent];
+}
+
+/// Brings a deleted address back as it was. Does nothing when its account is no
+/// longer signed in.
+final class AddressRestoreRequested extends AddressesEvent {
+  const AddressRestoreRequested(this.deleted);
+
+  final DeletedAddress deleted;
+
+  @override
+  List<Object?> get props => [deleted];
+}
+
 final class _AddressesReceived extends AddressesEvent {
   const _AddressesReceived(this.session, this.result);
 
