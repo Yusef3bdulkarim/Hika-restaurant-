@@ -2,6 +2,13 @@
 
 _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/pipeline.md`. Max 100 lines._
 
+## Waiting for user
+
+- **What:** plan E7/07 `confirm_order`: decisions P1-P4 and assumptions Z1-Z30 · **Why:** they decide what the customer sees when the
+  server is slow or the connection is lost
+- **Steps:** read the decisions in `docs/plan/checkout_payment/07-confirm_order.md`, answer in the Prep chat · **After:** approved → docs PR
+  merged → plan E7/08
+
 ## Now
 
 - Step 1: E5-E11 design pull ✓ (231 pages, artifact version `1797545463-d6cd`) → list in
@@ -37,7 +44,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
   (P1, P2 = (a), Y1-Y18) → `docs/plan/checkout_payment/04-staff_telegram.md`
 - Step 27: plan E7/05 `checkout_data` ✓ approved (P1-P3 = (a), U1-U24) → `docs/plan/checkout_payment/05-checkout_data.md`
 - Step 28: plan E7/06 `checkout_screen` ✓ approved (P1-P3 = (a), P4 texts, P5 = read once, Q1-Q33) → `docs/plan/checkout_payment/06-checkout_screen.md`
-- Step 29 (next): plan E7/07 `confirm_order`
+- Step 29: plan E7/07 `confirm_order` drafted, waits for the user → `docs/plan/checkout_payment/07-confirm_order.md`
 
 ## Ready for Build
 
