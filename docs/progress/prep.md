@@ -71,7 +71,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Every plan from here on counts its server calls and Firestore reads: stay in the free limits as much as possible. Whole app: read
   once, ask again only when something changed or the server is really needed (user, 2026-12-20). Example: «Server calls»
   in `docs/plan/checkout_payment/06-checkout_screen.md`
-- To offer after plan E7/06: a look at what the built parts read today (menu, offers, areas, config, favorites) against the same rule
+- To offer after plan E7/06: a look at what the built parts read today (menu, offers, areas, config, favorites, the profile at every start) against the same rule
 - Every step that only the user can do (bot, Storage, InstaPay link, real data): the lane guides it in the chat, one step at a time, and checks
   it before the next (user, 2026-12-20)
 - Before plan E7/08 `transfer_screen`: a small Claude Design prompt for the Home card «بانتظار صورة الإيصال» (E7 D1)

@@ -60,7 +60,8 @@ daily reads are the tight one, and `previewCart` is the heavy call (P5).
 | back to delivery, or pickup again | 0 | 0 |
 | the time sheet opens, the app comes back | 0 within 30 minutes | 0 |
 
-A normal visit is one light call. 1,000 visits a day are about 3,000 of the 50,000 reads, and the phone number is read once each time the app runs.
+A normal visit is one light call. 1,000 visits a day are about 3,000 of the 50,000 reads, and the phone number costs nothing: the app already
+reads `users/{uid}` at every start (does this account have a profile), and that copy stays on the phone.
 
 ## Assumptions (waiting for the user)
 
@@ -238,13 +239,14 @@ never reaches the state, and one of them never stops the other. The bloc never i
 ## 04c — Kept answers
 
 - **Layer:** data (checkout, auth)
-- **Goal:** the times and the account phone are read once (P5, Q31).
+- **Goal:** the times are read once, the account phone never (P5, Q31).
 - **Touch:** `lib/features/checkout/domain/repositories/checkout_repository.dart` and `usecases/get_checkout_options.dart` (`bool fresh = false`: 07 needs a new answer after `changed`) ·
-  `data/repositories/checkout_repository_impl.dart` (the last answer per method and area for 30 minutes, injected clock) · `lib/features/auth/data/repositories/profile_repository_impl.dart` (the phone of the last
-  account, for this run of the app) · their tests
-- **Do NOT touch:** the data sources and models, the phone on the server
+  `data/repositories/checkout_repository_impl.dart` (the last answer per method and area for 30 minutes, injected clock) · `lib/features/auth/data/data_sources/profile_remote_data_source.dart` (`accountPhone`: the copy on the phone
+  first, kept there by the read at app start; the server only when there is no copy, or it says «no profile») · their tests
+- **Do NOT touch:** the other data sources and the models, `profileExists`
 - **Done when:** tests: same method and area at 29:59 → no call, at 30:00 → one · another area, pickup → its own answer, the first one is still kept · `fresh` → one call, and it replaces the kept one · a failure is never kept, and
-  does not remove a kept answer · phone: second ask → no read, another account → one, a failure is not kept · nothing written on the phone · analyze clean · tests pass
+  does not remove a kept answer · phone: a copy with a phone → no server read · no copy, or a copy that says «no profile» (just saved in the phone step) → one server read · no copy and
+  offline → `NetworkFailure` · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
 - **Status:** todo
@@ -467,5 +469,5 @@ widgets, the shared cart parts, the kept answers and the form with an area got t
 **For 07:** `confirmed` becomes the sending, `/checkout/confirm` goes · the alerts of 09, 11 and 15 serve `carea`, `cinstant`, `cslot` and `callout`, 07 adds the yellow row behind the changed line and the rest of `C*` · after `changed`
 the new bill goes into the bloc with no pricing call, the times are asked again with `fresh` (02) · a full bill that was kept from before can be confirmed once the connection is back: the server compares it.
 **For 08:** the method is in the draft, the button label is done · `openPhoneStep` and `AccountPhone` for «استخدام رقمي».
-**For E10:** changing the account phone must also drop the kept one (04c).
+**For E10:** changing the account phone must also refresh the copy on the phone (04c).
 **For E11:** the real branch address, phone and map link on prod.
