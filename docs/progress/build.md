@@ -2,6 +2,15 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines. Older log lines: `docs/progress/archive.md`._
 
+## Waiting for user
+
+- **What:** address/04 task 07 (location block) is stopped before any code, 3 answers. Tasks 01-06 are done
+- **1 Icon:** the crossed pin of `denied` and `gpsoff` is drawn in `M2-07C-Address.dc.html` only, not in the app's set, and the task may not touch
+  core. **My pick:** add it to `HikaIcons` as drawn (`pin_off`, its own commit; the fill file is the same line drawing, as `trend`)
+- **2 Color of the approximate note:** drawn orange with the warning icon, the plan says neutral for every note. **My pick:** orange as drawn
+- **3 Icon of «أنا في هذا العنوان الآن»:** drawn red at 22, `HikaButton.secondary` draws it dark at 20. **My pick:** keep the app's button
+- **After the answer:** task 07, then 08-11 (their icons were checked: all there)
+
 ## Now
 
 - **address/01 `address_backend`** merged (PR #57), before E5 ends by the user's decision. `hika-dev` has its rules, `saveAddress`,
@@ -13,7 +22,7 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - **address/02 `address_data`** merged (PR #72). `hika-dev` has its functions and the 8 test areas with no minimum order (2026-12-20)
 - **address/03 `cart_delivery`** merged (PR #79), no deploy needed. `hika-dev`: `config/app.restaurantPhone` is a test number, the real one is
   needed before the release; `seed:config --dev` clears it
-- **Next: address/04 `address_form`** on `feat/address-form`, from task 02.
+- **Next: address/04 `address_form`** on `feat/address-form`: tasks 01-06 done, 07 waits (above).
   No Linux part (user, 2026-12-20): `geolocator_android`, `geolocator_apple` and `geolocator_platform_interface` in place of `geolocator`, whose
   `geolocator_linux` clashes with `connectivity_plus` 7.3.2 over `dbus`
 - Full test suite: `dart run tool/test_all.dart` (about 1 minute, every test file, same count as `flutter test`). A test that
@@ -54,25 +63,6 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 ## Log
 
 - 2026-12-18 · pipeline started · history before this date is in `docs/progress/archive.md`
-- 2026-12-20 · address/02 task 01: areas, addresses and the delivery place as typed entities (46 tests)
-- 2026-12-20 · address/02 task 02: distance, nearest area and the far check (12 tests)
-- 2026-12-20 · address/02 task 03: `cleanAddressText`, `checkAddress`: the server's cleaning and rules before sending (95 tests)
-- 2026-12-20 · address/02 task 04: repository contracts and the 8 use cases (17 tests)
-- 2026-12-20 · address/02 task 05: live areas: the model with the server's rules, data source, shared listener (91 tests)
-- 2026-12-20 · address/02 task 06: the saved addresses, live and oldest first (43 tests)
-- 2026-12-20 · address/02 task 07: save and delete an address, `mapCallableException` shared with the cart (56 tests)
-- 2026-12-20 · address/02 task 08: the current place kept on the phone per account (34 tests)
-- 2026-12-20 · address/02 task 06a: no minimum order on the server and in the seeded areas (unit 859, functions 81)
-- 2026-12-20 · address/02 task 06b: no minimum order in the app's areas · 5095 / 5095
-- 2026-12-20 · address/02 task 09: `CartDelivery` in `CartPreview`, a fee that does not fit its state is refused (39 tests)
-- 2026-12-20 · address/02 task 10: the area goes with every pricing and with the last bill, `null` until 03 (18 tests) · 5151 / 5151
-- 2026-12-20 · address/02 task 11: `AppConfig.maxAddresses` (8 tests)
-- 2026-12-20 · address/02 task 12: `DeliveryPlaceBloc`: the current place with its live area and address (53 tests) · 5212 / 5212
-- 2026-12-20 · address/02 task 13: the areas start with the app, the place follows the account (12 tests) · 5224 / 5224
-- 2026-12-20 · address/02: `@code-reviewer` pass (1 minor and 2 nits → known-issues)
-- 2026-12-20 · address/02 task 14: the app's models against the real server on the Emulator: no difference, 5 totals in the plan
-- 2026-12-20 · address/02: the user okayed the 5 totals · PR #72 merged
-- 2026-12-20 · address/02: `hika-dev` deployed from `develop`: 5 functions, then `seed:areas --dev`; read back: 8 areas, none with `minOrder`
 - 2026-12-20 · address/03 task 01: the areas in two sorted parts, with search; `search_text` moved to core (17 tests) · 5241 / 5241
 - 2026-12-20 · address/03 task 03: `CartPageBloc` waits for the area of the account and prices with it (34 tests) · 5275 / 5275
 - 2026-12-20 · address/03 task 04: `feeChange`: the delivery fee is not the one the customer knows, until it is seen (46 tests) · 5321 / 5321
