@@ -293,7 +293,8 @@ Only the data source of task 02 imports `geolocator`.
   tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** the page owns the controller of the typed name. 20 is counted in UTF-16 units as on the server (formatter in the widget). The error under the names uses `HikaFieldFrame`. Chips as the app draws them (check mark, padding 14). «اسم العنوان» shows twice with «آخر»: title and floating label (M1), for the phone run. 39 new tests.
 
 ## 10 — The page
 

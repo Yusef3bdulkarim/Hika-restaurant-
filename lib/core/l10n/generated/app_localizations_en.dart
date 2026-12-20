@@ -1399,4 +1399,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addressAreaMissing => 'اختر المنطقة';
+
+  @override
+  String get addressName => 'اسم العنوان';
+
+  @override
+  String get addressOther => 'آخر';
+
+  @override
+  String get addressNameExample => 'بيت العائلة';
+
+  @override
+  String get addressNameMissing => 'اختر اسم العنوان';
+
+  @override
+  String get addressNameEmpty => 'اكتب اسم العنوان';
+
+  @override
+  String get addressNameTaken => 'هذا الاسم مستخدم لعنوان آخر';
 }

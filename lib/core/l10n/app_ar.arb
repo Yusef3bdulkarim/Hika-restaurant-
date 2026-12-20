@@ -2020,5 +2020,29 @@
   "addressAreaMissing": "اختر المنطقة",
   "@addressAreaMissing": {
     "description": "Error of the area field when no area is chosen, or the chosen one is gone."
+  },
+  "addressName": "اسم العنوان",
+  "@addressName": {
+    "description": "Address form: title of the names to choose from, the name of their group for screen readers, and the label of the field of a typed name."
+  },
+  "addressOther": "آخر",
+  "@addressOther": {
+    "description": "Address form: the choice that opens a field to type a name."
+  },
+  "addressNameExample": "بيت العائلة",
+  "@addressNameExample": {
+    "description": "Example of a name, shown while the field of a typed name is open and empty."
+  },
+  "addressNameMissing": "اختر اسم العنوان",
+  "@addressNameMissing": {
+    "description": "Error under the names when none is chosen."
+  },
+  "addressNameEmpty": "اكتب اسم العنوان",
+  "@addressNameEmpty": {
+    "description": "Error of the field of a typed name when it is empty."
+  },
+  "addressNameTaken": "هذا الاسم مستخدم لعنوان آخر",
+  "@addressNameTaken": {
+    "description": "Error of the name when another address of the customer has it."
   }
 }

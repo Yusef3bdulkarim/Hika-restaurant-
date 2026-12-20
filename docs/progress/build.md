@@ -81,3 +81,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-20 · address/04 task 06: `AddressFormBloc`: the save, what it waits for and how it ends (73 tests) · 5824 / 5824
 - 2026-12-20 · address/04 task 07: `AddressLocationBlock`: the location part of the form in its 7 looks (41 tests) · 5865 / 5865
 - 2026-12-20 · address/04 task 08: `AddressAreaField`, `FieldNoteLine`: the area with its fee, time and warnings (32 tests) · 5897 / 5897
+- 2026-12-20 · address/04 task 09: `AddressNameField`: the three names and the typed one (39 tests) · 5936 / 5936

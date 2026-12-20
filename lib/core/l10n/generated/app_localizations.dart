@@ -2269,6 +2269,42 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اختر المنطقة'**
   String get addressAreaMissing;
+
+  /// Address form: title of the names to choose from, the name of their group for screen readers, and the label of the field of a typed name.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم العنوان'**
+  String get addressName;
+
+  /// Address form: the choice that opens a field to type a name.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر'**
+  String get addressOther;
+
+  /// Example of a name, shown while the field of a typed name is open and empty.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيت العائلة'**
+  String get addressNameExample;
+
+  /// Error under the names when none is chosen.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر اسم العنوان'**
+  String get addressNameMissing;
+
+  /// Error of the field of a typed name when it is empty.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسم العنوان'**
+  String get addressNameEmpty;
+
+  /// Error of the name when another address of the customer has it.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الاسم مستخدم لعنوان آخر'**
+  String get addressNameTaken;
 }
 
 class _AppLocalizationsDelegate
