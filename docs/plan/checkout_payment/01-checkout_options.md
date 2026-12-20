@@ -212,7 +212,9 @@ checkout-options}.ts` · `functions/seed/config-data.ts`. Only `checkout-options
   clock change nights: no overlap, no slot after the closing
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviation. `minutes` is a number in the type: 08 calls `slotDays` only for place ok. Slots are 30 real minutes, labels are true clock
+  readings (V3): spring shows 11:30 م – 1:00 ص, autumn 11:30 م – 11:00 م then 11:00 – 11:30 م twice. For 06: that label. 22 new tests (unit 1046).
 
 ## 08 — `checkoutOptions`
 
