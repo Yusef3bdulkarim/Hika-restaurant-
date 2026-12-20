@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/address/presentation/bloc/delivery_place_bloc.dart';
 import '../../features/auth/domain/entities/auth_reason.dart';
 import '../../features/auth/presentation/account_gate.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
@@ -24,9 +25,9 @@ const _gatedTabs = {
 /// The root shell: wraps the 5-tab navigator with [HikaBottomNav]. It shows
 /// no offline bar (offline policy: each page shows its own offline state).
 /// The cart tab shows the pieces in [CartBloc] and carries [cartTabKey] (the
-/// [flyToCart] target), and each new [CartNotice] shows its snackbar here,
-/// once for the whole app. Each cart change goes to the [CartPageBloc], so the
-/// bill is ready before the cart tab opens.
+/// [flyToCart] target), and each new [CartNotice] or [DeliveryPlaceNotice]
+/// shows its snackbar here, once for the whole app. Each cart change goes to
+/// the [CartPageBloc], so the bill is ready before the cart tab opens.
 ///
 /// A gated tab goes through [requireAccount] first and switches only when it
 /// returns `true`. A lost session is shown once: a snackbar when it was
@@ -47,6 +48,12 @@ class ShellPage extends StatelessWidget {
                 curr.notice != null && curr.notice != prev.notice,
             listener: (context, state) =>
                 _showCartNotice(context, state.notice!),
+          ),
+          BlocListener<DeliveryPlaceBloc, DeliveryPlaceState>(
+            listenWhen: (prev, curr) =>
+                curr.notice != null && curr.notice != prev.notice,
+            listener: (context, state) =>
+                _showPlaceNotice(context, state.notice!),
           ),
           // The stored cart read at app start comes with its account, so it is
           // not priced until it is opened or changed.
@@ -114,6 +121,17 @@ class ShellPage extends StatelessWidget {
         showHikaSnackbar(
           context,
           l10n.cartSaveFailed,
+          tone: HikaSnackbarTone.error,
+        );
+    }
+  }
+
+  void _showPlaceNotice(BuildContext context, DeliveryPlaceNotice notice) {
+    switch (notice) {
+      case DeliveryPlaceSaveFailedNotice():
+        showHikaSnackbar(
+          context,
+          AppLocalizations.of(context).placeSaveFailed,
           tone: HikaSnackbarTone.error,
         );
     }

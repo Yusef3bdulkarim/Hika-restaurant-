@@ -282,7 +282,8 @@ Was the minimum order strip. Nothing to build, `footerStrip` stays as it is.
   → snackbar, twice → twice · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviations in behavior. The listener keeps the last live data of the area, as the bloc can go found → pending → found with another fee. First data after the stored place sends nothing; saved areas with an old fee, then the server's, price the cart twice. New helper `mock_delivery_place_bloc.dart`; `app_test`, `app_router_test`, `not_found_page_test` got the provider. 28 new tests.
 
 ## 12 — In the cart page
 

@@ -22,6 +22,7 @@ import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/core/utils/formatters.dart';
 import 'package:hika_app/core/widgets/category_circle.dart';
 import 'package:hika_app/core/widgets/hika_bottom_nav.dart';
+import 'package:hika_app/features/address/presentation/bloc/delivery_place_bloc.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/app_config_bloc.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/splash_bloc.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/welcome_bloc.dart';
@@ -88,6 +89,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/mock_cart_bloc.dart';
 import '../../helpers/mock_cart_page_bloc.dart';
+import '../../helpers/mock_delivery_place_bloc.dart';
 import '../../helpers/mock_home_bloc.dart';
 import '../../helpers/mock_item_details_bloc.dart';
 import '../../helpers/mock_meal_details_bloc.dart';
@@ -297,6 +299,7 @@ void main() {
           BlocProvider<CartPageBloc>.value(
             value: cartPageBloc ?? mockCartPageBloc(),
           ),
+          BlocProvider<DeliveryPlaceBloc>.value(value: mockDeliveryPlaceBloc()),
         ],
         child: MaterialApp.router(
           locale: const Locale('ar'),

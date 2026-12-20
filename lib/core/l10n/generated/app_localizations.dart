@@ -1106,6 +1106,12 @@ abstract class AppLocalizations {
   /// **'تغيير المنطقة'**
   String get cartAreaChange;
 
+  /// Error snackbar when the delivery area is chosen but could not be saved on the phone: the next start of the app has the old one.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم اختيار المنطقة لكن تعذر حفظها على الهاتف'**
+  String get placeSaveFailed;
+
   /// Price of an item with several sizes: the lowest size. price is a formatted amount (moneyAmount).
   ///
   /// In ar, this message translates to:

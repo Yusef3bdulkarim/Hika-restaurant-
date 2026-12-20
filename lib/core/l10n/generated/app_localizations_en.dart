@@ -621,6 +621,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cartAreaChange => 'تغيير المنطقة';
 
   @override
+  String get placeSaveFailed => 'تم اختيار المنطقة لكن تعذر حفظها على الهاتف';
+
+  @override
   String menuStartsFrom(String price) {
     return 'يبدأ من $price';
   }

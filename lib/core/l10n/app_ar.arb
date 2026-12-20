@@ -899,6 +899,10 @@
   "@cartAreaChange": {
     "description": "Action of the cart alert of a closed area: opens the areas."
   },
+  "placeSaveFailed": "تم اختيار المنطقة لكن تعذر حفظها على الهاتف",
+  "@placeSaveFailed": {
+    "description": "Error snackbar when the delivery area is chosen but could not be saved on the phone: the next start of the app has the old one."
+  },
   "menuStartsFrom": "يبدأ من {price}",
   "@menuStartsFrom": {
     "description": "Price of an item with several sizes: the lowest size. price is a formatted amount (moneyAmount).",
