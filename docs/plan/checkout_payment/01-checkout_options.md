@@ -179,7 +179,9 @@ checkout-options}.ts` · `functions/seed/config-data.ts`. Only `checkout-options
   or 0 → `ConfigError('app')`
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** a bad `holdMinutes` or `reviewMinutes` is `null`, both methods off. An absent method key or `link` is a bad value (off and logged), only `null`
+  is the owner's switch. Problems are top level names (`payments` for a missing doc), extra keys ignored. 45 new tests (unit 1000).
 
 ## 06 — As soon as possible
 

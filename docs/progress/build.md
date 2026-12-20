@@ -81,3 +81,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-21 · checkout_payment/01 task 02: `readConfigDoc` moved to core, no behavior change · unit 904 / 904, functions 81 / 81
 - 2026-12-21 · checkout_payment/01 task 03: opening hours read as strictly as the app, and the two working days around now (51 tests) · unit 955 / 955
 - 2026-12-21 · checkout_payment/01 task 04: the area keeps its minutes, the bill does not change · unit 955 / 955, functions 81 / 81
+- 2026-12-21 · checkout_payment/01 task 05: `config/payments` read without ever stopping cash, and the pickup minutes (45 tests) · unit 1000 / 1000
