@@ -2,20 +2,6 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines. Older log lines: `docs/progress/archive.md`._
 
-## Waiting for user
-
-**What:** address/03 task 13, the phone run of `cart_delivery` (PR #79, dev build on the phone, against `hika-dev`). **Why:** no merge before «تمام».
-
-1. Cart with no area → «اختيار» → the two parts · search «قرية» · a name that is not there → «منطقتي غير موجودة» → call opens the dialer, pickup opens the
-   temporary page, «الرجوع إلى المناطق» → منطقة ج: the row, the fee (25) and the total change · «تغيير» → the current one is marked
-2. قرية د → «يحددها المطعم عند التواصل», no fee in the total · one cheap item → «إتمام الطلب» works · a cart over 300 → the fee struck, «مجانا»
-3. منطقة أ after منطقة ج with a small cart → the snackbar with the new fee (15) · close the app and open it → the same area
-4. Airplane mode: change the area, change a quantity, «إتمام الطلب» · the biggest font
-5. With Claude, when the user says «جاهز»: the fee of the area changes with the cart open, then from another page → snackbar · the area closes → alert,
-   «تغيير المنطقة» · it opens → the fee comes back · Claude puts all of it back
-
-**After «تمام»:** task 13 done → merge PR #79 → `develop` → address/04. No `hika-dev` deploy. Also answer: the points under «address/03 points».
-
 ## Now
 
 - **address/01 `address_backend`** merged (PR #57), before E5 ends by the user's decision. `hika-dev` has its rules, `saveAddress`,
@@ -25,7 +11,7 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - **cart/05 `edit_from_cart`** merged (PR #63). **cart/07 `cart_redesign`** merged (PR #64).
   **cart/06 `cross_sell`** merged (PR #65): **E5 cart is closed**
 - **address/02 `address_data`** merged (PR #72). `hika-dev` has its functions and the 8 test areas with no minimum order (2026-12-20)
-- **address/03 `cart_delivery`** built on `feat/cart-delivery`, `@code-reviewer` pass. Next: task 13, the phone run by the user, then the merge
+- **address/03 `cart_delivery`** okayed on the phone (PR #79). `hika-dev`: `config/app.restaurantPhone` is a test number, the real one is needed before the release; `seed:config --dev` clears it
 - Full test suite: `dart run tool/test_all.dart` (about 1 minute, every test file, same count as `flutter test`). A test that
   fails there: confirm it alone with `flutter test <file>`. Out of memory («did not complete»): `test_all.dart 3`
 - No closed banner in the cart (user): the `closed` variant of `M5-15-Cart` is out
@@ -55,11 +41,10 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - address/05: after an error the address listener of `DeliveryPlaceBloc` is finished until the next account change or app start (the retry of
   the page does not restart it) · an undo that ends before the live list showed the delete can end with no place (rare)
 
-## address/03 points to ask the user at the end
+## address/03 points still open
 
 - `previewCart` fails on the server with an area chosen: the fee row says «تحدد عند عودة الاتصال» while the phone is online (P2 is for no
-  connection only). The same text shows offline for a by phone area, whose row says the restaurant tells the fee. Needs a text or an ok as it is
-- The save-failed message wins over «تغيرت رسوم التوصيل» when both come from one choice (review fix, tell the user)
+  connection only). The same text shows offline for a by phone area, whose row says the restaurant tells the fee. Proposed to the user for a server failure: «تحدد بعد تحديث السلة», not answered
 - For Prep, address/04: the texts of «منطقتك غير موجودة» speak of the pickup and the cart, also when the form opens it with no pickup button
 
 ## Log
@@ -98,3 +83,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-20 · address/03 task 11: `CartAreaListener`: the bill follows the place from app start; snackbar when the place is not saved (28 tests) · 5525 / 5525
 - 2026-12-20 · address/03 task 12: the delivery row, the closed alert, the areas and the fee notice on the real cart (55 tests) · 5580 / 5580
 - 2026-12-20 · address/03: `@code-reviewer` pass (2 minors: the save-failed message stays on the screen, fixed, 1 test; the offline fee text waits for the user; nits → known-issues) · 5581 / 5581
+- 2026-12-20 · address/03 task 13: the user okayed the phone run · `hika-dev` areas put back · no deploy needed

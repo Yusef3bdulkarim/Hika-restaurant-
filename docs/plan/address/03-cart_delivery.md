@@ -321,7 +321,8 @@ Was the minimum order strip. Nothing to build, `footerStrip` stays as it is.
 - **Done when:** the user says «تمام»
 - **Model:** Opus
 - **Owner:** Shared
-- **Status:** todo
+- **Status:** done
+- **Result:** the user okayed the phone run (2026-12-20), with the fee changed 25 → 35 → 40, the area closed and opened by Claude on `hika-dev`; منطقة ج is back to 25 and open. `config/app` on `hika-dev` has a test phone, not the restaurant's.
 
 ---
 
