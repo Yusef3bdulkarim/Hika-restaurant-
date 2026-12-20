@@ -1,6 +1,6 @@
 # Checkout and payment / 06 — Checkout screen
 
-_Status: **draft** · 2026-12-20 · P1-P3 = (a) (user) · waits for the user: P4, P5, assumptions Q1-Q33._
+_Status: **draft** · 2026-12-20 · P1-P5 resolved (user) · waits for the user: assumptions Q1-Q33._
 
 - **Goal:** the real checkout page up to its button: delivery or pickup, address, time, phone, payment and the bill, with a clear way
   forward for everything that stops the order.
@@ -11,10 +11,10 @@ _Status: **draft** · 2026-12-20 · P1-P3 = (a) (user) · waits for the user: P4
   they can also be true before the button is tapped (07 uses the same widgets)
 - **Out of scope:** sending the order, `M5-16-Offline` `-Sending` `-SendError`, changes found at confirm and the order that got no answer (07) · transfer
   page, waiting transfer sheet (08) · any `functions/` or Rules change · new packages (none needed)
-- **Decision points for the user:** P4, P5 (P1-P3 resolved)
+- **Decision points for the user:** resolved (P1-P5)
 - **Starts after:** 05 and `address/05` are merged, 01 is on `hika-dev`
 
-## Decisions (P1-P3: user, 2026-12-20, all (a) · P4, P5 wait)
+## Decisions (user, 2026-12-20: P1-P3 = (a), P4 texts as listed, P5 = the user's own rule)
 
 - **P1 «3 أصناف» when it is opened.** The design draws the row closed only, with an arrow, never what is inside.
   (a) one row per item: quantity, name, the choices under it in gray, the price at the end, no photos and no buttons · (b) no arrow, the row is
@@ -25,7 +25,7 @@ _Status: **draft** · 2026-12-20 · P1-P3 = (a) (user) · waits for the user: P4
   address · (b) always the form, the customer types a place that may be saved already. **My pick: (a)**.
   In both, «اختيار المنطقة فقط» is hidden in the sheet opened from here: an order needs a full address
 - **P3 The time sheet while it asks for fresh times.**
-  (a) the known times show at once, and are refreshed behind when they are older than 5 minutes (Q31). If the picked one goes, «لم تعد هذه الفترة متاحة» shows, as drawn. The gray `M5-17-Loading`
+  (a) the known times show at once, and are refreshed behind when they are older than 30 minutes (Q31). If the picked one goes, «لم تعد هذه الفترة متاحة» shows, as drawn. The gray `M5-17-Loading`
   page is then not needed · (b) gray boxes for about a second every time it opens. **My pick: (a)**
 - **P4 Texts the design does not have.** **My pick:**
 
@@ -40,10 +40,10 @@ _Status: **draft** · 2026-12-20 · P1-P3 = (a) (user) · waits for the user: P4
   | the maps app did not open, snackbar | «تعذر فتح الخرائط» |
   | no address and no area yet, fee row of the bill | «تحدد بعد إضافة العنوان» |
 
-- **P5 The cart asks for its price on every visit, also when nothing changed** (built in cart/03, kept on purpose). Each time reads about 10 docs, one more for
-  each item, 2 for a code, and every choice of a meal. The user asked to stay in the free limits as much as possible (2026-12-20).
-  (a) the same cart, area and balance priced less than 5 minutes ago → the bill on the screen stays, no call. A price changed by the restaurant shows up to 5 minutes
-  later in the cart, and the confirm always checks it · (b) as today. **My pick: (a)**
+- **P5 One read is enough while nothing changes** (the user's rule, for the whole app). The server is asked once, and again only when the customer changes something or the app really needs it. A price
+  changed by the restaurant is rare and is not a reason to ask again: the confirm finds it.
+  Here: the cart no longer asks for its price on every visit (built in cart/03: about 10 reads each time, one more for each item, 2 for a code, and every choice of a meal).
+  What follows, told to the user: an item that sells out, or a code that ends, after the cart was priced, is seen at the confirm, or in the cart after its next change
 
 ## Server calls
 
@@ -52,20 +52,21 @@ daily reads are the tight one, and `previewCart` is the heavy call (P5).
 
 | Moment | `checkoutOptions` (3 reads at most) | `previewCart` |
 |---|---|---|
-| the page opens from the cart | 1 | 0, the bill of the cart is used |
+| the cart opens again, nothing changed | 0 | 0 |
+| the page opens from the cart | 1, or 0 within 30 minutes | 0, the bill of the cart is used |
 | another address in the same area · time, phone, payment | 0 | 0 |
-| another area | 1 | 1, the same one the cart needs |
-| pickup, the first time | 1 | 1 |
-| back to delivery, or pickup again, within 5 minutes | 0 | 0 |
-| the time sheet opens, the app comes back, within 5 minutes | 0 | 0 |
+| another area | 1 the first time | 1, the same one the cart needs |
+| pickup | 1 the first time | 1 the first time in this visit |
+| back to delivery, or pickup again | 0 | 0 |
+| the time sheet opens, the app comes back | 0 within 30 minutes | 0 |
 
-A normal visit is one light call, and one read for the phone number. 1,000 visits a day are about 4,000 of the 50,000 reads.
+A normal visit is one light call. 1,000 visits a day are about 3,000 of the 50,000 reads, and the phone number is read once each time the app runs.
 
 ## Assumptions (waiting for the user)
 
 **Fewer calls**
-- Q31 An answer is fresh for 5 minutes, for the times and for the pickup bill. The page keeps the last one per method and area, in memory only, and asks again only for an old or missing one. An old time
-  or price can never be ordered: `placeOrder` checks everything again
+- Q31 The times are the one answer that gets old by itself: they change with the clock. They are kept 30 minutes (the length of one slot) per method and area, in memory only, also after the page is closed. A
+  time that went in between is found by the confirm, with its alert. The pickup bill is kept as long as the page is open and the cart did not change. Nothing old can be ordered: `placeOrder` checks everything again
 - Q32 On delivery the page has no pricing of its own: it shows the bill the cart already has, and the cart prices once when the area changes. Only pickup is priced here
 - Q33 Nothing is asked on a timer, and nothing is asked ahead «in case» the customer goes there
 
@@ -74,7 +75,7 @@ A normal visit is one light call, and one read for the phone number. 1,000 visit
 - Q2 A total never changes silently. The fee of the area changes while the page is open → the new total with the snackbar of the cart «تغيرت رسوم التوصيل إلى 35 ج.م», an area that closes → its
   alert. Any other change by the restaurant is found by the confirm, which says it (07)
 - Q3 While the times load, only the time part and the two transfer cards are gray bars. Address, phone, cash and the bill are there at once
-- Q4 The times are looked at again when the method or the area changes, the time sheet opens, and the app comes back (05): asked only when older than 5 minutes (Q31). With the same method and
+- Q4 The times are looked at again when the method or the area changes, the time sheet opens, and the app comes back (05): asked only when older than 30 minutes (Q31). With the same method and
   area this is quiet: no bars, what is shown stays until the answer, and a failure changes nothing
 - Q5 An empty cart or no account → the page does not open, the app goes home
 - Q6 Session lost: the page stays with everything on it, under the existing sheet. Sign in to the same account → it goes on. The button asks for the account
@@ -161,7 +162,7 @@ sealed AccountPhone    AccountPhonePending · AccountPhoneKnown(phone) · Accoun
 enum CheckoutOutcome   addressMissing · choosePlace · chooseTime · addPhone · retryCartBill · offline · failed · confirmed
 CheckoutEvent      CheckoutStarted(uid, place, area, method, cartBill, online) · CheckoutCartBillChanged(cartBill) · CheckoutPlaceChanged(place, area)
                    CheckoutMethodChosen(method) · CheckoutTimeChosen(choice) · CheckoutPhoneChosen(phone) · CheckoutPaymentChosen(method)
-                   CheckoutTimesAsked (sheet opened, app back: only an old answer is asked again) · CheckoutRetried · CheckoutOnlineChanged(online) · CheckoutPhoneAsked
+                   CheckoutTimesAsked (sheet opened, app back) · CheckoutRetried · CheckoutOnlineChanged(online) · CheckoutPhoneAsked
                    CheckoutSlotWithoutPlace · CheckoutConfirmTapped
 ```
 
@@ -221,16 +222,29 @@ never reaches the state, and one of them never stops the other. The bloc never i
 - **Owner:** Claude
 - **Status:** todo
 
-## 04b — Fewer pricing calls in the cart
+## 04b — The cart is priced once
 
 - **Layer:** presentation (cart)
-- **Goal:** the cart is not priced when the answer is already known (P5). Closes the known issue «leaving the cart with changed prices prices it once more for nothing» (cart 03 fix round).
-- **Touch:** `lib/features/cart/presentation/bloc/cart_page_bloc.dart` (an injected clock) · `cart_page_bloc_test.dart`, and the counts «one preview per visit» in `app_router_test.dart`
-- **Rules:** only the prices of the cart changed, to the ones in its full bill → no call, the bill stays, the price alerts go · **with P5 (a):** `CartPageOpened` with the same account, cart, area and balance, `ready`
-  less than 5 minutes ago → no call
-- **Do NOT touch:** the area, balance, code and connection events: they price as today · the pricing after a failure
-- **Done when:** tests: accepted prices → no call, the bill and the total stay, no alert on the next visit · a price that is not the one in the bill, another quantity → one call · opened again at 4:59 → no call, at 5:00 → one ·
-  another account, area, code or balance → one · after offline or failed → one · a checkout tap with a kept bill → `open` · analyze clean · all tests pass
+- **Goal:** no pricing while nothing changed (P5). Closes the known issue «leaving the cart with changed prices prices it once more for nothing» (cart 03 fix round).
+- **Touch:** `lib/features/cart/presentation/bloc/cart_page_bloc.dart` · `cart_page_bloc_test.dart`, and the counts «one preview per visit» in `app_router_test.dart`
+- **Rules:** `CartPageOpened` with the same account, cart, area and balance, and `ready` → no call · only the prices of the cart changed, to the ones in its full bill → no call, the bill stays, the price alerts go
+- **Do NOT touch:** what the customer changes, the live fee of the area, and the connection: they price as today · the first pricing of an app run · the pricing after a failure
+- **Done when:** tests: opened again → no call, the same bill and statuses · accepted prices → no call, no alert on the next visit · a price that is not the one in the bill, another quantity → one call · another
+  account, area, code or balance → one · after offline or failed → one · a checkout tap with a kept bill → `open` · with the real router: cart, another tab, cart → one preview in all · analyze clean · all tests pass
+- **Model:** Opus
+- **Owner:** Claude
+- **Status:** todo
+
+## 04c — Kept answers
+
+- **Layer:** data (checkout, auth)
+- **Goal:** the times and the account phone are read once (P5, Q31).
+- **Touch:** `lib/features/checkout/domain/repositories/checkout_repository.dart` and `usecases/get_checkout_options.dart` (`bool fresh = false`: 07 needs a new answer after `changed`) ·
+  `data/repositories/checkout_repository_impl.dart` (the last answer per method and area for 30 minutes, injected clock) · `lib/features/auth/data/repositories/profile_repository_impl.dart` (the phone of the last
+  account, for this run of the app) · their tests
+- **Do NOT touch:** the data sources and models, the phone on the server
+- **Done when:** tests: same method and area at 29:59 → no call, at 30:00 → one · another area, pickup → its own answer, the first one is still kept · `fresh` → one call, and it replaces the kept one · a failure is never kept, and
+  does not remove a kept answer · phone: second ask → no read, another account → one, a failure is not kept · nothing written on the phone · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
 - **Status:** todo
@@ -255,8 +269,8 @@ never reaches the state, and one of them never stops the other. The bloc never i
 - **Touch:** create `lib/features/checkout/presentation/bloc/checkout_{bloc,event,state}.dart`: `CheckoutStarted`, the choices, `CheckoutPlaceChanged`, `CheckoutTimesAsked`, `CheckoutOnlineChanged`,
   `CheckoutRetried`, every answer through `settleDraft` · create its test
 - **Do NOT touch:** `draft_rules.dart` and the entities of 05
-- **Done when:** tests: start delivery and pickup → the right request, loading, then settled · another method or area → loading at once, the old times go, one call; back within 5 minutes → the kept times at once, **no
-  call** · same area, another address → no call · asked again with the same area: at 4:59 → no call; at 5:00 → one, no loading, the old times stay, a failure changes nothing · the open state, fee type or minutes of the live
+- **Done when:** tests: start delivery and pickup → the right request, loading, then settled · another method or area → loading at once, the old times go, one call; back → the first times again
+  · same area, another address → not asked · asked again with the same area → no loading, the old times stay until the answer, a failure changes nothing · the open state, fee type or minutes of the live
   area changed → one call · two quick changes → only the last answer counts · a lost choice → its reason, kept until the
   customer chooses · transfer → cash by itself · first load offline, failed → its state; retry; back online → asks by itself, only when something is missing · known offline → no
   call · closed while a call runs → no error · analyze clean · tests pass
@@ -269,10 +283,10 @@ never reaches the state, and one of them never stops the other. The bloc never i
 - **Layer:** presentation (bloc)
 - **Goal:** the bill of this method, with no call that the cart already made (Q1, Q25, Q26, Q31, Q32).
 - **Touch:** the three bloc files (`PreviewCart`, `LoadLastBill` for pickup only) · the bloc test
-- **Rules:** delivery → the `CartBillView` as it comes, never a call · pickup → priced with no area and kept for 5 minutes for the same cart and balance · no answer → `LoadLastBill` · a `CartBillView` that comes while on pickup is
+- **Rules:** delivery → the `CartBillView` as it comes, never a call · pickup → priced with no area once, and kept for the same cart and balance · no answer → `LoadLastBill` · a `CartBillView` that comes while on pickup is
   kept for the way back
 - **Do NOT touch:** the behavior of 06 (its tests pass unchanged) · the cart's blocs
-- **Done when:** tests: delivery: ready, loading, offline, failed follow the cart, `PreviewCart` is never called · to pickup → loading, one call; back → the cart's bill at once; pickup again within 5 minutes → no call, after it → one ·
+- **Done when:** tests: delivery: ready, loading, offline, failed follow the cart, `PreviewCart` is never called · to pickup → loading, one call; back → the cart's bill at once; pickup again → no call ·
   cart or balance changed → the kept pickup bill is not used · method changed twice → the last answer only · pickup: `NetworkFailure` → `offline` with the last bill, other failure → `failed` · the times answer first, the bill
   first · `billedLines` leaves out sold out, part out, removed · analyze clean · tests pass
 - **Model:** Opus
@@ -414,7 +428,8 @@ never reaches the state, and one of them never stops the other. The bloc never i
 - **Rules:** while there is no account, or another one, nothing reaches the bloc · same account back → `CartPageOpened` for its bill, then place and times again · going home waits until the page is the top one: nothing may `go()` over Auth or Phone (known
   issue, auth 08 #2)
 - **Do NOT touch:** `AuthBloc`, `ShellPage`, the other routes
-- **Done when:** tests with the real router: cart → checkout with the bill at once: one `checkoutOptions`, no `previewCart` · pickup, back, pickup → one more of each, as the table of calls · from «استلام من الفرع» → pickup · empty cart, guest → home · session lost → the page and its choices stay; same account → goes on;
+- **Done when:** tests with the real router: cart → checkout with the bill at once: one `checkoutOptions`, no `previewCart` · pickup, back, pickup → one more of each · closed and opened again → none,
+  as the table of calls · from «استلام من الفرع» → pickup · empty cart, guest → home · session lost → the page and its choices stay; same account → goes on;
   another one → home after Auth closes; sheet dismissed, then the button → Auth · no profile → the phone step, saved → the number; back (signs out) → home · confirm → the temporary page, back → checkout · two taps in the cart →
   one page · leaving the cart accepts its prices → the bill stays · analyze clean · all tests pass
 - **Model:** Opus
@@ -446,10 +461,11 @@ never reaches the state, and one of them never stops the other. The bloc never i
 
 ---
 
-**Order:** 01 → 02 → … → 17 → `@code-reviewer` opus → PR → 18 (phone run) → «تمام» → merge. No `hika-dev` deploy (no backend change). 19 tasks (breakdown said 15: the core
-widgets, the shared cart parts, the fewer calls and the form with an area got their own tasks).
+**Order:** 01 → 02 → … → 17 → `@code-reviewer` opus → PR → 18 (phone run) → «تمام» → merge. No `hika-dev` deploy (no backend change). 20 tasks (breakdown said 15: the core
+widgets, the shared cart parts, the kept answers and the form with an area got their own tasks).
 
 **For 07:** `confirmed` becomes the sending, `/checkout/confirm` goes · the alerts of 09, 11 and 15 serve `carea`, `cinstant`, `cslot` and `callout`, 07 adds the yellow row behind the changed line and the rest of `C*` · after `changed`
-the new bill goes into the bloc with no pricing call, the times are asked again whatever their age (02) · a full bill that was kept from before can be confirmed once the connection is back: the server compares it.
+the new bill goes into the bloc with no pricing call, the times are asked again with `fresh` (02) · a full bill that was kept from before can be confirmed once the connection is back: the server compares it.
 **For 08:** the method is in the draft, the button label is done · `openPhoneStep` and `AccountPhone` for «استخدام رقمي».
+**For E10:** changing the account phone must also drop the kept one (04c).
 **For E11:** the real branch address, phone and map link on prod.

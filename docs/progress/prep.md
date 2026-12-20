@@ -4,9 +4,9 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 
 ## Waiting for user
 
-- **What:** plan E7/06 `checkout_screen` (draft, P1-P3 = (a)): decisions P4, P5 and assumptions Q1-Q33
+- **What:** plan E7/06 `checkout_screen` (draft, P1-P5 resolved): assumptions Q1-Q33, the user has a change
 - **Why:** they decide parts of the checkout page that the design does not draw
-- **Steps:** answer P4 and P5 in the chat, then okay the assumptions or change them
+- **Steps:** say which assumption changes and how, or okay them
 - **After the answer:** status approved → docs PR → merged → line in «Ready for Build» → plan E7/07 `confirm_order`
 
 ## Now
@@ -68,8 +68,10 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 
 ## Open decisions
 
-- Every plan from here on counts its server calls and Firestore reads: stay in the free limits as much as possible (user, 2026-12-20). Example: «Server calls»
+- Every plan from here on counts its server calls and Firestore reads: stay in the free limits as much as possible. Whole app: read
+  once, ask again only when something changed or the server is really needed (user, 2026-12-20). Example: «Server calls»
   in `docs/plan/checkout_payment/06-checkout_screen.md`
+- To offer after plan E7/06: a look at what the built parts read today (menu, offers, areas, config, favorites) against the same rule
 - Every step that only the user can do (bot, Storage, InstaPay link, real data): the lane guides it in the chat, one step at a time, and checks
   it before the next (user, 2026-12-20)
 - Before plan E7/08 `transfer_screen`: a small Claude Design prompt for the Home card «بانتظار صورة الإيصال» (E7 D1)
