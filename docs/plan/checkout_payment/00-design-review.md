@@ -359,16 +359,16 @@ Open for the breakdown, not settled by the drawings:
 
 ## Home card of a waiting transfer (E7 D1)
 
-_Status: **draft** · 2026-12-20 · waits for the user. Preview drawn by Claude: `docs/brief/references/checkout/02-home-waiting-card.png`_
+_Status: **done** · 2026-12-20 · C1-C4 okayed by the user, drawn and re-pulled. Preview drawn by Claude: `docs/brief/references/checkout/02-home-waiting-card.png`_
 
 The back sheet of page 18 promises «يمكن رفع الإيصال لاحقا من الرئيسية». This card is that way back. 08 builds it, E8 adds the other stages.
 
 | # | Point | My pick | Decision |
 |---|---|---|---|
-| C1 | **Four states**, because the upload goes on after the customer leaves page 18 (T5) and an uploaded picture is not a sent receipt | `hold` nothing uploaded · `holdsoon` the last 10 minutes, with the countdown of page 18 · `holduploading` · `holdready` uploaded, not sent: without it the customer may think that it is done and lose the order | |
-| C2 | **Colour** | blue as in `M6-20-Hold` and page 18, amber in the last 10 minutes as in `M5-18-Expiring` | |
-| C3 | **No progress bars**, unlike the other order cards | the order has not started any stage, and the card stays short | |
-| C4 | **Place** | between the alert strip and the banners, as the other order cards, on the Home of version 1 | |
+| C1 | **Four states**, because the upload goes on after the customer leaves page 18 (T5) and an uploaded picture is not a sent receipt | `hold` nothing uploaded · `holdsoon` the last 10 minutes, with the countdown of page 18 · `holduploading` · `holdready` uploaded, not sent: without it the customer may think that it is done and lose the order | ✓ |
+| C2 | **Colour** | blue as in `M6-20-Hold` and page 18, amber in the last 10 minutes as in `M5-18-Expiring` | ✓ |
+| C3 | **No progress bars**, unlike the other order cards | the order has not started any stage, and the card stays short | ✓ |
+| C4 | **Place** | between the alert strip and the banners, as the other order cards, on the Home of version 1 | ✓ |
 
 Every button opens page 18, nothing is sent from Home.
 
@@ -398,3 +398,12 @@ BOARDS
 - M3-00-States: add the four variants to the row of Home.
 - Do not touch any other page.
 ```
+
+### Re-pull check · Home card (2026-12-20)
+
+Artifact version `1797730545-88e3`: 7 files pulled (3 changed, 4 new), no other page changed upstream · sha256 checked · the four variants
+looked at as images, `holdsoon` also at 130 % font (own render, the photos do not load in it).
+
+- ✓ texts, colours, icons, buttons, place, no progress bars, no points line, no dot on «طلباتي» · at 130 % the title and the line wrap, nothing is cut
+- The countdown is read as «باقي 4 دقائق و12 ثانية»
+- For E8: a waiting transfer next to a running cash order (T8) is not drawn, decide there which card comes first

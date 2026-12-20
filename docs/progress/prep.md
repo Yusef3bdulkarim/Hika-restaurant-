@@ -4,10 +4,9 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 
 ## Waiting for user
 
-- What: the Home card of a waiting transfer (E7 D1), 4 points C1-C4 and its prompt → `docs/plan/checkout_payment/00-design-review.md` § Home card
-- Why: design changes need an approval before Claude Design
-- Steps: look at `docs/brief/references/checkout/02-home-waiting-card.png`, say «تمام» or what to change, then run the prompt in Claude Design
-- After: re-pull and check → the InstaPay payment link, tried on the user's phone step by step → plan E7/08
+- What: the InstaPay payment link, tried on the user's phone · Why: page 18 has «فتح InstaPay» only if the link really opens the app (T4)
+- Steps: guided in the chat, one at a time. Step 1: make the link in the InstaPay app. The link is never written in a file
+- After: the result goes into plan E7/08 `transfer_screen`
 
 ## Now
 
@@ -45,7 +44,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 27: plan E7/05 `checkout_data` ✓ approved (P1-P3 = (a), U1-U24) → `docs/plan/checkout_payment/05-checkout_data.md`
 - Step 28: plan E7/06 `checkout_screen` ✓ approved (P1-P3 = (a), P4 texts, P5 = read once, Q1-Q33) → `docs/plan/checkout_payment/06-checkout_screen.md`
 - Step 29: plan E7/07 `confirm_order` ✓ approved (P1-P3 = (a), P4 texts, Z1-Z30) → `docs/plan/checkout_payment/07-confirm_order.md`
-- Step 30 (next): the small Claude Design prompt for the Home card «بانتظار صورة الإيصال» (E7 D1), then plan E7/08 `transfer_screen`
+- Step 30: Home card of a waiting transfer (E7 D1) ✓ C1-C4 okayed, drawn, re-pulled and checked (artifact `1797730545-88e3`)
+- Step 31 (next): the InstaPay link on a real phone, then plan E7/08 `transfer_screen`
 
 ## Ready for Build
 
@@ -78,7 +78,6 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - To offer after plan E7/06: a look at what the built parts read today (menu, offers, areas, config, favorites, the profile at every start) against the same rule
 - Every step that only the user can do (bot, Storage, InstaPay link, real data): the lane guides it in the chat, one step at a time, and checks
   it before the next (user, 2026-12-20)
-- Before plan E7/08 `transfer_screen`: a small Claude Design prompt for the Home card «بانتظار صورة الإيصال» (E7 D1)
 - For the E8 breakdown: the points left open in `docs/plan/orders/00-staff-bot.md` (refund button, fee on the tracking page)
 - checkout_payment/03 task 12, «User first» is done: Storage is on in `hika-dev` (2026-12-20, checked: `hika-dev-3fb2e.firebasestorage.app`,
   `europe-west1`, rules closed). Prod: with the release (E11)
