@@ -177,7 +177,8 @@ Discussed one by one with the user (from 2026-12-19).
   المراجعة»
 - **T4** ✓ «فتح InstaPay» opens the payment link of the restaurant (made once in its InstaPay app, kept in the admin config) ·
   no link in the config → no button, the customer copies the address · the link fills in the receiver, the customer types the
-  amount · not tried yet: the link has to be tested on a real phone before Build relies on it
+  amount · tried by the user on an iPhone with an own link, from outside the app (2026-12-20): it opens InstaPay on the
+  transfer to that address, only the amount is typed · Android not tried yet: in the phone run of plan 08
 - **T5** ✓ the sentence «يستمر الرفع حتى لو أغلقت الصفحة» and the variant `M5-18-TooBig` go · the app makes the picture
   smaller before the upload · leaving the page keeps the upload going inside the app · app closed during the upload → it
   starts again by itself when the app opens, if the hold is not over · new case: a damaged file «تعذر فتح هذه الصورة» +
