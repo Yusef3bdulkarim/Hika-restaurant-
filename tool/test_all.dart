@@ -9,6 +9,8 @@ import 'dart:io';
 /// The files of a bundle share one isolate. If a test fails here, run its file
 /// alone with `flutter test <file>` to confirm. File-level annotations
 /// (`@Tags`, `@Timeout`) and a `flutter_test_config.dart` do not apply here.
+/// A font that a test loads stays for the rest of its isolate, so the files with
+/// a `FontLoader` run last in their bundle.
 Future<void> main(List<String> args) async {
   final count = args.isEmpty ? 6 : int.parse(args.first);
   final files = [
@@ -21,8 +23,12 @@ Future<void> main(List<String> args) async {
   if (bundles.existsSync()) bundles.deleteSync(recursive: true);
   bundles.createSync(recursive: true);
   for (var b = 0; b < count; b++) {
-    final part = [for (var i = b; i < files.length; i += count) files[i]];
-    if (part.isEmpty) continue;
+    final own = [for (var i = b; i < files.length; i += count) files[i]];
+    if (own.isEmpty) continue;
+    final part = [
+      ...own.where((file) => !_loadsFont(file)),
+      ...own.where(_loadsFont),
+    ];
     File('${bundles.path}/bundle_${b}_test.dart').writeAsStringSync(
       [
         "import 'package:flutter_test/flutter_test.dart';",
@@ -57,3 +63,6 @@ Future<void> main(List<String> args) async {
     ..writeln('${files.length} files, full output in ${log.path}');
   exitCode = result.exitCode;
 }
+
+bool _loadsFont(String file) =>
+    File(file).readAsStringSync().contains('FontLoader(');
