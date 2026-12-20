@@ -2174,5 +2174,29 @@
   "addressesLoading": "جار تحميل العناوين",
   "@addressesLoading": {
     "description": "Screen reader text of the skeleton of the saved addresses."
+  },
+  "addressesTitle": "عناويني",
+  "@addressesTitle": {
+    "description": "Title of the page of the saved addresses, and the name of their group for screen readers."
+  },
+  "addressAdd": "إضافة عنوان",
+  "@addressAdd": {
+    "description": "Saved addresses page: fixed button under the list, and the button of the empty view. Opens the address form."
+  },
+  "addressesEmpty": "لا توجد عناوين محفوظة",
+  "@addressesEmpty": {
+    "description": "Saved addresses page: title when there are none."
+  },
+  "addressesEmptyMessage": "العناوين المحفوظة تجعل الطلب أسرع",
+  "@addressesEmptyMessage": {
+    "description": "Line under addressesEmpty."
+  },
+  "addressesLoadFailed": "تعذر تحميل العناوين",
+  "@addressesLoadFailed": {
+    "description": "Saved addresses page: title when they could not be loaded for a server reason, over areasLoadFailedMessage."
+  },
+  "addressesOfflineMessage": "ستظهر العناوين عند عودة الاتصال",
+  "@addressesOfflineMessage": {
+    "description": "Saved addresses page: line under the no internet title when none are saved on the phone yet."
   }
 }

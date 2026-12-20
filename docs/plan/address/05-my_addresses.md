@@ -210,7 +210,8 @@ sealed PlaceSheetResult   PlaceAddressPicked(place) · PlaceAddNew · PlaceAreaO
   is not under the button · 130 % font at 360 wide, no overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** the empty view is the app's `EmptyState`, as on the other pages (centered, 48 high button); drawn 96 from the top with a 52 high one: for the phone run. The form gets the address as it is after `requireAccount`; gone by then → nothing opens. A guest who signs in from here to an account with 5 addresses hears the limit on save. «Is it the current place» is now private in 3 files (`addresses_notice`, `address_form_page`, `addresses_page`). 50 new tests.
 
 ## 07 — Route and account row
 

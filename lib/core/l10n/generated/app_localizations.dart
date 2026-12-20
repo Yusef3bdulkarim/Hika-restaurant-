@@ -2473,6 +2473,42 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'جار تحميل العناوين'**
   String get addressesLoading;
+
+  /// Title of the page of the saved addresses, and the name of their group for screen readers.
+  ///
+  /// In ar, this message translates to:
+  /// **'عناويني'**
+  String get addressesTitle;
+
+  /// Saved addresses page: fixed button under the list, and the button of the empty view. Opens the address form.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة عنوان'**
+  String get addressAdd;
+
+  /// Saved addresses page: title when there are none.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد عناوين محفوظة'**
+  String get addressesEmpty;
+
+  /// Line under addressesEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'العناوين المحفوظة تجعل الطلب أسرع'**
+  String get addressesEmptyMessage;
+
+  /// Saved addresses page: title when they could not be loaded for a server reason, over areasLoadFailedMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل العناوين'**
+  String get addressesLoadFailed;
+
+  /// Saved addresses page: line under the no internet title when none are saved on the phone yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستظهر العناوين عند عودة الاتصال'**
+  String get addressesOfflineMessage;
 }
 
 class _AppLocalizationsDelegate

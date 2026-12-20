@@ -1519,4 +1519,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addressesLoading => 'جار تحميل العناوين';
+
+  @override
+  String get addressesTitle => 'عناويني';
+
+  @override
+  String get addressAdd => 'إضافة عنوان';
+
+  @override
+  String get addressesEmpty => 'لا توجد عناوين محفوظة';
+
+  @override
+  String get addressesEmptyMessage => 'العناوين المحفوظة تجعل الطلب أسرع';
+
+  @override
+  String get addressesLoadFailed => 'تعذر تحميل العناوين';
+
+  @override
+  String get addressesOfflineMessage => 'ستظهر العناوين عند عودة الاتصال';
 }
