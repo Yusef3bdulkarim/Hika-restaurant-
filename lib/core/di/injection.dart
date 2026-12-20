@@ -23,6 +23,7 @@ import '../../features/address/domain/usecases/save_delivery_place.dart';
 import '../../features/address/domain/usecases/start_areas_sync.dart';
 import '../../features/address/domain/usecases/watch_addresses.dart';
 import '../../features/address/domain/usecases/watch_delivery_areas.dart';
+import '../../features/address/presentation/bloc/areas_bloc.dart';
 import '../../features/address/presentation/bloc/delivery_place_bloc.dart';
 import '../../features/app_config/data/data_sources/app_config_remote_data_source.dart';
 import '../../features/app_config/data/data_sources/first_launch_local_data_source.dart';
@@ -333,6 +334,9 @@ void configureDependencies() {
     )
     ..registerFactory<CartMenuBloc>(
       () => CartMenuBloc(sl<WatchMenu>(), sl<WatchPromoCodes>()),
+    )
+    ..registerFactory<AreasBloc>(
+      () => AreasBloc(sl<WatchDeliveryAreas>(), sl<StartAreasSync>()),
     )
     ..registerFactory<HomeBloc>(
       () => HomeBloc(

@@ -1169,3 +1169,25 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-19 · address/01 task 12 done: the user okayed the cart on the phone against the new `previewCart`
 - 2026-12-19 · cart/05: `@code-reviewer` pass (4 nits → known-issues) · 4405 / 4405 · PR open · dev build on the phone
 - 2026-12-19 · cart/05 task 11: the user okayed the phone run, sold-out cases included · PR #63 merged · no `hika-dev` deploy needed
+
+## Build log, cart/07 and cart/06 (moved 2026-12-20)
+
+- 2026-12-19 · cart/07 task 01: category tiles, their types and `openMenuTile` moved from Home to the menu feature (4 tests)
+- 2026-12-19 · cart/07 task 02: `featuredOffer`, and the tiles and one offer in `CartMenuState` (10 tests)
+- 2026-12-19 · cart/07 task 03: empty cart: card, best sellers, one offer ticket and the category tiles; pizza box drawing out (27 tests)
+- 2026-12-19 · cart/07 task 04: `HikaSwitch.positive` is squared, green on and grey off (22 tests)
+- 2026-12-19 · cart/07 task 05: `CartBalancePanel`: balance switch and points in one green panel (66 tests)
+- 2026-12-19 · cart/07 task 06: promo code box, always open: field with «تطبيق», or the code with «إزالة» (118 tests)
+- 2026-12-19 · cart/07 task 07: the bill ends with the total: no points line, no savings box (4 new tests, 8 went with them)
+- 2026-12-19 · cart/07 task 08: line prices: green and struck for an offer, «كان» for a changed price; the title is «أصنافك» (4 new tests)
+- 2026-12-19 · cart/07 task 09: `lineBreakdown`: the rows of one piece of a line with their prices (21 tests)
+- 2026-12-19 · cart/07 task 10: details sheet of a line, opened by «عرض التفاصيل», the photo, the name or the choices (39 tests)
+- 2026-12-19 · cart/07: `@code-reviewer` pass (3 nits → known-issues) · 4571 / 4571 · PR #64 open · dev build on the phone
+- 2026-12-19 · cart/07 phone fix: one line only under a wrong code, the line about letter case is out (user) · 4571 / 4571 · new build on the phone
+- 2026-12-19 · cart/07 task 11: the user okayed the phone run · PR #64 merged · no `hika-dev` deploy needed · «كان» not seen on the phone
+- 2026-12-19 · cart/06 task 01: `pickCrossSell`: the first 4 flagged extras that are not in the cart (15 tests)
+- 2026-12-19 · cart/06 task 02: `CartMenuBloc.crossSell`: the row chosen once per visit, follows the live menu (17 tests)
+- 2026-12-19 · cart/06 task 03: `CrossSellCard`, `CrossSellRow`, `QuickAddButton.flies` (31 tests)
+- 2026-12-19 · cart/06 task 04: the row in the cart page, `KeepBelowInPlace`: a new line does not move the row (62 tests)
+- 2026-12-19 · cart/06: `@code-reviewer` pass (2 minors: the discount price of a later visit fixed, the jump on a price error waits for the user; nits → known-issues) · 4698 / 4698
+- 2026-12-19 · cart/06 task 05: the user okayed the phone run · the price error stays while the cart is priced again (user, 6 tests) · 4704 / 4704 · PR #65 merged · no `hika-dev` deploy needed

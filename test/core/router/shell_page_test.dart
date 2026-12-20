@@ -18,6 +18,8 @@ import 'package:hika_app/core/widgets/hika_badge.dart';
 import 'package:hika_app/core/widgets/hika_bottom_nav.dart';
 import 'package:hika_app/core/widgets/hika_icon.dart';
 import 'package:hika_app/core/widgets/offline_bar.dart';
+import 'package:hika_app/features/address/domain/entities/delivery_place.dart';
+import 'package:hika_app/features/address/presentation/bloc/delivery_place_bloc.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/app_config_bloc.dart';
 import 'package:hika_app/features/auth/domain/entities/app_user.dart';
 import 'package:hika_app/features/auth/presentation/bloc/auth_bloc.dart';
@@ -33,6 +35,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../helpers/mock_app_config_bloc.dart';
 import '../../helpers/mock_cart_bloc.dart';
 import '../../helpers/mock_cart_page_bloc.dart';
+import '../../helpers/mock_delivery_place_bloc.dart';
 import '../../helpers/mock_home_bloc.dart';
 import '../../helpers/mock_menu_bloc.dart';
 
@@ -69,6 +72,7 @@ Future<GoRouter> pumpShell(
         BlocProvider<AuthBloc>.value(value: _authBloc(const AuthGuest())),
         BlocProvider<CartBloc>.value(value: mockCartBloc()),
         BlocProvider<CartPageBloc>.value(value: mockCartPageBloc()),
+        BlocProvider<DeliveryPlaceBloc>.value(value: mockDeliveryPlaceBloc()),
         // The menu tab's closed banner reads it.
         BlocProvider<AppConfigBloc>.value(value: mockAppConfigBloc()),
       ],
@@ -404,6 +408,103 @@ void main() {
     });
   });
 
+  group('ShellPage place notices', () {
+    const text = 'تم اختيار المنطقة لكن تعذر حفظها على الهاتف';
+    late StreamController<DeliveryPlaceState> changes;
+
+    setUp(() {
+      changes = StreamController<DeliveryPlaceState>();
+      addTearDown(changes.close);
+    });
+
+    Future<void> emitPlace(
+      WidgetTester tester,
+      String areaId, {
+      DeliveryPlaceNotice? notice,
+    }) async {
+      changes.add(
+        DeliveryPlaceState(
+          uid: 'u1',
+          isReady: true,
+          place: AreaPlace(areaId),
+          area: const AreaPending(),
+          notice: notice,
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> pumpPlace(WidgetTester tester) => _pumpGated(
+      tester,
+      _authBloc(_signedIn),
+      placeBloc: mockDeliveryPlaceBloc(changes: changes.stream),
+    );
+
+    Future<void> waitForSnackbarToHide(WidgetTester tester) async {
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      expect(find.byType(SnackBar), findsNothing);
+    }
+
+    testWidgets('should show the error snackbar when the place is not '
+        'saved', (tester) async {
+      // Arrange
+      await pumpPlace(tester);
+
+      // Act
+      await emitPlace(
+        tester,
+        'area1',
+        notice: const DeliveryPlaceSaveFailedNotice(1),
+      );
+
+      // Assert
+      expect(_inSnackbar(text), findsOneWidget);
+      final icon = tester.widget<HikaIcon>(
+        find.descendant(
+          of: find.byType(SnackBar),
+          matching: find.byType(HikaIcon),
+        ),
+      );
+      expect(icon.icon, HikaIcons.error);
+    });
+
+    testWidgets('should show the snackbar again when the same place is not '
+        'saved twice', (tester) async {
+      // Arrange
+      await pumpPlace(tester);
+      await emitPlace(
+        tester,
+        'area1',
+        notice: const DeliveryPlaceSaveFailedNotice(1),
+      );
+      await waitForSnackbarToHide(tester);
+
+      // Act
+      await emitPlace(
+        tester,
+        'area1',
+        notice: const DeliveryPlaceSaveFailedNotice(2),
+      );
+
+      // Assert
+      expect(_inSnackbar(text), findsOneWidget);
+    });
+
+    testWidgets('should show no snackbar when the place is saved', (
+      tester,
+    ) async {
+      // Arrange
+      await pumpPlace(tester);
+
+      // Act
+      await emitPlace(tester, 'area1');
+
+      // Assert
+      expect(find.byType(SnackBar), findsNothing);
+    });
+  });
+
   group('ShellPage cart pricing', () {
     late StreamController<CartState> changes;
     late MockCartPageBloc pageBloc;
@@ -633,12 +734,14 @@ StatefulShellBranch _branch(String path) => StatefulShellBranch(
 );
 
 /// Pumps [ShellPage] in a router with stub `/auth` + `/phone` pages,
-/// [authBloc], [cartBloc] and [cartPageBloc] (empty when null); starts on home.
+/// [authBloc], [cartBloc], [cartPageBloc] and [placeBloc] (empty when null);
+/// starts on home.
 Future<GoRouter> _pumpGated(
   WidgetTester tester,
   AuthBloc authBloc, {
   CartBloc? cartBloc,
   CartPageBloc? cartPageBloc,
+  DeliveryPlaceBloc? placeBloc,
 }) async {
   final router = GoRouter(
     routes: [
@@ -670,6 +773,9 @@ Future<GoRouter> _pumpGated(
         BlocProvider<CartBloc>.value(value: cartBloc ?? mockCartBloc()),
         BlocProvider<CartPageBloc>.value(
           value: cartPageBloc ?? mockCartPageBloc(),
+        ),
+        BlocProvider<DeliveryPlaceBloc>.value(
+          value: placeBloc ?? mockDeliveryPlaceBloc(),
         ),
       ],
       child: MaterialApp.router(

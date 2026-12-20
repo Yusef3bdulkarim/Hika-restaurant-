@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hika_app/features/menu/domain/utils/search_text.dart';
+import 'package:hika_app/core/utils/search_text.dart';
 
 // Marks are escaped so no test literal carries tashkeel.
 const _shadda = '\u0651';

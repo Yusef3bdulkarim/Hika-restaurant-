@@ -4,11 +4,11 @@ import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/theme/hika_spacing.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/utils/search_text.dart';
 import '../../../../core/widgets/hika_badge.dart';
 import '../../../../core/widgets/hika_network_image.dart';
 import '../../domain/entities/menu_item.dart';
 import '../../domain/utils/menu_item_display.dart';
-import '../../domain/utils/search_text.dart';
 import 'highlighted_text.dart';
 import 'item_badge_labels.dart';
 

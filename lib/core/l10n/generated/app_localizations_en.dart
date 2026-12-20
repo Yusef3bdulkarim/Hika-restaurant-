@@ -459,6 +459,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cartDeliveryFeeLater => 'تحدد بعد اختيار المنطقة';
 
   @override
+  String get cartDeliveryFeeByPhone => 'يحددها المطعم عند التواصل';
+
+  @override
+  String get cartDeliveryFeeOffline => 'تحدد عند عودة الاتصال';
+
+  @override
   String get cartDeliveryFree => 'مجانا';
 
   @override
@@ -573,6 +579,54 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cartBalanceRow => 'الرصيد';
+
+  @override
+  String get cartPlaceChoose => 'اختيار منطقة التوصيل';
+
+  @override
+  String get cartPlacePick => 'اختيار';
+
+  @override
+  String get cartPlaceChange => 'تغيير';
+
+  @override
+  String cartPlaceTo(String name) {
+    return 'التوصيل إلى $name';
+  }
+
+  @override
+  String get addressHome => 'البيت';
+
+  @override
+  String get addressWork => 'العمل';
+
+  @override
+  String cartPlaceFee(String fee) {
+    return 'رسوم التوصيل $fee';
+  }
+
+  @override
+  String get cartPlaceFeeByPhone => 'رسوم التوصيل يحددها المطعم عند التواصل';
+
+  @override
+  String cartAreaClosed(String area) {
+    return 'توقف التوصيل إلى $area الآن';
+  }
+
+  @override
+  String get cartAreaClosedMessage =>
+      'يمكن اختيار منطقة أخرى أو الاستلام من الفرع';
+
+  @override
+  String get cartAreaChange => 'تغيير المنطقة';
+
+  @override
+  String cartFeeChanged(String fee) {
+    return 'تغيرت رسوم التوصيل إلى $fee';
+  }
+
+  @override
+  String get placeSaveFailed => 'تم اختيار المنطقة لكن تعذر حفظها على الهاتف';
 
   @override
   String menuStartsFrom(String price) {
@@ -1174,4 +1228,81 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get offersShowAll => 'عرض كل العروض';
+
+  @override
+  String get areasTitle => 'إلى أين التوصيل';
+
+  @override
+  String get areasSubtitle => 'لحساب رسوم التوصيل';
+
+  @override
+  String get areasSearch => 'البحث باسم المنطقة';
+
+  @override
+  String get areasLabel => 'المناطق';
+
+  @override
+  String get areasLoading => 'جار تحميل المناطق';
+
+  @override
+  String get areasCity => 'داخل المدينة';
+
+  @override
+  String get areasVillages => 'القرى';
+
+  @override
+  String areaMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دقيقة',
+      many: '$count دقيقة',
+      few: '$count دقائق',
+      two: 'دقيقتان',
+      one: 'دقيقة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get areaFeeByPhone => 'يحددها المطعم';
+
+  @override
+  String get areaClosed => 'التوصيل غير متاح الآن';
+
+  @override
+  String get areasNotListed => 'منطقتي غير موجودة';
+
+  @override
+  String get areasNoResults => 'لا توجد منطقة بهذا الاسم';
+
+  @override
+  String get areasNoResultsMessage =>
+      'قد يكون الاسم مكتوبا بطريقة أخرى أو المنطقة غير مضافة بعد';
+
+  @override
+  String get areasOfflineMessage => 'ستظهر المناطق عند عودة الاتصال';
+
+  @override
+  String get areasLoadFailed => 'تعذر تحميل المناطق';
+
+  @override
+  String get areasLoadFailedMessage => 'يمكن المحاولة مرة أخرى بعد لحظات';
+
+  @override
+  String get areaNotFoundTitle => 'منطقتك غير موجودة في القائمة';
+
+  @override
+  String get areaNotFoundMessage =>
+      'يمكن الاتصال بالمطعم أو الاستلام من الفرع وستبقى السلة كما هي';
+
+  @override
+  String get areaNotFoundMessageNoPhone =>
+      'يمكن الاستلام من الفرع وستبقى السلة كما هي';
+
+  @override
+  String get areaPickup => 'استلام من الفرع';
+
+  @override
+  String get areasBack => 'الرجوع إلى المناطق';
 }

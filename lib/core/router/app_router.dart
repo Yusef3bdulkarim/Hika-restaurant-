@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/address/presentation/bloc/areas_bloc.dart';
 import '../../features/app_config/presentation/bloc/splash_bloc.dart';
 import '../../features/app_config/presentation/bloc/welcome_bloc.dart';
 import '../../features/app_config/presentation/pages/force_update_page.dart';
@@ -185,7 +186,8 @@ GoRouter createRouter({
           ),
         ),
       ),
-      // Placeholder until the real checkout (E7).
+      // Placeholder until the real checkout (E7), which reads the optional
+      // `?method=pickup`.
       GoRoute(
         path: AppRoutes.checkout,
         name: AppRoutes.checkoutName,
@@ -249,10 +251,17 @@ GoRouter createRouter({
               GoRoute(
                 path: AppRoutes.cart,
                 name: AppRoutes.cartName,
-                builder: (context, state) => BlocProvider(
-                  create: (_) =>
-                      sl<CartMenuBloc>()..add(const CartMenuStarted()),
-                  child: const CartPage(),
+                builder: (context, state) => MultiBlocProvider(
+                  providers: [
+                    BlocProvider(
+                      create: (_) =>
+                          sl<CartMenuBloc>()..add(const CartMenuStarted()),
+                    ),
+                    BlocProvider(
+                      create: (_) => sl<AreasBloc>()..add(const AreasStarted()),
+                    ),
+                  ],
+                  child: CartPage(launcher: sl<UrlLauncherService>()),
                 ),
               ),
             ],

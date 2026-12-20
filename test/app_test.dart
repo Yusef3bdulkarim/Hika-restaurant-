@@ -24,6 +24,7 @@ import 'package:mocktail/mocktail.dart';
 
 import 'helpers/mock_cart_bloc.dart';
 import 'helpers/mock_cart_page_bloc.dart';
+import 'helpers/mock_delivery_place_bloc.dart';
 import 'helpers/mock_home_bloc.dart';
 
 class _MockAppConfigBloc extends Mock implements AppConfigBloc {
@@ -59,10 +60,6 @@ class _MockAuthBloc extends Mock implements AuthBloc {
   Future<void> close() async {}
 }
 
-class _MockDeliveryPlaceBloc
-    extends MockBloc<DeliveryPlaceEvent, DeliveryPlaceState>
-    implements DeliveryPlaceBloc {}
-
 class _MockUrlLauncherService extends Mock implements UrlLauncherService {}
 
 class _MockSplashBloc extends Mock implements SplashBloc {
@@ -96,7 +93,7 @@ void main() {
         ..registerLazySingleton<ConnectivityBloc>(() => mockConnectivityBloc)
         ..registerLazySingleton<CartBloc>(mockCartBloc)
         ..registerLazySingleton<CartPageBloc>(mockCartPageBloc)
-        ..registerLazySingleton<DeliveryPlaceBloc>(_MockDeliveryPlaceBloc.new)
+        ..registerLazySingleton<DeliveryPlaceBloc>(mockDeliveryPlaceBloc)
         ..registerFactory<HomeBloc>(() => mockHomeBloc(initial: _settledHome))
         ..registerFactory<SplashBloc>(_MockSplashBloc.new)
         ..registerLazySingleton<UrlLauncherService>(
@@ -290,7 +287,7 @@ void main() {
   group('App account', () {
     late StreamController<AuthState> authChanges;
     late MockCartBloc cartBloc;
-    late _MockDeliveryPlaceBloc placeBloc;
+    late MockDeliveryPlaceBloc placeBloc;
 
     setUpAll(() => registerFallbackValue(const CartUserChanged(null)));
 
@@ -303,7 +300,7 @@ void main() {
         initialState: const AuthUnknown(),
       );
       cartBloc = mockCartBloc();
-      placeBloc = _MockDeliveryPlaceBloc();
+      placeBloc = mockDeliveryPlaceBloc();
       sl
         ..registerLazySingleton<AuthBloc>(() => authBloc)
         ..registerLazySingleton<AppConfigBloc>(_MockAppConfigBloc.new)

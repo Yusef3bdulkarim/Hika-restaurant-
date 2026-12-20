@@ -119,7 +119,8 @@ and one listener** read `DeliveryPlaceBloc`. `address` never imports `cart`.
   clean · tests pass · no `package:flutter` import
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviations. `AreaSection` is in `area_sections.dart`. One letter already filters (the menu search starts at 2). The order uses the whole search form, so ة sorts as ه and ى as ي. 17 new tests.
 
 ## 02 — Dropped (2026-12-20)
 
@@ -142,7 +143,8 @@ Was the minimum order strip. Nothing to build, `footerStrip` stays as it is.
   an area event added to their setup only · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviations. Any area event drops a pending checkout tap, also the first one. The first area shows its saved bill while the server is asked, a later one never does (it could have the old fee). Two tests outside the bloc got the area event in their setup. 34 new tests.
 
 ## 04 — `CartPageBloc`: fee change
 
@@ -159,7 +161,8 @@ Was the minimum order strip. Nothing to build, `footerStrip` stays as it is.
   bill 25 on open, server says 35 → set · another account → null · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `delivery: null` added to 2 fixtures of `cart_page_test.dart` (not in Touch, it did not compile without it). An unseen notice is dropped by a free, by phone, closed or missing bill, and the next paid bill is compared with that last one only: 25 → 35 → closed → 40 says nothing. For 12: `feeChange` can be set while the saved bill shows and the server is still asked. 46 new tests.
 
 ## 05 — Core sheet with a field
 
@@ -176,7 +179,8 @@ Was the minimum order strip. Nothing to build, `footerStrip` stays as it is.
   clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviations. The 90 % cap counts the keyboard inside it, so the top of the sheet never goes higher than before. A sheet with a field must open from the root navigator, as the shell hides the keyboard from its tabs (in the doc comment). Known issue of `showHikaBottomSheet` closed. Not run on a device. 12 new tests.
 
 ## 06 — `AreasBloc`
 
@@ -191,7 +195,8 @@ Was the minimum order strip. Nothing to build, `footerStrip` stays as it is.
   areas, not from the filtered ones · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** a retry after an empty list shows the last list again at once (the live listener is still on and does not repeat it, so the skeleton would stay). For 07: `initial` is drawn as the skeleton, the retry shows only in `offlineEmpty` and `error`. 27 new tests.
 
 ## 07 — Areas sheet
 
@@ -207,7 +212,8 @@ Was the minimum order strip. Nothing to build, `footerStrip` stays as it is.
   long name and 130 % font at 360 wide, no overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `areas_list.dart` holds the fixed part too (`AreasHeader`). No search field in loading, offline and error, as there are no areas to count (K2). «Selected» is the radio state, as drawn. `app_en.arb` stays empty, as the project does. Open for the user: in `build.md`. 51 new tests.
 
 ## 08 — Area picker
 
@@ -225,7 +231,8 @@ Was the minimum order strip. Nothing to build, `footerStrip` stays as it is.
   «تعذر فتح الاتصال» · 130 % font at 360 wide, no overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviations from the task. One difference from the drawing: no phone icon on «الاتصال بالمطعم», as `HikaButton.primary` takes none (asked, in `build.md`). A tap on the current area gives `AreaPicked` too. For address/04: with `offersPickup: false` the texts still speak of the pickup and the cart. 40 new tests.
 
 ## 09 — Cart row and closed alert
 
@@ -241,7 +248,8 @@ Was the minimum order strip. Nothing to build, `footerStrip` stays as it is.
   font at 360 wide, no overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviations. An area with no address reads «التوصيل إلى [منطقة ج]», as drawn. Pending has no drawing: two bars as in the areas skeleton, the button says «تغيير». A name that starts with a digit then Latin letters can show in swapped order. 35 new tests.
 
 ## 10 — Fee row
 
@@ -256,7 +264,8 @@ Was the minimum order strip. Nothing to build, `footerStrip` stays as it is.
   wide, no overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `hasArea` is `false` by default until 12 passes it, as `cart_page.dart` is not in Touch. A screen reader hears «مجانا» first, then «بدلا من 25 ج.م», as on a cart line. Presentation no longer reads `CartPreview.deliveryFee`. The test helper takes `delivery` now. 9 new tests.
 
 ## 11 — Area listener
 
@@ -273,7 +282,8 @@ Was the minimum order strip. Nothing to build, `footerStrip` stays as it is.
   → snackbar, twice → twice · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviations in behavior. The listener keeps the last live data of the area, as the bloc can go found → pending → found with another fee. First data after the stored place sends nothing; saved areas with an old fee, then the server's, price the cart twice. New helper `mock_delivery_place_bloc.dart`; `app_test`, `app_router_test`, `not_found_page_test` got the provider. 28 new tests.
 
 ## 12 — In the cart page
 
@@ -292,7 +302,8 @@ Was the minimum order strip. Nothing to build, `footerStrip` stays as it is.
   → still there, one preview per visit · guest flow as today · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** one assertion of «should keep the space of the design around the error» follows K15 now: the row is 8 under the alert, a new test keeps the 20 over «أصنافك». A fee change is said when the pricing ended on a full bill and no sheet is open. `hasArea` is false for a closed or removed area. An open checkout tap can open the checkout over a sheet, as before (E7). 55 new tests.
 
 ## 13 — Phone run
 
@@ -310,7 +321,8 @@ Was the minimum order strip. Nothing to build, `footerStrip` stays as it is.
 - **Done when:** the user says «تمام»
 - **Model:** Opus
 - **Owner:** Shared
-- **Status:** todo
+- **Status:** done
+- **Result:** the user okayed the phone run (2026-12-20), with the fee changed 25 → 35 → 40, the area closed and opened by Claude on `hika-dev`; منطقة ج is back to 25 and open. `config/app` on `hika-dev` has a test phone, not the restaurant's.
 
 ---
 

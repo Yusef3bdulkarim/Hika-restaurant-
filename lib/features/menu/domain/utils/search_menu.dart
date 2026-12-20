@@ -1,9 +1,9 @@
+import '../../../../core/utils/search_text.dart';
 import '../entities/meal.dart';
 import '../entities/menu.dart';
 import '../entities/search_results.dart';
 import 'meal_display.dart';
 import 'menu_item_display.dart';
-import 'search_text.dart';
 
 /// The shortest normalized query that searches (assumption 2).
 const minSearchLength = 2;

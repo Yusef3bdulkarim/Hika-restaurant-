@@ -848,11 +848,23 @@ abstract class AppLocalizations {
   /// **'رسوم التوصيل'**
   String get cartDeliveryFee;
 
-  /// In place of the delivery fee while the customer has no area yet.
+  /// In place of the delivery fee while the customer has no area that can be delivered to.
   ///
   /// In ar, this message translates to:
   /// **'تحدد بعد اختيار المنطقة'**
   String get cartDeliveryFeeLater;
+
+  /// In place of the delivery fee when the restaurant tells the fee of the area by phone.
+  ///
+  /// In ar, this message translates to:
+  /// **'يحددها المطعم عند التواصل'**
+  String get cartDeliveryFeeByPhone;
+
+  /// In place of the delivery fee when an area is chosen and the cart cannot be priced with no connection.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحدد عند عودة الاتصال'**
+  String get cartDeliveryFeeOffline;
 
   /// In place of the delivery fee when the order reached free delivery.
   ///
@@ -1027,6 +1039,84 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الرصيد'**
   String get cartBalanceRow;
+
+  /// Title of the cart delivery row when no area is chosen, or the chosen one is closed or gone.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار منطقة التوصيل'**
+  String get cartPlaceChoose;
+
+  /// Button of the cart delivery row that opens the areas when none is chosen.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار'**
+  String get cartPlacePick;
+
+  /// Button of the cart delivery row that opens the areas to choose another one.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير'**
+  String get cartPlaceChange;
+
+  /// Title of the cart delivery row. name is the name of the address (addressHome, addressWork or a typed one), or of the area.
+  ///
+  /// In ar, this message translates to:
+  /// **'التوصيل إلى {name}'**
+  String cartPlaceTo(String name);
+
+  /// Name of the home address.
+  ///
+  /// In ar, this message translates to:
+  /// **'البيت'**
+  String get addressHome;
+
+  /// Name of the work address.
+  ///
+  /// In ar, this message translates to:
+  /// **'العمل'**
+  String get addressWork;
+
+  /// Cart delivery row: what the delivery to the area costs. fee is already formatted with money().
+  ///
+  /// In ar, this message translates to:
+  /// **'رسوم التوصيل {fee}'**
+  String cartPlaceFee(String fee);
+
+  /// Cart delivery row when the restaurant tells the delivery fee by phone.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسوم التوصيل يحددها المطعم عند التواصل'**
+  String get cartPlaceFeeByPhone;
+
+  /// Title of the cart alert when the chosen area is closed.
+  ///
+  /// In ar, this message translates to:
+  /// **'توقف التوصيل إلى {area} الآن'**
+  String cartAreaClosed(String area);
+
+  /// Line under cartAreaClosed.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكن اختيار منطقة أخرى أو الاستلام من الفرع'**
+  String get cartAreaClosedMessage;
+
+  /// Action of the cart alert of a closed area: opens the areas.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير المنطقة'**
+  String get cartAreaChange;
+
+  /// Cart snackbar when the delivery costs the customer another amount than before. fee is the new one, already formatted with money().
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيرت رسوم التوصيل إلى {fee}'**
+  String cartFeeChanged(String fee);
+
+  /// Error snackbar when the delivery area is chosen but could not be saved on the phone: the next start of the app has the old one.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم اختيار المنطقة لكن تعذر حفظها على الهاتف'**
+  String get placeSaveFailed;
 
   /// Price of an item with several sizes: the lowest size. price is a formatted amount (moneyAmount).
   ///
@@ -1897,6 +1987,132 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'عرض كل العروض'**
   String get offersShowAll;
+
+  /// Title of the sheet that picks the delivery area.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلى أين التوصيل'**
+  String get areasTitle;
+
+  /// Areas sheet: line under its title, why the area is asked for.
+  ///
+  /// In ar, this message translates to:
+  /// **'لحساب رسوم التوصيل'**
+  String get areasSubtitle;
+
+  /// Areas sheet: placeholder and screen-reader label of the search field.
+  ///
+  /// In ar, this message translates to:
+  /// **'البحث باسم المنطقة'**
+  String get areasSearch;
+
+  /// Screen-reader label of the group of areas in the areas sheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'المناطق'**
+  String get areasLabel;
+
+  /// Screen-reader text of the skeleton of the areas sheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'جار تحميل المناطق'**
+  String get areasLoading;
+
+  /// Areas sheet: title over the areas inside the city.
+  ///
+  /// In ar, this message translates to:
+  /// **'داخل المدينة'**
+  String get areasCity;
+
+  /// Areas sheet: title over the villages.
+  ///
+  /// In ar, this message translates to:
+  /// **'القرى'**
+  String get areasVillages;
+
+  /// About how long the delivery to an area takes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{دقيقة واحدة} two{دقيقتان} few{{count} دقائق} many{{count} دقيقة} other{{count} دقيقة}}'**
+  String areaMinutes(int count);
+
+  /// In place of the delivery fee of an area: the restaurant tells it by phone.
+  ///
+  /// In ar, this message translates to:
+  /// **'يحددها المطعم'**
+  String get areaFeeByPhone;
+
+  /// Under the name of an area the restaurant does not deliver to now.
+  ///
+  /// In ar, this message translates to:
+  /// **'التوصيل غير متاح الآن'**
+  String get areaClosed;
+
+  /// Areas sheet: button under the areas, and under no results, for a customer whose area is not there.
+  ///
+  /// In ar, this message translates to:
+  /// **'منطقتي غير موجودة'**
+  String get areasNotListed;
+
+  /// Areas sheet: title when the typed text matches no area.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد منطقة بهذا الاسم'**
+  String get areasNoResults;
+
+  /// Line under areasNoResults.
+  ///
+  /// In ar, this message translates to:
+  /// **'قد يكون الاسم مكتوبا بطريقة أخرى أو المنطقة غير مضافة بعد'**
+  String get areasNoResultsMessage;
+
+  /// Areas sheet: line under the no internet title when no area is saved yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستظهر المناطق عند عودة الاتصال'**
+  String get areasOfflineMessage;
+
+  /// Areas sheet: title when the areas could not be loaded for a server reason.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل المناطق'**
+  String get areasLoadFailed;
+
+  /// Line under areasLoadFailed, above the retry button.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكن المحاولة مرة أخرى بعد لحظات'**
+  String get areasLoadFailedMessage;
+
+  /// Title of the sheet after areasNotListed.
+  ///
+  /// In ar, this message translates to:
+  /// **'منطقتك غير موجودة في القائمة'**
+  String get areaNotFoundTitle;
+
+  /// Line under areaNotFoundTitle, above the call and pickup buttons.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكن الاتصال بالمطعم أو الاستلام من الفرع وستبقى السلة كما هي'**
+  String get areaNotFoundMessage;
+
+  /// Line under areaNotFoundTitle when the restaurant phone is not known, so there is no call button.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكن الاستلام من الفرع وستبقى السلة كما هي'**
+  String get areaNotFoundMessageNoPhone;
+
+  /// Button that takes the order from the branch instead of a delivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'استلام من الفرع'**
+  String get areaPickup;
+
+  /// Text button that goes back to the areas sheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرجوع إلى المناطق'**
+  String get areasBack;
 }
 
 class _AppLocalizationsDelegate
