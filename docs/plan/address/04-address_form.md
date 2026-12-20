@@ -136,7 +136,8 @@ Only the data source of task 02 imports `geolocator`.
   `package:flutter` import · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviations. `ReadLocation` takes a record: `readLocation((ask: true))`. 13 new tests.
 
 ## 02 — Phone location
 

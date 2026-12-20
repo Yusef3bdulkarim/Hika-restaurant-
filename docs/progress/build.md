@@ -87,3 +87,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-20 · address/03: `@code-reviewer` pass (2 minors: the save-failed message stays on the screen, fixed, 1 test; the offline fee text waits for the user; nits → known-issues) · 5581 / 5581
 - 2026-12-20 · address/03 task 13: the user okayed the phone run · `hika-dev` areas put back · no deploy needed
 - 2026-12-20 · address/03: PR #79 merged
+- 2026-12-20 · address/04 task 01: what the form can ask about the phone location (13 tests) · 5594 / 5594
