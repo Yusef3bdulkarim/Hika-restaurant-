@@ -18,7 +18,9 @@ import 'package:hika_app/core/widgets/hika_badge.dart';
 import 'package:hika_app/core/widgets/hika_bottom_nav.dart';
 import 'package:hika_app/core/widgets/hika_icon.dart';
 import 'package:hika_app/core/widgets/offline_bar.dart';
+import 'package:hika_app/features/address/domain/entities/address.dart';
 import 'package:hika_app/features/address/domain/entities/delivery_place.dart';
+import 'package:hika_app/features/address/presentation/bloc/addresses_bloc.dart';
 import 'package:hika_app/features/address/presentation/bloc/delivery_place_bloc.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/app_config_bloc.dart';
 import 'package:hika_app/features/auth/domain/entities/app_user.dart';
@@ -32,6 +34,7 @@ import 'package:hika_app/features/home/presentation/bloc/home_bloc.dart';
 import 'package:hika_app/features/menu/presentation/bloc/menu_bloc.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../helpers/mock_addresses_bloc.dart';
 import '../../helpers/mock_app_config_bloc.dart';
 import '../../helpers/mock_cart_bloc.dart';
 import '../../helpers/mock_cart_page_bloc.dart';
@@ -73,6 +76,7 @@ Future<GoRouter> pumpShell(
         BlocProvider<CartBloc>.value(value: mockCartBloc()),
         BlocProvider<CartPageBloc>.value(value: mockCartPageBloc()),
         BlocProvider<DeliveryPlaceBloc>.value(value: mockDeliveryPlaceBloc()),
+        BlocProvider<AddressesBloc>.value(value: mockAddressesBloc()),
         // The menu tab's closed banner reads it.
         BlocProvider<AppConfigBloc>.value(value: mockAppConfigBloc()),
       ],
@@ -419,14 +423,14 @@ void main() {
 
     Future<void> emitPlace(
       WidgetTester tester,
-      String areaId, {
+      DeliveryPlace place, {
       DeliveryPlaceNotice? notice,
     }) async {
       changes.add(
         DeliveryPlaceState(
           uid: 'u1',
           isReady: true,
-          place: AreaPlace(areaId),
+          place: place,
           area: const AreaPending(),
           notice: notice,
         ),
@@ -454,7 +458,7 @@ void main() {
       // Act
       await emitPlace(
         tester,
-        'area1',
+        const AreaPlace('area1'),
         notice: const DeliveryPlaceSaveFailedNotice(1),
       );
 
@@ -475,7 +479,7 @@ void main() {
       await pumpPlace(tester);
       await emitPlace(
         tester,
-        'area1',
+        const AreaPlace('area1'),
         notice: const DeliveryPlaceSaveFailedNotice(1),
       );
       await waitForSnackbarToHide(tester);
@@ -483,12 +487,31 @@ void main() {
       // Act
       await emitPlace(
         tester,
-        'area1',
+        const AreaPlace('area1'),
         notice: const DeliveryPlaceSaveFailedNotice(2),
       );
 
       // Assert
       expect(_inSnackbar(text), findsOneWidget);
+    });
+
+    testWidgets('should say the address when the place that is not saved is an '
+        'address', (tester) async {
+      // Arrange
+      await pumpPlace(tester);
+
+      // Act
+      await emitPlace(
+        tester,
+        const AddressPlace(addressId: 'home', areaId: 'area1'),
+        notice: const DeliveryPlaceSaveFailedNotice(1),
+      );
+
+      // Assert
+      expect(
+        _inSnackbar('تم اختيار العنوان لكن تعذر حفظه على الهاتف'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('should show no snackbar when the place is saved', (
@@ -498,7 +521,151 @@ void main() {
       await pumpPlace(tester);
 
       // Act
-      await emitPlace(tester, 'area1');
+      await emitPlace(tester, const AreaPlace('area1'));
+
+      // Assert
+      expect(find.byType(SnackBar), findsNothing);
+    });
+  });
+
+  group('ShellPage addresses notices', () {
+    const text = 'تم حذف العنوان';
+    const otherText = 'تعذر حذف العنوان';
+    final undo = find.descendant(
+      of: find.byType(SnackBar),
+      matching: find.text('تراجع'),
+    );
+    late StreamController<AddressesState> changes;
+    late MockAddressesBloc addressesBloc;
+
+    setUpAll(() => registerFallbackValue(const AddressesRetried()));
+
+    setUp(() {
+      changes = StreamController<AddressesState>();
+      addTearDown(changes.close);
+      addressesBloc = mockAddressesBloc(changes: changes.stream);
+    });
+
+    Future<GoRouter> pumpAddresses(WidgetTester tester) =>
+        _pumpGated(tester, _authBloc(_signedIn), addressesBloc: addressesBloc);
+
+    Future<void> emit(WidgetTester tester, AddressesNotice? notice) async {
+      changes.add(
+        AddressesState(uid: 'u1', status: ViewStatus.empty, notice: notice),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> pushPage(WidgetTester tester, GoRouter router) async {
+      unawaited(router.push(AppRoutes.phone));
+      await tester.pumpAndSettle();
+      expect(find.byType(_StubPage), findsOneWidget);
+    }
+
+    testWidgets('should restore the address when «تراجع» is tapped over a '
+        'pushed page', (tester) async {
+      // Arrange
+      final router = await pumpAddresses(tester);
+      await pushPage(tester, router);
+      await emit(tester, AddressDeletedNotice(1, _deletedHome));
+
+      // Act
+      await tester.tap(undo);
+      await tester.pumpAndSettle();
+
+      // Assert
+      verify(() => addressesBloc.add(AddressRestoreRequested(_deletedHome)))
+          .called(1);
+    });
+
+    testWidgets('should restore the address when «تراجع» is tapped after the '
+        'pushed page is closed', (tester) async {
+      // Arrange
+      final router = await pumpAddresses(tester);
+      await pushPage(tester, router);
+      await emit(tester, AddressDeletedNotice(1, _deletedHome));
+      router.pop();
+      await tester.pumpAndSettle();
+      expect(find.byType(_StubPage), findsNothing);
+
+      // Act
+      await tester.tap(undo);
+      await tester.pumpAndSettle();
+
+      // Assert
+      verify(() => addressesBloc.add(AddressRestoreRequested(_deletedHome)))
+          .called(1);
+    });
+
+    testWidgets('should keep the deleted message 6 seconds when the page '
+        'under it is closed', (tester) async {
+      // Arrange
+      final router = await pumpAddresses(tester);
+      await pushPage(tester, router);
+      await emit(tester, AddressDeletedNotice(1, _deletedHome));
+      router.pop();
+      await tester.pumpAndSettle();
+
+      // Act: pumpAndSettle took part of the 6 seconds.
+      await tester.pump(const Duration(seconds: 5));
+
+      // Assert
+      expect(_inSnackbar(text), findsOneWidget);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('should show only the new message when another one comes', (
+      tester,
+    ) async {
+      // Arrange
+      await pumpAddresses(tester);
+      await emit(tester, AddressDeletedNotice(1, _deletedHome));
+
+      // Act
+      await emit(
+        tester,
+        const AddressDeleteFailedNotice(
+          2,
+          id: 'work',
+          wasCurrent: false,
+          isOffline: false,
+        ),
+      );
+
+      // Assert
+      expect(_inSnackbar(text), findsNothing);
+      expect(_inSnackbar(otherText), findsOneWidget);
+    });
+
+    testWidgets('should keep the message when the next state has none', (
+      tester,
+    ) async {
+      // Arrange
+      await pumpAddresses(tester);
+      await emit(tester, AddressDeletedNotice(1, _deletedHome));
+
+      // Act
+      await emit(tester, null);
+
+      // Assert
+      expect(_inSnackbar(text), findsOneWidget);
+    });
+
+    testWidgets('should not show the message again when a later state keeps '
+        'the same notice', (tester) async {
+      // Arrange
+      await pumpAddresses(tester);
+      final notice = AddressDeletedNotice(1, _deletedHome);
+      await emit(tester, notice);
+      await tester.pump(const Duration(seconds: 6));
+      await tester.pumpAndSettle();
+      expect(find.byType(SnackBar), findsNothing);
+
+      // Act
+      changes.add(AddressesState(uid: 'u1', notice: notice));
+      await tester.pumpAndSettle();
 
       // Assert
       expect(find.byType(SnackBar), findsNothing);
@@ -691,6 +858,19 @@ _MockAuthBloc _authBloc(
   return bloc;
 }
 
+final _deletedHome = DeletedAddress(
+  uid: 'u1',
+  address: Address(
+    id: 'home',
+    label: const HomeLabel(),
+    areaId: 'area1',
+    description: 'بجوار مسجد النور',
+    location: null,
+    createdAt: DateTime.utc(2026, 12),
+  ),
+  wasCurrent: false,
+);
+
 const _trueKey = Key('pop-true');
 const _falseKey = Key('pop-false');
 const _child = 'child';
@@ -734,14 +914,15 @@ StatefulShellBranch _branch(String path) => StatefulShellBranch(
 );
 
 /// Pumps [ShellPage] in a router with stub `/auth` + `/phone` pages,
-/// [authBloc], [cartBloc], [cartPageBloc] and [placeBloc] (empty when null);
-/// starts on home.
+/// [authBloc], [cartBloc], [cartPageBloc], [placeBloc] and [addressesBloc]
+/// (empty when null); starts on home.
 Future<GoRouter> _pumpGated(
   WidgetTester tester,
   AuthBloc authBloc, {
   CartBloc? cartBloc,
   CartPageBloc? cartPageBloc,
   DeliveryPlaceBloc? placeBloc,
+  AddressesBloc? addressesBloc,
 }) async {
   final router = GoRouter(
     routes: [
@@ -776,6 +957,9 @@ Future<GoRouter> _pumpGated(
         ),
         BlocProvider<DeliveryPlaceBloc>.value(
           value: placeBloc ?? mockDeliveryPlaceBloc(),
+        ),
+        BlocProvider<AddressesBloc>.value(
+          value: addressesBloc ?? mockAddressesBloc(),
         ),
       ],
       child: MaterialApp.router(

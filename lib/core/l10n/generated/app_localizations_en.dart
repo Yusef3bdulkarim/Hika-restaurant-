@@ -629,6 +629,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placeSaveFailed => 'تم اختيار المنطقة لكن تعذر حفظها على الهاتف';
 
   @override
+  String get placeAddressSaveFailed =>
+      'تم اختيار العنوان لكن تعذر حفظه على الهاتف';
+
+  @override
   String menuStartsFrom(String price) {
     return 'يبدأ من $price';
   }
@@ -1503,6 +1507,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addressMenuDelete => 'حذف';
+
+  @override
+  String get addressDeleted => 'تم حذف العنوان';
+
+  @override
+  String get addressDeleteFailed => 'تعذر حذف العنوان';
+
+  @override
+  String get addressRestoreFailed => 'تعذر استرجاع العنوان';
 
   @override
   String get addressesLoading => 'جار تحميل العناوين';

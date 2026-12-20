@@ -7,6 +7,7 @@ import 'core/di/injection.dart';
 import 'core/l10n/generated/app_localizations.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/hika_theme.dart';
+import 'features/address/presentation/bloc/addresses_bloc.dart';
 import 'features/address/presentation/bloc/delivery_place_bloc.dart';
 import 'features/address/presentation/place_account_listener.dart';
 import 'features/app_config/presentation/bloc/app_config_bloc.dart';
@@ -59,6 +60,7 @@ class _AppState extends State<App> {
         BlocProvider<CartBloc>.value(value: sl<CartBloc>()),
         BlocProvider<CartPageBloc>.value(value: sl<CartPageBloc>()),
         BlocProvider<DeliveryPlaceBloc>.value(value: sl<DeliveryPlaceBloc>()),
+        BlocProvider<AddressesBloc>.value(value: sl<AddressesBloc>()),
       ],
       child: CartAccountListener(
         child: PlaceAccountListener(

@@ -191,7 +191,8 @@ sealed PlaceSheetResult   PlaceAddressPicked(place) · PlaceAddNew · PlaceAreaO
   and after that page is closed · place notice: area text for an area, address text for an address · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** one choice of the restored address is not enough when «تراجع» ends before the live list dropped it: the late list clears the place. So `AddressesNoticeListener` (in `addresses_notice.dart`, used by the shell) chooses it once more, `DeliveryPlaceBloc` is as it was; the cart can show no area for a moment in between. A retried delete counts as current also when the card was chosen before the retry. The failures stay 4 s, «تم حذف العنوان» 6 s. Setup only, outside `Touch`: `app_test`, `app_router_test`, `not_found_page_test`, `cart_area_listener_test`. 52 new tests.
 
 ## 06 — My addresses page
 

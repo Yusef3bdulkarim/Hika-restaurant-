@@ -1118,6 +1118,12 @@ abstract class AppLocalizations {
   /// **'تم اختيار المنطقة لكن تعذر حفظها على الهاتف'**
   String get placeSaveFailed;
 
+  /// As placeSaveFailed, when a saved address is chosen.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم اختيار العنوان لكن تعذر حفظه على الهاتف'**
+  String get placeAddressSaveFailed;
+
   /// Price of an item with several sizes: the lowest size. price is a formatted amount (moneyAmount).
   ///
   /// In ar, this message translates to:
@@ -2443,6 +2449,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'حذف'**
   String get addressMenuDelete;
+
+  /// Snackbar after a saved address is deleted, with an undo.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حذف العنوان'**
+  String get addressDeleted;
+
+  /// Snackbar when a saved address could not be deleted and is back in the list, with a retry.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر حذف العنوان'**
+  String get addressDeleteFailed;
+
+  /// Snackbar when the undo of a delete failed: the address stays deleted. It has a retry, except when the customer has the most addresses allowed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر استرجاع العنوان'**
+  String get addressRestoreFailed;
 
   /// Screen reader text of the skeleton of the saved addresses.
   ///

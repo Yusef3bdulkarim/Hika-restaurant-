@@ -39,6 +39,7 @@ import 'package:hika_app/features/address/domain/usecases/start_areas_sync.dart'
 import 'package:hika_app/features/address/domain/usecases/watch_addresses.dart';
 import 'package:hika_app/features/address/domain/usecases/watch_delivery_areas.dart';
 import 'package:hika_app/features/address/presentation/bloc/address_form_bloc.dart';
+import 'package:hika_app/features/address/presentation/bloc/addresses_bloc.dart';
 import 'package:hika_app/features/address/presentation/bloc/areas_bloc.dart';
 import 'package:hika_app/features/address/presentation/bloc/delivery_place_bloc.dart';
 import 'package:hika_app/features/address/presentation/pages/address_form_page.dart';
@@ -109,6 +110,7 @@ import 'package:hika_app/features/offers/presentation/bloc/offers_bloc.dart';
 import 'package:hika_app/features/offers/presentation/pages/offers_page.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../helpers/mock_addresses_bloc.dart';
 import '../../helpers/mock_cart_bloc.dart';
 import '../../helpers/mock_cart_page_bloc.dart';
 import '../../helpers/mock_delivery_place_bloc.dart';
@@ -372,6 +374,7 @@ void main() {
                   initial: const DeliveryPlaceState(uid: 'u1', isReady: true),
                 ),
           ),
+          BlocProvider<AddressesBloc>.value(value: mockAddressesBloc()),
         ],
         child: CartAreaListener(
           child: MaterialApp.router(

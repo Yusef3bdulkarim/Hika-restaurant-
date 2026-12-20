@@ -2,10 +2,12 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../auth/presentation/bloc/auth_bloc.dart';
+import 'bloc/addresses_bloc.dart';
 import 'bloc/delivery_place_bloc.dart';
 
-/// Makes the [DeliveryPlaceBloc] follow the account in the [AuthBloc]: signed
-/// in → its place · guest or phone step not done → no place · unknown → wait.
+/// Makes the [DeliveryPlaceBloc] and the [AddressesBloc] follow the account in
+/// the [AuthBloc]: signed in → its place and addresses · guest or phone step not
+/// done → none · unknown → wait.
 class PlaceAccountListener extends StatelessWidget {
   const PlaceAccountListener({required this.child, super.key});
 
@@ -20,14 +22,18 @@ class PlaceAccountListener extends StatelessWidget {
   }
 
   void _onAuthChanged(BuildContext context, AuthState state) {
-    final place = context.read<DeliveryPlaceBloc>();
     switch (state) {
       case AuthSignedIn(:final user):
-        place.add(DeliveryPlaceUserChanged(user.uid));
+        _sendUid(context, user.uid);
       case AuthGuest() || AuthNeedsPhone():
-        place.add(const DeliveryPlaceUserChanged(null));
+        _sendUid(context, null);
       case AuthUnknown():
         break;
     }
+  }
+
+  void _sendUid(BuildContext context, String? uid) {
+    context.read<DeliveryPlaceBloc>().add(DeliveryPlaceUserChanged(uid));
+    context.read<AddressesBloc>().add(AddressesUserChanged(uid));
   }
 }
