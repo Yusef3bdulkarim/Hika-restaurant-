@@ -258,8 +258,12 @@ class _PageLifeState extends State<_PageLife> {
         _underSheet) {
       return;
     }
-    final l10n = AppLocalizations.of(context);
-    showHikaSnackbar(context, l10n.cartFeeChanged(l10n.money(feeChange.to)));
+    // The shell just said that the place picked with this fee is not saved. This
+    // snackbar would replace it, and the bill shows the fee anyway.
+    if (context.read<DeliveryPlaceBloc>().state.notice == null) {
+      final l10n = AppLocalizations.of(context);
+      showHikaSnackbar(context, l10n.cartFeeChanged(l10n.money(feeChange.to)));
+    }
     _pageBloc.add(const CartFeeChangeSeen());
   }
 

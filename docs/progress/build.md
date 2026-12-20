@@ -11,7 +11,7 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - **cart/05 `edit_from_cart`** merged (PR #63). **cart/07 `cart_redesign`** merged (PR #64).
   **cart/06 `cross_sell`** merged (PR #65): **E5 cart is closed**
 - **address/02 `address_data`** merged (PR #72). `hika-dev` has its functions and the 8 test areas with no minimum order (2026-12-20)
-- **Next: address/03 `cart_delivery`** on `feat/cart-delivery` (branch made, no code yet), from task 01. Task 02 is dropped, task 13 is the phone run
+- **address/03 `cart_delivery`** built on `feat/cart-delivery`, `@code-reviewer` pass. Next: task 13, the phone run by the user, then the merge
 - Full test suite: `dart run tool/test_all.dart` (about 1 minute, every test file, same count as `flutter test`). A test that
   fails there: confirm it alone with `flutter test <file>`. Out of memory («did not complete»): `test_all.dart 3`
 - No closed banner in the cart (user): the `closed` variant of `M5-15-Cart` is out
@@ -43,6 +43,9 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 
 ## address/03 points to ask the user at the end
 
+- `previewCart` fails on the server with an area chosen: the fee row says «تحدد عند عودة الاتصال» while the phone is online (P2 is for no
+  connection only). The same text shows offline for a by phone area, whose row says the restaurant tells the fee. Needs a text or an ok as it is
+- The save-failed message wins over «تغيرت رسوم التوصيل» when both come from one choice (review fix, tell the user)
 - For Prep, address/04: the texts of «منطقتك غير موجودة» speak of the pickup and the cart, also when the form opens it with no pickup button
 
 ## Log
@@ -80,3 +83,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-20 · address/03 task 10: the bill says the fee of the area: paid, free with the old one struck, by phone, later or offline (9 tests) · 5497 / 5497
 - 2026-12-20 · address/03 task 11: `CartAreaListener`: the bill follows the place from app start; snackbar when the place is not saved (28 tests) · 5525 / 5525
 - 2026-12-20 · address/03 task 12: the delivery row, the closed alert, the areas and the fee notice on the real cart (55 tests) · 5580 / 5580
+- 2026-12-20 · address/03: `@code-reviewer` pass (2 minors: the save-failed message stays on the screen, fixed, 1 test; the offline fee text waits for the user; nits → known-issues) · 5581 / 5581

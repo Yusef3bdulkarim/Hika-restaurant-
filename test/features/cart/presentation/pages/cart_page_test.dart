@@ -4597,6 +4597,28 @@ void main() {
           expectNotTold();
         });
 
+        testWidgets('should be dropped when the place picked with the new fee '
+            'could not be saved', (tester) async {
+          // Arrange
+          await pumpPage(tester);
+          when(() => placeBloc.state).thenReturn(
+            DeliveryPlaceState(
+              uid: 'u1',
+              isReady: true,
+              place: AreaPlace(_station.id),
+              area: AreaFound(_station),
+              notice: const DeliveryPlaceSaveFailedNotice(1),
+            ),
+          );
+
+          // Act
+          await send(tester, changed());
+
+          // Assert
+          expect(message, findsNothing);
+          verify(() => pageBloc.add(const CartFeeChangeSeen())).called(1);
+        });
+
         testWidgets('should not be said when the cart is still being priced', (
           tester,
         ) async {
