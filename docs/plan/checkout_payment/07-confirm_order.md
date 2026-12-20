@@ -1,6 +1,6 @@
 # Checkout and payment / 07 — Confirm order
 
-_Status: **draft** · 2026-12-20 · waiting for P1-P4 and the assumptions Z1-Z30._
+_Status: **approved** · 2026-12-20 · P1-P3 = (a), P4 texts as listed · assumptions Z1-Z30 confirmed (user)._
 
 - **Goal:** «تأكيد الطلب» sends a real cash order, once and never twice. Whatever changed is named before anything is sent, a lost answer is
   checked before the app says the order failed, and the customer ends on the stamp with the order number.
@@ -10,10 +10,10 @@ _Status: **draft** · 2026-12-20 · waiting for P1-P4 and the assumptions Z1-Z30
   `-CNetCheck` `-CNetFail` · `M5-19-Confirm` `-Cash` `-Scheduled` `-Pickup` `-OutRange` `-Story` `-Reduced`
 - **Out of scope:** sending a transfer order, page 18, the sheet of a waiting transfer, `M5-19-Transfer` (08) · notifications sheet (09) · tracking, orders tab,
   cancelling, the names of add-ons in an order (E8) · any `functions/` or Rules change · new packages (none needed)
-- **Decision points for the user:** P1-P4
+- **Decision points for the user:** resolved (P1-P4)
 - **Starts after:** 06 is merged, 02 is on `hika-dev` (04 too, to see the messages in the test group)
 
-## Decisions (waiting for the user)
+## Decisions (user, 2026-12-20: P1-P3 = (a), P4 texts as listed)
 
 - **P1 The server is slow.** The call may take up to 60 seconds before it gives up (05 U5). The design has «جار إرسال الطلب» and «جار التأكد», not the moment between them.
   (a) after 10 seconds the page says «جار التأكد من وصول طلبك» and asks once for the order itself: it is there → the confirmation at once, not there yet → it keeps
@@ -58,7 +58,7 @@ Reads of `placeOrder` are an estimate from plan 02: the pricing of the cart (abo
 
 200 orders a day are about 4,000 of the 50,000 free reads and 800 of the 20,000 free writes.
 
-## Assumptions (waiting for the user)
+## Assumptions (user confirmed, 2026-12-20)
 
 **Sending**
 - Z1 One tap, one order: the button has its spinner and «جار إرسال الطلب», and everything on the page is locked until the answer
