@@ -2113,6 +2113,300 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الرجوع إلى المناطق'**
   String get areasBack;
+
+  /// Address form: button that saves where the phone is now with the address.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنا في هذا العنوان الآن'**
+  String get addressLocate;
+
+  /// In place of addressLocate while the phone looks for its location.
+  ///
+  /// In ar, this message translates to:
+  /// **'جار تحديد الموقع'**
+  String get addressLocating;
+
+  /// Line under addressLocate: why to share the location.
+  ///
+  /// In ar, this message translates to:
+  /// **'يساعد المندوب على الوصول إليك'**
+  String get addressLocateReason;
+
+  /// Line under addressLocateReason: where the location is kept.
+  ///
+  /// In ar, this message translates to:
+  /// **'يحفظ الموقع مع العنوان فقط'**
+  String get addressLocatePrivacy;
+
+  /// Address form: title of the card when the address has a location.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحديد الموقع'**
+  String get addressLocated;
+
+  /// Button of the addressLocated card that reads the location again.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث'**
+  String get addressLocationUpdate;
+
+  /// Screen reader name of the addressLocationUpdate button.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث الموقع'**
+  String get addressLocationUpdateLabel;
+
+  /// Button of the addressLocated card that removes the location from the address.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة'**
+  String get addressLocationRemove;
+
+  /// Screen reader name of the addressLocationRemove button.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة الموقع'**
+  String get addressLocationRemoveLabel;
+
+  /// Address form: title when the app is not allowed to read the location and cannot ask again.
+  ///
+  /// In ar, this message translates to:
+  /// **'إذن الموقع غير مفعل'**
+  String get addressDenied;
+
+  /// Line under addressDenied: the address can be saved without a location.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوصف وحده كاف'**
+  String get addressDeniedMessage;
+
+  /// Button under addressDeniedMessage that opens the app settings.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفعيل الموقع من الإعدادات'**
+  String get addressDeniedAction;
+
+  /// Address form: title when the app may read only the approximate location.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموقع تقريبي ولا يكفي ليصل المندوب'**
+  String get addressApprox;
+
+  /// Button under addressApprox that opens the app settings.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفعيل الموقع الدقيق'**
+  String get addressApproxAction;
+
+  /// Address form: title when the location service of the phone is off.
+  ///
+  /// In ar, this message translates to:
+  /// **'خدمة الموقع مغلقة على الهاتف'**
+  String get addressGpsOff;
+
+  /// Button under addressGpsOff that opens the location settings of the phone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تشغيل الموقع'**
+  String get addressGpsOffAction;
+
+  /// Address form: title when the phone did not find its location.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحديد الموقع'**
+  String get addressLocateFailed;
+
+  /// Line under addressLocateFailed, above the retry button.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوصف كاف وسيتصل المندوب عند الحاجة'**
+  String get addressLocateFailedMessage;
+
+  /// Address form: label of the field that opens the areas.
+  ///
+  /// In ar, this message translates to:
+  /// **'المنطقة'**
+  String get addressArea;
+
+  /// Address form, after cartPlaceFee under the area: about how long the delivery takes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{حوالي دقيقة} two{حوالي دقيقتين} few{حوالي {count} دقائق} many{حوالي {count} دقيقة} other{حوالي {count} دقيقة}}'**
+  String addressMinutes(int count);
+
+  /// Address form: line under the area when the app chose it from the location.
+  ///
+  /// In ar, this message translates to:
+  /// **'اخترنا أقرب منطقة لموقعك ويمكن تغييرها'**
+  String get addressAreaFilled;
+
+  /// Address form: in place of the fee and the time when the restaurant tells the fee of the area by phone.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسوم التوصيل إلى {area} يحددها المطعم عند التواصل والدفع نقدا فقط'**
+  String addressAreaByPhone(String area);
+
+  /// Address form: in place of the fee and the time when the area is closed, and the error of the field when the address cannot be saved with it.
+  ///
+  /// In ar, this message translates to:
+  /// **'التوصيل إلى هذه المنطقة غير متاح الآن'**
+  String get addressAreaClosed;
+
+  /// Address form: warning under the area when the location is far from it.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموقع بعيد عن {area}'**
+  String addressFar(String area);
+
+  /// Line under addressFar. The address can still be saved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكد من المنطقة أو الموقع'**
+  String get addressFarMessage;
+
+  /// Error of the area field when no area is chosen, or the chosen one is gone.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر المنطقة'**
+  String get addressAreaMissing;
+
+  /// Address form: title of the names to choose from, the name of their group for screen readers, and the label of the field of a typed name.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم العنوان'**
+  String get addressName;
+
+  /// Address form: the choice that opens a field to type a name.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر'**
+  String get addressOther;
+
+  /// Example of a name, shown while the field of a typed name is open and empty.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيت العائلة'**
+  String get addressNameExample;
+
+  /// Error under the names when none is chosen.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر اسم العنوان'**
+  String get addressNameMissing;
+
+  /// Error of the field of a typed name when it is empty.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسم العنوان'**
+  String get addressNameEmpty;
+
+  /// Error of the name when another address of the customer has it.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الاسم مستخدم لعنوان آخر'**
+  String get addressNameTaken;
+
+  /// Title of the address form for a new address.
+  ///
+  /// In ar, this message translates to:
+  /// **'عنوان جديد'**
+  String get addressNew;
+
+  /// Title of the address form for a saved address.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل العنوان'**
+  String get addressEdit;
+
+  /// Address form: fixed button for a new address.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ العنوان'**
+  String get addressSave;
+
+  /// Address form: fixed button for a saved address.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ التعديل'**
+  String get addressSaveEdit;
+
+  /// In place of addressSave and addressSaveEdit while the address is being saved.
+  ///
+  /// In ar, this message translates to:
+  /// **'جار الحفظ'**
+  String get addressSaving;
+
+  /// Address form: label of the field that describes the place.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصف المكان'**
+  String get addressDescription;
+
+  /// Example of a description, shown while the field is open and empty.
+  ///
+  /// In ar, this message translates to:
+  /// **'بجوار البنك الزراعي'**
+  String get addressDescriptionExample;
+
+  /// Line under the description field: what to write.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب علامة مميزة قريبة وأي ملاحظة للمندوب'**
+  String get addressDescriptionHint;
+
+  /// Error of the description field when it is empty.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب وصف المكان'**
+  String get addressDescriptionMissing;
+
+  /// Error of the description field when the text is too short.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوصف يحتاج إلى تفاصيل أكثر ليصل المندوب'**
+  String get addressDescriptionShort;
+
+  /// Snackbar of the address form when the save failed, with a retry.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر حفظ العنوان'**
+  String get addressSaveFailed;
+
+  /// Snackbar of the address form when the customer already has the most addresses allowed. count is that number.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{الحد الأقصى عنوان واحد ويمكن حذف عنوان قديم لإضافة جديد} two{الحد الأقصى عنوانان ويمكن حذف عنوان قديم لإضافة جديد} few{الحد الأقصى {count} عناوين ويمكن حذف عنوان قديم لإضافة جديد} many{الحد الأقصى {count} عنوانا ويمكن حذف عنوان قديم لإضافة جديد} other{الحد الأقصى {count} عنوان ويمكن حذف عنوان قديم لإضافة جديد}}'**
+  String addressLimit(int count);
+
+  /// Snackbar when the phone settings could not be opened.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر فتح الإعدادات'**
+  String get settingsOpenFailed;
+
+  /// Title of the question when the customer leaves the address form with changes.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخروج بدون حفظ'**
+  String get addressLeaveTitle;
+
+  /// Line under addressLeaveTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لن تحفظ البيانات المكتوبة'**
+  String get addressLeaveMessage;
+
+  /// Main button of addressLeaveTitle: back to the form.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة الكتابة'**
+  String get addressLeaveStay;
+
+  /// Second button of addressLeaveTitle: leaves without saving.
+  ///
+  /// In ar, this message translates to:
+  /// **'خروج'**
+  String get addressLeaveExit;
 }
 
 class _AppLocalizationsDelegate

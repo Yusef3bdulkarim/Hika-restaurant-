@@ -1191,3 +1191,22 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-19 · cart/06 task 04: the row in the cart page, `KeepBelowInPlace`: a new line does not move the row (62 tests)
 - 2026-12-19 · cart/06: `@code-reviewer` pass (2 minors: the discount price of a later visit fixed, the jump on a price error waits for the user; nits → known-issues) · 4698 / 4698
 - 2026-12-19 · cart/06 task 05: the user okayed the phone run · the price error stays while the cart is priced again (user, 6 tests) · 4704 / 4704 · PR #65 merged · no `hika-dev` deploy needed
+- 2026-12-20 · address/02 task 01: areas, addresses and the delivery place as typed entities (46 tests)
+- 2026-12-20 · address/02 task 02: distance, nearest area and the far check (12 tests)
+- 2026-12-20 · address/02 task 03: `cleanAddressText`, `checkAddress`: the server's cleaning and rules before sending (95 tests)
+- 2026-12-20 · address/02 task 04: repository contracts and the 8 use cases (17 tests)
+- 2026-12-20 · address/02 task 05: live areas: the model with the server's rules, data source, shared listener (91 tests)
+- 2026-12-20 · address/02 task 06: the saved addresses, live and oldest first (43 tests)
+- 2026-12-20 · address/02 task 07: save and delete an address, `mapCallableException` shared with the cart (56 tests)
+- 2026-12-20 · address/02 task 08: the current place kept on the phone per account (34 tests)
+- 2026-12-20 · address/02 task 06a: no minimum order on the server and in the seeded areas (unit 859, functions 81)
+- 2026-12-20 · address/02 task 06b: no minimum order in the app's areas · 5095 / 5095
+- 2026-12-20 · address/02 task 09: `CartDelivery` in `CartPreview`, a fee that does not fit its state is refused (39 tests)
+- 2026-12-20 · address/02 task 10: the area goes with every pricing and with the last bill, `null` until 03 (18 tests) · 5151 / 5151
+- 2026-12-20 · address/02 task 11: `AppConfig.maxAddresses` (8 tests)
+- 2026-12-20 · address/02 task 12: `DeliveryPlaceBloc`: the current place with its live area and address (53 tests) · 5212 / 5212
+- 2026-12-20 · address/02 task 13: the areas start with the app, the place follows the account (12 tests) · 5224 / 5224
+- 2026-12-20 · address/02: `@code-reviewer` pass (1 minor and 2 nits → known-issues)
+- 2026-12-20 · address/02 task 14: the app's models against the real server on the Emulator: no difference, 5 totals in the plan
+- 2026-12-20 · address/02: the user okayed the 5 totals · PR #72 merged
+- 2026-12-20 · address/02: `hika-dev` deployed from `develop`: 5 functions, then `seed:areas --dev`; read back: 8 areas, none with `minOrder`

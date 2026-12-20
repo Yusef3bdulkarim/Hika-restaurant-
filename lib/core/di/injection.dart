@@ -1,6 +1,7 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
+import 'package:geolocator_platform_interface/geolocator_platform_interface.dart';
 import 'package:get_it/get_it.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -9,20 +10,26 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../features/address/data/data_sources/addresses_remote_data_source.dart';
 import '../../features/address/data/data_sources/delivery_areas_remote_data_source.dart';
 import '../../features/address/data/data_sources/delivery_place_local_data_source.dart';
+import '../../features/address/data/data_sources/location_data_source.dart';
 import '../../features/address/data/repositories/addresses_repository_impl.dart';
 import '../../features/address/data/repositories/delivery_areas_repository_impl.dart';
 import '../../features/address/data/repositories/delivery_place_repository_impl.dart';
+import '../../features/address/data/repositories/location_repository_impl.dart';
 import '../../features/address/domain/repositories/addresses_repository.dart';
 import '../../features/address/domain/repositories/delivery_areas_repository.dart';
 import '../../features/address/domain/repositories/delivery_place_repository.dart';
+import '../../features/address/domain/repositories/location_repository.dart';
 import '../../features/address/domain/usecases/delete_address.dart';
 import '../../features/address/domain/usecases/load_delivery_place.dart';
 import '../../features/address/domain/usecases/new_address_id.dart';
+import '../../features/address/domain/usecases/open_location_settings.dart';
+import '../../features/address/domain/usecases/read_location.dart';
 import '../../features/address/domain/usecases/save_address.dart';
 import '../../features/address/domain/usecases/save_delivery_place.dart';
 import '../../features/address/domain/usecases/start_areas_sync.dart';
 import '../../features/address/domain/usecases/watch_addresses.dart';
 import '../../features/address/domain/usecases/watch_delivery_areas.dart';
+import '../../features/address/presentation/bloc/address_form_bloc.dart';
 import '../../features/address/presentation/bloc/areas_bloc.dart';
 import '../../features/address/presentation/bloc/delivery_place_bloc.dart';
 import '../../features/app_config/data/data_sources/app_config_remote_data_source.dart';
@@ -274,6 +281,19 @@ void configureDependencies() {
     ..registerLazySingleton<NewAddressId>(() => NewAddressId(sl()))
     ..registerLazySingleton<SaveAddress>(() => SaveAddress(sl()))
     ..registerLazySingleton<DeleteAddress>(() => DeleteAddress(sl()))
+    ..registerLazySingleton<LocationDataSource>(
+      () => LocationDataSource(
+        GeolocatorPlatform.instance,
+        platform: defaultTargetPlatform,
+      ),
+    )
+    ..registerLazySingleton<LocationRepository>(
+      () => LocationRepositoryImpl(sl()),
+    )
+    ..registerLazySingleton<ReadLocation>(() => ReadLocation(sl()))
+    ..registerLazySingleton<OpenLocationSettings>(
+      () => OpenLocationSettings(sl()),
+    )
     ..registerLazySingleton<DeliveryPlaceLocalDataSource>(
       () => DeliveryPlaceLocalDataSource(sl()),
     )
@@ -337,6 +357,17 @@ void configureDependencies() {
     )
     ..registerFactory<AreasBloc>(
       () => AreasBloc(sl<WatchDeliveryAreas>(), sl<StartAreasSync>()),
+    )
+    ..registerFactory<AddressFormBloc>(
+      () => AddressFormBloc(
+        sl<NewAddressId>(),
+        sl<WatchDeliveryAreas>(),
+        sl<WatchAddresses>(),
+        sl<ReadLocation>(),
+        sl<OpenLocationSettings>(),
+        sl<SaveAddress>(),
+        sl<StartAreasSync>(),
+      ),
     )
     ..registerFactory<HomeBloc>(
       () => HomeBloc(

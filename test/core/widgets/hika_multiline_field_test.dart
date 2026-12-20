@@ -17,6 +17,7 @@ void main() {
     WidgetTester tester, {
     String? errorText,
     FocusNode? focusNode,
+    String? hintText,
   }) => tester.pumpWidget(
         MaterialApp(
           theme: HikaTheme.light(),
@@ -34,6 +35,7 @@ void main() {
                     maxLength: maxLength,
                     errorText: errorText,
                     focusNode: focusNode,
+                    hintText: hintText,
                   ),
                 ],
               ),
@@ -192,5 +194,81 @@ void main() {
         expect(find.text('الوصف مطلوب'), findsOneWidget);
       },
     );
+
+    group('hintText', () {
+      const hint = 'بجوار مسجد النور';
+
+      double hintOpacity(WidgetTester tester) => tester
+          .widget<FadeTransition>(
+            find
+                .ancestor(
+                  of: find.text(hint),
+                  matching: find.byType(FadeTransition),
+                )
+                .first,
+          )
+          .opacity
+          .value;
+
+      Future<void> focus(WidgetTester tester) async {
+        await tester.tap(find.byType(TextField));
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('should be hidden when the field rests empty', (
+        tester,
+      ) async {
+        // Arrange + Act
+        await pump(tester, hintText: hint);
+
+        // Assert
+        expect(hintOpacity(tester), 0);
+      });
+
+      testWidgets('should show when the empty field is focused', (
+        tester,
+      ) async {
+        // Arrange
+        await pump(tester, hintText: hint);
+
+        // Act
+        await focus(tester);
+
+        // Assert
+        expect(hintOpacity(tester), 1);
+      });
+
+      testWidgets('should go away when text is typed', (tester) async {
+        // Arrange
+        await pump(tester, hintText: hint);
+        await focus(tester);
+
+        // Act
+        await tester.enterText(find.byType(TextField), 'بيت');
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(hintOpacity(tester), 0);
+      });
+
+      testWidgets('should sit on the first line when the field is focused', (
+        tester,
+      ) async {
+        // Arrange
+        await pump(tester, hintText: hint);
+
+        // Act
+        await focus(tester);
+
+        // Assert
+        expect(
+          tester.getTopLeft(find.text(hint)).dy,
+          moreOrLessEquals(
+            tester.getTopLeft(find.byType(EditableText)).dy,
+            epsilon: 1,
+          ),
+        );
+      });
+    });
   });
 }

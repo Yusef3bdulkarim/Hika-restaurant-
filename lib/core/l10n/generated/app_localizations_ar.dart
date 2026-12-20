@@ -1305,4 +1305,180 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get areasBack => 'الرجوع إلى المناطق';
+
+  @override
+  String get addressLocate => 'أنا في هذا العنوان الآن';
+
+  @override
+  String get addressLocating => 'جار تحديد الموقع';
+
+  @override
+  String get addressLocateReason => 'يساعد المندوب على الوصول إليك';
+
+  @override
+  String get addressLocatePrivacy => 'يحفظ الموقع مع العنوان فقط';
+
+  @override
+  String get addressLocated => 'تم تحديد الموقع';
+
+  @override
+  String get addressLocationUpdate => 'تحديث';
+
+  @override
+  String get addressLocationUpdateLabel => 'تحديث الموقع';
+
+  @override
+  String get addressLocationRemove => 'إزالة';
+
+  @override
+  String get addressLocationRemoveLabel => 'إزالة الموقع';
+
+  @override
+  String get addressDenied => 'إذن الموقع غير مفعل';
+
+  @override
+  String get addressDeniedMessage => 'الوصف وحده كاف';
+
+  @override
+  String get addressDeniedAction => 'تفعيل الموقع من الإعدادات';
+
+  @override
+  String get addressApprox => 'الموقع تقريبي ولا يكفي ليصل المندوب';
+
+  @override
+  String get addressApproxAction => 'تفعيل الموقع الدقيق';
+
+  @override
+  String get addressGpsOff => 'خدمة الموقع مغلقة على الهاتف';
+
+  @override
+  String get addressGpsOffAction => 'تشغيل الموقع';
+
+  @override
+  String get addressLocateFailed => 'تعذر تحديد الموقع';
+
+  @override
+  String get addressLocateFailedMessage =>
+      'الوصف كاف وسيتصل المندوب عند الحاجة';
+
+  @override
+  String get addressArea => 'المنطقة';
+
+  @override
+  String addressMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'حوالي $count دقيقة',
+      many: 'حوالي $count دقيقة',
+      few: 'حوالي $count دقائق',
+      two: 'حوالي دقيقتين',
+      one: 'حوالي دقيقة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get addressAreaFilled => 'اخترنا أقرب منطقة لموقعك ويمكن تغييرها';
+
+  @override
+  String addressAreaByPhone(String area) {
+    return 'رسوم التوصيل إلى $area يحددها المطعم عند التواصل والدفع نقدا فقط';
+  }
+
+  @override
+  String get addressAreaClosed => 'التوصيل إلى هذه المنطقة غير متاح الآن';
+
+  @override
+  String addressFar(String area) {
+    return 'الموقع بعيد عن $area';
+  }
+
+  @override
+  String get addressFarMessage => 'تأكد من المنطقة أو الموقع';
+
+  @override
+  String get addressAreaMissing => 'اختر المنطقة';
+
+  @override
+  String get addressName => 'اسم العنوان';
+
+  @override
+  String get addressOther => 'آخر';
+
+  @override
+  String get addressNameExample => 'بيت العائلة';
+
+  @override
+  String get addressNameMissing => 'اختر اسم العنوان';
+
+  @override
+  String get addressNameEmpty => 'اكتب اسم العنوان';
+
+  @override
+  String get addressNameTaken => 'هذا الاسم مستخدم لعنوان آخر';
+
+  @override
+  String get addressNew => 'عنوان جديد';
+
+  @override
+  String get addressEdit => 'تعديل العنوان';
+
+  @override
+  String get addressSave => 'حفظ العنوان';
+
+  @override
+  String get addressSaveEdit => 'حفظ التعديل';
+
+  @override
+  String get addressSaving => 'جار الحفظ';
+
+  @override
+  String get addressDescription => 'وصف المكان';
+
+  @override
+  String get addressDescriptionExample => 'بجوار البنك الزراعي';
+
+  @override
+  String get addressDescriptionHint =>
+      'اكتب علامة مميزة قريبة وأي ملاحظة للمندوب';
+
+  @override
+  String get addressDescriptionMissing => 'اكتب وصف المكان';
+
+  @override
+  String get addressDescriptionShort =>
+      'الوصف يحتاج إلى تفاصيل أكثر ليصل المندوب';
+
+  @override
+  String get addressSaveFailed => 'تعذر حفظ العنوان';
+
+  @override
+  String addressLimit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'الحد الأقصى $count عنوان ويمكن حذف عنوان قديم لإضافة جديد',
+      many: 'الحد الأقصى $count عنوانا ويمكن حذف عنوان قديم لإضافة جديد',
+      few: 'الحد الأقصى $count عناوين ويمكن حذف عنوان قديم لإضافة جديد',
+      two: 'الحد الأقصى عنوانان ويمكن حذف عنوان قديم لإضافة جديد',
+      one: 'الحد الأقصى عنوان واحد ويمكن حذف عنوان قديم لإضافة جديد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsOpenFailed => 'تعذر فتح الإعدادات';
+
+  @override
+  String get addressLeaveTitle => 'الخروج بدون حفظ';
+
+  @override
+  String get addressLeaveMessage => 'لن تحفظ البيانات المكتوبة';
+
+  @override
+  String get addressLeaveStay => 'متابعة الكتابة';
+
+  @override
+  String get addressLeaveExit => 'خروج';
 }

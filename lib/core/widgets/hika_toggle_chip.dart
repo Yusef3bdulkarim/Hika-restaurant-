@@ -11,17 +11,21 @@ import 'hika_pressable.dart';
 /// The caller owns the selection: [selected] draws it, [onTap] reports the tap.
 /// Selected adds a check mark, so the state is never shown by color only.
 /// The design has no disabled look, so [onTap] is required.
+/// [exclusive] makes it one option of a pick-one group (address names): same
+/// look, read as a radio.
 class HikaToggleChip extends StatelessWidget {
   const HikaToggleChip({
     required this.label,
     required this.selected,
     required this.onTap,
+    this.exclusive = false,
     super.key,
   });
 
   final String label;
   final bool selected;
   final VoidCallback onTap;
+  final bool exclusive;
 
   static const _paddingX = 14.0;
   static const _checkSize = 16.0;
@@ -34,6 +38,7 @@ class HikaToggleChip extends StatelessWidget {
     return HikaPressable(
       onTap: onTap,
       checked: selected,
+      inMutuallyExclusiveGroup: exclusive,
       builder: (context, _) => Container(
         constraints: const BoxConstraints(
           minHeight: HikaSpacing.minTouchTarget,

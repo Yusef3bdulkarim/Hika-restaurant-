@@ -47,6 +47,7 @@ enum HikaIcons {
   oven('oven'),
   phone('phone'),
   pin('pin'),
+  pinOff('pin_off'),
   plus('plus'),
   points('points'),
   profile('profile'),

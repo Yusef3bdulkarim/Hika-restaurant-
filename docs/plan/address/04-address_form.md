@@ -136,7 +136,8 @@ Only the data source of task 02 imports `geolocator`.
   `package:flutter` import · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviations. `ReadLocation` takes a record: `readLocation((ask: true))`. 13 new tests.
 
 ## 02 — Phone location
 
@@ -170,7 +171,8 @@ Only the data source of task 02 imports `geolocator`.
   compiles · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** the Android and iOS packages of `geolocator` in place of the whole one (user: no Linux part, it clashes with `connectivity_plus`). No old point on Android 11 and newer (package, Play Services and AOSP source), the 1 s interval is needed for it. iOS gives one exception for everything taken away while reading: service and permission are checked again. For 12: an Android alert closed with no answer may read as «for good». 43 new tests.
 
 ## 03 — Small core additions
 
@@ -186,7 +188,8 @@ Only the data source of task 02 imports `geolocator`.
   today · the old tests pass unchanged · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviations. The spinner next to a text is 20 (drawn 20 in `saving`, 22 in `locating`), its track keeps the opacity of the app. While loading `onPressed` stays set, or the button takes the disabled colors. The hint is one line. 16 new tests.
 
 ## 04 — `AddressFormBloc`: the fields
 
@@ -204,7 +207,8 @@ Only the data source of task 02 imports `geolocator`.
   area removed → `area` is null · list failures → the form still works · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** two more state fields: `addressId` (the one id of the form) and `opened` (what `isDirty` compares with). A name is offered by the rule of the save, so a typed «البيت» hides the fixed one too. «آخر» chosen by itself stays if a later list frees another name. 42 new tests.
 
 ## 05 — `AddressFormBloc`: the location
 
@@ -222,7 +226,8 @@ Only the data source of task 02 imports `geolocator`.
   call · two taps → one read · settings failure → outcome · closed while reading → no error · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** «إزالة» while «تحديث» runs ends the reading · an area the app filled stays after «إزالة» and no longer moves · a new point with no near open area empties an area the app filled · a resume whose answer is «can ask again» keeps the note only when it was the denied one. The data source no longer opens the Android «turn on» window on a resume (M13, its own commit). 55 new tests.
 
 ## 06 — `AddressFormBloc`: save
 
@@ -241,7 +246,8 @@ Only the data source of task 02 imports `geolocator`.
   here: offline → `offline`, other failure → `failed`, no call · two taps → one call · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** the bloc also takes `StartAreasSync`: a save with no areas starts their listener again, or the retry could never work · an edit that stays in its closed area is sent also before the saved addresses are here, the server decides (M8) · no areas and no reason yet → `failed` · refused once while saving → `notLocated` with no note. 73 new tests.
 
 ## 07 — Location block
 
@@ -255,7 +261,8 @@ Only the data source of task 02 imports `geolocator`.
   overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** design answers of the user: `pin_off` icon added to core as drawn, the approximate note orange, the button icon as the app draws it. While «تحديث» runs the busy button takes the place of the card (not drawn). Alert text and the privacy line use the tokens of the app. 41 new tests.
 
 ## 08 — Area field
 
@@ -270,7 +277,8 @@ Only the data source of task 02 imports `geolocator`.
   long area name, 360 wide at 130 %, no overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** a removed area reads «اختر المنطقة». Not drawn, for the phone run: a closed area is one orange line as in `AreaRow`; while the areas are not here the field of an edit looks empty with no error. The label floats inside the field (M1), so «اختيار المنطقة» is not shown. 32 new tests.
 
 ## 09 — Name field
 
@@ -285,7 +293,8 @@ Only the data source of task 02 imports `geolocator`.
   tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** the page owns the controller of the typed name. 20 is counted in UTF-16 units as on the server (formatter in the widget). The error under the names uses `HikaFieldFrame`. Chips as the app draws them (check mark, padding 14). «اسم العنوان» shows twice with «آخر»: title and floating label (M1), for the phone run. 39 new tests.
 
 ## 10 — The page
 
@@ -306,7 +315,8 @@ Only the data source of task 02 imports `geolocator`.
   wide, no overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviations. The page takes its `uid` and checks it with `AuthBloc` before it sends the place. The limit message has no retry (same end). A sheet over the page closes with it after a save. While the keyboard opens the whole description stays visible. Differences from the drawing are of core (dialog text at the start, snackbar 8 over the bar). For 12: closing the Android alert is also a resume, the note may blink once. 86 new tests.
 
 ## 11 — Wiring
 
@@ -322,7 +332,8 @@ Only the data source of task 02 imports `geolocator`.
   first · with the real router: save → back on the page below, with the new place in `DeliveryPlaceBloc` · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviations. Signed out → home by the page of the route, not a `redirect` (a redirected `push` would put a second home over the tab). The uid is read once, so the form stays when the account is lost. The dev texts are plain English. 25 new tests, dev APK builds.
 
 ## 12 — Phone run
 
@@ -348,7 +359,8 @@ Only the data source of task 02 imports `geolocator`.
 - **Done when:** the user says «تمام»
 - **Model:** Opus
 - **Owner:** Shared
-- **Status:** todo
+- **Status:** done
+- **Result:** the user okayed the phone run (Android 11, 2026-12-20). One change asked: the example of the description is «بجوار البنك الزراعي». Not tried: approximate location (Android 12 and newer), iOS.
 
 ---
 

@@ -8,7 +8,8 @@ import 'hika_field_parts.dart';
 
 /// A multiline field with a live `count/max` counter inside its border
 /// (design `M1-Inputs`). At least 2 lines (≥ 80 high), it grows up to 5 lines, then scrolls.
-/// Input stops at [maxLength] characters.
+/// Input stops at [maxLength] characters. [hintText] is an example of what to
+/// type: it shows only while the label floats over an empty field.
 ///
 /// The caller owns [controller] and [focusNode] and disposes them.
 class HikaMultilineField extends StatelessWidget {
@@ -20,6 +21,7 @@ class HikaMultilineField extends StatelessWidget {
     this.errorText,
     this.onChanged,
     this.focusNode,
+    this.hintText,
     super.key,
   });
 
@@ -32,6 +34,7 @@ class HikaMultilineField extends StatelessWidget {
 
   /// Lets the caller move the focus into the field, e.g. when it opens.
   final FocusNode? focusNode;
+  final String? hintText;
 
   static const _minLines = 2;
   static const _maxLines = 5;
@@ -71,6 +74,7 @@ class HikaMultilineField extends StatelessWidget {
               top: _top,
               // Leaves room for the counter inside the border.
               bottom: _counterBottom + _counterHeight,
+              hintText: hintText,
               // The resting label sits on the first line, not in the middle.
             ).copyWith(alignLabelWithHint: true),
           ),

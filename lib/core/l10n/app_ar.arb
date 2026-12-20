@@ -1898,5 +1898,225 @@
   "areasBack": "الرجوع إلى المناطق",
   "@areasBack": {
     "description": "Text button that goes back to the areas sheet."
+  },
+  "addressLocate": "أنا في هذا العنوان الآن",
+  "@addressLocate": {
+    "description": "Address form: button that saves where the phone is now with the address."
+  },
+  "addressLocating": "جار تحديد الموقع",
+  "@addressLocating": {
+    "description": "In place of addressLocate while the phone looks for its location."
+  },
+  "addressLocateReason": "يساعد المندوب على الوصول إليك",
+  "@addressLocateReason": {
+    "description": "Line under addressLocate: why to share the location."
+  },
+  "addressLocatePrivacy": "يحفظ الموقع مع العنوان فقط",
+  "@addressLocatePrivacy": {
+    "description": "Line under addressLocateReason: where the location is kept."
+  },
+  "addressLocated": "تم تحديد الموقع",
+  "@addressLocated": {
+    "description": "Address form: title of the card when the address has a location."
+  },
+  "addressLocationUpdate": "تحديث",
+  "@addressLocationUpdate": {
+    "description": "Button of the addressLocated card that reads the location again."
+  },
+  "addressLocationUpdateLabel": "تحديث الموقع",
+  "@addressLocationUpdateLabel": {
+    "description": "Screen reader name of the addressLocationUpdate button."
+  },
+  "addressLocationRemove": "إزالة",
+  "@addressLocationRemove": {
+    "description": "Button of the addressLocated card that removes the location from the address."
+  },
+  "addressLocationRemoveLabel": "إزالة الموقع",
+  "@addressLocationRemoveLabel": {
+    "description": "Screen reader name of the addressLocationRemove button."
+  },
+  "addressDenied": "إذن الموقع غير مفعل",
+  "@addressDenied": {
+    "description": "Address form: title when the app is not allowed to read the location and cannot ask again."
+  },
+  "addressDeniedMessage": "الوصف وحده كاف",
+  "@addressDeniedMessage": {
+    "description": "Line under addressDenied: the address can be saved without a location."
+  },
+  "addressDeniedAction": "تفعيل الموقع من الإعدادات",
+  "@addressDeniedAction": {
+    "description": "Button under addressDeniedMessage that opens the app settings."
+  },
+  "addressApprox": "الموقع تقريبي ولا يكفي ليصل المندوب",
+  "@addressApprox": {
+    "description": "Address form: title when the app may read only the approximate location."
+  },
+  "addressApproxAction": "تفعيل الموقع الدقيق",
+  "@addressApproxAction": {
+    "description": "Button under addressApprox that opens the app settings."
+  },
+  "addressGpsOff": "خدمة الموقع مغلقة على الهاتف",
+  "@addressGpsOff": {
+    "description": "Address form: title when the location service of the phone is off."
+  },
+  "addressGpsOffAction": "تشغيل الموقع",
+  "@addressGpsOffAction": {
+    "description": "Button under addressGpsOff that opens the location settings of the phone."
+  },
+  "addressLocateFailed": "تعذر تحديد الموقع",
+  "@addressLocateFailed": {
+    "description": "Address form: title when the phone did not find its location."
+  },
+  "addressLocateFailedMessage": "الوصف كاف وسيتصل المندوب عند الحاجة",
+  "@addressLocateFailedMessage": {
+    "description": "Line under addressLocateFailed, above the retry button."
+  },
+  "addressArea": "المنطقة",
+  "@addressArea": {
+    "description": "Address form: label of the field that opens the areas."
+  },
+  "addressMinutes": "{count, plural, one{حوالي دقيقة} two{حوالي دقيقتين} few{حوالي {count} دقائق} many{حوالي {count} دقيقة} other{حوالي {count} دقيقة}}",
+  "@addressMinutes": {
+    "description": "Address form, after cartPlaceFee under the area: about how long the delivery takes.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "45"
+      }
+    }
+  },
+  "addressAreaFilled": "اخترنا أقرب منطقة لموقعك ويمكن تغييرها",
+  "@addressAreaFilled": {
+    "description": "Address form: line under the area when the app chose it from the location."
+  },
+  "addressAreaByPhone": "رسوم التوصيل إلى {area} يحددها المطعم عند التواصل والدفع نقدا فقط",
+  "@addressAreaByPhone": {
+    "description": "Address form: in place of the fee and the time when the restaurant tells the fee of the area by phone.",
+    "placeholders": {
+      "area": {
+        "type": "String",
+        "example": "المحطة"
+      }
+    }
+  },
+  "addressAreaClosed": "التوصيل إلى هذه المنطقة غير متاح الآن",
+  "@addressAreaClosed": {
+    "description": "Address form: in place of the fee and the time when the area is closed, and the error of the field when the address cannot be saved with it."
+  },
+  "addressFar": "الموقع بعيد عن {area}",
+  "@addressFar": {
+    "description": "Address form: warning under the area when the location is far from it.",
+    "placeholders": {
+      "area": {
+        "type": "String",
+        "example": "المحطة"
+      }
+    }
+  },
+  "addressFarMessage": "تأكد من المنطقة أو الموقع",
+  "@addressFarMessage": {
+    "description": "Line under addressFar. The address can still be saved."
+  },
+  "addressAreaMissing": "اختر المنطقة",
+  "@addressAreaMissing": {
+    "description": "Error of the area field when no area is chosen, or the chosen one is gone."
+  },
+  "addressName": "اسم العنوان",
+  "@addressName": {
+    "description": "Address form: title of the names to choose from, the name of their group for screen readers, and the label of the field of a typed name."
+  },
+  "addressOther": "آخر",
+  "@addressOther": {
+    "description": "Address form: the choice that opens a field to type a name."
+  },
+  "addressNameExample": "بيت العائلة",
+  "@addressNameExample": {
+    "description": "Example of a name, shown while the field of a typed name is open and empty."
+  },
+  "addressNameMissing": "اختر اسم العنوان",
+  "@addressNameMissing": {
+    "description": "Error under the names when none is chosen."
+  },
+  "addressNameEmpty": "اكتب اسم العنوان",
+  "@addressNameEmpty": {
+    "description": "Error of the field of a typed name when it is empty."
+  },
+  "addressNameTaken": "هذا الاسم مستخدم لعنوان آخر",
+  "@addressNameTaken": {
+    "description": "Error of the name when another address of the customer has it."
+  },
+  "addressNew": "عنوان جديد",
+  "@addressNew": {
+    "description": "Title of the address form for a new address."
+  },
+  "addressEdit": "تعديل العنوان",
+  "@addressEdit": {
+    "description": "Title of the address form for a saved address."
+  },
+  "addressSave": "حفظ العنوان",
+  "@addressSave": {
+    "description": "Address form: fixed button for a new address."
+  },
+  "addressSaveEdit": "حفظ التعديل",
+  "@addressSaveEdit": {
+    "description": "Address form: fixed button for a saved address."
+  },
+  "addressSaving": "جار الحفظ",
+  "@addressSaving": {
+    "description": "In place of addressSave and addressSaveEdit while the address is being saved."
+  },
+  "addressDescription": "وصف المكان",
+  "@addressDescription": {
+    "description": "Address form: label of the field that describes the place."
+  },
+  "addressDescriptionExample": "بجوار البنك الزراعي",
+  "@addressDescriptionExample": {
+    "description": "Example of a description, shown while the field is open and empty."
+  },
+  "addressDescriptionHint": "اكتب علامة مميزة قريبة وأي ملاحظة للمندوب",
+  "@addressDescriptionHint": {
+    "description": "Line under the description field: what to write."
+  },
+  "addressDescriptionMissing": "اكتب وصف المكان",
+  "@addressDescriptionMissing": {
+    "description": "Error of the description field when it is empty."
+  },
+  "addressDescriptionShort": "الوصف يحتاج إلى تفاصيل أكثر ليصل المندوب",
+  "@addressDescriptionShort": {
+    "description": "Error of the description field when the text is too short."
+  },
+  "addressSaveFailed": "تعذر حفظ العنوان",
+  "@addressSaveFailed": {
+    "description": "Snackbar of the address form when the save failed, with a retry."
+  },
+  "addressLimit": "{count, plural, one{الحد الأقصى عنوان واحد ويمكن حذف عنوان قديم لإضافة جديد} two{الحد الأقصى عنوانان ويمكن حذف عنوان قديم لإضافة جديد} few{الحد الأقصى {count} عناوين ويمكن حذف عنوان قديم لإضافة جديد} many{الحد الأقصى {count} عنوانا ويمكن حذف عنوان قديم لإضافة جديد} other{الحد الأقصى {count} عنوان ويمكن حذف عنوان قديم لإضافة جديد}}",
+  "@addressLimit": {
+    "description": "Snackbar of the address form when the customer already has the most addresses allowed. count is that number.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "settingsOpenFailed": "تعذر فتح الإعدادات",
+  "@settingsOpenFailed": {
+    "description": "Snackbar when the phone settings could not be opened."
+  },
+  "addressLeaveTitle": "الخروج بدون حفظ",
+  "@addressLeaveTitle": {
+    "description": "Title of the question when the customer leaves the address form with changes."
+  },
+  "addressLeaveMessage": "لن تحفظ البيانات المكتوبة",
+  "@addressLeaveMessage": {
+    "description": "Line under addressLeaveTitle."
+  },
+  "addressLeaveStay": "متابعة الكتابة",
+  "@addressLeaveStay": {
+    "description": "Main button of addressLeaveTitle: back to the form."
+  },
+  "addressLeaveExit": "خروج",
+  "@addressLeaveExit": {
+    "description": "Second button of addressLeaveTitle: leaves without saving."
   }
 }

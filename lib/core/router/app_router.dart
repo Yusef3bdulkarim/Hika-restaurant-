@@ -6,7 +6,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/address/domain/entities/address.dart';
+import '../../features/address/presentation/bloc/address_form_bloc.dart';
 import '../../features/address/presentation/bloc/areas_bloc.dart';
+import '../../features/address/presentation/pages/address_form_page.dart';
 import '../../features/app_config/presentation/bloc/splash_bloc.dart';
 import '../../features/app_config/presentation/bloc/welcome_bloc.dart';
 import '../../features/app_config/presentation/pages/force_update_page.dart';
@@ -14,6 +17,7 @@ import '../../features/app_config/presentation/pages/maintenance_page.dart';
 import '../../features/app_config/presentation/pages/splash_page.dart';
 import '../../features/app_config/presentation/pages/welcome_page.dart';
 import '../../features/auth/domain/entities/auth_reason.dart';
+import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../features/auth/presentation/bloc/phone_bloc.dart';
 import '../../features/auth/presentation/bloc/sign_in_bloc.dart';
 import '../../features/auth/presentation/pages/auth_page.dart';
@@ -34,6 +38,7 @@ import '../../features/menu/presentation/pages/search_page.dart';
 import '../../features/offers/presentation/bloc/offers_bloc.dart';
 import '../../features/offers/presentation/pages/offers_page.dart';
 import '../config/flavor.dart';
+import '../dev/address_form_entry.dart';
 import '../dev/design_gallery/design_gallery_page.dart';
 import '../di/injection.dart';
 import '../l10n/generated/app_localizations.dart';
@@ -198,6 +203,19 @@ GoRouter createRouter({
           ),
         ),
       ),
+      GoRoute(
+        path: AppRoutes.address,
+        name: AppRoutes.addressName,
+        pageBuilder: (context, state) => MaterialPage(
+          key: state.pageKey,
+          child: _AddressRoute(
+            address: switch (state.extra) {
+              final Address address => address,
+              _ => null,
+            },
+          ),
+        ),
+      ),
       StatefulShellRoute.indexedStack(
         pageBuilder: (context, state, shell) =>
             fadePage(state, ShellPage(shell: shell)),
@@ -282,9 +300,11 @@ GoRouter createRouter({
               GoRoute(
                 path: AppRoutes.account,
                 name: AppRoutes.accountName,
-                builder: (context, state) => PlaceholderTabPage(
-                  title: AppLocalizations.of(context).navAccount,
-                ),
+                builder: (context, state) => isDev
+                    ? const AddressFormEntry()
+                    : PlaceholderTabPage(
+                        title: AppLocalizations.of(context).navAccount,
+                      ),
               ),
             ],
           ),
@@ -299,4 +319,52 @@ GoRouter createRouter({
     ],
     errorBuilder: (context, state) => const NotFoundPage(),
   );
+}
+
+/// The form on [address], or on a new one, for the account that is signed in as
+/// it opens. With none it goes home.
+class _AddressRoute extends StatefulWidget {
+  const _AddressRoute({required this.address});
+
+  final Address? address;
+
+  @override
+  State<_AddressRoute> createState() => _AddressRouteState();
+}
+
+class _AddressRouteState extends State<_AddressRoute> {
+  /// Read once: the account can change while the form is open, and the form
+  /// stays the one of the account that opened it.
+  late final String? _uid;
+
+  @override
+  void initState() {
+    super.initState();
+    _uid = switch (context.read<AuthBloc>().state) {
+      AuthSignedIn(:final user) => user.uid,
+      AuthUnknown() || AuthGuest() || AuthNeedsPhone() => null,
+    };
+    if (_uid != null) return;
+    // The router cannot change while it builds.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.goNamed(AppRoutes.homeName);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final uid = _uid;
+    if (uid == null) return const Scaffold();
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (_) =>
+              sl<AddressFormBloc>()
+                ..add(AddressFormStarted(uid: uid, address: widget.address)),
+        ),
+        BlocProvider(create: (_) => sl<AreasBloc>()..add(const AreasStarted())),
+      ],
+      child: AddressFormPage(uid: uid, launcher: sl<UrlLauncherService>()),
+    );
+  }
 }
