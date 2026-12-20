@@ -1,6 +1,6 @@
 # Checkout and payment / 03 — Transfer backend
 
-_Status: **approved** · 2026-12-20 · P1 = 30 days, P2 = (a) · assumptions R1-R20 confirmed (user).
+_Status: **approved** · 2026-12-20 · P1 = 2 days, P2 = (a) · assumptions R1-R20 confirmed (user).
 Changed 2026-12-20 with plan 08: task 07 keeps `uploadFile` after a change to the other transfer method._
 
 - **Goal:** everything that can happen to an order that waits for its transfer: the receipt is uploaded and sent, the method
@@ -13,10 +13,11 @@ Changed 2026-12-20 with plan 08: task 07 keeps `uploadFile` after a change to th
 - **Decision points for the user:** resolved (P1, P2)
 - **Starts after:** 02 is merged
 
-## Decisions (user, 2026-12-20: P1 = 30 days, P2 = (a))
+## Decisions (user, 2026-12-20: P1 = 2 days, P2 = (a))
 
 - **P1 How long a receipt picture is kept.** It holds a name, a number and an amount, and nobody has set a limit.
-  **Decided (user, 2026-12-20): 30 days.** Storage deletes every picture by itself 30 days after its upload, sent or not. The copy
+  **Decided (user, 2026-12-20): 2 days** (first 30, changed the same day: a problem shows on the day of the order). Storage
+  deletes every picture by itself 2 days after its upload, sent or not. The copy
   in the Telegram group is not touched by this
 - **P2 The hold ends with a picture uploaded but «إرسال الإيصال» not tapped.** This customer has probably paid.
   (a) the order is cancelled as agreed (breakdown A15), and the Telegram message says that a picture is there, so the staff
@@ -255,8 +256,8 @@ change-payment,cancel-waiting-order,end-holds}.ts` · `functions/seed/setup-stor
 ## 11 — Old pictures are deleted
 
 - **Layer:** backend (setup script, P1)
-- **Goal:** Storage deletes `receipts/` pictures after 30 days by itself.
-- **Touch:** create `functions/seed/setup-storage.ts` (a lifecycle rule on the bucket: delete, age 30, prefix `receipts/`; the same `--dev` guard
+- **Goal:** Storage deletes `receipts/` pictures after 2 days by itself.
+- **Touch:** create `functions/seed/setup-storage.ts` (a lifecycle rule on the bucket: delete, age 2, prefix `receipts/`; the same `--dev` guard
   as the other seeds) · `functions/package.json` (`setup:storage`) · `functions/test/unit/seed/setup-storage.test.ts`
 - **Do NOT touch:** the other seeds
 - **Done when:** tests: the rule is added once, a second run changes nothing, another rule on the bucket stays · prints what it did

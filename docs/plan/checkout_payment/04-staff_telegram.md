@@ -50,7 +50,7 @@ _Status: **approved** · 2026-12-20 · P1, P2 = (a) · assumptions Y1-Y18 and th
 **Security**
 - Y17 The token and the group id are Functions secrets. The token is never in a log, and it is part of every Telegram address, so no
   address and no raw error is logged either. Logs hold the order id, the step and the error number
-- Y18 The picture is sent to Telegram by our server. No public link to it is ever made. Our own copy goes after 30 days (03 P1), the one
+- Y18 The picture is sent to Telegram by our server. No public link to it is ever made. Our own copy goes after 2 days (03 P1), the one
   in the group stays
 
 ## Texts (final)
