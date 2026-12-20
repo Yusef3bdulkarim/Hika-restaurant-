@@ -212,7 +212,8 @@ Was the minimum order strip. Nothing to build, `footerStrip` stays as it is.
   long name and 130 % font at 360 wide, no overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `areas_list.dart` holds the fixed part too (`AreasHeader`). No search field in loading, offline and error, as there are no areas to count (K2). «Selected» is the radio state, as drawn. `app_en.arb` stays empty, as the project does. Open for the user: in `build.md`. 51 new tests.
 
 ## 08 — Area picker
 

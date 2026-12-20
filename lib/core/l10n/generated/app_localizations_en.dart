@@ -1174,4 +1174,61 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get offersShowAll => 'عرض كل العروض';
+
+  @override
+  String get areasSubtitle => 'لحساب رسوم التوصيل';
+
+  @override
+  String get areasSearch => 'البحث باسم المنطقة';
+
+  @override
+  String get areasLabel => 'المناطق';
+
+  @override
+  String get areasLoading => 'جار تحميل المناطق';
+
+  @override
+  String get areasCity => 'داخل المدينة';
+
+  @override
+  String get areasVillages => 'القرى';
+
+  @override
+  String areaMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دقيقة',
+      many: '$count دقيقة',
+      few: '$count دقائق',
+      two: 'دقيقتان',
+      one: 'دقيقة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get areaFeeByPhone => 'يحددها المطعم';
+
+  @override
+  String get areaClosed => 'التوصيل غير متاح الآن';
+
+  @override
+  String get areasNotListed => 'منطقتي غير موجودة';
+
+  @override
+  String get areasNoResults => 'لا توجد منطقة بهذا الاسم';
+
+  @override
+  String get areasNoResultsMessage =>
+      'قد يكون الاسم مكتوبا بطريقة أخرى أو المنطقة غير مضافة بعد';
+
+  @override
+  String get areasOfflineMessage => 'ستظهر المناطق عند عودة الاتصال';
+
+  @override
+  String get areasLoadFailed => 'تعذر تحميل المناطق';
+
+  @override
+  String get areasLoadFailedMessage => 'يمكن المحاولة مرة أخرى بعد لحظات';
 }

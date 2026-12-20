@@ -41,6 +41,11 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - address/05: after an error the address listener of `DeliveryPlaceBloc` is finished until the next account change or app start (the retry of
   the page does not restart it) · an undo that ends before the live list showed the delete can end with no place (rare)
 
+## address/03 points to ask the user at the end
+
+- A search is typed, then the live list goes from 8 areas to 7: the field goes (K2) and the list stays filtered until the sheet opens again.
+  Proposal: keep the field while there is text in it (one line in `AreasHeader`)
+
 ## Log
 
 - 2026-12-18 · pipeline started · history before this date is in `docs/progress/archive.md`
@@ -87,3 +92,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-20 · address/03 task 04: `feeChange`: the delivery fee is not the one the customer knows, until it is seen (46 tests) · 5321 / 5321
 - 2026-12-20 · address/03 task 05: the core sheet takes a fixed header, a fixed height and stays above the keyboard (12 tests) · 5333 / 5333
 - 2026-12-20 · address/03 task 06: `AreasBloc`: the live areas and the query of the areas sheet (27 tests) · 5360 / 5360
+- 2026-12-20 · address/03 task 07: `AreaRow`, `AreasHeader`, `AreasList`, `AreasSkeleton`: the areas sheet in its 6 states (51 tests) · 5411 / 5411

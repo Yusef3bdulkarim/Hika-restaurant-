@@ -1897,6 +1897,96 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'عرض كل العروض'**
   String get offersShowAll;
+
+  /// Areas sheet: line under its title, why the area is asked for.
+  ///
+  /// In ar, this message translates to:
+  /// **'لحساب رسوم التوصيل'**
+  String get areasSubtitle;
+
+  /// Areas sheet: placeholder and screen-reader label of the search field.
+  ///
+  /// In ar, this message translates to:
+  /// **'البحث باسم المنطقة'**
+  String get areasSearch;
+
+  /// Screen-reader label of the group of areas in the areas sheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'المناطق'**
+  String get areasLabel;
+
+  /// Screen-reader text of the skeleton of the areas sheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'جار تحميل المناطق'**
+  String get areasLoading;
+
+  /// Areas sheet: title over the areas inside the city.
+  ///
+  /// In ar, this message translates to:
+  /// **'داخل المدينة'**
+  String get areasCity;
+
+  /// Areas sheet: title over the villages.
+  ///
+  /// In ar, this message translates to:
+  /// **'القرى'**
+  String get areasVillages;
+
+  /// About how long the delivery to an area takes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{دقيقة واحدة} two{دقيقتان} few{{count} دقائق} many{{count} دقيقة} other{{count} دقيقة}}'**
+  String areaMinutes(int count);
+
+  /// In place of the delivery fee of an area: the restaurant tells it by phone.
+  ///
+  /// In ar, this message translates to:
+  /// **'يحددها المطعم'**
+  String get areaFeeByPhone;
+
+  /// Under the name of an area the restaurant does not deliver to now.
+  ///
+  /// In ar, this message translates to:
+  /// **'التوصيل غير متاح الآن'**
+  String get areaClosed;
+
+  /// Areas sheet: button under the areas, and under no results, for a customer whose area is not there.
+  ///
+  /// In ar, this message translates to:
+  /// **'منطقتي غير موجودة'**
+  String get areasNotListed;
+
+  /// Areas sheet: title when the typed text matches no area.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد منطقة بهذا الاسم'**
+  String get areasNoResults;
+
+  /// Line under areasNoResults.
+  ///
+  /// In ar, this message translates to:
+  /// **'قد يكون الاسم مكتوبا بطريقة أخرى أو المنطقة غير مضافة بعد'**
+  String get areasNoResultsMessage;
+
+  /// Areas sheet: line under the no internet title when no area is saved yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستظهر المناطق عند عودة الاتصال'**
+  String get areasOfflineMessage;
+
+  /// Areas sheet: title when the areas could not be loaded for a server reason.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل المناطق'**
+  String get areasLoadFailed;
+
+  /// Line under areasLoadFailed, above the retry button.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكن المحاولة مرة أخرى بعد لحظات'**
+  String get areasLoadFailedMessage;
 }
 
 class _AppLocalizationsDelegate

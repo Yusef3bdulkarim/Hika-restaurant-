@@ -1724,5 +1724,71 @@
   "offersShowAll": "عرض كل العروض",
   "@offersShowAll": {
     "description": "Offers page: button under offersNoCodes and offersNoItems; goes back to the filter that shows everything."
+  },
+  "areasSubtitle": "لحساب رسوم التوصيل",
+  "@areasSubtitle": {
+    "description": "Areas sheet: line under its title, why the area is asked for."
+  },
+  "areasSearch": "البحث باسم المنطقة",
+  "@areasSearch": {
+    "description": "Areas sheet: placeholder and screen-reader label of the search field."
+  },
+  "areasLabel": "المناطق",
+  "@areasLabel": {
+    "description": "Screen-reader label of the group of areas in the areas sheet."
+  },
+  "areasLoading": "جار تحميل المناطق",
+  "@areasLoading": {
+    "description": "Screen-reader text of the skeleton of the areas sheet."
+  },
+  "areasCity": "داخل المدينة",
+  "@areasCity": {
+    "description": "Areas sheet: title over the areas inside the city."
+  },
+  "areasVillages": "القرى",
+  "@areasVillages": {
+    "description": "Areas sheet: title over the villages."
+  },
+  "areaMinutes": "{count, plural, one{دقيقة واحدة} two{دقيقتان} few{{count} دقائق} many{{count} دقيقة} other{{count} دقيقة}}",
+  "@areaMinutes": {
+    "description": "About how long the delivery to an area takes.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "45"
+      }
+    }
+  },
+  "areaFeeByPhone": "يحددها المطعم",
+  "@areaFeeByPhone": {
+    "description": "In place of the delivery fee of an area: the restaurant tells it by phone."
+  },
+  "areaClosed": "التوصيل غير متاح الآن",
+  "@areaClosed": {
+    "description": "Under the name of an area the restaurant does not deliver to now."
+  },
+  "areasNotListed": "منطقتي غير موجودة",
+  "@areasNotListed": {
+    "description": "Areas sheet: button under the areas, and under no results, for a customer whose area is not there."
+  },
+  "areasNoResults": "لا توجد منطقة بهذا الاسم",
+  "@areasNoResults": {
+    "description": "Areas sheet: title when the typed text matches no area."
+  },
+  "areasNoResultsMessage": "قد يكون الاسم مكتوبا بطريقة أخرى أو المنطقة غير مضافة بعد",
+  "@areasNoResultsMessage": {
+    "description": "Line under areasNoResults."
+  },
+  "areasOfflineMessage": "ستظهر المناطق عند عودة الاتصال",
+  "@areasOfflineMessage": {
+    "description": "Areas sheet: line under the no internet title when no area is saved yet."
+  },
+  "areasLoadFailed": "تعذر تحميل المناطق",
+  "@areasLoadFailed": {
+    "description": "Areas sheet: title when the areas could not be loaded for a server reason."
+  },
+  "areasLoadFailedMessage": "يمكن المحاولة مرة أخرى بعد لحظات",
+  "@areasLoadFailedMessage": {
+    "description": "Line under areasLoadFailed, above the retry button."
   }
 }
