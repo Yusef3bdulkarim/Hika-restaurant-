@@ -55,7 +55,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - checkout_payment/01 checkout_options ✓ merged (PR #70), after address/02 task 06a
 - checkout_payment/02 place_order ✓ merged (PR #71), after checkout_payment/01
 - checkout_payment/03 transfer_backend ✓ merged (PR #73), after checkout_payment/02
-- checkout_payment/04 staff_telegram ✓ merged (PR #PRNUM), after checkout_payment/03
+- checkout_payment/04 staff_telegram ✓ merged (PR #74), after checkout_payment/03
 
 ## Open decisions
 
