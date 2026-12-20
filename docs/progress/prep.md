@@ -41,7 +41,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 30: Home card of a waiting transfer (E7 D1) ✓ C1-C4 okayed, drawn, re-pulled and checked (artifact `1797730545-88e3`)
 - Step 31: InstaPay link ✓ tried on an iPhone: opens the transfer to that address, the customer types the amount · Android in the phone run of 08
 - Step 32: plan E7/08 `transfer_screen` ✓ approved (P1-P3 = (a), P4 texts, X1-X34), plans 03 and 05 follow → `docs/plan/checkout_payment/08-transfer_screen.md`
-- Step 33 (next): plan E7/09 `order_permission`
+- Step 33: plan E7/09 `order_permission` ✓ approved (P1 = (b), P2 = (a), P3 texts, F1-F15) → `docs/plan/checkout_payment/09-order_permission.md` · every E7 plan is done
+- Step 34 (next): E8 orders design review, only if Build is still busy (pipeline §1), then stop
 
 ## Ready for Build
 
@@ -66,6 +67,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - checkout_payment/06 checkout_screen ✓ merged (PR #76), after checkout_payment/05 and address/05
 - checkout_payment/07 confirm_order ✓ merged (PR #77), after checkout_payment/06
 - checkout_payment/08 transfer_screen ✓ merged (PR #80), after checkout_payment/07 · changed 03 (task 07, and task 11: 2 days) and 05 (tasks 02-05)
+- checkout_payment/09 order_permission ✓ merged (PR #82), after checkout_payment/08
 
 ## Open decisions
 

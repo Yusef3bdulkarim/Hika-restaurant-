@@ -20,7 +20,7 @@ Each epic gets its own breakdown: `docs/plan/{epic}/00-breakdown.md`.
 | E8 | `orders` | Tracking (snapshots, stages, ETA, late / review-overdue jobs), my orders, order details (invoice, refund), cancel rules, reorder (incl. partial), rating sheet (push +20 min, 12h window), receipt rejected flow, order push notifications, **Telegram**: cancelled, bad rating, receipt overdue, late, scheduled reminder, daily summary, sold-out; **Home v2**: active order card, previous order | E7 |
 | E9 | `wallet` | Points on delivery (round down to whole pound), tiers (lifetime, never drop), balance expiry (90d) + 10-day alert, system paused, wallet screen + history, **Home v3**: points line in the header | E8 |
 | E10 | `account` | Account tab, edit profile (the Home greeting then uses the saved name, menu 08 K1), settings (notification switches), delete account (3 steps, callable), favorites screen, help (call / WhatsApp / FAQ), about (hours, social, delivery areas sheet) | E3, E6, E4 |
-| E11 | `notifications_release` | Notifications list (by day, guest/empty), permission sheet, deep links from push, global states polish (unexpected error, global offline), full states audit, Play Store build + internal testing → production | all |
+| E11 | `notifications_release` | Notifications list (by day, guest/empty), deep links from push, global states polish (unexpected error, global offline), full states audit, Play Store build + internal testing → production | all |
 
 ## Milestones
 | Milestone | After | What you can do |
