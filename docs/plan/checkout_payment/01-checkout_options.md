@@ -264,7 +264,9 @@ checkout-options}.ts` · `functions/seed/config-data.ts`. Only `checkout-options
   hand there is unchanged
 - **Model:** Opus
 - **Owner:** Shared
-- **Status:** todo
+- **Status:** done
+- **Result:** the user okayed the Emulator table (2026-12-21), PR #86 merged. `checkoutOptions` deployed to `hika-dev` (answers `unauthenticated` with
+  no user) · `seed:config --dev` added `pickupMinutes`, `branch` and `config/payments`; `restaurantPhone` and every other value unchanged.
 
 ---
 
