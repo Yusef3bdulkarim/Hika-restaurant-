@@ -2118,5 +2118,27 @@
   "addressLeaveExit": "خروج",
   "@addressLeaveExit": {
     "description": "Second button of addressLeaveTitle: leaves without saving."
+  },
+  "addressCurrent": "الحالي",
+  "@addressCurrent": {
+    "description": "Badge on the card of the saved address the order goes to."
+  },
+  "addressAddLocation": "إضافة الموقع",
+  "@addressAddLocation": {
+    "description": "Button on the card of a saved address with no location: opens the address form."
+  },
+  "addressAddLocationLabel": "إضافة الموقع إلى {name}",
+  "@addressAddLocationLabel": {
+    "description": "Screen reader name of the addressAddLocation button. name is the name of the address (addressHome, addressWork or a typed one).",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "العمل"
+      }
+    }
+  },
+  "addressesLoading": "جار تحميل العناوين",
+  "@addressesLoading": {
+    "description": "Screen reader text of the skeleton of the saved addresses."
   }
 }

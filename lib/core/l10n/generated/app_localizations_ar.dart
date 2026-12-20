@@ -1481,4 +1481,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get addressLeaveExit => 'خروج';
+
+  @override
+  String get addressCurrent => 'الحالي';
+
+  @override
+  String get addressAddLocation => 'إضافة الموقع';
+
+  @override
+  String addressAddLocationLabel(String name) {
+    return 'إضافة الموقع إلى $name';
+  }
+
+  @override
+  String get addressesLoading => 'جار تحميل العناوين';
 }

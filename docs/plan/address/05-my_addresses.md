@@ -155,7 +155,8 @@ sealed PlaceSheetResult   PlaceAddressPicked(place) · PlaceAddNew · PlaceAreaO
   no overflow · skeleton read as «جار تحميل العناوين» · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no change of behavior. The location button is 48 high (drawn 40), the card height stays as drawn · a closed current card keeps its badge, faded with the name · a removed area has no area line · at 130 % the fee and the time take two lines. `addressLabelText` is in `address_card.dart`; the same text is still private in `cart_place_row.dart` (outside the plan). 50 new tests.
 
 ## 04 — Card menu
 

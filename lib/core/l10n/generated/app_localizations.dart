@@ -2407,6 +2407,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'خروج'**
   String get addressLeaveExit;
+
+  /// Badge on the card of the saved address the order goes to.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحالي'**
+  String get addressCurrent;
+
+  /// Button on the card of a saved address with no location: opens the address form.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة الموقع'**
+  String get addressAddLocation;
+
+  /// Screen reader name of the addressAddLocation button. name is the name of the address (addressHome, addressWork or a typed one).
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة الموقع إلى {name}'**
+  String addressAddLocationLabel(String name);
+
+  /// Screen reader text of the skeleton of the saved addresses.
+  ///
+  /// In ar, this message translates to:
+  /// **'جار تحميل العناوين'**
+  String get addressesLoading;
 }
 
 class _AppLocalizationsDelegate
