@@ -93,3 +93,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-20 · address/03 task 05: the core sheet takes a fixed header, a fixed height and stays above the keyboard (12 tests) · 5333 / 5333
 - 2026-12-20 · address/03 task 06: `AreasBloc`: the live areas and the query of the areas sheet (27 tests) · 5360 / 5360
 - 2026-12-20 · address/03 task 07: `AreaRow`, `AreasHeader`, `AreasList`, `AreasSkeleton`: the areas sheet in its 6 states (51 tests) · 5411 / 5411
+- 2026-12-20 · address/03 task 08: `showAreaPicker` with «منطقتي غير موجودة», `dialPhone` (40 tests) · 5451 / 5451

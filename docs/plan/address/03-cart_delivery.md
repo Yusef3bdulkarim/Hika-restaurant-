@@ -231,7 +231,8 @@ Was the minimum order strip. Nothing to build, `footerStrip` stays as it is.
   «تعذر فتح الاتصال» · 130 % font at 360 wide, no overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviations from the task. One difference from the drawing: no phone icon on «الاتصال بالمطعم», as `HikaButton.primary` takes none (asked, in `build.md`). A tap on the current area gives `AreaPicked` too. For address/04: with `offersPickup: false` the texts still speak of the pickup and the cart. 40 new tests.
 
 ## 09 — Cart row and closed alert
 

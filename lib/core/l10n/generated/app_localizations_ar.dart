@@ -1176,6 +1176,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get offersShowAll => 'عرض كل العروض';
 
   @override
+  String get areasTitle => 'إلى أين التوصيل';
+
+  @override
   String get areasSubtitle => 'لحساب رسوم التوصيل';
 
   @override
@@ -1231,4 +1234,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get areasLoadFailedMessage => 'يمكن المحاولة مرة أخرى بعد لحظات';
+
+  @override
+  String get areaNotFoundTitle => 'منطقتك غير موجودة في القائمة';
+
+  @override
+  String get areaNotFoundMessage =>
+      'يمكن الاتصال بالمطعم أو الاستلام من الفرع وستبقى السلة كما هي';
+
+  @override
+  String get areaNotFoundMessageNoPhone =>
+      'يمكن الاستلام من الفرع وستبقى السلة كما هي';
+
+  @override
+  String get areaPickup => 'استلام من الفرع';
+
+  @override
+  String get areasBack => 'الرجوع إلى المناطق';
 }

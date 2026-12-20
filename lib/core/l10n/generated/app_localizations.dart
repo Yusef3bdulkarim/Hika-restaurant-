@@ -1898,6 +1898,12 @@ abstract class AppLocalizations {
   /// **'عرض كل العروض'**
   String get offersShowAll;
 
+  /// Title of the sheet that picks the delivery area.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلى أين التوصيل'**
+  String get areasTitle;
+
   /// Areas sheet: line under its title, why the area is asked for.
   ///
   /// In ar, this message translates to:
@@ -1987,6 +1993,36 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'يمكن المحاولة مرة أخرى بعد لحظات'**
   String get areasLoadFailedMessage;
+
+  /// Title of the sheet after areasNotListed.
+  ///
+  /// In ar, this message translates to:
+  /// **'منطقتك غير موجودة في القائمة'**
+  String get areaNotFoundTitle;
+
+  /// Line under areaNotFoundTitle, above the call and pickup buttons.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكن الاتصال بالمطعم أو الاستلام من الفرع وستبقى السلة كما هي'**
+  String get areaNotFoundMessage;
+
+  /// Line under areaNotFoundTitle when the restaurant phone is not known, so there is no call button.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكن الاستلام من الفرع وستبقى السلة كما هي'**
+  String get areaNotFoundMessageNoPhone;
+
+  /// Button that takes the order from the branch instead of a delivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'استلام من الفرع'**
+  String get areaPickup;
+
+  /// Text button that goes back to the areas sheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرجوع إلى المناطق'**
+  String get areasBack;
 }
 
 class _AppLocalizationsDelegate

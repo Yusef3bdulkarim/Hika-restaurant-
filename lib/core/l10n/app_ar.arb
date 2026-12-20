@@ -1725,6 +1725,10 @@
   "@offersShowAll": {
     "description": "Offers page: button under offersNoCodes and offersNoItems; goes back to the filter that shows everything."
   },
+  "areasTitle": "إلى أين التوصيل",
+  "@areasTitle": {
+    "description": "Title of the sheet that picks the delivery area."
+  },
   "areasSubtitle": "لحساب رسوم التوصيل",
   "@areasSubtitle": {
     "description": "Areas sheet: line under its title, why the area is asked for."
@@ -1790,5 +1794,25 @@
   "areasLoadFailedMessage": "يمكن المحاولة مرة أخرى بعد لحظات",
   "@areasLoadFailedMessage": {
     "description": "Line under areasLoadFailed, above the retry button."
+  },
+  "areaNotFoundTitle": "منطقتك غير موجودة في القائمة",
+  "@areaNotFoundTitle": {
+    "description": "Title of the sheet after areasNotListed."
+  },
+  "areaNotFoundMessage": "يمكن الاتصال بالمطعم أو الاستلام من الفرع وستبقى السلة كما هي",
+  "@areaNotFoundMessage": {
+    "description": "Line under areaNotFoundTitle, above the call and pickup buttons."
+  },
+  "areaNotFoundMessageNoPhone": "يمكن الاستلام من الفرع وستبقى السلة كما هي",
+  "@areaNotFoundMessageNoPhone": {
+    "description": "Line under areaNotFoundTitle when the restaurant phone is not known, so there is no call button."
+  },
+  "areaPickup": "استلام من الفرع",
+  "@areaPickup": {
+    "description": "Button that takes the order from the branch instead of a delivery."
+  },
+  "areasBack": "الرجوع إلى المناطق",
+  "@areasBack": {
+    "description": "Text button that goes back to the areas sheet."
   }
 }
