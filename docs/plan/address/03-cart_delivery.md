@@ -195,7 +195,8 @@ Was the minimum order strip. Nothing to build, `footerStrip` stays as it is.
   areas, not from the filtered ones · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** a retry after an empty list shows the last list again at once (the live listener is still on and does not repeat it, so the skeleton would stay). For 07: `initial` is drawn as the skeleton, the retry shows only in `offlineEmpty` and `error`. 27 new tests.
 
 ## 07 — Areas sheet
 
