@@ -3222,7 +3222,8 @@ void main() {
                 ApiSuccess(LocalBill(subtotal: 370, unavailable: const {})),
           );
           final cart = realCart = _FakeCartBloc(loaded(_cart()));
-          final page = CartPageBloc(previewCart, loadLastBill);
+          final page = CartPageBloc(previewCart, loadLastBill)
+            ..add(const CartPageAreaChanged(uid: 'u1', areaId: null));
           // As the shell does.
           final changes = cart.stream.listen(
             (state) =>

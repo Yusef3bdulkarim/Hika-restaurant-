@@ -143,7 +143,8 @@ Was the minimum order strip. Nothing to build, `footerStrip` stays as it is.
   an area event added to their setup only · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviations. Any area event drops a pending checkout tap, also the first one. The first area shows its saved bill while the server is asked, a later one never does (it could have the old fee). Two tests outside the bloc got the area event in their setup. 34 new tests.
 
 ## 04 — `CartPageBloc`: fee change
 

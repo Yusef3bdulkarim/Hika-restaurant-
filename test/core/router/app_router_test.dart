@@ -313,7 +313,8 @@ void main() {
 
   /// Made in the test and not in `setUp`, so its events run on the test clock.
   CartPageBloc realPageBloc(PreviewCart previewCart, LoadLastBill lastBill) {
-    final bloc = CartPageBloc(previewCart, lastBill);
+    final bloc = CartPageBloc(previewCart, lastBill)
+      ..add(const CartPageAreaChanged(uid: 'u1', areaId: null));
     // Not awaited: the pumped clock is gone by then.
     addTearDown(() => unawaited(bloc.close()));
     return bloc;
@@ -1169,6 +1170,10 @@ void main() {
         await tester.pump();
         await answerLast(tester, 60);
         expect(shownTotal(tester), 60);
+        tester
+            .element(find.byType(CartPage))
+            .read<CartPageBloc>()
+            .add(const CartPageAreaChanged(uid: 'u2', areaId: null));
       }
 
       testWidgets('should not show the old bill when the next frame is drawn', (

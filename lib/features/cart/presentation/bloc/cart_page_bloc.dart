@@ -32,13 +32,11 @@ class CartPageBloc extends Bloc<CartPageEvent, CartPageState> {
   }) : super(const CartPageState()) {
     // One handler for all of them: a new event always ends the pricing that
     // runs, so an older answer never reaches the state. An event with nothing
-    // new is dropped before that, so it ends nothing.
+    // new for the state is dropped before that, so it ends nothing.
     on<CartPricingEvent>(
       _onPricingEvent,
-      transformer: (events, mapper) => restartable<CartPricingEvent>()(
-        events.where((event) => !_isCovered(event)),
-        mapper,
-      ),
+      transformer: (events, mapper) =>
+          restartable<CartPricingEvent>()(events.where(_isForHandler), mapper),
     );
     on<CartCheckoutTapped>(_onCheckoutTapped, transformer: droppable());
   }
@@ -54,6 +52,21 @@ class CartPageBloc extends Bloc<CartPageEvent, CartPageState> {
   String? _uid;
   bool _online = true;
 
+  /// The last area received, with its account: it can come before [_uid] is
+  /// that account. Null is "not known yet", a null `areaId` is "no area".
+  ({String uid, String? areaId})? _area;
+
+  /// The area of another account has nothing for the state: it is only kept,
+  /// for when that account comes.
+  bool _isForHandler(CartPricingEvent event) {
+    if (event case CartPageAreaChanged(:final uid, :final areaId)
+        when uid != _uid) {
+      _area = (uid: uid, areaId: areaId);
+      return false;
+    }
+    return !_isCovered(event);
+  }
+
   /// Whether the state already is, or will be, what [event] asks for.
   bool _isCovered(CartPricingEvent event) => switch (event) {
     CartPageOpened(:final uid, :final cart, :final online) =>
@@ -64,6 +77,7 @@ class CartPageBloc extends Bloc<CartPageEvent, CartPageState> {
     // [CartPageOpened] can come first with the new account.
     CartPageAccountChanged(:final uid) => uid == _uid,
     CartPageCartChanged() ||
+    CartPageAreaChanged() ||
     CartBalanceToggled() ||
     CartPageOnlineChanged() ||
     CartPageRetried() => false,
@@ -86,11 +100,20 @@ class CartPageBloc extends Bloc<CartPageEvent, CartPageState> {
         if (request == null) return;
         if (_online && sameCode) await Future<void>.delayed(_debounce);
         await _price(request, emit);
+      case CartPageAreaChanged(:final uid, :final areaId):
+        final isFirst = _area?.uid != uid;
+        _area = (uid: uid, areaId: areaId);
+        final request = _begin(uid, state.cart, emit, isAreaEvent: true);
+        if (request == null) return;
+        // Only for a cart that waited for its area: after that, the saved bill
+        // can have the old fee.
+        if (isFirst && _online) await _showSavedBill(request, emit);
+        await _price(request, emit);
       case CartBalanceToggled(:final useBalance):
         final request = _begin(_uid, state.cart, emit, useBalance: useBalance);
         if (request != null) await _price(request, emit);
       case CartPageAccountChanged(:final uid):
-        _uid = uid;
+        _changeAccount(uid);
         emit(const CartPageState());
       case CartPageOnlineChanged(:final online):
         _online = online;
@@ -143,18 +166,29 @@ class CartPageBloc extends Bloc<CartPageEvent, CartPageState> {
     if (request != null) await _price(request, emit);
   }
 
+  /// Forgets the area of the last account, but not one that came early for
+  /// [uid].
+  void _changeAccount(String? uid) {
+    if (uid == _uid) return;
+    if (_area?.uid == _uid) _area = null;
+    _uid = uid;
+  }
+
   /// Moves the state to [cart] and [useBalance] at once. Null when there is
-  /// nothing to price. Without [useBalance] the switch stays as it is for the
-  /// same account, and is off for another one. The bill and a pending checkout
-  /// tap stay only for the same cart, switch position and account.
+  /// nothing to price, or when the area is not known yet: the state then waits
+  /// for [CartPageAreaChanged]. Without [useBalance] the switch stays as it is
+  /// for the same account, and is off for another one. The bill and a pending
+  /// checkout tap stay only for the same cart, switch position and account, and
+  /// never for an [isAreaEvent].
   _PricingRequest? _begin(
     String? uid,
     Cart cart,
     Emitter<CartPageState> emit, {
     bool? useBalance,
+    bool isAreaEvent = false,
   }) {
     final sameAccount = uid == _uid;
-    _uid = uid;
+    _changeAccount(uid);
     final withBalance = useBalance ?? (sameAccount && state.useBalance);
     if (uid == null || cart.isEmpty) {
       emit(
@@ -166,15 +200,19 @@ class CartPageBloc extends Bloc<CartPageEvent, CartPageState> {
       );
       return null;
     }
+    final area = _area?.uid == uid ? _area : null;
     final request = (
       uid: uid,
       cart: cart,
       useBalance: withBalance,
-      areaId: null,
+      areaId: area?.areaId,
     );
     final bill = state.bill;
     final sameRequest =
-        sameAccount && cart == state.cart && withBalance == state.useBalance;
+        !isAreaEvent &&
+        sameAccount &&
+        cart == state.cart &&
+        withBalance == state.useBalance;
     if (bill is FullBill && sameRequest) {
       emit(_withBill(CartPricing.pricing, request, bill));
     } else {
@@ -196,7 +234,7 @@ class CartPageBloc extends Bloc<CartPageEvent, CartPageState> {
         ),
       );
     }
-    return request;
+    return area == null ? null : request;
   }
 
   /// The statuses of the lines that are still in [cart]. A price change goes
