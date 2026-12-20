@@ -1,6 +1,6 @@
 # Checkout and payment / 05 — Checkout data (app)
 
-_Status: **draft** · 2026-12-20 · waiting for the user: P1-P3 and assumptions U1-U24._
+_Status: **approved** · 2026-12-20 · P1-P3 = (a) · assumptions U1-U24 confirmed (user)._
 
 - **Goal:** the app can ask what is open for an order, build the order from what the customer saw, send it without ever making it
   twice, name every change that comes back, and follow the order live. No screen yet: 06, 07 and 08 show all of it.
@@ -10,10 +10,10 @@ _Status: **draft** · 2026-12-20 · waiting for the user: P1-P3 and assumptions 
 - **Out of scope:** any Bloc, page or text (06-08) · uploading the picture, `firebase_storage`, `image_picker`, the rules of the sender
   field, returning the items after a hold that ended (08) · emptying the cart (07) · orders list, invoice, names of add-ons and
   flavors in an order (E8) · any `functions/` or Rules change · new packages (none needed)
-- **Decision points for the user:** P1-P3
+- **Decision points for the user:** resolved (P1-P3)
 - **Starts after:** 02 and 03 are merged and on `hika-dev`
 
-## Decisions (for the user)
+## Decisions (user, 2026-12-20: all = (a))
 
 - **P1 Checkout opens after as soon as possible has ended** (2:20 ص, still open, 45 minutes do not fit any more). When the restaurant is closed
   the first slot is chosen by itself (breakdown A3). Here the first slot is noon the next day.
@@ -27,7 +27,7 @@ _Status: **draft** · 2026-12-20 · waiting for the user: P1-P3 and assumptions 
   (a) the cart still has the same items → it is emptied, with a message · the customer changed it since → it is not touched, only the message ·
   (b) the cart is never touched, only the message. **My pick: (a)**: with (b) the same food stays in the cart and is easily ordered twice
 
-## Assumptions (for the user to confirm)
+## Assumptions (user confirmed, 2026-12-20)
 
 **Order id and lost answers**
 - U1 The id is written on the phone, with the items of the cart, **before** the order is sent. The app closed in the middle → the next open knows

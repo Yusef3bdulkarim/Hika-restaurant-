@@ -2,13 +2,6 @@
 
 _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/pipeline.md`. Max 100 lines._
 
-## Waiting for user
-
-- **What:** plan E7/05 `checkout_data` (draft): decisions P1-P3 and assumptions U1-U24
-- **Why:** they decide what the customer sees after a lost answer, late at night, and when something changes at confirm
-- **Steps:** answer P1-P3 in the chat, then okay the assumptions or change them
-- **After the answer:** status approved → docs PR → merged → line in «Ready for Build» → plan E7/06 `checkout_screen`
-
 ## Now
 
 - Step 1: E5-E11 design pull ✓ (231 pages, artifact version `1797545463-d6cd`) → list in
@@ -42,7 +35,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 25: plan E7/03 `transfer_backend` ✓ approved (P1 = 30 days, P2 = (a), R1-R20) → `docs/plan/checkout_payment/03-transfer_backend.md`
 - Step 26: the bot talk ✓ (8 points, S1-S8) → `docs/plan/orders/00-staff-bot.md` · plan E7/04 `staff_telegram` ✓ approved
   (P1, P2 = (a), Y1-Y18) → `docs/plan/checkout_payment/04-staff_telegram.md`
-- Step 27: plan E7/05 `checkout_data`: draft written, waits for the user → `docs/plan/checkout_payment/05-checkout_data.md`
+- Step 27: plan E7/05 `checkout_data` ✓ approved (P1-P3 = (a), U1-U24) → `docs/plan/checkout_payment/05-checkout_data.md`
+- Step 28 (next): plan E7/06 `checkout_screen`
 
 ## Ready for Build
 
