@@ -21,7 +21,7 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
   `hika-dev-3fb2e.firebasestorage.app` (`receipts/` deleted after 2 days, soft delete off) (2026-12-21)
 - **checkout_payment/04 `staff_telegram`** merged (PR #92). `hika-dev` has `staffMessages` and both Telegram secrets, the bot is in the test group
   «هيكا تجربه» (2026-12-22). Prod needs its own bot, group and secrets (E11). Set a secret with `--data-file <file>`, never by pasting in the prompt
-- **Now: `checkout_payment/05 checkout_data`** on `feat/checkout-data`, task 04 done (then 06-09, all in `prep.md` «Ready for Build»). E8 after E7
+- **Now: `checkout_payment/05 checkout_data`** on `feat/checkout-data`, task 05 done (then 06-09, all in `prep.md` «Ready for Build»). E8 after E7
 - Open for the user, from address/05: one shared «is it the current place» check in place of 4 private ones (`addresses_notice`, `address_form_page`,
   `addresses_page`, `place_sheet`; `DeliveryPlaceState` was not to change) · `_addressName` in `cart_place_row.dart` repeats `addressLabelText`
 - For Prep (user, 2026-12-20, address/05 phone run): the look of the «عناويني» screen will be changed as a whole later. Built now with the app's
@@ -97,3 +97,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-22 · checkout_payment/05 task 02: `Order`, `OrderPlace`, `OrderTime`, `OrderPayment`, `TransferAccount` entities, private data out of `toString` (29 tests)
 - 2026-12-22 · checkout_payment/05 task 03: `OrdersRepository`, `TransferRepository`, `WatchOrder`, `StartReceiptUpload`, `SubmitReceipt`, `ChangePayment`, `CancelWaitingOrder` (11 tests)
 - 2026-12-22 · checkout_payment/05 task 04: `orderFromJson`: a stored order read strictly, lines keep the cart key, absent transfer fields = not yet (58 tests)
+- 2026-12-22 · checkout_payment/05 task 05: `OrdersRemoteDataSource` and `OrdersRepositoryImpl`: one order live, `exists` from the server only (29 tests)

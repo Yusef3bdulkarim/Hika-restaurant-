@@ -215,7 +215,9 @@ On the phone: `sent_order_{uid}` = `{ id, cart }`.
   `NetworkFailure` · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `OrdersRemoteDataSource` (every nested `Timestamp` → `DateTime`) and `OrdersRepositoryImpl` (29 tests). A bad doc gives `ServerFailure`
+  and the stream goes on
 
 ## 06 — Transfer calls
 
