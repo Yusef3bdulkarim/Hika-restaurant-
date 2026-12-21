@@ -2,16 +2,67 @@ import { Timestamp } from 'firebase-admin/firestore';
 import { describe, expect, test } from 'vitest';
 
 import type { Bill } from '../../../src/cart/bill.js';
+import type { FullAddress } from '../../../src/core/address-doc.js';
 import { cairoInstant } from '../../../src/core/cairo-time.js';
 import { ConfigError } from '../../../src/core/errors.js';
 import { buildOrder, type OrderInput } from '../../../src/orders/build-order.js';
-import { readOrder } from '../../../src/orders/order-doc.js';
+import { readFullOrder, readOrder } from '../../../src/orders/order-doc.js';
+import type { OrderLine } from '../../../src/orders/order-lines.js';
 import type { PlaceOrderRequest } from '../../../src/orders/request.js';
 
 // The orders of the buildOrder tests: Thursday 2026-01-15 at 21:00 in Cairo, open 11:00 → 3:00,
 // 45 minutes to the area, 20 for a pickup, a transfer is held 60 minutes. Code HIKA50, balance 17.
+// The lines: a pizza with an add-on and a note, a sauce with two flavors, a meal of two parts.
 const NOW = cairo('21:00');
 const SLOT_START = cairo('22:00');
+
+const VODAFONE_CASH = { number: '01012345678', name: 'احمد محمد' };
+const INSTAPAY = { address: 'hika@instapay', name: 'محمد علي', link: null };
+
+const LINES: OrderLine[] = [
+  {
+    type: 'item',
+    itemId: 'mix',
+    name: 'بيتزا ميكس لحوم',
+    imageUrl: 'https://example.com/mix.png',
+    size: 'medium',
+    addons: [{ id: 'cheese-fries', name: 'بطاطس بالجبن' }],
+    flavors: [],
+    note: 'بدون بصل',
+    qty: 1,
+    unitPrice: 180,
+    offerSaving: 0,
+  },
+  {
+    type: 'item',
+    itemId: 'sauce',
+    name: 'صوص',
+    imageUrl: null,
+    size: null,
+    addons: [],
+    flavors: [
+      { id: 'ranch', name: 'رانش', count: 2 },
+      { id: 'bbq', name: 'باربكيو', count: 1 },
+    ],
+    note: null,
+    qty: 1,
+    unitPrice: 30,
+    offerSaving: 5,
+  },
+  {
+    type: 'meal',
+    mealId: 'duo',
+    name: 'وجبة دويتو',
+    imageUrl: null,
+    picks: [
+      { itemId: 'margherita', name: 'بيتزا مارجريتا', size: 'small' },
+      { itemId: 'cola', name: 'كولا', size: null },
+    ],
+    note: null,
+    qty: 1,
+    unitPrice: 235,
+  },
+];
 
 function cairo(clock: string): Date {
   const [hour, minute] = clock.split(':').map(Number);
@@ -58,13 +109,13 @@ function input(overrides: Partial<OrderInput> = {}): OrderInput {
     now: NOW,
     request: request(),
     bill: bill(),
-    lines: [],
+    lines: LINES,
     address: { id: 'home', label: 'home', name: null, areaId: 'center', description: 'شارع المدرسة', location: null },
     area: { id: 'center', name: 'وسط البلد', fee: 25, minutes: 45, open: true },
     user: { name: 'احمد محمد', balance: 17 },
     payments: {
-      vodafoneCash: { number: '01012345678', name: 'احمد محمد' },
-      instapay: { address: 'hika@instapay', name: 'محمد علي', link: null },
+      vodafoneCash: VODAFONE_CASH,
+      instapay: INSTAPAY,
       holdMinutes: 60,
       reviewMinutes: 10,
       problems: [],
@@ -103,6 +154,29 @@ function without(doc: Record<string, unknown>, key: string): Record<string, unkn
 function expectBadOrder(data: unknown): void {
   expect(() => readOrder(data)).toThrow(ConfigError);
   expect(() => readOrder(data)).toThrow(expect.objectContaining({ doc: 'order' }));
+}
+
+function expectBadFullOrder(data: unknown): void {
+  expect(() => readFullOrder(data)).toThrow(ConfigError);
+  expect(() => readFullOrder(data)).toThrow(expect.objectContaining({ doc: 'order' }));
+}
+
+type DocChange = (part: Record<string, unknown>) => Record<string, unknown>;
+
+// [doc] with the map at [key] changed.
+function withPart(doc: Record<string, unknown>, key: string, change: DocChange): Record<string, unknown> {
+  return { ...doc, [key]: change(doc[key] as Record<string, unknown>) };
+}
+
+// The cash order with its line at [index] changed.
+function withLine(index: number, change: DocChange): Record<string, unknown> {
+  const doc = cashDoc();
+  const lines = (doc.lines as Record<string, unknown>[]).map((line, at) => (at === index ? change(line) : line));
+  return { ...doc, lines };
+}
+
+function cancelledDoc(cancel: unknown): Record<string, unknown> {
+  return { ...transferDoc(), status: 'cancelled', cancel };
 }
 
 describe('readOrder', () => {
@@ -269,6 +343,308 @@ describe('readOrder', () => {
 
     test('should throw a ConfigError when the review minutes are 0', () => {
       expectBadOrder(transferDoc({ reviewMinutes: 0 }));
+    });
+  });
+});
+
+describe('readFullOrder', () => {
+  describe('orders made by buildOrder', () => {
+    test('should read every part when the order is paid in cash', () => {
+      expect(readFullOrder(cashDoc())).toEqual({
+        uid: 'user-1',
+        number: 1001,
+        status: 'received',
+        createdAt: NOW,
+        type: 'delivery',
+        address: {
+          id: 'home',
+          label: 'home',
+          name: null,
+          areaId: 'center',
+          description: 'شارع المدرسة',
+          location: null,
+          areaName: 'وسط البلد',
+        },
+        contact: { name: 'احمد محمد', phone: '01098765432' },
+        time: { kind: 'asap', expectedAt: cairo('21:45') },
+        lines: LINES,
+        bill: { subtotal: 445, discount: 50, deliveryFee: 25, deliveryFree: false, balance: 17, savings: 50, total: 403 },
+        balanceUsed: 17,
+        code: 'HIKA50',
+        payment: { method: 'cash' },
+        cancel: null,
+      });
+    });
+
+    test('should read the account to pay when the order is paid by Vodafone Cash', () => {
+      const order = readFullOrder(transferDoc());
+
+      expect(order.status).toBe('awaitingReceipt');
+      expect(order.payment).toEqual({
+        method: 'vodafoneCash',
+        to: VODAFONE_CASH,
+        holdUntil: cairo('22:00'),
+        reviewMinutes: 10,
+        uploadFile: null,
+        holdExtended: false,
+        receipt: null,
+      });
+    });
+
+    test('should read the account to pay when the order is paid by InstaPay', () => {
+      const order = readFullOrder(stored(buildOrder(input({ request: request({ payment: 'instapay' }) }))));
+
+      expect(order.payment).toMatchObject({ method: 'instapay', to: INSTAPAY });
+    });
+
+    test('should read no address and no fee when it is a pickup', () => {
+      const pickup = input({
+        request: request({ type: 'pickup', addressId: null }),
+        bill: bill({ deliveryFee: null, delivery: null, total: 378 }),
+        address: null,
+        area: null,
+        pickupMinutes: 20,
+      });
+
+      const order = readFullOrder(stored(buildOrder(pickup)));
+
+      expect(order.type).toBe('pickup');
+      expect(order.address).toBeNull();
+      expect(order.bill).toMatchObject({ deliveryFee: null, total: 378 });
+      expect(order.time).toEqual({ kind: 'asap', expectedAt: cairo('21:20') });
+    });
+
+    test('should read the slot when a time is set', () => {
+      const time = { kind: 'slot', start: SLOT_START.toISOString() } as const;
+
+      const order = readFullOrder(stored(buildOrder(input({ request: request({ time }) }))));
+
+      expect(order.time).toEqual({ kind: 'slot', from: SLOT_START, to: cairo('22:30') });
+    });
+
+    test('should read no time and no fee when the fee is agreed by phone', () => {
+      const byPhone = input({
+        bill: bill({ deliveryFee: null, delivery: { areaId: 'farm', state: 'byPhone' }, total: 378 }),
+        area: { id: 'farm', name: 'العزبة', fee: null, minutes: null, open: true },
+      });
+
+      const order = readFullOrder(stored(buildOrder(byPhone)));
+
+      expect(order.time).toBeNull();
+      expect(order.bill).toMatchObject({ deliveryFee: null, total: 378 });
+      expect(order.address?.areaName).toBe('العزبة');
+    });
+
+    test('should read the meal parts and the flavors when the lines have them', () => {
+      expect(readFullOrder(cashDoc()).lines).toEqual(LINES);
+    });
+
+    test('should read a null name when the profile has no name', () => {
+      const order = readFullOrder(stored(buildOrder(input({ user: { balance: 17 } }))));
+
+      expect(order.contact).toEqual({ name: null, phone: '01098765432' });
+    });
+
+    test('should read the location when it was shared', () => {
+      const address: FullAddress = {
+        id: 'home',
+        label: 'home',
+        name: null,
+        areaId: 'center',
+        description: 'شارع المدرسة',
+        location: { lat: 30.1, lng: 31.2 },
+      };
+
+      const order = readFullOrder(stored(buildOrder(input({ address }))));
+
+      expect(order.address?.location).toEqual({ lat: 30.1, lng: 31.2 });
+    });
+
+    test('should read a free delivery when the fee is 0 and marked free', () => {
+      const free = bill({ deliveryFee: 0, delivery: { areaId: 'center', state: 'ok', fee: 25, free: true }, total: 378 });
+
+      const order = readFullOrder(stored(buildOrder(input({ bill: free }))));
+
+      expect(order.bill).toMatchObject({ deliveryFee: 0, deliveryFree: true });
+    });
+  });
+
+  describe('later writes', () => {
+    test('should read the upload and the receipt when the receipt was sent', () => {
+      const doc = { ...transferDoc({ uploadFile: 'file-1', receipt: receipt() }), status: 'underReview' };
+
+      const order = readFullOrder(doc);
+
+      expect(order.payment).toEqual({
+        method: 'vodafoneCash',
+        to: VODAFONE_CASH,
+        holdUntil: cairo('22:00'),
+        reviewMinutes: 10,
+        uploadFile: 'file-1',
+        holdExtended: false,
+        receipt: { file: 'file-1', sender: '01123456789', sentAt: cairo('21:30'), attempt: 1 },
+      });
+    });
+
+    test('should read cash with no account when the payment was changed to cash', () => {
+      const order = readFullOrder({ ...transferDoc(), status: 'received', payment: { method: 'cash' } });
+
+      expect(order.payment).toEqual({ method: 'cash' });
+    });
+
+    test('should read the new account when the payment was changed to InstaPay', () => {
+      const order = readFullOrder(transferDoc({ method: 'instapay', to: INSTAPAY }));
+
+      expect(order.payment).toMatchObject({ method: 'instapay', to: INSTAPAY, holdUntil: cairo('22:00') });
+    });
+
+    test.each(['hold', 'customer'])('should read who cancelled and at what time when it was cancelled by %s', (by) => {
+      const order = readFullOrder(cancelledDoc({ by, at: Timestamp.fromDate(cairo('22:00')) }));
+
+      expect(order.status).toBe('cancelled');
+      expect(order.cancel).toEqual({ by, at: cairo('22:00') });
+    });
+  });
+
+  describe('bad docs', () => {
+    test.each([undefined, null, 'order', []])('should throw a ConfigError when the doc is %j', (data) => {
+      expectBadFullOrder(data);
+    });
+
+    test('should throw a ConfigError when a part readOrder reads is bad', () => {
+      expectBadFullOrder(cashDoc({ status: 'expired' }));
+    });
+
+    test.each(['number', 'type', 'address', 'contact', 'lines', 'bill', 'payment'])(
+      'should throw a ConfigError when %s is missing',
+      (key) => {
+        expectBadFullOrder(without(cashDoc(), key));
+      },
+    );
+
+    test.each([
+      ['the number is 0', { number: 0 }],
+      ['the number is a fraction', { number: 1001.5 }],
+      ['the type is unknown', { type: 'dineIn' }],
+      ['a delivery has a null address', { address: null }],
+      ['the address is not a map', { address: 'home' }],
+      ['the contact is not a map', { contact: '01098765432' }],
+      ['the lines are empty', { lines: [] }],
+      ['the lines are not a list', { lines: {} }],
+      ['a line is not a map', { lines: ['mix'] }],
+    ])('should throw a ConfigError when %s', (_, overrides) => {
+      expectBadFullOrder(cashDoc(overrides));
+    });
+
+    test('should throw a ConfigError when a pickup has an address', () => {
+      expectBadFullOrder(cashDoc({ type: 'pickup' }));
+    });
+  });
+
+  describe('bad address', () => {
+    test.each<[string, DocChange]>([
+      ['it has no id', (address) => without(address, 'id')],
+      ['it has no area name', (address) => without(address, 'areaName')],
+      ['the area name is blank', (address) => ({ ...address, areaName: ' ' })],
+      ['it has no description', (address) => without(address, 'description')],
+      ['the label is unknown', (address) => ({ ...address, label: 'farm' })],
+      ['it has no location key', (address) => without(address, 'location')],
+      ['the location is out of range', (address) => ({ ...address, location: { lat: 91, lng: 31 } })],
+    ])('should throw a ConfigError when %s', (_, change) => {
+      expectBadFullOrder(withPart(cashDoc(), 'address', change));
+    });
+  });
+
+  describe('bad contact', () => {
+    test.each<[string, DocChange]>([
+      ['it has no name key', (contact) => without(contact, 'name')],
+      ['the name is blank', (contact) => ({ ...contact, name: ' ' })],
+      ['it has no phone', (contact) => without(contact, 'phone')],
+      ['the phone is not a mobile number', (contact) => ({ ...contact, phone: '+201098765432' })],
+    ])('should throw a ConfigError when %s', (_, change) => {
+      expectBadFullOrder(withPart(cashDoc(), 'contact', change));
+    });
+  });
+
+  describe('bad lines', () => {
+    test.each<[string, number, DocChange]>([
+      ['the line type is unknown', 0, (line) => ({ ...line, type: 'combo' })],
+      ['an item has no item id', 0, (line) => without(line, 'itemId')],
+      ['a line has no name', 0, (line) => without(line, 'name')],
+      ['a line has no image key', 0, (line) => without(line, 'imageUrl')],
+      ['the image is blank', 0, (line) => ({ ...line, imageUrl: '' })],
+      ['a line has no note key', 0, (line) => without(line, 'note')],
+      ['the note is blank', 0, (line) => ({ ...line, note: ' ' })],
+      ['the qty is 0', 0, (line) => ({ ...line, qty: 0 })],
+      ['the unit price is negative', 0, (line) => ({ ...line, unitPrice: -1 })],
+      ['the unit price is a fraction', 0, (line) => ({ ...line, unitPrice: 180.5 })],
+      ['an item has no offer saving', 0, (line) => without(line, 'offerSaving')],
+      ['an item has no size key', 0, (line) => without(line, 'size')],
+      ['the size is unknown', 0, (line) => ({ ...line, size: 'family' })],
+      ['the add-ons are not a list', 0, (line) => ({ ...line, addons: {} })],
+      ['an add-on has no name', 0, (line) => ({ ...line, addons: [{ id: 'cheese-fries' }] })],
+      ['an item has no flavors', 1, (line) => without(line, 'flavors')],
+      ['a flavor count is 0', 1, (line) => ({ ...line, flavors: [{ id: 'ranch', name: 'رانش', count: 0 }] })],
+      ['a flavor has no id', 1, (line) => ({ ...line, flavors: [{ name: 'رانش', count: 1 }] })],
+      ['a meal has no meal id', 2, (line) => without(line, 'mealId')],
+      ['a meal has no picks', 2, (line) => without(line, 'picks')],
+      ['a pick has no name', 2, (line) => ({ ...line, picks: [{ itemId: 'cola', size: null }] })],
+      ['a pick has no size key', 2, (line) => ({ ...line, picks: [{ itemId: 'cola', name: 'كولا' }] })],
+    ])('should throw a ConfigError when %s', (_, index, change) => {
+      expectBadFullOrder(withLine(index, change));
+    });
+  });
+
+  describe('bad bill', () => {
+    test.each(['subtotal', 'discount', 'deliveryFee', 'deliveryFree', 'savings', 'total'])(
+      'should throw a ConfigError when %s is missing',
+      (key) => {
+        expectBadFullOrder(withPart(cashDoc(), 'bill', (orderBill) => without(orderBill, key)));
+      },
+    );
+
+    test.each<[string, Record<string, unknown>]>([
+      ['the total is a fraction', { total: 403.5 }],
+      ['the discount is negative', { discount: -50 }],
+      ['the fee is negative', { deliveryFee: -25 }],
+      ['deliveryFree is not a bool', { deliveryFree: 'no' }],
+    ])('should throw a ConfigError when %s', (_, overrides) => {
+      expectBadFullOrder(withPart(cashDoc(), 'bill', (orderBill) => ({ ...orderBill, ...overrides })));
+    });
+  });
+
+  describe('bad account', () => {
+    test('should throw a ConfigError when a transfer has no account', () => {
+      const doc = transferDoc();
+
+      expectBadFullOrder(withPart(doc, 'payment', (payment) => without(payment, 'to')));
+    });
+
+    test.each<[string, Record<string, unknown>]>([
+      ['the account is not a map', { to: '01012345678' }],
+      ['the Vodafone Cash number is not a mobile number', { to: { ...VODAFONE_CASH, number: '12345' } }],
+      ['the Vodafone Cash account has no name', { to: { number: '01012345678' } }],
+      ['Vodafone Cash has the InstaPay account', { to: INSTAPAY }],
+      ['InstaPay has the Vodafone Cash account', { method: 'instapay', to: VODAFONE_CASH }],
+      ['the InstaPay link is not https', { method: 'instapay', to: { ...INSTAPAY, link: 'http://ipn.eg/S/hika' } }],
+      ['the InstaPay account has no link key', { method: 'instapay', to: without(INSTAPAY, 'link') }],
+    ])('should throw a ConfigError when %s', (_, payment) => {
+      expectBadFullOrder(transferDoc(payment));
+    });
+  });
+
+  describe('bad cancel', () => {
+    test.each<[string, unknown]>([
+      ['a cancelled order has no cancel', undefined],
+      ['the cancel is not a map', 'hold'],
+      ['the cancel is by an unknown side', { by: 'restaurant', at: Timestamp.fromDate(cairo('22:00')) }],
+      ['the cancel has no time', { by: 'hold' }],
+    ])('should throw a ConfigError when %s', (_, cancel) => {
+      expectBadFullOrder(cancelledDoc(cancel));
+    });
+
+    test('should throw a ConfigError when an order not cancelled has a cancel', () => {
+      expectBadFullOrder({ ...transferDoc(), cancel: { by: 'hold', at: Timestamp.fromDate(cairo('22:00')) } });
     });
   });
 });

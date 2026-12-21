@@ -1,6 +1,6 @@
 # Checkout and payment / 04 — Staff messages on Telegram
 
-_Status: **approved** · 2026-12-20 · P1, P2 = (a) · assumptions Y1-Y18 and the texts confirmed (user)._
+_Status: **in progress** (Build, 2026-12-21) · approved 2026-12-20 · P1, P2 = (a) · assumptions Y1-Y18 and the texts confirmed (user)._
 
 - **Goal:** every order reaches the staff group on Telegram, with everything the kitchen and the courier need, and the group always
   shows where a transfer stands. Telegram being down never stops or slows an order.
@@ -156,7 +156,10 @@ No new package: Node's own `fetch` and `FormData`.
   no name · each part missing or wrong → `ConfigError('order')` · build, lint, `test:unit` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `FullOrder extends StoredOrder` (+ `FullPayment`, `FullTransfer`, `OrderCancel`, `OrderContact`), 93 tests. Strict beyond the plan: type and address agree,
+  status and `cancel` agree, at least one line, `cancel.by` only `customer | hold` (E8 restaurant cancel extends it). Account readers copied from
+  `checkout/payments.ts` (private there) · `points` not read · `contact.phone` stays `01…`, the `+20` form is task 02
 
 ## 02 — Words and numbers
 
