@@ -81,3 +81,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-21 · checkout_payment/03 task 08: `cancelWaitingOrder`: code and balance back once, a new transfer order is taken after it (19 tests) · unit 1570 / 1570, functions 270 / 270
 - 2026-12-21 · checkout_payment/03 task 09: `endHolds` every minute, one bad order never stops the others, the index (23 tests) · unit 1573 / 1573, functions 290 / 290
 - 2026-12-21 · checkout_payment/03 task 10: calls at the same time and private values out of the logs, no bug found (19 tests) · unit 1573 / 1573, functions 309 / 309
+- 2026-12-21 · checkout_payment/03 task 11: `setup:storage`: Storage deletes `receipts/` after 2 days, other rules stay (12 tests) · unit 1585 / 1585

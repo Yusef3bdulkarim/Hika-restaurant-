@@ -280,7 +280,9 @@ change-payment,cancel-waiting-order,end-holds}.ts` · `functions/seed/setup-stor
 - **Done when:** tests: the rule is added once, a second run changes nothing, another rule on the bucket stays · prints what it did
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `npm run setup:storage -- --dev`. Reads the rules of the bucket and writes only when ours is missing or has another age; with no bucket it stops, and never makes one.
+  No Emulator run: it has no bucket settings. The first run in task 12 shows the kept rules, the second must change nothing
 
 ## 12 — Review, samples, deploy
 
