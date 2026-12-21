@@ -21,7 +21,7 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
   `hika-dev-3fb2e.firebasestorage.app` (`receipts/` deleted after 2 days, soft delete off) (2026-12-21)
 - **checkout_payment/04 `staff_telegram`** merged (PR #92). `hika-dev` has `staffMessages` and both Telegram secrets, the bot is in the test group
   «هيكا تجربه» (2026-12-22). Prod needs its own bot, group and secrets (E11). Set a secret with `--data-file <file>`, never by pasting in the prompt
-- **Now: `checkout_payment/05 checkout_data`** on `feat/checkout-data`, task 10 done (then 06-09, all in `prep.md` «Ready for Build»). E8 after E7
+- **Now: `checkout_payment/05 checkout_data`** on `feat/checkout-data`, task 11 done (then 06-09, all in `prep.md` «Ready for Build»). E8 after E7
 - Open for the user, from address/05: one shared «is it the current place» check in place of 4 private ones (`addresses_notice`, `address_form_page`,
   `addresses_page`, `place_sheet`; `DeliveryPlaceState` was not to change) · `_addressName` in `cart_place_row.dart` repeats `addressLabelText`
 - For Prep (user, 2026-12-20, address/05 phone run): the look of the «عناويني» screen will be changed as a whole later. Built now with the app's
@@ -103,3 +103,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-22 · checkout_payment/05 task 08: `settleDraft`, `transferBlockOf`, `confirmBlockOf`: what stays chosen and what stops the confirm (55 tests)
 - 2026-12-22 · checkout_payment/05 task 09: `OrderRequest`, `SeenBill`, `buildOrderRequest`: the order as the customer saw it (39 tests) · `noAddress` also for an area alone
 - 2026-12-22 · checkout_payment/05 task 10: `PlaceOrderResult`, `OrderRefusal`, `OrderChange`, `orderChangesOf` in page order (72 tests)
+- 2026-12-22 · checkout_payment/05 task 11: checkout repositories, `SentOrder`, `GetCheckoutOptions`, `OrderIdFor`, `PlaceOrder`, `CheckSentOrder`, `ForgetSentOrder` (31 tests)

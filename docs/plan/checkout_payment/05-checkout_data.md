@@ -318,7 +318,9 @@ On the phone: `sent_order_{uid}` = `{ id, cart }`.
   or less ✗ · analyze clean · tests pass · no `package:flutter` import
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `CheckoutRepository`, `SentOrderRepository`, `SentOrder` with `isStillIn`, `SentOrderCheck` and the 5 use cases (31 tests). A failed `load` in
+  `CheckSentOrder` is its failure, in `OrderIdFor` a new id
 
 ## 12 — Options data
 
