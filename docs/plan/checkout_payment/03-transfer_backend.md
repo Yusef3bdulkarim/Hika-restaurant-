@@ -300,7 +300,10 @@ change-payment,cancel-waiting-order,end-holds}.ts` · `functions/seed/setup-stor
   the index), and one test order is uploaded, sent and one is left to end by itself
 - **Model:** Opus
 - **Owner:** Shared
-- **Status:** todo
+- **Status:** done
+- **Result:** PR #90 merged. On `hika-dev` from `develop` (2026-12-21): index, Storage rules with their permission (the CLI skips that question outside a terminal: `--interactive --force`),
+  `setup:storage`, 5 functions, then `endHolds`. Live test with a made-up account: one order ended by itself, one uploaded and sent, wrong name / PDF / overwrite / read
+  refused. The test data and the temporary role are gone, `counters/orders` stays at 1002
 
 ---
 
