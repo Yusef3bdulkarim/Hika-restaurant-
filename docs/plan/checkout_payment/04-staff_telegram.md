@@ -246,7 +246,8 @@ No new package: Node's own `fetch` and `FormData`.
   retry
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** file at `receipts/{uid}/{orderId}/{file}`, content type from the Storage metadata, not jpeg or png → words alone like a missing file · `hasPicture` = cancelled transfer with `uploadFile` not sent as a receipt · the record is written whole with `set` · `retry` throws `TelegramFailed` unlogged, `error` logs `{ orderId, step, status, code }` then throws · the test checks `updateTime` of the order too (21 Emulator tests)
 
 ## 08 — Trigger and secrets
 
