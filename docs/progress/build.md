@@ -92,3 +92,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-21 · checkout_payment/02 task 01: `cleanText`, `isPhone`, `readStoredAddress` moved to core, one phone rule (16 tests) · unit 1099 / 1099, functions 106 / 106
 - 2026-12-21 · checkout_payment/02 task 02: item, meal, add-on and flavor names and the photo kept from the menu docs (14 tests) · unit 1113 / 1113, functions 106 / 106
 - 2026-12-21 · checkout_payment/02 task 03: `DeliveryArea.name` and `readFullAddress` with the description and location (34 tests) · unit 1147 / 1147, functions 106 / 106
+- 2026-12-21 · checkout_payment/02 task 04: `readCart` reads and prices the cart with the database or a transaction, `previewCart` uses it · unit 1147 / 1147, functions 106 / 106

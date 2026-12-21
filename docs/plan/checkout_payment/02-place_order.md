@@ -179,7 +179,10 @@ New files: `functions/src/core/{text,phone,version,address-doc}.ts` · `function
   `test:functions` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `reader` is `Firestore | Transaction` (both have `getAll`, the categories query is the only branch). Same reads, failures and answer. One addition:
+  `area: DeliveryArea | null` in the return (already read, no new read; `null` when none was sent or the doc is missing or bad) for 07 and 09.
+  The transaction branch is covered only by the Emulator tests of 10. Unit 1147, functions 106.
 
 ## 05 — Request
 
