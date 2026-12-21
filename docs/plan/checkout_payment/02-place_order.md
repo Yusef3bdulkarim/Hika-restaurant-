@@ -279,7 +279,10 @@ New files: `functions/src/core/{text,phone,version,address-doc}.ts` · `function
   `changed` writes nothing, no number is lost · region and instance cap · build, lint clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** reads: the order and the address · the cart, payments and (transfer) waiting orders in parallel · the counter, only to place. 14 reads for a cash
+  delivery with a code, 10 for a transfer pickup, 1-2 for the same id again. Waiting query on `uid` + `status` only (no index), the hold checked in code.
+  `profile` from `readCart`'s refusal · `toHttpsError` logs the `orderId` · the same id again returns the stored status (may be a later one). Functions 121.
 
 ## 11 — Refusals and calls at the same time
 

@@ -62,6 +62,11 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
   connection only). The same text shows offline for a by phone area, whose row says the restaurant tells the fee. Proposed to the user for a server failure: «تحدد بعد تحديث السلة», not answered
 - For Prep, address/04: the texts of «منطقتك غير موجودة» speak of the pickup and the cart, also when the form opens it with no pickup button
 
+## Notes from checkout_payment/02 for the next plans
+
+- 05: `placeOrder` with the same id again answers the stored `status`: after the staff move the order it can be a later one, not only
+  `received | awaitingReceipt` as the contract says. The app must accept any order status there
+
 ## Log
 
 - 2026-12-18 · pipeline started · history before this date is in `docs/progress/archive.md`
@@ -98,3 +103,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-21 · checkout_payment/02 task 07: `changesOf`: every change of one tap, bill, time and transfer (41 tests) · unit 1332 / 1332, functions 106 / 106
 - 2026-12-21 · checkout_payment/02 task 08: `compareVersions` and the service gate: maintenance, then an old app (44 tests) · unit 1376 / 1376, functions 106 / 106
 - 2026-12-21 · checkout_payment/02 task 09: `buildOrder`: the order doc, its status, contact, time and the hold of a transfer (19 tests) · unit 1395 / 1395, functions 106 / 106
+- 2026-12-21 · checkout_payment/02 task 10: `placeOrder`: one transaction, numbers from 1001, code, balance, the same id again (15 Emulator tests) · unit 1397 / 1397, functions 121 / 121
