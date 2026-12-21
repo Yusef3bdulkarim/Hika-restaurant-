@@ -196,7 +196,10 @@ New files: `functions/src/core/{text,phone,version,address-doc}.ts` · `function
   time · negative `seen` · a note is cleaned, blank → `null`, 501 → refused · `previewCart` with a note is still refused
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no contract deviation. Every key required, `start` exactly as `toISOString` (as 01 sends it), `appVersion` with the app's rule (it moves
+  to `core/version.ts` in 08). The note counts UTF-16 units after cleaning: 140 flag or family emoji pass the app and are refused here (W18
+  accepted it, for the app plan). 121 tests. Unit 1268, functions 106.
 
 ## 06 — Lines of the order
 

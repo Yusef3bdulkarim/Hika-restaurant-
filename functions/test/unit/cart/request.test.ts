@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
-import { parseCartRequest } from '../../../src/cart/request.js';
+import { parseCartRequest, parseLines } from '../../../src/cart/request.js';
 
 function itemLine(overrides: Record<string, unknown> = {}): Record<string, unknown> {
   return {
@@ -239,6 +239,15 @@ describe('parseCartRequest', () => {
       expect(parseCartRequest(data)).toEqual({ ok: false });
     });
 
+    test.each([
+      ['an item line', [itemLine({ note: null })]],
+      ['a meal line', [mealLine({ note: null })]],
+    ])('should refuse the payload when %s has a null note', (_, lines) => {
+      const data = payload({ lines });
+
+      expect(parseCartRequest(data)).toEqual({ ok: false });
+    });
+
     test('should refuse the payload when it has an unknown key', () => {
       const data = payload({ total: 0 });
 
@@ -337,5 +346,108 @@ describe('parseCartRequest', () => {
         expect(parseCartRequest(data)).toEqual({ ok: false });
       },
     );
+  });
+});
+
+describe('parseLines', () => {
+  describe('without notes', () => {
+    test('should return the cart lines when no line has a note', () => {
+      const result = parseLines([itemLine(), mealLine()]);
+
+      expect(result?.map((line) => line.key)).toEqual(['item-1', 'meal-1']);
+    });
+
+    test('should refuse the lines when a line has a note', () => {
+      expect(parseLines([itemLine({ note: 'بدون بصل' })])).toBeNull();
+    });
+  });
+
+  describe('with notes', () => {
+    test('should return the item line with its note when the note is set', () => {
+      const result = parseLines([itemLine({ note: 'بدون بصل' })], true);
+
+      expect(result).toEqual([
+        {
+          key: 'item-1',
+          type: 'item',
+          itemId: 'pizza_margherita',
+          size: 'medium',
+          addonIds: ['extra-cheese'],
+          flavors: { nutella: 2 },
+          qty: 2,
+          unitPrice: 185,
+          note: 'بدون بصل',
+        },
+      ]);
+    });
+
+    test('should return the meal line with its note when the note is set', () => {
+      const result = parseLines([mealLine({ note: 'الكولا ساقعة' })], true);
+
+      expect(result?.[0]).toEqual({ ...mealLine(), note: 'الكولا ساقعة' });
+    });
+
+    test('should return a null note when the note is null', () => {
+      const result = parseLines([itemLine({ note: null })], true);
+
+      expect(result?.[0]?.note).toBeNull();
+    });
+
+    test('should return the cleaned note when the note has extra spaces and hidden characters', () => {
+      const result = parseLines([itemLine({ note: '  بدون\u200B   بصل \n' })], true);
+
+      expect(result?.[0]?.note).toBe('بدون بصل');
+    });
+
+    test.each([
+      ['empty', ''],
+      ['spaces only', '   '],
+      ['line breaks and hidden characters only', '\n\u200B\t'],
+    ])('should return a null note when the note is %s', (_, note) => {
+      const result = parseLines([itemLine({ note })], true);
+
+      expect(result?.[0]?.note).toBeNull();
+    });
+
+    test('should accept the note when it has 500 characters', () => {
+      const result = parseLines([itemLine({ note: 'ب'.repeat(500) })], true);
+
+      expect(result?.[0]?.note).toHaveLength(500);
+    });
+
+    test('should accept the note when it has 500 characters once cleaned', () => {
+      const result = parseLines([itemLine({ note: ` ${'ب'.repeat(500)} ` })], true);
+
+      expect(result?.[0]?.note).toHaveLength(500);
+    });
+
+    test('should refuse the lines when the note has 501 characters', () => {
+      expect(parseLines([itemLine({ note: 'ب'.repeat(501) })], true)).toBeNull();
+    });
+
+    test('should refuse the lines when the note has 251 emoji', () => {
+      expect(parseLines([itemLine({ note: '🍕'.repeat(251) })], true)).toBeNull();
+    });
+
+    test('should refuse the lines when a line has no note key', () => {
+      expect(parseLines([itemLine({ note: 'بدون بصل' }), mealLine()], true)).toBeNull();
+    });
+
+    test.each([
+      ['a number', 7],
+      ['a list', ['بدون بصل']],
+    ])('should refuse the lines when the note is %s', (_, note) => {
+      expect(parseLines([itemLine({ note })], true)).toBeNull();
+    });
+
+    test('should refuse the lines when a noted line has an unknown key', () => {
+      expect(parseLines([itemLine({ note: null, comment: 'x' })], true)).toBeNull();
+    });
+
+    test('should refuse the lines when two noted lines share a key', () => {
+      const lines = [itemLine({ key: 'same', note: null }), mealLine({ key: 'same', note: null })];
+
+      expect(parseLines(lines, true)).toBeNull();
+    });
   });
 });

@@ -4,8 +4,11 @@
 // null); unknown keys are refused.
 // Codes and strings are kept as sent: normalizing is the code check's job.
 // Lengths are UTF-16 units (String.length).
+// The line parser is shared with placeOrder (plan checkout_payment/02 task 05), whose lines also
+// carry the kitchen note; a `note` key is still refused in a previewCart line.
 
 import { asRecord, hasOnlyKeys, isDocId } from '../core/payload.js';
+import { cleanText } from '../core/text.js';
 
 export type SizeKey = 'small' | 'medium' | 'large';
 
@@ -34,8 +37,13 @@ export interface MealLineInput {
   unitPrice: number;
 }
 
+export type CartLineInput = ItemLineInput | MealLineInput;
+
+// A placeOrder line: the cart line and its kitchen note (W18). null = no note.
+export type NotedLineInput = CartLineInput & { note: string | null };
+
 export interface CartRequest {
-  lines: (ItemLineInput | MealLineInput)[];
+  lines: CartLineInput[];
   promoCode: string | null;
   useBalance: boolean;
   areaId: string | null;
@@ -52,6 +60,7 @@ const FLAVORS_MAX = 10;
 const FLAVOR_COUNT_MAX = 20;
 const PICKS_MAX = 10;
 const PROMO_CODE_MAX = 30;
+const NOTE_MAX = 500;
 const SIZES: readonly SizeKey[] = ['small', 'medium', 'large'];
 
 const PAYLOAD_KEYS = ['lines', 'promoCode', 'useBalance', 'areaId'];
@@ -79,12 +88,16 @@ export function parseCartRequest(data: unknown): CartRequestResult {
   return { ok: true, value: { lines, promoCode, useBalance: payload.useBalance, areaId } };
 }
 
-function parseLines(value: unknown): (ItemLineInput | MealLineInput)[] | null {
+// 1 to 50 lines, each key once. With [withNote], every line has a `note` key; without it, a
+// `note` key is refused as any unknown key.
+export function parseLines(value: unknown): CartLineInput[] | null;
+export function parseLines(value: unknown, withNote: true): NotedLineInput[] | null;
+export function parseLines(value: unknown, withNote = false): CartLineInput[] | null {
   if (!Array.isArray(value) || value.length < 1 || value.length > LINES_MAX) return null;
-  const lines: (ItemLineInput | MealLineInput)[] = [];
+  const lines: CartLineInput[] = [];
   const keys = new Set<string>();
   for (const raw of value) {
-    const line = parseLine(raw);
+    const line = withNote ? parseNotedLine(raw) : parseLine(raw);
     if (line === null || keys.has(line.key)) return null;
     keys.add(line.key);
     lines.push(line);
@@ -92,7 +105,16 @@ function parseLines(value: unknown): (ItemLineInput | MealLineInput)[] | null {
   return lines;
 }
 
-function parseLine(value: unknown): ItemLineInput | MealLineInput | null {
+function parseNotedLine(value: unknown): NotedLineInput | null {
+  const record = asRecord(value);
+  if (record === null) return null;
+  const { note: rawNote, ...rest } = record;
+  const line = parseLine(rest);
+  const note = parseNote(rawNote);
+  return line === null || note === undefined ? null : { ...line, note };
+}
+
+function parseLine(value: unknown): CartLineInput | null {
   const line = asRecord(value);
   if (line === null) return null;
   switch (line.type) {
@@ -178,8 +200,21 @@ function parseSize(value: unknown): SizeKey | null | undefined {
 function parsePromoCode(payload: Record<string, unknown>): string | null | undefined {
   const code = payload.promoCode;
   if (code === undefined || code === null) return null;
-  if (typeof code !== 'string' || code.length < 1 || code.length > PROMO_CODE_MAX) return undefined;
-  return code;
+  return isPromoCode(code) ? code : undefined;
+}
+
+export function isPromoCode(value: unknown): value is string {
+  return typeof value === 'string' && value.length >= 1 && value.length <= PROMO_CODE_MAX;
+}
+
+// Cleaned like an address (W18), then counted. undefined = refused: a missing key, not a
+// string, or over 500 once cleaned. null or blank = no note.
+function parseNote(value: unknown): string | null | undefined {
+  if (value === null) return null;
+  if (typeof value !== 'string') return undefined;
+  const note = cleanText(value);
+  if (note.length > NOTE_MAX) return undefined;
+  return note === '' ? null : note;
 }
 
 // undefined = refused; absent or null = no area.
