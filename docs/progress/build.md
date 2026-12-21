@@ -6,10 +6,9 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 
 - **What:** checkout_payment/02 task 14, PR #88 open, `@code-reviewer` passed. The Emulator samples are ready for the user's check
   (5 placed orders: 403 cash, 403 Vodafone Cash, pickup 378, by phone 378, set time · 14 `changed` answers, nothing written in any)
-- **Question (review minor 1):** a percent code that rounds to 0 ج.م (5 % on 15 ج.م) is used up for nothing. (a) keep it as built ·
-  (b) the code is not used when its discount is 0
-- **The user:** okays the samples or names a problem, and answers (a) or (b)
-- **After the answer:** (b) → one small fix task first · merge PR #88 → from `develop` to `hika-dev`: rules, `placeOrder`, `previewCart`, `saveAddress`,
+- Review minor 1 answered (a) (user, 2026-12-21): a percent code that rounds to 0 ج.م stays used up, as built
+- **The user:** okays the samples or names a problem
+- **After the answer:** merge PR #88 → from `develop` to `hika-dev`: rules, `placeOrder`, `previewCart`, `saveAddress`,
   `deleteAddress`, `completeProfile`, `checkoutOptions`, `seed:config --dev` → check the cart and an address save on the phone, and that `placeOrder` answers
 
 ## Now
@@ -105,3 +104,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-21 · checkout_payment/02 task 12: `orders` read by their owner only, missing ones too, never written by the app (15 tests) · rules 151 / 151
 - 2026-12-21 · checkout_payment/02 task 13: `seed:config` creates `counters/orders` at 1000 and never lowers it (5 tests) · unit 1402 / 1402, functions 148 / 148
 - 2026-12-21 · checkout_payment/02: `@code-reviewer` pass (0 major, 2 minors: one asks the user, one → known-issues; 4 nits → known-issues) · unit 1402, functions 148, rules 151
+- 2026-12-21 · checkout_payment/02: user's (a) on review minor 1: a code with a 0 discount stays used up · no change
