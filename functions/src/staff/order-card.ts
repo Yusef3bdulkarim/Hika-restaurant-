@@ -1,7 +1,8 @@
 // The message of an order in the staff group (plan checkout_payment/04 task 03, Y6-Y9): the
 // order as the kitchen and the courier read it, in Telegram HTML. A part without a value is left
 // out. When the whole text is over Telegram's limit (Y7), the items go into messages of their
-// own under the card: nothing is cut and no item is split between two messages.
+// own under the card: nothing is cut and no item is split between two messages. Once they went
+// out on their own they stay out (`split`), even when a shorter head would make the order fit.
 
 import { createHash } from 'node:crypto';
 
@@ -21,25 +22,31 @@ export interface OrderCard {
   items: string[];
 }
 
+export interface CardOptions {
+  // The items already went out in messages of their own: keep them out of the card. When false,
+  // they go out only when the whole text is too long.
+  split: boolean;
+}
+
 const INDENT = '   ';
 
-// The card, and the messages of items when the order is too long for one message.
-export function orderCard(order: FullOrder): OrderCard {
+// The card, and the messages of items when the order is too long for one message or [split].
+export function orderCard(order: FullOrder, { split }: CardOptions = { split: false }): OrderCard {
   const head = headLines(order);
   const blocks = order.lines.map(lineBlock);
   const bill = billLines(order);
   const customer = customerLines(order);
 
   const whole = sections([head, blocks.flat(), bill, customer]);
-  if (whole.length <= MESSAGE_MAX) return { card: whole, items: [] };
+  if (!split && whole.length <= MESSAGE_MAX) return { card: whole, items: [] };
   return { card: sections([head, bill, customer]), items: itemMessages(order.number, blocks) };
 }
 
-// A hash of every text the order gives, so it changes exactly when the group must see another
-// text (status, cancel reason, payment method, fee, ...). Deterministic: the same order gives the
-// same key on every run.
-export function cardKey(order: FullOrder): string {
-  const { card, items } = orderCard(order);
+// A hash of every text the order gives with [options], so it changes exactly when the group must
+// see another text (status, cancel reason, payment method, fee, ...). Deterministic: the same order
+// gives the same key on every run.
+export function cardKey(order: FullOrder, options?: CardOptions): string {
+  const { card, items } = orderCard(order, options);
   return createHash('sha256')
     .update([card, ...items].join('\u0000'))
     .digest('hex')
@@ -109,7 +116,8 @@ function stateText(order: FullOrder): string | null {
   }
 }
 
-function cancelText({ cancel }: FullOrder): string {
+// Also the reply when an order is cancelled (notices.ts).
+export function cancelText({ cancel }: FullOrder): string {
   if (cancel === null) throw new ConfigError('order', 'No cancel');
   switch (cancel.by) {
     case 'hold':

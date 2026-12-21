@@ -10,9 +10,9 @@ import type { Firestore } from 'firebase-admin/firestore';
 import type { Storage } from 'firebase-admin/storage';
 import { logger } from 'firebase-functions';
 
-import { BadDoc, type DocMap, readDoc, readInt, readNonEmptyString } from '../core/doc-fields.js';
+import { BadDoc, type DocMap, readDoc, readNonEmptyString } from '../core/doc-fields.js';
 import { ConfigError } from '../core/errors.js';
-import { type FullOrder, readFullOrder, type StoredOrderStatus } from '../orders/order-doc.js';
+import { type FullOrder, readFullOrder, readIntFrom, STATUSES, type StoredOrderStatus } from '../orders/order-doc.js';
 import { cancelNotice, cashNotice, receiptCaption } from './notices.js';
 import { cardKey, orderCard } from './order-card.js';
 import { type Notice, type StaffRecord, type Step, stepsFor } from './steps.js';
@@ -47,8 +47,8 @@ interface StoredPicture {
 const EXTENSIONS = { 'image/jpeg': 'jpg', 'image/png': 'png' } as const;
 
 // Returns normally for a missing order and for a bad order or record (logged, Y15: no retry).
-// Throws `TelegramFailed` when Telegram did not take a step, and any failure of Firestore or
-// Storage, so the trigger tries again.
+// Throws `TelegramFailed` when Telegram did not take a step, `Error('storage')` when Storage failed
+// (logged with its code only), and any failure of Firestore, so the trigger tries again.
 export async function syncOrder({ db, bucket, telegram, orderId }: SyncOrderInput): Promise<void> {
   let step: StepName = 'read';
   try {
@@ -68,19 +68,22 @@ export async function syncOrder({ db, bucket, telegram, orderId }: SyncOrderInpu
     const send: SendContext = { bucket, telegram, orderId, order };
     const hasPicture = hasUnsentPicture(order);
     let cardGone = false;
+    // Items once sent on their own stay out of the card (Y7), also under a card sent again.
+    let split = record !== null && record.itemsSent > 0;
     for (;;) {
       step = 'steps';
-      const next = stepsFor(order, record, { hasPicture, cardGone }).at(0);
+      const next = stepsFor(order, record, { hasPicture, cardGone, split }).at(0);
       if (next === undefined) return;
 
       step = next.kind;
-      const done = await sendStep(send, next, record);
+      const done = await sendStep(send, next, record, split);
       if (done.kind === 'gone') {
         cardGone = true;
         continue;
       }
       record = done.record;
       cardGone = false;
+      split ||= record.itemsSent > 0;
       await recordRef.set(record);
     }
   } catch (error) {
@@ -99,15 +102,22 @@ interface SendContext {
 // The record after the step, or `gone` when the card cannot be edited and is sent again (Y13).
 type StepDone = { kind: 'done'; record: StaffRecord } | { kind: 'gone' };
 
-async function sendStep(send: SendContext, step: Step, record: StaffRecord | null): Promise<StepDone> {
+async function sendStep(
+  send: SendContext,
+  step: Step,
+  record: StaffRecord | null,
+  split: boolean,
+): Promise<StepDone> {
   const { telegram, order } = send;
+  const options = { split };
   if (step.kind === 'card') {
-    const messageId = sentId(send, step.kind, await telegram.sendText({ text: orderCard(order).card, silent: step.silent }));
+    const text = orderCard(order, options).card;
+    const messageId = sentId(send, step.kind, await telegram.sendText({ text, silent: step.silent }));
     return {
       kind: 'done',
       record: {
         cardId: messageId,
-        cardKey: cardKey(order),
+        cardKey: cardKey(order, options),
         firstStatus: record?.firstStatus ?? order.status,
         itemsSent: 0,
         receiptAttempt: record?.receiptAttempt ?? 0,
@@ -121,15 +131,15 @@ async function sendStep(send: SendContext, step: Step, record: StaffRecord | nul
   const replyTo = record.cardId;
   switch (step.kind) {
     case 'items': {
-      const text = orderCard(order).items[step.index];
+      const text = orderCard(order, options).items[step.index];
       sentId(send, step.kind, await telegram.sendText({ text, silent: true, replyTo }));
       return { kind: 'done', record: { ...record, itemsSent: step.index + 1 } };
     }
     case 'edit': {
-      const result = await telegram.editText({ messageId: replyTo, text: orderCard(order).card });
+      const result = await telegram.editText({ messageId: replyTo, text: orderCard(order, options).card });
       if (result.kind === 'gone') return { kind: 'gone' };
       if (result.kind !== 'unchanged') sentId(send, step.kind, result);
-      return { kind: 'done', record: { ...record, cardKey: cardKey(order) } };
+      return { kind: 'done', record: { ...record, cardKey: cardKey(order, options) } };
     }
     case 'receipt': {
       const { payment } = order;
@@ -168,7 +178,7 @@ async function sendWithPicture(
   replyTo: number,
 ): Promise<void> {
   const { bucket, telegram, orderId, order } = send;
-  const picture = await readPicture(bucket, `receipts/${order.uid}/${orderId}/${file}`);
+  const picture = await readPicture(bucket, `receipts/${order.uid}/${orderId}/${file}`, { orderId, step });
   if (typeof picture === 'string') {
     logger.warn('syncOrder sent no picture', { orderId, step, reason: picture });
     sentId(send, step, await telegram.sendText({ text: caption, silent: false, replyTo }));
@@ -180,8 +190,13 @@ async function sendWithPicture(
 }
 
 // Why there is no picture, when the file is not there or is not a JPEG or a PNG. Any other failure
-// of Storage is thrown.
-async function readPicture(bucket: Bucket, path: string): Promise<StoredPicture | 'no file' | 'not a picture'> {
+// of Storage is logged with its code only and thrown as `Error('storage')`: its message can hold the
+// path, and the path holds the uid (Y17).
+async function readPicture(
+  bucket: Bucket,
+  path: string,
+  where: { orderId: string; step: StepName },
+): Promise<StoredPicture | 'no file' | 'not a picture'> {
   const file = bucket.file(path);
   try {
     const [metadata] = await file.getMetadata();
@@ -190,13 +205,19 @@ async function readPicture(bucket: Bucket, path: string): Promise<StoredPicture 
     const [bytes] = await file.download();
     return { bytes, contentType };
   } catch (error) {
-    if (isNotFound(error)) return 'no file';
-    throw error;
+    const code = errorCode(error);
+    if (code === 404) return 'no file';
+    logger.error('syncOrder failed', { ...where, code });
+    // eslint-disable-next-line preserve-caught-error -- the cause would log the path (Y17)
+    throw new Error('storage');
   }
 }
 
-function isNotFound(error: unknown): boolean {
-  return typeof error === 'object' && error !== null && 'code' in error && error.code === 404;
+// The code or status number of a failure, never its message.
+function errorCode(error: unknown): number | string {
+  if (typeof error !== 'object' || error === null || !('code' in error)) return 'unknown';
+  const { code } = error;
+  return typeof code === 'number' || typeof code === 'string' ? code : 'unknown';
 }
 
 // The id of the sent message. A refusal is logged with its numbers only (Y17) and thrown; a busy
@@ -220,19 +241,6 @@ function hasUnsentPicture({ cancel, payment }: FullOrder): boolean {
   return payment.receipt?.file !== payment.uploadFile;
 }
 
-// Every status an order can have; the type makes it complete.
-const STATUSES: Record<StoredOrderStatus, true> = {
-  received: true,
-  awaitingReceipt: true,
-  underReview: true,
-  receiptRejected: true,
-  preparing: true,
-  onTheWay: true,
-  ready: true,
-  delivered: true,
-  cancelled: true,
-};
-
 const NOTICES: readonly Notice[] = ['cash', 'cancelled'];
 
 // `staff_messages/{orderId}`, read strictly: only this module writes it.
@@ -249,8 +257,9 @@ function readRecord(doc: DocMap): StaffRecord {
 
 function readFirstStatus(doc: DocMap): StoredOrderStatus {
   const status = readNonEmptyString(doc, 'firstStatus');
-  if (!Object.hasOwn(STATUSES, status)) throw new BadDoc('Unknown firstStatus');
-  return status as StoredOrderStatus;
+  const known = STATUSES.find((candidate) => candidate === status);
+  if (known === undefined) throw new BadDoc('Unknown firstStatus');
+  return known;
 }
 
 function readNotices(value: unknown): Notice[] {
@@ -260,10 +269,4 @@ function readNotices(value: unknown): Notice[] {
     if (notice === undefined) throw new BadDoc('Unknown notice');
     return notice;
   });
-}
-
-function readIntFrom(doc: DocMap, key: string, min: number): number {
-  const value = readInt(doc, key);
-  if (value < min) throw new BadDoc(`Below ${String(min)}: ${key}`);
-  return value;
 }

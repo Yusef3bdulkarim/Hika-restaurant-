@@ -35,12 +35,15 @@ export interface StepsOptions {
   hasPicture: boolean;
   // Telegram refused the edit of the card (Y13): it is sent again.
   cardGone: boolean;
+  // The items went out in messages of their own: they stay out of the card (Y7).
+  split: boolean;
 }
 
 export function stepsFor(order: FullOrder, record: StaffRecord | null, options: StepsOptions): Step[] {
   const newCard = record === null || options.cardGone;
   const firstStatus = record?.firstStatus ?? order.status;
-  const itemCount = orderCard(order).items.length;
+  const cardOptions = { split: options.split };
+  const itemCount = orderCard(order, cardOptions).items.length;
   const itemsSent = newCard ? 0 : record.itemsSent;
   const receiptAttempt = record?.receiptAttempt ?? 0;
   const notices = record?.notices ?? [];
@@ -48,7 +51,7 @@ export function stepsFor(order: FullOrder, record: StaffRecord | null, options: 
   const steps: Step[] = [];
   if (newCard) steps.push({ kind: 'card', silent: record !== null || waitsForReceipt(order.status) });
   for (let index = itemsSent; index < itemCount; index++) steps.push({ kind: 'items', index });
-  if (!newCard && record.cardKey !== cardKey(order)) steps.push({ kind: 'edit' });
+  if (!newCard && record.cardKey !== cardKey(order, cardOptions)) steps.push({ kind: 'edit' });
 
   const { payment } = order;
   if (payment.method !== 'cash' && payment.receipt !== null && payment.receipt.attempt > receiptAttempt) {

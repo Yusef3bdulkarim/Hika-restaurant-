@@ -365,6 +365,15 @@ describe('orderCard', () => {
     });
   });
 
+  test('should keep the items out of the card when split is asked and the order fits in one message', () => {
+    const result = orderCard(order(), { split: true });
+
+    expect(result).toEqual({
+      card: text([...HEAD, 'الدفع نقدا'], BILL, CUSTOMER),
+      items: [`أصناف طلب 1024\n\n${ITEMS.join('\n')}`],
+    });
+  });
+
   test.each([
     ['receiptRejected', 'delivery', 'الإيصال اترفض'],
     ['preparing', 'delivery', 'قيد التحضير'],
@@ -403,6 +412,10 @@ describe('orderCard', () => {
 describe('cardKey', () => {
   test('should give the same key when the order is the same', () => {
     expect(cardKey(order())).toBe(cardKey(order()));
+  });
+
+  test('should give another key when the items are split out of the card', () => {
+    expect(cardKey(order(), { split: true })).not.toBe(cardKey(order(), { split: false }));
   });
 
   test('should give another key when the status changes', () => {

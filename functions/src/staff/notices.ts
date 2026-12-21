@@ -3,9 +3,9 @@
 // or is cancelled. Telegram HTML, the words of Y8.
 
 import { ConfigError } from '../core/errors.js';
-import type { CancelledBy } from '../orders/cancel-order.js';
 import type { FullOrder } from '../orders/order-doc.js';
 import { escapeHtml, money, phoneText } from './format.js';
+import { cancelText } from './order-card.js';
 
 // Telegram's limit for a picture's caption, in UTF-16 code units (`String.length`).
 export const CAPTION_MAX = 1024;
@@ -40,18 +40,7 @@ export function cashNotice(order: FullOrder): string {
 // Why it was cancelled (Y5). With [hasPicture], an upload that was never sent: the staff call the
 // customer before anything else (P2).
 export function cancelNotice(order: FullOrder, hasPicture: boolean): string {
-  const { cancel } = order;
-  if (cancel === null) throw new ConfigError('order', 'No cancel');
-  const first = `طلب ${String(order.number)} ملغي · ${cancelReason(cancel.by)}`;
+  const first = `طلب ${String(order.number)} ${cancelText(order)}`;
   if (!hasPicture) return first;
   return [first, 'رفع العميل صورة ولم يرسلها · اتصل به قبل أي شيء', phoneText(order.contact.phone)].join('\n');
-}
-
-function cancelReason(by: CancelledBy): string {
-  switch (by) {
-    case 'hold':
-      return 'انتهى وقت التحويل';
-    case 'customer':
-      return 'ألغاه العميل';
-  }
 }

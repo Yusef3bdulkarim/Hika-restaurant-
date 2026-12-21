@@ -6,9 +6,9 @@ import type { OrderLine } from '../../../src/orders/order-lines.js';
 import { cardKey, orderCard } from '../../../src/staff/order-card.js';
 import { type StaffRecord, type Step, stepsFor } from '../../../src/staff/steps.js';
 
-const NO_PICTURE = { hasPicture: false, cardGone: false };
-const PICTURE = { hasPicture: true, cardGone: false };
-const CARD_GONE = { hasPicture: false, cardGone: true };
+const NO_PICTURE = { hasPicture: false, cardGone: false, split: false };
+const PICTURE = { hasPicture: true, cardGone: false, split: false };
+const CARD_GONE = { hasPicture: false, cardGone: true, split: false };
 
 function cairo(clock: string): Date {
   const [hour, minute] = clock.split(':').map(Number);
@@ -196,6 +196,15 @@ describe('stepsFor', () => {
       expect(steps).toEqual([{ kind: 'edit' }, { kind: 'notice', notice: 'cash' }]);
     });
 
+    test('should edit the card and send no items when the items went out on their own and the order fits now', () => {
+      const shown = { split: true };
+      const sent = seen(AWAITING, { cardKey: cardKey(AWAITING, shown), itemsSent: orderCard(AWAITING, shown).items.length });
+
+      const steps = stepsFor(order(), sent, { ...NO_PICTURE, split: true });
+
+      expect(steps).toEqual([{ kind: 'edit' }, { kind: 'notice', notice: 'cash' }]);
+    });
+
     test('should only edit the card when the transfer moved to the other method', () => {
       const instapay = order({
         status: 'awaitingReceipt',
@@ -315,7 +324,7 @@ describe('stepsFor', () => {
     for (const { name, now, record, hasPicture } of lives) {
       test(`should give only the rest after each step when the order is ${name}`, () => {
         // Arrange
-        const options = { hasPicture, cardGone: false };
+        const options = { hasPicture, cardGone: false, split: false };
         const all = stepsFor(now, record, options);
         let written = record;
 

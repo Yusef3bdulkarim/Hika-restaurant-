@@ -5,8 +5,8 @@ import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vi
 
 import { readFullOrder } from '../../src/orders/order-doc.js';
 import { cancelNotice, cashNotice, receiptCaption } from '../../src/staff/notices.js';
-import { cardKey, orderCard } from '../../src/staff/order-card.js';
-import { syncOrder, TelegramFailed } from '../../src/staff/sync-order.js';
+import { cardKey, MESSAGE_MAX, orderCard } from '../../src/staff/order-card.js';
+import { type Bucket, syncOrder, TelegramFailed } from '../../src/staff/sync-order.js';
 import type {
   EditResult,
   Picture,
@@ -83,9 +83,22 @@ const cancelled = (base: DocumentData, by: 'hold' | 'customer') => ({
   cancel: { by, at: stamp('22:00:00') },
 });
 
+// Ten items whose text with [noteLength] in the first note sets the length of the order.
+const tunedLines = (noteLength: number) =>
+  Array.from({ length: 10 }, (_, i) => ({
+    ...line,
+    itemId: `item-${String(i)}`,
+    note: i === 0 ? 'ن'.repeat(noteLength) : 'بدون بصل '.repeat(40),
+  }));
+
 // What each doc gives the group.
 const card = (doc: DocumentData) => orderCard(readFullOrder(doc)).card;
 const keyOf = (doc: DocumentData) => cardKey(readFullOrder(doc));
+
+// A transfer just over the limit: as cash its head is shorter and the whole text is the limit.
+const nearNote = MESSAGE_MAX - card({ ...toCash, lines: tunedLines(1) }).length + 1;
+const nearAwaiting = { ...awaiting, lines: tunedLines(nearNote) };
+const nearCash = { ...toCash, lines: tunedLines(nearNote) };
 
 type Call =
   | ({ method: 'sendText' } & TextMessage)
@@ -301,6 +314,25 @@ describe('syncOrder', () => {
       expect(telegram.delivered()).toEqual([newCard(long, true), ...items.map((text) => reply(text, true))]);
       expect(await readRecord()).toEqual(record(long, { itemsSent: items.length }));
     });
+
+    test('should keep the items out of the card and not send them again when a split transfer becomes cash and fits', async () => {
+      const split = { split: true };
+      const { items } = orderCard(readFullOrder(nearAwaiting));
+      expect(items.length).toBeGreaterThan(0);
+      expect(orderCard(readFullOrder(nearCash)).items).toEqual([]);
+
+      await live(nearAwaiting, nearCash);
+
+      expect(telegram.delivered()).toEqual([
+        newCard(nearAwaiting, true),
+        ...items.map((text) => reply(text, true)),
+        { method: 'editText', messageId: 100, text: orderCard(readFullOrder(nearCash), split).card },
+        reply(cashNotice(readFullOrder(nearCash)), false),
+      ]);
+      expect(await readRecord()).toEqual(
+        record(nearCash, { cardKey: cardKey(readFullOrder(nearCash), split), itemsSent: items.length, notices: ['cash'] }),
+      );
+    });
   });
 
   describe('events again or out of order', () => {
@@ -437,6 +469,25 @@ describe('syncOrder', () => {
       expect(warn.mock.calls).toEqual([
         ['syncOrder sent no picture', { orderId: 'order-1', step: 'receipt', reason: 'not a picture' }],
       ]);
+    });
+  });
+
+  describe('Storage failing', () => {
+    test('should log the code only and throw a plain error when Storage fails with other than not found', async () => {
+      await live(awaiting);
+      await writeOrder(underReview);
+      const failure = Object.assign(new Error(`Could not read ${picturePath}`), { code: 503 });
+      const bucket = { file: () => ({ getMetadata: () => Promise.reject(failure) }) } as unknown as Bucket;
+      const error = vi.spyOn(logger, 'error').mockImplementation(() => undefined);
+
+      const thrown: unknown = await syncOrder({ db: getFirestore(), bucket, telegram, orderId: 'order-1' }).catch(
+        (caught: unknown) => caught,
+      );
+
+      expect(thrown).toBeInstanceOf(Error);
+      expect((thrown as Error).message).toBe('storage');
+      expect(error.mock.calls).toEqual([['syncOrder failed', { orderId: 'order-1', step: 'receipt', code: 503 }]]);
+      expect(JSON.stringify(error.mock.calls)).not.toContain('user-1');
     });
   });
 

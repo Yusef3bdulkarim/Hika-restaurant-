@@ -90,7 +90,7 @@ export interface FullOrder extends StoredOrder {
   cancel: OrderCancel | null;
 }
 
-const STATUSES: readonly StoredOrderStatus[] = [
+export const STATUSES: readonly StoredOrderStatus[] = [
   'received',
   'awaitingReceipt',
   'underReview',
@@ -338,7 +338,8 @@ function oneOf<T>(known: readonly T[], value: unknown, name: string): T {
   return found;
 }
 
-function readIntFrom(doc: DocMap, key: string, min: number): number {
+// A whole number of at least [min].
+export function readIntFrom(doc: DocMap, key: string, min: number): number {
   const value = readInt(doc, key);
   if (value < min) throw new BadDoc(`Below ${String(min)}: ${key}`);
   return value;
