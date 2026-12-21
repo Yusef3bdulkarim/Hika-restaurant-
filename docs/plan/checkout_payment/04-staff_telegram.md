@@ -201,7 +201,8 @@ No new package: Node's own `fetch` and `FormData`.
   with and without a picture · a caption is never over 1024
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** the Vodafone Cash sender is shown as stored («محول من 01…»), not as `+20` · `cashNotice` refuses a transfer order · the cancel words are a copy of the private ones in `order-card.ts` (16 tests)
 
 ## 05 — Telegram client
 
