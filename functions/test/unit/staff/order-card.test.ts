@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 
 import { cairoInstant } from '../../../src/core/cairo-time.js';
 import { ConfigError } from '../../../src/core/errors.js';
-import type { FullOrder, FullPayment } from '../../../src/orders/order-doc.js';
+import type { FullOrder, FullTransfer } from '../../../src/orders/order-doc.js';
 import type { OrderLine } from '../../../src/orders/order-lines.js';
 import { cardKey, MESSAGE_MAX, orderCard } from '../../../src/staff/order-card.js';
 
@@ -83,7 +83,7 @@ function order(overrides: Partial<FullOrder> = {}): FullOrder {
   };
 }
 
-function transfer(method: 'vodafoneCash' | 'instapay'): FullPayment {
+function transfer(method: 'vodafoneCash' | 'instapay'): FullTransfer {
   const common = {
     holdUntil: cairo('2026-01-15', '22:00'),
     reviewMinutes: 10,
