@@ -41,6 +41,26 @@ class ProfileRepositoryImpl implements ProfileRepository {
     }
   }
 
+  @override
+  Future<ApiResult<String>> accountPhone(String uid) async {
+    try {
+      final data = await _dataSource.readProfile(uid);
+      if (data == null) {
+        return const ApiFailure(NotFoundFailure());
+      }
+      return switch (data['phone']) {
+        final String phone when phone.isNotEmpty => ApiSuccess(phone),
+        _ => const ApiFailure(ServerFailure()),
+      };
+    } on FirebaseException catch (e) {
+      return ApiFailure(mapFirebaseException(e));
+    } on Exception {
+      return const ApiFailure(ServerFailure());
+    } on Error {
+      return const ApiFailure(ServerFailure());
+    }
+  }
+
   /// `already-exists {fields: ['profile']}`: the profile was saved before
   /// (e.g. the first answer was lost) → success (plan 07 D2). Field errors
   /// without `details.fields` → [ServerFailure] through the mapper.

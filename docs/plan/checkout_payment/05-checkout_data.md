@@ -379,7 +379,9 @@ On the phone: `sent_order_{uid}` = `{ id, cart }`.
   `ServerFailure` · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `ProfileRepository.accountPhone`, `GetAccountPhone`, `ProfileRemoteDataSource.readProfile` (plain `get`, the copy when offline) (16 tests).
+  17 registers `GetAccountPhone`
 
 ## 16 — Branch in the config
 

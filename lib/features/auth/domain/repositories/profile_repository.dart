@@ -9,4 +9,9 @@ abstract interface class ProfileRepository {
   /// `ValidationFailure({'phone': 'invalid'})`. A profile that already exists
   /// counts as success.
   Future<ApiResult<void>> completeProfile(String phone);
+
+  /// The phone of `users/{uid}`, from the phone's copy when offline.
+  /// No doc → `NotFoundFailure`; no connection and no copy → `NetworkFailure`;
+  /// a missing or non-string phone → `ServerFailure`.
+  Future<ApiResult<String>> accountPhone(String uid);
 }
