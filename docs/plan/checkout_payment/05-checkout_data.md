@@ -243,7 +243,9 @@ On the phone: `sent_order_{uid}` = `{ id, cart }`.
   phone · analyze clean · tests pass · no `package:flutter` import
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `checkout_options.dart`, `checkout_draft.dart` (53 tests). `SlotDayKind` for the day, `CheckoutDraft.copyWith` clears the phone with a
+  private sentinel (no `ValueGetter` in domain)
 
 ## 08 — Rules of the draft
 
