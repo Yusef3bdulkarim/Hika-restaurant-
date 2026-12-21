@@ -75,3 +75,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-21 · checkout_payment/03 task 02: the four payloads and the sender rules of each method (101 tests) · unit 1562 / 1562
 - 2026-12-21 · checkout_payment/03 task 03: `cancelOrder`: status, balance back, code usable again (10 Emulator tests) · unit 1562 / 1562, functions 158 / 158
 - 2026-12-21 · checkout_payment/03 task 04: `startReceiptUpload`: a new file name each time, one extension of 10 minutes (26 tests) · unit 1564 / 1564, functions 182 / 182
+- 2026-12-21 · checkout_payment/03 task 05: Storage takes only the picture the server named, from the owner, once (21 tests) · unit 1564 / 1564, rules 172 / 172

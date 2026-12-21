@@ -187,7 +187,9 @@ change-payment,cancel-waiting-order,end-holds}.ts` · `functions/seed/setup-stor
   someone else ✗ · guest ✗ · missing order ✗ · sent, cancelled, cash ✗ · PDF, no type ✗ · 5 MB ✓, one byte more ✗ · read, list, delete by the owner ✗
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** an overwrite is refused by `resource == null`: the Emulator treats sending a file again as a create. A lost answer after a full upload needs a new name (R1), for 08.
+  `clearStorage()` of the rules library deletes only files at the root of the bucket, the test clears the folders itself
 
 ## 06 — `submitReceipt`
 
