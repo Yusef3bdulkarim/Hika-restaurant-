@@ -4,12 +4,10 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 
 ## Waiting for user
 
-- **What:** checkout_payment/02 task 14, PR #88 open, `@code-reviewer` passed. The Emulator samples are ready for the user's check
-  (5 placed orders: 403 cash, 403 Vodafone Cash, pickup 378, by phone 378, set time · 14 `changed` answers, nothing written in any)
-- Review minor 1 answered (a) (user, 2026-12-21): a percent code that rounds to 0 ج.م stays used up, as built
-- **The user:** okays the samples or names a problem
-- **After the answer:** merge PR #88 → from `develop` to `hika-dev`: rules, `placeOrder`, `previewCart`, `saveAddress`,
-  `deleteAddress`, `completeProfile`, `checkoutOptions`, `seed:config --dev` → check the cart and an address save on the phone, and that `placeOrder` answers
+- **What:** checkout_payment/02 task 14, last step: PR #88 merged and deployed to `hika-dev`; `placeOrder` answers there
+- **The user:** opens the dev app already on the phone (it talks to `hika-dev`) → adds an item to the cart and sees the bill → saves or edits
+  an address → says «تمام» or the problem. No new build is needed: the app did not change
+- **After the answer:** task 14 done · `prep.md` gets nothing (Build does not write it) · next: `checkout_payment/03 transfer_backend`
 
 ## Now
 
@@ -23,9 +21,10 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - **address/03 `cart_delivery`** merged (PR #79), no deploy needed. `hika-dev`: `config/app.restaurantPhone` is a test number, the real one is
   needed before the release; `seed:config --dev` keeps it from checkout_payment/01 task 09 on
 - **address/05 `my_addresses`** merged (PR #84), no deploy needed: **E6 address is closed**
+- **checkout_payment/02 `place_order`** merged (PR #88). `hika-dev` has its rules, `placeOrder` and `counters/orders` at 1000 (2026-12-21)
 - **checkout_payment/01 `checkout_options`** merged (PR #86). `hika-dev` has `checkoutOptions`, `pickupMinutes`, `branch` and `config/payments`
   with made-up accounts (2026-12-21). Build does 01-04 in order, no separate Backend lane (from the user's «كمل checkout_payment/01»)
-- **Now: E7 `checkout_payment/02 place_order`** on `feat/place-order`
+- **Next: E7 `checkout_payment/03 transfer_backend`**
 - Open for the user, from address/05: one shared «is it the current place» check in place of 4 private ones (`addresses_notice`, `address_form_page`,
   `addresses_page`, `place_sheet`; `DeliveryPlaceState` was not to change) · `_addressName` in `cart_place_row.dart` repeats `addressLabelText`
 - For Prep (user, 2026-12-20, address/05 phone run): the look of the «عناويني» screen will be changed as a whole later. Built now with the app's
@@ -105,3 +104,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-21 · checkout_payment/02 task 13: `seed:config` creates `counters/orders` at 1000 and never lowers it (5 tests) · unit 1402 / 1402, functions 148 / 148
 - 2026-12-21 · checkout_payment/02: `@code-reviewer` pass (0 major, 2 minors: one asks the user, one → known-issues; 4 nits → known-issues) · unit 1402, functions 148, rules 151
 - 2026-12-21 · checkout_payment/02: user's (a) on review minor 1: a code with a 0 discount stays used up · no change
+- 2026-12-21 · checkout_payment/02: the user okayed the sample orders · PR #88 merged · rules, 6 functions and `seed:config --dev` (`counters/orders` added) on `hika-dev`
