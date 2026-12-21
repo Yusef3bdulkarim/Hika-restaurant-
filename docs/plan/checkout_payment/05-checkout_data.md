@@ -354,7 +354,9 @@ On the phone: `sent_order_{uid}` = `{ id, cart }`.
   failure · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `placeOrderRequestToJson` / `placeOrderResultFromJson`, `newOrderId`, `place` with a 60 s timeout (97 tests). The data source exposes
+  `appVersion`, the repository builds the request · `unavailable` and `deadline-exceeded` are `OrderUnsure` here, not `NetworkFailure`
 
 ## 14 — The sent order on the phone
 
