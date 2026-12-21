@@ -2,6 +2,17 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines. Older log lines: `docs/progress/archive.md`._
 
+## Waiting for user
+
+- **What:** checkout_payment/04 task 10, steps 1-3 are the user's: the bot, its token as a secret, the test group. Tasks 01-09 are done, `@code-reviewer` passed
+  (0 major, 3 minors fixed or in known-issues, 2 for the user below), PR open
+- **Steps (one at a time in the chat):** 1. Telegram → `@BotFather` → `/newbot` → a name and a username → it gives the token, never pasted in a chat or a file ·
+  2. terminal in `F:\work\hika\hika_app`: `firebase functions:secrets:set TELEGRAM_BOT_TOKEN --project hika-dev-3fb2e` and paste the token there ·
+  3. a new private group «هيكا تجربة», add the bot to it → «تم»
+- **Two product answers (from the review):** (a) the first card of an order the group first sees already cancelled: with sound (as built) or silent like the cancel
+  reply (Y5) · (b) a cancelled order whose upload started and never reached Storage: the reply still says «رفع العميل صورة ولم يرسلها» (as built) or words without that line
+- **After the answer:** `npm run telegram:groups` → `TELEGRAM_GROUP_ID` secret → Emulator sends the sample orders to the group → the user reads them on the phone → «تمام» → merge → deploy `staffMessages` from `develop`
+
 ## Now
 
 - **address/01 `address_backend`** merged (PR #57), before E5 ends by the user's decision. `hika-dev` has its rules, `saveAddress`,
@@ -102,3 +113,5 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-21 · checkout_payment/04 task 09: `telegram:groups`: prints the groups the bot is in with their ids, never the token (25 tests) · unit 1878 / 1878
 - 2026-12-21 · checkout_payment/04 task 07: `syncOrder`: read, send one step, write it down, again until nothing is missing, the order never written (21 Emulator tests) · unit 1878 / 1878, functions 330 / 330
 - 2026-12-21 · checkout_payment/04 task 08: `staffMessages` trigger on `orders/{id}`, retry, one at a time, both secrets on it only; `staff_messages` closed (12 tests) · unit 1885 / 1885, rules 177 / 177, functions 330 / 330
+- 2026-12-21 · checkout_payment/04: `@code-reviewer` pass (0 major, 7 minors/nits: 3 fixed in one round, 2 → known-issues, 2 ask the user) · unit 1888, functions 332, rules 177
+- 2026-12-21 · checkout_payment/04 fix round: the card stays split once its items were sent · Storage errors log a code only · shared `cancelText`, `STATUSES`, `readIntFrom` (5 tests) · unit 1888 / 1888, functions 332 / 332
