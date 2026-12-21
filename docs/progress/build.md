@@ -4,11 +4,9 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 
 ## Waiting for user
 
-- **What:** checkout_payment/04 task 10, steps 1-3 are the user's: the bot, its token as a secret, the test group. Tasks 01-09 are done, `@code-reviewer` passed
-  (0 major, 3 minors fixed or in known-issues, 2 for the user below), PR open
-- **Steps (one at a time in the chat):** 1. Telegram → `@BotFather` → `/newbot` → a name and a username → it gives the token, never pasted in a chat or a file ·
-  2. terminal in `F:\work\hika\hika_app`: `firebase functions:secrets:set TELEGRAM_BOT_TOKEN --project hika-dev-3fb2e` and paste the token there ·
-  3. a new private group «هيكا تجربة», add the bot to it → «تم»
+- **What:** checkout_payment/04 task 10: both secrets are on `hika-dev`, the Emulator sent 9 sample orders (1024-1032) to the group «هيكا تجربه» with no error.
+  The user reads them on the phone (direction, tap on the number and the map, which ones ring) and answers (a) and (b) below → «تمام» → merge PR #92 → deploy
+- Lesson: a secret pasted into the CLI prompt came back mangled twice (extra text, repeated 37 times): set secrets with `--data-file <file>` and delete the file
 - **Two product answers (from the review):** (a) the first card of an order the group first sees already cancelled: with sound (as built) or silent like the cancel
   reply (Y5) · (b) a cancelled order whose upload started and never reached Storage: the reply still says «رفع العميل صورة ولم يرسلها» (as built) or words without that line
 - **After the answer:** `npm run telegram:groups` → `TELEGRAM_GROUP_ID` secret → Emulator sends the sample orders to the group → the user reads them on the phone → «تمام» → merge → deploy `staffMessages` from `develop`
