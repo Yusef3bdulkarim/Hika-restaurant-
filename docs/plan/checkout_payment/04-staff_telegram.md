@@ -273,7 +273,8 @@ No new package: Node's own `fetch` and `FormData`.
 - **Done when:** tests on sample answers: bot added to a group · a message in it · the same group twice → once · none → says what to do
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** the token comes from `firebase functions:secrets:access` through the shell (the CLI is a `.cmd` on Windows), checked against the bot token shape, never printed · left or kicked removes the group, a move is read from both sides · the empty hint says remove and add the bot again (privacy mode hides plain messages) · no `--dev` flag (25 tests)
 
 ## 10 — Review, test group, deploy
 
