@@ -21,7 +21,7 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
   `hika-dev-3fb2e.firebasestorage.app` (`receipts/` deleted after 2 days, soft delete off) (2026-12-21)
 - **checkout_payment/04 `staff_telegram`** merged (PR #92). `hika-dev` has `staffMessages` and both Telegram secrets, the bot is in the test group
   «هيكا تجربه» (2026-12-22). Prod needs its own bot, group and secrets (E11). Set a secret with `--data-file <file>`, never by pasting in the prompt
-- **Now: `checkout_payment/05 checkout_data`** on `feat/checkout-data`, tasks 01-12, 14, 15 done (then 06-09, all in `prep.md` «Ready for Build»). E8 after E7
+- **Now: `checkout_payment/05 checkout_data`** on `feat/checkout-data`, tasks 01-12, 14-16 done (then 06-09, all in `prep.md` «Ready for Build»). E8 after E7
 - Open for the user, from address/05: one shared «is it the current place» check in place of 4 private ones (`addresses_notice`, `address_form_page`,
   `addresses_page`, `place_sheet`; `DeliveryPlaceState` was not to change) · `_addressName` in `cart_place_row.dart` repeats `addressLabelText`
 - For Prep (user, 2026-12-20, address/05 phone run): the look of the «عناويني» screen will be changed as a whole later. Built now with the app's
@@ -107,3 +107,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-22 · checkout_payment/05 task 14: the sent order kept per account under `sent_order_{uid}`, a bad value removed (29 tests)
 - 2026-12-22 · checkout_payment/05 task 15: `accountPhone` on the profile repository, `GetAccountPhone`, read from the phone's copy when offline (16 tests)
 - 2026-12-22 · checkout_payment/05 task 12: `checkoutOptions` request and strict answer, `CheckoutRemoteDataSource`, `CheckoutRepositoryImpl.options` (91 tests)
+- 2026-12-22 · checkout_payment/05 task 16: `Branch` in `AppConfig` for pickup, absent = null, a bad one fails the config (13 tests)

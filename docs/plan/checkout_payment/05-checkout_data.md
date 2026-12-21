@@ -397,7 +397,9 @@ On the phone: `sent_order_{uid}` = `{ id, cart }`.
   all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `Branch(name, address, mapsUrl)` (the seed's key), `AppConfig.branch` optional (13 tests). The link stays a `String` like the other config URLs,
+  checked `https` with a host
 
 ## 17 — Wiring
 

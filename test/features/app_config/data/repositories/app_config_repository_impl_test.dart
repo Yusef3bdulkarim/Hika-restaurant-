@@ -5,6 +5,7 @@ import 'package:hika_app/core/result/api_result.dart';
 import 'package:hika_app/features/app_config/data/data_sources/app_config_remote_data_source.dart';
 import 'package:hika_app/features/app_config/data/repositories/app_config_repository_impl.dart';
 import 'package:hika_app/features/app_config/domain/entities/app_config.dart';
+import 'package:hika_app/features/app_config/domain/entities/branch.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockDataSource extends Mock implements AppConfigRemoteDataSource {}
@@ -161,6 +162,83 @@ void main() {
           final six = await loadWith(6);
 
           expect(five, isNot(six));
+        },
+      );
+    });
+
+    group('branch', () {
+      const branchJson = <String, dynamic>{
+        'name': 'هيكا للبيتزا والفطير',
+        'address': 'شارع المحطة بجوار مكتب البريد',
+        'mapsUrl': 'https://www.google.com/maps/search/?api=1&query=27,29',
+      };
+
+      Future<ApiResult<AppConfig>> loadWith(Object? branch) {
+        when(() => mockDataSource.getAppConfig())
+            .thenAnswer((_) async => {...configJson, 'branch': branch});
+        return repository.getAppConfig();
+      }
+
+      test('should return the branch when all three fields are set', () async {
+        final result = await loadWith(branchJson);
+
+        expect(
+          (result as ApiSuccess<AppConfig>).data.branch,
+          const Branch(
+            name: 'هيكا للبيتزا والفطير',
+            address: 'شارع المحطة بجوار مكتب البريد',
+            mapsUrl: 'https://www.google.com/maps/search/?api=1&query=27,29',
+          ),
+        );
+      });
+
+      test('should return no branch when it is absent', () async {
+        when(() => mockDataSource.getAppConfig())
+            .thenAnswer((_) async => configJson);
+
+        final result = await repository.getAppConfig();
+
+        expect((result as ApiSuccess<AppConfig>).data.branch, isNull);
+      });
+
+      test('should return no branch when it is null', () async {
+        final result = await loadWith(null);
+
+        expect((result as ApiSuccess<AppConfig>).data.branch, isNull);
+      });
+
+      final badBranches = <String, Map<String, dynamic>>{
+        'name is blank': {...branchJson, 'name': '  '},
+        'address is blank': {...branchJson, 'address': ''},
+        'mapsUrl is http': {
+          ...branchJson,
+          'mapsUrl': 'http://maps.google.com/?q=27,29',
+        },
+        'mapsUrl is not a URL': {...branchJson, 'mapsUrl': 'maps google'},
+        'mapsUrl has no host': {...branchJson, 'mapsUrl': 'https:'},
+        'name is missing': {...branchJson}..remove('name'),
+        'address is missing': {...branchJson}..remove('address'),
+        'mapsUrl is missing': {...branchJson}..remove('mapsUrl'),
+        'name is not a string': {...branchJson, 'name': 3},
+      };
+
+      for (final entry in badBranches.entries) {
+        test('should return ServerFailure when ${entry.key}', () async {
+          final result = await loadWith(entry.value);
+
+          expect(result, isA<ApiFailure<AppConfig>>());
+          final failure = (result as ApiFailure<AppConfig>).failure;
+          expect(failure, isA<ServerFailure>());
+        });
+      }
+
+      test(
+        'should return a different config when only the branch differs',
+        () async {
+          final withBranch = await loadWith(branchJson);
+          final withoutBranch = await loadWith(null);
+
+          expect(withBranch, isNot(withoutBranch));
         },
       );
     });
