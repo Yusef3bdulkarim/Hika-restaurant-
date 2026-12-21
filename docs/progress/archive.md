@@ -1304,3 +1304,63 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-21 · checkout_payment/03: `@code-reviewer` pass (0 major, 2 minors: one asks the user, one → known-issues; 2 nits → known-issues) · unit 1585, functions 309, rules 172
 - 2026-12-21 · checkout_payment/03 task 11 again: user's (a): `setup:storage` turns soft delete off, 2 days are 2 days (2 tests) · unit 1587 / 1587
 - 2026-12-21 · checkout_payment/03 task 12: the user okayed the sample orders · PR #90 merged · deployed to `hika-dev` · live test passed, the job ended one order by itself · E7/03 closed
+
+## Build notes and log moved 2026-12-22 (E5, E6, checkout_payment/01-04)
+
+- **address/01 `address_backend`** merged (PR #57), before E5 ends by the user's decision. `hika-dev` has its rules, `saveAddress`,
+  `deleteAddress`, `maxAddresses` and the 8 test areas around a made-up center (address/04 needs `--center`)
+- **Order (user, 2026-12-19): cart/05 `edit_from_cart` → cart/07 `cart_redesign` → cart/06 `cross_sell`.** The hold is off, the
+  plans of cart/05 and cart/06 did not change. cart/07 (PR #58) covers the empty cart, the icons and the line prices
+- **cart/05 `edit_from_cart`** merged (PR #63). **cart/07 `cart_redesign`** merged (PR #64).
+  **cart/06 `cross_sell`** merged (PR #65): **E5 cart is closed**
+- **address/02 `address_data`** merged (PR #72). `hika-dev` has its functions and the 8 test areas with no minimum order (2026-12-20)
+- **address/03 `cart_delivery`** merged (PR #79), no deploy needed. `hika-dev`: `config/app.restaurantPhone` is a test number, the real one is
+  needed before the release; `seed:config --dev` keeps it from checkout_payment/01 task 09 on
+- **address/05 `my_addresses`** merged (PR #84), no deploy needed: **E6 address is closed**
+- **checkout_payment/02 `place_order`** merged (PR #88). `hika-dev` has its rules, `placeOrder` and `counters/orders` at 1000 (2026-12-21)
+- **checkout_payment/01 `checkout_options`** merged (PR #86). `hika-dev` has `checkoutOptions`, `pickupMinutes`, `branch` and `config/payments`
+  with made-up accounts (2026-12-21). Build does 01-04 in order, no separate Backend lane (from the user's «كمل checkout_payment/01»)
+- **checkout_payment/03 `transfer_backend`** merged (PR #90). `hika-dev` has its index, Storage rules, the 4 callables, `endHolds` and the bucket
+  `hika-dev-3fb2e.firebasestorage.app` (`receipts/` deleted after 2 days, soft delete off) (2026-12-21)
+- **checkout_payment/04 `staff_telegram`** merged (PR #92). `hika-dev` has `staffMessages` and both Telegram secrets, the bot is in the test group
+  «هيكا تجربه» (2026-12-22). Prod needs its own bot, group and secrets (E11). Set a secret with `--data-file <file>`, never by pasting in the prompt
+- **address/04 `address_form`** merged (PR #83), no deploy needed. `hika-dev` areas are back around the made-up center.
+  For Prep: the example of the description is «بجوار البنك الزراعي» (user), the design still draws «بجوار مسجد النور والبوابة الخضراء»
+  Design answers (user, 2026-12-20): `pin_off` icon added to core as drawn · the approximate note is orange, the other notes neutral · the icon of
+  «أنا في هذا العنوان الآن» stays as the app's button draws it
+  No Linux part (user, 2026-12-20): `geolocator_android`, `geolocator_apple` and `geolocator_platform_interface` in place of `geolocator`, whose
+  `geolocator_linux` clashes with `connectivity_plus` 7.3.2 over `dbus`
+## Small points left from cart/03-05
+
+- Small points the user has not answered (built as they are): `HikaButton` side padding 14, 4 digits wrap at 360 wide ·
+  «تغيرت أسعار صنفين في السلة», «11 صنفا» · a struck price wraps under a long one · the bill skeleton has one
+  row more than the bill with no code and no balance · all lines sold out still shows the delivery strip · a failed retry of the cart load
+  also shows «تعذر تحديث السلة» · `InlineAlert` icon gap 12 (design 10) · the empty view shows for a moment at app start
+
+## cart/07 points that stay as built (2026-12-19, asked at the phone run, no change wanted)
+
+- Offline: no points line · points paused and no balance: the panel shows for a moment · the balance switch moves with a tap only ·
+  grey border on the code field while typing · a one-size item with extras has no row for its own price in the sheet
+- For Prep: the design still draws «لا فرق بين الحروف الكبيرة والصغيرة» under a wrong code, the app does not (user)
+## Notes from address/02 for the next plans
+
+- address/04: the server counts the 200 and 20 limits in UTF-16 units, `maxLength` counts visible characters: text with emoji can
+  pass the field and be refused by the server → count with `String.length`
+- address/04: keys of the `ValidationFailure` of `SaveAddress`: `description: invalid` · `name: invalid | taken` · `area: missing | closed` ·
+  `addresses: limit` · `profile: missing`
+- address/05: «تراجع» calls `SaveAddress` directly, never `checkAddress`: it would refuse an undo into a closed area, the server accepts it
+- address/04: `DeliveryPlaceChosen` has no uid: if the account changes while `saveAddress` runs, the form must not send it
+- address/05: after an error the address listener of `DeliveryPlaceBloc` is finished until the next account change or app start (the retry of
+  the page does not restart it) · an undo that ends before the live list showed the delete can end with no place (rare)
+- 2026-12-21 · checkout_payment/04 task 01: `readFullOrder`: the whole stored order read strictly for the group (93 tests) · unit 1680 / 1680
+- 2026-12-21 · checkout_payment/04 task 02: `format.ts`: clock, day, money, phone, HTML escape and size words for the group (24 tests) · unit 1704 / 1704
+- 2026-12-21 · checkout_payment/04 task 03: `order-card.ts`: the message of an order and its item messages (Y7), `cardKey` (35 tests) · unit 1739 / 1739
+- 2026-12-21 · checkout_payment/04 task 04: `notices.ts`: the receipt caption, the cash and cancel replies (16 tests) · unit 1755 / 1755
+- 2026-12-21 · checkout_payment/04 task 05: `telegram.ts`: sendText, editText, sendPicture with a typed answer for every refusal, no token in any result (71 tests)
+- 2026-12-21 · checkout_payment/04 task 06: `steps.ts`: what the group still misses, in order, from the order and its record (27 tests) · unit 1853 / 1853 · tests type-check with `tsc` too
+- 2026-12-21 · checkout_payment/04 task 09: `telegram:groups`: prints the groups the bot is in with their ids, never the token (25 tests) · unit 1878 / 1878
+- 2026-12-21 · checkout_payment/04 task 07: `syncOrder`: read, send one step, write it down, again until nothing is missing, the order never written (21 Emulator tests) · unit 1878 / 1878, functions 330 / 330
+- 2026-12-21 · checkout_payment/04 task 08: `staffMessages` trigger on `orders/{id}`, retry, one at a time, both secrets on it only; `staff_messages` closed (12 tests) · unit 1885 / 1885, rules 177 / 177, functions 330 / 330
+- 2026-12-21 · checkout_payment/04: `@code-reviewer` pass (0 major, 7 minors/nits: 3 fixed in one round, 2 → known-issues, 2 ask the user) · unit 1888, functions 332, rules 177
+- 2026-12-21 · checkout_payment/04 fix round: the card stays split once its items were sent · Storage errors log a code only · shared `cancelText`, `STATUSES`, `readIntFrom` (5 tests) · unit 1888 / 1888, functions 332 / 332
+- 2026-12-22 · checkout_payment/04 task 10: the user okayed the samples · PR #92 merged · `staffMessages` deployed to `hika-dev` (second try) · live order 9001 reached the group · E7/04 closed
