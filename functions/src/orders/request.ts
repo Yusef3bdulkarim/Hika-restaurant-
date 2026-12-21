@@ -7,6 +7,7 @@ import { isPromoCode, type NotedLineInput, parseLines } from '../cart/request.js
 import type { TransferMethod } from '../checkout/payments.js';
 import { asRecord, hasOnlyKeys, isDocId } from '../core/payload.js';
 import { isPhone } from '../core/phone.js';
+import { isVersion } from '../core/version.js';
 
 export type OrderType = 'delivery' | 'pickup';
 
@@ -39,8 +40,6 @@ export interface PlaceOrderRequest {
 
 export type PlaceOrderResult = { ok: true; value: PlaceOrderRequest } | { ok: false };
 
-// The rule of the app for a version (app_config.dart): numeric parts only.
-const VERSION_PATTERN = /^\d{1,9}(\.\d{1,9})*$/;
 const PAYMENTS: readonly PaymentMethod[] = ['cash', 'vodafoneCash', 'instapay'];
 
 const PAYLOAD_KEYS = [
@@ -144,8 +143,4 @@ function parseSeen(value: unknown): SeenBill | null {
 // A whole number of pounds, 0 or more.
 function isAmount(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
-}
-
-function isVersion(value: unknown): value is string {
-  return typeof value === 'string' && VERSION_PATTERN.test(value);
 }

@@ -96,3 +96,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-21 · checkout_payment/02 task 05: `parsePlaceOrder`, line notes for orders only (121 tests) · unit 1268 / 1268, functions 106 / 106
 - 2026-12-21 · checkout_payment/02 task 06: `orderLinesOf`: the copy of the lines kept in the order (23 tests) · unit 1291 / 1291, functions 106 / 106
 - 2026-12-21 · checkout_payment/02 task 07: `changesOf`: every change of one tap, bill, time and transfer (41 tests) · unit 1332 / 1332, functions 106 / 106
+- 2026-12-21 · checkout_payment/02 task 08: `compareVersions` and the service gate: maintenance, then an old app (44 tests) · unit 1376 / 1376, functions 106 / 106

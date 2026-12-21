@@ -245,7 +245,10 @@ New files: `functions/src/core/{text,phone,version,address-doc}.ts` · `function
   `config/app` → `ConfigError('app')`
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `serviceGateOf(app, appVersion) → 'maintenance' | 'update' | null` reads `isUnderMaintenance` and `minSupportedVersion` as strictly as the app: a bad one
+  is `ConfigError('app')`, even in maintenance. `isVersion` moved here from `orders/request.ts`, `compareVersions` an exact port. Maintenance first (W8),
+  the app's splash checks the version first. 44 tests. Unit 1376, functions 106.
 
 ## 09 — Build the order
 
