@@ -21,7 +21,7 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
   `hika-dev-3fb2e.firebasestorage.app` (`receipts/` deleted after 2 days, soft delete off) (2026-12-21)
 - **checkout_payment/04 `staff_telegram`** merged (PR #92). `hika-dev` has `staffMessages` and both Telegram secrets, the bot is in the test group
   «هيكا تجربه» (2026-12-22). Prod needs its own bot, group and secrets (E11). Set a secret with `--data-file <file>`, never by pasting in the prompt
-- **Now: `checkout_payment/05 checkout_data`** on `feat/checkout-data`, task 01 done (then 06-09, all in `prep.md` «Ready for Build»). E8 after E7
+- **Now: `checkout_payment/05 checkout_data`** on `feat/checkout-data`, task 02 done (then 06-09, all in `prep.md` «Ready for Build»). E8 after E7
 - Open for the user, from address/05: one shared «is it the current place» check in place of 4 private ones (`addresses_notice`, `address_form_page`,
   `addresses_page`, `place_sheet`; `DeliveryPlaceState` was not to change) · `_addressName` in `cart_place_row.dart` repeats `addressLabelText`
 - For Prep (user, 2026-12-20, address/05 phone run): the look of the «عناويني» screen will be changed as a whole later. Built now with the app's
@@ -94,3 +94,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-21 · checkout_payment/04 fix round: the card stays split once its items were sent · Storage errors log a code only · shared `cancelText`, `STATUSES`, `readIntFrom` (5 tests) · unit 1888 / 1888, functions 332 / 332
 - 2026-12-22 · checkout_payment/04 task 10: the user okayed the samples · PR #92 merged · `staffMessages` deployed to `hika-dev` (second try) · live order 9001 reached the group · E7/04 closed
 - 2026-12-22 · checkout_payment/05 task 01: `phone_rules` and the json readers (`asJsonMap`, `readPresent`, `readNullableInt`) shared in core, `cartLineToRequest` public (9 tests) · unit 6458 / 6458
+- 2026-12-22 · checkout_payment/05 task 02: `Order`, `OrderPlace`, `OrderTime`, `OrderPayment`, `TransferAccount` entities, private data out of `toString` (29 tests)

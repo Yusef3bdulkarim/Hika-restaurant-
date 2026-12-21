@@ -162,7 +162,9 @@ On the phone: `sent_order_{uid}` = `{ id, cart }`.
   address, name, number or link · analyze clean · tests pass · no `package:flutter` import
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `order.dart`, `order_payment.dart` as drawn (29 tests). `toString`: `Order(id, number, status)`, `DeliveredTo(areaName)`,
+  `VodafoneCashAccount()`, `InstapayAccount(hasLink)`. All nullable props `required`
 
 ## 03 — Orders contracts and use cases
 
