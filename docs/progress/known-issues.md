@@ -89,3 +89,6 @@ _Owner: Build. One entry per issue; delete it when fixed. Moved from the old pro
   today) · a waiting order with a bad `payment.holdUntil` gives `internal` on every transfer of that user, log code `undefined` · the bad payments
   warning repeats on each transaction retry · in maintenance or for an old app the whole cart is still read before the refusal (~10 reads, the splash
   blocks both cases)
+- checkout_payment/03: the log test of 02 (`place-order-guards.test.ts`) reads the logs with `JSON.stringify`, which drops the message of an error: a raw
+  error in a log would pass → use `inspect`, as `transfer-guards.test.ts`
+- checkout_payment/03: a bad order doc whose hold is over is logged by `endHolds` every minute until someone fixes it

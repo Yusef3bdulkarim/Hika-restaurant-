@@ -266,7 +266,9 @@ change-payment,cancel-waiting-order,end-holds}.ts` · `functions/seed/setup-stor
   logs hold no sender, account or file name
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no bug found, no source change. The loser never answered `internal` in 48 races; the tests still accept it as in 02 (user's (a)). On the Emulator the cancel always beat
+  the change to cash: the other side was checked once by hand
 
 ## 11 — Old pictures are deleted
 
