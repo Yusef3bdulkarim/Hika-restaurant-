@@ -236,7 +236,8 @@ change-payment,cancel-waiting-order,end-holds}.ts` · `functions/seed/setup-stor
   a sent receipt → `notWaiting` · after it `placeOrder` takes a new transfer order
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** an order the job cancelled first answers `{}` too. The user doc is read only once the order is known to be waiting
 
 ## 09 — `endHolds`
 

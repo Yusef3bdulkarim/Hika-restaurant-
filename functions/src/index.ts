@@ -10,6 +10,7 @@ import { handleCompleteProfile } from './auth/complete-profile.js';
 import { handlePreviewCart } from './cart/preview-cart.js';
 import { handleCheckoutOptions } from './checkout/checkout-options.js';
 import { resetSoldOut as clearSoldOut } from './menu/reset-sold-out.js';
+import { handleCancelWaitingOrder } from './orders/cancel-waiting-order.js';
 import { handleChangePayment } from './orders/change-payment.js';
 import { handlePlaceOrder } from './orders/place-order.js';
 import { handleStartReceiptUpload } from './orders/start-receipt-upload.js';
@@ -51,6 +52,10 @@ export const submitReceipt = onCall((request) =>
 
 export const changePayment = onCall((request) =>
   handleChangePayment(request.data, request.auth, new Date()),
+);
+
+export const cancelWaitingOrder = onCall((request) =>
+  handleCancelWaitingOrder(request.data, request.auth, new Date()),
 );
 
 // Every night at 03:00 Cairo time (plan menu/01, D3). The count shows the run in the function logs.

@@ -14,6 +14,7 @@ describe('exported functions', () => {
       'startReceiptUpload',
       'submitReceipt',
       'changePayment',
+      'cancelWaitingOrder',
       'resetSoldOut',
     ]);
   });
@@ -106,6 +107,16 @@ describe('changePayment', () => {
 
   test('should deploy changePayment to europe-west1 when deployed', () => {
     expect(functions.changePayment.__endpoint.region).toEqual(['europe-west1']);
+  });
+});
+
+describe('cancelWaitingOrder', () => {
+  test('should cap cancelWaitingOrder at 10 instances when deployed', () => {
+    expect(functions.cancelWaitingOrder.__endpoint.maxInstances).toBe(10);
+  });
+
+  test('should deploy cancelWaitingOrder to europe-west1 when deployed', () => {
+    expect(functions.cancelWaitingOrder.__endpoint.region).toEqual(['europe-west1']);
   });
 });
 
