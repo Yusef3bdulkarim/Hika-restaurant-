@@ -295,7 +295,9 @@ On the phone: `sent_order_{uid}` = `{ id, cart }`.
   gives at least one change · two changes in page order · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `PlaceOrderResult`, `OrderRefusal`, 13 `OrderChange` types, `orderChangesOf` (72 tests). `PriceChanged.oldPrice` is the sent price ·
+  `BalanceChanged` also when less balance is used and nothing else moved the total (the server row «balance used is lower», U15)
 
 ## 11 — Checkout contracts and use cases
 
