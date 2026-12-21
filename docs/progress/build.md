@@ -95,3 +95,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-21 · checkout_payment/03 task 12: the user okayed the sample orders · PR #90 merged · deployed to `hika-dev` · live test passed, the job ended one order by itself · E7/03 closed
 - 2026-12-21 · checkout_payment/04 task 01: `readFullOrder`: the whole stored order read strictly for the group (93 tests) · unit 1680 / 1680
 - 2026-12-21 · checkout_payment/04 task 02: `format.ts`: clock, day, money, phone, HTML escape and size words for the group (24 tests) · unit 1704 / 1704
+- 2026-12-21 · checkout_payment/04 task 03: `order-card.ts`: the message of an order and its item messages (Y7), `cardKey` (35 tests) · unit 1739 / 1739

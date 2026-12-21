@@ -187,7 +187,8 @@ No new package: Node's own `fetch` and `FormData`.
   message, each 4096 at most, every line there, none split · the later statuses of the schema (02) have a name too
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `cardKey` = 16 hex of sha256 over the card and the item messages · the state line is literally the third line (header, time, state, payment): to check at the phone run · later statuses from the design pages (`receiptRejected` «الإيصال اترفض» with no «لا تبدأ التحضير», for the user) · by phone wins over a time on line 2 (Y6) · length by `String.length` (35 tests)
 
 ## 04 — Receipt and short replies
 
