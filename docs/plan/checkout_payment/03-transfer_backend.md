@@ -282,7 +282,8 @@ change-payment,cancel-waiting-order,end-holds}.ts` · `functions/seed/setup-stor
 - **Owner:** Claude
 - **Status:** done
 - **Result:** `npm run setup:storage -- --dev`. Reads the rules of the bucket and writes only when ours is missing or has another age; with no bucket it stops, and never makes one.
-  No Emulator run: it has no bucket settings. The first run in task 12 shows the kept rules, the second must change nothing
+  No Emulator run: it has no bucket settings. The first run in task 12 shows the kept rules, the second must change nothing.
+  After the review: it turns soft delete off too (user's (a), 2026-12-21), or deleted pictures stay 7 more days
 
 ## 12 — Review, samples, deploy
 

@@ -4,11 +4,10 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 
 ## Waiting for user
 
-- **What:** checkout_payment/03, tasks 01-11 done, review passed, PR open. The user looks at the sample order (403 ج.م) after each ending, and
-  answers one question: Storage keeps deleted files 7 more days by default (soft delete, review minor 1), so a picture is gone after about 9 days, not 2
-- **Steps:** «تمام» on the table · (a) turn the soft delete off in `setup:storage`, so 2 days are 2 days (my pick) or (b) leave it, about 9 days
-- **After it:** (a) = a small change with its test in this PR · then Storage is switched on in the console of `hika-dev` with the user
-  (`europe-west1`) · merge · deploy from `develop` as task 12 says
+- **What:** checkout_payment/03, tasks 01-11 done, review passed, PR #90 open. Soft delete: user's (a), done. Left: the okay on the sample order
+  table, and Storage switched on in `hika-dev`
+- **Steps:** Firebase console → `hika-dev` → Storage → Get started → default bucket, location `europe-west1`, production mode · «تمام» on the table
+- **After it:** Build checks the bucket and its region · merge · deploy from `develop` as task 12 says
 
 ## Now
 
@@ -91,3 +90,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-21 · checkout_payment/03 task 10: calls at the same time and private values out of the logs, no bug found (19 tests) · unit 1573 / 1573, functions 309 / 309
 - 2026-12-21 · checkout_payment/03 task 11: `setup:storage`: Storage deletes `receipts/` after 2 days, other rules stay (12 tests) · unit 1585 / 1585
 - 2026-12-21 · checkout_payment/03: `@code-reviewer` pass (0 major, 2 minors: one asks the user, one → known-issues; 2 nits → known-issues) · unit 1585, functions 309, rules 172
+- 2026-12-21 · checkout_payment/03 task 11 again: user's (a): `setup:storage` turns soft delete off, 2 days are 2 days (2 tests) · unit 1587 / 1587
