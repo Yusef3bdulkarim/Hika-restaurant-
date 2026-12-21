@@ -62,9 +62,9 @@ function addonsPrice(line: ItemLineInput, item: ItemDoc): number | null {
 function flavorsMatch(line: ItemLineInput, item: ItemDoc): boolean {
   const entries = Object.entries(line.flavors);
   if (item.flavors === null) return entries.length === 0;
-  const { count, optionIds } = item.flavors;
+  const { count, options } = item.flavors;
   const total = entries.reduce((sum, [, flavorCount]) => sum + flavorCount, 0);
-  return entries.every(([id]) => optionIds.includes(id)) && total === count;
+  return entries.every(([id]) => options.some((option) => option.id === id)) && total === count;
 }
 
 // The discount while `now` is before its end, else null.

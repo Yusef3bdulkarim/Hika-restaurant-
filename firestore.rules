@@ -65,6 +65,16 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Own orders only. A missing order is readable, so the app can tell «not there» from «refused».
+    // A list must filter on `uid == request.auth.uid`. Writes go through placeOrder (Admin SDK).
+    match /orders/{id} {
+      allow get: if request.auth != null
+        && (resource == null || resource.data.uid == request.auth.uid);
+      allow list: if request.auth != null && resource.data.uid == request.auth.uid;
+      allow write: if false;
+    }
+
+    // counters/orders: server only, closed by the deny-all below.
     // phone_index/{phone}: server only, closed by the deny-all below.
     // promo_redemptions/{uid}_{CODE}: server only, closed by the deny-all below.
 

@@ -61,3 +61,12 @@ export function missingKeys(
     Object.entries(data).filter(([key]) => current === undefined || !Object.hasOwn(current, key)),
   );
 }
+
+// The order counter (plan checkout_payment/02 W14): the first order takes 1001.
+export const counterData = { last: 1000 };
+
+// The counter to write: all of it when the doc is missing ([current] undefined), nothing when it exists,
+// whatever it holds. A count that runs is never lowered or merged into.
+export function counterToCreate(current: Record<string, unknown> | undefined): Record<string, unknown> | null {
+  return current === undefined ? counterData : null;
+}

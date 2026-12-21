@@ -1243,3 +1243,16 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-20 · address/04 fix: the example of the description is «بجوار البنك الزراعي» (user) · 6078 / 6078
 - 2026-12-20 · address/04 task 12: the user okayed the phone run · `hika-dev` areas put back · no deploy needed
 - 2026-12-20 · address/04: PR #83 merged
+- 2026-12-20 · address/05 task 01: `AddressesBloc`: the saved addresses with their live areas (36 tests) · 6114 / 6114
+- 2026-12-20 · address/05 task 02: `AddressesBloc`: delete and bring back (58 tests) · 6172 / 6172
+- 2026-12-20 · address/05 task 03: `AddressCard`, `AddressesSkeleton` (50 tests) · 6222 / 6222
+- 2026-12-20 · address/05 task 04: `AddressMenuButton`: «تعديل» and «حذف» (26 tests) · 6249 / 6249 · own commit: `test_all.dart` runs the files that load a font last
+- 2026-12-20 · address/05 task 05: the bloc follows the account, its messages show on any page, «تراجع» gives the place back (52 tests) · 6301 / 6301
+- 2026-12-20 · address/05 task 06: `AddressesPage`: «عناويني» with all its views (50 tests) · 6351 / 6351
+- 2026-12-20 · address/05 task 07: `/addresses` opens from the account tab, the dev buttons are gone (23 tests, 11 removed) · 6363 / 6363
+- 2026-12-20 · address/05 task 08: `showPlaceSheet`: «التوصيل إلى», the bar of the core sheet grows with its content (45 tests) · 6408 / 6408
+- 2026-12-20 · address/05 task 09: the cart row and the closed alert open «التوصيل إلى» when there are addresses (42 tests) · 6449 / 6449
+- 2026-12-20 · address/05: `@code-reviewer` pass (0 major, 0 minor, 2 nits → known-issues) · 6449 / 6449
+- 2026-12-20 · address/05: user's answer (a): «اختيار المنطقة فقط» on the area of the current address keeps the address · no change
+- 2026-12-21 · address/05 task 10: the user okayed the phone run (closed area, by phone, restart, biggest font and TalkBack not run, user's choice) · no deploy needed
+- 2026-12-21 · address/05: PR #84 merged

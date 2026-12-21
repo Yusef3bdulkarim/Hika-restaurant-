@@ -6,6 +6,7 @@
 
 import { readConfigDoc } from '../core/config-doc.js';
 import { BadDoc, type DocMap, readDoc, readInt, readNonEmptyString } from '../core/doc-fields.js';
+import { isPhone } from '../core/phone.js';
 
 export type TransferMethod = 'vodafoneCash' | 'instapay';
 
@@ -33,7 +34,6 @@ const PAYMENTS_DOC = 'payments';
 const MIN_HOLD_MINUTES = 15;
 const MIN_REVIEW_MINUTES = 1;
 const MIN_PICKUP_MINUTES = 1;
-const WALLET_NUMBER_PATTERN = /^01\d{9}$/;
 
 export function readPayments(data: unknown): Payments {
   const doc = readDoc(data, (map) => map);
@@ -88,7 +88,7 @@ function readMinutes(doc: DocMap, key: string, min: number, problems: string[]):
 
 function readVodafoneCash(method: DocMap): VodafoneCash {
   const number = method.number;
-  if (typeof number !== 'string' || !WALLET_NUMBER_PATTERN.test(number)) throw new BadDoc('Bad number');
+  if (!isPhone(number)) throw new BadDoc('Bad number');
   return { number, name: readNonEmptyString(method, 'name') };
 }
 

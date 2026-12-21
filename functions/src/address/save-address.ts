@@ -6,9 +6,10 @@
 import { FieldValue, type Firestore, getFirestore, Timestamp } from 'firebase-admin/firestore';
 import { HttpsError } from 'firebase-functions/https';
 
+import { readStoredAddress } from '../core/address-doc.js';
 import { readDeliveryArea } from '../core/delivery-area.js';
 import { toHttpsError } from '../core/errors.js';
-import { checkAddress, readMaxAddresses, readStoredAddress } from './check-address.js';
+import { checkAddress, readMaxAddresses } from './check-address.js';
 import { parseSaveAddress, type SaveAddressRequest } from './request.js';
 
 export async function handleSaveAddress(

@@ -2,6 +2,15 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines. Older log lines: `docs/progress/archive.md`._
 
+## Waiting for user
+
+- **What:** checkout_payment/02 task 14, PR #88 open, `@code-reviewer` passed. The Emulator samples are ready for the user's check
+  (5 placed orders: 403 cash, 403 Vodafone Cash, pickup 378, by phone 378, set time · 14 `changed` answers, nothing written in any)
+- Review minor 1 answered (a) (user, 2026-12-21): a percent code that rounds to 0 ج.م stays used up, as built
+- **The user:** okays the samples or names a problem
+- **After the answer:** merge PR #88 → from `develop` to `hika-dev`: rules, `placeOrder`, `previewCart`, `saveAddress`,
+  `deleteAddress`, `completeProfile`, `checkoutOptions`, `seed:config --dev` → check the cart and an address save on the phone, and that `placeOrder` answers
+
 ## Now
 
 - **address/01 `address_backend`** merged (PR #57), before E5 ends by the user's decision. `hika-dev` has its rules, `saveAddress`,
@@ -16,7 +25,7 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - **address/05 `my_addresses`** merged (PR #84), no deploy needed: **E6 address is closed**
 - **checkout_payment/01 `checkout_options`** merged (PR #86). `hika-dev` has `checkoutOptions`, `pickupMinutes`, `branch` and `config/payments`
   with made-up accounts (2026-12-21). Build does 01-04 in order, no separate Backend lane (from the user's «كمل checkout_payment/01»)
-- **Next: E7 `checkout_payment/02 place_order`** on `feat/place-order`
+- **Now: E7 `checkout_payment/02 place_order`** on `feat/place-order`
 - Open for the user, from address/05: one shared «is it the current place» check in place of 4 private ones (`addresses_notice`, `address_form_page`,
   `addresses_page`, `place_sheet`; `DeliveryPlaceState` was not to change) · `_addressName` in `cart_place_row.dart` repeats `addressLabelText`
 - For Prep (user, 2026-12-20, address/05 phone run): the look of the «عناويني» screen will be changed as a whole later. Built now with the app's
@@ -62,22 +71,14 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
   connection only). The same text shows offline for a by phone area, whose row says the restaurant tells the fee. Proposed to the user for a server failure: «تحدد بعد تحديث السلة», not answered
 - For Prep, address/04: the texts of «منطقتك غير موجودة» speak of the pickup and the cart, also when the form opens it with no pickup button
 
+## Notes from checkout_payment/02 for the next plans
+
+- 05: `placeOrder` with the same id again answers the stored `status`: after the staff move the order it can be a later one, not only
+  `received | awaitingReceipt` as the contract says. The app must accept any order status there
+
 ## Log
 
 - 2026-12-18 · pipeline started · history before this date is in `docs/progress/archive.md`
-- 2026-12-20 · address/05 task 01: `AddressesBloc`: the saved addresses with their live areas (36 tests) · 6114 / 6114
-- 2026-12-20 · address/05 task 02: `AddressesBloc`: delete and bring back (58 tests) · 6172 / 6172
-- 2026-12-20 · address/05 task 03: `AddressCard`, `AddressesSkeleton` (50 tests) · 6222 / 6222
-- 2026-12-20 · address/05 task 04: `AddressMenuButton`: «تعديل» and «حذف» (26 tests) · 6249 / 6249 · own commit: `test_all.dart` runs the files that load a font last
-- 2026-12-20 · address/05 task 05: the bloc follows the account, its messages show on any page, «تراجع» gives the place back (52 tests) · 6301 / 6301
-- 2026-12-20 · address/05 task 06: `AddressesPage`: «عناويني» with all its views (50 tests) · 6351 / 6351
-- 2026-12-20 · address/05 task 07: `/addresses` opens from the account tab, the dev buttons are gone (23 tests, 11 removed) · 6363 / 6363
-- 2026-12-20 · address/05 task 08: `showPlaceSheet`: «التوصيل إلى», the bar of the core sheet grows with its content (45 tests) · 6408 / 6408
-- 2026-12-20 · address/05 task 09: the cart row and the closed alert open «التوصيل إلى» when there are addresses (42 tests) · 6449 / 6449
-- 2026-12-20 · address/05: `@code-reviewer` pass (0 major, 0 minor, 2 nits → known-issues) · 6449 / 6449
-- 2026-12-20 · address/05: user's answer (a): «اختيار المنطقة فقط» on the area of the current address keeps the address · no change
-- 2026-12-21 · address/05 task 10: the user okayed the phone run (closed area, by phone, restart, biggest font and TalkBack not run, user's choice) · no deploy needed
-- 2026-12-21 · address/05: PR #84 merged
 - 2026-12-21 · checkout_payment/01 task 01: Cairo time both ways, clock change nights included (45 tests) · unit 904 / 904
 - 2026-12-21 · checkout_payment/01 task 02: `readConfigDoc` moved to core, no behavior change · unit 904 / 904, functions 81 / 81
 - 2026-12-21 · checkout_payment/01 task 03: opening hours read as strictly as the app, and the two working days around now (51 tests) · unit 955 / 955
@@ -89,3 +90,18 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-21 · checkout_payment/01 task 09: the config seed adds only missing keys, checkout test values, `config/payments` closed in the rules test (20 tests) · unit 1083 / 1083, rules 136 / 136
 - 2026-12-21 · checkout_payment/01: `@code-reviewer` pass (0 major, 3 minors and 2 nits → known-issues) · unit 1083, functions 106, rules 136
 - 2026-12-21 · checkout_payment/01 task 10: the user okayed the Emulator table · PR #86 merged · `checkoutOptions` and `seed:config --dev` on `hika-dev`, hand values kept
+- 2026-12-21 · checkout_payment/02 task 01: `cleanText`, `isPhone`, `readStoredAddress` moved to core, one phone rule (16 tests) · unit 1099 / 1099, functions 106 / 106
+- 2026-12-21 · checkout_payment/02 task 02: item, meal, add-on and flavor names and the photo kept from the menu docs (14 tests) · unit 1113 / 1113, functions 106 / 106
+- 2026-12-21 · checkout_payment/02 task 03: `DeliveryArea.name` and `readFullAddress` with the description and location (34 tests) · unit 1147 / 1147, functions 106 / 106
+- 2026-12-21 · checkout_payment/02 task 04: `readCart` reads and prices the cart with the database or a transaction, `previewCart` uses it · unit 1147 / 1147, functions 106 / 106
+- 2026-12-21 · checkout_payment/02 task 05: `parsePlaceOrder`, line notes for orders only (121 tests) · unit 1268 / 1268, functions 106 / 106
+- 2026-12-21 · checkout_payment/02 task 06: `orderLinesOf`: the copy of the lines kept in the order (23 tests) · unit 1291 / 1291, functions 106 / 106
+- 2026-12-21 · checkout_payment/02 task 07: `changesOf`: every change of one tap, bill, time and transfer (41 tests) · unit 1332 / 1332, functions 106 / 106
+- 2026-12-21 · checkout_payment/02 task 08: `compareVersions` and the service gate: maintenance, then an old app (44 tests) · unit 1376 / 1376, functions 106 / 106
+- 2026-12-21 · checkout_payment/02 task 09: `buildOrder`: the order doc, its status, contact, time and the hold of a transfer (19 tests) · unit 1395 / 1395, functions 106 / 106
+- 2026-12-21 · checkout_payment/02 task 10: `placeOrder`: one transaction, numbers from 1001, code, balance, the same id again (15 Emulator tests) · unit 1397 / 1397, functions 121 / 121
+- 2026-12-21 · checkout_payment/02 task 11: refusals in their order, calls at the same time, private values out of the logs (27 tests) · user's (a): the losing call may be `internal` on the Emulator · functions 148 / 148
+- 2026-12-21 · checkout_payment/02 task 12: `orders` read by their owner only, missing ones too, never written by the app (15 tests) · rules 151 / 151
+- 2026-12-21 · checkout_payment/02 task 13: `seed:config` creates `counters/orders` at 1000 and never lowers it (5 tests) · unit 1402 / 1402, functions 148 / 148
+- 2026-12-21 · checkout_payment/02: `@code-reviewer` pass (0 major, 2 minors: one asks the user, one → known-issues; 4 nits → known-issues) · unit 1402, functions 148, rules 151
+- 2026-12-21 · checkout_payment/02: user's (a) on review minor 1: a code with a 0 discount stays used up · no change

@@ -10,6 +10,7 @@ describe('exported functions', () => {
       'saveAddress',
       'deleteAddress',
       'checkoutOptions',
+      'placeOrder',
       'resetSoldOut',
     ]);
   });
@@ -62,6 +63,16 @@ describe('checkoutOptions', () => {
 
   test('should deploy checkoutOptions to europe-west1 when deployed', () => {
     expect(functions.checkoutOptions.__endpoint.region).toEqual(['europe-west1']);
+  });
+});
+
+describe('placeOrder', () => {
+  test('should cap placeOrder at 10 instances when deployed', () => {
+    expect(functions.placeOrder.__endpoint.maxInstances).toBe(10);
+  });
+
+  test('should deploy placeOrder to europe-west1 when deployed', () => {
+    expect(functions.placeOrder.__endpoint.region).toEqual(['europe-west1']);
   });
 });
 

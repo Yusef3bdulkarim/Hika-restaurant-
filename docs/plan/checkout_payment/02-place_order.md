@@ -134,7 +134,9 @@ New files: `functions/src/core/{text,phone,version,address-doc}.ts` · `function
 - **Done when:** one copy of each · build, lint, `test:unit`, `test:functions` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `StoredAddress` moved with `readStoredAddress`. `payments.ts` had the same phone rule (`/^01\d{9}$/`), now `isPhone`. One deviation:
+  the `cleanText` tests moved as they are from `address/request.test.ts` to `core/text.test.ts`, none dropped. 16 `isPhone` tests. Unit 1099, functions 106.
 
 ## 02 — Names in the menu docs
 
@@ -147,7 +149,9 @@ New files: `functions/src/core/{text,phone,version,address-doc}.ts` · `function
 - **Done when:** the same docs are refused as before · a blank `imageUrl` reads as `null` · every price test passes with the same numbers
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviation. A blank `imageUrl` is `null`, missing or null as before. The readers already checked every field, so the same docs are refused.
+  Pricing compares flavor ids only. 14 tests. Unit 1113, functions 106.
 
 ## 03 — Area name and full address
 
@@ -159,7 +163,10 @@ New files: `functions/src/core/{text,phone,version,address-doc}.ts` · `function
 - **Done when:** tests: home, work, other · no location · bad location or blank description → `null` · build, lint, `test:unit` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `name` was already required, now kept: the same areas are refused. `readFullAddress` is `null` for a blank description, a missing `location` key
+  (only an explicit `null` means none, as the app) or a bad lat / lng. `areaName` stays out, it comes from the area at order time. The lat / lng
+  check is in both `address-doc.ts` and `delivery-area.ts` (`doc-fields.ts` was not in Touch). 34 tests. Unit 1147, functions 106.
 
 ## 04 — One reader for the cart
 
@@ -172,7 +179,10 @@ New files: `functions/src/core/{text,phone,version,address-doc}.ts` · `function
   `test:functions` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `reader` is `Firestore | Transaction` (both have `getAll`, the categories query is the only branch). Same reads, failures and answer. One addition:
+  `area: DeliveryArea | null` in the return (already read, no new read; `null` when none was sent or the doc is missing or bad) for 07 and 09.
+  The transaction branch is covered only by the Emulator tests of 10. Unit 1147, functions 106.
 
 ## 05 — Request
 
@@ -186,7 +196,10 @@ New files: `functions/src/core/{text,phone,version,address-doc}.ts` · `function
   time · negative `seen` · a note is cleaned, blank → `null`, 501 → refused · `previewCart` with a note is still refused
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no contract deviation. Every key required, `start` exactly as `toISOString` (as 01 sends it), `appVersion` with the app's rule (it moves
+  to `core/version.ts` in 08). The note counts UTF-16 units after cleaning: 140 flag or family emoji pass the app and are refused here (W18
+  accepted it, for the app plan). 121 tests. Unit 1268, functions 106.
 
 ## 06 — Lines of the order
 
@@ -198,7 +211,10 @@ New files: `functions/src/core/{text,phone,version,address-doc}.ts` · `function
   from the docs, never from the request · a line that is not billed throws (the caller compared first)
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `orderLinesOf(requestLines, pricedLines, items, meals)` pairs by index and checks key and type. `size` is the size key (the docs have no size
+  name). Flavors `{ id, name, count }` in the request order. Billed = `ok | priceChanged` at the live price, as `bill.ts` says (07 stops a
+  changed price before). Any other line or a missing doc throws. 23 tests. Unit 1291, functions 106.
 
 ## 07 — Compare with what the customer saw
 
@@ -213,7 +229,10 @@ New files: `functions/src/core/{text,phone,version,address-doc}.ts` · `function
   none · two changes → both in the answer · nothing → `null`
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `changesOf → { bill, time, transferOff } | null` (10 adds `result`). Lines: status not `ok` · discount, fee and balance used equal `seen` · points
+  never. `transferOff` order (not in the plan): `byPhone` → `time` → `methodOff`, no `time` reason when the time itself is gone. A set time with no
+  minutes (by phone, closed) is `slotGone`. `pickupMinutes` is `null` for delivery, as in 01. 41 tests. Unit 1332, functions 106.
 
 ## 08 — Maintenance and version
 
@@ -226,7 +245,10 @@ New files: `functions/src/core/{text,phone,version,address-doc}.ts` · `function
   `config/app` → `ConfigError('app')`
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `serviceGateOf(app, appVersion) → 'maintenance' | 'update' | null` reads `isUnderMaintenance` and `minSupportedVersion` as strictly as the app: a bad one
+  is `ConfigError('app')`, even in maintenance. `isVersion` moved here from `orders/request.ts`, `compareVersions` an exact port. Maintenance first (W8),
+  the app's splash checks the version first. 44 tests. Unit 1376, functions 106.
 
 ## 09 — Build the order
 
@@ -239,7 +261,10 @@ New files: `functions/src/core/{text,phone,version,address-doc}.ts` · `function
   445 − 50 + 25 − 17 = 403 · a free fee is 0 with `deliveryFree: true` · only the chosen account is copied
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `buildOrder({ uid, number, now, request, bill, lines, address, area, user, payments, hours, pickupMinutes }) → OrderDoc`. Instants are `Date`, `createdAt` = the
+  transaction's `now`, slot `{ from, to }` as instants (+30). `code` = the applied code only. The V12 moment and the 30 minutes are written again here
+  (`times.ts` exports neither, not in Touch): for the review. A blank profile name is `ConfigError('user')`. 19 tests. Unit 1395, functions 106.
 
 ## 10 — `placeOrder`
 
@@ -254,7 +279,10 @@ New files: `functions/src/core/{text,phone,version,address-doc}.ts` · `function
   `changed` writes nothing, no number is lost · region and instance cap · build, lint clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** reads: the order and the address · the cart, payments and (transfer) waiting orders in parallel · the counter, only to place. 14 reads for a cash
+  delivery with a code, 10 for a transfer pickup, 1-2 for the same id again. Waiting query on `uid` + `status` only (no index), the hold checked in code.
+  `profile` from `readCart`'s refusal · `toHttpsError` logs the `orderId` · the same id again returns the stored status (may be a later one). Functions 121.
 
 ## 11 — Refusals and calls at the same time
 
@@ -268,7 +296,10 @@ New files: `functions/src/core/{text,phone,version,address-doc}.ts` · `function
   `transferWaiting` · an order whose hold is over does not block · logs hold no phone, address, name or account number
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 27 Emulator tests: every error row and the refusal order in pairs, address or id of another account, waiting transfer (cash passes, an ended
+  hold passes), 4 cases at the same time with the stored data checked strictly, logs with no private value. No bug in 10. On the Emulator a lock
+  timeout can end the losing call as `internal` with nothing written: the tests accept it (user, (a), 2026-12-21). Functions 148.
 
 ## 12 — Rules
 
@@ -281,7 +312,9 @@ New files: `functions/src/core/{text,phone,version,address-doc}.ts` · `function
   the uid filter · create, update, delete ✗ · `counters/orders` and `promo_redemptions` ✗
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `orders/{id}`: get when signed in and the order is missing or its `uid` is the caller's, list only on the own `uid`, no write. The counter and
+  the redemptions stay closed by the catch-all (15 tests). The deny-all tests moved from `orders` to `unknown`. Rules 151.
 
 ## 13 — Counter seed
 
@@ -292,7 +325,9 @@ New files: `functions/src/core/{text,phone,version,address-doc}.ts` · `function
 - **Done when:** tests: created at 1000 when missing, kept when there · printed with the other docs
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `counters/orders` created at `{ last: 1000 }` only when missing (`transaction.create` in the config transaction). One that exists is never
+  written, even a lower one. Printed with the config docs, key names only. Tried twice on the Emulator: `added`, then `kept`. Unit 1402, functions 148.
 
 ## 14 — Review, sample orders, deploy
 

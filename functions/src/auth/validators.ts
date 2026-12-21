@@ -2,6 +2,8 @@
 // A wrong type or a missing value counts as a bad field.
 // Lengths are UTF-16 units (String.length): one Arabic letter = 1.
 
+import { isPhone } from '../core/phone.js';
+
 export type FieldKey = 'phone';
 
 export type ParseResult<T> =
@@ -14,8 +16,6 @@ export interface ProfileInput {
 
 const NAME_MIN = 2;
 const NAME_MAX = 100;
-// ASCII digits only: the app turns Arabic-Indic digits into ASCII before the call.
-const PHONE_PATTERN = /^01[0-9]{9}$/;
 // Control, format and line / paragraph separator characters (bidi overrides, zero-width,
 // U+2028 / U+2029): invisible or break the line in the app.
 const HIDDEN_CHAR_PATTERN = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
@@ -47,6 +47,5 @@ function asRecord(data: unknown): Record<string, unknown> {
 }
 
 function parsePhone(value: unknown): string | null {
-  if (typeof value !== 'string') return null;
-  return PHONE_PATTERN.test(value) ? value : null;
+  return isPhone(value) ? value : null;
 }
