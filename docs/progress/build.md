@@ -2,13 +2,6 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines. Older log lines: `docs/progress/archive.md`._
 
-## Waiting for user
-
-- **What:** checkout_payment/02 task 14, last step: PR #88 merged and deployed to `hika-dev`; `placeOrder` answers there
-- **The user:** opens the dev app already on the phone (it talks to `hika-dev`) → adds an item to the cart and sees the bill → saves or edits
-  an address → says «تمام» or the problem. No new build is needed: the app did not change
-- **After the answer:** task 14 done · `prep.md` gets nothing (Build does not write it) · next: `checkout_payment/03 transfer_backend`
-
 ## Now
 
 - **address/01 `address_backend`** merged (PR #57), before E5 ends by the user's decision. `hika-dev` has its rules, `saveAddress`,
@@ -105,3 +98,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-21 · checkout_payment/02: `@code-reviewer` pass (0 major, 2 minors: one asks the user, one → known-issues; 4 nits → known-issues) · unit 1402, functions 148, rules 151
 - 2026-12-21 · checkout_payment/02: user's (a) on review minor 1: a code with a 0 discount stays used up · no change
 - 2026-12-21 · checkout_payment/02: the user okayed the sample orders · PR #88 merged · rules, 6 functions and `seed:config --dev` (`counters/orders` added) on `hika-dev`
+- 2026-12-21 · checkout_payment/02 task 14: the user okayed the phone check (cart, address save) against `hika-dev` · E7/02 closed
