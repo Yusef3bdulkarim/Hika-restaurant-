@@ -82,3 +82,10 @@ _Owner: Build. One entry per issue; delete it when fixed. Moved from the old pro
 - checkout_payment 01 review minor 3, for 02: slots run to the closing, past the last order (plan test) → `placeOrder` checks a chosen slot with the same `slotDays`
 - checkout_payment 01 review nit 1: the bad payments `warn` is logged on every call while `config/payments` is bad (field names only)
 - checkout_payment 01 review nit 2: no direct test that `asap.transfer` is `true` for `place` closed and missing (`checkout-options.test.ts`)
+- checkout_payment/02 review minor 2: `orders/build-order.ts` writes the V12 last transfer moment and the 30 minute slot again (`checkout/times.ts` exports
+  neither). Same today; if the rule in `times.ts` changes, `compare.ts` allows a transfer while the stored `holdUntil` follows the old rule → export one
+  helper and `SLOT_MINUTES` from `times.ts` and use them in both
+- checkout_payment/02 review nits: `readOrderCart` (`place-order.ts`) turns every `failed-precondition` of `readCart` into `profile` (the only one
+  today) · a waiting order with a bad `payment.holdUntil` gives `internal` on every transfer of that user, log code `undefined` · the bad payments
+  warning repeats on each transaction retry · in maintenance or for an old app the whole cart is still read before the refusal (~10 reads, the splash
+  blocks both cases)
