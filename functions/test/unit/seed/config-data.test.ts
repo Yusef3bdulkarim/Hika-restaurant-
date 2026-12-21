@@ -1,7 +1,9 @@
 import { describe, expect, test } from 'vitest';
 
-import { appData, configDocs, missingKeys, paymentsData } from '../../../seed/config-data.js';
+import { appData, configDocs, counterData, counterToCreate, missingKeys, paymentsData } from '../../../seed/config-data.js';
 import { readPayments, readPickupMinutes, transfersOf } from '../../../src/checkout/payments.js';
+import { readConfigDoc } from '../../../src/core/config-doc.js';
+import { readInt } from '../../../src/core/doc-fields.js';
 import { readOpeningHours } from '../../../src/core/opening-hours.js';
 
 describe('missingKeys', () => {
@@ -44,6 +46,24 @@ describe('missingKeys', () => {
   });
 });
 
+describe('counterToCreate', () => {
+  test('should create the counter at 1000 when counters/orders does not exist', () => {
+    expect(counterToCreate(undefined)).toEqual({ last: 1000 });
+  });
+
+  test('should write nothing when counters/orders holds a running count', () => {
+    expect(counterToCreate({ last: 1042 })).toBeNull();
+  });
+
+  test('should write nothing when counters/orders holds a count below the seed', () => {
+    expect(counterToCreate({ last: 5 })).toBeNull();
+  });
+
+  test('should write nothing when counters/orders exists without a count', () => {
+    expect(counterToCreate({})).toBeNull();
+  });
+});
+
 describe('seeded config', () => {
   test('should pass the opening hours reader when config/app is seeded', () => {
     expect(readOpeningHours(appData)).toEqual({ opens: 660, closes: 180, lastOrder: 150, closedByHand: false });
@@ -59,6 +79,10 @@ describe('seeded config', () => {
 
   test('should turn both transfer methods on when config/payments is seeded', () => {
     expect(transfersOf(readPayments(paymentsData))).toEqual(['vodafoneCash', 'instapay']);
+  });
+
+  test('should pass the counter reader at 1000 when counters/orders is seeded', () => {
+    expect(readConfigDoc('counter', counterData, (doc) => readInt(doc, 'last'))).toBe(1000);
   });
 
   test('should hold only made-up accounts when config/payments is seeded', () => {

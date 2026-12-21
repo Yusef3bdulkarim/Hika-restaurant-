@@ -325,7 +325,9 @@ New files: `functions/src/core/{text,phone,version,address-doc}.ts` · `function
 - **Done when:** tests: created at 1000 when missing, kept when there · printed with the other docs
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `counters/orders` created at `{ last: 1000 }` only when missing (`transaction.create` in the config transaction). One that exists is never
+  written, even a lower one. Printed with the config docs, key names only. Tried twice on the Emulator: `added`, then `kept`. Unit 1402, functions 148.
 
 ## 14 — Review, sample orders, deploy
 
