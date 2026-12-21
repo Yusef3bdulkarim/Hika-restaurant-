@@ -246,7 +246,7 @@ describe('buildBill', () => {
   describe('delivery', () => {
     // The design numbers: free delivery from 470, code 50, balance 17.
     const code = { code: 'HIKA', state: 'applied', discount: 50 } as const;
-    const area: DeliveryArea = { id: 'area-1', fee: 25, minutes: 30, open: true };
+    const area: DeliveryArea = { id: 'area-1', name: 'وسط البلد', fee: 25, minutes: 30, open: true };
 
     function designBill(subtotal: number, chosen: DeliveryArea | null, overrides: Partial<BillInput> = {}): Bill {
       return buildBill(

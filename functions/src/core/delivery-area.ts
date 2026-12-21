@@ -17,6 +17,7 @@ import {
 // `fee: null` = the fee is agreed by phone. `minutes: null` = a by phone area with no minutes.
 export interface DeliveryArea {
   id: string;
+  name: string;
   fee: number | null;
   minutes: number | null;
   open: boolean;
@@ -29,13 +30,13 @@ const LNG_MAX = 180;
 export function readDeliveryArea(id: string, data: unknown): DeliveryArea | null {
   return readDoc(data, (doc) => {
     const fee = readFee(doc);
-    readNonEmptyString(doc, 'name');
+    const name = readNonEmptyString(doc, 'name');
     if (!AREA_GROUPS.includes(doc.group)) throw new BadDoc('Unknown group');
     // Only a by phone area may have no minutes (G2).
     const minutes = fee !== null || isPresent(doc.minutes) ? readPositiveInt(doc, 'minutes') : null;
     checkCenter(doc);
     checkLimitKm(doc);
-    return { id, fee, minutes, open: readBool(doc, 'open') };
+    return { id, name, fee, minutes, open: readBool(doc, 'open') };
   });
 }
 

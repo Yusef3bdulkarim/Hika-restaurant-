@@ -163,7 +163,10 @@ New files: `functions/src/core/{text,phone,version,address-doc}.ts` · `function
 - **Done when:** tests: home, work, other · no location · bad location or blank description → `null` · build, lint, `test:unit` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `name` was already required, now kept: the same areas are refused. `readFullAddress` is `null` for a blank description, a missing `location` key
+  (only an explicit `null` means none, as the app) or a bad lat / lng. `areaName` stays out, it comes from the area at order time. The lat / lng
+  check is in both `address-doc.ts` and `delivery-area.ts` (`doc-fields.ts` was not in Touch). 34 tests. Unit 1147, functions 106.
 
 ## 04 — One reader for the cart
 
