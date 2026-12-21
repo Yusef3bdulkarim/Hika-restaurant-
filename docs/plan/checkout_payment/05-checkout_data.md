@@ -431,7 +431,10 @@ On the phone: `sent_order_{uid}` = `{ id, cart }`.
 - **Done when:** every answer parses to the expected type · totals of the orders in `Result:` (3 lines max, no uid, phone or address)
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** nothing fixed: every answer parsed. Orders 1001-1006 on the Emulator: cash asap 635 (the same id again → 1001 `received`), slot, pickup,
+  by phone 635 each, vodafoneCash with 100 balance 535 → cancelled, balance back · `changed` for a price, a sold out line (free delivery lost → fee 15),
+  a wrong fee and `FETEER15` used · `transferWaiting`, `maintenance`, `pictureMissing`, `changePayment` both ways · every order's line keys = the cart's
 
 ---
 

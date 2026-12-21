@@ -21,7 +21,7 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
   `hika-dev-3fb2e.firebasestorage.app` (`receipts/` deleted after 2 days, soft delete off) (2026-12-21)
 - **checkout_payment/04 `staff_telegram`** merged (PR #92). `hika-dev` has `staffMessages` and both Telegram secrets, the bot is in the test group
   «هيكا تجربه» (2026-12-22). Prod needs its own bot, group and secrets (E11). Set a secret with `--data-file <file>`, never by pasting in the prompt
-- **Now: `checkout_payment/05 checkout_data`** on `feat/checkout-data`, tasks 01-17 done, 18 is the Emulator check (then 06-09, all in `prep.md` «Ready for Build»). E8 after E7
+- **Now: `checkout_payment/05 checkout_data`** on `feat/checkout-data`, all 18 tasks done, `@code-reviewer` next (then 06-09, all in `prep.md` «Ready for Build»). E8 after E7
 - Open for the user, from address/05: one shared «is it the current place» check in place of 4 private ones (`addresses_notice`, `address_form_page`,
   `addresses_page`, `place_sheet`; `DeliveryPlaceState` was not to change) · `_addressName` in `cart_place_row.dart` repeats `addressLabelText`
 - For Prep (user, 2026-12-20, address/05 phone run): the look of the «عناويني» screen will be changed as a whole later. Built now with the app's
@@ -72,6 +72,12 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 05: `placeOrder` with the same id again answers the stored `status`: after the staff move the order it can be a later one, not only
   `received | awaitingReceipt` as the contract says. The app must accept any order status there
 
+## Notes from checkout_payment/05 (Emulator check, 2026-12-22)
+
+- `staffMessages` runs in the Emulator too and reads the real Telegram secrets through ADC: the test orders 1001-1006 very likely reached the dev
+  group «هيكا تجربه». Before the next Emulator run: a `functions/.secret.local` with dummy values, or start without the trigger (user decides)
+- `cancelWaitingOrder` keeps `payment.uploadFile` on the cancelled doc; `orderFromJson` accepts it
+
 ## Notes from checkout_payment/03 for the next plans
 
 - 05: a Vodafone Cash sender is not cleaned by the server: send plain digits · `uploadFile`, `holdExtended`, `receipt`, `cancel` are absent until written
@@ -110,3 +116,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-22 · checkout_payment/05 task 16: `Branch` in `AppConfig` for pickup, absent = null, a bad one fails the config (13 tests)
 - 2026-12-22 · checkout_payment/05 task 13: `placeOrder` request and answer, `newOrderId`, every unsure answer is `OrderUnsure` (97 tests)
 - 2026-12-22 · checkout_payment/05 task 17: orders and checkout wiring in `get_it`, `GetAccountPhone` (15 tests) · unit 7139 / 7139
+- 2026-12-22 · checkout_payment/05 task 18: contract check on the Emulator: 6 orders, 4 options answers, every refusal and change parsed, nothing fixed
