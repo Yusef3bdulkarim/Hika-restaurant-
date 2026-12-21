@@ -261,7 +261,10 @@ New files: `functions/src/core/{text,phone,version,address-doc}.ts` · `function
   445 − 50 + 25 − 17 = 403 · a free fee is 0 with `deliveryFree: true` · only the chosen account is copied
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `buildOrder({ uid, number, now, request, bill, lines, address, area, user, payments, hours, pickupMinutes }) → OrderDoc`. Instants are `Date`, `createdAt` = the
+  transaction's `now`, slot `{ from, to }` as instants (+30). `code` = the applied code only. The V12 moment and the 30 minutes are written again here
+  (`times.ts` exports neither, not in Touch): for the review. A blank profile name is `ConfigError('user')`. 19 tests. Unit 1395, functions 106.
 
 ## 10 — `placeOrder`
 
