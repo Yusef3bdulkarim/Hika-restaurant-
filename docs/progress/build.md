@@ -2,6 +2,15 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines. Older log lines: `docs/progress/archive.md`._
 
+## Waiting for user
+
+- **What:** checkout_payment/02 task 11, the 4 tests of calls at the same time fail now and then on the Emulator (about 3 runs in 30)
+- **Why:** the Emulator's lock timeout sometimes ends the losing call with `internal` in place of `changed` / `transferWaiting`. The stored data
+  is always right: one order, one code use, balance never below 0, counter right. No bug in `placeOrder` was found
+- **The user picks:** (a) the losing call may be the planned answer or `internal`, the stored data stays strictly checked · (b) the tests stay
+  exactly as the plan says, and only these 4 run again once if they fail · (c) `placeOrder` retries the transaction itself (code for the Emulator only)
+- **After the answer:** task 11 is finished that way, committed, then tasks 12-14
+
 ## Now
 
 - **address/01 `address_backend`** merged (PR #57), before E5 ends by the user's decision. `hika-dev` has its rules, `saveAddress`,
