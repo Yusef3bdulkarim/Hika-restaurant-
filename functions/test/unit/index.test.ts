@@ -11,6 +11,7 @@ describe('exported functions', () => {
       'deleteAddress',
       'checkoutOptions',
       'placeOrder',
+      'startReceiptUpload',
       'resetSoldOut',
     ]);
   });
@@ -73,6 +74,16 @@ describe('placeOrder', () => {
 
   test('should deploy placeOrder to europe-west1 when deployed', () => {
     expect(functions.placeOrder.__endpoint.region).toEqual(['europe-west1']);
+  });
+});
+
+describe('startReceiptUpload', () => {
+  test('should cap startReceiptUpload at 10 instances when deployed', () => {
+    expect(functions.startReceiptUpload.__endpoint.maxInstances).toBe(10);
+  });
+
+  test('should deploy startReceiptUpload to europe-west1 when deployed', () => {
+    expect(functions.startReceiptUpload.__endpoint.region).toEqual(['europe-west1']);
   });
 });
 

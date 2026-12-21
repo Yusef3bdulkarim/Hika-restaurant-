@@ -172,7 +172,9 @@ change-payment,cancel-waiting-order,end-holds}.ts` · `functions/seed/setup-stor
   cash, cancelled, sent → their reason · region and instance cap
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `readOwnOrder` and `waitingPaymentOf` are apart, so 06-08 answer a repeated call before `notWaiting`. The name is a random UUID with no extension.
+  06 and 07 add their reason to the `Refusal` type of `waiting-order.ts`, a file their Touch does not list
 
 ## 05 — Storage rules
 
