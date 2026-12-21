@@ -10,6 +10,8 @@ import type { MealLineInput, MealPickInput } from '../../../src/cart/request.js'
 function fixedItem(id: string, overrides: Partial<ItemDoc> = {}): ItemDoc {
   return {
     id,
+    name: id,
+    imageUrl: null,
     categoryId: 'sides',
     active: true,
     price: 30,
@@ -61,6 +63,8 @@ function categories(overrides: Record<string, CategoryDoc | null> = {}): Map<str
 function mealDoc(overrides: Partial<MealDoc> = {}): MealDoc {
   return {
     id: 'family',
+    name: 'وجبة العيلة',
+    imageUrl: null,
     active: true,
     price: 200,
     soldOut: false,

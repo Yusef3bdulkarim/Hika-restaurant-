@@ -1,9 +1,10 @@
 // Menu doc readers (plan cart/01 task 02): raw `menu_categories`, `menu_items` and `combos`
 // docs become typed shapes with the app's rules (B12: lib/features/menu/data/models/), or
-// null for a bad doc, which the app leaves out. Fields the pricing does not use are checked
-// but not kept, so a doc the app drops is dropped here too. The app only sees docs with
-// `active == true` (its query); the server reads by id, so `active` is a required bool here
-// and the pricing decides. Meal options are not resolved against items here (price-meal).
+// null for a bad doc, which the app leaves out. Fields that neither the pricing nor the order
+// copy (checkout_payment/02 W17) uses are checked but not kept, so a doc the app drops is
+// dropped here too. The app only sees docs with `active == true` (its query); the server
+// reads by id, so `active` is a required bool here and the pricing decides. Meal options are
+// not resolved against items here (price-meal).
 
 import {
   asDocMap,
@@ -31,12 +32,18 @@ export interface ItemSize {
 
 export interface ItemAddon {
   id: string;
+  name: string;
   price: number;
+}
+
+export interface FlavorOption {
+  id: string;
+  name: string;
 }
 
 export interface ItemFlavors {
   count: number;
-  optionIds: string[];
+  options: FlavorOption[];
 }
 
 export interface ItemDiscount {
@@ -47,6 +54,8 @@ export interface ItemDiscount {
 // Exactly one of `price` (fixed) or `sizes` (1-3, unique keys): a fixed-price item has no sizes.
 export interface ItemDoc {
   id: string;
+  name: string;
+  imageUrl: string | null;
   categoryId: string;
   active: boolean;
   price: number | null;
@@ -71,6 +80,8 @@ export interface MealSlotDoc {
 
 export interface MealDoc {
   id: string;
+  name: string;
+  imageUrl: string | null;
   active: boolean;
   price: number;
   soldOut: boolean;
@@ -95,14 +106,14 @@ export function readItem(id: string, data: unknown): ItemDoc | null {
     const hasPrice = isPresent(doc.price);
     if (hasPrice === isPresent(doc.sizes)) throw new BadDoc('Needs exactly one of price or sizes');
 
-    readNonEmptyString(doc, 'name');
     readOptionalString(doc, 'description');
-    readOptionalString(doc, 'imageUrl');
     readBool(doc, 'isBestSeller');
     readBool(doc, 'isNew');
     readInt(doc, 'order');
     return {
       id,
+      name: readNonEmptyString(doc, 'name'),
+      imageUrl: readOptionalString(doc, 'imageUrl'),
       categoryId: readNonEmptyString(doc, 'categoryId'),
       active: readBool(doc, 'active'),
       price: hasPrice ? readInt(doc, 'price') : null,
@@ -124,10 +135,16 @@ export function readMeal(id: string, data: unknown): MealDoc | null {
     const slots = readOptionalList(doc, 'slots').map(readSlot);
     if (slots.length === 0) throw new BadDoc('Empty slots');
 
-    readNonEmptyString(doc, 'name');
-    readOptionalString(doc, 'imageUrl');
     readInt(doc, 'order');
-    return { id, active: readBool(doc, 'active'), price, soldOut: readBool(doc, 'soldOut'), slots };
+    return {
+      id,
+      name: readNonEmptyString(doc, 'name'),
+      imageUrl: readOptionalString(doc, 'imageUrl'),
+      active: readBool(doc, 'active'),
+      price,
+      soldOut: readBool(doc, 'soldOut'),
+      slots,
+    };
   });
 }
 
@@ -143,10 +160,11 @@ function readSizes(doc: DocMap): ItemSize[] {
 }
 
 function readAddons(doc: DocMap): ItemAddon[] {
-  const addons = readOptionalList(doc, 'addons').map((addon) => {
-    readNonEmptyString(addon, 'name');
-    return { id: readNonEmptyString(addon, 'id'), price: readInt(addon, 'price') };
-  });
+  const addons = readOptionalList(doc, 'addons').map((addon) => ({
+    id: readNonEmptyString(addon, 'id'),
+    name: readNonEmptyString(addon, 'name'),
+    price: readInt(addon, 'price'),
+  }));
   requireUnique(addons.map((addon) => addon.id));
   return addons;
 }
@@ -158,12 +176,12 @@ function readFlavors(doc: DocMap): ItemFlavors | null {
 
   const count = readInt(flavors, 'count');
   if (count < 1) throw new BadDoc('Flavor count below 1');
-  const optionIds = readOptionalList(flavors, 'options').map((option) => {
-    readNonEmptyString(option, 'name');
-    return readNonEmptyString(option, 'id');
-  });
-  if (optionIds.length === 0) throw new BadDoc('Empty flavor options');
-  return { count, optionIds };
+  const options = readOptionalList(flavors, 'options').map((option) => ({
+    id: readNonEmptyString(option, 'id'),
+    name: readNonEmptyString(option, 'name'),
+  }));
+  if (options.length === 0) throw new BadDoc('Empty flavor options');
+  return { count, options };
 }
 
 function readDiscount(doc: DocMap): ItemDiscount | null {
@@ -204,9 +222,12 @@ function readOption(option: DocMap): MealOptionDoc {
   };
 }
 
-function readOptionalString(doc: DocMap, key: string): void {
+// A string, or null when the key is absent, null or blank; any other type throws.
+function readOptionalString(doc: DocMap, key: string): string | null {
   const value = doc[key];
-  if (isPresent(value) && typeof value !== 'string') throw new BadDoc(`Not a string: ${key}`);
+  if (!isPresent(value)) return null;
+  if (typeof value !== 'string') throw new BadDoc(`Not a string: ${key}`);
+  return value.trim() === '' ? null : value;
 }
 
 function readSizeKey(doc: DocMap, key: string): SizeKey {

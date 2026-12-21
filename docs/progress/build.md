@@ -90,3 +90,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-21 · checkout_payment/01: `@code-reviewer` pass (0 major, 3 minors and 2 nits → known-issues) · unit 1083, functions 106, rules 136
 - 2026-12-21 · checkout_payment/01 task 10: the user okayed the Emulator table · PR #86 merged · `checkoutOptions` and `seed:config --dev` on `hika-dev`, hand values kept
 - 2026-12-21 · checkout_payment/02 task 01: `cleanText`, `isPhone`, `readStoredAddress` moved to core, one phone rule (16 tests) · unit 1099 / 1099, functions 106 / 106
+- 2026-12-21 · checkout_payment/02 task 02: item, meal, add-on and flavor names and the photo kept from the menu docs (14 tests) · unit 1113 / 1113, functions 106 / 106

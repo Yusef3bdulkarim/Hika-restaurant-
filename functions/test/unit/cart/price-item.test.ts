@@ -8,10 +8,15 @@ const now = new Date('2026-12-18T12:00:00Z');
 const later = new Date('2026-12-31T00:00:00Z');
 
 const category: CategoryDoc = { id: 'pizza', active: true };
+const cheese = { id: 'cheese', name: 'جبنة زيادة', price: 25 };
+const nutella = { id: 'nutella', name: 'نوتيلا' };
+const lotus = { id: 'lotus', name: 'لوتس' };
 
 function fixedItem(overrides: Partial<ItemDoc> = {}): ItemDoc {
   return {
     id: 'margherita',
+    name: 'بيتزا مارجريتا',
+    imageUrl: null,
     categoryId: 'pizza',
     active: true,
     price: 130,
@@ -72,9 +77,9 @@ describe('priceItemLine', () => {
     test('should add every chosen add-on price to the base', () => {
       const item = fixedItem({
         addons: [
-          { id: 'cheese', price: 25 },
-          { id: 'olives', price: 15 },
-          { id: 'mushroom', price: 10 },
+          cheese,
+          { id: 'olives', name: 'زيتون', price: 15 },
+          { id: 'mushroom', name: 'مشروم', price: 10 },
         ],
       });
 
@@ -92,7 +97,7 @@ describe('priceItemLine', () => {
     });
 
     test('should discount the base only and add add-ons at full price when the discount is active', () => {
-      const item = fixedItem({ addons: [{ id: 'cheese', price: 25 }], discount: { percent: 15, endsAt: later } });
+      const item = fixedItem({ addons: [cheese], discount: { percent: 15, endsAt: later } });
 
       const result = priceItemLine(line({ addonIds: ['cheese'], unitPrice: 135 }), item, category, now);
 
@@ -127,7 +132,7 @@ describe('priceItemLine', () => {
     });
 
     test('should not charge flavors when the item has flavors', () => {
-      const item = fixedItem({ flavors: { count: 4, optionIds: ['nutella', 'lotus'] } });
+      const item = fixedItem({ flavors: { count: 4, options: [nutella, lotus] } });
 
       const result = priceItemLine(line({ flavors: { nutella: 3, lotus: 1 } }), item, category, now);
 
@@ -167,7 +172,7 @@ describe('priceItemLine', () => {
     });
 
     test('should be removed when an add-on is no longer on the item', () => {
-      const item = fixedItem({ addons: [{ id: 'cheese', price: 25 }] });
+      const item = fixedItem({ addons: [cheese] });
 
       expect(priceItemLine(line({ addonIds: ['cheese', 'olives'], unitPrice: 170 }), item, category, now)).toEqual(
         removed,
@@ -175,25 +180,25 @@ describe('priceItemLine', () => {
     });
 
     test('should be removed when a flavor is no longer on the item', () => {
-      const item = fixedItem({ flavors: { count: 4, optionIds: ['nutella'] } });
+      const item = fixedItem({ flavors: { count: 4, options: [nutella] } });
 
       expect(priceItemLine(line({ flavors: { nutella: 3, lotus: 1 } }), item, category, now)).toEqual(removed);
     });
 
     test('should be removed when the flavors add up to less than the item count', () => {
-      const item = fixedItem({ flavors: { count: 4, optionIds: ['nutella', 'lotus'] } });
+      const item = fixedItem({ flavors: { count: 4, options: [nutella, lotus] } });
 
       expect(priceItemLine(line({ flavors: { nutella: 2, lotus: 1 } }), item, category, now)).toEqual(removed);
     });
 
     test('should be removed when the flavors add up to more than the item count', () => {
-      const item = fixedItem({ flavors: { count: 4, optionIds: ['nutella', 'lotus'] } });
+      const item = fixedItem({ flavors: { count: 4, options: [nutella, lotus] } });
 
       expect(priceItemLine(line({ flavors: { nutella: 3, lotus: 2 } }), item, category, now)).toEqual(removed);
     });
 
     test('should be removed when no flavors are sent for an item with flavors', () => {
-      const item = fixedItem({ flavors: { count: 4, optionIds: ['nutella'] } });
+      const item = fixedItem({ flavors: { count: 4, options: [nutella] } });
 
       expect(priceItemLine(line(), item, category, now)).toEqual(removed);
     });
@@ -278,8 +283,8 @@ describe('priceItemLine', () => {
       const item = fixedItem({
         price: 199,
         addons: [
-          { id: 'cheese', price: 7 },
-          { id: 'olives', price: 3 },
+          { id: 'cheese', name: 'جبنة زيادة', price: 7 },
+          { id: 'olives', name: 'زيتون', price: 3 },
         ],
         discount: { percent: 33, endsAt: later },
       });

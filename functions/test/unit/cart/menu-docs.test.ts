@@ -101,7 +101,7 @@ function isMeal(data: unknown): boolean {
 }
 
 describe('readItem', () => {
-  test('should read every pricing field when the doc is full', () => {
+  test('should read every kept field when the doc is full', () => {
     // Arrange
     const data = sizedItemDoc({
       description: 'صوص طماطم وجبنة موتزاريلا',
@@ -119,6 +119,8 @@ describe('readItem', () => {
     // Assert
     expect(item).toEqual({
       id: 'margherita',
+      name: 'بيتزا مارجريتا',
+      imageUrl: 'https://example.com/pizza.png',
       categoryId: 'pizza',
       active: true,
       price: null,
@@ -127,11 +129,33 @@ describe('readItem', () => {
         { key: 'medium', price: 220, soldOut: true },
         { key: 'large', price: 270, soldOut: false },
       ],
-      addons: [{ id: 'cheese', price: 25 }],
-      flavors: { count: 4, optionIds: ['nutella'] },
+      addons: [{ id: 'cheese', name: 'جبنة زيادة', price: 25 }],
+      flavors: { count: 4, options: [{ id: 'nutella', name: 'نوتيلا' }] },
       discount: { percent: 20, endsAt },
       soldOut: false,
     });
+  });
+
+  test('should keep the name when the item has one', () => {
+    expect(readItem('m', fixedItemDoc())?.name).toBe('بيتزا مارجريتا');
+  });
+
+  test('should keep the imageUrl when the item has one', () => {
+    const data = fixedItemDoc({ imageUrl: 'https://example.com/pizza.png' });
+
+    expect(readItem('m', data)?.imageUrl).toBe('https://example.com/pizza.png');
+  });
+
+  test.each(['', '  '])('should give a null imageUrl when the item imageUrl is blank (%j)', (imageUrl) => {
+    expect(readItem('m', fixedItemDoc({ imageUrl }))?.imageUrl).toBeNull();
+  });
+
+  test('should give a null imageUrl when the item imageUrl is absent', () => {
+    expect(readItem('m', fixedItemDoc())?.imageUrl).toBeNull();
+  });
+
+  test('should give a null imageUrl when the item imageUrl is null', () => {
+    expect(readItem('m', fixedItemDoc({ imageUrl: null }))?.imageUrl).toBeNull();
   });
 
   test('should read a fixed price with no sizes when price is set', () => {
@@ -299,9 +323,24 @@ describe('readItem', () => {
       { id: 'nutella', name: 'نوتيلا بندق' },
     ];
 
-    expect(readItem('m', fixedItemDoc({ flavors: flavors({ options }) }))?.flavors?.optionIds).toEqual([
-      'nutella',
-      'nutella',
+    expect(readItem('m', fixedItemDoc({ flavors: flavors({ options }) }))?.flavors?.options).toEqual(options);
+  });
+
+  test('should keep the id and name of each flavor option when the item has flavors', () => {
+    const options = [
+      { id: 'nutella', name: 'نوتيلا' },
+      { id: 'lotus', name: 'لوتس' },
+    ];
+
+    expect(readItem('m', fixedItemDoc({ flavors: flavors({ options }) }))?.flavors?.options).toEqual(options);
+  });
+
+  test('should keep the id name and price of each addon when the item has addons', () => {
+    const data = fixedItemDoc({ addons: [addon(), addon({ id: 'olives', name: 'زيتون', price: 15 })] });
+
+    expect(readItem('m', data)?.addons).toEqual([
+      { id: 'cheese', name: 'جبنة زيادة', price: 25 },
+      { id: 'olives', name: 'زيتون', price: 15 },
     ]);
   });
 
@@ -410,7 +449,7 @@ describe('readCategory', () => {
 });
 
 describe('readMeal', () => {
-  test('should read every pricing field when the doc is full', () => {
+  test('should read every kept field when the doc is full', () => {
     // Arrange
     const data = mealDoc({
       imageUrl: 'https://example.com/meal.png',
@@ -425,6 +464,8 @@ describe('readMeal', () => {
     // Assert
     expect(meal).toEqual({
       id: 'single_meal',
+      name: 'وجبة الفرد',
+      imageUrl: 'https://example.com/meal.png',
       active: true,
       price: 160,
       soldOut: true,
@@ -442,6 +483,28 @@ describe('readMeal', () => {
         },
       ],
     });
+  });
+
+  test('should keep the name when the meal has one', () => {
+    expect(readMeal('single_meal', mealDoc())?.name).toBe('وجبة الفرد');
+  });
+
+  test('should keep the imageUrl when the meal has one', () => {
+    const data = mealDoc({ imageUrl: 'https://example.com/meal.png' });
+
+    expect(readMeal('single_meal', data)?.imageUrl).toBe('https://example.com/meal.png');
+  });
+
+  test.each(['', '  '])('should give a null imageUrl when the meal imageUrl is blank (%j)', (imageUrl) => {
+    expect(readMeal('single_meal', mealDoc({ imageUrl }))?.imageUrl).toBeNull();
+  });
+
+  test('should give a null imageUrl when the meal imageUrl is absent', () => {
+    expect(readMeal('single_meal', mealDoc())?.imageUrl).toBeNull();
+  });
+
+  test('should give a null imageUrl when the meal imageUrl is null', () => {
+    expect(readMeal('single_meal', mealDoc({ imageUrl: null }))?.imageUrl).toBeNull();
   });
 
   test('should read the meal when imageUrl and oldPrice are absent', () => {

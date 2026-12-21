@@ -149,7 +149,9 @@ New files: `functions/src/core/{text,phone,version,address-doc}.ts` · `function
 - **Done when:** the same docs are refused as before · a blank `imageUrl` reads as `null` · every price test passes with the same numbers
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no deviation. A blank `imageUrl` is `null`, missing or null as before. The readers already checked every field, so the same docs are refused.
+  Pricing compares flavor ids only. 14 tests. Unit 1113, functions 106.
 
 ## 03 — Area name and full address
 
