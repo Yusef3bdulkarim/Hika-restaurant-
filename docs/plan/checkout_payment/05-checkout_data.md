@@ -181,7 +181,8 @@ On the phone: `sent_order_{uid}` = `{ id, cart }`.
 - **Done when:** tests with mocktail repositories: arguments, result and failure pass through · analyze clean · tests pass · no `package:flutter` import
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `OrdersRepository`, `TransferRepository` and the 5 use cases (11 tests). `WatchOrder` is a plain stream class like `WatchAddresses`
 
 ## 04 — Order model
 
