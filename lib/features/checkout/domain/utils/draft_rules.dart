@@ -130,7 +130,8 @@ bool _isAllOut(CartPreview preview) => preview.lines.values.every(
 );
 
 ConfirmBlock? _placeBlock(DeliveryPlace place, CheckoutOptions options) {
-  if (place is NoPlace) return ConfirmBlock.noAddress;
+  // An area alone is no address yet: the server needs the saved address.
+  if (place is! AddressPlace) return ConfirmBlock.noAddress;
   return switch (options.place) {
     PlaceState.closed ||
     PlaceState.none ||

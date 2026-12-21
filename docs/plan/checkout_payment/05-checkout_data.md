@@ -278,7 +278,9 @@ On the phone: `sent_order_{uid}` = `{ id, cart }`.
   tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `OrderRequest` with `SeenBill` and `method` (the server needs `type`), `buildOrderRequest` (39 tests). Small fix in `draft_rules.dart`:
+  `noAddress` also for an `AreaPlace` on delivery (U13, the server needs the saved address; plan 06 `areaonly`). A bad phone throws without its value
 
 ## 10 — What changed
 

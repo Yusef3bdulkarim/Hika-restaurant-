@@ -524,6 +524,15 @@ void main() {
       expect(block, ConfirmBlock.noAddress);
     });
 
+    test('should return noAddress when a delivery has an area alone', () {
+      final block = blockOf(
+        draft: _draft(place: const AreaPlace('city-a')),
+        options: _slotless(PlaceState.ok),
+      );
+
+      expect(block, ConfirmBlock.noAddress);
+    });
+
     for (final place in [
       PlaceState.closed,
       PlaceState.none,
