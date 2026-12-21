@@ -230,7 +230,8 @@ No new package: Node's own `fetch` and `FormData`.
   rest only
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `stepsFor(order, record, { hasPicture, cardGone })`: `cardGone` is a flag, not a null record, so old receipts and notices are not sent again · first card silent for `awaitingReceipt | underReview`, a card sent again always silent · the cash notice still goes after a cancel (a cash order cannot be cancelled by the customer today, E8 decides) · the receipt goes also on a cancelled order (27 tests)
 
 ## 07 — Sync one order
 

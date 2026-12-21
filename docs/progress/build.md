@@ -98,3 +98,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-21 · checkout_payment/04 task 03: `order-card.ts`: the message of an order and its item messages (Y7), `cardKey` (35 tests) · unit 1739 / 1739
 - 2026-12-21 · checkout_payment/04 task 04: `notices.ts`: the receipt caption, the cash and cancel replies (16 tests) · unit 1755 / 1755
 - 2026-12-21 · checkout_payment/04 task 05: `telegram.ts`: sendText, editText, sendPicture with a typed answer for every refusal, no token in any result (71 tests)
+- 2026-12-21 · checkout_payment/04 task 06: `steps.ts`: what the group still misses, in order, from the order and its record (27 tests) · unit 1853 / 1853 · tests type-check with `tsc` too
