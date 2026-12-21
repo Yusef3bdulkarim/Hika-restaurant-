@@ -94,3 +94,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-21 · checkout_payment/02 task 03: `DeliveryArea.name` and `readFullAddress` with the description and location (34 tests) · unit 1147 / 1147, functions 106 / 106
 - 2026-12-21 · checkout_payment/02 task 04: `readCart` reads and prices the cart with the database or a transaction, `previewCart` uses it · unit 1147 / 1147, functions 106 / 106
 - 2026-12-21 · checkout_payment/02 task 05: `parsePlaceOrder`, line notes for orders only (121 tests) · unit 1268 / 1268, functions 106 / 106
+- 2026-12-21 · checkout_payment/02 task 06: `orderLinesOf`: the copy of the lines kept in the order (23 tests) · unit 1291 / 1291, functions 106 / 106

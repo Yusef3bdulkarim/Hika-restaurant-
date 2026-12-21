@@ -211,7 +211,10 @@ New files: `functions/src/core/{text,phone,version,address-doc}.ts` · `function
   from the docs, never from the request · a line that is not billed throws (the caller compared first)
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `orderLinesOf(requestLines, pricedLines, items, meals)` pairs by index and checks key and type. `size` is the size key (the docs have no size
+  name). Flavors `{ id, name, count }` in the request order. Billed = `ok | priceChanged` at the live price, as `bill.ts` says (07 stops a
+  changed price before). Any other line or a missing doc throws. 23 tests. Unit 1291, functions 106.
 
 ## 07 — Compare with what the customer saw
 
