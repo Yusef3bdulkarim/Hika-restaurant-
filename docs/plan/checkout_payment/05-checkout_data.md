@@ -412,7 +412,8 @@ On the phone: `sent_order_{uid}` = `{ id, cart }`.
 - **Done when:** tests: every new use case resolves · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** orders and checkout blocks in `injection.dart`, `GetAccountPhone` in the auth block (15 DI tests). Full suite 7139 / 7139
 
 ## 18 — Contract check on the Emulator
 
