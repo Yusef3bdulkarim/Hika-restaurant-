@@ -156,7 +156,8 @@ change-payment,cancel-waiting-order,end-holds}.ts` · `functions/seed/setup-stor
   `previewCart` applies it again · no code · no user doc → cancelled, no user made · lines and bill of the order stay
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `cancelOrder` writes only. The status check in the caller's transaction is what gives the balance back once. A deleted account still loses its redemption doc
 
 ## 04 — `startReceiptUpload`
 
