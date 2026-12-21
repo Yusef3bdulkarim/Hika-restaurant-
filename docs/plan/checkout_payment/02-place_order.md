@@ -296,7 +296,10 @@ New files: `functions/src/core/{text,phone,version,address-doc}.ts` · `function
   `transferWaiting` · an order whose hold is over does not block · logs hold no phone, address, name or account number
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** 27 Emulator tests: every error row and the refusal order in pairs, address or id of another account, waiting transfer (cash passes, an ended
+  hold passes), 4 cases at the same time with the stored data checked strictly, logs with no private value. No bug in 10. On the Emulator a lock
+  timeout can end the losing call as `internal` with nothing written: the tests accept it (user, (a), 2026-12-21). Functions 148.
 
 ## 12 — Rules
 
