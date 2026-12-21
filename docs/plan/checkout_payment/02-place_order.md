@@ -229,7 +229,10 @@ New files: `functions/src/core/{text,phone,version,address-doc}.ts` · `function
   none · two changes → both in the answer · nothing → `null`
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `changesOf → { bill, time, transferOff } | null` (10 adds `result`). Lines: status not `ok` · discount, fee and balance used equal `seen` · points
+  never. `transferOff` order (not in the plan): `byPhone` → `time` → `methodOff`, no `time` reason when the time itself is gone. A set time with no
+  minutes (by phone, closed) is `slotGone`. `pickupMinutes` is `null` for delivery, as in 01. 41 tests. Unit 1332, functions 106.
 
 ## 08 — Maintenance and version
 
