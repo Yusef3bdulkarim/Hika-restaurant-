@@ -1,7 +1,7 @@
 import { logger } from 'firebase-functions';
 import { HttpsError } from 'firebase-functions/https';
 
-export type ConfigDocName = 'loyalty' | 'app' | 'user' | 'counter';
+export type ConfigDocName = 'loyalty' | 'app' | 'user' | 'counter' | 'order';
 
 // A missing or bad doc the server cannot go on without, named by [doc].
 export class ConfigError extends Error {

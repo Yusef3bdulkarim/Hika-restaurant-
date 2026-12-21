@@ -126,7 +126,9 @@ change-payment,cancel-waiting-order,end-holds}.ts` · `functions/seed/setup-stor
   balance, transfer with no `holdUntil` → `ConfigError('order')` · build, lint, `test:unit` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `readOrder` with `StoredOrder`. Absent `uploadFile` / `receipt` read as null, absent `holdExtended` as false; a written null is a bad doc, so 04-07 leave them out.
+  The nine statuses are those of plans 02 and 05. `payment.to` is not read here (04 adds it)
 
 ## 02 — Requests
 
