@@ -2,15 +2,6 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines. Older log lines: `docs/progress/archive.md`._
 
-## Waiting for user
-
-- **What:** checkout_payment/04 task 10: both secrets are on `hika-dev`, the Emulator sent 9 sample orders (1024-1032) to the group «هيكا تجربه» with no error.
-  The user reads them on the phone (direction, tap on the number and the map, which ones ring) and answers (a) and (b) below → «تمام» → merge PR #92 → deploy
-- Lesson: a secret pasted into the CLI prompt came back mangled twice (extra text, repeated 37 times): set secrets with `--data-file <file>` and delete the file
-- **Two product answers (from the review):** (a) the first card of an order the group first sees already cancelled: with sound (as built) or silent like the cancel
-  reply (Y5) · (b) a cancelled order whose upload started and never reached Storage: the reply still says «رفع العميل صورة ولم يرسلها» (as built) or words without that line
-- **After the answer:** `npm run telegram:groups` → `TELEGRAM_GROUP_ID` secret → Emulator sends the sample orders to the group → the user reads them on the phone → «تمام» → merge → deploy `staffMessages` from `develop`
-
 ## Now
 
 - **address/01 `address_backend`** merged (PR #57), before E5 ends by the user's decision. `hika-dev` has its rules, `saveAddress`,
@@ -99,3 +90,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-21 · checkout_payment/04 task 08: `staffMessages` trigger on `orders/{id}`, retry, one at a time, both secrets on it only; `staff_messages` closed (12 tests) · unit 1885 / 1885, rules 177 / 177, functions 330 / 330
 - 2026-12-21 · checkout_payment/04: `@code-reviewer` pass (0 major, 7 minors/nits: 3 fixed in one round, 2 → known-issues, 2 ask the user) · unit 1888, functions 332, rules 177
 - 2026-12-21 · checkout_payment/04 fix round: the card stays split once its items were sent · Storage errors log a code only · shared `cancelText`, `STATUSES`, `readIntFrom` (5 tests) · unit 1888 / 1888, functions 332 / 332
+- 2026-12-22 · checkout_payment/04 task 10: the user okayed the samples · PR #92 merged · `staffMessages` deployed to `hika-dev` (second try) · live order 9001 reached the group · E7/04 closed

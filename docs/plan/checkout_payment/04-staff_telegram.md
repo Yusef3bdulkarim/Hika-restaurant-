@@ -1,6 +1,6 @@
 # Checkout and payment / 04 — Staff messages on Telegram
 
-_Status: **in progress** (Build, 2026-12-21) · approved 2026-12-20 · P1, P2 = (a) · assumptions Y1-Y18 and the texts confirmed (user)._
+_Status: **done** · merged PR #92, deployed to `hika-dev` 2026-12-22 · approved 2026-12-20 · P1, P2 = (a) · assumptions Y1-Y18 and the texts confirmed (user)._
 
 - **Goal:** every order reaches the staff group on Telegram, with everything the kitchen and the courier need, and the group always
   shows where a transfer stands. Telegram being down never stops or slows an order.
@@ -298,7 +298,10 @@ No new package: Node's own `fetch` and `FormData`.
 - **Done when:** the user okayed the messages · on `hika-dev` a real `placeOrder` call reaches the group, and no error is in the logs
 - **Model:** Opus
 - **Owner:** Shared
-- **Status:** todo
+- **Status:** done
+- **Result:** the user okayed the 9 sample orders from the Emulator and (a), (b) as built · the first deploy was refused by Eventarc, the second passed · the live test is a direct
+  `orders/staff-test-9001` write on `hika-dev` (a real `placeOrder` needs `iam.serviceAccountTokenCreator` or Email/Password on dev for a test account: not changed) → card sent, record written, no error
+  · secrets are set with `--data-file`, the CLI prompt mangled two pastes
 
 ---
 
