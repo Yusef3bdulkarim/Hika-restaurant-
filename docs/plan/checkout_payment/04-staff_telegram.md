@@ -215,7 +215,8 @@ No new package: Node's own `fetch` and `FormData`.
   a network error · no thrown error and no log holds the token, the address or the text
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `onMigrated(newId)` callback in place of a field on the result (fires also when the repeated call fails) · `sent` carries only `messageId` · the client never logs, never throws, never returns the description · 4096 and 1024 are the text builders job (71 tests)
 
 ## 06 — What is missing in the group
 
