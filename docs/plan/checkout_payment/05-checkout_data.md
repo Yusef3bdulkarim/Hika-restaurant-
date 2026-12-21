@@ -229,7 +229,8 @@ On the phone: `sent_order_{uid}` = `{ id, cart }`.
   table · `details` missing or malformed → `ServerFailure` · offline on Android and iOS → `NetworkFailure` · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `TransferRemoteDataSource` and `TransferRepositoryImpl` (87 tests). Unknown reason and malformed `details` both end as `ServerFailure`
 
 ## 07 — Options and draft entities
 
