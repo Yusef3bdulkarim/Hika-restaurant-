@@ -4,7 +4,7 @@ import {
   type RulesTestEnvironment,
 } from '@firebase/rules-unit-testing';
 import { serverTimestamp } from 'firebase/firestore';
-import { afterAll, beforeAll, beforeEach, describe, test } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest';
 
 import { createTestEnv } from './test-env.js';
 
@@ -436,6 +436,118 @@ describe('firestore.rules (promo_redemptions)', () => {
   });
 });
 
+describe('firestore.rules (orders)', () => {
+  const order = 'orders/order1';
+  const orderBody = { uid: 'alice', number: 1001, status: 'received', createdAt: new Date() };
+
+  beforeEach(async () => {
+    await seed(order, orderBody);
+    await seed('orders/order2', { ...orderBody, uid: 'bob', number: 1002 });
+  });
+
+  test('should allow get on own order when signed in', async () => {
+    const db = testEnv.authenticatedContext('alice').firestore();
+
+    await assertSucceeds(db.doc(order).get());
+  });
+
+  test('should return an empty snapshot for a missing order when signed in', async () => {
+    const db = testEnv.authenticatedContext('alice').firestore();
+
+    const snapshot = await assertSucceeds(db.doc('orders/missing').get());
+
+    expect(snapshot.exists).toBe(false);
+  });
+
+  test('should deny get on another user order when signed in', async () => {
+    const db = testEnv.authenticatedContext('bob').firestore();
+
+    await assertFails(db.doc(order).get());
+  });
+
+  test('should deny get on an order when unauthenticated', async () => {
+    const db = testEnv.unauthenticatedContext().firestore();
+
+    await assertFails(db.doc(order).get());
+  });
+
+  test('should deny get on a missing order when unauthenticated', async () => {
+    const db = testEnv.unauthenticatedContext().firestore();
+
+    await assertFails(db.doc('orders/missing').get());
+  });
+
+  test('should allow list of own orders when filtered on own uid', async () => {
+    const db = testEnv.authenticatedContext('alice').firestore();
+
+    const snapshot = await assertSucceeds(
+      db.collection('orders').where('uid', '==', 'alice').get(),
+    );
+
+    expect(snapshot.docs.map((doc) => doc.id)).toEqual(['order1']);
+  });
+
+  test('should deny list of orders without the uid filter when signed in', async () => {
+    const db = testEnv.authenticatedContext('alice').firestore();
+
+    await assertFails(db.collection('orders').get());
+  });
+
+  test('should deny list of orders filtered on another uid when signed in', async () => {
+    const db = testEnv.authenticatedContext('alice').firestore();
+
+    await assertFails(db.collection('orders').where('uid', '==', 'bob').get());
+  });
+
+  test('should deny list of orders when unauthenticated', async () => {
+    const db = testEnv.unauthenticatedContext().firestore();
+
+    await assertFails(db.collection('orders').where('uid', '==', 'alice').get());
+  });
+
+  test('should deny create on own order when signed in', async () => {
+    const db = testEnv.authenticatedContext('alice').firestore();
+
+    await assertFails(db.doc('orders/order3').set({ ...orderBody, number: 1003 }));
+  });
+
+  test('should deny update on own order when signed in', async () => {
+    const db = testEnv.authenticatedContext('alice').firestore();
+
+    await assertFails(db.doc(order).update({ status: 'delivered' }));
+  });
+
+  test('should deny delete on own order when signed in', async () => {
+    const db = testEnv.authenticatedContext('alice').firestore();
+
+    await assertFails(db.doc(order).delete());
+  });
+});
+
+describe('firestore.rules (counters)', () => {
+  beforeEach(async () => {
+    await seed('counters/orders', { last: 1000 });
+  });
+
+  test('should deny get on counters/orders when signed in', async () => {
+    const db = testEnv.authenticatedContext('alice').firestore();
+
+    await assertFails(db.doc('counters/orders').get());
+  });
+
+  test('should deny get on counters/orders when unauthenticated', async () => {
+    const db = testEnv.unauthenticatedContext().firestore();
+
+    await assertFails(db.doc('counters/orders').get());
+  });
+
+  test('should deny update on counters/orders when signed in', async () => {
+    const db = testEnv.authenticatedContext('alice').firestore();
+
+    await assertFails(db.doc('counters/orders').update({ last: 999 }));
+  });
+});
+
 const menuCollections = ['menu_categories', 'menu_items', 'combos'] as const;
 
 const contexts = [
@@ -596,30 +708,30 @@ describe('firestore.rules (deny-all)', () => {
   test('should deny read when user is unauthenticated', async () => {
     const db = testEnv.unauthenticatedContext().firestore();
 
-    await assertFails(db.doc('orders/any').get());
+    await assertFails(db.doc('unknown/any').get());
   });
 
   test('should deny read when user is authenticated', async () => {
     const db = testEnv.authenticatedContext('alice').firestore();
 
-    await assertFails(db.doc('orders/alice').get());
+    await assertFails(db.doc('unknown/alice').get());
   });
 
   test('should deny write when user is authenticated', async () => {
     const db = testEnv.authenticatedContext('alice').firestore();
 
-    await assertFails(db.doc('orders/alice').set({ name: 'Alice' }));
+    await assertFails(db.doc('unknown/alice').set({ name: 'Alice' }));
   });
 
   test('should deny write when user is unauthenticated', async () => {
     const db = testEnv.unauthenticatedContext().firestore();
 
-    await assertFails(db.doc('orders/alice').set({ name: 'Alice' }));
+    await assertFails(db.doc('unknown/alice').set({ name: 'Alice' }));
   });
 
   test('should deny list when user is authenticated', async () => {
     const db = testEnv.authenticatedContext('alice').firestore();
 
-    await assertFails(db.collection('orders').get());
+    await assertFails(db.collection('unknown').get());
   });
 });

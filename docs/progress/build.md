@@ -92,3 +92,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-21 · checkout_payment/02 task 09: `buildOrder`: the order doc, its status, contact, time and the hold of a transfer (19 tests) · unit 1395 / 1395, functions 106 / 106
 - 2026-12-21 · checkout_payment/02 task 10: `placeOrder`: one transaction, numbers from 1001, code, balance, the same id again (15 Emulator tests) · unit 1397 / 1397, functions 121 / 121
 - 2026-12-21 · checkout_payment/02 task 11: refusals in their order, calls at the same time, private values out of the logs (27 tests) · user's (a): the losing call may be `internal` on the Emulator · functions 148 / 148
+- 2026-12-21 · checkout_payment/02 task 12: `orders` read by their owner only, missing ones too, never written by the app (15 tests) · rules 151 / 151

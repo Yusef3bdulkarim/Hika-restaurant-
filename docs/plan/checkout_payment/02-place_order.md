@@ -312,7 +312,9 @@ New files: `functions/src/core/{text,phone,version,address-doc}.ts` · `function
   the uid filter · create, update, delete ✗ · `counters/orders` and `promo_redemptions` ✗
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `orders/{id}`: get when signed in and the order is missing or its `uid` is the caller's, list only on the own `uid`, no write. The counter and
+  the redemptions stay closed by the catch-all (15 tests). The deny-all tests moved from `orders` to `unknown`. Rules 151.
 
 ## 13 — Counter seed
 
