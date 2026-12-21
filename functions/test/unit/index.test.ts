@@ -13,6 +13,7 @@ describe('exported functions', () => {
       'placeOrder',
       'startReceiptUpload',
       'submitReceipt',
+      'changePayment',
       'resetSoldOut',
     ]);
   });
@@ -95,6 +96,16 @@ describe('submitReceipt', () => {
 
   test('should deploy submitReceipt to europe-west1 when deployed', () => {
     expect(functions.submitReceipt.__endpoint.region).toEqual(['europe-west1']);
+  });
+});
+
+describe('changePayment', () => {
+  test('should cap changePayment at 10 instances when deployed', () => {
+    expect(functions.changePayment.__endpoint.maxInstances).toBe(10);
+  });
+
+  test('should deploy changePayment to europe-west1 when deployed', () => {
+    expect(functions.changePayment.__endpoint.region).toEqual(['europe-west1']);
   });
 });
 

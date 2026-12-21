@@ -222,7 +222,8 @@ change-payment,cancel-waiting-order,end-holds}.ts` · `functions/seed/setup-stor
   `notWaiting`
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** to cash replaces `payment` whole and writes `time.expectedAt` of an as soon as possible order only. The method the order already has answers `{}` whatever the status is (R18)
 
 ## 08 — `cancelWaitingOrder`
 
