@@ -364,7 +364,8 @@ On the phone: `sent_order_{uid}` = `{ id, cart }`.
   mix · no phone, address or payment in the stored map · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `sentOrderToJson` / `sentOrderFromJson`, `SentOrderLocalDataSource`, `SentOrderRepositoryImpl` as `CartRepositoryImpl` (29 tests)
 
 ## 15 — Account phone
 
