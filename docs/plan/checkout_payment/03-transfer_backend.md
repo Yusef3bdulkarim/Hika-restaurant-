@@ -204,7 +204,9 @@ change-payment,cancel-waiting-order,end-holds}.ts` · `functions/seed/setup-stor
   after the job → `notWaiting` · every other refusal · the old Emulator tests still pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** the picture is looked up once, before the transaction; a failure of Storage is `internal`, never `pictureMissing`. The same file again with another sender
+  keeps the first sender. The Emulator does not check that the function may read the bucket: one real call in task 12
 
 ## 07 — `changePayment`
 

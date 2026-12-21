@@ -13,7 +13,7 @@ export interface OwnOrder {
   order: StoredOrder;
 }
 
-type Refusal = 'orderMissing' | 'notWaiting' | 'holdOver';
+type Refusal = 'orderMissing' | 'notWaiting' | 'holdOver' | 'pictureMissing';
 
 // The order of this account. Another account's order is answered as a missing one (R19), so the
 // owner is checked before the strict read: a bad doc of another account gives the same answer too.

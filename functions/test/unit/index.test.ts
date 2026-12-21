@@ -12,6 +12,7 @@ describe('exported functions', () => {
       'checkoutOptions',
       'placeOrder',
       'startReceiptUpload',
+      'submitReceipt',
       'resetSoldOut',
     ]);
   });
@@ -84,6 +85,16 @@ describe('startReceiptUpload', () => {
 
   test('should deploy startReceiptUpload to europe-west1 when deployed', () => {
     expect(functions.startReceiptUpload.__endpoint.region).toEqual(['europe-west1']);
+  });
+});
+
+describe('submitReceipt', () => {
+  test('should cap submitReceipt at 10 instances when deployed', () => {
+    expect(functions.submitReceipt.__endpoint.maxInstances).toBe(10);
+  });
+
+  test('should deploy submitReceipt to europe-west1 when deployed', () => {
+    expect(functions.submitReceipt.__endpoint.region).toEqual(['europe-west1']);
   });
 });
 

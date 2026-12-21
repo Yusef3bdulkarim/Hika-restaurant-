@@ -12,6 +12,7 @@ import { handleCheckoutOptions } from './checkout/checkout-options.js';
 import { resetSoldOut as clearSoldOut } from './menu/reset-sold-out.js';
 import { handlePlaceOrder } from './orders/place-order.js';
 import { handleStartReceiptUpload } from './orders/start-receipt-upload.js';
+import { handleSubmitReceipt } from './orders/submit-receipt.js';
 
 // Admin SDK for all functions. Functions are exported from here as epics add them.
 initializeApp();
@@ -41,6 +42,10 @@ export const placeOrder = onCall((request) => handlePlaceOrder(request.data, req
 
 export const startReceiptUpload = onCall((request) =>
   handleStartReceiptUpload(request.data, request.auth, new Date()),
+);
+
+export const submitReceipt = onCall((request) =>
+  handleSubmitReceipt(request.data, request.auth, new Date()),
 );
 
 // Every night at 03:00 Cairo time (plan menu/01, D3). The count shows the run in the function logs.
