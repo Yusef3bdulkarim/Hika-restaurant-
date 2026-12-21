@@ -2,6 +2,16 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines. Older log lines: `docs/progress/archive.md`._
 
+## Waiting for user
+
+- **What:** checkout_payment/02 task 14, PR #88 open, `@code-reviewer` passed. The Emulator samples are ready for the user's check
+  (5 placed orders: 403 cash, 403 Vodafone Cash, pickup 378, by phone 378, set time · 14 `changed` answers, nothing written in any)
+- **Question (review minor 1):** a percent code that rounds to 0 ج.م (5 % on 15 ج.م) is used up for nothing. (a) keep it as built ·
+  (b) the code is not used when its discount is 0
+- **The user:** okays the samples or names a problem, and answers (a) or (b)
+- **After the answer:** (b) → one small fix task first · merge PR #88 → from `develop` to `hika-dev`: rules, `placeOrder`, `previewCart`, `saveAddress`,
+  `deleteAddress`, `completeProfile`, `checkoutOptions`, `seed:config --dev` → check the cart and an address save on the phone, and that `placeOrder` answers
+
 ## Now
 
 - **address/01 `address_backend`** merged (PR #57), before E5 ends by the user's decision. `hika-dev` has its rules, `saveAddress`,
