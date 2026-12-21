@@ -261,7 +261,9 @@ On the phone: `sent_order_{uid}` = `{ id, cart }`.
   two at once → the first · pickup needs no address · all good → `null` · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `draft_rules.dart` with `TransferLostReason` and `ConfirmBlock` (55 tests). The first-opening choice happens only while the time is
+  `NoTime(lost: null)`; closed with no slots stays so until an address gives some · `transferBlockOf`: byPhone wins over time · empty bill = allOut
 
 ## 09 — The request
 
