@@ -2,13 +2,6 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines. Older log lines: `docs/progress/archive.md`._
 
-## Waiting for user
-
-- **What:** checkout_payment/03, tasks 01-11 done, review passed, PR #90 open. Soft delete: user's (a), done. Storage is on in `hika-dev`:
-  `hika-dev-3fb2e.firebasestorage.app`, `europe-west1`, soft delete still 7 days (checked 2026-12-21). Left: the okay on the sample order table
-- **Steps:** «تمام» on the table
-- **After it:** merge · deploy from `develop` as task 12 says
-
 ## Now
 
 - **address/01 `address_backend`** merged (PR #57), before E5 ends by the user's decision. `hika-dev` has its rules, `saveAddress`,
@@ -24,7 +17,9 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - **checkout_payment/02 `place_order`** merged (PR #88). `hika-dev` has its rules, `placeOrder` and `counters/orders` at 1000 (2026-12-21)
 - **checkout_payment/01 `checkout_options`** merged (PR #86). `hika-dev` has `checkoutOptions`, `pickupMinutes`, `branch` and `config/payments`
   with made-up accounts (2026-12-21). Build does 01-04 in order, no separate Backend lane (from the user's «كمل checkout_payment/01»)
-- **Now: E7 `checkout_payment/03 transfer_backend`** on `feat/transfer-backend`
+- **checkout_payment/03 `transfer_backend`** merged (PR #90). `hika-dev` has its index, Storage rules, the 4 callables, `endHolds` and the bucket
+  `hika-dev-3fb2e.firebasestorage.app` (`receipts/` deleted after 2 days, soft delete off) (2026-12-21)
+- **Next: E7 `checkout_payment/04 staff_telegram`**
 - Open for the user, from address/05: one shared «is it the current place» check in place of 4 private ones (`addresses_notice`, `address_form_page`,
   `addresses_page`, `place_sheet`; `DeliveryPlaceState` was not to change) · `_addressName` in `cart_place_row.dart` repeats `addressLabelText`
 - For Prep (user, 2026-12-20, address/05 phone run): the look of the «عناويني» screen will be changed as a whole later. Built now with the app's
@@ -75,6 +70,12 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 05: `placeOrder` with the same id again answers the stored `status`: after the staff move the order it can be a later one, not only
   `received | awaitingReceipt` as the contract says. The app must accept any order status there
 
+## Notes from checkout_payment/03 for the next plans
+
+- 05: a Vodafone Cash sender is not cleaned by the server: send plain digits · `uploadFile`, `holdExtended`, `receipt`, `cancel` are absent until written
+- 08: every upload needs a new `startReceiptUpload`, also when the upload was full but its answer was lost: the same name again is refused
+- E11, prod: deploy the Storage rules with `--interactive --force`, or the permission to read Firestore is skipped with no message and every upload is refused
+
 ## Log
 
 - 2026-12-18 · pipeline started · history before this date is in `docs/progress/archive.md`
@@ -91,3 +92,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-21 · checkout_payment/03 task 11: `setup:storage`: Storage deletes `receipts/` after 2 days, other rules stay (12 tests) · unit 1585 / 1585
 - 2026-12-21 · checkout_payment/03: `@code-reviewer` pass (0 major, 2 minors: one asks the user, one → known-issues; 2 nits → known-issues) · unit 1585, functions 309, rules 172
 - 2026-12-21 · checkout_payment/03 task 11 again: user's (a): `setup:storage` turns soft delete off, 2 days are 2 days (2 tests) · unit 1587 / 1587
+- 2026-12-21 · checkout_payment/03 task 12: the user okayed the sample orders · PR #90 merged · deployed to `hika-dev` · live test passed, the job ended one order by itself · E7/03 closed
