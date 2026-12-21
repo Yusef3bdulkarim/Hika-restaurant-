@@ -16,6 +16,7 @@ describe('exported functions', () => {
       'changePayment',
       'cancelWaitingOrder',
       'resetSoldOut',
+      'endHolds',
     ]);
   });
 });
@@ -131,5 +132,19 @@ describe('resetSoldOut', () => {
 
   test('should deploy resetSoldOut to europe-west1 when deployed', () => {
     expect(functions.resetSoldOut.__endpoint.region).toEqual(['europe-west1']);
+  });
+});
+
+describe('endHolds', () => {
+  test('should run every minute when deployed', () => {
+    expect(functions.endHolds.__endpoint.scheduleTrigger?.schedule).toBe('* * * * *');
+  });
+
+  test('should cap endHolds at 10 instances when deployed', () => {
+    expect(functions.endHolds.__endpoint.maxInstances).toBe(10);
+  });
+
+  test('should deploy endHolds to europe-west1 when deployed', () => {
+    expect(functions.endHolds.__endpoint.region).toEqual(['europe-west1']);
   });
 });

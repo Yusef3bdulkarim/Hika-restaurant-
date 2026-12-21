@@ -12,6 +12,7 @@ import { handleCheckoutOptions } from './checkout/checkout-options.js';
 import { resetSoldOut as clearSoldOut } from './menu/reset-sold-out.js';
 import { handleCancelWaitingOrder } from './orders/cancel-waiting-order.js';
 import { handleChangePayment } from './orders/change-payment.js';
+import { endHolds as cancelOverHolds } from './orders/end-holds.js';
 import { handlePlaceOrder } from './orders/place-order.js';
 import { handleStartReceiptUpload } from './orders/start-receipt-upload.js';
 import { handleSubmitReceipt } from './orders/submit-receipt.js';
@@ -62,4 +63,10 @@ export const cancelWaitingOrder = onCall((request) =>
 export const resetSoldOut = onSchedule({ schedule: '0 3 * * *', timeZone: 'Africa/Cairo' }, async () => {
   const cleared = await clearSoldOut(getFirestore());
   logger.info('resetSoldOut done', { cleared });
+});
+
+// Every minute (plan checkout_payment/03 task 09). Most runs find nothing and log nothing.
+export const endHolds = onSchedule('* * * * *', async () => {
+  const cancelled = await cancelOverHolds(getFirestore(), new Date());
+  if (cancelled > 0) logger.info('endHolds done', { cancelled });
 });

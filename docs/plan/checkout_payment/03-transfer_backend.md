@@ -251,7 +251,9 @@ change-payment,cancel-waiting-order,end-holds}.ts` · `functions/seed/setup-stor
   extended, sent, cash → not touched · a bad doc between two good ones → both cancelled, one log · nothing to end → 0, no write · schedule and region
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** each order is read again in its own transaction. A bad doc is logged every minute until it is fixed; one whose `holdUntil` is not a time never matches the query.
+  The Emulator does not check the index: task 12 waits for it before the functions
 
 ## 10 — Calls at the same time
 

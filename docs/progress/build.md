@@ -79,3 +79,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-21 · checkout_payment/03 task 06: `submitReceipt`: under review with the last picture, a late one too (37 tests) · unit 1566 / 1566, functions 217 / 217
 - 2026-12-21 · checkout_payment/03 task 07: `changePayment`: the other transfer method keeps the hold and the picture, cash counts the time again (38 tests) · unit 1568 / 1568, functions 253 / 253
 - 2026-12-21 · checkout_payment/03 task 08: `cancelWaitingOrder`: code and balance back once, a new transfer order is taken after it (19 tests) · unit 1570 / 1570, functions 270 / 270
+- 2026-12-21 · checkout_payment/03 task 09: `endHolds` every minute, one bad order never stops the others, the index (23 tests) · unit 1573 / 1573, functions 290 / 290
