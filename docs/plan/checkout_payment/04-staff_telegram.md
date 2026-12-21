@@ -172,7 +172,8 @@ No new package: Node's own `fetch` and `FormData`.
   25,000 · `01123456789` → `+201123456789` · `<b>`, `&` and a link tag in a name or a note come out as plain words
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `money` adds `ج.م` itself and a U+00A0 before the unit, like the app · midnight is «12 ص» as the app writes it · weekday and month names are in the file, not from ICU · `phoneText` refuses what `isPhone` refuses (24 tests)
 
 ## 03 — The message of an order
 
