@@ -335,7 +335,10 @@ On the phone: `sent_order_{uid}` = `{ id, cart }`.
   field → `ServerFailure` · nested `Map<Object?, Object?>` · offline → `NetworkFailure` · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `optionsRequestToJson`, `checkoutOptionsFromJson`, `CheckoutRemoteDataSource.options`, `CheckoutRepositoryImpl.options` (91 tests). `start`
+  must be UTC (`Z`) and stays UTC · `opensAt` checked as a minute of the day · the enum reader `_named` is a copy of the one in `order_model.dart`
+  (a core move is left for a later task)
 
 ## 13 — `placeOrder` data
 
