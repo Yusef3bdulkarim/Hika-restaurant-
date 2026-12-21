@@ -341,7 +341,9 @@ New files: `functions/src/core/{text,phone,version,address-doc}.ts` · `function
 - **Done when:** the user okayed the samples · the cart and an address save still work on the phone against `hika-dev` · `placeOrder` answers there
 - **Model:** Opus
 - **Owner:** Shared
-- **Status:** todo
+- **Status:** done
+- **Result:** the user okayed the sample orders and, after the deploy from `develop`, the cart and an address save on the phone. `placeOrder` answers on
+  `hika-dev` (`unauthenticated` with no user). `counters/orders` added at 1000. Review minor 1 kept as built (user, (a)).
 
 ---
 
