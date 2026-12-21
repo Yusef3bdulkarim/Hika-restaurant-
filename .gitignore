@@ -53,3 +53,7 @@ app.*.map.json
 # Firebase CLI / emulators
 .firebase/
 *-debug.log
+
+# Functions secrets (local emulator)
+functions/.secret.local
+functions/.env*

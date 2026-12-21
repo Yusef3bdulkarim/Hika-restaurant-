@@ -261,7 +261,8 @@ No new package: Node's own `fetch` and `FormData`.
   commands clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `onDocumentWritten` from `firebase-functions/firestore`, no `cpu` needed for `concurrency: 1` · `onMigrated` logs the order id only, never the new group id · `firestore.rules` already closes `staff_messages` (deny all), only tests added · root `.gitignore` ignores `functions/.secret.local` and `functions/.env*` (7 + 5 tests)
 
 ## 09 — Find the group
 

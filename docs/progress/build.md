@@ -101,3 +101,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-21 · checkout_payment/04 task 06: `steps.ts`: what the group still misses, in order, from the order and its record (27 tests) · unit 1853 / 1853 · tests type-check with `tsc` too
 - 2026-12-21 · checkout_payment/04 task 09: `telegram:groups`: prints the groups the bot is in with their ids, never the token (25 tests) · unit 1878 / 1878
 - 2026-12-21 · checkout_payment/04 task 07: `syncOrder`: read, send one step, write it down, again until nothing is missing, the order never written (21 Emulator tests) · unit 1878 / 1878, functions 330 / 330
+- 2026-12-21 · checkout_payment/04 task 08: `staffMessages` trigger on `orders/{id}`, retry, one at a time, both secrets on it only; `staff_messages` closed (12 tests) · unit 1885 / 1885, rules 177 / 177, functions 330 / 330
