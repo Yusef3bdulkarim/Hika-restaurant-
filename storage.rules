@@ -1,8 +1,30 @@
 rules_version = '2';
 
-// Deny-all baseline. Receipt uploads are opened in E7 with Rules tests.
+// Deny-all baseline. Each epic opens only the paths it needs, with Rules tests.
 service firebase.storage {
   match /b/{bucket}/o {
+    // Receipt pictures: the owner of an order that waits for its receipt uploads the file that
+    // startReceiptUpload named, once. Nobody reads them from the app. The end of the hold is not
+    // checked here: startReceiptUpload does it, and a late picture is let through.
+    match /receipts/{uid}/{orderId}/{file} {
+      // Reads the order once. A missing order or a missing uploadFile is an error, so it is refused.
+      function isAwaitedFile() {
+        let order = firestore.get(/databases/(default)/documents/orders/$(orderId)).data;
+        return order.uid == uid
+          && order.status == 'awaitingReceipt'
+          && order.payment.uploadFile == file;
+      }
+
+      // Sending a file again is a create too, so `resource == null` is what refuses an overwrite.
+      // The order is read last: a request that fails the other checks costs no Firestore read.
+      allow create: if request.auth != null && request.auth.uid == uid
+        && resource == null
+        && request.resource.contentType in ['image/jpeg', 'image/png']
+        && request.resource.size <= 5 * 1024 * 1024
+        && isAwaitedFile();
+      allow read, update, delete: if false;
+    }
+
     match /{allPaths=**} {
       allow read, write: if false;
     }

@@ -89,3 +89,11 @@ _Owner: Build. One entry per issue; delete it when fixed. Moved from the old pro
   today) · a waiting order with a bad `payment.holdUntil` gives `internal` on every transfer of that user, log code `undefined` · the bad payments
   warning repeats on each transaction retry · in maintenance or for an old app the whole cart is still read before the refusal (~10 reads, the splash
   blocks both cases)
+- checkout_payment/03: the log test of 02 (`place-order-guards.test.ts`) reads the logs with `JSON.stringify`, which drops the message of an error: a raw
+  error in a log would pass → use `inspect`, as `transfer-guards.test.ts`
+- checkout_payment/03: a bad order doc whose hold is over is logged by `endHolds` every minute until someone fixes it
+- checkout_payment/03 review minor 2, for E8 or E11: no limit on the uploads of one waiting order: a script with one order can fill Storage (5 MB a file)
+  → a counter in `payment` with a wide limit, and a budget alert
+- checkout_payment/03 review nit 3: `storage.rules` takes an empty picture (0 bytes) → `request.resource.size > 0` and one rules test
+- checkout_payment/03 review nit 4, for 08 and E8: one account can have two transfer orders for up to a minute (the hold of A is over, B is placed, the
+  receipt of A is sent before the job): no money is wrong, but «one waiting transfer» is not a strict server rule

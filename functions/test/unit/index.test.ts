@@ -11,7 +11,12 @@ describe('exported functions', () => {
       'deleteAddress',
       'checkoutOptions',
       'placeOrder',
+      'startReceiptUpload',
+      'submitReceipt',
+      'changePayment',
+      'cancelWaitingOrder',
       'resetSoldOut',
+      'endHolds',
     ]);
   });
 });
@@ -76,6 +81,46 @@ describe('placeOrder', () => {
   });
 });
 
+describe('startReceiptUpload', () => {
+  test('should cap startReceiptUpload at 10 instances when deployed', () => {
+    expect(functions.startReceiptUpload.__endpoint.maxInstances).toBe(10);
+  });
+
+  test('should deploy startReceiptUpload to europe-west1 when deployed', () => {
+    expect(functions.startReceiptUpload.__endpoint.region).toEqual(['europe-west1']);
+  });
+});
+
+describe('submitReceipt', () => {
+  test('should cap submitReceipt at 10 instances when deployed', () => {
+    expect(functions.submitReceipt.__endpoint.maxInstances).toBe(10);
+  });
+
+  test('should deploy submitReceipt to europe-west1 when deployed', () => {
+    expect(functions.submitReceipt.__endpoint.region).toEqual(['europe-west1']);
+  });
+});
+
+describe('changePayment', () => {
+  test('should cap changePayment at 10 instances when deployed', () => {
+    expect(functions.changePayment.__endpoint.maxInstances).toBe(10);
+  });
+
+  test('should deploy changePayment to europe-west1 when deployed', () => {
+    expect(functions.changePayment.__endpoint.region).toEqual(['europe-west1']);
+  });
+});
+
+describe('cancelWaitingOrder', () => {
+  test('should cap cancelWaitingOrder at 10 instances when deployed', () => {
+    expect(functions.cancelWaitingOrder.__endpoint.maxInstances).toBe(10);
+  });
+
+  test('should deploy cancelWaitingOrder to europe-west1 when deployed', () => {
+    expect(functions.cancelWaitingOrder.__endpoint.region).toEqual(['europe-west1']);
+  });
+});
+
 describe('resetSoldOut', () => {
   test('should run at 03:00 every day when deployed', () => {
     expect(functions.resetSoldOut.__endpoint.scheduleTrigger?.schedule).toBe('0 3 * * *');
@@ -87,5 +132,19 @@ describe('resetSoldOut', () => {
 
   test('should deploy resetSoldOut to europe-west1 when deployed', () => {
     expect(functions.resetSoldOut.__endpoint.region).toEqual(['europe-west1']);
+  });
+});
+
+describe('endHolds', () => {
+  test('should run every minute when deployed', () => {
+    expect(functions.endHolds.__endpoint.scheduleTrigger?.schedule).toBe('* * * * *');
+  });
+
+  test('should cap endHolds at 10 instances when deployed', () => {
+    expect(functions.endHolds.__endpoint.maxInstances).toBe(10);
+  });
+
+  test('should deploy endHolds to europe-west1 when deployed', () => {
+    expect(functions.endHolds.__endpoint.region).toEqual(['europe-west1']);
   });
 });

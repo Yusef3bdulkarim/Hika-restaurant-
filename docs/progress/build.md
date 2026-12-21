@@ -2,6 +2,13 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines. Older log lines: `docs/progress/archive.md`._
 
+## Waiting for user
+
+- **What:** checkout_payment/03, tasks 01-11 done, review passed, PR #90 open. Soft delete: user's (a), done. Storage is on in `hika-dev`:
+  `hika-dev-3fb2e.firebasestorage.app`, `europe-west1`, soft delete still 7 days (checked 2026-12-21). Left: the okay on the sample order table
+- **Steps:** «تمام» on the table
+- **After it:** merge · deploy from `develop` as task 12 says
+
 ## Now
 
 - **address/01 `address_backend`** merged (PR #57), before E5 ends by the user's decision. `hika-dev` has its rules, `saveAddress`,
@@ -17,7 +24,7 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - **checkout_payment/02 `place_order`** merged (PR #88). `hika-dev` has its rules, `placeOrder` and `counters/orders` at 1000 (2026-12-21)
 - **checkout_payment/01 `checkout_options`** merged (PR #86). `hika-dev` has `checkoutOptions`, `pickupMinutes`, `branch` and `config/payments`
   with made-up accounts (2026-12-21). Build does 01-04 in order, no separate Backend lane (from the user's «كمل checkout_payment/01»)
-- **Next: E7 `checkout_payment/03 transfer_backend`**
+- **Now: E7 `checkout_payment/03 transfer_backend`** on `feat/transfer-backend`
 - Open for the user, from address/05: one shared «is it the current place» check in place of 4 private ones (`addresses_notice`, `address_form_page`,
   `addresses_page`, `place_sheet`; `DeliveryPlaceState` was not to change) · `_addressName` in `cart_place_row.dart` repeats `addressLabelText`
 - For Prep (user, 2026-12-20, address/05 phone run): the look of the «عناويني» screen will be changed as a whole later. Built now with the app's
@@ -71,31 +78,16 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 ## Log
 
 - 2026-12-18 · pipeline started · history before this date is in `docs/progress/archive.md`
-- 2026-12-21 · checkout_payment/01 task 01: Cairo time both ways, clock change nights included (45 tests) · unit 904 / 904
-- 2026-12-21 · checkout_payment/01 task 02: `readConfigDoc` moved to core, no behavior change · unit 904 / 904, functions 81 / 81
-- 2026-12-21 · checkout_payment/01 task 03: opening hours read as strictly as the app, and the two working days around now (51 tests) · unit 955 / 955
-- 2026-12-21 · checkout_payment/01 task 04: the area keeps its minutes, the bill does not change · unit 955 / 955, functions 81 / 81
-- 2026-12-21 · checkout_payment/01 task 05: `config/payments` read without ever stopping cash, and the pickup minutes (45 tests) · unit 1000 / 1000
-- 2026-12-21 · checkout_payment/01 task 06: `asapOf`: ok, ended or closed, with the last moment of a transfer (24 tests) · unit 1024 / 1024
-- 2026-12-21 · checkout_payment/01 task 07: `slotDays`: the two days with their half hour slots, clock change nights included (22 tests) · unit 1046 / 1046
-- 2026-12-21 · checkout_payment/01 task 08: the `checkoutOptions` callable, 3 docs at most (46 tests) · unit 1067 / 1067, functions 106 / 106
-- 2026-12-21 · checkout_payment/01 task 09: the config seed adds only missing keys, checkout test values, `config/payments` closed in the rules test (20 tests) · unit 1083 / 1083, rules 136 / 136
-- 2026-12-21 · checkout_payment/01: `@code-reviewer` pass (0 major, 3 minors and 2 nits → known-issues) · unit 1083, functions 106, rules 136
-- 2026-12-21 · checkout_payment/01 task 10: the user okayed the Emulator table · PR #86 merged · `checkoutOptions` and `seed:config --dev` on `hika-dev`, hand values kept
-- 2026-12-21 · checkout_payment/02 task 01: `cleanText`, `isPhone`, `readStoredAddress` moved to core, one phone rule (16 tests) · unit 1099 / 1099, functions 106 / 106
-- 2026-12-21 · checkout_payment/02 task 02: item, meal, add-on and flavor names and the photo kept from the menu docs (14 tests) · unit 1113 / 1113, functions 106 / 106
-- 2026-12-21 · checkout_payment/02 task 03: `DeliveryArea.name` and `readFullAddress` with the description and location (34 tests) · unit 1147 / 1147, functions 106 / 106
-- 2026-12-21 · checkout_payment/02 task 04: `readCart` reads and prices the cart with the database or a transaction, `previewCart` uses it · unit 1147 / 1147, functions 106 / 106
-- 2026-12-21 · checkout_payment/02 task 05: `parsePlaceOrder`, line notes for orders only (121 tests) · unit 1268 / 1268, functions 106 / 106
-- 2026-12-21 · checkout_payment/02 task 06: `orderLinesOf`: the copy of the lines kept in the order (23 tests) · unit 1291 / 1291, functions 106 / 106
-- 2026-12-21 · checkout_payment/02 task 07: `changesOf`: every change of one tap, bill, time and transfer (41 tests) · unit 1332 / 1332, functions 106 / 106
-- 2026-12-21 · checkout_payment/02 task 08: `compareVersions` and the service gate: maintenance, then an old app (44 tests) · unit 1376 / 1376, functions 106 / 106
-- 2026-12-21 · checkout_payment/02 task 09: `buildOrder`: the order doc, its status, contact, time and the hold of a transfer (19 tests) · unit 1395 / 1395, functions 106 / 106
-- 2026-12-21 · checkout_payment/02 task 10: `placeOrder`: one transaction, numbers from 1001, code, balance, the same id again (15 Emulator tests) · unit 1397 / 1397, functions 121 / 121
-- 2026-12-21 · checkout_payment/02 task 11: refusals in their order, calls at the same time, private values out of the logs (27 tests) · user's (a): the losing call may be `internal` on the Emulator · functions 148 / 148
-- 2026-12-21 · checkout_payment/02 task 12: `orders` read by their owner only, missing ones too, never written by the app (15 tests) · rules 151 / 151
-- 2026-12-21 · checkout_payment/02 task 13: `seed:config` creates `counters/orders` at 1000 and never lowers it (5 tests) · unit 1402 / 1402, functions 148 / 148
-- 2026-12-21 · checkout_payment/02: `@code-reviewer` pass (0 major, 2 minors: one asks the user, one → known-issues; 4 nits → known-issues) · unit 1402, functions 148, rules 151
-- 2026-12-21 · checkout_payment/02: user's (a) on review minor 1: a code with a 0 discount stays used up · no change
-- 2026-12-21 · checkout_payment/02: the user okayed the sample orders · PR #88 merged · rules, 6 functions and `seed:config --dev` (`counters/orders` added) on `hika-dev`
-- 2026-12-21 · checkout_payment/02 task 14: the user okayed the phone check (cart, address save) against `hika-dev` · E7/02 closed
+- 2026-12-21 · checkout_payment/03 task 01: `readOrder`: the stored order read strictly, every status (59 tests) · unit 1461 / 1461
+- 2026-12-21 · checkout_payment/03 task 02: the four payloads and the sender rules of each method (101 tests) · unit 1562 / 1562
+- 2026-12-21 · checkout_payment/03 task 03: `cancelOrder`: status, balance back, code usable again (10 Emulator tests) · unit 1562 / 1562, functions 158 / 158
+- 2026-12-21 · checkout_payment/03 task 04: `startReceiptUpload`: a new file name each time, one extension of 10 minutes (26 tests) · unit 1564 / 1564, functions 182 / 182
+- 2026-12-21 · checkout_payment/03 task 05: Storage takes only the picture the server named, from the owner, once (21 tests) · unit 1564 / 1564, rules 172 / 172
+- 2026-12-21 · checkout_payment/03 task 06: `submitReceipt`: under review with the last picture, a late one too (37 tests) · unit 1566 / 1566, functions 217 / 217
+- 2026-12-21 · checkout_payment/03 task 07: `changePayment`: the other transfer method keeps the hold and the picture, cash counts the time again (38 tests) · unit 1568 / 1568, functions 253 / 253
+- 2026-12-21 · checkout_payment/03 task 08: `cancelWaitingOrder`: code and balance back once, a new transfer order is taken after it (19 tests) · unit 1570 / 1570, functions 270 / 270
+- 2026-12-21 · checkout_payment/03 task 09: `endHolds` every minute, one bad order never stops the others, the index (23 tests) · unit 1573 / 1573, functions 290 / 290
+- 2026-12-21 · checkout_payment/03 task 10: calls at the same time and private values out of the logs, no bug found (19 tests) · unit 1573 / 1573, functions 309 / 309
+- 2026-12-21 · checkout_payment/03 task 11: `setup:storage`: Storage deletes `receipts/` after 2 days, other rules stay (12 tests) · unit 1585 / 1585
+- 2026-12-21 · checkout_payment/03: `@code-reviewer` pass (0 major, 2 minors: one asks the user, one → known-issues; 2 nits → known-issues) · unit 1585, functions 309, rules 172
+- 2026-12-21 · checkout_payment/03 task 11 again: user's (a): `setup:storage` turns soft delete off, 2 days are 2 days (2 tests) · unit 1587 / 1587

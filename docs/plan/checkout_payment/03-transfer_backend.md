@@ -126,7 +126,9 @@ change-payment,cancel-waiting-order,end-holds}.ts` · `functions/seed/setup-stor
   balance, transfer with no `holdUntil` → `ConfigError('order')` · build, lint, `test:unit` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `readOrder` with `StoredOrder`. Absent `uploadFile` / `receipt` read as null, absent `holdExtended` as false; a written null is a bad doc, so 04-07 leave them out.
+  The nine statuses are those of plans 02 and 05. `payment.to` is not read here (04 adds it)
 
 ## 02 — Requests
 
@@ -139,7 +141,9 @@ change-payment,cancel-waiting-order,end-holds}.ts` · `functions/seed/setup-stor
   blank → `null`, cleaned, 60 ok, 61 refused
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** four parsers and `checkSender`. The file is one path segment, `[A-Za-z0-9._-]` up to 100, no dot at the start. A Vodafone Cash number is not cleaned, as the
+  account phone: 05 sends plain digits. The list of the three methods is written here again (`orders/request.ts` was not to change)
 
 ## 03 — Cancel step
 
@@ -152,7 +156,8 @@ change-payment,cancel-waiting-order,end-holds}.ts` · `functions/seed/setup-stor
   `previewCart` applies it again · no code · no user doc → cancelled, no user made · lines and bill of the order stay
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `cancelOrder` writes only. The status check in the caller's transaction is what gives the balance back once. A deleted account still loses its redemption doc
 
 ## 04 — `startReceiptUpload`
 
@@ -167,7 +172,9 @@ change-payment,cancel-waiting-order,end-holds}.ts` · `functions/seed/setup-stor
   cash, cancelled, sent → their reason · region and instance cap
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `readOwnOrder` and `waitingPaymentOf` are apart, so 06-08 answer a repeated call before `notWaiting`. The name is a random UUID with no extension.
+  06 and 07 add their reason to the `Refusal` type of `waiting-order.ts`, a file their Touch does not list
 
 ## 05 — Storage rules
 
@@ -180,7 +187,9 @@ change-payment,cancel-waiting-order,end-holds}.ts` · `functions/seed/setup-stor
   someone else ✗ · guest ✗ · missing order ✗ · sent, cancelled, cash ✗ · PDF, no type ✗ · 5 MB ✓, one byte more ✗ · read, list, delete by the owner ✗
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** an overwrite is refused by `resource == null`: the Emulator treats sending a file again as a create. A lost answer after a full upload needs a new name (R1), for 08.
+  `clearStorage()` of the rules library deletes only files at the root of the bucket, the test clears the folders itself
 
 ## 06 — `submitReceipt`
 
@@ -195,7 +204,9 @@ change-payment,cancel-waiting-order,end-holds}.ts` · `functions/seed/setup-stor
   after the job → `notWaiting` · every other refusal · the old Emulator tests still pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** the picture is looked up once, before the transaction; a failure of Storage is `internal`, never `pictureMissing`. The same file again with another sender
+  keeps the first sender. The Emulator does not check that the function may read the bucket: one real call in task 12
 
 ## 07 — `changePayment`
 
@@ -211,7 +222,8 @@ change-payment,cancel-waiting-order,end-holds}.ts` · `functions/seed/setup-stor
   `notWaiting`
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** to cash replaces `payment` whole and writes `time.expectedAt` of an as soon as possible order only. The method the order already has answers `{}` whatever the status is (R18)
 
 ## 08 — `cancelWaitingOrder`
 
@@ -224,7 +236,8 @@ change-payment,cancel-waiting-order,end-holds}.ts` · `functions/seed/setup-stor
   a sent receipt → `notWaiting` · after it `placeOrder` takes a new transfer order
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** an order the job cancelled first answers `{}` too. The user doc is read only once the order is known to be waiting
 
 ## 09 — `endHolds`
 
@@ -238,7 +251,9 @@ change-payment,cancel-waiting-order,end-holds}.ts` · `functions/seed/setup-stor
   extended, sent, cash → not touched · a bad doc between two good ones → both cancelled, one log · nothing to end → 0, no write · schedule and region
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** each order is read again in its own transaction. A bad doc is logged every minute until it is fixed; one whose `holdUntil` is not a time never matches the query.
+  The Emulator does not check the index: task 12 waits for it before the functions
 
 ## 10 — Calls at the same time
 
@@ -251,7 +266,9 @@ change-payment,cancel-waiting-order,end-holds}.ts` · `functions/seed/setup-stor
   logs hold no sender, account or file name
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no bug found, no source change. The loser never answered `internal` in 48 races; the tests still accept it as in 02 (user's (a)). On the Emulator the cancel always beat
+  the change to cash: the other side was checked once by hand
 
 ## 11 — Old pictures are deleted
 
@@ -263,7 +280,10 @@ change-payment,cancel-waiting-order,end-holds}.ts` · `functions/seed/setup-stor
 - **Done when:** tests: the rule is added once, a second run changes nothing, another rule on the bucket stays · prints what it did
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `npm run setup:storage -- --dev`. Reads the rules of the bucket and writes only when ours is missing or has another age; with no bucket it stops, and never makes one.
+  No Emulator run: it has no bucket settings. The first run in task 12 shows the kept rules, the second must change nothing.
+  After the review: it turns soft delete off too (user's (a), 2026-12-21), or deleted pictures stay 7 more days
 
 ## 12 — Review, samples, deploy
 
