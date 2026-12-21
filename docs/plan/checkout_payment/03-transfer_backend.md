@@ -141,7 +141,9 @@ change-payment,cancel-waiting-order,end-holds}.ts` · `functions/seed/setup-stor
   blank → `null`, cleaned, 60 ok, 61 refused
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** four parsers and `checkSender`. The file is one path segment, `[A-Za-z0-9._-]` up to 100, no dot at the start. A Vodafone Cash number is not cleaned, as the
+  account phone: 05 sends plain digits. The list of the three methods is written here again (`orders/request.ts` was not to change)
 
 ## 03 — Cancel step
 
