@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest';
 import * as functions from '../../src/index.js';
 
 describe('exported functions', () => {
-  test('should export every callable and scheduled function when deployed', () => {
+  test('should export every callable, scheduled and trigger function when deployed', () => {
     expect(Object.keys(functions)).toEqual([
       'completeProfile',
       'previewCart',
@@ -17,6 +17,7 @@ describe('exported functions', () => {
       'cancelWaitingOrder',
       'resetSoldOut',
       'endHolds',
+      'staffMessages',
     ]);
   });
 });
@@ -146,5 +147,48 @@ describe('endHolds', () => {
 
   test('should deploy endHolds to europe-west1 when deployed', () => {
     expect(functions.endHolds.__endpoint.region).toEqual(['europe-west1']);
+  });
+});
+
+describe('staffMessages', () => {
+  const endpoint = functions.staffMessages.__endpoint;
+  const telegramSecrets = ['TELEGRAM_BOT_TOKEN', 'TELEGRAM_GROUP_ID'];
+
+  test('should run on every write of orders/{id} when deployed', () => {
+    expect(endpoint.eventTrigger?.eventType).toBe('google.cloud.firestore.document.v1.written');
+    expect(endpoint.eventTrigger?.eventFilterPathPatterns).toEqual({ document: 'orders/{id}' });
+  });
+
+  test('should deploy staffMessages to europe-west1 when deployed', () => {
+    expect(endpoint.region).toEqual(['europe-west1']);
+  });
+
+  test('should retry a failed run when deployed', () => {
+    expect(endpoint.eventTrigger?.retry).toBe(true);
+  });
+
+  test('should handle one order at a time when deployed', () => {
+    expect(endpoint.maxInstances).toBe(1);
+    expect(endpoint.concurrency).toBe(1);
+  });
+
+  test('should stop a run after 120 seconds when deployed', () => {
+    expect(endpoint.timeoutSeconds).toBe(120);
+  });
+
+  test('should bind both Telegram secrets when deployed', () => {
+    const bound = endpoint.secretEnvironmentVariables?.map((secret) => secret.key);
+
+    expect(bound).toEqual(telegramSecrets);
+  });
+
+  test('should bind no Telegram secret to another function when deployed', () => {
+    const others = Object.entries(functions).filter(([name]) => name !== 'staffMessages');
+
+    const bound = others.flatMap(([, fn]) =>
+      (fn.__endpoint.secretEnvironmentVariables ?? []).map((secret) => secret.key),
+    );
+
+    expect(bound.filter((key) => telegramSecrets.includes(key))).toEqual([]);
   });
 });

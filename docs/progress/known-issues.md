@@ -97,3 +97,7 @@ _Owner: Build. One entry per issue; delete it when fixed. Moved from the old pro
 - checkout_payment/03 review nit 3: `storage.rules` takes an empty picture (0 bytes) → `request.resource.size > 0` and one rules test
 - checkout_payment/03 review nit 4, for 08 and E8: one account can have two transfer orders for up to a minute (the hold of A is over, B is placed, the
   receipt of A is sent before the job): no money is wrong, but «one waiting transfer» is not a strict server rule
+- checkout_payment/04 review minor 3: `maxInstances: 1` + `concurrency: 1` on `staffMessages` is a capacity limit, not a lock: during a deploy or a burst two runs on the same new order can both send a card (Y11 accepted the double, never zero). Real fix: a transaction lease on `staff_messages/{id}`, if it ever shows up
+- checkout_payment/04 fix round note: after a `gone` edit the new card is split, but if the run stops before the items go out, the next run starts with `split = false` (`itemsSent` 0) and can put the items into the card while old item messages stay in the group. Keeping the flag across runs needs a new record field (plan change)
+- checkout_payment/04 review nit 7: a slow Telegram (20 s per call) on a long order can hit the 120 s timeout between a send and its record write → one message twice (Y11), never a loop
+- checkout_payment/04 fix round: `readIntFrom` is exported from `orders/order-doc.ts` and reused by `staff/sync-order.ts`; CLAUDE.md puts shared code in `core/doc-fields.ts` → move it when next touched (with address 01 nit 3)

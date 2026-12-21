@@ -1,6 +1,6 @@
 # Checkout and payment / 04 — Staff messages on Telegram
 
-_Status: **approved** · 2026-12-20 · P1, P2 = (a) · assumptions Y1-Y18 and the texts confirmed (user)._
+_Status: **in progress** (Build, 2026-12-21) · approved 2026-12-20 · P1, P2 = (a) · assumptions Y1-Y18 and the texts confirmed (user)._
 
 - **Goal:** every order reaches the staff group on Telegram, with everything the kitchen and the courier need, and the group always
   shows where a transfer stands. Telegram being down never stops or slows an order.
@@ -156,7 +156,10 @@ No new package: Node's own `fetch` and `FormData`.
   no name · each part missing or wrong → `ConfigError('order')` · build, lint, `test:unit` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `FullOrder extends StoredOrder` (+ `FullPayment`, `FullTransfer`, `OrderCancel`, `OrderContact`), 93 tests. Strict beyond the plan: type and address agree,
+  status and `cancel` agree, at least one line, `cancel.by` only `customer | hold` (E8 restaurant cancel extends it). Account readers copied from
+  `checkout/payments.ts` (private there) · `points` not read · `contact.phone` stays `01…`, the `+20` form is task 02
 
 ## 02 — Words and numbers
 
@@ -169,7 +172,8 @@ No new package: Node's own `fetch` and `FormData`.
   25,000 · `01123456789` → `+201123456789` · `<b>`, `&` and a link tag in a name or a note come out as plain words
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `money` adds `ج.م` itself and a U+00A0 before the unit, like the app · midnight is «12 ص» as the app writes it · weekday and month names are in the file, not from ICU · `phoneText` refuses what `isPhone` refuses (24 tests)
 
 ## 03 — The message of an order
 
@@ -183,7 +187,8 @@ No new package: Node's own `fetch` and `FormData`.
   message, each 4096 at most, every line there, none split · the later statuses of the schema (02) have a name too
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `cardKey` = 16 hex of sha256 over the card and the item messages · the state line is literally the third line (header, time, state, payment): to check at the phone run · later statuses from the design pages (`receiptRejected` «الإيصال اترفض» with no «لا تبدأ التحضير», for the user) · by phone wins over a time on line 2 (Y6) · length by `String.length` (35 tests)
 
 ## 04 — Receipt and short replies
 
@@ -196,7 +201,8 @@ No new package: Node's own `fetch` and `FormData`.
   with and without a picture · a caption is never over 1024
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** the Vodafone Cash sender is shown as stored («محول من 01…»), not as `+20` · `cashNotice` refuses a transfer order · the cancel words are a copy of the private ones in `order-card.ts` (16 tests)
 
 ## 05 — Telegram client
 
@@ -209,7 +215,8 @@ No new package: Node's own `fetch` and `FormData`.
   a network error · no thrown error and no log holds the token, the address or the text
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `onMigrated(newId)` callback in place of a field on the result (fires also when the repeated call fails) · `sent` carries only `messageId` · the client never logs, never throws, never returns the description · 4096 and 1024 are the text builders job (71 tests)
 
 ## 06 — What is missing in the group
 
@@ -223,7 +230,8 @@ No new package: Node's own `fetch` and `FormData`.
   rest only
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `stepsFor(order, record, { hasPicture, cardGone })`: `cardGone` is a flag, not a null record, so old receipts and notices are not sent again · first card silent for `awaitingReceipt | underReview`, a card sent again always silent · the cash notice still goes after a cancel (a cash order cannot be cancelled by the customer today, E8 decides) · the receipt goes also on a cancelled order (27 tests)
 
 ## 07 — Sync one order
 
@@ -238,7 +246,8 @@ No new package: Node's own `fetch` and `FormData`.
   retry
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** file at `receipts/{uid}/{orderId}/{file}`, content type from the Storage metadata, not jpeg or png → words alone like a missing file · `hasPicture` = cancelled transfer with `uploadFile` not sent as a receipt · the record is written whole with `set` · `retry` throws `TelegramFailed` unlogged, `error` logs `{ orderId, step, status, code }` then throws · the test checks `updateTime` of the order too (21 Emulator tests)
 
 ## 08 — Trigger and secrets
 
@@ -252,7 +261,8 @@ No new package: Node's own `fetch` and `FormData`.
   commands clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `onDocumentWritten` from `firebase-functions/firestore`, no `cpu` needed for `concurrency: 1` · `onMigrated` logs the order id only, never the new group id · `firestore.rules` already closes `staff_messages` (deny all), only tests added · root `.gitignore` ignores `functions/.secret.local` and `functions/.env*` (7 + 5 tests)
 
 ## 09 — Find the group
 
@@ -265,7 +275,8 @@ No new package: Node's own `fetch` and `FormData`.
 - **Done when:** tests on sample answers: bot added to a group · a message in it · the same group twice → once · none → says what to do
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** the token comes from `firebase functions:secrets:access` through the shell (the CLI is a `.cmd` on Windows), checked against the bot token shape, never printed · left or kicked removes the group, a move is read from both sides · the empty hint says remove and add the bot again (privacy mode hides plain messages) · no `--dev` flag (25 tests)
 
 ## 10 — Review, test group, deploy
 

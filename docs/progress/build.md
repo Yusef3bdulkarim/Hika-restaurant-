@@ -2,6 +2,15 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines. Older log lines: `docs/progress/archive.md`._
 
+## Waiting for user
+
+- **What:** checkout_payment/04 task 10: both secrets are on `hika-dev`, the Emulator sent 9 sample orders (1024-1032) to the group «هيكا تجربه» with no error.
+  The user reads them on the phone (direction, tap on the number and the map, which ones ring) and answers (a) and (b) below → «تمام» → merge PR #92 → deploy
+- Lesson: a secret pasted into the CLI prompt came back mangled twice (extra text, repeated 37 times): set secrets with `--data-file <file>` and delete the file
+- **Two product answers (from the review):** (a) the first card of an order the group first sees already cancelled: with sound (as built) or silent like the cancel
+  reply (Y5) · (b) a cancelled order whose upload started and never reached Storage: the reply still says «رفع العميل صورة ولم يرسلها» (as built) or words without that line
+- **After the answer:** `npm run telegram:groups` → `TELEGRAM_GROUP_ID` secret → Emulator sends the sample orders to the group → the user reads them on the phone → «تمام» → merge → deploy `staffMessages` from `develop`
+
 ## Now
 
 - **address/01 `address_backend`** merged (PR #57), before E5 ends by the user's decision. `hika-dev` has its rules, `saveAddress`,
@@ -79,17 +88,14 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 ## Log
 
 - 2026-12-18 · pipeline started · history before this date is in `docs/progress/archive.md`
-- 2026-12-21 · checkout_payment/03 task 01: `readOrder`: the stored order read strictly, every status (59 tests) · unit 1461 / 1461
-- 2026-12-21 · checkout_payment/03 task 02: the four payloads and the sender rules of each method (101 tests) · unit 1562 / 1562
-- 2026-12-21 · checkout_payment/03 task 03: `cancelOrder`: status, balance back, code usable again (10 Emulator tests) · unit 1562 / 1562, functions 158 / 158
-- 2026-12-21 · checkout_payment/03 task 04: `startReceiptUpload`: a new file name each time, one extension of 10 minutes (26 tests) · unit 1564 / 1564, functions 182 / 182
-- 2026-12-21 · checkout_payment/03 task 05: Storage takes only the picture the server named, from the owner, once (21 tests) · unit 1564 / 1564, rules 172 / 172
-- 2026-12-21 · checkout_payment/03 task 06: `submitReceipt`: under review with the last picture, a late one too (37 tests) · unit 1566 / 1566, functions 217 / 217
-- 2026-12-21 · checkout_payment/03 task 07: `changePayment`: the other transfer method keeps the hold and the picture, cash counts the time again (38 tests) · unit 1568 / 1568, functions 253 / 253
-- 2026-12-21 · checkout_payment/03 task 08: `cancelWaitingOrder`: code and balance back once, a new transfer order is taken after it (19 tests) · unit 1570 / 1570, functions 270 / 270
-- 2026-12-21 · checkout_payment/03 task 09: `endHolds` every minute, one bad order never stops the others, the index (23 tests) · unit 1573 / 1573, functions 290 / 290
-- 2026-12-21 · checkout_payment/03 task 10: calls at the same time and private values out of the logs, no bug found (19 tests) · unit 1573 / 1573, functions 309 / 309
-- 2026-12-21 · checkout_payment/03 task 11: `setup:storage`: Storage deletes `receipts/` after 2 days, other rules stay (12 tests) · unit 1585 / 1585
-- 2026-12-21 · checkout_payment/03: `@code-reviewer` pass (0 major, 2 minors: one asks the user, one → known-issues; 2 nits → known-issues) · unit 1585, functions 309, rules 172
-- 2026-12-21 · checkout_payment/03 task 11 again: user's (a): `setup:storage` turns soft delete off, 2 days are 2 days (2 tests) · unit 1587 / 1587
-- 2026-12-21 · checkout_payment/03 task 12: the user okayed the sample orders · PR #90 merged · deployed to `hika-dev` · live test passed, the job ended one order by itself · E7/03 closed
+- 2026-12-21 · checkout_payment/04 task 01: `readFullOrder`: the whole stored order read strictly for the group (93 tests) · unit 1680 / 1680
+- 2026-12-21 · checkout_payment/04 task 02: `format.ts`: clock, day, money, phone, HTML escape and size words for the group (24 tests) · unit 1704 / 1704
+- 2026-12-21 · checkout_payment/04 task 03: `order-card.ts`: the message of an order and its item messages (Y7), `cardKey` (35 tests) · unit 1739 / 1739
+- 2026-12-21 · checkout_payment/04 task 04: `notices.ts`: the receipt caption, the cash and cancel replies (16 tests) · unit 1755 / 1755
+- 2026-12-21 · checkout_payment/04 task 05: `telegram.ts`: sendText, editText, sendPicture with a typed answer for every refusal, no token in any result (71 tests)
+- 2026-12-21 · checkout_payment/04 task 06: `steps.ts`: what the group still misses, in order, from the order and its record (27 tests) · unit 1853 / 1853 · tests type-check with `tsc` too
+- 2026-12-21 · checkout_payment/04 task 09: `telegram:groups`: prints the groups the bot is in with their ids, never the token (25 tests) · unit 1878 / 1878
+- 2026-12-21 · checkout_payment/04 task 07: `syncOrder`: read, send one step, write it down, again until nothing is missing, the order never written (21 Emulator tests) · unit 1878 / 1878, functions 330 / 330
+- 2026-12-21 · checkout_payment/04 task 08: `staffMessages` trigger on `orders/{id}`, retry, one at a time, both secrets on it only; `staff_messages` closed (12 tests) · unit 1885 / 1885, rules 177 / 177, functions 330 / 330
+- 2026-12-21 · checkout_payment/04: `@code-reviewer` pass (0 major, 7 minors/nits: 3 fixed in one round, 2 → known-issues, 2 ask the user) · unit 1888, functions 332, rules 177
+- 2026-12-21 · checkout_payment/04 fix round: the card stays split once its items were sent · Storage errors log a code only · shared `cancelText`, `STATUSES`, `readIntFrom` (5 tests) · unit 1888 / 1888, functions 332 / 332

@@ -548,6 +548,58 @@ describe('firestore.rules (counters)', () => {
   });
 });
 
+describe('firestore.rules (staff_messages)', () => {
+  const record = 'staff_messages/order1';
+  const recordBody = {
+    cardId: 10,
+    cardKey: '0123456789abcdef',
+    firstStatus: 'received',
+    itemsSent: 0,
+    receiptAttempt: 0,
+    notices: [],
+  };
+
+  beforeEach(async () => {
+    await seed('orders/order1', {
+      uid: 'alice',
+      number: 1001,
+      status: 'received',
+      createdAt: new Date(),
+    });
+    await seed(record, recordBody);
+  });
+
+  test('should deny get on the record of own order when signed in', async () => {
+    const db = testEnv.authenticatedContext('alice').firestore();
+
+    await assertFails(db.doc(record).get());
+  });
+
+  test('should deny list on staff_messages when signed in', async () => {
+    const db = testEnv.authenticatedContext('alice').firestore();
+
+    await assertFails(db.collection('staff_messages').get());
+  });
+
+  test('should deny write on the record of own order when signed in', async () => {
+    const db = testEnv.authenticatedContext('alice').firestore();
+
+    await assertFails(db.doc(record).set({ ...recordBody, cardKey: 'ffffffffffffffff' }));
+  });
+
+  test('should deny get on a record when unauthenticated', async () => {
+    const db = testEnv.unauthenticatedContext().firestore();
+
+    await assertFails(db.doc(record).get());
+  });
+
+  test('should deny write on a record when unauthenticated', async () => {
+    const db = testEnv.unauthenticatedContext().firestore();
+
+    await assertFails(db.doc(record).set({ ...recordBody, cardKey: 'ffffffffffffffff' }));
+  });
+});
+
 const menuCollections = ['menu_categories', 'menu_items', 'combos'] as const;
 
 const contexts = [

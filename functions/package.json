@@ -18,7 +18,8 @@
     "seed:banners": "node seed/seed-banners.ts",
     "seed:areas": "node seed/seed-areas.ts",
     "seed:test-user": "node seed/seed-test-user.ts",
-    "setup:storage": "node seed/setup-storage.ts"
+    "setup:storage": "node seed/setup-storage.ts",
+    "telegram:groups": "node seed/telegram-groups.ts"
   },
   "dependencies": {
     "firebase-admin": "^14.5.1",
