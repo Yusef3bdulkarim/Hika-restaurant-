@@ -1,0 +1,50 @@
+{
+  "uid": "user-1",
+  "number": 1002,
+  "status": "awaitingReceipt",
+  "createdAt": "2026-01-15T19:00:00.000Z",
+  "type": "delivery",
+  "address": {
+    "id": "work",
+    "label": "work",
+    "name": null,
+    "areaId": "center",
+    "areaName": "وسط البلد",
+    "description": "برج النيل الدور الثالث",
+    "location": { "lat": 30.0444, "lng": 31.2357 }
+  },
+  "contact": { "name": null, "phone": "01098765432" },
+  "time": { "kind": "slot", "from": "2026-01-15T20:00:00.000Z", "to": "2026-01-15T20:30:00.000Z" },
+  "lines": [
+    {
+      "type": "item",
+      "itemId": "pizza-margherita",
+      "name": "بيتزا مارجريتا",
+      "imageUrl": null,
+      "size": "large",
+      "addons": [],
+      "flavors": [],
+      "note": null,
+      "qty": 1,
+      "unitPrice": 200,
+      "offerSaving": 0
+    }
+  ],
+  "bill": {
+    "subtotal": 200,
+    "discount": 0,
+    "deliveryFee": 25,
+    "deliveryFree": false,
+    "balance": 0,
+    "savings": 0,
+    "total": 225
+  },
+  "code": null,
+  "points": null,
+  "payment": {
+    "method": "vodafoneCash",
+    "to": { "number": "01012345678", "name": "احمد محمد" },
+    "holdUntil": "2026-01-15T20:00:00.000Z",
+    "reviewMinutes": 10
+  }
+}

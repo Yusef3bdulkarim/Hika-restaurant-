@@ -197,7 +197,9 @@ On the phone: `sent_order_{uid}` = `{ id, cart }`.
   a missing field, unknown status, unknown method, quantity 21 → refused · extra keys ignored · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `orderFromJson` (58 tests, 4 fixtures). Instants arrive as `DateTime` (the data source converts). Entity `ArgumentError`s pass
+  through as in `cart_model.dart`: 05 catches `FormatException | TypeError | ArgumentError`. Empty `lines` or `code` refused like the server
 
 ## 05 — Live orders
 
