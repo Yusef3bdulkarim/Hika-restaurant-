@@ -4,10 +4,10 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 
 ## Waiting for user
 
-- **What:** checkout_payment/03, tasks 01-11 done, review passed, PR #90 open. Soft delete: user's (a), done. Left: the okay on the sample order
-  table, and Storage switched on in `hika-dev`
-- **Steps:** Firebase console → `hika-dev` → Storage → Get started → default bucket, location `europe-west1`, production mode · «تمام» on the table
-- **After it:** Build checks the bucket and its region · merge · deploy from `develop` as task 12 says
+- **What:** checkout_payment/03, tasks 01-11 done, review passed, PR #90 open. Soft delete: user's (a), done. Storage is on in `hika-dev`:
+  `hika-dev-3fb2e.firebasestorage.app`, `europe-west1`, soft delete still 7 days (checked 2026-12-21). Left: the okay on the sample order table
+- **Steps:** «تمام» on the table
+- **After it:** merge · deploy from `develop` as task 12 says
 
 ## Now
 
