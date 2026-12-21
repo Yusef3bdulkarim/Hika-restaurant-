@@ -23,3 +23,20 @@ String readNonEmptyString(Map<String, dynamic> json, String key) {
   }
   return value;
 }
+
+/// [json] as a `Map<String, dynamic>`. The callable plugin gives nested maps
+/// as `Map<Object?, Object?>`; anything that is not a map throws [TypeError].
+Map<String, dynamic> asJsonMap(Object? json) =>
+    Map<String, dynamic>.from(json as Map<Object?, Object?>);
+
+/// The value of a field that can be null but must be there. A missing key
+/// throws [FormatException].
+Object? readPresent(Map<String, dynamic> json, String key) {
+  if (!json.containsKey(key)) throw FormatException('Missing $key');
+  return json[key];
+}
+
+/// A whole number that can be null but must be there: null when the key holds
+/// null, else as [readInt]. A missing key throws [FormatException].
+int? readNullableInt(Map<String, dynamic> json, String key) =>
+    readPresent(json, key) == null ? null : readInt(json, key);

@@ -58,4 +58,54 @@ void main() {
       );
     });
   });
+
+  group('asJsonMap', () {
+    test('should return a Map<String, dynamic> when given an untyped map', () {
+      final Object json = <Object?, Object?>{'total': 130, 'code': null};
+
+      final map = asJsonMap(json);
+
+      expect(map, isA<Map<String, dynamic>>());
+      expect(map, {'total': 130, 'code': null});
+    });
+
+    test('should throw TypeError when the value is not a map', () {
+      expect(() => asJsonMap(['total']), throwsA(isA<TypeError>()));
+    });
+  });
+
+  group('readPresent', () {
+    test('should return the value when the key is there', () {
+      expect(readPresent({'areaId': 'a1'}, 'areaId'), 'a1');
+    });
+
+    test('should return null when the key is there with null', () {
+      expect(readPresent({'areaId': null}, 'areaId'), isNull);
+    });
+
+    test('should throw FormatException when the key is missing', () {
+      expect(() => readPresent({}, 'areaId'), throwsFormatException);
+    });
+  });
+
+  group('readNullableInt', () {
+    test('should return the value when it is an int', () {
+      expect(readNullableInt({'deliveryFee': 25}, 'deliveryFee'), 25);
+    });
+
+    test('should return null when the key is there with null', () {
+      expect(readNullableInt({'deliveryFee': null}, 'deliveryFee'), isNull);
+    });
+
+    test('should throw FormatException when the key is missing', () {
+      expect(() => readNullableInt({}, 'deliveryFee'), throwsFormatException);
+    });
+
+    test('should throw TypeError when the value is not a number', () {
+      expect(
+        () => readNullableInt({'deliveryFee': '25'}, 'deliveryFee'),
+        throwsA(isA<TypeError>()),
+      );
+    });
+  });
 }

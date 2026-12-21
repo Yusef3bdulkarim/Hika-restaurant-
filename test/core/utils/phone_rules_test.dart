@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hika_app/features/auth/domain/profile/phone_rules.dart';
+import 'package:hika_app/core/utils/phone_rules.dart';
 
 void main() {
   group('isValidPhone', () {

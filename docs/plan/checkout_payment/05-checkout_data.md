@@ -147,7 +147,9 @@ On the phone: `sent_order_{uid}` = `{ id, cart }`.
 - **Done when:** one copy of each · tests of the three readers · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `phone_rules` and its test moved to `core/utils` · `asJsonMap`, `readPresent`, `readNullableInt` public in `json_readers.dart`
+  (9 tests) · `cartLineToRequest` public. No behavior change
 
 ## 02 — Order entity
 
