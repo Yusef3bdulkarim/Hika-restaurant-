@@ -245,7 +245,8 @@ The blocs know no other bloc. `WaitingTransferListener`, next to `SentOrderListe
   failure → `CacheFailure` · two accounts do not mix · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** a copy of the sent order storage (`SentOrderRepositoryImpl`) · an empty `orderId`, `path` or `file` is a bad value, removed · text that is not JSON at all → `CacheFailure` and not removed, as the cart and the sent order (`local_storage.dart` not touched)
 
 ## 05 — Choosing a picture
 
