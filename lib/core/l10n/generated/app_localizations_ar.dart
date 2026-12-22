@@ -1774,4 +1774,53 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get payCashOnlyArea => 'الدفع نقدا فقط لهذه المنطقة';
+
+  @override
+  String get checkoutSummary => 'ملخص الطلب';
+
+  @override
+  String checkoutItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صنف',
+      many: '$count صنفا',
+      few: '$count أصناف',
+      two: 'صنفان',
+      one: 'صنف واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String checkoutPointsPickup(int count, String points, String value) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ستكسب $points نقطة بقيمة $value بعد الاستلام',
+      many: 'ستكسب $points نقطة بقيمة $value بعد الاستلام',
+      few: 'ستكسب $points نقاط بقيمة $value بعد الاستلام',
+      two: 'ستكسب نقطتين بقيمة $value بعد الاستلام',
+      one: 'ستكسب نقطة واحدة بقيمة $value بعد الاستلام',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get checkoutAllOut => 'نفدت كل الأصناف في طلبك اليوم';
+
+  @override
+  String get checkoutFeeLater => 'تحدد بعد إضافة العنوان';
+
+  @override
+  String get checkoutConfirm => 'تأكيد الطلب';
+
+  @override
+  String get checkoutToTransfer => 'متابعة إلى التحويل';
+
+  @override
+  String get checkoutBackToCart => 'العودة إلى السلة';
+
+  @override
+  String get checkoutEditCart => 'تعديل السلة';
 }

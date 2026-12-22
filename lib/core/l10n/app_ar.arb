@@ -2526,5 +2526,61 @@
   "payCashOnlyArea": "الدفع نقدا فقط لهذه المنطقة",
   "@payCashOnlyArea": {
     "description": "Reason under the transfer cards of the checkout page when they are off because the area's fee is told by phone (outrangepay)."
+  },
+  "checkoutSummary": "ملخص الطلب",
+  "@checkoutSummary": {
+    "description": "Title over the summary card of the checkout page."
+  },
+  "checkoutItems": "{count, plural, one{صنف واحد} two{صنفان} few{{count} أصناف} many{{count} صنفا} other{{count} صنف}}",
+  "@checkoutItems": {
+    "description": "Row that opens the items of the order in the summary card of the checkout page: how many billed lines the order has (Q23).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "checkoutPointsPickup": "{count, plural, one{ستكسب نقطة واحدة بقيمة {value} بعد الاستلام} two{ستكسب نقطتين بقيمة {value} بعد الاستلام} few{ستكسب {points} نقاط بقيمة {value} بعد الاستلام} many{ستكسب {points} نقطة بقيمة {value} بعد الاستلام} other{ستكسب {points} نقطة بقيمة {value} بعد الاستلام}}",
+  "@checkoutPointsPickup": {
+    "description": "Last line of the summary card of the checkout page on pickup: the loyalty points this order earns. count picks the plural, points is the same number already formatted, value is their worth formatted with money(). Delivery uses cartPoints.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "260"
+      },
+      "points": {
+        "type": "String",
+        "example": "260"
+      },
+      "value": {
+        "type": "String",
+        "example": "13 ج.م"
+      }
+    }
+  },
+  "checkoutAllOut": "نفدت كل الأصناف في طلبك اليوم",
+  "@checkoutAllOut": {
+    "description": "Alert that takes the place of the summary card of the checkout page when every item of the order is sold out (callout, Q28)."
+  },
+  "checkoutFeeLater": "تحدد بعد إضافة العنوان",
+  "@checkoutFeeLater": {
+    "description": "Value of the delivery fee row of the checkout summary while there is no address and no area yet (P4)."
+  },
+  "checkoutConfirm": "تأكيد الطلب",
+  "@checkoutConfirm": {
+    "description": "Fixed button of the checkout page when the order is paid in cash; the total follows it."
+  },
+  "checkoutToTransfer": "متابعة إلى التحويل",
+  "@checkoutToTransfer": {
+    "description": "Fixed button of the checkout page when the order is paid by a transfer; the total follows it."
+  },
+  "checkoutBackToCart": "العودة إلى السلة",
+  "@checkoutBackToCart": {
+    "description": "Fixed button of the checkout page when every item of the order is sold out (callout)."
+  },
+  "checkoutEditCart": "تعديل السلة",
+  "@checkoutEditCart": {
+    "description": "Link under the summary card of the checkout page that opens the cart."
   }
 }

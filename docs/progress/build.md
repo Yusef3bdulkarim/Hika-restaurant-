@@ -86,3 +86,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-22 · checkout_payment/06 task 12: the time sheet of page 17, 14 ARB keys (23 tests) · unit 7423 / 7423
 - 2026-12-22 · checkout_payment/06 task 13: `CheckoutPhonePart` and the phone sheet, 11 ARB keys (29 tests) · unit 7452 / 7452
 - 2026-12-22 · checkout_payment/06 task 14: `CheckoutPaymentPart`, 9 ARB keys (21 tests) · unit 7473 / 7473
+- 2026-12-22 · checkout_payment/06 task 15: `CheckoutSummary` and `CheckoutFooter`, 9 ARB keys (38 tests) · unit 7511 / 7511

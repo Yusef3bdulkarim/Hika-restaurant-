@@ -418,7 +418,8 @@ never reaches the state, and one of them never stops the other. The bloc never i
   analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `CheckoutSummary(lines, bill, pricing, method, hasPlace, menu, isAllOut, onRetry, onEditCart)`, `CheckoutFooter(kind, total, isBusy, isEnabled, onTap)`, 9 ARB keys (38 tests). The button carries the total as drawn · reduced motion shows the lines with no `AnimatedSize` · loading reuses `CartBillSkeleton` · `checkoutItems` is the same text as `menuItemsCount`
 
 ## 16 — The page
 

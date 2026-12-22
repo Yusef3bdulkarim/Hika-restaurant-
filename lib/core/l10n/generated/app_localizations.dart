@@ -2929,6 +2929,60 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الدفع نقدا فقط لهذه المنطقة'**
   String get payCashOnlyArea;
+
+  /// Title over the summary card of the checkout page.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملخص الطلب'**
+  String get checkoutSummary;
+
+  /// Row that opens the items of the order in the summary card of the checkout page: how many billed lines the order has (Q23).
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{صنف واحد} two{صنفان} few{{count} أصناف} many{{count} صنفا} other{{count} صنف}}'**
+  String checkoutItems(int count);
+
+  /// Last line of the summary card of the checkout page on pickup: the loyalty points this order earns. count picks the plural, points is the same number already formatted, value is their worth formatted with money(). Delivery uses cartPoints.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{ستكسب نقطة واحدة بقيمة {value} بعد الاستلام} two{ستكسب نقطتين بقيمة {value} بعد الاستلام} few{ستكسب {points} نقاط بقيمة {value} بعد الاستلام} many{ستكسب {points} نقطة بقيمة {value} بعد الاستلام} other{ستكسب {points} نقطة بقيمة {value} بعد الاستلام}}'**
+  String checkoutPointsPickup(int count, String points, String value);
+
+  /// Alert that takes the place of the summary card of the checkout page when every item of the order is sold out (callout, Q28).
+  ///
+  /// In ar, this message translates to:
+  /// **'نفدت كل الأصناف في طلبك اليوم'**
+  String get checkoutAllOut;
+
+  /// Value of the delivery fee row of the checkout summary while there is no address and no area yet (P4).
+  ///
+  /// In ar, this message translates to:
+  /// **'تحدد بعد إضافة العنوان'**
+  String get checkoutFeeLater;
+
+  /// Fixed button of the checkout page when the order is paid in cash; the total follows it.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد الطلب'**
+  String get checkoutConfirm;
+
+  /// Fixed button of the checkout page when the order is paid by a transfer; the total follows it.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة إلى التحويل'**
+  String get checkoutToTransfer;
+
+  /// Fixed button of the checkout page when every item of the order is sold out (callout).
+  ///
+  /// In ar, this message translates to:
+  /// **'العودة إلى السلة'**
+  String get checkoutBackToCart;
+
+  /// Link under the summary card of the checkout page that opens the cart.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل السلة'**
+  String get checkoutEditCart;
 }
 
 class _AppLocalizationsDelegate
