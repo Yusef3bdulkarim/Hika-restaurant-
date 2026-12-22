@@ -139,6 +139,129 @@ void main() {
     }
   });
 
+  group('HikaFormatters.weekdayAndDate', () {
+    setUpAll(() => initializeDateFormatting('ar'));
+
+    test(
+      'should show الخميس 22 أكتوبر when the date is Thursday 2026-10-22',
+      () {
+        expect(
+          l10n.weekdayAndDate(DateTime.utc(2026, 10, 22)),
+          'الخميس 22$nbspأكتوبر',
+        );
+      },
+    );
+
+    test('should show الجمعة 25 ديسمبر when the date is Friday 2026-12-25', () {
+      expect(
+        l10n.weekdayAndDate(DateTime.utc(2026, 12, 25)),
+        'الجمعة 25$nbspديسمبر',
+      );
+    });
+  });
+
+  group('HikaFormatters.slotRange', () {
+    test('should write the period once when both ends are pm', () {
+      expect(l10n.slotRange(22 * 60, 22 * 60 + 30), '10:00 – 10:30$nbspم');
+    });
+
+    test('should write 12:00 ص when the slot ends at midnight', () {
+      expect(l10n.slotRange(23 * 60 + 30, 0), '11:30$nbspم – 12:00$nbspص');
+    });
+
+    test(
+      'should write the period once when both ends are am after midnight',
+      () {
+        expect(l10n.slotRange(0, 30), '12:00 – 12:30$nbspص');
+      },
+    );
+
+    test('should write each period when the slot crosses noon', () {
+      expect(
+        l10n.slotRange(11 * 60 + 30, 12 * 60),
+        '11:30$nbspص – 12:00$nbspم',
+      );
+    });
+
+    test('should throw ArgumentError when to is 1440', () {
+      expect(() => l10n.slotRange(23 * 60, 1440), throwsArgumentError);
+    });
+
+    test('should throw ArgumentError when from is negative', () {
+      expect(() => l10n.slotRange(-1, 30), throwsArgumentError);
+    });
+
+    test(
+      'should draw from on the right of to when the text is right to left',
+      () {
+        // Arrange
+        final text = l10n.slotRange(23 * 60 + 30, 0);
+        final painter = TextPainter(
+          text: TextSpan(text: text),
+          textDirection: TextDirection.rtl,
+        )..layout();
+        addTearDown(painter.dispose);
+        double leftAt(int at) => painter
+            .getBoxesForSelection(
+              TextSelection(baseOffset: at, extentOffset: at + 1),
+            )
+            .single
+            .left;
+
+        // Act
+        final from = leftAt(text.indexOf('11'));
+        final to = leftAt(text.indexOf('12'));
+        final period = leftAt(text.indexOf('ص'));
+
+        // Assert
+        expect(to, lessThan(from));
+        expect(period, lessThan(to));
+      },
+    );
+  });
+
+  group('phoneGroups', () {
+    test('should group as 4 3 4 when the phone has 11 digits', () {
+      expect(phoneGroups('01123456789'), '\u20660112 345 6789\u2069');
+    });
+
+    test('should return the phone as it is when its length is not 11', () {
+      expect(phoneGroups('+201123456789'), '+201123456789');
+    });
+
+    test('should return the phone as it is when it is empty', () {
+      expect(phoneGroups(''), '');
+    });
+
+    test(
+      'should draw the groups left to right when the text is right to left',
+      () {
+        // Arrange
+        final text = 'رقمك ${phoneGroups('01123456789')}';
+        final painter = TextPainter(
+          text: TextSpan(text: text),
+          textDirection: TextDirection.rtl,
+        )..layout();
+        addTearDown(painter.dispose);
+        double leftAt(int at) => painter
+            .getBoxesForSelection(
+              TextSelection(baseOffset: at, extentOffset: at + 1),
+            )
+            .single
+            .left;
+
+        // Act
+        final first = leftAt(text.indexOf('0112'));
+        final middle = leftAt(text.indexOf('345'));
+        final last = leftAt(text.indexOf('6789'));
+
+        // Assert
+        expect(first, lessThan(middle));
+        expect(middle, lessThan(last));
+      },
+    );
+  });
+
   group('HikaFormatters.money', () {
     test('should join amount and ج.م with a non-breaking space when money is formatted', () {
       expect(l10n.money(25000), '25,000$nbspج.م');

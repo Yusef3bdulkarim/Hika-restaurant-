@@ -1,18 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/hika_spacing.dart';
-import '../../../../core/theme/theme_context.dart';
-import '../../../../core/widgets/hika_link_button.dart';
+import '../theme/hika_spacing.dart';
+import '../theme/theme_context.dart';
+import 'hika_link_button.dart';
 
-/// The title over a section of the cart (design `M5-15-Cart`), with the space
+/// The title over a section of a page (design `M5-15-Cart`), with the space
 /// around it. [link] goes at the other end of the line.
-class CartSectionTitle extends StatelessWidget {
-  const CartSectionTitle(
-    this.title, {
-    this.topPadding = gap,
-    this.link,
-    super.key,
-  });
+class SectionTitle extends StatelessWidget {
+  const SectionTitle(this.title, {this.topPadding = gap, this.link, super.key});
 
   final String title;
 

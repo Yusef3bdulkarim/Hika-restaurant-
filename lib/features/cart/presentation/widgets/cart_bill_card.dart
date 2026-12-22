@@ -8,12 +8,34 @@ import '../../../../core/utils/formatters.dart';
 import '../../domain/entities/cart_bill.dart';
 import '../../domain/entities/cart_preview.dart';
 
-/// The bill of the cart (design `M5-15-Cart`): its rows, then the total.
+/// The bill of the cart (design `M5-15-Cart`): [CartBillRows] in a card.
+class CartBillCard extends StatelessWidget {
+  const CartBillCard({required this.bill, required this.hasArea, super.key});
+
+  final CartBill bill;
+
+  /// See [CartBillRows.hasArea].
+  final bool hasArea;
+
+  @override
+  Widget build(BuildContext context) => CartBillFrame(
+    child: CartBillRows(bill: bill, hasArea: hasArea),
+  );
+}
+
+/// The rows of a bill, then the total, without the card. Checkout shows them
+/// in its own frame.
 ///
 /// A [LocalBill] knows the items only: subtotal, delivery fee and total.
 /// Screen readers hear each row as one node.
-class CartBillCard extends StatelessWidget {
-  const CartBillCard({required this.bill, required this.hasArea, super.key});
+class CartBillRows extends StatelessWidget {
+  const CartBillRows({
+    required this.bill,
+    required this.hasArea,
+    this.showFee = true,
+    this.feeLaterText,
+    super.key,
+  });
 
   final CartBill bill;
 
@@ -21,26 +43,32 @@ class CartBillCard extends StatelessWidget {
   /// [FullBill] has the area it was priced with.
   final bool hasArea;
 
+  /// False leaves the delivery fee row out, for an order that is picked up.
+  final bool showFee;
+
+  /// Stands in for `cartDeliveryFeeLater` when the fee is not known yet
+  /// because there is no area.
+  final String? feeLaterText;
+
   @override
-  Widget build(BuildContext context) => CartBillFrame(
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: switch (bill) {
-        FullBill(:final preview) => _full(context, preview),
-        LocalBill(:final subtotal) => [
-          _subtotalRow(context, subtotal),
-          _feeNoteRow(
-            context,
-            hasArea
-                ? AppLocalizations.of(context).cartDeliveryFeeOffline
-                : AppLocalizations.of(context).cartDeliveryFeeLater,
-          ),
-          const CartBillDivider(),
-          _TotalRow(total: subtotal),
-        ],
-      },
-    ),
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: switch (bill) {
+      FullBill(:final preview) => _full(context, preview),
+      LocalBill(:final subtotal) => [
+        _subtotalRow(context, subtotal),
+        if (showFee)
+          hasArea
+              ? _feeNoteRow(
+                  context,
+                  AppLocalizations.of(context).cartDeliveryFeeOffline,
+                )
+              : _feeLaterRow(context),
+        const CartBillDivider(),
+        _TotalRow(total: subtotal),
+      ],
+    },
   );
 
   List<Widget> _full(BuildContext context, CartPreview preview) {
@@ -57,7 +85,7 @@ class CartBillCard extends StatelessWidget {
           value: l10n.moneyOff(discount),
           valueStyle: t.bodyStrong.copyWith(color: c.positiveDeep),
         ),
-      _feeRow(context, preview),
+      if (showFee) _feeRow(context, preview),
       if (preview.balance case BalanceState(:final applied) when applied > 0)
         _BillRow(
           label: l10n.cartBalanceRow,
@@ -95,14 +123,19 @@ class CartBillCard extends StatelessWidget {
         oldFee: fee,
       ),
       DeliveryByPhone() => _feeNoteRow(context, l10n.cartDeliveryFeeByPhone),
-      DeliveryClosed() ||
-      DeliveryAreaMissing() => _feeNoteRow(context, l10n.cartDeliveryFeeLater),
+      DeliveryClosed() || DeliveryAreaMissing() => _feeLaterRow(context),
       null when preview.footerStrip is FreeDeliveryReached => _feeFreeRow(
         context,
       ),
-      null => _feeNoteRow(context, l10n.cartDeliveryFeeLater),
+      null => _feeLaterRow(context),
     };
   }
+
+  /// The fee is not known yet: [feeLaterText], or the note of the cart.
+  Widget _feeLaterRow(BuildContext context) => _feeNoteRow(
+    context,
+    feeLaterText ?? AppLocalizations.of(context).cartDeliveryFeeLater,
+  );
 
   /// [oldFee] is null while there is no area to take it from.
   Widget _feeFreeRow(BuildContext context, {int? oldFee}) {

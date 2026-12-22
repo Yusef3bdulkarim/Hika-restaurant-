@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/core/widgets/hika_link_button.dart';
-import 'package:hika_app/features/cart/presentation/widgets/cart_section_title.dart';
+import 'package:hika_app/core/widgets/section_title.dart';
 
 const _title = 'عروض وأكواد';
 const _link = 'كل العروض';
@@ -10,7 +10,7 @@ const _link = 'كل العروض';
 void main() {
   Future<void> pump(
     WidgetTester tester, {
-    double topPadding = CartSectionTitle.gap,
+    double topPadding = SectionTitle.gap,
     VoidCallback? onLink,
     double textScale = 1,
   }) async {
@@ -29,7 +29,7 @@ void main() {
               body: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  CartSectionTitle(
+                  SectionTitle(
                     _title,
                     topPadding: topPadding,
                     link: onLink == null ? null : (label: _link, onTap: onLink),
@@ -43,7 +43,7 @@ void main() {
     );
   }
 
-  group('CartSectionTitle', () {
+  group('SectionTitle', () {
     testWidgets('should be read as a header when shown', (tester) async {
       // Arrange + Act
       await pump(tester);
@@ -61,7 +61,7 @@ void main() {
 
       // Assert
       expect(find.byType(HikaLinkButton), findsNothing);
-      expect(tester.getSize(find.byType(CartSectionTitle)).height, 54);
+      expect(tester.getSize(find.byType(SectionTitle)).height, 54);
     });
 
     testWidgets('should call back when the link is tapped', (tester) async {

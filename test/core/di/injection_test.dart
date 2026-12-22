@@ -45,6 +45,7 @@ import 'package:hika_app/features/checkout/domain/usecases/forget_sent_order.dar
 import 'package:hika_app/features/checkout/domain/usecases/get_checkout_options.dart';
 import 'package:hika_app/features/checkout/domain/usecases/order_id_for.dart';
 import 'package:hika_app/features/checkout/domain/usecases/place_order.dart';
+import 'package:hika_app/features/checkout/presentation/bloc/checkout_bloc.dart';
 import 'package:hika_app/features/favorites/domain/repositories/favorites_repository.dart';
 import 'package:hika_app/features/favorites/domain/usecases/set_favorite.dart';
 import 'package:hika_app/features/favorites/domain/usecases/watch_is_favorite.dart';
@@ -529,6 +530,19 @@ void main() {
           expect(sl<SentOrderRepository>(), same(sl<SentOrderRepository>()));
         },
       );
+
+      test('should return a new CheckoutBloc when resolved twice', () async {
+        await configureWithFakeFirebase();
+
+        final first = sl<CheckoutBloc>();
+        final second = sl<CheckoutBloc>();
+        addTearDown(() async {
+          await first.close();
+          await second.close();
+        });
+
+        expect(first, isNot(same(second)));
+      });
     });
 
     group('home', () {

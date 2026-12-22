@@ -41,6 +41,7 @@ void main() {
         final result = await useCase((
           method: CheckoutMethod.delivery,
           areaId: 'area-c',
+          fresh: false,
         ));
 
         // Assert
@@ -60,11 +61,32 @@ void main() {
           .thenAnswer((_) async => ApiSuccess(options));
 
       // Act
-      await useCase((method: CheckoutMethod.pickup, areaId: null));
+      await useCase((
+        method: CheckoutMethod.pickup,
+        areaId: null,
+        fresh: false,
+      ));
 
       // Assert
       verify(() => mockRepository.options(method: CheckoutMethod.pickup))
           .called(1);
+    });
+
+    test('should ask for a fresh answer when fresh is set', () async {
+      // Arrange
+      when(
+        () =>
+            mockRepository.options(method: CheckoutMethod.pickup, fresh: true),
+      ).thenAnswer((_) async => ApiSuccess(options));
+
+      // Act
+      await useCase((method: CheckoutMethod.pickup, areaId: null, fresh: true));
+
+      // Assert
+      verify(
+        () =>
+            mockRepository.options(method: CheckoutMethod.pickup, fresh: true),
+      ).called(1);
     });
 
     test('should pass the failure through when the repository fails', () async {
@@ -76,6 +98,7 @@ void main() {
       final result = await useCase((
         method: CheckoutMethod.pickup,
         areaId: null,
+        fresh: false,
       ));
 
       // Assert

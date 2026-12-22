@@ -19,6 +19,7 @@ import '../../../../core/widgets/hika_icon.dart';
 import '../../../../core/widgets/hika_link_button.dart';
 import '../../../../core/widgets/hika_pressable.dart';
 import '../../../../core/widgets/hika_snackbar.dart';
+import '../../../../core/widgets/section_title.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../../address/domain/entities/delivery_place.dart';
 import '../../../address/presentation/area_picker.dart';
@@ -54,7 +55,6 @@ import '../widgets/cart_line_sheet.dart';
 import '../widgets/cart_place_row.dart';
 import '../widgets/cart_price_alert.dart';
 import '../widgets/cart_price_error.dart';
-import '../widgets/cart_section_title.dart';
 import '../widgets/cross_sell_row.dart';
 import '../widgets/keep_below_in_place.dart';
 
@@ -160,6 +160,9 @@ class _PageLifeState extends State<_PageLife> {
   /// double tap opens one.
   bool _isPicking = false;
 
+  /// The checkout is open over the page, so two taps in one frame open one.
+  bool _isCheckingOut = false;
+
   @override
   void initState() {
     super.initState();
@@ -174,8 +177,10 @@ class _PageLifeState extends State<_PageLife> {
     if (visible == _visible) return;
     _visible = visible;
     if (visible) {
-      // A `go` that takes the form away leaves its push waiting for ever.
+      // A `go` that takes the form or the checkout away leaves its push
+      // waiting for ever.
       _isPicking = false;
+      _isCheckingOut = false;
       _open();
     } else {
       _leave();
@@ -193,6 +198,11 @@ class _PageLifeState extends State<_PageLife> {
     final online = _isOnline(context.read<ConnectivityBloc>().state);
     _pageBloc.add(CartPageOpened(uid: uid, cart: cart, online: online));
     if (!cart.isEmpty) _requestCrossSell(cart);
+    // A bill kept from the last visit emits nothing: a fee that changed while
+    // the page was hidden is said once the page is on the screen.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _tellFeeChange();
+    });
   }
 
   void _requestCrossSell(Cart cart) =>
@@ -237,7 +247,7 @@ class _PageLifeState extends State<_PageLife> {
     if (!_visible) return;
     switch (state.outcome?.result) {
       case CheckoutResult.open:
-        unawaited(context.pushNamed(AppRoutes.checkoutName));
+        unawaited(_openCheckout());
       case CheckoutResult.offline:
         final l10n = AppLocalizations.of(context);
         showHikaSnackbar(
@@ -256,10 +266,22 @@ class _PageLifeState extends State<_PageLife> {
     if (mounted && _visible) _pageBloc.add(const CartCheckoutTapped());
   }
 
+  /// Opens the checkout once: two taps answered in the same frame, before the
+  /// page could cover the button, open one page.
+  Future<void> _openCheckout({Map<String, String> query = const {}}) async {
+    if (_isCheckingOut) return;
+    _isCheckingOut = true;
+    try {
+      await context.pushNamed(AppRoutes.checkoutName, queryParameters: query);
+    } finally {
+      _isCheckingOut = false;
+    }
+  }
+
   /// Waits for the pricing to end, as its answer can be another fee, and for a
-  /// full bill, so the bill on the screen says the same fee. Opening the page
-  /// prices the cart again, so a change that came while it was hidden is said
-  /// then.
+  /// full bill, so the bill on the screen says the same fee. A change that came
+  /// while the page was hidden is said when it opens, on the kept bill or on
+  /// the one that the opening prices.
   void _tellFeeChange() {
     final CartPageState(:pricing, :bill, :feeChange) = _pageBloc.state;
     if (feeChange == null ||
@@ -369,12 +391,7 @@ class _PageLifeState extends State<_PageLife> {
         // Only offered with a phone.
         if (phone != null) await dialPhone(context, widget.launcher, phone);
       case AreaPickupChosen():
-        unawaited(
-          context.pushNamed(
-            AppRoutes.checkoutName,
-            queryParameters: AppRoutes.checkoutPickup,
-          ),
-        );
+        unawaited(_openCheckout(query: AppRoutes.checkoutPickup));
     }
   }
 
@@ -565,9 +582,9 @@ class _CartContentState extends State<_CartContent>
                 const _PriceAlert(),
                 const _AreaClosedAlert(),
                 const _Place(),
-                CartSectionTitle(
+                SectionTitle(
                   l10n.cartYourOrder,
-                  topPadding: CartSectionTitle.gap - HikaSpacing.sm,
+                  topPadding: SectionTitle.gap - HikaSpacing.sm,
                 ),
                 const _LinesCard(),
                 const _CrossSell(),
@@ -575,7 +592,7 @@ class _CartContentState extends State<_CartContent>
                 _Discounts(
                   onCodeFocusChanged: (focused) => _codeFocused.value = focused,
                 ),
-                CartSectionTitle(l10n.cartBill),
+                SectionTitle(l10n.cartBill),
                 const _Bill(),
               ],
             ),
@@ -853,12 +870,12 @@ class _DiscountsTitle extends StatelessWidget {
     final underCrossSell = context.select(
       (CartMenuBloc bloc) => bloc.state.crossSell.isNotEmpty,
     );
-    return CartSectionTitle(
+    return SectionTitle(
       AppLocalizations.of(context).cartDiscounts,
       // The row keeps `sm` under its cards already.
       topPadding: underCrossSell
-          ? CartSectionTitle.gap - HikaSpacing.sm
-          : CartSectionTitle.gap,
+          ? SectionTitle.gap - HikaSpacing.sm
+          : SectionTitle.gap,
     );
   }
 }

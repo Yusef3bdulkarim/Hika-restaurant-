@@ -66,9 +66,15 @@ abstract final class AppRoutes {
 
   /// Checkout, opened with `push` over the shell (no bottom nav). Optional
   /// `?method=pickup` ([checkoutPickup]): the order is taken from the branch.
+  /// With nobody signed in, or an empty cart, it goes home.
   static const checkout = '/checkout';
   static const checkoutName = 'checkout';
   static const checkoutPickup = {'method': 'pickup'};
+
+  /// The last step of the checkout, opened with `push` over [checkout].
+  /// Temporary until the order is sent from the app (checkout 06 Q29).
+  static const checkoutConfirm = '/checkout/confirm';
+  static const checkoutConfirmName = 'checkoutConfirm';
 
   /// Address form, opened with `push` over the shell (no bottom nav). `extra` is
   /// the `Address` to edit; without it the form adds a new one. The caller asks

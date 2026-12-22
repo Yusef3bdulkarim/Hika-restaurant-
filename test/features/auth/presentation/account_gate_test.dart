@@ -106,6 +106,18 @@ Future<List<bool>> _call(
   return results;
 }
 
+/// Opens the phone step; the result lands in the returned list once it
+/// completes.
+Future<List<bool>> _callPhoneStep(
+  WidgetTester tester,
+  BuildContext context,
+) async {
+  final results = <bool>[];
+  unawaited(openPhoneStep(context).then(results.add));
+  await tester.pumpAndSettle();
+  return results;
+}
+
 Future<void> _tap(WidgetTester tester, Key key) async {
   await tester.tap(find.byKey(key));
   await tester.pumpAndSettle();
@@ -327,6 +339,104 @@ void main() {
         expect(_allStubs, findsOneWidget);
         expect(results, isEmpty);
       });
+    });
+  });
+
+  group('openPhoneStep', () {
+    testWidgets('should push phone when signed in', (tester) async {
+      // Arrange
+      final context = await _pump(tester, _signedIn);
+
+      // Act
+      final results = await _callPhoneStep(tester, context);
+
+      // Assert
+      expect(find.text(AppRoutes.phone), findsOneWidget);
+      expect(results, isEmpty);
+    });
+
+    testWidgets('should return true when phone pops true', (tester) async {
+      // Arrange
+      final context = await _pump(tester, _signedIn);
+      final results = await _callPhoneStep(tester, context);
+
+      // Act
+      await _tap(tester, _trueKey);
+
+      // Assert
+      expect(results, [true]);
+      expect(find.text(_homeText), findsOneWidget);
+    });
+
+    testWidgets('should return false when phone pops false', (tester) async {
+      // Arrange
+      final context = await _pump(tester, _signedIn);
+      final results = await _callPhoneStep(tester, context);
+
+      // Act
+      await _tap(tester, _falseKey);
+
+      // Assert
+      expect(results, [false]);
+    });
+
+    testWidgets('should return false when phone pops no value', (tester) async {
+      // Arrange
+      final context = await _pump(tester, _signedIn);
+      final results = await _callPhoneStep(tester, context);
+
+      // Act
+      await _tap(tester, _nullKey);
+
+      // Assert
+      expect(results, [false]);
+    });
+
+    testWidgets('should push one route when called twice while open', (
+      tester,
+    ) async {
+      // Arrange
+      final context = await _pump(tester, _signedIn);
+      await _callPhoneStep(tester, context);
+
+      // Act
+      await _callPhoneStep(tester, context);
+
+      // Assert
+      expect(_allStubs, findsOneWidget);
+    });
+
+    testWidgets('should share the open route with requireAccount when called '
+        'while its auth is open', (tester) async {
+      // Arrange
+      final context = await _pump(tester, const AuthGuest());
+      final first = await _call(tester, context);
+
+      // Act
+      final second = await _callPhoneStep(tester, context);
+      await _tap(tester, _trueKey);
+
+      // Assert
+      expect(_allStubs, findsNothing);
+      expect(find.text(_homeText), findsOneWidget);
+      expect(first, [true]);
+      expect(second, [true]);
+    });
+
+    testWidgets('should push again when called after the phone closed', (
+      tester,
+    ) async {
+      // Arrange
+      final context = await _pump(tester, _signedIn);
+      await _callPhoneStep(tester, context);
+      await _tap(tester, _falseKey);
+
+      // Act
+      final results = await _callPhoneStep(tester, context);
+
+      // Assert
+      expect(find.text(AppRoutes.phone), findsOneWidget);
+      expect(results, isEmpty);
     });
   });
 }

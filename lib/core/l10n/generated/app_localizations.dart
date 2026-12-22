@@ -134,6 +134,12 @@ abstract class AppLocalizations {
   /// **'{day} {month}'**
   String dayAndMonth(int day, DateTime month);
 
+  /// A date under a day tab with its weekday and no year (e.g. الخميس 22 أكتوبر). The day is an int, so its digits stay Western on any device locale. Non-breaking space keeps the day and month on the same line.
+  ///
+  /// In ar, this message translates to:
+  /// **'{weekday} {day} {month}'**
+  String weekdayDayAndMonth(DateTime weekday, int day, DateTime month);
+
   /// Screen-reader label of a button while its action runs. label is the button's own text.
   ///
   /// In ar, this message translates to:
@@ -2533,6 +2539,468 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{count, plural, one{الحد الأقصى عنوان واحد} two{الحد الأقصى عنوانان} few{الحد الأقصى {count} عناوين} many{الحد الأقصى {count} عنوانا} other{الحد الأقصى {count} عنوان}}'**
   String placeLimit(int count);
+
+  /// Title of the address part of the checkout page.
+  ///
+  /// In ar, this message translates to:
+  /// **'العنوان'**
+  String get checkoutAddress;
+
+  /// Title of the checkout address card when the customer has no saved address. Tapping it opens the address form.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة عنوان التوصيل'**
+  String get checkoutAddressAdd;
+
+  /// Line under checkoutAddressAdd and checkoutAddressChoose.
+  ///
+  /// In ar, this message translates to:
+  /// **'لتوصيل الطلب إلى المكان الصحيح'**
+  String get checkoutAddressAddHint;
+
+  /// Title of the checkout address card when the customer has saved addresses but none is chosen. Tapping it opens the place sheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار عنوان التوصيل'**
+  String get checkoutAddressChoose;
+
+  /// Red line under the checkout address card after the confirm button was tapped with no address.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف عنوان التوصيل'**
+  String get checkoutAddressMissing;
+
+  /// Button of the checkout address card when only an area is chosen. Opens the address form with that area.
+  ///
+  /// In ar, this message translates to:
+  /// **'إكمال العنوان'**
+  String get checkoutAddressComplete;
+
+  /// Screen reader label of the «تغيير» button of the checkout address card.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير عنوان التوصيل'**
+  String get checkoutAddressChangeLabel;
+
+  /// First action of the alert over the checkout address card when delivery to its area stopped. Opens the place sheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير العنوان'**
+  String get checkoutAddressChange;
+
+  /// Title of the branch part of the checkout page, on a pickup order.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفرع'**
+  String get checkoutBranch;
+
+  /// Name on the checkout branch card when the config has no branch.
+  ///
+  /// In ar, this message translates to:
+  /// **'فرع هيكا'**
+  String get checkoutBranchName;
+
+  /// Opening hours line of the checkout branch card. Both times are already formatted with their period (e.g. 11:00 ص, 3:00 ص).
+  ///
+  /// In ar, this message translates to:
+  /// **'يوميا من {opens} حتى {closes}'**
+  String checkoutBranchHours(String opens, String closes);
+
+  /// Button of the checkout branch card that opens the branch in a maps app. Not shown when the config has no branch.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح في الخرائط'**
+  String get checkoutBranchMap;
+
+  /// Button of the checkout branch card that calls the restaurant phone. Not shown when the config has no phone.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاتصال بالفرع'**
+  String get checkoutBranchCall;
+
+  /// Title of the checkout time part on delivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت التوصيل'**
+  String get checkoutTimeDelivery;
+
+  /// Title of the checkout time part on pickup.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت الاستلام'**
+  String get checkoutTimePickup;
+
+  /// First radio row of the checkout time part: the order goes out as soon as possible.
+  ///
+  /// In ar, this message translates to:
+  /// **'في أقرب وقت'**
+  String get checkoutAsap;
+
+  /// Second radio row of the checkout time part: a set time, chosen in the time sheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت محدد'**
+  String get checkoutSlot;
+
+  /// Line under «في أقرب وقت» while the restaurant is closed. time is already formatted with its period (e.g. 11:00 ص). Replaced by menuClosedTitle when the owner closed by hand.
+  ///
+  /// In ar, this message translates to:
+  /// **'مغلق الآن ونفتح الساعة {time}'**
+  String checkoutClosedUntil(String time);
+
+  /// The only line of the checkout time part for an area whose fee and time are told by phone, while the restaurant is open.
+  ///
+  /// In ar, this message translates to:
+  /// **'يحدد المطعم وقت الوصول عند التواصل'**
+  String get checkoutTimeByPhone;
+
+  /// Second line of the checkout time part for a by-phone area while the restaurant is closed, under the closed line.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكن إرسال الطلب إلى هذه المنطقة بعد الفتح'**
+  String get checkoutByPhoneClosed;
+
+  /// Alert over the checkout time part when the chosen «في أقرب وقت» is not possible any more (ended or closed).
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهى استقبال الطلبات الفورية اليوم'**
+  String get checkoutAsapEnded;
+
+  /// Action of the checkoutAsapEnded alert: opens the time sheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار وقت محدد'**
+  String get checkoutPickSlot;
+
+  /// Alert over the checkout time part when the chosen set time is not there any more.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يعد الوقت المختار متاحا'**
+  String get checkoutSlotGone;
+
+  /// Action of the checkoutSlotGone alert: opens the time sheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار وقت آخر'**
+  String get checkoutPickOther;
+
+  /// Screen reader label of «تغيير» next to the chosen set time on delivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير وقت التوصيل'**
+  String get checkoutTimeChangeLabel;
+
+  /// Screen reader label of «تغيير» next to the chosen set time on pickup.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير وقت الاستلام'**
+  String get checkoutTimeChangeLabelPickup;
+
+  /// Screen reader label of the gray bars of the checkout time part while the times load.
+  ///
+  /// In ar, this message translates to:
+  /// **'جار تحميل الأوقات'**
+  String get checkoutTimesLoading;
+
+  /// Error box in the checkout time part when the times could not be loaded, with «إعادة المحاولة».
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل الأوقات المتاحة'**
+  String get checkoutTimesFailed;
+
+  /// Name of the working day that began yesterday and goes on after midnight, in the checkout time part and the time sheet tabs.
+  ///
+  /// In ar, this message translates to:
+  /// **'الليلة'**
+  String get slotTonight;
+
+  /// Name of today's working day, in the checkout time part and the time sheet tabs.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get slotToday;
+
+  /// Name of tomorrow's working day, in the checkout time part and the time sheet tabs.
+  ///
+  /// In ar, this message translates to:
+  /// **'غدا'**
+  String get slotTomorrow;
+
+  /// Under the «الليلة» tab of the time sheet after midnight: when the night's last slot ends. time is already formatted with its period (e.g. 3:00 ص).
+  ///
+  /// In ar, this message translates to:
+  /// **'حتى {time}'**
+  String slotUntil(String time);
+
+  /// Under the «اليوم» tab of the time sheet after midnight: when the day's first slot starts. time is already formatted with its period (e.g. 12:00 م).
+  ///
+  /// In ar, this message translates to:
+  /// **'من {time}'**
+  String slotFrom(String time);
+
+  /// Title of the time sheet part with the slots before 5:00 م.
+  ///
+  /// In ar, this message translates to:
+  /// **'الظهر'**
+  String get slotNoon;
+
+  /// Title of the time sheet part with the slots from 5:00 م to midnight.
+  ///
+  /// In ar, this message translates to:
+  /// **'المساء'**
+  String get slotEvening;
+
+  /// Title of the time sheet part with the slots after midnight.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد منتصف الليل'**
+  String get slotAfterMidnight;
+
+  /// Fixed button of the time sheet: keeps the picked slot and closes the sheet. Off until a slot is picked.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد الوقت'**
+  String get slotConfirm;
+
+  /// Alert at the top of the time sheet list when the picked slot went while the sheet was open.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تعد هذه الفترة متاحة وتوجد فترات أقرب بالأسفل'**
+  String get slotPassed;
+
+  /// Empty «اليوم» tab of the time sheet: every slot of today passed.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت فترات اليوم وتتوفر فترات غدا'**
+  String get slotsTodayOver;
+
+  /// Button under slotsTodayOver and slotsClosedTomorrow: opens the «غدا» tab.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض فترات الغد'**
+  String get slotsShowTomorrow;
+
+  /// Empty «الليلة» tab of the time sheet after midnight: every slot of the night passed.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت فترات الليلة وتتوفر فترات اليوم'**
+  String get slotsTonightOver;
+
+  /// Button under slotsTonightOver and slotsClosedToday: opens the «اليوم» tab.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض فترات اليوم'**
+  String get slotsShowToday;
+
+  /// Empty first tab of the time sheet while the owner closed the restaurant by hand, before midnight.
+  ///
+  /// In ar, this message translates to:
+  /// **'مغلق الآن وتتوفر فترات غدا'**
+  String get slotsClosedTomorrow;
+
+  /// Empty «الليلة» tab of the time sheet while the owner closed the restaurant by hand, after midnight.
+  ///
+  /// In ar, this message translates to:
+  /// **'مغلق الآن وتتوفر فترات اليوم'**
+  String get slotsClosedToday;
+
+  /// A time sheet tab with no slots that is not the first one (should not happen).
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد فترات متاحة'**
+  String get slotsNone;
+
+  /// Title of the phone part of the checkout page.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم التواصل'**
+  String get checkoutPhone;
+
+  /// Screen reader label of «تغيير» on the phone card of the checkout page.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير رقم التواصل'**
+  String get checkoutPhoneChangeLabel;
+
+  /// Line under the phone card of the checkout page for a delivery order.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتصل المندوب بهذا الرقم عند الحاجة'**
+  String get checkoutPhoneCourier;
+
+  /// Line under the phone card of the checkout page for a pickup order.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتصل المطعم بهذا الرقم عند الحاجة'**
+  String get checkoutPhoneBranch;
+
+  /// Title of the phone sheet of the checkout page.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم التواصل لهذا الطلب'**
+  String get checkoutPhoneTitle;
+
+  /// Note under the title of the phone sheet: the account phone stays as it is.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الحساب لن يتغير'**
+  String get checkoutPhoneKept;
+
+  /// Error under the phone field of the phone sheet when the number is not an Egyptian mobile number.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب رقم موبايل صحيح'**
+  String get checkoutPhoneInvalid;
+
+  /// Button of the phone sheet that keeps the typed number for this order.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ'**
+  String get checkoutPhoneSave;
+
+  /// Text button of the phone sheet that puts the account phone back.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدام رقم الحساب'**
+  String get checkoutPhoneAccount;
+
+  /// Phone card of the checkout page when the account phone could not be read (P4).
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف رقم التواصل'**
+  String get checkoutPhoneAdd;
+
+  /// Link at the end of the phone card of the checkout page when the account phone could not be read (P4).
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة'**
+  String get checkoutPhoneAddAction;
+
+  /// Title of the payment part of the checkout page, also the label of its radio group.
+  ///
+  /// In ar, this message translates to:
+  /// **'طريقة الدفع'**
+  String get checkoutPayment;
+
+  /// Payment card of the checkout page: cash.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع نقدا'**
+  String get payCash;
+
+  /// Line under the cash card of the checkout page on delivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'للمندوب عند الاستلام'**
+  String get payCashCourier;
+
+  /// Line under the cash card of the checkout page on pickup.
+  ///
+  /// In ar, this message translates to:
+  /// **'في الفرع عند الاستلام'**
+  String get payCashBranch;
+
+  /// Payment card of the checkout page: Vodafone Cash transfer.
+  ///
+  /// In ar, this message translates to:
+  /// **'Vodafone Cash'**
+  String get payVodafone;
+
+  /// Payment card of the checkout page: InstaPay transfer.
+  ///
+  /// In ar, this message translates to:
+  /// **'InstaPay'**
+  String get payInstapay;
+
+  /// Line under the Vodafone Cash and InstaPay cards of the checkout page.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحويل ثم رفع صورة الإيصال'**
+  String get payTransferHint;
+
+  /// Reason under the transfer cards of the checkout page when they are off because the chosen time is too close (transferoff).
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع نقدا فقط لضيق الوقت'**
+  String get payCashOnlyTime;
+
+  /// Reason under the transfer cards of the checkout page when they are off because the area's fee is told by phone (outrangepay).
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع نقدا فقط لهذه المنطقة'**
+  String get payCashOnlyArea;
+
+  /// Title over the summary card of the checkout page.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملخص الطلب'**
+  String get checkoutSummary;
+
+  /// Row that opens the items of the order in the summary card of the checkout page: how many billed lines the order has (Q23).
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{صنف واحد} two{صنفان} few{{count} أصناف} many{{count} صنفا} other{{count} صنف}}'**
+  String checkoutItems(int count);
+
+  /// Last line of the summary card of the checkout page on pickup: the loyalty points this order earns. count picks the plural, points is the same number already formatted, value is their worth formatted with money(). Delivery uses cartPoints.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{ستكسب نقطة واحدة بقيمة {value} بعد الاستلام} two{ستكسب نقطتين بقيمة {value} بعد الاستلام} few{ستكسب {points} نقاط بقيمة {value} بعد الاستلام} many{ستكسب {points} نقطة بقيمة {value} بعد الاستلام} other{ستكسب {points} نقطة بقيمة {value} بعد الاستلام}}'**
+  String checkoutPointsPickup(int count, String points, String value);
+
+  /// Alert that takes the place of the summary card of the checkout page when every item of the order is sold out (callout, Q28).
+  ///
+  /// In ar, this message translates to:
+  /// **'نفدت كل الأصناف في طلبك اليوم'**
+  String get checkoutAllOut;
+
+  /// Value of the delivery fee row of the checkout summary while there is no address and no area yet (P4).
+  ///
+  /// In ar, this message translates to:
+  /// **'تحدد بعد إضافة العنوان'**
+  String get checkoutFeeLater;
+
+  /// Fixed button of the checkout page when the order is paid in cash; the total follows it.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد الطلب'**
+  String get checkoutConfirm;
+
+  /// Fixed button of the checkout page when the order is paid by a transfer; the total follows it.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة إلى التحويل'**
+  String get checkoutToTransfer;
+
+  /// Fixed button of the checkout page when every item of the order is sold out (callout).
+  ///
+  /// In ar, this message translates to:
+  /// **'العودة إلى السلة'**
+  String get checkoutBackToCart;
+
+  /// Link under the summary card of the checkout page that opens the cart.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل السلة'**
+  String get checkoutEditCart;
+
+  /// Title over the delivery / pickup switch at the top of the checkout page.
+  ///
+  /// In ar, this message translates to:
+  /// **'طريقة الاستلام'**
+  String get checkoutMethod;
+
+  /// Delivery segment of the method switch of the checkout page. The other segment is areaPickup.
+  ///
+  /// In ar, this message translates to:
+  /// **'توصيل'**
+  String get checkoutDelivery;
+
+  /// Snackbar when the maps link of the branch cannot be opened.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر فتح الخرائط'**
+  String get mapsOpenFailed;
 }
 
 class _AppLocalizationsDelegate

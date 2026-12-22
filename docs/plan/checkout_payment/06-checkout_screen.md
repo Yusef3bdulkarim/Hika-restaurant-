@@ -183,7 +183,8 @@ never reaches the state, and one of them never stops the other. The bloc never i
   130 % font · a second action without a first is refused · the old tests pass unchanged · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `onTap` null = off (`textDisabled`, pale ring of `HikaRadioMark(enabled: false)`), `InlineAlert.secondaryActionLabel` in a `Wrap`, both in the gallery (7 tests). The `surfaceMuted` fill of the off radio in `transferoff` was not done: `hika_radio_mark.dart` is not in the task
 
 ## 02 — Day tabs and slot chip
 
@@ -196,7 +197,8 @@ never reaches the state, and one of them never stops the other. The bloc never i
   line, «11:30 م – 12:00 ص» on two at most · 130 % font, no overflow · old tests unchanged · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `HikaTabs.page(sublabels:)` 60 high, `HikaChoiceChip.slot` 52 high with `micro` text, both in the gallery (10 tests). At 130 % «11:30 م – 12:00 ص» takes 3 lines in a row of three (no overflow): the caller may keep «11:30 م» together with a no-break space
 
 ## 03 — Formats
 
@@ -208,7 +210,8 @@ never reaches the state, and one of them never stops the other. The bloc never i
   `0112 345 6789`, read left to right, another length → as it is · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `HikaFormatters.slotRange` (midnight `to` = 0 only, out of 0-1439 throws), `weekdayAndDate` (ARB `weekdayDayAndMonth`), top-level `phoneGroups` (11 digits in an LRI isolate, else as it is) (15 tests)
 
 ## 04 — Shared cart parts
 
@@ -221,7 +224,8 @@ never reaches the state, and one of them never stops the other. The bloc never i
 - **Done when:** tests: `showFee: false` → no fee row in a full bill, a free one and a `LocalBill` · another `feeLaterText` shows · the bill tests of today pass · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `SectionTitle` in core, `CartBillRows(showFee, feeLaterText)` inside `CartBillFrame` (8 tests). `feeLaterText` stands in for «تحدد بعد اختيار المنطقة» only: priced, free, by phone and offline values stay
 
 ## 04b — The cart is priced once
 
@@ -234,7 +238,8 @@ never reaches the state, and one of them never stops the other. The bloc never i
   account, area, code or balance → one · after offline or failed → one · a checkout tap with a kept bill → `open` · with the real router: cart, another tab, cart → one preview in all · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `CartPageOpened` covered when `ready` for the same account, cart and connection; accepted prices → the same bill, alerts dropped, no call (12 tests, 4 router expectations). Outside the list: `cart_page.dart` tells the fee change after the first frame too, as a kept bill emits nothing (1 test). Known issue «cart 03 fix round» trimmed to its offline clause
 
 ## 04c — Kept answers
 
@@ -249,7 +254,8 @@ never reaches the state, and one of them never stops the other. The bloc never i
   offline → `NetworkFailure` · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** options kept 30 minutes per `(method, areaId)` with an injected clock, `fresh` skips and replaces, a failure is never kept · `readProfile` reads `Source.cache` first, the server on a miss or «no profile» (17 tests). `fresh` is a required field of the use case record (records have no defaults), the default is on the repository
 
 ## 05 — Address form and sheet for checkout
 
@@ -262,7 +268,8 @@ never reaches the state, and one of them never stops the other. The bloc never i
   `extra` as today · `offersAreaOnly: false` → one button, also at the limit · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `AddressFormStarted.areaId` fills a new form (not dirty, no nearest note, the location never moves it; a removed area follows the location as today), `/address` takes an `AreaPlace` as `extra`, `showPlaceSheet(offersAreaOnly:)` (13 tests)
 
 ## 06 — `CheckoutBloc`: times and choices
 
@@ -278,7 +285,8 @@ never reaches the state, and one of them never stops the other. The bloc never i
   call · closed while a call runs → no error · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `CheckoutBloc` with the Shape's state, `GetCheckoutOptions` through a private `restartable` load, every answer and choice through `settleDraft` (39 tests). `area` in the events is a `DeliveryArea?` (the page maps it) · a changed live area asks with `fresh: true`, also on the way back from pickup · the events of 07 and 08 are not defined yet
 
 ## 07 — `CheckoutBloc`: the bill
 
@@ -293,7 +301,8 @@ never reaches the state, and one of them never stops the other. The bloc never i
   first · `billedLines` leaves out sold out, part out, removed · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `CheckoutCartBillChanged`, a second private `restartable` load for the pickup bill (kept per cart and balance), `LoadLastBill` on no answer, `billedLines` as `buildOrderRequest` (20 tests). Assumed: an empty cart on pickup is not priced · `CheckoutRetried` also retries a pickup bill · while pickup prices the first time no saved bill shows
 
 ## 08 — `CheckoutBloc`: phone and the button
 
@@ -307,7 +316,8 @@ never reaches the state, and one of them never stops the other. The bloc never i
   pickup · same outcome twice → two states · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `GetAccountPhone` through a private `restartable` load, `CheckoutPhoneChosen`, `CheckoutPhoneAsked`, `CheckoutSlotWithoutPlace`, `CheckoutConfirmTapped` `droppable` with the outcomes (26 tests). Assumed: options null → the tap asks the times first, the blocks come on the next tap · an `AreaPlace` keeps the missing mark · back online does not re-ask the phone
 
 ## 09 — Address part
 
@@ -320,7 +330,8 @@ never reaches the state, and one of them never stops the other. The bloc never i
   and line, announced, under both cards · each tap → its callback once · 130 % font at 360 wide, no overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `CheckoutAddressPart(state, placeState, hasSavedAddresses, isMissing, onChange, onAdd, onComplete, onPickup)` with its own title and margins (39 tests). The by phone note shows under a saved address only, an area alone says it in its fee line · `AreaPending` → gray bars · `_Circle`, `_PendingBar` mirror private helpers of `AddressCard` and `CartPlaceRow` (a core extraction is a follow-up)
 
 ## 10 — Branch part
 
@@ -332,7 +343,8 @@ never reaches the state, and one of them never stops the other. The bloc never i
   each tap → its callback once · 130 % font at 360 wide, no overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `CheckoutBranchPart(branch, hours, phone, onOpenMap, onCall)`, 5 ARB keys (14 tests). The map button uses `HikaIcons.pin` (no map glyph in the icons) · a private clock helper writes «12:00 ص» as `_slotClock` does in core (a core exposure is a follow-up)
 
 ## 11 — Time part
 
@@ -346,7 +358,8 @@ never reaches the state, and one of them never stops the other. The bloc never i
   analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `CheckoutTimePart(method, options, times, choice, onAsap, onSlot, onRetry, onPickup)`, `CheckoutTimeSkeleton`, 18 ARB keys (41 tests). Rows are `HikaRadioMark` in one card, not `HikaRadioCard` · failed and offline use `InlineErrorBlock` · the lost row gets the warning tint
 
 ## 12 — Time sheet
 
@@ -361,7 +374,8 @@ never reaches the state, and one of them never stops the other. The bloc never i
   clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `showTimeSheet(context, bloc:)` live from the bloc, tabs with sublabels in the header, slot chips by `dayPartOf`, the pick local until «تأكيد الوقت», 14 ARB keys (23 tests). Closed by hand = `AsapClosed(opensAt: null)` with an empty first day · `slotDayDate` not needed (`weekdayAndDate`)
 
 ## 13 — Phone part and sheet
 
@@ -375,7 +389,8 @@ never reaches the state, and one of them never stops the other. The bloc never i
   screen · 130 % font, no overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `CheckoutPhonePart(method, accountPhone, phone, onChange, onAdd)`, `showPhoneSheet(context, phone:, accountPhone:)` returns the normalized number, 11 ARB keys (29 tests). The part shows the chosen phone, else the known account phone · the «تغيير» link is a third private copy (address, time, phone): a core extraction is a follow-up
 
 ## 14 — Payment part
 
@@ -388,7 +403,8 @@ never reaches the state, and one of them never stops the other. The bloc never i
   pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `CheckoutPaymentPart(method, options, times, payment, transferBlock, onChosen)`, 9 ARB keys (21 tests). Icons `cash`, `mobileWallet`, `transfer` · `methodOff` as the block → no reason line, the shown cards stay on
 
 ## 15 — Summary and button
 
@@ -402,7 +418,8 @@ never reaches the state, and one of them never stops the other. The bloc never i
   analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `CheckoutSummary(lines, bill, pricing, method, hasPlace, menu, isAllOut, onRetry, onEditCart)`, `CheckoutFooter(kind, total, isBusy, isEnabled, onTap)`, 9 ARB keys (38 tests). The button carries the total as drawn · reduced motion shows the lines with no `AnimatedSize` · loading reuses `CartBillSkeleton` · `checkoutItems` is the same text as `menuItemsCount`
 
 ## 16 — The page
 
@@ -418,7 +435,8 @@ never reaches the state, and one of them never stops the other. The bloc never i
   analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `CheckoutPage(launcher, onConfirmed, onPhoneStep)` reads `CheckoutBloc` and `CartMenuBloc` from the route and the global blocs from the context, `cartBillViewOf` and `liveAreaOf` for the start values, 3 ARB keys (73 tests). `AccountPhoneNone` → `onPhoneStep` then `CheckoutPhoneAsked`, else the sheet · «تعديل السلة» pops · a `failed` outcome says `checkoutTimesFailed` when the times failed, else `cartPriceErrorTitle`
 
 ## 17 — Account and wiring
 
@@ -436,7 +454,8 @@ never reaches the state, and one of them never stops the other. The bloc never i
   one page · leaving the cart accepts its prices → the bill stays · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `/checkout` with `?method=pickup` and its `CartMenuBloc` + `CheckoutBloc`, `/checkout/confirm` placeholder, `CheckoutBloc` in `get_it`, `openPhoneStep` in the account gate, the account rules in the page (`own | away | gone`, home only when the page is current), one checkout page per cart tap (35 tests). Known issue cart 03 nit 3 closed · taps while the session is lost still change the draft, only the other blocs and the button are gated
 
 ## 18 — Phone run
 
@@ -459,9 +478,13 @@ never reaches the state, and one of them never stops the other. The bloc never i
 - **Done when:** the user says «تمام»
 - **Model:** Opus
 - **Owner:** Shared
-- **Status:** todo
+- **Status:** done
+- **Result:** user's «تمام» (2026-12-22, RMX2001, `hika-dev`): every step passed. Not run: TalkBack (user skipped), a slot too close for a transfer (the
+  restaurant was closed, every slot far), after midnight. New user decision for Prep: take by phone orders while closed (`build.md`)
 
 ---
+
+**Review (2026-12-22):** `@code-reviewer` opus: 1 major, 5 minor, 3 nits → fix round: the offline delivery tap says it, the snackbar retry asks for the account, a pickup tap with no server bill says `failed`, an outcome for an old request is dropped (6 tests). Minor 5-6 and the nits → `known-issues.md`
 
 **Order:** 01 → 02 → … → 17 → `@code-reviewer` opus → PR → 18 (phone run) → «تمام» → merge. No `hika-dev` deploy (no backend change). 20 tasks (breakdown said 15: the core
 widgets, the shared cart parts, the kept answers and the form with an area got their own tasks).

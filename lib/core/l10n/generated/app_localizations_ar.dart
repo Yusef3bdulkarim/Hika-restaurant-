@@ -39,6 +39,16 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String weekdayDayAndMonth(DateTime weekday, int day, DateTime month) {
+    final intl.DateFormat weekdayDateFormat = intl.DateFormat.EEEE(localeName);
+    final String weekdayString = weekdayDateFormat.format(weekday);
+    final intl.DateFormat monthDateFormat = intl.DateFormat.MMMM(localeName);
+    final String monthString = monthDateFormat.format(month);
+
+    return '$weekdayString $day $monthString';
+  }
+
+  @override
   String buttonLoading(String label) {
     return '$label جار التحميل';
   }
@@ -1560,4 +1570,266 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get checkoutAddress => 'العنوان';
+
+  @override
+  String get checkoutAddressAdd => 'إضافة عنوان التوصيل';
+
+  @override
+  String get checkoutAddressAddHint => 'لتوصيل الطلب إلى المكان الصحيح';
+
+  @override
+  String get checkoutAddressChoose => 'اختيار عنوان التوصيل';
+
+  @override
+  String get checkoutAddressMissing => 'أضف عنوان التوصيل';
+
+  @override
+  String get checkoutAddressComplete => 'إكمال العنوان';
+
+  @override
+  String get checkoutAddressChangeLabel => 'تغيير عنوان التوصيل';
+
+  @override
+  String get checkoutAddressChange => 'تغيير العنوان';
+
+  @override
+  String get checkoutBranch => 'الفرع';
+
+  @override
+  String get checkoutBranchName => 'فرع هيكا';
+
+  @override
+  String checkoutBranchHours(String opens, String closes) {
+    return 'يوميا من $opens حتى $closes';
+  }
+
+  @override
+  String get checkoutBranchMap => 'فتح في الخرائط';
+
+  @override
+  String get checkoutBranchCall => 'الاتصال بالفرع';
+
+  @override
+  String get checkoutTimeDelivery => 'وقت التوصيل';
+
+  @override
+  String get checkoutTimePickup => 'وقت الاستلام';
+
+  @override
+  String get checkoutAsap => 'في أقرب وقت';
+
+  @override
+  String get checkoutSlot => 'وقت محدد';
+
+  @override
+  String checkoutClosedUntil(String time) {
+    return 'مغلق الآن ونفتح الساعة $time';
+  }
+
+  @override
+  String get checkoutTimeByPhone => 'يحدد المطعم وقت الوصول عند التواصل';
+
+  @override
+  String get checkoutByPhoneClosed =>
+      'يمكن إرسال الطلب إلى هذه المنطقة بعد الفتح';
+
+  @override
+  String get checkoutAsapEnded => 'انتهى استقبال الطلبات الفورية اليوم';
+
+  @override
+  String get checkoutPickSlot => 'اختيار وقت محدد';
+
+  @override
+  String get checkoutSlotGone => 'لم يعد الوقت المختار متاحا';
+
+  @override
+  String get checkoutPickOther => 'اختيار وقت آخر';
+
+  @override
+  String get checkoutTimeChangeLabel => 'تغيير وقت التوصيل';
+
+  @override
+  String get checkoutTimeChangeLabelPickup => 'تغيير وقت الاستلام';
+
+  @override
+  String get checkoutTimesLoading => 'جار تحميل الأوقات';
+
+  @override
+  String get checkoutTimesFailed => 'تعذر تحميل الأوقات المتاحة';
+
+  @override
+  String get slotTonight => 'الليلة';
+
+  @override
+  String get slotToday => 'اليوم';
+
+  @override
+  String get slotTomorrow => 'غدا';
+
+  @override
+  String slotUntil(String time) {
+    return 'حتى $time';
+  }
+
+  @override
+  String slotFrom(String time) {
+    return 'من $time';
+  }
+
+  @override
+  String get slotNoon => 'الظهر';
+
+  @override
+  String get slotEvening => 'المساء';
+
+  @override
+  String get slotAfterMidnight => 'بعد منتصف الليل';
+
+  @override
+  String get slotConfirm => 'تأكيد الوقت';
+
+  @override
+  String get slotPassed => 'لم تعد هذه الفترة متاحة وتوجد فترات أقرب بالأسفل';
+
+  @override
+  String get slotsTodayOver => 'انتهت فترات اليوم وتتوفر فترات غدا';
+
+  @override
+  String get slotsShowTomorrow => 'عرض فترات الغد';
+
+  @override
+  String get slotsTonightOver => 'انتهت فترات الليلة وتتوفر فترات اليوم';
+
+  @override
+  String get slotsShowToday => 'عرض فترات اليوم';
+
+  @override
+  String get slotsClosedTomorrow => 'مغلق الآن وتتوفر فترات غدا';
+
+  @override
+  String get slotsClosedToday => 'مغلق الآن وتتوفر فترات اليوم';
+
+  @override
+  String get slotsNone => 'لا توجد فترات متاحة';
+
+  @override
+  String get checkoutPhone => 'رقم التواصل';
+
+  @override
+  String get checkoutPhoneChangeLabel => 'تغيير رقم التواصل';
+
+  @override
+  String get checkoutPhoneCourier => 'يتصل المندوب بهذا الرقم عند الحاجة';
+
+  @override
+  String get checkoutPhoneBranch => 'يتصل المطعم بهذا الرقم عند الحاجة';
+
+  @override
+  String get checkoutPhoneTitle => 'رقم التواصل لهذا الطلب';
+
+  @override
+  String get checkoutPhoneKept => 'رقم الحساب لن يتغير';
+
+  @override
+  String get checkoutPhoneInvalid => 'اكتب رقم موبايل صحيح';
+
+  @override
+  String get checkoutPhoneSave => 'حفظ';
+
+  @override
+  String get checkoutPhoneAccount => 'استخدام رقم الحساب';
+
+  @override
+  String get checkoutPhoneAdd => 'أضف رقم التواصل';
+
+  @override
+  String get checkoutPhoneAddAction => 'إضافة';
+
+  @override
+  String get checkoutPayment => 'طريقة الدفع';
+
+  @override
+  String get payCash => 'الدفع نقدا';
+
+  @override
+  String get payCashCourier => 'للمندوب عند الاستلام';
+
+  @override
+  String get payCashBranch => 'في الفرع عند الاستلام';
+
+  @override
+  String get payVodafone => 'Vodafone Cash';
+
+  @override
+  String get payInstapay => 'InstaPay';
+
+  @override
+  String get payTransferHint => 'التحويل ثم رفع صورة الإيصال';
+
+  @override
+  String get payCashOnlyTime => 'الدفع نقدا فقط لضيق الوقت';
+
+  @override
+  String get payCashOnlyArea => 'الدفع نقدا فقط لهذه المنطقة';
+
+  @override
+  String get checkoutSummary => 'ملخص الطلب';
+
+  @override
+  String checkoutItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صنف',
+      many: '$count صنفا',
+      few: '$count أصناف',
+      two: 'صنفان',
+      one: 'صنف واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String checkoutPointsPickup(int count, String points, String value) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ستكسب $points نقطة بقيمة $value بعد الاستلام',
+      many: 'ستكسب $points نقطة بقيمة $value بعد الاستلام',
+      few: 'ستكسب $points نقاط بقيمة $value بعد الاستلام',
+      two: 'ستكسب نقطتين بقيمة $value بعد الاستلام',
+      one: 'ستكسب نقطة واحدة بقيمة $value بعد الاستلام',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get checkoutAllOut => 'نفدت كل الأصناف في طلبك اليوم';
+
+  @override
+  String get checkoutFeeLater => 'تحدد بعد إضافة العنوان';
+
+  @override
+  String get checkoutConfirm => 'تأكيد الطلب';
+
+  @override
+  String get checkoutToTransfer => 'متابعة إلى التحويل';
+
+  @override
+  String get checkoutBackToCart => 'العودة إلى السلة';
+
+  @override
+  String get checkoutEditCart => 'تعديل السلة';
+
+  @override
+  String get checkoutMethod => 'طريقة الاستلام';
+
+  @override
+  String get checkoutDelivery => 'توصيل';
+
+  @override
+  String get mapsOpenFailed => 'تعذر فتح الخرائط';
 }

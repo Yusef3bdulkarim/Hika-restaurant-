@@ -44,16 +44,19 @@ final class PlaceAreaOnly extends PlaceSheetResult {
 /// Null when it was closed without a choice, or on the current address.
 ///
 /// The cards follow the live list while it is open. With no address left, the
-/// two buttons stay. Needs the [AddressesBloc], [DeliveryPlaceBloc] and
-/// [AppConfigBloc] of the app.
-Future<PlaceSheetResult?> showPlaceSheet(BuildContext context) =>
-    showHikaBottomSheet<PlaceSheetResult>(
-      // Over the bottom nav too, which is outside the navigator of the tab.
-      Navigator.of(context, rootNavigator: true).context,
-      title: AppLocalizations.of(context).placeTitle,
-      bottom: const _Buttons(),
-      child: const _Cards(),
-    );
+/// buttons stay. Without [offersAreaOnly] there is no «اختيار المنطقة فقط»:
+/// an order needs a full address. Needs the [AddressesBloc],
+/// [DeliveryPlaceBloc] and [AppConfigBloc] of the app.
+Future<PlaceSheetResult?> showPlaceSheet(
+  BuildContext context, {
+  bool offersAreaOnly = true,
+}) => showHikaBottomSheet<PlaceSheetResult>(
+  // Over the bottom nav too, which is outside the navigator of the tab.
+  Navigator.of(context, rootNavigator: true).context,
+  title: AppLocalizations.of(context).placeTitle,
+  bottom: _Buttons(offersAreaOnly: offersAreaOnly),
+  child: const _Cards(),
+);
 
 /// Closes the sheet of [context] with [result]. A second quick tap does
 /// nothing: it would pop the page under the sheet.
@@ -128,9 +131,12 @@ class _Card extends StatelessWidget {
 }
 
 /// «إضافة عنوان جديد», off at the limit of the config with the reason over it
-/// (design `M5-15-Place-Limit`), and «اختيار المنطقة فقط», always on.
+/// (design `M5-15-Place-Limit`), and «اختيار المنطقة فقط», always on, when it
+/// is offered.
 class _Buttons extends StatelessWidget {
-  const _Buttons();
+  const _Buttons({required this.offersAreaOnly});
+
+  final bool offersAreaOnly;
 
   @override
   Widget build(BuildContext context) {
@@ -165,10 +171,11 @@ class _Buttons extends StatelessWidget {
           size: HikaButtonSize.large,
           onPressed: isFull ? null : () => _close(context, const PlaceAddNew()),
         ),
-        HikaButton.text(
-          label: l10n.placeAreaOnly,
-          onPressed: () => _close(context, const PlaceAreaOnly()),
-        ),
+        if (offersAreaOnly)
+          HikaButton.text(
+            label: l10n.placeAreaOnly,
+            onPressed: () => _close(context, const PlaceAreaOnly()),
+          ),
       ],
     );
   }

@@ -70,10 +70,14 @@ class CartPageBloc extends Bloc<CartPageEvent, CartPageState> {
     return !_isCovered(event);
   }
 
-  /// Whether the state already is, or will be, what [event] asks for.
+  /// Whether the state already is, or will be, what [event] asks for. A bill
+  /// that is the server's answer for the same cart is not asked for again
+  /// (P5): what the customer changes, the area and the connection have their
+  /// own events.
   bool _isCovered(CartPricingEvent event) => switch (event) {
     CartPageOpened(:final uid, :final cart, :final online) =>
-      state.pricing == CartPricing.pricing &&
+      (state.pricing == CartPricing.pricing ||
+              state.pricing == CartPricing.ready) &&
           uid == _uid &&
           cart == state.cart &&
           online == _online,
@@ -98,6 +102,10 @@ class CartPageBloc extends Bloc<CartPageEvent, CartPageState> {
         if (online && state.bill == null) await _showSavedBill(request, emit);
         await _price(request, emit);
       case CartPageCartChanged(:final uid, :final cart):
+        if (uid == _uid && _hasAcceptedPrices(cart)) {
+          emit(_withAcceptedPrices(cart));
+          return;
+        }
         final sameCode = cart.promoCode == state.cart.promoCode;
         final request = _begin(uid, cart, emit);
         if (request == null) return;
@@ -240,6 +248,46 @@ class CartPageBloc extends Bloc<CartPageEvent, CartPageState> {
     }
     return area == null ? null : request;
   }
+
+  /// Whether [cart] is the priced one with the new prices of its bill, and
+  /// nothing else: the customer accepted them by leaving the page. The bill
+  /// is already at those prices, so the server has nothing to add.
+  bool _hasAcceptedPrices(Cart cart) {
+    if (state.pricing != CartPricing.ready || state.bill is! FullBill) {
+      return false;
+    }
+    final lines = state.cart.lines;
+    if (cart.promoCode != state.cart.promoCode ||
+        cart.lines.length != lines.length) {
+      return false;
+    }
+    for (var i = 0; i < lines.length; i++) {
+      final line = cart.lines[i];
+      final priced = lines[i];
+      if (priced.withUnitPrice(line.unitPrice) != line) return false;
+      if (priced.unitPrice == line.unitPrice) continue;
+      if (state.statuses[line.key] case LinePriceChanged(:final unitPrice)
+          when unitPrice == line.unitPrice) {
+        continue;
+      }
+      return false;
+    }
+    return true;
+  }
+
+  /// The same bill for [cart], without the price alerts it has accepted.
+  CartPageState _withAcceptedPrices(Cart cart) => CartPageState(
+    cart: cart,
+    pricing: state.pricing,
+    bill: state.bill,
+    statuses: _keptStatuses(cart),
+    strip: state.strip,
+    checkoutPending: state.checkoutPending,
+    outcome: state.outcome,
+    useBalance: state.useBalance,
+    answer: state.answer,
+    feeChange: state.feeChange,
+  );
 
   /// The statuses of the lines that are still in [cart]. A price change goes
   /// too once the line has the new price.

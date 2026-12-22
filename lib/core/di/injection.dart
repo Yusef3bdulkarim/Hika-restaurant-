@@ -90,6 +90,7 @@ import '../../features/checkout/domain/usecases/forget_sent_order.dart';
 import '../../features/checkout/domain/usecases/get_checkout_options.dart';
 import '../../features/checkout/domain/usecases/order_id_for.dart';
 import '../../features/checkout/domain/usecases/place_order.dart';
+import '../../features/checkout/presentation/bloc/checkout_bloc.dart';
 import '../../features/connectivity/data/data_sources/connectivity_data_source.dart';
 import '../../features/connectivity/data/repositories/connectivity_repository_impl.dart';
 import '../../features/connectivity/domain/repositories/connectivity_repository.dart';
@@ -414,6 +415,14 @@ void configureDependencies() {
     )
     ..registerFactory<CartMenuBloc>(
       () => CartMenuBloc(sl<WatchMenu>(), sl<WatchPromoCodes>()),
+    )
+    ..registerFactory<CheckoutBloc>(
+      () => CheckoutBloc(
+        sl<GetCheckoutOptions>(),
+        sl<PreviewCart>(),
+        sl<LoadLastBill>(),
+        sl<GetAccountPhone>(),
+      ),
     )
     ..registerFactory<AreasBloc>(
       () => AreasBloc(sl<WatchDeliveryAreas>(), sl<StartAreasSync>()),

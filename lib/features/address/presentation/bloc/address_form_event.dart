@@ -10,14 +10,18 @@ sealed class AddressFormEvent extends Equatable {
 /// Opens the form of [uid] on [address], or on a new one when it is null, and
 /// starts following the areas and the addresses. Once is enough: more change
 /// nothing.
+///
+/// A new one can start on [areaId], as if the customer chose it: the form is
+/// not dirty, and the location never moves it (M15). An edit ignores it.
 final class AddressFormStarted extends AddressFormEvent {
-  const AddressFormStarted({required this.uid, this.address});
+  const AddressFormStarted({required this.uid, this.address, this.areaId});
 
   final String uid;
   final Address? address;
+  final String? areaId;
 
   @override
-  List<Object?> get props => [uid, address];
+  List<Object?> get props => [uid, address, areaId];
 }
 
 /// The phone's location is wanted. One at a time: another one while the phone

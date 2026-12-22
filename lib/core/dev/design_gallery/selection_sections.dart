@@ -13,7 +13,8 @@ import '../../widgets/qty_stepper.dart';
 import '../../widgets/star_rating.dart';
 import 'gallery_section.dart';
 
-/// Choice chips: normal, selected, unavailable; with and without a caption.
+/// Choice chips: normal, selected, unavailable; with and without a caption;
+/// the time slots of the time sheet in a row of three.
 /// Toggle chips: selected (with check) and not.
 /// Labels are the design's Arabic examples.
 class ChipsSection extends StatelessWidget {
@@ -63,6 +64,24 @@ class ChipsSection extends StatelessWidget {
             ),
             HikaChoiceChip(
               label: '10:00 – 10:30 م',
+              selected: false,
+              onTap: _noop,
+            ),
+          ]),
+          SizedBox(height: HikaSpacing.md),
+          _ChipRow([
+            HikaChoiceChip.slot(
+              label: '10:00 – 10:30 م',
+              selected: true,
+              onTap: _noop,
+            ),
+            HikaChoiceChip.slot(
+              label: '11:30 م – 12:00 ص',
+              selected: false,
+              onTap: _noop,
+            ),
+            HikaChoiceChip.slot(
+              label: '12:00 – 12:30 ص',
               selected: false,
               onTap: _noop,
             ),
@@ -156,6 +175,13 @@ class ChecksSection extends StatelessWidget {
             icon: HikaIcons.transfer,
             selected: false,
             onTap: _noopTap,
+          ),
+          HikaRadioCard(
+            title: 'Vodafone Cash',
+            subtitle: 'تحويل ثم رفع صورة الإيصال',
+            icon: HikaIcons.mobileWallet,
+            selected: false,
+            onTap: null,
           ),
         ],
       ),
@@ -320,7 +346,7 @@ class _RatingSectionState extends State<RatingSection> {
 }
 
 /// Tabs: menu (scrollable, the design's sections) and page (2 equal tabs,
-/// the first with a count).
+/// the first with a count; then the day tabs with a date under each).
 /// Each uses its own `DefaultTabController`.
 class TabsSection extends StatelessWidget {
   const TabsSection({super.key});
@@ -356,6 +382,13 @@ class TabsSection extends StatelessWidget {
             child: HikaTabs.page(
               labels: ['الحالية', 'السابقة'],
               counts: [1, null],
+            ),
+          ),
+          const DefaultTabController(
+            length: 2,
+            child: HikaTabs.page(
+              labels: ['اليوم', 'غدا'],
+              sublabels: ['الخميس 22 أكتوبر', 'الجمعة 23 أكتوبر'],
             ),
           ),
         ],

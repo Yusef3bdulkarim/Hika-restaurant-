@@ -58,6 +58,8 @@ void main() {
     WidgetTester tester,
     CartBill bill, {
     bool hasArea = false,
+    bool showFee = true,
+    String? feeLaterText,
     double width = 328,
     double textScale = 1,
   }) => tester.pumpWidget(
@@ -74,7 +76,15 @@ void main() {
             width: width,
             // The card scrolls with the cart page.
             child: SingleChildScrollView(
-              child: CartBillCard(bill: bill, hasArea: hasArea),
+              child: switch ((showFee, feeLaterText)) {
+                (true, null) => CartBillCard(bill: bill, hasArea: hasArea),
+                _ => CartBillRows(
+                  bill: bill,
+                  hasArea: hasArea,
+                  showFee: showFee,
+                  feeLaterText: feeLaterText,
+                ),
+              },
             ),
           ),
         ),
@@ -557,6 +567,96 @@ void main() {
 
         // Assert
         expect(tester.takeException(), isNull);
+      });
+    });
+  });
+
+  group('CartBillRows', () {
+    group('showFee', () {
+      for (final (name, bill, total) in [
+        ('the bill is full', _full(delivery: _priced, total: 420), 420),
+        (
+          'the delivery is free',
+          _full(delivery: _free, freeDelivery: _freeReached),
+          395,
+        ),
+        (
+          'the bill is local',
+          LocalBill(subtotal: 445, unavailable: const {}),
+          445,
+        ),
+      ]) {
+        testWidgets('should show no fee row when it is off and $name', (
+          tester,
+        ) async {
+          // Arrange + Act
+          await pump(tester, bill, hasArea: true, showFee: false);
+
+          // Assert
+          expect(find.text(_feeLabel), findsNothing);
+          expect(find.text(_feeFree), findsNothing);
+          expect(textsOf(tester).last, l10n.money(total));
+        });
+      }
+    });
+
+    group('feeLaterText', () {
+      const later = 'تحدد بعد إضافة العنوان';
+
+      for (final (name, bill) in [
+        ('there is no area in a full bill', _full(freeDelivery: null)),
+        (
+          'the area is closed in a full bill',
+          _full(
+            delivery: const DeliveryClosed(areaId: 'a'),
+            freeDelivery: _freeReached,
+          ),
+        ),
+        (
+          'there is no area in a local bill',
+          LocalBill(subtotal: 445, unavailable: const {}),
+        ),
+      ]) {
+        testWidgets('should show it in place of the note of the cart when '
+            '$name', (tester) async {
+          // Arrange + Act
+          await pump(tester, bill, feeLaterText: later);
+
+          // Assert
+          expect(find.text(later), findsOneWidget);
+          expect(find.text(_feeLater), findsNothing);
+          expect(colorOf(tester, later), colors.textSecondary);
+        });
+      }
+
+      testWidgets('should keep the note of the connection when an area is '
+          'chosen in a local bill', (tester) async {
+        // Arrange + Act
+        await pump(
+          tester,
+          LocalBill(subtotal: 445, unavailable: const {}),
+          hasArea: true,
+          feeLaterText: later,
+        );
+
+        // Assert
+        expect(find.text(_feeOffline), findsOneWidget);
+        expect(find.text(later), findsNothing);
+      });
+
+      testWidgets('should keep the fee of the area when it is known', (
+        tester,
+      ) async {
+        // Arrange + Act
+        await pump(
+          tester,
+          _full(delivery: _priced, total: 420),
+          feeLaterText: later,
+        );
+
+        // Assert
+        expect(find.text(l10n.money(25)), findsOneWidget);
+        expect(find.text(later), findsNothing);
       });
     });
   });

@@ -2018,6 +2018,42 @@ void main() {
         expect(find.text('checkout page'), findsOneWidget);
       });
 
+      testWidgets('should open one checkout when two answers come in the same '
+          'frame', (tester) async {
+        // Arrange
+        await pumpPage(tester);
+
+        // Act
+        pages
+          ..add(_priced(_cart()).copyWith(outcome: open))
+          ..add(
+            _priced(_cart())
+                .copyWith(outcome: (result: CheckoutResult.open, seq: 2)),
+          );
+        await tester.pumpAndSettle();
+        router.pop();
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(find.text('checkout page'), findsNothing);
+        expect(find.byType(CartPage), findsOneWidget);
+      });
+
+      testWidgets('should open the checkout again when the answer comes after '
+          'the first one closed', (tester) async {
+        // Arrange
+        await pumpPage(tester);
+        await answer(tester, open);
+        router.pop();
+        await tester.pumpAndSettle();
+
+        // Act
+        await answer(tester, (result: CheckoutResult.open, seq: 2));
+
+        // Assert
+        expect(find.text('checkout page'), findsOneWidget);
+      });
+
       testWidgets('should not open the checkout again when the state changes '
           'with the same answer', (tester) async {
         // Arrange
@@ -5059,6 +5095,22 @@ void main() {
 
           // Assert
           expectNotTold();
+        });
+
+        testWidgets('should be said once when the page is shown again on the '
+            'kept bill', (tester) async {
+          // Arrange
+          await pumpPage(tester);
+          visible.value = false;
+          await tester.pumpAndSettle();
+          await send(tester, changed());
+
+          // Act
+          visible.value = true;
+          await tester.pumpAndSettle();
+
+          // Assert
+          expectToldOnce();
         });
 
         final sheets = [

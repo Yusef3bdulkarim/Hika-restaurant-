@@ -72,9 +72,13 @@ void main() {
     transfers: const [PaymentMethod.vodafoneCash],
   );
 
+  /// The clock of the repository: tests move it.
+  var now = DateTime(2026, 12, 22, 12);
+
   setUp(() {
+    now = DateTime(2026, 12, 22, 12);
     remote = _MockRemoteDataSource();
-    repository = CheckoutRepositoryImpl(remote);
+    repository = CheckoutRepositoryImpl(remote, clock: () => now);
   });
 
   group('CheckoutRepositoryImpl', () {
@@ -214,6 +218,179 @@ void main() {
           expect(result, const ApiFailure<CheckoutOptions>(ServerFailure()));
         },
       );
+    });
+
+    group('options kept answers', () {
+      /// The same answer with another ASAP wait: tells two answers apart.
+      final laterAnswer = <Object?, Object?>{
+        ...answer,
+        'asap': <Object?, Object?>{
+          'state': 'ok',
+          'minutes': 60,
+          'transfer': true,
+        },
+      };
+      final laterOptions = CheckoutOptions(
+        place: options.place,
+        asap: const AsapOk(minutes: 60, transfer: true),
+        days: options.days,
+        transfers: options.transfers,
+      );
+
+      Future<ApiResult<CheckoutOptions>> act({bool fresh = false}) =>
+          repository.options(
+            method: CheckoutMethod.delivery,
+            areaId: 'city-c',
+            fresh: fresh,
+          );
+
+      setUp(() {
+        when(() => remote.options(any())).thenAnswer((_) async => answer);
+      });
+
+      test('should not call again when the same method and area are asked '
+          'before 30 minutes', () async {
+        // Arrange
+        await act();
+        when(() => remote.options(any())).thenAnswer((_) async => laterAnswer);
+        now = now.add(const Duration(minutes: 29, seconds: 59));
+
+        // Act
+        final result = await act();
+
+        // Assert
+        expect(result, ApiSuccess<CheckoutOptions>(options));
+        verify(() => remote.options(any())).called(1);
+      });
+
+      test(
+        'should call once more when the kept answer is 30 minutes old',
+        () async {
+          // Arrange
+          await act();
+          when(() => remote.options(any()))
+              .thenAnswer((_) async => laterAnswer);
+          now = now.add(const Duration(minutes: 30));
+
+          // Act
+          final result = await act();
+
+          // Assert
+          expect(result, ApiSuccess<CheckoutOptions>(laterOptions));
+          verify(() => remote.options(any())).called(2);
+        },
+      );
+
+      test(
+        'should keep the answer per area and leave the first one kept',
+        () async {
+          // Arrange
+          await act();
+          when(() => remote.options(any()))
+              .thenAnswer((_) async => laterAnswer);
+
+          // Act
+          final other = await repository.options(
+            method: CheckoutMethod.delivery,
+            areaId: 'city-d',
+          );
+          final first = await act();
+
+          // Assert
+          expect(other, ApiSuccess<CheckoutOptions>(laterOptions));
+          expect(first, ApiSuccess<CheckoutOptions>(options));
+          verify(() => remote.options(any())).called(2);
+        },
+      );
+
+      test(
+        'should keep the pickup answer apart from the delivery one',
+        () async {
+          // Arrange
+          await act();
+          when(() => remote.options(any()))
+              .thenAnswer((_) async => laterAnswer);
+
+          // Act
+          final pickup = await repository.options(
+            method: CheckoutMethod.pickup,
+          );
+          final delivery = await act();
+
+          // Assert
+          expect(pickup, ApiSuccess<CheckoutOptions>(laterOptions));
+          expect(delivery, ApiSuccess<CheckoutOptions>(options));
+          verify(() => remote.options(any())).called(2);
+        },
+      );
+
+      test(
+        'should call once and replace the kept answer when fresh is set',
+        () async {
+          // Arrange
+          await act();
+          when(() => remote.options(any()))
+              .thenAnswer((_) async => laterAnswer);
+
+          // Act
+          final fresh = await act(fresh: true);
+          final kept = await act();
+
+          // Assert
+          expect(fresh, ApiSuccess<CheckoutOptions>(laterOptions));
+          expect(kept, ApiSuccess<CheckoutOptions>(laterOptions));
+          verify(() => remote.options(any())).called(2);
+        },
+      );
+
+      test('should not keep a failure', () async {
+        // Arrange
+        when(() => remote.options(any()))
+            .thenThrow(_callableError('unavailable'));
+        await act();
+        when(() => remote.options(any())).thenAnswer((_) async => answer);
+
+        // Act
+        final result = await act();
+
+        // Assert
+        expect(result, ApiSuccess<CheckoutOptions>(options));
+        verify(() => remote.options(any())).called(2);
+      });
+
+      test('should leave the kept answer when a fresh call fails', () async {
+        // Arrange
+        await act();
+        when(() => remote.options(any()))
+            .thenThrow(_callableError('unavailable'));
+
+        // Act
+        final failed = await act(fresh: true);
+        final kept = await act();
+
+        // Assert
+        expect(failed, const ApiFailure<CheckoutOptions>(NetworkFailure()));
+        expect(kept, ApiSuccess<CheckoutOptions>(options));
+        verify(() => remote.options(any())).called(2);
+      });
+
+      test('should leave the kept answer when the call after 30 minutes '
+          'fails', () async {
+        // Arrange
+        await act();
+        when(() => remote.options(any()))
+            .thenThrow(_callableError('unavailable'));
+        now = now.add(const Duration(minutes: 30));
+
+        // Act
+        final failed = await act();
+        final kept = await act(fresh: true);
+
+        // Assert
+        expect(failed, const ApiFailure<CheckoutOptions>(NetworkFailure()));
+        expect(kept, const ApiFailure<CheckoutOptions>(NetworkFailure()));
+        verify(() => remote.options(any())).called(3);
+      });
     });
 
     group('newOrderId', () {

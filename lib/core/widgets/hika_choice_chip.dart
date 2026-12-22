@@ -12,6 +12,9 @@ import 'hika_pressable.dart';
 /// A null [onTap] means unavailable: dashed border, disabled label, and the
 /// [caption] says why («غير متاح», «مكتمل»).
 /// Label and caption are read as one radio node.
+/// [HikaChoiceChip.slot]: a time slot of the time sheet (design `M5-17`),
+/// 52 high with the small text, so three fit in a row and a time stays on
+/// one line.
 class HikaChoiceChip extends StatelessWidget {
   const HikaChoiceChip({
     required this.label,
@@ -19,7 +22,15 @@ class HikaChoiceChip extends StatelessWidget {
     required this.onTap,
     this.caption,
     super.key,
-  });
+  }) : _slot = false;
+
+  const HikaChoiceChip.slot({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    super.key,
+  }) : caption = null,
+       _slot = true;
 
   final String label;
 
@@ -27,8 +38,10 @@ class HikaChoiceChip extends StatelessWidget {
   final String? caption;
   final bool selected;
   final VoidCallback? onTap;
+  final bool _slot;
 
   static const _heightWithCaption = 64.0;
+  static const _slotHeight = 52.0;
 
   @override
   Widget build(BuildContext context) {
@@ -37,14 +50,17 @@ class HikaChoiceChip extends StatelessWidget {
       context,
       available: available,
       selected: selected,
+      slot: _slot,
     );
     final caption = this.caption;
 
     final content = Container(
       constraints: BoxConstraints(
-        minHeight: caption == null
-            ? HikaSpacing.minTouchTarget
-            : _heightWithCaption,
+        minHeight: switch ((slot: _slot, caption: caption)) {
+          (slot: true, caption: _) => _slotHeight,
+          (slot: false, caption: null) => HikaSpacing.minTouchTarget,
+          (slot: false, caption: String()) => _heightWithCaption,
+        },
       ),
       padding: const EdgeInsets.all(HikaSpacing.xs),
       decoration: BoxDecoration(
@@ -85,6 +101,7 @@ class HikaChoiceChip extends StatelessWidget {
 }
 
 /// Colors and text for one state (rules table in `05-selections.md`).
+/// A slot uses the small text (`micro`) with the same weights.
 class _ChoiceChipStyle {
   const _ChoiceChipStyle({
     required this.background,
@@ -97,20 +114,25 @@ class _ChoiceChipStyle {
     BuildContext context, {
     required bool available,
     required bool selected,
+    required bool slot,
   }) {
     final c = context.colors;
     final t = context.textStyles;
+    final strong = slot ? t.micro : t.bodyStrong;
+    final semibold = slot
+        ? t.micro.copyWith(fontWeight: FontWeight.w600)
+        : t.bodySemibold;
     return switch ((available: available, selected: selected)) {
       // Unavailable wins over selected: the border is painted dashed instead.
       (available: false, selected: _) => _ChoiceChipStyle(
         background: c.background,
-        label: t.bodyStrong.copyWith(color: c.textDisabled),
+        label: strong.copyWith(color: c.textDisabled),
         caption: t.caption.copyWith(color: c.textSecondary),
       ),
       (available: true, selected: true) => _ChoiceChipStyle(
         background: c.primaryTint,
         border: Border.all(color: c.primary, width: 1.5),
-        label: t.bodySemibold.copyWith(color: c.primaryDeep),
+        label: semibold.copyWith(color: c.primaryDeep),
         caption: t.caption.copyWith(
           color: c.primaryDeep,
           fontWeight: FontWeight.w500,
@@ -119,7 +141,7 @@ class _ChoiceChipStyle {
       (available: true, selected: false) => _ChoiceChipStyle(
         background: c.surface,
         border: Border.all(color: c.borderStrong),
-        label: t.bodyStrong.copyWith(color: c.textPrimary),
+        label: strong.copyWith(color: c.textPrimary),
         caption: t.caption.copyWith(color: c.textSecondary),
       ),
     };

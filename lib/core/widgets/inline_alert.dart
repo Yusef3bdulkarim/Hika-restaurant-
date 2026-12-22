@@ -53,8 +53,11 @@ enum InlineAlertTone {
 }
 
 /// A message inside the page: tone icon, [title], optional [message] and an
-/// optional action link under the text. [icon] replaces the tone icon
-/// (e.g. `moon` for "closed now"). Read by screen readers when it appears.
+/// optional action link under the text. A second action
+/// ([secondaryActionLabel], design `M5-16 carea`) sits next to the first and
+/// wraps under it when the line is full; it needs the first one.
+/// [icon] replaces the tone icon (e.g. `moon` for "closed now").
+/// Read by screen readers when it appears.
 class InlineAlert extends StatelessWidget {
   const InlineAlert({
     required this.tone,
@@ -62,11 +65,21 @@ class InlineAlert extends StatelessWidget {
     this.message,
     this.actionLabel,
     this.onAction,
+    this.secondaryActionLabel,
+    this.onSecondaryAction,
     this.icon,
     super.key,
   }) : assert(
          (actionLabel == null) == (onAction == null),
          'actionLabel and onAction go together',
+       ),
+       assert(
+         (secondaryActionLabel == null) == (onSecondaryAction == null),
+         'secondaryActionLabel and onSecondaryAction go together',
+       ),
+       assert(
+         secondaryActionLabel == null || actionLabel != null,
+         'a second action needs the first one',
        );
 
   final InlineAlertTone tone;
@@ -74,6 +87,8 @@ class InlineAlert extends StatelessWidget {
   final String? message;
   final String? actionLabel;
   final VoidCallback? onAction;
+  final String? secondaryActionLabel;
+  final VoidCallback? onSecondaryAction;
   final HikaIcons? icon;
 
   static const _iconSize = 20.0;
@@ -87,6 +102,7 @@ class InlineAlert extends StatelessWidget {
     final t = context.textStyles;
     final message = this.message;
     final actionLabel = this.actionLabel;
+    final secondaryActionLabel = this.secondaryActionLabel;
 
     return Semantics(
       container: true,
@@ -122,10 +138,21 @@ class InlineAlert extends StatelessWidget {
                       style: t.bodySmall.copyWith(color: style.foreground),
                     ),
                   if (actionLabel != null)
-                    HikaLinkButton(
-                      label: actionLabel,
-                      onPressed: onAction,
-                      padding: 0,
+                    Wrap(
+                      spacing: HikaSpacing.lg,
+                      children: [
+                        HikaLinkButton(
+                          label: actionLabel,
+                          onPressed: onAction,
+                          padding: 0,
+                        ),
+                        if (secondaryActionLabel != null)
+                          HikaLinkButton(
+                            label: secondaryActionLabel,
+                            onPressed: onSecondaryAction,
+                            padding: 0,
+                          ),
+                      ],
                     ),
                 ],
               ),

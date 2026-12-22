@@ -140,6 +140,7 @@ void main() {
     Size size = const Size(400, 900),
     double textScale = 1,
     double bottomInset = 0,
+    bool offersAreaOnly = true,
     bool settles = true,
   }) async {
     final inset = FakeViewPadding(bottom: bottomInset);
@@ -191,8 +192,12 @@ void main() {
               onGenerateRoute: (_) => MaterialPageRoute<void>(
                 builder: (context) => Center(
                   child: TextButton(
-                    onPressed: () async =>
-                        results.add(await showPlaceSheet(context)),
+                    onPressed: () async => results.add(
+                      await showPlaceSheet(
+                        context,
+                        offersAreaOnly: offersAreaOnly,
+                      ),
+                    ),
                     child: const Text(_openText),
                   ),
                 ),
@@ -604,6 +609,43 @@ void main() {
 
       // Assert
       expect(results, [isA<PlaceAreaOnly>()]);
+    });
+  });
+
+  group('showPlaceSheet without the area alone', () {
+    testWidgets('should have «$_addNew» as the only button when the area alone '
+        'is not offered', (tester) async {
+      // Act
+      await open(tester, addresses: _list(_three), offersAreaOnly: false);
+
+      // Assert
+      expect(find.byType(HikaButton), findsOneWidget);
+      expect(addButton, findsOneWidget);
+      expect(areaButton, findsNothing);
+      expect(canAdd(tester), isTrue);
+    });
+
+    testWidgets('should have the disabled «$_addNew» as the only button when '
+        'the area alone is not offered at the limit', (tester) async {
+      // Act
+      await open(tester, addresses: _list(_five), offersAreaOnly: false);
+
+      // Assert
+      expect(find.byType(HikaButton), findsOneWidget);
+      expect(areaButton, findsNothing);
+      expect(find.textContaining(_limitPart), findsOneWidget);
+      expect(canAdd(tester), isFalse);
+    });
+
+    testWidgets('should keep «$_addNew» alone and no card when the area alone '
+        'is not offered and no address is saved', (tester) async {
+      // Act
+      await open(tester, addresses: _list([]), offersAreaOnly: false);
+
+      // Assert
+      expect(find.byType(AddressCard), findsNothing);
+      expect(find.byType(HikaButton), findsOneWidget);
+      expect(areaButton, findsNothing);
     });
   });
 

@@ -1364,3 +1364,23 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-21 · checkout_payment/04: `@code-reviewer` pass (0 major, 7 minors/nits: 3 fixed in one round, 2 → known-issues, 2 ask the user) · unit 1888, functions 332, rules 177
 - 2026-12-21 · checkout_payment/04 fix round: the card stays split once its items were sent · Storage errors log a code only · shared `cancelText`, `STATUSES`, `readIntFrom` (5 tests) · unit 1888 / 1888, functions 332 / 332
 - 2026-12-22 · checkout_payment/04 task 10: the user okayed the samples · PR #92 merged · `staffMessages` deployed to `hika-dev` (second try) · live order 9001 reached the group · E7/04 closed
+- 2026-12-22 · checkout_payment/05 task 01: `phone_rules` and the json readers (`asJsonMap`, `readPresent`, `readNullableInt`) shared in core, `cartLineToRequest` public (9 tests) · unit 6458 / 6458
+- 2026-12-22 · checkout_payment/05 task 02: `Order`, `OrderPlace`, `OrderTime`, `OrderPayment`, `TransferAccount` entities, private data out of `toString` (29 tests)
+- 2026-12-22 · checkout_payment/05 task 03: `OrdersRepository`, `TransferRepository`, `WatchOrder`, `StartReceiptUpload`, `SubmitReceipt`, `ChangePayment`, `CancelWaitingOrder` (11 tests)
+- 2026-12-22 · checkout_payment/05 task 04: `orderFromJson`: a stored order read strictly, lines keep the cart key, absent transfer fields = not yet (58 tests)
+- 2026-12-22 · checkout_payment/05 task 05: `OrdersRemoteDataSource` and `OrdersRepositoryImpl`: one order live, `exists` from the server only (29 tests)
+- 2026-12-22 · checkout_payment/05 task 06: `TransferRemoteDataSource` and `TransferRepositoryImpl`: the 4 transfer callables with the typed refusals (87 tests)
+- 2026-12-22 · checkout_payment/05 task 07: `CheckoutOptions`, `AsapState`, `SlotDay`, `TimeSlot`, `dayPartOf`, `TimeChoice`, `CheckoutDraft` (53 tests)
+- 2026-12-22 · checkout_payment/05 task 08: `settleDraft`, `transferBlockOf`, `confirmBlockOf`: what stays chosen and what stops the confirm (55 tests)
+- 2026-12-22 · checkout_payment/05 task 09: `OrderRequest`, `SeenBill`, `buildOrderRequest`: the order as the customer saw it (39 tests) · `noAddress` also for an area alone
+- 2026-12-22 · checkout_payment/05 task 10: `PlaceOrderResult`, `OrderRefusal`, `OrderChange`, `orderChangesOf` in page order (72 tests)
+- 2026-12-22 · checkout_payment/05 task 11: checkout repositories, `SentOrder`, `GetCheckoutOptions`, `OrderIdFor`, `PlaceOrder`, `CheckSentOrder`, `ForgetSentOrder` (31 tests)
+- 2026-12-22 · checkout_payment/05 task 14: the sent order kept per account under `sent_order_{uid}`, a bad value removed (29 tests)
+- 2026-12-22 · checkout_payment/05 task 15: `accountPhone` on the profile repository, `GetAccountPhone`, read from the phone's copy when offline (16 tests)
+- 2026-12-22 · checkout_payment/05 task 12: `checkoutOptions` request and strict answer, `CheckoutRemoteDataSource`, `CheckoutRepositoryImpl.options` (91 tests)
+- 2026-12-22 · checkout_payment/05 task 16: `Branch` in `AppConfig` for pickup, absent = null, a bad one fails the config (13 tests)
+- 2026-12-22 · checkout_payment/05 task 13: `placeOrder` request and answer, `newOrderId`, every unsure answer is `OrderUnsure` (97 tests)
+- 2026-12-22 · checkout_payment/05 task 17: orders and checkout wiring in `get_it`, `GetAccountPhone` (15 tests) · unit 7139 / 7139
+- 2026-12-22 · checkout_payment/05 task 18: contract check on the Emulator: 6 orders, 4 options answers, every refusal and change parsed, nothing fixed
+- 2026-12-22 · checkout_payment/05: `@code-reviewer` (2 major, 2 minor, 2 nits) → fix round: phone validated in `accountPhone` and `confirmBlockOf`, `readNamed` in core, `TransferLostReason` in `checkout_draft.dart` (8 tests) · unit 7147 / 7147
+- 2026-12-22 · checkout_payment/05: user's «تمام» · PR #95 merged · no deploy · E7/05 closed

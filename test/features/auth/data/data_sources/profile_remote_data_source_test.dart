@@ -32,13 +32,11 @@ class _MockDocumentReference extends Mock
 class _MockDocumentSnapshot extends Mock
     implements DocumentSnapshot<Map<String, dynamic>> {}
 
-// ignore: subtype_of_sealed_class
-class _MockSnapshotMetadata extends Mock implements SnapshotMetadata {}
-
 void main() {
   const uid = 'user-1';
 
   late _MockFirebaseFirestore mockFirestore;
+  late _MockCollectionReference mockCollection;
   late _MockDocumentReference mockDocRef;
   late _MockDocumentSnapshot mockSnapshot;
   late _MockFirebaseFunctions mockFunctions;
@@ -51,8 +49,8 @@ void main() {
 
   setUp(() {
     final mockProvider = _MockFirestoreProvider();
-    final mockCollection = _MockCollectionReference();
     mockFirestore = _MockFirebaseFirestore();
+    mockCollection = _MockCollectionReference();
     mockDocRef = _MockDocumentReference();
     mockSnapshot = _MockDocumentSnapshot();
 
@@ -116,21 +114,42 @@ void main() {
   group('readProfile', () {
     const data = {'phone': '01012345678'};
 
-    test('should return the data when the profile document exists', () async {
-      when(() => mockSnapshot.data()).thenReturn(data);
+    /// The read of the copy on the phone, or its miss. Built inside each
+    /// `when` and `verify`: mocktail wants its matchers there.
+    GetOptions cacheRead() => any<GetOptions>(
+      that: isA<GetOptions>().having((o) => o.source, 'source', Source.cache),
+    );
 
-      final result = await dataSource.readProfile(uid);
+    /// The read of the server.
+    GetOptions serverRead() => any<GetOptions>(
+      that: isA<GetOptions>().having((o) => o.source, 'source', Source.server),
+    );
 
-      expect(result, data);
+    late _MockDocumentSnapshot copy;
+    late _MockDocumentSnapshot fromServer;
+
+    setUp(() {
+      copy = _MockDocumentSnapshot();
+      fromServer = _MockDocumentSnapshot();
+      when(() => mockDocRef.get(cacheRead())).thenAnswer((_) async => copy);
+      when(() => mockDocRef.get(serverRead()))
+          .thenAnswer((_) async => fromServer);
+      when(() => fromServer.data()).thenReturn(data);
     });
 
+    void stubCopy({required bool exists, Map<String, dynamic>? data}) {
+      when(() => copy.exists).thenReturn(exists);
+      when(() => copy.data()).thenReturn(data);
+    }
+
+    void stubNoCopy() => when(() => mockDocRef.get(cacheRead())).thenThrow(
+      FirebaseException(plugin: 'cloud_firestore', code: 'unavailable'),
+    );
+
     test(
-      'should return the data when it comes from the copy on the phone',
+      'should return the copy on the phone when it has the profile',
       () async {
-        final metadata = _MockSnapshotMetadata();
-        when(() => metadata.isFromCache).thenReturn(true);
-        when(() => mockSnapshot.metadata).thenReturn(metadata);
-        when(() => mockSnapshot.data()).thenReturn(data);
+        stubCopy(exists: true, data: data);
 
         final result = await dataSource.readProfile(uid);
 
@@ -138,34 +157,77 @@ void main() {
       },
     );
 
-    test('should return null when the profile document is missing', () async {
-      when(() => mockSnapshot.data()).thenReturn(null);
+    test('should not read the server when the copy has the profile', () async {
+      stubCopy(exists: true, data: data);
+
+      await dataSource.readProfile(uid);
+
+      verifyNever(() => mockDocRef.get(serverRead()));
+    });
+
+    test('should read the server once when there is no copy', () async {
+      stubNoCopy();
 
       final result = await dataSource.readProfile(uid);
 
-      expect(result, isNull);
+      expect(result, data);
+      verify(() => mockDocRef.get(serverRead())).called(1);
     });
 
     test(
-      'should read users uid with a plain get when reading the profile',
+      'should read the server once when the copy says there is no profile',
       () async {
-        when(() => mockSnapshot.data()).thenReturn(data);
+        stubCopy(exists: false);
 
-        await dataSource.readProfile(uid);
+        final result = await dataSource.readProfile(uid);
 
-        verify(() => mockFirestore.collection('users')).called(1);
-        final options = verify(() => mockDocRef.get(captureAny()))
-            .captured
-            .single;
-        expect(options, isNull);
+        expect(result, data);
+        verify(() => mockDocRef.get(serverRead())).called(1);
       },
     );
 
-    test('should pass the error through when the read fails', () async {
+    test(
+      'should return null when the server says there is no profile',
+      () async {
+        stubNoCopy();
+        when(() => fromServer.data()).thenReturn(null);
+
+        final result = await dataSource.readProfile(uid);
+
+        expect(result, isNull);
+      },
+    );
+
+    test('should read users uid when reading the profile', () async {
+      stubCopy(exists: true, data: data);
+
+      await dataSource.readProfile(uid);
+
+      verify(() => mockFirestore.collection('users')).called(1);
+      verify(() => mockCollection.doc(uid)).called(1);
+    });
+
+    test('should pass the error through when offline with no copy', () async {
+      stubNoCopy();
       final error = FirebaseException(plugin: 'firestore', code: 'unavailable');
-      when(() => mockDocRef.get(any())).thenThrow(error);
+      when(() => mockDocRef.get(serverRead())).thenThrow(error);
 
       expect(() => dataSource.readProfile(uid), throwsA(same(error)));
+    });
+
+    test('should pass another error of the copy through without reading the '
+        'server', () async {
+      final error = FirebaseException(
+        plugin: 'firestore',
+        code: 'permission-denied',
+      );
+      when(() => mockDocRef.get(cacheRead())).thenThrow(error);
+
+      await expectLater(
+        () => dataSource.readProfile(uid),
+        throwsA(same(error)),
+      );
+      verifyNever(() => mockDocRef.get(serverRead()));
     });
   });
 
