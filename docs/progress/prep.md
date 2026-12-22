@@ -44,7 +44,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 38: plan E8/02 `order_push` ✓ approved (P1, P2 = (a), P3 texts, G1-G13; tokens in `push_tokens/{token}`) → `docs/plan/orders/02-order_push.md`
 - Step 39: plan E8/03 `order_timers` ✓ approved (P1, P2 = (a), P3 texts, L1-L22; the summary inside `orderTimers`) → `docs/plan/orders/03-order_timers.md`
 - Step 40: plan E8/04 `order_actions` ✓ approved (P1, P2 = (a), P3 texts, H1-H24) → `docs/plan/orders/04-order_actions.md`
-- Step 41: plan E8/05 `orders_data` draft (K1-K24, 19 tasks) → waiting for P1, P2 and the assumptions → `docs/plan/orders/05-orders_data.md`
+- Step 41: plan E8/05 `orders_data` ✓ approved (P1, P2 = (a), K1-K24) → `docs/plan/orders/05-orders_data.md`
+- Step 42 (next): plan E8/06 `order_page`
 
 ## Ready for Build
 
@@ -74,6 +75,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - orders/02 order_push ✓ merged (PR #102), after orders/01 · backend only, the pushes are seen on the phone in orders/12
 - orders/03 order_timers ✓ merged (PR #103), after orders/02 · backend only, the messages are checked in the test group
 - orders/04 order_actions ✓ merged (PR #104), after orders/03 · backend only, the messages are checked in the test group
+- orders/05 orders_data ✓ merged (PR #105), after all of E7 and orders/04 · no screen, no phone run
 
 ## Open decisions
 
