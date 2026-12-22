@@ -13,7 +13,7 @@ Map<String, dynamic> previewRequestToJson(
   required bool useBalance,
   required String? areaId,
 }) => {
-  'lines': [for (final line in cart.lines) _requestLine(line)],
+  'lines': [for (final line in cart.lines) cartLineToRequest(line)],
   'promoCode': cart.promoCode,
   'useBalance': useBalance,
   'areaId': areaId,
@@ -26,8 +26,8 @@ Map<String, dynamic> previewRequestToJson(
 /// date throws [FormatException]; any other missing or wrongly typed field
 /// throws [TypeError].
 CartPreview cartPreviewFromJson(Object? json) {
-  final map = _map(json);
-  final deliveryFee = _nullableInt(map, 'deliveryFee');
+  final map = asJsonMap(json);
+  final deliveryFee = readNullableInt(map, 'deliveryFee');
   final delivery = _nullable(map, 'delivery', _delivery);
   if (deliveryFee != _feeToPay(delivery)) {
     throw FormatException(
@@ -66,16 +66,18 @@ Map<String, dynamic> pricedCartToJson(
 /// A stored preview read back from [json]. Throws as [cartFromJson]
 /// ([ArgumentError] too) and [cartPreviewFromJson] do.
 PricedCart pricedCartFromJson(Object? json) {
-  final map = _map(json);
+  final map = asJsonMap(json);
   return PricedCart(
     cart: cartFromJson(map['cart']),
     useBalance: map['useBalance'] as bool,
-    areaId: _present(map, 'areaId') as String?,
+    areaId: readPresent(map, 'areaId') as String?,
     preview: cartPreviewFromJson(map['response']),
   );
 }
 
-Map<String, dynamic> _requestLine(CartLine line) => switch (line) {
+/// One cart [line] as the server wants it in a `previewCart` or order request.
+/// The name and the note are left out and an absent size is sent as null.
+Map<String, dynamic> cartLineToRequest(CartLine line) => switch (line) {
   ItemLine() => {
     'key': line.key,
     'type': 'item',
@@ -102,7 +104,7 @@ Map<String, dynamic> _requestLine(CartLine line) => switch (line) {
 Map<String, LineStatus> _lines(List<Object?> json) {
   final lines = <String, LineStatus>{};
   for (final value in json) {
-    final line = _map(value);
+    final line = asJsonMap(value);
     final key = line['key'] as String;
     if (lines.containsKey(key)) {
       throw const FormatException('Repeated cart line key');
@@ -114,9 +116,9 @@ Map<String, LineStatus> _lines(List<Object?> json) {
 
 LineStatus _lineStatus(Map<String, dynamic> json) {
   final status = json['status'] as String;
-  final unitPrice = _nullableInt(json, 'unitPrice');
-  final oldUnitPrice = _nullableInt(json, 'oldUnitPrice');
-  final outItemId = _present(json, 'outItemId') as String?;
+  final unitPrice = readNullableInt(json, 'unitPrice');
+  final oldUnitPrice = readNullableInt(json, 'oldUnitPrice');
+  final outItemId = readPresent(json, 'outItemId') as String?;
   return switch ((status, unitPrice, oldUnitPrice, outItemId)) {
     ('ok', final price?, null, null) => LineOk(unitPrice: price),
     ('priceChanged', final price?, final oldPrice?, null) => LinePriceChanged(
@@ -195,24 +197,11 @@ int? _feeToPay(CartDelivery? delivery) => switch (delivery) {
   null => null,
 };
 
-/// The callable plugin gives nested maps as `Map<Object?, Object?>`.
-Map<String, dynamic> _map(Object? json) =>
-    Map<String, dynamic>.from(json as Map<Object?, Object?>);
-
 T? _nullable<T>(
   Map<String, dynamic> json,
   String key,
   T Function(Map<String, dynamic> json) read,
-) => switch (_present(json, key)) {
+) => switch (readPresent(json, key)) {
   null => null,
-  final value => read(_map(value)),
+  final value => read(asJsonMap(value)),
 };
-
-int? _nullableInt(Map<String, dynamic> json, String key) =>
-    _present(json, key) == null ? null : readInt(json, key);
-
-/// The value of a field that can be null but must be there.
-Object? _present(Map<String, dynamic> json, String key) {
-  if (!json.containsKey(key)) throw FormatException('Missing $key');
-  return json[key];
-}

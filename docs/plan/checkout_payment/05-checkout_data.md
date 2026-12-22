@@ -147,7 +147,9 @@ On the phone: `sent_order_{uid}` = `{ id, cart }`.
 - **Done when:** one copy of each · tests of the three readers · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `phone_rules` and its test moved to `core/utils` · `asJsonMap`, `readPresent`, `readNullableInt` public in `json_readers.dart`
+  (9 tests) · `cartLineToRequest` public. No behavior change
 
 ## 02 — Order entity
 
@@ -160,7 +162,9 @@ On the phone: `sent_order_{uid}` = `{ id, cart }`.
   address, name, number or link · analyze clean · tests pass · no `package:flutter` import
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `order.dart`, `order_payment.dart` as drawn (29 tests). `toString`: `Order(id, number, status)`, `DeliveredTo(areaName)`,
+  `VodafoneCashAccount()`, `InstapayAccount(hasLink)`. All nullable props `required`
 
 ## 03 — Orders contracts and use cases
 
@@ -177,7 +181,8 @@ On the phone: `sent_order_{uid}` = `{ id, cart }`.
 - **Done when:** tests with mocktail repositories: arguments, result and failure pass through · analyze clean · tests pass · no `package:flutter` import
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `OrdersRepository`, `TransferRepository` and the 5 use cases (11 tests). `WatchOrder` is a plain stream class like `WatchAddresses`
 
 ## 04 — Order model
 
@@ -192,7 +197,9 @@ On the phone: `sent_order_{uid}` = `{ id, cart }`.
   a missing field, unknown status, unknown method, quantity 21 → refused · extra keys ignored · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `orderFromJson` (58 tests, 4 fixtures). Instants arrive as `DateTime` (the data source converts). Entity `ArgumentError`s pass
+  through as in `cart_model.dart`: 05 catches `FormatException | TypeError | ArgumentError`. Empty `lines` or `code` refused like the server
 
 ## 05 — Live orders
 
@@ -208,7 +215,9 @@ On the phone: `sent_order_{uid}` = `{ id, cart }`.
   `NetworkFailure` · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `OrdersRemoteDataSource` (every nested `Timestamp` → `DateTime`) and `OrdersRepositoryImpl` (29 tests). A bad doc gives `ServerFailure`
+  and the stream goes on
 
 ## 06 — Transfer calls
 
@@ -220,7 +229,8 @@ On the phone: `sent_order_{uid}` = `{ id, cart }`.
   table · `details` missing or malformed → `ServerFailure` · offline on Android and iOS → `NetworkFailure` · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `TransferRemoteDataSource` and `TransferRepositoryImpl` (87 tests). Unknown reason and malformed `details` both end as `ServerFailure`
 
 ## 07 — Options and draft entities
 
@@ -233,7 +243,9 @@ On the phone: `sent_order_{uid}` = `{ id, cart }`.
   phone · analyze clean · tests pass · no `package:flutter` import
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `checkout_options.dart`, `checkout_draft.dart` (53 tests). `SlotDayKind` for the day, `CheckoutDraft.copyWith` clears the phone with a
+  private sentinel (no `ValueGetter` in domain)
 
 ## 08 — Rules of the draft
 
@@ -249,7 +261,9 @@ On the phone: `sent_order_{uid}` = `{ id, cart }`.
   two at once → the first · pickup needs no address · all good → `null` · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `draft_rules.dart` with `TransferLostReason` and `ConfirmBlock` (55 tests). The first-opening choice happens only while the time is
+  `NoTime(lost: null)`; closed with no slots stays so until an address gives some · `transferBlockOf`: byPhone wins over time · empty bill = allOut
 
 ## 09 — The request
 
@@ -264,7 +278,9 @@ On the phone: `sent_order_{uid}` = `{ id, cart }`.
   tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `OrderRequest` with `SeenBill` and `method` (the server needs `type`), `buildOrderRequest` (39 tests). Small fix in `draft_rules.dart`:
+  `noAddress` also for an `AreaPlace` on delivery (U13, the server needs the saved address; plan 06 `areaonly`). A bad phone throws without its value
 
 ## 10 — What changed
 
@@ -279,7 +295,9 @@ On the phone: `sent_order_{uid}` = `{ id, cart }`.
   gives at least one change · two changes in page order · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `PlaceOrderResult`, `OrderRefusal`, 13 `OrderChange` types, `orderChangesOf` (72 tests). `PriceChanged.oldPrice` is the sent price ·
+  `BalanceChanged` also when less balance is used and nothing else moved the total (the server row «balance used is lower», U15)
 
 ## 11 — Checkout contracts and use cases
 
@@ -300,7 +318,9 @@ On the phone: `sent_order_{uid}` = `{ id, cart }`.
   or less ✗ · analyze clean · tests pass · no `package:flutter` import
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `CheckoutRepository`, `SentOrderRepository`, `SentOrder` with `isStillIn`, `SentOrderCheck` and the 5 use cases (31 tests). A failed `load` in
+  `CheckSentOrder` is its failure, in `OrderIdFor` a new id
 
 ## 12 — Options data
 
@@ -315,7 +335,10 @@ On the phone: `sent_order_{uid}` = `{ id, cart }`.
   field → `ServerFailure` · nested `Map<Object?, Object?>` · offline → `NetworkFailure` · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `optionsRequestToJson`, `checkoutOptionsFromJson`, `CheckoutRemoteDataSource.options`, `CheckoutRepositoryImpl.options` (91 tests). `start`
+  must be UTC (`Z`) and stays UTC · `opensAt` checked as a minute of the day · the enum reader `_named` is a copy of the one in `order_model.dart`
+  (a core move is left for a later task)
 
 ## 13 — `placeOrder` data
 
@@ -331,7 +354,9 @@ On the phone: `sent_order_{uid}` = `{ id, cart }`.
   failure · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `placeOrderRequestToJson` / `placeOrderResultFromJson`, `newOrderId`, `place` with a 60 s timeout (97 tests). The data source exposes
+  `appVersion`, the repository builds the request · `unavailable` and `deadline-exceeded` are `OrderUnsure` here, not `NetworkFailure`
 
 ## 14 — The sent order on the phone
 
@@ -344,7 +369,8 @@ On the phone: `sent_order_{uid}` = `{ id, cart }`.
   mix · no phone, address or payment in the stored map · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `sentOrderToJson` / `sentOrderFromJson`, `SentOrderLocalDataSource`, `SentOrderRepositoryImpl` as `CartRepositoryImpl` (29 tests)
 
 ## 15 — Account phone
 
@@ -358,7 +384,9 @@ On the phone: `sent_order_{uid}` = `{ id, cart }`.
   `ServerFailure` · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `ProfileRepository.accountPhone`, `GetAccountPhone`, `ProfileRemoteDataSource.readProfile` (plain `get`, the copy when offline) (16 tests).
+  17 registers `GetAccountPhone`
 
 ## 16 — Branch in the config
 
@@ -371,7 +399,9 @@ On the phone: `sent_order_{uid}` = `{ id, cart }`.
   all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `Branch(name, address, mapsUrl)` (the seed's key), `AppConfig.branch` optional (13 tests). The link stays a `String` like the other config URLs,
+  checked `https` with a host
 
 ## 17 — Wiring
 
@@ -382,7 +412,8 @@ On the phone: `sent_order_{uid}` = `{ id, cart }`.
 - **Done when:** tests: every new use case resolves · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** orders and checkout blocks in `injection.dart`, `GetAccountPhone` in the auth block (15 DI tests). Full suite 7139 / 7139
 
 ## 18 — Contract check on the Emulator
 
@@ -400,7 +431,10 @@ On the phone: `sent_order_{uid}` = `{ id, cart }`.
 - **Done when:** every answer parses to the expected type · totals of the orders in `Result:` (3 lines max, no uid, phone or address)
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** nothing fixed: every answer parsed. Orders 1001-1006 on the Emulator: cash asap 635 (the same id again → 1001 `received`), slot, pickup,
+  by phone 635 each, vodafoneCash with 100 balance 535 → cancelled, balance back · `changed` for a price, a sold out line (free delivery lost → fee 15),
+  a wrong fee and `FETEER15` used · `transferWaiting`, `maintenance`, `pictureMissing`, `changePayment` both ways · every order's line keys = the cart's
 
 ---
 

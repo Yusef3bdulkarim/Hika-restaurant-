@@ -4,6 +4,7 @@ import 'package:firebase_core/firebase_core.dart';
 import '../../../../core/error/failure.dart';
 import '../../../../core/firebase/firebase_failure_mapper.dart';
 import '../../../../core/result/api_result.dart';
+import '../../../../core/utils/phone_rules.dart';
 import '../../domain/repositories/profile_repository.dart';
 import '../data_sources/profile_remote_data_source.dart';
 
@@ -32,6 +33,26 @@ class ProfileRepositoryImpl implements ProfileRepository {
       return const ApiSuccess(null);
     } on FirebaseFunctionsException catch (e) {
       return _mapCompleteProfileError(e);
+    } on FirebaseException catch (e) {
+      return ApiFailure(mapFirebaseException(e));
+    } on Exception {
+      return const ApiFailure(ServerFailure());
+    } on Error {
+      return const ApiFailure(ServerFailure());
+    }
+  }
+
+  @override
+  Future<ApiResult<String>> accountPhone(String uid) async {
+    try {
+      final data = await _dataSource.readProfile(uid);
+      if (data == null) {
+        return const ApiFailure(NotFoundFailure());
+      }
+      return switch (data['phone']) {
+        final String phone when isValidPhone(phone) => ApiSuccess(phone),
+        _ => const ApiFailure(ServerFailure()),
+      };
     } on FirebaseException catch (e) {
       return ApiFailure(mapFirebaseException(e));
     } on Exception {

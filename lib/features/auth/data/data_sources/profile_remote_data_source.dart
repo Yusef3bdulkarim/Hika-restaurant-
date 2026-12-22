@@ -19,6 +19,17 @@ class ProfileRemoteDataSource {
     return snapshot.exists;
   }
 
+  /// Reads `users/{uid}` with a plain `get()`: the server first, the phone's
+  /// copy when offline. `null` when the doc does not exist. Errors pass
+  /// through untouched: the repository maps them.
+  Future<Map<String, dynamic>?> readProfile(String uid) async {
+    final snapshot = await _firestoreProvider.instance
+        .collection('users')
+        .doc(uid)
+        .get();
+    return snapshot.data();
+  }
+
   /// Saves the signed-in user's profile with the callable `completeProfile`.
   /// [phone] must already be normalized. The result (`{uid}`) is not used.
   /// Errors pass through untouched: the repository maps them.

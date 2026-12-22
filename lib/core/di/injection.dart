@@ -52,6 +52,7 @@ import '../../features/auth/data/repositories/profile_repository_impl.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
 import '../../features/auth/domain/repositories/profile_repository.dart';
 import '../../features/auth/domain/usecases/complete_profile.dart';
+import '../../features/auth/domain/usecases/get_account_phone.dart';
 import '../../features/auth/domain/usecases/sign_in_with_google.dart';
 import '../../features/auth/domain/usecases/sign_out.dart';
 import '../../features/auth/domain/usecases/watch_session.dart';
@@ -78,6 +79,17 @@ import '../../features/cart/domain/usecases/set_promo_code.dart';
 import '../../features/cart/presentation/bloc/cart_bloc.dart';
 import '../../features/cart/presentation/bloc/cart_menu_bloc.dart';
 import '../../features/cart/presentation/bloc/cart_page_bloc.dart';
+import '../../features/checkout/data/data_sources/checkout_remote_data_source.dart';
+import '../../features/checkout/data/data_sources/sent_order_local_data_source.dart';
+import '../../features/checkout/data/repositories/checkout_repository_impl.dart';
+import '../../features/checkout/data/repositories/sent_order_repository_impl.dart';
+import '../../features/checkout/domain/repositories/checkout_repository.dart';
+import '../../features/checkout/domain/repositories/sent_order_repository.dart';
+import '../../features/checkout/domain/usecases/check_sent_order.dart';
+import '../../features/checkout/domain/usecases/forget_sent_order.dart';
+import '../../features/checkout/domain/usecases/get_checkout_options.dart';
+import '../../features/checkout/domain/usecases/order_id_for.dart';
+import '../../features/checkout/domain/usecases/place_order.dart';
 import '../../features/connectivity/data/data_sources/connectivity_data_source.dart';
 import '../../features/connectivity/data/repositories/connectivity_repository_impl.dart';
 import '../../features/connectivity/domain/repositories/connectivity_repository.dart';
@@ -116,6 +128,17 @@ import '../../features/offers/domain/repositories/promo_codes_repository.dart';
 import '../../features/offers/domain/usecases/start_promo_codes_sync.dart';
 import '../../features/offers/domain/usecases/watch_promo_codes.dart';
 import '../../features/offers/presentation/bloc/offers_bloc.dart';
+import '../../features/orders/data/data_sources/orders_remote_data_source.dart';
+import '../../features/orders/data/data_sources/transfer_remote_data_source.dart';
+import '../../features/orders/data/repositories/orders_repository_impl.dart';
+import '../../features/orders/data/repositories/transfer_repository_impl.dart';
+import '../../features/orders/domain/repositories/orders_repository.dart';
+import '../../features/orders/domain/repositories/transfer_repository.dart';
+import '../../features/orders/domain/usecases/cancel_waiting_order.dart';
+import '../../features/orders/domain/usecases/change_payment.dart';
+import '../../features/orders/domain/usecases/start_receipt_upload.dart';
+import '../../features/orders/domain/usecases/submit_receipt.dart';
+import '../../features/orders/domain/usecases/watch_order.dart';
 import '../firebase/firebase_auth_provider.dart';
 import '../firebase/firestore_provider.dart';
 import '../firebase/functions_provider.dart';
@@ -188,6 +211,7 @@ void configureDependencies() {
     ..registerLazySingleton<SignInWithGoogle>(() => SignInWithGoogle(sl()))
     ..registerLazySingleton<SignOut>(() => SignOut(sl()))
     ..registerLazySingleton<CompleteProfile>(() => CompleteProfile(sl()))
+    ..registerLazySingleton<GetAccountPhone>(() => GetAccountPhone(sl()))
     ..registerLazySingleton<AuthBloc>(() => AuthBloc(sl()))
     ..registerLazySingleton<MenuRemoteDataSource>(
       () => MenuRemoteDataSource(sl()),
@@ -309,6 +333,38 @@ void configureDependencies() {
     ..registerLazySingleton<AddressesBloc>(
       () => AddressesBloc(sl(), sl(), sl(), sl(), sl()),
     )
+    ..registerLazySingleton<OrdersRemoteDataSource>(
+      () => OrdersRemoteDataSource(sl()),
+    )
+    ..registerLazySingleton<OrdersRepository>(() => OrdersRepositoryImpl(sl()))
+    ..registerLazySingleton<WatchOrder>(() => WatchOrder(sl()))
+    ..registerLazySingleton<TransferRemoteDataSource>(
+      () => TransferRemoteDataSource(sl()),
+    )
+    ..registerLazySingleton<TransferRepository>(
+      () => TransferRepositoryImpl(sl()),
+    )
+    ..registerLazySingleton<StartReceiptUpload>(() => StartReceiptUpload(sl()))
+    ..registerLazySingleton<SubmitReceipt>(() => SubmitReceipt(sl()))
+    ..registerLazySingleton<ChangePayment>(() => ChangePayment(sl()))
+    ..registerLazySingleton<CancelWaitingOrder>(() => CancelWaitingOrder(sl()))
+    ..registerLazySingleton<CheckoutRemoteDataSource>(
+      () => CheckoutRemoteDataSource(sl(), sl(), sl()),
+    )
+    ..registerLazySingleton<CheckoutRepository>(
+      () => CheckoutRepositoryImpl(sl()),
+    )
+    ..registerLazySingleton<SentOrderLocalDataSource>(
+      () => SentOrderLocalDataSource(sl()),
+    )
+    ..registerLazySingleton<SentOrderRepository>(
+      () => SentOrderRepositoryImpl(sl()),
+    )
+    ..registerLazySingleton<GetCheckoutOptions>(() => GetCheckoutOptions(sl()))
+    ..registerLazySingleton<OrderIdFor>(() => OrderIdFor(sl(), sl()))
+    ..registerLazySingleton<PlaceOrder>(() => PlaceOrder(sl(), sl()))
+    ..registerLazySingleton<CheckSentOrder>(() => CheckSentOrder(sl(), sl()))
+    ..registerLazySingleton<ForgetSentOrder>(() => ForgetSentOrder(sl()))
     ..registerFactory<SplashBloc>(
       () => SplashBloc(
         sl<AppConfigBloc>(),

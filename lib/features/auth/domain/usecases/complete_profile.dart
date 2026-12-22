@@ -1,7 +1,7 @@
 import '../../../../core/error/failure.dart';
 import '../../../../core/result/api_result.dart';
 import '../../../../core/usecase/usecase.dart';
-import '../profile/phone_rules.dart';
+import '../../../../core/utils/phone_rules.dart';
 import '../repositories/profile_repository.dart';
 
 /// Checks the raw phone the user typed, then saves the profile with the

@@ -23,6 +23,7 @@ import 'package:hika_app/features/address/presentation/bloc/address_form_bloc.da
 import 'package:hika_app/features/address/presentation/bloc/addresses_bloc.dart';
 import 'package:hika_app/features/address/presentation/bloc/areas_bloc.dart';
 import 'package:hika_app/features/address/presentation/bloc/delivery_place_bloc.dart';
+import 'package:hika_app/features/auth/domain/usecases/get_account_phone.dart';
 import 'package:hika_app/features/cart/domain/repositories/cart_pricing_repository.dart';
 import 'package:hika_app/features/cart/domain/usecases/accept_line_prices.dart';
 import 'package:hika_app/features/cart/domain/usecases/add_to_cart.dart';
@@ -37,6 +38,13 @@ import 'package:hika_app/features/cart/domain/usecases/set_promo_code.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_menu_bloc.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_page_bloc.dart';
+import 'package:hika_app/features/checkout/domain/repositories/checkout_repository.dart';
+import 'package:hika_app/features/checkout/domain/repositories/sent_order_repository.dart';
+import 'package:hika_app/features/checkout/domain/usecases/check_sent_order.dart';
+import 'package:hika_app/features/checkout/domain/usecases/forget_sent_order.dart';
+import 'package:hika_app/features/checkout/domain/usecases/get_checkout_options.dart';
+import 'package:hika_app/features/checkout/domain/usecases/order_id_for.dart';
+import 'package:hika_app/features/checkout/domain/usecases/place_order.dart';
 import 'package:hika_app/features/favorites/domain/repositories/favorites_repository.dart';
 import 'package:hika_app/features/favorites/domain/usecases/set_favorite.dart';
 import 'package:hika_app/features/favorites/domain/usecases/watch_is_favorite.dart';
@@ -57,6 +65,13 @@ import 'package:hika_app/features/offers/domain/repositories/promo_codes_reposit
 import 'package:hika_app/features/offers/domain/usecases/start_promo_codes_sync.dart';
 import 'package:hika_app/features/offers/domain/usecases/watch_promo_codes.dart';
 import 'package:hika_app/features/offers/presentation/bloc/offers_bloc.dart';
+import 'package:hika_app/features/orders/domain/repositories/orders_repository.dart';
+import 'package:hika_app/features/orders/domain/repositories/transfer_repository.dart';
+import 'package:hika_app/features/orders/domain/usecases/cancel_waiting_order.dart';
+import 'package:hika_app/features/orders/domain/usecases/change_payment.dart';
+import 'package:hika_app/features/orders/domain/usecases/start_receipt_upload.dart';
+import 'package:hika_app/features/orders/domain/usecases/submit_receipt.dart';
+import 'package:hika_app/features/orders/domain/usecases/watch_order.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -404,6 +419,116 @@ void main() {
 
         expect(first, isNot(same(second)));
       });
+    });
+
+    group('auth', () {
+      test('should resolve GetAccountPhone', () async {
+        await configureWithFakeFirebase();
+
+        expect(sl<GetAccountPhone>(), isA<GetAccountPhone>());
+      });
+    });
+
+    group('orders', () {
+      test('should resolve WatchOrder', () async {
+        await configureWithFakeFirestore();
+
+        expect(sl<WatchOrder>(), isA<WatchOrder>());
+      });
+
+      test('should resolve StartReceiptUpload', () async {
+        await configureWithFakeFunctions();
+
+        expect(sl<StartReceiptUpload>(), isA<StartReceiptUpload>());
+      });
+
+      test('should resolve SubmitReceipt', () async {
+        await configureWithFakeFunctions();
+
+        expect(sl<SubmitReceipt>(), isA<SubmitReceipt>());
+      });
+
+      test('should resolve ChangePayment', () async {
+        await configureWithFakeFunctions();
+
+        expect(sl<ChangePayment>(), isA<ChangePayment>());
+      });
+
+      test('should resolve CancelWaitingOrder', () async {
+        await configureWithFakeFunctions();
+
+        expect(sl<CancelWaitingOrder>(), isA<CancelWaitingOrder>());
+      });
+
+      test(
+        'should return the same OrdersRepository when resolved twice',
+        () async {
+          await configureWithFakeFirestore();
+
+          expect(sl<OrdersRepository>(), same(sl<OrdersRepository>()));
+        },
+      );
+
+      test(
+        'should return the same TransferRepository when resolved twice',
+        () async {
+          await configureWithFakeFunctions();
+
+          expect(sl<TransferRepository>(), same(sl<TransferRepository>()));
+        },
+      );
+    });
+
+    group('checkout', () {
+      test('should resolve GetCheckoutOptions', () async {
+        await configureWithFakeFirebase();
+
+        expect(sl<GetCheckoutOptions>(), isA<GetCheckoutOptions>());
+      });
+
+      test('should resolve OrderIdFor', () async {
+        await configureWithFakeFirebase();
+
+        expect(sl<OrderIdFor>(), isA<OrderIdFor>());
+      });
+
+      test('should resolve PlaceOrder', () async {
+        await configureWithFakeFirebase();
+
+        expect(sl<PlaceOrder>(), isA<PlaceOrder>());
+      });
+
+      test('should resolve CheckSentOrder', () async {
+        await configureWithFakeFirestore();
+
+        expect(sl<CheckSentOrder>(), isA<CheckSentOrder>());
+      });
+
+      test('should resolve ForgetSentOrder', () async {
+        configureDependencies();
+        await sl.allReady();
+
+        expect(sl<ForgetSentOrder>(), isA<ForgetSentOrder>());
+      });
+
+      test(
+        'should return the same CheckoutRepository when resolved twice',
+        () async {
+          await configureWithFakeFirebase();
+
+          expect(sl<CheckoutRepository>(), same(sl<CheckoutRepository>()));
+        },
+      );
+
+      test(
+        'should return the same SentOrderRepository when resolved twice',
+        () async {
+          configureDependencies();
+          await sl.allReady();
+
+          expect(sl<SentOrderRepository>(), same(sl<SentOrderRepository>()));
+        },
+      );
     });
 
     group('home', () {

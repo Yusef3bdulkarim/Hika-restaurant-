@@ -32,6 +32,9 @@ class _MockDocumentReference extends Mock
 class _MockDocumentSnapshot extends Mock
     implements DocumentSnapshot<Map<String, dynamic>> {}
 
+// ignore: subtype_of_sealed_class
+class _MockSnapshotMetadata extends Mock implements SnapshotMetadata {}
+
 void main() {
   const uid = 'user-1';
 
@@ -107,6 +110,62 @@ void main() {
       when(() => mockDocRef.get(any())).thenThrow(error);
 
       expect(() => dataSource.profileExists(uid), throwsA(same(error)));
+    });
+  });
+
+  group('readProfile', () {
+    const data = {'phone': '01012345678'};
+
+    test('should return the data when the profile document exists', () async {
+      when(() => mockSnapshot.data()).thenReturn(data);
+
+      final result = await dataSource.readProfile(uid);
+
+      expect(result, data);
+    });
+
+    test(
+      'should return the data when it comes from the copy on the phone',
+      () async {
+        final metadata = _MockSnapshotMetadata();
+        when(() => metadata.isFromCache).thenReturn(true);
+        when(() => mockSnapshot.metadata).thenReturn(metadata);
+        when(() => mockSnapshot.data()).thenReturn(data);
+
+        final result = await dataSource.readProfile(uid);
+
+        expect(result, data);
+      },
+    );
+
+    test('should return null when the profile document is missing', () async {
+      when(() => mockSnapshot.data()).thenReturn(null);
+
+      final result = await dataSource.readProfile(uid);
+
+      expect(result, isNull);
+    });
+
+    test(
+      'should read users uid with a plain get when reading the profile',
+      () async {
+        when(() => mockSnapshot.data()).thenReturn(data);
+
+        await dataSource.readProfile(uid);
+
+        verify(() => mockFirestore.collection('users')).called(1);
+        final options = verify(() => mockDocRef.get(captureAny()))
+            .captured
+            .single;
+        expect(options, isNull);
+      },
+    );
+
+    test('should pass the error through when the read fails', () async {
+      final error = FirebaseException(plugin: 'firestore', code: 'unavailable');
+      when(() => mockDocRef.get(any())).thenThrow(error);
+
+      expect(() => dataSource.readProfile(uid), throwsA(same(error)));
     });
   });
 

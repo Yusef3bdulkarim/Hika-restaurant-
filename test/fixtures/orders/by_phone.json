@@ -1,0 +1,46 @@
+{
+  "uid": "user-1",
+  "number": 1004,
+  "status": "received",
+  "createdAt": "2026-01-15T19:00:00.000Z",
+  "type": "delivery",
+  "address": {
+    "id": "farm",
+    "label": "other",
+    "name": "المزرعة",
+    "areaId": "far-village",
+    "areaName": "كفر البعيد",
+    "description": "بجوار المسجد الكبير",
+    "location": null
+  },
+  "contact": { "name": "احمد محمد", "phone": "01098765432" },
+  "time": null,
+  "lines": [
+    {
+      "type": "meal",
+      "mealId": "combo-night",
+      "name": "كومبو السهرة",
+      "imageUrl": null,
+      "picks": [
+        { "itemId": "pizza-mixed-meat", "name": "بيتزا ميكس لحوم", "size": "medium" },
+        { "itemId": "extra-cheese-fries", "name": "بطاطس بالجبنة", "size": null },
+        { "itemId": "extra-ranch-sauce", "name": "صوص رانش زيادة", "size": null }
+      ],
+      "note": "بدون صوص",
+      "qty": 1,
+      "unitPrice": 265
+    }
+  ],
+  "bill": {
+    "subtotal": 265,
+    "discount": 0,
+    "deliveryFee": null,
+    "deliveryFree": false,
+    "balance": 0,
+    "savings": 0,
+    "total": 265
+  },
+  "code": null,
+  "points": null,
+  "payment": { "method": "cash" }
+}

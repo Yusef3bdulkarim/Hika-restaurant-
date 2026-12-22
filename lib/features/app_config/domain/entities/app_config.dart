@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../../../../core/utils/json_readers.dart';
+import 'branch.dart';
 import 'opening_hours.dart';
 
 final class AppConfig extends Equatable {
@@ -20,6 +21,7 @@ final class AppConfig extends Equatable {
     this.kitchenBusy = false,
     this.freeDeliveryMinOrder,
     this.maxAddresses,
+    this.branch,
   });
 
   factory AppConfig.fromJson(Map<String, dynamic> json) {
@@ -39,6 +41,7 @@ final class AppConfig extends Equatable {
       kitchenBusy: json['kitchenBusy'] as bool? ?? false,
       freeDeliveryMinOrder: _freeDeliveryMinOrder(json['freeDelivery'] as Map?),
       maxAddresses: _maxAddresses(json),
+      branch: _branch(json['branch'] as Map?),
     );
   }
 
@@ -92,6 +95,24 @@ final class AppConfig extends Equatable {
       throw FormatException('Invalid maxAddresses', maxAddresses);
     }
     return maxAddresses;
+  }
+
+  /// `{name, address, mapsUrl}`. A missing map means "no branch set". Blank
+  /// text, a missing key or a link that is not an `https` URL with a host fails
+  /// the whole config loudly.
+  static Branch? _branch(Map<dynamic, dynamic>? json) {
+    if (json == null) return null;
+    final map = Map<String, dynamic>.from(json);
+    final mapsUrl = readNonEmptyString(map, 'mapsUrl');
+    final uri = Uri.tryParse(mapsUrl);
+    if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) {
+      throw FormatException('Invalid branch.mapsUrl', mapsUrl);
+    }
+    return Branch(
+      name: readNonEmptyString(map, 'name'),
+      address: readNonEmptyString(map, 'address'),
+      mapsUrl: mapsUrl,
+    );
   }
 
   /// Strict `HH:mm`: two digits each, hour 0-23, minute 0-59.
@@ -151,6 +172,9 @@ final class AppConfig extends Equatable {
   /// and then only the server checks the limit.
   final int? maxAddresses;
 
+  /// The branch for pickup; `null` when the config has none set.
+  final Branch? branch;
+
   @override
   List<Object?> get props => [
     minSupportedVersion,
@@ -168,5 +192,6 @@ final class AppConfig extends Equatable {
     kitchenBusy,
     freeDeliveryMinOrder,
     maxAddresses,
+    branch,
   ];
 }

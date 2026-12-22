@@ -88,6 +88,122 @@ void main() {
     });
   });
 
+  group('accountPhone', () {
+    const phone = '01012345678';
+
+    void stubData(Map<String, dynamic>? data) =>
+        when(() => mockDataSource.readProfile(uid))
+            .thenAnswer((_) async => data);
+
+    void stubError(Object error) =>
+        when(() => mockDataSource.readProfile(uid)).thenThrow(error);
+
+    test('should return the phone when the profile has one', () async {
+      stubData({'phone': phone, 'name': 'Ahmed'});
+
+      final result = await repository.accountPhone(uid);
+
+      expect(result, const ApiSuccess<String>(phone));
+      verify(() => mockDataSource.readProfile(uid)).called(1);
+    });
+
+    test('should return NotFoundFailure when the profile is missing', () async {
+      stubData(null);
+
+      final result = await repository.accountPhone(uid);
+
+      expect(result, const ApiFailure<String>(NotFoundFailure()));
+    });
+
+    test('should return ServerFailure when the phone is missing', () async {
+      stubData({'name': 'Ahmed'});
+
+      final result = await repository.accountPhone(uid);
+
+      expect(result, const ApiFailure<String>(ServerFailure()));
+    });
+
+    test(
+      'should return ServerFailure when the phone is not a string',
+      () async {
+        stubData({'phone': 1012345678});
+
+        final result = await repository.accountPhone(uid);
+
+        expect(result, const ApiFailure<String>(ServerFailure()));
+      },
+    );
+
+    test('should return ServerFailure when the phone is empty', () async {
+      stubData({'phone': ''});
+
+      final result = await repository.accountPhone(uid);
+
+      expect(result, const ApiFailure<String>(ServerFailure()));
+    });
+
+    test('should return ServerFailure when the phone has letters', () async {
+      stubData({'phone': '0101234abcd'});
+
+      final result = await repository.accountPhone(uid);
+
+      expect(result, const ApiFailure<String>(ServerFailure()));
+    });
+
+    test(
+      'should return ServerFailure when the phone does not start with 01',
+      () async {
+        stubData({'phone': '0201234567'});
+
+        final result = await repository.accountPhone(uid);
+
+        expect(result, const ApiFailure<String>(ServerFailure()));
+      },
+    );
+
+    test(
+      'should return NetworkFailure when offline with no copy on the phone',
+      () async {
+        stubError(
+          FirebaseException(plugin: 'cloud_firestore', code: 'unavailable'),
+        );
+
+        final result = await repository.accountPhone(uid);
+
+        expect(result, const ApiFailure<String>(NetworkFailure()));
+      },
+    );
+
+    test('should return PermissionFailure when the read is denied', () async {
+      stubError(
+        FirebaseException(plugin: 'cloud_firestore', code: 'permission-denied'),
+      );
+
+      final result = await repository.accountPhone(uid);
+
+      expect(result, const ApiFailure<String>(PermissionFailure()));
+    });
+
+    test(
+      'should return ServerFailure when an unknown exception is thrown',
+      () async {
+        stubError(Exception('unknown'));
+
+        final result = await repository.accountPhone(uid);
+
+        expect(result, const ApiFailure<String>(ServerFailure()));
+      },
+    );
+
+    test('should return ServerFailure when an error is thrown', () async {
+      stubError(StateError('bad state'));
+
+      final result = await repository.accountPhone(uid);
+
+      expect(result, const ApiFailure<String>(ServerFailure()));
+    });
+  });
+
   group('completeProfile', () {
     const phone = '01012345678';
 
