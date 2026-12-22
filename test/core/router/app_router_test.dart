@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hika_app/core/config/flavor.dart';
 import 'package:hika_app/core/dev/design_gallery/design_gallery_page.dart';
 import 'package:hika_app/core/di/injection.dart';
+import 'package:hika_app/core/error/failure.dart';
 import 'package:hika_app/core/l10n/generated/app_localizations.dart';
 import 'package:hika_app/core/launcher/url_launcher_service.dart';
 import 'package:hika_app/core/presentation/view_status.dart';
@@ -60,6 +61,7 @@ import 'package:hika_app/features/app_config/presentation/pages/maintenance_page
 import 'package:hika_app/features/app_config/presentation/pages/splash_page.dart';
 import 'package:hika_app/features/app_config/presentation/pages/welcome_page.dart';
 import 'package:hika_app/features/auth/domain/entities/app_user.dart';
+import 'package:hika_app/features/auth/domain/usecases/get_account_phone.dart';
 import 'package:hika_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:hika_app/features/auth/presentation/bloc/phone_bloc.dart';
 import 'package:hika_app/features/auth/presentation/bloc/sign_in_bloc.dart';
@@ -90,6 +92,13 @@ import 'package:hika_app/features/cart/presentation/widgets/cart_bill_skeleton.d
 import 'package:hika_app/features/cart/presentation/widgets/cart_line_row.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_place_row.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cross_sell_card.dart';
+import 'package:hika_app/features/checkout/data/data_sources/checkout_remote_data_source.dart';
+import 'package:hika_app/features/checkout/data/repositories/checkout_repository_impl.dart';
+import 'package:hika_app/features/checkout/domain/entities/checkout_draft.dart';
+import 'package:hika_app/features/checkout/domain/usecases/get_checkout_options.dart';
+import 'package:hika_app/features/checkout/presentation/bloc/checkout_bloc.dart';
+import 'package:hika_app/features/checkout/presentation/pages/checkout_page.dart';
+import 'package:hika_app/features/checkout/presentation/widgets/checkout_footer.dart';
 import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bloc.dart';
 import 'package:hika_app/features/favorites/domain/usecases/set_favorite.dart';
 import 'package:hika_app/features/favorites/domain/usecases/watch_is_favorite.dart';
@@ -162,6 +171,65 @@ _MockAuthBloc _authBloc(
 class _MockPreviewCart extends Mock implements PreviewCart {}
 
 class _MockLoadLastBill extends Mock implements LoadLastBill {}
+
+class _MockCheckoutRemoteDataSource extends Mock
+    implements CheckoutRemoteDataSource {}
+
+class _MockGetAccountPhone extends Mock implements GetAccountPhone {}
+
+const _signedIn = AuthSignedIn(AppUser(uid: 'u1', hasProfile: true));
+
+const _accountPhone = '01012345678';
+
+/// What `checkoutOptions` answers for any method and area: open, as soon as
+/// possible in 45 minutes, one slot, Vodafone Cash.
+final _optionsAnswer = <Object?, Object?>{
+  'place': 'ok',
+  'asap': <Object?, Object?>{'state': 'ok', 'minutes': 45, 'transfer': true},
+  'days': <Object?>[
+    <Object?, Object?>{
+      'day': 'today',
+      'date': '2026-12-22',
+      'slots': <Object?>[
+        <Object?, Object?>{
+          'start': '2026-12-22T21:30:00.000Z',
+          'from': 1410,
+          'to': 0,
+          'transfer': true,
+        },
+      ],
+    },
+  ],
+  'transfers': <Object?>['vodafoneCash'],
+};
+
+/// Registers the [CheckoutBloc] of the checkout route in `sl`, on the real
+/// repository (it keeps the times 30 minutes) over a server that answers
+/// [_optionsAnswer] at once, the account phone known, and the cart priced by
+/// [previewCart] like the cart's own bloc. Returns the server, to count the
+/// `checkoutOptions` calls.
+_MockCheckoutRemoteDataSource _registerCheckout({
+  required PreviewCart previewCart,
+  required LoadLastBill loadLastBill,
+  GetAccountPhone? getAccountPhone,
+}) {
+  final remote = _MockCheckoutRemoteDataSource();
+  when(() => remote.options(any())).thenAnswer((_) async => _optionsAnswer);
+  final phone = getAccountPhone ?? _MockGetAccountPhone();
+  if (getAccountPhone == null) {
+    when(() => phone('u1'))
+        .thenAnswer((_) async => const ApiSuccess(_accountPhone));
+  }
+  final getOptions = GetCheckoutOptions(CheckoutRepositoryImpl(remote));
+  sl.registerFactory<CheckoutBloc>(
+    () => CheckoutBloc(getOptions, previewCart, loadLastBill, phone),
+  );
+  return remote;
+}
+
+/// The [CheckoutBloc] of the open checkout page.
+CheckoutBloc _checkoutBlocOf(WidgetTester tester) =>
+    tester.element(find.byType(CheckoutPage, skipOffstage: false)).read();
 
 class _MockCartRepository extends Mock implements CartRepository {}
 
@@ -392,6 +460,9 @@ const _settledSearch = SearchState(status: ViewStatus.success);
 const _settledOffers = OffersState(status: ViewStatus.empty);
 
 void main() {
+  // The request of `checkoutOptions`.
+  setUpAll(() => registerFallbackValue(<String, dynamic>{}));
+
   // The home and menu tabs and the item, meal, search and offers pages get
   // their blocs from sl, and the cart the launcher.
   setUp(
@@ -423,6 +494,7 @@ void main() {
     CartPageBloc? cartPageBloc,
     CartBloc? realCart,
     DeliveryPlaceBloc? realPlace,
+    Stream<DeliveryPlaceState> placeChanges = const Stream.empty(),
     AddressesBloc? realAddresses,
     AuthState auth = const AuthGuest(),
     Stream<AuthState> authChanges = const Stream.empty(),
@@ -455,6 +527,7 @@ void main() {
                 mockDeliveryPlaceBloc(
                   // Ready, as the skeleton of the cart row never settles.
                   initial: const DeliveryPlaceState(uid: 'u1', isReady: true),
+                  changes: placeChanges,
                 ),
           ),
           BlocProvider<AddressesBloc>.value(
@@ -1035,6 +1108,7 @@ void main() {
         initialState: const CartMenuState(),
       );
       sl.registerFactory<CartMenuBloc>(() => menuBloc);
+      _registerCheckout(previewCart: previewCart, loadLastBill: loadLastBill);
     });
 
     Future<GoRouter> pumpCart(WidgetTester tester) async {
@@ -1043,6 +1117,7 @@ void main() {
         Flavor.prod,
         cart: cart,
         cartPageBloc: realPageBloc(previewCart, loadLastBill),
+        auth: _signedIn,
       );
       router.go(AppRoutes.cart);
       await tester.pumpAndSettle();
@@ -1126,12 +1201,29 @@ void main() {
       expect(router.state.uri.path, AppRoutes.checkout);
       expect(
         find.descendant(
-          of: find.byType(PlaceholderTabPage),
+          of: find.byType(CheckoutPage),
           matching: find.bySemanticsLabel('رجوع'),
         ),
         findsOneWidget,
       );
       expect(find.byType(HikaBottomNav), findsNothing);
+    });
+
+    testWidgets('should open one checkout when «إتمام الطلب» is tapped twice '
+        'in one frame', (tester) async {
+      // Arrange
+      final router = await pumpCart(tester);
+
+      // Act
+      await tester.tap(find.text('إتمام الطلب'));
+      await tester.tap(find.text('إتمام الطلب'));
+      await tester.pumpAndSettle();
+      router.pop();
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(router.state.uri.path, AppRoutes.cart);
+      expect(find.byType(CheckoutPage, skipOffstage: false), findsNothing);
     });
 
     testWidgets('should return to the cart when back is tapped on checkout', (
@@ -1497,6 +1589,7 @@ void main() {
       );
       final cartPageBloc = CartPageBloc(previewCart, loadLastBill);
       addTearDown(() => unawaited(cartPageBloc.close()));
+      _registerCheckout(previewCart: previewCart, loadLastBill: loadLastBill);
 
       final loadPlace = _MockLoadDeliveryPlace();
       when(() => loadPlace(any())).thenAnswer((_) async => ApiSuccess(stored));
@@ -1678,7 +1771,7 @@ void main() {
     testWidgets('should open the checkout as a pickup and keep the place when '
         'the pickup is chosen', (tester) async {
       // Arrange
-      final router = await pumpCart(tester);
+      final router = await pumpCart(tester, auth: _signedIn);
       await tester.tap(find.text(change));
       await tester.pumpAndSettle();
       await tester.tap(find.text(l10n.areasNotListed));
@@ -1690,6 +1783,8 @@ void main() {
 
       // Assert
       expect(router.state.uri.toString(), '/checkout?method=pickup');
+      expect(find.text(l10n.checkoutBranchName), findsOneWidget);
+      expect(_checkoutBlocOf(tester).state.draft.method, CheckoutMethod.pickup);
       expect(placeBloc.state.place, const AreaPlace('station'));
     });
 
@@ -2890,6 +2985,537 @@ void main() {
   });
 
   // The real form, areas and delivery place blocs.
+  // The real checkout page over the real cart and checkout blocs: what the
+  // server is asked, and the account (checkout 06 Q1, Q5, Q6, Q21, Q29).
+  group('createRouter checkout', () {
+    final l10n = lookupAppLocalizations(const Locale('ar'));
+    final cart = _cartOf('u1');
+    final request = (
+      uid: 'u1',
+      cart: cart.cart,
+      useBalance: false,
+      areaId: null,
+    );
+    const otherSignedIn = AuthSignedIn(AppUser(uid: 'u2', hasProfile: true));
+
+    late _MockPreviewCart previewCart;
+    late _MockLoadLastBill loadLastBill;
+    late _MockGetAccountPhone getAccountPhone;
+    late _MockCheckoutRemoteDataSource remote;
+    late StreamController<AuthState> authChanges;
+    late StreamController<CartState> cartChanges;
+    late StreamController<DeliveryPlaceState> placeChanges;
+    late StreamController<PhoneState> phoneChanges;
+
+    /// The server's bill for [cart] with every line as it is, and [total].
+    ApiResult<CartPreview> preview(Cart cart, {int total = 60}) => ApiSuccess(
+      CartPreview(
+        lines: {
+          for (final line in cart.lines)
+            line.key: LineOk(unitPrice: line.unitPrice),
+        },
+        subtotal: total,
+        code: null,
+        freeDelivery: null,
+        balance: null,
+        points: null,
+        deliveryFee: null,
+        delivery: null,
+        savings: 0,
+        total: total,
+      ),
+    );
+
+    setUpAll(() {
+      registerFallbackValue(Cart.empty);
+      registerFallbackValue((
+        uid: '',
+        cart: Cart.empty,
+        useBalance: false,
+        areaId: null,
+      ));
+    });
+
+    setUp(() {
+      previewCart = _MockPreviewCart();
+      when(() => previewCart(request))
+          .thenAnswer((_) async => preview(cart.cart));
+      loadLastBill = _MockLoadLastBill();
+      when(() => loadLastBill(any())).thenAnswer(
+        (_) async => ApiSuccess(LocalBill(subtotal: 60, unavailable: const {})),
+      );
+      getAccountPhone = _MockGetAccountPhone();
+      when(() => getAccountPhone('u1'))
+          .thenAnswer((_) async => const ApiSuccess(_accountPhone));
+      remote = _registerCheckout(
+        previewCart: previewCart,
+        loadLastBill: loadLastBill,
+        getAccountPhone: getAccountPhone,
+      );
+      authChanges = StreamController<AuthState>.broadcast();
+      cartChanges = StreamController<CartState>.broadcast();
+      placeChanges = StreamController<DeliveryPlaceState>.broadcast();
+      phoneChanges = StreamController<PhoneState>.broadcast();
+      addTearDown(() {
+        unawaited(authChanges.close());
+        unawaited(cartChanges.close());
+        unawaited(placeChanges.close());
+        unawaited(phoneChanges.close());
+      });
+      sl
+        ..registerFactory<CartMenuBloc>(() {
+          final bloc = _MockCartMenuBloc();
+          whenListen(
+            bloc,
+            const Stream<CartMenuState>.empty(),
+            initialState: const CartMenuState(),
+          );
+          return bloc;
+        })
+        ..registerFactory<SignInBloc>(() {
+          final bloc = _MockSignInBloc();
+          whenListen(
+            bloc,
+            const Stream<SignInState>.empty(),
+            initialState: const SignInIdle(),
+          );
+          return bloc;
+        })
+        ..registerFactory<PhoneBloc>(() {
+          final bloc = _MockPhoneBloc();
+          whenListen(
+            bloc,
+            phoneChanges.stream,
+            initialState: const PhoneIdle(),
+          );
+          return bloc;
+        });
+    });
+
+    /// The priced cart tab of a signed-in account.
+    Future<GoRouter> pumpCart(
+      WidgetTester tester, {
+      AuthState auth = _signedIn,
+      CartState cart = const CartState(),
+      CartBloc? realCart,
+    }) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          // The skeletons shine for ever, so they would never settle.
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      final router = await pumpRouter(
+        tester,
+        Flavor.prod,
+        cart: cart == const CartState() ? _cartOf('u1') : cart,
+        cartChanges: cartChanges.stream,
+        cartPageBloc: realPageBloc(previewCart, loadLastBill),
+        realCart: realCart,
+        placeChanges: placeChanges.stream,
+        auth: auth,
+        authChanges: authChanges.stream,
+      );
+      router.go(AppRoutes.cart);
+      await tester.pumpAndSettle();
+      return router;
+    }
+
+    /// The checkout, opened from the cart with «إتمام الطلب».
+    Future<GoRouter> pumpCheckout(WidgetTester tester) async {
+      final router = await pumpCart(tester);
+      await tester.tap(find.text(l10n.cartCheckout));
+      await tester.pumpAndSettle();
+      return router;
+    }
+
+    Future<void> tapText(WidgetTester tester, String text) async {
+      await tester.ensureVisible(find.text(text));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(text));
+      await tester.pumpAndSettle();
+    }
+
+    /// The fixed button of the page.
+    Future<void> tapButton(WidgetTester tester) async {
+      await tester.tap(
+        find.descendant(
+          of: find.byType(CheckoutFooter),
+          matching: find.byType(HikaButton),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    /// Firebase drops the session: the shell shows its sheet, marks it as
+    /// seen, and the cart and the place are a guest's.
+    Future<void> loseSession(WidgetTester tester) async {
+      authChanges
+        ..add(const AuthGuest(sessionLost: true))
+        ..add(const AuthGuest());
+      cartChanges.add(const CartState());
+      placeChanges.add(const DeliveryPlaceState());
+      await tester.pumpAndSettle();
+    }
+
+    /// «تسجيل الدخول» on the sheet of the lost session: Auth opens.
+    Future<void> openAuthFromSheet(WidgetTester tester) async {
+      await tester.tap(find.text(l10n.sessionLostSignIn));
+      await tester.pumpAndSettle();
+      expect(find.byType(AuthPage), findsOneWidget);
+    }
+
+    /// [auth] signs in on the open Auth page, with its [cart] and its place,
+    /// and Auth closes.
+    Future<void> signInOnAuth(
+      WidgetTester tester,
+      GoRouter router,
+      AuthState auth,
+      CartState cart,
+    ) async {
+      authChanges.add(auth);
+      cartChanges.add(cart);
+      placeChanges.add(DeliveryPlaceState(uid: cart.uid, isReady: true));
+      await tester.pumpAndSettle();
+      router.pop(true);
+      await tester.pumpAndSettle();
+    }
+
+    group('calls', () {
+      testWidgets('should open on the bill of the cart with one options call '
+          'and no new pricing when «إتمام الطلب» is tapped', (tester) async {
+        // Arrange + Act
+        final router = await pumpCheckout(tester);
+
+        // Assert
+        expect(router.state.uri.path, AppRoutes.checkout);
+        expect(find.byType(CheckoutPage), findsOneWidget);
+        final state = _checkoutBlocOf(tester).state;
+        expect(state.pricing, CheckoutLoad.ready);
+        expect(state.bill, isA<FullBill>());
+        expect(state.times, CheckoutLoad.ready);
+        verify(() => remote.options(any())).called(1);
+        verify(() => previewCart(request)).called(1);
+      });
+
+      testWidgets('should ask once more for each when pickup is chosen, and '
+          'not again on the way back and on pickup again', (tester) async {
+        // Arrange
+        await pumpCheckout(tester);
+        clearInteractions(remote);
+        clearInteractions(previewCart);
+
+        // Act
+        await tapText(tester, l10n.areaPickup);
+        verify(() => remote.options(any())).called(1);
+        verify(() => previewCart(request)).called(1);
+        await tapText(tester, l10n.checkoutDelivery);
+        await tapText(tester, l10n.areaPickup);
+
+        // Assert
+        expect(find.text(l10n.checkoutBranchName), findsOneWidget);
+        verifyNever(() => remote.options(any()));
+        verifyNever(() => previewCart(request));
+      });
+
+      testWidgets('should ask nothing when the checkout is closed and opened '
+          'again', (tester) async {
+        // Arrange
+        final router = await pumpCheckout(tester);
+        clearInteractions(remote);
+        clearInteractions(previewCart);
+
+        // Act
+        router.pop();
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(l10n.cartCheckout));
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(find.byType(CheckoutPage), findsOneWidget);
+        expect(_checkoutBlocOf(tester).state.times, CheckoutLoad.ready);
+        verifyNever(() => remote.options(any()));
+        verifyNever(() => previewCart(request));
+      });
+
+      testWidgets('should keep the bill when leaving the cart accepts its '
+          'prices', (tester) async {
+        // Arrange
+        final line = cart.cart.lines.single;
+        when(() => previewCart(any())).thenAnswer(
+          (_) async => ApiSuccess(
+            CartPreview(
+              lines: {
+                line.key: const LinePriceChanged(
+                  unitPrice: 35,
+                  oldUnitPrice: 30,
+                ),
+              },
+              subtotal: 70,
+              code: null,
+              freeDelivery: null,
+              balance: null,
+              points: null,
+              deliveryFee: null,
+              delivery: null,
+              savings: 0,
+              total: 70,
+            ),
+          ),
+        );
+        final repository = _MockCartRepository();
+        when(() => repository.load('u1'))
+            .thenAnswer((_) async => ApiSuccess(cart.cart));
+        when(() => repository.save('u1', any()))
+            .thenAnswer((_) async => const ApiSuccess(null));
+        final cartBloc = CartBloc(
+          LoadCart(repository),
+          AddToCart(repository),
+          ChangeLineQty(repository),
+          SetPromoCode(repository),
+          ReplaceLine(repository),
+          AcceptLinePrices(repository),
+          ClearCart(repository),
+          RestoreCart(repository),
+        )..add(const CartUserChanged('u1'));
+        addTearDown(() => unawaited(cartBloc.close()));
+        await pumpCart(tester, realCart: cartBloc);
+
+        // Act
+        await tester.tap(find.text(l10n.cartCheckout));
+        await tester.pumpAndSettle();
+
+        // Assert
+        final state = _checkoutBlocOf(tester).state;
+        expect(state.cart.lines.single.unitPrice, 35);
+        expect(state.pricing, CheckoutLoad.ready);
+        expect(state.bill, isA<FullBill>());
+        verify(() => previewCart(any())).called(1);
+      });
+    });
+
+    group('opening', () {
+      testWidgets('should open on pickup when the method is pickup', (
+        tester,
+      ) async {
+        // Arrange
+        final router = await pumpCart(tester);
+
+        // Act
+        unawaited(
+          router.pushNamed(
+            AppRoutes.checkoutName,
+            queryParameters: AppRoutes.checkoutPickup,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(find.text(l10n.checkoutBranchName), findsOneWidget);
+        expect(
+          _checkoutBlocOf(tester).state.draft.method,
+          CheckoutMethod.pickup,
+        );
+      });
+
+      testWidgets('should go home with nothing over it when the cart is '
+          'empty', (tester) async {
+        // Arrange
+        final router = await pumpCart(tester, cart: const CartState(uid: 'u1'));
+
+        // Act
+        unawaited(router.pushNamed(AppRoutes.checkoutName));
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(router.state.uri.path, AppRoutes.home);
+        expect(router.canPop(), isFalse);
+        expect(find.byType(HomePage), findsOneWidget);
+        expect(find.byType(CheckoutPage, skipOffstage: false), findsNothing);
+        verifyNever(() => remote.options(any()));
+      });
+
+      testWidgets('should go home with nothing over it when the customer is '
+          'a guest', (tester) async {
+        // Arrange
+        final router = await pumpCart(tester, auth: const AuthGuest());
+
+        // Act
+        unawaited(router.pushNamed(AppRoutes.checkoutName));
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(router.state.uri.path, AppRoutes.home);
+        expect(router.canPop(), isFalse);
+        expect(find.byType(HomePage), findsOneWidget);
+        expect(find.byType(CheckoutPage, skipOffstage: false), findsNothing);
+        verifyNever(() => remote.options(any()));
+      });
+
+      testWidgets('should open the temporary confirm page, and come back, '
+          'when the button is tapped with nothing missing', (tester) async {
+        // Arrange
+        final router = await pumpCheckout(tester);
+        await tapText(tester, l10n.areaPickup);
+
+        // Act
+        await tapButton(tester);
+
+        // Assert
+        expect(router.state.uri.path, AppRoutes.checkoutConfirm);
+        expect(
+          find.descendant(
+            of: find.byType(PlaceholderTabPage),
+            matching: find.text(l10n.checkoutConfirm),
+          ),
+          findsAtLeastNWidgets(1),
+        );
+        await tester.tap(
+          find.descendant(
+            of: find.byType(PlaceholderTabPage),
+            matching: find.bySemanticsLabel('رجوع'),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(router.state.uri.path, AppRoutes.checkout);
+        expect(find.text(l10n.checkoutBranchName), findsOneWidget);
+      });
+    });
+
+    group('account', () {
+      testWidgets('should keep the page and its choices under the sheet, with '
+          'nothing reaching the bloc, when the session is lost', (
+        tester,
+      ) async {
+        // Arrange
+        final router = await pumpCheckout(tester);
+        await tapText(tester, l10n.areaPickup);
+        clearInteractions(remote);
+        clearInteractions(previewCart);
+
+        // Act
+        await loseSession(tester);
+
+        // Assert
+        expect(find.text(l10n.sessionLostTitle), findsOneWidget);
+        expect(router.state.uri.path, AppRoutes.checkout);
+        final state = _checkoutBlocOf(tester).state;
+        expect(state.draft.method, CheckoutMethod.pickup);
+        expect(state.cart, cart.cart);
+        expect(state.pricing, CheckoutLoad.ready);
+        verifyNever(() => remote.options(any()));
+        verifyNever(() => previewCart(any()));
+      });
+
+      testWidgets('should go on with the bill of the cart when the same '
+          'account signs in again', (tester) async {
+        // Arrange
+        final router = await pumpCheckout(tester);
+        await loseSession(tester);
+        await openAuthFromSheet(tester);
+        clearInteractions(remote);
+        clearInteractions(previewCart);
+
+        // Act
+        await signInOnAuth(tester, router, _signedIn, cart);
+
+        // Assert
+        expect(router.state.uri.path, AppRoutes.checkout);
+        expect(find.byType(CheckoutPage), findsOneWidget);
+        final state = _checkoutBlocOf(tester).state;
+        expect(state.pricing, CheckoutLoad.ready);
+        expect(state.bill, isA<FullBill>());
+        expect(state.times, CheckoutLoad.ready);
+        verify(() => previewCart(request)).called(1);
+        verifyNever(() => remote.options(any()));
+      });
+
+      testWidgets('should go home after Auth closes when another account '
+          'signs in', (tester) async {
+        // Arrange
+        final router = await pumpCheckout(tester);
+        await loseSession(tester);
+        await openAuthFromSheet(tester);
+
+        // Act
+        authChanges.add(otherSignedIn);
+        cartChanges.add(_cartOf('u2'));
+        placeChanges.add(const DeliveryPlaceState(uid: 'u2', isReady: true));
+        await tester.pumpAndSettle();
+        expect(find.byType(AuthPage), findsOneWidget);
+        expect(router.state.uri.path, AppRoutes.auth);
+        router.pop(true);
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(router.state.uri.path, AppRoutes.home);
+        expect(router.canPop(), isFalse);
+        expect(find.byType(HomePage), findsOneWidget);
+        expect(find.byType(CheckoutPage, skipOffstage: false), findsNothing);
+      });
+
+      testWidgets('should ask for the account when the sheet is dismissed and '
+          'the button is tapped', (tester) async {
+        // Arrange
+        final router = await pumpCheckout(tester);
+        await loseSession(tester);
+        await tester.tap(find.text(l10n.sessionLostLater));
+        await tester.pumpAndSettle();
+        expect(find.text(l10n.sessionLostTitle), findsNothing);
+
+        // Act
+        await tapButton(tester);
+
+        // Assert
+        expect(find.byType(AuthPage), findsOneWidget);
+        expect(router.state.uri.path, AppRoutes.auth);
+      });
+
+      testWidgets('should open the phone step when the account has no '
+          'profile, and show the number saved there', (tester) async {
+        // Arrange
+        when(() => getAccountPhone('u1'))
+            .thenAnswer((_) async => const ApiFailure(NotFoundFailure()));
+        await pumpCheckout(tester);
+        expect(find.text(l10n.checkoutPhoneAdd), findsOneWidget);
+
+        // Act
+        await tapText(tester, l10n.checkoutPhoneAddAction);
+        expect(find.byType(PhonePage), findsOneWidget);
+        when(() => getAccountPhone('u1'))
+            .thenAnswer((_) async => const ApiSuccess(_accountPhone));
+        phoneChanges.add(const PhoneSaved());
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(find.byType(PhonePage), findsNothing);
+        expect(find.byType(CheckoutPage), findsOneWidget);
+        expect(find.text(phoneGroups(_accountPhone)), findsOneWidget);
+      });
+
+      testWidgets('should go home when the phone step signs out', (
+        tester,
+      ) async {
+        // Arrange
+        when(() => getAccountPhone('u1'))
+            .thenAnswer((_) async => const ApiFailure(NotFoundFailure()));
+        final router = await pumpCheckout(tester);
+        await tapText(tester, l10n.checkoutPhoneAddAction);
+        expect(find.byType(PhonePage), findsOneWidget);
+
+        // Act
+        phoneChanges.add(const PhoneSignedOut());
+        authChanges.add(const AuthGuest());
+        cartChanges.add(const CartState());
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(router.state.uri.path, AppRoutes.home);
+        expect(router.canPop(), isFalse);
+        expect(find.byType(HomePage), findsOneWidget);
+        expect(find.byType(CheckoutPage, skipOffstage: false), findsNothing);
+      });
+    });
+  });
+
   group('createRouter address', () {
     final l10n = lookupAppLocalizations(const Locale('ar'));
     const signedIn = AuthSignedIn(AppUser(uid: 'u1', hasProfile: true));

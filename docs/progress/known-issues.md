@@ -41,7 +41,6 @@ _Owner: Build. One entry per issue; delete it when fixed. Moved from the old pro
 - cart 02 review note: `pricing_{uid}` (cart + balance) stays on the device after sign-out, like `cart_{uid}` → E10 account deletion cleans both
 - cart 03 review nit 1: a checkout tap made while the bill is priced survives leaving the cart tab → coming back later can open `/checkout` with no new tap. Fix: clear `checkoutPending` on `CartPageOpened` (`cart_page_bloc.dart`)
 - cart 03 review nit 2: «which price changes count» is in `cart_page.dart` (`_changedPrices`), and `CartPriceAlert` counts without that filter (no visible difference today) → one domain helper for both, when next touched
-- cart 03 review nit 3: two checkout taps in the same frame could push `/checkout` twice (the pushed page covers the button, so not seen) → guard it in E7
 - cart 03 review nit 5: every «إزالة» under a cart line is spoken without the line's name → `semanticLabel` with the name (`cart_line_alert.dart`)
 - cart 03 fix round, review nit: before the first visit of the cart the bloc does not know it is offline, so a change makes one failed call
 - cart 04 review nit 3: «تطبيق», then leaving the cart while the code is checked: a refused answer that comes after that is not dropped → the next visit opens on the red field, and leaving it drops the code (as a dead code from Offers, P2)

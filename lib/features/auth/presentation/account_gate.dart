@@ -6,7 +6,8 @@ import '../../../core/router/app_routes.dart';
 import '../domain/entities/auth_reason.dart';
 import 'bloc/auth_bloc.dart';
 
-/// The Auth or Phone route [requireAccount] has open now, per router.
+/// The Auth or Phone route [requireAccount] or [openPhoneStep] has open now,
+/// per router.
 final _open = Expando<Future<bool>>('requireAccount');
 
 /// Asks for an account before an account action; `true` → do the action.
@@ -45,6 +46,20 @@ Future<bool> requireAccount(BuildContext context, AuthReason reason) {
   }
 
   final result = _push(router, location);
+  _open[router] = result;
+  return result;
+}
+
+/// Opens the phone step for the account that is signed in: the server has no
+/// profile for it (checkout 06 Q21). `true` after a save, `false` when it is
+/// closed any other way. Behind the same guard as [requireAccount]: a call
+/// while Auth or Phone is open gets that call's Future, so a double tap opens
+/// one screen.
+Future<bool> openPhoneStep(BuildContext context) {
+  final router = GoRouter.of(context);
+  final open = _open[router];
+  if (open != null) return open;
+  final result = _push(router, AppRoutes.phone);
   _open[router] = result;
   return result;
 }

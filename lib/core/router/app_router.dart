@@ -10,6 +10,7 @@ import '../../features/address/domain/entities/address.dart';
 import '../../features/address/domain/entities/delivery_place.dart';
 import '../../features/address/presentation/bloc/address_form_bloc.dart';
 import '../../features/address/presentation/bloc/areas_bloc.dart';
+import '../../features/address/presentation/bloc/delivery_place_bloc.dart';
 import '../../features/address/presentation/pages/address_form_page.dart';
 import '../../features/address/presentation/pages/addresses_page.dart';
 import '../../features/app_config/presentation/bloc/splash_bloc.dart';
@@ -19,14 +20,21 @@ import '../../features/app_config/presentation/pages/maintenance_page.dart';
 import '../../features/app_config/presentation/pages/splash_page.dart';
 import '../../features/app_config/presentation/pages/welcome_page.dart';
 import '../../features/auth/domain/entities/auth_reason.dart';
+import '../../features/auth/presentation/account_gate.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../features/auth/presentation/bloc/phone_bloc.dart';
 import '../../features/auth/presentation/bloc/sign_in_bloc.dart';
 import '../../features/auth/presentation/pages/auth_page.dart';
 import '../../features/auth/presentation/pages/phone_page.dart';
 import '../../features/cart/domain/entities/cart_line.dart';
+import '../../features/cart/presentation/bloc/cart_bloc.dart';
 import '../../features/cart/presentation/bloc/cart_menu_bloc.dart';
+import '../../features/cart/presentation/bloc/cart_page_bloc.dart';
 import '../../features/cart/presentation/pages/cart_page.dart';
+import '../../features/checkout/domain/entities/checkout_draft.dart';
+import '../../features/checkout/presentation/bloc/checkout_bloc.dart';
+import '../../features/checkout/presentation/pages/checkout_page.dart';
+import '../../features/connectivity/presentation/bloc/connectivity_bloc.dart';
 import '../../features/home/presentation/bloc/home_bloc.dart';
 import '../../features/home/presentation/pages/home_page.dart';
 import '../../features/menu/presentation/bloc/item_details_bloc.dart';
@@ -193,15 +201,28 @@ GoRouter createRouter({
           ),
         ),
       ),
-      // Placeholder until the real checkout (E7), which reads the optional
-      // `?method=pickup`.
       GoRoute(
         path: AppRoutes.checkout,
         name: AppRoutes.checkoutName,
         pageBuilder: (context, state) => MaterialPage(
           key: state.pageKey,
+          child: _CheckoutRoute(
+            method:
+                state.uri.queryParameters['method'] ==
+                    AppRoutes.checkoutPickup['method']
+                ? CheckoutMethod.pickup
+                : CheckoutMethod.delivery,
+          ),
+        ),
+      ),
+      // Temporary until the order is sent from the app (checkout 06 Q29).
+      GoRoute(
+        path: AppRoutes.checkoutConfirm,
+        name: AppRoutes.checkoutConfirmName,
+        pageBuilder: (context, state) => MaterialPage(
+          key: state.pageKey,
           child: PlaceholderTabPage(
-            title: AppLocalizations.of(context).cartCheckout,
+            title: AppLocalizations.of(context).checkoutConfirm,
           ),
         ),
       ),
@@ -322,6 +343,75 @@ GoRouter createRouter({
     ],
     errorBuilder: (context, state) => const NotFoundPage(),
   );
+}
+
+/// The checkout on [method], for the account that is signed in as it opens
+/// and the cart it has. With none, or an empty cart, it goes home (06 Q5).
+/// The page starts on what the cart, the place and the connection say at
+/// that moment (Q1), with its own menu for the names of the lines.
+class _CheckoutRoute extends StatefulWidget {
+  const _CheckoutRoute({required this.method});
+
+  final CheckoutMethod method;
+
+  @override
+  State<_CheckoutRoute> createState() => _CheckoutRouteState();
+}
+
+class _CheckoutRouteState extends State<_CheckoutRoute> {
+  /// Read once: the page follows the account that opened it after that.
+  late final String? _uid;
+
+  @override
+  void initState() {
+    super.initState();
+    final uid = switch (context.read<AuthBloc>().state) {
+      AuthSignedIn(:final user) => user.uid,
+      AuthUnknown() || AuthGuest() || AuthNeedsPhone() => null,
+    };
+    _uid = context.read<CartBloc>().state.cart.isEmpty ? null : uid;
+    if (_uid != null) return;
+    // The router cannot change while it builds.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.goNamed(AppRoutes.homeName);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final uid = _uid;
+    if (uid == null) return const Scaffold();
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (_) => sl<CartMenuBloc>()..add(const CartMenuStarted()),
+        ),
+        BlocProvider(
+          create: (context) {
+            final place = context.read<DeliveryPlaceBloc>().state;
+            return sl<CheckoutBloc>()..add(
+              CheckoutStarted(
+                uid: uid,
+                place: place.place,
+                area: liveAreaOf(place.area),
+                method: widget.method,
+                cartBill: cartBillViewOf(context.read<CartPageBloc>().state),
+                online:
+                    context.read<ConnectivityBloc>().state
+                        is! ConnectivityOffline,
+              ),
+            );
+          },
+        ),
+      ],
+      child: CheckoutPage(
+        uid: uid,
+        launcher: sl<UrlLauncherService>(),
+        onConfirmed: () => context.pushNamed(AppRoutes.checkoutConfirmName),
+        onPhoneStep: () => openPhoneStep(context),
+      ),
+    );
+  }
 }
 
 /// The form on [address], or on a new one that starts on [areaId], for the

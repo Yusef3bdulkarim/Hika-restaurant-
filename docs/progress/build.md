@@ -88,3 +88,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-22 · checkout_payment/06 task 14: `CheckoutPaymentPart`, 9 ARB keys (21 tests) · unit 7473 / 7473
 - 2026-12-22 · checkout_payment/06 task 15: `CheckoutSummary` and `CheckoutFooter`, 9 ARB keys (38 tests) · unit 7511 / 7511
 - 2026-12-22 · checkout_payment/06 task 16: `CheckoutPage` with its sheets, outcomes and the forwarding of place, bill and connection (73 tests) · unit 7584 / 7584
+- 2026-12-22 · checkout_payment/06 task 17: `/checkout` wired, `CheckoutBloc` in DI, `openPhoneStep`, account rules on the page, one page per cart tap (35 tests) · unit 7620 / 7620

@@ -24,10 +24,13 @@ import 'package:hika_app/features/app_config/domain/entities/app_config.dart';
 import 'package:hika_app/features/app_config/domain/entities/branch.dart';
 import 'package:hika_app/features/app_config/domain/entities/opening_hours.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/app_config_bloc.dart';
+import 'package:hika_app/features/auth/domain/entities/app_user.dart';
+import 'package:hika_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:hika_app/features/cart/domain/entities/cart.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_bill.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_line.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_preview.dart';
+import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_menu_bloc.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_page_bloc.dart'
     hide CheckoutOutcome;
@@ -48,11 +51,15 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/mock_addresses_bloc.dart';
 import '../../../../helpers/mock_app_config_bloc.dart';
+import '../../../../helpers/mock_cart_bloc.dart';
 import '../../../../helpers/mock_cart_page_bloc.dart';
 import '../../../../helpers/mock_delivery_place_bloc.dart';
 
 class _MockCheckoutBloc extends MockBloc<CheckoutEvent, CheckoutState>
     implements CheckoutBloc {}
+
+class _MockAuthBloc extends MockBloc<AuthEvent, AuthState>
+    implements AuthBloc {}
 
 class _MockCartMenuBloc extends MockBloc<CartMenuEvent, CartMenuState>
     implements CartMenuBloc {}
@@ -65,6 +72,10 @@ class _MockUrlLauncherService extends Mock implements UrlLauncherService {}
 
 const _openText = 'open checkout';
 const _formText = 'address form';
+const _authText = 'auth page';
+
+const _signedIn = AuthSignedIn(AppUser(uid: 'u1', hasProfile: true));
+const _otherSignedIn = AuthSignedIn(AppUser(uid: 'u2', hasProfile: true));
 
 const _title = 'إتمام الطلب';
 const _method = 'طريقة الاستلام';
@@ -287,8 +298,14 @@ DeliveryPlaceState _placeIn(DeliveryArea area, {bool withAddress = true}) =>
 final _addressList = AddressesState(
   uid: 'u1',
   addresses: [
-    SavedAddress(address: _savedAddress('a1', 'station'), area: AreaFound(_station)),
-    SavedAddress(address: _savedAddress('a2', 'market'), area: AreaFound(_market)),
+    SavedAddress(
+      address: _savedAddress('a1', 'station'),
+      area: AreaFound(_station),
+    ),
+    SavedAddress(
+      address: _savedAddress('a2', 'market'),
+      area: AreaFound(_market),
+    ),
   ],
 );
 
@@ -397,6 +414,8 @@ void main() {
     AddressesState addresses = const AddressesState(uid: 'u1'),
     CartMenuState menu = const CartMenuState(menu: _menu),
     AppConfig? config,
+    Stream<AuthState> authChanges = const Stream.empty(),
+    Stream<CartState> cartChanges = const Stream.empty(),
     Size size = const Size(360, 1600),
     double textScale = 1,
   }) async {
@@ -428,15 +447,22 @@ void main() {
       changes: pageChanges,
     );
     final menuBloc = _MockCartMenuBloc();
-    whenListen(menuBloc, const Stream<CartMenuState>.empty(), initialState: menu);
+    whenListen(
+      menuBloc,
+      const Stream<CartMenuState>.empty(),
+      initialState: menu,
+    );
     final connectivityBloc = _MockConnectivityBloc();
     whenListen(connectivityBloc, connectionChanges, initialState: connection);
+    final authBloc = _MockAuthBloc();
+    whenListen(authBloc, authChanges, initialState: _signedIn);
     launcher = _MockUrlLauncherService();
 
     router = GoRouter(
       routes: [
         GoRoute(
           path: '/',
+          name: AppRoutes.homeName,
           builder: (context, _) => Scaffold(
             body: Center(
               child: TextButton(
@@ -457,12 +483,18 @@ void main() {
                 BlocProvider<CartMenuBloc>.value(value: menuBloc),
               ],
               child: CheckoutPage(
+                uid: 'u1',
                 launcher: launcher,
                 onConfirmed: () => confirmed++,
                 onPhoneStep: () async => phoneSteps++,
               ),
             ),
           ),
+        ),
+        GoRoute(
+          path: AppRoutes.auth,
+          name: AppRoutes.authName,
+          builder: (_, _) => const Scaffold(body: Text(_authText)),
         ),
         GoRoute(
           path: AppRoutes.address,
@@ -480,6 +512,13 @@ void main() {
     await tester.pumpWidget(
       MultiBlocProvider(
         providers: [
+          BlocProvider<AuthBloc>.value(value: authBloc),
+          BlocProvider<CartBloc>.value(
+            value: mockCartBloc(
+              initial: CartState(uid: 'u1', cart: _cart),
+              changes: cartChanges,
+            ),
+          ),
           BlocProvider<DeliveryPlaceBloc>.value(value: placeBloc),
           BlocProvider<CartPageBloc>.value(value: cartPageBloc),
           BlocProvider<ConnectivityBloc>.value(value: connectivityBloc),
@@ -547,7 +586,13 @@ void main() {
         expect(find.text(_payVodafone), findsOneWidget);
         expect(find.text(_feeLabel), findsOneWidget);
         expect(find.text(_confirm), findsOneWidget);
-        final titles = [_method, _address, _timeDelivery, _phoneTitle, _summary];
+        final titles = [
+          _method,
+          _address,
+          _timeDelivery,
+          _phoneTitle,
+          _summary,
+        ];
         final tops = [
           for (final title in titles) tester.getTopLeft(find.text(title)).dy,
         ];
@@ -787,7 +832,9 @@ void main() {
           await pump(
             tester,
             state: state,
-            place: name == 'carea' ? _placeIn(_closedStation) : _placeIn(_station),
+            place: name == 'carea'
+                ? _placeIn(_closedStation)
+                : _placeIn(_station),
             size: const Size(360, 640),
             textScale: 1.3,
           );
@@ -847,10 +894,7 @@ void main() {
         );
 
         // Act
-        await tapShown(
-          tester,
-          inPart<CheckoutAddressPart>(find.text(_pickup)),
-        );
+        await tapShown(tester, inPart<CheckoutAddressPart>(find.text(_pickup)));
 
         // Assert
         verify(
@@ -866,10 +910,7 @@ void main() {
         await pump(tester, state: _full(), addresses: _addressList);
 
         // Act
-        await tapShown(
-          tester,
-          inPart<CheckoutAddressPart>(find.text(_change)),
-        );
+        await tapShown(tester, inPart<CheckoutAddressPart>(find.text(_change)));
 
         // Assert
         expect(find.text(_placeTitle), findsOneWidget);
@@ -881,10 +922,7 @@ void main() {
           'the sheet', (tester) async {
         // Arrange
         await pump(tester, state: _full(), addresses: _addressList);
-        await tapShown(
-          tester,
-          inPart<CheckoutAddressPart>(find.text(_change)),
-        );
+        await tapShown(tester, inPart<CheckoutAddressPart>(find.text(_change)));
 
         // Act
         await tester.tap(find.byType(AddressCard).last);
@@ -906,10 +944,7 @@ void main() {
       ) async {
         // Arrange
         await pump(tester, state: _full(), addresses: _addressList);
-        await tapShown(
-          tester,
-          inPart<CheckoutAddressPart>(find.text(_change)),
-        );
+        await tapShown(tester, inPart<CheckoutAddressPart>(find.text(_change)));
 
         // Act
         await tester.tap(find.text(_placeAddNew));
@@ -1023,11 +1058,7 @@ void main() {
         // Arrange
         final placeChanges = StreamController<DeliveryPlaceState>();
         addTearDown(placeChanges.close);
-        await pump(
-          tester,
-          state: _full(),
-          placeChanges: placeChanges.stream,
-        );
+        await pump(tester, state: _full(), placeChanges: placeChanges.stream);
 
         // Act
         placeChanges.add(
@@ -1120,7 +1151,9 @@ void main() {
         // Act
         pageChanges.add(_priced(pricing: CartPricing.offline));
         pageChanges.add(_priced(pricing: CartPricing.failed));
-        pageChanges.add(_priced(pricing: CartPricing.idle, bill: _bill(fee: 1)));
+        pageChanges.add(
+          _priced(pricing: CartPricing.idle, bill: _bill(fee: 1)),
+        );
         await settle(tester);
 
         // Assert
@@ -1200,10 +1233,7 @@ void main() {
       testWidgets('should ask the cart to price again when the summary retry '
           'is tapped on delivery', (tester) async {
         // Arrange
-        await pump(
-          tester,
-          state: _full(pricing: CheckoutLoad.failed),
-        );
+        await pump(tester, state: _full(pricing: CheckoutLoad.failed));
 
         // Act
         await tapShown(tester, find.text(_retry));
@@ -1244,9 +1274,8 @@ void main() {
         await tapShown(tester, find.text(_asap));
 
         // Assert
-        verify(
-          () => bloc.add(const CheckoutTimeChosen(AsapChoice())),
-        ).called(1);
+        verify(() => bloc.add(const CheckoutTimeChosen(AsapChoice())))
+            .called(1);
       });
 
       testWidgets('should ask for the times once and open the sheet when the '
@@ -1276,9 +1305,8 @@ void main() {
         await settle(tester);
 
         // Assert
-        verify(
-          () => bloc.add(CheckoutTimeChosen(SlotChoice(_slotAt10()))),
-        ).called(1);
+        verify(() => bloc.add(CheckoutTimeChosen(SlotChoice(_slotAt10()))))
+            .called(1);
         expect(find.text(_slotConfirm), findsNothing);
       });
 
@@ -1338,10 +1366,7 @@ void main() {
         );
 
         // Act
-        await tapShown(
-          tester,
-          inPart<CheckoutTimePart>(find.text(_retry)),
-        );
+        await tapShown(tester, inPart<CheckoutTimePart>(find.text(_retry)));
 
         // Assert
         verify(() => bloc.add(const CheckoutRetried())).called(1);
@@ -1374,7 +1399,8 @@ void main() {
         await settle(tester);
 
         // Assert
-        verify(() => bloc.add(const CheckoutPhoneChosen(_otherPhone))).called(1);
+        verify(() => bloc.add(const CheckoutPhoneChosen(_otherPhone)))
+            .called(1);
         expect(find.text(_phoneSheetTitle), findsNothing);
       });
 
@@ -1423,9 +1449,8 @@ void main() {
 
         // Assert
         verify(
-          () => bloc.add(
-            const CheckoutPaymentChosen(PaymentMethod.vodafoneCash),
-          ),
+          () =>
+              bloc.add(const CheckoutPaymentChosen(PaymentMethod.vodafoneCash)),
         ).called(1);
       });
     });
@@ -1773,9 +1798,8 @@ void main() {
       ) async {
         // Arrange
         await pump(tester, state: _full(method: CheckoutMethod.pickup));
-        when(
-          () => launcher.openWebPage(any()),
-        ).thenAnswer((_) async => const ApiSuccess(null));
+        when(() => launcher.openWebPage(any()))
+            .thenAnswer((_) async => const ApiSuccess(null));
 
         // Act
         await tapShown(tester, find.text(_branchMap));
@@ -1790,9 +1814,8 @@ void main() {
       ) async {
         // Arrange
         await pump(tester, state: _full(method: CheckoutMethod.pickup));
-        when(
-          () => launcher.openWebPage(any()),
-        ).thenAnswer((_) async => const ApiFailure(LaunchFailure()));
+        when(() => launcher.openWebPage(any()))
+            .thenAnswer((_) async => const ApiFailure(LaunchFailure()));
 
         // Act
         await tapShown(tester, find.text(_branchMap));
@@ -1806,9 +1829,8 @@ void main() {
       ) async {
         // Arrange
         await pump(tester, state: _full(method: CheckoutMethod.pickup));
-        when(
-          () => launcher.dial(any()),
-        ).thenAnswer((_) async => const ApiFailure(LaunchFailure()));
+        when(() => launcher.dial(any()))
+            .thenAnswer((_) async => const ApiFailure(LaunchFailure()));
 
         // Act
         await tapShown(tester, find.text(_branchCall));
@@ -1850,6 +1872,231 @@ void main() {
         expect(find.text(_title), findsNothing);
         expect(find.text(_openText), findsOneWidget);
         verifyNever(() => bloc.add(any(that: isA<CheckoutPhoneChosen>())));
+      });
+    });
+
+    group('account', () {
+      late StreamController<AuthState> auth;
+      late StreamController<CartState> carts;
+      late StreamController<DeliveryPlaceState> places;
+      late StreamController<CartPageState> pages;
+
+      setUp(() {
+        auth = StreamController<AuthState>.broadcast();
+        carts = StreamController<CartState>.broadcast();
+        places = StreamController<DeliveryPlaceState>.broadcast();
+        pages = StreamController<CartPageState>.broadcast();
+        addTearDown(() {
+          unawaited(auth.close());
+          unawaited(carts.close());
+          unawaited(places.close());
+          unawaited(pages.close());
+        });
+      });
+
+      Future<void> pumpAccount(WidgetTester tester) => pump(
+        tester,
+        state: _full(),
+        authChanges: auth.stream,
+        cartChanges: carts.stream,
+        placeChanges: places.stream,
+        pageChanges: pages.stream,
+      );
+
+      /// Firebase drops the session: the account goes, then the shell marks
+      /// it as seen, and the cart is a guest's.
+      Future<void> loseSession(WidgetTester tester) async {
+        auth
+          ..add(const AuthGuest(sessionLost: true))
+          ..add(const AuthGuest());
+        carts.add(const CartState());
+        await settle(tester);
+      }
+
+      /// The same account signs in again, and its cart is loaded again.
+      Future<void> signInAgain(WidgetTester tester) async {
+        auth.add(_signedIn);
+        carts.add(CartState(uid: 'u1', cart: _cart));
+        await settle(tester);
+      }
+
+      testWidgets('should keep the page when the session is lost', (
+        tester,
+      ) async {
+        // Arrange
+        await pumpAccount(tester);
+
+        // Act
+        await loseSession(tester);
+
+        // Assert
+        expect(find.text(_title), findsOneWidget);
+        expect(find.text(_asap), findsOneWidget);
+        expect(find.text(_openText), findsNothing);
+      });
+
+      testWidgets('should forward nothing to the bloc while the session is '
+          'lost', (tester) async {
+        // Arrange
+        await pumpAccount(tester);
+        await loseSession(tester);
+
+        // Act
+        places.add(_placeIn(_market));
+        pages.add(_priced(pricing: CartPricing.pricing));
+        _leaveAndReturn.forEach(tester.binding.handleAppLifecycleStateChanged);
+        await settle(tester);
+
+        // Assert
+        verifyNever(() => bloc.add(any()));
+      });
+
+      testWidgets('should ask the times again when the same account comes '
+          'back', (tester) async {
+        // Arrange
+        await pumpAccount(tester);
+        await loseSession(tester);
+
+        // Act
+        await signInAgain(tester);
+
+        // Assert
+        verify(() => bloc.add(const CheckoutTimesAsked())).called(1);
+      });
+
+      testWidgets('should open the cart for its bill when the cart of the '
+          'same account is back', (tester) async {
+        // Arrange
+        await pumpAccount(tester);
+        await loseSession(tester);
+
+        // Act
+        await signInAgain(tester);
+
+        // Assert
+        verify(
+          () => cartPageBloc.add(
+            CartPageOpened(uid: 'u1', cart: _cart, online: true),
+          ),
+        ).called(1);
+      });
+
+      testWidgets('should not open the cart when its account is back before '
+          'the session is', (tester) async {
+        // Arrange
+        await pumpAccount(tester);
+        await loseSession(tester);
+
+        // Act
+        carts.add(CartState(uid: 'u1', cart: _cart));
+        await settle(tester);
+
+        // Assert
+        verifyNever(() => cartPageBloc.add(any(that: isA<CartPageOpened>())));
+      });
+
+      testWidgets('should forward the place again when the same account is '
+          'back', (tester) async {
+        // Arrange
+        await pumpAccount(tester);
+        await loseSession(tester);
+        await signInAgain(tester);
+
+        // Act
+        places.add(_placeIn(_market));
+        await settle(tester);
+
+        // Assert
+        verify(() => bloc.add(any(that: isA<CheckoutPlaceChanged>())))
+            .called(1);
+      });
+
+      testWidgets('should ask for the account instead of the tap while the '
+          'session is lost', (tester) async {
+        // Arrange
+        await pumpAccount(tester);
+        await loseSession(tester);
+
+        // Act
+        await tester.tap(find.text(_confirm));
+        await settle(tester);
+
+        // Assert
+        expect(find.text(_authText), findsOneWidget);
+        verifyNever(() => bloc.add(const CheckoutConfirmTapped()));
+      });
+
+      testWidgets('should send the tap when the same account signs in from '
+          'the button', (tester) async {
+        // Arrange
+        await pumpAccount(tester);
+        await loseSession(tester);
+        await tester.tap(find.text(_confirm));
+        await settle(tester);
+
+        // Act
+        await signInAgain(tester);
+        router.pop(true);
+        await settle(tester);
+
+        // Assert
+        expect(find.text(_title), findsOneWidget);
+        verify(() => bloc.add(const CheckoutConfirmTapped())).called(1);
+      });
+
+      testWidgets('should go home when another account signs in', (
+        tester,
+      ) async {
+        // Arrange
+        await pumpAccount(tester);
+        await loseSession(tester);
+
+        // Act
+        auth.add(_otherSignedIn);
+        // The page moves out.
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(find.text(_openText), findsOneWidget);
+        expect(find.text(_title), findsNothing);
+      });
+
+      testWidgets('should go home when the customer signs out', (tester) async {
+        // Arrange
+        await pumpAccount(tester);
+
+        // Act
+        auth.add(const AuthGuest());
+        carts.add(const CartState());
+        // The page moves out.
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(find.text(_openText), findsOneWidget);
+        expect(find.text(_title), findsNothing);
+      });
+
+      testWidgets('should go home only after the page over it closes when '
+          'another account signs in there', (tester) async {
+        // Arrange
+        await pumpAccount(tester);
+        await loseSession(tester);
+        await tester.tap(find.text(_confirm));
+        await settle(tester);
+
+        // Act
+        auth.add(_otherSignedIn);
+        await settle(tester);
+        expect(find.text(_authText), findsOneWidget);
+        expect(find.text(_openText), findsNothing);
+        router.pop(true);
+        // Auth moves out, then the page.
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(find.text(_openText), findsOneWidget);
+        expect(find.text(_title), findsNothing);
+        verifyNever(() => bloc.add(const CheckoutConfirmTapped()));
       });
     });
   });

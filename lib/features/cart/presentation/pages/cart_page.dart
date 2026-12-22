@@ -160,6 +160,9 @@ class _PageLifeState extends State<_PageLife> {
   /// double tap opens one.
   bool _isPicking = false;
 
+  /// The checkout is open over the page, so two taps in one frame open one.
+  bool _isCheckingOut = false;
+
   @override
   void initState() {
     super.initState();
@@ -174,8 +177,10 @@ class _PageLifeState extends State<_PageLife> {
     if (visible == _visible) return;
     _visible = visible;
     if (visible) {
-      // A `go` that takes the form away leaves its push waiting for ever.
+      // A `go` that takes the form or the checkout away leaves its push
+      // waiting for ever.
       _isPicking = false;
+      _isCheckingOut = false;
       _open();
     } else {
       _leave();
@@ -242,7 +247,7 @@ class _PageLifeState extends State<_PageLife> {
     if (!_visible) return;
     switch (state.outcome?.result) {
       case CheckoutResult.open:
-        unawaited(context.pushNamed(AppRoutes.checkoutName));
+        unawaited(_openCheckout());
       case CheckoutResult.offline:
         final l10n = AppLocalizations.of(context);
         showHikaSnackbar(
@@ -259,6 +264,18 @@ class _PageLifeState extends State<_PageLife> {
   void _retryCheckout() {
     // The snackbar stays for a moment after the page is left.
     if (mounted && _visible) _pageBloc.add(const CartCheckoutTapped());
+  }
+
+  /// Opens the checkout once: two taps answered in the same frame, before the
+  /// page could cover the button, open one page.
+  Future<void> _openCheckout({Map<String, String> query = const {}}) async {
+    if (_isCheckingOut) return;
+    _isCheckingOut = true;
+    try {
+      await context.pushNamed(AppRoutes.checkoutName, queryParameters: query);
+    } finally {
+      _isCheckingOut = false;
+    }
   }
 
   /// Waits for the pricing to end, as its answer can be another fee, and for a
@@ -374,12 +391,7 @@ class _PageLifeState extends State<_PageLife> {
         // Only offered with a phone.
         if (phone != null) await dialPhone(context, widget.launcher, phone);
       case AreaPickupChosen():
-        unawaited(
-          context.pushNamed(
-            AppRoutes.checkoutName,
-            queryParameters: AppRoutes.checkoutPickup,
-          ),
-        );
+        unawaited(_openCheckout(query: AppRoutes.checkoutPickup));
     }
   }
 

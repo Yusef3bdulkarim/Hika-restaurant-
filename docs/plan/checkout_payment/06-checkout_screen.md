@@ -454,7 +454,8 @@ never reaches the state, and one of them never stops the other. The bloc never i
   one page · leaving the cart accepts its prices → the bill stays · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `/checkout` with `?method=pickup` and its `CartMenuBloc` + `CheckoutBloc`, `/checkout/confirm` placeholder, `CheckoutBloc` in `get_it`, `openPhoneStep` in the account gate, the account rules in the page (`own | away | gone`, home only when the page is current), one checkout page per cart tap (35 tests). Known issue cart 03 nit 3 closed · taps while the session is lost still change the draft, only the other blocs and the button are gated
 
 ## 18 — Phone run
 

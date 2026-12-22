@@ -24,7 +24,11 @@ import '../../../address/presentation/bloc/delivery_place_bloc.dart';
 import '../../../address/presentation/widgets/place_sheet.dart';
 import '../../../app_config/domain/entities/app_config.dart';
 import '../../../app_config/presentation/bloc/app_config_bloc.dart';
+import '../../../auth/domain/entities/auth_reason.dart';
+import '../../../auth/presentation/account_gate.dart';
+import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../cart/domain/entities/cart_bill.dart';
+import '../../../cart/presentation/bloc/cart_bloc.dart';
 import '../../../cart/presentation/bloc/cart_menu_bloc.dart';
 import '../../../cart/presentation/bloc/cart_page_bloc.dart'
     hide CheckoutOutcome;
@@ -71,6 +75,20 @@ DeliveryArea? liveAreaOf(PlaceArea area) => switch (area) {
 /// Not known yet counts as online: the call itself will tell.
 bool _isOnline(ConnectivityState state) => state is! ConnectivityOffline;
 
+/// Where the account of the page stands (Q6).
+enum _Account {
+  /// Signed in: the page goes on.
+  own,
+
+  /// The session was lost, or the account is in its phone step: the page
+  /// waits with everything on it, and nothing reaches the bloc.
+  away,
+
+  /// Another account, or signed out by the customer: the page goes home
+  /// once it is the top one.
+  gone,
+}
+
 /// The checkout page (design `M5-16-Checkout`): «إتمام الطلب» over the method
 /// switch, the address or the branch, the time, the phone, the payment and
 /// the summary, with the fixed button under them.
@@ -82,24 +100,32 @@ bool _isOnline(ConnectivityState state) => state is! ConnectivityOffline;
 /// whether there are saved addresses from the [AddressesBloc]. All of them
 /// come from the context; `CheckoutStarted` is sent by the route.
 ///
+/// [uid] is the account the page opened for. While the session is lost the
+/// page stays with everything on it and nothing reaches the bloc; the same
+/// account back goes on, another one or a sign-out by the customer goes home
+/// (Q6, from the app [AuthBloc]).
+///
 /// [launcher] opens the map and calls the branch. [onConfirmed] runs after a
 /// tap on the button that found nothing missing (Q29). [onPhoneStep] opens the
 /// phone step of the account when it has no phone yet (Q21), and ends when it
 /// closes: the account phone is then asked again.
 class CheckoutPage extends StatelessWidget {
   const CheckoutPage({
+    required this.uid,
     required this.launcher,
     required this.onConfirmed,
     required this.onPhoneStep,
     super.key,
   });
 
+  final String uid;
   final UrlLauncherService launcher;
   final VoidCallback onConfirmed;
   final Future<void> Function() onPhoneStep;
 
   @override
   Widget build(BuildContext context) => _PageLife(
+    uid: uid,
     launcher: launcher,
     onConfirmed: onConfirmed,
     onPhoneStep: onPhoneStep,
@@ -120,15 +146,18 @@ class CheckoutPage extends StatelessWidget {
 /// outcomes, and opens the sheets and pages of the page. Says a changed
 /// delivery fee once the customer can see it: on delivery, not while the page
 /// is hidden or under a sheet (Q2). Asks for the times again when the app
-/// comes back (Q4).
+/// comes back (Q4). Follows the account of the page (Q6): nothing is
+/// forwarded while it is away.
 class _PageLife extends StatefulWidget {
   const _PageLife({
+    required this.uid,
     required this.launcher,
     required this.onConfirmed,
     required this.onPhoneStep,
     required this.child,
   });
 
+  final String uid;
   final UrlLauncherService launcher;
   final VoidCallback onConfirmed;
   final Future<void> Function() onPhoneStep;
@@ -156,6 +185,15 @@ class _PageLifeState extends State<_PageLife> {
   /// as visible. A second tap while one is open opens nothing.
   bool _isOver = false;
 
+  _Account _account = _Account.own;
+
+  /// Home is on its way: asked once.
+  bool _isLeaving = false;
+
+  /// The account of the page is signed in: what the other blocs say is for
+  /// it.
+  bool get _hasAccount => _account == _Account.own;
+
   @override
   void initState() {
     super.initState();
@@ -163,13 +201,19 @@ class _PageLifeState extends State<_PageLife> {
     _cartPageBloc = context.read<CartPageBloc>();
     // `onShow`, not `onResume`: a system dialog over the app is not a return.
     _lifecycle = AppLifecycleListener(
-      onShow: () => _bloc.add(const CheckoutTimesAsked()),
+      onShow: () {
+        if (_hasAccount) _bloc.add(const CheckoutTimesAsked());
+      },
     );
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    // Read every time: it is a dependency, so a page that closes over this
+    // one comes back here.
+    final isCurrent = ModalRoute.isCurrentOf(context) == true;
+    if (_account == _Account.gone && isCurrent) _goHome();
     final visible = TickerMode.valuesOf(context).enabled;
     if (visible == _visible) return;
     _visible = visible;
@@ -193,7 +237,8 @@ class _PageLifeState extends State<_PageLife> {
   /// delivery: on pickup the fee is not on the screen.
   void _tellFeeChange() {
     final CartPageState(:pricing, :bill, :feeChange) = _cartPageBloc.state;
-    if (feeChange == null ||
+    if (!_hasAccount ||
+        feeChange == null ||
         pricing == CartPricing.pricing ||
         bill is! FullBill ||
         _bloc.state.draft.method != CheckoutMethod.delivery ||
@@ -223,16 +268,92 @@ class _PageLifeState extends State<_PageLife> {
     }
   }
 
-  void _onPlaceChanged(BuildContext context, DeliveryPlaceState state) =>
-      _bloc.add(
-        CheckoutPlaceChanged(place: state.place, area: liveAreaOf(state.area)),
+  void _onPlaceChanged(BuildContext context, DeliveryPlaceState state) {
+    if (!_hasAccount) return;
+    _bloc.add(
+      CheckoutPlaceChanged(place: state.place, area: liveAreaOf(state.area)),
+    );
+  }
+
+  void _onCartBillChanged(BuildContext context, CartPageState state) {
+    if (!_hasAccount) return;
+    _bloc.add(CheckoutCartBillChanged(cartBillViewOf(state)));
+  }
+
+  void _onConnectionChanged(BuildContext context, ConnectivityState state) {
+    if (!_hasAccount) return;
+    _bloc.add(CheckoutOnlineChanged(_isOnline(state)));
+  }
+
+  /// The account of the page: lost → the page waits (Q6) · back → the times
+  /// are asked again quietly, and its cart bill once the cart is back
+  /// ([_onCartAccountChanged]); its place comes through [_onPlaceChanged]
+  /// as soon as it is loaded again · another one, or signed out by the
+  /// customer → home. A lost session that the shell marked as seen is a
+  /// plain guest: only a guest that comes while the account was here is a
+  /// sign-out.
+  void _onAuthChanged(BuildContext context, AuthState state) {
+    if (_account == _Account.gone) return;
+    switch (state) {
+      case AuthSignedIn(:final user) when user.uid == widget.uid:
+        if (_account == _Account.away) {
+          _account = _Account.own;
+          _bloc.add(const CheckoutTimesAsked());
+        }
+      case AuthNeedsPhone(:final user) when user.uid == widget.uid:
+        _account = _Account.away;
+      case AuthGuest(sessionLost: true):
+        _account = _Account.away;
+      case AuthGuest():
+        if (_account == _Account.own) _leaveToHome();
+      case AuthSignedIn() || AuthNeedsPhone():
+        _leaveToHome();
+      case AuthUnknown():
+        break;
+    }
+  }
+
+  /// The cart of the account is back after a lost session: the cart's bloc
+  /// was reset in between, and the cart tab is hidden under this page, so
+  /// the bill is asked for from here.
+  void _onCartAccountChanged(BuildContext context, CartState state) {
+    if (!_hasAccount || state.uid != widget.uid) return;
+    _cartPageBloc.add(
+      CartPageOpened(
+        uid: state.uid,
+        cart: state.cart,
+        online: _isOnline(context.read<ConnectivityBloc>().state),
+      ),
+    );
+  }
+
+  /// Home, once the page is the top one: a `go()` over Auth, Phone or a sheet
+  /// would leave the account gate set for ever (known issue auth 08 #2).
+  void _leaveToHome() {
+    _account = _Account.gone;
+    if (ModalRoute.isCurrentOf(context) == true) _goHome();
+  }
+
+  void _goHome() {
+    if (_isLeaving) return;
+    _isLeaving = true;
+    // The router cannot change while it builds.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.goNamed(AppRoutes.homeName);
+    });
+  }
+
+  /// A tap on the button. While the account is away it asks for it first
+  /// (Q6): the same one back → the tap goes on, else nothing.
+  Future<void> confirm() async {
+    if (!_hasAccount) {
+      final signedIn = await _openOver(
+        () => requireAccount(context, AuthReason.general),
       );
-
-  void _onCartBillChanged(BuildContext context, CartPageState state) =>
-      _bloc.add(CheckoutCartBillChanged(cartBillViewOf(state)));
-
-  void _onConnectionChanged(BuildContext context, ConnectivityState state) =>
-      _bloc.add(CheckoutOnlineChanged(_isOnline(state)));
+      if (signedIn != true || !mounted || !_hasAccount) return;
+    }
+    _bloc.add(const CheckoutConfirmTapped());
+  }
 
   void _onOutcome(BuildContext context, CheckoutState state) {
     final l10n = AppLocalizations.of(context);
@@ -343,7 +464,9 @@ class _PageLifeState extends State<_PageLife> {
     if (_isOver) return;
     _bloc.add(const CheckoutTimesAsked());
     final slot = await _openOver(() => showTimeSheet(context, bloc: _bloc));
-    if (slot != null && mounted) _bloc.add(CheckoutTimeChosen(SlotChoice(slot)));
+    if (slot != null && mounted) {
+      _bloc.add(CheckoutTimeChosen(SlotChoice(slot)));
+    }
   }
 
   /// A phone for this order (Q21): the phone step of the account when it has
@@ -378,9 +501,7 @@ class _PageLifeState extends State<_PageLife> {
 
   /// Opens the branch in a maps app, or says it could not (P4).
   Future<void> openMap() async {
-    final result = await widget.launcher.openWebPage(
-      _config?.branch?.mapsUrl,
-    );
+    final result = await widget.launcher.openWebPage(_config?.branch?.mapsUrl);
     if (result is ApiFailure && mounted) {
       showHikaSnackbar(
         context,
@@ -402,6 +523,11 @@ class _PageLifeState extends State<_PageLife> {
   @override
   Widget build(BuildContext context) => MultiBlocListener(
     listeners: [
+      BlocListener<AuthBloc, AuthState>(listener: _onAuthChanged),
+      BlocListener<CartBloc, CartState>(
+        listenWhen: (prev, curr) => prev.uid != curr.uid,
+        listener: _onCartAccountChanged,
+      ),
       BlocListener<DeliveryPlaceBloc, DeliveryPlaceState>(
         listenWhen: (prev, curr) =>
             prev.place != curr.place || prev.area != curr.area,
@@ -499,7 +625,9 @@ class _Place extends StatelessWidget {
       (CheckoutBloc bloc) => bloc.state.draft.method,
     );
     return switch (method) {
-      CheckoutMethod.delivery => _Address(key: _PageLife.of(context)._addressKey),
+      CheckoutMethod.delivery => _Address(
+        key: _PageLife.of(context)._addressKey,
+      ),
       CheckoutMethod.pickup => const _Branch(),
     };
   }
@@ -712,8 +840,8 @@ class _Footer extends StatelessWidget {
       isEnabled: isEnabled,
       onTap: switch (kind) {
         CheckoutFooterKind.backToCart => context.pop,
-        CheckoutFooterKind.confirm || CheckoutFooterKind.toTransfer => () =>
-            context.read<CheckoutBloc>().add(const CheckoutConfirmTapped()),
+        CheckoutFooterKind.confirm || CheckoutFooterKind.toTransfer =>
+          () => unawaited(_PageLife.of(context).confirm()),
       },
     );
   }
