@@ -74,6 +74,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - orders/04 order_actions ✓ merged (PR #104), after orders/03 · backend only, the messages are checked in the test group
 - orders/05 orders_data ✓ merged (PR #105), after all of E7 and orders/04 · no screen, no phone run
 - orders/06 order_page ✓ merged (PR #106), after orders/05 · phone run needs orders/01-04 on `hika-dev` and a test WhatsApp number
+- orders/07 order_end ✓ merged (PR #107), after orders/06 · no backend change · «إعادة الطلب» on the page is in 10 (P1)
 
 ## Open decisions
 
