@@ -2,13 +2,22 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines. Older log lines: `docs/progress/archive.md`._
 
+## Waiting for user
+
+- **What:** checkout_payment/06 task 18, the phone run. Tasks 01-17 and the review fix round are done, PR #98 is open, the suite is 7626 / 7626
+- **Why:** only the user can run it on the phone. No phone was connected when Build reached this step
+- **The user's steps:** connect the phone by USB (or wireless debugging) and say «كمل» in the Build chat. Build runs
+  `flutter run --flavor dev -t lib/main_dev.dart` and walks the check list of task 18 one step at a time. Claude does the `hika-dev` edits of the list
+  (close the restaurant, close an area, mark the cart sold out) and puts them back after
+- **After «تمام»:** task 18 done · merge PR #98 · `git switch develop && git pull` · no deploy (no backend change) · next `checkout_payment/07 confirm_order`
+
 ## Now
 
 - **Merged so far (details in `archive.md`):** E5 cart closed (cart/05, 07, 06) · E6 address closed (address/01-05) · checkout_payment/01-04 merged
   and on `hika-dev` (`checkoutOptions`, `placeOrder`, `counters/orders` at 1000, the 4 transfer callables, `endHolds`, `staffMessages`, both Telegram
   secrets, the bot in the test group «هيكا تجربه»). `config/app.restaurantPhone` is a test number, the real one is needed before the release.
   Prod needs its own bot, group and secrets (E11). Set a secret with `--data-file <file>`, never by pasting in the prompt
-- **checkout_payment/05 `checkout_data`** merged (PR #95), no deploy needed (no backend change). **Now: `checkout_payment/06 checkout_screen`** on `feat/checkout-screen`
+- **checkout_payment/05 `checkout_data`** merged (PR #95), no deploy needed (no backend change). **Now: `checkout_payment/06 checkout_screen`** on `feat/checkout-screen`, PR #98
   (then 07-09, all in `prep.md` «Ready for Build»). E8 after E7
 - Open for the user, from address/05: one shared «is it the current place» check in place of 4 private ones (`addresses_notice`, `address_form_page`,
   `addresses_page`, `place_sheet`; `DeliveryPlaceState` was not to change) · `_addressName` in `cart_place_row.dart` repeats `addressLabelText`
@@ -50,26 +59,6 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 ## Log
 
 - 2026-12-18 · pipeline started · history before this date is in `docs/progress/archive.md`
-- 2026-12-22 · checkout_payment/05 task 01: `phone_rules` and the json readers (`asJsonMap`, `readPresent`, `readNullableInt`) shared in core, `cartLineToRequest` public (9 tests) · unit 6458 / 6458
-- 2026-12-22 · checkout_payment/05 task 02: `Order`, `OrderPlace`, `OrderTime`, `OrderPayment`, `TransferAccount` entities, private data out of `toString` (29 tests)
-- 2026-12-22 · checkout_payment/05 task 03: `OrdersRepository`, `TransferRepository`, `WatchOrder`, `StartReceiptUpload`, `SubmitReceipt`, `ChangePayment`, `CancelWaitingOrder` (11 tests)
-- 2026-12-22 · checkout_payment/05 task 04: `orderFromJson`: a stored order read strictly, lines keep the cart key, absent transfer fields = not yet (58 tests)
-- 2026-12-22 · checkout_payment/05 task 05: `OrdersRemoteDataSource` and `OrdersRepositoryImpl`: one order live, `exists` from the server only (29 tests)
-- 2026-12-22 · checkout_payment/05 task 06: `TransferRemoteDataSource` and `TransferRepositoryImpl`: the 4 transfer callables with the typed refusals (87 tests)
-- 2026-12-22 · checkout_payment/05 task 07: `CheckoutOptions`, `AsapState`, `SlotDay`, `TimeSlot`, `dayPartOf`, `TimeChoice`, `CheckoutDraft` (53 tests)
-- 2026-12-22 · checkout_payment/05 task 08: `settleDraft`, `transferBlockOf`, `confirmBlockOf`: what stays chosen and what stops the confirm (55 tests)
-- 2026-12-22 · checkout_payment/05 task 09: `OrderRequest`, `SeenBill`, `buildOrderRequest`: the order as the customer saw it (39 tests) · `noAddress` also for an area alone
-- 2026-12-22 · checkout_payment/05 task 10: `PlaceOrderResult`, `OrderRefusal`, `OrderChange`, `orderChangesOf` in page order (72 tests)
-- 2026-12-22 · checkout_payment/05 task 11: checkout repositories, `SentOrder`, `GetCheckoutOptions`, `OrderIdFor`, `PlaceOrder`, `CheckSentOrder`, `ForgetSentOrder` (31 tests)
-- 2026-12-22 · checkout_payment/05 task 14: the sent order kept per account under `sent_order_{uid}`, a bad value removed (29 tests)
-- 2026-12-22 · checkout_payment/05 task 15: `accountPhone` on the profile repository, `GetAccountPhone`, read from the phone's copy when offline (16 tests)
-- 2026-12-22 · checkout_payment/05 task 12: `checkoutOptions` request and strict answer, `CheckoutRemoteDataSource`, `CheckoutRepositoryImpl.options` (91 tests)
-- 2026-12-22 · checkout_payment/05 task 16: `Branch` in `AppConfig` for pickup, absent = null, a bad one fails the config (13 tests)
-- 2026-12-22 · checkout_payment/05 task 13: `placeOrder` request and answer, `newOrderId`, every unsure answer is `OrderUnsure` (97 tests)
-- 2026-12-22 · checkout_payment/05 task 17: orders and checkout wiring in `get_it`, `GetAccountPhone` (15 tests) · unit 7139 / 7139
-- 2026-12-22 · checkout_payment/05 task 18: contract check on the Emulator: 6 orders, 4 options answers, every refusal and change parsed, nothing fixed
-- 2026-12-22 · checkout_payment/05: `@code-reviewer` (2 major, 2 minor, 2 nits) → fix round: phone validated in `accountPhone` and `confirmBlockOf`, `readNamed` in core, `TransferLostReason` in `checkout_draft.dart` (8 tests) · unit 7147 / 7147
-- 2026-12-22 · checkout_payment/05: user's «تمام» · PR #95 merged · no deploy · E7/05 closed
 - 2026-12-22 · checkout_payment/06 task 01: `HikaRadioCard` off when `onTap` is null, `InlineAlert` with a second action (7 tests) · unit 7154 / 7154
 - 2026-12-22 · checkout_payment/06 task 02: `HikaTabs.page` sublabels, `HikaChoiceChip.slot` (10 tests) · unit 7164 / 7164
 - 2026-12-22 · checkout_payment/06 task 03: `slotRange`, `weekdayAndDate`, `phoneGroups` (15 tests) · unit 7177 / 7177
