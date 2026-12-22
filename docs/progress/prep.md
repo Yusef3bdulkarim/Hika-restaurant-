@@ -10,12 +10,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 3: E5 cart design review ✓ (research round + 25 points, `docs/plan/cart/00-design-review.md`) → Claude Design
   redesign → re-pulled and checked (artifact `1797565994-01e7`, points fix included)
 - Step 4: E5 breakdown ✓ approved (D1-D4 = (a), A1-A6, 6 sub-features ≈ 52 tasks) → `docs/plan/cart/00-breakdown.md`
-- Step 5: plan E5/01 `cart_pricing` (backend) ✓ approved (P1-P3 = (a), B1-B14) → `docs/plan/cart/01-cart_pricing.md`
-- Step 6: plan E5/02 `cart_preview` (app data) ✓ approved (P1-P3 = (a), C1-C12) → `docs/plan/cart/02-cart_preview.md`
-- Step 7: plan E5/03 `cart_screen` ✓ approved (P1-P5 = (a), S1-S16) → `docs/plan/cart/03-cart_screen.md`
-- Step 8: plan E5/04 `cart_discounts` ✓ approved (P1-P4 = (a), T1-T14) → `docs/plan/cart/04-cart_discounts.md`
-- Step 9: plan E5/05 `edit_from_cart` ✓ approved (P1-P3 = (a), E1-E13) → `docs/plan/cart/05-edit_from_cart.md`
-- Step 10: plan E5/06 `cross_sell` ✓ approved (P1-P3 = (a), X1-X12) → `docs/plan/cart/06-cross_sell.md`
+- Steps 5-10: plans E5/01-06 ✓ approved → `docs/plan/cart/01-06` (cart_pricing, cart_preview, cart_screen, cart_discounts, edit_from_cart, cross_sell)
 - Step 11: E6 address design review ✓ (22 points, `docs/plan/address/00-design-review.md`) → Claude Design redesign →
   re-pulled and checked (artifact `1797635600-e24d`)
 - Step 12: E6 breakdown ✓ approved (D1-D4 = (a), A1-A14, 5 sub-features ≈ 56 tasks) → `docs/plan/address/00-breakdown.md`
@@ -42,7 +37,9 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 31: InstaPay link ✓ tried on an iPhone: opens the transfer to that address, the customer types the amount · Android in the phone run of 08
 - Step 32: plan E7/08 `transfer_screen` ✓ approved (P1-P3 = (a), P4 texts, X1-X34), plans 03 and 05 follow → `docs/plan/checkout_payment/08-transfer_screen.md`
 - Step 33: plan E7/09 `order_permission` ✓ approved (P1 = (b), P2 = (a), P3 texts, F1-F15) → `docs/plan/checkout_payment/09-order_permission.md` · every E7 plan is done
-- Step 34 (next): E8 orders design review, only if Build is still busy (pipeline §1), then stop
+- Step 34: E8 orders design review ✓ research, 22 points decided, prompt written → `docs/plan/orders/00-design-review.md` (Build is on E7/02)
+- Step 35: E8 re-pull ✓ checked (artifact `1797904111-a697`), review closed
+- Step 36 (next): E8 breakdown
 
 ## Ready for Build
 
