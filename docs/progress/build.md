@@ -4,12 +4,12 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 
 ## Waiting for user
 
-- **What:** checkout_payment/07 phone run (task 16) · PR #99 open · `@code-reviewer` done, fix round committed · unit 8131 / 8131
-- **Why:** the sub-feature ends with the user's run on the phone (`Owner: Shared`)
-- **User steps:** connect the phone (RMX2001) with USB debugging and say «كمل» → Claude runs `flutter run --flavor dev -t lib/main_dev.dart`, then the
-  check list of task 16 one step at a time (Claude changes `hika-dev` for the change cases and puts it back after) → «تمام» or the problem
-- **After the answer:** «تمام» → merge PR #99 → `develop` pulled → no deploy (no backend change) → next: `checkout_payment/08 transfer_screen`
-- `hika-dev` checked 2026-12-22: `counters/orders` at 1002, branch with map link, 8 areas (قرية د by phone), `placeOrder` and `staffMessages` deployed
+- **What:** checkout_payment/07 phone run (task 16) on RMX2001, 2026-12-23 · PR #99
+- **Done on the phone, all fine:** cash order, set time, pickup with map, by phone area, the 7 changes one by one (price, item out, fee, code, balance, time,
+  area), two changes, all out, offline before and after the tap (orders 1003-1015, none twice), maintenance. Fixed on the way: 4 around a marked bill row
+- **Later (user):** the tap then the app closed at once, biggest font, TalkBack, «تقليل الحركة» → `known-issues.md`
+- `hika-dev` put back: `crepe-pane` 90 and not sold out, `city-a` fee 15 and open, `VIP30` 30, `lastOrder` 02:30, maintenance off, balance 100
+- **Needs:** the user's «تمام» → merge PR #99 → `develop` pulled → no deploy → next: `checkout_payment/08 transfer_screen`
 
 ## For Prep (user, 2026-12-22, checkout_payment/06 phone run)
 
