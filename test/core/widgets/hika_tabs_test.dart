@@ -20,6 +20,8 @@ void main() {
     'إضافات',
   ];
   const page = ['الحالية', 'الطلبات السابقة كلها'];
+  const days = ['اليوم', 'غدا'];
+  const dates = ['الخميس 22 أكتوبر', 'الجمعة 23 أكتوبر'];
 
   TabController controllerFor(int length) {
     final controller = TabController(length: length, vsync: const TestVSync());
@@ -210,6 +212,124 @@ void main() {
         HikaTabs.page(
           labels: page,
           counts: const [1],
+          controller: controllerFor(2),
+        ),
+      );
+
+      // Assert
+      expect(tester.takeException(), isAssertionError);
+    });
+
+    testWidgets('should be 60 high when sublabels are given', (tester) async {
+      // Arrange
+      final tabs = HikaTabs.page(
+        labels: days,
+        sublabels: dates,
+        controller: controllerFor(2),
+      );
+
+      // Act
+      await pump(tester, tabs);
+
+      // Assert
+      expect(tester.getSize(find.byType(HikaTabs)).height, 60);
+      expect(tabs.preferredSize.height, 60);
+    });
+
+    testWidgets('should show the sublabel under its label in textSecondary', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(
+        tester,
+        HikaTabs.page(
+          labels: days,
+          sublabels: dates,
+          controller: controllerFor(2),
+        ),
+      );
+
+      // Assert: same column, below; secondary on the active tab too.
+      final label = tester.getCenter(find.text(days.first));
+      final date = tester.getCenter(find.text(dates.first));
+      expect(date.dx, label.dx);
+      expect(date.dy, greaterThan(label.dy));
+      expect(
+        tester.widget<Text>(find.text(dates.first)).style!.color,
+        colors.textSecondary,
+      );
+      expect(
+        tester.widget<Text>(find.text(dates.last)).style!.color,
+        colors.textSecondary,
+      );
+      expect(styleOf(tester, days.first).color, colors.textPrimary);
+    });
+
+    testWidgets('should read the sublabel with its tab', (tester) async {
+      // Arrange
+      final semantics = tester.ensureSemantics();
+
+      // Act
+      await pump(
+        tester,
+        HikaTabs.page(
+          labels: days,
+          sublabels: dates,
+          controller: controllerFor(2),
+        ),
+      );
+
+      // Assert: one node carries the label and the date.
+      final node = tester.getSemantics(find.text(dates.first));
+      expect(node.label, contains(days.first));
+      expect(node.label, contains(dates.first));
+      semantics.dispose();
+    });
+
+    testWidgets('should keep 60 high when a sublabel is null', (tester) async {
+      // Arrange + Act
+      await pump(
+        tester,
+        HikaTabs.page(
+          labels: days,
+          sublabels: [dates.first, null],
+          controller: controllerFor(2),
+        ),
+      );
+
+      // Assert
+      expect(tester.getSize(find.byType(HikaTabs)).height, 60);
+      expect(find.text(dates.first), findsOneWidget);
+    });
+
+    testWidgets('should show count badge and sublabel together', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(
+        tester,
+        HikaTabs.page(
+          labels: days,
+          counts: const [2, null],
+          sublabels: dates,
+          controller: controllerFor(2),
+        ),
+      );
+
+      // Assert
+      expect(find.byType(HikaCountBadge), findsOneWidget);
+      expect(find.text(dates.first), findsOneWidget);
+    });
+
+    testWidgets('should assert when sublabels length differs from labels', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(
+        tester,
+        HikaTabs.page(
+          labels: days,
+          sublabels: [dates.first],
           controller: controllerFor(2),
         ),
       );

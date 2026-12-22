@@ -197,7 +197,8 @@ never reaches the state, and one of them never stops the other. The bloc never i
   line, «11:30 م – 12:00 ص» on two at most · 130 % font, no overflow · old tests unchanged · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `HikaTabs.page(sublabels:)` 60 high, `HikaChoiceChip.slot` 52 high with `micro` text, both in the gallery (10 tests). At 130 % «11:30 م – 12:00 ص» takes 3 lines in a row of three (no overflow): the caller may keep «11:30 م» together with a no-break space
 
 ## 03 — Formats
 

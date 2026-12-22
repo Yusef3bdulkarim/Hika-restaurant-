@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/core/theme/hika_colors.dart';
+import 'package:hika_app/core/theme/hika_fonts.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/core/widgets/dashed_border_painter.dart';
 import 'package:hika_app/core/widgets/hika_choice_chip.dart';
@@ -9,8 +11,19 @@ void main() {
   const colors = HikaColors.light;
   const label = 'متوسط';
   const caption = '200 ج.م';
+  const slot = '10:00 – 10:30 م';
+  const midnightSlot = '11:30 م – 12:00 ص';
 
   void noop() {}
+
+  // The real font: the widths decide what stays on one line.
+  setUpAll(() async {
+    final loader = FontLoader(HikaFonts.readex);
+    for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
+      loader.addFont(rootBundle.load('assets/fonts/ReadexPro-$weight.ttf'));
+    }
+    await loader.load();
+  });
 
   Future<void> pump(WidgetTester tester, HikaChoiceChip chip) =>
       tester.pumpWidget(
@@ -22,6 +35,62 @@ void main() {
           ),
         ),
       );
+
+  /// Three slots in a row, 8 apart, as the time sheet lays them out.
+  Future<void> pumpSlotRow(
+    WidgetTester tester, {
+    double width = 360,
+    double textScale = 1,
+  }) => tester.pumpWidget(
+    MaterialApp(
+      theme: HikaTheme.light(),
+      home: MediaQuery(
+        data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
+        child: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Center(
+            child: SizedBox(
+              width: width,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 8,
+                children: [
+                  Expanded(
+                    child: HikaChoiceChip.slot(
+                      label: slot,
+                      selected: true,
+                      onTap: noop,
+                    ),
+                  ),
+                  Expanded(
+                    child: HikaChoiceChip.slot(
+                      label: midnightSlot,
+                      selected: false,
+                      onTap: noop,
+                    ),
+                  ),
+                  const Expanded(
+                    child: HikaChoiceChip.slot(
+                      label: '12:00 – 12:30 ص',
+                      selected: false,
+                      onTap: null,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  /// Lines of a text, from its height and line height.
+  int lines(WidgetTester tester, String text) {
+    final style = tester.widget<Text>(find.text(text)).style!;
+    final lineHeight = style.fontSize! * style.height!;
+    return (tester.getSize(find.text(text)).height / lineHeight).round();
+  }
 
   BoxDecoration decoration(WidgetTester tester) =>
       tester
@@ -222,6 +291,65 @@ void main() {
         ),
       );
       semantics.dispose();
+    });
+
+    testWidgets('should be 52 high when slot', (tester) async {
+      // Arrange + Act
+      await pump(
+        tester,
+        HikaChoiceChip.slot(label: slot, selected: false, onTap: noop),
+      );
+
+      // Assert
+      expect(tester.getSize(find.byType(HikaChoiceChip)).height, 52);
+    });
+
+    testWidgets('should use the small text when slot', (tester) async {
+      // Arrange + Act
+      await pumpSlotRow(tester);
+
+      // Assert: 12 in every state; semibold only when selected.
+      final selected = tester.widget<Text>(find.text(slot)).style!;
+      expect(selected.fontSize, 12);
+      expect(selected.fontWeight, FontWeight.w600);
+      expect(selected.color, colors.primaryDeep);
+      final plain = tester.widget<Text>(find.text(midnightSlot)).style!;
+      expect(plain.fontSize, 12);
+      expect(plain.fontWeight, FontWeight.w500);
+      expect(plain.color, colors.textPrimary);
+      final unavailable = tester
+          .widget<Text>(find.text('12:00 – 12:30 ص'))
+          .style!;
+      expect(unavailable.fontSize, 12);
+      expect(unavailable.color, colors.textDisabled);
+    });
+
+    testWidgets('should keep a time on one line when three slots share 360', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pumpSlotRow(tester);
+
+      // Assert
+      expect(tester.takeException(), isNull);
+      expect(lines(tester, slot), 1);
+      expect(lines(tester, midnightSlot), lessThanOrEqualTo(2));
+    });
+
+    testWidgets('should not overflow when three slots share 360 at 130%', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pumpSlotRow(tester, textScale: 1.3);
+
+      // Assert: the chip grows with its text instead of clipping it.
+      expect(tester.takeException(), isNull);
+      for (final chip in tester.widgetList(find.byType(HikaChoiceChip))) {
+        expect(
+          tester.getSize(find.byWidget(chip)).height,
+          greaterThanOrEqualTo(52),
+        );
+      }
     });
 
     testWidgets('should not read as checked when selected but unavailable', (

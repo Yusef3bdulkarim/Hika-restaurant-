@@ -71,3 +71,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-22 · checkout_payment/05: `@code-reviewer` (2 major, 2 minor, 2 nits) → fix round: phone validated in `accountPhone` and `confirmBlockOf`, `readNamed` in core, `TransferLostReason` in `checkout_draft.dart` (8 tests) · unit 7147 / 7147
 - 2026-12-22 · checkout_payment/05: user's «تمام» · PR #95 merged · no deploy · E7/05 closed
 - 2026-12-22 · checkout_payment/06 task 01: `HikaRadioCard` off when `onTap` is null, `InlineAlert` with a second action (7 tests) · unit 7154 / 7154
+- 2026-12-22 · checkout_payment/06 task 02: `HikaTabs.page` sublabels, `HikaChoiceChip.slot` (10 tests) · unit 7164 / 7164
