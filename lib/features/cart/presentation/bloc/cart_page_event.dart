@@ -98,3 +98,11 @@ final class CartCheckoutTapped extends CartPageEvent {
 final class CartFeeChangeSeen extends CartPageEvent {
   const CartFeeChangeSeen();
 }
+
+/// The server answered an order with another bill than the kept one. It is not
+/// a [CartPricingEvent], so it asks for nothing and ends no pricing: the next
+/// [CartPageOpened] or [CartPageRetried] prices the cart once, also when its
+/// bill is `ready`.
+final class CartBillOutdated extends CartPageEvent {
+  const CartBillOutdated();
+}

@@ -89,3 +89,14 @@ final class CartPromoCodeSet extends CartEvent {
   @override
   List<Object?> get props => [code, announceReplaced];
 }
+
+/// The order [orderId] was sent from this cart: every line and the code go,
+/// with no undo. Does nothing when there is no account.
+final class CartOrdered extends CartEvent {
+  const CartOrdered(this.orderId);
+
+  final String orderId;
+
+  @override
+  List<Object?> get props => [orderId];
+}

@@ -31,6 +31,17 @@ final class CartPromoReplacedNotice extends CartNotice {
   const CartPromoReplacedNotice(super.seq);
 }
 
+/// The cart of the order [orderId] was emptied and saved so. It shows no
+/// message: it tells that the cart is done with this order.
+final class CartOrderedNotice extends CartNotice {
+  const CartOrderedNotice(super.seq, this.orderId);
+
+  final String orderId;
+
+  @override
+  List<Object?> get props => [seq, orderId];
+}
+
 /// The change was not saved, or the cart could not be read again. The cart
 /// stayed as it was.
 final class CartSaveFailedNotice extends CartNotice {

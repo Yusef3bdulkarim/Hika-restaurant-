@@ -29,6 +29,7 @@ import 'package:hika_app/features/cart/domain/usecases/accept_line_prices.dart';
 import 'package:hika_app/features/cart/domain/usecases/add_to_cart.dart';
 import 'package:hika_app/features/cart/domain/usecases/change_line_qty.dart';
 import 'package:hika_app/features/cart/domain/usecases/clear_cart.dart';
+import 'package:hika_app/features/cart/domain/usecases/empty_cart.dart';
 import 'package:hika_app/features/cart/domain/usecases/load_cart.dart';
 import 'package:hika_app/features/cart/domain/usecases/load_last_bill.dart';
 import 'package:hika_app/features/cart/domain/usecases/preview_cart.dart';
@@ -329,6 +330,7 @@ void main() {
         expect(sl<AcceptLinePrices>(), isA<AcceptLinePrices>());
         expect(sl<ClearCart>(), isA<ClearCart>());
         expect(sl<RestoreCart>(), isA<RestoreCart>());
+        expect(sl<EmptyCart>(), isA<EmptyCart>());
       });
 
       test('should return the same CartBloc when resolved twice', () async {

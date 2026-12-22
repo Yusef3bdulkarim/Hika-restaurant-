@@ -80,3 +80,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-22 · checkout_payment/06: phone run on RMX2001, user's «تمام» · PR #98 merged · no deploy · E7/06 closed
 - 2026-12-22 · checkout_payment/07 task 01: `loadingLabel` already there, gallery sample and the price case (8 tests) · unit 7634 / 7634
 - 2026-12-22 · checkout_payment/07 task 02: `HikaStamp.placed` with `onDone` (11 tests) · unit 7645 / 7645
+- 2026-12-22 · checkout_payment/07 task 03: `CartOrdered` with `EmptyCart`, `CartBillOutdated` (15 tests) · unit 7660 / 7660

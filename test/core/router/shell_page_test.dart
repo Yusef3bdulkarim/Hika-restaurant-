@@ -397,6 +397,23 @@ void main() {
       expect(find.byType(SnackBar), findsNothing);
     });
 
+    testWidgets(
+      'should show no snackbar when the cart gets CartOrderedNotice',
+      (tester) async {
+        // Arrange
+        final changes = await _pumpCartChanges(tester);
+        changes.add(_cartWith([1]));
+        await tester.pumpAndSettle();
+
+        // Act
+        changes.add(_cartWith([], notice: const CartOrderedNotice(1, 'o1')));
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(find.byType(SnackBar), findsNothing);
+      },
+    );
+
     testWidgets('should show no snackbar when a line is added with no notice', (
       tester,
     ) async {

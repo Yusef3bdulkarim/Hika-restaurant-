@@ -179,7 +179,10 @@ the cart could not be read → nothing, the next app start does it.
   before the visit → one call in all · no message in the shell · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `CartOrdered` through the new `EmptyCart` (`Cart.empty` saved, no undo, `CartOrderedNotice(seq, orderId)`; a failed save → empty, no notice). `CartBillOutdated` is a
+  flag cleared once a pricing calls the server; outdated during a pricing → the next open prices again (15 tests). Outside the list: the new `CartBloc` argument in
+  `app_router_test`, `add_to_cart_test`, `use_promo_code_test` (one line each)
 
 ## 04 — Day and time of an order
 

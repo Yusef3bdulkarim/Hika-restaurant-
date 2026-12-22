@@ -14,6 +14,7 @@ import 'package:hika_app/features/cart/domain/usecases/accept_line_prices.dart';
 import 'package:hika_app/features/cart/domain/usecases/add_to_cart.dart';
 import 'package:hika_app/features/cart/domain/usecases/change_line_qty.dart';
 import 'package:hika_app/features/cart/domain/usecases/clear_cart.dart';
+import 'package:hika_app/features/cart/domain/usecases/empty_cart.dart';
 import 'package:hika_app/features/cart/domain/usecases/load_cart.dart';
 import 'package:hika_app/features/cart/domain/usecases/replace_line.dart';
 import 'package:hika_app/features/cart/domain/usecases/restore_cart.dart';
@@ -43,6 +44,8 @@ class _MockAcceptLinePrices extends Mock implements AcceptLinePrices {}
 class _MockClearCart extends Mock implements ClearCart {}
 
 class _MockRestoreCart extends Mock implements RestoreCart {}
+
+class _MockEmptyCart extends Mock implements EmptyCart {}
 
 const _user = AppUser(uid: 'u1', hasProfile: true);
 const _signedIn = AuthSignedIn(_user);
@@ -192,6 +195,7 @@ void main() {
         _MockAcceptLinePrices(),
         _MockClearCart(),
         _MockRestoreCart(),
+        _MockEmptyCart(),
       );
       addTearDown(cartBloc.close);
       final context = await pumpApp(tester, start, cartBloc);

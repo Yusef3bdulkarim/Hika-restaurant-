@@ -76,6 +76,7 @@ import 'package:hika_app/features/cart/domain/usecases/accept_line_prices.dart';
 import 'package:hika_app/features/cart/domain/usecases/add_to_cart.dart';
 import 'package:hika_app/features/cart/domain/usecases/change_line_qty.dart';
 import 'package:hika_app/features/cart/domain/usecases/clear_cart.dart';
+import 'package:hika_app/features/cart/domain/usecases/empty_cart.dart';
 import 'package:hika_app/features/cart/domain/usecases/load_cart.dart';
 import 'package:hika_app/features/cart/domain/usecases/load_last_bill.dart';
 import 'package:hika_app/features/cart/domain/usecases/preview_cart.dart';
@@ -2425,6 +2426,7 @@ void main() {
         AcceptLinePrices(repository),
         ClearCart(repository),
         RestoreCart(repository),
+        EmptyCart(repository),
       )..add(const CartUserChanged('u1'));
       addTearDown(() => unawaited(cartBloc.close()));
 
@@ -3275,6 +3277,7 @@ void main() {
           AcceptLinePrices(repository),
           ClearCart(repository),
           RestoreCart(repository),
+          EmptyCart(repository),
         )..add(const CartUserChanged('u1'));
         addTearDown(() => unawaited(cartBloc.close()));
         await pumpCart(tester, realCart: cartBloc);

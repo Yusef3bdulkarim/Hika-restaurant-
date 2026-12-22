@@ -128,6 +128,9 @@ class ShellPage extends StatelessWidget {
           l10n.cartSaveFailed,
           tone: HikaSnackbarTone.error,
         );
+      // The confirmation page says it: no «تم إفراغ السلة» (Z7).
+      case CartOrderedNotice():
+        break;
     }
   }
 
