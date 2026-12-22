@@ -1,0 +1,105 @@
+part of 'checkout_bloc.dart';
+
+sealed class CheckoutEvent extends Equatable {
+  const CheckoutEvent();
+
+  @override
+  List<Object?> get props => [];
+}
+
+/// The page opens, with what the other blocs say at that moment. [area] is
+/// the live area of [place], null while it is not known or was removed.
+final class CheckoutStarted extends CheckoutEvent {
+  const CheckoutStarted({
+    required this.uid,
+    required this.place,
+    required this.area,
+    required this.method,
+    required this.cartBill,
+    required this.online,
+  });
+
+  final String uid;
+  final DeliveryPlace place;
+  final DeliveryArea? area;
+  final CheckoutMethod method;
+  final CartBillView cartBill;
+  final bool online;
+
+  @override
+  List<Object?> get props => [uid, place, area, method, cartBill, online];
+}
+
+/// The place of the cart changed, or its live [area] did (opened, closed,
+/// another fee or minutes, removed).
+final class CheckoutPlaceChanged extends CheckoutEvent {
+  const CheckoutPlaceChanged({required this.place, required this.area});
+
+  final DeliveryPlace place;
+  final DeliveryArea? area;
+
+  @override
+  List<Object?> get props => [place, area];
+}
+
+final class CheckoutMethodChosen extends CheckoutEvent {
+  const CheckoutMethodChosen(this.method);
+
+  final CheckoutMethod method;
+
+  @override
+  List<Object?> get props => [method];
+}
+
+/// The customer confirmed a time in the sheet, or tapped as soon as possible.
+final class CheckoutTimeChosen extends CheckoutEvent {
+  const CheckoutTimeChosen(this.choice);
+
+  final TimeChoice choice;
+
+  @override
+  List<Object?> get props => [choice];
+}
+
+final class CheckoutPaymentChosen extends CheckoutEvent {
+  const CheckoutPaymentChosen(this.method);
+
+  final PaymentMethod method;
+
+  @override
+  List<Object?> get props => [method];
+}
+
+/// The time sheet opened, or the app came back (Q4): the times are looked at
+/// again quietly. What is shown stays until the answer.
+final class CheckoutTimesAsked extends CheckoutEvent {
+  const CheckoutTimesAsked();
+}
+
+/// «إعادة المحاولة» of the times box.
+final class CheckoutRetried extends CheckoutEvent {
+  const CheckoutRetried();
+}
+
+final class CheckoutOnlineChanged extends CheckoutEvent {
+  const CheckoutOnlineChanged(this.online);
+
+  final bool online;
+
+  @override
+  List<Object?> get props => [online];
+}
+
+/// The times of [request] are asked for. Private: the public handlers add it,
+/// and a newer one ends the older call.
+final class _CheckoutTimesLoad extends CheckoutEvent {
+  const _CheckoutTimesLoad(this.request, {required this.fresh});
+
+  final _TimesRequest request;
+
+  /// Wants a new answer from the server, not the kept one (Q31).
+  final bool fresh;
+
+  @override
+  List<Object?> get props => [request, fresh];
+}

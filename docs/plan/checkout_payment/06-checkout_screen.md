@@ -285,7 +285,8 @@ never reaches the state, and one of them never stops the other. The bloc never i
   call · closed while a call runs → no error · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `CheckoutBloc` with the Shape's state, `GetCheckoutOptions` through a private `restartable` load, every answer and choice through `settleDraft` (39 tests). `area` in the events is a `DeliveryArea?` (the page maps it) · a changed live area asks with `fresh: true`, also on the way back from pickup · the events of 07 and 08 are not defined yet
 
 ## 07 — `CheckoutBloc`: the bill
 
