@@ -1747,4 +1747,31 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get checkoutPhoneAddAction => 'إضافة';
+
+  @override
+  String get checkoutPayment => 'طريقة الدفع';
+
+  @override
+  String get payCash => 'الدفع نقدا';
+
+  @override
+  String get payCashCourier => 'للمندوب عند الاستلام';
+
+  @override
+  String get payCashBranch => 'في الفرع عند الاستلام';
+
+  @override
+  String get payVodafone => 'Vodafone Cash';
+
+  @override
+  String get payInstapay => 'InstaPay';
+
+  @override
+  String get payTransferHint => 'التحويل ثم رفع صورة الإيصال';
+
+  @override
+  String get payCashOnlyTime => 'الدفع نقدا فقط لضيق الوقت';
+
+  @override
+  String get payCashOnlyArea => 'الدفع نقدا فقط لهذه المنطقة';
 }

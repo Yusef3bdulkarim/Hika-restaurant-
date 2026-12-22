@@ -403,7 +403,8 @@ never reaches the state, and one of them never stops the other. The bloc never i
   pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `CheckoutPaymentPart(method, options, times, payment, transferBlock, onChosen)`, 9 ARB keys (21 tests). Icons `cash`, `mobileWallet`, `transfer` · `methodOff` as the block → no reason line, the shown cards stay on
 
 ## 15 — Summary and button
 

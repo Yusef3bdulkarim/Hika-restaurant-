@@ -2490,5 +2490,41 @@
   "checkoutPhoneAddAction": "إضافة",
   "@checkoutPhoneAddAction": {
     "description": "Link at the end of the phone card of the checkout page when the account phone could not be read (P4)."
+  },
+  "checkoutPayment": "طريقة الدفع",
+  "@checkoutPayment": {
+    "description": "Title of the payment part of the checkout page, also the label of its radio group."
+  },
+  "payCash": "الدفع نقدا",
+  "@payCash": {
+    "description": "Payment card of the checkout page: cash."
+  },
+  "payCashCourier": "للمندوب عند الاستلام",
+  "@payCashCourier": {
+    "description": "Line under the cash card of the checkout page on delivery."
+  },
+  "payCashBranch": "في الفرع عند الاستلام",
+  "@payCashBranch": {
+    "description": "Line under the cash card of the checkout page on pickup."
+  },
+  "payVodafone": "Vodafone Cash",
+  "@payVodafone": {
+    "description": "Payment card of the checkout page: Vodafone Cash transfer."
+  },
+  "payInstapay": "InstaPay",
+  "@payInstapay": {
+    "description": "Payment card of the checkout page: InstaPay transfer."
+  },
+  "payTransferHint": "التحويل ثم رفع صورة الإيصال",
+  "@payTransferHint": {
+    "description": "Line under the Vodafone Cash and InstaPay cards of the checkout page."
+  },
+  "payCashOnlyTime": "الدفع نقدا فقط لضيق الوقت",
+  "@payCashOnlyTime": {
+    "description": "Reason under the transfer cards of the checkout page when they are off because the chosen time is too close (transferoff)."
+  },
+  "payCashOnlyArea": "الدفع نقدا فقط لهذه المنطقة",
+  "@payCashOnlyArea": {
+    "description": "Reason under the transfer cards of the checkout page when they are off because the area's fee is told by phone (outrangepay)."
   }
 }

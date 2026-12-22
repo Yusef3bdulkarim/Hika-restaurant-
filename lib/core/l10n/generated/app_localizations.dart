@@ -2875,6 +2875,60 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إضافة'**
   String get checkoutPhoneAddAction;
+
+  /// Title of the payment part of the checkout page, also the label of its radio group.
+  ///
+  /// In ar, this message translates to:
+  /// **'طريقة الدفع'**
+  String get checkoutPayment;
+
+  /// Payment card of the checkout page: cash.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع نقدا'**
+  String get payCash;
+
+  /// Line under the cash card of the checkout page on delivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'للمندوب عند الاستلام'**
+  String get payCashCourier;
+
+  /// Line under the cash card of the checkout page on pickup.
+  ///
+  /// In ar, this message translates to:
+  /// **'في الفرع عند الاستلام'**
+  String get payCashBranch;
+
+  /// Payment card of the checkout page: Vodafone Cash transfer.
+  ///
+  /// In ar, this message translates to:
+  /// **'Vodafone Cash'**
+  String get payVodafone;
+
+  /// Payment card of the checkout page: InstaPay transfer.
+  ///
+  /// In ar, this message translates to:
+  /// **'InstaPay'**
+  String get payInstapay;
+
+  /// Line under the Vodafone Cash and InstaPay cards of the checkout page.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحويل ثم رفع صورة الإيصال'**
+  String get payTransferHint;
+
+  /// Reason under the transfer cards of the checkout page when they are off because the chosen time is too close (transferoff).
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع نقدا فقط لضيق الوقت'**
+  String get payCashOnlyTime;
+
+  /// Reason under the transfer cards of the checkout page when they are off because the area's fee is told by phone (outrangepay).
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع نقدا فقط لهذه المنطقة'**
+  String get payCashOnlyArea;
 }
 
 class _AppLocalizationsDelegate
