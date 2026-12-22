@@ -197,7 +197,8 @@ The blocs know no other bloc. `WaitingTransferListener`, next to `SentOrderListe
 - **Done when:** `flutter build apk --flavor dev -t lib/main_dev.dart` works, and the merged manifest has no `CAMERA` · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `firebase_storage` 14.2.0 and `image_picker` 1.2.4, still the latest on 2026-12-23 · `StorageProvider` as `FirebaseAuthProvider` (the emulator call is a Future), both flavors have a bucket · the two iOS texts are ours, the plan had none: «لاختيار صورة إيصال التحويل من المعرض وإرسالها مع الطلب» · «لتصوير إيصال التحويل وإرساله مع الطلب» · APK built, no `CAMERA` in the merged manifest · the test only checks the registration (the core mocks have no bucket)
 
 ## 02 — Receipt entities and the sender
 

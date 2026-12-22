@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/core/di/injection.dart';
 import 'package:hika_app/core/firebase/firestore_provider.dart';
 import 'package:hika_app/core/firebase/functions_provider.dart';
+import 'package:hika_app/core/firebase/storage_provider.dart';
 import 'package:hika_app/core/storage/local_storage.dart';
 import 'package:hika_app/features/address/data/data_sources/location_data_source.dart';
 import 'package:hika_app/features/address/domain/repositories/addresses_repository.dart';
@@ -133,6 +134,14 @@ void main() {
         expect(sl<LocalStorage>(), same(sl<LocalStorage>()));
       },
     );
+
+    // The real provider needs a Firebase app with a storage bucket.
+    test('should register StorageProvider when configured', () async {
+      configureDependencies();
+      await sl.allReady();
+
+      expect(sl.isRegistered<StorageProvider>(), isTrue);
+    });
 
     group('address', () {
       test('should resolve StartAreasSync and WatchDeliveryAreas', () async {

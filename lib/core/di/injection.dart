@@ -147,6 +147,7 @@ import '../firebase/firebase_auth_provider.dart';
 import '../firebase/firestore_provider.dart';
 import '../firebase/functions_provider.dart';
 import '../firebase/google_sign_in_provider.dart';
+import '../firebase/storage_provider.dart';
 import '../launcher/url_launcher_service.dart';
 import '../storage/local_storage.dart';
 
@@ -158,6 +159,7 @@ void configureDependencies() {
     ..registerLazySingleton<FirestoreProvider>(FirestoreProvider.new)
     ..registerLazySingleton<FirebaseAuthProvider>(FirebaseAuthProvider.new)
     ..registerLazySingleton<FunctionsProvider>(FunctionsProvider.new)
+    ..registerLazySingleton<StorageProvider>(StorageProvider.new)
     ..registerLazySingleton<GoogleSignInProvider>(
       () => GoogleSignInProvider(
         GoogleSignIn.instance,
