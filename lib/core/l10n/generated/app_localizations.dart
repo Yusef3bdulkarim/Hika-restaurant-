@@ -3097,6 +3097,42 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لم يعد الدفع عبر {method} متاحا وأصبح الدفع نقدا'**
   String changeTransferOff(String method);
+
+  /// Checkout button next to its spinner while the order is on its way (design M5-16 sending). Also read by screen readers.
+  ///
+  /// In ar, this message translates to:
+  /// **'جار إرسال الطلب'**
+  String get orderSending;
+
+  /// Checkout button next to its spinner while the app asks whether a late order arrived (design M5-16 cnetcheck).
+  ///
+  /// In ar, this message translates to:
+  /// **'جار التأكد'**
+  String get orderChecking;
+
+  /// Gray alert over the checkout bill while the app asks whether a late order arrived (design M5-16 cnetcheck).
+  ///
+  /// In ar, this message translates to:
+  /// **'جار التأكد من وصول طلبك'**
+  String get orderCheckingTitle;
+
+  /// Red alert title over the checkout bill: the server says the sent order is not there (design M5-16 cnetfail).
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يصل الطلب'**
+  String get orderMissingTitle;
+
+  /// Second line of the red alert over the checkout bill under orderMissingTitle (design M5-16 cnetfail).
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يسجل الطلب ولم يخصم أي مبلغ'**
+  String get orderMissingMessage;
+
+  /// Second line of the gray alert over the checkout bill, under offlineTitle: the order was sent and the connection went away, the app checks when it is back (plan 07 P3).
+  ///
+  /// In ar, this message translates to:
+  /// **'سنتأكد من وصول طلبك عند عودة الاتصال'**
+  String get orderUnknownMessage;
 }
 
 class _AppLocalizationsDelegate

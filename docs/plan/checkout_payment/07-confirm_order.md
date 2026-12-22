@@ -295,7 +295,10 @@ the cart could not be read → nothing, the next app start does it.
   analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `OrderSendAlert` (checking gray with a spinner, unknown gray with `offlineTitle`, missing red), `CheckoutFooter(send:)` (sending, checking, arrived keep the
+  spinner; unknown, missing → «إعادة المحاولة» with no price), 6 ARB keys (41 tests). The design puts the alert under «ملخص الطلب»: 11 adds it to
+  `checkout_summary.dart` (not in its Touch) and passes `send:`. The checking alert is a private box (`InlineAlert` has no spinner); unknown uses the `offline` icon
 
 ## 11 — The checkout sends
 

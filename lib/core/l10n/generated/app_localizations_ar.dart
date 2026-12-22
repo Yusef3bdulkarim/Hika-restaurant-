@@ -1908,4 +1908,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String changeTransferOff(String method) {
     return 'لم يعد الدفع عبر $method متاحا وأصبح الدفع نقدا';
   }
+
+  @override
+  String get orderSending => 'جار إرسال الطلب';
+
+  @override
+  String get orderChecking => 'جار التأكد';
+
+  @override
+  String get orderCheckingTitle => 'جار التأكد من وصول طلبك';
+
+  @override
+  String get orderMissingTitle => 'لم يصل الطلب';
+
+  @override
+  String get orderMissingMessage => 'لم يسجل الطلب ولم يخصم أي مبلغ';
+
+  @override
+  String get orderUnknownMessage => 'سنتأكد من وصول طلبك عند عودة الاتصال';
 }

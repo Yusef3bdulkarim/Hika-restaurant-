@@ -2758,5 +2758,29 @@
         "example": "Vodafone Cash"
       }
     }
+  },
+  "orderSending": "جار إرسال الطلب",
+  "@orderSending": {
+    "description": "Checkout button next to its spinner while the order is on its way (design M5-16 sending). Also read by screen readers."
+  },
+  "orderChecking": "جار التأكد",
+  "@orderChecking": {
+    "description": "Checkout button next to its spinner while the app asks whether a late order arrived (design M5-16 cnetcheck)."
+  },
+  "orderCheckingTitle": "جار التأكد من وصول طلبك",
+  "@orderCheckingTitle": {
+    "description": "Gray alert over the checkout bill while the app asks whether a late order arrived (design M5-16 cnetcheck)."
+  },
+  "orderMissingTitle": "لم يصل الطلب",
+  "@orderMissingTitle": {
+    "description": "Red alert title over the checkout bill: the server says the sent order is not there (design M5-16 cnetfail)."
+  },
+  "orderMissingMessage": "لم يسجل الطلب ولم يخصم أي مبلغ",
+  "@orderMissingMessage": {
+    "description": "Second line of the red alert over the checkout bill under orderMissingTitle (design M5-16 cnetfail)."
+  },
+  "orderUnknownMessage": "سنتأكد من وصول طلبك عند عودة الاتصال",
+  "@orderUnknownMessage": {
+    "description": "Second line of the gray alert over the checkout bill, under offlineTitle: the order was sent and the connection went away, the app checks when it is back (plan 07 P3)."
   }
 }
