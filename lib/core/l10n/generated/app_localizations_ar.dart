@@ -1668,4 +1668,50 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get slotTomorrow => 'غدا';
+
+  @override
+  String slotUntil(String time) {
+    return 'حتى $time';
+  }
+
+  @override
+  String slotFrom(String time) {
+    return 'من $time';
+  }
+
+  @override
+  String get slotNoon => 'الظهر';
+
+  @override
+  String get slotEvening => 'المساء';
+
+  @override
+  String get slotAfterMidnight => 'بعد منتصف الليل';
+
+  @override
+  String get slotConfirm => 'تأكيد الوقت';
+
+  @override
+  String get slotPassed => 'لم تعد هذه الفترة متاحة وتوجد فترات أقرب بالأسفل';
+
+  @override
+  String get slotsTodayOver => 'انتهت فترات اليوم وتتوفر فترات غدا';
+
+  @override
+  String get slotsShowTomorrow => 'عرض فترات الغد';
+
+  @override
+  String get slotsTonightOver => 'انتهت فترات الليلة وتتوفر فترات اليوم';
+
+  @override
+  String get slotsShowToday => 'عرض فترات اليوم';
+
+  @override
+  String get slotsClosedTomorrow => 'مغلق الآن وتتوفر فترات غدا';
+
+  @override
+  String get slotsClosedToday => 'مغلق الآن وتتوفر فترات اليوم';
+
+  @override
+  String get slotsNone => 'لا توجد فترات متاحة';
 }

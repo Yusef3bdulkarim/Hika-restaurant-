@@ -2378,5 +2378,73 @@
   "slotTomorrow": "غدا",
   "@slotTomorrow": {
     "description": "Name of tomorrow's working day, in the checkout time part and the time sheet tabs."
+  },
+  "slotUntil": "حتى {time}",
+  "@slotUntil": {
+    "description": "Under the «الليلة» tab of the time sheet after midnight: when the night's last slot ends. time is already formatted with its period (e.g. 3:00 ص).",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "3:00 ص"
+      }
+    }
+  },
+  "slotFrom": "من {time}",
+  "@slotFrom": {
+    "description": "Under the «اليوم» tab of the time sheet after midnight: when the day's first slot starts. time is already formatted with its period (e.g. 12:00 م).",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "12:00 م"
+      }
+    }
+  },
+  "slotNoon": "الظهر",
+  "@slotNoon": {
+    "description": "Title of the time sheet part with the slots before 5:00 م."
+  },
+  "slotEvening": "المساء",
+  "@slotEvening": {
+    "description": "Title of the time sheet part with the slots from 5:00 م to midnight."
+  },
+  "slotAfterMidnight": "بعد منتصف الليل",
+  "@slotAfterMidnight": {
+    "description": "Title of the time sheet part with the slots after midnight."
+  },
+  "slotConfirm": "تأكيد الوقت",
+  "@slotConfirm": {
+    "description": "Fixed button of the time sheet: keeps the picked slot and closes the sheet. Off until a slot is picked."
+  },
+  "slotPassed": "لم تعد هذه الفترة متاحة وتوجد فترات أقرب بالأسفل",
+  "@slotPassed": {
+    "description": "Alert at the top of the time sheet list when the picked slot went while the sheet was open."
+  },
+  "slotsTodayOver": "انتهت فترات اليوم وتتوفر فترات غدا",
+  "@slotsTodayOver": {
+    "description": "Empty «اليوم» tab of the time sheet: every slot of today passed."
+  },
+  "slotsShowTomorrow": "عرض فترات الغد",
+  "@slotsShowTomorrow": {
+    "description": "Button under slotsTodayOver and slotsClosedTomorrow: opens the «غدا» tab."
+  },
+  "slotsTonightOver": "انتهت فترات الليلة وتتوفر فترات اليوم",
+  "@slotsTonightOver": {
+    "description": "Empty «الليلة» tab of the time sheet after midnight: every slot of the night passed."
+  },
+  "slotsShowToday": "عرض فترات اليوم",
+  "@slotsShowToday": {
+    "description": "Button under slotsTonightOver and slotsClosedToday: opens the «اليوم» tab."
+  },
+  "slotsClosedTomorrow": "مغلق الآن وتتوفر فترات غدا",
+  "@slotsClosedTomorrow": {
+    "description": "Empty first tab of the time sheet while the owner closed the restaurant by hand, before midnight."
+  },
+  "slotsClosedToday": "مغلق الآن وتتوفر فترات اليوم",
+  "@slotsClosedToday": {
+    "description": "Empty «الليلة» tab of the time sheet while the owner closed the restaurant by hand, after midnight."
+  },
+  "slotsNone": "لا توجد فترات متاحة",
+  "@slotsNone": {
+    "description": "A time sheet tab with no slots that is not the first one (should not happen)."
   }
 }

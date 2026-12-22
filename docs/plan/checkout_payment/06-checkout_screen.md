@@ -374,7 +374,8 @@ never reaches the state, and one of them never stops the other. The bloc never i
   clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `showTimeSheet(context, bloc:)` live from the bloc, tabs with sublabels in the header, slot chips by `dayPartOf`, the pick local until «تأكيد الوقت», 14 ARB keys (23 tests). Closed by hand = `AsapClosed(opensAt: null)` with an empty first day · `slotDayDate` not needed (`weekdayAndDate`)
 
 ## 13 — Phone part and sheet
 

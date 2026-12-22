@@ -2725,6 +2725,90 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'غدا'**
   String get slotTomorrow;
+
+  /// Under the «الليلة» tab of the time sheet after midnight: when the night's last slot ends. time is already formatted with its period (e.g. 3:00 ص).
+  ///
+  /// In ar, this message translates to:
+  /// **'حتى {time}'**
+  String slotUntil(String time);
+
+  /// Under the «اليوم» tab of the time sheet after midnight: when the day's first slot starts. time is already formatted with its period (e.g. 12:00 م).
+  ///
+  /// In ar, this message translates to:
+  /// **'من {time}'**
+  String slotFrom(String time);
+
+  /// Title of the time sheet part with the slots before 5:00 م.
+  ///
+  /// In ar, this message translates to:
+  /// **'الظهر'**
+  String get slotNoon;
+
+  /// Title of the time sheet part with the slots from 5:00 م to midnight.
+  ///
+  /// In ar, this message translates to:
+  /// **'المساء'**
+  String get slotEvening;
+
+  /// Title of the time sheet part with the slots after midnight.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد منتصف الليل'**
+  String get slotAfterMidnight;
+
+  /// Fixed button of the time sheet: keeps the picked slot and closes the sheet. Off until a slot is picked.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد الوقت'**
+  String get slotConfirm;
+
+  /// Alert at the top of the time sheet list when the picked slot went while the sheet was open.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تعد هذه الفترة متاحة وتوجد فترات أقرب بالأسفل'**
+  String get slotPassed;
+
+  /// Empty «اليوم» tab of the time sheet: every slot of today passed.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت فترات اليوم وتتوفر فترات غدا'**
+  String get slotsTodayOver;
+
+  /// Button under slotsTodayOver and slotsClosedTomorrow: opens the «غدا» tab.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض فترات الغد'**
+  String get slotsShowTomorrow;
+
+  /// Empty «الليلة» tab of the time sheet after midnight: every slot of the night passed.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت فترات الليلة وتتوفر فترات اليوم'**
+  String get slotsTonightOver;
+
+  /// Button under slotsTonightOver and slotsClosedToday: opens the «اليوم» tab.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض فترات اليوم'**
+  String get slotsShowToday;
+
+  /// Empty first tab of the time sheet while the owner closed the restaurant by hand, before midnight.
+  ///
+  /// In ar, this message translates to:
+  /// **'مغلق الآن وتتوفر فترات غدا'**
+  String get slotsClosedTomorrow;
+
+  /// Empty «الليلة» tab of the time sheet while the owner closed the restaurant by hand, after midnight.
+  ///
+  /// In ar, this message translates to:
+  /// **'مغلق الآن وتتوفر فترات اليوم'**
+  String get slotsClosedToday;
+
+  /// A time sheet tab with no slots that is not the first one (should not happen).
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد فترات متاحة'**
+  String get slotsNone;
 }
 
 class _AppLocalizationsDelegate
