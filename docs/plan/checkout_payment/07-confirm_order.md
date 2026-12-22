@@ -269,6 +269,7 @@ the cart could not be read → nothing, the next app start does it.
 - **Result:** `CheckoutChangeAlerts` (one alert per change, page order), `markedBillRowsOf` (Z14), `CartBillRows(marked:)`, `CheckoutSummary(changes, cart,
   areaName)`, 13 `change*` keys (64 tests). 11 must pass `state.changes`, `state.cart` and the area name. Open: no area name → no fee alert, only the yellow
   row · `InlineAlert` title 500 (design 600) · the name with its size is a copy of the one in `CartPriceAlert`
+  Phone run (user, 2026-12-23): 4 above and under a marked row, the design draws none (1 test)
 
 ## 09 — Alerts over the time and the payment
 

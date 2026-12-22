@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/core/l10n/generated/app_localizations.dart';
 import 'package:hika_app/core/theme/hika_colors.dart';
+import 'package:hika_app/core/theme/hika_spacing.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/core/utils/formatters.dart';
 import 'package:hika_app/core/widgets/hika_icon.dart';
@@ -716,6 +717,20 @@ void main() {
         expect(
           tester.getRect(yellow).width,
           greaterThan(tester.getSize(find.byType(CartBillRows)).width),
+        );
+      });
+
+      testWidgets('should leave 4 between a marked row and the row under it', (
+        tester,
+      ) async {
+        // Arrange + Act
+        await pump(tester, bill, hasArea: true, marked: {CartBillRow.subtotal});
+
+        // Assert
+        final yellowBottom = tester.getRect(yellow).bottom;
+        expect(
+          tester.getTopLeft(find.text(_codeLabel)).dy - yellowBottom,
+          HikaSpacing.xs,
         );
       });
 

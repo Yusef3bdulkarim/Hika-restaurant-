@@ -217,7 +217,8 @@ class CartBillDivider extends StatelessWidget {
 }
 
 /// A marked row: yellow behind it, reaching into the padding of the card on
-/// both sides, so its text stays in line with the other rows.
+/// both sides, so its text stays in line with the other rows. A space above
+/// and under it keeps the yellow off the rows next to it.
 class _MarkedRow extends StatelessWidget {
   const _MarkedRow({required this.child});
 
@@ -227,8 +228,16 @@ class _MarkedRow extends StatelessWidget {
   static const _bleed = 10.0;
   static const _vertical = 6.0;
 
+  // The user, 07 phone run (2026-12-23): the design draws none.
+  static const _space = HikaSpacing.xs;
+
   @override
-  Widget build(BuildContext context) => Stack(
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: _space),
+    child: _yellow(context),
+  );
+
+  Widget _yellow(BuildContext context) => Stack(
     clipBehavior: Clip.none,
     children: [
       Positioned(
