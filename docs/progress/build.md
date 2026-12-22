@@ -11,6 +11,13 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
   (close the restaurant, close an area, mark the cart sold out) and puts them back after
 - **After «تمام»:** task 18 done · merge PR #98 · `git switch develop && git pull` · no deploy (no backend change) · next `checkout_payment/07 confirm_order`
 
+## For Prep (user, 2026-12-22, checkout_payment/06 phone run)
+
+- **Change of L8:** an area with its fee by phone while the restaurant is closed → the order is taken and marked «waiting for the opening», the restaurant
+  calls the customer when it opens, and these orders go first, in the order they were sent. Today (as approved) the page blocks it with
+  «يمكن إرسال الطلب إلى هذه المنطقة بعد الفتح». Touches `placeOrder` (01/02), the time part of 06, the staff card (04/E8). Open for Prep: from when it can
+  be sent while closed, the text the customer sees, the staff card
+
 ## Now
 
 - **Merged so far (details in `archive.md`):** E5 cart closed (cart/05, 07, 06) · E6 address closed (address/01-05) · checkout_payment/01-04 merged
