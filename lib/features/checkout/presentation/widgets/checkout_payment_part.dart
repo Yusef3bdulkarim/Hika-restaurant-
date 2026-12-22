@@ -8,6 +8,7 @@ import '../../../../core/theme/hika_spacing.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/widgets/hika_icon.dart';
 import '../../../../core/widgets/hika_radio_card.dart';
+import '../../../../core/widgets/inline_alert.dart';
 import '../../../../core/widgets/section_title.dart';
 import '../../../../core/widgets/skeleton.dart';
 import '../../../orders/domain/entities/order_payment.dart';
@@ -22,8 +23,10 @@ import '../bloc/checkout_bloc.dart';
 /// Only the transfer methods the restaurant switched on are shown; none on,
 /// or times that could not come → cash alone. A transfer that cannot be paid
 /// ([transferBlock]) turns the two transfer cards off with the reason under
-/// them. Two gray cards while the times load the first time. The widget
-/// decides nothing: it draws what it is given.
+/// them. A transfer that the `changed` answer of the order took away
+/// ([transferLost]) puts its alert over the cards (P4); a fee told by phone
+/// now has none (Z15). Two gray cards while the times load the first time.
+/// The widget decides nothing: it draws what it is given.
 class CheckoutPaymentPart extends StatelessWidget {
   const CheckoutPaymentPart({
     required this.method,
@@ -32,6 +35,7 @@ class CheckoutPaymentPart extends StatelessWidget {
     required this.payment,
     required this.transferBlock,
     required this.onChosen,
+    this.transferLost,
     super.key,
   });
 
@@ -52,6 +56,11 @@ class CheckoutPaymentPart extends StatelessWidget {
 
   /// A tap on a card that is on.
   final ValueChanged<PaymentMethod> onChosen;
+
+  /// The transfer the last `changed` answer took away, with the method that
+  /// was sent: from `CheckoutState.changes` while they are shown (Z16).
+  /// Null when there is none.
+  final ({TransferLostReason reason, PaymentMethod method})? transferLost;
 
   /// The transfer methods, in the order of the design.
   static const _transfers = [
@@ -79,6 +88,7 @@ class CheckoutPaymentPart extends StatelessWidget {
     final isLoading =
         options == null &&
         (times == CheckoutLoad.loading || times == CheckoutLoad.ready);
+    final lostText = _lostTextOf(l10n);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -91,6 +101,10 @@ class CheckoutPaymentPart extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (lostText != null) ...[
+                InlineAlert(tone: InlineAlertTone.warning, title: lostText),
+                const SizedBox(height: HikaSpacing.md),
+              ],
               Semantics(
                 role: SemanticsRole.radioGroup,
                 label: l10n.checkoutPayment,
@@ -145,6 +159,21 @@ class CheckoutPaymentPart extends StatelessWidget {
       ],
     );
   }
+
+  /// The alert of [transferLost]: no time, or the method switched off. Null
+  /// for an area told by phone now, which the note under the address says
+  /// (Z15), and when nothing was lost.
+  String? _lostTextOf(AppLocalizations l10n) => switch (transferLost) {
+    null => null,
+    (reason: TransferLostReason.time, method: _) => l10n.changeTransferTime,
+    (reason: TransferLostReason.byPhone, method: _) => null,
+    (reason: TransferLostReason.methodOff, :final method) => switch (method) {
+      PaymentMethod.vodafoneCash => l10n.changeTransferOff(l10n.payVodafone),
+      PaymentMethod.instapay => l10n.changeTransferOff(l10n.payInstapay),
+      // Cash is never a lost transfer: nothing to say.
+      PaymentMethod.cash => null,
+    },
+  };
 }
 
 /// The two transfer cards while the times load (Q3): two gray cards as high

@@ -1900,4 +1900,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get changeBalanceNone => 'لم يعد لديك رصيد متاح';
+
+  @override
+  String get changeTransferTime => 'لم يعد الوقت يكفي للتحويل وأصبح الدفع نقدا';
+
+  @override
+  String changeTransferOff(String method) {
+    return 'لم يعد الدفع عبر $method متاحا وأصبح الدفع نقدا';
+  }
 }

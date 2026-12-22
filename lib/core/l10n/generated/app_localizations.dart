@@ -3085,6 +3085,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لم يعد لديك رصيد متاح'**
   String get changeBalanceNone;
+
+  /// Checkout alert over the payment cards: no time is left for the chosen transfer, so cash is chosen now.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يعد الوقت يكفي للتحويل وأصبح الدفع نقدا'**
+  String get changeTransferTime;
+
+  /// Checkout alert over the payment cards: the restaurant switched off the chosen transfer method, so cash is chosen now. method is payVodafone or payInstapay.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يعد الدفع عبر {method} متاحا وأصبح الدفع نقدا'**
+  String changeTransferOff(String method);
 }
 
 class _AppLocalizationsDelegate

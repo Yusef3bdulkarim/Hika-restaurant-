@@ -86,3 +86,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-22 · checkout_payment/07 task 06: `OrderSendBloc` no answer: the check at 10 s, `Unknown`, the start check (38 tests) · unit 7761 / 7761
 - 2026-12-22 · checkout_payment/07 task 07: `CheckoutBloc` takes the `changed` answer (42 tests) · unit 7803 / 7803
 - 2026-12-22 · checkout_payment/07 task 08: the alerts over the bill and the marked rows (64 tests) · unit 7864 / 7864
+- 2026-12-22 · checkout_payment/07 task 09: the lost time and the lost transfer (12 tests) · unit 7876 / 7876

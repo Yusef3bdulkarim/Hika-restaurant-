@@ -280,7 +280,10 @@ the cart could not be read → nothing, the next app start does it.
   wide, no overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `CheckoutPaymentPart(transferLost:)` with its alert over the cards, 2 ARB keys; the time part already had the yellow lost row since 06: tests only (12 tests).
+  11 passes `transferLost` from the `TransferLost` change and the method of `OrderSendChanged.request.payment`. No time left → the alert and the reason line
+  under the cards both show. The design has no drawing of this alert: the place and style of the time alert of 06
 
 ## 10 — Sending in the summary and the button
 
