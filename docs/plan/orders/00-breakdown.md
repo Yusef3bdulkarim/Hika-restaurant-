@@ -1,6 +1,6 @@
 # E8 — Orders · Breakdown
 
-_Status: **draft** · 2026-12-22 · waits for the user: D1-D6, A1-A24.
+_Status: **approved** · 2026-12-22 · D1-D6 = (a) · A1-A24 confirmed (user).
 Built on the design review `00-design-review.md` (artifact version `1797904111-a697`), the bot talk `00-staff-bot.md` (S1-S8)
 and the E7 plans 02-09 (their «For E8» lines)._
 
@@ -209,7 +209,7 @@ soldOutNotice on menu_items/{id}
   webhook and the callables, the bot and the group of prod with their three secrets
 - **Not built:** the empty-cart reorder card (cart redesign took it out) · `M2-GS-Orders` (obsolete) · a foreground banner (D6)
 
-## Doc updates on approval
+## Doc updates on approval (✓ done 2026-12-22)
 
 - `00-project-overview.md`: orders (one order page, the arrival as a range, cancel of a by phone order until preparing, refund
   recorded by the staff, stars with one tap, bot buttons) · §6 Telegram list (delay, fee, refund, back a step)

@@ -19,14 +19,12 @@ the E8 breakdown (buttons)._
 Older decisions that stay: receipts and refunds belong to the owner · the customer cancels a cash order until preparing starts and a
 transfer until the receipt is sent · refund in cash from the branch within 24 hours · 3 receipt attempts.
 
-## To settle in E8
+## Settled in E8 (`00-breakdown.md`, 2026-12-22)
 
-- A paid order that was cancelled: the page says «تم استلام المبلغ من الفرع يوم {date}», so somebody has to record it. Proposal: a
-  button «تم رد المبلغ», admins only
-- Design: `M6-20-OutRange` and `M6-23-OutRange` say «يحددها المطعم» for good. With S6 they need a state with the fee and the new total
-- A typed answer (S4, S5, S6) must belong to the person who tapped, and «رجوع» must close the question
-- Messages of E8: scheduled order 45 minutes before its slot · receipt that waits too long · late order · bad rating · sold out
-  item · daily summary (overview §6)
+- Refund: «كم وصل» after a paid cancel, then «تم رد المبلغ», admins only (breakdown A4)
+- Fee by phone: the order page has a state before and after the fee (`M6-20-ByPhone`, `-ByPhoneFee`), A5
+- Typed answers belong to the asker, «رجوع» closes them, 30 minutes at most (A9) · admin check by `getChatMember` on every admin tap (D4)
+- Delay buttons «تأخير 15» «تأخير 30» (A6) · the messages of E8 come from the `orderTimers` job and `dailySummary` (A13-A16)
 
 ## Telegram facts (Bot API 10.5, read 2026-12-20)
 
