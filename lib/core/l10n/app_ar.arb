@@ -2446,5 +2446,49 @@
   "slotsNone": "لا توجد فترات متاحة",
   "@slotsNone": {
     "description": "A time sheet tab with no slots that is not the first one (should not happen)."
+  },
+  "checkoutPhone": "رقم التواصل",
+  "@checkoutPhone": {
+    "description": "Title of the phone part of the checkout page."
+  },
+  "checkoutPhoneChangeLabel": "تغيير رقم التواصل",
+  "@checkoutPhoneChangeLabel": {
+    "description": "Screen reader label of «تغيير» on the phone card of the checkout page."
+  },
+  "checkoutPhoneCourier": "يتصل المندوب بهذا الرقم عند الحاجة",
+  "@checkoutPhoneCourier": {
+    "description": "Line under the phone card of the checkout page for a delivery order."
+  },
+  "checkoutPhoneBranch": "يتصل المطعم بهذا الرقم عند الحاجة",
+  "@checkoutPhoneBranch": {
+    "description": "Line under the phone card of the checkout page for a pickup order."
+  },
+  "checkoutPhoneTitle": "رقم التواصل لهذا الطلب",
+  "@checkoutPhoneTitle": {
+    "description": "Title of the phone sheet of the checkout page."
+  },
+  "checkoutPhoneKept": "رقم الحساب لن يتغير",
+  "@checkoutPhoneKept": {
+    "description": "Note under the title of the phone sheet: the account phone stays as it is."
+  },
+  "checkoutPhoneInvalid": "اكتب رقم موبايل صحيح",
+  "@checkoutPhoneInvalid": {
+    "description": "Error under the phone field of the phone sheet when the number is not an Egyptian mobile number."
+  },
+  "checkoutPhoneSave": "حفظ",
+  "@checkoutPhoneSave": {
+    "description": "Button of the phone sheet that keeps the typed number for this order."
+  },
+  "checkoutPhoneAccount": "استخدام رقم الحساب",
+  "@checkoutPhoneAccount": {
+    "description": "Text button of the phone sheet that puts the account phone back."
+  },
+  "checkoutPhoneAdd": "أضف رقم التواصل",
+  "@checkoutPhoneAdd": {
+    "description": "Phone card of the checkout page when the account phone could not be read (P4)."
+  },
+  "checkoutPhoneAddAction": "إضافة",
+  "@checkoutPhoneAddAction": {
+    "description": "Link at the end of the phone card of the checkout page when the account phone could not be read (P4)."
   }
 }

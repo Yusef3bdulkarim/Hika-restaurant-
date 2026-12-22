@@ -389,7 +389,8 @@ never reaches the state, and one of them never stops the other. The bloc never i
   screen · 130 % font, no overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `CheckoutPhonePart(method, accountPhone, phone, onChange, onAdd)`, `showPhoneSheet(context, phone:, accountPhone:)` returns the normalized number, 11 ARB keys (29 tests). The part shows the chosen phone, else the known account phone · the «تغيير» link is a third private copy (address, time, phone): a core extraction is a follow-up
 
 ## 14 — Payment part
 

@@ -1714,4 +1714,37 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get slotsNone => 'لا توجد فترات متاحة';
+
+  @override
+  String get checkoutPhone => 'رقم التواصل';
+
+  @override
+  String get checkoutPhoneChangeLabel => 'تغيير رقم التواصل';
+
+  @override
+  String get checkoutPhoneCourier => 'يتصل المندوب بهذا الرقم عند الحاجة';
+
+  @override
+  String get checkoutPhoneBranch => 'يتصل المطعم بهذا الرقم عند الحاجة';
+
+  @override
+  String get checkoutPhoneTitle => 'رقم التواصل لهذا الطلب';
+
+  @override
+  String get checkoutPhoneKept => 'رقم الحساب لن يتغير';
+
+  @override
+  String get checkoutPhoneInvalid => 'اكتب رقم موبايل صحيح';
+
+  @override
+  String get checkoutPhoneSave => 'حفظ';
+
+  @override
+  String get checkoutPhoneAccount => 'استخدام رقم الحساب';
+
+  @override
+  String get checkoutPhoneAdd => 'أضف رقم التواصل';
+
+  @override
+  String get checkoutPhoneAddAction => 'إضافة';
 }

@@ -2809,6 +2809,72 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لا توجد فترات متاحة'**
   String get slotsNone;
+
+  /// Title of the phone part of the checkout page.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم التواصل'**
+  String get checkoutPhone;
+
+  /// Screen reader label of «تغيير» on the phone card of the checkout page.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير رقم التواصل'**
+  String get checkoutPhoneChangeLabel;
+
+  /// Line under the phone card of the checkout page for a delivery order.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتصل المندوب بهذا الرقم عند الحاجة'**
+  String get checkoutPhoneCourier;
+
+  /// Line under the phone card of the checkout page for a pickup order.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتصل المطعم بهذا الرقم عند الحاجة'**
+  String get checkoutPhoneBranch;
+
+  /// Title of the phone sheet of the checkout page.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم التواصل لهذا الطلب'**
+  String get checkoutPhoneTitle;
+
+  /// Note under the title of the phone sheet: the account phone stays as it is.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الحساب لن يتغير'**
+  String get checkoutPhoneKept;
+
+  /// Error under the phone field of the phone sheet when the number is not an Egyptian mobile number.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب رقم موبايل صحيح'**
+  String get checkoutPhoneInvalid;
+
+  /// Button of the phone sheet that keeps the typed number for this order.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ'**
+  String get checkoutPhoneSave;
+
+  /// Text button of the phone sheet that puts the account phone back.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدام رقم الحساب'**
+  String get checkoutPhoneAccount;
+
+  /// Phone card of the checkout page when the account phone could not be read (P4).
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف رقم التواصل'**
+  String get checkoutPhoneAdd;
+
+  /// Link at the end of the phone card of the checkout page when the account phone could not be read (P4).
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة'**
+  String get checkoutPhoneAddAction;
 }
 
 class _AppLocalizationsDelegate
