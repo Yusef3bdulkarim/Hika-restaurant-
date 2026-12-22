@@ -2582,5 +2582,17 @@
   "checkoutEditCart": "تعديل السلة",
   "@checkoutEditCart": {
     "description": "Link under the summary card of the checkout page that opens the cart."
+  },
+  "checkoutMethod": "طريقة الاستلام",
+  "@checkoutMethod": {
+    "description": "Title over the delivery / pickup switch at the top of the checkout page."
+  },
+  "checkoutDelivery": "توصيل",
+  "@checkoutDelivery": {
+    "description": "Delivery segment of the method switch of the checkout page. The other segment is areaPickup."
+  },
+  "mapsOpenFailed": "تعذر فتح الخرائط",
+  "@mapsOpenFailed": {
+    "description": "Snackbar when the maps link of the branch cannot be opened."
   }
 }

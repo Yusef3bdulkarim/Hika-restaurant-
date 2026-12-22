@@ -2983,6 +2983,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تعديل السلة'**
   String get checkoutEditCart;
+
+  /// Title over the delivery / pickup switch at the top of the checkout page.
+  ///
+  /// In ar, this message translates to:
+  /// **'طريقة الاستلام'**
+  String get checkoutMethod;
+
+  /// Delivery segment of the method switch of the checkout page. The other segment is areaPickup.
+  ///
+  /// In ar, this message translates to:
+  /// **'توصيل'**
+  String get checkoutDelivery;
+
+  /// Snackbar when the maps link of the branch cannot be opened.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر فتح الخرائط'**
+  String get mapsOpenFailed;
 }
 
 class _AppLocalizationsDelegate

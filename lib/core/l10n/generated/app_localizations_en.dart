@@ -1823,4 +1823,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get checkoutEditCart => 'تعديل السلة';
+
+  @override
+  String get checkoutMethod => 'طريقة الاستلام';
+
+  @override
+  String get checkoutDelivery => 'توصيل';
+
+  @override
+  String get mapsOpenFailed => 'تعذر فتح الخرائط';
 }

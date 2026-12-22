@@ -435,7 +435,8 @@ never reaches the state, and one of them never stops the other. The bloc never i
   analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `CheckoutPage(launcher, onConfirmed, onPhoneStep)` reads `CheckoutBloc` and `CartMenuBloc` from the route and the global blocs from the context, `cartBillViewOf` and `liveAreaOf` for the start values, 3 ARB keys (73 tests). `AccountPhoneNone` → `onPhoneStep` then `CheckoutPhoneAsked`, else the sheet · «تعديل السلة» pops · a `failed` outcome says `checkoutTimesFailed` when the times failed, else `cartPriceErrorTitle`
 
 ## 17 — Account and wiring
 

@@ -1,0 +1,720 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../core/l10n/generated/app_localizations.dart';
+import '../../../../core/launcher/dial_phone.dart';
+import '../../../../core/launcher/url_launcher_service.dart';
+import '../../../../core/result/api_result.dart';
+import '../../../../core/router/app_routes.dart';
+import '../../../../core/theme/hika_motion.dart';
+import '../../../../core/theme/hika_spacing.dart';
+import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/hika_app_bar.dart';
+import '../../../../core/widgets/hika_icon.dart';
+import '../../../../core/widgets/hika_segmented.dart';
+import '../../../../core/widgets/hika_snackbar.dart';
+import '../../../../core/widgets/section_title.dart';
+import '../../../address/domain/entities/delivery_area.dart';
+import '../../../address/domain/entities/delivery_place.dart';
+import '../../../address/presentation/bloc/addresses_bloc.dart';
+import '../../../address/presentation/bloc/delivery_place_bloc.dart';
+import '../../../address/presentation/widgets/place_sheet.dart';
+import '../../../app_config/domain/entities/app_config.dart';
+import '../../../app_config/presentation/bloc/app_config_bloc.dart';
+import '../../../cart/domain/entities/cart_bill.dart';
+import '../../../cart/presentation/bloc/cart_menu_bloc.dart';
+import '../../../cart/presentation/bloc/cart_page_bloc.dart'
+    hide CheckoutOutcome;
+import '../../../connectivity/presentation/bloc/connectivity_bloc.dart';
+import '../../../orders/domain/entities/order_payment.dart';
+import '../../domain/entities/checkout_draft.dart';
+import '../../domain/utils/draft_rules.dart';
+import '../bloc/checkout_bloc.dart';
+import '../widgets/checkout_address_part.dart';
+import '../widgets/checkout_branch_part.dart';
+import '../widgets/checkout_footer.dart';
+import '../widgets/checkout_payment_part.dart';
+import '../widgets/checkout_phone_part.dart';
+import '../widgets/checkout_summary.dart';
+import '../widgets/checkout_time_part.dart';
+import '../widgets/phone_sheet.dart';
+import '../widgets/time_sheet.dart';
+
+/// What the cart's bloc says about its bill, for the [CheckoutBloc]. The route
+/// uses it for the start values, the page for every change after.
+///
+/// `idle` is nothing to price and nothing on its way: on this page, which the
+/// cart opens with lines and an account, that is a bill that will not come,
+/// so it shows as failed with its retry.
+CartBillView cartBillViewOf(CartPageState state) => (
+  cart: state.cart,
+  useBalance: state.useBalance,
+  bill: state.bill,
+  load: switch (state.pricing) {
+    CartPricing.pricing => CheckoutLoad.loading,
+    CartPricing.ready => CheckoutLoad.ready,
+    CartPricing.offline => CheckoutLoad.offline,
+    CartPricing.failed || CartPricing.idle => CheckoutLoad.failed,
+  },
+);
+
+/// The live area of a place, for the [CheckoutBloc]: null while it is not
+/// known or was removed.
+DeliveryArea? liveAreaOf(PlaceArea area) => switch (area) {
+  AreaFound(:final area) => area,
+  NoArea() || AreaPending() || AreaMissing() => null,
+};
+
+/// Not known yet counts as online: the call itself will tell.
+bool _isOnline(ConnectivityState state) => state is! ConnectivityOffline;
+
+/// The checkout page (design `M5-16-Checkout`): «إتمام الطلب» over the method
+/// switch, the address or the branch, the time, the phone, the payment and
+/// the summary, with the fixed button under them.
+///
+/// Everything shown comes from the [CheckoutBloc]; the page sends it what
+/// the [DeliveryPlaceBloc], the [CartPageBloc] and the [ConnectivityBloc] say,
+/// and opens the sheets and pages its outcomes ask for. The names of the
+/// lines come from the [CartMenuBloc], the branch from the [AppConfigBloc],
+/// whether there are saved addresses from the [AddressesBloc]. All of them
+/// come from the context; `CheckoutStarted` is sent by the route.
+///
+/// [launcher] opens the map and calls the branch. [onConfirmed] runs after a
+/// tap on the button that found nothing missing (Q29). [onPhoneStep] opens the
+/// phone step of the account when it has no phone yet (Q21), and ends when it
+/// closes: the account phone is then asked again.
+class CheckoutPage extends StatelessWidget {
+  const CheckoutPage({
+    required this.launcher,
+    required this.onConfirmed,
+    required this.onPhoneStep,
+    super.key,
+  });
+
+  final UrlLauncherService launcher;
+  final VoidCallback onConfirmed;
+  final Future<void> Function() onPhoneStep;
+
+  @override
+  Widget build(BuildContext context) => _PageLife(
+    launcher: launcher,
+    onConfirmed: onConfirmed,
+    onPhoneStep: onPhoneStep,
+    child: Scaffold(
+      appBar: HikaAppBar(title: AppLocalizations.of(context).cartCheckout),
+      body: const Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(child: _Parts()),
+          _Footer(),
+        ],
+      ),
+    ),
+  );
+}
+
+/// Forwards what the other blocs say to the [CheckoutBloc], answers its
+/// outcomes, and opens the sheets and pages of the page. Says a changed
+/// delivery fee once the customer can see it: on delivery, not while the page
+/// is hidden or under a sheet (Q2). Asks for the times again when the app
+/// comes back (Q4).
+class _PageLife extends StatefulWidget {
+  const _PageLife({
+    required this.launcher,
+    required this.onConfirmed,
+    required this.onPhoneStep,
+    required this.child,
+  });
+
+  final UrlLauncherService launcher;
+  final VoidCallback onConfirmed;
+  final Future<void> Function() onPhoneStep;
+  final Widget child;
+
+  static _PageLifeState of(BuildContext context) =>
+      context.findAncestorStateOfType<_PageLifeState>()!;
+
+  @override
+  State<_PageLife> createState() => _PageLifeState();
+}
+
+class _PageLifeState extends State<_PageLife> {
+  // Kept: `dispose` cannot read them from the context.
+  late final CheckoutBloc _bloc;
+  late final CartPageBloc _cartPageBloc;
+  late final AppLifecycleListener _lifecycle;
+
+  /// The address part, to scroll to its mark (Q10).
+  final _addressKey = GlobalKey();
+
+  bool _visible = false;
+
+  /// A sheet or a page of this page is open over it. The page still counts
+  /// as visible. A second tap while one is open opens nothing.
+  bool _isOver = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _bloc = context.read<CheckoutBloc>();
+    _cartPageBloc = context.read<CartPageBloc>();
+    // `onShow`, not `onResume`: a system dialog over the app is not a return.
+    _lifecycle = AppLifecycleListener(
+      onShow: () => _bloc.add(const CheckoutTimesAsked()),
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final visible = TickerMode.valuesOf(context).enabled;
+    if (visible == _visible) return;
+    _visible = visible;
+    // A fee that changed while the page was hidden is said once the page is
+    // on the screen again.
+    if (visible) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _tellFeeChange();
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  /// Waits for the pricing to end, as its answer can be another fee, and for
+  /// a full bill, so the total on the screen says the same fee. Only on
+  /// delivery: on pickup the fee is not on the screen.
+  void _tellFeeChange() {
+    final CartPageState(:pricing, :bill, :feeChange) = _cartPageBloc.state;
+    if (feeChange == null ||
+        pricing == CartPricing.pricing ||
+        bill is! FullBill ||
+        _bloc.state.draft.method != CheckoutMethod.delivery ||
+        !_visible ||
+        _isOver) {
+      return;
+    }
+    // The shell just said that the place picked with this fee is not saved.
+    // This snackbar would replace it, and the bill shows the fee anyway.
+    if (context.read<DeliveryPlaceBloc>().state.notice == null) {
+      final l10n = AppLocalizations.of(context);
+      showHikaSnackbar(context, l10n.cartFeeChanged(l10n.money(feeChange.to)));
+    }
+    _cartPageBloc.add(const CartFeeChangeSeen());
+  }
+
+  /// Runs [open], which shows a sheet or a page over this one and ends when
+  /// it is closed. Null when one is open already.
+  Future<T?> _openOver<T>(Future<T?> Function() open) async {
+    if (_isOver) return null;
+    _isOver = true;
+    try {
+      return await open();
+    } finally {
+      _isOver = false;
+      if (mounted) _tellFeeChange();
+    }
+  }
+
+  void _onPlaceChanged(BuildContext context, DeliveryPlaceState state) =>
+      _bloc.add(
+        CheckoutPlaceChanged(place: state.place, area: liveAreaOf(state.area)),
+      );
+
+  void _onCartBillChanged(BuildContext context, CartPageState state) =>
+      _bloc.add(CheckoutCartBillChanged(cartBillViewOf(state)));
+
+  void _onConnectionChanged(BuildContext context, ConnectivityState state) =>
+      _bloc.add(CheckoutOnlineChanged(_isOnline(state)));
+
+  void _onOutcome(BuildContext context, CheckoutState state) {
+    final l10n = AppLocalizations.of(context);
+    switch (state.outcome?.kind) {
+      case CheckoutOutcome.addressMissing:
+        unawaited(_revealAddress());
+      case CheckoutOutcome.choosePlace:
+        unawaited(pickPlace());
+      case CheckoutOutcome.chooseTime:
+        unawaited(openTimeSheet());
+      case CheckoutOutcome.addPhone:
+        unawaited(addPhone());
+      case CheckoutOutcome.retryCartBill:
+        retryCartBill();
+      case CheckoutOutcome.offline:
+        showHikaSnackbar(
+          context,
+          l10n.offlineTitle,
+          actionLabel: l10n.retry,
+          onAction: _retryConfirm,
+        );
+      case CheckoutOutcome.failed:
+        showHikaSnackbar(
+          context,
+          state.times == CheckoutLoad.failed
+              ? l10n.checkoutTimesFailed
+              : l10n.cartPriceErrorTitle,
+          tone: HikaSnackbarTone.error,
+        );
+      case CheckoutOutcome.confirmed:
+        widget.onConfirmed();
+      case null:
+        break;
+    }
+  }
+
+  void _retryConfirm() {
+    // The snackbar stays for a moment after the page is left.
+    if (mounted && _visible) _bloc.add(const CheckoutConfirmTapped());
+  }
+
+  /// Scrolls only as far as needed to show the whole address part, with its
+  /// mark. Nothing on pickup: the part is not there.
+  Future<void> _revealAddress() async {
+    // The mark is not laid out yet.
+    await WidgetsBinding.instance.endOfFrame;
+    final part = _addressKey.currentContext;
+    if (part == null || !part.mounted) return;
+    final box = part.findRenderObject();
+    box?.showOnScreen(
+      // Some space to the bars.
+      rect: box.paintBounds.inflate(HikaSpacing.sm),
+      duration: MediaQuery.disableAnimationsOf(part)
+          ? Duration.zero
+          : HikaMotion.slowIn,
+      curve: Curves.easeInOutCubic,
+    );
+  }
+
+  /// The delivery bill is the cart's: the cart prices again (Q32).
+  void retryCartBill() => _cartPageBloc.add(const CartPageRetried());
+
+  /// Opens «التوصيل إلى» with the saved addresses (P2), then does what the
+  /// customer chose there. With no saved address the form opens at once.
+  Future<void> pickPlace() async {
+    if (context.read<AddressesBloc>().state.addresses.isEmpty) {
+      await addAddress();
+      return;
+    }
+    final result = await _openOver(
+      () => showPlaceSheet(context, offersAreaOnly: false),
+    );
+    if (!mounted) return;
+    switch (result) {
+      case PlaceAddressPicked(:final place):
+        context.read<DeliveryPlaceBloc>().add(DeliveryPlaceChosen(place));
+      case PlaceAddNew():
+        await addAddress();
+      // Not offered here: an order needs a full address.
+      case PlaceAreaOnly() || null:
+        break;
+    }
+  }
+
+  /// Opens the form, which chooses the address it saves. With [area] the form
+  /// opens with it filled in (Q9).
+  Future<void> addAddress({AreaPlace? area}) =>
+      _openOver(() => context.push<bool>(AppRoutes.address, extra: area));
+
+  /// «إكمال العنوان»: the form with the chosen area filled in.
+  Future<void> completeAddress() => addAddress(
+    area: switch (context.read<DeliveryPlaceBloc>().state.place) {
+      final AreaPlace place => place,
+      NoPlace() || AddressPlace() => null,
+    },
+  );
+
+  /// «وقت محدد»: the sheet, and the choice moves only after its button (Q15).
+  /// On delivery with no area there are no times to choose from: the address
+  /// card is marked and shown instead (Q10).
+  Future<void> openTimeSheet() async {
+    final draft = _bloc.state.draft;
+    if (draft.method == CheckoutMethod.delivery && draft.place.areaId == null) {
+      _bloc.add(const CheckoutSlotWithoutPlace());
+      await _revealAddress();
+      return;
+    }
+    if (_isOver) return;
+    _bloc.add(const CheckoutTimesAsked());
+    final slot = await _openOver(() => showTimeSheet(context, bloc: _bloc));
+    if (slot != null && mounted) _bloc.add(CheckoutTimeChosen(SlotChoice(slot)));
+  }
+
+  /// A phone for this order (Q21): the phone step of the account when it has
+  /// none yet, else the small sheet.
+  Future<void> addPhone() async {
+    if (_bloc.state.accountPhone is! AccountPhoneNone) {
+      await openPhoneSheet();
+      return;
+    }
+    if (_isOver) return;
+    await _openOver(widget.onPhoneStep);
+    if (mounted) _bloc.add(const CheckoutPhoneAsked());
+  }
+
+  /// The sheet, filled with the phone of the order (Q19, Q20).
+  Future<void> openPhoneSheet() async {
+    final CheckoutState(:draft, :accountPhone) = _bloc.state;
+    final phone = await _openOver(
+      () => showPhoneSheet(
+        context,
+        phone: draft.phone,
+        accountPhone: switch (accountPhone) {
+          AccountPhoneKnown(:final phone) => phone,
+          AccountPhonePending() ||
+          AccountPhoneNone() ||
+          AccountPhoneUnknown() => null,
+        },
+      ),
+    );
+    if (phone != null && mounted) _bloc.add(CheckoutPhoneChosen(phone));
+  }
+
+  /// Opens the branch in a maps app, or says it could not (P4).
+  Future<void> openMap() async {
+    final result = await widget.launcher.openWebPage(
+      _config?.branch?.mapsUrl,
+    );
+    if (result is ApiFailure && mounted) {
+      showHikaSnackbar(
+        context,
+        AppLocalizations.of(context).mapsOpenFailed,
+        tone: HikaSnackbarTone.error,
+      );
+    }
+  }
+
+  /// Calls the restaurant, or says it could not.
+  Future<void> callBranch() =>
+      dialPhone(context, widget.launcher, _config?.restaurantPhone ?? '');
+
+  AppConfig? get _config => switch (context.read<AppConfigBloc>().state) {
+    AppConfigLoaded(:final config) => config,
+    AppConfigInitial() || AppConfigLoading() || AppConfigError() => null,
+  };
+
+  @override
+  Widget build(BuildContext context) => MultiBlocListener(
+    listeners: [
+      BlocListener<DeliveryPlaceBloc, DeliveryPlaceState>(
+        listenWhen: (prev, curr) =>
+            prev.place != curr.place || prev.area != curr.area,
+        listener: _onPlaceChanged,
+      ),
+      BlocListener<CartPageBloc, CartPageState>(
+        listenWhen: (prev, curr) =>
+            cartBillViewOf(prev) != cartBillViewOf(curr),
+        listener: _onCartBillChanged,
+      ),
+      BlocListener<CartPageBloc, CartPageState>(
+        listenWhen: (prev, curr) =>
+            prev.feeChange != curr.feeChange || prev.pricing != curr.pricing,
+        listener: (_, _) => _tellFeeChange(),
+      ),
+      BlocListener<ConnectivityBloc, ConnectivityState>(
+        listenWhen: (prev, curr) => _isOnline(prev) != _isOnline(curr),
+        listener: _onConnectionChanged,
+      ),
+      BlocListener<CheckoutBloc, CheckoutState>(
+        listenWhen: (prev, curr) => prev.outcome != curr.outcome,
+        listener: _onOutcome,
+      ),
+      // Back on delivery, a fee that changed on pickup is said.
+      BlocListener<CheckoutBloc, CheckoutState>(
+        listenWhen: (prev, curr) => prev.draft.method != curr.draft.method,
+        listener: (_, _) => _tellFeeChange(),
+      ),
+    ],
+    child: widget.child,
+  );
+}
+
+/// The scroll: the method switch, then the parts in the order of the design.
+class _Parts extends StatelessWidget {
+  const _Parts();
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    padding: const EdgeInsets.only(bottom: HikaSpacing.xl),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionTitle(AppLocalizations.of(context).checkoutMethod),
+        const _MethodSwitch(),
+        const _Place(),
+        const _Time(),
+        const _Phone(),
+        const _Payment(),
+        const _Summary(),
+      ],
+    ),
+  );
+}
+
+class _MethodSwitch extends StatelessWidget {
+  const _MethodSwitch();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final method = context.select(
+      (CheckoutBloc bloc) => bloc.state.draft.method,
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: HikaSpacing.screenMargin),
+      child: HikaSegmented<CheckoutMethod>(
+        segments: [
+          HikaSegment(
+            value: CheckoutMethod.delivery,
+            label: l10n.checkoutDelivery,
+            icon: HikaIcons.delivery,
+          ),
+          HikaSegment(
+            value: CheckoutMethod.pickup,
+            label: l10n.areaPickup,
+            icon: HikaIcons.branch,
+          ),
+        ],
+        selected: method,
+        onChanged: (method) =>
+            context.read<CheckoutBloc>().add(CheckoutMethodChosen(method)),
+      ),
+    );
+  }
+}
+
+/// The address on delivery, the branch on pickup.
+class _Place extends StatelessWidget {
+  const _Place();
+
+  @override
+  Widget build(BuildContext context) {
+    final method = context.select(
+      (CheckoutBloc bloc) => bloc.state.draft.method,
+    );
+    return switch (method) {
+      CheckoutMethod.delivery => _Address(key: _PageLife.of(context)._addressKey),
+      CheckoutMethod.pickup => const _Branch(),
+    };
+  }
+}
+
+class _Address extends StatelessWidget {
+  const _Address({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final (:placeState, :isMissing) = context.select(
+      (CheckoutBloc bloc) => (
+        placeState: bloc.state.options?.place,
+        isMissing: bloc.state.isAddressMissing,
+      ),
+    );
+    final hasSavedAddresses = context.select(
+      (AddressesBloc bloc) => bloc.state.addresses.isNotEmpty,
+    );
+    final life = _PageLife.of(context);
+    return BlocBuilder<DeliveryPlaceBloc, DeliveryPlaceState>(
+      builder: (context, state) => CheckoutAddressPart(
+        state: state,
+        placeState: placeState,
+        hasSavedAddresses: hasSavedAddresses,
+        isMissing: isMissing,
+        onChange: () => unawaited(life.pickPlace()),
+        onAdd: () => unawaited(life.addAddress()),
+        onComplete: () => unawaited(life.completeAddress()),
+        onPickup: () => _choosePickup(context),
+      ),
+    );
+  }
+}
+
+void _choosePickup(BuildContext context) => context.read<CheckoutBloc>().add(
+  const CheckoutMethodChosen(CheckoutMethod.pickup),
+);
+
+class _Branch extends StatelessWidget {
+  const _Branch();
+
+  @override
+  Widget build(BuildContext context) {
+    final config = context.select(
+      (AppConfigBloc bloc) => switch (bloc.state) {
+        AppConfigLoaded(:final config) => config,
+        AppConfigInitial() || AppConfigLoading() || AppConfigError() => null,
+      },
+    );
+    final life = _PageLife.of(context);
+    return CheckoutBranchPart(
+      branch: config?.branch,
+      hours: config?.openingHours,
+      phone: config?.restaurantPhone,
+      onOpenMap: () => unawaited(life.openMap()),
+      onCall: () => unawaited(life.callBranch()),
+    );
+  }
+}
+
+class _Time extends StatelessWidget {
+  const _Time();
+
+  @override
+  Widget build(BuildContext context) {
+    final (:method, :options, :times, :choice) = context.select(
+      (CheckoutBloc bloc) => (
+        method: bloc.state.draft.method,
+        options: bloc.state.options,
+        times: bloc.state.times,
+        choice: bloc.state.draft.time,
+      ),
+    );
+    final bloc = context.read<CheckoutBloc>();
+    return CheckoutTimePart(
+      method: method,
+      options: options,
+      times: times,
+      choice: choice,
+      onAsap: () => bloc.add(const CheckoutTimeChosen(AsapChoice())),
+      onSlot: () => unawaited(_PageLife.of(context).openTimeSheet()),
+      onRetry: () => bloc.add(const CheckoutRetried()),
+      onPickup: () => _choosePickup(context),
+    );
+  }
+}
+
+class _Phone extends StatelessWidget {
+  const _Phone();
+
+  @override
+  Widget build(BuildContext context) {
+    final (:method, :accountPhone, :phone) = context.select(
+      (CheckoutBloc bloc) => (
+        method: bloc.state.draft.method,
+        accountPhone: bloc.state.accountPhone,
+        phone: bloc.state.draft.phone,
+      ),
+    );
+    final life = _PageLife.of(context);
+    return CheckoutPhonePart(
+      method: method,
+      accountPhone: accountPhone,
+      phone: phone,
+      onChange: () => unawaited(life.openPhoneSheet()),
+      onAdd: () => unawaited(life.addPhone()),
+    );
+  }
+}
+
+class _Payment extends StatelessWidget {
+  const _Payment();
+
+  @override
+  Widget build(BuildContext context) {
+    final (:method, :options, :times, :payment, :transferBlock) = context
+        .select(
+          (CheckoutBloc bloc) => (
+            method: bloc.state.draft.method,
+            options: bloc.state.options,
+            times: bloc.state.times,
+            payment: bloc.state.draft.payment,
+            transferBlock: bloc.state.transferBlock,
+          ),
+        );
+    return CheckoutPaymentPart(
+      method: method,
+      options: options,
+      times: times,
+      payment: payment,
+      transferBlock: transferBlock,
+      onChosen: (method) =>
+          context.read<CheckoutBloc>().add(CheckoutPaymentChosen(method)),
+    );
+  }
+}
+
+class _Summary extends StatelessWidget {
+  const _Summary();
+
+  @override
+  Widget build(BuildContext context) {
+    final (:lines, :bill, :pricing, :method, :hasPlace, :isAllOut) = context
+        .select(
+          (CheckoutBloc bloc) => (
+            lines: bloc.state.billedLines,
+            bill: bloc.state.bill,
+            pricing: bloc.state.pricing,
+            method: bloc.state.draft.method,
+            hasPlace: bloc.state.draft.place is! NoPlace,
+            isAllOut: bloc.state.block == ConfirmBlock.allOut,
+          ),
+        );
+    final menu = context.select((CartMenuBloc bloc) => bloc.state.menu);
+    return CheckoutSummary(
+      lines: lines,
+      bill: bill,
+      pricing: pricing,
+      method: method,
+      hasPlace: hasPlace,
+      menu: menu,
+      isAllOut: isAllOut,
+      onRetry: () => switch (method) {
+        // The pickup bill is the bloc's own (Q32).
+        CheckoutMethod.delivery => _PageLife.of(context).retryCartBill(),
+        CheckoutMethod.pickup => context.read<CheckoutBloc>().add(
+          const CheckoutRetried(),
+        ),
+      },
+      onEditCart: context.pop,
+    );
+  }
+}
+
+/// The fixed button: «العودة إلى السلة» when every item is out (Q28), else
+/// «تأكيد الطلب» or «متابعة إلى التحويل» with the total. Off while the
+/// restaurant is closed for an area whose fee is told by phone: there is
+/// nothing a tap could do.
+class _Footer extends StatelessWidget {
+  const _Footer();
+
+  @override
+  Widget build(BuildContext context) {
+    final (:kind, :total, :isBusy, :isEnabled) = context.select((
+      CheckoutBloc bloc,
+    ) {
+      final state = bloc.state;
+      final block = state.block;
+      return (
+        kind: switch ((block, state.draft.payment)) {
+          (ConfirmBlock.allOut, _) => CheckoutFooterKind.backToCart,
+          (_, PaymentMethod.cash) => CheckoutFooterKind.confirm,
+          (_, PaymentMethod.vodafoneCash || PaymentMethod.instapay) =>
+            CheckoutFooterKind.toTransfer,
+        },
+        total: switch (state.bill) {
+          FullBill(:final preview) => preview.total,
+          LocalBill(:final subtotal) => subtotal,
+          null => null,
+        },
+        isBusy: state.isBusy,
+        isEnabled: block != ConfirmBlock.byPhoneClosed,
+      );
+    });
+    return CheckoutFooter(
+      kind: kind,
+      total: total,
+      isBusy: isBusy,
+      isEnabled: isEnabled,
+      onTap: switch (kind) {
+        CheckoutFooterKind.backToCart => context.pop,
+        CheckoutFooterKind.confirm || CheckoutFooterKind.toTransfer => () =>
+            context.read<CheckoutBloc>().add(const CheckoutConfirmTapped()),
+      },
+    );
+  }
+}
