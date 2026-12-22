@@ -1,6 +1,6 @@
 # Orders / 07 — Order end
 
-_Status: **draft** · 2026-12-23 · waiting for the user on P1-P4 and R1-R24._
+_Status: **approved** · 2026-12-23 · P1-P3 = (a), P4 texts as listed · assumptions R1-R24 confirmed (user)._
 
 - **Goal:** the order page knows how an order ends. The customer cancels while it is allowed, with an optional reason, and hears at
   once when the restaurant started first. A cancelled order says who cancelled, why, and what comes back. A delivered order folds
@@ -14,10 +14,10 @@ _Status: **draft** · 2026-12-23 · waiting for the user on P1-P4 and R1-R24._
 - **Out of scope:** «إعادة الطلب» and its action (10, P1) · the points line «أضيفت 260 نقطة» (E9) · page 21 and «رفع صورة جديدة»
   (08) · «طلباتي» and its «التقييم» button (09) · the Home delivered card and the rating dot (11) · the rating push and its tap (03,
   12) · any `functions/src` or Rules change · new packages (none needed)
-- **Decision points for the user:** P1-P4 below
+- **Decision points for the user:** resolved (P1-P4)
 - **Starts after:** orders/06 is merged in `develop` · orders/01-04 on `hika-dev` for the phone run
 
-## Decisions (for the user)
+## Decisions (user, 2026-12-23: P1-P3 = (a), P4 texts as listed)
 
 - **P1 «إعادة الطلب» on the order page.** The breakdown puts the sticky button in 07 and its action in 10.
   Example: Ahmed's order 1024 was delivered. In the phone run of 07 he taps the red «إعادة الطلب» at the bottom and nothing happens,
@@ -53,7 +53,7 @@ _Status: **draft** · 2026-12-23 · waiting for the user on P1-P4 and R1-R24._
   | WhatsApp message from «مشكلة في الطلب» | «مشكلة في الطلب #1024 صنف ناقص» · «أمر آخر» → «مشكلة في الطلب #1024» |
   | WhatsApp message from «واتساب المطعم» after 1 or 2 stars | «بخصوص تقييم الطلب #1024» |
 
-## Assumptions (for the user)
+## Assumptions (user confirmed, 2026-12-23)
 
 **Cancel by the customer (A19, review A7)**
 - R1 «إلغاء الطلب» is a red text button under «اتصال» and «واتساب», only while `canCustomerCancel(order)` (05): cash while `received`,
