@@ -5061,6 +5061,22 @@ void main() {
           expectNotTold();
         });
 
+        testWidgets('should be said once when the page is shown again on the '
+            'kept bill', (tester) async {
+          // Arrange
+          await pumpPage(tester);
+          visible.value = false;
+          await tester.pumpAndSettle();
+          await send(tester, changed());
+
+          // Act
+          visible.value = true;
+          await tester.pumpAndSettle();
+
+          // Assert
+          expectToldOnce();
+        });
+
         final sheets = [
           (name: 'the areas sheet', button: _change),
           (name: 'the details sheet of a line', button: l10n.cartLineDetails),

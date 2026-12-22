@@ -193,6 +193,11 @@ class _PageLifeState extends State<_PageLife> {
     final online = _isOnline(context.read<ConnectivityBloc>().state);
     _pageBloc.add(CartPageOpened(uid: uid, cart: cart, online: online));
     if (!cart.isEmpty) _requestCrossSell(cart);
+    // A bill kept from the last visit emits nothing: a fee that changed while
+    // the page was hidden is said once the page is on the screen.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _tellFeeChange();
+    });
   }
 
   void _requestCrossSell(Cart cart) =>
@@ -257,9 +262,9 @@ class _PageLifeState extends State<_PageLife> {
   }
 
   /// Waits for the pricing to end, as its answer can be another fee, and for a
-  /// full bill, so the bill on the screen says the same fee. Opening the page
-  /// prices the cart again, so a change that came while it was hidden is said
-  /// then.
+  /// full bill, so the bill on the screen says the same fee. A change that came
+  /// while the page was hidden is said when it opens, on the kept bill or on
+  /// the one that the opening prices.
   void _tellFeeChange() {
     final CartPageState(:pricing, :bill, :feeChange) = _pageBloc.state;
     if (feeChange == null ||

@@ -238,7 +238,8 @@ never reaches the state, and one of them never stops the other. The bloc never i
   account, area, code or balance → one · after offline or failed → one · a checkout tap with a kept bill → `open` · with the real router: cart, another tab, cart → one preview in all · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `CartPageOpened` covered when `ready` for the same account, cart and connection; accepted prices → the same bill, alerts dropped, no call (12 tests, 4 router expectations). Outside the list: `cart_page.dart` tells the fee change after the first frame too, as a kept bill emits nothing (1 test). Known issue «cart 03 fix round» trimmed to its offline clause
 
 ## 04c — Kept answers
 

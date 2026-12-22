@@ -1079,7 +1079,7 @@ void main() {
       verify(() => previewCart(request)).called(1);
     });
 
-    testWidgets('should price the cart once more when switching to another '
+    testWidgets('should not price the cart again when switching to another '
         'tab and back', (tester) async {
       // Arrange
       final router = await pumpCart(tester);
@@ -1092,10 +1092,11 @@ void main() {
       await tester.pumpAndSettle();
 
       // Assert
-      verify(() => previewCart(request)).called(1);
+      expect(find.byType(CartPage), findsOneWidget);
+      verifyNever(() => previewCart(request));
     });
 
-    testWidgets('should price the cart once more when a page pushed over it '
+    testWidgets('should not price the cart again when a page pushed over it '
         'is popped', (tester) async {
       // Arrange
       final router = await pumpCart(tester);
@@ -1109,7 +1110,7 @@ void main() {
 
       // Assert
       expect(find.byType(CartPage), findsOneWidget);
-      verify(() => previewCart(request)).called(1);
+      verifyNever(() => previewCart(request));
     });
 
     testWidgets('should open checkout over the bottom nav with a back button '
@@ -1264,8 +1265,8 @@ void main() {
       expect(shownTotal(tester), 60);
     });
 
-    testWidgets('should keep the bill on the screen when the visit checks it '
-        'again', (tester) async {
+    testWidgets('should keep the bill on the screen with no second call when '
+        'the cart opens after it', (tester) async {
       // Arrange
       final router = await pumpHome(tester, emptyCart);
       await change(tester, _cartOf('u1'));
@@ -1273,11 +1274,10 @@ void main() {
 
       // Act
       router.go(AppRoutes.cart);
-      await tester.pump();
-      await tester.pump();
+      await tester.pumpAndSettle();
 
-      // Assert: the second call has no answer yet.
-      expect(calls, hasLength(2));
+      // Assert
+      expect(calls, hasLength(1));
       expect(shownTotal(tester), 60);
     });
 
@@ -1635,8 +1635,8 @@ void main() {
       expect(shownTotal(tester), 85);
     });
 
-    testWidgets('should keep the picked area with one pricing per visit when '
-        'the menu is opened and the cart again', (tester) async {
+    testWidgets('should keep the picked area with no pricing when the menu '
+        'is opened and the cart again', (tester) async {
       // Arrange
       final router = await pumpCart(tester);
       await pick(tester, 'السوق');
@@ -1650,7 +1650,7 @@ void main() {
       // Assert
       expect(placeText('التوصيل إلى السوق'), findsOneWidget);
       expect(shownTotal(tester), 95);
-      expect(pricedAreas, ['market']);
+      expect(pricedAreas, isEmpty);
     });
 
     testWidgets('should open the live areas when the cart is opened again', (
