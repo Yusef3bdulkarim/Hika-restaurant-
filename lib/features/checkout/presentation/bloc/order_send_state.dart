@@ -1,0 +1,110 @@
+part of 'order_send_bloc.dart';
+
+/// Why nothing was sent, or nothing was made.
+enum OrderRejection {
+  /// Known offline at the tap: nothing was written or sent (Z2).
+  offline,
+
+  /// The order was surely not made (Z2).
+  failed,
+}
+
+sealed class OrderSendState extends Equatable {
+  const OrderSendState();
+
+  @override
+  List<Object?> get props => [];
+}
+
+/// No order on its way, and no answer to tell.
+final class OrderSendIdle extends OrderSendState {
+  const OrderSendIdle();
+}
+
+/// The order is on its way (Z1).
+final class OrderSending extends OrderSendState {
+  const OrderSending();
+}
+
+/// The answer is late: the app asks whether the order arrived (P1, 06).
+final class OrderSendChecking extends OrderSendState {
+  const OrderSendChecking();
+}
+
+/// The order may be there, and nobody knows yet (P3). A tap sends it again
+/// with the same id: the server answers the stored order if it is there.
+final class OrderSendUnknown extends OrderSendState {
+  const OrderSendUnknown();
+}
+
+/// The server says the order is not there (Z3, 06).
+final class OrderSendMissing extends OrderSendState {
+  const OrderSendMissing({required this.isWatched});
+
+  /// The page that sent it is still open.
+  final bool isWatched;
+
+  @override
+  List<Object?> get props => [isWatched];
+}
+
+/// The same [reason] twice is two states: [seq] grows with each answer.
+final class OrderSendRejected extends OrderSendState {
+  const OrderSendRejected({required this.reason, required this.seq});
+
+  final OrderRejection reason;
+  final int seq;
+
+  @override
+  List<Object?> get props => [reason, seq];
+}
+
+/// Nothing was made: something moved since the customer saw the bill.
+/// [request] is what was sent, [answer] what the server says now.
+final class OrderSendChanged extends OrderSendState {
+  const OrderSendChanged({
+    required this.request,
+    required this.answer,
+    required this.seq,
+  });
+
+  final OrderRequest request;
+  final OrderChanged answer;
+  final int seq;
+
+  @override
+  List<Object?> get props => [request, answer, seq];
+}
+
+/// Nothing was made, for a reason the page tells.
+final class OrderSendRefused extends OrderSendState {
+  const OrderSendRefused({required this.refusal, required this.seq});
+
+  final OrderRefusal refusal;
+  final int seq;
+
+  @override
+  List<Object?> get props => [refusal, seq];
+}
+
+/// The order is made. It stays until the cart was handled
+/// ([OrderSendSettled]).
+final class OrderSendArrived extends OrderSendState {
+  const OrderSendArrived({
+    required this.sent,
+    required this.number,
+    required this.isWatched,
+  });
+
+  /// The id and the cart that was sent with it.
+  final SentOrder sent;
+
+  /// Null when it is not known.
+  final int? number;
+
+  /// The page that sent it is still open.
+  final bool isWatched;
+
+  @override
+  List<Object?> get props => [sent, number, isWatched];
+}

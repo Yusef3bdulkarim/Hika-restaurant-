@@ -212,7 +212,10 @@ the cart could not be read → nothing, the next app start does it.
   `Idle`, nothing is forgotten · a failed `ForgetSentOrder` → no error on the screen · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `OrderSendBloc` with the events and states of the Shape, `droppable` taps, an account counter drops late answers (39 tests). `OrderUnsure` → `Unknown` as a
+  placeholder for 06; `Dismissed` turns `Rejected`, `Changed`, `Refused`, `Missing` into `Idle`. Added: a failed forget is tried again on the next tap
+  (failing again → `Rejected(failed)`, nothing sent); a draft refused by `buildOrderRequest` → `Rejected(failed)`, never a locked page
 
 ## 06 — `OrderSendBloc`: no answer
 
