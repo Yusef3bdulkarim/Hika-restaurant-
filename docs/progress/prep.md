@@ -42,7 +42,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 41: plan E8/05 `orders_data` ✓ approved (P1, P2 = (a), K1-K24) → `docs/plan/orders/05-orders_data.md`
 - Step 42: plan E8/06 `order_page` ✓ approved (P1-P3 = (a), P3 texts, J1-J26; new `config/app.whatsappPhone`) → `docs/plan/orders/06-order_page.md`
 - Step 43: plan E8/07 `order_end` ✓ approved (P1-P3 = (a), P4 texts, R1-R24; «إعادة الطلب» on the page moves to 10) → `docs/plan/orders/07-order_end.md`
-- Step 44 (next): plan E8/08 `receipt_rejected`
+- Step 44 (now): plan E8/08 `receipt_rejected` draft → `docs/plan/orders/08-receipt_rejected.md`, waiting for P1-P6 and N1-N24
 
 ## Ready for Build
 
