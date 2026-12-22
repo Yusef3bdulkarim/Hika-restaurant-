@@ -145,21 +145,43 @@ final class CheckoutState extends Equatable {
   bool get isBusy =>
       times == CheckoutLoad.loading || pricing == CheckoutLoad.loading;
 
-  /// A copy with the passed fields changed. Pass `options: null` to drop
-  /// them.
+  /// The lines of [cart] that [bill] bills, in cart order, at the billed
+  /// price (Q23): a sold out, part out or removed line is not sent, so it is
+  /// not listed. Every line while there is no bill.
+  List<CartLine> get billedLines => switch (bill) {
+    FullBill(:final preview) => [
+      for (final line in cart.lines)
+        switch (preview.lines[line.key]) {
+          LineOk(:final unitPrice) ||
+          LinePriceChanged(:final unitPrice) => line.withUnitPrice(unitPrice),
+          LineSoldOut() || LineMealPartOut() || LineRemoved() || null => null,
+        },
+    ].nonNulls.toList(),
+    LocalBill(:final unavailable) => [
+      for (final line in cart.lines)
+        if (!unavailable.containsKey(line.key)) line,
+    ],
+    null => cart.lines,
+  };
+
+  /// A copy with the passed fields changed. Pass `options: null` or
+  /// `bill: null` to drop them.
   CheckoutState copyWith({
+    Cart? cart,
     CheckoutDraft? draft,
     Object? options = _unset,
     CheckoutLoad? times,
+    Object? bill = _unset,
+    CheckoutLoad? pricing,
   }) => CheckoutState(
-    cart: cart,
+    cart: cart ?? this.cart,
     draft: draft ?? this.draft,
     options: identical(options, _unset)
         ? this.options
         : options as CheckoutOptions?,
     times: times ?? this.times,
-    bill: bill,
-    pricing: pricing,
+    bill: identical(bill, _unset) ? this.bill : bill as CartBill?,
+    pricing: pricing ?? this.pricing,
     accountPhone: accountPhone,
     isAddressMissing: isAddressMissing,
     outcome: outcome,

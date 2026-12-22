@@ -78,3 +78,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-22 · checkout_payment/06 task 04c: checkout options kept 30 minutes, `fresh`, account phone from the copy on the phone (17 tests) · unit 7208 / 7208
 - 2026-12-22 · checkout_payment/06 task 05: the address form starts on an area, `/address` with an `AreaPlace`, the place sheet without «اختيار المنطقة فقط» (13 tests) · unit 7221 / 7221
 - 2026-12-22 · checkout_payment/06 task 06: `CheckoutBloc` times and choices, private `restartable` load, `settleDraft` on every answer (39 tests) · unit 7260 / 7260
+- 2026-12-22 · checkout_payment/06 task 07: `CheckoutBloc` bill: the cart view on delivery, one pickup pricing kept per cart and balance, `billedLines` (20 tests) · unit 7280 / 7280

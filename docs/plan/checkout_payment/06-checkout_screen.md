@@ -301,7 +301,8 @@ never reaches the state, and one of them never stops the other. The bloc never i
   first · `billedLines` leaves out sold out, part out, removed · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `CheckoutCartBillChanged`, a second private `restartable` load for the pickup bill (kept per cart and balance), `LoadLastBill` on no answer, `billedLines` as `buildOrderRequest` (20 tests). Assumed: an empty cart on pickup is not priced · `CheckoutRetried` also retries a pickup bill · while pickup prices the first time no saved bill shows
 
 ## 08 — `CheckoutBloc`: phone and the button
 

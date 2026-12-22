@@ -8,6 +8,11 @@ import 'package:hika_app/features/address/domain/entities/delivery_area.dart';
 import 'package:hika_app/features/address/domain/entities/delivery_place.dart';
 import 'package:hika_app/features/address/domain/entities/geo_location.dart';
 import 'package:hika_app/features/cart/domain/entities/cart.dart';
+import 'package:hika_app/features/cart/domain/entities/cart_bill.dart';
+import 'package:hika_app/features/cart/domain/entities/cart_line.dart';
+import 'package:hika_app/features/cart/domain/entities/cart_preview.dart';
+import 'package:hika_app/features/cart/domain/usecases/load_last_bill.dart';
+import 'package:hika_app/features/cart/domain/usecases/preview_cart.dart';
 import 'package:hika_app/features/checkout/domain/entities/checkout_draft.dart';
 import 'package:hika_app/features/checkout/domain/entities/checkout_options.dart';
 import 'package:hika_app/features/checkout/domain/usecases/get_checkout_options.dart';
@@ -18,7 +23,18 @@ import 'package:mocktail/mocktail.dart';
 
 class _MockGetCheckoutOptions extends Mock implements GetCheckoutOptions {}
 
+class _MockPreviewCart extends Mock implements PreviewCart {}
+
+class _MockLoadLastBill extends Mock implements LoadLastBill {}
+
 typedef _Params = ({CheckoutMethod method, String? areaId, bool fresh});
+
+typedef _BillParams = ({
+  String uid,
+  Cart cart,
+  bool useBalance,
+  String? areaId,
+});
 
 const _uid = 'u1';
 const _home = AddressPlace(addressId: 'home', areaId: 'city-a');
@@ -33,6 +49,48 @@ const CartBillView _cartBill = (
   bill: null,
   load: CheckoutLoad.loading,
 );
+
+CartBillView _view(
+  Cart cart, {
+  CartBill? bill,
+  CheckoutLoad load = CheckoutLoad.ready,
+  bool useBalance = false,
+}) => (cart: cart, useBalance: useBalance, bill: bill, load: load);
+
+ItemLine _pizza(int qty, {int unitPrice = 100}) =>
+    ItemLine(itemId: 'i1', name: 'بيتزا', qty: qty, unitPrice: unitPrice);
+final _feteer = ItemLine(itemId: 'i2', name: 'فطير', qty: 1, unitPrice: 80);
+final _cart1 = Cart(lines: [_pizza(1), _feteer]);
+final _cart2 = Cart(lines: [_pizza(2), _feteer]);
+
+CartPreview _preview(int total, [Map<String, LineStatus> lines = const {}]) =>
+    CartPreview(
+      lines: lines,
+      subtotal: total,
+      code: null,
+      freeDelivery: null,
+      balance: null,
+      points: null,
+      deliveryFee: null,
+      delivery: null,
+      savings: 0,
+      total: total,
+    );
+
+/// The bill of the cart, with the delivery fee in.
+final _deliveryBill = FullBill(preview: _preview(200));
+final _pickupBill = FullBill(preview: _preview(180));
+final _pickupBill2 = FullBill(preview: _preview(280));
+final _localBill = LocalBill(
+  subtotal: 100,
+  unavailable: {_feteer.key: const LineSoldOut(unitPrice: 80)},
+);
+
+/// Marks a helper argument that was not passed.
+const Object _unset = Object();
+
+_BillParams _pickupBillOf(Cart cart, {bool useBalance = false}) =>
+    (uid: _uid, cart: cart, useBalance: useBalance, areaId: null);
 
 _Params _delivery(String areaId, {bool fresh = false}) =>
     (method: CheckoutMethod.delivery, areaId: areaId, fresh: fresh);
@@ -98,6 +156,8 @@ CheckoutState _without(CheckoutDraft draft, CheckoutLoad times) =>
 
 void main() {
   late _MockGetCheckoutOptions mockGetOptions;
+  late _MockPreviewCart mockPreviewCart;
+  late _MockLoadLastBill mockLoadLastBill;
 
   final slot10 = _slot(10);
   final slot11 = _slot(11);
@@ -115,11 +175,37 @@ void main() {
     slots: [slot12NoTransfer],
   );
 
-  setUpAll(() => registerFallbackValue(_pickup));
+  setUpAll(() {
+    registerFallbackValue(_pickup);
+    registerFallbackValue(_pickupBillOf(Cart.empty));
+  });
 
-  setUp(() => mockGetOptions = _MockGetCheckoutOptions());
+  setUp(() {
+    mockGetOptions = _MockGetCheckoutOptions();
+    mockPreviewCart = _MockPreviewCart();
+    mockLoadLastBill = _MockLoadLastBill();
+  });
 
-  CheckoutBloc buildBloc() => CheckoutBloc(mockGetOptions);
+  CheckoutBloc buildBloc() =>
+      CheckoutBloc(mockGetOptions, mockPreviewCart, mockLoadLastBill);
+
+  void stubPreview(Cart cart, ApiResult<CartPreview> result) {
+    when(() => mockPreviewCart(_pickupBillOf(cart)))
+        .thenAnswer((_) async => result);
+  }
+
+  /// The server prices [cart] only when the completer is completed.
+  Completer<ApiResult<CartPreview>> stubPreviewSlow(Cart cart) {
+    final answer = Completer<ApiResult<CartPreview>>();
+    when(() => mockPreviewCart(_pickupBillOf(cart)))
+        .thenAnswer((_) => answer.future);
+    return answer;
+  }
+
+  void stubLastBill(Cart cart, CartBill bill) {
+    when(() => mockLoadLastBill(_pickupBillOf(cart)))
+        .thenAnswer((_) async => ApiSuccess(bill));
+  }
 
   void stub(_Params params, ApiResult<CheckoutOptions> result) {
     when(() => mockGetOptions(params)).thenAnswer((_) async => result);
@@ -137,13 +223,14 @@ void main() {
     DeliveryPlace place = _home,
     bool withArea = true,
     CheckoutMethod method = CheckoutMethod.delivery,
+    CartBillView cartBill = _cartBill,
     bool online = true,
   }) => CheckoutStarted(
     uid: _uid,
     place: place,
     area: withArea ? _area() : null,
     method: method,
-    cartBill: _cartBill,
+    cartBill: cartBill,
     online: online,
   );
 
@@ -155,10 +242,45 @@ void main() {
     DeliveryPlace place = _home,
     bool withArea = true,
     CheckoutMethod method = CheckoutMethod.delivery,
+    CartBillView cartBill = _cartBill,
   }) async {
-    bloc.add(started(place: place, withArea: withArea, method: method));
+    bloc.add(
+      started(
+        place: place,
+        withArea: withArea,
+        method: method,
+        cartBill: cartBill,
+      ),
+    );
     await bloc.stream.firstWhere((s) => s.times != CheckoutLoad.loading);
   }
+
+  /// Starts on delivery with the priced cart and the city times, then waits
+  /// for them.
+  Future<void> startedPriced(CheckoutBloc bloc) =>
+      startedAnswered(bloc, cartBill: _view(_cart1, bill: _deliveryBill));
+
+  /// The delivery state with the cart's bill, the times ready. Pass
+  /// `bill: null` for none.
+  CheckoutState delivered({
+    Cart? cart,
+    Object? bill = _unset,
+    CheckoutLoad pricing = CheckoutLoad.ready,
+  }) => _ready(_draft(), cityOptions).copyWith(
+    cart: cart ?? _cart1,
+    bill: identical(bill, _unset) ? _deliveryBill : bill as CartBill?,
+    pricing: pricing,
+  );
+
+  /// The pickup state with [bill], the times ready.
+  CheckoutState pickedUp({
+    Cart? cart,
+    CartBill? bill,
+    CheckoutLoad pricing = CheckoutLoad.ready,
+  }) => _ready(
+    _draft(method: CheckoutMethod.pickup),
+    pickupOptions,
+  ).copyWith(cart: cart ?? _cart1, bill: bill, pricing: pricing);
 
   group('CheckoutBloc', () {
     test('should start loading with an empty delivery draft', () {
@@ -815,6 +937,487 @@ void main() {
       );
     });
 
+    group('CheckoutCartBillChanged', () {
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should open on the bill of the cart with no pricing call',
+        setUp: stubCity,
+        build: buildBloc,
+        act: (bloc) =>
+            bloc.add(started(cartBill: _view(_cart1, bill: _deliveryBill))),
+        expect: () => [
+          _loading(_draft(time: _fresh)).copyWith(
+            cart: _cart1,
+            bill: _deliveryBill,
+            pricing: CheckoutLoad.ready,
+          ),
+          delivered(),
+        ],
+        verify: (_) {
+          verifyNever(() => mockPreviewCart(any()));
+          verifyNever(() => mockLoadLastBill(any()));
+        },
+      );
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should follow the cart through loading offline and failed on '
+        'delivery',
+        setUp: stubCity,
+        build: buildBloc,
+        act: (bloc) async {
+          await startedPriced(bloc);
+          bloc
+            ..add(
+              CheckoutCartBillChanged(
+                _view(_cart2, load: CheckoutLoad.loading),
+              ),
+            )
+            ..add(
+              CheckoutCartBillChanged(
+                _view(_cart2, bill: _localBill, load: CheckoutLoad.offline),
+              ),
+            )
+            ..add(
+              CheckoutCartBillChanged(
+                _view(_cart2, bill: _localBill, load: CheckoutLoad.failed),
+              ),
+            )
+            ..add(CheckoutCartBillChanged(_view(_cart2, bill: _pickupBill2)));
+        },
+        skip: 2,
+        expect: () => [
+          delivered(cart: _cart2, bill: null, pricing: CheckoutLoad.loading),
+          delivered(
+            cart: _cart2,
+            bill: _localBill,
+            pricing: CheckoutLoad.offline,
+          ),
+          delivered(
+            cart: _cart2,
+            bill: _localBill,
+            pricing: CheckoutLoad.failed,
+          ),
+          delivered(cart: _cart2, bill: _pickupBill2),
+        ],
+        verify: (_) => verifyNever(() => mockPreviewCart(any())),
+      );
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should keep a cart bill that comes on pickup for the way back',
+        setUp: () {
+          stubCity();
+          stub(_pickup, ApiSuccess(pickupOptions));
+          stubPreview(_cart1, ApiSuccess(_pickupBill.preview));
+        },
+        build: buildBloc,
+        act: (bloc) async {
+          await startedPriced(bloc);
+          bloc.add(const CheckoutMethodChosen(CheckoutMethod.pickup));
+          await bloc.stream.firstWhere(
+            (s) => s.pricing == CheckoutLoad.ready && s.options != null,
+          );
+          bloc
+            ..add(CheckoutCartBillChanged(_view(_cart1, bill: _pickupBill2)))
+            ..add(const CheckoutMethodChosen(CheckoutMethod.delivery));
+        },
+        skip: 5,
+        expect: () => [
+          _loading(_draft()).copyWith(
+            cart: _cart1,
+            bill: _pickupBill2,
+            pricing: CheckoutLoad.ready,
+          ),
+          delivered(bill: _pickupBill2),
+        ],
+        verify: (_) => verify(() => mockPreviewCart(any())).called(1),
+      );
+    });
+
+    group('pickup bill', () {
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should price the cart once with no area when pickup is chosen',
+        setUp: () {
+          stubCity();
+          stub(_pickup, ApiSuccess(pickupOptions));
+          stubPreview(_cart1, ApiSuccess(_pickupBill.preview));
+        },
+        build: buildBloc,
+        act: (bloc) async {
+          await startedPriced(bloc);
+          bloc.add(const CheckoutMethodChosen(CheckoutMethod.pickup));
+        },
+        skip: 2,
+        expect: () => [
+          _loading(
+            _draft(method: CheckoutMethod.pickup),
+          ).copyWith(cart: _cart1, bill: null, pricing: CheckoutLoad.loading),
+          _loading(_draft(method: CheckoutMethod.pickup)).copyWith(
+            cart: _cart1,
+            bill: _pickupBill,
+            pricing: CheckoutLoad.ready,
+          ),
+          pickedUp(bill: _pickupBill),
+        ],
+        verify: (_) {
+          verify(() => mockPreviewCart(_pickupBillOf(_cart1))).called(1);
+          verifyNever(() => mockLoadLastBill(any()));
+        },
+      );
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should show the bill of the cart at once when back to delivery and '
+        'the kept pickup bill when pickup again',
+        setUp: () {
+          stubCity();
+          stub(_pickup, ApiSuccess(pickupOptions));
+          stubPreview(_cart1, ApiSuccess(_pickupBill.preview));
+        },
+        build: buildBloc,
+        act: (bloc) async {
+          await startedPriced(bloc);
+          bloc.add(const CheckoutMethodChosen(CheckoutMethod.pickup));
+          await bloc.stream.firstWhere(
+            (s) => s.pricing == CheckoutLoad.ready && s.options != null,
+          );
+          bloc.add(const CheckoutMethodChosen(CheckoutMethod.delivery));
+          await bloc.stream.firstWhere((s) => s.options == cityOptions);
+          bloc.add(const CheckoutMethodChosen(CheckoutMethod.pickup));
+        },
+        skip: 5,
+        expect: () => [
+          _loading(_draft()).copyWith(
+            cart: _cart1,
+            bill: _deliveryBill,
+            pricing: CheckoutLoad.ready,
+          ),
+          delivered(),
+          _loading(_draft(method: CheckoutMethod.pickup)).copyWith(
+            cart: _cart1,
+            bill: _pickupBill,
+            pricing: CheckoutLoad.ready,
+          ),
+          pickedUp(bill: _pickupBill),
+        ],
+        verify: (_) => verify(() => mockPreviewCart(any())).called(1),
+      );
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should price again when the cart changed while on pickup',
+        setUp: () {
+          stubCity();
+          stub(_pickup, ApiSuccess(pickupOptions));
+          stubPreview(_cart1, ApiSuccess(_pickupBill.preview));
+          stubPreview(_cart2, ApiSuccess(_pickupBill2.preview));
+        },
+        build: buildBloc,
+        act: (bloc) async {
+          await startedPriced(bloc);
+          bloc.add(const CheckoutMethodChosen(CheckoutMethod.pickup));
+          await bloc.stream.firstWhere(
+            (s) => s.pricing == CheckoutLoad.ready && s.options != null,
+          );
+          bloc.add(CheckoutCartBillChanged(_view(_cart2, bill: _deliveryBill)));
+        },
+        skip: 5,
+        expect: () => [
+          pickedUp(cart: _cart2, pricing: CheckoutLoad.loading),
+          pickedUp(cart: _cart2, bill: _pickupBill2),
+        ],
+        verify: (_) {
+          verify(() => mockPreviewCart(_pickupBillOf(_cart1))).called(1);
+          verify(() => mockPreviewCart(_pickupBillOf(_cart2))).called(1);
+        },
+      );
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should not use the kept pickup bill when the balance choice changed',
+        setUp: () {
+          stubCity();
+          stub(_pickup, ApiSuccess(pickupOptions));
+          stubPreview(_cart1, ApiSuccess(_pickupBill.preview));
+          when(() => mockPreviewCart(_pickupBillOf(_cart1, useBalance: true)))
+              .thenAnswer((_) async => ApiSuccess(_pickupBill2.preview));
+        },
+        build: buildBloc,
+        act: (bloc) async {
+          await startedPriced(bloc);
+          bloc.add(const CheckoutMethodChosen(CheckoutMethod.pickup));
+          await bloc.stream.firstWhere(
+            (s) => s.pricing == CheckoutLoad.ready && s.options != null,
+          );
+          bloc.add(const CheckoutMethodChosen(CheckoutMethod.delivery));
+          await bloc.stream.firstWhere((s) => s.options == cityOptions);
+          bloc
+            ..add(
+              CheckoutCartBillChanged(
+                _view(_cart1, bill: _deliveryBill, useBalance: true),
+              ),
+            )
+            ..add(const CheckoutMethodChosen(CheckoutMethod.pickup));
+        },
+        skip: 7,
+        expect: () => [
+          _loading(
+            _draft(method: CheckoutMethod.pickup),
+          ).copyWith(cart: _cart1, bill: null, pricing: CheckoutLoad.loading),
+          _loading(_draft(method: CheckoutMethod.pickup)).copyWith(
+            cart: _cart1,
+            bill: _pickupBill2,
+            pricing: CheckoutLoad.ready,
+          ),
+          pickedUp(bill: _pickupBill2),
+        ],
+        verify: (_) => verify(
+          () => mockPreviewCart(_pickupBillOf(_cart1, useBalance: true)),
+        ).called(1),
+      );
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should keep the bill of the cart when a pickup answer comes after '
+        'back to delivery',
+        setUp: () {
+          stubCity();
+          stub(_pickup, ApiSuccess(pickupOptions));
+        },
+        build: buildBloc,
+        act: (bloc) async {
+          final answer = stubPreviewSlow(_cart1);
+          await startedPriced(bloc);
+          bloc.add(const CheckoutMethodChosen(CheckoutMethod.pickup));
+          await bloc.stream.firstWhere((s) => s.options == pickupOptions);
+          bloc.add(const CheckoutMethodChosen(CheckoutMethod.delivery));
+          await bloc.stream.firstWhere((s) => s.options == cityOptions);
+          answer.complete(ApiSuccess(_pickupBill.preview));
+          await Future<void>.delayed(Duration.zero);
+        },
+        skip: 4,
+        expect: () => [
+          _loading(_draft()).copyWith(
+            cart: _cart1,
+            bill: _deliveryBill,
+            pricing: CheckoutLoad.ready,
+          ),
+          delivered(),
+        ],
+      );
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should show the last answer only when the method changed twice',
+        setUp: () {
+          stubCity();
+          stub(_pickup, ApiSuccess(pickupOptions));
+        },
+        build: buildBloc,
+        act: (bloc) async {
+          final first = stubPreviewSlow(_cart1);
+          await startedPriced(bloc);
+          bloc.add(const CheckoutMethodChosen(CheckoutMethod.pickup));
+          await bloc.stream.firstWhere((s) => s.options == pickupOptions);
+          bloc.add(const CheckoutMethodChosen(CheckoutMethod.delivery));
+          await bloc.stream.firstWhere((s) => s.options == cityOptions);
+          final second = stubPreviewSlow(_cart1);
+          bloc.add(const CheckoutMethodChosen(CheckoutMethod.pickup));
+          await bloc.stream.firstWhere((s) => s.options == pickupOptions);
+          first.complete(ApiSuccess(_pickupBill.preview));
+          await Future<void>.delayed(Duration.zero);
+          second.complete(ApiSuccess(_pickupBill2.preview));
+        },
+        skip: 8,
+        expect: () => [pickedUp(bill: _pickupBill2)],
+        verify: (_) => verify(() => mockPreviewCart(any())).called(2),
+      );
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should show offline with the last bill when pickup has no '
+        'connection',
+        setUp: () {
+          stubCity();
+          stub(_pickup, ApiSuccess(pickupOptions));
+          stubPreview(_cart1, const ApiFailure(NetworkFailure()));
+          stubLastBill(_cart1, _localBill);
+        },
+        build: buildBloc,
+        act: (bloc) async {
+          await startedPriced(bloc);
+          bloc.add(const CheckoutMethodChosen(CheckoutMethod.pickup));
+        },
+        skip: 4,
+        expect: () => [
+          pickedUp(bill: _localBill, pricing: CheckoutLoad.offline),
+        ],
+      );
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should show failed with the last bill when pickup fails otherwise',
+        setUp: () {
+          stubCity();
+          stub(_pickup, ApiSuccess(pickupOptions));
+          stubPreview(_cart1, const ApiFailure(ServerFailure()));
+          stubLastBill(_cart1, _pickupBill);
+        },
+        build: buildBloc,
+        act: (bloc) async {
+          await startedPriced(bloc);
+          bloc.add(const CheckoutMethodChosen(CheckoutMethod.pickup));
+        },
+        skip: 4,
+        expect: () => [
+          pickedUp(bill: _pickupBill, pricing: CheckoutLoad.failed),
+        ],
+      );
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should show offline with the last bill and no call when pickup is '
+        'chosen while known offline',
+        setUp: () {
+          stubCity();
+          stubLastBill(_cart1, _localBill);
+        },
+        build: buildBloc,
+        act: (bloc) async {
+          await startedPriced(bloc);
+          bloc
+            ..add(const CheckoutOnlineChanged(false))
+            ..add(const CheckoutMethodChosen(CheckoutMethod.pickup));
+        },
+        skip: 3,
+        expect: () => [
+          _without(
+            _draft(method: CheckoutMethod.pickup),
+            CheckoutLoad.offline,
+          ).copyWith(
+            cart: _cart1,
+            bill: _localBill,
+            pricing: CheckoutLoad.offline,
+          ),
+        ],
+        verify: (_) => verifyNever(() => mockPreviewCart(any())),
+      );
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should ask the pickup bill by itself when back online',
+        setUp: () {
+          stubCity();
+          stub(_pickup, ApiSuccess(pickupOptions));
+          stubLastBill(_cart1, _localBill);
+          stubPreview(_cart1, ApiSuccess(_pickupBill.preview));
+        },
+        build: buildBloc,
+        act: (bloc) async {
+          await startedPriced(bloc);
+          bloc
+            ..add(const CheckoutOnlineChanged(false))
+            ..add(const CheckoutMethodChosen(CheckoutMethod.pickup));
+          await bloc.stream.firstWhere(
+            (s) => s.pricing == CheckoutLoad.offline,
+          );
+          bloc.add(const CheckoutOnlineChanged(true));
+        },
+        skip: 4,
+        expect: () => [
+          _loading(
+            _draft(method: CheckoutMethod.pickup),
+          ).copyWith(cart: _cart1, bill: null, pricing: CheckoutLoad.loading),
+          _loading(_draft(method: CheckoutMethod.pickup)).copyWith(
+            cart: _cart1,
+            bill: _pickupBill,
+            pricing: CheckoutLoad.ready,
+          ),
+          pickedUp(bill: _pickupBill),
+        ],
+        verify: (_) => verify(() => mockPreviewCart(any())).called(1),
+      );
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should ask the pickup bill again on retry after it failed',
+        setUp: () {
+          stubCity();
+          stub(_pickup, ApiSuccess(pickupOptions));
+          stubLastBill(_cart1, _pickupBill);
+        },
+        build: buildBloc,
+        act: (bloc) async {
+          stubPreview(_cart1, const ApiFailure(ServerFailure()));
+          await startedPriced(bloc);
+          bloc.add(const CheckoutMethodChosen(CheckoutMethod.pickup));
+          await bloc.stream.firstWhere((s) => s.pricing == CheckoutLoad.failed);
+          stubPreview(_cart1, ApiSuccess(_pickupBill2.preview));
+          bloc.add(const CheckoutRetried());
+        },
+        skip: 5,
+        expect: () => [
+          pickedUp(pricing: CheckoutLoad.loading),
+          pickedUp(bill: _pickupBill2),
+        ],
+        verify: (_) => verify(() => mockPreviewCart(any())).called(2),
+      );
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should not price an empty cart on pickup',
+        setUp: () => stub(_pickup, ApiSuccess(pickupOptions)),
+        build: buildBloc,
+        act: (bloc) => bloc.add(started(method: CheckoutMethod.pickup)),
+        skip: 2,
+        expect: () => <CheckoutState>[],
+        verify: (_) {
+          verifyNever(() => mockPreviewCart(any()));
+          verifyNever(() => mockLoadLastBill(any()));
+        },
+      );
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should land both when the times answer before the bill',
+        build: buildBloc,
+        act: (bloc) async {
+          final bill = stubPreviewSlow(_cart1);
+          final times = stubSlow(_pickup);
+          bloc.add(
+            started(
+              method: CheckoutMethod.pickup,
+              cartBill: _view(_cart1, bill: _deliveryBill),
+            ),
+          );
+          await bloc.stream.first;
+          times.complete(ApiSuccess(pickupOptions));
+          await bloc.stream.firstWhere((s) => s.options == pickupOptions);
+          bill.complete(ApiSuccess(_pickupBill.preview));
+        },
+        skip: 1,
+        expect: () => [
+          pickedUp(pricing: CheckoutLoad.loading),
+          pickedUp(bill: _pickupBill),
+        ],
+      );
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should land both when the bill answers before the times',
+        build: buildBloc,
+        act: (bloc) async {
+          final bill = stubPreviewSlow(_cart1);
+          final times = stubSlow(_pickup);
+          bloc.add(
+            started(
+              method: CheckoutMethod.pickup,
+              cartBill: _view(_cart1, bill: _deliveryBill),
+            ),
+          );
+          await bloc.stream.first;
+          bill.complete(ApiSuccess(_pickupBill.preview));
+          await bloc.stream.firstWhere((s) => s.pricing == CheckoutLoad.ready);
+          times.complete(ApiSuccess(pickupOptions));
+        },
+        skip: 1,
+        expect: () => [
+          _loading(_draft(method: CheckoutMethod.pickup, time: _fresh))
+              .copyWith(
+                cart: _cart1,
+                bill: _pickupBill,
+                pricing: CheckoutLoad.ready,
+              ),
+          pickedUp(bill: _pickupBill),
+        ],
+      );
+    });
+
     blocTest<CheckoutBloc, CheckoutState>(
       'should emit nothing when it is closed while a call runs',
       build: buildBloc,
@@ -869,6 +1472,60 @@ void main() {
 
       // Assert
       expect(state.isBusy, isFalse);
+    });
+
+    group('billedLines', () {
+      final mealPart = ItemLine(
+        itemId: 'i3',
+        name: 'وجبة',
+        qty: 1,
+        unitPrice: 150,
+      );
+      final gone = ItemLine(itemId: 'i4', name: 'قديم', qty: 1, unitPrice: 50);
+      final cart = Cart(lines: [_pizza(1), _feteer, mealPart, gone]);
+
+      test(
+        'should list the billed lines at the billed price of a full bill',
+        () {
+          // Arrange
+          final state = CheckoutState(
+            cart: cart,
+            bill: FullBill(
+              preview: _preview(120, {
+                _pizza(1).key: const LinePriceChanged(
+                  unitPrice: 120,
+                  oldUnitPrice: 100,
+                ),
+                _feteer.key: const LineSoldOut(unitPrice: 80),
+                mealPart.key: const LineMealPartOut(
+                  unitPrice: 150,
+                  outItemId: 'x',
+                ),
+                gone.key: const LineRemoved(),
+              }),
+            ),
+          );
+
+          // Assert
+          expect(state.billedLines, [_pizza(1, unitPrice: 120)]);
+        },
+      );
+
+      test('should leave out the unavailable lines of a local bill', () {
+        // Arrange
+        final state = CheckoutState(cart: cart, bill: _localBill);
+
+        // Assert
+        expect(state.billedLines, [_pizza(1), mealPart, gone]);
+      });
+
+      test('should list every line while there is no bill', () {
+        // Arrange
+        final state = CheckoutState(cart: cart);
+
+        // Assert
+        expect(state.billedLines, cart.lines);
+      });
     });
 
     test('should not show the account phone when printed', () {

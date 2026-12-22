@@ -30,6 +30,16 @@ final class CheckoutStarted extends CheckoutEvent {
   List<Object?> get props => [uid, place, area, method, cartBill, online];
 }
 
+/// The cart's bloc said something new about its bill.
+final class CheckoutCartBillChanged extends CheckoutEvent {
+  const CheckoutCartBillChanged(this.cartBill);
+
+  final CartBillView cartBill;
+
+  @override
+  List<Object?> get props => [cartBill];
+}
+
 /// The place of the cart changed, or its live [area] did (opened, closed,
 /// another fee or minutes, removed).
 final class CheckoutPlaceChanged extends CheckoutEvent {
@@ -102,4 +112,16 @@ final class _CheckoutTimesLoad extends CheckoutEvent {
 
   @override
   List<Object?> get props => [request, fresh];
+}
+
+/// The pickup bill of [request] is asked for. Private, like
+/// [_CheckoutTimesLoad], with its own handler: a times load and a bill load
+/// never end each other.
+final class _CheckoutBillLoad extends CheckoutEvent {
+  const _CheckoutBillLoad(this.request);
+
+  final _BillRequest request;
+
+  @override
+  List<Object?> get props => [request];
 }
