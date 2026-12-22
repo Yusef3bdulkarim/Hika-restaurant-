@@ -249,7 +249,10 @@ the cart could not be read → nothing, the next app start does it.
   bills · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `CheckoutAnswerReceived`: the answer's bill with no pricing, `changes` from `orderChangesOf`, the loss in the draft at once, then fresh times (42 tests).
+  Another address in the same area keeps the answer's bill. Back to delivery with an older cart bill → `retryCartBill` with no tap: 11 must send
+  `CartBillOutdated` on `Changed`, and its offline or failed snackbar can show with no tap. A tap keeps the alerts while busy, all out, or by phone and closed
 
 ## 08 — Alerts over the bill
 

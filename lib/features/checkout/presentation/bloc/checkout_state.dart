@@ -95,6 +95,7 @@ final class CheckoutState extends Equatable {
     this.accountPhone = const AccountPhonePending(),
     this.isAddressMissing = false,
     this.outcome,
+    this.changes = const [],
   });
 
   /// The cart the bill is about.
@@ -119,6 +120,12 @@ final class CheckoutState extends Equatable {
   /// The answer to the last tap on the button. [seq] grows with each one, so
   /// the same outcome twice is still a change.
   final ({CheckoutOutcome kind, int seq})? outcome;
+
+  /// What moved since the customer saw the bill, from the last `changed`
+  /// answer of `placeOrder`, in page order (Z12). Empty when there is none:
+  /// they go with the next tap, or when the method, the address or the cart
+  /// changes (Z16).
+  final List<OrderChange> changes;
 
   /// The first thing that stops the button, null when nothing does or while
   /// the times are not here.
@@ -177,6 +184,7 @@ final class CheckoutState extends Equatable {
     AccountPhone? accountPhone,
     bool? isAddressMissing,
     ({CheckoutOutcome kind, int seq})? outcome,
+    List<OrderChange>? changes,
   }) => CheckoutState(
     cart: cart ?? this.cart,
     draft: draft ?? this.draft,
@@ -189,6 +197,7 @@ final class CheckoutState extends Equatable {
     accountPhone: accountPhone ?? this.accountPhone,
     isAddressMissing: isAddressMissing ?? this.isAddressMissing,
     outcome: outcome ?? this.outcome,
+    changes: changes ?? this.changes,
   );
 
   @override
@@ -202,5 +211,6 @@ final class CheckoutState extends Equatable {
     accountPhone,
     isAddressMissing,
     outcome,
+    changes,
   ];
 }
