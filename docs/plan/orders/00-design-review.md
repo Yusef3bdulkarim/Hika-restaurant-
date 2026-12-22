@@ -84,11 +84,11 @@ restaurant with its own couriers.
 | E2 | **Rejected card**: a second red button above the banner (menu review) | keep both red | ✓ (a): the card button stays red as the E7 hold card, the banner does not change · scheduled card «طلبك مجدول بين 1:00 و 1:30 ص», no break before «ص» |
 | E3 | **«طلبك السابق» next to a running order**, and the dot on «طلباتي» | no previous order while one runs · dot only when the customer must act | ✓ (a): «طلبك السابق» hidden while an order runs · the dot on «طلباتي» only for an upload, a new picture or an open rating |
 | **Notifications** | | | |
-| F1 | **Which steps send a push**, and their words | to discuss, after A and B | |
+| F1 | **Which steps send a push**, and their words | list of pushes | ✓ 10 pushes (the 11th, «تم رد المبلغ», dropped), every one opens the order page: preparing started · payment accepted · receipt rejected with its reason · on the way · ready for pickup · time updated (A2) · fee set (A10) · cancelled by the restaurant · hold over · rating 20 minutes after delivery. None for: received, delivered or handed over, the customer's own cancel, «رجوع خطوة» (S3) · payment accepted and preparing stay two pushes |
 
 ## Older decisions to apply (no discussion)
 
-- Copy: no tashkeel, no punctuation, «طلب 1024» without `#` · no «العمارة», «الدور» or «البوابة» in samples, houses and landmarks only · the place description sample is «بجوار البنك الزراعي» (user, address/04), not «بجوار مسجد النور»
+- Copy: no tashkeel, no punctuation (exceptions as in E7: ج.م, numbers, times, the range dash, #1024) · no «العمارة», «الدور» or «البوابة» in samples, houses and landmarks only · the place description sample is «بجوار البنك الزراعي» (user, address/04), not «بجوار مسجد النور»
 - No courier note row (E7 L3) · «خارج نطاق التوصيل» becomes the fee by phone (E6) · upload sentence «حتى لو أُغلقت الصفحة» out (E7 T5) · sender
   number on the new receipt (E7 T2) · «تغيير طريقة الدفع» where it is still allowed
 - Points: rounded down, 260 points = 13 ج.م, not 267 = 13.35 · points and level on the delivered order are E9
