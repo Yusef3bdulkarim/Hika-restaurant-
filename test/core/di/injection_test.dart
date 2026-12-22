@@ -29,6 +29,7 @@ import 'package:hika_app/features/cart/domain/usecases/accept_line_prices.dart';
 import 'package:hika_app/features/cart/domain/usecases/add_to_cart.dart';
 import 'package:hika_app/features/cart/domain/usecases/change_line_qty.dart';
 import 'package:hika_app/features/cart/domain/usecases/clear_cart.dart';
+import 'package:hika_app/features/cart/domain/usecases/empty_cart.dart';
 import 'package:hika_app/features/cart/domain/usecases/load_cart.dart';
 import 'package:hika_app/features/cart/domain/usecases/load_last_bill.dart';
 import 'package:hika_app/features/cart/domain/usecases/preview_cart.dart';
@@ -46,6 +47,7 @@ import 'package:hika_app/features/checkout/domain/usecases/get_checkout_options.
 import 'package:hika_app/features/checkout/domain/usecases/order_id_for.dart';
 import 'package:hika_app/features/checkout/domain/usecases/place_order.dart';
 import 'package:hika_app/features/checkout/presentation/bloc/checkout_bloc.dart';
+import 'package:hika_app/features/checkout/presentation/bloc/order_send_bloc.dart';
 import 'package:hika_app/features/favorites/domain/repositories/favorites_repository.dart';
 import 'package:hika_app/features/favorites/domain/usecases/set_favorite.dart';
 import 'package:hika_app/features/favorites/domain/usecases/watch_is_favorite.dart';
@@ -73,6 +75,7 @@ import 'package:hika_app/features/orders/domain/usecases/change_payment.dart';
 import 'package:hika_app/features/orders/domain/usecases/start_receipt_upload.dart';
 import 'package:hika_app/features/orders/domain/usecases/submit_receipt.dart';
 import 'package:hika_app/features/orders/domain/usecases/watch_order.dart';
+import 'package:hika_app/features/orders/presentation/bloc/order_placed_bloc.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -329,6 +332,7 @@ void main() {
         expect(sl<AcceptLinePrices>(), isA<AcceptLinePrices>());
         expect(sl<ClearCart>(), isA<ClearCart>());
         expect(sl<RestoreCart>(), isA<RestoreCart>());
+        expect(sl<EmptyCart>(), isA<EmptyCart>());
       });
 
       test('should return the same CartBloc when resolved twice', () async {
@@ -478,6 +482,17 @@ void main() {
           expect(sl<TransferRepository>(), same(sl<TransferRepository>()));
         },
       );
+
+      test('should return a new OrderPlacedBloc when resolved twice', () async {
+        await configureWithFakeFirestore();
+
+        final first = sl<OrderPlacedBloc>();
+        final second = sl<OrderPlacedBloc>();
+        addTearDown(first.close);
+        addTearDown(second.close);
+
+        expect(first, isNot(same(second)));
+      });
     });
 
     group('checkout', () {
@@ -528,6 +543,18 @@ void main() {
           await sl.allReady();
 
           expect(sl<SentOrderRepository>(), same(sl<SentOrderRepository>()));
+        },
+      );
+
+      test(
+        'should return the same OrderSendBloc when resolved twice',
+        () async {
+          await configureWithFakeFirebase();
+
+          final first = sl<OrderSendBloc>();
+          addTearDown(first.close);
+
+          expect(first, same(sl<OrderSendBloc>()));
         },
       );
 

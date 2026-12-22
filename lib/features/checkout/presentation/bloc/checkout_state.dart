@@ -95,6 +95,8 @@ final class CheckoutState extends Equatable {
     this.accountPhone = const AccountPhonePending(),
     this.isAddressMissing = false,
     this.outcome,
+    this.changes = const [],
+    this.sentPayment,
   });
 
   /// The cart the bill is about.
@@ -119,6 +121,17 @@ final class CheckoutState extends Equatable {
   /// The answer to the last tap on the button. [seq] grows with each one, so
   /// the same outcome twice is still a change.
   final ({CheckoutOutcome kind, int seq})? outcome;
+
+  /// What moved since the customer saw the bill, from the last `changed`
+  /// answer of `placeOrder`, in page order (Z12). Empty when there is none:
+  /// they go with the next tap, or when the method, the address or the cart
+  /// changes (Z16).
+  final List<OrderChange> changes;
+
+  /// The method the order of [changes] was sent with: the transfer a
+  /// [TransferLost] took away, as the draft is cash already. It goes with
+  /// [changes].
+  final PaymentMethod? sentPayment;
 
   /// The first thing that stops the button, null when nothing does or while
   /// the times are not here.
@@ -166,7 +179,8 @@ final class CheckoutState extends Equatable {
 
   /// A copy with the passed fields changed. Pass `options: null` or
   /// `bill: null` to drop them. An [outcome] is never dropped: the next tap
-  /// replaces it.
+  /// replaces it. [sentPayment] goes with [changes]: passing [changes] sets
+  /// it too, to null when it is not passed.
   CheckoutState copyWith({
     Cart? cart,
     CheckoutDraft? draft,
@@ -177,6 +191,8 @@ final class CheckoutState extends Equatable {
     AccountPhone? accountPhone,
     bool? isAddressMissing,
     ({CheckoutOutcome kind, int seq})? outcome,
+    List<OrderChange>? changes,
+    PaymentMethod? sentPayment,
   }) => CheckoutState(
     cart: cart ?? this.cart,
     draft: draft ?? this.draft,
@@ -189,6 +205,8 @@ final class CheckoutState extends Equatable {
     accountPhone: accountPhone ?? this.accountPhone,
     isAddressMissing: isAddressMissing ?? this.isAddressMissing,
     outcome: outcome ?? this.outcome,
+    changes: changes ?? this.changes,
+    sentPayment: changes == null ? this.sentPayment : sentPayment,
   );
 
   @override
@@ -202,5 +220,7 @@ final class CheckoutState extends Equatable {
     accountPhone,
     isAddressMissing,
     outcome,
+    changes,
+    sentPayment,
   ];
 }

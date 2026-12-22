@@ -876,6 +876,167 @@ void main() {
     });
   });
 
+  group('HikaButton loadingLabel with a price', () {
+    const sending = 'جار إرسال الطلب';
+    const price = '413 ج.م';
+
+    /// The checkout footer: 16 in from each side of a 360 wide screen.
+    Future<void> pumpFooter(
+      WidgetTester tester,
+      HikaButton button, {
+      double textScale = 1,
+    }) {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      return tester.pumpWidget(
+        MaterialApp(
+          theme: HikaTheme.light(),
+          locale: const Locale('ar'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(
+            builder: (context) => MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: TextScaler.linear(textScale)),
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: button,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    HikaButton confirm({
+      bool isLoading = true,
+      String? loadingLabel = sending,
+      VoidCallback? onPressed,
+    }) => HikaButton.primary(
+      label: label,
+      size: HikaButtonSize.large,
+      onPressed: onPressed ?? noop,
+      price: price,
+      isLoading: isLoading,
+      loadingLabel: loadingLabel,
+    );
+
+    testWidgets('should show the text and the spinner when loading', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pumpFooter(tester, confirm());
+
+      // Assert
+      expect(find.text(sending), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    });
+
+    testWidgets('should hide the label and the price when loading', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pumpFooter(tester, confirm());
+
+      // Assert
+      final opacity = tester.widget<Opacity>(
+        find.ancestor(of: find.text(price), matching: find.byType(Opacity)),
+      );
+      expect(opacity.opacity, 0);
+      expect(
+        find.ancestor(of: find.text(label), matching: find.byWidget(opacity)),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('should center the spinner and the text when loading', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pumpFooter(tester, confirm());
+
+      // Assert
+      // RTL: the text is left of the spinner.
+      final start = tester.getTopLeft(find.text(sending)).dx;
+      final end = tester.getTopRight(find.byType(CircularProgressIndicator)).dx;
+      expect((start + end) / 2, closeTo(tester.getCenter(body()).dx, 0.01));
+    });
+
+    testWidgets('should not call onPressed when loading', (tester) async {
+      // Arrange
+      var taps = 0;
+      await pumpFooter(tester, confirm(onPressed: () => taps++));
+
+      // Act
+      await tester.tap(find.byType(HikaButton));
+
+      // Assert
+      expect(taps, 0);
+    });
+
+    testWidgets('should be read once as the text when loading', (tester) async {
+      // Arrange
+      final semantics = tester.ensureSemantics();
+
+      // Act
+      await pumpFooter(tester, confirm());
+
+      // Assert
+      expect(find.bySemanticsLabel(sending), findsOneWidget);
+      expect(
+        tester.getSemantics(find.text(sending)),
+        matchesSemantics(label: sending, isButton: true, hasEnabledState: true),
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('should show only the spinner when there is no loadingLabel', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pumpFooter(tester, confirm(loadingLabel: null));
+
+      // Assert
+      expect(find.text(sending), findsNothing);
+      expect(
+        tester.getCenter(find.byType(CircularProgressIndicator)),
+        tester.getCenter(body()),
+      );
+    });
+
+    testWidgets('should keep the same size when loading', (tester) async {
+      // Arrange
+      await pumpFooter(tester, confirm(isLoading: false));
+      final idle = tester.getSize(body());
+
+      // Act
+      await pumpFooter(tester, confirm());
+
+      // Assert
+      expect(tester.getSize(body()), idle);
+    });
+
+    testWidgets(
+      'should fit inside the button when the font scale is 130 % at 360 wide',
+      (tester) async {
+        // Arrange + Act
+        await pumpFooter(tester, confirm(), textScale: 1.3);
+
+        // Assert
+        expect(tester.takeException(), isNull);
+        final button = tester.getRect(body());
+        final text = tester.getRect(find.text(sending));
+        final spinner = tester.getRect(find.byType(CircularProgressIndicator));
+        expect(button.expandToInclude(text), button);
+        expect(button.expandToInclude(spinner), button);
+      },
+    );
+  });
+
   group('HikaButton price', () {
     const addLabel = 'إتمام الطلب';
     const sidePadding = 14.0;

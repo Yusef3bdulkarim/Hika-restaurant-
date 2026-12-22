@@ -3001,6 +3001,264 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تعذر فتح الخرائط'**
   String get mapsOpenFailed;
+
+  /// The booked time of an order, after its day word (e.g. غدا بين 10:00 و 10:30 م). to is formatted with its period; from has its own period only when it differs from the one of to (e.g. بين 11:30 م و 12:00 ص).
+  ///
+  /// In ar, this message translates to:
+  /// **'بين {from} و {to}'**
+  String placedBetween(String from, String to);
+
+  /// Title of the confirmation page under the stamp, for an order with an expected time or one told by phone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تسجيل طلبك'**
+  String get placedTitle;
+
+  /// Title of the confirmation page under the stamp, for an order booked for a set time (delivery or pickup).
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حجز طلبك'**
+  String get placedTitleSlot;
+
+  /// Line under the title of the confirmation page: a delivery as soon as possible. time is the server's expected time, formatted with time().
+  ///
+  /// In ar, this message translates to:
+  /// **'جار التحضير والوصول المتوقع {time}'**
+  String placedAsap(String time);
+
+  /// Line under the title of the confirmation page: a pickup as soon as possible. time is the server's expected time, formatted with time().
+  ///
+  /// In ar, this message translates to:
+  /// **'سيكون جاهزا حوالي {time} وسيصلك إشعار عند تجهيزه'**
+  String placedPickup(String time);
+
+  /// Line under the title of the confirmation page: a delivery to an area whose fee and time the restaurant tells by phone.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتواصل المطعم معك لتحديد رسوم التوصيل ووقت الوصول'**
+  String get placedByPhone;
+
+  /// Line under the title of the confirmation page: a delivery booked for a set time. day is the day word (غدا) or a date, between is placedBetween.
+  ///
+  /// In ar, this message translates to:
+  /// **'موعد الوصول {day} {between}'**
+  String placedSlot(String day, String between);
+
+  /// Line under the title of the confirmation page: a pickup booked for a set time. day is the day word (غدا) or a date, between is placedBetween.
+  ///
+  /// In ar, this message translates to:
+  /// **'موعد الاستلام {day} {between}'**
+  String placedSlotPickup(String day, String between);
+
+  /// Row of the confirmation card: the expected time of a delivery as soon as possible.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت الوصول المتوقع'**
+  String get placedArrival;
+
+  /// Row of the confirmation card: the expected time of a pickup as soon as possible.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت الاستلام المتوقع'**
+  String get placedPickupTime;
+
+  /// Row of the confirmation card: the booked time of a delivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'موعد الوصول'**
+  String get placedArrivalSlot;
+
+  /// Row of the confirmation card: the booked time of a pickup.
+  ///
+  /// In ar, this message translates to:
+  /// **'موعد الاستلام'**
+  String get placedPickupSlot;
+
+  /// Row of the confirmation card: how many lines the order has.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأصناف'**
+  String get placedItems;
+
+  /// Payment row of the confirmation card: a pickup paid in cash at the branch.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقدا في الفرع'**
+  String get placedCashBranch;
+
+  /// Main button of the confirmation page: opens the tracking of the order.
+  ///
+  /// In ar, this message translates to:
+  /// **'تتبع الطلب'**
+  String get placedTrack;
+
+  /// Second button of the confirmation page: goes home, never back to the checkout.
+  ///
+  /// In ar, this message translates to:
+  /// **'العودة إلى الرئيسية'**
+  String get placedHome;
+
+  /// Box of the confirmation page, with a retry: the stored order could not be read (no connection or another failure). The stamp and the buttons stay.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل تفاصيل الطلب'**
+  String get placedLoadFailed;
+
+  /// Checkout alert over the bill (cout): an item was sold out when the order was confirmed and left out. item has its size name when it has more than one.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفد {item} اليوم وأزيل من الطلب'**
+  String changeItemOut(String item);
+
+  /// Checkout alert over the bill: a whole meal was sold out when the order was confirmed and left out.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفدت {meal} اليوم وأزيلت من الطلب'**
+  String changeMealOut(String meal);
+
+  /// Checkout alert over the bill: one item picked for a meal was sold out when the order was confirmed, so the meal was left out.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفد {item} اليوم وأزيلت {meal} من الطلب'**
+  String changeMealPartOut(String item, String meal);
+
+  /// Same as changeMealPartOut when the menu does not know the name of the sold out item.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفد صنف من {meal} اليوم وأزيلت من الطلب'**
+  String changeMealPartOutUnknown(String meal);
+
+  /// Checkout alert over the bill: an item left the menu before the order was confirmed and was left out. item has its size name when it has more than one.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يعد {item} متاحا وأزيل من الطلب'**
+  String changeItemGone(String item);
+
+  /// Checkout alert over the bill: a meal left the menu before the order was confirmed and was left out.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تعد {meal} متاحة وأزيلت من الطلب'**
+  String changeMealGone(String meal);
+
+  /// Checkout alert over the bill (cfee): the delivery fee of the area changed when the order was confirmed. fee is formatted with money().
+  ///
+  /// In ar, this message translates to:
+  /// **'أصبحت رسوم التوصيل إلى {area} {fee}'**
+  String changeFee(String area, String fee);
+
+  /// Checkout alert over the bill: the delivery to the area became free when the order was confirmed.
+  ///
+  /// In ar, this message translates to:
+  /// **'أصبح التوصيل إلى {area} مجانيا'**
+  String changeFeeFree(String area);
+
+  /// Checkout alert over the bill (ccode): the promo code no longer applies and was taken off the order.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يعد الكود {code} متاحا وأزيل من الطلب'**
+  String changeCodeLost(String code);
+
+  /// Checkout alert over the bill: the same promo code now takes off another amount. amount is formatted with money().
+  ///
+  /// In ar, this message translates to:
+  /// **'أصبح خصم الكود {amount}'**
+  String changeDiscount(String amount);
+
+  /// Checkout alert over the bill: the balance is lower but can still be used. amount is formatted with money().
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيدك الآن {amount}'**
+  String changeBalance(String amount);
+
+  /// Checkout alert over the bill (cbalance): the balance is now below the least that can be used. Both amounts are formatted with money().
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيدك الآن {amount} ويستخدم الرصيد بدءا من {minUse}'**
+  String changeBalanceLow(String amount, String minUse);
+
+  /// Checkout alert over the bill: the customer has no balance any more.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يعد لديك رصيد متاح'**
+  String get changeBalanceNone;
+
+  /// Checkout alert over the payment cards: no time is left for the chosen transfer, so cash is chosen now.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يعد الوقت يكفي للتحويل وأصبح الدفع نقدا'**
+  String get changeTransferTime;
+
+  /// Checkout alert over the payment cards: the restaurant switched off the chosen transfer method, so cash is chosen now. method is payVodafone or payInstapay.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يعد الدفع عبر {method} متاحا وأصبح الدفع نقدا'**
+  String changeTransferOff(String method);
+
+  /// Checkout button next to its spinner while the order is on its way (design M5-16 sending). Also read by screen readers.
+  ///
+  /// In ar, this message translates to:
+  /// **'جار إرسال الطلب'**
+  String get orderSending;
+
+  /// Checkout button next to its spinner while the app asks whether a late order arrived (design M5-16 cnetcheck).
+  ///
+  /// In ar, this message translates to:
+  /// **'جار التأكد'**
+  String get orderChecking;
+
+  /// Gray alert over the checkout bill while the app asks whether a late order arrived (design M5-16 cnetcheck).
+  ///
+  /// In ar, this message translates to:
+  /// **'جار التأكد من وصول طلبك'**
+  String get orderCheckingTitle;
+
+  /// Red alert title over the checkout bill: the server says the sent order is not there (design M5-16 cnetfail).
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يصل الطلب'**
+  String get orderMissingTitle;
+
+  /// Second line of the red alert over the checkout bill under orderMissingTitle (design M5-16 cnetfail).
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يسجل الطلب ولم يخصم أي مبلغ'**
+  String get orderMissingMessage;
+
+  /// Second line of the gray alert over the checkout bill, under offlineTitle: the order was sent and the connection went away, the app checks when it is back (plan 07 P3).
+  ///
+  /// In ar, this message translates to:
+  /// **'سنتأكد من وصول طلبك عند عودة الاتصال'**
+  String get orderUnknownMessage;
+
+  /// Checkout snackbar with retry: the order was surely not made (design M5-16 senderror, plan 07 Z2).
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر إرسال الطلب'**
+  String get orderSendFailed;
+
+  /// Checkout snackbar: the saved address of the order was deleted from another phone, the place sheet opens after it (plan 07 Z21).
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يعد هذا العنوان موجودا'**
+  String get addressGone;
+
+  /// Shell snackbar with orderArrivedShow: an order was found after its page was left, at app start, or while the cart has other items (plan 07 P4, Z8, Z9).
+  ///
+  /// In ar, this message translates to:
+  /// **'وصل طلبك إلى المطعم'**
+  String get orderArrived;
+
+  /// Action of the orderArrived snackbar: opens the confirmation page of the order (plan 07 P4).
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض الطلب'**
+  String get orderArrivedShow;
+
+  /// Shell snackbar: the checkout was left while the app checked, and the server says the order is not there (plan 07 P4).
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يصل طلبك ويمكن إرساله من السلة'**
+  String get orderLeftMissing;
 }
 
 class _AppLocalizationsDelegate

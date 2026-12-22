@@ -1,0 +1,544 @@
+import 'dart:async';
+
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hika_app/core/error/failure.dart';
+import 'package:hika_app/core/l10n/generated/app_localizations.dart';
+import 'package:hika_app/core/launcher/url_launcher_service.dart';
+import 'package:hika_app/core/result/api_result.dart';
+import 'package:hika_app/core/theme/hika_theme.dart';
+import 'package:hika_app/core/widgets/hika_stamp.dart';
+import 'package:hika_app/features/app_config/domain/entities/app_config.dart';
+import 'package:hika_app/features/app_config/domain/entities/branch.dart';
+import 'package:hika_app/features/app_config/presentation/bloc/app_config_bloc.dart';
+import 'package:hika_app/features/cart/domain/entities/cart_line.dart';
+import 'package:hika_app/features/cart/domain/entities/cart_preview.dart';
+import 'package:hika_app/features/orders/domain/entities/order.dart';
+import 'package:hika_app/features/orders/domain/entities/order_payment.dart';
+import 'package:hika_app/features/orders/presentation/bloc/order_placed_bloc.dart';
+import 'package:hika_app/features/orders/presentation/pages/order_placed_page.dart';
+import 'package:hika_app/features/orders/presentation/widgets/order_placed_skeleton.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../../../helpers/mock_app_config_bloc.dart';
+
+class _MockUrlLauncherService extends Mock implements UrlLauncherService {}
+
+class _MockOrderPlacedBloc extends MockBloc<OrderPlacedEvent, OrderPlacedState>
+    implements OrderPlacedBloc {}
+
+const _title = 'تم تسجيل طلبك';
+const _track = 'تتبع الطلب';
+const _home = 'العودة إلى الرئيسية';
+const _loadFailed = 'تعذر تحميل تفاصيل الطلب';
+const _retry = 'إعادة المحاولة';
+const _map = 'فتح في الخرائط';
+const _mapFailed = 'تعذر فتح الخرائط';
+
+const _loading = OrderPlacedState();
+const _offline = OrderPlacedState(load: OrderPlacedLoad.offline);
+const _failed = OrderPlacedState(load: OrderPlacedLoad.failed);
+
+Order _order({OrderPlace place = _delivered}) => Order(
+  id: 'o1',
+  number: 1024,
+  status: OrderStatus.received,
+  createdAt: DateTime(2026, 12, 22, 21),
+  place: place,
+  time: ExpectedAt(at: DateTime(2026, 12, 22, 21, 40)),
+  lines: [
+    ItemLine(itemId: 'i1', name: 'صنف', qty: 1, unitPrice: 100),
+    ItemLine(itemId: 'i2', name: 'صنف', qty: 1, unitPrice: 100),
+    ItemLine(itemId: 'i3', name: 'صنف', qty: 1, unitPrice: 203),
+  ],
+  promoCode: null,
+  total: 403,
+  deliveryFee: 20,
+  points: const Points(points: 260, value: 13),
+  payment: const CashPayment(),
+  cancelledBy: null,
+);
+
+const _delivered = DeliveredTo(
+  areaName: 'منطقة ج',
+  description: 'بجوار مسجد النور',
+);
+
+OrderPlacedState _ready(Order order) =>
+    OrderPlacedState(load: OrderPlacedLoad.ready, order: order);
+
+const _withBranch = AppConfigLoaded(
+  AppConfig(
+    minSupportedVersion: '1.0.0',
+    latestVersion: '1.0.0',
+    isUnderMaintenance: false,
+    branch: Branch(
+      name: 'فرع هيكا',
+      address: 'عنوان الفرع',
+      mapsUrl: 'https://maps.app.goo.gl/x',
+    ),
+  ),
+);
+
+// The stamp ends at 850 ms (400 ms wait + 450 ms), the rest then fades in
+// over 200 ms. With reduced motion both end at 600 ms.
+const _stampEnd = Duration(milliseconds: 850);
+const _fade = Duration(milliseconds: 200);
+
+void main() {
+  late _MockOrderPlacedBloc bloc;
+  late int tracked;
+  late int wentHome;
+  late _MockUrlLauncherService launcher;
+
+  setUp(() {
+    tracked = 0;
+    wentHome = 0;
+    launcher = _MockUrlLauncherService();
+  });
+
+  /// Pumps the page with [number] over a bloc in [state] that then emits
+  /// [changes]. The first frame is pumped, the motion is not.
+  Future<void> pump(
+    WidgetTester tester, {
+    int? number = 1024,
+    OrderPlacedState state = _loading,
+    Stream<OrderPlacedState> changes = const Stream.empty(),
+    AppConfigState config = const AppConfigInitial(),
+    bool mapOpens = true,
+    bool reducedMotion = false,
+    Size size = const Size(360, 800),
+    double textScale = 1,
+  }) async {
+    tester.view
+      ..physicalSize = size
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    tester.platformDispatcher.textScaleFactorTestValue = textScale;
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+
+    bloc = _MockOrderPlacedBloc();
+    whenListen(bloc, changes, initialState: state);
+    when(() => launcher.openWebPage(any())).thenAnswer(
+      (_) async =>
+          mapOpens ? const ApiSuccess(null) : const ApiFailure(LaunchFailure()),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: HikaTheme.light(),
+        locale: const Locale('ar'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        // Reduced motion through the page's MediaQuery, as the stamp reads
+        // it: the platform flag also speeds every controller up 20 times.
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(disableAnimations: reducedMotion),
+          child: child!,
+        ),
+        home: MultiBlocProvider(
+          providers: [
+            BlocProvider<OrderPlacedBloc>.value(value: bloc),
+            BlocProvider<AppConfigBloc>.value(
+              value: mockAppConfigBloc(initial: config),
+            ),
+          ],
+          child: OrderPlacedPage(
+            number: number,
+            launcher: launcher,
+            onTrack: () => tracked++,
+            onHome: () => wentHome++,
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// How much of [finder] shows: the product of the fades above it.
+  double shown(WidgetTester tester, Finder finder) => tester
+      .widgetList<FadeTransition>(
+        find.ancestor(of: finder, matching: find.byType(FadeTransition)),
+      )
+      .fold(1, (shown, fade) => shown * fade.opacity.value);
+
+  /// Pumps the whole motion: the stamp, then the fade.
+  Future<void> settle(WidgetTester tester) async {
+    await tester.pump(_stampEnd);
+    await tester.pump(_fade);
+    await tester.pump(_fade);
+  }
+
+  group('stamp', () {
+    testWidgets('should start the stamp with the number when the order is '
+        'not here yet', (tester) async {
+      // Arrange + Act
+      await pump(tester);
+
+      // Assert
+      expect(find.byType(HikaStamp), findsOneWidget);
+      expect(find.text('#1024'), findsOneWidget);
+    });
+
+    testWidgets('should wait for the number of the order when the page has '
+        'none', (tester) async {
+      // Arrange
+      final changes = StreamController<OrderPlacedState>();
+      addTearDown(changes.close);
+      await pump(tester, number: null, changes: changes.stream);
+      expect(find.byType(HikaStamp), findsNothing);
+
+      // Act
+      changes.add(_ready(_order()));
+      await tester.pump();
+
+      // Assert
+      expect(find.text('#1024'), findsOneWidget);
+    });
+
+    testWidgets('should keep the rest hidden when the stamp waits for the '
+        'number', (tester) async {
+      // Arrange
+      await pump(tester, number: null);
+
+      // Act
+      await settle(tester);
+
+      // Assert
+      expect(shown(tester, find.text(_track)), 0);
+    });
+  });
+
+  group('motion', () {
+    testWidgets('should keep the rest hidden while the stamp moves', (
+      tester,
+    ) async {
+      // Arrange
+      await pump(tester, state: _ready(_order()));
+
+      // Act
+      await tester.pump(_stampEnd - const Duration(milliseconds: 10));
+
+      // Assert
+      expect(shown(tester, find.text(_title)), 0);
+      expect(shown(tester, find.text(_track)), 0);
+    });
+
+    testWidgets('should fade the rest in when the stamp is at rest', (
+      tester,
+    ) async {
+      // Arrange
+      await pump(tester, state: _ready(_order()));
+      await tester.pump(_stampEnd);
+
+      // Act
+      await tester.pump(const Duration(milliseconds: 100));
+      final halfway = shown(tester, find.text(_title));
+      await tester.pump(_fade);
+
+      // Assert
+      expect(halfway, inExclusiveRange(0, 1));
+      expect(shown(tester, find.text(_title)), 1);
+      expect(shown(tester, find.text(_track)), 1);
+      expect(shown(tester, find.text(_home)), 1);
+    });
+
+    testWidgets('should show gray bars when the order is not here', (
+      tester,
+    ) async {
+      // Arrange
+      await pump(tester);
+
+      // Act
+      await settle(tester);
+
+      // Assert
+      expect(find.byType(OrderPlacedSkeleton), findsOneWidget);
+      expect(find.text(_title), findsNothing);
+      expect(shown(tester, find.byType(OrderPlacedSkeleton)), 1);
+    });
+
+    testWidgets('should show the order when it comes after the bars', (
+      tester,
+    ) async {
+      // Arrange
+      final changes = StreamController<OrderPlacedState>();
+      addTearDown(changes.close);
+      await pump(tester, changes: changes.stream);
+      await settle(tester);
+
+      // Act
+      changes.add(_ready(_order()));
+      await tester.pump();
+
+      // Assert
+      expect(find.byType(OrderPlacedSkeleton), findsNothing);
+      expect(find.text(_title), findsOneWidget);
+    });
+
+    testWidgets('should fade the whole page in with the stamp when motion is '
+        'reduced', (tester) async {
+      // Arrange
+      await pump(tester, state: _ready(_order()), reducedMotion: true);
+
+      // Act
+      await tester.pump(HikaStamp.delay);
+      final beforeFade = shown(tester, find.text(_title));
+      await tester.pump(const Duration(milliseconds: 100));
+      final halfway = shown(tester, find.text(_title));
+      await tester.pump(const Duration(milliseconds: 100));
+
+      // Assert
+      expect(beforeFade, moreOrLessEquals(0));
+      expect(halfway, inExclusiveRange(0, 1));
+      expect(shown(tester, find.text(_title)), 1);
+      expect(shown(tester, find.byType(HikaStamp)), 1);
+    });
+
+    testWidgets('should fade the page in at its planned time when the phone '
+        'disables animations', (tester) async {
+      // Arrange
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      await pump(tester, state: _ready(_order()), reducedMotion: true);
+
+      // Act
+      await tester.pump(HikaStamp.delay);
+      final beforeFade = shown(tester, find.text(_title));
+      await tester.pump(const Duration(milliseconds: 100));
+      final halfway = shown(tester, find.text(_title));
+      await tester.pump(const Duration(milliseconds: 100));
+
+      // Assert
+      expect(beforeFade, moreOrLessEquals(0));
+      expect(halfway, inExclusiveRange(0, 1));
+      expect(shown(tester, find.text(_title)), 1);
+    });
+  });
+
+  group('order not read', () {
+    for (final (name, state) in [('failed', _failed), ('offline', _offline)]) {
+      testWidgets('should show the box, the stamp and both buttons when the '
+          'order is $name', (tester) async {
+        // Arrange
+        await pump(tester, state: state);
+
+        // Act
+        await settle(tester);
+
+        // Assert
+        expect(find.text(_loadFailed), findsOneWidget);
+        expect(find.byType(HikaStamp), findsOneWidget);
+        expect(shown(tester, find.text(_track)), 1);
+        expect(shown(tester, find.text(_home)), 1);
+      });
+    }
+
+    testWidgets('should show the box and the buttons at once when there is no '
+        'number and the order failed', (tester) async {
+      // Arrange
+      await pump(tester, number: null, state: _failed);
+
+      // Act
+      await tester.pump(_fade);
+
+      // Assert
+      expect(find.byType(HikaStamp), findsNothing);
+      expect(shown(tester, find.text(_loadFailed)), 1);
+      expect(shown(tester, find.text(_home)), 1);
+    });
+
+    testWidgets('should start the stamp when the order comes after the box', (
+      tester,
+    ) async {
+      // Arrange
+      final changes = StreamController<OrderPlacedState>();
+      addTearDown(changes.close);
+      await pump(
+        tester,
+        number: null,
+        state: _offline,
+        changes: changes.stream,
+      );
+      await tester.pump(_fade);
+
+      // Act
+      changes.add(_ready(_order()));
+      await tester.pump();
+
+      // Assert
+      expect(find.text('#1024'), findsOneWidget);
+      expect(shown(tester, find.text(_title)), 1);
+    });
+
+    testWidgets('should read the order again when retry is tapped', (
+      tester,
+    ) async {
+      // Arrange
+      await pump(tester, state: _failed);
+      await settle(tester);
+
+      // Act
+      await tester.tap(find.text(_retry));
+
+      // Assert
+      verify(() => bloc.add(const OrderPlacedRetried())).called(1);
+    });
+  });
+
+  group('buttons', () {
+    testWidgets('should ignore a tap on home when it does not show yet', (
+      tester,
+    ) async {
+      // Arrange
+      await pump(tester, state: _ready(_order()));
+      await tester.pump(const Duration(milliseconds: 100));
+
+      // Act
+      await tester.tap(find.text(_home), warnIfMissed: false);
+      await tester.pump(_stampEnd);
+      await tester.pump(_fade);
+
+      // Assert
+      expect(wentHome, 0);
+    });
+
+    testWidgets('should call onTrack once when track is tapped', (
+      tester,
+    ) async {
+      // Arrange
+      await pump(tester, state: _ready(_order()));
+      await settle(tester);
+
+      // Act
+      await tester.tap(find.text(_track));
+
+      // Assert
+      expect(tracked, 1);
+      expect(wentHome, 0);
+    });
+
+    testWidgets('should call onHome once when home is tapped', (tester) async {
+      // Arrange
+      await pump(tester, state: _ready(_order()));
+      await settle(tester);
+
+      // Act
+      await tester.tap(find.text(_home));
+
+      // Assert
+      expect(wentHome, 1);
+      expect(tracked, 0);
+    });
+
+    testWidgets('should call onHome once when system back is used', (
+      tester,
+    ) async {
+      // Arrange
+      await pump(tester, state: _ready(_order()));
+      await settle(tester);
+
+      // Act
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+
+      // Assert
+      expect(wentHome, 1);
+      expect(find.byType(OrderPlacedPage), findsOneWidget);
+    });
+  });
+
+  group('map', () {
+    testWidgets('should show a snackbar when the map does not open', (
+      tester,
+    ) async {
+      // Arrange
+      await pump(
+        tester,
+        state: _ready(_order(place: const PickedUp())),
+        config: _withBranch,
+        mapOpens: false,
+      );
+      await settle(tester);
+
+      // Act
+      await tester.tap(find.text(_map));
+      await tester.pump();
+
+      // Assert
+      verify(() => launcher.openWebPage('https://maps.app.goo.gl/x')).called(1);
+      expect(find.text(_mapFailed), findsOneWidget);
+    });
+
+    testWidgets('should show no snackbar when the map opens', (tester) async {
+      // Arrange
+      await pump(
+        tester,
+        state: _ready(_order(place: const PickedUp())),
+        config: _withBranch,
+      );
+      await settle(tester);
+
+      // Act
+      await tester.tap(find.text(_map));
+      await tester.pump();
+
+      // Assert
+      verify(() => launcher.openWebPage(any())).called(1);
+      expect(find.text(_mapFailed), findsNothing);
+    });
+  });
+
+  group('small screen', () {
+    Future<void> pumpSmall(WidgetTester tester) async {
+      await pump(
+        tester,
+        state: _ready(_order()),
+        size: const Size(360, 640),
+        textScale: 1.3,
+      );
+      await settle(tester);
+    }
+
+    testWidgets('should keep the whole stamp on the screen when the font is '
+        '130 % on 360 x 640', (tester) async {
+      // Arrange + Act
+      await pumpSmall(tester);
+
+      // Assert: room for the 130 % frame of the motion on every side.
+      final view = tester.getRect(find.byType(SingleChildScrollView));
+      final stamp = tester
+          .getRect(find.byType(HikaStamp))
+          .inflate(HikaStamp.placedSize * 0.15);
+      expect(view.intersect(stamp), stamp);
+    });
+
+    testWidgets('should scroll to track and tap it when the font is 130 % on '
+        '360 x 640', (tester) async {
+      // Arrange
+      await pumpSmall(tester);
+
+      // Act
+      await tester.scrollUntilVisible(find.text(_track), 100);
+      await tester.tap(find.text(_track));
+
+      // Assert
+      expect(tracked, 1);
+    });
+
+    testWidgets('should scroll to home and tap it when the font is 130 % on '
+        '360 x 640', (tester) async {
+      // Arrange
+      await pumpSmall(tester);
+
+      // Act
+      await tester.scrollUntilVisible(find.text(_home), 100);
+      await tester.tap(find.text(_home));
+
+      // Assert
+      expect(wentHome, 1);
+    });
+  });
+}

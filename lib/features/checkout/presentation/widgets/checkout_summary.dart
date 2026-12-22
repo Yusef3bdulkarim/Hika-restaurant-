@@ -12,6 +12,7 @@ import '../../../../core/widgets/hika_pressable.dart';
 import '../../../../core/widgets/inline_alert.dart';
 import '../../../../core/widgets/inline_error_block.dart';
 import '../../../../core/widgets/section_title.dart';
+import '../../../cart/domain/entities/cart.dart';
 import '../../../cart/domain/entities/cart_bill.dart';
 import '../../../cart/domain/entities/cart_line.dart';
 import '../../../cart/domain/utils/line_details.dart';
@@ -20,7 +21,11 @@ import '../../../cart/presentation/widgets/cart_bill_card.dart';
 import '../../../cart/presentation/widgets/cart_bill_skeleton.dart';
 import '../../../menu/domain/entities/menu.dart';
 import '../../domain/entities/checkout_draft.dart';
+import '../../domain/entities/order_change.dart';
 import '../bloc/checkout_bloc.dart';
+import '../bloc/order_send_bloc.dart';
+import 'checkout_change_alerts.dart';
+import 'order_send_alert.dart';
 
 /// What is paid for, under its title (design `M5-16-Checkout`: full, pickup,
 /// outrange, callout; P1, Q23, Q26, Q28).
@@ -28,8 +33,11 @@ import '../bloc/checkout_bloc.dart';
 /// One card: the row «3 أصناف» that opens the billed lines in place, the rows
 /// of the bill ([CartBillRows]) and the points line; «تعديل السلة» under it.
 /// No bill yet → the bars of the cart. The server could not price → the box
-/// «تعذر تحديث الأسعار» over the card. Every item out → the alert alone. The
-/// widget decides nothing: it draws what it is given.
+/// «تعذر تحديث الأسعار» over the card. Every item out → the alert alone.
+/// After a `changed` answer, its alerts over the card and the rows they moved
+/// on yellow (Z12-Z15). While an order has no sure answer, its alert under
+/// the title, over them ([OrderSendAlert], P3). The widget decides nothing:
+/// it draws what it is given.
 class CheckoutSummary extends StatelessWidget {
   const CheckoutSummary({
     required this.lines,
@@ -41,6 +49,10 @@ class CheckoutSummary extends StatelessWidget {
     required this.isAllOut,
     required this.onRetry,
     required this.onEditCart,
+    this.changes = const [],
+    this.cart = Cart.empty,
+    this.areaName,
+    this.send = const OrderSendIdle(),
     super.key,
   });
 
@@ -71,6 +83,19 @@ class CheckoutSummary extends StatelessWidget {
   /// Opens the cart, from «تعديل السلة».
   final VoidCallback onEditCart;
 
+  /// What the last `changed` answer moved, in page order: none by default.
+  final List<OrderChange> changes;
+
+  /// See [CheckoutChangeAlerts.cart].
+  final Cart cart;
+
+  /// See [CheckoutChangeAlerts.areaName].
+  final String? areaName;
+
+  /// The order of the page, as `OrderSendBloc` tells it: see
+  /// [OrderSendAlert].
+  final OrderSendState send;
+
   // Design values.
   static const _editTop = HikaSpacing.xs;
 
@@ -93,14 +118,26 @@ class CheckoutSummary extends StatelessWidget {
                 )
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: HikaSpacing.sm,
                   children: [
-                    if (pricing == CheckoutLoad.failed)
-                      InlineErrorBlock(
-                        message: l10n.cartPriceErrorTitle,
-                        onRetry: onRetry,
-                      ),
-                    ?_card(context),
+                    OrderSendAlert(state: send),
+                    CheckoutChangeAlerts(
+                      changes: changes,
+                      cart: cart,
+                      menu: menu,
+                      areaName: areaName,
+                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: HikaSpacing.sm,
+                      children: [
+                        if (pricing == CheckoutLoad.failed)
+                          InlineErrorBlock(
+                            message: l10n.cartPriceErrorTitle,
+                            onRetry: onRetry,
+                          ),
+                        ?_card(context),
+                      ],
+                    ),
                   ],
                 ),
         ),
@@ -146,6 +183,7 @@ class CheckoutSummary extends StatelessWidget {
             hasArea: hasPlace,
             showFee: method == CheckoutMethod.delivery,
             feeLaterText: hasPlace ? null : l10n.checkoutFeeLater,
+            marked: markedBillRowsOf(changes),
           ),
           if (points != null)
             Padding(

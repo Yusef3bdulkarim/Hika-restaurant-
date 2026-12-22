@@ -35,8 +35,12 @@ import '../../../cart/presentation/bloc/cart_page_bloc.dart'
 import '../../../connectivity/presentation/bloc/connectivity_bloc.dart';
 import '../../../orders/domain/entities/order_payment.dart';
 import '../../domain/entities/checkout_draft.dart';
+import '../../domain/entities/order_change.dart';
+import '../../domain/entities/order_request.dart';
+import '../../domain/entities/place_order_result.dart';
 import '../../domain/utils/draft_rules.dart';
 import '../bloc/checkout_bloc.dart';
+import '../bloc/order_send_bloc.dart';
 import '../widgets/checkout_address_part.dart';
 import '../widgets/checkout_branch_part.dart';
 import '../widgets/checkout_footer.dart';
@@ -100,20 +104,30 @@ enum _Account {
 /// whether there are saved addresses from the [AddressesBloc]. All of them
 /// come from the context; `CheckoutStarted` is sent by the route.
 ///
+/// A confirmed cash order goes to the app's [OrderSendBloc] (Z1), and the
+/// page follows its answer: locked with back off while it is sent, locked
+/// with back on while the app checks (P2); a `changed` answer goes to the
+/// [CheckoutBloc] and the page scrolls to its first alert (Z12); a refusal
+/// opens what it asks for (Z19-Z21).
+///
 /// [uid] is the account the page opened for. While the session is lost the
 /// page stays with everything on it and nothing reaches the bloc; the same
 /// account back goes on, another one or a sign-out by the customer goes home
 /// (Q6, from the app [AuthBloc]).
 ///
 /// [launcher] opens the map and calls the branch. [onConfirmed] runs after a
-/// tap on the button that found nothing missing (Q29). [onPhoneStep] opens the
-/// phone step of the account when it has no phone yet (Q21), and ends when it
-/// closes: the account phone is then asked again.
+/// tap on the button that found nothing missing for a transfer: it is not
+/// sent before 08 (Z6). [onPlaced] opens the confirmation page of the order
+/// [id] in place of this one, with its [number] when it is known.
+/// [onPhoneStep] opens the phone step of the account when it has no phone
+/// yet (Q21, Z19), and ends when it closes: the account phone is then asked
+/// again.
 class CheckoutPage extends StatelessWidget {
   const CheckoutPage({
     required this.uid,
     required this.launcher,
     required this.onConfirmed,
+    required this.onPlaced,
     required this.onPhoneStep,
     super.key,
   });
@@ -121,6 +135,7 @@ class CheckoutPage extends StatelessWidget {
   final String uid;
   final UrlLauncherService launcher;
   final VoidCallback onConfirmed;
+  final void Function(String id, int? number) onPlaced;
   final Future<void> Function() onPhoneStep;
 
   @override
@@ -128,18 +143,43 @@ class CheckoutPage extends StatelessWidget {
     uid: uid,
     launcher: launcher,
     onConfirmed: onConfirmed,
+    onPlaced: onPlaced,
     onPhoneStep: onPhoneStep,
-    child: Scaffold(
-      appBar: HikaAppBar(title: AppLocalizations.of(context).cartCheckout),
-      body: const Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(child: _Parts()),
-          _Footer(),
-        ],
+    child: _BackGuard(
+      child: Scaffold(
+        appBar: HikaAppBar(title: AppLocalizations.of(context).cartCheckout),
+        body: const Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(child: _Parts()),
+            _Footer(),
+          ],
+        ),
       ),
     ),
   );
+}
+
+/// Whether the order of the page is on its way, or the app checks whether it
+/// arrived: the page takes no tap then (Z1, P2).
+bool _isLocked(OrderSendState state) =>
+    state is OrderSending || state is OrderSendChecking;
+
+/// Back does nothing while the order is being sent: a customer who leaves
+/// then would believe it was stopped (P2). From the check on the app goes on
+/// by itself, and back works.
+class _BackGuard extends StatelessWidget {
+  const _BackGuard({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final isSending = context.select(
+      (OrderSendBloc bloc) => bloc.state is OrderSending,
+    );
+    return PopScope(canPop: !isSending, child: child);
+  }
 }
 
 /// Forwards what the other blocs say to the [CheckoutBloc], answers its
@@ -147,12 +187,13 @@ class CheckoutPage extends StatelessWidget {
 /// delivery fee once the customer can see it: on delivery, not while the page
 /// is hidden or under a sheet (Q2). Asks for the times again when the app
 /// comes back (Q4). Follows the account of the page (Q6): nothing is
-/// forwarded while it is away.
+/// forwarded while it is away. Sends the order, and follows its answer.
 class _PageLife extends StatefulWidget {
   const _PageLife({
     required this.uid,
     required this.launcher,
     required this.onConfirmed,
+    required this.onPlaced,
     required this.onPhoneStep,
     required this.child,
   });
@@ -160,6 +201,7 @@ class _PageLife extends StatefulWidget {
   final String uid;
   final UrlLauncherService launcher;
   final VoidCallback onConfirmed;
+  final void Function(String id, int? number) onPlaced;
   final Future<void> Function() onPhoneStep;
   final Widget child;
 
@@ -174,10 +216,19 @@ class _PageLifeState extends State<_PageLife> {
   // Kept: `dispose` cannot read them from the context.
   late final CheckoutBloc _bloc;
   late final CartPageBloc _cartPageBloc;
+  late final OrderSendBloc _sendBloc;
   late final AppLifecycleListener _lifecycle;
 
-  /// The address part, to scroll to its mark (Q10).
+  /// The parts, to scroll to the mark of the address (Q10) and to the first
+  /// alert of an answer (Z12, P3).
   final _addressKey = GlobalKey();
+  final _timeKey = GlobalKey();
+  final _paymentKey = GlobalKey();
+  final _summaryKey = GlobalKey();
+
+  /// A `changed` answer came: its first alert is shown once the times are
+  /// there (Z17).
+  bool _isRevealingChanges = false;
 
   bool _visible = false;
 
@@ -187,7 +238,11 @@ class _PageLifeState extends State<_PageLife> {
 
   _Account _account = _Account.own;
 
-  /// Home is on its way: asked once.
+  /// Where the page goes once it is the top one, null while it stays. The
+  /// first way out wins.
+  VoidCallback? _exit;
+
+  /// [_exit] is on its way: asked once.
   bool _isLeaving = false;
 
   /// The account of the page is signed in: what the other blocs say is for
@@ -199,6 +254,7 @@ class _PageLifeState extends State<_PageLife> {
     super.initState();
     _bloc = context.read<CheckoutBloc>();
     _cartPageBloc = context.read<CartPageBloc>();
+    _sendBloc = context.read<OrderSendBloc>()..add(const OrderSendOpened());
     // `onShow`, not `onResume`: a system dialog over the app is not a return.
     _lifecycle = AppLifecycleListener(
       onShow: () {
@@ -213,7 +269,7 @@ class _PageLifeState extends State<_PageLife> {
     // Read every time: it is a dependency, so a page that closes over this
     // one comes back here.
     final isCurrent = ModalRoute.isCurrentOf(context) == true;
-    if (_account == _Account.gone && isCurrent) _goHome();
+    if (isCurrent) _leaveWhenTop();
     final visible = TickerMode.valuesOf(context).enabled;
     if (visible == _visible) return;
     _visible = visible;
@@ -229,6 +285,8 @@ class _PageLifeState extends State<_PageLife> {
   @override
   void dispose() {
     _lifecycle.dispose();
+    // An order on its way goes on: its answer is the app's now (P2).
+    _sendBloc.add(const OrderSendLeft());
     super.dispose();
   }
 
@@ -327,20 +385,54 @@ class _PageLifeState extends State<_PageLife> {
     );
   }
 
-  /// Home, once the page is the top one: a `go()` over Auth, Phone or a sheet
-  /// would leave the account gate set for ever (known issue auth 08 #2).
   void _leaveToHome() {
     _account = _Account.gone;
-    if (ModalRoute.isCurrentOf(context) == true) _goHome();
+    _leave(_goHome);
   }
 
-  void _goHome() {
-    if (_isLeaving) return;
+  void _goHome() => context.goNamed(AppRoutes.homeName);
+
+  /// Leaves the page by [go] once it is the top one: nothing is opened over
+  /// Auth, Phone or a sheet, as a `go()` there would leave the account gate
+  /// set for ever (known issue auth 08 #2). The first way out wins.
+  void _leave(VoidCallback go) {
+    _exit ??= go;
+    _leaveWhenTop();
+  }
+
+  void _leaveWhenTop() {
+    final exit = _exit;
+    if (exit == null || _isLeaving || ModalRoute.isCurrentOf(context) != true) {
+      return;
+    }
     _isLeaving = true;
-    // The router cannot change while it builds.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) context.goNamed(AppRoutes.homeName);
-    });
+    // The router cannot change while it builds. A way out that comes with no
+    // change on the screen asks for the frame itself.
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        if (mounted) exit();
+      })
+      ..ensureVisualUpdate();
+  }
+
+  /// The cart was emptied, and not by an order this page decided on: there
+  /// is nothing to check out (`OrderSendArrived` decides first). A cart that
+  /// could not be read, or of another account, says nothing.
+  void _onCartChanged(BuildContext context, CartState state) {
+    if (!_hasAccount ||
+        state.uid != widget.uid ||
+        state.loadFailed ||
+        !state.cart.isEmpty) {
+      return;
+    }
+    _leave(_goHome);
+  }
+
+  /// A choice of the customer: the answer about the page as it was goes
+  /// (Z3).
+  void choose(CheckoutEvent event) {
+    _bloc.add(event);
+    _sendBloc.add(const OrderSendDismissed());
   }
 
   /// A tap on the button. While the account is away it asks for it first
@@ -379,10 +471,142 @@ class _PageLifeState extends State<_PageLife> {
           tone: HikaSnackbarTone.error,
         );
       case CheckoutOutcome.confirmed:
-        widget.onConfirmed();
+        _send(state);
       case null:
         break;
     }
+  }
+
+  /// A cash order goes out (Z1). A transfer is not sent before 08: the
+  /// temporary page (Z6). The bloc confirms only with the times and a full
+  /// bill of the server, so the other case never comes.
+  void _send(CheckoutState state) {
+    if (state.draft.payment != PaymentMethod.cash) {
+      widget.onConfirmed();
+      return;
+    }
+    if (state case CheckoutState(
+      bill: FullBill(:final preview),
+      :final options?,
+    )) {
+      _sendBloc.add(
+        OrderSendRequested(
+          uid: widget.uid,
+          cart: state.cart,
+          preview: preview,
+          draft: state.draft,
+          options: options,
+        ),
+      );
+    }
+  }
+
+  /// What the app says about the order of the page. Nothing while the
+  /// account is away: the app forgets the order of an account that went.
+  void _onSendChanged(BuildContext context, OrderSendState state) {
+    if (!_hasAccount) return;
+    switch (state) {
+      case OrderSendRejected(reason: OrderRejection.offline):
+        _showOffline();
+      case OrderSendRejected(reason: OrderRejection.failed):
+        final l10n = AppLocalizations.of(context);
+        showHikaSnackbar(
+          context,
+          l10n.orderSendFailed,
+          actionLabel: l10n.retry,
+          onAction: _retryConfirm,
+        );
+      case OrderSendChanged(:final request, :final answer):
+        _onAnswer(request, answer);
+      case OrderSendRefused(:final refusal):
+        _onRefused(refusal);
+      case OrderSendArrived():
+        _onArrived(state);
+      // The alert over the bill says it: it is shown as drawn (P3).
+      case OrderSendChecking() || OrderSendUnknown() || OrderSendMissing():
+        unawaited(_revealAtTop(_summaryKey));
+      case OrderSendIdle() || OrderSending():
+        break;
+    }
+  }
+
+  /// Nothing was made, and the server priced the order again (Z12, Z16): the
+  /// page shows the answer, the cart prices again on its next visit (Z18),
+  /// and the fee the cart knew is told by the answer.
+  void _onAnswer(OrderRequest request, OrderChanged answer) {
+    _bloc.add(CheckoutAnswerReceived(request: request, answer: answer));
+    _cartPageBloc
+      ..add(const CartBillOutdated())
+      ..add(const CartFeeChangeSeen());
+    _isRevealingChanges = true;
+  }
+
+  /// The first alert of the answer, once the times are there (Z12, Z17): the
+  /// page never shows a time that is gone.
+  void _revealChanges(BuildContext context, CheckoutState state) {
+    if (!_isRevealingChanges ||
+        state.changes.isEmpty ||
+        state.times == CheckoutLoad.loading) {
+      return;
+    }
+    _isRevealingChanges = false;
+    unawaited(_revealAtTop(_partOf(state.changes.first)));
+  }
+
+  /// The part that tells [change] (00 § 10, Z14, Z15).
+  GlobalKey _partOf(OrderChange change) => switch (change) {
+    AreaClosedNow() || AreaGone() || FeeByPhoneNow() => _addressKey,
+    TimeLost() => _timeKey,
+    TransferLost() => _paymentKey,
+    PriceChanged() ||
+    LineOut() ||
+    MealPartOut() ||
+    LineGone() ||
+    FeeChanged() ||
+    CodeLost() ||
+    DiscountChanged() ||
+    BalanceChanged() => _summaryKey,
+  };
+
+  /// Nothing was made, for a reason the page acts on (Z19-Z21). The cart
+  /// stays.
+  void _onRefused(OrderRefusal refusal) {
+    switch (refusal) {
+      // The customer taps again after it: no second order by itself.
+      case ProfileMissing():
+        unawaited(_openPhoneStep());
+      case UnderMaintenance():
+        unawaited(_openGate(AppRoutes.maintenanceName));
+      case UpdateNeeded():
+        unawaited(_openGate(AppRoutes.forceUpdateName));
+      case AddressGone():
+        showHikaSnackbar(context, AppLocalizations.of(context).addressGone);
+        unawaited(pickPlace());
+      // No transfer is sent before 08, which opens its sheet.
+      case TransferWaiting():
+        break;
+    }
+  }
+
+  /// Maintenance or an old version (Z20): the config is read again first, so
+  /// its page tells what the config says now.
+  Future<void> _openGate(String routeName) async {
+    final done = Completer<void>();
+    context.read<AppConfigBloc>().add(AppConfigRefreshed(done: done));
+    await done.future;
+    if (mounted) _leave(() => context.goNamed(routeName));
+  }
+
+  /// Decided as it comes: the cart the order took is still here → the
+  /// confirmation page in place of this one; another cart → the shell tells
+  /// it, and the customer taps again for this one (Z9). An order that the
+  /// page did not watch is the shell's too.
+  void _onArrived(OrderSendArrived arrived) {
+    final OrderSendArrived(:sent, :number, :isWatched) = arrived;
+    if (!isWatched || !sent.isStillIn(context.read<CartBloc>().state.cart)) {
+      return;
+    }
+    _leave(() => widget.onPlaced(sent.id, number));
   }
 
   /// «لا يوجد اتصال بالإنترنت», whose retry taps the button again.
@@ -441,6 +665,22 @@ class _PageLifeState extends State<_PageLife> {
       case CartPricing.ready || CartPricing.pricing:
         break;
     }
+  }
+
+  /// Scrolls [part] to the top of the screen, as the alerts are drawn (Z12,
+  /// P3). Nothing when the part is not there.
+  Future<void> _revealAtTop(GlobalKey part) async {
+    // The alerts are not laid out yet.
+    await WidgetsBinding.instance.endOfFrame;
+    final context = part.currentContext;
+    if (context == null || !context.mounted) return;
+    await Scrollable.ensureVisible(
+      context,
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : HikaMotion.slowIn,
+      curve: Curves.easeInOutCubic,
+    );
   }
 
   /// Scrolls only as far as needed to show the whole address part, with its
@@ -512,9 +752,7 @@ class _PageLifeState extends State<_PageLife> {
     if (_isOver) return;
     _bloc.add(const CheckoutTimesAsked());
     final slot = await _openOver(() => showTimeSheet(context, bloc: _bloc));
-    if (slot != null && mounted) {
-      _bloc.add(CheckoutTimeChosen(SlotChoice(slot)));
-    }
+    if (slot != null && mounted) choose(CheckoutTimeChosen(SlotChoice(slot)));
   }
 
   /// A phone for this order (Q21): the phone step of the account when it has
@@ -524,6 +762,11 @@ class _PageLifeState extends State<_PageLife> {
       await openPhoneSheet();
       return;
     }
+    await _openPhoneStep();
+  }
+
+  /// The phone step of the account, then its phone is asked again.
+  Future<void> _openPhoneStep() async {
     if (_isOver) return;
     await _openOver(widget.onPhoneStep);
     if (mounted) _bloc.add(const CheckoutPhoneAsked());
@@ -544,7 +787,7 @@ class _PageLifeState extends State<_PageLife> {
         },
       ),
     );
-    if (phone != null && mounted) _bloc.add(CheckoutPhoneChosen(phone));
+    if (phone != null && mounted) choose(CheckoutPhoneChosen(phone));
   }
 
   /// Opens the branch in a maps app, or says it could not (P4).
@@ -576,10 +819,20 @@ class _PageLifeState extends State<_PageLife> {
         listenWhen: (prev, curr) => prev.uid != curr.uid,
         listener: _onCartAccountChanged,
       ),
+      BlocListener<CartBloc, CartState>(
+        listenWhen: (prev, curr) =>
+            prev.uid != curr.uid || prev.cart.isEmpty != curr.cart.isEmpty,
+        listener: _onCartChanged,
+      ),
       BlocListener<DeliveryPlaceBloc, DeliveryPlaceState>(
         listenWhen: (prev, curr) =>
             prev.place != curr.place || prev.area != curr.area,
         listener: _onPlaceChanged,
+      ),
+      // Another address is a choice too (Z3).
+      BlocListener<DeliveryPlaceBloc, DeliveryPlaceState>(
+        listenWhen: (prev, curr) => prev.place != curr.place,
+        listener: (_, _) => _sendBloc.add(const OrderSendDismissed()),
       ),
       BlocListener<CartPageBloc, CartPageState>(
         listenWhen: (prev, curr) =>
@@ -604,6 +857,12 @@ class _PageLifeState extends State<_PageLife> {
         listenWhen: (prev, curr) => prev.draft.method != curr.draft.method,
         listener: (_, _) => _tellFeeChange(),
       ),
+      BlocListener<CheckoutBloc, CheckoutState>(
+        listenWhen: (prev, curr) =>
+            prev.changes != curr.changes || prev.times != curr.times,
+        listener: _revealChanges,
+      ),
+      BlocListener<OrderSendBloc, OrderSendState>(listener: _onSendChanged),
     ],
     child: widget.child,
   );
@@ -614,21 +873,42 @@ class _Parts extends StatelessWidget {
   const _Parts();
 
   @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-    padding: const EdgeInsets.only(bottom: HikaSpacing.xl),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SectionTitle(AppLocalizations.of(context).checkoutMethod),
-        const _MethodSwitch(),
-        const _Place(),
-        const _Time(),
-        const _Phone(),
-        const _Payment(),
-        const _Summary(),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) {
+    final life = _PageLife.of(context);
+    return SingleChildScrollView(
+      padding: const EdgeInsets.only(bottom: HikaSpacing.xl),
+      child: _Lock(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SectionTitle(AppLocalizations.of(context).checkoutMethod),
+            const _MethodSwitch(),
+            const _Place(),
+            _Time(key: life._timeKey),
+            const _Phone(),
+            _Payment(key: life._paymentKey),
+            _Summary(key: life._summaryKey),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The parts take no tap while the order is on its way or checked (Z1): the
+/// page still scrolls.
+class _Lock extends StatelessWidget {
+  const _Lock({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final isLocked = context.select(
+      (OrderSendBloc bloc) => _isLocked(bloc.state),
+    );
+    return IgnorePointer(ignoring: isLocked, child: child);
+  }
 }
 
 class _MethodSwitch extends StatelessWidget {
@@ -657,7 +937,7 @@ class _MethodSwitch extends StatelessWidget {
         ],
         selected: method,
         onChanged: (method) =>
-            context.read<CheckoutBloc>().add(CheckoutMethodChosen(method)),
+            _PageLife.of(context).choose(CheckoutMethodChosen(method)),
       ),
     );
   }
@@ -711,9 +991,9 @@ class _Address extends StatelessWidget {
   }
 }
 
-void _choosePickup(BuildContext context) => context.read<CheckoutBloc>().add(
-  const CheckoutMethodChosen(CheckoutMethod.pickup),
-);
+void _choosePickup(BuildContext context) =>
+    _PageLife.of(context)
+        .choose(const CheckoutMethodChosen(CheckoutMethod.pickup));
 
 class _Branch extends StatelessWidget {
   const _Branch();
@@ -738,7 +1018,7 @@ class _Branch extends StatelessWidget {
 }
 
 class _Time extends StatelessWidget {
-  const _Time();
+  const _Time({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -750,15 +1030,15 @@ class _Time extends StatelessWidget {
         choice: bloc.state.draft.time,
       ),
     );
-    final bloc = context.read<CheckoutBloc>();
+    final life = _PageLife.of(context);
     return CheckoutTimePart(
       method: method,
       options: options,
       times: times,
       choice: choice,
-      onAsap: () => bloc.add(const CheckoutTimeChosen(AsapChoice())),
-      onSlot: () => unawaited(_PageLife.of(context).openTimeSheet()),
-      onRetry: () => bloc.add(const CheckoutRetried()),
+      onAsap: () => life.choose(const CheckoutTimeChosen(AsapChoice())),
+      onSlot: () => unawaited(life.openTimeSheet()),
+      onRetry: () => context.read<CheckoutBloc>().add(const CheckoutRetried()),
       onPickup: () => _choosePickup(context),
     );
   }
@@ -788,49 +1068,84 @@ class _Phone extends StatelessWidget {
 }
 
 class _Payment extends StatelessWidget {
-  const _Payment();
+  const _Payment({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final (:method, :options, :times, :payment, :transferBlock) = context
-        .select(
-          (CheckoutBloc bloc) => (
-            method: bloc.state.draft.method,
-            options: bloc.state.options,
-            times: bloc.state.times,
-            payment: bloc.state.draft.payment,
-            transferBlock: bloc.state.transferBlock,
-          ),
-        );
+    final (
+      :method,
+      :options,
+      :times,
+      :payment,
+      :transferBlock,
+      :lost,
+      :sentPayment,
+    ) = context.select(
+      (CheckoutBloc bloc) => (
+        method: bloc.state.draft.method,
+        options: bloc.state.options,
+        times: bloc.state.times,
+        payment: bloc.state.draft.payment,
+        transferBlock: bloc.state.transferBlock,
+        lost: bloc.state.changes.whereType<TransferLost>().firstOrNull,
+        // The draft is cash already: the method lost is the one that was
+        // sent.
+        sentPayment: bloc.state.sentPayment,
+      ),
+    );
     return CheckoutPaymentPart(
       method: method,
       options: options,
       times: times,
       payment: payment,
       transferBlock: transferBlock,
+      transferLost: switch ((lost, sentPayment)) {
+        (TransferLost(:final reason), final method?) => (
+          reason: reason,
+          method: method,
+        ),
+        _ => null,
+      },
       onChosen: (method) =>
-          context.read<CheckoutBloc>().add(CheckoutPaymentChosen(method)),
+          _PageLife.of(context).choose(CheckoutPaymentChosen(method)),
     );
   }
 }
 
 class _Summary extends StatelessWidget {
-  const _Summary();
+  const _Summary({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final (:lines, :bill, :pricing, :method, :hasPlace, :isAllOut) = context
-        .select(
-          (CheckoutBloc bloc) => (
-            lines: bloc.state.billedLines,
-            bill: bloc.state.bill,
-            pricing: bloc.state.pricing,
-            method: bloc.state.draft.method,
-            hasPlace: bloc.state.draft.place is! NoPlace,
-            isAllOut: bloc.state.block == ConfirmBlock.allOut,
-          ),
-        );
+    final (
+      :lines,
+      :bill,
+      :pricing,
+      :method,
+      :hasPlace,
+      :isAllOut,
+      :changes,
+      :cart,
+    ) = context.select(
+      (CheckoutBloc bloc) => (
+        lines: bloc.state.billedLines,
+        bill: bloc.state.bill,
+        pricing: bloc.state.pricing,
+        method: bloc.state.draft.method,
+        hasPlace: bloc.state.draft.place is! NoPlace,
+        isAllOut: bloc.state.block == ConfirmBlock.allOut,
+        changes: bloc.state.changes,
+        cart: bloc.state.cart,
+      ),
+    );
     final menu = context.select((CartMenuBloc bloc) => bloc.state.menu);
+    final areaName = context.select(
+      (DeliveryPlaceBloc bloc) => switch (bloc.state.area) {
+        AreaFound(:final area) => area.name,
+        NoArea() || AreaPending() || AreaMissing() => null,
+      },
+    );
+    final send = context.select((OrderSendBloc bloc) => bloc.state);
     return CheckoutSummary(
       lines: lines,
       bill: bill,
@@ -847,6 +1162,10 @@ class _Summary extends StatelessWidget {
         ),
       },
       onEditCart: context.pop,
+      changes: changes,
+      cart: cart,
+      areaName: areaName,
+      send: send,
     );
   }
 }
@@ -854,7 +1173,9 @@ class _Summary extends StatelessWidget {
 /// The fixed button: «العودة إلى السلة» when every item is out (Q28), else
 /// «تأكيد الطلب» or «متابعة إلى التحويل» with the total. Off while the
 /// restaurant is closed for an area whose fee is told by phone: there is
-/// nothing a tap could do.
+/// nothing a tap could do. The order of the page takes its place while it
+/// has no sure answer: «إعادة المحاولة» taps the same way, and the app checks
+/// before it sends again (Z4).
 class _Footer extends StatelessWidget {
   const _Footer();
 
@@ -881,11 +1202,13 @@ class _Footer extends StatelessWidget {
         isEnabled: block != ConfirmBlock.byPhoneClosed,
       );
     });
+    final send = context.select((OrderSendBloc bloc) => bloc.state);
     return CheckoutFooter(
       kind: kind,
       total: total,
       isBusy: isBusy,
       isEnabled: isEnabled,
+      send: send,
       onTap: switch (kind) {
         CheckoutFooterKind.backToCart => context.pop,
         CheckoutFooterKind.confirm || CheckoutFooterKind.toTransfer =>

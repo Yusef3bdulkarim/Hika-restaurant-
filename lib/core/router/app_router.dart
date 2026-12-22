@@ -47,6 +47,8 @@ import '../../features/menu/presentation/pages/menu_page.dart';
 import '../../features/menu/presentation/pages/search_page.dart';
 import '../../features/offers/presentation/bloc/offers_bloc.dart';
 import '../../features/offers/presentation/pages/offers_page.dart';
+import '../../features/orders/presentation/bloc/order_placed_bloc.dart';
+import '../../features/orders/presentation/pages/order_placed_page.dart';
 import '../config/flavor.dart';
 import '../dev/design_gallery/design_gallery_page.dart';
 import '../di/injection.dart';
@@ -215,7 +217,7 @@ GoRouter createRouter({
           ),
         ),
       ),
-      // Temporary until the order is sent from the app (checkout 06 Q29).
+      // Temporary until a transfer is sent from the app (07 Z6, plan 08).
       GoRoute(
         path: AppRoutes.checkoutConfirm,
         name: AppRoutes.checkoutConfirmName,
@@ -223,6 +225,31 @@ GoRouter createRouter({
           key: state.pageKey,
           child: PlaceholderTabPage(
             title: AppLocalizations.of(context).checkoutConfirm,
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.orderPlaced,
+        name: AppRoutes.orderPlacedName,
+        pageBuilder: (context, state) => MaterialPage(
+          key: state.pageKey,
+          child: _OrderPlacedRoute(
+            orderId: state.pathParameters['id']!,
+            number: switch (state.extra) {
+              final int number => number,
+              _ => null,
+            },
+          ),
+        ),
+      ),
+      // Temporary until the tracking page (E8, breakdown A22).
+      GoRoute(
+        path: AppRoutes.track,
+        name: AppRoutes.trackName,
+        pageBuilder: (context, state) => MaterialPage(
+          key: state.pageKey,
+          child: PlaceholderTabPage(
+            title: AppLocalizations.of(context).placedTrack,
           ),
         ),
       ),
@@ -408,7 +435,38 @@ class _CheckoutRouteState extends State<_CheckoutRoute> {
         uid: uid,
         launcher: sl<UrlLauncherService>(),
         onConfirmed: () => context.pushNamed(AppRoutes.checkoutConfirmName),
+        // In place of the checkout: back from it never comes here (Z29).
+        onPlaced: (id, number) => context.pushReplacementNamed(
+          AppRoutes.orderPlacedName,
+          pathParameters: {'id': id},
+          extra: number,
+        ),
         onPhoneStep: () => openPhoneStep(context),
+      ),
+    );
+  }
+}
+
+/// The confirmation of the order [orderId], read once, with its [number]
+/// when it is known. «العودة إلى الرئيسية» and back go home (Z29).
+class _OrderPlacedRoute extends StatelessWidget {
+  const _OrderPlacedRoute({required this.orderId, required this.number});
+
+  final String orderId;
+  final int? number;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => sl<OrderPlacedBloc>()..add(OrderPlacedStarted(orderId)),
+      child: OrderPlacedPage(
+        number: number,
+        launcher: sl<UrlLauncherService>(),
+        onTrack: () => context.pushNamed(
+          AppRoutes.trackName,
+          pathParameters: {'id': orderId},
+        ),
+        onHome: () => context.goNamed(AppRoutes.homeName),
       ),
     );
   }

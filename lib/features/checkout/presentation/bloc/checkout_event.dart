@@ -121,6 +121,18 @@ final class CheckoutRetried extends CheckoutEvent {
   const CheckoutRetried();
 }
 
+/// `placeOrder` answered `changed` to [request]: nothing was made, and
+/// [answer] is the bill as the server prices it now (Z12, Z16, Z17).
+final class CheckoutAnswerReceived extends CheckoutEvent {
+  const CheckoutAnswerReceived({required this.request, required this.answer});
+
+  final OrderRequest request;
+  final OrderChanged answer;
+
+  @override
+  List<Object?> get props => [request, answer];
+}
+
 final class CheckoutOnlineChanged extends CheckoutEvent {
   const CheckoutOnlineChanged(this.online);
 

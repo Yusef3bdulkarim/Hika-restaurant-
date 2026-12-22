@@ -70,6 +70,7 @@ import '../../features/cart/domain/usecases/accept_line_prices.dart';
 import '../../features/cart/domain/usecases/add_to_cart.dart';
 import '../../features/cart/domain/usecases/change_line_qty.dart';
 import '../../features/cart/domain/usecases/clear_cart.dart';
+import '../../features/cart/domain/usecases/empty_cart.dart';
 import '../../features/cart/domain/usecases/load_cart.dart';
 import '../../features/cart/domain/usecases/load_last_bill.dart';
 import '../../features/cart/domain/usecases/preview_cart.dart';
@@ -91,6 +92,7 @@ import '../../features/checkout/domain/usecases/get_checkout_options.dart';
 import '../../features/checkout/domain/usecases/order_id_for.dart';
 import '../../features/checkout/domain/usecases/place_order.dart';
 import '../../features/checkout/presentation/bloc/checkout_bloc.dart';
+import '../../features/checkout/presentation/bloc/order_send_bloc.dart';
 import '../../features/connectivity/data/data_sources/connectivity_data_source.dart';
 import '../../features/connectivity/data/repositories/connectivity_repository_impl.dart';
 import '../../features/connectivity/domain/repositories/connectivity_repository.dart';
@@ -140,6 +142,7 @@ import '../../features/orders/domain/usecases/change_payment.dart';
 import '../../features/orders/domain/usecases/start_receipt_upload.dart';
 import '../../features/orders/domain/usecases/submit_receipt.dart';
 import '../../features/orders/domain/usecases/watch_order.dart';
+import '../../features/orders/presentation/bloc/order_placed_bloc.dart';
 import '../firebase/firebase_auth_provider.dart';
 import '../firebase/firestore_provider.dart';
 import '../firebase/functions_provider.dart';
@@ -248,6 +251,7 @@ void configureDependencies() {
     ..registerLazySingleton<AcceptLinePrices>(() => AcceptLinePrices(sl()))
     ..registerLazySingleton<ClearCart>(() => ClearCart(sl()))
     ..registerLazySingleton<RestoreCart>(() => RestoreCart(sl()))
+    ..registerLazySingleton<EmptyCart>(() => EmptyCart(sl()))
     ..registerLazySingleton<CartPricingRemoteDataSource>(
       () => CartPricingRemoteDataSource(sl()),
     )
@@ -260,7 +264,7 @@ void configureDependencies() {
     ..registerLazySingleton<PreviewCart>(() => PreviewCart(sl()))
     ..registerLazySingleton<LoadLastBill>(() => LoadLastBill(sl()))
     ..registerLazySingleton<CartBloc>(
-      () => CartBloc(sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl()),
+      () => CartBloc(sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl()),
     )
     ..registerLazySingleton<CartPageBloc>(() => CartPageBloc(sl(), sl()))
     ..registerLazySingleton<FavoritesRemoteDataSource>(
@@ -366,6 +370,15 @@ void configureDependencies() {
     ..registerLazySingleton<PlaceOrder>(() => PlaceOrder(sl(), sl()))
     ..registerLazySingleton<CheckSentOrder>(() => CheckSentOrder(sl(), sl()))
     ..registerLazySingleton<ForgetSentOrder>(() => ForgetSentOrder(sl()))
+    // An order outlives the page that sent it (Z5).
+    ..registerLazySingleton<OrderSendBloc>(
+      () => OrderSendBloc(
+        sl<OrderIdFor>(),
+        sl<PlaceOrder>(),
+        sl<ForgetSentOrder>(),
+        sl<CheckSentOrder>(),
+      ),
+    )
     ..registerFactory<SplashBloc>(
       () => SplashBloc(
         sl<AppConfigBloc>(),
@@ -424,6 +437,7 @@ void configureDependencies() {
         sl<GetAccountPhone>(),
       ),
     )
+    ..registerFactory<OrderPlacedBloc>(() => OrderPlacedBloc(sl<WatchOrder>()))
     ..registerFactory<AreasBloc>(
       () => AreasBloc(sl<WatchDeliveryAreas>(), sl<StartAreasSync>()),
     )

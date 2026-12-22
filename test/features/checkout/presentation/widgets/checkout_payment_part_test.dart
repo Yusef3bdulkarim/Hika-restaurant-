@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/core/l10n/generated/app_localizations.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/core/widgets/hika_radio_card.dart';
+import 'package:hika_app/core/widgets/inline_alert.dart';
 import 'package:hika_app/core/widgets/skeleton.dart';
 import 'package:hika_app/features/checkout/domain/entities/checkout_draft.dart';
 import 'package:hika_app/features/checkout/domain/entities/checkout_options.dart';
@@ -22,6 +23,9 @@ const _hint = 'التحويل ثم رفع صورة الإيصال';
 const _onlyTime = 'الدفع نقدا فقط لضيق الوقت';
 const _onlyArea = 'الدفع نقدا فقط لهذه المنطقة';
 const _loading = 'جار التحميل';
+const _lostTime = 'لم يعد الوقت يكفي للتحويل وأصبح الدفع نقدا';
+const _lostVodafone = 'لم يعد الدفع عبر Vodafone Cash متاحا وأصبح الدفع نقدا';
+const _lostInstapay = 'لم يعد الدفع عبر InstaPay متاحا وأصبح الدفع نقدا';
 
 const _bothOn = [PaymentMethod.vodafoneCash, PaymentMethod.instapay];
 
@@ -44,6 +48,7 @@ void main() {
     CheckoutLoad times = CheckoutLoad.ready,
     PaymentMethod payment = PaymentMethod.cash,
     TransferLostReason? transferBlock,
+    ({TransferLostReason reason, PaymentMethod method})? transferLost,
     double width = 360,
     double textScale = 1,
   }) async {
@@ -68,6 +73,7 @@ void main() {
                     payment: payment,
                     transferBlock: transferBlock,
                     onChosen: chosen.add,
+                    transferLost: transferLost,
                   ),
                 ),
               ),
@@ -316,6 +322,153 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(textsOf(tester).last, _onlyArea);
+    });
+
+    group('lost transfer', () {
+      /// The titles of the cards that are selected.
+      List<String> selectedOf(WidgetTester tester) => [
+        for (final card in cardsOf(tester))
+          if (card.selected) card.title,
+      ];
+
+      testWidgets('should show the time alert over the cards with cash chosen '
+          'when no time is left for the transfer', (tester) async {
+        // Act
+        await pump(
+          tester,
+          options: _options(),
+          transferBlock: TransferLostReason.time,
+          transferLost: (
+            reason: TransferLostReason.time,
+            method: PaymentMethod.vodafoneCash,
+          ),
+        );
+
+        // Assert
+        expect(textsOf(tester).take(3), [_title, _lostTime, _cash]);
+        expect(
+          tester.widget<InlineAlert>(find.byType(InlineAlert)).tone,
+          InlineAlertTone.warning,
+        );
+        expect(selectedOf(tester), [_cash]);
+      });
+
+      for (final (method, name, text, left) in [
+        (
+          PaymentMethod.vodafoneCash,
+          _vodafone,
+          _lostVodafone,
+          PaymentMethod.instapay,
+        ),
+        (
+          PaymentMethod.instapay,
+          _instapay,
+          _lostInstapay,
+          PaymentMethod.vodafoneCash,
+        ),
+      ]) {
+        testWidgets('should name $name in the alert with cash chosen '
+            'when the restaurant switched $name off', (tester) async {
+          // Act
+          await pump(
+            tester,
+            options: _options(transfers: [left]),
+            transferLost: (
+              reason: TransferLostReason.methodOff,
+              method: method,
+            ),
+          );
+
+          // Assert
+          expect(textsOf(tester).take(3), [_title, text, _cash]);
+          expect(find.text(name), findsNothing);
+          expect(selectedOf(tester), [_cash]);
+        });
+      }
+
+      testWidgets('should show no alert over the cards '
+          'when the area is told by phone now', (tester) async {
+        // Act
+        await pump(
+          tester,
+          options: _options(),
+          transferBlock: TransferLostReason.byPhone,
+          transferLost: (
+            reason: TransferLostReason.byPhone,
+            method: PaymentMethod.vodafoneCash,
+          ),
+        );
+
+        // Assert
+        expect(find.byType(InlineAlert), findsNothing);
+        expect(textsOf(tester).last, _onlyArea);
+      });
+
+      testWidgets('should show no alert when no transfer was lost', (
+        tester,
+      ) async {
+        // Act
+        await pump(tester, options: _options());
+
+        // Assert
+        expect(find.byType(InlineAlert), findsNothing);
+      });
+
+      testWidgets('should announce the alert when it appears', (tester) async {
+        // Arrange
+        final semantics = tester.ensureSemantics();
+
+        // Act
+        await pump(
+          tester,
+          options: _options(),
+          transferBlock: TransferLostReason.time,
+          transferLost: (
+            reason: TransferLostReason.time,
+            method: PaymentMethod.instapay,
+          ),
+        );
+
+        // Assert
+        expect(
+          tester.getSemantics(find.text(_lostTime)),
+          isSemantics(label: _lostTime, isLiveRegion: true),
+        );
+        semantics.dispose();
+      });
+
+      for (final (kind, transfers, block, lost) in [
+        (
+          'no time',
+          _bothOn,
+          TransferLostReason.time,
+          (reason: TransferLostReason.time, method: PaymentMethod.instapay),
+        ),
+        (
+          'Vodafone Cash off',
+          const [PaymentMethod.instapay],
+          null,
+          (
+            reason: TransferLostReason.methodOff,
+            method: PaymentMethod.vodafoneCash,
+          ),
+        ),
+      ]) {
+        testWidgets('should not overflow at 130 percent font on a 360 wide '
+            'screen when the transfer was lost for $kind', (tester) async {
+          // Act
+          await pump(
+            tester,
+            options: _options(transfers: transfers),
+            transferBlock: block,
+            transferLost: lost,
+            textScale: 1.3,
+          );
+
+          // Assert
+          expect(tester.takeException(), isNull);
+        });
+      }
     });
   });
 }

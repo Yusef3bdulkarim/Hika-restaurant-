@@ -5,6 +5,7 @@ import '../../../../core/theme/hika_spacing.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/hika_button.dart';
+import '../bloc/order_send_bloc.dart';
 
 /// What the fixed button says.
 enum CheckoutFooterKind {
@@ -24,6 +25,12 @@ enum CheckoutFooterKind {
 /// [isBusy] shows the spinner and takes no tap: an order never goes out with a
 /// total that was not on the screen. The widget decides nothing: it draws
 /// what it is given.
+///
+/// [send] takes the place of [kind] while an order is on its way or has no
+/// sure answer (design `M5-16-Checkout`: sending, cnetcheck, cnetfail; P3):
+/// the spinner with «جار إرسال الطلب» or «جار التأكد», no tap · «إعادة
+/// المحاولة» with no price when nobody knows that the order arrived. The
+/// spinner stays while an arrived order replaces the page.
 class CheckoutFooter extends StatelessWidget {
   const CheckoutFooter({
     required this.kind,
@@ -31,6 +38,7 @@ class CheckoutFooter extends StatelessWidget {
     required this.isBusy,
     required this.isEnabled,
     required this.onTap,
+    this.send = const OrderSendIdle(),
     super.key,
   });
 
@@ -46,6 +54,9 @@ class CheckoutFooter extends StatelessWidget {
   /// False turns the button off.
   final bool isEnabled;
   final VoidCallback onTap;
+
+  /// The order of this page, as `OrderSendBloc` tells it.
+  final OrderSendState send;
 
   @override
   Widget build(BuildContext context) {
@@ -64,18 +75,42 @@ class CheckoutFooter extends StatelessWidget {
       ),
       child: SafeArea(
         top: false,
-        child: HikaButton.primary(
-          label: switch (kind) {
-            CheckoutFooterKind.confirm => l10n.checkoutConfirm,
-            CheckoutFooterKind.toTransfer => l10n.checkoutToTransfer,
-            CheckoutFooterKind.backToCart => l10n.checkoutBackToCart,
-          },
-          price: total == null ? null : l10n.money(total),
-          size: HikaButtonSize.large,
-          isLoading: isBusy,
-          onPressed: isEnabled ? onTap : null,
-        ),
+        child: switch (send) {
+          OrderSending() || OrderSendArrived() => _sending(l10n.orderSending),
+          OrderSendChecking() => _sending(l10n.orderChecking),
+          OrderSendUnknown() || OrderSendMissing() => HikaButton.primary(
+            label: l10n.retry,
+            size: HikaButtonSize.large,
+            isLoading: isBusy,
+            onPressed: isEnabled ? onTap : null,
+          ),
+          OrderSendIdle() ||
+          OrderSendRejected() ||
+          OrderSendChanged() ||
+          OrderSendRefused() => HikaButton.primary(
+            label: _labelOf(l10n),
+            price: total == null ? null : l10n.money(total),
+            size: HikaButtonSize.large,
+            isLoading: isBusy,
+            onPressed: isEnabled ? onTap : null,
+          ),
+        },
       ),
     );
   }
+
+  String _labelOf(AppLocalizations l10n) => switch (kind) {
+    CheckoutFooterKind.confirm => l10n.checkoutConfirm,
+    CheckoutFooterKind.toTransfer => l10n.checkoutToTransfer,
+    CheckoutFooterKind.backToCart => l10n.checkoutBackToCart,
+  };
+
+  /// The spinner with [text] in place of the label and the price: no tap.
+  Widget _sending(String text) => HikaButton.primary(
+    label: text,
+    size: HikaButtonSize.large,
+    isLoading: true,
+    loadingLabel: text,
+    onPressed: onTap,
+  );
 }

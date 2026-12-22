@@ -76,6 +76,7 @@ import 'package:hika_app/features/cart/domain/usecases/accept_line_prices.dart';
 import 'package:hika_app/features/cart/domain/usecases/add_to_cart.dart';
 import 'package:hika_app/features/cart/domain/usecases/change_line_qty.dart';
 import 'package:hika_app/features/cart/domain/usecases/clear_cart.dart';
+import 'package:hika_app/features/cart/domain/usecases/empty_cart.dart';
 import 'package:hika_app/features/cart/domain/usecases/load_cart.dart';
 import 'package:hika_app/features/cart/domain/usecases/load_last_bill.dart';
 import 'package:hika_app/features/cart/domain/usecases/preview_cart.dart';
@@ -95,9 +96,21 @@ import 'package:hika_app/features/cart/presentation/widgets/cross_sell_card.dart
 import 'package:hika_app/features/checkout/data/data_sources/checkout_remote_data_source.dart';
 import 'package:hika_app/features/checkout/data/repositories/checkout_repository_impl.dart';
 import 'package:hika_app/features/checkout/domain/entities/checkout_draft.dart';
+import 'package:hika_app/features/checkout/domain/entities/checkout_options.dart';
+import 'package:hika_app/features/checkout/domain/entities/order_request.dart';
+import 'package:hika_app/features/checkout/domain/entities/place_order_result.dart';
+import 'package:hika_app/features/checkout/domain/entities/sent_order.dart';
+import 'package:hika_app/features/checkout/domain/repositories/checkout_repository.dart';
+import 'package:hika_app/features/checkout/domain/repositories/sent_order_repository.dart';
+import 'package:hika_app/features/checkout/domain/usecases/check_sent_order.dart';
+import 'package:hika_app/features/checkout/domain/usecases/forget_sent_order.dart';
 import 'package:hika_app/features/checkout/domain/usecases/get_checkout_options.dart';
+import 'package:hika_app/features/checkout/domain/usecases/order_id_for.dart';
+import 'package:hika_app/features/checkout/domain/usecases/place_order.dart';
 import 'package:hika_app/features/checkout/presentation/bloc/checkout_bloc.dart';
+import 'package:hika_app/features/checkout/presentation/bloc/order_send_bloc.dart';
 import 'package:hika_app/features/checkout/presentation/pages/checkout_page.dart';
+import 'package:hika_app/features/checkout/presentation/sent_order_listener.dart';
 import 'package:hika_app/features/checkout/presentation/widgets/checkout_footer.dart';
 import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bloc.dart';
 import 'package:hika_app/features/favorites/domain/usecases/set_favorite.dart';
@@ -125,6 +138,12 @@ import 'package:hika_app/features/offers/domain/entities/promo_code.dart';
 import 'package:hika_app/features/offers/domain/usecases/watch_promo_codes.dart';
 import 'package:hika_app/features/offers/presentation/bloc/offers_bloc.dart';
 import 'package:hika_app/features/offers/presentation/pages/offers_page.dart';
+import 'package:hika_app/features/orders/domain/entities/order.dart';
+import 'package:hika_app/features/orders/domain/entities/order_payment.dart';
+import 'package:hika_app/features/orders/domain/repositories/orders_repository.dart';
+import 'package:hika_app/features/orders/domain/usecases/watch_order.dart';
+import 'package:hika_app/features/orders/presentation/bloc/order_placed_bloc.dart';
+import 'package:hika_app/features/orders/presentation/pages/order_placed_page.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/mock_addresses_bloc.dart';
@@ -157,6 +176,20 @@ class _MockPhoneBloc extends MockBloc<PhoneEvent, PhoneState>
 
 class _MockAuthBloc extends MockBloc<AuthEvent, AuthState>
     implements AuthBloc {}
+
+class _MockOrderSendBloc extends MockBloc<OrderSendEvent, OrderSendState>
+    implements OrderSendBloc {}
+
+/// App-wide in the app; the checkout page sends its order to it.
+_MockOrderSendBloc _orderSendBloc() {
+  final bloc = _MockOrderSendBloc();
+  whenListen(
+    bloc,
+    const Stream<OrderSendState>.empty(),
+    initialState: const OrderSendIdle(),
+  );
+  return bloc;
+}
 
 /// App-wide in the app (`App`); the auth and phone pages need it above them.
 _MockAuthBloc _authBloc(
@@ -232,6 +265,89 @@ CheckoutBloc _checkoutBlocOf(WidgetTester tester) =>
     tester.element(find.byType(CheckoutPage, skipOffstage: false)).read();
 
 class _MockCartRepository extends Mock implements CartRepository {}
+
+/// The order kept on the phone, in memory (U1).
+class _FakeSentOrderRepository implements SentOrderRepository {
+  final kept = <String, SentOrder>{};
+
+  @override
+  Future<ApiResult<SentOrder?>> load(String uid) async => ApiSuccess(kept[uid]);
+
+  @override
+  Future<ApiResult<void>> save(String uid, SentOrder sent) async {
+    kept[uid] = sent;
+    return const ApiSuccess(null);
+  }
+
+  @override
+  Future<ApiResult<void>> remove(String uid) async {
+    kept.remove(uid);
+    return const ApiSuccess(null);
+  }
+}
+
+/// `placeOrder`: [answer] for each order, the id `o1` for a new one.
+class _FakePlaceRepository implements CheckoutRepository {
+  Future<ApiResult<PlaceOrderResult>> Function() answer = () async =>
+      const ApiSuccess(OrderPlaced(number: 1024, status: OrderStatus.received));
+
+  int places = 0;
+
+  @override
+  String newOrderId() => 'o1';
+
+  @override
+  Future<ApiResult<PlaceOrderResult>> place(OrderRequest request) {
+    places++;
+    return answer();
+  }
+
+  @override
+  Future<ApiResult<CheckoutOptions>> options({
+    required CheckoutMethod method,
+    String? areaId,
+    bool fresh = false,
+  }) => throw UnimplementedError('the page asks the remote of the checkout');
+}
+
+/// The orders on the server: [exists] answers whether one is there, and
+/// [watchOrder] gives [_placedOrder] at once. Counts the reads.
+class _FakeOrdersRepository implements OrdersRepository {
+  Future<ApiResult<bool>> Function() isThere = () async =>
+      const ApiSuccess(true);
+
+  int checks = 0;
+  int reads = 0;
+
+  @override
+  Future<ApiResult<bool>> exists(String id) {
+    checks++;
+    return isThere();
+  }
+
+  @override
+  Stream<ApiResult<Order>> watchOrder(String id) {
+    reads++;
+    return Stream.value(ApiSuccess(_placedOrder));
+  }
+}
+
+/// The order `o1` as the server stored it: a cash pickup of two sauces.
+final _placedOrder = Order(
+  id: 'o1',
+  number: 1024,
+  status: OrderStatus.received,
+  createdAt: DateTime(2026, 12, 22, 21),
+  place: const PickedUp(),
+  time: ExpectedAt(at: DateTime(2026, 12, 22, 21, 20)),
+  lines: [ItemLine(itemId: 'ranch', name: 'صوص رانش', qty: 2, unitPrice: 30)],
+  promoCode: null,
+  total: 60,
+  deliveryFee: null,
+  points: null,
+  payment: const CashPayment(),
+  cancelledBy: null,
+);
 
 class _MockWatchMenu extends Mock implements WatchMenu {}
 
@@ -498,6 +614,7 @@ void main() {
     AddressesBloc? realAddresses,
     AuthState auth = const AuthGuest(),
     Stream<AuthState> authChanges = const Stream.empty(),
+    OrderSendBloc? sendBloc,
   }) async {
     final router = createRouter(
       flavor: flavor,
@@ -533,14 +650,19 @@ void main() {
           BlocProvider<AddressesBloc>.value(
             value: realAddresses ?? mockAddressesBloc(),
           ),
+          BlocProvider<OrderSendBloc>.value(
+            value: sendBloc ?? _orderSendBloc(),
+          ),
         ],
-        child: CartAreaListener(
-          child: MaterialApp.router(
-            locale: const Locale('ar'),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            theme: HikaTheme.light(),
-            routerConfig: router,
+        child: SentOrderListener(
+          child: CartAreaListener(
+            child: MaterialApp.router(
+              locale: const Locale('ar'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              theme: HikaTheme.light(),
+              routerConfig: router,
+            ),
           ),
         ),
       ),
@@ -2425,6 +2547,7 @@ void main() {
         AcceptLinePrices(repository),
         ClearCart(repository),
         RestoreCart(repository),
+        EmptyCart(repository),
       )..add(const CartUserChanged('u1'));
       addTearDown(() => unawaited(cartBloc.close()));
 
@@ -3092,12 +3215,15 @@ void main() {
         });
     });
 
-    /// The priced cart tab of a signed-in account.
+    /// The priced cart tab of a signed-in account. With [startAt] the app
+    /// stays on that page, outside the shell, as under the splash.
     Future<GoRouter> pumpCart(
       WidgetTester tester, {
       AuthState auth = _signedIn,
       CartState cart = const CartState(),
       CartBloc? realCart,
+      OrderSendBloc? sendBloc,
+      String? startAt,
     }) async {
       tester.platformDispatcher.accessibilityFeaturesTestValue =
           // The skeletons shine for ever, so they would never settle.
@@ -3113,7 +3239,10 @@ void main() {
         placeChanges: placeChanges.stream,
         auth: auth,
         authChanges: authChanges.stream,
+        sendBloc: sendBloc,
+        initialLocation: startAt ?? AppRoutes.home,
       );
+      if (startAt != null) return router;
       router.go(AppRoutes.cart);
       await tester.pumpAndSettle();
       return router;
@@ -3275,6 +3404,7 @@ void main() {
           AcceptLinePrices(repository),
           ClearCart(repository),
           RestoreCart(repository),
+          EmptyCart(repository),
         )..add(const CartUserChanged('u1'));
         addTearDown(() => unawaited(cartBloc.close()));
         await pumpCart(tester, realCart: cartBloc);
@@ -3351,10 +3481,13 @@ void main() {
       });
 
       testWidgets('should open the temporary confirm page, and come back, '
-          'when the button is tapped with nothing missing', (tester) async {
+          'when the button is tapped with nothing missing for a transfer', (
+        tester,
+      ) async {
         // Arrange
         final router = await pumpCheckout(tester);
         await tapText(tester, l10n.areaPickup);
+        await tapText(tester, l10n.payVodafone);
 
         // Act
         await tapButton(tester);
@@ -3377,6 +3510,379 @@ void main() {
         await tester.pumpAndSettle();
         expect(router.state.uri.path, AppRoutes.checkout);
         expect(find.text(l10n.checkoutBranchName), findsOneWidget);
+      });
+    });
+
+    group('order', () {
+      late _FakeSentOrderRepository sentOrders;
+      late _FakePlaceRepository server;
+      late _FakeOrdersRepository orders;
+      late _MockCartRepository cartRepository;
+      late CartBloc cartBloc;
+      late OrderSendBloc sendBloc;
+
+      setUp(() {
+        sentOrders = _FakeSentOrderRepository();
+        server = _FakePlaceRepository();
+        orders = _FakeOrdersRepository();
+        cartRepository = _MockCartRepository();
+        when(() => cartRepository.load('u1'))
+            .thenAnswer((_) async => ApiSuccess(cart.cart));
+        when(() => cartRepository.save('u1', any()))
+            .thenAnswer((_) async => const ApiSuccess(null));
+        sl.registerFactory<OrderPlacedBloc>(
+          () => OrderPlacedBloc(WatchOrder(orders)),
+        );
+      });
+
+      /// The cart tab, then the cart of the account loads as at app start.
+      /// The blocs are made here and not in `setUp`, so their events run on
+      /// the test clock. With [startAt] the cart loads on that page, before
+      /// the shell is built.
+      Future<GoRouter> pumpApp(WidgetTester tester, {String? startAt}) async {
+        cartBloc = CartBloc(
+          LoadCart(cartRepository),
+          AddToCart(cartRepository),
+          ChangeLineQty(cartRepository),
+          SetPromoCode(cartRepository),
+          ReplaceLine(cartRepository),
+          AcceptLinePrices(cartRepository),
+          ClearCart(cartRepository),
+          RestoreCart(cartRepository),
+          EmptyCart(cartRepository),
+        );
+        sendBloc = OrderSendBloc(
+          OrderIdFor(server, sentOrders),
+          PlaceOrder(server, sentOrders),
+          ForgetSentOrder(sentOrders),
+          CheckSentOrder(sentOrders, orders),
+        );
+        // The bloc of the orders is not closed: it lives as long as the app,
+        // and an open checkout tells it it was left as the tree goes.
+        addTearDown(() => unawaited(cartBloc.close()));
+        final router = await pumpCart(
+          tester,
+          realCart: cartBloc,
+          sendBloc: sendBloc,
+          startAt: startAt,
+        );
+        cartBloc.add(const CartUserChanged('u1'));
+        await tester.pumpAndSettle();
+        return router;
+      }
+
+      /// A cash pickup confirmed on the checkout. While the order is on its
+      /// way or checked its spinner never settles: only frames are pumped
+      /// then, unless [settles].
+      Future<GoRouter> confirmOrder(
+        WidgetTester tester, {
+        bool settles = true,
+      }) async {
+        final router = await pumpApp(tester);
+        await tester.tap(find.text(l10n.cartCheckout));
+        await tester.pumpAndSettle();
+        await tapText(tester, l10n.areaPickup);
+        clearInteractions(previewCart);
+        if (settles) {
+          await tapButton(tester);
+          return router;
+        }
+        await tester.tap(
+          find.descendant(
+            of: find.byType(CheckoutFooter),
+            matching: find.byType(HikaButton),
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+        return router;
+      }
+
+      Finder inSnackbar(String text) =>
+          find.descendant(of: find.byType(SnackBar), matching: find.text(text));
+
+      /// The order kept on the phone from an earlier run, sent with [sent].
+      void keep(Cart sent) =>
+          sentOrders.kept['u1'] = SentOrder(id: 'o1', cart: sent);
+
+      group('sent from the checkout', () {
+        testWidgets('should open the stamp with the number in place of the '
+            'checkout when the order is placed', (tester) async {
+          // Act
+          final router = await confirmOrder(tester);
+
+          // Assert
+          expect(router.state.uri.path, '/order-placed/o1');
+          final page = tester.widget<OrderPlacedPage>(
+            find.byType(OrderPlacedPage),
+          );
+          expect(page.number, 1024);
+          expect(find.byType(CheckoutPage, skipOffstage: false), findsNothing);
+        });
+
+        testWidgets('should empty the cart and forget the id when the order '
+            'is placed', (tester) async {
+          // Act
+          await confirmOrder(tester);
+
+          // Assert
+          expect(cartBloc.state.cart.isEmpty, isTrue);
+          expect(sentOrders.kept, isEmpty);
+          expect(find.byType(SnackBar), findsNothing);
+        });
+
+        testWidgets('should send once, read the order once and price nothing '
+            'when the order is placed', (tester) async {
+          // Act
+          await confirmOrder(tester);
+
+          // Assert
+          expect(server.places, 1);
+          expect(orders.reads, 1);
+          verifyNever(() => previewCart(any()));
+        });
+
+        testWidgets('should go home with no way back to the checkout when '
+            '«العودة إلى الرئيسية» is tapped', (tester) async {
+          // Arrange
+          final router = await confirmOrder(tester);
+
+          // Act
+          await tapText(tester, l10n.placedHome);
+
+          // Assert
+          expect(router.state.uri.path, AppRoutes.home);
+          expect(router.canPop(), isFalse);
+          expect(find.byType(HomePage), findsOneWidget);
+          expect(find.byType(CheckoutPage, skipOffstage: false), findsNothing);
+        });
+
+        testWidgets('should go home with no way back to the checkout when '
+            'system back is pressed', (tester) async {
+          // Arrange
+          final router = await confirmOrder(tester);
+
+          // Act
+          await tester.binding.handlePopRoute();
+          await tester.pumpAndSettle();
+          await tester.binding.handlePopRoute();
+          await tester.pumpAndSettle();
+
+          // Assert
+          expect(router.state.uri.path, AppRoutes.home);
+          expect(find.byType(HomePage), findsOneWidget);
+          expect(find.byType(CheckoutPage, skipOffstage: false), findsNothing);
+        });
+
+        testWidgets('should open the temporary tracking page over the stamp '
+            'when «تتبع الطلب» is tapped', (tester) async {
+          // Arrange
+          final router = await confirmOrder(tester);
+
+          // Act
+          await tapText(tester, l10n.placedTrack);
+
+          // Assert
+          expect(router.state.uri.path, '/track/o1');
+          expect(find.byType(PlaceholderTabPage), findsOneWidget);
+          router.pop();
+          await tester.pumpAndSettle();
+          expect(find.byType(OrderPlacedPage), findsOneWidget);
+        });
+      });
+
+      group('left while checking', () {
+        late Completer<ApiResult<bool>> check;
+
+        /// The answer is lost, the app checks, and the page is left.
+        Future<GoRouter> leaveWhileChecking(WidgetTester tester) async {
+          server.answer = () async => const ApiSuccess(OrderUnsure());
+          check = Completer();
+          orders.isThere = () => check.future;
+          final router = await confirmOrder(tester, settles: false);
+          expect(sendBloc.state, isA<OrderSendChecking>());
+          await tester.binding.handlePopRoute();
+          await tester.pumpAndSettle();
+          expect(find.byType(CheckoutPage, skipOffstage: false), findsNothing);
+          return router;
+        }
+
+        testWidgets('should say it arrived and empty the cart when the check '
+            'finds it', (tester) async {
+          // Arrange
+          await leaveWhileChecking(tester);
+
+          // Act
+          check.complete(const ApiSuccess(true));
+          await tester.pumpAndSettle();
+
+          // Assert
+          expect(inSnackbar(l10n.orderArrived), findsOneWidget);
+          expect(cartBloc.state.cart.isEmpty, isTrue);
+          expect(sentOrders.kept, isEmpty);
+        });
+
+        testWidgets('should open the order with no number when «عرض الطلب» '
+            'is tapped', (tester) async {
+          // Arrange
+          final router = await leaveWhileChecking(tester);
+          check.complete(const ApiSuccess(true));
+          await tester.pumpAndSettle();
+
+          // Act
+          await tester.tap(inSnackbar(l10n.orderArrivedShow));
+          await tester.pumpAndSettle();
+
+          // Assert
+          expect(router.state.uri.path, '/order-placed/o1');
+          final page = tester.widget<OrderPlacedPage>(
+            find.byType(OrderPlacedPage),
+          );
+          expect(page.number, isNull);
+          expect(orders.reads, 1);
+        });
+
+        testWidgets('should say it is missing and keep the cart when the '
+            'check does not find it', (tester) async {
+          // Arrange
+          await leaveWhileChecking(tester);
+
+          // Act
+          check.complete(const ApiSuccess(false));
+          await tester.pumpAndSettle();
+
+          // Assert
+          expect(inSnackbar(l10n.orderLeftMissing), findsOneWidget);
+          expect(cartBloc.state.cart, cart.cart);
+        });
+      });
+
+      group('app start with a kept id', () {
+        testWidgets('should empty the cart, forget the id and say it arrived '
+            'when the order is there with the same cart', (tester) async {
+          // Arrange
+          keep(cart.cart);
+
+          // Act
+          await pumpApp(tester);
+
+          // Assert
+          expect(cartBloc.state.cart.isEmpty, isTrue);
+          expect(sentOrders.kept, isEmpty);
+          expect(inSnackbar(l10n.orderArrived), findsOneWidget);
+        });
+
+        testWidgets('should keep the cart, forget the id and say it arrived '
+            'when the order is there with another cart', (tester) async {
+          // Arrange
+          keep(Cart(lines: [cart.cart.lines.single.withQty(5)]));
+
+          // Act
+          await pumpApp(tester);
+
+          // Assert
+          expect(cartBloc.state.cart, cart.cart);
+          expect(sentOrders.kept, isEmpty);
+          expect(inSnackbar(l10n.orderArrived), findsOneWidget);
+        });
+
+        testWidgets('should say it arrived once when the order is found and '
+            'the cart emptied before the shell is built', (tester) async {
+          // Arrange
+          keep(cart.cart);
+          final router = await pumpApp(tester, startAt: AppRoutes.maintenance);
+          expect(cartBloc.state.cart.isEmpty, isTrue);
+          expect(sentOrders.kept, isEmpty);
+          expect(find.byType(SnackBar), findsNothing);
+
+          // Act
+          router.go(AppRoutes.home);
+          await tester.pumpAndSettle();
+
+          // Assert
+          expect(inSnackbar(l10n.orderArrived), findsOneWidget);
+          expect(sendBloc.state, const OrderSendIdle());
+          await tester.pump(const Duration(seconds: 10));
+          await tester.pumpAndSettle();
+          router.go(AppRoutes.menu);
+          await tester.pumpAndSettle();
+          expect(find.byType(SnackBar), findsNothing);
+        });
+
+        testWidgets('should keep the cart and the id and say nothing when the '
+            'order is not there', (tester) async {
+          // Arrange
+          keep(cart.cart);
+          orders.isThere = () async => const ApiSuccess(false);
+
+          // Act
+          await pumpApp(tester);
+
+          // Assert
+          expect(cartBloc.state.cart, cart.cart);
+          expect(sentOrders.kept, isNotEmpty);
+          expect(find.byType(SnackBar), findsNothing);
+        });
+
+        testWidgets('should read no order when no id is kept', (tester) async {
+          // Act
+          await pumpApp(tester);
+
+          // Assert
+          expect(orders.checks, 0);
+          expect(find.byType(SnackBar), findsNothing);
+        });
+
+        testWidgets('should empty nothing and forget nothing when the cart '
+            'could not be read', (tester) async {
+          // Arrange
+          keep(cart.cart);
+          when(() => cartRepository.load('u1'))
+              .thenAnswer((_) async => const ApiFailure(CacheFailure()));
+
+          // Act
+          await pumpApp(tester);
+
+          // Assert
+          expect(cartBloc.state.loadFailed, isTrue);
+          expect(sentOrders.kept, isNotEmpty);
+          expect(orders.checks, 0);
+          verifyNever(() => cartRepository.save('u1', any()));
+        });
+      });
+
+      testWidgets('should find the order when the session is lost while it is '
+          'sent and the same account comes back', (tester) async {
+        // Arrange
+        final answer = Completer<ApiResult<PlaceOrderResult>>();
+        server.answer = () => answer.future;
+        await confirmOrder(tester, settles: false);
+        expect(sendBloc.state, isA<OrderSending>());
+        authChanges
+          ..add(const AuthGuest(sessionLost: true))
+          ..add(const AuthGuest());
+        cartBloc.add(const CartUserChanged(null));
+        placeChanges.add(const DeliveryPlaceState());
+        await tester.pumpAndSettle();
+        expect(sendBloc.state, isA<OrderSendIdle>());
+        answer.complete(
+          const ApiSuccess(
+            OrderPlaced(number: 1024, status: OrderStatus.received),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Act
+        authChanges.add(_signedIn);
+        cartBloc.add(const CartUserChanged('u1'));
+        placeChanges.add(const DeliveryPlaceState(uid: 'u1', isReady: true));
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(server.places, 1);
+        expect(cartBloc.state.cart.isEmpty, isTrue);
+        expect(sentOrders.kept, isEmpty);
+        expect(inSnackbar(l10n.orderArrived), findsOneWidget);
       });
     });
 

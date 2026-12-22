@@ -9,6 +9,7 @@ import '../../domain/usecases/accept_line_prices.dart';
 import '../../domain/usecases/add_to_cart.dart';
 import '../../domain/usecases/change_line_qty.dart';
 import '../../domain/usecases/clear_cart.dart';
+import '../../domain/usecases/empty_cart.dart';
 import '../../domain/usecases/load_cart.dart';
 import '../../domain/usecases/replace_line.dart';
 import '../../domain/usecases/restore_cart.dart';
@@ -29,6 +30,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     this._acceptLinePrices,
     this._clearCart,
     this._restoreCart,
+    this._emptyCart,
   ) : super(const CartState()) {
     on<CartEvent>(_onEvent, transformer: sequential());
   }
@@ -41,6 +43,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
   final AcceptLinePrices _acceptLinePrices;
   final ClearCart _clearCart;
   final RestoreCart _restoreCart;
+  final EmptyCart _emptyCart;
 
   int _seq = 0;
 
@@ -81,6 +84,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
           announceReplaced,
           emit,
         ),
+        CartOrdered(:final orderId) => _ordered(orderId, emit),
       };
 
   Future<void> _changeUser(String? uid, Emitter<CartState> emit) async {
@@ -297,6 +301,26 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       case ApiFailure():
         _saveFailed(emit, current);
     }
+  }
+
+  /// Empties the whole cart, code included, with no undo (Z7). A failed save
+  /// still shows it empty, with no notice: the next app start finds the order
+  /// and empties it (Z10). The stored cart is the ordered one, so the next
+  /// change may save over it without reading it.
+  Future<void> _ordered(String orderId, Emitter<CartState> emit) async {
+    final uid = state.uid;
+    if (uid == null) return;
+    _clearedLines = const [];
+    final result = await _emptyCart(uid);
+    emit(
+      CartState(
+        uid: uid,
+        notice: switch (result) {
+          ApiSuccess() => CartOrderedNotice(++_seq, orderId),
+          ApiFailure() => null,
+        },
+      ),
+    );
   }
 
   /// Tells the user the change was not saved. The cart stays as it was, or

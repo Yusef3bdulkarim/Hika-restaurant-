@@ -1808,6 +1808,138 @@ void main() {
       });
     });
 
+    group('CartBillOutdated', () {
+      /// The cart opened on [cart1] and its bill is the server's.
+      Future<void> openReady(_FakeClock clock, CartPageBloc bloc) async {
+        stubPreview(cart1, ApiSuccess(preview1));
+        bloc.add(opened(cart1));
+        await clock.settle();
+        clearInteractions(mockPreviewCart);
+        stubPreview(cart1, ApiSuccess(preview2));
+      }
+
+      test('should make no call and emit nothing when it is added', () async {
+        await onFakeClock((clock, bloc, states) async {
+          // Arrange
+          await openReady(clock, bloc);
+          states.clear();
+
+          // Act
+          bloc.add(const CartBillOutdated());
+          await clock.elapse(debounce);
+
+          // Assert
+          expect(states, isEmpty);
+          verifyNever(() => mockPreviewCart(any()));
+        });
+      });
+
+      test('should price once over the bill when the cart opens on a ready '
+          'bill', () async {
+        await onFakeClock((clock, bloc, states) async {
+          // Arrange
+          await openReady(clock, bloc);
+          states.clear();
+
+          // Act
+          bloc
+            ..add(const CartBillOutdated())
+            ..add(opened(cart1));
+          await clock.settle();
+
+          // Assert
+          expect(states, [
+            pricingState(cart1, bill: fullBill1),
+            readyState(cart1, preview2),
+          ]);
+          verify(() => mockPreviewCart(request(cart1))).called(1);
+        });
+      });
+
+      test('should make no call when the cart opens again after that '
+          'pricing', () async {
+        await onFakeClock((clock, bloc, states) async {
+          // Arrange
+          await openReady(clock, bloc);
+          bloc
+            ..add(const CartBillOutdated())
+            ..add(opened(cart1));
+          await clock.settle();
+          clearInteractions(mockPreviewCart);
+          states.clear();
+
+          // Act
+          bloc.add(opened(cart1));
+          await clock.settle();
+
+          // Assert
+          expect(states, isEmpty);
+          verifyNever(() => mockPreviewCart(any()));
+        });
+      });
+
+      test('should price once when it is retried on a ready bill', () async {
+        await onFakeClock((clock, bloc, states) async {
+          // Arrange
+          await openReady(clock, bloc);
+          bloc.add(const CartBillOutdated());
+
+          // Act
+          bloc.add(const CartPageRetried());
+          await clock.settle();
+
+          // Assert
+          expect(bloc.state, readyState(cart1, preview2));
+          verify(() => mockPreviewCart(request(cart1))).called(1);
+        });
+      });
+
+      test('should price once in all when the cart changes before the '
+          'visit', () async {
+        await onFakeClock((clock, bloc, states) async {
+          // Arrange
+          await openReady(clock, bloc);
+          stubPreview(cart2, ApiSuccess(preview2));
+          bloc
+            ..add(const CartBillOutdated())
+            ..add(changed(cart2));
+          await clock.elapse(debounce);
+
+          // Act
+          bloc.add(opened(cart2));
+          await clock.settle();
+
+          // Assert
+          expect(bloc.state, readyState(cart2, preview2));
+          verify(() => mockPreviewCart(any())).called(1);
+        });
+      });
+
+      test('should not end the pricing that runs when it is added, and price '
+          'again on the next visit', () async {
+        await onFakeClock((clock, bloc, states) async {
+          // Arrange
+          await openReady(clock, bloc);
+          final answer = stubSlowPreview(cart2);
+          bloc.add(changed(cart2));
+          await clock.elapse(debounce);
+          bloc.add(const CartBillOutdated());
+          await clock.settle();
+          answer.complete(ApiSuccess(preview1));
+          await clock.settle();
+          stubPreview(cart2, ApiSuccess(preview2));
+
+          // Act
+          bloc.add(opened(cart2));
+          await clock.settle();
+
+          // Assert
+          expect(bloc.state, readyState(cart2, preview2));
+          verify(() => mockPreviewCart(request(cart2))).called(2);
+        });
+      });
+    });
+
     group('CartCheckoutTapped', () {
       const open1 = (result: CheckoutResult.open, seq: 1);
       const offline1 = (result: CheckoutResult.offline, seq: 1);

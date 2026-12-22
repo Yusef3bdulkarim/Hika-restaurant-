@@ -134,8 +134,8 @@ class _StateRow extends StatelessWidget {
   }
 }
 
-/// The two stamp faces (`M1-Stamp`), stamped once on open; replay plays the
-/// moment again (new keys = new stamps).
+/// The stamp faces (`M1-Stamp`, and the 120 one of `M5-19-Confirm`), stamped
+/// once on open; replay plays the moment again (new keys = new stamps).
 class StampSection extends StatefulWidget {
   const StampSection({super.key});
 
@@ -163,6 +163,7 @@ class _StampSectionState extends State<StampSection> {
                 amount: 17,
                 key: ValueKey(('delivered', _play)),
               ),
+              HikaStamp.placed(number: 1024, key: ValueKey(('placed', _play))),
             ],
           ),
           HikaButton.secondary(

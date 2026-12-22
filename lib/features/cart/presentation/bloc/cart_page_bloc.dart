@@ -42,6 +42,7 @@ class CartPageBloc extends Bloc<CartPageEvent, CartPageState> {
     on<CartFeeChangeSeen>(
       (_, emit) => emit(state.copyWith(clearFeeChange: true)),
     );
+    on<CartBillOutdated>((_, _) => _billOutdated = true);
   }
 
   final PreviewCart _previewCart;
@@ -54,6 +55,11 @@ class CartPageBloc extends Bloc<CartPageEvent, CartPageState> {
   /// The account the state is about.
   String? _uid;
   bool _online = true;
+
+  /// The bill may not be the server's any more, even a `ready` one (Z18): the
+  /// next [CartPageOpened] or [CartPageRetried] prices it. A pricing that asks
+  /// the server ends it.
+  bool _billOutdated = false;
 
   /// The last area received, with its account: it can come before [_uid] is
   /// that account. Null is "not known yet", a null `areaId` is "no area".
@@ -76,7 +82,8 @@ class CartPageBloc extends Bloc<CartPageEvent, CartPageState> {
   /// own events.
   bool _isCovered(CartPricingEvent event) => switch (event) {
     CartPageOpened(:final uid, :final cart, :final online) =>
-      (state.pricing == CartPricing.pricing ||
+      !_billOutdated &&
+          (state.pricing == CartPricing.pricing ||
               state.pricing == CartPricing.ready) &&
           uid == _uid &&
           cart == state.cart &&
@@ -169,10 +176,11 @@ class CartPageBloc extends Bloc<CartPageEvent, CartPageState> {
           ),
   );
 
-  /// Prices the same cart again, unless its bill is already the server's. Also
-  /// takes over a pricing that the event has just ended.
+  /// Prices the same cart again, unless its bill is already the server's and
+  /// not outdated. Also takes over a pricing that the event has just ended.
   Future<void> _priceAgain(Emitter<CartPageState> emit) async {
-    if (state.pricing case CartPricing.idle || CartPricing.ready) return;
+    if (state.pricing == CartPricing.idle) return;
+    if (state.pricing == CartPricing.ready && !_billOutdated) return;
     final request = _begin(_uid, state.cart, emit);
     if (request != null) await _price(request, emit);
   }
@@ -337,6 +345,7 @@ class CartPageBloc extends Bloc<CartPageEvent, CartPageState> {
       await _fallBack(CartPricing.offline, request, emit);
       return;
     }
+    _billOutdated = false;
     final result = await _previewCart(request);
     if (emit.isDone) return;
     switch (result) {

@@ -23,6 +23,9 @@ class CartBillCard extends StatelessWidget {
   );
 }
 
+/// A row of [CartBillRows] that can be marked.
+enum CartBillRow { subtotal, fee, total }
+
 /// The rows of a bill, then the total, without the card. Checkout shows them
 /// in its own frame.
 ///
@@ -34,6 +37,7 @@ class CartBillRows extends StatelessWidget {
     required this.hasArea,
     this.showFee = true,
     this.feeLaterText,
+    this.marked = const {},
     super.key,
   });
 
@@ -50,6 +54,10 @@ class CartBillRows extends StatelessWidget {
   /// because there is no area.
   final String? feeLaterText;
 
+  /// The rows drawn on yellow: what moved since the customer saw the bill
+  /// (checkout, Z14). The cart marks none.
+  final Set<CartBillRow> marked;
+
   @override
   Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
@@ -59,17 +67,24 @@ class CartBillRows extends StatelessWidget {
       LocalBill(:final subtotal) => [
         _subtotalRow(context, subtotal),
         if (showFee)
-          hasArea
-              ? _feeNoteRow(
-                  context,
-                  AppLocalizations.of(context).cartDeliveryFeeOffline,
-                )
-              : _feeLaterRow(context),
+          _mark(
+            CartBillRow.fee,
+            hasArea
+                ? _feeNoteRow(
+                    context,
+                    AppLocalizations.of(context).cartDeliveryFeeOffline,
+                  )
+                : _feeLaterRow(context),
+          ),
         const CartBillDivider(),
-        _TotalRow(total: subtotal),
+        _mark(CartBillRow.total, _TotalRow(total: subtotal)),
       ],
     },
   );
+
+  /// [row] on yellow when it is [marked].
+  Widget _mark(CartBillRow row, Widget child) =>
+      marked.contains(row) ? _MarkedRow(child: child) : child;
 
   List<Widget> _full(BuildContext context, CartPreview preview) {
     final l10n = AppLocalizations.of(context);
@@ -85,7 +100,7 @@ class CartBillRows extends StatelessWidget {
           value: l10n.moneyOff(discount),
           valueStyle: t.bodyStrong.copyWith(color: c.positiveDeep),
         ),
-      if (showFee) _feeRow(context, preview),
+      if (showFee) _mark(CartBillRow.fee, _feeRow(context, preview)),
       if (preview.balance case BalanceState(:final applied) when applied > 0)
         _BillRow(
           label: l10n.cartBalanceRow,
@@ -93,17 +108,20 @@ class CartBillRows extends StatelessWidget {
           valueStyle: t.bodyStrong.copyWith(color: c.positiveDeep),
         ),
       const CartBillDivider(),
-      _TotalRow(total: preview.total),
+      _mark(CartBillRow.total, _TotalRow(total: preview.total)),
     ];
   }
 
   Widget _subtotalRow(BuildContext context, int subtotal) {
     final l10n = AppLocalizations.of(context);
-    return _BillRow(
-      label: l10n.cartSubtotal,
-      value: l10n.money(subtotal),
-      valueStyle: context.textStyles.bodyStrong.copyWith(
-        color: context.colors.textPrimary,
+    return _mark(
+      CartBillRow.subtotal,
+      _BillRow(
+        label: l10n.cartSubtotal,
+        value: l10n.money(subtotal),
+        valueStyle: context.textStyles.bodyStrong.copyWith(
+          color: context.colors.textPrimary,
+        ),
       ),
     );
   }
@@ -195,6 +213,50 @@ class CartBillDivider extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(vertical: _gap),
     child: SizedBox(height: 1, child: ColoredBox(color: context.colors.border)),
+  );
+}
+
+/// A marked row: yellow behind it, reaching into the padding of the card on
+/// both sides, so its text stays in line with the other rows. A space above
+/// and under it keeps the yellow off the rows next to it.
+class _MarkedRow extends StatelessWidget {
+  const _MarkedRow({required this.child});
+
+  final Widget child;
+
+  // Design values, off the 4 scale.
+  static const _bleed = 10.0;
+  static const _vertical = 6.0;
+
+  // The user, 07 phone run (2026-12-23): the design draws none.
+  static const _space = HikaSpacing.xs;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: _space),
+    child: _yellow(context),
+  );
+
+  Widget _yellow(BuildContext context) => Stack(
+    clipBehavior: Clip.none,
+    children: [
+      Positioned(
+        top: 0,
+        bottom: 0,
+        left: -_bleed,
+        right: -_bleed,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: context.colors.warningBg,
+            borderRadius: BorderRadius.circular(HikaRadii.sm),
+          ),
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: _vertical),
+        child: child,
+      ),
+    ],
   );
 }
 

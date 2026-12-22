@@ -148,7 +148,9 @@ the cart could not be read → nothing, the next app start does it.
   unchanged · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `loadingLabel` was already on `HikaButton.primary` (34e2589) and matches `sending` / `cnetcheck`: a doc note only, a gallery sample and 8 tests for the
+  price case. Open: with a price the side padding stays 14, not the design's 20, while loading (seen only when the text wraps)
 
 ## 02 — Stamp of the confirmation page
 
@@ -161,7 +163,9 @@ the cart could not be read → nothing, the next app start does it.
   analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `HikaStamp.placed` (120, word 46, `#1024` at 23, read with `stampOrderNumber`), gallery sample (11 tests). `onDone` when the stamp first reaches its end
+  (850 / 600 ms); with `animate: false` right after the first frame, not in build. `order` and `delivered` got `onDone = null` only
 
 ## 03 — The cart after an order
 
@@ -175,7 +179,10 @@ the cart could not be read → nothing, the next app start does it.
   before the visit → one call in all · no message in the shell · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `CartOrdered` through the new `EmptyCart` (`Cart.empty` saved, no undo, `CartOrderedNotice(seq, orderId)`; a failed save → empty, no notice). `CartBillOutdated` is a
+  flag cleared once a pricing calls the server; outdated during a pricing → the next open prices again (15 tests). Outside the list: the new `CartBloc` argument in
+  `app_router_test`, `add_to_cart_test`, `use_promo_code_test` (one line each)
 
 ## 04 — Day and time of an order
 
@@ -188,7 +195,10 @@ the cart could not be read → nothing, the next app start does it.
   end of a month and of a year · «بين 10:00 و 10:30 م» · «بين 11:30 ص و 12:00 م» · «بين 11:30 م و 12:00 ص» · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** sealed `OrderDay` (tonight, today, tomorrow, date), `orderDayOf` (before 6:00 ص = the evening before), `timeBetween` with `placedBetween` (24 tests).
+  The slot's working day is compared with the calendar date of now: after midnight a next-day slot is «غدا», as the server's tab; `OrderDayDate` holds
+  the working day (1:00 ص on 2 Dec → 1 Dec). Open: `_withPeriod` repeats the local `period` of `slotRange` (not to be touched here)
 
 ## 05 — `OrderSendBloc`: the answer
 
@@ -202,7 +212,10 @@ the cart could not be read → nothing, the next app start does it.
   `Idle`, nothing is forgotten · a failed `ForgetSentOrder` → no error on the screen · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `OrderSendBloc` with the events and states of the Shape, `droppable` taps, an account counter drops late answers (39 tests). `OrderUnsure` → `Unknown` as a
+  placeholder for 06; `Dismissed` turns `Rejected`, `Changed`, `Refused`, `Missing` into `Idle`. Added: a failed forget is tried again on the next tap
+  (failing again → `Rejected(failed)`, nothing sent); a draft refused by `buildOrderRequest` → `Rejected(failed)`, never a locked page
 
 ## 06 — `OrderSendBloc`: no answer
 
@@ -217,7 +230,10 @@ the cart could not be read → nothing, the next app start does it.
   nothing kept → no read at start · a sure «not there» is not asked again in this run · tap in `Unknown`: there → nothing is sent; still offline → `Unknown` again · left, then missing → `isWatched: false` · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `CheckSentOrder` and an injected `checkAfter` (10 s); the no-answer rules with guards against late answers (38 tests, the 05 placeholder test
+  now checks then `Unknown`). Every failed check counts as no connection (Z3); an order found by a check is `Arrived` with `number: null`; a known-offline tap
+  while an order is in doubt → `Rejected(offline)` then `Unknown` again; an empty kept id after a send → `Unknown`, the next tap sends the same id
 
 ## 07 — `CheckoutBloc`: the answer in the page
 
@@ -233,7 +249,10 @@ the cart could not be read → nothing, the next app start does it.
   bills · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `CheckoutAnswerReceived`: the answer's bill with no pricing, `changes` from `orderChangesOf`, the loss in the draft at once, then fresh times (42 tests).
+  Another address in the same area keeps the answer's bill. Back to delivery with an older cart bill → `retryCartBill` with no tap: 11 must send
+  `CartBillOutdated` on `Changed`, and its offline or failed snackbar can show with no tap. A tap keeps the alerts while busy, all out, or by phone and closed
 
 ## 08 — Alerts over the bill
 
@@ -246,7 +265,11 @@ the cart could not be read → nothing, the next app start does it.
   each alert is announced · 130 % font at 360 wide, no overflow · old tests unchanged · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `CheckoutChangeAlerts` (one alert per change, page order), `markedBillRowsOf` (Z14), `CartBillRows(marked:)`, `CheckoutSummary(changes, cart,
+  areaName)`, 13 `change*` keys (64 tests). 11 must pass `state.changes`, `state.cart` and the area name. Open: no area name → no fee alert, only the yellow
+  row · `InlineAlert` title 500 (design 600) · the name with its size is a copy of the one in `CartPriceAlert`
+  Phone run (user, 2026-12-23): 4 above and under a marked row, the design draws none (1 test)
 
 ## 09 — Alerts over the time and the payment
 
@@ -258,7 +281,10 @@ the cart could not be read → nothing, the next app start does it.
   wide, no overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `CheckoutPaymentPart(transferLost:)` with its alert over the cards, 2 ARB keys; the time part already had the yellow lost row since 06: tests only (12 tests).
+  11 passes `transferLost` from the `TransferLost` change and the method of `OrderSendChanged.request.payment`. No time left → the alert and the reason line
+  under the cards both show. The design has no drawing of this alert: the place and style of the time alert of 06
 
 ## 10 — Sending in the summary and the button
 
@@ -270,7 +296,10 @@ the cart could not be read → nothing, the next app start does it.
   analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `OrderSendAlert` (checking gray with a spinner, unknown gray with `offlineTitle`, missing red), `CheckoutFooter(send:)` (sending, checking, arrived keep the
+  spinner; unknown, missing → «إعادة المحاولة» with no price), 6 ARB keys (41 tests). The design puts the alert under «ملخص الطلب»: 11 adds it to
+  `checkout_summary.dart` (not in its Touch) and passes `send:`. The checking alert is a private box (`InlineAlert` has no spinner); unknown uses the `offline` icon
 
 ## 11 — The checkout sends
 
@@ -286,7 +315,11 @@ the cart could not be read → nothing, the next app start does it.
   font, no overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** cash → `OrderSendRequested`, locks and back by state, `Changed` → answer, `CartBillOutdated`, `CartFeeChangeSeen` and the scroll, `Arrived` with the same cart →
+  `onPlaced`, refusals Z19-Z21, `OrderSendAlert` placed in `checkout_summary.dart` (orchestrator), `ensureVisualUpdate` for the post-frame moves (70 tests).
+  Outside the list: `onPlaced` → `/checkout/confirm` in `app_router.dart` and its test until 15. 15 provides `OrderSendBloc` (the app has none until then). Open:
+  all out while `Unknown` / `Missing` → «إعادة المحاولة» goes to the cart; the page scrolls to the summary on checking, unknown, missing
 
 ## 12 — `OrderPlacedBloc`
 
@@ -298,7 +331,10 @@ the cart could not be read → nothing, the next app start does it.
   analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `OrderPlacedBloc(WatchOrder)`: `OrderPlacedStarted(orderId)`, `OrderPlacedRetried`, one state `{load, order}`; followed until the first result that is not a
+  `NetworkFailure` (18 tests). Any other failure ends the listener too, only the retry reads again; a retry before the start or after `ready` does nothing.
+  The listener ends through a `StreamTransformer`: an `async*` kept a waiting listener after a retry or a close
 
 ## 13 — Card of the confirmation
 
@@ -310,7 +346,10 @@ the cart could not be read → nothing, the next app start does it.
   each row is one node for screen readers · 130 % font at 360 wide, no overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `order_placed_text.dart` (title, line, `PlacedTimeRow`, fee, payment, points), `OrderPlacedCard({order, branch, now, onOpenMap})`, `OrderPlacedFrame`,
+  `OrderPlacedSkeleton`, 13 ARB keys (52 tests). A pickup with a set time has «تم حجز طلبك». The cash design draws «وصل طلبك» and a range: Z25 kept
+  (`placedAsap`, one expected time). The skeleton has no drawing (bars of `CartBillSkeleton`); a transfer shows its method name until 08
 
 ## 14 — The confirmation page
 
@@ -322,7 +361,10 @@ the cart could not be read → nothing, the next app start does it.
   إلى الرئيسية», system back → its callback once · map that fails → snackbar · 360 × 640 at 130 % font: scrolls, both buttons reachable, the stamp is not cut · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `OrderPlacedPage({number, launcher, onTrack, onHome})`: the stamp at once or when the number comes, the fade on `onDone`, skeleton, `InlineErrorBlock` with retry,
+  `PopScope` → home, buttons take no tap before they show, 3 ARB keys (22 tests). No `orderId`: 15 starts the bloc and `onTrack` holds the id. Open:
+  `HikaStamp` controllers use the default `AnimationBehavior`, so with the phone's reduced motion the 600 ms run about 30 ms (fix: `preserve`)
 
 ## 15 — Wiring
 
@@ -337,7 +379,10 @@ the cart could not be read → nothing, the next app start does it.
   nothing is emptied or forgotten · signed out while sending, then the same account → found · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `SentOrderListener` (account, connection, `CartOrdered` then `Settled`, uses `SentOrder.isStillIn`), `OrderSendBloc` in `app.dart` and DI, `/order-placed/:id`
+  replaces the checkout, temporary `/track/:id`, shell messages (arrived: success, missing: error), 3 ARB keys (41 tests). Outside the list: one line each in
+  `not_found_page_test`, `cart_area_listener_test`. Open: at app start the check can end under the splash, before the shell, and its message is lost
 
 ## 16 — Phone run: the first real order
 
@@ -358,7 +403,9 @@ the cart could not be read → nothing, the next app start does it.
 - **Done when:** the user says «تمام»
 - **Model:** Opus
 - **Owner:** Shared
-- **Status:** todo
+- **Status:** done
+- **Result:** run on RMX2001, 2026-12-23, user's «تمام»: orders 1003-1015, none twice, every change case, offline, maintenance. The 4 around a marked bill row
+  came from it. Later (user, `known-issues.md`): the tap then the app closed at once, biggest font, TalkBack, «تقليل الحركة». `hika-dev` put back
 
 ---
 

@@ -47,6 +47,8 @@ enum HikaButtonSize {
 /// [isLoading] swaps the label for a spinner at the same width and ignores taps.
 /// On [HikaButton.primary] and [HikaButton.secondary] a [loadingLabel] («جار
 /// الحفظ») is then shown next to the spinner and read in place of the label.
+/// It is centered and a [price] is hidden with the label (design
+/// `M5-16-Checkout` `sending`).
 /// [HikaButton.primary] can show a [price] (already formatted with `l10n.money`):
 /// the label then sits at the start and the price at the end. A price change
 /// fades over [HikaMotion.base]. While the price is not known yet,

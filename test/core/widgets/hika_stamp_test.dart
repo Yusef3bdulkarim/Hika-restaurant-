@@ -304,5 +304,204 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     });
+
+    group('placed', () {
+      const placed = HikaStamp.placed(number: 1024);
+
+      testWidgets('should be 120, turned −8 degrees and at 0.94 opacity', (
+        tester,
+      ) async {
+        // Arrange + Act
+        await pump(tester, placed);
+
+        // Assert
+        expect(tester.getSize(find.byType(HikaStamp)), const Size(120, 120));
+        expect(transform(tester), stampedAt(1, -8));
+        expect(tester.widget<Opacity>(find.byType(Opacity)).opacity, 0.94);
+      });
+
+      testWidgets(
+        'should draw primary rings, the word at 46 and the number with no '
+        'small text',
+        (tester) async {
+          // Arrange + Act
+          await pump(tester, placed);
+
+          // Assert
+          final rings = logo(tester, HikaLogoVariant.rings);
+          final word = logo(tester, HikaLogoVariant.word);
+          expect((rings.width, rings.color), (120, colors.primary));
+          expect((word.width, word.color), (46, colors.primary));
+          final number = tester.widget<Text>(find.text('#1024')).style;
+          expect((number?.fontSize, number?.color), (23, colors.primary));
+          expect(find.text('رقم الطلب'), findsNothing);
+        },
+      );
+
+      testWidgets('should show the number left to right', (tester) async {
+        // Arrange + Act
+        await pump(tester, placed);
+
+        // Assert
+        expect(
+          tester.widget<Text>(find.text('#1024')).textDirection,
+          TextDirection.ltr,
+        );
+      });
+
+      testWidgets('should read one label with the number', (tester) async {
+        // Arrange
+        final semantics = tester.ensureSemantics();
+
+        // Act
+        await pump(tester, placed);
+
+        // Assert
+        expect(find.bySemanticsLabel('رقم الطلب 1024'), findsOneWidget);
+        expect(find.bySemanticsLabel('#1024'), findsNothing);
+        semantics.dispose();
+      });
+
+      testWidgets('should start at 130 percent and −14 degrees and be hidden', (
+        tester,
+      ) async {
+        // Arrange + Act
+        await pumpMoment(tester, placed);
+
+        // Assert
+        expect(transform(tester), stampedAt(1.3, -14));
+        expect(fade(tester), 0);
+      });
+
+      testWidgets(
+        'should end at 100 percent and −8 degrees after 400 + 450 ms',
+        (tester) async {
+          // Arrange
+          await pumpMoment(tester, placed);
+
+          // Act
+          await tester.pump(HikaStamp.delay + HikaMotion.moment);
+
+          // Assert
+          expect(transform(tester), stampedAt(1, -8));
+          expect(fade(tester), 1);
+        },
+      );
+
+      testWidgets('should fire one haptic at the hit', (tester) async {
+        // Arrange
+        final haptics = recordHaptics(tester);
+        await pumpMoment(tester, placed);
+
+        // Act + Assert: the hit = 400 delay + 2 of 3 steps of 450 = 700 ms
+        await tester.pump(const Duration(milliseconds: 699));
+        expect(haptics, isEmpty);
+        await tester.pump(const Duration(milliseconds: 2));
+        expect(haptics, [medium]);
+        await tester.pump(HikaMotion.moment);
+        expect(haptics, [medium]);
+      });
+
+      testWidgets('should call onDone once at 850 ms', (tester) async {
+        // Arrange
+        var done = 0;
+        await pumpMoment(
+          tester,
+          HikaStamp.placed(number: 1024, onDone: () => done++),
+        );
+
+        // Act + Assert
+        await tester.pump(const Duration(milliseconds: 849));
+        expect(done, 0);
+        await tester.pump(const Duration(milliseconds: 1));
+        expect(done, 1);
+        await tester.pump(HikaMotion.moment);
+        expect(done, 1);
+      });
+
+      testWidgets(
+        'should call onDone once at 600 ms when animations are disabled',
+        (tester) async {
+          // Arrange
+          var done = 0;
+          await pumpMoment(
+            tester,
+            HikaStamp.placed(number: 1024, onDone: () => done++),
+            disableAnimations: true,
+          );
+
+          // Act + Assert
+          await tester.pump(const Duration(milliseconds: 599));
+          expect(done, 0);
+          await tester.pump(const Duration(milliseconds: 1));
+          expect(done, 1);
+          await tester.pump(HikaMotion.moment);
+          expect(done, 1);
+        },
+      );
+
+      testWidgets(
+        'should call onDone once at 600 ms when the phone disables animations',
+        (tester) async {
+          // Arrange
+          tester.platformDispatcher.accessibilityFeaturesTestValue =
+              const FakeAccessibilityFeatures(disableAnimations: true);
+          addTearDown(tester.platformDispatcher.clearAllTestValues);
+          var done = 0;
+          await pumpMoment(
+            tester,
+            HikaStamp.placed(number: 1024, onDone: () => done++),
+            disableAnimations: true,
+          );
+
+          // Act + Assert
+          await tester.pump(const Duration(milliseconds: 599));
+          expect(done, 0);
+          await tester.pump(const Duration(milliseconds: 1));
+          expect(done, 1);
+        },
+      );
+
+      testWidgets('should call onDone once at once when animate is false', (
+        tester,
+      ) async {
+        // Arrange
+        var done = 0;
+        final haptics = recordHaptics(tester);
+
+        // Act
+        await pumpMoment(
+          tester,
+          HikaStamp.placed(number: 1024, animate: false, onDone: () => done++),
+        );
+
+        // Assert
+        expect(done, 1);
+        expect(fade(tester), 1);
+        await tester.pump(HikaStamp.delay + HikaMotion.moment);
+        expect(done, 1);
+        expect(haptics, isEmpty);
+      });
+
+      testWidgets('should not call onDone when the stamp is gone', (
+        tester,
+      ) async {
+        // Arrange
+        var done = 0;
+        await pumpMoment(
+          tester,
+          HikaStamp.placed(number: 1024, onDone: () => done++),
+        );
+        await tester.pump(HikaStamp.delay);
+
+        // Act: leave mid moment
+        await tester.pumpWidget(const SizedBox());
+        await tester.pump(HikaMotion.moment);
+
+        // Assert
+        expect(done, 0);
+        expect(tester.takeException(), isNull);
+      });
+    });
   });
 }

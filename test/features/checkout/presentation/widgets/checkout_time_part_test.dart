@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/core/l10n/generated/app_localizations.dart';
+import 'package:hika_app/core/theme/hika_colors.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/core/widgets/hika_icon.dart';
 import 'package:hika_app/core/widgets/hika_link_button.dart';
@@ -142,6 +143,21 @@ void main() {
   /// The radio marks, asap first.
   List<HikaRadioMark> marksOf(WidgetTester tester) =>
       tester.widgetList<HikaRadioMark>(find.byType(HikaRadioMark)).toList();
+
+  /// Whether the row that holds [title] is drawn on yellow (a lost choice).
+  bool isTinted(WidgetTester tester, String title) => find
+      .ancestor(
+        of: find.text(title),
+        matching: find.byWidgetPredicate(
+          (w) =>
+              w is DecoratedBox &&
+              w.decoration is BoxDecoration &&
+              (w.decoration as BoxDecoration).color ==
+                  HikaColors.light.warningBg,
+        ),
+      )
+      .evaluate()
+      .isNotEmpty;
 
   /// The semantics of the row that holds [title].
   SemanticsNode rowOf(WidgetTester tester, String title) =>
@@ -404,6 +420,75 @@ void main() {
         expect(marksOf(tester).map((m) => m.selected), [false, false]);
         expect(marksOf(tester).map((m) => m.enabled), [true, true]);
         expect(taps.slot, 1);
+      });
+    });
+
+    group('lost choice after the answer', () {
+      testWidgets('should draw the asap row on yellow under the ended alert '
+          'when asap ended', (tester) async {
+        // Act
+        await pump(
+          tester,
+          options: _options(asap: const AsapEnded()),
+          choice: const NoTime(lost: TimeLostReason.asapEnded),
+        );
+
+        // Assert
+        expect(find.text(_asapEnded), findsOneWidget);
+        expect(isTinted(tester, _asap), isTrue);
+        expect(isTinted(tester, _slot), isFalse);
+      });
+
+      testWidgets('should draw the slot row on yellow under the gone alert '
+          'when the slot went', (tester) async {
+        // Act
+        await pump(
+          tester,
+          options: _options(),
+          choice: const NoTime(lost: TimeLostReason.slotGone),
+        );
+
+        // Assert
+        expect(find.text(_slotGone), findsOneWidget);
+        expect(isTinted(tester, _slot), isTrue);
+        expect(isTinted(tester, _asap), isFalse);
+      });
+
+      testWidgets('should drop the alert and the yellow row '
+          'when a slot is chosen after asap ended', (tester) async {
+        // Arrange
+        final options = _options(asap: const AsapEnded());
+        await pump(
+          tester,
+          options: options,
+          choice: const NoTime(lost: TimeLostReason.asapEnded),
+        );
+
+        // Act
+        await pump(tester, options: options, choice: SlotChoice(_slotAt10));
+
+        // Assert
+        expect(find.byType(InlineAlert), findsNothing);
+        expect(isTinted(tester, _asap), isFalse);
+        expect(isTinted(tester, _slot), isFalse);
+      });
+
+      testWidgets('should drop the alert and the yellow row '
+          'when asap is chosen after the slot went', (tester) async {
+        // Arrange
+        await pump(
+          tester,
+          options: _options(),
+          choice: const NoTime(lost: TimeLostReason.slotGone),
+        );
+
+        // Act: asap is the default choice
+        await pump(tester, options: _options());
+
+        // Assert
+        expect(find.byType(InlineAlert), findsNothing);
+        expect(isTinted(tester, _asap), isFalse);
+        expect(isTinted(tester, _slot), isFalse);
       });
     });
 

@@ -1832,4 +1832,170 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mapsOpenFailed => 'تعذر فتح الخرائط';
+
+  @override
+  String placedBetween(String from, String to) {
+    return 'بين $from و $to';
+  }
+
+  @override
+  String get placedTitle => 'تم تسجيل طلبك';
+
+  @override
+  String get placedTitleSlot => 'تم حجز طلبك';
+
+  @override
+  String placedAsap(String time) {
+    return 'جار التحضير والوصول المتوقع $time';
+  }
+
+  @override
+  String placedPickup(String time) {
+    return 'سيكون جاهزا حوالي $time وسيصلك إشعار عند تجهيزه';
+  }
+
+  @override
+  String get placedByPhone =>
+      'يتواصل المطعم معك لتحديد رسوم التوصيل ووقت الوصول';
+
+  @override
+  String placedSlot(String day, String between) {
+    return 'موعد الوصول $day $between';
+  }
+
+  @override
+  String placedSlotPickup(String day, String between) {
+    return 'موعد الاستلام $day $between';
+  }
+
+  @override
+  String get placedArrival => 'وقت الوصول المتوقع';
+
+  @override
+  String get placedPickupTime => 'وقت الاستلام المتوقع';
+
+  @override
+  String get placedArrivalSlot => 'موعد الوصول';
+
+  @override
+  String get placedPickupSlot => 'موعد الاستلام';
+
+  @override
+  String get placedItems => 'الأصناف';
+
+  @override
+  String get placedCashBranch => 'نقدا في الفرع';
+
+  @override
+  String get placedTrack => 'تتبع الطلب';
+
+  @override
+  String get placedHome => 'العودة إلى الرئيسية';
+
+  @override
+  String get placedLoadFailed => 'تعذر تحميل تفاصيل الطلب';
+
+  @override
+  String changeItemOut(String item) {
+    return 'نفد $item اليوم وأزيل من الطلب';
+  }
+
+  @override
+  String changeMealOut(String meal) {
+    return 'نفدت $meal اليوم وأزيلت من الطلب';
+  }
+
+  @override
+  String changeMealPartOut(String item, String meal) {
+    return 'نفد $item اليوم وأزيلت $meal من الطلب';
+  }
+
+  @override
+  String changeMealPartOutUnknown(String meal) {
+    return 'نفد صنف من $meal اليوم وأزيلت من الطلب';
+  }
+
+  @override
+  String changeItemGone(String item) {
+    return 'لم يعد $item متاحا وأزيل من الطلب';
+  }
+
+  @override
+  String changeMealGone(String meal) {
+    return 'لم تعد $meal متاحة وأزيلت من الطلب';
+  }
+
+  @override
+  String changeFee(String area, String fee) {
+    return 'أصبحت رسوم التوصيل إلى $area $fee';
+  }
+
+  @override
+  String changeFeeFree(String area) {
+    return 'أصبح التوصيل إلى $area مجانيا';
+  }
+
+  @override
+  String changeCodeLost(String code) {
+    return 'لم يعد الكود $code متاحا وأزيل من الطلب';
+  }
+
+  @override
+  String changeDiscount(String amount) {
+    return 'أصبح خصم الكود $amount';
+  }
+
+  @override
+  String changeBalance(String amount) {
+    return 'رصيدك الآن $amount';
+  }
+
+  @override
+  String changeBalanceLow(String amount, String minUse) {
+    return 'رصيدك الآن $amount ويستخدم الرصيد بدءا من $minUse';
+  }
+
+  @override
+  String get changeBalanceNone => 'لم يعد لديك رصيد متاح';
+
+  @override
+  String get changeTransferTime => 'لم يعد الوقت يكفي للتحويل وأصبح الدفع نقدا';
+
+  @override
+  String changeTransferOff(String method) {
+    return 'لم يعد الدفع عبر $method متاحا وأصبح الدفع نقدا';
+  }
+
+  @override
+  String get orderSending => 'جار إرسال الطلب';
+
+  @override
+  String get orderChecking => 'جار التأكد';
+
+  @override
+  String get orderCheckingTitle => 'جار التأكد من وصول طلبك';
+
+  @override
+  String get orderMissingTitle => 'لم يصل الطلب';
+
+  @override
+  String get orderMissingMessage => 'لم يسجل الطلب ولم يخصم أي مبلغ';
+
+  @override
+  String get orderUnknownMessage => 'سنتأكد من وصول طلبك عند عودة الاتصال';
+
+  @override
+  String get orderSendFailed => 'تعذر إرسال الطلب';
+
+  @override
+  String get addressGone => 'لم يعد هذا العنوان موجودا';
+
+  @override
+  String get orderArrived => 'وصل طلبك إلى المطعم';
+
+  @override
+  String get orderArrivedShow => 'عرض الطلب';
+
+  @override
+  String get orderLeftMissing => 'لم يصل طلبك ويمكن إرساله من السلة';
 }

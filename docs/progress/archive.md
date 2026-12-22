@@ -1385,6 +1385,30 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-22 · checkout_payment/05: `@code-reviewer` (2 major, 2 minor, 2 nits) → fix round: phone validated in `accountPhone` and `confirmBlockOf`, `readNamed` in core, `TransferLostReason` in `checkout_draft.dart` (8 tests) · unit 7147 / 7147
 - 2026-12-22 · checkout_payment/05: user's «تمام» · PR #95 merged · no deploy · E7/05 closed
 
+## Build log, checkout_payment/06 (moved from build.md, 2026-12-22)
+
+- 2026-12-22 · checkout_payment/06 task 01: `HikaRadioCard` off when `onTap` is null, `InlineAlert` with a second action (7 tests) · unit 7154 / 7154
+- 2026-12-22 · checkout_payment/06 task 02: `HikaTabs.page` sublabels, `HikaChoiceChip.slot` (10 tests) · unit 7164 / 7164
+- 2026-12-22 · checkout_payment/06 task 03: `slotRange`, `weekdayAndDate`, `phoneGroups` (15 tests) · unit 7177 / 7177
+- 2026-12-22 · checkout_payment/06 task 04: `SectionTitle` moved to core, `CartBillRows` out of `CartBillCard` (8 tests) · unit 7185 / 7185
+- 2026-12-22 · checkout_payment/06 task 04b: the cart is priced once, accepted prices make no call (13 tests) · `cart_page.dart` touched for the fee snackbar · unit 7196 / 7196
+- 2026-12-22 · checkout_payment/06 task 04c: checkout options kept 30 minutes, `fresh`, account phone from the copy on the phone (17 tests) · unit 7208 / 7208
+- 2026-12-22 · checkout_payment/06 task 05: the address form starts on an area, `/address` with an `AreaPlace`, the place sheet without «اختيار المنطقة فقط» (13 tests) · unit 7221 / 7221
+- 2026-12-22 · checkout_payment/06 task 06: `CheckoutBloc` times and choices, private `restartable` load, `settleDraft` on every answer (39 tests) · unit 7260 / 7260
+- 2026-12-22 · checkout_payment/06 task 07: `CheckoutBloc` bill: the cart view on delivery, one pickup pricing kept per cart and balance, `billedLines` (20 tests) · unit 7280 / 7280
+- 2026-12-22 · checkout_payment/06 task 08: `CheckoutBloc` account phone, the missing mark and the confirm tap outcomes (26 tests) · unit 7306 / 7306
+- 2026-12-22 · checkout_payment/06 task 09: `CheckoutAddressPart` in its six variants, 8 ARB keys (39 tests) · unit 7345 / 7345
+- 2026-12-22 · checkout_payment/06 task 10: `CheckoutBranchPart`, 5 ARB keys (14 tests) · unit 7359 / 7359
+- 2026-12-22 · checkout_payment/06 task 11: `CheckoutTimePart` and its skeleton, 18 ARB keys (41 tests) · unit 7400 / 7400
+- 2026-12-22 · checkout_payment/06 task 12: the time sheet of page 17, 14 ARB keys (23 tests) · unit 7423 / 7423
+- 2026-12-22 · checkout_payment/06 task 13: `CheckoutPhonePart` and the phone sheet, 11 ARB keys (29 tests) · unit 7452 / 7452
+- 2026-12-22 · checkout_payment/06 task 14: `CheckoutPaymentPart`, 9 ARB keys (21 tests) · unit 7473 / 7473
+- 2026-12-22 · checkout_payment/06 task 15: `CheckoutSummary` and `CheckoutFooter`, 9 ARB keys (38 tests) · unit 7511 / 7511
+- 2026-12-22 · checkout_payment/06 task 16: `CheckoutPage` with its sheets, outcomes and the forwarding of place, bill and connection (73 tests) · unit 7584 / 7584
+- 2026-12-22 · checkout_payment/06 task 17: `/checkout` wired, `CheckoutBloc` in DI, `openPhoneStep`, account rules on the page, one page per cart tap (35 tests) · unit 7620 / 7620
+- 2026-12-22 · checkout_payment/06: `@code-reviewer` (1 major, 5 minor, 3 nits) → fix round: offline delivery tap, snackbar retry behind the account, no silent pickup tap, old outcome dropped (6 tests) · unit 7626 / 7626
+- 2026-12-22 · checkout_payment/06: phone run on RMX2001, user's «تمام» · PR #98 merged · no deploy · E7/06 closed
+
 ## Prep steps 1-4 (moved from prep.md, 2026-12-23)
 
 - Step 1: E5-E11 design pull ✓ (231 pages, artifact version `1797545463-d6cd`) → list in

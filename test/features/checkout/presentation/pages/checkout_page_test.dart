@@ -10,9 +10,12 @@ import 'package:hika_app/core/l10n/generated/app_localizations.dart';
 import 'package:hika_app/core/launcher/url_launcher_service.dart';
 import 'package:hika_app/core/result/api_result.dart';
 import 'package:hika_app/core/router/app_routes.dart';
+import 'package:hika_app/core/theme/hika_motion.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/core/utils/formatters.dart';
+import 'package:hika_app/core/widgets/hika_button.dart';
 import 'package:hika_app/core/widgets/hika_choice_chip.dart';
+import 'package:hika_app/core/widgets/inline_alert.dart';
 import 'package:hika_app/features/address/domain/entities/address.dart';
 import 'package:hika_app/features/address/domain/entities/delivery_area.dart';
 import 'package:hika_app/features/address/domain/entities/delivery_place.dart';
@@ -36,10 +39,16 @@ import 'package:hika_app/features/cart/presentation/bloc/cart_page_bloc.dart'
     hide CheckoutOutcome;
 import 'package:hika_app/features/checkout/domain/entities/checkout_draft.dart';
 import 'package:hika_app/features/checkout/domain/entities/checkout_options.dart';
+import 'package:hika_app/features/checkout/domain/entities/order_change.dart';
+import 'package:hika_app/features/checkout/domain/entities/order_request.dart';
+import 'package:hika_app/features/checkout/domain/entities/place_order_result.dart';
+import 'package:hika_app/features/checkout/domain/entities/sent_order.dart';
 import 'package:hika_app/features/checkout/presentation/bloc/checkout_bloc.dart';
+import 'package:hika_app/features/checkout/presentation/bloc/order_send_bloc.dart';
 import 'package:hika_app/features/checkout/presentation/pages/checkout_page.dart';
 import 'package:hika_app/features/checkout/presentation/widgets/checkout_address_part.dart';
 import 'package:hika_app/features/checkout/presentation/widgets/checkout_branch_part.dart';
+import 'package:hika_app/features/checkout/presentation/widgets/checkout_change_alerts.dart';
 import 'package:hika_app/features/checkout/presentation/widgets/checkout_footer.dart';
 import 'package:hika_app/features/checkout/presentation/widgets/checkout_phone_part.dart';
 import 'package:hika_app/features/checkout/presentation/widgets/checkout_time_part.dart';
@@ -68,11 +77,16 @@ class _MockConnectivityBloc
     extends MockBloc<ConnectivityEvent, ConnectivityState>
     implements ConnectivityBloc {}
 
+class _MockOrderSendBloc extends MockBloc<OrderSendEvent, OrderSendState>
+    implements OrderSendBloc {}
+
 class _MockUrlLauncherService extends Mock implements UrlLauncherService {}
 
 const _openText = 'open checkout';
 const _formText = 'address form';
 const _authText = 'auth page';
+const _maintenanceText = 'maintenance page';
+const _updateText = 'update page';
 
 const _signedIn = AuthSignedIn(AppUser(uid: 'u1', hasProfile: true));
 const _otherSignedIn = AuthSignedIn(AppUser(uid: 'u2', hasProfile: true));
@@ -130,6 +144,13 @@ const _mapsFailed = 'تعذر فتح الخرائط';
 const _callFailed = 'تعذر فتح الاتصال';
 const _home = 'البيت';
 const _description = 'بجوار المسجد';
+const _sending = 'جار إرسال الطلب';
+const _checking = 'جار التأكد';
+const _checkingTitle = 'جار التأكد من وصول طلبك';
+const _unknownMessage = 'سنتأكد من وصول طلبك عند عودة الاتصال';
+const _missingTitle = 'لم يصل الطلب';
+const _sendFailed = 'تعذر إرسال الطلب';
+const _addressGone = 'لم يعد هذا العنوان موجودا';
 
 const _accountPhone = '01012345678';
 const _otherPhone = '01198765432';
@@ -360,6 +381,41 @@ CheckoutState _full({
 
 const Object _unset = Object();
 
+/// What the page sent for [_full], paid with [payment].
+OrderRequest _request({PaymentMethod payment = PaymentMethod.cash}) =>
+    OrderRequest(
+      id: 'o1',
+      lines: _cart.lines,
+      promoCode: null,
+      useBalance: false,
+      method: CheckoutMethod.delivery,
+      addressId: 'a1',
+      time: const AsapChoice(),
+      phone: _accountPhone,
+      payment: payment,
+      seen: const SeenBill(discount: 0, deliveryFee: 25, balance: 0),
+    );
+
+/// `placeOrder` answered `changed` to [_request]: the bill of [_bill].
+OrderSendChanged _changed({PaymentMethod payment = PaymentMethod.cash}) =>
+    OrderSendChanged(
+      request: _request(payment: payment),
+      answer: OrderChanged(
+        preview: _bill().preview,
+        time: null,
+        transferOff: null,
+      ),
+      seq: 1,
+    );
+
+/// The order `o1` number 1024 arrived with [cart], [_cart] by default.
+OrderSendArrived _arrived({Cart? cart, bool isWatched = true}) =>
+    OrderSendArrived(
+      sent: SentOrder(id: 'o1', cart: cart ?? _cart),
+      number: 1024,
+      isWatched: isWatched,
+    );
+
 AppConfig _config({
   bool withBranch = true,
   String? restaurantPhone = _restaurantPhone,
@@ -385,9 +441,13 @@ void main() {
     registerFallbackValue(const CheckoutTimesAsked());
     registerFallbackValue(const CartPageRetried());
     registerFallbackValue(const DeliveryPlaceUserChanged(null));
+    registerFallbackValue(const OrderSendLeft());
+    registerFallbackValue(const LoadAppConfig());
   });
 
   late _MockCheckoutBloc bloc;
+  late _MockOrderSendBloc sendBloc;
+  late MockAppConfigBloc configBloc;
   late MockDeliveryPlaceBloc placeBloc;
   late MockCartPageBloc cartPageBloc;
   late _MockUrlLauncherService launcher;
@@ -396,6 +456,9 @@ void main() {
   /// How many times the page confirmed, and opened the phone step.
   late int confirmed;
   late int phoneSteps;
+
+  /// The confirmation pages the page asked for: id and number.
+  late List<(String, int?)> placed;
 
   /// The `extra` the address form was opened with, and how many times.
   Object? addressExtra;
@@ -416,8 +479,11 @@ void main() {
     AppConfig? config,
     Stream<AuthState> authChanges = const Stream.empty(),
     Stream<CartState> cartChanges = const Stream.empty(),
+    OrderSendState send = const OrderSendIdle(),
+    Stream<OrderSendState> sendChanges = const Stream.empty(),
     Size size = const Size(360, 1600),
     double textScale = 1,
+    bool reduceMotion = true,
   }) async {
     tester.view
       ..physicalSize = size
@@ -426,13 +492,14 @@ void main() {
     tester.platformDispatcher
       ..textScaleFactorTestValue = textScale
       // The skeleton shines for ever, so it would never settle.
-      ..accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
-        disableAnimations: true,
+      ..accessibilityFeaturesTestValue = FakeAccessibilityFeatures(
+        disableAnimations: reduceMotion,
       );
     addTearDown(tester.platformDispatcher.clearAllTestValues);
 
     confirmed = 0;
     phoneSteps = 0;
+    placed = [];
     addressExtra = null;
     addressOpens = 0;
 
@@ -456,6 +523,11 @@ void main() {
     whenListen(connectivityBloc, connectionChanges, initialState: connection);
     final authBloc = _MockAuthBloc();
     whenListen(authBloc, authChanges, initialState: _signedIn);
+    sendBloc = _MockOrderSendBloc();
+    whenListen(sendBloc, sendChanges, initialState: send);
+    configBloc = mockAppConfigBloc(
+      initial: AppConfigLoaded(config ?? _config()),
+    );
     launcher = _MockUrlLauncherService();
 
     router = GoRouter(
@@ -486,6 +558,7 @@ void main() {
                 uid: 'u1',
                 launcher: launcher,
                 onConfirmed: () => confirmed++,
+                onPlaced: (id, number) => placed.add((id, number)),
                 onPhoneStep: () async => phoneSteps++,
               ),
             ),
@@ -495,6 +568,16 @@ void main() {
           path: AppRoutes.auth,
           name: AppRoutes.authName,
           builder: (_, _) => const Scaffold(body: Text(_authText)),
+        ),
+        GoRoute(
+          path: AppRoutes.maintenance,
+          name: AppRoutes.maintenanceName,
+          builder: (_, _) => const Scaffold(body: Text(_maintenanceText)),
+        ),
+        GoRoute(
+          path: AppRoutes.forceUpdate,
+          name: AppRoutes.forceUpdateName,
+          builder: (_, _) => const Scaffold(body: Text(_updateText)),
         ),
         GoRoute(
           path: AppRoutes.address,
@@ -525,11 +608,8 @@ void main() {
           BlocProvider<AddressesBloc>.value(
             value: mockAddressesBloc(initial: addresses),
           ),
-          BlocProvider<AppConfigBloc>.value(
-            value: mockAppConfigBloc(
-              initial: AppConfigLoaded(config ?? _config()),
-            ),
-          ),
+          BlocProvider<AppConfigBloc>.value(value: configBloc),
+          BlocProvider<OrderSendBloc>.value(value: sendBloc),
         ],
         child: MaterialApp.router(
           theme: HikaTheme.light(),
@@ -1819,7 +1899,28 @@ void main() {
         expect(find.text(_priceError), findsWidgets);
       });
 
-      testWidgets('should call back when the order is confirmed', (
+      testWidgets('should open the temporary page and send nothing when a '
+          'transfer order is confirmed', (tester) async {
+        // Arrange
+        final transfer = _full(payment: PaymentMethod.vodafoneCash);
+        final changes = StreamController<CheckoutState>();
+        addTearDown(changes.close);
+        await pump(tester, state: transfer, changes: changes.stream);
+
+        // Act
+        await emitOutcome(
+          tester,
+          changes,
+          CheckoutOutcome.confirmed,
+          base: transfer,
+        );
+
+        // Assert
+        expect(confirmed, 1);
+        verifyNever(() => sendBloc.add(any(that: isA<OrderSendRequested>())));
+      });
+
+      testWidgets('should send the order when a cash order is confirmed', (
         tester,
       ) async {
         // Arrange
@@ -1831,7 +1932,831 @@ void main() {
         await emitOutcome(tester, changes, CheckoutOutcome.confirmed);
 
         // Assert
-        expect(confirmed, 1);
+        verify(
+          () => sendBloc.add(
+            OrderSendRequested(
+              uid: 'u1',
+              cart: _cart,
+              preview: _bill().preview,
+              draft: _full().draft,
+              options: _options(),
+            ),
+          ),
+        ).called(1);
+        expect(confirmed, 0);
+      });
+    });
+
+    group('sending', () {
+      late StreamController<OrderSendState> sends;
+      late StreamController<CheckoutState> changes;
+      late StreamController<CartState> carts;
+      late StreamController<AuthState> auth;
+
+      setUp(() {
+        sends = StreamController<OrderSendState>.broadcast();
+        changes = StreamController<CheckoutState>.broadcast();
+        carts = StreamController<CartState>.broadcast();
+        auth = StreamController<AuthState>.broadcast();
+        addTearDown(() {
+          unawaited(sends.close());
+          unawaited(changes.close());
+          unawaited(carts.close());
+          unawaited(auth.close());
+        });
+      });
+
+      /// The page at 360 × 640 on [state], following [sends] and [changes].
+      Future<void> pumpSending(
+        WidgetTester tester, {
+        CheckoutState? state,
+        OrderSendState send = const OrderSendIdle(),
+        DeliveryPlaceState place = const DeliveryPlaceState(),
+        AddressesState addresses = const AddressesState(uid: 'u1'),
+        bool reduceMotion = true,
+      }) => pump(
+        tester,
+        state: state ?? _full(),
+        changes: changes.stream,
+        place: place,
+        addresses: addresses,
+        cartChanges: carts.stream,
+        authChanges: auth.stream,
+        send: send,
+        sendChanges: sends.stream,
+        size: const Size(360, 640),
+        reduceMotion: reduceMotion,
+      );
+
+      /// Frames with no time between them: a scroll with no motion is done.
+      Future<void> frames(WidgetTester tester) async {
+        for (var i = 0; i < 4; i++) {
+          await tester.pump();
+        }
+      }
+
+      /// Whether all of [finder] is inside the scroll of the page.
+      bool isShown(WidgetTester tester, Finder finder) {
+        final view = tester.getRect(find.byType(SingleChildScrollView).first);
+        final rect = tester.getRect(finder);
+        return rect.top >= view.top && rect.bottom <= view.bottom;
+      }
+
+      Future<void> scrollToBottom(WidgetTester tester) async {
+        await tester.drag(
+          find.byType(SingleChildScrollView).first,
+          const Offset(0, -4000),
+        );
+        await settle(tester);
+      }
+
+      Finder inFooter(String text) => find.descendant(
+        of: find.byType(CheckoutFooter),
+        matching: find.text(text),
+      );
+
+      Finder inSnackbar(String text) =>
+          find.descendant(of: find.byType(SnackBar), matching: find.text(text));
+
+      final changeAlert = find.descendant(
+        of: find.byType(CheckoutChangeAlerts),
+        matching: find.byType(InlineAlert),
+      );
+
+      Future<void> tapFooter(WidgetTester tester) async {
+        await tester.tap(
+          find.descendant(
+            of: find.byType(CheckoutFooter),
+            matching: find.byType(HikaButton),
+          ),
+        );
+        await settle(tester);
+      }
+
+      group('variants', () {
+        testWidgets('should show the spinner with its text and take no tap on '
+            'a part while the order is on its way (sending)', (tester) async {
+          // Arrange
+          await pumpSending(tester, send: const OrderSending());
+
+          // Act
+          await tester.tap(find.text(_pickup), warnIfMissed: false);
+          await settle(tester);
+
+          // Assert
+          expect(inFooter(_sending), findsWidgets);
+          verifyNever(() => bloc.add(any(that: isA<CheckoutMethodChosen>())));
+        });
+
+        testWidgets('should send no second tap when the button is tapped '
+            'while the order is on its way', (tester) async {
+          // Arrange
+          await pumpSending(tester, send: const OrderSending());
+
+          // Act
+          await tapFooter(tester);
+
+          // Assert
+          verifyNever(() => bloc.add(const CheckoutConfirmTapped()));
+        });
+
+        testWidgets('should take no tap on a part while the app checks the '
+            'order', (tester) async {
+          // Arrange
+          await pumpSending(tester, send: const OrderSendChecking());
+
+          // Act
+          await tester.ensureVisible(find.text(_payVodafone));
+          await tester.pump();
+          await tester.tap(find.text(_payVodafone), warnIfMissed: false);
+          await settle(tester);
+
+          // Assert
+          expect(inFooter(_checking), findsWidgets);
+          verifyNever(() => bloc.add(any(that: isA<CheckoutPaymentChosen>())));
+        });
+
+        testWidgets('should show the checking alert on the screen when the '
+            'answer is late (cnetcheck)', (tester) async {
+          // Arrange
+          await pumpSending(tester);
+          expect(find.text(_checkingTitle), findsNothing);
+
+          // Act
+          sends.add(const OrderSendChecking());
+          await frames(tester);
+
+          // Assert
+          expect(isShown(tester, find.text(_checkingTitle)), isTrue);
+          expect(inFooter(_checking), findsWidgets);
+        });
+
+        testWidgets('should show the missing alert on the screen with the '
+            'retry when the order is not there (cnetfail)', (tester) async {
+          // Arrange
+          await pumpSending(tester);
+
+          // Act
+          sends.add(const OrderSendMissing(isWatched: true));
+          await frames(tester);
+
+          // Assert
+          expect(isShown(tester, find.text(_missingTitle)), isTrue);
+          expect(inFooter(_retry), findsOneWidget);
+        });
+
+        testWidgets('should show the gray alert on the screen when the '
+            'connection went after the order was sent', (tester) async {
+          // Arrange
+          await pumpSending(tester);
+
+          // Act
+          sends.add(const OrderSendUnknown());
+          await frames(tester);
+
+          // Assert
+          expect(isShown(tester, find.text(_unknownMessage)), isTrue);
+          expect(inFooter(_retry), findsOneWidget);
+        });
+
+        for (final (name, send) in [
+          ('unknown', const OrderSendUnknown()),
+          ('missing', const OrderSendMissing(isWatched: true)),
+        ]) {
+          testWidgets('should tap the button again when the retry is tapped '
+              'in $name', (tester) async {
+            // Arrange
+            await pumpSending(tester, send: send);
+
+            // Act
+            await tapFooter(tester);
+
+            // Assert
+            verify(() => bloc.add(const CheckoutConfirmTapped())).called(1);
+          });
+        }
+
+        testWidgets('should show the offline snackbar whose retry sends when '
+            'the tap was offline (offline)', (tester) async {
+          // Arrange
+          await pumpSending(tester);
+          sends.add(
+            const OrderSendRejected(reason: OrderRejection.offline, seq: 1),
+          );
+          await settle(tester);
+          expect(inSnackbar(_offline), findsOneWidget);
+
+          // Act
+          await tester.tap(inSnackbar(_retry));
+          await settle(tester);
+          changes.add(
+            _full().copyWith(
+              outcome: (kind: CheckoutOutcome.confirmed, seq: 1),
+            ),
+          );
+          await settle(tester);
+
+          // Assert
+          verify(() => bloc.add(const CheckoutConfirmTapped())).called(1);
+          verify(() => sendBloc.add(any(that: isA<OrderSendRequested>())))
+              .called(1);
+        });
+
+        testWidgets('should do nothing when the offline retry is tapped after '
+            'the page was closed', (tester) async {
+          // Arrange
+          await pumpSending(tester);
+          sends.add(
+            const OrderSendRejected(reason: OrderRejection.offline, seq: 1),
+          );
+          await settle(tester);
+
+          // Act
+          router.pop();
+          await settle(tester);
+          await tester.tap(inSnackbar(_retry));
+          await settle(tester);
+
+          // Assert
+          verifyNever(() => bloc.add(const CheckoutConfirmTapped()));
+          expect(tester.takeException(), isNull);
+        });
+
+        testWidgets('should say the order could not be sent with its retry '
+            'when it surely failed (senderror)', (tester) async {
+          // Arrange
+          await pumpSending(tester);
+          sends.add(
+            const OrderSendRejected(reason: OrderRejection.failed, seq: 1),
+          );
+          await settle(tester);
+          expect(inSnackbar(_sendFailed), findsOneWidget);
+
+          // Act
+          await tester.tap(inSnackbar(_retry));
+          await settle(tester);
+
+          // Assert
+          verify(() => bloc.add(const CheckoutConfirmTapped())).called(1);
+        });
+
+        for (final (name, send) in [
+          ('sending', const OrderSending()),
+          ('cnetfail', const OrderSendMissing(isWatched: true)),
+        ]) {
+          testWidgets('should not overflow at 360 by 640 with 130 percent '
+              'font when the variant is $name', (tester) async {
+            // Arrange
+            await pump(
+              tester,
+              state: _full().copyWith(
+                changes: [
+                  PriceChanged(key: _pizza.key, oldPrice: 160, newPrice: 170),
+                  const FeeChanged(oldFee: 20, newFee: 25),
+                ],
+              ),
+              send: send,
+              size: const Size(360, 640),
+              textScale: 1.3,
+            );
+
+            // Act
+            await scrollToBottom(tester);
+
+            // Assert
+            expect(tester.takeException(), isNull);
+            expect(find.byType(CheckoutFooter), findsOneWidget);
+          });
+        }
+      });
+
+      group('back', () {
+        Future<void> pressBack(WidgetTester tester) async {
+          await Navigator.of(tester.element(find.text(_title))).maybePop();
+          await settle(tester);
+        }
+
+        testWidgets('should stay when back is pressed while the order is on '
+            'its way', (tester) async {
+          // Arrange
+          await pumpSending(tester, send: const OrderSending());
+
+          // Act
+          await pressBack(tester);
+
+          // Assert
+          expect(find.text(_title), findsOneWidget);
+        });
+
+        for (final (name, send) in [
+          ('checking', const OrderSendChecking()),
+          ('idle', const OrderSendIdle()),
+          ('unknown', const OrderSendUnknown()),
+          ('missing', const OrderSendMissing(isWatched: true)),
+          (
+            'rejected',
+            const OrderSendRejected(reason: OrderRejection.failed, seq: 1),
+          ),
+          ('changed', _changed()),
+          (
+            'refused',
+            const OrderSendRefused(refusal: ProfileMissing(), seq: 1),
+          ),
+          ('arrived and not watched', _arrived(isWatched: false)),
+        ]) {
+          testWidgets('should go back when back is pressed in $name', (
+            tester,
+          ) async {
+            // Arrange
+            await pumpSending(tester, send: send);
+
+            // Act
+            await pressBack(tester);
+
+            // Assert
+            expect(find.text(_openText), findsOneWidget);
+            expect(find.text(_title), findsNothing);
+          });
+        }
+
+        testWidgets('should tell the app the page was left when it closes', (
+          tester,
+        ) async {
+          // Arrange
+          await pumpSending(tester, send: const OrderSendChecking());
+
+          // Act
+          await pressBack(tester);
+
+          // Assert
+          verify(() => sendBloc.add(const OrderSendLeft())).called(1);
+        });
+
+        testWidgets('should tell the app a page opened when it opens', (
+          tester,
+        ) async {
+          // Arrange + Act
+          await pumpSending(tester);
+
+          // Assert
+          verify(() => sendBloc.add(const OrderSendOpened())).called(1);
+        });
+      });
+
+      group('changed', () {
+        testWidgets('should give the answer to the page and outdate the cart '
+            'bill and its fee when the order changed', (tester) async {
+          // Arrange
+          await pumpSending(tester);
+
+          // Act
+          sends.add(_changed());
+          await settle(tester);
+
+          // Assert
+          verify(
+            () => bloc.add(
+              CheckoutAnswerReceived(
+                request: _request(),
+                answer: _changed().answer,
+              ),
+            ),
+          ).called(1);
+          verify(() => cartPageBloc.add(const CartBillOutdated())).called(1);
+          verify(() => cartPageBloc.add(const CartFeeChangeSeen())).called(1);
+        });
+
+        for (final (name, change, state, shown, fromBottom) in [
+          (
+            'cprice',
+            PriceChanged(key: _pizza.key, oldPrice: 160, newPrice: 170),
+            _full(),
+            changeAlert,
+            false,
+          ),
+          ('cout', LineOut(key: _sauce.key), _full(), changeAlert, false),
+          (
+            'cfee',
+            const FeeChanged(oldFee: 20, newFee: 25),
+            _full(),
+            changeAlert,
+            false,
+          ),
+          (
+            'ccode',
+            const DiscountChanged(discount: 40),
+            _full(),
+            changeAlert,
+            false,
+          ),
+          (
+            'cbalance',
+            const BalanceChanged(state: null),
+            _full(),
+            changeAlert,
+            false,
+          ),
+          (
+            'cinstant',
+            const TimeLost(TimeLostReason.asapEnded),
+            _full(time: const NoTime(lost: TimeLostReason.asapEnded)),
+            find.text(_asapEnded),
+            true,
+          ),
+          (
+            'cslot',
+            const TimeLost(TimeLostReason.slotGone),
+            _full(time: const NoTime(lost: TimeLostReason.slotGone)),
+            find.text(_slotGone),
+            true,
+          ),
+          (
+            'carea',
+            const AreaClosedNow(),
+            _full(options: _options(place: PlaceState.closed)),
+            find.text(l10n.cartAreaClosed(_station.name)),
+            true,
+          ),
+          (
+            'callout',
+            LineOut(key: _pizza.key),
+            _full(bill: _bill(allOut: true)),
+            find.text(_allOut),
+            false,
+          ),
+        ]) {
+          testWidgets('should jump to its alert once the times are there when '
+              'the answer is $name', (tester) async {
+            // Arrange
+            await pumpSending(
+              tester,
+              place: name == 'carea'
+                  ? _placeIn(_closedStation)
+                  : _placeIn(_station),
+            );
+            if (fromBottom) await scrollToBottom(tester);
+
+            // Act
+            sends.add(_changed());
+            changes.add(state.copyWith(changes: [change]));
+            await frames(tester);
+
+            // Assert
+            expect(shown, findsOneWidget);
+            expect(isShown(tester, shown), isTrue);
+          });
+        }
+
+        testWidgets('should wait for the times before it shows the first '
+            'alert', (tester) async {
+          // Arrange
+          const change = FeeChanged(oldFee: 20, newFee: 25);
+          await pumpSending(tester);
+          sends.add(_changed());
+
+          // Act
+          changes.add(
+            _full(
+              options: null,
+              times: CheckoutLoad.loading,
+            ).copyWith(changes: const [change]),
+          );
+          await frames(tester);
+          expect(isShown(tester, changeAlert), isFalse);
+          changes.add(_full().copyWith(changes: const [change]));
+          await frames(tester);
+
+          // Assert
+          expect(isShown(tester, changeAlert), isTrue);
+        });
+
+        testWidgets('should show the first alert on the screen when two '
+            'parts changed', (tester) async {
+          // Arrange
+          await pumpSending(tester);
+          await scrollToBottom(tester);
+
+          // Act
+          sends.add(_changed());
+          changes.add(
+            _full(time: const NoTime(lost: TimeLostReason.asapEnded)).copyWith(
+              changes: [
+                const TimeLost(TimeLostReason.asapEnded),
+                PriceChanged(key: _pizza.key, oldPrice: 160, newPrice: 170),
+              ],
+            ),
+          );
+          await frames(tester);
+
+          // Assert
+          expect(isShown(tester, find.text(_asapEnded)), isTrue);
+        });
+
+        testWidgets('should move to the alert over the slow motion when '
+            'motion is on', (tester) async {
+          // Arrange
+          await pumpSending(tester, reduceMotion: false);
+          sends.add(_changed());
+
+          // Act
+          changes.add(
+            _full().copyWith(
+              changes: const [FeeChanged(oldFee: 20, newFee: 25)],
+            ),
+          );
+          await frames(tester);
+          final isShownAtOnce = isShown(tester, changeAlert);
+          await tester.pump(HikaMotion.slowIn);
+          await tester.pump();
+
+          // Assert
+          expect(isShownAtOnce, isFalse);
+          expect(isShown(tester, changeAlert), isTrue);
+        });
+
+        testWidgets('should show the alert of a lost transfer with the method '
+            'that was sent', (tester) async {
+          // Arrange
+          await pumpSending(tester);
+
+          // Act
+          sends.add(_changed(payment: PaymentMethod.vodafoneCash));
+          changes.add(
+            _full().copyWith(
+              changes: const [TransferLost(TransferLostReason.methodOff)],
+              sentPayment: PaymentMethod.vodafoneCash,
+            ),
+          );
+          await frames(tester);
+
+          // Assert
+          expect(
+            find.text(l10n.changeTransferOff(l10n.payVodafone)),
+            findsOneWidget,
+          );
+        });
+
+        testWidgets('should keep the alert of a lost transfer when the last '
+            'answer is dropped by a choice', (tester) async {
+          // Arrange
+          await pumpSending(
+            tester,
+            state: _full().copyWith(
+              changes: const [TransferLost(TransferLostReason.methodOff)],
+              sentPayment: PaymentMethod.vodafoneCash,
+            ),
+            send: _changed(payment: PaymentMethod.vodafoneCash),
+          );
+
+          // Act: a time chosen sends `OrderSendDismissed`, which goes idle.
+          sends.add(const OrderSendIdle());
+          await frames(tester);
+
+          // Assert
+          expect(
+            find.text(l10n.changeTransferOff(l10n.payVodafone)),
+            findsOneWidget,
+          );
+        });
+      });
+
+      group('choices', () {
+        testWidgets('should drop the last answer when the method is chosen', (
+          tester,
+        ) async {
+          // Arrange
+          await pumpSending(tester);
+
+          // Act
+          await tester.tap(find.text(_pickup));
+          await settle(tester);
+
+          // Assert
+          verify(() => sendBloc.add(const OrderSendDismissed())).called(1);
+        });
+
+        testWidgets('should drop the last answer when the payment is chosen', (
+          tester,
+        ) async {
+          // Arrange
+          await pumpSending(tester);
+
+          // Act
+          await tapShown(tester, find.text(_payVodafone));
+
+          // Assert
+          verify(() => sendBloc.add(const OrderSendDismissed())).called(1);
+        });
+
+        testWidgets('should drop the last answer when another address is '
+            'chosen', (tester) async {
+          // Arrange
+          final places = StreamController<DeliveryPlaceState>();
+          addTearDown(places.close);
+          await pump(
+            tester,
+            state: _full(),
+            placeChanges: places.stream,
+            sendChanges: sends.stream,
+          );
+
+          // Act
+          places.add(_placeIn(_market));
+          await settle(tester);
+
+          // Assert
+          verify(() => sendBloc.add(const OrderSendDismissed())).called(1);
+        });
+      });
+
+      group('arrived', () {
+        testWidgets('should open the confirmation in place of the page when '
+            'the order arrived with the same cart', (tester) async {
+          // Arrange
+          await pumpSending(tester, send: const OrderSending());
+
+          // Act
+          sends.add(_arrived());
+          await settle(tester);
+
+          // Assert
+          expect(placed, [('o1', 1024)]);
+        });
+
+        testWidgets('should not open the confirmation when the order arrived '
+            'with another cart', (tester) async {
+          // Arrange
+          await pumpSending(tester, send: const OrderSending());
+
+          // Act
+          sends.add(_arrived(cart: Cart(lines: [_sauce])));
+          await settle(tester);
+
+          // Assert
+          expect(placed, isEmpty);
+          expect(find.text(_title), findsOneWidget);
+        });
+
+        testWidgets('should not open the confirmation when the page did not '
+            'watch the order', (tester) async {
+          // Arrange
+          await pumpSending(tester);
+
+          // Act
+          sends.add(_arrived(isWatched: false));
+          await settle(tester);
+
+          // Assert
+          expect(placed, isEmpty);
+        });
+
+        testWidgets('should open the confirmation once and not go home when '
+            'the cart is emptied after the order arrived', (tester) async {
+          // Arrange
+          await pumpSending(tester, send: const OrderSending());
+
+          // Act
+          sends.add(_arrived());
+          carts.add(const CartState(uid: 'u1'));
+          // Not settled: the spinner of the button stays while the order
+          // replaces the page.
+          await settle(tester);
+          await settle(tester);
+
+          // Assert
+          expect(placed, [('o1', 1024)]);
+          expect(find.text(_title), findsOneWidget);
+        });
+
+        testWidgets('should go home when the cart is emptied in another way', (
+          tester,
+        ) async {
+          // Arrange
+          await pumpSending(tester);
+
+          // Act
+          carts.add(const CartState(uid: 'u1'));
+          await tester.pumpAndSettle();
+
+          // Assert
+          expect(find.text(_openText), findsOneWidget);
+          expect(find.text(_title), findsNothing);
+        });
+
+        testWidgets('should stay when the cart of the account could not be '
+            'read', (tester) async {
+          // Arrange
+          await pumpSending(tester);
+
+          // Act
+          carts.add(const CartState(uid: 'u1', loadFailed: true));
+          await tester.pumpAndSettle();
+
+          // Assert
+          expect(find.text(_title), findsOneWidget);
+        });
+
+        testWidgets('should open the confirmation only after the sheet over '
+            'the page closes', (tester) async {
+          // Arrange
+          await pumpSending(tester);
+          await tapShown(tester, inPart<CheckoutPhonePart>(find.text(_change)));
+
+          // Act
+          sends.add(_arrived());
+          await settle(tester);
+          expect(placed, isEmpty);
+          Navigator.of(tester.element(find.text(_phoneSheetTitle))).pop();
+          await settle(tester);
+
+          // Assert
+          expect(placed, [('o1', 1024)]);
+        });
+
+        testWidgets('should raise no error and leave the found order to the '
+            'shell when the session is lost while sending', (tester) async {
+          // Arrange
+          await pumpSending(tester, send: const OrderSending());
+
+          // Act
+          auth
+            ..add(const AuthGuest(sessionLost: true))
+            ..add(const AuthGuest());
+          carts.add(const CartState());
+          sends.add(const OrderSendIdle());
+          await settle(tester);
+          auth.add(_signedIn);
+          carts.add(CartState(uid: 'u1', cart: _cart));
+          sends.add(_arrived(isWatched: false));
+          await settle(tester);
+          carts.add(const CartState(uid: 'u1'));
+          await tester.pumpAndSettle();
+
+          // Assert
+          expect(tester.takeException(), isNull);
+          expect(placed, isEmpty);
+          expect(find.text(_openText), findsOneWidget);
+        });
+      });
+
+      group('refused', () {
+        testWidgets('should open the phone step and send nothing again when '
+            'the account has no profile', (tester) async {
+          // Arrange
+          await pumpSending(tester);
+
+          // Act
+          sends.add(const OrderSendRefused(refusal: ProfileMissing(), seq: 1));
+          await settle(tester);
+
+          // Assert
+          expect(phoneSteps, 1);
+          verify(() => bloc.add(const CheckoutPhoneAsked())).called(1);
+          verifyNever(() => sendBloc.add(any(that: isA<OrderSendRequested>())));
+        });
+
+        for (final (name, refusal, text) in [
+          ('under maintenance', const UnderMaintenance(), _maintenanceText),
+          ('too old', const UpdateNeeded(), _updateText),
+        ]) {
+          testWidgets('should read the config first and then open its page '
+              'when the app is $name', (tester) async {
+            // Arrange
+            await pumpSending(tester);
+            sends.add(OrderSendRefused(refusal: refusal, seq: 1));
+            await settle(tester);
+            final refresh =
+                verify(
+                      () => configBloc.add(
+                        captureAny(that: isA<AppConfigRefreshed>()),
+                      ),
+                    ).captured.single
+                    as AppConfigRefreshed;
+            expect(find.text(text), findsNothing);
+
+            // Act
+            refresh.done!.complete();
+            await settle(tester);
+            await settle(tester);
+
+            // Assert
+            expect(find.text(text), findsOneWidget);
+          });
+        }
+
+        testWidgets('should say the address is gone and open the place sheet '
+            'when the address was deleted', (tester) async {
+          // Arrange
+          await pumpSending(tester, addresses: _addressList);
+
+          // Act
+          sends.add(const OrderSendRefused(refusal: AddressGone(), seq: 1));
+          await settle(tester);
+
+          // Assert
+          expect(inSnackbar(_addressGone), findsOneWidget);
+          expect(find.text(_placeTitle), findsOneWidget);
+        });
       });
     });
 

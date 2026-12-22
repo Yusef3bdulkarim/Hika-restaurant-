@@ -76,7 +76,26 @@ extension HikaFormatters on AppLocalizations {
     if (fromAm == toAm) return period('$fromClock$_dash$toClock', fromAm);
     return '${period(fromClock, fromAm)}$_dash${period(toClock, toAm)}';
   }
+
+  /// `22:00`, `22:30` → `بين 10:00 و 10:30 م`, `23:30`, `00:00` →
+  /// `بين 11:30 م و 12:00 ص`: the booked time of an order. The period is
+  /// written once when both ends share it. Midnight is `12:00`, with its
+  /// minutes. Uses the hour and minute as given: convert a UTC time with
+  /// `toLocal()` first.
+  String timeBetween(DateTime from, DateTime to) {
+    final (clock: fromClock, isAm: fromAm) = _slotClock(_minuteOf(from));
+    final (clock: toClock, isAm: toAm) = _slotClock(_minuteOf(to));
+    return placedBetween(
+      fromAm == toAm ? fromClock : _withPeriod(fromClock, fromAm),
+      _withPeriod(toClock, toAm),
+    );
+  }
+
+  String _withPeriod(String clock, bool isAm) =>
+      isAm ? timeAm(clock) : timePm(clock);
 }
+
+int _minuteOf(DateTime value) => value.hour * 60 + value.minute;
 
 const _dash = ' \u2013 ';
 

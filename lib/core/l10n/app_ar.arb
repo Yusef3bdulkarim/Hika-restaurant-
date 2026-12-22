@@ -2594,5 +2594,309 @@
   "mapsOpenFailed": "تعذر فتح الخرائط",
   "@mapsOpenFailed": {
     "description": "Snackbar when the maps link of the branch cannot be opened."
+  },
+  "placedBetween": "بين {from} و {to}",
+  "@placedBetween": {
+    "description": "The booked time of an order, after its day word (e.g. غدا بين 10:00 و 10:30 م). to is formatted with its period; from has its own period only when it differs from the one of to (e.g. بين 11:30 م و 12:00 ص).",
+    "placeholders": {
+      "from": {
+        "type": "String",
+        "example": "10:00"
+      },
+      "to": {
+        "type": "String",
+        "example": "10:30 م"
+      }
+    }
+  },
+  "placedTitle": "تم تسجيل طلبك",
+  "@placedTitle": {
+    "description": "Title of the confirmation page under the stamp, for an order with an expected time or one told by phone."
+  },
+  "placedTitleSlot": "تم حجز طلبك",
+  "@placedTitleSlot": {
+    "description": "Title of the confirmation page under the stamp, for an order booked for a set time (delivery or pickup)."
+  },
+  "placedAsap": "جار التحضير والوصول المتوقع {time}",
+  "@placedAsap": {
+    "description": "Line under the title of the confirmation page: a delivery as soon as possible. time is the server's expected time, formatted with time().",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "9:40 م"
+      }
+    }
+  },
+  "placedPickup": "سيكون جاهزا حوالي {time} وسيصلك إشعار عند تجهيزه",
+  "@placedPickup": {
+    "description": "Line under the title of the confirmation page: a pickup as soon as possible. time is the server's expected time, formatted with time().",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "9:20 م"
+      }
+    }
+  },
+  "placedByPhone": "يتواصل المطعم معك لتحديد رسوم التوصيل ووقت الوصول",
+  "@placedByPhone": {
+    "description": "Line under the title of the confirmation page: a delivery to an area whose fee and time the restaurant tells by phone."
+  },
+  "placedSlot": "موعد الوصول {day} {between}",
+  "@placedSlot": {
+    "description": "Line under the title of the confirmation page: a delivery booked for a set time. day is the day word (غدا) or a date, between is placedBetween.",
+    "placeholders": {
+      "day": {
+        "type": "String",
+        "example": "غدا"
+      },
+      "between": {
+        "type": "String",
+        "example": "بين 10:00 و 10:30 م"
+      }
+    }
+  },
+  "placedSlotPickup": "موعد الاستلام {day} {between}",
+  "@placedSlotPickup": {
+    "description": "Line under the title of the confirmation page: a pickup booked for a set time. day is the day word (غدا) or a date, between is placedBetween.",
+    "placeholders": {
+      "day": {
+        "type": "String",
+        "example": "غدا"
+      },
+      "between": {
+        "type": "String",
+        "example": "بين 10:00 و 10:30 م"
+      }
+    }
+  },
+  "placedArrival": "وقت الوصول المتوقع",
+  "@placedArrival": {
+    "description": "Row of the confirmation card: the expected time of a delivery as soon as possible."
+  },
+  "placedPickupTime": "وقت الاستلام المتوقع",
+  "@placedPickupTime": {
+    "description": "Row of the confirmation card: the expected time of a pickup as soon as possible."
+  },
+  "placedArrivalSlot": "موعد الوصول",
+  "@placedArrivalSlot": {
+    "description": "Row of the confirmation card: the booked time of a delivery."
+  },
+  "placedPickupSlot": "موعد الاستلام",
+  "@placedPickupSlot": {
+    "description": "Row of the confirmation card: the booked time of a pickup."
+  },
+  "placedItems": "الأصناف",
+  "@placedItems": {
+    "description": "Row of the confirmation card: how many lines the order has."
+  },
+  "placedCashBranch": "نقدا في الفرع",
+  "@placedCashBranch": {
+    "description": "Payment row of the confirmation card: a pickup paid in cash at the branch."
+  },
+  "placedTrack": "تتبع الطلب",
+  "@placedTrack": {
+    "description": "Main button of the confirmation page: opens the tracking of the order."
+  },
+  "placedHome": "العودة إلى الرئيسية",
+  "@placedHome": {
+    "description": "Second button of the confirmation page: goes home, never back to the checkout."
+  },
+  "placedLoadFailed": "تعذر تحميل تفاصيل الطلب",
+  "@placedLoadFailed": {
+    "description": "Box of the confirmation page, with a retry: the stored order could not be read (no connection or another failure). The stamp and the buttons stay."
+  },
+  "changeItemOut": "نفد {item} اليوم وأزيل من الطلب",
+  "@changeItemOut": {
+    "description": "Checkout alert over the bill (cout): an item was sold out when the order was confirmed and left out. item has its size name when it has more than one.",
+    "placeholders": {
+      "item": {
+        "type": "String",
+        "example": "صاروخ الجمبري"
+      }
+    }
+  },
+  "changeMealOut": "نفدت {meal} اليوم وأزيلت من الطلب",
+  "@changeMealOut": {
+    "description": "Checkout alert over the bill: a whole meal was sold out when the order was confirmed and left out.",
+    "placeholders": {
+      "meal": {
+        "type": "String",
+        "example": "وجبة الفرد"
+      }
+    }
+  },
+  "changeMealPartOut": "نفد {item} اليوم وأزيلت {meal} من الطلب",
+  "@changeMealPartOut": {
+    "description": "Checkout alert over the bill: one item picked for a meal was sold out when the order was confirmed, so the meal was left out.",
+    "placeholders": {
+      "item": {
+        "type": "String",
+        "example": "صاروخ الجمبري"
+      },
+      "meal": {
+        "type": "String",
+        "example": "وجبة الفرد"
+      }
+    }
+  },
+  "changeMealPartOutUnknown": "نفد صنف من {meal} اليوم وأزيلت من الطلب",
+  "@changeMealPartOutUnknown": {
+    "description": "Same as changeMealPartOut when the menu does not know the name of the sold out item.",
+    "placeholders": {
+      "meal": {
+        "type": "String",
+        "example": "وجبة الفرد"
+      }
+    }
+  },
+  "changeItemGone": "لم يعد {item} متاحا وأزيل من الطلب",
+  "@changeItemGone": {
+    "description": "Checkout alert over the bill: an item left the menu before the order was confirmed and was left out. item has its size name when it has more than one.",
+    "placeholders": {
+      "item": {
+        "type": "String",
+        "example": "صاروخ الجمبري"
+      }
+    }
+  },
+  "changeMealGone": "لم تعد {meal} متاحة وأزيلت من الطلب",
+  "@changeMealGone": {
+    "description": "Checkout alert over the bill: a meal left the menu before the order was confirmed and was left out.",
+    "placeholders": {
+      "meal": {
+        "type": "String",
+        "example": "وجبة الفرد"
+      }
+    }
+  },
+  "changeFee": "أصبحت رسوم التوصيل إلى {area} {fee}",
+  "@changeFee": {
+    "description": "Checkout alert over the bill (cfee): the delivery fee of the area changed when the order was confirmed. fee is formatted with money().",
+    "placeholders": {
+      "area": {
+        "type": "String",
+        "example": "منطقة ج"
+      },
+      "fee": {
+        "type": "String",
+        "example": "20 ج.م"
+      }
+    }
+  },
+  "changeFeeFree": "أصبح التوصيل إلى {area} مجانيا",
+  "@changeFeeFree": {
+    "description": "Checkout alert over the bill: the delivery to the area became free when the order was confirmed.",
+    "placeholders": {
+      "area": {
+        "type": "String",
+        "example": "منطقة ج"
+      }
+    }
+  },
+  "changeCodeLost": "لم يعد الكود {code} متاحا وأزيل من الطلب",
+  "@changeCodeLost": {
+    "description": "Checkout alert over the bill (ccode): the promo code no longer applies and was taken off the order.",
+    "placeholders": {
+      "code": {
+        "type": "String",
+        "example": "HIKA20"
+      }
+    }
+  },
+  "changeDiscount": "أصبح خصم الكود {amount}",
+  "@changeDiscount": {
+    "description": "Checkout alert over the bill: the same promo code now takes off another amount. amount is formatted with money().",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "40 ج.م"
+      }
+    }
+  },
+  "changeBalance": "رصيدك الآن {amount}",
+  "@changeBalance": {
+    "description": "Checkout alert over the bill: the balance is lower but can still be used. amount is formatted with money().",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "16 ج.م"
+      }
+    }
+  },
+  "changeBalanceLow": "رصيدك الآن {amount} ويستخدم الرصيد بدءا من {minUse}",
+  "@changeBalanceLow": {
+    "description": "Checkout alert over the bill (cbalance): the balance is now below the least that can be used. Both amounts are formatted with money().",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "5 ج.م"
+      },
+      "minUse": {
+        "type": "String",
+        "example": "15 ج.م"
+      }
+    }
+  },
+  "changeBalanceNone": "لم يعد لديك رصيد متاح",
+  "@changeBalanceNone": {
+    "description": "Checkout alert over the bill: the customer has no balance any more."
+  },
+  "changeTransferTime": "لم يعد الوقت يكفي للتحويل وأصبح الدفع نقدا",
+  "@changeTransferTime": {
+    "description": "Checkout alert over the payment cards: no time is left for the chosen transfer, so cash is chosen now."
+  },
+  "changeTransferOff": "لم يعد الدفع عبر {method} متاحا وأصبح الدفع نقدا",
+  "@changeTransferOff": {
+    "description": "Checkout alert over the payment cards: the restaurant switched off the chosen transfer method, so cash is chosen now. method is payVodafone or payInstapay.",
+    "placeholders": {
+      "method": {
+        "type": "String",
+        "example": "Vodafone Cash"
+      }
+    }
+  },
+  "orderSending": "جار إرسال الطلب",
+  "@orderSending": {
+    "description": "Checkout button next to its spinner while the order is on its way (design M5-16 sending). Also read by screen readers."
+  },
+  "orderChecking": "جار التأكد",
+  "@orderChecking": {
+    "description": "Checkout button next to its spinner while the app asks whether a late order arrived (design M5-16 cnetcheck)."
+  },
+  "orderCheckingTitle": "جار التأكد من وصول طلبك",
+  "@orderCheckingTitle": {
+    "description": "Gray alert over the checkout bill while the app asks whether a late order arrived (design M5-16 cnetcheck)."
+  },
+  "orderMissingTitle": "لم يصل الطلب",
+  "@orderMissingTitle": {
+    "description": "Red alert title over the checkout bill: the server says the sent order is not there (design M5-16 cnetfail)."
+  },
+  "orderMissingMessage": "لم يسجل الطلب ولم يخصم أي مبلغ",
+  "@orderMissingMessage": {
+    "description": "Second line of the red alert over the checkout bill under orderMissingTitle (design M5-16 cnetfail)."
+  },
+  "orderUnknownMessage": "سنتأكد من وصول طلبك عند عودة الاتصال",
+  "@orderUnknownMessage": {
+    "description": "Second line of the gray alert over the checkout bill, under offlineTitle: the order was sent and the connection went away, the app checks when it is back (plan 07 P3)."
+  },
+  "orderSendFailed": "تعذر إرسال الطلب",
+  "@orderSendFailed": {
+    "description": "Checkout snackbar with retry: the order was surely not made (design M5-16 senderror, plan 07 Z2)."
+  },
+  "addressGone": "لم يعد هذا العنوان موجودا",
+  "@addressGone": {
+    "description": "Checkout snackbar: the saved address of the order was deleted from another phone, the place sheet opens after it (plan 07 Z21)."
+  },
+  "orderArrived": "وصل طلبك إلى المطعم",
+  "@orderArrived": {
+    "description": "Shell snackbar with orderArrivedShow: an order was found after its page was left, at app start, or while the cart has other items (plan 07 P4, Z8, Z9)."
+  },
+  "orderArrivedShow": "عرض الطلب",
+  "@orderArrivedShow": {
+    "description": "Action of the orderArrived snackbar: opens the confirmation page of the order (plan 07 P4)."
+  },
+  "orderLeftMissing": "لم يصل طلبك ويمكن إرساله من السلة",
+  "@orderLeftMissing": {
+    "description": "Shell snackbar: the checkout was left while the app checked, and the server says the order is not there (plan 07 P4)."
   }
 }

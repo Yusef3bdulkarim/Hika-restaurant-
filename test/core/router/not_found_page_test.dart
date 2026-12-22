@@ -18,6 +18,7 @@ import 'package:hika_app/features/app_config/presentation/bloc/app_config_bloc.d
 import 'package:hika_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_page_bloc.dart';
+import 'package:hika_app/features/checkout/presentation/bloc/order_send_bloc.dart';
 import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bloc.dart';
 import 'package:hika_app/features/home/presentation/bloc/home_bloc.dart';
 import 'package:mocktail/mocktail.dart';
@@ -28,6 +29,7 @@ import '../../helpers/mock_cart_bloc.dart';
 import '../../helpers/mock_cart_page_bloc.dart';
 import '../../helpers/mock_delivery_place_bloc.dart';
 import '../../helpers/mock_home_bloc.dart';
+import '../../helpers/mock_order_send_bloc.dart';
 
 class _MockConnectivityBloc extends Mock implements ConnectivityBloc {
   @override
@@ -76,6 +78,7 @@ void main() {
           BlocProvider<DeliveryPlaceBloc>.value(value: mockDeliveryPlaceBloc()),
           BlocProvider<AddressesBloc>.value(value: mockAddressesBloc()),
           BlocProvider<AppConfigBloc>.value(value: mockAppConfigBloc()),
+          BlocProvider<OrderSendBloc>.value(value: mockOrderSendBloc()),
         ],
         child: MaterialApp.router(
           locale: const Locale('ar'),
