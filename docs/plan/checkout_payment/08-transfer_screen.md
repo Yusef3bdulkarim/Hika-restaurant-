@@ -231,7 +231,8 @@ The blocs know no other bloc. `WaitingTransferListener`, next to `SentOrderListe
   pass through · analyze clean · tests pass · no `package:flutter` import
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `UploadReceipt` with `asyncExpand`, not `async*`, so a cancel stops a stalled upload · uploaded but the picture is gone → kept as it is (the frame shows the gray drawing, 13) · gone and not uploaded → `picture: null`, not saved back until the next save
 
 ## 04 — The waiting order on the phone
 
