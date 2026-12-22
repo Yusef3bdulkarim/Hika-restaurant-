@@ -89,3 +89,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-22 · checkout_payment/07 task 09: the lost time and the lost transfer (12 tests) · unit 7876 / 7876
 - 2026-12-22 · checkout_payment/07 task 10: the send alert and the footer by send state (41 tests) · unit 7917 / 7917
 - 2026-12-22 · checkout_payment/07 task 11: the checkout sends and follows the answer (70 tests) · unit 7972 / 7972
+- 2026-12-22 · checkout_payment/07 task 12: `OrderPlacedBloc` reads the order once (18 tests) · unit 7990 / 7990

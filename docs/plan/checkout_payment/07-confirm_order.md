@@ -330,7 +330,10 @@ the cart could not be read → nothing, the next app start does it.
   analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `OrderPlacedBloc(WatchOrder)`: `OrderPlacedStarted(orderId)`, `OrderPlacedRetried`, one state `{load, order}`; followed until the first result that is not a
+  `NetworkFailure` (18 tests). Any other failure ends the listener too, only the retry reads again; a retry before the start or after `ready` does nothing.
+  The listener ends through a `StreamTransformer`: an `async*` kept a waiting listener after a retry or a close
 
 ## 13 — Card of the confirmation
 
