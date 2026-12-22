@@ -367,14 +367,9 @@ class _PageLifeState extends State<_PageLife> {
       case CheckoutOutcome.addPhone:
         unawaited(addPhone());
       case CheckoutOutcome.retryCartBill:
-        retryCartBill();
+        unawaited(_retryCartBillForTap());
       case CheckoutOutcome.offline:
-        showHikaSnackbar(
-          context,
-          l10n.offlineTitle,
-          actionLabel: l10n.retry,
-          onAction: _retryConfirm,
-        );
+        _showOffline();
       case CheckoutOutcome.failed:
         showHikaSnackbar(
           context,
@@ -390,9 +385,62 @@ class _PageLifeState extends State<_PageLife> {
     }
   }
 
+  /// «لا يوجد اتصال بالإنترنت», whose retry taps the button again.
+  void _showOffline() {
+    final l10n = AppLocalizations.of(context);
+    showHikaSnackbar(
+      context,
+      l10n.offlineTitle,
+      actionLabel: l10n.retry,
+      onAction: _retryConfirm,
+    );
+  }
+
+  /// Goes the way of the button: while the account is away it is asked for
+  /// first, and nothing reaches the bloc (Q6).
   void _retryConfirm() {
     // The snackbar stays for a moment after the page is left.
-    if (mounted && _visible) _bloc.add(const CheckoutConfirmTapped());
+    if (mounted && _visible) unawaited(confirm());
+  }
+
+  /// A tap that found the delivery bill with no answer (Q25): the cart prices
+  /// it again, then the page says how that went. An offline or failed bill
+  /// is always priced again, so the page waits for that pricing to end; a
+  /// pricing on its way is waited for as it is; any other bill is priced by
+  /// nothing, and says how it went as it is. A bill that arrives confirms
+  /// nothing by itself: the customer taps again on the total they see.
+  Future<void> _retryCartBillForTap() async {
+    bool isDone(CartPageState state) => state.pricing != CartPricing.pricing;
+    CartPageState current() => _cartPageBloc.state;
+    final states = _cartPageBloc.stream;
+    final priced = switch (current().pricing) {
+      CartPricing.offline || CartPricing.failed =>
+        states.skipWhile(isDone).firstWhere(isDone, orElse: current),
+      CartPricing.pricing => states.firstWhere(isDone, orElse: current),
+      CartPricing.idle || CartPricing.ready => Future.value(current()),
+    };
+    retryCartBill();
+    final pricing = (await priced).pricing;
+    // The page was left, the account went or the customer moved to pickup
+    // meanwhile: the answer is not for the tap any more.
+    if (!mounted ||
+        !_hasAccount ||
+        _bloc.state.draft.method != CheckoutMethod.delivery) {
+      return;
+    }
+    switch (pricing) {
+      case CartPricing.offline:
+        _showOffline();
+      // `idle` is a bill that will not come: it shows as failed.
+      case CartPricing.failed || CartPricing.idle:
+        showHikaSnackbar(
+          context,
+          AppLocalizations.of(context).cartPriceErrorTitle,
+          tone: HikaSnackbarTone.error,
+        );
+      case CartPricing.ready || CartPricing.pricing:
+        break;
+    }
   }
 
   /// Scrolls only as far as needed to show the whole address part, with its

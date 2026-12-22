@@ -269,7 +269,9 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
   /// bill that got no answer are asked again: the bloc asks for the times
   /// and the pickup bill and says how it went, the delivery bill is the
   /// cart's and goes through the page. An answer that arrives confirms
-  /// nothing by itself: the customer taps again on the total they see.
+  /// nothing by itself: the customer taps again on the total they see. An
+  /// answer that ends after the customer moved to another method or area is
+  /// about a request that is gone: nothing is told.
   Future<void> _onConfirmTapped(
     CheckoutConfirmTapped event,
     Emitter<CheckoutState> emit,
@@ -302,11 +304,12 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
       _emitOutcome(emit, CheckoutOutcome.retryCartBill);
       return;
     }
+    final request = _requestOf(state.draft);
     _askMissing(emit);
     final settled = state.isBusy
         ? await stream.firstWhere((s) => !s.isBusy, orElse: () => state)
         : state;
-    if (emit.isDone) return;
+    if (emit.isDone || _requestOf(state.draft) != request) return;
     switch (_askedAgainOutcome(settled)) {
       case final kind?:
         _emitOutcome(emit, kind);
@@ -321,14 +324,15 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
       state.pricing == CheckoutLoad.ready && state.bill is FullBill;
 
   /// How the bloc's own ask went: the times, and the bill on pickup. The
-  /// cart's bill on delivery is not the bloc's to tell.
+  /// cart's bill on delivery is not the bloc's to tell. A pickup bill that
+  /// is still not the server's after the ask failed too: a tap always ends
+  /// with an answer.
   CheckoutOutcome? _askedAgainOutcome(CheckoutState settled) {
-    final loads = [
-      settled.times,
-      if (settled.draft.method == CheckoutMethod.pickup) settled.pricing,
-    ];
+    final isPickup = settled.draft.method == CheckoutMethod.pickup;
+    final loads = [settled.times, if (isPickup) settled.pricing];
     if (loads.contains(CheckoutLoad.offline)) return CheckoutOutcome.offline;
     if (loads.contains(CheckoutLoad.failed)) return CheckoutOutcome.failed;
+    if (isPickup && settled.bill is! FullBill) return CheckoutOutcome.failed;
     return null;
   }
 
@@ -363,11 +367,15 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
     }
   }
 
-  /// The page is on pickup and its bill got no answer.
+  /// The page is on pickup and its bill got no answer, or is ready with no
+  /// bill from the server.
   bool get _isPickupBillMissing =>
       state.draft.method == CheckoutMethod.pickup &&
-      (state.pricing == CheckoutLoad.offline ||
-          state.pricing == CheckoutLoad.failed);
+      switch (state.pricing) {
+        CheckoutLoad.offline || CheckoutLoad.failed => true,
+        CheckoutLoad.ready => state.bill is! FullBill,
+        CheckoutLoad.loading => false,
+      };
 
   /// [draft] settled on the options, when they are here.
   CheckoutDraft _settled(CheckoutDraft draft) => switch (state.options) {

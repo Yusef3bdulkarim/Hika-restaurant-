@@ -482,6 +482,8 @@ never reaches the state, and one of them never stops the other. The bloc never i
 
 ---
 
+**Review (2026-12-22):** `@code-reviewer` opus: 1 major, 5 minor, 3 nits → fix round: the offline delivery tap says it, the snackbar retry asks for the account, a pickup tap with no server bill says `failed`, an outcome for an old request is dropped (6 tests). Minor 5-6 and the nits → `known-issues.md`
+
 **Order:** 01 → 02 → … → 17 → `@code-reviewer` opus → PR → 18 (phone run) → «تمام» → merge. No `hika-dev` deploy (no backend change). 20 tasks (breakdown said 15: the core
 widgets, the shared cart parts, the kept answers and the form with an area got their own tasks).
 

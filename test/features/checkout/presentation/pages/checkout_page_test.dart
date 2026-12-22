@@ -1673,6 +1673,74 @@ void main() {
         verify(() => cartPageBloc.add(const CartPageRetried())).called(1);
       });
 
+      group('cart bill priced again', () {
+        late StreamController<CartPageState> pages;
+
+        setUp(() {
+          pages = StreamController<CartPageState>.broadcast();
+          addTearDown(pages.close);
+        });
+
+        /// The tap found the delivery bill offline, and the cart prices it
+        /// again into [result].
+        Future<void> retryInto(WidgetTester tester, CartPricing result) async {
+          final changes = StreamController<CheckoutState>();
+          addTearDown(changes.close);
+          final offline = _full(pricing: CheckoutLoad.offline);
+          await pump(
+            tester,
+            state: offline,
+            changes: changes.stream,
+            page: _priced(pricing: CartPricing.offline),
+            pageChanges: pages.stream,
+          );
+          await emitOutcome(
+            tester,
+            changes,
+            CheckoutOutcome.retryCartBill,
+            base: offline,
+          );
+          pages
+            ..add(_priced(pricing: CartPricing.pricing))
+            ..add(_priced(pricing: result));
+          await settle(tester);
+        }
+
+        Finder snackbarText(String text) => find.descendant(
+          of: find.byType(SnackBar),
+          matching: find.text(text),
+        );
+
+        testWidgets('should show the offline snackbar with its retry when the '
+            'bill is still offline', (tester) async {
+          // Act
+          await retryInto(tester, CartPricing.offline);
+
+          // Assert
+          expect(snackbarText(_offline), findsOneWidget);
+          expect(snackbarText(_retry), findsOneWidget);
+        });
+
+        testWidgets('should say the prices could not update when the bill '
+            'failed', (tester) async {
+          // Act
+          await retryInto(tester, CartPricing.failed);
+
+          // Assert
+          expect(snackbarText(_priceError), findsOneWidget);
+        });
+
+        testWidgets('should say nothing and not confirm when the bill '
+            'arrived', (tester) async {
+          // Act
+          await retryInto(tester, CartPricing.ready);
+
+          // Assert
+          expect(find.byType(SnackBar), findsNothing);
+          expect(confirmed, 0);
+        });
+      });
+
       testWidgets('should show the offline snackbar whose retry taps '
           'again', (tester) async {
         // Arrange
@@ -2019,6 +2087,35 @@ void main() {
 
         // Act
         await tester.tap(find.text(_confirm));
+        await settle(tester);
+
+        // Assert
+        expect(find.text(_authText), findsOneWidget);
+        verifyNever(() => bloc.add(const CheckoutConfirmTapped()));
+      });
+
+      testWidgets('should ask for the account instead of the offline retry '
+          'when the session is lost after the snackbar', (tester) async {
+        // Arrange
+        final changes = StreamController<CheckoutState>();
+        addTearDown(changes.close);
+        await pump(
+          tester,
+          state: _full(),
+          changes: changes.stream,
+          authChanges: auth.stream,
+          cartChanges: carts.stream,
+          placeChanges: places.stream,
+          pageChanges: pages.stream,
+        );
+        changes.add(
+          _full().copyWith(outcome: (kind: CheckoutOutcome.offline, seq: 1)),
+        );
+        await settle(tester);
+        await loseSession(tester);
+
+        // Act
+        await tester.tap(find.text(_retry));
         await settle(tester);
 
         // Assert

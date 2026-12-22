@@ -2018,6 +2018,54 @@ void main() {
       );
 
       blocTest<CheckoutBloc, CheckoutState>(
+        'should tell failed when the pickup bill is still not the server one '
+        'after the ask',
+        setUp: () => stub(_pickup, ApiSuccess(pickupOptions)),
+        build: buildBloc,
+        act: (bloc) async {
+          await startedAnswered(
+            bloc,
+            method: CheckoutMethod.pickup,
+            cartBill: _view(Cart.empty, bill: _localBill),
+          );
+          bloc
+            ..add(const CheckoutPhoneChosen(_phone))
+            ..add(const CheckoutConfirmTapped());
+          await Future<void>.delayed(Duration.zero);
+        },
+        verify: (bloc) =>
+            expect(bloc.state.outcome, _outcome(CheckoutOutcome.failed)),
+      );
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should tell nothing about the ask when the method changes while it '
+        'waits',
+        setUp: () {
+          stub(_pickup, const ApiFailure(NetworkFailure()));
+          stubPreview(_cart1, const ApiFailure(NetworkFailure()));
+          stubLastBill(_cart1, pricedBill);
+        },
+        build: buildBloc,
+        act: (bloc) async {
+          stub(_delivery('city-a'), const ApiFailure(NetworkFailure()));
+          await startedBilled(bloc);
+          bloc.add(const CheckoutPhoneChosen(_phone));
+          stubSlow(_delivery('city-a'));
+          bloc.add(const CheckoutConfirmTapped());
+          await bloc.stream.firstWhere((s) => s.isBusy);
+          bloc.add(const CheckoutMethodChosen(CheckoutMethod.pickup));
+          await bloc.stream.firstWhere(
+            (s) => s.draft.method == CheckoutMethod.pickup && !s.isBusy,
+          );
+          await Future<void>.delayed(Duration.zero);
+        },
+        verify: (bloc) {
+          expect(bloc.state.times, CheckoutLoad.offline);
+          expect(bloc.state.outcome, isNull);
+        },
+      );
+
+      blocTest<CheckoutBloc, CheckoutState>(
         'should tell offline with no call when known offline with no times',
         build: buildBloc,
         act: (bloc) async {
