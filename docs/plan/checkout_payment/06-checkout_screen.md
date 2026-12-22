@@ -478,7 +478,9 @@ never reaches the state, and one of them never stops the other. The bloc never i
 - **Done when:** the user says «تمام»
 - **Model:** Opus
 - **Owner:** Shared
-- **Status:** todo
+- **Status:** done
+- **Result:** user's «تمام» (2026-12-22, RMX2001, `hika-dev`): every step passed. Not run: TalkBack (user skipped), a slot too close for a transfer (the
+  restaurant was closed, every slot far), after midnight. New user decision for Prep: take by phone orders while closed (`build.md`)
 
 ---
 
