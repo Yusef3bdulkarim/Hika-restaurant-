@@ -148,7 +148,9 @@ the cart could not be read → nothing, the next app start does it.
   unchanged · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `loadingLabel` was already on `HikaButton.primary` (34e2589) and matches `sending` / `cnetcheck`: a doc note only, a gallery sample and 8 tests for the
+  price case. Open: with a price the side padding stays 14, not the design's 20, while loading (seen only when the text wraps)
 
 ## 02 — Stamp of the confirmation page
 
