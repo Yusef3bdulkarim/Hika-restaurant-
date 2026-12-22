@@ -1,6 +1,6 @@
 # Orders / 08 — Receipt rejected
 
-_Status: **draft** · 2026-12-23 · waiting for the user: P1-P6, assumptions N1-N24._
+_Status: **approved** · 2026-12-23 · P1-P3 = (a), P4 = (b), P5 = (a), P6 texts as listed · assumptions N1-N24 confirmed (user)._
 
 - **Goal:** when the staff reject a receipt, the customer sees why, sees the picture that was rejected and the attempt, and sends a new
   picture (attempts 2 and 3) with the same steps as page 18. After 3 rejections the page only offers the call.
@@ -13,11 +13,11 @@ _Status: **draft** · 2026-12-23 · waiting for the user: P1-P6, assumptions N1-
 - **Out of scope:** the Home rejected card and the dot (11) · the «رفع الإيصال» button in «طلباتي» (09) · the push and its tap (02, 12) ·
   «تغيير طريقة الدفع» and cancel on page 21 (04 H18, 07 R1) · any `functions/src` or Rules change (P5 changes plan 04, not this one) · new
   packages (none needed)
-- **Decision points for the user:** P1-P6 below
+- **Decision points for the user:** resolved (P1-P6)
 - **Starts after:** orders/07 is merged in `develop` · E7 08 is merged (page 18, `WaitingTransferBloc`) · orders/01-04 on `hika-dev` for the
   phone run
 
-## Decisions (waiting for the user)
+## Decisions (user, 2026-12-23: P1-P3 = (a), P4 = (b), P5 = (a), P6 texts as listed)
 
 - **P1 The rejected picture on page 21.** The review decided «from the phone only» (B3), but E7 08 forgets the picture as soon as the
   receipt is sent (X4: «all of it goes when the order does not wait any more»). So the phone has nothing to show.
@@ -62,7 +62,7 @@ _Status: **draft** · 2026-12-23 · waiting for the user: P1-P6, assumptions N1-
   | screen readers, the fixed receipt icon | «صورة الإيصال غير موجودة على الهاتف» |
   | page 21 title for InstaPay | «الدفع عبر InstaPay» (`transferTitle` with the method, as page 18) |
 
-## Assumptions (waiting for the user)
+## Assumptions (user confirmed, 2026-12-23)
 
 **What page 21 shows (review B1-B3)**
 - N1 One route for both pages: `/transfer/:id` opens page 18 for `awaitingReceipt` and page 21 for `receiptRejected`. So every «رفع
@@ -333,8 +333,8 @@ One rejection answered with a new picture: 2 calls and about 6 reads. Far under 
 plan; the P5 line is deployed with 04). 10 tasks (breakdown said 8: the sent picture got its domain and data tasks, the parts of E7 a task
 of their own).
 
-**Changed in plans that are not built yet** (with the approval of this one):
-- orders/04 task 06: P5, `receivedBefore` carries on, one more test
+**Changed in plans that are not built yet** (2026-12-23, with the approval of this one):
+- orders/04 H16, the shape and task 06: P5, `receivedBefore` carries on, one more test
 - checkout_payment/08 X4: the waiting data still goes when the order stops waiting, and the sent picture stays (N18, task 04 here)
 
 **For 09:** the «رفع الإيصال» of a rejected card opens `/transfer/:id` (N1) · a locked card opens the same route, page 21 shows the call.
