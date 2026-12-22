@@ -1,6 +1,8 @@
 # Orders / 03 — Order timers
 
-_Status: **draft** · 2026-12-22 · waiting for P1-P3 and L1-L22 (user)._
+_Status: **approved** · 2026-12-23 · P1, P2 = (a), P3 texts · assumptions L1-L22 confirmed (user).
+Changes of the breakdown: the summary runs inside `orderTimers` (P2), its window is 4:00 to 4:00 (L17, A15), sold out covers
+`combos` and sizes too (L21). The breakdown shape and `00-architecture.md` follow._
 
 - **Goal:** what must happen when time passes with nobody tapping happens by itself: a late order is flagged and the group told,
   a receipt waiting too long is flagged, a rejected receipt with no answer is reminded, a scheduled order is announced 45 minutes
@@ -12,10 +14,10 @@ _Status: **draft** · 2026-12-22 · waiting for P1-P3 and L1-L22 (user)._
   `changePayment`, `submitReceipt`, `cancelOrder` (E7 03), `staffUpdate` (01) · the rating push through `sendOrderPush` (02)
 - **Out of scope:** `endHolds` (E7 03) stays as it is · the bad rating message, `rateOrder`, the customer cancel with a reason,
   attempts 2 and 3 (04) · the late and review alerts in the app (06) · any Flutter code · anything on prod
-- **Decision points for the user:** P1-P3 below
+- **Decision points for the user:** resolved (P1-P3)
 - **Starts after:** orders/02 `order_push` is built and merged (`sendOrderPush`, the rating push words)
 
-## Decisions (waiting for the user)
+## Decisions (user, 2026-12-23: P1, P2 = (a), P3 texts as written)
 
 - **P1 Who sends the job's messages to the group** (late, review too long, rejected with no answer, scheduled soon).
   Example: order 1024 should arrive at 9:40 م. At 9:55 م the job finds it late. At that second Telegram is slow.
@@ -33,7 +35,7 @@ _Status: **draft** · 2026-12-22 · waiting for P1-P3 and L1-L22 (user)._
   into `orderTimers` too, if the user wants the account at 3
 - **P3 Texts:** the table «Texts» below (the group's words, the summary, sold out)
 
-## Assumptions (waiting for the user)
+## Assumptions (user confirmed, 2026-12-23)
 
 **When an order is due (one pure module, the writers and the job read it)**
 - L1 Late, delivery: as soon as possible `expectedAt` + 15 minutes, a slot `to` + 15, while the status is `received`, `preparing` or

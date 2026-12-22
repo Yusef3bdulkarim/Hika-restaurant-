@@ -79,8 +79,8 @@ staff_questions/{chatId}_{msgId} { orderId, kind, by, askedAt }  server only · 
 indexes: orders (uid, status, createdAt) · orders (dueAt)
 
 telegramWebhook (HTTPS, secret header) · cancelWaitingOrder({ orderId, reason? }) grows (D5) ·
-rateOrder({ orderId, stars } | { orderId, tags, comment }) · orderTimers every minute · dailySummary once a day ·
-soldOutNotice on menu_items/{id}
+rateOrder({ orderId, stars } | { orderId, tags, comment }) · orderTimers every minute, the daily summary inside it (03 P2) ·
+soldOutNotice on menu_items/{id} and combos/{id} (03 L21)
 ```
 
 ## Server calls and reads (free tier, prep.md «Open decisions»)
