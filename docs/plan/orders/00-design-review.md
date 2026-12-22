@@ -71,7 +71,7 @@ restaurant with its own couriers.
 | **21 receipt rejected** | | | |
 | B1 | **The deadline after a rejection**: the old hold (10:05 م) may be over when the receipt is rejected, and the customer may have paid already | no automatic cancel once a receipt was sent: the staff get a reminder and decide · no deadline on the page | ✓ (a): the job cancels only orders with no receipt sent (E7) · after a rejection «أرسل صورة جديدة للإيصال» with no time · no answer in 30 minutes → the bot reminds the group, the admin calls or cancels, then the A9 question |
 | B2 | **After 3 attempts** the amount and «نسخ» still ask for a transfer | only the message and the call | ✓ (a): no amount, no number, no copy buttons · the last receipt stays with «المحاولة 3 من 3» |
-| B3 | **The rejected picture** has to be downloaded from Storage every time | to discuss | |
+| B3 | **The rejected picture** has to be downloaded from Storage every time | from the phone only | ✓ (a): the picture kept on the phone (E7 05) · not there → a fixed receipt icon with «رفع 9:12 م» and the attempt · no Storage read rule, no download |
 | **22 my orders** | | | |
 | C1 | **Two tabs**: without a running order the page opens on «لا توجد طلبات حالية» | one list: running orders on top, past ones under a title | |
 | C2 | **Reorder**: what if a size, an add-on or a flavor is gone, or the price changed | today's prices · a line that cannot be made the same way is not added and is named · then the cart opens | |
