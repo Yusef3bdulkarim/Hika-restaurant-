@@ -60,6 +60,7 @@ void main() {
     bool hasArea = false,
     bool showFee = true,
     String? feeLaterText,
+    Set<CartBillRow> marked = const {},
     double width = 328,
     double textScale = 1,
   }) => tester.pumpWidget(
@@ -76,13 +77,17 @@ void main() {
             width: width,
             // The card scrolls with the cart page.
             child: SingleChildScrollView(
-              child: switch ((showFee, feeLaterText)) {
-                (true, null) => CartBillCard(bill: bill, hasArea: hasArea),
+              child: switch ((showFee, feeLaterText, marked.isEmpty)) {
+                (true, null, true) => CartBillCard(
+                  bill: bill,
+                  hasArea: hasArea,
+                ),
                 _ => CartBillRows(
                   bill: bill,
                   hasArea: hasArea,
                   showFee: showFee,
                   feeLaterText: feeLaterText,
+                  marked: marked,
                 ),
               },
             ),
@@ -99,6 +104,14 @@ void main() {
 
   Color? colorOf(WidgetTester tester, String text) =>
       tester.widget<Text>(find.text(text)).style!.color;
+
+  /// The yellow behind a marked row.
+  final yellow = find.byWidgetPredicate(
+    (widget) =>
+        widget is DecoratedBox &&
+        widget.decoration is BoxDecoration &&
+        (widget.decoration as BoxDecoration).color == colors.warningBg,
+  );
 
   group('CartBillCard', () {
     group('full bill', () {
@@ -657,6 +670,114 @@ void main() {
         // Assert
         expect(find.text(l10n.money(25)), findsOneWidget);
         expect(find.text(later), findsNothing);
+      });
+    });
+
+    group('marked', () {
+      final bill = _full(
+        delivery: _priced,
+        balance: const BalanceState(
+          available: 17,
+          minUse: 10,
+          applied: 17,
+          left: 0,
+        ),
+        total: 403,
+      );
+
+      for (final (row, label, value) in [
+        (CartBillRow.subtotal, _subtotalLabel, l10n.money(445)),
+        (CartBillRow.fee, _feeLabel, l10n.money(25)),
+        (CartBillRow.total, _totalLabel, l10n.money(403)),
+      ]) {
+        testWidgets('should draw the row $label alone on yellow when it is '
+            'marked', (tester) async {
+          // Arrange + Act
+          await pump(tester, bill, hasArea: true, marked: {row});
+
+          // Assert
+          expect(yellow, findsOneWidget);
+          final box = tester.getRect(yellow);
+          expect(box.contains(tester.getCenter(find.text(label))), isTrue);
+          expect(box.contains(tester.getCenter(find.text(value))), isTrue);
+        });
+      }
+
+      testWidgets('should keep the label of a marked row in line with the '
+          'other rows', (tester) async {
+        // Arrange + Act
+        await pump(tester, bill, hasArea: true, marked: {CartBillRow.fee});
+
+        // Assert
+        expect(
+          tester.getTopRight(find.text(_feeLabel)).dx,
+          tester.getTopRight(find.text(_subtotalLabel)).dx,
+        );
+        expect(
+          tester.getRect(yellow).width,
+          greaterThan(tester.getSize(find.byType(CartBillRows)).width),
+        );
+      });
+
+      testWidgets('should draw the fee told by phone on yellow when the fee '
+          'is marked', (tester) async {
+        // Arrange + Act
+        await pump(
+          tester,
+          _full(delivery: const DeliveryByPhone(areaId: 'a'), total: 378),
+          hasArea: true,
+          marked: {CartBillRow.fee},
+        );
+
+        // Assert
+        expect(
+          tester
+              .getRect(yellow)
+              .contains(tester.getCenter(find.text(_feeByPhone))),
+          isTrue,
+        );
+      });
+
+      testWidgets('should draw the three rows on yellow when all are marked', (
+        tester,
+      ) async {
+        // Arrange + Act
+        await pump(
+          tester,
+          bill,
+          hasArea: true,
+          marked: CartBillRow.values.toSet(),
+        );
+
+        // Assert
+        expect(yellow, findsNWidgets(3));
+      });
+
+      testWidgets('should draw no row on yellow in the bill of the cart', (
+        tester,
+      ) async {
+        // Arrange + Act
+        await pump(tester, bill, hasArea: true);
+
+        // Assert
+        expect(find.byType(CartBillCard), findsOneWidget);
+        expect(yellow, findsNothing);
+      });
+
+      testWidgets('should not overflow at 130% font on a 360 wide screen when '
+          'the rows are marked', (tester) async {
+        // Arrange + Act
+        await pump(
+          tester,
+          bill,
+          hasArea: true,
+          marked: CartBillRow.values.toSet(),
+          width: 360,
+          textScale: 1.3,
+        );
+
+        // Assert
+        expect(tester.takeException(), isNull);
       });
     });
   });

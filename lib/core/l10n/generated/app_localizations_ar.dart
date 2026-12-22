@@ -1837,4 +1837,67 @@ class AppLocalizationsAr extends AppLocalizations {
   String placedBetween(String from, String to) {
     return 'بين $from و $to';
   }
+
+  @override
+  String changeItemOut(String item) {
+    return 'نفد $item اليوم وأزيل من الطلب';
+  }
+
+  @override
+  String changeMealOut(String meal) {
+    return 'نفدت $meal اليوم وأزيلت من الطلب';
+  }
+
+  @override
+  String changeMealPartOut(String item, String meal) {
+    return 'نفد $item اليوم وأزيلت $meal من الطلب';
+  }
+
+  @override
+  String changeMealPartOutUnknown(String meal) {
+    return 'نفد صنف من $meal اليوم وأزيلت من الطلب';
+  }
+
+  @override
+  String changeItemGone(String item) {
+    return 'لم يعد $item متاحا وأزيل من الطلب';
+  }
+
+  @override
+  String changeMealGone(String meal) {
+    return 'لم تعد $meal متاحة وأزيلت من الطلب';
+  }
+
+  @override
+  String changeFee(String area, String fee) {
+    return 'أصبحت رسوم التوصيل إلى $area $fee';
+  }
+
+  @override
+  String changeFeeFree(String area) {
+    return 'أصبح التوصيل إلى $area مجانيا';
+  }
+
+  @override
+  String changeCodeLost(String code) {
+    return 'لم يعد الكود $code متاحا وأزيل من الطلب';
+  }
+
+  @override
+  String changeDiscount(String amount) {
+    return 'أصبح خصم الكود $amount';
+  }
+
+  @override
+  String changeBalance(String amount) {
+    return 'رصيدك الآن $amount';
+  }
+
+  @override
+  String changeBalanceLow(String amount, String minUse) {
+    return 'رصيدك الآن $amount ويستخدم الرصيد بدءا من $minUse';
+  }
+
+  @override
+  String get changeBalanceNone => 'لم يعد لديك رصيد متاح';
 }

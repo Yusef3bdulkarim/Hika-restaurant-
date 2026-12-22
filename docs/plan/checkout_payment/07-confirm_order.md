@@ -265,7 +265,10 @@ the cart could not be read → nothing, the next app start does it.
   each alert is announced · 130 % font at 360 wide, no overflow · old tests unchanged · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `CheckoutChangeAlerts` (one alert per change, page order), `markedBillRowsOf` (Z14), `CartBillRows(marked:)`, `CheckoutSummary(changes, cart,
+  areaName)`, 13 `change*` keys (64 tests). 11 must pass `state.changes`, `state.cart` and the area name. Open: no area name → no fee alert, only the yellow
+  row · `InlineAlert` title 500 (design 600) · the name with its size is a copy of the one in `CartPriceAlert`
 
 ## 09 — Alerts over the time and the payment
 

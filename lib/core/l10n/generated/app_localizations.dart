@@ -3007,6 +3007,84 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'بين {from} و {to}'**
   String placedBetween(String from, String to);
+
+  /// Checkout alert over the bill (cout): an item was sold out when the order was confirmed and left out. item has its size name when it has more than one.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفد {item} اليوم وأزيل من الطلب'**
+  String changeItemOut(String item);
+
+  /// Checkout alert over the bill: a whole meal was sold out when the order was confirmed and left out.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفدت {meal} اليوم وأزيلت من الطلب'**
+  String changeMealOut(String meal);
+
+  /// Checkout alert over the bill: one item picked for a meal was sold out when the order was confirmed, so the meal was left out.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفد {item} اليوم وأزيلت {meal} من الطلب'**
+  String changeMealPartOut(String item, String meal);
+
+  /// Same as changeMealPartOut when the menu does not know the name of the sold out item.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفد صنف من {meal} اليوم وأزيلت من الطلب'**
+  String changeMealPartOutUnknown(String meal);
+
+  /// Checkout alert over the bill: an item left the menu before the order was confirmed and was left out. item has its size name when it has more than one.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يعد {item} متاحا وأزيل من الطلب'**
+  String changeItemGone(String item);
+
+  /// Checkout alert over the bill: a meal left the menu before the order was confirmed and was left out.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تعد {meal} متاحة وأزيلت من الطلب'**
+  String changeMealGone(String meal);
+
+  /// Checkout alert over the bill (cfee): the delivery fee of the area changed when the order was confirmed. fee is formatted with money().
+  ///
+  /// In ar, this message translates to:
+  /// **'أصبحت رسوم التوصيل إلى {area} {fee}'**
+  String changeFee(String area, String fee);
+
+  /// Checkout alert over the bill: the delivery to the area became free when the order was confirmed.
+  ///
+  /// In ar, this message translates to:
+  /// **'أصبح التوصيل إلى {area} مجانيا'**
+  String changeFeeFree(String area);
+
+  /// Checkout alert over the bill (ccode): the promo code no longer applies and was taken off the order.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يعد الكود {code} متاحا وأزيل من الطلب'**
+  String changeCodeLost(String code);
+
+  /// Checkout alert over the bill: the same promo code now takes off another amount. amount is formatted with money().
+  ///
+  /// In ar, this message translates to:
+  /// **'أصبح خصم الكود {amount}'**
+  String changeDiscount(String amount);
+
+  /// Checkout alert over the bill: the balance is lower but can still be used. amount is formatted with money().
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيدك الآن {amount}'**
+  String changeBalance(String amount);
+
+  /// Checkout alert over the bill (cbalance): the balance is now below the least that can be used. Both amounts are formatted with money().
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيدك الآن {amount} ويستخدم الرصيد بدءا من {minUse}'**
+  String changeBalanceLow(String amount, String minUse);
+
+  /// Checkout alert over the bill: the customer has no balance any more.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يعد لديك رصيد متاح'**
+  String get changeBalanceNone;
 }
 
 class _AppLocalizationsDelegate

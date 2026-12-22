@@ -1,17 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/core/l10n/generated/app_localizations.dart';
+import 'package:hika_app/core/theme/hika_colors.dart';
 import 'package:hika_app/core/theme/hika_motion.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/core/utils/formatters.dart';
 import 'package:hika_app/core/widgets/inline_alert.dart';
 import 'package:hika_app/core/widgets/inline_error_block.dart';
+import 'package:hika_app/features/cart/domain/entities/cart.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_bill.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_line.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_preview.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_bill_card.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_bill_skeleton.dart';
 import 'package:hika_app/features/checkout/domain/entities/checkout_draft.dart';
+import 'package:hika_app/features/checkout/domain/entities/order_change.dart';
 import 'package:hika_app/features/checkout/presentation/bloc/checkout_bloc.dart';
 import 'package:hika_app/features/checkout/presentation/widgets/checkout_summary.dart';
 import 'package:hika_app/features/menu/domain/entities/meal.dart';
@@ -38,6 +41,8 @@ const _feteerName = 'فطير مشلتت';
 const _addonName = 'بطاطس بالجبن';
 const _colaName = 'كولا';
 const _mediumName = 'متوسط';
+const _code = 'HIKA20';
+const _areaName = 'منطقة ج';
 
 /// 150 + 20 is 170, the price of [_pizza].
 ItemLine _pizza({int qty = 1, int unitPrice = 170}) => ItemLine(
@@ -159,6 +164,8 @@ void main() {
     double width = 360,
     double textScale = 1,
     bool reduceMotion = false,
+    List<OrderChange> changes = const [],
+    Cart? cart,
   }) async {
     final edits = <void>[];
     final retries = <void>[];
@@ -188,6 +195,9 @@ void main() {
                     isAllOut: isAllOut,
                     onRetry: () => retries.add(null),
                     onEditCart: () => edits.add(null),
+                    changes: changes,
+                    cart: cart ?? Cart(lines: _threeLines, promoCode: _code),
+                    areaName: _areaName,
                   ),
                 ),
               ),
@@ -577,6 +587,215 @@ void main() {
         expect(find.byType(InlineAlert), findsOneWidget);
         expect(textsOf(tester), [_title, _allOut]);
         expect(find.byType(CartBillFrame), findsNothing);
+      });
+    });
+
+    group('changes', () {
+      /// The yellow of a marked row, inside the card: the alerts over it
+      /// are yellow too.
+      final yellow = find.descendant(
+        of: find.byType(CartBillFrame),
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is DecoratedBox &&
+              widget.decoration is BoxDecoration &&
+              (widget.decoration as BoxDecoration).color ==
+                  HikaColors.light.warningBg,
+        ),
+      );
+
+      /// Whether [text] sits on a yellow row.
+      bool isMarked(WidgetTester tester, String text) => tester
+          .widgetList(yellow)
+          .any(
+            (box) => tester
+                .getRect(find.byWidget(box))
+                .contains(tester.getCenter(find.text(text))),
+          );
+
+      final priceAlert = l10n.cartPriceChanged(
+        '$_pizzaName $_mediumName',
+        l10n.money(180),
+        l10n.money(170),
+      );
+      const feeAlert = 'أصبحت رسوم التوصيل إلى منطقة ج 20\u00A0ج.م';
+
+      testWidgets('should show the alert over the card and the bill of the '
+          'design when a fee changed', (tester) async {
+        // Arrange + Act
+        await pump(
+          tester,
+          bill: _full(
+            delivery: const DeliveryPriced(areaId: 'a', fee: 20, isFree: false),
+            total: 398,
+          ),
+          changes: const [FeeChanged(oldFee: 25, newFee: 20)],
+        );
+
+        // Assert
+        expect(textsOf(tester), [
+          _title,
+          feeAlert,
+          l10n.checkoutItems(3),
+          _subtotalLabel,
+          l10n.money(445),
+          _codeLabel,
+          l10n.moneyOff(50),
+          _feeLabel,
+          l10n.money(20),
+          _balanceLabel,
+          l10n.moneyOff(17),
+          _totalLabel,
+          l10n.money(398),
+          pointsDelivery,
+          _editCart,
+        ]);
+        expect(
+          tester.getBottomLeft(find.byType(InlineAlert)).dy,
+          lessThan(tester.getTopLeft(find.byType(CartBillFrame)).dy),
+        );
+      });
+
+      for (final (name, change, marked, plain) in [
+        (
+          'a price changed',
+          PriceChanged(key: _pizza().key, oldPrice: 170, newPrice: 180),
+          _subtotalLabel,
+          [_feeLabel, _totalLabel],
+        ),
+        (
+          'an item is out',
+          LineOut(key: _feteer.key),
+          _subtotalLabel,
+          [_feeLabel, _totalLabel],
+        ),
+        (
+          'the fee changed',
+          const FeeChanged(oldFee: 25, newFee: 20),
+          _feeLabel,
+          [_subtotalLabel, _totalLabel],
+        ),
+        (
+          'the fee is told by phone now',
+          const FeeByPhoneNow(),
+          _feeLabel,
+          [_subtotalLabel, _totalLabel],
+        ),
+        (
+          'the code is lost',
+          const CodeLost(state: null),
+          _totalLabel,
+          [_subtotalLabel, _feeLabel],
+        ),
+        (
+          'the balance changed',
+          const BalanceChanged(state: null),
+          _totalLabel,
+          [_subtotalLabel, _feeLabel],
+        ),
+      ]) {
+        testWidgets('should draw $marked alone on yellow when $name', (
+          tester,
+        ) async {
+          // Arrange + Act
+          await pump(tester, bill: _full(total: 403), changes: [change]);
+
+          // Assert
+          expect(yellow, findsOneWidget);
+          expect(isMarked(tester, marked), isTrue);
+          for (final label in plain) {
+            expect(isMarked(tester, label), isFalse);
+          }
+        });
+      }
+
+      testWidgets('should stack the alerts in page order with their rows on '
+          'yellow when items and the fee changed', (tester) async {
+        // Arrange + Act
+        await pump(
+          tester,
+          bill: _full(total: 403),
+          changes: [
+            PriceChanged(key: _pizza().key, oldPrice: 170, newPrice: 180),
+            LineGone(key: _meal.key),
+            const FeeChanged(oldFee: 25, newFee: 20),
+          ],
+        );
+
+        // Assert
+        expect(
+          tester
+              .widgetList<InlineAlert>(find.byType(InlineAlert))
+              .map((alert) => alert.title),
+          [priceAlert, 'لم تعد وجبة الفرد متاحة وأزيلت من الطلب', feeAlert],
+        );
+        expect(yellow, findsNWidgets(2));
+        expect(isMarked(tester, _subtotalLabel), isTrue);
+        expect(isMarked(tester, _feeLabel), isTrue);
+      });
+
+      testWidgets('should show no alert and no yellow row when nothing '
+          'changed', (tester) async {
+        // Arrange + Act
+        await pump(tester, bill: _full(total: 403));
+
+        // Assert
+        expect(find.byType(InlineAlert), findsNothing);
+        expect(yellow, findsNothing);
+      });
+
+      testWidgets('should show the all out alert alone when every item is '
+          'out after a change', (tester) async {
+        // Arrange + Act
+        await pump(
+          tester,
+          lines: const [],
+          bill: _full(total: 403),
+          isAllOut: true,
+          changes: [
+            LineOut(key: _pizza().key),
+            LineOut(key: _meal.key),
+            LineOut(key: _feteer.key),
+          ],
+        );
+
+        // Assert
+        expect(textsOf(tester), [_title, _allOut]);
+      });
+
+      testWidgets('should not overflow at 130 percent font size on a 360 '
+          'wide screen with stacked alerts and the lines open', (tester) async {
+        // Arrange
+        await pump(
+          tester,
+          bill: _full(total: 403),
+          textScale: 1.3,
+          changes: [
+            PriceChanged(key: _pizza().key, oldPrice: 1700, newPrice: 12500),
+            MealPartOut(key: _meal.key, itemId: 'cola'),
+            const FeeChanged(oldFee: 25, newFee: 20),
+            const CodeLost(
+              state: CodeBelowMin(code: _code, minOrder: 500, left: 55),
+            ),
+            const BalanceChanged(
+              state: BalanceState(
+                available: 5,
+                minUse: 15,
+                applied: 0,
+                left: 5,
+              ),
+            ),
+          ],
+        );
+
+        // Act
+        await tester.ensureVisible(find.text(l10n.checkoutItems(3)));
+        await toggle(tester);
+
+        // Assert
+        expect(find.text(_feteerName), findsOneWidget);
+        expect(find.byType(InlineAlert), findsNWidgets(5));
+        expect(tester.takeException(), isNull);
       });
     });
 
