@@ -5,6 +5,7 @@ import '../../../../core/theme/hika_radii.dart';
 import '../../../../core/theme/hika_spacing.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/widgets/hika_button.dart';
+import '../../../../core/widgets/section_title.dart';
 import '../../../menu/domain/entities/menu_item.dart';
 import '../../../menu/domain/entities/menu_tile.dart';
 import '../../../menu/presentation/widgets/best_sellers_row.dart';
@@ -12,7 +13,6 @@ import '../../../menu/presentation/widgets/category_tiles.dart';
 import '../../../offers/domain/entities/offers.dart';
 import '../../../offers/presentation/widgets/code_ticket.dart';
 import '../../../offers/presentation/widgets/item_ticket.dart';
-import 'cart_section_title.dart';
 
 /// The cart with no lines (design `M5-15-Cart`, variant `empty`): a card that
 /// sends to the Menu, the best sellers, one offer, then the category tiles. A
@@ -56,8 +56,8 @@ class CartEmptyView extends StatelessWidget {
         bestSellers.isNotEmpty || offer != null || tiles.isNotEmpty;
     // The row keeps `sm` under its cards already.
     final underBestSellers = bestSellers.isEmpty
-        ? CartSectionTitle.gap
-        : CartSectionTitle.gap - HikaSpacing.sm;
+        ? SectionTitle.gap
+        : SectionTitle.gap - HikaSpacing.sm;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.only(
@@ -74,11 +74,11 @@ class CartEmptyView extends StatelessWidget {
             onBrowseMenu: onBrowseMenu,
           ),
           if (bestSellers.isNotEmpty) ...[
-            CartSectionTitle(l10n.menuSectionBestSellers),
+            SectionTitle(l10n.menuSectionBestSellers),
             BestSellersRow(items: bestSellers, now: now, onOpen: onOpenItem),
           ],
           if (offer != null) ...[
-            CartSectionTitle(
+            SectionTitle(
               l10n.cartEmptyOffersTitle,
               topPadding: underBestSellers,
               link: (label: l10n.cartEmptyOffersAll, onTap: onOpenOffers),
@@ -98,11 +98,9 @@ class CartEmptyView extends StatelessWidget {
             ),
           ],
           if (tiles.isNotEmpty) ...[
-            CartSectionTitle(
+            SectionTitle(
               l10n.searchCategoriesTitle,
-              topPadding: offer == null
-                  ? underBestSellers
-                  : CartSectionTitle.gap,
+              topPadding: offer == null ? underBestSellers : SectionTitle.gap,
             ),
             Padding(
               padding: const EdgeInsets.only(top: HikaSpacing.xs),

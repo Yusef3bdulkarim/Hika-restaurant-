@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/widgets/card_row.dart';
+import '../../../../core/widgets/section_title.dart';
 import '../../../menu/domain/entities/menu_item.dart';
-import 'cart_section_title.dart';
 import 'cross_sell_card.dart';
 
 /// «أضف إلى طلبك» in the cart (design `M5-15-Cart`): the title and the cards
@@ -30,7 +30,7 @@ class CrossSellRow extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        CartSectionTitle(AppLocalizations.of(context).cartCrossSell),
+        SectionTitle(AppLocalizations.of(context).cartCrossSell),
         CardRow(
           children: [
             for (final item in items)

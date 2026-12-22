@@ -224,7 +224,8 @@ never reaches the state, and one of them never stops the other. The bloc never i
 - **Done when:** tests: `showFee: false` → no fee row in a full bill, a free one and a `LocalBill` · another `feeLaterText` shows · the bill tests of today pass · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `SectionTitle` in core, `CartBillRows(showFee, feeLaterText)` inside `CartBillFrame` (8 tests). `feeLaterText` stands in for «تحدد بعد اختيار المنطقة» only: priced, free, by phone and offline values stay
 
 ## 04b — The cart is priced once
 

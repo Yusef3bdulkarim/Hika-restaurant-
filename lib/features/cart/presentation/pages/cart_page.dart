@@ -19,6 +19,7 @@ import '../../../../core/widgets/hika_icon.dart';
 import '../../../../core/widgets/hika_link_button.dart';
 import '../../../../core/widgets/hika_pressable.dart';
 import '../../../../core/widgets/hika_snackbar.dart';
+import '../../../../core/widgets/section_title.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../../address/domain/entities/delivery_place.dart';
 import '../../../address/presentation/area_picker.dart';
@@ -54,7 +55,6 @@ import '../widgets/cart_line_sheet.dart';
 import '../widgets/cart_place_row.dart';
 import '../widgets/cart_price_alert.dart';
 import '../widgets/cart_price_error.dart';
-import '../widgets/cart_section_title.dart';
 import '../widgets/cross_sell_row.dart';
 import '../widgets/keep_below_in_place.dart';
 
@@ -565,9 +565,9 @@ class _CartContentState extends State<_CartContent>
                 const _PriceAlert(),
                 const _AreaClosedAlert(),
                 const _Place(),
-                CartSectionTitle(
+                SectionTitle(
                   l10n.cartYourOrder,
-                  topPadding: CartSectionTitle.gap - HikaSpacing.sm,
+                  topPadding: SectionTitle.gap - HikaSpacing.sm,
                 ),
                 const _LinesCard(),
                 const _CrossSell(),
@@ -575,7 +575,7 @@ class _CartContentState extends State<_CartContent>
                 _Discounts(
                   onCodeFocusChanged: (focused) => _codeFocused.value = focused,
                 ),
-                CartSectionTitle(l10n.cartBill),
+                SectionTitle(l10n.cartBill),
                 const _Bill(),
               ],
             ),
@@ -853,12 +853,12 @@ class _DiscountsTitle extends StatelessWidget {
     final underCrossSell = context.select(
       (CartMenuBloc bloc) => bloc.state.crossSell.isNotEmpty,
     );
-    return CartSectionTitle(
+    return SectionTitle(
       AppLocalizations.of(context).cartDiscounts,
       // The row keeps `sm` under its cards already.
       topPadding: underCrossSell
-          ? CartSectionTitle.gap - HikaSpacing.sm
-          : CartSectionTitle.gap,
+          ? SectionTitle.gap - HikaSpacing.sm
+          : SectionTitle.gap,
     );
   }
 }
