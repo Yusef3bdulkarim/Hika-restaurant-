@@ -7,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/address/domain/entities/address.dart';
+import '../../features/address/domain/entities/delivery_place.dart';
 import '../../features/address/presentation/bloc/address_form_bloc.dart';
 import '../../features/address/presentation/bloc/areas_bloc.dart';
 import '../../features/address/presentation/pages/address_form_page.dart';
@@ -209,12 +210,11 @@ GoRouter createRouter({
         name: AppRoutes.addressName,
         pageBuilder: (context, state) => MaterialPage(
           key: state.pageKey,
-          child: _AddressRoute(
-            address: switch (state.extra) {
-              final Address address => address,
-              _ => null,
-            },
-          ),
+          child: switch (state.extra) {
+            final Address address => _AddressRoute(address: address),
+            final AreaPlace place => _AddressRoute(areaId: place.areaId),
+            _ => const _AddressRoute(),
+          },
         ),
       ),
       GoRoute(
@@ -324,12 +324,13 @@ GoRouter createRouter({
   );
 }
 
-/// The form on [address], or on a new one, for the account that is signed in as
-/// it opens. With none it goes home.
+/// The form on [address], or on a new one that starts on [areaId], for the
+/// account that is signed in as it opens. With none it goes home.
 class _AddressRoute extends StatefulWidget {
-  const _AddressRoute({required this.address});
+  const _AddressRoute({this.address, this.areaId});
 
   final Address? address;
+  final String? areaId;
 
   @override
   State<_AddressRoute> createState() => _AddressRouteState();
@@ -361,9 +362,14 @@ class _AddressRouteState extends State<_AddressRoute> {
     return MultiBlocProvider(
       providers: [
         BlocProvider(
-          create: (_) =>
-              sl<AddressFormBloc>()
-                ..add(AddressFormStarted(uid: uid, address: widget.address)),
+          create: (_) => sl<AddressFormBloc>()
+            ..add(
+              AddressFormStarted(
+                uid: uid,
+                address: widget.address,
+                areaId: widget.areaId,
+              ),
+            ),
         ),
         BlocProvider(create: (_) => sl<AreasBloc>()..add(const AreasStarted())),
       ],

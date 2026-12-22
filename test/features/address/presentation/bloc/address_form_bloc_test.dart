@@ -142,6 +142,10 @@ void main() {
   Future<void> start([Address? address]) =>
       send(AddressFormStarted(uid: uid, address: address));
 
+  /// A new address that starts on [areaId], as from checkout.
+  Future<void> startOn(String areaId) =>
+      send(AddressFormStarted(uid: uid, areaId: areaId));
+
   Future<void> receiveAreas(List<DeliveryArea> list) {
     areas.add(ApiSuccess(list));
     return pumpEventQueue();
@@ -230,6 +234,55 @@ void main() {
         await start(savedHome);
 
         verifyNever(() => mockNewId(any()));
+      });
+
+      test('should have the area, not filled and not dirty, when a new address '
+          'starts on one', () async {
+        await startOn('area1');
+
+        expect(states, const [
+          AddressFormState(
+            addressId: newId,
+            opened: (
+              location: null,
+              areaId: 'area1',
+              description: '',
+              label: null,
+            ),
+            areaId: 'area1',
+          ),
+        ]);
+        expect(bloc.state.isAreaFilled, isFalse);
+        expect(bloc.state.isDirty, isFalse);
+      });
+
+      test('should give the closed area when a new address starts on one that '
+          'is closed', () async {
+        await startOn('area1');
+
+        await receiveAreas([_area('area1', isOpen: false), area2]);
+
+        expect(bloc.state.area, _area('area1', isOpen: false));
+      });
+
+      test('should have no area and not be dirty when a new address starts on '
+          'one that was removed', () async {
+        await startOn('area1');
+
+        await receiveAreas([area2]);
+
+        expect(bloc.state.area, isNull);
+        expect(bloc.state.isDirty, isFalse);
+      });
+
+      test('should keep the area of the address when it edits one with another '
+          'area', () async {
+        await send(
+          AddressFormStarted(uid: uid, address: savedHome, areaId: 'area2'),
+        );
+
+        expect(bloc.state.areaId, 'area1');
+        expect(bloc.state.isDirty, isFalse);
       });
 
       test('should keep the id and the fields when started again', () async {
@@ -832,6 +885,39 @@ void main() {
 
         expect(bloc.state.areaId, 'area1');
         expect(bloc.state.isAreaFilled, isFalse);
+      });
+
+      test('should keep the started area when a location is found near '
+          'another', () async {
+        await startOn('area1');
+        await receiveAreas([area1, area2]);
+
+        await locate(const LocationFound(nearArea2));
+
+        expect(bloc.state.areaId, 'area1');
+        expect(bloc.state.isAreaFilled, isFalse);
+      });
+
+      test('should keep the started area when the areas come after the '
+          'location', () async {
+        await startOn('area1');
+        await locate(const LocationFound(nearArea2));
+
+        await receiveAreas([area1, area2]);
+
+        expect(bloc.state.areaId, 'area1');
+        expect(bloc.state.isAreaFilled, isFalse);
+      });
+
+      test('should fill the nearest area when the started one was '
+          'removed', () async {
+        await startOn('area1');
+        await receiveAreas([area2]);
+
+        await locate(const LocationFound(nearArea2));
+
+        expect(bloc.state.area, area2);
+        expect(bloc.state.isAreaFilled, isTrue);
       });
 
       test('should keep the area chosen while reading', () async {

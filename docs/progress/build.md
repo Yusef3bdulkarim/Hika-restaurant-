@@ -76,3 +76,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-22 · checkout_payment/06 task 04: `SectionTitle` moved to core, `CartBillRows` out of `CartBillCard` (8 tests) · unit 7185 / 7185
 - 2026-12-22 · checkout_payment/06 task 04b: the cart is priced once, accepted prices make no call (13 tests) · `cart_page.dart` touched for the fee snackbar · unit 7196 / 7196
 - 2026-12-22 · checkout_payment/06 task 04c: checkout options kept 30 minutes, `fresh`, account phone from the copy on the phone (17 tests) · unit 7208 / 7208
+- 2026-12-22 · checkout_payment/06 task 05: the address form starts on an area, `/address` with an `AreaPlace`, the place sheet without «اختيار المنطقة فقط» (13 tests) · unit 7221 / 7221

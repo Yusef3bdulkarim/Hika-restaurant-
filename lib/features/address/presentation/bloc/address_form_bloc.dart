@@ -77,12 +77,15 @@ class AddressFormBloc extends Bloc<AddressFormEvent, AddressFormState> {
     AddressFormStarted event,
     Emitter<AddressFormState> emit,
   ) async {
-    final AddressFormStarted(:uid, :address) = event;
-    emit(
-      address == null
-          ? AddressFormState(addressId: _newAddressId(uid))
-          : _fromAddress(address),
-    );
+    final AddressFormStarted(:uid, :address, :areaId) = event;
+    emit(switch (address) {
+      null => AddressFormState(
+        addressId: _newAddressId(uid),
+        opened: (location: null, areaId: areaId, description: '', label: null),
+        areaId: areaId,
+      ),
+      _ => _fromAddress(address),
+    });
     // A failed list changes nothing: only the save needs the areas.
     await Future.wait([
       emit.forEach<ApiResult<List<DeliveryArea>>>(

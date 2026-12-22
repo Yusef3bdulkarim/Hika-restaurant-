@@ -268,7 +268,8 @@ never reaches the state, and one of them never stops the other. The bloc never i
   `extra` as today · `offersAreaOnly: false` → one button, also at the limit · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `AddressFormStarted.areaId` fills a new form (not dirty, no nearest note, the location never moves it; a removed area follows the location as today), `/address` takes an `AreaPlace` as `extra`, `showPlaceSheet(offersAreaOnly:)` (13 tests)
 
 ## 06 — `CheckoutBloc`: times and choices
 

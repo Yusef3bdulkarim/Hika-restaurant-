@@ -2915,6 +2915,9 @@ void main() {
     late _MockSaveAddress saveAddress;
     late DeliveryPlaceBloc placeBloc;
 
+    /// The live areas, read when a bloc starts to follow them.
+    late List<DeliveryArea> areas;
+
     /// The account of each form bloc that started a new address, in order.
     late List<String> startedUids;
 
@@ -2933,6 +2936,7 @@ void main() {
     });
 
     setUp(() {
+      areas = [market];
       startedUids = [];
       final newAddressId = _MockNewAddressId();
       when(() => newAddressId(any())).thenAnswer((invocation) {
@@ -2942,7 +2946,7 @@ void main() {
       saveAddress = _MockSaveAddress();
       when(() => saveAddress(any()))
           .thenAnswer((_) async => const ApiSuccess(null));
-      final watchAreas = _watchAreas(() => [market], const Stream.empty());
+      final watchAreas = _watchAreas(() => areas, const Stream.empty());
       final watchAddresses = _MockWatchAddresses();
       when(() => watchAddresses(any())).thenAnswer(
         (_) => Stream.value(
@@ -3069,6 +3073,63 @@ void main() {
       // Assert
       expect(tester.takeException(), isNull);
       expect(find.text(l10n.addressNew), findsOneWidget);
+      expect(find.text(market.name), findsNothing);
+    });
+
+    testWidgets('should open a new address on the area, as chosen, when the '
+        'extra is an area place', (tester) async {
+      // Arrange
+      final router = await pumpMenu(tester);
+
+      // Act
+      await push(tester, router, extra: AreaPlace(market.id));
+
+      // Assert
+      expect(find.text(l10n.addressNew), findsOneWidget);
+      expect(find.text(market.name), findsOneWidget);
+      expect(find.text(l10n.addressAreaFilled), findsNothing);
+      expect(startedUids, ['u1']);
+    });
+
+    testWidgets('should say the area is closed when the extra is an area place '
+        'that is closed', (tester) async {
+      // Arrange
+      areas = [
+        DeliveryArea(
+          id: market.id,
+          name: market.name,
+          group: market.group,
+          fee: market.fee,
+          isOpen: false,
+          center: market.center,
+          limitKm: market.limitKm,
+        ),
+      ];
+      final router = await pumpMenu(tester);
+
+      // Act
+      await push(tester, router, extra: AreaPlace(market.id));
+
+      // Assert
+      expect(find.text(market.name), findsOneWidget);
+      expect(find.text(l10n.addressAreaClosed), findsOneWidget);
+    });
+
+    testWidgets('should open a new address with no area when the extra is an '
+        'area place that was removed', (tester) async {
+      // Arrange
+      final router = await pumpMenu(tester);
+
+      // Act
+      await push(tester, router, extra: const AreaPlace('gone'));
+
+      // Assert
+      expect(tester.takeException(), isNull);
+      expect(find.text(l10n.addressNew), findsOneWidget);
+      expect(
+        tester.widget<HikaDropdownField>(find.byType(HikaDropdownField)).value,
+        isNull,
+      );
     });
 
     testWidgets('should offer the live areas when the area is tapped', (
