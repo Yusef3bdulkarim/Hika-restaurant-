@@ -69,7 +69,7 @@ restaurant with its own couriers.
 | A10 | **Fee by phone** (S6): no state after the call | before: «يتصل بك المطعم لتحديد رسوم التوصيل» · after: the fee and the new total on the page, and a push | ✓ (b), with the push «رسوم التوصيل 40 ج.م والإجمالي 418 ج.م» · before: «يتصل بك المطعم لتحديد رسوم التوصيل ووقت الوصول», fee «تحدد بالهاتف», «378 ج.م بدون التوصيل» · after: no alert, fee and total, no time (S6) · the customer can cancel until preparing starts |
 | A11 | **«مشكلة في الطلب»**: for how long, and on which orders | sheet for 24 hours after delivery | ✓ (a): the sheet stays, for 24 hours after delivery, then it goes · while the order runs: «اتصال» and «واتساب» (A6) · the phone icon on top stays |
 | **21 receipt rejected** | | | |
-| B1 | **The deadline after a rejection**: the old hold (10:05 م) may be over when the receipt is rejected, and the customer may have paid already | no automatic cancel once a receipt was sent: the staff get a reminder and decide · no deadline on the page | |
+| B1 | **The deadline after a rejection**: the old hold (10:05 م) may be over when the receipt is rejected, and the customer may have paid already | no automatic cancel once a receipt was sent: the staff get a reminder and decide · no deadline on the page | ✓ (a): the job cancels only orders with no receipt sent (E7) · after a rejection «أرسل صورة جديدة للإيصال» with no time · no answer in 30 minutes → the bot reminds the group, the admin calls or cancels, then the A9 question |
 | B2 | **After 3 attempts** the amount and «نسخ» still ask for a transfer | only the message and the call | |
 | B3 | **The rejected picture** has to be downloaded from Storage every time | to discuss | |
 | **22 my orders** | | | |
