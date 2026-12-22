@@ -10,25 +10,27 @@ import '../utils/formatters.dart';
 import 'hika_icon.dart';
 import 'hika_logo.dart';
 
-enum _StampKind { order, delivered }
+enum _StampKind { order, delivered, placed }
 
 /// The Hika stamp (design `M1-Stamp`): the logo rings in one ink color with
-/// the order number or the added balance inside, 168, turned −8°, at 0.94
-/// opacity. Only on order confirmed and order delivered; anywhere else the
-/// app uses the plain [HikaLogo]. Screen readers hear one label.
+/// the order number or the added balance inside, 168 (120 for
+/// [HikaStamp.placed]), turned −8°, at 0.94 opacity. Only on order confirmed
+/// and order delivered; anywhere else the app uses the plain [HikaLogo].
+/// Screen readers hear one label.
 ///
 /// With [animate] it is stamped once on paper (`HO-00-Decisions`): after
 /// [delay], 130 % turned −14° → 110 % → 96 % (the hit, one haptic) → 100 %
 /// turned −8°, over `moment`. With reduced motion it only fades in over
 /// `base`; the haptic still fires.
 ///
-/// The turn and the 130 % frame paint outside the 168 box: keep the stamp
-/// out of a clipping parent, or give it room around it.
+/// The turn and the 130 % frame paint outside the box: keep the stamp out of
+/// a clipping parent, or give it room around it.
 class HikaStamp extends StatefulWidget {
   /// Order confirmed: `primary` rings, the word logo and [number].
   const HikaStamp.order({required int number, this.animate = true, super.key})
     : _kind = _StampKind.order,
-      _value = number;
+      _value = number,
+      onDone = null;
 
   /// Order delivered: `positive` rings, a check and the [amount] added to
   /// the balance in `positiveDeep`.
@@ -37,9 +39,25 @@ class HikaStamp extends StatefulWidget {
     this.animate = true,
     super.key,
   }) : _kind = _StampKind.delivered,
-       _value = amount;
+       _value = amount,
+       onDone = null;
+
+  /// Order confirmation page (`M5-19-Confirm`): [placedSize], `primary`
+  /// rings, the word logo and `#`[number], no small text. [onDone] is called
+  /// once when the moment (or the reduced motion fade) ends, after the first
+  /// frame when [animate] is false, and never after the stamp is gone.
+  const HikaStamp.placed({
+    required int number,
+    this.animate = true,
+    this.onDone,
+    super.key,
+  }) : _kind = _StampKind.placed,
+       _value = number;
 
   static const size = 168.0;
+
+  /// The size of [HikaStamp.placed].
+  static const placedSize = 120.0;
 
   /// −8°, the resting turn.
   static const angle = -8 * math.pi / 180;
@@ -50,6 +68,9 @@ class HikaStamp extends StatefulWidget {
 
   /// False = shown at rest at once, no haptic.
   final bool animate;
+
+  /// Called once the stamp is at rest. Only on [HikaStamp.placed].
+  final VoidCallback? onDone;
 
   final _StampKind _kind;
   final num _value;
@@ -92,6 +113,7 @@ class _HikaStampState extends State<HikaStamp>
   late final Animation<double> _fade;
   bool _reducedMotion = false;
   bool _hit = false;
+  bool _done = false;
 
   @override
   void didChangeDependencies() {
@@ -109,10 +131,26 @@ class _HikaStampState extends State<HikaStamp>
     _fade = _reducedMotion ? _motion : _fadeIn.animate(_motion);
     if (widget.animate) {
       _motion.addListener(_onTick);
-      _controller.forward();
+      _controller
+        ..addListener(_onProgress)
+        ..forward();
     } else {
       _controller.value = 1;
+      // After the frame: the caller may rebuild in onDone.
+      WidgetsBinding.instance.addPostFrameCallback((_) => _finish());
     }
+  }
+
+  /// At rest on the frame that reaches the end: the controller only says
+  /// `completed` one frame later.
+  void _onProgress() {
+    if (_controller.value == 1) _finish();
+  }
+
+  void _finish() {
+    if (_done || !mounted) return;
+    _done = true;
+    widget.onDone?.call();
   }
 
   void _onTick() {
@@ -135,7 +173,7 @@ class _HikaStampState extends State<HikaStamp>
     final l10n = AppLocalizations.of(context);
     final value = widget._value;
     final (ring, ink) = switch (widget._kind) {
-      _StampKind.order => (c.primary, c.primary),
+      _StampKind.order || _StampKind.placed => (c.primary, c.primary),
       _StampKind.delivered => (c.positive, c.positiveDeep),
     };
     final small = t.micro.copyWith(color: ink);
@@ -160,6 +198,17 @@ class _HikaStampState extends State<HikaStamp>
           Text(l10n.stampOrderNumber, style: small),
         ],
       ),
+      _StampKind.placed => (
+        '${l10n.stampOrderNumber} $value',
+        [
+          HikaLogo(width: 46, variant: HikaLogoVariant.word, color: ink),
+          Text(
+            '#$value',
+            textDirection: TextDirection.ltr,
+            style: t.priceLarge.copyWith(fontSize: 23, height: 1.2, color: ink),
+          ),
+        ],
+      ),
       _StampKind.delivered => (
         '${l10n.stampAddedToBalance} ${l10n.money(value)}',
         [
@@ -169,6 +218,10 @@ class _HikaStampState extends State<HikaStamp>
         ],
       ),
     };
+
+    final dimension = widget._kind == _StampKind.placed
+        ? HikaStamp.placedSize
+        : HikaStamp.size;
 
     return Semantics(
       container: true,
@@ -192,12 +245,12 @@ class _HikaStampState extends State<HikaStamp>
           child: Opacity(
             opacity: HikaStamp.opacity,
             child: SizedBox.square(
-              dimension: HikaStamp.size,
+              dimension: dimension,
               child: Stack(
                 alignment: Alignment.center,
                 children: [
                   HikaLogo(
-                    width: HikaStamp.size,
+                    width: dimension,
                     variant: HikaLogoVariant.rings,
                     color: ring,
                   ),

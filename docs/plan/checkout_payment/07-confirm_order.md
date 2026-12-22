@@ -163,7 +163,9 @@ the cart could not be read → nothing, the next app start does it.
   analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `HikaStamp.placed` (120, word 46, `#1024` at 23, read with `stampOrderNumber`), gallery sample (11 tests). `onDone` when the stamp first reaches its end
+  (850 / 600 ms); with `animate: false` right after the first frame, not in build. `order` and `delivered` got `onDone = null` only
 
 ## 03 — The cart after an order
 
