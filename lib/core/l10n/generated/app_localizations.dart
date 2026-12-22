@@ -2617,6 +2617,114 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الاتصال بالفرع'**
   String get checkoutBranchCall;
+
+  /// Title of the checkout time part on delivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت التوصيل'**
+  String get checkoutTimeDelivery;
+
+  /// Title of the checkout time part on pickup.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت الاستلام'**
+  String get checkoutTimePickup;
+
+  /// First radio row of the checkout time part: the order goes out as soon as possible.
+  ///
+  /// In ar, this message translates to:
+  /// **'في أقرب وقت'**
+  String get checkoutAsap;
+
+  /// Second radio row of the checkout time part: a set time, chosen in the time sheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت محدد'**
+  String get checkoutSlot;
+
+  /// Line under «في أقرب وقت» while the restaurant is closed. time is already formatted with its period (e.g. 11:00 ص). Replaced by menuClosedTitle when the owner closed by hand.
+  ///
+  /// In ar, this message translates to:
+  /// **'مغلق الآن ونفتح الساعة {time}'**
+  String checkoutClosedUntil(String time);
+
+  /// The only line of the checkout time part for an area whose fee and time are told by phone, while the restaurant is open.
+  ///
+  /// In ar, this message translates to:
+  /// **'يحدد المطعم وقت الوصول عند التواصل'**
+  String get checkoutTimeByPhone;
+
+  /// Second line of the checkout time part for a by-phone area while the restaurant is closed, under the closed line.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكن إرسال الطلب إلى هذه المنطقة بعد الفتح'**
+  String get checkoutByPhoneClosed;
+
+  /// Alert over the checkout time part when the chosen «في أقرب وقت» is not possible any more (ended or closed).
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهى استقبال الطلبات الفورية اليوم'**
+  String get checkoutAsapEnded;
+
+  /// Action of the checkoutAsapEnded alert: opens the time sheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار وقت محدد'**
+  String get checkoutPickSlot;
+
+  /// Alert over the checkout time part when the chosen set time is not there any more.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يعد الوقت المختار متاحا'**
+  String get checkoutSlotGone;
+
+  /// Action of the checkoutSlotGone alert: opens the time sheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار وقت آخر'**
+  String get checkoutPickOther;
+
+  /// Screen reader label of «تغيير» next to the chosen set time on delivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير وقت التوصيل'**
+  String get checkoutTimeChangeLabel;
+
+  /// Screen reader label of «تغيير» next to the chosen set time on pickup.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير وقت الاستلام'**
+  String get checkoutTimeChangeLabelPickup;
+
+  /// Screen reader label of the gray bars of the checkout time part while the times load.
+  ///
+  /// In ar, this message translates to:
+  /// **'جار تحميل الأوقات'**
+  String get checkoutTimesLoading;
+
+  /// Error box in the checkout time part when the times could not be loaded, with «إعادة المحاولة».
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل الأوقات المتاحة'**
+  String get checkoutTimesFailed;
+
+  /// Name of the working day that began yesterday and goes on after midnight, in the checkout time part and the time sheet tabs.
+  ///
+  /// In ar, this message translates to:
+  /// **'الليلة'**
+  String get slotTonight;
+
+  /// Name of today's working day, in the checkout time part and the time sheet tabs.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get slotToday;
+
+  /// Name of tomorrow's working day, in the checkout time part and the time sheet tabs.
+  ///
+  /// In ar, this message translates to:
+  /// **'غدا'**
+  String get slotTomorrow;
 }
 
 class _AppLocalizationsDelegate

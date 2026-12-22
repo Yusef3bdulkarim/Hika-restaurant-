@@ -82,3 +82,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-22 · checkout_payment/06 task 08: `CheckoutBloc` account phone, the missing mark and the confirm tap outcomes (26 tests) · unit 7306 / 7306
 - 2026-12-22 · checkout_payment/06 task 09: `CheckoutAddressPart` in its six variants, 8 ARB keys (39 tests) · unit 7345 / 7345
 - 2026-12-22 · checkout_payment/06 task 10: `CheckoutBranchPart`, 5 ARB keys (14 tests) · unit 7359 / 7359
+- 2026-12-22 · checkout_payment/06 task 11: `CheckoutTimePart` and its skeleton, 18 ARB keys (41 tests) · unit 7400 / 7400

@@ -358,7 +358,8 @@ never reaches the state, and one of them never stops the other. The bloc never i
   analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `CheckoutTimePart(method, options, times, choice, onAsap, onSlot, onRetry, onPickup)`, `CheckoutTimeSkeleton`, 18 ARB keys (41 tests). Rows are `HikaRadioMark` in one card, not `HikaRadioCard` · failed and offline use `InlineErrorBlock` · the lost row gets the warning tint
 
 ## 12 — Time sheet
 

@@ -1611,4 +1611,61 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get checkoutBranchCall => 'الاتصال بالفرع';
+
+  @override
+  String get checkoutTimeDelivery => 'وقت التوصيل';
+
+  @override
+  String get checkoutTimePickup => 'وقت الاستلام';
+
+  @override
+  String get checkoutAsap => 'في أقرب وقت';
+
+  @override
+  String get checkoutSlot => 'وقت محدد';
+
+  @override
+  String checkoutClosedUntil(String time) {
+    return 'مغلق الآن ونفتح الساعة $time';
+  }
+
+  @override
+  String get checkoutTimeByPhone => 'يحدد المطعم وقت الوصول عند التواصل';
+
+  @override
+  String get checkoutByPhoneClosed =>
+      'يمكن إرسال الطلب إلى هذه المنطقة بعد الفتح';
+
+  @override
+  String get checkoutAsapEnded => 'انتهى استقبال الطلبات الفورية اليوم';
+
+  @override
+  String get checkoutPickSlot => 'اختيار وقت محدد';
+
+  @override
+  String get checkoutSlotGone => 'لم يعد الوقت المختار متاحا';
+
+  @override
+  String get checkoutPickOther => 'اختيار وقت آخر';
+
+  @override
+  String get checkoutTimeChangeLabel => 'تغيير وقت التوصيل';
+
+  @override
+  String get checkoutTimeChangeLabelPickup => 'تغيير وقت الاستلام';
+
+  @override
+  String get checkoutTimesLoading => 'جار تحميل الأوقات';
+
+  @override
+  String get checkoutTimesFailed => 'تعذر تحميل الأوقات المتاحة';
+
+  @override
+  String get slotTonight => 'الليلة';
+
+  @override
+  String get slotToday => 'اليوم';
+
+  @override
+  String get slotTomorrow => 'غدا';
 }
