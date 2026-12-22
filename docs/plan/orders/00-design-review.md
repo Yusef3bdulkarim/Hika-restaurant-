@@ -93,7 +93,7 @@ restaurant with its own couriers.
   number on the new receipt (E7 T2) · «تغيير طريقة الدفع» where it is still allowed
 - Points: rounded down, 260 points = 13 ج.م, not 267 = 13.35 · points and level on the delivered order are E9
 
-## Decisions in short (user, 2026-12-21)
+## Decisions in short (user, 2026-12-20 to 2026-12-22)
 
 Every point decided, my pick in all of them but D1 (c) and D2 (b). Not for the design, for the breakdown: the delay and refund buttons and
 the questions of the bot (A2, A9, B1) · the job that sends the late alert and the rating push · reading 10 orders at a time (C1).
