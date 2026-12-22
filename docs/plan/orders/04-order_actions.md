@@ -75,7 +75,8 @@ the index of the job is a single field (H22). The breakdown shape follows._
 - H15 `startReceiptUpload` takes a `receiptRejected` order while its attempt is 1 or 2: no hold check, no extension (B1: no deadline
   after a rejection). Attempt 3 rejected → `notWaiting` (the page is locked, 08)
 - H16 `submitReceipt` on a `receiptRejected` order: `underReview`, a new `receipt` with `attempt` + 1, the rejection gone from it,
-  `receivedBefore` = the sum of the rejection when it was «المبلغ ناقص» (P2), else none. Vodafone Cash asks the sender number again
+  `receivedBefore` = the sum of the rejection when it was «المبلغ ناقص» (P2), else the `receivedBefore` of the rejected receipt, else
+  none (orders/08 P5, 2026-12-23). Vodafone Cash asks the sender number again
   (the page asks it, review). `reviewLateAt` goes (03)
 - H17 The old picture stays in Storage (the group already got it), the new one has a new name. The trigger sends the new picture
   with «المحاولة 2» by itself (E7 steps: a higher attempt is a new receipt step), with sound
@@ -135,7 +136,7 @@ page 21    ──▶ startReceiptUpload (rejected, attempt < 3) ──▶ Storag
 orders/{id}  + these fields, server written
   cancel { by: 'customer', reason: tooLong | wrongOrder | other | null, at }       by restaurant: 01 · by hold: E7
   rating { stars 1-5, at, tags?: string[], comment?: string | null, commentAt? }    tags, comment and commentAt come together
-  payment.receipt.receivedBefore?   number   P2: the sum of the last «المبلغ ناقص»
+  payment.receipt.receivedBefore?   number   P2: the sum of the last «المبلغ ناقص», carried on by a later rejection (08 P5)
 staff_messages/{orderId}.notices   + 'badRating' · 'ratingComment'
 firestore.indexes.json             + orders (uid ↑, status ↑, createdAt ↓)
 ```
@@ -239,7 +240,8 @@ A rated order adds ≈ 6 reads and 4 writes. 100 orders a day with half rated �
 - **Touch:** `functions/src/orders/submit-receipt.ts` · `functions/test/functions/submit-receipt.test.ts`
 - **Do NOT touch:** `transfer-request.ts` (the sender rules stay)
 - **Done when:** Emulator tests: attempt 1 rejected «المبلغ ناقص» 353 → `underReview`, attempt 2, `receivedBefore` 353, no
-  `rejected` · rejected for another reason → no `receivedBefore` · Vodafone Cash without a sender → refused · the same file again →
+  `rejected` · rejected for another reason → no `receivedBefore` · attempt 2 with `receivedBefore` 353 rejected «الصورة غير واضحة» →
+  attempt 3 keeps 353 (08 P5) · Vodafone Cash without a sender → refused · the same file again →
   done · a file not started → `pictureMissing` · attempt 3 rejected → `notWaiting` · the E7 tests still pass · build, lint,
   `test:functions` clean
 - **Model:** Opus
