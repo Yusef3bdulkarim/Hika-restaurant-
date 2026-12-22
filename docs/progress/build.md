@@ -2,6 +2,16 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines. Older log lines: `docs/progress/archive.md`._
 
+## Waiting for user
+
+- **What:** `checkout_payment/05 checkout_data` is done: PR #95 `feat/checkout-data` → `develop`, `@code-reviewer` passed after one fix round,
+  unit 7147 / 7147, Emulator contract check clean. Nothing new on the screen, so no phone run (as in address/02)
+- **Why:** the merge needs the user's «تمام» (pipeline §6-§7)
+- **The user's steps:** read the PR summary (and task 18's `Result:` in the plan if wanted) → «تمام», or the problem
+- **After the answer:** merge PR #95 → `git switch develop && git pull` → no `hika-dev` deploy (no backend change) → next: `checkout_payment/06
+  checkout_screen`. Also for the user: the Emulator posts test orders to the dev Telegram group through ADC (notes below): a `functions/.secret.local`
+  with dummy values before the next Emulator run?
+
 ## Now
 
 - **Merged so far (details in `archive.md`):** E5 cart closed (cart/05, 07, 06) · E6 address closed (address/01-05) · checkout_payment/01-04 merged
