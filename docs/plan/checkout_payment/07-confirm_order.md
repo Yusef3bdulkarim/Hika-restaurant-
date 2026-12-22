@@ -195,7 +195,10 @@ the cart could not be read → nothing, the next app start does it.
   end of a month and of a year · «بين 10:00 و 10:30 م» · «بين 11:30 ص و 12:00 م» · «بين 11:30 م و 12:00 ص» · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** sealed `OrderDay` (tonight, today, tomorrow, date), `orderDayOf` (before 6:00 ص = the evening before), `timeBetween` with `placedBetween` (24 tests).
+  The slot's working day is compared with the calendar date of now: after midnight a next-day slot is «غدا», as the server's tab; `OrderDayDate` holds
+  the working day (1:00 ص on 2 Dec → 1 Dec). Open: `_withPeriod` repeats the local `period` of `slotRange` (not to be touched here)
 
 ## 05 — `OrderSendBloc`: the answer
 

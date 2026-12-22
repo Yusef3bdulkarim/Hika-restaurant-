@@ -220,6 +220,48 @@ void main() {
     );
   });
 
+  group('HikaFormatters.timeBetween', () {
+    test('should write the period once when both ends are pm', () {
+      expect(
+        l10n.timeBetween(
+          DateTime(2026, 12, 23, 22),
+          DateTime(2026, 12, 23, 22, 30),
+        ),
+        'بين 10:00 و 10:30$nbspم',
+      );
+    });
+
+    test('should write each period when the time crosses noon', () {
+      expect(
+        l10n.timeBetween(
+          DateTime(2026, 12, 23, 11, 30),
+          DateTime(2026, 12, 23, 12),
+        ),
+        'بين 11:30$nbspص و 12:00$nbspم',
+      );
+    });
+
+    test('should write 12:00 ص when the time ends at midnight', () {
+      expect(
+        l10n.timeBetween(
+          DateTime(2026, 12, 23, 23, 30),
+          DateTime(2026, 12, 24),
+        ),
+        'بين 11:30$nbspم و 12:00$nbspص',
+      );
+    });
+
+    test('should write the period once when both ends are am', () {
+      expect(
+        l10n.timeBetween(
+          DateTime(2026, 12, 24, 1),
+          DateTime(2026, 12, 24, 1, 30),
+        ),
+        'بين 1:00 و 1:30$nbspص',
+      );
+    });
+  });
+
   group('phoneGroups', () {
     test('should group as 4 3 4 when the phone has 11 digits', () {
       expect(phoneGroups('01123456789'), '\u20660112 345 6789\u2069');

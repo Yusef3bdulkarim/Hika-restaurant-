@@ -3001,6 +3001,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تعذر فتح الخرائط'**
   String get mapsOpenFailed;
+
+  /// The booked time of an order, after its day word (e.g. غدا بين 10:00 و 10:30 م). to is formatted with its period; from has its own period only when it differs from the one of to (e.g. بين 11:30 م و 12:00 ص).
+  ///
+  /// In ar, this message translates to:
+  /// **'بين {from} و {to}'**
+  String placedBetween(String from, String to);
 }
 
 class _AppLocalizationsDelegate

@@ -1832,4 +1832,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mapsOpenFailed => 'تعذر فتح الخرائط';
+
+  @override
+  String placedBetween(String from, String to) {
+    return 'بين $from و $to';
+  }
 }

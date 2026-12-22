@@ -2594,5 +2594,19 @@
   "mapsOpenFailed": "تعذر فتح الخرائط",
   "@mapsOpenFailed": {
     "description": "Snackbar when the maps link of the branch cannot be opened."
+  },
+  "placedBetween": "بين {from} و {to}",
+  "@placedBetween": {
+    "description": "The booked time of an order, after its day word (e.g. غدا بين 10:00 و 10:30 م). to is formatted with its period; from has its own period only when it differs from the one of to (e.g. بين 11:30 م و 12:00 ص).",
+    "placeholders": {
+      "from": {
+        "type": "String",
+        "example": "10:00"
+      },
+      "to": {
+        "type": "String",
+        "example": "10:30 م"
+      }
+    }
   }
 }
