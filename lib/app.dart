@@ -16,6 +16,8 @@ import 'features/cart/presentation/bloc/cart_bloc.dart';
 import 'features/cart/presentation/bloc/cart_page_bloc.dart';
 import 'features/cart/presentation/cart_account_listener.dart';
 import 'features/cart/presentation/cart_area_listener.dart';
+import 'features/checkout/presentation/bloc/order_send_bloc.dart';
+import 'features/checkout/presentation/sent_order_listener.dart';
 import 'features/connectivity/presentation/bloc/connectivity_bloc.dart';
 
 class App extends StatefulWidget {
@@ -61,27 +63,30 @@ class _AppState extends State<App> {
         BlocProvider<CartPageBloc>.value(value: sl<CartPageBloc>()),
         BlocProvider<DeliveryPlaceBloc>.value(value: sl<DeliveryPlaceBloc>()),
         BlocProvider<AddressesBloc>.value(value: sl<AddressesBloc>()),
+        BlocProvider<OrderSendBloc>.value(value: sl<OrderSendBloc>()),
       ],
       child: CartAccountListener(
-        child: PlaceAccountListener(
-          child: CartAreaListener(
-            child: MaterialApp.router(
-              locale: const Locale('ar'),
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              onGenerateTitle: (context) =>
-                  AppLocalizations.of(context).appTitle,
-              theme: _theme,
-              routerConfig: _router,
-              builder: (context, child) {
-                return MediaQuery(
-                  data: MediaQuery.of(context).copyWith(
-                    textScaler: MediaQuery.textScalerOf(context)
-                        .clamp(maxScaleFactor: 1.3),
-                  ),
-                  child: child!,
-                );
-              },
+        child: SentOrderListener(
+          child: PlaceAccountListener(
+            child: CartAreaListener(
+              child: MaterialApp.router(
+                locale: const Locale('ar'),
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                supportedLocales: AppLocalizations.supportedLocales,
+                onGenerateTitle: (context) =>
+                    AppLocalizations.of(context).appTitle,
+                theme: _theme,
+                routerConfig: _router,
+                builder: (context, child) {
+                  return MediaQuery(
+                    data: MediaQuery.of(context).copyWith(
+                      textScaler: MediaQuery.textScalerOf(context)
+                          .clamp(maxScaleFactor: 1.3),
+                    ),
+                    child: child!,
+                  );
+                },
+              ),
             ),
           ),
         ),

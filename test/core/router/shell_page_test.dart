@@ -29,6 +29,8 @@ import 'package:hika_app/features/cart/domain/entities/cart.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_line.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_page_bloc.dart';
+import 'package:hika_app/features/checkout/domain/entities/sent_order.dart';
+import 'package:hika_app/features/checkout/presentation/bloc/order_send_bloc.dart';
 import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bloc.dart';
 import 'package:hika_app/features/home/presentation/bloc/home_bloc.dart';
 import 'package:hika_app/features/menu/presentation/bloc/menu_bloc.dart';
@@ -41,6 +43,7 @@ import '../../helpers/mock_cart_page_bloc.dart';
 import '../../helpers/mock_delivery_place_bloc.dart';
 import '../../helpers/mock_home_bloc.dart';
 import '../../helpers/mock_menu_bloc.dart';
+import '../../helpers/mock_order_send_bloc.dart';
 
 class _MockConnectivityBloc extends Mock implements ConnectivityBloc {
   _MockConnectivityBloc(this._state);
@@ -77,6 +80,7 @@ Future<GoRouter> pumpShell(
         BlocProvider<CartPageBloc>.value(value: mockCartPageBloc()),
         BlocProvider<DeliveryPlaceBloc>.value(value: mockDeliveryPlaceBloc()),
         BlocProvider<AddressesBloc>.value(value: mockAddressesBloc()),
+        BlocProvider<OrderSendBloc>.value(value: mockOrderSendBloc()),
         // The menu tab's closed banner reads it.
         BlocProvider<AppConfigBloc>.value(value: mockAppConfigBloc()),
       ],
@@ -423,6 +427,153 @@ void main() {
       // Act
       changes.add(_cartWith([1]));
       await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.byType(SnackBar), findsNothing);
+    });
+  });
+
+  group('ShellPage order notices', () {
+    const arrived = 'وصل طلبك إلى المطعم';
+    const show = 'عرض الطلب';
+    const missing = 'لم يصل طلبك ويمكن إرساله من السلة';
+    late StreamController<OrderSendState> changes;
+
+    setUp(() {
+      changes = StreamController<OrderSendState>();
+      addTearDown(changes.close);
+    });
+
+    /// The order `o1`, sent with the cart of [_cartWith] `[1]`.
+    OrderSendArrived arrivedOrder({required bool isWatched, int? number}) =>
+        OrderSendArrived(
+          sent: SentOrder(id: 'o1', cart: _cartWith([1]).cart),
+          number: number,
+          isWatched: isWatched,
+        );
+
+    /// The shell over a cart in [cart].
+    Future<GoRouter> pumpSend(WidgetTester tester, CartState cart) =>
+        _pumpGated(
+          tester,
+          _authBloc(_signedIn),
+          cartBloc: mockCartBloc(initial: cart),
+          sendBloc: mockOrderSendBloc(changes: changes.stream),
+        );
+
+    Future<void> emitSend(WidgetTester tester, OrderSendState state) async {
+      changes.add(state);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('should say it arrived when the page that sent it was left', (
+      tester,
+    ) async {
+      // Arrange
+      await pumpSend(tester, _cartWith([1]));
+
+      // Act
+      await emitSend(tester, arrivedOrder(isWatched: false));
+
+      // Assert
+      expect(_inSnackbar(arrived), findsOneWidget);
+      expect(_inSnackbar(show), findsOneWidget);
+      final icon = tester.widget<HikaIcon>(
+        find.descendant(
+          of: find.byType(SnackBar),
+          matching: find.byType(HikaIcon),
+        ),
+      );
+      expect(icon.icon, HikaIcons.success);
+    });
+
+    testWidgets('should say it arrived when the page watches it with another '
+        'cart', (tester) async {
+      // Arrange
+      await pumpSend(tester, _cartWith([2]));
+
+      // Act
+      await emitSend(tester, arrivedOrder(isWatched: true));
+
+      // Assert
+      expect(_inSnackbar(arrived), findsOneWidget);
+    });
+
+    testWidgets('should say nothing when the page watches it with the same '
+        'cart', (tester) async {
+      // Arrange
+      await pumpSend(tester, _cartWith([1]));
+
+      // Act
+      await emitSend(tester, arrivedOrder(isWatched: true));
+
+      // Assert
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('should open the order with its number when «عرض الطلب» is '
+        'tapped', (tester) async {
+      // Arrange
+      final router = await pumpSend(tester, _cartWith([1]));
+      await emitSend(tester, arrivedOrder(isWatched: false, number: 1024));
+
+      // Act
+      await tester.tap(_inSnackbar(show));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.text('/order-placed/o1 1024'), findsOneWidget);
+      expect(router.canPop(), isTrue);
+    });
+
+    testWidgets('should open the order with no number when it was found by a '
+        'check', (tester) async {
+      // Arrange
+      await pumpSend(tester, _cartWith([1]));
+      await emitSend(tester, arrivedOrder(isWatched: false));
+
+      // Act
+      await tester.tap(_inSnackbar(show));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.text('/order-placed/o1 null'), findsOneWidget);
+    });
+
+    testWidgets('should say it is missing when the page that sent it was '
+        'left', (tester) async {
+      // Arrange
+      await pumpSend(tester, _cartWith([1]));
+
+      // Act
+      await emitSend(tester, const OrderSendMissing(isWatched: false));
+
+      // Assert
+      expect(_inSnackbar(missing), findsOneWidget);
+    });
+
+    testWidgets('should say nothing when the page that sent it shows it is '
+        'missing', (tester) async {
+      // Arrange
+      await pumpSend(tester, _cartWith([1]));
+
+      // Act
+      await emitSend(tester, const OrderSendMissing(isWatched: true));
+
+      // Assert
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('should say nothing when the order is checked or settled', (
+      tester,
+    ) async {
+      // Arrange
+      await pumpSend(tester, _cartWith([1]));
+
+      // Act
+      await emitSend(tester, const OrderSendChecking());
+      await emitSend(tester, const OrderSendUnknown());
+      await emitSend(tester, const OrderSendIdle());
 
       // Assert
       expect(find.byType(SnackBar), findsNothing);
@@ -892,7 +1043,8 @@ const _trueKey = Key('pop-true');
 const _falseKey = Key('pop-false');
 const _child = 'child';
 
-/// Stub for `/auth` and `/phone`: shows its location, pops `true` / `false`.
+/// Stub for `/auth`, `/phone` and `/order-placed/:id`: shows its location,
+/// pops `true` / `false`.
 class _StubPage extends StatelessWidget {
   const _StubPage(this.location);
 
@@ -930,9 +1082,10 @@ StatefulShellBranch _branch(String path) => StatefulShellBranch(
   ],
 );
 
-/// Pumps [ShellPage] in a router with stub `/auth` + `/phone` pages,
-/// [authBloc], [cartBloc], [cartPageBloc], [placeBloc] and [addressesBloc]
-/// (empty when null); starts on home.
+/// Pumps [ShellPage] in a router with stub `/auth`, `/phone` and
+/// `/order-placed/:id` pages, [authBloc], [cartBloc], [cartPageBloc],
+/// [placeBloc], [addressesBloc] and [sendBloc] (empty or idle when null);
+/// starts on home.
 Future<GoRouter> _pumpGated(
   WidgetTester tester,
   AuthBloc authBloc, {
@@ -940,6 +1093,7 @@ Future<GoRouter> _pumpGated(
   CartPageBloc? cartPageBloc,
   DeliveryPlaceBloc? placeBloc,
   AddressesBloc? addressesBloc,
+  OrderSendBloc? sendBloc,
 }) async {
   final router = GoRouter(
     routes: [
@@ -948,6 +1102,12 @@ Future<GoRouter> _pumpGated(
           path: path,
           builder: (_, state) => _StubPage(state.uri.toString()),
         ),
+      // Shows its extra too: the order number.
+      GoRoute(
+        path: AppRoutes.orderPlaced,
+        name: AppRoutes.orderPlacedName,
+        builder: (_, state) => _StubPage('${state.uri} ${state.extra}'),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => ShellPage(shell: shell),
         branches: [
@@ -977,6 +1137,9 @@ Future<GoRouter> _pumpGated(
         ),
         BlocProvider<AddressesBloc>.value(
           value: addressesBloc ?? mockAddressesBloc(),
+        ),
+        BlocProvider<OrderSendBloc>.value(
+          value: sendBloc ?? mockOrderSendBloc(),
         ),
       ],
       child: MaterialApp.router(

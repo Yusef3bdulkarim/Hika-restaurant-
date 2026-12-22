@@ -2886,5 +2886,17 @@
   "addressGone": "لم يعد هذا العنوان موجودا",
   "@addressGone": {
     "description": "Checkout snackbar: the saved address of the order was deleted from another phone, the place sheet opens after it (plan 07 Z21)."
+  },
+  "orderArrived": "وصل طلبك إلى المطعم",
+  "@orderArrived": {
+    "description": "Shell snackbar with orderArrivedShow: an order was found after its page was left, at app start, or while the cart has other items (plan 07 P4, Z8, Z9)."
+  },
+  "orderArrivedShow": "عرض الطلب",
+  "@orderArrivedShow": {
+    "description": "Action of the orderArrived snackbar: opens the confirmation page of the order (plan 07 P4)."
+  },
+  "orderLeftMissing": "لم يصل طلبك ويمكن إرساله من السلة",
+  "@orderLeftMissing": {
+    "description": "Shell snackbar: the checkout was left while the app checked, and the server says the order is not there (plan 07 P4)."
   }
 }

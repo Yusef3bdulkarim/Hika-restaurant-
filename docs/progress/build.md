@@ -92,3 +92,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-22 · checkout_payment/07 task 12: `OrderPlacedBloc` reads the order once (18 tests) · unit 7990 / 7990
 - 2026-12-22 · checkout_payment/07 task 13: the card of the confirmation and its texts (52 tests) · unit 8042 / 8042
 - 2026-12-22 · checkout_payment/07 task 14: the confirmation page with its motion (22 tests) · unit 8064 / 8064
+- 2026-12-22 · checkout_payment/07 task 15: wiring: cart to the stamp with the real router (41 tests) · unit 8104 / 8104

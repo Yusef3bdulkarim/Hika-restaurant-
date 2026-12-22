@@ -378,7 +378,10 @@ the cart could not be read → nothing, the next app start does it.
   nothing is emptied or forgotten · signed out while sending, then the same account → found · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `SentOrderListener` (account, connection, `CartOrdered` then `Settled`, uses `SentOrder.isStillIn`), `OrderSendBloc` in `app.dart` and DI, `/order-placed/:id`
+  replaces the checkout, temporary `/track/:id`, shell messages (arrived: success, missing: error), 3 ARB keys (41 tests). Outside the list: one line each in
+  `not_found_page_test`, `cart_area_listener_test`. Open: at app start the check can end under the splash, before the shell, and its message is lost
 
 ## 16 — Phone run: the first real order
 

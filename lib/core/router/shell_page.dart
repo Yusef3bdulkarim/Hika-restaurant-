@@ -13,9 +13,11 @@ import '../../features/cart/domain/entities/cart_line.dart';
 import '../../features/cart/presentation/bloc/cart_bloc.dart';
 import '../../features/cart/presentation/bloc/cart_page_bloc.dart';
 import '../../features/cart/presentation/fly_to_cart.dart';
+import '../../features/checkout/presentation/bloc/order_send_bloc.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../widgets/hika_bottom_nav.dart';
 import '../widgets/hika_snackbar.dart';
+import 'app_routes.dart';
 
 /// Tabs that need an account, with the reason the Auth page shows a guest.
 const _gatedTabs = {
@@ -31,6 +33,11 @@ const _gatedTabs = {
 /// notice of the saved addresses ([AddressesNoticeListener]) shows its snackbar
 /// here, once for the whole app. Each cart change goes to the [CartPageBloc],
 /// so the bill is ready before the cart tab opens.
+///
+/// An order of the [OrderSendBloc] that the checkout does not show is told
+/// here (P4): arrived while its page was left, at app start, or with another
+/// cart (Z8, Z9) → «وصل طلبك إلى المطعم» with «عرض الطلب» · not there after
+/// its page was left → «لم يصل طلبك ويمكن إرساله من السلة».
 ///
 /// A gated tab goes through [requireAccount] first and switches only when it
 /// returns `true`. A lost session is shown once: a snackbar when it was
@@ -72,6 +79,10 @@ class ShellPage extends StatelessWidget {
             listener: (context, state) => context.read<CartPageBloc>().add(
               CartPageCartChanged(uid: state.uid, cart: state.cart),
             ),
+          ),
+          BlocListener<OrderSendBloc, OrderSendState>(
+            listenWhen: (prev, curr) => prev != curr,
+            listener: _showSendNotice,
           ),
         ],
         child: AddressesNoticeListener(
@@ -130,6 +141,48 @@ class ShellPage extends StatelessWidget {
         );
       // The confirmation page says it: no «تم إفراغ السلة» (Z7).
       case CartOrderedNotice():
+        break;
+    }
+  }
+
+  /// Read as the state comes: the cart is emptied for the order only after
+  /// it, as the checkout reads it too.
+  void _showSendNotice(BuildContext context, OrderSendState state) {
+    final l10n = AppLocalizations.of(context);
+    switch (state) {
+      case OrderSendArrived(:final sent, :final number, :final isWatched):
+        // The checkout opens the confirmation in its place.
+        if (isWatched && sent.isStillIn(context.read<CartBloc>().state.cart)) {
+          return;
+        }
+        // Read now: the snackbar can outlive this context.
+        final router = GoRouter.of(context);
+        showHikaSnackbar(
+          context,
+          l10n.orderArrived,
+          tone: HikaSnackbarTone.success,
+          actionLabel: l10n.orderArrivedShow,
+          onAction: () => router.pushNamed(
+            AppRoutes.orderPlacedName,
+            pathParameters: {'id': sent.id},
+            extra: number,
+          ),
+        );
+      case OrderSendMissing(isWatched: false):
+        showHikaSnackbar(
+          context,
+          l10n.orderLeftMissing,
+          tone: HikaSnackbarTone.error,
+        );
+      // The checkout shows them, or there is nothing to tell.
+      case OrderSendMissing() ||
+          OrderSendIdle() ||
+          OrderSending() ||
+          OrderSendChecking() ||
+          OrderSendUnknown() ||
+          OrderSendRejected() ||
+          OrderSendChanged() ||
+          OrderSendRefused():
         break;
     }
   }

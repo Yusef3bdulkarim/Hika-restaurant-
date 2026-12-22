@@ -3241,6 +3241,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لم يعد هذا العنوان موجودا'**
   String get addressGone;
+
+  /// Shell snackbar with orderArrivedShow: an order was found after its page was left, at app start, or while the cart has other items (plan 07 P4, Z8, Z9).
+  ///
+  /// In ar, this message translates to:
+  /// **'وصل طلبك إلى المطعم'**
+  String get orderArrived;
+
+  /// Action of the orderArrived snackbar: opens the confirmation page of the order (plan 07 P4).
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض الطلب'**
+  String get orderArrivedShow;
+
+  /// Shell snackbar: the checkout was left while the app checked, and the server says the order is not there (plan 07 P4).
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يصل طلبك ويمكن إرساله من السلة'**
+  String get orderLeftMissing;
 }
 
 class _AppLocalizationsDelegate

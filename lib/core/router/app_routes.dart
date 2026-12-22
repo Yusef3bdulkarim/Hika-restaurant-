@@ -71,10 +71,21 @@ abstract final class AppRoutes {
   static const checkoutName = 'checkout';
   static const checkoutPickup = {'method': 'pickup'};
 
-  /// The last step of the checkout, opened with `push` over [checkout].
-  /// Temporary until the order is sent from the app (checkout 06 Q29).
+  /// The last step of a transfer order, opened with `push` over [checkout].
+  /// Temporary until a transfer is sent from the app (07 Z6, plan 08).
   static const checkoutConfirm = '/checkout/confirm';
   static const checkoutConfirmName = 'checkoutConfirm';
+
+  /// The confirmation of a placed order, over the shell (no bottom nav).
+  /// `:id` is the order id. `extra` is the order number when it is known.
+  /// It takes the place of [checkout]; back goes home, never to [checkout].
+  static const orderPlaced = '/order-placed/:id';
+  static const orderPlacedName = 'orderPlaced';
+
+  /// Tracking of the order `:id`, opened with `push`. Temporary until the
+  /// tracking page (E8, breakdown A22).
+  static const track = '/track/:id';
+  static const trackName = 'track';
 
   /// Address form, opened with `push` over the shell (no bottom nav). `extra` is
   /// the `Address` to edit; without it the form adds a new one. The caller asks

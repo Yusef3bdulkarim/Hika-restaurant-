@@ -1989,4 +1989,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addressGone => 'لم يعد هذا العنوان موجودا';
+
+  @override
+  String get orderArrived => 'وصل طلبك إلى المطعم';
+
+  @override
+  String get orderArrivedShow => 'عرض الطلب';
+
+  @override
+  String get orderLeftMissing => 'لم يصل طلبك ويمكن إرساله من السلة';
 }
