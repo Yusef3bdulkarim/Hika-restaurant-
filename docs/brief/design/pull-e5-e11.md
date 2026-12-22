@@ -19,11 +19,10 @@ The 172 pages already here are unchanged upstream (content compare, CRLF ignored
 | E7 checkout | 18 transfer | `M5-18-Transfer` | Back Cash Denied Empty Expired Expiring Failed HoldExtended InstaPay Sending TooBig Uploaded Uploading |
 | E7 checkout | 19 confirmation | `M5-19-Confirm`, `M5-19-Story` (stamp motion) | Cash OutRange PermCash PermTransfer Pickup Reduced Scheduled Transfer |
 | E8 orders | states map | `M6-00-States` | — |
-| E8 orders | 20 tracking | `M6-20-Track` | CancelDialog CancelFail Cancelled Delivered Error Full Help HelpPaid Hold Late Loading Offline OnTheWay OutRange Ready Received Rejected Review ReviewLong Scheduled UserCancelled |
-| E8 orders | 21 receipt rejected | `M6-21-Reject` | Amount Failed HoldExtended Locked NotFound OtherOrder Uploading |
-| E8 orders | 22 my orders | `M6-22-Orders` | Error Guest LoadMore Loading NoCurrent None Offline Past Refresh |
-| E8 orders | 23 order details | `M6-23-Details` | Error Full Loading Offline OutRange Problem RateCard Refund Transfer |
-| E8 orders | 24 rating | `M6-24-Rate` | BadSent Empty Expired Failed Five Pickup Sending Thanks Two |
+| E8 orders | 20 order page (tracking and details, E8 review A1) | `M6-20-Track` | ByPhone ByPhoneFee CancelDialog CancelDialogNone CancelFail CancelStarted Cancelled Delayed Delivered Error Full Hold HoldOver ItemsOpen Late LatePast Loading Offline OnTheWay Problem Rated RatedFull Ready Received Refunded Rejected Review ReviewLong Scheduled Transfer UserCancelled |
+| E8 orders | 21 receipt rejected | `M6-21-Reject` | Amount Failed Locked NoPicture NotFound OtherOrder Uploading |
+| E8 orders | 22 my orders | `M6-22-Orders` | Error LoadMore Loading None Offline Past Refresh Waiting |
+| E8 orders | 24 rating | `M6-24-Rate` | BadSent Expired Failed Five Pickup Sending Two |
 | E9 wallet | 25 wallet | `M7-25-Wallet` | Error First Full History LoadMore Loading MaxTier Offline Paused |
 | E10 account | states map | `M7-00-States` (M7 = E6 27 + E9 + E10) | — |
 | E10 account | 26 account | `M7-26-Account` | Edit EditError EditFail EditSaving Full Guest Loading Logout LogoutActive Offline Saved |
