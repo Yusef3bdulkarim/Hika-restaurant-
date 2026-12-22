@@ -316,7 +316,8 @@ never reaches the state, and one of them never stops the other. The bloc never i
   pickup · same outcome twice → two states · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `GetAccountPhone` through a private `restartable` load, `CheckoutPhoneChosen`, `CheckoutPhoneAsked`, `CheckoutSlotWithoutPlace`, `CheckoutConfirmTapped` `droppable` with the outcomes (26 tests). Assumed: options null → the tap asks the times first, the blocks come on the next tap · an `AreaPlace` keeps the missing mark · back online does not re-ask the phone
 
 ## 09 — Address part
 

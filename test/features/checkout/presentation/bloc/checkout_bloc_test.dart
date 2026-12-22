@@ -7,6 +7,7 @@ import 'package:hika_app/core/result/api_result.dart';
 import 'package:hika_app/features/address/domain/entities/delivery_area.dart';
 import 'package:hika_app/features/address/domain/entities/delivery_place.dart';
 import 'package:hika_app/features/address/domain/entities/geo_location.dart';
+import 'package:hika_app/features/auth/domain/usecases/get_account_phone.dart';
 import 'package:hika_app/features/cart/domain/entities/cart.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_bill.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_line.dart';
@@ -27,6 +28,8 @@ class _MockPreviewCart extends Mock implements PreviewCart {}
 
 class _MockLoadLastBill extends Mock implements LoadLastBill {}
 
+class _MockGetAccountPhone extends Mock implements GetAccountPhone {}
+
 typedef _Params = ({CheckoutMethod method, String? areaId, bool fresh});
 
 typedef _BillParams = ({
@@ -37,6 +40,8 @@ typedef _BillParams = ({
 });
 
 const _uid = 'u1';
+const _phone = '01012345678';
+const _otherPhone = '01111111111';
 const _home = AddressPlace(addressId: 'home', areaId: 'city-a');
 const _work = AddressPlace(addressId: 'work', areaId: 'city-a');
 const _far = AddressPlace(addressId: 'far', areaId: 'village-d');
@@ -101,6 +106,13 @@ const _Params _pickup = (
   fresh: false,
 );
 
+/// Delivery with no place chosen yet.
+const _Params _noArea = (
+  method: CheckoutMethod.delivery,
+  areaId: null,
+  fresh: false,
+);
+
 DeliveryArea _area({bool isOpen = true, int minutes = 45}) => DeliveryArea(
   id: 'city-a',
   name: 'المدينة',
@@ -137,14 +149,20 @@ CheckoutDraft _draft({
   CheckoutMethod method = CheckoutMethod.delivery,
   DeliveryPlace place = _home,
   TimeChoice time = const AsapChoice(),
+  String? phone,
   PaymentMethod payment = PaymentMethod.cash,
 }) => CheckoutDraft(
   method: method,
   place: place,
   time: time,
-  phone: null,
+  phone: phone,
   payment: payment,
 );
+
+({CheckoutOutcome kind, int seq}) _outcome(
+  CheckoutOutcome kind, [
+  int seq = 1,
+]) => (kind: kind, seq: seq);
 
 CheckoutState _loading(CheckoutDraft draft) => CheckoutState(draft: draft);
 
@@ -158,6 +176,7 @@ void main() {
   late _MockGetCheckoutOptions mockGetOptions;
   late _MockPreviewCart mockPreviewCart;
   late _MockLoadLastBill mockLoadLastBill;
+  late _MockGetAccountPhone mockGetAccountPhone;
 
   final slot10 = _slot(10);
   final slot11 = _slot(11);
@@ -184,10 +203,29 @@ void main() {
     mockGetOptions = _MockGetCheckoutOptions();
     mockPreviewCart = _MockPreviewCart();
     mockLoadLastBill = _MockLoadLastBill();
+    mockGetAccountPhone = _MockGetAccountPhone();
+    // The account phone gets no answer unless the test gives one.
+    when(() => mockGetAccountPhone(any()))
+        .thenAnswer((_) => Completer<ApiResult<String>>().future);
   });
 
-  CheckoutBloc buildBloc() =>
-      CheckoutBloc(mockGetOptions, mockPreviewCart, mockLoadLastBill);
+  CheckoutBloc buildBloc() => CheckoutBloc(
+    mockGetOptions,
+    mockPreviewCart,
+    mockLoadLastBill,
+    mockGetAccountPhone,
+  );
+
+  void stubPhone(ApiResult<String> result) {
+    when(() => mockGetAccountPhone(_uid)).thenAnswer((_) async => result);
+  }
+
+  /// The account phone comes only when the completer is completed.
+  Completer<ApiResult<String>> stubPhoneSlow() {
+    final answer = Completer<ApiResult<String>>();
+    when(() => mockGetAccountPhone(_uid)).thenAnswer((_) => answer.future);
+    return answer;
+  }
 
   void stubPreview(Cart cart, ApiResult<CartPreview> result) {
     when(() => mockPreviewCart(_pickupBillOf(cart)))
@@ -1415,6 +1453,588 @@ void main() {
               ),
           pickedUp(bill: _pickupBill),
         ],
+      );
+    });
+
+    group('account phone', () {
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should make the account phone the phone of the draft when it arrives',
+        setUp: stubCity,
+        build: buildBloc,
+        act: (bloc) async {
+          final answer = stubPhoneSlow();
+          await startedAnswered(bloc);
+          answer.complete(const ApiSuccess(_phone));
+        },
+        skip: 2,
+        expect: () => [
+          _ready(
+            _draft(phone: _phone),
+            cityOptions,
+          ).copyWith(accountPhone: const AccountPhoneKnown(_phone)),
+        ],
+        verify: (_) => verify(() => mockGetAccountPhone(_uid)).called(1),
+      );
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should keep a phone chosen before the account phone arrives',
+        setUp: stubCity,
+        build: buildBloc,
+        act: (bloc) async {
+          final answer = stubPhoneSlow();
+          await startedAnswered(bloc);
+          bloc.add(const CheckoutPhoneChosen(_otherPhone));
+          await Future<void>.delayed(Duration.zero);
+          answer.complete(const ApiSuccess(_phone));
+        },
+        skip: 3,
+        expect: () => [
+          _ready(
+            _draft(phone: _otherPhone),
+            cityOptions,
+          ).copyWith(accountPhone: const AccountPhoneKnown(_phone)),
+        ],
+      );
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should tell there is no account phone when the account has no '
+        'profile',
+        setUp: () {
+          stubCity();
+          stubPhone(const ApiFailure(NotFoundFailure()));
+        },
+        build: buildBloc,
+        act: (bloc) => bloc.add(started()),
+        skip: 2,
+        expect: () => [
+          _ready(
+            _draft(),
+            cityOptions,
+          ).copyWith(accountPhone: const AccountPhoneNone()),
+        ],
+      );
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should tell the account phone is unknown when it could not be read',
+        setUp: () {
+          stubCity();
+          stubPhone(const ApiFailure(ServerFailure()));
+        },
+        build: buildBloc,
+        act: (bloc) => bloc.add(started()),
+        skip: 2,
+        expect: () => [
+          _ready(
+            _draft(),
+            cityOptions,
+          ).copyWith(accountPhone: const AccountPhoneUnknown()),
+        ],
+      );
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should know the account phone when asked again after the phone step',
+        setUp: stubCity,
+        build: buildBloc,
+        act: (bloc) async {
+          stubPhone(const ApiFailure(NotFoundFailure()));
+          await startedAnswered(bloc);
+          await bloc.stream.firstWhere(
+            (s) => s.accountPhone == const AccountPhoneNone(),
+          );
+          stubPhone(const ApiSuccess(_phone));
+          bloc.add(const CheckoutPhoneAsked());
+        },
+        skip: 3,
+        expect: () => [
+          _ready(_draft(), cityOptions),
+          _ready(
+            _draft(phone: _phone),
+            cityOptions,
+          ).copyWith(accountPhone: const AccountPhoneKnown(_phone)),
+        ],
+        verify: (_) => verify(() => mockGetAccountPhone(_uid)).called(2),
+      );
+    });
+
+    group('CheckoutPhoneChosen', () {
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should set the phone of the draft at once',
+        setUp: stubCity,
+        build: buildBloc,
+        act: (bloc) async {
+          await startedAnswered(bloc);
+          bloc.add(const CheckoutPhoneChosen(_otherPhone));
+        },
+        skip: 2,
+        expect: () => [_ready(_draft(phone: _otherPhone), cityOptions)],
+      );
+    });
+
+    group('address missing', () {
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should mark the address when a slot is asked with no place',
+        setUp: stubCity,
+        build: buildBloc,
+        act: (bloc) async {
+          await startedAnswered(bloc);
+          bloc.add(const CheckoutSlotWithoutPlace());
+        },
+        skip: 2,
+        expect: () => [
+          _ready(_draft(), cityOptions).copyWith(isAddressMissing: true),
+        ],
+      );
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should take the mark off when a saved address is chosen',
+        setUp: stubCity,
+        build: buildBloc,
+        act: (bloc) async {
+          await startedAnswered(bloc);
+          bloc
+            ..add(const CheckoutSlotWithoutPlace())
+            ..add(CheckoutPlaceChanged(place: _work, area: _area()));
+        },
+        skip: 3,
+        expect: () => [_ready(_draft(place: _work), cityOptions)],
+      );
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should keep the mark when only an area is chosen',
+        setUp: () {
+          stub(_noArea, ApiSuccess(_options(place: PlaceState.none)));
+          stubCity();
+        },
+        build: buildBloc,
+        act: (bloc) async {
+          await startedAnswered(bloc, place: const NoPlace(), withArea: false);
+          bloc
+            ..add(const CheckoutSlotWithoutPlace())
+            ..add(
+              CheckoutPlaceChanged(
+                place: const AreaPlace('city-a'),
+                area: _area(),
+              ),
+            );
+        },
+        skip: 3,
+        expect: () => [
+          _loading(_draft(place: const AreaPlace('city-a')))
+              .copyWith(isAddressMissing: true),
+          _ready(
+            _draft(place: const AreaPlace('city-a')),
+            cityOptions,
+          ).copyWith(isAddressMissing: true),
+        ],
+      );
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should take the mark off when pickup is chosen',
+        setUp: () {
+          stubCity();
+          stub(_pickup, ApiSuccess(pickupOptions));
+        },
+        build: buildBloc,
+        act: (bloc) async {
+          await startedAnswered(bloc);
+          bloc
+            ..add(const CheckoutSlotWithoutPlace())
+            ..add(const CheckoutMethodChosen(CheckoutMethod.pickup));
+        },
+        skip: 3,
+        expect: () => [
+          _loading(_draft(method: CheckoutMethod.pickup)),
+          _ready(_draft(method: CheckoutMethod.pickup), pickupOptions),
+        ],
+      );
+    });
+
+    group('CheckoutConfirmTapped', () {
+      /// The cart priced line by line: nothing is out.
+      final pricedBill = FullBill(
+        preview: _preview(180, {
+          _pizza(1).key: const LineOk(unitPrice: 100),
+          _feteer.key: const LineOk(unitPrice: 80),
+        }),
+      );
+
+      /// Starts on delivery with the priced cart and waits for the times.
+      Future<void> startedBilled(
+        CheckoutBloc bloc, {
+        DeliveryPlace place = _home,
+        bool withArea = true,
+      }) => startedAnswered(
+        bloc,
+        place: place,
+        withArea: withArea,
+        cartBill: _view(_cart1, bill: pricedBill),
+      );
+
+      /// The delivery state with the priced cart, the times ready.
+      CheckoutState billed(CheckoutDraft draft, CheckoutOptions options) =>
+          _ready(draft, options).copyWith(
+            cart: _cart1,
+            bill: pricedBill,
+            pricing: CheckoutLoad.ready,
+          );
+
+      /// The delivery state with the priced cart, the times not here.
+      CheckoutState unTimed(CheckoutLoad times) => _without(
+        _draft(time: _fresh, phone: _phone),
+        times,
+      ).copyWith(cart: _cart1, bill: pricedBill, pricing: CheckoutLoad.ready);
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should do nothing while the times are on their way',
+        build: buildBloc,
+        act: (bloc) async {
+          stubSlow(_delivery('city-a'));
+          bloc.add(started(cartBill: _view(_cart1, bill: pricedBill)));
+          await bloc.stream.first;
+          bloc.add(const CheckoutConfirmTapped());
+        },
+        skip: 1,
+        expect: () => <CheckoutState>[],
+        verify: (bloc) => expect(bloc.state.outcome, isNull),
+      );
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should mark the address and point to it first when there is no '
+        'address and no phone',
+        setUp: () =>
+            stub(_noArea, ApiSuccess(_options(place: PlaceState.none))),
+        build: buildBloc,
+        act: (bloc) async {
+          await startedBilled(bloc, place: const NoPlace(), withArea: false);
+          bloc.add(const CheckoutConfirmTapped());
+        },
+        skip: 2,
+        expect: () => [
+          billed(
+            _draft(place: const NoPlace()),
+            _options(place: PlaceState.none),
+          ).copyWith(
+            isAddressMissing: true,
+            outcome: _outcome(CheckoutOutcome.addressMissing),
+          ),
+        ],
+      );
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should point to the place when the area is closed',
+        setUp: () => stub(
+          _delivery('city-a'),
+          ApiSuccess(_options(place: PlaceState.closed)),
+        ),
+        build: buildBloc,
+        act: (bloc) async {
+          await startedBilled(bloc);
+          bloc.add(const CheckoutConfirmTapped());
+        },
+        skip: 2,
+        expect: () => [
+          billed(
+            _draft(),
+            _options(place: PlaceState.closed),
+          ).copyWith(outcome: _outcome(CheckoutOutcome.choosePlace)),
+        ],
+      );
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should point to the time when none is chosen',
+        setUp: () => stub(
+          _delivery('city-a'),
+          ApiSuccess(_options(asap: const AsapEnded())),
+        ),
+        build: buildBloc,
+        act: (bloc) async {
+          await startedBilled(bloc);
+          bloc.add(const CheckoutConfirmTapped());
+        },
+        skip: 2,
+        expect: () => [
+          billed(
+            _draft(time: const NoTime(lost: TimeLostReason.asapEnded)),
+            _options(asap: const AsapEnded()),
+          ).copyWith(outcome: _outcome(CheckoutOutcome.chooseTime)),
+        ],
+      );
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should point to the phone when none is there',
+        setUp: stubCity,
+        build: buildBloc,
+        act: (bloc) async {
+          await startedBilled(bloc);
+          bloc.add(const CheckoutConfirmTapped());
+        },
+        skip: 2,
+        expect: () => [
+          billed(
+            _draft(),
+            cityOptions,
+          ).copyWith(outcome: _outcome(CheckoutOutcome.addPhone)),
+        ],
+      );
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should do nothing when every item is out',
+        setUp: stubCity,
+        build: buildBloc,
+        act: (bloc) async {
+          await startedAnswered(
+            bloc,
+            cartBill: _view(
+              _cart1,
+              bill: FullBill(
+                preview: _preview(0, {
+                  _pizza(1).key: const LineSoldOut(unitPrice: 100),
+                  _feteer.key: const LineSoldOut(unitPrice: 80),
+                }),
+              ),
+            ),
+          );
+          bloc
+            ..add(const CheckoutPhoneChosen(_phone))
+            ..add(const CheckoutConfirmTapped());
+        },
+        skip: 3,
+        expect: () => <CheckoutState>[],
+        verify: (bloc) => expect(bloc.state.outcome, isNull),
+      );
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should do nothing when the by phone area is closed',
+        setUp: () => stub(
+          _delivery('city-a'),
+          ApiSuccess(
+            _options(
+              place: PlaceState.byPhone,
+              asap: const AsapClosed(opensAt: 12 * 60),
+            ),
+          ),
+        ),
+        build: buildBloc,
+        act: (bloc) async {
+          await startedBilled(bloc);
+          bloc
+            ..add(const CheckoutPhoneChosen(_phone))
+            ..add(const CheckoutConfirmTapped());
+        },
+        skip: 3,
+        expect: () => <CheckoutState>[],
+        verify: (bloc) => expect(bloc.state.outcome, isNull),
+      );
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should confirm when everything is there with a full bill',
+        setUp: stubCity,
+        build: buildBloc,
+        act: (bloc) async {
+          await startedBilled(bloc);
+          bloc
+            ..add(const CheckoutPhoneChosen(_phone))
+            ..add(const CheckoutConfirmTapped());
+        },
+        skip: 3,
+        expect: () => [
+          billed(
+            _draft(phone: _phone),
+            cityOptions,
+          ).copyWith(outcome: _outcome(CheckoutOutcome.confirmed)),
+        ],
+      );
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should give two states when the same outcome comes twice',
+        setUp: stubCity,
+        build: buildBloc,
+        act: (bloc) async {
+          await startedBilled(bloc);
+          bloc.add(const CheckoutConfirmTapped());
+          await Future<void>.delayed(Duration.zero);
+          bloc.add(const CheckoutConfirmTapped());
+        },
+        skip: 2,
+        expect: () => [
+          billed(
+            _draft(),
+            cityOptions,
+          ).copyWith(outcome: _outcome(CheckoutOutcome.addPhone)),
+          billed(
+            _draft(),
+            cityOptions,
+          ).copyWith(outcome: _outcome(CheckoutOutcome.addPhone, 2)),
+        ],
+      );
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should send the delivery bill to the page when the cart has no '
+        'connection',
+        setUp: stubCity,
+        build: buildBloc,
+        act: (bloc) async {
+          await startedAnswered(
+            bloc,
+            cartBill: _view(
+              _cart1,
+              bill: _localBill,
+              load: CheckoutLoad.offline,
+            ),
+          );
+          bloc
+            ..add(const CheckoutPhoneChosen(_phone))
+            ..add(const CheckoutConfirmTapped());
+        },
+        skip: 3,
+        expect: () => [
+          delivered(bill: _localBill, pricing: CheckoutLoad.offline).copyWith(
+            draft: _draft(phone: _phone),
+            outcome: _outcome(CheckoutOutcome.retryCartBill),
+          ),
+        ],
+        verify: (_) {
+          verify(() => mockGetOptions(_delivery('city-a'))).called(1);
+          verifyNoMoreInteractions(mockGetOptions);
+          verifyNever(() => mockPreviewCart(any()));
+        },
+      );
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should never confirm a local bill',
+        setUp: stubCity,
+        build: buildBloc,
+        act: (bloc) async {
+          await startedAnswered(
+            bloc,
+            cartBill: _view(_cart1, bill: _localBill),
+          );
+          bloc
+            ..add(const CheckoutPhoneChosen(_phone))
+            ..add(const CheckoutConfirmTapped());
+        },
+        skip: 3,
+        expect: () => [
+          delivered(bill: _localBill).copyWith(
+            draft: _draft(phone: _phone),
+            outcome: _outcome(CheckoutOutcome.retryCartBill),
+          ),
+        ],
+      );
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should ask the times again and tell offline when they still have '
+        'no connection',
+        build: buildBloc,
+        act: (bloc) async {
+          stub(_delivery('city-a'), const ApiFailure(ServerFailure()));
+          await startedBilled(bloc);
+          bloc.add(const CheckoutPhoneChosen(_phone));
+          stub(_delivery('city-a'), const ApiFailure(NetworkFailure()));
+          bloc.add(const CheckoutConfirmTapped());
+        },
+        skip: 3,
+        expect: () => [
+          unTimed(CheckoutLoad.loading),
+          unTimed(CheckoutLoad.offline),
+          unTimed(CheckoutLoad.offline)
+              .copyWith(outcome: _outcome(CheckoutOutcome.offline)),
+        ],
+        verify: (_) =>
+            verify(() => mockGetOptions(_delivery('city-a'))).called(2),
+      );
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should tell failed when the times still fail otherwise',
+        build: buildBloc,
+        act: (bloc) async {
+          stub(_delivery('city-a'), const ApiFailure(ServerFailure()));
+          await startedBilled(bloc);
+          bloc
+            ..add(const CheckoutPhoneChosen(_phone))
+            ..add(const CheckoutConfirmTapped());
+        },
+        skip: 3,
+        expect: () => [
+          unTimed(CheckoutLoad.loading),
+          unTimed(CheckoutLoad.failed),
+          unTimed(CheckoutLoad.failed)
+              .copyWith(outcome: _outcome(CheckoutOutcome.failed)),
+        ],
+      );
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should not confirm by itself when the times arrive',
+        build: buildBloc,
+        act: (bloc) async {
+          stub(_delivery('city-a'), const ApiFailure(ServerFailure()));
+          await startedBilled(bloc);
+          bloc.add(const CheckoutPhoneChosen(_phone));
+          stubCity();
+          bloc.add(const CheckoutConfirmTapped());
+        },
+        skip: 3,
+        expect: () => [
+          unTimed(CheckoutLoad.loading),
+          billed(_draft(phone: _phone), cityOptions),
+        ],
+        verify: (bloc) => expect(bloc.state.outcome, isNull),
+      );
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should ask the pickup bill again and tell offline when it still has '
+        'no connection',
+        setUp: () {
+          stubCity();
+          stub(_pickup, ApiSuccess(pickupOptions));
+          stubLastBill(_cart1, pricedBill);
+        },
+        build: buildBloc,
+        act: (bloc) async {
+          stubPreview(_cart1, const ApiFailure(ServerFailure()));
+          await startedBilled(bloc);
+          bloc.add(const CheckoutMethodChosen(CheckoutMethod.pickup));
+          await bloc.stream.firstWhere(
+            (s) => s.pricing == CheckoutLoad.failed && s.options != null,
+          );
+          bloc.add(const CheckoutPhoneChosen(_phone));
+          stubPreview(_cart1, const ApiFailure(NetworkFailure()));
+          bloc.add(const CheckoutConfirmTapped());
+        },
+        skip: 6,
+        expect: () => [
+          pickedUp(pricing: CheckoutLoad.loading).copyWith(
+            draft: _draft(method: CheckoutMethod.pickup, phone: _phone),
+          ),
+          pickedUp(bill: pricedBill, pricing: CheckoutLoad.offline).copyWith(
+            draft: _draft(method: CheckoutMethod.pickup, phone: _phone),
+          ),
+          pickedUp(bill: pricedBill, pricing: CheckoutLoad.offline).copyWith(
+            draft: _draft(method: CheckoutMethod.pickup, phone: _phone),
+            outcome: _outcome(CheckoutOutcome.offline),
+          ),
+        ],
+        verify: (_) => verify(() => mockPreviewCart(any())).called(2),
+      );
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should tell offline with no call when known offline with no times',
+        build: buildBloc,
+        act: (bloc) async {
+          bloc.add(
+            started(online: false, cartBill: _view(_cart1, bill: pricedBill)),
+          );
+          await bloc.stream.first;
+          bloc
+            ..add(const CheckoutPhoneChosen(_phone))
+            ..add(const CheckoutConfirmTapped());
+        },
+        skip: 2,
+        expect: () => [
+          unTimed(CheckoutLoad.offline)
+              .copyWith(outcome: _outcome(CheckoutOutcome.offline)),
+        ],
+        verify: (_) => verifyNever(() => mockGetOptions(any())),
       );
     });
 

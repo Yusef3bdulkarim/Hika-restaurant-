@@ -165,7 +165,8 @@ final class CheckoutState extends Equatable {
   };
 
   /// A copy with the passed fields changed. Pass `options: null` or
-  /// `bill: null` to drop them.
+  /// `bill: null` to drop them. An [outcome] is never dropped: the next tap
+  /// replaces it.
   CheckoutState copyWith({
     Cart? cart,
     CheckoutDraft? draft,
@@ -173,6 +174,9 @@ final class CheckoutState extends Equatable {
     CheckoutLoad? times,
     Object? bill = _unset,
     CheckoutLoad? pricing,
+    AccountPhone? accountPhone,
+    bool? isAddressMissing,
+    ({CheckoutOutcome kind, int seq})? outcome,
   }) => CheckoutState(
     cart: cart ?? this.cart,
     draft: draft ?? this.draft,
@@ -182,9 +186,9 @@ final class CheckoutState extends Equatable {
     times: times ?? this.times,
     bill: identical(bill, _unset) ? this.bill : bill as CartBill?,
     pricing: pricing ?? this.pricing,
-    accountPhone: accountPhone,
-    isAddressMissing: isAddressMissing,
-    outcome: outcome,
+    accountPhone: accountPhone ?? this.accountPhone,
+    isAddressMissing: isAddressMissing ?? this.isAddressMissing,
+    outcome: outcome ?? this.outcome,
   );
 
   @override

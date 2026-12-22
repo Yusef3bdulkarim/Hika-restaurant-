@@ -6,6 +6,7 @@ import '../../../../core/error/failure.dart';
 import '../../../../core/result/api_result.dart';
 import '../../../address/domain/entities/delivery_area.dart';
 import '../../../address/domain/entities/delivery_place.dart';
+import '../../../auth/domain/usecases/get_account_phone.dart';
 import '../../../cart/domain/entities/cart.dart';
 import '../../../cart/domain/entities/cart_bill.dart';
 import '../../../cart/domain/entities/cart_line.dart';
@@ -44,25 +45,40 @@ const CartBillView _noCartBill = (
 /// It never reads the other blocs: the page sends what they say. On delivery
 /// the bill is the cart's, as it comes (Q32); only pickup is priced here,
 /// once per cart and balance choice (Q31).
+///
+/// The account phone is read once at the start and is the phone of the
+/// order until the customer chooses another (Q20, Q21). A tap on the button
+/// does the first thing that is missing (Q27): its answer is the [outcome]
+/// the page listens to.
 class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
-  CheckoutBloc(this._getCheckoutOptions, this._previewCart, this._loadLastBill)
-    : super(const CheckoutState()) {
+  CheckoutBloc(
+    this._getCheckoutOptions,
+    this._previewCart,
+    this._loadLastBill,
+    this._getAccountPhone,
+  ) : super(const CheckoutState()) {
     on<CheckoutStarted>(_onStarted);
     on<CheckoutCartBillChanged>(_onCartBillChanged);
     on<CheckoutMethodChosen>(_onMethodChosen);
     on<CheckoutPlaceChanged>(_onPlaceChanged);
     on<CheckoutTimeChosen>(_onTimeChosen);
     on<CheckoutPaymentChosen>(_onPaymentChosen);
+    on<CheckoutPhoneChosen>(_onPhoneChosen);
+    on<CheckoutPhoneAsked>(_onPhoneAsked);
+    on<CheckoutSlotWithoutPlace>(_onSlotWithoutPlace);
     on<CheckoutTimesAsked>(_onTimesAsked);
     on<CheckoutRetried>(_onRetried);
     on<CheckoutOnlineChanged>(_onOnlineChanged);
+    on<CheckoutConfirmTapped>(_onConfirmTapped, transformer: droppable());
     on<_CheckoutTimesLoad>(_onTimesLoad, transformer: restartable());
     on<_CheckoutBillLoad>(_onBillLoad, transformer: restartable());
+    on<_CheckoutPhoneLoad>(_onPhoneLoad, transformer: restartable());
   }
 
   final GetCheckoutOptions _getCheckoutOptions;
   final PreviewCart _previewCart;
   final LoadLastBill _loadLastBill;
+  final GetAccountPhone _getAccountPhone;
 
   bool _online = true;
 
@@ -111,6 +127,7 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
       loud: true,
       fresh: false,
     );
+    add(_CheckoutPhoneLoad(event.uid));
   }
 
   /// On delivery the state follows it. On pickup it is only kept, unless the
@@ -132,7 +149,7 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
   }
 
   /// The address, time and payment stay in the draft (Q12): the answer of the
-  /// other method settles them.
+  /// other method settles them. Pickup needs no address: its mark goes (Q10).
   void _onMethodChosen(
     CheckoutMethodChosen event,
     Emitter<CheckoutState> emit,
@@ -142,7 +159,12 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
     _isDeliveryStale = false;
     _askTimes(
       emit,
-      from: _withBill(event.method),
+      from: _withBill(event.method).copyWith(
+        isAddressMissing: switch (event.method) {
+          CheckoutMethod.delivery => null,
+          CheckoutMethod.pickup => false,
+        },
+      ),
       draft: state.draft.copyWith(method: event.method),
       loud: true,
       fresh: fresh,
@@ -154,6 +176,8 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
   /// the server: the kept answer is about the area as it was. Another
   /// address in the same area asks nothing. Any place while on pickup asks
   /// nothing either: a changed live area is remembered for the way back.
+  /// A saved address takes the missing mark off; an area alone does not
+  /// (Q10).
   void _onPlaceChanged(
     CheckoutPlaceChanged event,
     Emitter<CheckoutState> emit,
@@ -162,15 +186,19 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
     _area = event.area;
     final draft = state.draft.copyWith(place: event.place);
     final isAreaChanged = areaBefore != null && event.area != areaBefore;
+    final from = switch (event.place) {
+      AddressPlace() => state.copyWith(isAddressMissing: false),
+      NoPlace() || AreaPlace() => state,
+    };
     if (_requestOf(draft) != _requestOf(state.draft)) {
-      _askTimes(emit, draft: draft, loud: true, fresh: false);
+      _askTimes(emit, from: from, draft: draft, loud: true, fresh: false);
     } else if (draft.method == CheckoutMethod.pickup) {
       if (isAreaChanged) _isDeliveryStale = true;
-      emit(state.copyWith(draft: draft));
+      emit(from.copyWith(draft: draft));
     } else if (isAreaChanged) {
-      _askTimes(emit, draft: draft, loud: false, fresh: true);
+      _askTimes(emit, from: from, draft: draft, loud: false, fresh: true);
     } else {
-      emit(state.copyWith(draft: draft));
+      emit(from.copyWith(draft: draft));
     }
   }
 
@@ -191,19 +219,130 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
     );
   }
 
+  /// The sheet checked the phone: it is the phone of the order as it is.
+  void _onPhoneChosen(CheckoutPhoneChosen event, Emitter<CheckoutState> emit) {
+    emit(state.copyWith(draft: state.draft.copyWith(phone: event.phone)));
+  }
+
+  /// Nothing before the page started: there is no account to ask about.
+  void _onPhoneAsked(CheckoutPhoneAsked event, Emitter<CheckoutState> emit) {
+    switch (_uid) {
+      case final uid?:
+        emit(state.copyWith(accountPhone: const AccountPhonePending()));
+        add(_CheckoutPhoneLoad(uid));
+      case null:
+        return;
+    }
+  }
+
+  void _onSlotWithoutPlace(
+    CheckoutSlotWithoutPlace event,
+    Emitter<CheckoutState> emit,
+  ) {
+    emit(state.copyWith(isAddressMissing: true));
+  }
+
   void _onTimesAsked(CheckoutTimesAsked event, Emitter<CheckoutState> emit) {
     _askTimes(emit, draft: state.draft, loud: false, fresh: false);
   }
 
-  /// Loud while the times are not here, else as quiet as [CheckoutTimesAsked].
-  /// A pickup bill that is not here is asked again too (Q26).
   void _onRetried(CheckoutRetried event, Emitter<CheckoutState> emit) {
+    _askMissing(emit);
+  }
+
+  /// Asks again for what is not here: the times, loud while they are not
+  /// here and else as quiet as [CheckoutTimesAsked], and a pickup bill that
+  /// got no answer (Q26).
+  void _askMissing(Emitter<CheckoutState> emit) {
     _askTimes(
       emit,
       from: _isPickupBillMissing ? _withBill(CheckoutMethod.pickup) : state,
       draft: state.draft,
       loud: state.times != CheckoutLoad.ready,
       fresh: false,
+    );
+  }
+
+  /// Does the first thing that is missing (Q27), in the order of
+  /// [confirmBlockOf]. Nothing while an answer is on its way (Q24), and
+  /// nothing for a block the button does not take a tap for. Times or a
+  /// bill that got no answer are asked again: the bloc asks for the times
+  /// and the pickup bill and says how it went, the delivery bill is the
+  /// cart's and goes through the page. An answer that arrives confirms
+  /// nothing by itself: the customer taps again on the total they see.
+  Future<void> _onConfirmTapped(
+    CheckoutConfirmTapped event,
+    Emitter<CheckoutState> emit,
+  ) async {
+    if (state.isBusy) return;
+    switch (state.block) {
+      case ConfirmBlock.allOut || ConfirmBlock.byPhoneClosed:
+        return;
+      case ConfirmBlock.noAddress:
+        _emitOutcome(emit, CheckoutOutcome.addressMissing, markAddress: true);
+        return;
+      case ConfirmBlock.areaClosedOrGone:
+        _emitOutcome(emit, CheckoutOutcome.choosePlace);
+        return;
+      case ConfirmBlock.noTime:
+        _emitOutcome(emit, CheckoutOutcome.chooseTime);
+        return;
+      case ConfirmBlock.noPhone:
+        _emitOutcome(emit, CheckoutOutcome.addPhone);
+        return;
+      case null:
+        break;
+    }
+    if (state.times == CheckoutLoad.ready && _isBillReady) {
+      _emitOutcome(emit, CheckoutOutcome.confirmed);
+      return;
+    }
+    if (state.times == CheckoutLoad.ready &&
+        state.draft.method == CheckoutMethod.delivery) {
+      _emitOutcome(emit, CheckoutOutcome.retryCartBill);
+      return;
+    }
+    _askMissing(emit);
+    final settled = state.isBusy
+        ? await stream.firstWhere((s) => !s.isBusy, orElse: () => state)
+        : state;
+    if (emit.isDone) return;
+    switch (_askedAgainOutcome(settled)) {
+      case final kind?:
+        _emitOutcome(emit, kind);
+      case null:
+        return;
+    }
+  }
+
+  /// A full bill from the server is on the screen: the total the order goes
+  /// out with. A [LocalBill] is a hint, never a total to confirm.
+  bool get _isBillReady =>
+      state.pricing == CheckoutLoad.ready && state.bill is FullBill;
+
+  /// How the bloc's own ask went: the times, and the bill on pickup. The
+  /// cart's bill on delivery is not the bloc's to tell.
+  CheckoutOutcome? _askedAgainOutcome(CheckoutState settled) {
+    final loads = [
+      settled.times,
+      if (settled.draft.method == CheckoutMethod.pickup) settled.pricing,
+    ];
+    if (loads.contains(CheckoutLoad.offline)) return CheckoutOutcome.offline;
+    if (loads.contains(CheckoutLoad.failed)) return CheckoutOutcome.failed;
+    return null;
+  }
+
+  /// The same outcome twice is two states: [seq] grows with each tap.
+  void _emitOutcome(
+    Emitter<CheckoutState> emit,
+    CheckoutOutcome kind, {
+    bool markAddress = false,
+  }) {
+    emit(
+      state.copyWith(
+        outcome: (kind: kind, seq: (state.outcome?.seq ?? 0) + 1),
+        isAddressMissing: markAddress ? true : null,
+      ),
     );
   }
 
@@ -415,4 +554,31 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
       emit.isDone ||
       state.draft.method != CheckoutMethod.pickup ||
       request != _billRequest();
+
+  /// The account phone is the phone of the order, unless the customer chose
+  /// one before it arrived. No profile → [AccountPhoneNone]; any other
+  /// failure → [AccountPhoneUnknown] (Q21).
+  Future<void> _onPhoneLoad(
+    _CheckoutPhoneLoad event,
+    Emitter<CheckoutState> emit,
+  ) async {
+    final result = await _getAccountPhone(event.uid);
+    if (emit.isDone) return;
+    switch (result) {
+      case ApiSuccess(:final data):
+        emit(
+          state.copyWith(
+            accountPhone: AccountPhoneKnown(data),
+            draft: switch (state.draft.phone) {
+              null => state.draft.copyWith(phone: data),
+              String() => null,
+            },
+          ),
+        );
+      case ApiFailure(failure: NotFoundFailure()):
+        emit(state.copyWith(accountPhone: const AccountPhoneNone()));
+      case ApiFailure():
+        emit(state.copyWith(accountPhone: const AccountPhoneUnknown()));
+    }
+  }
 }

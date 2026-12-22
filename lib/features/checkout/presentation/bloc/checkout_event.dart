@@ -80,6 +80,36 @@ final class CheckoutPaymentChosen extends CheckoutEvent {
   List<Object?> get props => [method];
 }
 
+/// The customer saved a phone for this order in its sheet, or put the
+/// account number back (Q20). The sheet checked it: it is stored as it is.
+final class CheckoutPhoneChosen extends CheckoutEvent {
+  const CheckoutPhoneChosen(this.phone);
+
+  final String phone;
+
+  @override
+  List<Object?> get props => [phone];
+
+  @override
+  String toString() => 'CheckoutPhoneChosen()';
+}
+
+/// The account phone is asked again: the customer came back from the phone
+/// step of auth (Q21).
+final class CheckoutPhoneAsked extends CheckoutEvent {
+  const CheckoutPhoneAsked();
+}
+
+/// «وقت محدد» was tapped with no area: the address card is marked (Q10).
+final class CheckoutSlotWithoutPlace extends CheckoutEvent {
+  const CheckoutSlotWithoutPlace();
+}
+
+/// A tap on the button (Q27).
+final class CheckoutConfirmTapped extends CheckoutEvent {
+  const CheckoutConfirmTapped();
+}
+
 /// The time sheet opened, or the app came back (Q4): the times are looked at
 /// again quietly. What is shown stays until the answer.
 final class CheckoutTimesAsked extends CheckoutEvent {
@@ -112,6 +142,17 @@ final class _CheckoutTimesLoad extends CheckoutEvent {
 
   @override
   List<Object?> get props => [request, fresh];
+}
+
+/// The account phone of [uid] is asked for. Private, like
+/// [_CheckoutTimesLoad]: asked again, an older answer never lands.
+final class _CheckoutPhoneLoad extends CheckoutEvent {
+  const _CheckoutPhoneLoad(this.uid);
+
+  final String uid;
+
+  @override
+  List<Object?> get props => [uid];
 }
 
 /// The pickup bill of [request] is asked for. Private, like
