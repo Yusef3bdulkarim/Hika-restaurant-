@@ -82,7 +82,7 @@ restaurant with its own couriers.
 | **Home** | | | |
 | E1 | **Which card first**: waiting transfer next to a running cash order (E7 T8) | the one that needs the customer, then the closest one · «طلب آخر» opens «طلباتي» | ✓ (a): upload or new picture first, two of them → the nearest end · then the nearest arrival · «طلب آخر» opens «طلباتي» |
 | E2 | **Rejected card**: a second red button above the banner (menu review) | keep both red | ✓ (a): the card button stays red as the E7 hold card, the banner does not change · scheduled card «طلبك مجدول بين 1:00 و 1:30 ص», no break before «ص» |
-| E3 | **«طلبك السابق» next to a running order**, and the dot on «طلباتي» | to discuss | |
+| E3 | **«طلبك السابق» next to a running order**, and the dot on «طلباتي» | no previous order while one runs · dot only when the customer must act | ✓ (a): «طلبك السابق» hidden while an order runs · the dot on «طلباتي» only for an upload, a new picture or an open rating |
 | **Notifications** | | | |
 | F1 | **Which steps send a push**, and their words | to discuss, after A and B | |
 
