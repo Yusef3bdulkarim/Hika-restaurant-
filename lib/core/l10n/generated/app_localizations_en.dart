@@ -1839,6 +1839,54 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get placedTitle => 'تم تسجيل طلبك';
+
+  @override
+  String get placedTitleSlot => 'تم حجز طلبك';
+
+  @override
+  String placedAsap(String time) {
+    return 'جار التحضير والوصول المتوقع $time';
+  }
+
+  @override
+  String placedPickup(String time) {
+    return 'سيكون جاهزا حوالي $time وسيصلك إشعار عند تجهيزه';
+  }
+
+  @override
+  String get placedByPhone =>
+      'يتواصل المطعم معك لتحديد رسوم التوصيل ووقت الوصول';
+
+  @override
+  String placedSlot(String day, String between) {
+    return 'موعد الوصول $day $between';
+  }
+
+  @override
+  String placedSlotPickup(String day, String between) {
+    return 'موعد الاستلام $day $between';
+  }
+
+  @override
+  String get placedArrival => 'وقت الوصول المتوقع';
+
+  @override
+  String get placedPickupTime => 'وقت الاستلام المتوقع';
+
+  @override
+  String get placedArrivalSlot => 'موعد الوصول';
+
+  @override
+  String get placedPickupSlot => 'موعد الاستلام';
+
+  @override
+  String get placedItems => 'الأصناف';
+
+  @override
+  String get placedCashBranch => 'نقدا في الفرع';
+
+  @override
   String changeItemOut(String item) {
     return 'نفد $item اليوم وأزيل من الطلب';
   }

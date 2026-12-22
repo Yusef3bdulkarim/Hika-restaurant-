@@ -345,7 +345,10 @@ the cart could not be read → nothing, the next app start does it.
   each row is one node for screen readers · 130 % font at 360 wide, no overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `order_placed_text.dart` (title, line, `PlacedTimeRow`, fee, payment, points), `OrderPlacedCard({order, branch, now, onOpenMap})`, `OrderPlacedFrame`,
+  `OrderPlacedSkeleton`, 13 ARB keys (52 tests). A pickup with a set time has «تم حجز طلبك». The cash design draws «وصل طلبك» and a range: Z25 kept
+  (`placedAsap`, one expected time). The skeleton has no drawing (bars of `CartBillSkeleton`); a transfer shows its method name until 08
 
 ## 14 — The confirmation page
 

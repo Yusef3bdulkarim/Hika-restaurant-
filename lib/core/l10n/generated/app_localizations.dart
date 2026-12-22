@@ -3008,6 +3008,84 @@ abstract class AppLocalizations {
   /// **'بين {from} و {to}'**
   String placedBetween(String from, String to);
 
+  /// Title of the confirmation page under the stamp, for an order with an expected time or one told by phone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تسجيل طلبك'**
+  String get placedTitle;
+
+  /// Title of the confirmation page under the stamp, for an order booked for a set time (delivery or pickup).
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حجز طلبك'**
+  String get placedTitleSlot;
+
+  /// Line under the title of the confirmation page: a delivery as soon as possible. time is the server's expected time, formatted with time().
+  ///
+  /// In ar, this message translates to:
+  /// **'جار التحضير والوصول المتوقع {time}'**
+  String placedAsap(String time);
+
+  /// Line under the title of the confirmation page: a pickup as soon as possible. time is the server's expected time, formatted with time().
+  ///
+  /// In ar, this message translates to:
+  /// **'سيكون جاهزا حوالي {time} وسيصلك إشعار عند تجهيزه'**
+  String placedPickup(String time);
+
+  /// Line under the title of the confirmation page: a delivery to an area whose fee and time the restaurant tells by phone.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتواصل المطعم معك لتحديد رسوم التوصيل ووقت الوصول'**
+  String get placedByPhone;
+
+  /// Line under the title of the confirmation page: a delivery booked for a set time. day is the day word (غدا) or a date, between is placedBetween.
+  ///
+  /// In ar, this message translates to:
+  /// **'موعد الوصول {day} {between}'**
+  String placedSlot(String day, String between);
+
+  /// Line under the title of the confirmation page: a pickup booked for a set time. day is the day word (غدا) or a date, between is placedBetween.
+  ///
+  /// In ar, this message translates to:
+  /// **'موعد الاستلام {day} {between}'**
+  String placedSlotPickup(String day, String between);
+
+  /// Row of the confirmation card: the expected time of a delivery as soon as possible.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت الوصول المتوقع'**
+  String get placedArrival;
+
+  /// Row of the confirmation card: the expected time of a pickup as soon as possible.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت الاستلام المتوقع'**
+  String get placedPickupTime;
+
+  /// Row of the confirmation card: the booked time of a delivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'موعد الوصول'**
+  String get placedArrivalSlot;
+
+  /// Row of the confirmation card: the booked time of a pickup.
+  ///
+  /// In ar, this message translates to:
+  /// **'موعد الاستلام'**
+  String get placedPickupSlot;
+
+  /// Row of the confirmation card: how many lines the order has.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأصناف'**
+  String get placedItems;
+
+  /// Payment row of the confirmation card: a pickup paid in cash at the branch.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقدا في الفرع'**
+  String get placedCashBranch;
+
   /// Checkout alert over the bill (cout): an item was sold out when the order was confirmed and left out. item has its size name when it has more than one.
   ///
   /// In ar, this message translates to:

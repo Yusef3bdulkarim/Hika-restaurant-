@@ -2609,6 +2609,90 @@
       }
     }
   },
+  "placedTitle": "تم تسجيل طلبك",
+  "@placedTitle": {
+    "description": "Title of the confirmation page under the stamp, for an order with an expected time or one told by phone."
+  },
+  "placedTitleSlot": "تم حجز طلبك",
+  "@placedTitleSlot": {
+    "description": "Title of the confirmation page under the stamp, for an order booked for a set time (delivery or pickup)."
+  },
+  "placedAsap": "جار التحضير والوصول المتوقع {time}",
+  "@placedAsap": {
+    "description": "Line under the title of the confirmation page: a delivery as soon as possible. time is the server's expected time, formatted with time().",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "9:40 م"
+      }
+    }
+  },
+  "placedPickup": "سيكون جاهزا حوالي {time} وسيصلك إشعار عند تجهيزه",
+  "@placedPickup": {
+    "description": "Line under the title of the confirmation page: a pickup as soon as possible. time is the server's expected time, formatted with time().",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "9:20 م"
+      }
+    }
+  },
+  "placedByPhone": "يتواصل المطعم معك لتحديد رسوم التوصيل ووقت الوصول",
+  "@placedByPhone": {
+    "description": "Line under the title of the confirmation page: a delivery to an area whose fee and time the restaurant tells by phone."
+  },
+  "placedSlot": "موعد الوصول {day} {between}",
+  "@placedSlot": {
+    "description": "Line under the title of the confirmation page: a delivery booked for a set time. day is the day word (غدا) or a date, between is placedBetween.",
+    "placeholders": {
+      "day": {
+        "type": "String",
+        "example": "غدا"
+      },
+      "between": {
+        "type": "String",
+        "example": "بين 10:00 و 10:30 م"
+      }
+    }
+  },
+  "placedSlotPickup": "موعد الاستلام {day} {between}",
+  "@placedSlotPickup": {
+    "description": "Line under the title of the confirmation page: a pickup booked for a set time. day is the day word (غدا) or a date, between is placedBetween.",
+    "placeholders": {
+      "day": {
+        "type": "String",
+        "example": "غدا"
+      },
+      "between": {
+        "type": "String",
+        "example": "بين 10:00 و 10:30 م"
+      }
+    }
+  },
+  "placedArrival": "وقت الوصول المتوقع",
+  "@placedArrival": {
+    "description": "Row of the confirmation card: the expected time of a delivery as soon as possible."
+  },
+  "placedPickupTime": "وقت الاستلام المتوقع",
+  "@placedPickupTime": {
+    "description": "Row of the confirmation card: the expected time of a pickup as soon as possible."
+  },
+  "placedArrivalSlot": "موعد الوصول",
+  "@placedArrivalSlot": {
+    "description": "Row of the confirmation card: the booked time of a delivery."
+  },
+  "placedPickupSlot": "موعد الاستلام",
+  "@placedPickupSlot": {
+    "description": "Row of the confirmation card: the booked time of a pickup."
+  },
+  "placedItems": "الأصناف",
+  "@placedItems": {
+    "description": "Row of the confirmation card: how many lines the order has."
+  },
+  "placedCashBranch": "نقدا في الفرع",
+  "@placedCashBranch": {
+    "description": "Payment row of the confirmation card: a pickup paid in cash at the branch."
+  },
   "changeItemOut": "نفد {item} اليوم وأزيل من الطلب",
   "@changeItemOut": {
     "description": "Checkout alert over the bill (cout): an item was sold out when the order was confirmed and left out. item has its size name when it has more than one.",
