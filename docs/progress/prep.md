@@ -40,7 +40,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 39: plan E8/03 `order_timers` ✓ approved (P1, P2 = (a), P3 texts, L1-L22; the summary inside `orderTimers`) → `docs/plan/orders/03-order_timers.md`
 - Step 40: plan E8/04 `order_actions` ✓ approved (P1, P2 = (a), P3 texts, H1-H24) → `docs/plan/orders/04-order_actions.md`
 - Step 41: plan E8/05 `orders_data` ✓ approved (P1, P2 = (a), K1-K24) → `docs/plan/orders/05-orders_data.md`
-- Step 42 (next): plan E8/06 `order_page`
+- Step 42: plan E8/06 `order_page` ✓ approved (P1-P3 = (a), P3 texts, J1-J26; new `config/app.whatsappPhone`) → `docs/plan/orders/06-order_page.md`
+- Step 43 (next): plan E8/07 `order_end`
 
 ## Ready for Build
 

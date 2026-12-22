@@ -1,6 +1,6 @@
 # Orders / 06 — Order page
 
-_Status: **draft** · waiting for the user (P1-P3, assumptions J1-J26)._
+_Status: **approved** · 2026-12-23 · P1-P3 = (a), P3 texts as listed · assumptions J1-J26 confirmed (user)._
 
 - **Goal:** one page `«طلب #1024»` for a running order: the status card with the arrival as a range, the 4 stages, the alerts of
   each case, the delivery or the branch, the items folded and open, the bill, the payment, the call and WhatsApp. It follows the
@@ -15,10 +15,10 @@ _Status: **draft** · waiting for the user (P1-P3, assumptions J1-J26)._
   الطلب», the sticky «إعادة الطلب», the points line (07, E9) · page 21 and the «رفع صورة جديدة» button (08) · «طلباتي» (09) ·
   reorder (10) · the Home cards, the dot, the in-app notice, moving the E7 08 waiting transfer to the stream (11) · the push tap
   (12) · any `functions/src` or Rules change · new packages (none needed)
-- **Decision points for the user:** P1-P3 below
+- **Decision points for the user:** resolved (P1-P3)
 - **Starts after:** orders/05 is merged in `develop` (it needs all of E7) · orders/01-04 on `hika-dev` for the phone run
 
-## Decisions (user)
+## Decisions (user, 2026-12-23: P1-P3 = (a), P3 texts as listed)
 
 - **P1 The WhatsApp number.** The page has «واتساب» next to «اتصال» (review A6), and nothing in the app knows a WhatsApp number.
   Example: the restaurant's number for calls is the landline `088 234 5678`. WhatsApp cannot open a chat with it, so «واتساب»
@@ -42,7 +42,7 @@ _Status: **draft** · waiting for the user (P1-P3, assumptions J1-J26)._
   | WhatsApp did not open, snackbar | «تعذر فتح واتساب» |
   | the title before the order and its number are known | «طلب» |
 
-## Assumptions (to confirm)
+## Assumptions (user confirmed, 2026-12-23)
 
 **What the page shows**
 - J1 One route `/track/:id` (breakdown A22), the number as `extra` when the caller knows it (page 19, later the list and Home). The
