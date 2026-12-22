@@ -2270,5 +2270,35 @@
   "checkoutAddressChange": "تغيير العنوان",
   "@checkoutAddressChange": {
     "description": "First action of the alert over the checkout address card when delivery to its area stopped. Opens the place sheet."
+  },
+  "checkoutBranch": "الفرع",
+  "@checkoutBranch": {
+    "description": "Title of the branch part of the checkout page, on a pickup order."
+  },
+  "checkoutBranchName": "فرع هيكا",
+  "@checkoutBranchName": {
+    "description": "Name on the checkout branch card when the config has no branch."
+  },
+  "checkoutBranchHours": "يوميا من {opens} حتى {closes}",
+  "@checkoutBranchHours": {
+    "description": "Opening hours line of the checkout branch card. Both times are already formatted with their period (e.g. 11:00 ص, 3:00 ص).",
+    "placeholders": {
+      "opens": {
+        "type": "String",
+        "example": "11:00 ص"
+      },
+      "closes": {
+        "type": "String",
+        "example": "3:00 ص"
+      }
+    }
+  },
+  "checkoutBranchMap": "فتح في الخرائط",
+  "@checkoutBranchMap": {
+    "description": "Button of the checkout branch card that opens the branch in a maps app. Not shown when the config has no branch."
+  },
+  "checkoutBranchCall": "الاتصال بالفرع",
+  "@checkoutBranchCall": {
+    "description": "Button of the checkout branch card that calls the restaurant phone. Not shown when the config has no phone."
   }
 }

@@ -343,7 +343,8 @@ never reaches the state, and one of them never stops the other. The bloc never i
   each tap → its callback once · 130 % font at 360 wide, no overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `CheckoutBranchPart(branch, hours, phone, onOpenMap, onCall)`, 5 ARB keys (14 tests). The map button uses `HikaIcons.pin` (no map glyph in the icons) · a private clock helper writes «12:00 ص» as `_slotClock` does in core (a core exposure is a follow-up)
 
 ## 11 — Time part
 

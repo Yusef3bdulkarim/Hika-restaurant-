@@ -1594,4 +1594,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get checkoutAddressChange => 'تغيير العنوان';
+
+  @override
+  String get checkoutBranch => 'الفرع';
+
+  @override
+  String get checkoutBranchName => 'فرع هيكا';
+
+  @override
+  String checkoutBranchHours(String opens, String closes) {
+    return 'يوميا من $opens حتى $closes';
+  }
+
+  @override
+  String get checkoutBranchMap => 'فتح في الخرائط';
+
+  @override
+  String get checkoutBranchCall => 'الاتصال بالفرع';
 }

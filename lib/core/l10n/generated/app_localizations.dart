@@ -2587,6 +2587,36 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تغيير العنوان'**
   String get checkoutAddressChange;
+
+  /// Title of the branch part of the checkout page, on a pickup order.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفرع'**
+  String get checkoutBranch;
+
+  /// Name on the checkout branch card when the config has no branch.
+  ///
+  /// In ar, this message translates to:
+  /// **'فرع هيكا'**
+  String get checkoutBranchName;
+
+  /// Opening hours line of the checkout branch card. Both times are already formatted with their period (e.g. 11:00 ص, 3:00 ص).
+  ///
+  /// In ar, this message translates to:
+  /// **'يوميا من {opens} حتى {closes}'**
+  String checkoutBranchHours(String opens, String closes);
+
+  /// Button of the checkout branch card that opens the branch in a maps app. Not shown when the config has no branch.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح في الخرائط'**
+  String get checkoutBranchMap;
+
+  /// Button of the checkout branch card that calls the restaurant phone. Not shown when the config has no phone.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاتصال بالفرع'**
+  String get checkoutBranchCall;
 }
 
 class _AppLocalizationsDelegate
