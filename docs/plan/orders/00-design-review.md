@@ -179,3 +179,19 @@ G. BOARDS
 - HO-00-Decisions, module 6: one page per order · the arrival as a range · a transfer starts at «تأكيد الدفع» · no help sheet, call and WhatsApp on the page · no deadline after a rejected receipt · refund in cash from the branch, recorded by the staff · one list of orders · stars sent with one tap · the dot only when the customer must act.
 - Do not touch any other page.
 ```
+
+### Re-pull check · E8 (2026-12-22)
+
+Artifact version `1797904111-a697`: 35 pages changed, 17 new, 16 gone (M6-23 all, Help, HelpPaid, OutRange, HoldExtended, Guest, NoCurrent,
+Empty, Thanks, M3-08-ReorderPartial). Every M6 variant, the Home order cards, `M5-15-Reordered` and `M5-19-Confirm` cash were rendered and
+looked at.
+
+- ✓ one order page, phone icon on top, call and WhatsApp on the page, cancel only where allowed · range everywhere, pickup one time ·
+  «تأكيد الدفع» first for a transfer · late keeps the old range, delayed has the chip · fee by phone before and after · cancel dialog with and
+  without the line, no reason chosen · cancelled cards, refund, hold over · stars sent from the card, «أضف تعليقا» sheet · problem sheet and
+  its 24 hours · rejected receipt with no deadline, no picture, locked page · one order list with the waiting cards · Home dot, previous order
+  hidden, scheduled range · copy with no tashkeel or punctuation in app texts
+- Left as is: the cash confirmation still has the sample «بجوار مسجد النور» (E7 page, sample only) · the decisions board no longer repeats
+  the cancel rule (it stays in the overview)
+- Not pulled, not from this prompt: new `Dir2-Receipt`, `Dir3-Tray`, `M1-Home*`, `Main`, `Nav-Options`, `Artboard-hbeu`, `canvas.json`, and
+  `M2-02-Welcome*` removed upstream. Asked the user

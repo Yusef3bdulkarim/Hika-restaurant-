@@ -2,13 +2,6 @@
 
 _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/pipeline.md`. Max 100 lines._
 
-## Waiting for user
-
-- **What:** run the E8 prompt in Claude Design: `docs/plan/orders/00-design-review.md` § «Claude Design prompt · E8»
-- **Why:** every point of the E8 review is decided, the pages must follow before the breakdown
-- **Steps:** copy the block between the ``` lines → paste it in the Hika project of Claude Design → wait until it ends → tell Prep «خلص»
-- **After:** Prep re-pulls the changed pages, checks them against the decisions, then starts the E8 breakdown
-
 ## Now
 
 - Step 1: E5-E11 design pull ✓ (231 pages, artifact version `1797545463-d6cd`) → list in
@@ -45,7 +38,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 32: plan E7/08 `transfer_screen` ✓ approved (P1-P3 = (a), P4 texts, X1-X34), plans 03 and 05 follow → `docs/plan/checkout_payment/08-transfer_screen.md`
 - Step 33: plan E7/09 `order_permission` ✓ approved (P1 = (b), P2 = (a), P3 texts, F1-F15) → `docs/plan/checkout_payment/09-order_permission.md` · every E7 plan is done
 - Step 34: E8 orders design review ✓ research, 22 points decided, prompt written → `docs/plan/orders/00-design-review.md` (Build is on E7/02)
-- Step 35 (next): re-pull E8 after the user runs the prompt, check it, then the E8 breakdown
+- Step 35: E8 re-pull ✓ checked (artifact `1797904111-a697`), review closed
+- Step 36 (next): E8 breakdown
 
 ## Ready for Build
 
