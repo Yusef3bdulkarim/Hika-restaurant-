@@ -2238,5 +2238,37 @@
         "example": "5"
       }
     }
+  },
+  "checkoutAddress": "العنوان",
+  "@checkoutAddress": {
+    "description": "Title of the address part of the checkout page."
+  },
+  "checkoutAddressAdd": "إضافة عنوان التوصيل",
+  "@checkoutAddressAdd": {
+    "description": "Title of the checkout address card when the customer has no saved address. Tapping it opens the address form."
+  },
+  "checkoutAddressAddHint": "لتوصيل الطلب إلى المكان الصحيح",
+  "@checkoutAddressAddHint": {
+    "description": "Line under checkoutAddressAdd and checkoutAddressChoose."
+  },
+  "checkoutAddressChoose": "اختيار عنوان التوصيل",
+  "@checkoutAddressChoose": {
+    "description": "Title of the checkout address card when the customer has saved addresses but none is chosen. Tapping it opens the place sheet."
+  },
+  "checkoutAddressMissing": "أضف عنوان التوصيل",
+  "@checkoutAddressMissing": {
+    "description": "Red line under the checkout address card after the confirm button was tapped with no address."
+  },
+  "checkoutAddressComplete": "إكمال العنوان",
+  "@checkoutAddressComplete": {
+    "description": "Button of the checkout address card when only an area is chosen. Opens the address form with that area."
+  },
+  "checkoutAddressChangeLabel": "تغيير عنوان التوصيل",
+  "@checkoutAddressChangeLabel": {
+    "description": "Screen reader label of the «تغيير» button of the checkout address card."
+  },
+  "checkoutAddressChange": "تغيير العنوان",
+  "@checkoutAddressChange": {
+    "description": "First action of the alert over the checkout address card when delivery to its area stopped. Opens the place sheet."
   }
 }

@@ -330,7 +330,8 @@ never reaches the state, and one of them never stops the other. The bloc never i
   and line, announced, under both cards · each tap → its callback once · 130 % font at 360 wide, no overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `CheckoutAddressPart(state, placeState, hasSavedAddresses, isMissing, onChange, onAdd, onComplete, onPickup)` with its own title and margins (39 tests). The by phone note shows under a saved address only, an area alone says it in its fee line · `AreaPending` → gray bars · `_Circle`, `_PendingBar` mirror private helpers of `AddressCard` and `CartPlaceRow` (a core extraction is a follow-up)
 
 ## 10 — Branch part
 

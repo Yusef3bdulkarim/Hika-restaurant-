@@ -2539,6 +2539,54 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{count, plural, one{الحد الأقصى عنوان واحد} two{الحد الأقصى عنوانان} few{الحد الأقصى {count} عناوين} many{الحد الأقصى {count} عنوانا} other{الحد الأقصى {count} عنوان}}'**
   String placeLimit(int count);
+
+  /// Title of the address part of the checkout page.
+  ///
+  /// In ar, this message translates to:
+  /// **'العنوان'**
+  String get checkoutAddress;
+
+  /// Title of the checkout address card when the customer has no saved address. Tapping it opens the address form.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة عنوان التوصيل'**
+  String get checkoutAddressAdd;
+
+  /// Line under checkoutAddressAdd and checkoutAddressChoose.
+  ///
+  /// In ar, this message translates to:
+  /// **'لتوصيل الطلب إلى المكان الصحيح'**
+  String get checkoutAddressAddHint;
+
+  /// Title of the checkout address card when the customer has saved addresses but none is chosen. Tapping it opens the place sheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار عنوان التوصيل'**
+  String get checkoutAddressChoose;
+
+  /// Red line under the checkout address card after the confirm button was tapped with no address.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف عنوان التوصيل'**
+  String get checkoutAddressMissing;
+
+  /// Button of the checkout address card when only an area is chosen. Opens the address form with that area.
+  ///
+  /// In ar, this message translates to:
+  /// **'إكمال العنوان'**
+  String get checkoutAddressComplete;
+
+  /// Screen reader label of the «تغيير» button of the checkout address card.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير عنوان التوصيل'**
+  String get checkoutAddressChangeLabel;
+
+  /// First action of the alert over the checkout address card when delivery to its area stopped. Opens the place sheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير العنوان'**
+  String get checkoutAddressChange;
 }
 
 class _AppLocalizationsDelegate

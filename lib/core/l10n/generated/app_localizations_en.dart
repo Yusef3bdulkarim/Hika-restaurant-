@@ -1570,4 +1570,28 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get checkoutAddress => 'العنوان';
+
+  @override
+  String get checkoutAddressAdd => 'إضافة عنوان التوصيل';
+
+  @override
+  String get checkoutAddressAddHint => 'لتوصيل الطلب إلى المكان الصحيح';
+
+  @override
+  String get checkoutAddressChoose => 'اختيار عنوان التوصيل';
+
+  @override
+  String get checkoutAddressMissing => 'أضف عنوان التوصيل';
+
+  @override
+  String get checkoutAddressComplete => 'إكمال العنوان';
+
+  @override
+  String get checkoutAddressChangeLabel => 'تغيير عنوان التوصيل';
+
+  @override
+  String get checkoutAddressChange => 'تغيير العنوان';
 }
