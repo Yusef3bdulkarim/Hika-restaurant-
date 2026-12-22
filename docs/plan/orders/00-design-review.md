@@ -81,7 +81,7 @@ restaurant with its own couriers.
 | D2 | **Stars in the card**: what a tap does is not defined | opens the sheet with that number chosen | (b): a tap sends the stars at once, then «أضف تعليقا» opens the sheet for tags and comment, once, inside the 12 hours · the stars cannot change · 1 or 2 stars → the WhatsApp sheet (`BadSent`) |
 | **Home** | | | |
 | E1 | **Which card first**: waiting transfer next to a running cash order (E7 T8) | the one that needs the customer, then the closest one · «طلب آخر» opens «طلباتي» | ✓ (a): upload or new picture first, two of them → the nearest end · then the nearest arrival · «طلب آخر» opens «طلباتي» |
-| E2 | **Rejected card**: a second red button above the banner (menu review) | to discuss | |
+| E2 | **Rejected card**: a second red button above the banner (menu review) | keep both red | ✓ (a): the card button stays red as the E7 hold card, the banner does not change · scheduled card «طلبك مجدول بين 1:00 و 1:30 ص», no break before «ص» |
 | E3 | **«طلبك السابق» next to a running order**, and the dot on «طلباتي» | to discuss | |
 | **Notifications** | | | |
 | F1 | **Which steps send a push**, and their words | to discuss, after A and B | |
