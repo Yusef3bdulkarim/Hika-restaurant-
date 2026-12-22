@@ -26,13 +26,14 @@ final class OrderSending extends OrderSendState {
   const OrderSending();
 }
 
-/// The answer is late: the app asks whether the order arrived (P1, 06).
+/// The answer is late or lost: the app asks whether the order arrived (P1).
 final class OrderSendChecking extends OrderSendState {
   const OrderSendChecking();
 }
 
-/// The order may be there, and nobody knows yet (P3). A tap sends it again
-/// with the same id: the server answers the stored order if it is there.
+/// The order may be there, and nobody knows yet: no connection (P3). The app
+/// asks again by itself when the connection is back. A tap asks first, and
+/// sends the same id again only if the order is not there (Z4).
 final class OrderSendUnknown extends OrderSendState {
   const OrderSendUnknown();
 }
@@ -99,7 +100,7 @@ final class OrderSendArrived extends OrderSendState {
   /// The id and the cart that was sent with it.
   final SentOrder sent;
 
-  /// Null when it is not known.
+  /// Null when it is not known: the order was found by a check.
   final int? number;
 
   /// The page that sent it is still open.

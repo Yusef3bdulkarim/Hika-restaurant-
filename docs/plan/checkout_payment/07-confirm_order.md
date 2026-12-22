@@ -230,7 +230,10 @@ the cart could not be read → nothing, the next app start does it.
   nothing kept → no read at start · a sure «not there» is not asked again in this run · tap in `Unknown`: there → nothing is sent; still offline → `Unknown` again · left, then missing → `isWatched: false` · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `CheckSentOrder` and an injected `checkAfter` (10 s); the no-answer rules with guards against late answers (38 tests, the 05 placeholder test
+  now checks then `Unknown`). Every failed check counts as no connection (Z3); an order found by a check is `Arrived` with `number: null`; a known-offline tap
+  while an order is in doubt → `Rejected(offline)` then `Unknown` again; an empty kept id after a send → `Unknown`, the next tap sends the same id
 
 ## 07 — `CheckoutBloc`: the answer in the page
 

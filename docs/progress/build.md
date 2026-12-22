@@ -83,3 +83,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-22 · checkout_payment/07 task 03: `CartOrdered` with `EmptyCart`, `CartBillOutdated` (15 tests) · unit 7660 / 7660
 - 2026-12-22 · checkout_payment/07 task 04: `orderDayOf`, `timeBetween` (24 tests) · unit 7684 / 7684
 - 2026-12-22 · checkout_payment/07 task 05: `OrderSendBloc` the answer (39 tests) · unit 7723 / 7723
+- 2026-12-22 · checkout_payment/07 task 06: `OrderSendBloc` no answer: the check at 10 s, `Unknown`, the start check (38 tests) · unit 7761 / 7761

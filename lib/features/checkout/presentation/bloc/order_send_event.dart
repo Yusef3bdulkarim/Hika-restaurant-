@@ -9,7 +9,8 @@ sealed class OrderSendEvent extends Equatable {
 
 /// The cart was loaded for [uid], or for no account. Another account than
 /// the one of the order on its way ends it for the app: its answer is
-/// ignored and its id stays on the phone.
+/// ignored and its id stays on the phone. An account asks once about the
+/// order kept for it (Z8, Z11).
 ///
 /// [toString] never shows the account (U23).
 final class OrderSendAccountChanged extends OrderSendEvent {
@@ -60,7 +61,7 @@ final class OrderSendRequested extends OrderSendEvent {
       'OrderSendRequested(lines: ${cart.lines.length}, $draft)';
 }
 
-/// The page that sent the order closed.
+/// The page that sent the order closed. A call or a check goes on (P2).
 final class OrderSendLeft extends OrderSendEvent {
   const OrderSendLeft();
 }
