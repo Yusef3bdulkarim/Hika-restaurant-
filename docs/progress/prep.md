@@ -40,7 +40,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 34: E8 orders design review ✓ research, 22 points decided, prompt written → `docs/plan/orders/00-design-review.md` (Build is on E7/02)
 - Step 35: E8 re-pull ✓ checked (artifact `1797904111-a697`), review closed
 - Step 36: E8 breakdown ✓ approved (D1-D6 = (a), A1-A24, 12 sub-features ≈ 130 tasks) → `docs/plan/orders/00-breakdown.md`
-- Step 37 (next): plan E8/01 `staff_buttons`
+- Step 37 (now): plan E8/01 `staff_buttons` draft → `docs/plan/orders/01-staff_buttons.md`, waiting for P1-P4 and T1-T24
 
 ## Ready for Build
 
