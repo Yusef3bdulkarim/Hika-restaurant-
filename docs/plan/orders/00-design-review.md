@@ -92,3 +92,90 @@ restaurant with its own couriers.
 - No courier note row (E7 L3) · «خارج نطاق التوصيل» becomes the fee by phone (E6) · upload sentence «حتى لو أُغلقت الصفحة» out (E7 T5) · sender
   number on the new receipt (E7 T2) · «تغيير طريقة الدفع» where it is still allowed
 - Points: rounded down, 260 points = 13 ج.م, not 267 = 13.35 · points and level on the delivered order are E9
+
+## Decisions in short (user, 2026-12-21)
+
+Every point decided, my pick in all of them but D1 (c) and D2 (b). Not for the design, for the breakdown: the delay and refund buttons and
+the questions of the bot (A2, A9, B1) · the job that sends the late alert and the rating push · reading 10 orders at a time (C1).
+
+### Claude Design prompt · E8
+
+```
+Update the order pages: 20 tracking (M6-20-Track), 21 receipt rejected (M6-21-Reject), 22 my orders (M6-22-Orders), 23 order details (M6-23-Details), 24 rating (M6-24-Rate), all their variant pages, the order cards of Home (M3-08-Home) and two texts of the confirmation (M5-19-Confirm). Keep the app tokens and components (beige page, white cards, Readex Pro, Baloo Bhaijaan 2 titles, primary red, 48 px tap areas, RTL). Change only what is named here. A variant marked (new) gets its own page, named like the others.
+
+RULES FOR EVERY PAGE
+- Copy: no tashkeel and no punctuation in any Arabic text, including aria labels (no ، . ؟ ! : · ( ) « » ... and no shadda, tanween or harakat). Exceptions: ج.م, numbers, times, the range «9:30 – 9:50 م», the minus in «−50 ج.م», the order number #1024, and the square brackets of the placeholder names. Use separate texts instead of «·».
+- Samples: houses and landmarks, never buildings, floors or gates. Address [منطقة ج] with «بجوار البنك الزراعي». No courier note row anywhere.
+- The arrival is a range, never one minute: big «9:30 – 9:50 م» with the label «الوصول المتوقع», in sentences «بين 9:30 و 9:50 م». Pickup keeps one time: «جاهز حوالي 9:20 م».
+- Points: «أضيفت 260 نقطة بقيمة 13 ج.م». No level chip.
+- Sample bill: «المجموع» 445 ج.م, «خصم الكود» −50 ج.م, «رسوم التوصيل» 25 ج.م, «الرصيد» −17 ج.م, «الإجمالي» 403 ج.م.
+
+A. ONE ORDER PAGE (M6-20-Track)
+Pages 20 and 23 become one page for the whole life of an order. Delete M6-23-Details and all its variant pages, their content moves here.
+1. Top bar: back, title «طلب #1024», and at the other end a phone icon button with the aria label «الاتصال بالمطعم» in place of «المساعدة». Remove the help sheet and the variants help and helppaid.
+2. Order of parts while the order runs: alert (only when there is one) · status card (title, the time, its label) · stages · «التوصيل» (address and phone) · items folded in one row «3 أصناف» with a chevron · bill · payment · two buttons side by side «اتصال» and «واتساب» (outlined, phone and WhatsApp icons) · the text button «إلغاء الطلب» in the error colour under them, only while a cancel is allowed.
+3. itemsopen (new): the same page with the items row opened in place: the lines as in the old page 23 (quantity, name, size and add-ons, «ملاحظة بدون بصل», price).
+4. Stages, always 4: «تم استلام الطلب» «قيد التحضير» «في الطريق» «تم التوصيل» (pickup: «جاهز للاستلام» «تم الاستلام»).
+   - received: «تم استلام طلبك», range, first stage done.
+   - preparing, ontheway, ready: as now, with the range.
+   - hold, review, reviewlong, rejected: a transfer that is not confirmed. The first stage is «تأكيد الدفع», the current one, the other three empty. When the payment is accepted it becomes a done stage with its time.
+   - scheduled: «تم استلام الطلب» done, the rest empty. Title «تم حجز طلبك», «غدا بين 9:30 و 10:00 م».
+5. late: alert «تأخر الطلب عن موعده» with «الاتصال بالمطعم». The status card keeps the old range, no «تم تحديث الوقت».
+   delayed (new): the restaurant moved the time. No alert. Range «9:45 – 10:05 م» and the chip «تم تحديث الوقت».
+   reviewlong: alert «تستغرق المراجعة وقتا أطول من المعتاد» with the call, no «تم تحديث الوقت».
+6. Fee set by phone. Replace outrange with two variants, address «بيت العائلة» [قرية د] «خلف الجمعية الزراعية»:
+   - byphone: alert «يتصل بك المطعم لتحديد رسوم التوصيل ووقت الوصول». Status card «تم استلام طلبك» with no time. Bill: «رسوم التوصيل» «تحدد بالهاتف», «الإجمالي» «378 ج.م بدون التوصيل».
+   - byphonefee (new): after the call. No alert. Bill: «رسوم التوصيل» 40 ج.م, «الإجمالي» 418 ج.م. Status «جار تحضير طلبك», still no time.
+7. Cancel by the customer
+   - canceldialog: no reason chosen. The line names only what was used: «سيعاد الرصيد وكود الخصم إلى حسابك», or the balance alone, or the code alone. Draw a second dialog with nothing used and no such line (canceldialognone, new).
+   - cancelstarted (new): the dialog closed, the page shows preparing, snackbar «بدأ تحضير الطلب ولإلغائه اتصل بالمطعم» with «اتصال».
+   - cancelfail: snackbar «تعذر إلغاء الطلب» with «إعادة المحاولة».
+8. Cancelled: one card in place of the alert and the status card, no stages, no cancel. It has the title, the day and time, the reason when there is one, and what comes back. «إعادة الطلب» as a red sticky button at the bottom, the call stays.
+   - cancelled: «ألغى المطعم طلبك», «الخميس 22 أكتوبر 9:12 م», reason «صنف غير متوفر», «يمكنك استلام 403 ج.م نقدا من الفرع في أي وقت». Payment Vodafone Cash.
+   - refunded (new): the same order later. «استلمت 403 ج.م من الفرع يوم 23 أكتوبر».
+   - usercancelled: «ألغيت طلبك», «أعيد الرصيد وكود الخصم إلى حسابك», snackbar «تم إلغاء الطلب #1024».
+   - holdover (new): «انتهى وقت التحويل», «ألغي الطلب لعدم وصول صورة الإيصال».
+9. After delivery (delivered): the status card «تم توصيل طلبك» with «9:38 م». The stages fold into one done row «تم التوصيل 9:38 م». Rating card «كيف كان طلب #1024» with 5 empty stars and «يصل التقييم إلى المطعم فقط». Then delivery, items open, bill, payment, the points line. Sticky bottom: red «إعادة الطلب» and the text button «مشكلة في الطلب».
+   - rated (new): the stars were tapped and sent at once. The card shows 4 filled stars, «شكرا على تقييمك» and the text button «أضف تعليقا».
+   - ratedfull: the card shows the stars, the tags and the comment, no button. Use it for the full height drawing.
+   - problem: the sheet stays as drawn (5 reasons that open WhatsApp, then the call). It exists for 24 hours after delivery, then «مشكلة في الطلب» is gone: draw latepast (new) with no such button.
+   - transfer: payment Vodafone Cash with «تم تأكيد الدفع 9:16 م». Remove the receipt picture.
+10. offline, loading, error: as now on the new page.
+11. Delete the delivered stamp and the level chip from this page.
+
+B. 21 RECEIPT REJECTED (M6-21-Reject)
+- No deadline: remove every «آخر موعد» and hold time. Delete holdextended and its page.
+- Rejected receipt row: when the picture is not on the phone any more, a fixed receipt icon in place of the photo, «رفع 9:12 م», «المحاولة 1 من 3». Draw it as nopicture (new). No full screen viewer.
+- Vodafone Cash: under the new picture the required field «الرقم المحول منه» with «استخدام رقمي», as on page 18.
+- Remove the sentence «يستمر الرفع حتى لو أغلقت الصفحة».
+- locked: only the alert «الرفع متوقف بعد 3 محاولات» with its line, the last receipt with «المحاولة 3 من 3», and the red button «الاتصال بالمطعم». Remove the amount, the wallet number, both copy buttons and the speed line.
+
+C. 22 MY ORDERS (M6-22-Orders)
+- Remove the two tabs. One list: the title «الحالية» and the running orders, then the title «السابقة» and the past ones. No running order → the list starts with «السابقة».
+- Delete nocurrent and its page. current becomes list (one running order above two past ones).
+- A transfer that waits: status «بانتظار الإيصال», a second card «نحتاج صورة أخرى» for a rejected one, outlined button «رفع الإيصال» in place of «تتبع الطلب». Draw them in waiting (new).
+- A past card: «إعادة الطلب» outlined, and «التقييم» only while the rating is open.
+- Delete guest: a guest gets the full Auth screen (M2-07-Auth-Orders).
+
+D. 24 RATING (M6-24-Rate)
+- The stars are sent from the card. The sheet opens from «أضف تعليقا»: title «أضف تعليقا على طلب #1024», the chosen stars shown small and fixed, then the tags that follow the stars and the comment, button «إرسال».
+- Delete empty. five, two, pickup, sending, failed stay with this top.
+- badsent: opens right after 1 or 2 stars are tapped in the card.
+- expired: stays.
+
+E. HOME (M3-08-Home)
+- Order cards: «الوصول المتوقع بين 9:30 و 9:50 م». scheduled: «طلبك مجدول بين 1:00 و 1:30 ص», the time never breaks before «ص».
+- rejected: keep the red button.
+- «طلبك السابق» is hidden while an order runs: remove it from every order variant.
+- The dot on «طلباتي» shows only when the customer must act: a transfer waiting for a receipt, a rejected receipt, an open rating. Draw it in hold, rejected and delivered, remove it from preparing, review, scheduled and multi.
+- partial: remove the snackbar from Home. After «إعادة الطلب» the cart opens. On M5-15-Cart add reordered (new): the cart with the items and the snackbar «بيتزا ميكس لحوم تغيرت اختياراتها لذلك لم تتم إضافتها».
+- unavailable (new) on Home: snackbar «أصناف هذا الطلب غير متاحة الآن», the cart does not change.
+
+F. CONFIRMATION (M5-19-Confirm)
+- cash: «وصل طلبك إلى المطعم والوصول المتوقع بين 9:30 و 9:50 م». The arrival row shows «9:30 – 9:50 م».
+
+G. BOARDS
+- M6-00-States: update every row to the variants above, one order page in place of 20 and 23, no tabs in 22.
+- HO-00-Decisions, module 6: one page per order · the arrival as a range · a transfer starts at «تأكيد الدفع» · no help sheet, call and WhatsApp on the page · no deadline after a rejected receipt · refund in cash from the branch, recorded by the staff · one list of orders · stars sent with one tap · the dot only when the customer must act.
+- Do not touch any other page.
+```
