@@ -1,6 +1,7 @@
 # Orders / 02 — Order push
 
-_Status: **draft** · waiting for P1-P3 (user)._
+_Status: **approved** · 2026-12-22 · P1, P2 = (a), P3 texts · assumptions G1-G13 confirmed (user).
+Changes of the breakdown: the tokens live in `push_tokens/{token}` (P1), the breakdown shape and `00-architecture.md` follow._
 
 - **Goal:** the customer gets a push at the 10 steps of F1 (design review), with the words of each step, on every phone signed in
   to the account. The code that writes the order sends it right after the write (breakdown D2), and a push that fails never stops
@@ -11,11 +12,11 @@ _Status: **draft** · waiting for P1-P3 (user)._
 - **Out of scope:** the app: registration, saving the token, the Android channel, a tap that opens the order page (12) · the rating
   push is written here and sent by the `orderTimers` job (03) · the late flag sends no push (A13) · the notification switches
   (E10) · iOS: APNs key and entitlement (E11) · the in-app notifications list (E11) · anything on prod
-- **Decision points for the user:** P1-P3 below
+- **Decision points for the user:** resolved (P1-P3)
 - **Starts after:** orders/01 `staff_buttons` is built and merged (its `run-action.ts`, `staff-updates.ts`, `handle-tap.ts`,
   `handle-answer.ts`)
 
-## Decisions (user)
+## Decisions (user, 2026-12-22: P1, P2 = (a), P3 texts as written)
 
 - **P1 Where the phone's token is kept.** Example: Ahmed and his sister share one phone. Ahmed signs out with no internet, so the
   app cannot delete his token, and his sister signs in. Later Ahmed orders from his own phone: «طلبك في الطريق» shows on his
@@ -29,7 +30,7 @@ _Status: **draft** · waiting for P1-P3 (user)._
   (b) each one stays, the list grows to 4 or 5 per order. **My pick: (a)**
 - **P3 Texts:** the table «Texts» below
 
-## Assumptions
+## Assumptions (user confirmed, 2026-12-22)
 
 **Which push, when**
 - G1 The 10 pushes of F1 and the action that sends each: «بدء التحضير» · «قبول» · «رفض» · «خرج للتوصيل» · «جاهز للاستلام» ·
