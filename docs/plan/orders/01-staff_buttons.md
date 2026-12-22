@@ -1,6 +1,7 @@
 # Orders / 01 — Staff buttons
 
-_Status: **draft** · 2026-12-22 · waiting for P1-P4 and the assumptions T1-T24 (user)._
+_Status: **approved** · 2026-12-22 · P1-P3 = (a), P4 texts · assumptions T1-T24 confirmed (user).
+Changes of the breakdown: A9 (no «رجوع» button on a question, P1), A11 (no timer, P2; the fee asks «متأكد» too, P3), A4 (T15)._
 
 - **Goal:** the staff move every order from the Telegram group: the 3 stage taps and «رجوع خطوة», accept or reject a receipt,
   cancel, the fee of a by phone order, a delay, the refund. Every tap is checked against the order as it is now, and the card in the
@@ -12,10 +13,10 @@ _Status: **draft** · 2026-12-22 · waiting for P1-P4 and the assumptions T1-T24
 - **Out of scope:** every push to the customer (02: the writers here leave one place for it) · `dueAt`, late, reminders, the daily
   summary, sold out (03) · the customer cancel with a reason, cash cancel by the customer, rating, attempts 2 and 3 of the upload
   (04) · any Flutter code (05-12) · anything on prod
-- **Decision points for the user:** P1-P4 below
+- **Decision points for the user:** resolved (P1-P4)
 - **Starts after:** E7 04 is merged (✓ PR #92, deployed to `hika-dev`)
 
-## Decisions (user)
+## Decisions (user, 2026-12-22: P1-P3 = (a), P4 texts as written)
 
 - **P1 «رجوع» on a typed question.** Telegram puts one kind of keyboard on a message: either the typing box that opens by itself
   (`ForceReply`) or buttons under it, never both (Bot API `sendMessage.reply_markup`). Example: the admin taps «رفض» → «المبلغ
@@ -36,7 +37,7 @@ _Status: **draft** · 2026-12-22 · waiting for P1-P4 and the assumptions T1-T24
   **My pick: (a)**
 - **P4 Texts:** the table «Texts» below (buttons, questions, answers, the new lines of the card)
 
-## Assumptions
+## Assumptions (user confirmed, 2026-12-22)
 
 **Taps**
 - T1 Every button carries the status its card showed: `{action}:{status}:{orderId}` (≤ 64 bytes). A tap whose status is not the
