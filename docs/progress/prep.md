@@ -71,6 +71,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - checkout_payment/09 order_permission ✓ merged (PR #82), after checkout_payment/08
 - orders/01 staff_buttons ✓ merged (PR #101), after checkout_payment/04 · backend only
 - orders/02 order_push ✓ merged (PR #102), after orders/01 · backend only, the pushes are seen on the phone in orders/12
+- orders/03 order_timers ✓ merged (PR #103), after orders/02 · backend only, the messages are checked in the test group
 
 ## Open decisions
 
