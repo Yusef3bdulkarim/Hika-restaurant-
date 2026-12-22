@@ -211,7 +211,8 @@ The blocs know no other bloc. `WaitingTransferListener`, next to `SentOrderListe
   InstaPay: blank → ok with `null`, 60 ok, 61 too long, counted as the server does (`String.length`) · analyze clean · tests pass · no `package:flutter` import
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `checkSender` matches the server: Vodafone Cash through `normalizePhone` + `isValidPhone`, InstaPay through `cleanAddressText` of address (as checkout does), cash throws `ArgumentError` · `KeptTransfer.sender` is the raw text · a pasted number with a bidi mark (U+200E) is refused, as on the server
 
 ## 03 — Contracts and use cases
 
