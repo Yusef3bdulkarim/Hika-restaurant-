@@ -183,7 +183,8 @@ never reaches the state, and one of them never stops the other. The bloc never i
   130 % font · a second action without a first is refused · the old tests pass unchanged · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `onTap` null = off (`textDisabled`, pale ring of `HikaRadioMark(enabled: false)`), `InlineAlert.secondaryActionLabel` in a `Wrap`, both in the gallery (7 tests). The `surfaceMuted` fill of the off radio in `transferoff` was not done: `hika_radio_mark.dart` is not in the task
 
 ## 02 — Day tabs and slot chip
 

@@ -94,6 +94,14 @@ class AlertsSection extends StatelessWidget {
             title: 'الحد الأدنى للتوصيل إلى منطقة ج 100$_nbspج.م',
           ),
           const InlineAlert(
+            tone: InlineAlertTone.warning,
+            title: 'توقف التوصيل إلى منطقة ج الآن',
+            actionLabel: 'تغيير العنوان',
+            onAction: _noop,
+            secondaryActionLabel: 'استلام من الفرع',
+            onSecondaryAction: _noop,
+          ),
+          const InlineAlert(
             tone: InlineAlertTone.info,
             icon: HikaIcons.moon,
             title: 'مغلق الآن نفتح 11:00 ص',

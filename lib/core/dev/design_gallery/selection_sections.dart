@@ -157,6 +157,13 @@ class ChecksSection extends StatelessWidget {
             selected: false,
             onTap: _noopTap,
           ),
+          HikaRadioCard(
+            title: 'Vodafone Cash',
+            subtitle: 'تحويل ثم رفع صورة الإيصال',
+            icon: HikaIcons.mobileWallet,
+            selected: false,
+            onTap: null,
+          ),
         ],
       ),
     );

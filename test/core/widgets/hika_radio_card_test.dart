@@ -190,5 +190,63 @@ void main() {
       );
       semantics.dispose();
     });
+
+    testWidgets('should ignore taps and read as disabled and not selected '
+        'when onTap is null', (tester) async {
+      // Arrange
+      final semantics = tester.ensureSemantics();
+      await pump(
+        tester,
+        const HikaRadioCard(title: title, selected: false, onTap: null),
+      );
+
+      // Act
+      await tester.tap(find.text(title));
+      await tester.pump();
+
+      // Assert
+      expect(
+        tester.getSemantics(find.byType(HikaRadioCard)),
+        isSemantics(
+          hasEnabledState: true,
+          isEnabled: false,
+          hasCheckedState: true,
+          isChecked: false,
+          hasTapAction: false,
+        ),
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('should use textDisabled text and icon and pale ring and '
+        'border when onTap is null', (tester) async {
+      // Arrange + Act
+      await pump(
+        tester,
+        const HikaRadioCard(
+          title: title,
+          subtitle: subtitle,
+          icon: HikaIcons.cash,
+          selected: false,
+          onTap: null,
+        ),
+      );
+
+      // Assert
+      expect(
+        tester.widget<Text>(find.text(title)).style!.color,
+        colors.textDisabled,
+      );
+      expect(
+        tester.widget<Text>(find.text(subtitle)).style!.color,
+        colors.textDisabled,
+      );
+      expect(
+        tester.widget<HikaIcon>(find.byType(HikaIcon)).color,
+        colors.textDisabled,
+      );
+      expect(ring(tester).border, Border.all(color: colors.border, width: 2));
+      expect(card(tester).border, Border.all(color: colors.border));
+    });
   });
 }

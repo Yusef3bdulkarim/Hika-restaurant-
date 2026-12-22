@@ -211,5 +211,106 @@ void main() {
         throwsAssertionError,
       );
     });
+
+    group('two actions', () {
+      const first = 'تغيير العنوان';
+      const second = 'استلام من الفرع';
+
+      InlineAlert twoActions({VoidCallback? onFirst, VoidCallback? onSecond}) =>
+          InlineAlert(
+            tone: InlineAlertTone.warning,
+            title: 'توقف التوصيل إلى منطقة ج الآن',
+            actionLabel: first,
+            onAction: onFirst ?? () {},
+            secondaryActionLabel: second,
+            onSecondaryAction: onSecond ?? () {},
+          );
+
+      testWidgets('should call each action once when each is tapped', (
+        tester,
+      ) async {
+        // Arrange
+        var firstTaps = 0;
+        var secondTaps = 0;
+        await pump(
+          tester,
+          twoActions(onFirst: () => firstTaps++, onSecond: () => secondTaps++),
+        );
+
+        // Act
+        await tester.tap(find.text(first));
+        await tester.tap(find.text(second));
+
+        // Assert
+        expect(firstTaps, 1);
+        expect(secondTaps, 1);
+      });
+
+      testWidgets('should give both actions at least 48 height', (
+        tester,
+      ) async {
+        // Arrange + Act
+        await pump(tester, twoActions());
+
+        // Assert
+        final buttons = find.byType(HikaLinkButton);
+        expect(buttons, findsNWidgets(2));
+        expect(tester.getSize(buttons.at(0)).height, greaterThanOrEqualTo(48));
+        expect(tester.getSize(buttons.at(1)).height, greaterThanOrEqualTo(48));
+      });
+
+      testWidgets('should wrap the second action under the first when 360 '
+          'wide at 130% font', (tester) async {
+        // Arrange + Act
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: HikaTheme.light(),
+            home: MediaQuery(
+              data: const MediaQueryData(textScaler: TextScaler.linear(1.3)),
+              child: Directionality(
+                textDirection: TextDirection.rtl,
+                child: Center(child: SizedBox(width: 360, child: twoActions())),
+              ),
+            ),
+          ),
+        );
+
+        // Assert
+        final buttons = find.byType(HikaLinkButton);
+        expect(tester.takeException(), isNull);
+        expect(
+          tester.getTopLeft(buttons.at(1)).dy,
+          greaterThan(tester.getTopLeft(buttons.at(0)).dy),
+        );
+      });
+
+      test('should assert when the second action comes without the first', () {
+        // Act + Assert
+        expect(
+          () => InlineAlert(
+            tone: InlineAlertTone.warning,
+            title: title,
+            secondaryActionLabel: second,
+            onSecondaryAction: () {},
+          ),
+          throwsAssertionError,
+        );
+      });
+
+      test('should assert when secondaryActionLabel comes without '
+          'onSecondaryAction', () {
+        // Act + Assert
+        expect(
+          () => InlineAlert(
+            tone: InlineAlertTone.warning,
+            title: title,
+            actionLabel: first,
+            onAction: () {},
+            secondaryActionLabel: second,
+          ),
+          throwsAssertionError,
+        );
+      });
+    });
   });
 }
