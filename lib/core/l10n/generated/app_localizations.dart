@@ -3086,6 +3086,24 @@ abstract class AppLocalizations {
   /// **'نقدا في الفرع'**
   String get placedCashBranch;
 
+  /// Main button of the confirmation page: opens the tracking of the order.
+  ///
+  /// In ar, this message translates to:
+  /// **'تتبع الطلب'**
+  String get placedTrack;
+
+  /// Second button of the confirmation page: goes home, never back to the checkout.
+  ///
+  /// In ar, this message translates to:
+  /// **'العودة إلى الرئيسية'**
+  String get placedHome;
+
+  /// Box of the confirmation page, with a retry: the stored order could not be read (no connection or another failure). The stamp and the buttons stay.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل تفاصيل الطلب'**
+  String get placedLoadFailed;
+
   /// Checkout alert over the bill (cout): an item was sold out when the order was confirmed and left out. item has its size name when it has more than one.
   ///
   /// In ar, this message translates to:

@@ -2693,6 +2693,18 @@
   "@placedCashBranch": {
     "description": "Payment row of the confirmation card: a pickup paid in cash at the branch."
   },
+  "placedTrack": "تتبع الطلب",
+  "@placedTrack": {
+    "description": "Main button of the confirmation page: opens the tracking of the order."
+  },
+  "placedHome": "العودة إلى الرئيسية",
+  "@placedHome": {
+    "description": "Second button of the confirmation page: goes home, never back to the checkout."
+  },
+  "placedLoadFailed": "تعذر تحميل تفاصيل الطلب",
+  "@placedLoadFailed": {
+    "description": "Box of the confirmation page, with a retry: the stored order could not be read (no connection or another failure). The stamp and the buttons stay."
+  },
   "changeItemOut": "نفد {item} اليوم وأزيل من الطلب",
   "@changeItemOut": {
     "description": "Checkout alert over the bill (cout): an item was sold out when the order was confirmed and left out. item has its size name when it has more than one.",

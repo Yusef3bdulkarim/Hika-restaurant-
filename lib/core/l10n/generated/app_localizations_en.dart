@@ -1887,6 +1887,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placedCashBranch => 'نقدا في الفرع';
 
   @override
+  String get placedTrack => 'تتبع الطلب';
+
+  @override
+  String get placedHome => 'العودة إلى الرئيسية';
+
+  @override
+  String get placedLoadFailed => 'تعذر تحميل تفاصيل الطلب';
+
+  @override
   String changeItemOut(String item) {
     return 'نفد $item اليوم وأزيل من الطلب';
   }

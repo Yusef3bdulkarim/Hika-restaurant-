@@ -360,7 +360,10 @@ the cart could not be read → nothing, the next app start does it.
   إلى الرئيسية», system back → its callback once · map that fails → snackbar · 360 × 640 at 130 % font: scrolls, both buttons reachable, the stamp is not cut · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `OrderPlacedPage({number, launcher, onTrack, onHome})`: the stamp at once or when the number comes, the fade on `onDone`, skeleton, `InlineErrorBlock` with retry,
+  `PopScope` → home, buttons take no tap before they show, 3 ARB keys (22 tests). No `orderId`: 15 starts the bloc and `onTrack` holds the id. Open:
+  `HikaStamp` controllers use the default `AnimationBehavior`, so with the phone's reduced motion the 600 ms run about 30 ms (fix: `preserve`)
 
 ## 15 — Wiring
 
