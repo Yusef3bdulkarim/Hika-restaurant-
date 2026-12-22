@@ -75,7 +75,7 @@ restaurant with its own couriers.
 | **22 my orders** | | | |
 | C1 | **Two tabs**: without a running order the page opens on «لا توجد طلبات حالية» | one list: running orders on top, past ones under a title | ✓ (a): «الحالية» only when an order runs, then «السابقة» · `NoCurrent` goes · 10 orders per read, then «تحميل المزيد» |
 | C2 | **Reorder**: what if a size, an add-on or a flavor is gone, or the price changed | today's prices · a line that cannot be made the same way is not added and is named · then the cart opens | ✓ (a): size, add-on, flavor or meal pick gone → the line is left out and named in the snackbar · note kept · the cart opens after it · nothing can be added → «أصناف هذا الطلب غير متاحة الآن», cart unchanged · add or replace dialog stays |
-| C3 | **A waiting or rejected transfer in the list** has only «تتبع الطلب» | its own button, as on Home | |
+| C3 | **A waiting or rejected transfer in the list** has only «تتبع الطلب» | its own button, as on Home | ✓ (a): status «بانتظار الإيصال» or «نحتاج صورة أخرى» · button «رفع الإيصال», secondary, not red · the card opens the order page |
 | **24 rating** | | | |
 | D1 | **12 hours, push after 20 minutes**: an order at 1:00 ص asks at 2 ص and closes at noon | 24 hours · no rating push at night, it comes the next day | |
 | D2 | **Stars in the card**: what a tap does is not defined | opens the sheet with that number chosen | |
