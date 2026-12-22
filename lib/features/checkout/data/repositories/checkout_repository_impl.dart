@@ -14,20 +14,40 @@ import '../models/checkout_options_model.dart';
 import '../models/place_order_model.dart';
 
 class CheckoutRepositoryImpl implements CheckoutRepository {
-  const CheckoutRepositoryImpl(this._remote);
+  CheckoutRepositoryImpl(this._remote, {this._clock = DateTime.now});
 
   final CheckoutRemoteDataSource _remote;
+  final DateTime Function() _clock;
+
+  /// The times change with the clock: an answer is good for the length of
+  /// one slot (06 Q31).
+  static const _keepFor = Duration(minutes: 30);
+
+  /// The last good answer per method and area, with the time it came. In
+  /// memory only: it stays while the app runs, also after the page is closed.
+  final _kept = <(CheckoutMethod, String?), (DateTime, CheckoutOptions)>{};
 
   @override
   Future<ApiResult<CheckoutOptions>> options({
     required CheckoutMethod method,
     String? areaId,
+    bool fresh = false,
   }) async {
+    final key = (method, areaId);
+    if (!fresh) {
+      final kept = _kept[key];
+      if (kept != null && _clock().difference(kept.$1) < _keepFor) {
+        return ApiSuccess(kept.$2);
+      }
+    }
     // Built outside the try: a bug here must not look like a server failure.
     final request = optionsRequestToJson(method: method, areaId: areaId);
     try {
       final response = await _remote.options(request);
-      return ApiSuccess(checkoutOptionsFromJson(response));
+      final options = checkoutOptionsFromJson(response);
+      // A failure below leaves the kept answer as it was.
+      _kept[key] = (_clock(), options);
+      return ApiSuccess(options);
     } on FirebaseException catch (e) {
       return ApiFailure(mapCallableException(e));
     } on Exception {

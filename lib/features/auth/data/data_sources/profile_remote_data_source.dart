@@ -19,14 +19,21 @@ class ProfileRemoteDataSource {
     return snapshot.exists;
   }
 
-  /// Reads `users/{uid}` with a plain `get()`: the server first, the phone's
-  /// copy when offline. `null` when the doc does not exist. Errors pass
-  /// through untouched: the repository maps them.
+  /// Reads `users/{uid}` from the copy on the phone, kept there by the read
+  /// at app start (checkout 06 P5). The server only when there is no copy, or
+  /// the copy says there is no profile: it was just saved in the phone step.
+  /// `null` when the doc does not exist. Errors pass through untouched: the
+  /// repository maps them; offline with no copy is `unavailable`.
   Future<Map<String, dynamic>?> readProfile(String uid) async {
-    final snapshot = await _firestoreProvider.instance
-        .collection('users')
-        .doc(uid)
-        .get();
+    final doc = _firestoreProvider.instance.collection('users').doc(uid);
+    try {
+      final copy = await doc.get(const GetOptions(source: Source.cache));
+      if (copy.exists) return copy.data();
+    } on FirebaseException catch (e) {
+      // No copy on the phone: the plugin says `unavailable` for it.
+      if (e.code != 'unavailable') rethrow;
+    }
+    final snapshot = await doc.get(const GetOptions(source: Source.server));
     return snapshot.data();
   }
 

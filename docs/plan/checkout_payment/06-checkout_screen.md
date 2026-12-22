@@ -254,7 +254,8 @@ never reaches the state, and one of them never stops the other. The bloc never i
   offline → `NetworkFailure` · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** options kept 30 minutes per `(method, areaId)` with an injected clock, `fresh` skips and replaces, a failure is never kept · `readProfile` reads `Source.cache` first, the server on a miss or «no profile» (17 tests). `fresh` is a required field of the use case record (records have no defaults), the default is on the repository
 
 ## 05 — Address form and sheet for checkout
 
