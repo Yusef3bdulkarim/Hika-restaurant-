@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_preview.dart';
 import 'package:hika_app/features/checkout/domain/entities/checkout_draft.dart';
 import 'package:hika_app/features/checkout/domain/entities/place_order_result.dart';
-import 'package:hika_app/features/checkout/domain/utils/draft_rules.dart';
 import 'package:hika_app/features/orders/domain/entities/order.dart';
 
 CartPreview _preview({int total = 400}) => CartPreview(

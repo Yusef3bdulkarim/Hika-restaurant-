@@ -9,7 +9,6 @@ import 'package:hika_app/features/checkout/domain/entities/checkout_draft.dart';
 import 'package:hika_app/features/checkout/domain/entities/checkout_options.dart';
 import 'package:hika_app/features/checkout/domain/entities/order_request.dart';
 import 'package:hika_app/features/checkout/domain/entities/place_order_result.dart';
-import 'package:hika_app/features/checkout/domain/utils/draft_rules.dart';
 import 'package:hika_app/features/menu/domain/entities/menu_item.dart';
 import 'package:hika_app/features/orders/domain/entities/order.dart';
 import 'package:hika_app/features/orders/domain/entities/order_payment.dart';

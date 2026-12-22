@@ -108,4 +108,39 @@ void main() {
       );
     });
   });
+
+  group('readNamed', () {
+    test('should return the value when the name matches', () {
+      expect(readNamed(_Kind.values, 'two', 'kind'), _Kind.two);
+    });
+
+    test(
+      'should throw FormatException naming what when the name is unknown',
+      () {
+        expect(
+          () => readNamed(_Kind.values, 'three', 'kind'),
+          throwsA(
+            isA<FormatException>().having(
+              (error) => error.message,
+              'message',
+              contains('kind'),
+            ),
+          ),
+        );
+      },
+    );
+
+    test('should throw FormatException when the value is not a string', () {
+      expect(() => readNamed(_Kind.values, 1, 'kind'), throwsFormatException);
+    });
+
+    test('should throw FormatException when the value is null', () {
+      expect(
+        () => readNamed(_Kind.values, null, 'kind'),
+        throwsFormatException,
+      );
+    });
+  });
 }
+
+enum _Kind { one, two }

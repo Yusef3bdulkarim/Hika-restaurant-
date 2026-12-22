@@ -30,7 +30,7 @@ Order orderFromJson(String id, Object? json) {
   return Order(
     id: id,
     number: readInt(map, 'number'),
-    status: _named(OrderStatus.values, map['status'], 'status'),
+    status: readNamed(OrderStatus.values, map['status'], 'status'),
     createdAt: map['createdAt'] as DateTime,
     place: _place(map),
     time: _time(readPresent(map, 'time')),
@@ -139,7 +139,7 @@ MealPick _pick(Object? json) {
 SizeKey? _size(Map<String, dynamic> json) =>
     switch (readPresent(json, 'size')) {
       null => null,
-      final size => _named(SizeKey.values, size, 'size'),
+      final size => readNamed(SizeKey.values, size, 'size'),
     };
 
 Points? _points(Object? json) {
@@ -224,13 +224,5 @@ String? _link(Object? json) {
 CancelledBy? _cancelledBy(Map<String, dynamic> json) {
   if (!json.containsKey('cancel')) return null;
   final cancel = asJsonMap(json['cancel']);
-  return _named(CancelledBy.values, cancel['by'], 'cancel by');
-}
-
-/// The value of [values] whose name is [json], else [FormatException].
-T _named<T extends Enum>(List<T> values, Object? json, String what) {
-  for (final value in values) {
-    if (value.name == json) return value;
-  }
-  throw FormatException('Unknown $what', json);
+  return readNamed(CancelledBy.values, cancel['by'], 'cancel by');
 }

@@ -373,7 +373,9 @@ void configureDependencies() {
         sl(),
       ),
     )
-    ..registerFactory<WelcomeBloc>(() => WelcomeBloc(sl<MarkFirstLaunchDone>()))
+    ..registerFactory<WelcomeBloc>(
+      () => WelcomeBloc(sl<MarkFirstLaunchDone>()),
+    )
     ..registerFactory<SignInBloc>(() => SignInBloc(sl<SignInWithGoogle>()))
     ..registerFactory<PhoneBloc>(
       () => PhoneBloc(sl<CompleteProfile>(), sl<SignOut>()),

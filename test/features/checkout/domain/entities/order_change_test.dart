@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_preview.dart';
 import 'package:hika_app/features/checkout/domain/entities/checkout_draft.dart';
 import 'package:hika_app/features/checkout/domain/entities/order_change.dart';
-import 'package:hika_app/features/checkout/domain/utils/draft_rules.dart';
 
 void main() {
   group('AreaClosedNow', () {

@@ -40,3 +40,12 @@ Object? readPresent(Map<String, dynamic> json, String key) {
 /// null, else as [readInt]. A missing key throws [FormatException].
 int? readNullableInt(Map<String, dynamic> json, String key) =>
     readPresent(json, key) == null ? null : readInt(json, key);
+
+/// The value of [values] whose name is [json], else [FormatException] naming
+/// [what].
+T readNamed<T extends Enum>(List<T> values, Object? json, String what) {
+  for (final value in values) {
+    if (value.name == json) return value;
+  }
+  throw FormatException('Unknown $what', json);
+}

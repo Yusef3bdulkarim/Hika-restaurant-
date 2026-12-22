@@ -142,6 +142,25 @@ void main() {
       expect(result, const ApiFailure<String>(ServerFailure()));
     });
 
+    test('should return ServerFailure when the phone has letters', () async {
+      stubData({'phone': '0101234abcd'});
+
+      final result = await repository.accountPhone(uid);
+
+      expect(result, const ApiFailure<String>(ServerFailure()));
+    });
+
+    test(
+      'should return ServerFailure when the phone does not start with 01',
+      () async {
+        stubData({'phone': '0201234567'});
+
+        final result = await repository.accountPhone(uid);
+
+        expect(result, const ApiFailure<String>(ServerFailure()));
+      },
+    );
+
     test(
       'should return NetworkFailure when offline with no copy on the phone',
       () async {

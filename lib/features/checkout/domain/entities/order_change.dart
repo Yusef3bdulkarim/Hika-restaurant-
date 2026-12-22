@@ -1,7 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_preview.dart';
 import 'package:hika_app/features/checkout/domain/entities/checkout_draft.dart';
-import 'package:hika_app/features/checkout/domain/utils/draft_rules.dart';
 
 /// One thing that moved between the bill the customer saw and the `changed`
 /// answer of `placeOrder`. Each type feeds one alert of the design (00 § 10).

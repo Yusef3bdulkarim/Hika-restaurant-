@@ -8,7 +8,7 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
   and on `hika-dev` (`checkoutOptions`, `placeOrder`, `counters/orders` at 1000, the 4 transfer callables, `endHolds`, `staffMessages`, both Telegram
   secrets, the bot in the test group «هيكا تجربه»). `config/app.restaurantPhone` is a test number, the real one is needed before the release.
   Prod needs its own bot, group and secrets (E11). Set a secret with `--data-file <file>`, never by pasting in the prompt
-- **Now: `checkout_payment/05 checkout_data`** on `feat/checkout-data`, all 18 tasks done, `@code-reviewer` next (then 06-09, all in `prep.md` «Ready for Build»). E8 after E7
+- **Now: `checkout_payment/05 checkout_data`** on `feat/checkout-data`, all 18 tasks done, `@code-reviewer` passed after one fix round, PR open (then 06-09, all in `prep.md` «Ready for Build»). E8 after E7
 - Open for the user, from address/05: one shared «is it the current place» check in place of 4 private ones (`addresses_notice`, `address_form_page`,
   `addresses_page`, `place_sheet`; `DeliveryPlaceState` was not to change) · `_addressName` in `cart_place_row.dart` repeats `addressLabelText`
 - For Prep (user, 2026-12-20, address/05 phone run): the look of the «عناويني» screen will be changed as a whole later. Built now with the app's
@@ -36,6 +36,9 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - `staffMessages` runs in the Emulator too and reads the real Telegram secrets through ADC: the test orders 1001-1006 very likely reached the dev
   group «هيكا تجربه». Before the next Emulator run: a `functions/.secret.local` with dummy values, or start without the trigger (user decides)
 - `cancelWaitingOrder` keeps `payment.uploadFile` on the cancelled doc; `orderFromJson` accepts it
+- For 07/08 (code review): `WatchOrder` on a just placed order can emit `NetworkFailure` first, from the phone's copy, before the server snapshot: not an
+  error screen until the server answered
+- The account phone and the draft phone are checked with `isValidPhone` (fix round): a bad stored phone is a `ServerFailure`, a bad typed one a `noPhone` block
 
 ## Notes from checkout_payment/03 for the next plans
 
@@ -64,3 +67,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-22 · checkout_payment/05 task 13: `placeOrder` request and answer, `newOrderId`, every unsure answer is `OrderUnsure` (97 tests)
 - 2026-12-22 · checkout_payment/05 task 17: orders and checkout wiring in `get_it`, `GetAccountPhone` (15 tests) · unit 7139 / 7139
 - 2026-12-22 · checkout_payment/05 task 18: contract check on the Emulator: 6 orders, 4 options answers, every refusal and change parsed, nothing fixed
+- 2026-12-22 · checkout_payment/05: `@code-reviewer` (2 major, 2 minor, 2 nits) → fix round: phone validated in `accountPhone` and `confirmBlockOf`, `readNamed` in core, `TransferLostReason` in `checkout_draft.dart` (8 tests) · unit 7147 / 7147

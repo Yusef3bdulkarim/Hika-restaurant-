@@ -1,11 +1,9 @@
+import 'package:hika_app/core/utils/phone_rules.dart';
 import 'package:hika_app/features/address/domain/entities/delivery_place.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_preview.dart';
 import 'package:hika_app/features/checkout/domain/entities/checkout_draft.dart';
 import 'package:hika_app/features/checkout/domain/entities/checkout_options.dart';
 import 'package:hika_app/features/orders/domain/entities/order_payment.dart';
-
-/// Why a transfer cannot be paid right now.
-enum TransferLostReason { time, byPhone, methodOff }
 
 /// What stops the confirm button, in the order of U13.
 enum ConfirmBlock {
@@ -64,6 +62,7 @@ ConfirmBlock? confirmBlockOf({
   if (draft.time is NoTime) return ConfirmBlock.noTime;
   return switch (draft.phone) {
     null || '' => ConfirmBlock.noPhone,
+    final phone when !isValidPhone(phone) => ConfirmBlock.noPhone,
     _ => null,
   };
 }

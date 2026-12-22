@@ -5,7 +5,6 @@ import '../../../orders/domain/entities/order.dart';
 import '../../domain/entities/checkout_draft.dart';
 import '../../domain/entities/order_request.dart';
 import '../../domain/entities/place_order_result.dart';
-import '../../domain/utils/draft_rules.dart';
 
 /// The `placeOrder` request for [request] (02 § Request and response). Every
 /// key is sent, null where the contract allows it: the server refuses a
@@ -67,7 +66,7 @@ PlaceOrderResult placeOrderResultFromJson(
   return switch (map['result'] as String) {
     'placed' => OrderPlaced(
       number: readInt(map, 'number'),
-      status: _named(OrderStatus.values, map['status'], 'status'),
+      status: readNamed(OrderStatus.values, map['status'], 'status'),
     ),
     'changed' => OrderChanged(
       preview: _bill(map['bill'], sentKeys),
@@ -105,14 +104,6 @@ CartPreview _bill(Object? json, List<String> sentKeys) {
     throw const FormatException('Bill with other lines than the ones sent');
   }
   return preview;
-}
-
-/// The value of [values] whose name is [json], else [FormatException].
-T _named<T extends Enum>(List<T> values, Object? json, String what) {
-  for (final value in values) {
-    if (value.name == json) return value;
-  }
-  throw FormatException('Unknown $what', json);
 }
 
 /// Null for null, else the value of [names] for [json], else [FormatException].

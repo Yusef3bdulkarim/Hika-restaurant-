@@ -30,7 +30,8 @@ OrderRequest buildOrderRequest({
   }
   final phone = normalizePhone(draft.phone!);
   if (!isValidPhone(phone)) {
-    // The phone itself is never put in the error (U23).
+    // Already stopped by the confirm rules; kept as a guard. The phone itself
+    // is never put in the error (U23).
     throw ArgumentError('draft.phone breaks the phone rules');
   }
   final code = preview.code;

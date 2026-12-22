@@ -573,6 +573,17 @@ void main() {
       expect(blockOf(draft: _draft(phone: '')), ConfirmBlock.noPhone);
     });
 
+    test('should return noPhone when the phone has letters', () {
+      expect(
+        blockOf(draft: _draft(phone: '0101234abcd')),
+        ConfirmBlock.noPhone,
+      );
+    });
+
+    test('should return null when the phone is valid after cleaning', () {
+      expect(blockOf(draft: _draft(phone: '٠١٠ ١٢٣٤ ٥٦٧٨')), isNull);
+    });
+
     test('should return allOut before noAddress when both apply', () {
       final block = blockOf(
         draft: _draft(place: const NoPlace()),

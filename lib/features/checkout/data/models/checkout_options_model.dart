@@ -26,14 +26,14 @@ Map<String, dynamic> optionsRequestToJson({
 CheckoutOptions checkoutOptionsFromJson(Object? json) {
   final map = asJsonMap(json);
   return CheckoutOptions(
-    place: _named(PlaceState.values, map['place'], 'place'),
+    place: readNamed(PlaceState.values, map['place'], 'place'),
     asap: _asap(asJsonMap(map['asap'])),
     days: [
       for (final day in map['days'] as List<Object?>) _day(asJsonMap(day)),
     ],
     transfers: [
       for (final method in map['transfers'] as List<Object?>)
-        _named(_transferMethods, method, 'transfer method'),
+        readNamed(_transferMethods, method, 'transfer method'),
     ],
   );
 }
@@ -51,7 +51,7 @@ AsapState _asap(Map<String, dynamic> json) => switch (json['state'] as String) {
 };
 
 SlotDay _day(Map<String, dynamic> json) => SlotDay(
-  day: _named(SlotDayKind.values, json['day'], 'day'),
+  day: readNamed(SlotDayKind.values, json['day'], 'day'),
   date: _date(json['date'] as String),
   slots: [
     for (final slot in json['slots'] as List<Object?>) _slot(asJsonMap(slot)),
@@ -110,11 +110,3 @@ int _checkMinute(int minute, String key) {
 }
 
 const int _minutesPerDay = 24 * 60;
-
-/// The value of [values] whose name is [json], else [FormatException].
-T _named<T extends Enum>(List<T> values, Object? json, String what) {
-  for (final value in values) {
-    if (value.name == json) return value;
-  }
-  throw FormatException('Unknown $what', json);
-}

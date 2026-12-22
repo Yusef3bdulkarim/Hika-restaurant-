@@ -8,6 +8,9 @@ enum CheckoutMethod { delivery, pickup }
 /// Why a chosen time is not there any more.
 enum TimeLostReason { asapEnded, closed, slotGone }
 
+/// Why a transfer cannot be paid right now.
+enum TransferLostReason { time, byPhone, methodOff }
+
 /// The time the customer chose.
 sealed class TimeChoice extends Equatable {
   const TimeChoice();

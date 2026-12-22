@@ -1,7 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_preview.dart';
 import 'package:hika_app/features/checkout/domain/entities/checkout_draft.dart';
-import 'package:hika_app/features/checkout/domain/utils/draft_rules.dart';
 import 'package:hika_app/features/orders/domain/entities/order.dart';
 
 /// What `placeOrder` answered (05 § Error maps).
