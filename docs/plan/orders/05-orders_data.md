@@ -1,6 +1,6 @@
 # Orders / 05 — Orders data (app)
 
-_Status: **draft** · 2026-12-23 · waiting for P1, P2 and the assumptions K1-K24 (user)._
+_Status: **approved** · 2026-12-23 · P1, P2 = (a) · assumptions K1-K24 confirmed (user)._
 
 - **Goal:** the app reads everything the server now writes on an order, follows all the running orders of the account with one
   listener, knows when one of them ends, reads the past orders 10 at a time, cancels with a reason, rates, builds a reorder from
@@ -12,11 +12,11 @@ _Status: **draft** · 2026-12-23 · waiting for P1, P2 and the assumptions K1-K2
   transfer and the E7 07 placed page to the running stream (11) · the arrival range and the 4 stages (06) · turning the
   registration on, the Android channel, the tap on a push (12) · the «مشكلة في الطلب» sheet (07: WhatsApp and call, no server) ·
   any `functions/` or Rules change · new packages (none needed)
-- **Decision points for the user:** P1, P2
+- **Decision points for the user:** resolved (P1, P2)
 - **Starts after:** all of E7 is merged (07 and 08 bring the users of `Order`, 09 brings `firebase_messaging`) and orders/04 is
   merged in `develop` (the cancel reason, `rateOrder`, the past index)
 
-## Decisions (user)
+## Decisions (user, 2026-12-23: P1, P2 = (a))
 
 - **P1 An order that ends while the app is open.** The running stream (D3) asks for «my orders that are not done», so an order
   that becomes `delivered` or `cancelled` leaves it: the app only learns that it is gone, not how it ended.
@@ -34,7 +34,7 @@ _Status: **draft** · 2026-12-23 · waiting for P1, P2 and the assumptions K1-K2
   (b) the old code goes into the cart and the cart says whether it still works. **My pick: (a)**: (b) shows a red line on almost
   every reorder. The code of a hold over still goes back to the cart (E7 08, the order never happened)
 
-## Assumptions (to confirm)
+## Assumptions (user confirmed, 2026-12-23)
 
 **What the app reads of an order**
 - K1 `Order` grows with everything the server writes for the customer: the whole bill, the names in each line, the stage times,
