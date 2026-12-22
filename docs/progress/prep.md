@@ -41,7 +41,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 35: E8 re-pull ✓ checked (artifact `1797904111-a697`), review closed
 - Step 36: E8 breakdown ✓ approved (D1-D6 = (a), A1-A24, 12 sub-features ≈ 130 tasks) → `docs/plan/orders/00-breakdown.md`
 - Step 37: plan E8/01 `staff_buttons` ✓ approved (P1-P3 = (a), P4 texts, T1-T24) → `docs/plan/orders/01-staff_buttons.md`
-- Step 38 (next): plan E8/02 `order_push`
+- Step 38: plan E8/02 `order_push` ✓ approved (P1, P2 = (a), P3 texts, G1-G13; tokens in `push_tokens/{token}`) → `docs/plan/orders/02-order_push.md`
+- Step 39 (next): plan E8/03 `order_timers`
 
 ## Ready for Build
 
@@ -67,6 +68,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - checkout_payment/07 confirm_order ✓ merged (PR #77), after checkout_payment/06
 - checkout_payment/08 transfer_screen ✓ merged (PR #80), after checkout_payment/07 · changed 03 (task 07, and task 11: 2 days) and 05 (tasks 02-05)
 - checkout_payment/09 order_permission ✓ merged (PR #82), after checkout_payment/08
+- orders/01 staff_buttons ✓ merged (PR #101), after checkout_payment/04 · backend only
 
 ## Open decisions
 
