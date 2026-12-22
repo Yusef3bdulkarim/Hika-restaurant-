@@ -43,7 +43,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 37: plan E8/01 `staff_buttons` ✓ approved (P1-P3 = (a), P4 texts, T1-T24) → `docs/plan/orders/01-staff_buttons.md`
 - Step 38: plan E8/02 `order_push` ✓ approved (P1, P2 = (a), P3 texts, G1-G13; tokens in `push_tokens/{token}`) → `docs/plan/orders/02-order_push.md`
 - Step 39: plan E8/03 `order_timers` ✓ approved (P1, P2 = (a), P3 texts, L1-L22; the summary inside `orderTimers`) → `docs/plan/orders/03-order_timers.md`
-- Step 40 (next): plan E8/04 `order_actions`
+- Step 40: plan E8/04 `order_actions` ✓ approved (P1, P2 = (a), P3 texts, H1-H24) → `docs/plan/orders/04-order_actions.md`
+- Step 41 (next): plan E8/05 `orders_data`
 
 ## Ready for Build
 
@@ -71,6 +72,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - checkout_payment/09 order_permission ✓ merged (PR #82), after checkout_payment/08
 - orders/01 staff_buttons ✓ merged (PR #101), after checkout_payment/04 · backend only
 - orders/02 order_push ✓ merged (PR #102), after orders/01 · backend only, the pushes are seen on the phone in orders/12
+- orders/03 order_timers ✓ merged (PR #103), after orders/02 · backend only, the messages are checked in the test group
 
 ## Open decisions
 
