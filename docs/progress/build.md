@@ -2,6 +2,15 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines. Older log lines: `docs/progress/archive.md`._
 
+## Waiting for user
+
+- **What:** checkout_payment/07 phone run (task 16) · PR #99 open · `@code-reviewer` done, fix round committed · unit 8131 / 8131
+- **Why:** the sub-feature ends with the user's run on the phone (`Owner: Shared`)
+- **User steps:** connect the phone (RMX2001) with USB debugging and say «كمل» → Claude runs `flutter run --flavor dev -t lib/main_dev.dart`, then the
+  check list of task 16 one step at a time (Claude changes `hika-dev` for the change cases and puts it back after) → «تمام» or the problem
+- **After the answer:** «تمام» → merge PR #99 → `develop` pulled → no deploy (no backend change) → next: `checkout_payment/08 transfer_screen`
+- `hika-dev` checked 2026-12-22: `counters/orders` at 1002, branch with map link, 8 areas (قرية د by phone), `placeOrder` and `staffMessages` deployed
+
 ## For Prep (user, 2026-12-22, checkout_payment/06 phone run)
 
 - **Change of L8:** an area with its fee by phone while the restaurant is closed → the order is taken and marked «waiting for the opening», the restaurant
@@ -15,7 +24,7 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
   and on `hika-dev` (`checkoutOptions`, `placeOrder`, `counters/orders` at 1000, the 4 transfer callables, `endHolds`, `staffMessages`, both Telegram
   secrets, the bot in the test group «هيكا تجربه»). `config/app.restaurantPhone` is a test number, the real one is needed before the release.
   Prod needs its own bot, group and secrets (E11). Set a secret with `--data-file <file>`, never by pasting in the prompt
-- **checkout_payment/05 `checkout_data`** merged (PR #95), no deploy needed (no backend change). **checkout_payment/06 `checkout_screen`** merged (PR #98), no deploy needed (no backend change). **Next: `checkout_payment/07 confirm_order`**
+- **checkout_payment/05 `checkout_data`** merged (PR #95), no deploy needed (no backend change). **checkout_payment/06 `checkout_screen`** merged (PR #98), no deploy needed (no backend change). **Now: `checkout_payment/07 confirm_order`** (PR #99, waits for the phone run)
   (then 07-09, all in `prep.md` «Ready for Build»). E8 after E7
 - Open for the user, from address/05: one shared «is it the current place» check in place of 4 private ones (`addresses_notice`, `address_form_page`,
   `addresses_page`, `place_sheet`; `DeliveryPlaceState` was not to change) · `_addressName` in `cart_place_row.dart` repeats `addressLabelText`
