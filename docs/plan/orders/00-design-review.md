@@ -73,7 +73,7 @@ restaurant with its own couriers.
 | B2 | **After 3 attempts** the amount and «نسخ» still ask for a transfer | only the message and the call | ✓ (a): no amount, no number, no copy buttons · the last receipt stays with «المحاولة 3 من 3» |
 | B3 | **The rejected picture** has to be downloaded from Storage every time | from the phone only | ✓ (a): the picture kept on the phone (E7 05) · not there → a fixed receipt icon with «رفع 9:12 م» and the attempt · no Storage read rule, no download |
 | **22 my orders** | | | |
-| C1 | **Two tabs**: without a running order the page opens on «لا توجد طلبات حالية» | one list: running orders on top, past ones under a title | |
+| C1 | **Two tabs**: without a running order the page opens on «لا توجد طلبات حالية» | one list: running orders on top, past ones under a title | ✓ (a): «الحالية» only when an order runs, then «السابقة» · `NoCurrent` goes · 10 orders per read, then «تحميل المزيد» |
 | C2 | **Reorder**: what if a size, an add-on or a flavor is gone, or the price changed | today's prices · a line that cannot be made the same way is not added and is named · then the cart opens | |
 | C3 | **A waiting or rejected transfer in the list** has only «تتبع الطلب» | its own button, as on Home | |
 | **24 rating** | | | |
