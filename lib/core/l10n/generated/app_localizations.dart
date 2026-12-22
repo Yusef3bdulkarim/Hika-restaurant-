@@ -3133,6 +3133,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'سنتأكد من وصول طلبك عند عودة الاتصال'**
   String get orderUnknownMessage;
+
+  /// Checkout snackbar with retry: the order was surely not made (design M5-16 senderror, plan 07 Z2).
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر إرسال الطلب'**
+  String get orderSendFailed;
+
+  /// Checkout snackbar: the saved address of the order was deleted from another phone, the place sheet opens after it (plan 07 Z21).
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يعد هذا العنوان موجودا'**
+  String get addressGone;
 }
 
 class _AppLocalizationsDelegate

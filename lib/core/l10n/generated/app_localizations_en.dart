@@ -1926,4 +1926,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get orderUnknownMessage => 'سنتأكد من وصول طلبك عند عودة الاتصال';
+
+  @override
+  String get orderSendFailed => 'تعذر إرسال الطلب';
+
+  @override
+  String get addressGone => 'لم يعد هذا العنوان موجودا';
 }

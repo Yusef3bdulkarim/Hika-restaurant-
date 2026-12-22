@@ -23,7 +23,9 @@ import '../../../menu/domain/entities/menu.dart';
 import '../../domain/entities/checkout_draft.dart';
 import '../../domain/entities/order_change.dart';
 import '../bloc/checkout_bloc.dart';
+import '../bloc/order_send_bloc.dart';
 import 'checkout_change_alerts.dart';
+import 'order_send_alert.dart';
 
 /// What is paid for, under its title (design `M5-16-Checkout`: full, pickup,
 /// outrange, callout; P1, Q23, Q26, Q28).
@@ -33,8 +35,9 @@ import 'checkout_change_alerts.dart';
 /// No bill yet → the bars of the cart. The server could not price → the box
 /// «تعذر تحديث الأسعار» over the card. Every item out → the alert alone.
 /// After a `changed` answer, its alerts over the card and the rows they moved
-/// on yellow (Z12-Z15). The widget decides nothing: it draws what it is
-/// given.
+/// on yellow (Z12-Z15). While an order has no sure answer, its alert under
+/// the title, over them ([OrderSendAlert], P3). The widget decides nothing:
+/// it draws what it is given.
 class CheckoutSummary extends StatelessWidget {
   const CheckoutSummary({
     required this.lines,
@@ -49,6 +52,7 @@ class CheckoutSummary extends StatelessWidget {
     this.changes = const [],
     this.cart = Cart.empty,
     this.areaName,
+    this.send = const OrderSendIdle(),
     super.key,
   });
 
@@ -88,6 +92,10 @@ class CheckoutSummary extends StatelessWidget {
   /// See [CheckoutChangeAlerts.areaName].
   final String? areaName;
 
+  /// The order of the page, as `OrderSendBloc` tells it: see
+  /// [OrderSendAlert].
+  final OrderSendState send;
+
   // Design values.
   static const _editTop = HikaSpacing.xs;
 
@@ -111,6 +119,7 @@ class CheckoutSummary extends StatelessWidget {
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    OrderSendAlert(state: send),
                     CheckoutChangeAlerts(
                       changes: changes,
                       cart: cart,

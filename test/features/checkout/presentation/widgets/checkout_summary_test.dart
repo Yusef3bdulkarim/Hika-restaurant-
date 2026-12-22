@@ -16,6 +16,7 @@ import 'package:hika_app/features/cart/presentation/widgets/cart_bill_skeleton.d
 import 'package:hika_app/features/checkout/domain/entities/checkout_draft.dart';
 import 'package:hika_app/features/checkout/domain/entities/order_change.dart';
 import 'package:hika_app/features/checkout/presentation/bloc/checkout_bloc.dart';
+import 'package:hika_app/features/checkout/presentation/bloc/order_send_bloc.dart';
 import 'package:hika_app/features/checkout/presentation/widgets/checkout_summary.dart';
 import 'package:hika_app/features/menu/domain/entities/meal.dart';
 import 'package:hika_app/features/menu/domain/entities/menu.dart';
@@ -166,6 +167,7 @@ void main() {
     bool reduceMotion = false,
     List<OrderChange> changes = const [],
     Cart? cart,
+    OrderSendState send = const OrderSendIdle(),
   }) async {
     final edits = <void>[];
     final retries = <void>[];
@@ -198,6 +200,7 @@ void main() {
                     changes: changes,
                     cart: cart ?? Cart(lines: _threeLines, promoCode: _code),
                     areaName: _areaName,
+                    send: send,
                   ),
                 ),
               ),
@@ -796,6 +799,46 @@ void main() {
         expect(find.text(_feteerName), findsOneWidget);
         expect(find.byType(InlineAlert), findsNWidgets(5));
         expect(tester.takeException(), isNull);
+      });
+    });
+
+    group('send', () {
+      const missing = 'لم يصل الطلب';
+
+      testWidgets('should show the send alert under the title and over the '
+          'change alerts when the order is missing', (tester) async {
+        // Arrange + Act
+        await pump(
+          tester,
+          bill: _full(total: 398),
+          changes: const [FeeChanged(oldFee: 25, newFee: 20)],
+          send: const OrderSendMissing(isWatched: true),
+        );
+
+        // Assert
+        final texts = textsOf(tester);
+        expect(texts.take(4), [
+          _title,
+          missing,
+          'لم يسجل الطلب ولم يخصم أي مبلغ',
+          'أصبحت رسوم التوصيل إلى منطقة ج 20\u00A0ج.م',
+        ]);
+      });
+
+      testWidgets('should show no send alert when every item is out', (
+        tester,
+      ) async {
+        // Arrange + Act
+        await pump(
+          tester,
+          lines: const [],
+          bill: _full(total: 403),
+          isAllOut: true,
+          send: const OrderSendMissing(isWatched: true),
+        );
+
+        // Assert
+        expect(textsOf(tester), [_title, _allOut]);
       });
     });
 

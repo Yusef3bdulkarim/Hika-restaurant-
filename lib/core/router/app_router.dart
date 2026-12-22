@@ -408,6 +408,9 @@ class _CheckoutRouteState extends State<_CheckoutRoute> {
         uid: uid,
         launcher: sl<UrlLauncherService>(),
         onConfirmed: () => context.pushNamed(AppRoutes.checkoutConfirmName),
+        // Temporary until the confirmation page (07 task 15).
+        onPlaced: (_, _) =>
+            context.pushReplacementNamed(AppRoutes.checkoutConfirmName),
         onPhoneStep: () => openPhoneStep(context),
       ),
     );

@@ -314,7 +314,11 @@ the cart could not be read → nothing, the next app start does it.
   font, no overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** cash → `OrderSendRequested`, locks and back by state, `Changed` → answer, `CartBillOutdated`, `CartFeeChangeSeen` and the scroll, `Arrived` with the same cart →
+  `onPlaced`, refusals Z19-Z21, `OrderSendAlert` placed in `checkout_summary.dart` (orchestrator), `ensureVisualUpdate` for the post-frame moves (70 tests).
+  Outside the list: `onPlaced` → `/checkout/confirm` in `app_router.dart` and its test until 15. 15 provides `OrderSendBloc` (the app has none until then). Open:
+  all out while `Unknown` / `Missing` → «إعادة المحاولة» goes to the cart; the page scrolls to the summary on checking, unknown, missing
 
 ## 12 — `OrderPlacedBloc`
 

@@ -98,6 +98,7 @@ import 'package:hika_app/features/checkout/data/repositories/checkout_repository
 import 'package:hika_app/features/checkout/domain/entities/checkout_draft.dart';
 import 'package:hika_app/features/checkout/domain/usecases/get_checkout_options.dart';
 import 'package:hika_app/features/checkout/presentation/bloc/checkout_bloc.dart';
+import 'package:hika_app/features/checkout/presentation/bloc/order_send_bloc.dart';
 import 'package:hika_app/features/checkout/presentation/pages/checkout_page.dart';
 import 'package:hika_app/features/checkout/presentation/widgets/checkout_footer.dart';
 import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bloc.dart';
@@ -158,6 +159,20 @@ class _MockPhoneBloc extends MockBloc<PhoneEvent, PhoneState>
 
 class _MockAuthBloc extends MockBloc<AuthEvent, AuthState>
     implements AuthBloc {}
+
+class _MockOrderSendBloc extends MockBloc<OrderSendEvent, OrderSendState>
+    implements OrderSendBloc {}
+
+/// App-wide in the app; the checkout page sends its order to it.
+_MockOrderSendBloc _orderSendBloc() {
+  final bloc = _MockOrderSendBloc();
+  whenListen(
+    bloc,
+    const Stream<OrderSendState>.empty(),
+    initialState: const OrderSendIdle(),
+  );
+  return bloc;
+}
 
 /// App-wide in the app (`App`); the auth and phone pages need it above them.
 _MockAuthBloc _authBloc(
@@ -534,6 +549,7 @@ void main() {
           BlocProvider<AddressesBloc>.value(
             value: realAddresses ?? mockAddressesBloc(),
           ),
+          BlocProvider<OrderSendBloc>.value(value: _orderSendBloc()),
         ],
         child: CartAreaListener(
           child: MaterialApp.router(
@@ -3354,10 +3370,13 @@ void main() {
       });
 
       testWidgets('should open the temporary confirm page, and come back, '
-          'when the button is tapped with nothing missing', (tester) async {
+          'when the button is tapped with nothing missing for a transfer', (
+        tester,
+      ) async {
         // Arrange
         final router = await pumpCheckout(tester);
         await tapText(tester, l10n.areaPickup);
+        await tapText(tester, l10n.payVodafone);
 
         // Act
         await tapButton(tester);
