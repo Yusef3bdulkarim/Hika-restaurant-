@@ -80,7 +80,7 @@ restaurant with its own couriers.
 | D1 | **12 hours, push after 20 minutes**: an order at 1:00 ص asks at 2 ص and closes at noon | 24 hours · no rating push at night, it comes the next day | (c): stays as decided, 12 hours, push 20 minutes after delivery at any hour |
 | D2 | **Stars in the card**: what a tap does is not defined | opens the sheet with that number chosen | (b): a tap sends the stars at once, then «أضف تعليقا» opens the sheet for tags and comment, once, inside the 12 hours · the stars cannot change · 1 or 2 stars → the WhatsApp sheet (`BadSent`) |
 | **Home** | | | |
-| E1 | **Which card first**: waiting transfer next to a running cash order (E7 T8) | the one that needs the customer, then the closest one · «طلب آخر» opens «طلباتي» | |
+| E1 | **Which card first**: waiting transfer next to a running cash order (E7 T8) | the one that needs the customer, then the closest one · «طلب آخر» opens «طلباتي» | ✓ (a): upload or new picture first, two of them → the nearest end · then the nearest arrival · «طلب آخر» opens «طلباتي» |
 | E2 | **Rejected card**: a second red button above the banner (menu review) | to discuss | |
 | E3 | **«طلبك السابق» next to a running order**, and the dot on «طلباتي» | to discuss | |
 | **Notifications** | | | |
