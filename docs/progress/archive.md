@@ -1388,8 +1388,8 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 ## Prep steps 1-4 (moved from prep.md, 2026-12-23)
 
 - Step 1: E5-E11 design pull ✓ (231 pages, artifact version `1797545463-d6cd`) → list in
+  `docs/brief/design/pull-e5-e11.md` → merged (PR #38)
 - Step 2: fix plan `docs/plan/menu/09-pre_e5_fixes.md` ✓ approved (P1-P3 = (a)) → merged (PR #39)
 - Step 3: E5 cart design review ✓ (research round + 25 points, `docs/plan/cart/00-design-review.md`) → Claude Design
-- Step 4: E5 breakdown ✓ approved (D1-D4 = (a), A1-A6, 6 sub-features ≈ 52 tasks) → `docs/plan/cart/00-breakdown.md`
-  `docs/brief/design/pull-e5-e11.md` → merged (PR #38)
   redesign → re-pulled and checked (artifact `1797565994-01e7`, points fix included)
+- Step 4: E5 breakdown ✓ approved (D1-D4 = (a), A1-A6, 6 sub-features ≈ 52 tasks) → `docs/plan/cart/00-breakdown.md`
