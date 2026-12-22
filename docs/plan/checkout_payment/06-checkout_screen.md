@@ -210,7 +210,8 @@ never reaches the state, and one of them never stops the other. The bloc never i
   `0112 345 6789`, read left to right, another length → as it is · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `HikaFormatters.slotRange` (midnight `to` = 0 only, out of 0-1439 throws), `weekdayAndDate` (ARB `weekdayDayAndMonth`), top-level `phoneGroups` (11 digits in an LRI isolate, else as it is) (15 tests)
 
 ## 04 — Shared cart parts
 

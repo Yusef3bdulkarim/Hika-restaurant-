@@ -52,6 +52,24 @@
       }
     }
   },
+  "weekdayDayAndMonth": "{weekday} {day}\u00A0{month}",
+  "@weekdayDayAndMonth": {
+    "description": "A date under a day tab with its weekday and no year (e.g. الخميس 22 أكتوبر). The day is an int, so its digits stay Western on any device locale. Non-breaking space keeps the day and month on the same line.",
+    "placeholders": {
+      "weekday": {
+        "type": "DateTime",
+        "format": "EEEE"
+      },
+      "day": {
+        "type": "int",
+        "example": "22"
+      },
+      "month": {
+        "type": "DateTime",
+        "format": "MMMM"
+      }
+    }
+  },
   "buttonLoading": "{label} جار التحميل",
   "@buttonLoading": {
     "description": "Screen-reader label of a button while its action runs. label is the button's own text.",

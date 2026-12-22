@@ -39,6 +39,16 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String weekdayDayAndMonth(DateTime weekday, int day, DateTime month) {
+    final intl.DateFormat weekdayDateFormat = intl.DateFormat.EEEE(localeName);
+    final String weekdayString = weekdayDateFormat.format(weekday);
+    final intl.DateFormat monthDateFormat = intl.DateFormat.MMMM(localeName);
+    final String monthString = monthDateFormat.format(month);
+
+    return '$weekdayString $day $monthString';
+  }
+
+  @override
   String buttonLoading(String label) {
     return '$label جار التحميل';
   }

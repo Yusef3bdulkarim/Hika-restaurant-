@@ -134,6 +134,12 @@ abstract class AppLocalizations {
   /// **'{day} {month}'**
   String dayAndMonth(int day, DateTime month);
 
+  /// A date under a day tab with its weekday and no year (e.g. الخميس 22 أكتوبر). The day is an int, so its digits stay Western on any device locale. Non-breaking space keeps the day and month on the same line.
+  ///
+  /// In ar, this message translates to:
+  /// **'{weekday} {day} {month}'**
+  String weekdayDayAndMonth(DateTime weekday, int day, DateTime month);
+
   /// Screen-reader label of a button while its action runs. label is the button's own text.
   ///
   /// In ar, this message translates to:

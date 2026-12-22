@@ -58,4 +58,41 @@ extension HikaFormatters on AppLocalizations {
   /// `2026-11-05` → `5 نوفمبر` (non-breaking space), no year. Uses [date]'s
   /// day and month as given.
   String dayMonth(DateTime date) => dayAndMonth(date.day, date);
+
+  /// `2026-10-22` → `الخميس 22 أكتوبر`, as a day tab writes its date. Uses
+  /// [date]'s weekday, day and month as given.
+  String weekdayAndDate(DateTime date) =>
+      weekdayDayAndMonth(date, date.day, date);
+
+  /// `(1320, 1350)` → `10:00 – 10:30 م`, `(1410, 0)` → `11:30 م – 12:00 ص`.
+  /// [from] and [to] count minutes from midnight (0-1439) as `TimeSlot` keeps
+  /// them: a slot that ends at midnight has `to` = 0. The period is written
+  /// once when both ends share it. Midnight is `12:00`, with its minutes.
+  String slotRange(int from, int to) {
+    final (clock: fromClock, isAm: fromAm) = _slotClock(from);
+    final (clock: toClock, isAm: toAm) = _slotClock(to);
+    String period(String clock, bool isAm) =>
+        isAm ? timeAm(clock) : timePm(clock);
+    if (fromAm == toAm) return period('$fromClock$_dash$toClock', fromAm);
+    return '${period(fromClock, fromAm)}$_dash${period(toClock, toAm)}';
+  }
+}
+
+const _dash = ' \u2013 ';
+
+/// [formatClock] with the minutes always on: midnight is `12:00`, not `12`.
+({String clock, bool isAm}) _slotClock(int minute) {
+  if (minute < 0 || minute > 1439) {
+    throw ArgumentError.value(minute, 'minute', 'must be 0-1439');
+  }
+  final (:clock, :isAm) = formatClock(minute ~/ 60, minute % 60);
+  return (clock: clock == '12' ? '12:00' : clock, isAm: isAm);
+}
+
+/// `01123456789` → `0112 345 6789`, read left to right in Arabic text too
+/// (wrapped in a left-to-right isolate). Any other length is returned as it is.
+String phoneGroups(String phone) {
+  if (phone.length != 11) return phone;
+  return '\u2066${phone.substring(0, 4)} ${phone.substring(4, 7)} '
+      '${phone.substring(7)}\u2069';
 }
