@@ -403,7 +403,9 @@ the cart could not be read → nothing, the next app start does it.
 - **Done when:** the user says «تمام»
 - **Model:** Opus
 - **Owner:** Shared
-- **Status:** todo
+- **Status:** done
+- **Result:** run on RMX2001, 2026-12-23, user's «تمام»: orders 1003-1015, none twice, every change case, offline, maintenance. The 4 around a marked bill row
+  came from it. Later (user, `known-issues.md`): the tap then the app closed at once, biggest font, TalkBack, «تقليل الحركة». `hika-dev` put back
 
 ---
 

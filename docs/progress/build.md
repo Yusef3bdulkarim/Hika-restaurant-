@@ -2,15 +2,6 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines. Older log lines: `docs/progress/archive.md`._
 
-## Waiting for user
-
-- **What:** checkout_payment/07 phone run (task 16) on RMX2001, 2026-12-23 · PR #99
-- **Done on the phone, all fine:** cash order, set time, pickup with map, by phone area, the 7 changes one by one (price, item out, fee, code, balance, time,
-  area), two changes, all out, offline before and after the tap (orders 1003-1015, none twice), maintenance. Fixed on the way: 4 around a marked bill row
-- **Later (user):** the tap then the app closed at once, biggest font, TalkBack, «تقليل الحركة» → `known-issues.md`
-- `hika-dev` put back: `crepe-pane` 90 and not sold out, `city-a` fee 15 and open, `VIP30` 30, `lastOrder` 02:30, maintenance off, balance 100
-- **Needs:** the user's «تمام» → merge PR #99 → `develop` pulled → no deploy → next: `checkout_payment/08 transfer_screen`
-
 ## For Prep (user, 2026-12-22, checkout_payment/06 phone run)
 
 - **Change of L8:** an area with its fee by phone while the restaurant is closed → the order is taken and marked «waiting for the opening», the restaurant
@@ -24,7 +15,7 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
   and on `hika-dev` (`checkoutOptions`, `placeOrder`, `counters/orders` at 1000, the 4 transfer callables, `endHolds`, `staffMessages`, both Telegram
   secrets, the bot in the test group «هيكا تجربه»). `config/app.restaurantPhone` is a test number, the real one is needed before the release.
   Prod needs its own bot, group and secrets (E11). Set a secret with `--data-file <file>`, never by pasting in the prompt
-- **checkout_payment/05 `checkout_data`** merged (PR #95), no deploy needed (no backend change). **checkout_payment/06 `checkout_screen`** merged (PR #98), no deploy needed (no backend change). **Now: `checkout_payment/07 confirm_order`** (PR #99, waits for the phone run)
+- **checkout_payment/05 `checkout_data`** merged (PR #95), no deploy needed (no backend change). **checkout_payment/06 `checkout_screen`** merged (PR #98), no deploy needed (no backend change). **checkout_payment/07 `confirm_order`** merged (PR #99), no deploy needed (no backend change). **Next: `checkout_payment/08 transfer_screen`**
   (then 07-09, all in `prep.md` «Ready for Build»). E8 after E7
 - Open for the user, from address/05: one shared «is it the current place» check in place of 4 private ones (`addresses_notice`, `address_form_page`,
   `addresses_page`, `place_sheet`; `DeliveryPlaceState` was not to change) · `_addressName` in `cart_place_row.dart` repeats `addressLabelText`
@@ -83,3 +74,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-22 · checkout_payment/07 task 15: wiring: cart to the stamp with the real router (41 tests) · unit 8104 / 8104
 - 2026-12-22 · checkout_payment/07: `@code-reviewer` (1 major, 8 minor, 2 nits) → fix round: the arrived message kept until the shell, a check after a reconnect during a tap, no locked button after a failed cart save, the stamp with reduced motion, the lost transfer alert in `CheckoutState` (27 tests) · the rest in `known-issues.md` · unit 8131 / 8131
 - 2026-12-23 · checkout_payment/07 phone run: 4 above and under a marked bill row (user) (1 test) · unit 8132 / 8132
+- 2026-12-22 · checkout_payment/07 task 16: phone run on RMX2001, user's «تمام» · PR #99 merged · no deploy · E7/07 closed
