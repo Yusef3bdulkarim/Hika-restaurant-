@@ -67,6 +67,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - checkout_payment/07 confirm_order ✓ merged (PR #77), after checkout_payment/06
 - checkout_payment/08 transfer_screen ✓ merged (PR #80), after checkout_payment/07 · changed 03 (task 07, and task 11: 2 days) and 05 (tasks 02-05)
 - checkout_payment/09 order_permission ✓ merged (PR #82), after checkout_payment/08
+- orders/01 staff_buttons ✓ merged (PR #101), after checkout_payment/04 · backend only
 
 ## Open decisions
 
