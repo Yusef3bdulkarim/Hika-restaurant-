@@ -93,3 +93,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-22 · checkout_payment/07 task 13: the card of the confirmation and its texts (52 tests) · unit 8042 / 8042
 - 2026-12-22 · checkout_payment/07 task 14: the confirmation page with its motion (22 tests) · unit 8064 / 8064
 - 2026-12-22 · checkout_payment/07 task 15: wiring: cart to the stamp with the real router (41 tests) · unit 8104 / 8104
+- 2026-12-22 · checkout_payment/07: `@code-reviewer` (1 major, 8 minor, 2 nits) → fix round: the arrived message kept until the shell, a check after a reconnect during a tap, no locked button after a failed cart save, the stamp with reduced motion, the lost transfer alert in `CheckoutState` (27 tests) · the rest in `known-issues.md` · unit 8131 / 8131

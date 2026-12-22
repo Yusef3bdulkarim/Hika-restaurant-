@@ -1478,4 +1478,260 @@ void main() {
       expect: () => <OrderSendState>[],
     );
   });
+
+  group('a connection back during a run', () {
+    /// [CheckSentOrder] waits for [first] at its first call, then gives
+    /// [then].
+    void stubFirstCheck(
+      Completer<ApiResult<SentOrderCheck>> first,
+      ApiResult<SentOrderCheck> then,
+    ) {
+      var calls = 0;
+      when(() => checkSentOrder(any()))
+          .thenAnswer((_) => calls++ == 0 ? first.future : Future.value(then));
+    }
+
+    /// The connection goes, then comes back.
+    void reconnect(OrderSendBloc bloc) => bloc
+      ..add(const OrderSendOnlineChanged(false))
+      ..add(const OrderSendOnlineChanged(true));
+
+    blocTest<OrderSendBloc, OrderSendState>(
+      'should check once more when the connection came back during the '
+      'check of an unsure answer',
+      setUp: () =>
+          when(() => placeOrder(any()))
+              .thenAnswer((_) async => const ApiSuccess(_unsure)),
+      build: build,
+      act: (bloc) async {
+        final first = Completer<ApiResult<SentOrderCheck>>();
+        stubFirstCheck(first, _there);
+        bloc.add(_requested());
+        await _settle();
+        reconnect(bloc);
+        await _settle();
+        first.complete(_noConnection);
+        await _settle();
+      },
+      expect: () => [
+        const OrderSending(),
+        const OrderSendChecking(),
+        const OrderSendUnknown(),
+        const OrderSendChecking(),
+        _found('o1'),
+      ],
+    );
+
+    blocTest<OrderSendBloc, OrderSendState>(
+      'should check only once more when the check after the connection '
+      'came back fails too',
+      setUp: () =>
+          when(() => placeOrder(any()))
+              .thenAnswer((_) async => const ApiSuccess(_unsure)),
+      build: build,
+      act: (bloc) async {
+        final first = Completer<ApiResult<SentOrderCheck>>();
+        stubFirstCheck(first, _noConnection);
+        bloc.add(_requested());
+        await _settle();
+        reconnect(bloc);
+        await _settle();
+        first.complete(_noConnection);
+        await _settle();
+      },
+      expect: () => [
+        const OrderSending(),
+        const OrderSendChecking(),
+        const OrderSendUnknown(),
+        const OrderSendChecking(),
+        const OrderSendUnknown(),
+      ],
+      verify: (_) => verify(() => checkSentOrder(_uid)).called(2),
+    );
+
+    blocTest<OrderSendBloc, OrderSendState>(
+      'should check nothing more when the connection came back during a tap '
+      'that ended with an answer',
+      build: build,
+      act: (bloc) async {
+        final answer = Completer<ApiResult<PlaceOrderResult>>();
+        when(() => placeOrder(any())).thenAnswer((_) => answer.future);
+        bloc.add(_requested());
+        await _settle();
+        reconnect(bloc);
+        await _settle();
+        answer.complete(const ApiSuccess(_placed));
+        await _settle();
+      },
+      expect: () => [const OrderSending(), _arrived('o1')],
+      verify: (_) => verifyNever(() => checkSentOrder(any())),
+    );
+
+    blocTest<OrderSendBloc, OrderSendState>(
+      'should check the kept order once more when the connection came back '
+      'during its first check',
+      build: build,
+      act: (bloc) async {
+        final first = Completer<ApiResult<SentOrderCheck>>();
+        stubFirstCheck(first, _there);
+        bloc.add(const OrderSendAccountChanged(_uid));
+        await _settle();
+        reconnect(bloc);
+        await _settle();
+        first.complete(_noConnection);
+        await _settle();
+      },
+      expect: () => [_found('o1', isWatched: false)],
+      verify: (_) => verify(() => checkSentOrder(_uid)).called(2),
+    );
+  });
+
+  group('OrderSendOpened', () {
+    /// An order arrives for the page, the page is left, and the cart is
+    /// never handled: no [OrderSendSettled] comes.
+    Future<void> arriveUnsettled(OrderSendBloc bloc) async {
+      bloc.add(_requested());
+      await _settle();
+      bloc.add(const OrderSendLeft());
+      await _settle();
+    }
+
+    blocTest<OrderSendBloc, OrderSendState>(
+      'should emit idle when the order arrived for a page that is gone and '
+      'its cart was not handled',
+      build: build,
+      act: (bloc) async {
+        await arriveUnsettled(bloc);
+        bloc.add(const OrderSendOpened());
+      },
+      expect: () => [
+        const OrderSending(),
+        _arrived('o1'),
+        const OrderSendIdle(),
+      ],
+      verify: (_) => verifyNever(() => forgetSentOrder(any())),
+    );
+
+    blocTest<OrderSendBloc, OrderSendState>(
+      'should emit nothing when the page that sent the arrived order is '
+      'still open',
+      build: build,
+      act: (bloc) async {
+        bloc.add(_requested());
+        await _settle();
+        bloc.add(const OrderSendOpened());
+      },
+      expect: () => [const OrderSending(), _arrived('o1')],
+    );
+
+    blocTest<OrderSendBloc, OrderSendState>(
+      'should emit nothing when nothing arrived',
+      build: build,
+      seed: () => const OrderSendMissing(isWatched: false),
+      act: (bloc) => bloc.add(const OrderSendOpened()),
+      expect: () => <OrderSendState>[],
+    );
+
+    blocTest<OrderSendBloc, OrderSendState>(
+      'should ask about the kept order first and send nothing when the next '
+      'tap finds it',
+      build: build,
+      act: (bloc) async {
+        await arriveUnsettled(bloc);
+        bloc.add(const OrderSendOpened());
+        await _settle();
+        stubChecks([_there]);
+        bloc.add(_requested());
+      },
+      skip: 3,
+      expect: () => [const OrderSendChecking(), _found('o1')],
+      verify: (_) => verify(() => placeOrder(any())).called(1),
+    );
+
+    blocTest<OrderSendBloc, OrderSendState>(
+      'should send a new id when the kept order is gone from the phone at '
+      'the next tap',
+      setUp: () => stubIds(['o1', 'o2']),
+      build: build,
+      act: (bloc) async {
+        await arriveUnsettled(bloc);
+        bloc.add(const OrderSendOpened());
+        await _settle();
+        stubChecks([_nothingKept]);
+        bloc.add(_requested());
+      },
+      verify: (_) => expect(sentIds(), ['o1', 'o2']),
+    );
+  });
+
+  group('OrderSendArrivalTold', () {
+    blocTest<OrderSendBloc, OrderSendState>(
+      'should keep the arrival untold when no page watched it and the shell '
+      'did not say it',
+      setUp: () => stubChecks([_there]),
+      build: build,
+      act: (bloc) async {
+        bloc.add(const OrderSendAccountChanged(_uid));
+        await _settle();
+        bloc.add(const OrderSendSettled('o1'));
+      },
+      expect: () => [
+        _found('o1', isWatched: false),
+        OrderSendIdle(untold: _found('o1', isWatched: false)),
+      ],
+    );
+
+    blocTest<OrderSendBloc, OrderSendState>(
+      'should emit idle when the shell says the untold arrival',
+      setUp: () => stubChecks([_there]),
+      build: build,
+      act: (bloc) async {
+        bloc.add(const OrderSendAccountChanged(_uid));
+        await _settle();
+        bloc.add(const OrderSendSettled('o1'));
+        await _settle();
+        bloc.add(const OrderSendArrivalTold('o1'));
+      },
+      skip: 2,
+      expect: () => [const OrderSendIdle()],
+    );
+
+    blocTest<OrderSendBloc, OrderSendState>(
+      'should emit plain idle when the shell said the arrival before its '
+      'cart was handled',
+      setUp: () => stubChecks([_there]),
+      build: build,
+      act: (bloc) async {
+        bloc.add(const OrderSendAccountChanged(_uid));
+        await _settle();
+        bloc.add(const OrderSendArrivalTold('o1'));
+        await _settle();
+        bloc.add(const OrderSendSettled('o1'));
+      },
+      expect: () => [_found('o1', isWatched: false), const OrderSendIdle()],
+    );
+
+    blocTest<OrderSendBloc, OrderSendState>(
+      'should keep the untold arrival when the shell says another order',
+      build: build,
+      seed: () => OrderSendIdle(untold: _found('o1', isWatched: false)),
+      act: (bloc) => bloc.add(const OrderSendArrivalTold('o2')),
+      expect: () => <OrderSendState>[],
+    );
+
+    blocTest<OrderSendBloc, OrderSendState>(
+      'should drop the untold arrival when the account changes',
+      setUp: () => stubChecks([_there]),
+      build: build,
+      act: (bloc) async {
+        bloc.add(const OrderSendAccountChanged(_uid));
+        await _settle();
+        bloc.add(const OrderSendSettled('o1'));
+        await _settle();
+        bloc.add(const OrderSendAccountChanged(null));
+      },
+      skip: 2,
+      expect: () => [const OrderSendIdle()],
+    );
+  });
 }

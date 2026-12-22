@@ -564,6 +564,76 @@ void main() {
       expect(find.byType(SnackBar), findsNothing);
     });
 
+    testWidgets('should tell the app it said the arrival when it says it', (
+      tester,
+    ) async {
+      // Arrange
+      final bloc = mockOrderSendBloc(changes: changes.stream);
+      await _pumpGated(
+        tester,
+        _authBloc(_signedIn),
+        cartBloc: mockCartBloc(initial: _cartWith([1])),
+        sendBloc: bloc,
+      );
+
+      // Act
+      await emitSend(tester, arrivedOrder(isWatched: false));
+
+      // Assert
+      verify(() => bloc.add(const OrderSendArrivalTold('o1'))).called(1);
+    });
+
+    for (final (name, initial) in [
+      (
+        'its cart was handled',
+        OrderSendIdle(untold: arrivedOrder(isWatched: false)),
+      ),
+      ('its cart is being handled', arrivedOrder(isWatched: false)),
+    ]) {
+      testWidgets('should say once an arrival that came before the shell was '
+          'built when $name', (tester) async {
+        // Arrange
+        final bloc = mockOrderSendBloc(
+          initial: initial,
+          changes: changes.stream,
+        );
+
+        // Act
+        await _pumpGated(
+          tester,
+          _authBloc(_signedIn),
+          cartBloc: mockCartBloc(initial: const CartState(uid: 'u1')),
+          sendBloc: bloc,
+        );
+
+        // Assert
+        expect(_inSnackbar(arrived), findsOneWidget);
+        expect(_inSnackbar(show), findsOneWidget);
+        verify(() => bloc.add(const OrderSendArrivalTold('o1'))).called(1);
+      });
+    }
+
+    testWidgets('should say nothing at first build when the arrival came for '
+        'the page that watches it', (tester) async {
+      // Arrange
+      final bloc = mockOrderSendBloc(
+        initial: arrivedOrder(isWatched: true),
+        changes: changes.stream,
+      );
+
+      // Act
+      await _pumpGated(
+        tester,
+        _authBloc(_signedIn),
+        cartBloc: mockCartBloc(initial: const CartState(uid: 'u1')),
+        sendBloc: bloc,
+      );
+
+      // Assert
+      expect(find.byType(SnackBar), findsNothing);
+      verifyNever(() => bloc.add(const OrderSendArrivalTold('o1')));
+    });
+
     testWidgets('should say nothing when the order is checked or settled', (
       tester,
     ) async {

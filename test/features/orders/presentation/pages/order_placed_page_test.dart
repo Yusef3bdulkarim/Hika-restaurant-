@@ -296,6 +296,26 @@ void main() {
       expect(shown(tester, find.text(_title)), 1);
       expect(shown(tester, find.byType(HikaStamp)), 1);
     });
+
+    testWidgets('should fade the page in at its planned time when the phone '
+        'disables animations', (tester) async {
+      // Arrange
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      await pump(tester, state: _ready(_order()), reducedMotion: true);
+
+      // Act
+      await tester.pump(HikaStamp.delay);
+      final beforeFade = shown(tester, find.text(_title));
+      await tester.pump(const Duration(milliseconds: 100));
+      final halfway = shown(tester, find.text(_title));
+      await tester.pump(const Duration(milliseconds: 100));
+
+      // Assert
+      expect(beforeFade, moreOrLessEquals(0));
+      expect(halfway, inExclusiveRange(0, 1));
+      expect(shown(tester, find.text(_title)), 1);
+    });
   });
 
   group('order not read', () {

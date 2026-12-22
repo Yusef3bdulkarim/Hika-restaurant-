@@ -2291,6 +2291,16 @@ void main() {
           // Assert
           verify(() => sendBloc.add(const OrderSendLeft())).called(1);
         });
+
+        testWidgets('should tell the app a page opened when it opens', (
+          tester,
+        ) async {
+          // Arrange + Act
+          await pumpSending(tester);
+
+          // Assert
+          verify(() => sendBloc.add(const OrderSendOpened())).called(1);
+        });
       });
 
       group('changed', () {
@@ -2474,8 +2484,32 @@ void main() {
           changes.add(
             _full().copyWith(
               changes: const [TransferLost(TransferLostReason.methodOff)],
+              sentPayment: PaymentMethod.vodafoneCash,
             ),
           );
+          await frames(tester);
+
+          // Assert
+          expect(
+            find.text(l10n.changeTransferOff(l10n.payVodafone)),
+            findsOneWidget,
+          );
+        });
+
+        testWidgets('should keep the alert of a lost transfer when the last '
+            'answer is dropped by a choice', (tester) async {
+          // Arrange
+          await pumpSending(
+            tester,
+            state: _full().copyWith(
+              changes: const [TransferLost(TransferLostReason.methodOff)],
+              sentPayment: PaymentMethod.vodafoneCash,
+            ),
+            send: _changed(payment: PaymentMethod.vodafoneCash),
+          );
+
+          // Act: a time chosen sends `OrderSendDismissed`, which goes idle.
+          sends.add(const OrderSendIdle());
           await frames(tester);
 
           // Assert

@@ -37,7 +37,9 @@ const _gatedTabs = {
 /// An order of the [OrderSendBloc] that the checkout does not show is told
 /// here (P4): arrived while its page was left, at app start, or with another
 /// cart (Z8, Z9) → «وصل طلبك إلى المطعم» with «عرض الطلب» · not there after
-/// its page was left → «لم يصل طلبك ويمكن إرساله من السلة».
+/// its page was left → «لم يصل طلبك ويمكن إرساله من السلة». An arrival that
+/// came before the shell was built, under the splash, is said once it is
+/// built ([OrderSendIdle.untold]).
 ///
 /// A gated tab goes through [requireAccount] first and switches only when it
 /// returns `true`. A lost session is shown once: a snackbar when it was
@@ -51,56 +53,54 @@ class ShellPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _SessionLostListener(
-      child: MultiBlocListener(
-        listeners: [
-          BlocListener<CartBloc, CartState>(
-            listenWhen: (prev, curr) =>
-                curr.notice != null && curr.notice != prev.notice,
-            listener: (context, state) =>
-                _showCartNotice(context, state.notice!),
-          ),
-          BlocListener<DeliveryPlaceBloc, DeliveryPlaceState>(
-            listenWhen: (prev, curr) =>
-                curr.notice != null && curr.notice != prev.notice,
-            listener: (context, state) =>
-                _showPlaceNotice(context, state.place, state.notice!),
-          ),
-          // The stored cart read at app start comes with its account, so it is
-          // not priced until it is opened or changed.
-          BlocListener<CartBloc, CartState>(
-            listenWhen: (prev, curr) => prev.uid != curr.uid,
-            listener: (context, state) => context.read<CartPageBloc>().add(
-              CartPageAccountChanged(uid: state.uid),
+      child: _SendNoticeListener(
+        child: MultiBlocListener(
+          listeners: [
+            BlocListener<CartBloc, CartState>(
+              listenWhen: (prev, curr) =>
+                  curr.notice != null && curr.notice != prev.notice,
+              listener: (context, state) =>
+                  _showCartNotice(context, state.notice!),
             ),
-          ),
-          BlocListener<CartBloc, CartState>(
-            listenWhen: (prev, curr) =>
-                prev.uid == curr.uid && prev.cart != curr.cart,
-            listener: (context, state) => context.read<CartPageBloc>().add(
-              CartPageCartChanged(uid: state.uid, cart: state.cart),
+            BlocListener<DeliveryPlaceBloc, DeliveryPlaceState>(
+              listenWhen: (prev, curr) =>
+                  curr.notice != null && curr.notice != prev.notice,
+              listener: (context, state) =>
+                  _showPlaceNotice(context, state.place, state.notice!),
             ),
-          ),
-          BlocListener<OrderSendBloc, OrderSendState>(
-            listenWhen: (prev, curr) => prev != curr,
-            listener: _showSendNotice,
-          ),
-        ],
-        child: AddressesNoticeListener(
-          child: Scaffold(
-            body: Column(
-              children: [
-                Expanded(child: shell),
-                BlocSelector<CartBloc, CartState, (int, String?)>(
-                  selector: (state) => (state.cart.pieces, state.uid),
-                  builder: (context, cart) => HikaBottomNav(
-                    currentTab: HikaNavTab.values[shell.currentIndex],
-                    onTap: (tab) => _onTabTap(context, tab),
-                    cartCount: cart.$1,
-                    cartOwner: cart.$2,
-                    cartTabKey: cartTabKey,
+            // The stored cart read at app start comes with its account, so it is
+            // not priced until it is opened or changed.
+            BlocListener<CartBloc, CartState>(
+              listenWhen: (prev, curr) => prev.uid != curr.uid,
+              listener: (context, state) => context.read<CartPageBloc>().add(
+                CartPageAccountChanged(uid: state.uid),
+              ),
+            ),
+            BlocListener<CartBloc, CartState>(
+              listenWhen: (prev, curr) =>
+                  prev.uid == curr.uid && prev.cart != curr.cart,
+              listener: (context, state) => context.read<CartPageBloc>().add(
+                CartPageCartChanged(uid: state.uid, cart: state.cart),
+              ),
+            ),
+          ],
+          child: AddressesNoticeListener(
+            child: Scaffold(
+              body: Column(
+                children: [
+                  Expanded(child: shell),
+                  BlocSelector<CartBloc, CartState, (int, String?)>(
+                    selector: (state) => (state.cart.pieces, state.uid),
+                    builder: (context, cart) => HikaBottomNav(
+                      currentTab: HikaNavTab.values[shell.currentIndex],
+                      onTap: (tab) => _onTabTap(context, tab),
+                      cartCount: cart.$1,
+                      cartOwner: cart.$2,
+                      cartTabKey: cartTabKey,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -141,48 +141,6 @@ class ShellPage extends StatelessWidget {
         );
       // The confirmation page says it: no «تم إفراغ السلة» (Z7).
       case CartOrderedNotice():
-        break;
-    }
-  }
-
-  /// Read as the state comes: the cart is emptied for the order only after
-  /// it, as the checkout reads it too.
-  void _showSendNotice(BuildContext context, OrderSendState state) {
-    final l10n = AppLocalizations.of(context);
-    switch (state) {
-      case OrderSendArrived(:final sent, :final number, :final isWatched):
-        // The checkout opens the confirmation in its place.
-        if (isWatched && sent.isStillIn(context.read<CartBloc>().state.cart)) {
-          return;
-        }
-        // Read now: the snackbar can outlive this context.
-        final router = GoRouter.of(context);
-        showHikaSnackbar(
-          context,
-          l10n.orderArrived,
-          tone: HikaSnackbarTone.success,
-          actionLabel: l10n.orderArrivedShow,
-          onAction: () => router.pushNamed(
-            AppRoutes.orderPlacedName,
-            pathParameters: {'id': sent.id},
-            extra: number,
-          ),
-        );
-      case OrderSendMissing(isWatched: false):
-        showHikaSnackbar(
-          context,
-          l10n.orderLeftMissing,
-          tone: HikaSnackbarTone.error,
-        );
-      // The checkout shows them, or there is nothing to tell.
-      case OrderSendMissing() ||
-          OrderSendIdle() ||
-          OrderSending() ||
-          OrderSendChecking() ||
-          OrderSendUnknown() ||
-          OrderSendRejected() ||
-          OrderSendChanged() ||
-          OrderSendRefused():
         break;
     }
   }
@@ -263,6 +221,101 @@ class _SessionLostListenerState extends State<_SessionLostListener> {
         context.read<AuthBloc>().add(const AuthSessionLostSeen());
         showSessionLostSheet(context);
       },
+      child: widget.child,
+    );
+  }
+}
+
+/// Says what the [OrderSendBloc] tells the shell (P4). An arrival that came
+/// before the shell was built is said once, after its first frame; each one
+/// said goes back as [OrderSendArrivalTold].
+class _SendNoticeListener extends StatefulWidget {
+  const _SendNoticeListener({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_SendNoticeListener> createState() => _SendNoticeListenerState();
+}
+
+class _SendNoticeListenerState extends State<_SendNoticeListener> {
+  @override
+  void initState() {
+    super.initState();
+    final untold = switch (context.read<OrderSendBloc>().state) {
+      OrderSendIdle(:final untold?) => untold,
+      final OrderSendArrived arrived when !arrived.isWatched => arrived,
+      OrderSendIdle() ||
+      OrderSendArrived() ||
+      OrderSending() ||
+      OrderSendChecking() ||
+      OrderSendUnknown() ||
+      OrderSendMissing() ||
+      OrderSendRejected() ||
+      OrderSendChanged() ||
+      OrderSendRefused() => null,
+    };
+    if (untold == null) return;
+    // A snackbar cannot be shown while the first frame builds.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _tellArrived(untold);
+    });
+  }
+
+  /// Read as the state comes: the cart is emptied for the order only after
+  /// it, as the checkout reads it too.
+  void _showSendNotice(BuildContext context, OrderSendState state) {
+    switch (state) {
+      case OrderSendArrived(:final sent, :final isWatched):
+        // The checkout opens the confirmation in its place.
+        if (isWatched && sent.isStillIn(context.read<CartBloc>().state.cart)) {
+          return;
+        }
+        _tellArrived(state);
+      case OrderSendMissing(isWatched: false):
+        showHikaSnackbar(
+          context,
+          AppLocalizations.of(context).orderLeftMissing,
+          tone: HikaSnackbarTone.error,
+        );
+      // The checkout shows them, or there is nothing to tell.
+      case OrderSendMissing() ||
+          OrderSendIdle() ||
+          OrderSending() ||
+          OrderSendChecking() ||
+          OrderSendUnknown() ||
+          OrderSendRejected() ||
+          OrderSendChanged() ||
+          OrderSendRefused():
+        break;
+    }
+  }
+
+  /// «وصل طلبك إلى المطعم» with «عرض الطلب».
+  void _tellArrived(OrderSendArrived arrived) {
+    final l10n = AppLocalizations.of(context);
+    final OrderSendArrived(:sent, :number) = arrived;
+    // Read now: the snackbar can outlive this context.
+    final router = GoRouter.of(context);
+    showHikaSnackbar(
+      context,
+      l10n.orderArrived,
+      tone: HikaSnackbarTone.success,
+      actionLabel: l10n.orderArrivedShow,
+      onAction: () => router.pushNamed(
+        AppRoutes.orderPlacedName,
+        pathParameters: {'id': sent.id},
+        extra: number,
+      ),
+    );
+    context.read<OrderSendBloc>().add(OrderSendArrivalTold(sent.id));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocListener<OrderSendBloc, OrderSendState>(
+      listenWhen: (prev, curr) => prev != curr,
+      listener: _showSendNotice,
       child: widget.child,
     );
   }

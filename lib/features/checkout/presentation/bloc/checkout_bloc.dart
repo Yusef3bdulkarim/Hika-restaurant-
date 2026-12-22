@@ -462,6 +462,7 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
       bill: FullBill(preview: answer.preview),
       pricing: CheckoutLoad.ready,
       changes: changes,
+      sentPayment: event.request.payment,
     );
     if (!changes.any(_movesTimes)) {
       emit(from.copyWith(draft: draft));

@@ -2807,6 +2807,71 @@ void main() {
       });
 
       group('the alerts', () {
+        final transferAnswer = changed(
+          designPreview(total: 403),
+          transferOff: TransferLostReason.methodOff,
+        );
+
+        /// Paid with InstaPay, and the answer says it is off.
+        Future<CheckoutBloc> transferLost() async {
+          stub(
+            _delivery('city-a', fresh: true),
+            ApiSuccess(_options(transfers: const [PaymentMethod.vodafoneCash])),
+          );
+          final bloc = await opened(payment: PaymentMethod.instapay);
+          await answered(bloc, transferAnswer);
+          return bloc;
+        }
+
+        test('should keep the method that was sent when the transfer is '
+            'lost', () async {
+          // Arrange + Act
+          final bloc = await transferLost();
+
+          // Assert
+          expect(bloc.state.sentPayment, PaymentMethod.instapay);
+          expect(bloc.state.draft.payment, PaymentMethod.cash);
+        });
+
+        test('should keep the method that was sent and the alerts when a '
+            'time is chosen', () async {
+          // Arrange
+          final bloc = await transferLost();
+
+          // Act
+          await added(bloc, const CheckoutTimeChosen(AsapChoice()));
+
+          // Assert
+          expect(bloc.state.sentPayment, PaymentMethod.instapay);
+          expect(bloc.state.changes, isNotEmpty);
+        });
+
+        test('should drop the method that was sent with the alerts when the '
+            'method changes', () async {
+          // Arrange
+          final bloc = await transferLost();
+
+          // Act
+          await added(bloc, const CheckoutMethodChosen(CheckoutMethod.pickup));
+
+          // Assert
+          expect(bloc.state.changes, isEmpty);
+          expect(bloc.state.sentPayment, isNull);
+        });
+
+        test('should drop the method that was sent with the alerts on the '
+            'next tap', () async {
+          // Arrange
+          final bloc = await transferLost();
+
+          // Act
+          await added(bloc, const CheckoutConfirmTapped());
+
+          // Assert
+          expect(bloc.state.changes, isEmpty);
+          expect(bloc.state.sentPayment, isNull);
+        });
+
         test('should drop the alerts on the next tap', () async {
           // Arrange
           final bloc = await opened();

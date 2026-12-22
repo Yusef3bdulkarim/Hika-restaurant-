@@ -17,8 +17,18 @@ sealed class OrderSendState extends Equatable {
 }
 
 /// No order on its way, and no answer to tell.
+///
+/// [untold] is an order that arrived while no page watched it, and whose
+/// cart was handled before the shell could say it: at app start, under the
+/// splash (Z8). The shell says it when it is built, then sends
+/// [OrderSendArrivalTold].
 final class OrderSendIdle extends OrderSendState {
-  const OrderSendIdle();
+  const OrderSendIdle({this.untold});
+
+  final OrderSendArrived? untold;
+
+  @override
+  List<Object?> get props => [untold];
 }
 
 /// The order is on its way (Z1).

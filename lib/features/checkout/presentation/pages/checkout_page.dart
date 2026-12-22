@@ -254,7 +254,7 @@ class _PageLifeState extends State<_PageLife> {
     super.initState();
     _bloc = context.read<CheckoutBloc>();
     _cartPageBloc = context.read<CartPageBloc>();
-    _sendBloc = context.read<OrderSendBloc>();
+    _sendBloc = context.read<OrderSendBloc>()..add(const OrderSendOpened());
     // `onShow`, not `onResume`: a system dialog over the app is not a return.
     _lifecycle = AppLifecycleListener(
       onShow: () {
@@ -1072,23 +1072,26 @@ class _Payment extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (:method, :options, :times, :payment, :transferBlock, :lost) = context
-        .select(
-          (CheckoutBloc bloc) => (
-            method: bloc.state.draft.method,
-            options: bloc.state.options,
-            times: bloc.state.times,
-            payment: bloc.state.draft.payment,
-            transferBlock: bloc.state.transferBlock,
-            lost: bloc.state.changes.whereType<TransferLost>().firstOrNull,
-          ),
-        );
-    // The draft is cash already: the method lost is the one that was sent.
-    final sentPayment = context.select(
-      (OrderSendBloc bloc) => switch (bloc.state) {
-        OrderSendChanged(:final request) => request.payment,
-        _ => null,
-      },
+    final (
+      :method,
+      :options,
+      :times,
+      :payment,
+      :transferBlock,
+      :lost,
+      :sentPayment,
+    ) = context.select(
+      (CheckoutBloc bloc) => (
+        method: bloc.state.draft.method,
+        options: bloc.state.options,
+        times: bloc.state.times,
+        payment: bloc.state.draft.payment,
+        transferBlock: bloc.state.transferBlock,
+        lost: bloc.state.changes.whereType<TransferLost>().firstOrNull,
+        // The draft is cash already: the method lost is the one that was
+        // sent.
+        sentPayment: bloc.state.sentPayment,
+      ),
     );
     return CheckoutPaymentPart(
       method: method,

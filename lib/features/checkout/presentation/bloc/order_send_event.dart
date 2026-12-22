@@ -71,6 +71,22 @@ final class OrderSendDismissed extends OrderSendEvent {
   const OrderSendDismissed();
 }
 
+/// A checkout page opened. An order that arrived for a page that is gone,
+/// and whose cart could not be handled (Z10), must not lock it.
+final class OrderSendOpened extends OrderSendEvent {
+  const OrderSendOpened();
+}
+
+/// The shell said that the order [id] arrived (P4).
+final class OrderSendArrivalTold extends OrderSendEvent {
+  const OrderSendArrivalTold(this.id);
+
+  final String id;
+
+  @override
+  List<Object?> get props => [id];
+}
+
 /// The cart was handled for the arrived order [id]: its id can be forgotten.
 final class OrderSendSettled extends OrderSendEvent {
   const OrderSendSettled(this.id);

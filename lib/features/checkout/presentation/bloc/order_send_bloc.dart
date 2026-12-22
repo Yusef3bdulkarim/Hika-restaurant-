@@ -56,7 +56,9 @@ class OrderSendBloc extends Bloc<OrderSendEvent, OrderSendState> {
     on<OrderSendRequested>(_onRequested, transformer: droppable());
     on<OrderSendLeft>(_onLeft);
     on<OrderSendDismissed>(_onDismissed);
+    on<OrderSendOpened>(_onOpened);
     on<OrderSendSettled>(_onSettled);
+    on<OrderSendArrivalTold>(_onArrivalTold);
   }
 
   final OrderIdFor _orderIdFor;
@@ -100,6 +102,13 @@ class OrderSendBloc extends Bloc<OrderSendEvent, OrderSendState> {
   /// to the tap.
   int? _tapAccount;
 
+  /// The connection came back while a tap or a check was running: when it
+  /// ends with the order still in doubt, the app asks once more (P3).
+  bool _isBackMeanwhile = false;
+
+  /// The last order whose arrival the shell said.
+  String? _toldId;
+
   /// One check if an id is kept: there → arrived, not watched · not there →
   /// nothing, the cart stays (Z11) · no answer → asked again when the
   /// connection is back or at the next tap.
@@ -109,13 +118,14 @@ class OrderSendBloc extends Bloc<OrderSendEvent, OrderSendState> {
   ) async {
     if (event.uid == _uid) return;
     _switchAccount(event.uid);
-    if (state is! OrderSendIdle) emit(const OrderSendIdle());
+    if (state != const OrderSendIdle()) emit(const OrderSendIdle());
     final uid = event.uid;
     if (uid == null) return;
     final account = _account;
     final found = await _checkInBackground(uid);
     if (_isLate(emit, account) || _tapAccount == account) return;
     _tellKept(found, emit);
+    await _checkIfBackMeanwhile(emit, account);
   }
 
   void _switchAccount(String? uid) {
@@ -124,30 +134,50 @@ class OrderSendBloc extends Bloc<OrderSendEvent, OrderSendState> {
     _orderId = null;
     _doubt = _Doubt.none;
     _backgroundCheck = null;
+    _isBackMeanwhile = false;
   }
 
   /// The connection is back → the order in doubt is asked about by itself
-  /// (P3), unless a tap is running: the tap asks.
+  /// (P3). While a tap or a check runs, it is asked about once that run ends
+  /// with the order still in doubt.
   Future<void> _onOnlineChanged(
     OrderSendOnlineChanged event,
     Emitter<OrderSendState> emit,
   ) async {
     final isBack = event.online && !_online;
     _online = event.online;
-    final uid = _uid;
-    final doubt = _doubt;
-    if (!isBack ||
-        uid == null ||
-        doubt == _Doubt.none ||
-        _backgroundCheck != null ||
-        _tapAccount == _account) {
+    if (!isBack || _uid == null) return;
+    if (_backgroundCheck != null || _tapAccount == _account) {
+      _isBackMeanwhile = true;
       return;
     }
+    await _checkInDoubt(emit);
+  }
+
+  /// Asks about the order in doubt, outside a tap.
+  Future<void> _checkInDoubt(Emitter<OrderSendState> emit) async {
+    final uid = _uid;
+    final doubt = _doubt;
+    if (uid == null || doubt == _Doubt.none) return;
     final account = _account;
     if (doubt == _Doubt.sent) emit(const OrderSendChecking());
     final found = await _checkInBackground(uid);
     if (_isLate(emit, account) || _tapAccount == account) return;
     doubt == _Doubt.sent ? _tellSent(found, emit) : _tellKept(found, emit);
+    await _checkIfBackMeanwhile(emit, account);
+  }
+
+  /// The connection came back while a run that just ended was going on: an
+  /// order it left in doubt is asked about once more. Only a new return of
+  /// the connection asks again after that, so a check that keeps failing
+  /// never loops.
+  Future<void> _checkIfBackMeanwhile(
+    Emitter<OrderSendState> emit,
+    int account,
+  ) async {
+    if (!_isBackMeanwhile || _isLate(emit, account)) return;
+    _isBackMeanwhile = false;
+    if (_online) await _checkInDoubt(emit);
   }
 
   /// Known offline → nothing is written or sent (Z2). Dropped while an order
@@ -169,11 +199,13 @@ class OrderSendBloc extends Bloc<OrderSendEvent, OrderSendState> {
     _isWatched = true;
     _tapAccount = account;
     try {
-      if (!await _isClearToSend(uid, emit, account)) return;
-      await _send(event, emit, account);
+      if (await _isClearToSend(uid, emit, account)) {
+        await _send(event, emit, account);
+      }
     } finally {
       if (_tapAccount == account) _tapAccount = null;
     }
+    await _checkIfBackMeanwhile(emit, account);
   }
 
   /// As long as an older order has no sure answer, a tap asks about it first
@@ -413,9 +445,22 @@ class OrderSendBloc extends Bloc<OrderSendEvent, OrderSendState> {
     }
   }
 
+  /// An order that arrived for a page that is gone, and whose cart was not
+  /// handled: its cart could not be saved as empty or read (Z10). Its id
+  /// stays on the phone, and the next tap asks about it first (Z4): there →
+  /// arrived, and the page decides by the cart (Z9). The id is not kept in
+  /// memory: a new cart is never sent with it.
+  void _onOpened(OrderSendOpened event, Emitter<OrderSendState> emit) {
+    if (state is! OrderSendArrived || _isWatched) return;
+    _orderId = null;
+    _doubt = _Doubt.kept;
+    emit(const OrderSendIdle());
+  }
+
   /// Only the order that arrived for this account is forgotten: an account
   /// change already made the state idle. A failed forget shows nothing: the
-  /// next tap of the account forgets it first.
+  /// next tap of the account forgets it first. An order no page watched,
+  /// that the shell did not say yet, stays [OrderSendIdle.untold].
   Future<void> _onSettled(
     OrderSendSettled event,
     Emitter<OrderSendState> emit,
@@ -429,8 +474,20 @@ class OrderSendBloc extends Bloc<OrderSendEvent, OrderSendState> {
     }
     _orderId = null;
     _unforgottenUid = uid;
-    emit(const OrderSendIdle());
+    final isUntold = !current.isWatched && _toldId != current.sent.id;
+    emit(OrderSendIdle(untold: isUntold ? current : null));
     await _forget(uid);
+  }
+
+  void _onArrivalTold(
+    OrderSendArrivalTold event,
+    Emitter<OrderSendState> emit,
+  ) {
+    _toldId = event.id;
+    if (state case OrderSendIdle(:final untold?)
+        when untold.sent.id == event.id) {
+      emit(const OrderSendIdle());
+    }
   }
 }
 

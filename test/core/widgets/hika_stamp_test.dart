@@ -440,6 +440,28 @@ void main() {
         },
       );
 
+      testWidgets(
+        'should call onDone once at 600 ms when the phone disables animations',
+        (tester) async {
+          // Arrange
+          tester.platformDispatcher.accessibilityFeaturesTestValue =
+              const FakeAccessibilityFeatures(disableAnimations: true);
+          addTearDown(tester.platformDispatcher.clearAllTestValues);
+          var done = 0;
+          await pumpMoment(
+            tester,
+            HikaStamp.placed(number: 1024, onDone: () => done++),
+            disableAnimations: true,
+          );
+
+          // Act + Assert
+          await tester.pump(const Duration(milliseconds: 599));
+          expect(done, 0);
+          await tester.pump(const Duration(milliseconds: 1));
+          expect(done, 1);
+        },
+      );
+
       testWidgets('should call onDone once at once when animate is false', (
         tester,
       ) async {

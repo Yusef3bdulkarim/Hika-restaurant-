@@ -3215,13 +3215,15 @@ void main() {
         });
     });
 
-    /// The priced cart tab of a signed-in account.
+    /// The priced cart tab of a signed-in account. With [startAt] the app
+    /// stays on that page, outside the shell, as under the splash.
     Future<GoRouter> pumpCart(
       WidgetTester tester, {
       AuthState auth = _signedIn,
       CartState cart = const CartState(),
       CartBloc? realCart,
       OrderSendBloc? sendBloc,
+      String? startAt,
     }) async {
       tester.platformDispatcher.accessibilityFeaturesTestValue =
           // The skeletons shine for ever, so they would never settle.
@@ -3238,7 +3240,9 @@ void main() {
         auth: auth,
         authChanges: authChanges.stream,
         sendBloc: sendBloc,
+        initialLocation: startAt ?? AppRoutes.home,
       );
+      if (startAt != null) return router;
       router.go(AppRoutes.cart);
       await tester.pumpAndSettle();
       return router;
@@ -3533,8 +3537,9 @@ void main() {
 
       /// The cart tab, then the cart of the account loads as at app start.
       /// The blocs are made here and not in `setUp`, so their events run on
-      /// the test clock.
-      Future<GoRouter> pumpApp(WidgetTester tester) async {
+      /// the test clock. With [startAt] the cart loads on that page, before
+      /// the shell is built.
+      Future<GoRouter> pumpApp(WidgetTester tester, {String? startAt}) async {
         cartBloc = CartBloc(
           LoadCart(cartRepository),
           AddToCart(cartRepository),
@@ -3559,6 +3564,7 @@ void main() {
           tester,
           realCart: cartBloc,
           sendBloc: sendBloc,
+          startAt: startAt,
         );
         cartBloc.add(const CartUserChanged('u1'));
         await tester.pumpAndSettle();
@@ -3778,6 +3784,29 @@ void main() {
           expect(cartBloc.state.cart, cart.cart);
           expect(sentOrders.kept, isEmpty);
           expect(inSnackbar(l10n.orderArrived), findsOneWidget);
+        });
+
+        testWidgets('should say it arrived once when the order is found and '
+            'the cart emptied before the shell is built', (tester) async {
+          // Arrange
+          keep(cart.cart);
+          final router = await pumpApp(tester, startAt: AppRoutes.maintenance);
+          expect(cartBloc.state.cart.isEmpty, isTrue);
+          expect(sentOrders.kept, isEmpty);
+          expect(find.byType(SnackBar), findsNothing);
+
+          // Act
+          router.go(AppRoutes.home);
+          await tester.pumpAndSettle();
+
+          // Assert
+          expect(inSnackbar(l10n.orderArrived), findsOneWidget);
+          expect(sendBloc.state, const OrderSendIdle());
+          await tester.pump(const Duration(seconds: 10));
+          await tester.pumpAndSettle();
+          router.go(AppRoutes.menu);
+          await tester.pumpAndSettle();
+          expect(find.byType(SnackBar), findsNothing);
         });
 
         testWidgets('should keep the cart and the id and say nothing when the '

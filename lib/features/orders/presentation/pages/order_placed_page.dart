@@ -62,8 +62,12 @@ class _OrderPlacedPageState extends State<OrderPlacedPage>
   // Design values.
   static const _top = 36.0;
 
-  /// Fades in everything under the stamp.
-  late final AnimationController _rest = AnimationController(vsync: this);
+  /// Fades in everything under the stamp. `preserve`: the phone's reduced
+  /// motion keeps the planned times, as the stamp does.
+  late final AnimationController _rest = AnimationController(
+    vsync: this,
+    animationBehavior: AnimationBehavior.preserve,
+  );
 
   /// Reduced motion: [_rest] waits as the stamp does, then fades with it.
   CurvedAnimation? _withStamp;

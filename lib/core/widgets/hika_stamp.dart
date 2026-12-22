@@ -104,7 +104,12 @@ class _HikaStampState extends State<HikaStamp>
     TweenSequenceItem(tween: ConstantTween(1), weight: 2),
   ]);
 
-  late final AnimationController _controller = AnimationController(vsync: this);
+  /// `preserve`: the phone's reduced motion is a fade of its own, not the
+  /// stamp 20 times faster.
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    animationBehavior: AnimationBehavior.preserve,
+  );
 
   /// The motion part of [_controller], after the delay.
   late final CurvedAnimation _motion;
