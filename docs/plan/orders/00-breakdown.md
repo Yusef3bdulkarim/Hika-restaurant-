@@ -69,7 +69,7 @@ orders/{id}  (E7) + these fields, server written
   time { …, delayedAt? }                                  «تأخير» moved expectedAt (asap) or from and to (slot)
   bill.deliveryFee, bill.total                            written once by the fee tap of a by phone order
   payment.confirmedAt                                     transfer accepted
-  receipt { …, attempt 1-3, rejected { reason, received?, at }? }
+  receipt { …, attempt 1-3, rejected { reason, received?, at }?, receivedBefore? }     receivedBefore: 04 P2
   cancel { by: 'customer' | 'hold' | 'restaurant', reason?, at }
   refund { amount, collectedAt? }                         money that arrived for a cancelled order
   rating { stars, at, tags?, comment?, commentAt? }

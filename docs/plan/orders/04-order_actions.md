@@ -1,6 +1,8 @@
 # Orders / 04 — Order actions
 
-_Status: **draft** · 2026-12-23 · waiting for the user: P1-P3, assumptions H1-H24._
+_Status: **approved** · 2026-12-23 · P1, P2 = (a), P3 texts · assumptions H1-H24 confirmed (user).
+Changes of the breakdown: the customer's cancel reason is kept on the order (H3), the receipt keeps what arrived before (P2),
+the index of the job is a single field (H22). The breakdown shape follows._
 
 - **Goal:** what the customer does to an order after it is placed works on the server: cancel a cash order until preparing starts,
   with an optional reason the staff see · rate it with one tap, then add tags and a comment, inside 12 hours, a bad rating told to
@@ -12,10 +14,10 @@ _Status: **draft** · 2026-12-23 · waiting for the user: P1-P3, assumptions H1-
 - **Out of scope:** the app side of all of it (05-10) · the «مشكلة في الطلب» sheet (WhatsApp and call only, no server) · cancel by
   the restaurant, refund, reject and accept (01) · pushes (02: the customer's own cancel and a rating send none, F1) · the rating
   push (03) · anything on prod
-- **Decision points for the user:** P1-P3 below
+- **Decision points for the user:** resolved (P1-P3)
 - **Starts after:** orders/03 `order_timers` is built and merged (`dueAt` in every writer, `nextDueAt`)
 
-## Decisions (waiting for the user)
+## Decisions (user, 2026-12-23: P1, P2 = (a), P3 texts as written)
 
 - **P1 What the group gets of a rating.** Example: order 1024 was delivered at 9:38 م. At 10:00 م the customer taps 2 stars, at
   10:05 م they open «أضف تعليقا», choose «وصل باردا» and «المندوب» and write «البيتزا وصلت باردة والمندوب اتأخر».
@@ -32,7 +34,7 @@ _Status: **draft** · 2026-12-23 · waiting for the user: P1-P3, assumptions H1-
   and may reject the 50 as «المبلغ ناقص» again. **My pick: (a)**
 - **P3 Texts:** the table «Texts» below (the group's words, the tag and reason keys)
 
-## Assumptions (to confirm)
+## Assumptions (user confirmed, 2026-12-23)
 
 **Customer cancel (D5, A19, review A7)**
 - H1 `cancelWaitingOrder` keeps its name and its answers. Allowed: a cash order while `received` (as soon as possible, slot, by
