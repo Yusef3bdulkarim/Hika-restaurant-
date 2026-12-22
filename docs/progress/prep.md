@@ -2,6 +2,11 @@
 
 _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/pipeline.md`. Max 100 lines._
 
+## Waiting for user
+
+- E8 breakdown: decide D1-D6 in `docs/plan/orders/00-breakdown.md` (my pick is (a) in all of them) and confirm A1-A24. After the
+  answer: the file gets `Status: approved`, the doc updates listed in it, then a docs PR to `develop`
+
 ## Now
 
 - Step 1: E5-E11 design pull ✓ (231 pages, artifact version `1797545463-d6cd`) → list in
@@ -39,7 +44,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 33: plan E7/09 `order_permission` ✓ approved (P1 = (b), P2 = (a), P3 texts, F1-F15) → `docs/plan/checkout_payment/09-order_permission.md` · every E7 plan is done
 - Step 34: E8 orders design review ✓ research, 22 points decided, prompt written → `docs/plan/orders/00-design-review.md` (Build is on E7/02)
 - Step 35: E8 re-pull ✓ checked (artifact `1797904111-a697`), review closed
-- Step 36 (next): E8 breakdown
+- Step 36: E8 breakdown draft written → `docs/plan/orders/00-breakdown.md` (12 sub-features ≈ 130 tasks, D1-D6, A1-A24) · waits for the
+  user's decisions, then approval → docs PR
 
 ## Ready for Build
 
