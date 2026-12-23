@@ -3176,5 +3176,35 @@
   "holdOverPaid": "إذا تم التحويل بالفعل اتصل بالمطعم",
   "@holdOverPaid": {
     "description": "Transfer page, hold over: the line above the call button, for a customer who paid with no receipt sent (plan 08 P1)."
+  },
+  "transferTitle": "الدفع عبر {method}",
+  "@transferTitle": {
+    "description": "Transfer page: the title of the app bar (design M5-18-Transfer). method is payVodafone or payInstapay.",
+    "placeholders": {
+      "method": {
+        "type": "String",
+        "example": "Vodafone Cash"
+      }
+    }
+  },
+  "transferLoadFailed": "تعذر تحميل الطلب",
+  "@transferLoadFailed": {
+    "description": "Transfer page: the order could not be read, a box with the retry link (plan 08 P4)."
+  },
+  "transferSendFailed": "تعذر إرسال الإيصال",
+  "@transferSendFailed": {
+    "description": "Transfer page: snackbar with the retry action, the receipt was not sent (plan 08 P4)."
+  },
+  "transferInstapayFailed": "تعذر فتح InstaPay",
+  "@transferInstapayFailed": {
+    "description": "Transfer page: snackbar, the InstaPay link did not open (plan 08 P4)."
+  },
+  "receiptCameraFailed": "تعذر فتح الكاميرا",
+  "@receiptCameraFailed": {
+    "description": "Transfer page: snackbar, the camera did not open (plan 08 P4)."
+  },
+  "receiptGalleryFailed": "تعذر فتح المعرض",
+  "@receiptGalleryFailed": {
+    "description": "Transfer page: snackbar, the gallery did not open (plan 08 P4)."
   }
 }

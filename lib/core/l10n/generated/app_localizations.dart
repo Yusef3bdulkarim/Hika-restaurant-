@@ -3607,6 +3607,42 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إذا تم التحويل بالفعل اتصل بالمطعم'**
   String get holdOverPaid;
+
+  /// Transfer page: the title of the app bar (design M5-18-Transfer). method is payVodafone or payInstapay.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع عبر {method}'**
+  String transferTitle(String method);
+
+  /// Transfer page: the order could not be read, a box with the retry link (plan 08 P4).
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل الطلب'**
+  String get transferLoadFailed;
+
+  /// Transfer page: snackbar with the retry action, the receipt was not sent (plan 08 P4).
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر إرسال الإيصال'**
+  String get transferSendFailed;
+
+  /// Transfer page: snackbar, the InstaPay link did not open (plan 08 P4).
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر فتح InstaPay'**
+  String get transferInstapayFailed;
+
+  /// Transfer page: snackbar, the camera did not open (plan 08 P4).
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر فتح الكاميرا'**
+  String get receiptCameraFailed;
+
+  /// Transfer page: snackbar, the gallery did not open (plan 08 P4).
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر فتح المعرض'**
+  String get receiptGalleryFailed;
 }
 
 class _AppLocalizationsDelegate

@@ -2224,4 +2224,24 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get holdOverPaid => 'إذا تم التحويل بالفعل اتصل بالمطعم';
+
+  @override
+  String transferTitle(String method) {
+    return 'الدفع عبر $method';
+  }
+
+  @override
+  String get transferLoadFailed => 'تعذر تحميل الطلب';
+
+  @override
+  String get transferSendFailed => 'تعذر إرسال الإيصال';
+
+  @override
+  String get transferInstapayFailed => 'تعذر فتح InstaPay';
+
+  @override
+  String get receiptCameraFailed => 'تعذر فتح الكاميرا';
+
+  @override
+  String get receiptGalleryFailed => 'تعذر فتح المعرض';
 }

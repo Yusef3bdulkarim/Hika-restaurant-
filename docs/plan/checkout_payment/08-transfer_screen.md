@@ -454,7 +454,8 @@ The blocs know no other bloc. `WaitingTransferListener`, next to `SentOrderListe
   overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `TransferPage` from the 11-16 parts and the two blocs, callbacks for page 19, home and the cart; «إضافة الأصناف إلى السلة» sends `CartOrderReturned(onlyIfEmpty: false)` and opens the cart once it says `returned` · back sheet, the picture source sheet (user), any sheet or keyboard closed when the order ends; loading = spinner, failed and offline = `InlineErrorBlock` · `openAppSettings` (iOS only) and 6 texts, «الدفع عبر {method}» and «تعذر تحميل الطلب» not in P4; `senderTooLong` focuses the field with no text
 
 ## 18 — Home card
 

@@ -59,6 +59,16 @@ class UrlLauncherService {
     return _open(uri);
   }
 
+  /// Opens the settings of this app, on iOS only (`app-settings:`), where a
+  /// permission that was refused is given again. Android has no such link:
+  /// it fails with no launch.
+  Future<ApiResult<void>> openAppSettings() {
+    if (platform != TargetPlatform.iOS) {
+      return Future.value(const ApiFailure(LaunchFailure()));
+    }
+    return _open(Uri.parse('app-settings:'));
+  }
+
   static final _phoneSeparators = RegExp(r'[ ()-]');
   static final _phonePattern = RegExp(r'^\+?\d+$');
 
