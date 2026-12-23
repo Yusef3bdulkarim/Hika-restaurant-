@@ -418,6 +418,28 @@ void main() {
       },
     );
 
+    for (final result in CartReturnResult.values) {
+      testWidgets(
+        'should show no snackbar when the cart gets CartReturnedNotice with '
+        '${result.name}',
+        (tester) async {
+          // Arrange
+          final changes = await _pumpCartChanges(tester);
+          changes.add(_cartWith([]));
+          await tester.pumpAndSettle();
+
+          // Act
+          changes.add(
+            _cartWith([1], notice: CartReturnedNotice(1, 'o1', result)),
+          );
+          await tester.pumpAndSettle();
+
+          // Assert
+          expect(find.byType(SnackBar), findsNothing);
+        },
+      );
+    }
+
     testWidgets('should show no snackbar when a line is added with no notice', (
       tester,
     ) async {

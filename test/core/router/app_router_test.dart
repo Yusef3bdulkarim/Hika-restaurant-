@@ -82,6 +82,7 @@ import 'package:hika_app/features/cart/domain/usecases/load_last_bill.dart';
 import 'package:hika_app/features/cart/domain/usecases/preview_cart.dart';
 import 'package:hika_app/features/cart/domain/usecases/replace_line.dart';
 import 'package:hika_app/features/cart/domain/usecases/restore_cart.dart';
+import 'package:hika_app/features/cart/domain/usecases/return_lines.dart';
 import 'package:hika_app/features/cart/domain/usecases/set_promo_code.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_menu_bloc.dart';
@@ -2548,6 +2549,7 @@ void main() {
         ClearCart(repository),
         RestoreCart(repository),
         EmptyCart(repository),
+        ReturnLines(repository),
       )..add(const CartUserChanged('u1'));
       addTearDown(() => unawaited(cartBloc.close()));
 
@@ -3405,6 +3407,7 @@ void main() {
           ClearCart(repository),
           RestoreCart(repository),
           EmptyCart(repository),
+          ReturnLines(repository),
         )..add(const CartUserChanged('u1'));
         addTearDown(() => unawaited(cartBloc.close()));
         await pumpCart(tester, realCart: cartBloc);
@@ -3550,6 +3553,7 @@ void main() {
           ClearCart(cartRepository),
           RestoreCart(cartRepository),
           EmptyCart(cartRepository),
+          ReturnLines(cartRepository),
         );
         sendBloc = OrderSendBloc(
           OrderIdFor(server, sentOrders),

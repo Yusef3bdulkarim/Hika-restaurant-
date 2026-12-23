@@ -48,6 +48,31 @@ final class CartSaveFailedNotice extends CartNotice {
   const CartSaveFailedNotice(super.seq);
 }
 
+/// How [CartOrderReturned] ended.
+enum CartReturnResult {
+  /// The lines are in the cart and it was saved.
+  returned,
+
+  /// The cart had lines and the return was only for an empty cart: nothing
+  /// changed.
+  cartBusy,
+
+  /// The cart could not be read or saved: it stayed as it was.
+  failed,
+}
+
+/// The lines of the order [orderId] were handled as [result] says. It shows
+/// no message: the page of that order tells it.
+final class CartReturnedNotice extends CartNotice {
+  const CartReturnedNotice(super.seq, this.orderId, this.result);
+
+  final String orderId;
+  final CartReturnResult result;
+
+  @override
+  List<Object?> get props => [seq, orderId, result];
+}
+
 final class CartState extends Equatable {
   const CartState({
     this.uid,

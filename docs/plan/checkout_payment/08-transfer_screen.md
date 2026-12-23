@@ -295,7 +295,8 @@ The blocs know no other bloc. `WaitingTransferListener`, next to `SentOrderListe
   account → nothing · an add right before it → `cartBusy` · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `Order.lines` is already `List<CartLine>`, no mapping · `CartOrderReturned` with named fields (a bool) · cart not loaded → read again first · `CartBloc` takes `ReturnLines`: one more argument in `app_router_test`, `add_to_cart_test`, `use_promo_code_test` (outside Touch, nothing else changed there)
 
 ## 08 — `WaitingTransferBloc`: the order
 

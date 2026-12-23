@@ -20,6 +20,7 @@ import 'package:hika_app/features/cart/domain/usecases/empty_cart.dart';
 import 'package:hika_app/features/cart/domain/usecases/load_cart.dart';
 import 'package:hika_app/features/cart/domain/usecases/replace_line.dart';
 import 'package:hika_app/features/cart/domain/usecases/restore_cart.dart';
+import 'package:hika_app/features/cart/domain/usecases/return_lines.dart';
 import 'package:hika_app/features/cart/domain/usecases/set_promo_code.dart';
 import 'package:hika_app/features/cart/presentation/add_to_cart.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
@@ -48,6 +49,8 @@ class _MockClearCart extends Mock implements ClearCart {}
 class _MockRestoreCart extends Mock implements RestoreCart {}
 
 class _MockEmptyCart extends Mock implements EmptyCart {}
+
+class _MockReturnLines extends Mock implements ReturnLines {}
 
 typedef _AddParams = ({String uid, Cart cart, CartLine line});
 
@@ -382,6 +385,7 @@ void main() {
         _MockClearCart(),
         _MockRestoreCart(),
         _MockEmptyCart(),
+        _MockReturnLines(),
       );
       addTearDown(cartBloc.close);
       final authBloc = _MockAuthBloc();

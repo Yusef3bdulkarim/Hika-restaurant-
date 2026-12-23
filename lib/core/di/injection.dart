@@ -76,6 +76,7 @@ import '../../features/cart/domain/usecases/load_last_bill.dart';
 import '../../features/cart/domain/usecases/preview_cart.dart';
 import '../../features/cart/domain/usecases/replace_line.dart';
 import '../../features/cart/domain/usecases/restore_cart.dart';
+import '../../features/cart/domain/usecases/return_lines.dart';
 import '../../features/cart/domain/usecases/set_promo_code.dart';
 import '../../features/cart/presentation/bloc/cart_bloc.dart';
 import '../../features/cart/presentation/bloc/cart_menu_bloc.dart';
@@ -254,6 +255,7 @@ void configureDependencies() {
     ..registerLazySingleton<ClearCart>(() => ClearCart(sl()))
     ..registerLazySingleton<RestoreCart>(() => RestoreCart(sl()))
     ..registerLazySingleton<EmptyCart>(() => EmptyCart(sl()))
+    ..registerLazySingleton<ReturnLines>(() => ReturnLines(sl()))
     ..registerLazySingleton<CartPricingRemoteDataSource>(
       () => CartPricingRemoteDataSource(sl()),
     )
@@ -266,7 +268,8 @@ void configureDependencies() {
     ..registerLazySingleton<PreviewCart>(() => PreviewCart(sl()))
     ..registerLazySingleton<LoadLastBill>(() => LoadLastBill(sl()))
     ..registerLazySingleton<CartBloc>(
-      () => CartBloc(sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl()),
+      () =>
+          CartBloc(sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl()),
     )
     ..registerLazySingleton<CartPageBloc>(() => CartPageBloc(sl(), sl()))
     ..registerLazySingleton<FavoritesRemoteDataSource>(

@@ -100,3 +100,24 @@ final class CartOrdered extends CartEvent {
   @override
   List<Object?> get props => [orderId];
 }
+
+/// The order [orderId] was cancelled: its [lines] go back to the cart, and
+/// [promoCode] too when the cart has no lines and no code. With [onlyIfEmpty]
+/// a cart with lines is left as it is. Ends with a [CartReturnedNotice], or
+/// does nothing when there is no account.
+final class CartOrderReturned extends CartEvent {
+  const CartOrderReturned({
+    required this.orderId,
+    required this.lines,
+    required this.promoCode,
+    required this.onlyIfEmpty,
+  });
+
+  final String orderId;
+  final List<CartLine> lines;
+  final String? promoCode;
+  final bool onlyIfEmpty;
+
+  @override
+  List<Object?> get props => [orderId, lines, promoCode, onlyIfEmpty];
+}

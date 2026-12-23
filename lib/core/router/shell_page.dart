@@ -142,6 +142,9 @@ class ShellPage extends StatelessWidget {
       // The confirmation page says it: no «تم إفراغ السلة» (Z7).
       case CartOrderedNotice():
         break;
+      // The page of the cancelled order tells what happened to its lines.
+      case CartReturnedNotice():
+        break;
     }
   }
 
