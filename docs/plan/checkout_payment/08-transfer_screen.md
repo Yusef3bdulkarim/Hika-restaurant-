@@ -469,7 +469,8 @@ The blocs know no other bloc. `WaitingTransferListener`, next to `SentOrderListe
   unchanged · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `WaitingTransferCard` reads the bloc itself, so only the card rebuilds every second · Home builds it only when `HomePage(onOpenTransfer:)` is given (a new optional parameter), so old tests need no bloc and 21 passes the route · amber uses the clock icon for every picture state, uploading has the outlined «متابعة الدفع», the card has no extended strip (check in the phone run)
 
 ## 19 — Confirmation under review
 

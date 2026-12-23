@@ -3206,5 +3206,31 @@
   "receiptGalleryFailed": "تعذر فتح المعرض",
   "@receiptGalleryFailed": {
     "description": "Transfer page: snackbar, the gallery did not open (plan 08 P4)."
+  },
+  "homeHoldTitle": "بانتظار صورة الإيصال",
+  "@homeHoldTitle": {
+    "description": "Home card of an order that waits for its transfer (design M3-08-OrderHold): no picture yet, or its upload failed (plan 08 X33)."
+  },
+  "homeHoldUploading": "جار رفع صورة الإيصال",
+  "@homeHoldUploading": {
+    "description": "Home card of an order that waits for its transfer (design M3-08-OrderHoldUploading): the picture uploads."
+  },
+  "homeHoldReady": "الصورة جاهزة للإرسال",
+  "@homeHoldReady": {
+    "description": "Home card of an order that waits for its transfer (design M3-08-OrderHoldReady): the picture was uploaded, the receipt is not sent yet."
+  },
+  "homeHoldOrder": "طلب {number}",
+  "@homeHoldOrder": {
+    "description": "Home card of an order that waits for its transfer: the order number, with no #.",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "1024"
+      }
+    }
+  },
+  "homeHoldUpload": "رفع الإيصال",
+  "@homeHoldUpload": {
+    "description": "Home card of an order that waits for its transfer: the button that opens the transfer page when there is no picture yet."
   }
 }

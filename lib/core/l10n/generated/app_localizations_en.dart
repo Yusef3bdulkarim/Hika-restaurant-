@@ -2244,4 +2244,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get receiptGalleryFailed => 'تعذر فتح المعرض';
+
+  @override
+  String get homeHoldTitle => 'بانتظار صورة الإيصال';
+
+  @override
+  String get homeHoldUploading => 'جار رفع صورة الإيصال';
+
+  @override
+  String get homeHoldReady => 'الصورة جاهزة للإرسال';
+
+  @override
+  String homeHoldOrder(int number) {
+    return 'طلب $number';
+  }
+
+  @override
+  String get homeHoldUpload => 'رفع الإيصال';
 }

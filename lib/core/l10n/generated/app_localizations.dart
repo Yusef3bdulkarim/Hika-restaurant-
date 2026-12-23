@@ -3643,6 +3643,36 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تعذر فتح المعرض'**
   String get receiptGalleryFailed;
+
+  /// Home card of an order that waits for its transfer (design M3-08-OrderHold): no picture yet, or its upload failed (plan 08 X33).
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار صورة الإيصال'**
+  String get homeHoldTitle;
+
+  /// Home card of an order that waits for its transfer (design M3-08-OrderHoldUploading): the picture uploads.
+  ///
+  /// In ar, this message translates to:
+  /// **'جار رفع صورة الإيصال'**
+  String get homeHoldUploading;
+
+  /// Home card of an order that waits for its transfer (design M3-08-OrderHoldReady): the picture was uploaded, the receipt is not sent yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصورة جاهزة للإرسال'**
+  String get homeHoldReady;
+
+  /// Home card of an order that waits for its transfer: the order number, with no #.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب {number}'**
+  String homeHoldOrder(int number);
+
+  /// Home card of an order that waits for its transfer: the button that opens the transfer page when there is no picture yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفع الإيصال'**
+  String get homeHoldUpload;
 }
 
 class _AppLocalizationsDelegate
