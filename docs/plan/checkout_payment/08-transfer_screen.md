@@ -363,7 +363,8 @@ The blocs know no other bloc. `WaitingTransferListener`, next to `SentOrderListe
   overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `HoldCountdown` added in `hold_timer.dart` for the Home card (18), not in the plan · `transferOrder` added here with the strip · `app_en.arb` has only `@@locale`, not touched · at 00:00 the reader says «باقي 0 ثانية» (ours) · the extended strip stays blue in the last 10 minutes, as drawn
 
 ## 12 — Step 1
 

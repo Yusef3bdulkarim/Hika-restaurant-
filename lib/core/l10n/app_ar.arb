@@ -2898,5 +2898,43 @@
   "orderLeftMissing": "لم يصل طلبك ويمكن إرساله من السلة",
   "@orderLeftMissing": {
     "description": "Shell snackbar: the checkout was left while the app checked, and the server says the order is not there (plan 07 P4)."
+  },
+  "transferOrder": "طلب #{number}",
+  "@transferOrder": {
+    "description": "Top strip of the transfer page (design M5-18-Transfer): the order number.",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "1024"
+      }
+    }
+  },
+  "transferHeldUntil": "محجوز حتى {time}",
+  "@transferHeldUntil": {
+    "description": "Top strip of the transfer page: when the hold on the order ends. time is formatted with time() (e.g. 10:05 م).",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "10:05 م"
+      }
+    }
+  },
+  "transferLeftLabel": "{seconds, plural, =0{باقي {minutes, plural, =0{0 ثانية} one{دقيقة واحدة} two{دقيقتان} few{{minutes} دقائق} other{{minutes} دقيقة}}} other{باقي {minutes, plural, =0{} one{دقيقة واحدة و} two{دقيقتان و} few{{minutes} دقائق و} other{{minutes} دقيقة و}}{seconds, plural, one{ثانية واحدة} two{ثانيتان} few{{seconds} ثوان} other{{seconds} ثانية}}}}",
+  "@transferLeftLabel": {
+    "description": "Screen reader label of the hold countdown in the last 10 minutes (design M5-18-Expiring, M3-08-OrderHoldSoon), read in place of 04:12. Not announced on each second.",
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "example": "4"
+      },
+      "seconds": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "transferExtended": "جار رفع الإيصال ويبقى الطلب محجوزا حتى ينتهي الرفع",
+  "@transferExtended": {
+    "description": "Top strip of the transfer page while the receipt uploads in a hold the restaurant extended (design M5-18-HoldExtended, plan 08 X18)."
   }
 }

@@ -1998,4 +1998,55 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get orderLeftMissing => 'لم يصل طلبك ويمكن إرساله من السلة';
+
+  @override
+  String transferOrder(int number) {
+    return 'طلب #$number';
+  }
+
+  @override
+  String transferHeldUntil(String time) {
+    return 'محجوز حتى $time';
+  }
+
+  @override
+  String transferLeftLabel(int minutes, int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes دقيقة و',
+      few: '$minutes دقائق و',
+      two: 'دقيقتان و',
+      one: 'دقيقة واحدة و',
+      zero: '',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: '$seconds ثانية',
+      few: '$seconds ثوان',
+      two: 'ثانيتان',
+      one: 'ثانية واحدة',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes دقيقة',
+      few: '$minutes دقائق',
+      two: 'دقيقتان',
+      one: 'دقيقة واحدة',
+      zero: '0 ثانية',
+    );
+    String _temp3 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: 'باقي $_temp0$_temp1',
+      zero: 'باقي $_temp2',
+    );
+    return '$_temp3';
+  }
+
+  @override
+  String get transferExtended =>
+      'جار رفع الإيصال ويبقى الطلب محجوزا حتى ينتهي الرفع';
 }

@@ -304,6 +304,34 @@ void main() {
     );
   });
 
+  group('countdown', () {
+    test(
+      'should write minutes and seconds with two digits when time is left',
+      () {
+        expect(countdown(const Duration(minutes: 4, seconds: 12)), '04:12');
+      },
+    );
+
+    test('should write 10:00 when ten minutes are left', () {
+      expect(countdown(const Duration(minutes: 10)), '10:00');
+    });
+
+    test('should drop the part of a second when the time has one', () {
+      expect(
+        countdown(const Duration(seconds: 59, milliseconds: 999)),
+        '00:59',
+      );
+    });
+
+    test('should write 00:00 when no time is left', () {
+      expect(countdown(Duration.zero), '00:00');
+    });
+
+    test('should write 00:00 when the time is under zero', () {
+      expect(countdown(const Duration(seconds: -5)), '00:00');
+    });
+  });
+
   group('HikaFormatters.money', () {
     test('should join amount and ج.م with a non-breaking space when money is formatted', () {
       expect(l10n.money(25000), '25,000$nbspج.م');

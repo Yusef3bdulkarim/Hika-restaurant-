@@ -3259,6 +3259,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لم يصل طلبك ويمكن إرساله من السلة'**
   String get orderLeftMissing;
+
+  /// Top strip of the transfer page (design M5-18-Transfer): the order number.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب #{number}'**
+  String transferOrder(int number);
+
+  /// Top strip of the transfer page: when the hold on the order ends. time is formatted with time() (e.g. 10:05 م).
+  ///
+  /// In ar, this message translates to:
+  /// **'محجوز حتى {time}'**
+  String transferHeldUntil(String time);
+
+  /// Screen reader label of the hold countdown in the last 10 minutes (design M5-18-Expiring, M3-08-OrderHoldSoon), read in place of 04:12. Not announced on each second.
+  ///
+  /// In ar, this message translates to:
+  /// **'{seconds, plural, =0{باقي {minutes, plural, =0{0 ثانية} one{دقيقة واحدة} two{دقيقتان} few{{minutes} دقائق} other{{minutes} دقيقة}}} other{باقي {minutes, plural, =0{} one{دقيقة واحدة و} two{دقيقتان و} few{{minutes} دقائق و} other{{minutes} دقيقة و}}{seconds, plural, one{ثانية واحدة} two{ثانيتان} few{{seconds} ثوان} other{{seconds} ثانية}}}}'**
+  String transferLeftLabel(int minutes, int seconds);
+
+  /// Top strip of the transfer page while the receipt uploads in a hold the restaurant extended (design M5-18-HoldExtended, plan 08 X18).
+  ///
+  /// In ar, this message translates to:
+  /// **'جار رفع الإيصال ويبقى الطلب محجوزا حتى ينتهي الرفع'**
+  String get transferExtended;
 }
 
 class _AppLocalizationsDelegate
