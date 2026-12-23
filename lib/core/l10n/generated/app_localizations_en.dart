@@ -2160,4 +2160,48 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get receiptFirst => 'يرجى رفع صورة الإيصال أولا';
+
+  @override
+  String transferBackTitle(String time) {
+    return 'الطلب محجوز حتى $time';
+  }
+
+  @override
+  String get transferBackLater => 'يمكن رفع الإيصال لاحقا من الرئيسية';
+
+  @override
+  String get transferBackSendLater => 'يمكن إرسال الإيصال لاحقا من الرئيسية';
+
+  @override
+  String get transferContinue => 'متابعة الدفع';
+
+  @override
+  String get transferChangeMethod => 'تغيير طريقة الدفع';
+
+  @override
+  String get transferChangeHint => 'رقم الطلب ووقت الحجز لن يتغيرا';
+
+  @override
+  String get transferChangeConfirm => 'تأكيد التغيير';
+
+  @override
+  String get transferChangeFailed => 'تعذر تغيير طريقة الدفع';
+
+  @override
+  String transferMethodOff(String method) {
+    return 'الدفع عبر $method غير متاح الآن';
+  }
+
+  @override
+  String get transferWaitingTitle => 'يوجد طلب في انتظار التحويل';
+
+  @override
+  String get transferWaitingHint =>
+      'يمكن إرسال طلب واحد بالتحويل في المرة الواحدة';
+
+  @override
+  String get transferCancelOld => 'إلغاء الطلب السابق';
+
+  @override
+  String get transferCancelOldFailed => 'تعذر إلغاء الطلب السابق';
 }

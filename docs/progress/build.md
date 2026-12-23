@@ -20,7 +20,7 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
   and on `hika-dev` (`checkoutOptions`, `placeOrder`, `counters/orders` at 1000, the 4 transfer callables, `endHolds`, `staffMessages`, both Telegram
   secrets, the bot in the test group «هيكا تجربه»). `config/app.restaurantPhone` is a test number, the real one is needed before the release.
   Prod needs its own bot, group and secrets (E11). Set a secret with `--data-file <file>`, never by pasting in the prompt
-- **checkout_payment/05 `checkout_data`** merged (PR #95), no deploy needed (no backend change). **checkout_payment/06 `checkout_screen`** merged (PR #98), no deploy needed (no backend change). **checkout_payment/07 `confirm_order`** merged (PR #99), no deploy needed (no backend change). **Now: `checkout_payment/08 transfer_screen`** on `feat/transfer-screen`, tasks 01-14 done, **next: task 15** (the generated plugin files of `linux/`, `macos/`, `windows/` stay out of the commits)
+- **checkout_payment/05 `checkout_data`** merged (PR #95), no deploy needed (no backend change). **checkout_payment/06 `checkout_screen`** merged (PR #98), no deploy needed (no backend change). **checkout_payment/07 `confirm_order`** merged (PR #99), no deploy needed (no backend change). **Now: `checkout_payment/08 transfer_screen`** on `feat/transfer-screen`, tasks 01-15 done, **next: task 16** (the generated plugin files of `linux/`, `macos/`, `windows/` stay out of the commits)
   (then 07-09, all in `prep.md` «Ready for Build»). E8 after E7
 - Open for the user, from address/05: one shared «is it the current place» check in place of 4 private ones (`addresses_notice`, `address_form_page`,
   `addresses_page`, `place_sheet`; `DeliveryPlaceState` was not to change) · `_addressName` in `cart_place_row.dart` repeats `addressLabelText`
@@ -95,3 +95,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-23 · checkout_payment/08 task 12 follow-up: `HikaIcons.external` on «فتح InstaPay» (user) (1 test) · unit 8523 / 8523
 - 2026-12-23 · checkout_payment/08 task 13: `ReceiptPart` in its six states (43 tests) · unit 8566 / 8566
 - 2026-12-23 · checkout_payment/08 task 14: `SenderField`, `TransferFooter` (39 tests) · unit 8605 / 8605
+- 2026-12-23 · checkout_payment/08 task 15: the back, method and waiting sheets (48 tests) · unit 8653 / 8653

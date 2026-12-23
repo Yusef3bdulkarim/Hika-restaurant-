@@ -422,7 +422,8 @@ The blocs know no other bloc. `WaitingTransferListener`, next to `SentOrderListe
   clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** the three sheets share `TransferSheetFrame` (locked while a call runs; a drag on the 12 px handle strip of `hika_bottom_sheet.dart` still closes it) · the method sheet loads its options with a small private bloc in its own file (`GetCheckoutOptions` for pickup, kept answer, not in DI) · refusals show as an `InlineAlert` in the sheet (user to confirm), `transferMethodOff` takes `{method}`, «ألغي الطلب السابق» is left to 20
 
 ## 16 — Hold over
 

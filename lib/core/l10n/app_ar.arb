@@ -3088,5 +3088,69 @@
   "receiptFirst": "يرجى رفع صورة الإيصال أولا",
   "@receiptFirst": {
     "description": "Transfer page: the line under «إرسال الإيصال» while it is off, until the picture is uploaded (design M5-18-Empty, plan 08 X19)."
+    },
+  "transferBackTitle": "الطلب محجوز حتى {time}",
+  "@transferBackTitle": {
+    "description": "Back sheet of the transfer page (design M5-18-Back) and the line of the Home card: when the hold on the order ends. time is formatted with time() (e.g. 10:05 م).",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "10:05 م"
+      }
+    }
+  },
+  "transferBackLater": "يمكن رفع الإيصال لاحقا من الرئيسية",
+  "@transferBackLater": {
+    "description": "Back sheet of the transfer page, no picture uploading or uploaded: the way back is on Home (design M5-18-Back, plan 08 X26)."
+  },
+  "transferBackSendLater": "يمكن إرسال الإيصال لاحقا من الرئيسية",
+  "@transferBackSendLater": {
+    "description": "Back sheet of the transfer page while the picture uploads or after it was uploaded: the receipt can be sent from Home (plan 08 P4)."
+  },
+  "transferContinue": "متابعة الدفع",
+  "@transferContinue": {
+    "description": "Back sheet of the transfer page and the sheet of an order that waits for its transfer: stays with, or opens, the waiting order (designs M5-18-Back, M5-16-TransferWaiting)."
+  },
+  "transferChangeMethod": "تغيير طريقة الدفع",
+  "@transferChangeMethod": {
+    "description": "Title of the sheet that changes the payment method of a waiting transfer order (design M5-18-Method)."
+  },
+  "transferChangeHint": "رقم الطلب ووقت الحجز لن يتغيرا",
+  "@transferChangeHint": {
+    "description": "Method sheet: the line under the title (design M5-18-Method)."
+  },
+  "transferChangeConfirm": "تأكيد التغيير",
+  "@transferChangeConfirm": {
+    "description": "Method sheet: the button that changes the payment method, off until one is chosen (design M5-18-Method)."
+  },
+  "transferChangeFailed": "تعذر تغيير طريقة الدفع",
+  "@transferChangeFailed": {
+    "description": "Method sheet: the change did not succeed, the sheet stays (plan 08 P4)."
+  },
+  "transferMethodOff": "الدفع عبر {method} غير متاح الآن",
+  "@transferMethodOff": {
+    "description": "Method sheet: the restaurant switched the chosen transfer method off, it goes from the sheet (plan 08 P4). method is payVodafone or payInstapay.",
+    "placeholders": {
+      "method": {
+        "type": "String",
+        "example": "InstaPay"
+      }
+    }
+  },
+  "transferWaitingTitle": "يوجد طلب في انتظار التحويل",
+  "@transferWaitingTitle": {
+    "description": "Checkout sheet: a transfer order is sent while an earlier one still waits for its transfer (design M5-16-TransferWaiting, plan 08 X30)."
+  },
+  "transferWaitingHint": "يمكن إرسال طلب واحد بالتحويل في المرة الواحدة",
+  "@transferWaitingHint": {
+    "description": "Waiting order sheet: the line under the title (design M5-16-TransferWaiting)."
+  },
+  "transferCancelOld": "إلغاء الطلب السابق",
+  "@transferCancelOld": {
+    "description": "Waiting order sheet: cancels the earlier order that waits for its transfer (design M5-16-TransferWaiting, plan 08 X31)."
+  },
+  "transferCancelOldFailed": "تعذر إلغاء الطلب السابق",
+  "@transferCancelOldFailed": {
+    "description": "Waiting order sheet: the earlier order could not be cancelled, the sheet stays (plan 08 P4)."
   }
 }

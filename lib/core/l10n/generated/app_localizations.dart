@@ -3493,6 +3493,84 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'يرجى رفع صورة الإيصال أولا'**
   String get receiptFirst;
+
+  /// Back sheet of the transfer page (design M5-18-Back) and the line of the Home card: when the hold on the order ends. time is formatted with time() (e.g. 10:05 م).
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب محجوز حتى {time}'**
+  String transferBackTitle(String time);
+
+  /// Back sheet of the transfer page, no picture uploading or uploaded: the way back is on Home (design M5-18-Back, plan 08 X26).
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكن رفع الإيصال لاحقا من الرئيسية'**
+  String get transferBackLater;
+
+  /// Back sheet of the transfer page while the picture uploads or after it was uploaded: the receipt can be sent from Home (plan 08 P4).
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكن إرسال الإيصال لاحقا من الرئيسية'**
+  String get transferBackSendLater;
+
+  /// Back sheet of the transfer page and the sheet of an order that waits for its transfer: stays with, or opens, the waiting order (designs M5-18-Back, M5-16-TransferWaiting).
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة الدفع'**
+  String get transferContinue;
+
+  /// Title of the sheet that changes the payment method of a waiting transfer order (design M5-18-Method).
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير طريقة الدفع'**
+  String get transferChangeMethod;
+
+  /// Method sheet: the line under the title (design M5-18-Method).
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الطلب ووقت الحجز لن يتغيرا'**
+  String get transferChangeHint;
+
+  /// Method sheet: the button that changes the payment method, off until one is chosen (design M5-18-Method).
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد التغيير'**
+  String get transferChangeConfirm;
+
+  /// Method sheet: the change did not succeed, the sheet stays (plan 08 P4).
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تغيير طريقة الدفع'**
+  String get transferChangeFailed;
+
+  /// Method sheet: the restaurant switched the chosen transfer method off, it goes from the sheet (plan 08 P4). method is payVodafone or payInstapay.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع عبر {method} غير متاح الآن'**
+  String transferMethodOff(String method);
+
+  /// Checkout sheet: a transfer order is sent while an earlier one still waits for its transfer (design M5-16-TransferWaiting, plan 08 X30).
+  ///
+  /// In ar, this message translates to:
+  /// **'يوجد طلب في انتظار التحويل'**
+  String get transferWaitingTitle;
+
+  /// Waiting order sheet: the line under the title (design M5-16-TransferWaiting).
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكن إرسال طلب واحد بالتحويل في المرة الواحدة'**
+  String get transferWaitingHint;
+
+  /// Waiting order sheet: cancels the earlier order that waits for its transfer (design M5-16-TransferWaiting, plan 08 X31).
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الطلب السابق'**
+  String get transferCancelOld;
+
+  /// Waiting order sheet: the earlier order could not be cancelled, the sheet stays (plan 08 P4).
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر إلغاء الطلب السابق'**
+  String get transferCancelOldFailed;
 }
 
 class _AppLocalizationsDelegate
