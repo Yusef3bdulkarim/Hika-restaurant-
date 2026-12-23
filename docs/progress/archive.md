@@ -1417,3 +1417,15 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - Step 3: E5 cart design review ✓ (research round + 25 points, `docs/plan/cart/00-design-review.md`) → Claude Design
   redesign → re-pulled and checked (artifact `1797565994-01e7`, points fix included)
 - Step 4: E5 breakdown ✓ approved (D1-D4 = (a), A1-A6, 6 sub-features ≈ 52 tasks) → `docs/plan/cart/00-breakdown.md`
+
+## Prep steps 11-18 (moved from prep.md, 2026-12-23)
+
+- Step 11: E6 address design review ✓ (22 points, `docs/plan/address/00-design-review.md`) → Claude Design redesign →
+  re-pulled and checked (artifact `1797635600-e24d`)
+- Step 12: E6 breakdown ✓ approved (D1-D4 = (a), A1-A14, 5 sub-features ≈ 56 tasks) → `docs/plan/address/00-breakdown.md`
+- Step 13: plan E6/01 `address_backend` ✓ approved (P1 = (a), G1-G15) → `docs/plan/address/01-address_backend.md`
+- Step 14: plan E6/02 `address_data` ✓ approved (H1-H20, H18 = (b)) → `docs/plan/address/02-address_data.md`
+- Step 15: cart design rounds 2 and 3 ✓ (artifact `1797697192-6606`) → plan cart/07 `cart_redesign` ✓ approved (P1 = (a), J1-J14)
+- Step 16: plan E6/03 `cart_delivery` ✓ approved (P1, P2 = (a), P3 texts, K1-K22) → `docs/plan/address/03-cart_delivery.md`
+- Step 17: plan E6/04 `address_form` ✓ approved (P1, P2 = (a), P3 texts, M1-M22, new package `geolocator`) → `docs/plan/address/04-address_form.md`
+- Step 18: plan E6/05 `my_addresses` ✓ approved (P1 = (b), P2 = (a), P3 texts, N1-N22) → `docs/plan/address/05-my_addresses.md`
