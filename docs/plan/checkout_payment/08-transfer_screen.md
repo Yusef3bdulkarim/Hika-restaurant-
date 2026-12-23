@@ -263,7 +263,8 @@ The blocs know no other bloc. `WaitingTransferListener`, next to `SentOrderListe
   choosing → `null` · each error · lost data: one, none, an error; iOS → not asked · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no new package: the type from the first bytes, a whole file checked by its structure (JPEG markers to `FFD9`, PNG chunks with their CRC), the engine decoder opened cut files · 5 MB as `storage.rules` · a file that cannot be read → bad picture · for E11 on an iPhone: `multiple_request`, `camera_access_restricted`, `photo_access_denied` give `LaunchFailure`, as the plan says
 
 ## 06 — Uploading
 
