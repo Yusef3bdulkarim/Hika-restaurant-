@@ -96,19 +96,45 @@ OrderSendRequested _requested({
   options: _options,
 );
 
-OrderSendArrived _arrived(String id, {bool isWatched = true}) =>
+/// The order [id] placed, a cash one unless [isTransfer] says.
+OrderSendArrived _arrived(
+  String id, {
+  bool isWatched = true,
+  bool? isTransfer = false,
+}) => OrderSendArrived(
+  sent: SentOrder(id: id, cart: _cart),
+  number: 1024,
+  isWatched: isWatched,
+  isTransfer: isTransfer,
+);
+
+/// The order found by a check: its number is not known, nor its payment
+/// unless it was sent in this run ([isTransfer]).
+OrderSendArrived _found(String id, {bool isWatched = true, bool? isTransfer}) =>
     OrderSendArrived(
       sent: SentOrder(id: id, cart: _cart),
-      number: 1024,
+      number: null,
       isWatched: isWatched,
+      isTransfer: isTransfer,
     );
 
-/// The order found by a check: its number is not known.
-OrderSendArrived _found(String id, {bool isWatched = true}) => OrderSendArrived(
-  sent: SentOrder(id: id, cart: _cart),
-  number: null,
-  isWatched: isWatched,
+final _transferDraft = _draft.copyWith(payment: PaymentMethod.vodafoneCash);
+final _transferOptions = CheckoutOptions(
+  place: PlaceState.ok,
+  asap: const AsapOk(minutes: 45, transfer: true),
+  days: const [],
+  transfers: const [PaymentMethod.vodafoneCash],
 );
+
+/// A tap on «متابعة إلى التحويل», or on «تأكيد الطلب» with [draft].
+OrderSendRequested _transferRequested({CheckoutDraft? draft}) =>
+    OrderSendRequested(
+      uid: _uid,
+      cart: _cart,
+      preview: _preview,
+      draft: draft ?? _transferDraft,
+      options: _transferOptions,
+    );
 
 /// [value] after [delay], in fake time.
 Future<ApiResult<PlaceOrderResult>> _answerAfter(
@@ -812,7 +838,7 @@ void main() {
       expect(states, [
         const OrderSending(),
         const OrderSendChecking(),
-        _found('o1'),
+        _found('o1', isTransfer: false),
       ]);
       verify(() => checkSentOrder(_uid)).called(1);
     });
@@ -858,7 +884,7 @@ void main() {
       expect(states, [
         const OrderSending(),
         const OrderSendChecking(),
-        _found('o1'),
+        _found('o1', isTransfer: false),
       ]);
     });
 
@@ -960,7 +986,7 @@ void main() {
       expect(states, [
         const OrderSending(),
         const OrderSendChecking(),
-        _found('o1'),
+        _found('o1', isTransfer: false),
       ]);
     });
 
@@ -1006,7 +1032,7 @@ void main() {
       expect: () => [
         const OrderSending(),
         const OrderSendChecking(),
-        _found('o1'),
+        _found('o1', isTransfer: false),
       ],
       verify: (_) => verify(() => checkSentOrder(_uid)).called(1),
     );
@@ -1104,7 +1130,10 @@ void main() {
         await reconnect(bloc);
       },
       skip: 3,
-      expect: () => [const OrderSendChecking(), _found('o1')],
+      expect: () => [
+        const OrderSendChecking(),
+        _found('o1', isTransfer: false),
+      ],
     );
 
     blocTest<OrderSendBloc, OrderSendState>(
@@ -1166,7 +1195,7 @@ void main() {
         await reconnect(bloc);
       },
       skip: 4,
-      expect: () => [_found('o1', isWatched: false)],
+      expect: () => [_found('o1', isWatched: false, isTransfer: false)],
     );
 
     blocTest<OrderSendBloc, OrderSendState>(
@@ -1178,7 +1207,10 @@ void main() {
         bloc.add(_requested());
       },
       skip: 3,
-      expect: () => [const OrderSendChecking(), _found('o1')],
+      expect: () => [
+        const OrderSendChecking(),
+        _found('o1', isTransfer: false),
+      ],
       verify: (_) => verify(() => placeOrder(any())).called(1),
     );
 
@@ -1251,7 +1283,10 @@ void main() {
         bloc.add(const OrderSendOnlineChanged(true));
       },
       skip: 5,
-      expect: () => [const OrderSendChecking(), _found('o1')],
+      expect: () => [
+        const OrderSendChecking(),
+        _found('o1', isTransfer: false),
+      ],
     );
 
     blocTest<OrderSendBloc, OrderSendState>(
@@ -1518,7 +1553,7 @@ void main() {
         const OrderSendChecking(),
         const OrderSendUnknown(),
         const OrderSendChecking(),
-        _found('o1'),
+        _found('o1', isTransfer: false),
       ],
     );
 
@@ -1732,6 +1767,118 @@ void main() {
       },
       skip: 2,
       expect: () => [const OrderSendIdle()],
+    );
+  });
+
+  group('OrderSendArrived.isTransfer', () {
+    blocTest<OrderSendBloc, OrderSendState>(
+      'should emit arrived as a transfer when a transfer order is placed',
+      setUp: () => when(() => placeOrder(any())).thenAnswer(
+        (_) async => const ApiSuccess(
+          OrderPlaced(number: 1024, status: OrderStatus.awaitingReceipt),
+        ),
+      ),
+      build: build,
+      act: (bloc) => bloc.add(_transferRequested()),
+      expect: () => [const OrderSending(), _arrived('o1', isTransfer: true)],
+    );
+
+    blocTest<OrderSendBloc, OrderSendState>(
+      'should emit arrived as a transfer when the check finds a transfer '
+      'sent in this run',
+      setUp: () {
+        when(() => placeOrder(any()))
+            .thenAnswer((_) async => const ApiSuccess(_unsure));
+        stubChecks([_there]);
+      },
+      build: build,
+      act: (bloc) => bloc.add(_transferRequested()),
+      expect: () => [
+        const OrderSending(),
+        const OrderSendChecking(),
+        _found('o1', isTransfer: true),
+      ],
+    );
+
+    blocTest<OrderSendBloc, OrderSendState>(
+      'should emit arrived as a transfer when a tap finds the transfer that '
+      'was unknown',
+      setUp: () {
+        when(() => placeOrder(any()))
+            .thenAnswer((_) async => const ApiSuccess(_unsure));
+        stubChecks([_noConnection, _there]);
+      },
+      build: build,
+      act: (bloc) async {
+        bloc.add(_transferRequested());
+        await _settle();
+        bloc.add(_transferRequested(draft: _draft));
+      },
+      skip: 3,
+      expect: () => [const OrderSendChecking(), _found('o1', isTransfer: true)],
+      verify: (_) => verify(() => placeOrder(any())).called(1),
+    );
+
+    blocTest<OrderSendBloc, OrderSendState>(
+      'should emit arrived as cash when the transfer was lost and the same '
+      'order goes in cash',
+      setUp: () {
+        final answers = [
+          ApiSuccess<PlaceOrderResult>(
+            OrderChanged(
+              preview: _preview,
+              time: null,
+              transferOff: TransferLostReason.methodOff,
+            ),
+          ),
+          const ApiSuccess<PlaceOrderResult>(_placed),
+        ];
+        when(() => placeOrder(any()))
+            .thenAnswer((_) async => answers.removeAt(0));
+      },
+      build: build,
+      act: (bloc) async {
+        bloc.add(_transferRequested());
+        await _settle();
+        bloc.add(_transferRequested(draft: _draft));
+      },
+      skip: 3,
+      expect: () => [_arrived('o1')],
+      verify: (_) => expect(sentIds(), ['o1', 'o1']),
+    );
+
+    blocTest<OrderSendBloc, OrderSendState>(
+      'should emit refused with the waiting order when an earlier transfer '
+      'waits',
+      setUp: () => when(() => placeOrder(any())).thenAnswer(
+        (_) async =>
+            const ApiSuccess(OrderRefused(TransferWaiting(orderId: 'o0'))),
+      ),
+      build: build,
+      act: (bloc) => bloc.add(_transferRequested()),
+      expect: () => [
+        const OrderSending(),
+        const OrderSendRefused(refusal: TransferWaiting(orderId: 'o0'), seq: 1),
+      ],
+    );
+
+    blocTest<OrderSendBloc, OrderSendState>(
+      'should send one transfer order when the button is tapped twice',
+      setUp: () => when(() => placeOrder(any())).thenAnswer(
+        (_) => _answerAfter(
+          const Duration(milliseconds: 10),
+          const ApiSuccess(
+            OrderPlaced(number: 1024, status: OrderStatus.awaitingReceipt),
+          ),
+        ),
+      ),
+      build: build,
+      act: (bloc) => bloc
+        ..add(_transferRequested())
+        ..add(_transferRequested()),
+      wait: const Duration(milliseconds: 20),
+      expect: () => [const OrderSending(), _arrived('o1', isTransfer: true)],
+      verify: (_) => verify(() => placeOrder(any())).called(1),
     );
   });
 }

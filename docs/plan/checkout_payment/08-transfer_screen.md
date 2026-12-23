@@ -501,7 +501,8 @@ The blocs know no other bloc. `WaitingTransferListener`, next to `SentOrderListe
   is on the button before the next tap · the order is found by the check → page 18 too · two taps → one order · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `OrderSendArrived.isTransfer` from the payment the order was sent with (null only for one kept by an earlier run → page 18, which sends cash on to 19); a transfer opens page 18 through `CheckoutPage(transfer:)` · the waiting sheet opens with no call when the order is known, or after `TransferWaiting` → `TransferFollowed`; cancel prices again and says «ألغي الطلب السابق» (`transferCancelOldDone`, plain snackbar) · with no `transfer` the temporary page stays: 21 removes it in `checkout_page.dart` too
 
 ## 21 — Wiring
 

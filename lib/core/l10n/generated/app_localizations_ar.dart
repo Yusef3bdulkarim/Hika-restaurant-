@@ -2228,6 +2228,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get transferCancelOldFailed => 'تعذر إلغاء الطلب السابق';
 
   @override
+  String get transferCancelOldDone => 'ألغي الطلب السابق';
+
+  @override
   String get holdOverTitle => 'انتهت مدة الحجز';
 
   @override

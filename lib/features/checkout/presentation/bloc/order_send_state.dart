@@ -105,6 +105,7 @@ final class OrderSendArrived extends OrderSendState {
     required this.sent,
     required this.number,
     required this.isWatched,
+    this.isTransfer,
   });
 
   /// The id and the cart that was sent with it.
@@ -116,6 +117,10 @@ final class OrderSendArrived extends OrderSendState {
   /// The page that sent it is still open.
   final bool isWatched;
 
+  /// Whether it was sent to be paid by a transfer. Null when the app does not
+  /// know: the order was sent by an earlier run, and found by a check (08).
+  final bool? isTransfer;
+
   @override
-  List<Object?> get props => [sent, number, isWatched];
+  List<Object?> get props => [sent, number, isWatched, isTransfer];
 }

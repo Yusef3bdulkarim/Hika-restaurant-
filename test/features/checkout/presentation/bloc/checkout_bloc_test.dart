@@ -3133,6 +3133,123 @@ void main() {
     );
   });
 
+  group('CheckoutBillOutdated', () {
+    /// The server prices the pickup of [_cart1] with the next of [bills] at
+    /// each call.
+    void stubPreviews(List<FullBill> bills) {
+      final queue = [...bills];
+      when(() => mockPreviewCart(_pickupBillOf(_cart1)))
+          .thenAnswer((_) async => ApiSuccess(queue.removeAt(0).preview));
+    }
+
+    /// Starts on pickup, priced with [_pickupBill], and waits for it.
+    Future<void> startedOnPickup(CheckoutBloc bloc) async {
+      bloc.add(
+        started(
+          method: CheckoutMethod.pickup,
+          cartBill: _view(_cart1, bill: _deliveryBill),
+        ),
+      );
+      await bloc.stream.firstWhere(
+        (s) => s.pricing == CheckoutLoad.ready && s.options != null,
+      );
+    }
+
+    blocTest<CheckoutBloc, CheckoutState>(
+      'should price the pickup bill again and show its new total when it is '
+      'outdated on pickup',
+      setUp: () {
+        stub(_pickup, ApiSuccess(pickupOptions));
+        stubPreviews([_pickupBill, _pickupBill2]);
+      },
+      build: buildBloc,
+      act: (bloc) async {
+        await startedOnPickup(bloc);
+        bloc.add(const CheckoutBillOutdated());
+      },
+      skip: 3,
+      expect: () => [
+        pickedUp(pricing: CheckoutLoad.loading),
+        pickedUp(bill: _pickupBill2),
+      ],
+      verify: (_) =>
+          verify(() => mockPreviewCart(_pickupBillOf(_cart1))).called(2),
+    );
+
+    blocTest<CheckoutBloc, CheckoutState>(
+      'should emit nothing and price nothing when it is outdated on delivery',
+      setUp: stubCity,
+      build: buildBloc,
+      act: (bloc) async {
+        await startedPriced(bloc);
+        bloc.add(const CheckoutBillOutdated());
+      },
+      skip: 2,
+      expect: () => <CheckoutState>[],
+      verify: (_) => verifyNever(() => mockPreviewCart(any())),
+    );
+
+    blocTest<CheckoutBloc, CheckoutState>(
+      'should price the pickup bill again when pickup is chosen after it was '
+      'outdated on delivery',
+      setUp: () {
+        stubCity();
+        stub(_pickup, ApiSuccess(pickupOptions));
+        stubPreviews([_pickupBill, _pickupBill2]);
+      },
+      build: buildBloc,
+      act: (bloc) async {
+        await startedPriced(bloc);
+        bloc.add(const CheckoutMethodChosen(CheckoutMethod.pickup));
+        await bloc.stream.firstWhere(
+          (s) => s.pricing == CheckoutLoad.ready && s.options != null,
+        );
+        bloc.add(const CheckoutMethodChosen(CheckoutMethod.delivery));
+        await bloc.stream.firstWhere((s) => s.options == cityOptions);
+        bloc
+          ..add(const CheckoutBillOutdated())
+          ..add(const CheckoutMethodChosen(CheckoutMethod.pickup));
+        await bloc.stream.firstWhere(
+          (s) => s.bill == _pickupBill2 && s.options != null,
+        );
+      },
+      verify: (bloc) {
+        expect(bloc.state, pickedUp(bill: _pickupBill2));
+        verify(() => mockPreviewCart(_pickupBillOf(_cart1))).called(2);
+      },
+    );
+
+    blocTest<CheckoutBloc, CheckoutState>(
+      'should ask the cart to price again when back to delivery after it was '
+      'outdated on pickup',
+      setUp: () {
+        stubCity();
+        stub(_pickup, ApiSuccess(pickupOptions));
+        stubPreviews([_pickupBill, _pickupBill2]);
+      },
+      build: buildBloc,
+      act: (bloc) async {
+        await startedOnPickup(bloc);
+        bloc.add(const CheckoutBillOutdated());
+        await bloc.stream.firstWhere((s) => s.bill == _pickupBill2);
+        bloc.add(const CheckoutMethodChosen(CheckoutMethod.delivery));
+      },
+      skip: 5,
+      expect: () => [
+        _loading(_draft()).copyWith(
+          cart: _cart1,
+          bill: null,
+          pricing: CheckoutLoad.loading,
+          outcome: _outcome(CheckoutOutcome.retryCartBill),
+        ),
+        delivered(
+          bill: null,
+          pricing: CheckoutLoad.loading,
+        ).copyWith(outcome: _outcome(CheckoutOutcome.retryCartBill)),
+      ],
+    );
+  });
+
   group('CheckoutState', () {
     test('should block nothing while the times are not here', () {
       // Arrange

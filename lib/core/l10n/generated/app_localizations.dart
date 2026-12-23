@@ -3596,6 +3596,12 @@ abstract class AppLocalizations {
   /// **'تعذر إلغاء الطلب السابق'**
   String get transferCancelOldFailed;
 
+  /// Checkout snackbar: the earlier order that waited for its transfer was cancelled, the bill is priced again and the customer taps once more (plan 08 P4, X31).
+  ///
+  /// In ar, this message translates to:
+  /// **'ألغي الطلب السابق'**
+  String get transferCancelOldDone;
+
   /// Transfer page, hold over: the title (designs M5-18-Expired, M5-18-ExpiredCart).
   ///
   /// In ar, this message translates to:

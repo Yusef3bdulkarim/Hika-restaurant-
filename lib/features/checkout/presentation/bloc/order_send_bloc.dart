@@ -7,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/result/api_result.dart';
 import '../../../cart/domain/entities/cart.dart';
 import '../../../cart/domain/entities/cart_preview.dart';
+import '../../../orders/domain/entities/order_payment.dart';
 import '../../domain/entities/checkout_draft.dart';
 import '../../domain/entities/checkout_options.dart';
 import '../../domain/entities/order_request.dart';
@@ -82,6 +83,11 @@ class OrderSendBloc extends Bloc<OrderSendEvent, OrderSendState> {
   /// The id of the order of this account that has no end yet.
   String? _orderId;
 
+  /// Whether the last order sent in this run, under [_orderId], is paid by a
+  /// transfer. Null when none was sent: an order kept by an earlier run is
+  /// not known (08).
+  bool? _isTransfer;
+
   /// The page that sent the last order is still open.
   bool _isWatched = false;
 
@@ -132,6 +138,7 @@ class OrderSendBloc extends Bloc<OrderSendEvent, OrderSendState> {
     _uid = uid;
     _account++;
     _orderId = null;
+    _isTransfer = null;
     _doubt = _Doubt.none;
     _backgroundCheck = null;
     _isBackMeanwhile = false;
@@ -221,12 +228,16 @@ class OrderSendBloc extends Bloc<OrderSendEvent, OrderSendState> {
     emit(
       _doubt == _Doubt.none ? const OrderSending() : const OrderSendChecking(),
     );
+    // Only an order sent in this run is known.
+    final isTransfer = _doubt == _Doubt.sent ? _isTransfer : null;
     final found = await (pending ?? _checkSentOrder(uid));
     if (_isLate(emit, account)) return false;
     switch (found) {
       case ApiSuccess(data: final SentOrderArrived arrived):
         _doubt = _Doubt.none;
-        emit(_arrivedFrom(arrived, isWatched: _isWatched));
+        emit(
+          _arrivedFrom(arrived, isWatched: _isWatched, isTransfer: isTransfer),
+        );
         return false;
       case ApiSuccess(data: SentOrderNotThere() || NothingSent()):
         _doubt = _Doubt.none;
@@ -274,6 +285,7 @@ class OrderSendBloc extends Bloc<OrderSendEvent, OrderSendState> {
       emit(_rejected(OrderRejection.failed));
       return;
     }
+    final isTransfer = _isTransfer = request.payment != PaymentMethod.cash;
     final call = _placeOrder((uid: uid, request: request, cart: event.cart));
     final result = await _answerOf(call, uid, emit, account);
     if (result == null || _isLate(emit, account)) return;
@@ -284,6 +296,7 @@ class OrderSendBloc extends Bloc<OrderSendEvent, OrderSendState> {
             sent: SentOrder(id: id, cart: event.cart),
             number: number,
             isWatched: _isWatched,
+            isTransfer: isTransfer,
           ),
         );
       case ApiSuccess(data: final OrderChanged answer):
@@ -327,7 +340,9 @@ class OrderSendBloc extends Bloc<OrderSendEvent, OrderSendState> {
         return answer;
       case (answer: _, found: ApiSuccess(data: final SentOrderArrived arrived)):
         if (_isLate(emit, account)) return null;
-        emit(_arrivedFrom(arrived, isWatched: _isWatched));
+        emit(
+          _arrivedFrom(arrived, isWatched: _isWatched, isTransfer: _isTransfer),
+        );
         return null;
       case (answer: _, found: _):
         return call;
@@ -342,7 +357,9 @@ class OrderSendBloc extends Bloc<OrderSendEvent, OrderSendState> {
     switch (found) {
       case ApiSuccess(data: final SentOrderArrived arrived):
         _doubt = _Doubt.none;
-        emit(_arrivedFrom(arrived, isWatched: _isWatched));
+        emit(
+          _arrivedFrom(arrived, isWatched: _isWatched, isTransfer: _isTransfer),
+        );
       case ApiSuccess(data: SentOrderNotThere()):
         _doubt = _Doubt.none;
         emit(OrderSendMissing(isWatched: _isWatched));
@@ -362,7 +379,7 @@ class OrderSendBloc extends Bloc<OrderSendEvent, OrderSendState> {
     switch (found) {
       case ApiSuccess(data: final SentOrderArrived arrived):
         _doubt = _Doubt.none;
-        emit(_arrivedFrom(arrived, isWatched: false));
+        emit(_arrivedFrom(arrived, isWatched: false, isTransfer: null));
       case ApiSuccess(data: SentOrderNotThere() || NothingSent()):
         _doubt = _Doubt.none;
       case ApiFailure():
@@ -382,10 +399,12 @@ class OrderSendBloc extends Bloc<OrderSendEvent, OrderSendState> {
   OrderSendArrived _arrivedFrom(
     SentOrderArrived arrived, {
     required bool isWatched,
+    required bool? isTransfer,
   }) => OrderSendArrived(
     sent: SentOrder(id: arrived.id, cart: arrived.cart),
     number: null,
     isWatched: isWatched,
+    isTransfer: isTransfer,
   );
 
   /// The account changed while waiting, or the bloc closed.
@@ -453,6 +472,7 @@ class OrderSendBloc extends Bloc<OrderSendEvent, OrderSendState> {
   void _onOpened(OrderSendOpened event, Emitter<OrderSendState> emit) {
     if (state is! OrderSendArrived || _isWatched) return;
     _orderId = null;
+    _isTransfer = null;
     _doubt = _Doubt.kept;
     emit(const OrderSendIdle());
   }
@@ -473,6 +493,7 @@ class OrderSendBloc extends Bloc<OrderSendEvent, OrderSendState> {
       return;
     }
     _orderId = null;
+    _isTransfer = null;
     _unforgottenUid = uid;
     final isUntold = !current.isWatched && _toldId != current.sent.id;
     emit(OrderSendIdle(untold: isUntold ? current : null));
