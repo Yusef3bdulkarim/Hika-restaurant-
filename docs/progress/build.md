@@ -2,6 +2,13 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines. Older log lines: `docs/progress/archive.md`._
 
+## Waiting for user
+
+- **What:** the icon of «فتح InstaPay» (checkout_payment/08 task 12). M5-18 draws an external link icon, it is not in `HikaIcons` / `assets/icons`
+- **Why:** adding it touches core files outside the task, so it is a design or plan change
+- **User:** (a) add the icon as a small task now (`ic_external.svg`, its `HikaIcons` entry, `icon:` on the button) · (b) the button with no icon
+- **After the answer:** (a) the small task, then task 13 · (b) task 13
+
 ## For Prep (user, 2026-12-22, checkout_payment/06 phone run)
 
 - **Change of L8:** an area with its fee by phone while the restaurant is closed → the order is taken and marked «waiting for the opening», the restaurant
@@ -15,7 +22,7 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
   and on `hika-dev` (`checkoutOptions`, `placeOrder`, `counters/orders` at 1000, the 4 transfer callables, `endHolds`, `staffMessages`, both Telegram
   secrets, the bot in the test group «هيكا تجربه»). `config/app.restaurantPhone` is a test number, the real one is needed before the release.
   Prod needs its own bot, group and secrets (E11). Set a secret with `--data-file <file>`, never by pasting in the prompt
-- **checkout_payment/05 `checkout_data`** merged (PR #95), no deploy needed (no backend change). **checkout_payment/06 `checkout_screen`** merged (PR #98), no deploy needed (no backend change). **checkout_payment/07 `confirm_order`** merged (PR #99), no deploy needed (no backend change). **Now: `checkout_payment/08 transfer_screen`** on `feat/transfer-screen`, tasks 01-11 done, **next: task 12** (the generated plugin files of `linux/`, `macos/`, `windows/` stay out of the commits)
+- **checkout_payment/05 `checkout_data`** merged (PR #95), no deploy needed (no backend change). **checkout_payment/06 `checkout_screen`** merged (PR #98), no deploy needed (no backend change). **checkout_payment/07 `confirm_order`** merged (PR #99), no deploy needed (no backend change). **Now: `checkout_payment/08 transfer_screen`** on `feat/transfer-screen`, tasks 01-12 done, **next: task 13** (the generated plugin files of `linux/`, `macos/`, `windows/` stay out of the commits)
   (then 07-09, all in `prep.md` «Ready for Build»). E8 after E7
 - Open for the user, from address/05: one shared «is it the current place» check in place of 4 private ones (`addresses_notice`, `address_form_page`,
   `addresses_page`, `place_sheet`; `DeliveryPlaceState` was not to change) · `_addressName` in `cart_place_row.dart` repeats `addressLabelText`
@@ -86,3 +93,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-23 · checkout_payment/08 task 09: `WaitingTransferBloc` the picture: pick, upload by itself, retry, the sender kept after 0.5 s (53 tests) · unit 8414 / 8414
 - 2026-12-23 · checkout_payment/08 task 10: `TransferActionBloc` send, change, cancel (32 tests) · unit 8446 / 8446
 - 2026-12-23 · checkout_payment/08 task 11: `HoldTimer`, `HoldCountdown`, `HoldStrip`, `countdown` (45 tests) · unit 8491 / 8491
+- 2026-12-23 · checkout_payment/08 task 12: `CopyButton`, `TransferAccountPart` (31 tests) · unit 8522 / 8522

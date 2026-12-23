@@ -2936,5 +2936,59 @@
   "transferExtended": "جار رفع الإيصال ويبقى الطلب محجوزا حتى ينتهي الرفع",
   "@transferExtended": {
     "description": "Top strip of the transfer page while the receipt uploads in a hold the restaurant extended (design M5-18-HoldExtended, plan 08 X18)."
+  },
+  "transferStep": "التحويل",
+  "@transferStep": {
+    "description": "Transfer page, title of step 1 (design M5-18-Transfer)."
+  },
+  "transferAmount": "المبلغ المطلوب تحويله",
+  "@transferAmount": {
+    "description": "Transfer page, step 1: label over the amount to transfer."
+  },
+  "transferWallet": "رقم المحفظة",
+  "@transferWallet": {
+    "description": "Transfer page, step 1: label over the Vodafone Cash wallet number."
+  },
+  "transferInstapay": "عنوان InstaPay",
+  "@transferInstapay": {
+    "description": "Transfer page, step 1: label over the InstaPay address (design M5-18-InstaPay)."
+  },
+  "transferOwner": "باسم {name}",
+  "@transferOwner": {
+    "description": "Transfer page, step 1: the name the account is under, under the number or the address.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "مطعم هيكا"
+      }
+    }
+  },
+  "copy": "نسخ",
+  "@copy": {
+    "description": "Copy button next to a value (design M1-Payment, M5-18-Transfer)."
+  },
+  "copied": "تم النسخ",
+  "@copied": {
+    "description": "The copy button for 2 seconds after a copy, read by screen readers when it appears (design M1-Payment, plan 08 X7)."
+  },
+  "transferCopyAmountLabel": "نسخ المبلغ",
+  "@transferCopyAmountLabel": {
+    "description": "Screen reader label of the copy button of the amount, read in place of «نسخ»."
+  },
+  "transferCopyWalletLabel": "نسخ رقم المحفظة",
+  "@transferCopyWalletLabel": {
+    "description": "Screen reader label of the copy button of the wallet number, read in place of «نسخ»."
+  },
+  "transferCopyInstapayLabel": "نسخ عنوان InstaPay",
+  "@transferCopyInstapayLabel": {
+    "description": "Screen reader label of the copy button of the InstaPay address, read in place of «نسخ»."
+  },
+  "transferSameAmount": "التحويل بالمبلغ نفسه يسرع المراجعة",
+  "@transferSameAmount": {
+    "description": "Transfer page, step 1: the hint under the account."
+  },
+  "transferOpenInstapay": "فتح InstaPay",
+  "@transferOpenInstapay": {
+    "description": "Transfer page, step 1: opens the InstaPay link of the order outside the app. Shown only when there is a link (plan 08 X8)."
   }
 }

@@ -3283,6 +3283,78 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'جار رفع الإيصال ويبقى الطلب محجوزا حتى ينتهي الرفع'**
   String get transferExtended;
+
+  /// Transfer page, title of step 1 (design M5-18-Transfer).
+  ///
+  /// In ar, this message translates to:
+  /// **'التحويل'**
+  String get transferStep;
+
+  /// Transfer page, step 1: label over the amount to transfer.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ المطلوب تحويله'**
+  String get transferAmount;
+
+  /// Transfer page, step 1: label over the Vodafone Cash wallet number.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم المحفظة'**
+  String get transferWallet;
+
+  /// Transfer page, step 1: label over the InstaPay address (design M5-18-InstaPay).
+  ///
+  /// In ar, this message translates to:
+  /// **'عنوان InstaPay'**
+  String get transferInstapay;
+
+  /// Transfer page, step 1: the name the account is under, under the number or the address.
+  ///
+  /// In ar, this message translates to:
+  /// **'باسم {name}'**
+  String transferOwner(String name);
+
+  /// Copy button next to a value (design M1-Payment, M5-18-Transfer).
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ'**
+  String get copy;
+
+  /// The copy button for 2 seconds after a copy, read by screen readers when it appears (design M1-Payment, plan 08 X7).
+  ///
+  /// In ar, this message translates to:
+  /// **'تم النسخ'**
+  String get copied;
+
+  /// Screen reader label of the copy button of the amount, read in place of «نسخ».
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ المبلغ'**
+  String get transferCopyAmountLabel;
+
+  /// Screen reader label of the copy button of the wallet number, read in place of «نسخ».
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ رقم المحفظة'**
+  String get transferCopyWalletLabel;
+
+  /// Screen reader label of the copy button of the InstaPay address, read in place of «نسخ».
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ عنوان InstaPay'**
+  String get transferCopyInstapayLabel;
+
+  /// Transfer page, step 1: the hint under the account.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحويل بالمبلغ نفسه يسرع المراجعة'**
+  String get transferSameAmount;
+
+  /// Transfer page, step 1: opens the InstaPay link of the order outside the app. Shown only when there is a link (plan 08 X8).
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح InstaPay'**
+  String get transferOpenInstapay;
 }
 
 class _AppLocalizationsDelegate

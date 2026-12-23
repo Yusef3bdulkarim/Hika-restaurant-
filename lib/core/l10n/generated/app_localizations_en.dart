@@ -2049,4 +2049,42 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get transferExtended =>
       'جار رفع الإيصال ويبقى الطلب محجوزا حتى ينتهي الرفع';
+
+  @override
+  String get transferStep => 'التحويل';
+
+  @override
+  String get transferAmount => 'المبلغ المطلوب تحويله';
+
+  @override
+  String get transferWallet => 'رقم المحفظة';
+
+  @override
+  String get transferInstapay => 'عنوان InstaPay';
+
+  @override
+  String transferOwner(String name) {
+    return 'باسم $name';
+  }
+
+  @override
+  String get copy => 'نسخ';
+
+  @override
+  String get copied => 'تم النسخ';
+
+  @override
+  String get transferCopyAmountLabel => 'نسخ المبلغ';
+
+  @override
+  String get transferCopyWalletLabel => 'نسخ رقم المحفظة';
+
+  @override
+  String get transferCopyInstapayLabel => 'نسخ عنوان InstaPay';
+
+  @override
+  String get transferSameAmount => 'التحويل بالمبلغ نفسه يسرع المراجعة';
+
+  @override
+  String get transferOpenInstapay => 'فتح InstaPay';
 }
