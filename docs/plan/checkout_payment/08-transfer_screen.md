@@ -392,7 +392,8 @@ The blocs know no other bloc. `WaitingTransferListener`, next to `SentOrderListe
   tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `ReceiptPart` with one `onChooseAgain` for «تغيير الصورة» and «اختيار صورة أخرى» (where it opens is asked for 17) · the progress bar is read as Material's, 0 to 100, and only the state text is announced · `receiptPercent` «{percent}%» added, not in the plan
 
 ## 14 — Sender and button
 

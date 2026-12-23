@@ -3355,6 +3355,96 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'فتح InstaPay'**
   String get transferOpenInstapay;
+
+  /// Transfer page: the title of step 2 (design M5-18-Transfer).
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة الإيصال'**
+  String get receiptStep;
+
+  /// Transfer page, step 2: the line in the empty box of the picture (design M5-18-Empty).
+  ///
+  /// In ar, this message translates to:
+  /// **'رفع صورة الإيصال'**
+  String get receiptUpload;
+
+  /// Transfer page, step 2: chooses the picture from the gallery (designs M5-18-Empty, M5-18-Denied).
+  ///
+  /// In ar, this message translates to:
+  /// **'من المعرض'**
+  String get receiptGallery;
+
+  /// Transfer page, step 2: takes the picture with the camera (design M5-18-Empty).
+  ///
+  /// In ar, this message translates to:
+  /// **'الكاميرا'**
+  String get receiptCamera;
+
+  /// Transfer page, step 2: the line under the box of the picture, in every state.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة الشاشة التي تظهر المبلغ ورقم العملية والتاريخ'**
+  String get receiptHint;
+
+  /// Transfer page, step 2: the picture is uploading, next to its percent (design M5-18-Uploading). Read when it appears.
+  ///
+  /// In ar, this message translates to:
+  /// **'جار الرفع'**
+  String get receiptUploading;
+
+  /// Transfer page, step 2: how much of the picture was uploaded, shown and read by screen readers as the value of the progress bar.
+  ///
+  /// In ar, this message translates to:
+  /// **'{percent}%'**
+  String receiptPercent(int percent);
+
+  /// Transfer page, step 2: the picture was uploaded (design M5-18-Uploaded). Read when it appears.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم رفع الصورة'**
+  String get receiptUploaded;
+
+  /// Transfer page, step 2: chooses another picture in place of the uploaded one (design M5-18-Uploaded, plan 08 X13).
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير الصورة'**
+  String get receiptChange;
+
+  /// Transfer page, step 2: the upload did not end, with «إعادة المحاولة» (design M5-18-Failed, plan 08 X14). Read when it appears.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يكتمل الرفع وقد يكون الاتصال ضعيفا'**
+  String get receiptFailed;
+
+  /// Transfer page, step 2: the chosen file is not a picture the server takes (design M5-18-BadFile, plan 08 X10). Read when it appears.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر فتح هذه الصورة'**
+  String get receiptBad;
+
+  /// Transfer page, step 2: chooses another picture after a bad one (design M5-18-BadFile).
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار صورة أخرى'**
+  String get receiptOther;
+
+  /// Transfer page, step 2: the camera is not allowed (design M5-18-Denied, plan 08 X17). Read when it appears, with its hint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوصول إلى الكاميرا غير مسموح'**
+  String get receiptDenied;
+
+  /// Transfer page, step 2: the line under «الوصول إلى الكاميرا غير مسموح» (design M5-18-Denied).
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكن تفعيل الإذن من إعدادات الهاتف أو اختيار الصورة من المعرض'**
+  String get receiptDeniedHint;
+
+  /// Opens the settings of the app on the phone, here to allow the camera (design M5-18-Denied, plan 08 X17: iOS only).
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح الإعدادات'**
+  String get openSettings;
 }
 
 class _AppLocalizationsDelegate

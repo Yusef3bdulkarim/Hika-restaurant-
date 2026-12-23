@@ -2087,4 +2087,53 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transferOpenInstapay => 'فتح InstaPay';
+
+  @override
+  String get receiptStep => 'صورة الإيصال';
+
+  @override
+  String get receiptUpload => 'رفع صورة الإيصال';
+
+  @override
+  String get receiptGallery => 'من المعرض';
+
+  @override
+  String get receiptCamera => 'الكاميرا';
+
+  @override
+  String get receiptHint =>
+      'صورة الشاشة التي تظهر المبلغ ورقم العملية والتاريخ';
+
+  @override
+  String get receiptUploading => 'جار الرفع';
+
+  @override
+  String receiptPercent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get receiptUploaded => 'تم رفع الصورة';
+
+  @override
+  String get receiptChange => 'تغيير الصورة';
+
+  @override
+  String get receiptFailed => 'لم يكتمل الرفع وقد يكون الاتصال ضعيفا';
+
+  @override
+  String get receiptBad => 'تعذر فتح هذه الصورة';
+
+  @override
+  String get receiptOther => 'اختيار صورة أخرى';
+
+  @override
+  String get receiptDenied => 'الوصول إلى الكاميرا غير مسموح';
+
+  @override
+  String get receiptDeniedHint =>
+      'يمكن تفعيل الإذن من إعدادات الهاتف أو اختيار الصورة من المعرض';
+
+  @override
+  String get openSettings => 'فتح الإعدادات';
 }

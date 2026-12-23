@@ -2990,5 +2990,71 @@
   "transferOpenInstapay": "فتح InstaPay",
   "@transferOpenInstapay": {
     "description": "Transfer page, step 1: opens the InstaPay link of the order outside the app. Shown only when there is a link (plan 08 X8)."
+  },
+  "receiptStep": "صورة الإيصال",
+  "@receiptStep": {
+    "description": "Transfer page: the title of step 2 (design M5-18-Transfer)."
+  },
+  "receiptUpload": "رفع صورة الإيصال",
+  "@receiptUpload": {
+    "description": "Transfer page, step 2: the line in the empty box of the picture (design M5-18-Empty)."
+  },
+  "receiptGallery": "من المعرض",
+  "@receiptGallery": {
+    "description": "Transfer page, step 2: chooses the picture from the gallery (designs M5-18-Empty, M5-18-Denied)."
+  },
+  "receiptCamera": "الكاميرا",
+  "@receiptCamera": {
+    "description": "Transfer page, step 2: takes the picture with the camera (design M5-18-Empty)."
+  },
+  "receiptHint": "صورة الشاشة التي تظهر المبلغ ورقم العملية والتاريخ",
+  "@receiptHint": {
+    "description": "Transfer page, step 2: the line under the box of the picture, in every state."
+  },
+  "receiptUploading": "جار الرفع",
+  "@receiptUploading": {
+    "description": "Transfer page, step 2: the picture is uploading, next to its percent (design M5-18-Uploading). Read when it appears."
+  },
+  "receiptPercent": "{percent}%",
+  "@receiptPercent": {
+    "description": "Transfer page, step 2: how much of the picture was uploaded, shown and read by screen readers as the value of the progress bar.",
+    "placeholders": {
+      "percent": {
+        "type": "int",
+        "example": "60"
+      }
+    }
+  },
+  "receiptUploaded": "تم رفع الصورة",
+  "@receiptUploaded": {
+    "description": "Transfer page, step 2: the picture was uploaded (design M5-18-Uploaded). Read when it appears."
+  },
+  "receiptChange": "تغيير الصورة",
+  "@receiptChange": {
+    "description": "Transfer page, step 2: chooses another picture in place of the uploaded one (design M5-18-Uploaded, plan 08 X13)."
+  },
+  "receiptFailed": "لم يكتمل الرفع وقد يكون الاتصال ضعيفا",
+  "@receiptFailed": {
+    "description": "Transfer page, step 2: the upload did not end, with «إعادة المحاولة» (design M5-18-Failed, plan 08 X14). Read when it appears."
+  },
+  "receiptBad": "تعذر فتح هذه الصورة",
+  "@receiptBad": {
+    "description": "Transfer page, step 2: the chosen file is not a picture the server takes (design M5-18-BadFile, plan 08 X10). Read when it appears."
+  },
+  "receiptOther": "اختيار صورة أخرى",
+  "@receiptOther": {
+    "description": "Transfer page, step 2: chooses another picture after a bad one (design M5-18-BadFile)."
+  },
+  "receiptDenied": "الوصول إلى الكاميرا غير مسموح",
+  "@receiptDenied": {
+    "description": "Transfer page, step 2: the camera is not allowed (design M5-18-Denied, plan 08 X17). Read when it appears, with its hint."
+  },
+  "receiptDeniedHint": "يمكن تفعيل الإذن من إعدادات الهاتف أو اختيار الصورة من المعرض",
+  "@receiptDeniedHint": {
+    "description": "Transfer page, step 2: the line under «الوصول إلى الكاميرا غير مسموح» (design M5-18-Denied)."
+  },
+  "openSettings": "فتح الإعدادات",
+  "@openSettings": {
+    "description": "Opens the settings of the app on the phone, here to allow the camera (design M5-18-Denied, plan 08 X17: iOS only)."
   }
 }
