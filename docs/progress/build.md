@@ -14,6 +14,8 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 
 ## Now
 
+- **For 08 task 17 (user, 2026-12-23):** «تغيير الصورة» and «اختيار صورة أخرى» (`onChooseAgain` of `ReceiptPart`) open a choice between «من المعرض» and «الكاميرا»,
+  not the gallery straight away. Proposed: a small `HikaBottomSheet` with the two buttons of the empty state (not drawn, to confirm with the user at 17)
 - **Merged so far (details in `archive.md`):** E5 cart closed (cart/05, 07, 06) · E6 address closed (address/01-05) · checkout_payment/01-04 merged
   and on `hika-dev` (`checkoutOptions`, `placeOrder`, `counters/orders` at 1000, the 4 transfer callables, `endHolds`, `staffMessages`, both Telegram
   secrets, the bot in the test group «هيكا تجربه»). `config/app.restaurantPhone` is a test number, the real one is needed before the release.
