@@ -37,7 +37,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 44: plan E8/08 `receipt_rejected` ✓ approved (P1-P3 = (a), P4 = (b), P5 = (a), P6 texts, N1-N24; P5 changes 04 H16) → `docs/plan/orders/08-receipt_rejected.md`
 - Step 45: plan E8/09 `orders_list` ✓ approved (P1-P5 = (a), P6 texts, M1-M24) → `docs/plan/orders/09-orders_list.md`
 - Step 46: plan E8/10 `reorder` ✓ approved (P1-P4 = (a), P5 texts, V1-V22; «طلبك السابق» on Home moves from 11 to 10) → `docs/plan/orders/10-reorder.md`
-- Step 47 (next): plan E8/11 `home_orders`
+- Step 47: plan E8/11 `home_orders` ✓ approved (P1-P4 = (a), P5 texts, H1-H24; page 19 keeps its one read) → `docs/plan/orders/11-home_orders.md`
+- Step 48 (next): plan E8/12 `push_app`
 
 ## Ready for Build
 
@@ -72,6 +73,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - orders/07 order_end ✓ merged (PR #107), after orders/06 · no backend change · «إعادة الطلب» on the page is in 10 (P1)
 - orders/08 receipt_rejected ✓ merged (PR #108), after orders/07 and checkout_payment/08 · no backend change here, P5 is one line in orders/04 task 06
 - orders/09 orders_list ✓ merged (PR #109), after orders/08 · no backend change · «إعادة الطلب» on the cards is in 10, the tab dot in 11
+- orders/10 reorder ✓ merged (PR #110), after orders/09 · no backend change · «طلبك السابق» on Home is built here, 11 adds the order cards above it
 
 ## Open decisions
 
