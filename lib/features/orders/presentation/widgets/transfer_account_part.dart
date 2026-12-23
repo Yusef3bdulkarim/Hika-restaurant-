@@ -73,6 +73,7 @@ class TransferAccountPart extends StatelessWidget {
           const SizedBox(height: HikaSpacing.md),
           HikaButton.secondary(
             label: l10n.transferOpenInstapay,
+            icon: HikaIcons.external,
             onPressed: onOpenInstapay,
           ),
         ],

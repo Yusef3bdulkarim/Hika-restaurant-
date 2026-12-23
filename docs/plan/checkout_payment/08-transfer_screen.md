@@ -379,7 +379,7 @@ The blocs know no other bloc. `WaitingTransferListener`, next to `SentOrderListe
 - **Model:** Opus
 - **Owner:** Claude
 - **Status:** done
-- **Result:** `CopyButton` and `TransferAccountPart` added, with `TransferStepTitle` public for Step 2 · the number is grouped 0101 234 5678 with `phoneGroups`, as M1-Payment draws it (M5-18 draws 010 1234 5678) · «فتح InstaPay» has no icon: the external link icon is not in the icon set, waiting for the user
+- **Result:** `CopyButton` and `TransferAccountPart` added, with `TransferStepTitle` public for Step 2 · the number is grouped 0101 234 5678 with `phoneGroups`, as M1-Payment draws it (M5-18 draws 010 1234 5678) · «فتح InstaPay» has the external link icon of M5-18: `HikaIcons.external` added after the task (user, 2026-12-23)
 
 ## 13 — Step 2
 

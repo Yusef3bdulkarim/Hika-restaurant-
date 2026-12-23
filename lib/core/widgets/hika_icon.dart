@@ -25,6 +25,7 @@ enum HikaIcons {
   error('error'),
   eye('eye'),
   eyeOff('eye_off'),
+  external('external'),
   gallery('gallery'),
   gift('gift'),
   heart('heart'),

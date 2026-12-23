@@ -2,13 +2,6 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines. Older log lines: `docs/progress/archive.md`._
 
-## Waiting for user
-
-- **What:** the icon of «فتح InstaPay» (checkout_payment/08 task 12). M5-18 draws an external link icon, it is not in `HikaIcons` / `assets/icons`
-- **Why:** adding it touches core files outside the task, so it is a design or plan change
-- **User:** (a) add the icon as a small task now (`ic_external.svg`, its `HikaIcons` entry, `icon:` on the button) · (b) the button with no icon
-- **After the answer:** (a) the small task, then task 13 · (b) task 13
-
 ## For Prep
 
 - **Payment logos (user, 2026-12-23, during checkout_payment/08 task 12):** the real Vodafone Cash and InstaPay logos in place of the generic icons, in the payment part
@@ -97,3 +90,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-23 · checkout_payment/08 task 10: `TransferActionBloc` send, change, cancel (32 tests) · unit 8446 / 8446
 - 2026-12-23 · checkout_payment/08 task 11: `HoldTimer`, `HoldCountdown`, `HoldStrip`, `countdown` (45 tests) · unit 8491 / 8491
 - 2026-12-23 · checkout_payment/08 task 12: `CopyButton`, `TransferAccountPart` (31 tests) · unit 8522 / 8522
+- 2026-12-23 · checkout_payment/08 task 12 follow-up: `HikaIcons.external` on «فتح InstaPay» (user) (1 test) · unit 8523 / 8523

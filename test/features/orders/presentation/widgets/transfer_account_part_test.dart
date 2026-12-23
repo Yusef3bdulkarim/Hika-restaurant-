@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/core/l10n/generated/app_localizations.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
+import 'package:hika_app/core/widgets/hika_button.dart';
+import 'package:hika_app/core/widgets/hika_icon.dart';
 import 'package:hika_app/features/orders/domain/entities/order_payment.dart';
 import 'package:hika_app/features/orders/presentation/widgets/copy_button.dart';
 import 'package:hika_app/features/orders/presentation/widgets/transfer_account_part.dart';
@@ -265,6 +267,19 @@ void main() {
 
         // Assert
         expect(opened, 1);
+      });
+
+      testWidgets('should show the external link icon on «فتح InstaPay»', (
+        tester,
+      ) async {
+        // Act
+        await pump(tester, account: _instapay);
+
+        // Assert
+        final button = tester.widget<HikaButton>(
+          find.widgetWithText(HikaButton, _openInstapay),
+        );
+        expect(button.icon, HikaIcons.external);
       });
     });
 
