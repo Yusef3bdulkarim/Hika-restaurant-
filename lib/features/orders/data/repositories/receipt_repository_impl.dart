@@ -1,17 +1,25 @@
+import 'dart:async';
 import 'dart:io';
+import 'dart:math';
 
+import 'package:firebase_storage/firebase_storage.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/error/failure.dart';
 import '../../../../core/result/api_result.dart';
 import '../../domain/entities/receipt.dart';
+import '../../domain/repositories/receipt_repository.dart';
 import '../data_sources/receipt_picker_data_source.dart';
+import '../data_sources/receipt_remote_data_source.dart';
 
-/// Chooses the receipt picture and checks that the server will take it.
-class ReceiptRepositoryImpl {
-  const ReceiptRepositoryImpl(this._picker);
+/// Chooses the receipt picture, checks that the server will take it, and
+/// uploads it.
+class ReceiptRepositoryImpl implements ReceiptRepository {
+  const ReceiptRepositoryImpl(this._picker, this._remote);
 
   final ReceiptPickerDataSource _picker;
+  final ReceiptRemoteDataSource _remote;
 
   /// The greatest picture the Storage rule takes:
   /// `request.resource.size <= 5 * 1024 * 1024` in `storage.rules`.
@@ -19,14 +27,121 @@ class ReceiptRepositoryImpl {
 
   static const _badPicture = ValidationFailure({'picture': 'bad'});
 
+  @override
   Future<ApiResult<ReceiptPicture?>> pick(ReceiptSource source) =>
       _checked(() => _picker.pick(source));
 
+  @override
   Future<ApiResult<ReceiptPicture?>> recoverLost() =>
       _checked(_picker.recoverLost);
 
+  @override
   Future<bool> isStillThere(ReceiptPicture picture) =>
       File(picture.path).exists();
+
+  /// A controller, not `async*`: a generator waiting in `await for` hears a
+  /// cancel only at its next event, and a stalled upload sends none.
+  @override
+  Stream<ApiResult<double>> upload({
+    required String uid,
+    required String orderId,
+    required String file,
+    required ReceiptPicture picture,
+  }) {
+    final controller = StreamController<ApiResult<double>>();
+    UploadTask? task;
+    StreamSubscription<TaskSnapshot>? events;
+    var isCancelled = false;
+    var isOver = false;
+    var sent = 0.0;
+
+    void end([Failure? failure]) {
+      if (isOver) return;
+      isOver = true;
+      if (failure != null) controller.add(ApiFailure(failure));
+      unawaited(controller.close());
+    }
+
+    void onSnapshot(TaskSnapshot snapshot) {
+      if (isOver) return;
+      // A fraction never goes back: a retried chunk may count again from less.
+      sent = max(sent, _fractionOf(snapshot));
+      controller.add(ApiSuccess(sent));
+      if (snapshot.state == TaskState.success) end();
+    }
+
+    Future<void> start() async {
+      // The picture may be cleared by the phone (X15): putFile would fail on
+      // a missing file with no clear code.
+      final isThere = await isStillThere(picture);
+      if (isCancelled) return;
+      if (!isThere) return end(_badPicture);
+
+      try {
+        task = _remote.putReceipt(
+          uid: uid,
+          orderId: orderId,
+          file: file,
+          picture: picture,
+        );
+      } on FirebaseException catch (e) {
+        return end(_uploadFailure(e));
+      } on Exception {
+        return end(const ServerFailure());
+      }
+      events = task!.snapshotEvents.listen(
+        onSnapshot,
+        onError: (Object error) => end(
+          error is FirebaseException
+              ? _uploadFailure(error)
+              : const ServerFailure(),
+        ),
+        // Storage closed the events with no success: the picture is not there.
+        onDone: () => end(const ServerFailure()),
+      );
+    }
+
+    controller
+      ..onListen = () {
+        unawaited(start());
+      }
+      ..onCancel = () async {
+        isCancelled = true;
+        await events?.cancel();
+        // Leaving the events alone does not stop the upload on the phone.
+        final running = task;
+        if (running == null || isOver) return;
+        try {
+          await running.cancel();
+        } on Exception {
+          // Nobody listens any more: there is no one to tell.
+        }
+      };
+    return controller.stream;
+  }
+
+  /// The sent part of the picture, from 0 to 1. With no size yet (iOS gives
+  /// 0 before the first bytes) it is 0.
+  static double _fractionOf(TaskSnapshot snapshot) {
+    final total = snapshot.totalBytes;
+    if (total <= 0) return 0;
+    return (snapshot.bytesTransferred / total).clamp(0.0, 1.0);
+  }
+
+  /// No connection until the retry time of `StorageProvider` is over:
+  /// - Android: `retry-limit-exceeded` (the SDK turns a failed request,
+  ///   HTTP code -2, into `ERROR_RETRY_LIMIT_EXCEEDED`).
+  /// - iOS: `unknown` (the SDK turns an `NSURLErrorDomain` error into
+  ///   `StorageError.unknown`), as for a callable in
+  ///   `mapCallableException`.
+  ///
+  /// Anything else, the rule's `unauthorized` included, is a server failure.
+  static Failure _uploadFailure(FirebaseException e) => switch (e.code) {
+    'retry-limit-exceeded' => const NetworkFailure(),
+    'unknown' when defaultTargetPlatform == TargetPlatform.iOS =>
+      const NetworkFailure(),
+    _ => const ServerFailure(),
+  };
 
   /// The picture at the path that [choose] gives, once it was checked.
   Future<ApiResult<ReceiptPicture?>> _checked(

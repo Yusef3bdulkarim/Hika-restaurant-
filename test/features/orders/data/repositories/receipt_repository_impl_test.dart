@@ -1,19 +1,30 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:firebase_storage/firebase_storage.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/core/error/failure.dart';
 import 'package:hika_app/core/result/api_result.dart';
 import 'package:hika_app/features/orders/data/data_sources/receipt_picker_data_source.dart';
+import 'package:hika_app/features/orders/data/data_sources/receipt_remote_data_source.dart';
 import 'package:hika_app/features/orders/data/repositories/receipt_repository_impl.dart';
 import 'package:hika_app/features/orders/domain/entities/receipt.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockReceiptPickerDataSource extends Mock
     implements ReceiptPickerDataSource {}
+
+class _MockReceiptRemoteDataSource extends Mock
+    implements ReceiptRemoteDataSource {}
+
+class _MockUploadTask extends Mock implements UploadTask {}
+
+class _MockTaskSnapshot extends Mock implements TaskSnapshot {}
 
 /// A 2 × 2 baseline JPEG.
 final _jpeg = base64Decode(
@@ -103,12 +114,14 @@ void main() {
   );
 
   late _MockReceiptPickerDataSource dataSource;
+  late _MockReceiptRemoteDataSource remote;
   late ReceiptRepositoryImpl repository;
   late Directory folder;
 
   setUp(() {
     dataSource = _MockReceiptPickerDataSource();
-    repository = ReceiptRepositoryImpl(dataSource);
+    remote = _MockReceiptRemoteDataSource();
+    repository = ReceiptRepositoryImpl(dataSource, remote);
     folder = Directory.systemTemp.createTempSync('receipt_test');
   });
 
@@ -520,6 +533,369 @@ void main() {
 
         // Assert
         expect(result, isFalse);
+      });
+    });
+
+    group('upload', () {
+      late _MockUploadTask task;
+      late StreamController<TaskSnapshot> events;
+      late ReceiptPicture picture;
+
+      setUpAll(() {
+        registerFallbackValue(
+          const ReceiptPicture(path: '', type: ReceiptType.jpeg),
+        );
+      });
+
+      setUp(() {
+        task = _MockUploadTask();
+        events = StreamController<TaskSnapshot>();
+        final path = '${folder.path}${Platform.pathSeparator}receipt.jpg';
+        File(path).writeAsBytesSync(_jpeg);
+        picture = ReceiptPicture(path: path, type: ReceiptType.jpeg);
+        // An UploadTask is a Future: mocktail wants it from thenAnswer.
+        when(
+          () => remote.putReceipt(
+            uid: any(named: 'uid'),
+            orderId: any(named: 'orderId'),
+            file: any(named: 'file'),
+            picture: any(named: 'picture'),
+          ),
+        ).thenAnswer((_) => task);
+        when(() => task.snapshotEvents).thenAnswer((_) => events.stream);
+        when(() => task.cancel()).thenAnswer((_) async => true);
+      });
+
+      tearDown(() {
+        debugDefaultTargetPlatformOverride = null;
+      });
+
+      TaskSnapshot snapshot(
+        int sent,
+        int total, [
+        TaskState state = TaskState.running,
+      ]) {
+        final snapshot = _MockTaskSnapshot();
+        when(() => snapshot.bytesTransferred).thenReturn(sent);
+        when(() => snapshot.totalBytes).thenReturn(total);
+        when(() => snapshot.state).thenReturn(state);
+        return snapshot;
+      }
+
+      Stream<ApiResult<double>> upload() => repository.upload(
+        uid: 'u1',
+        orderId: 'o1',
+        file: 'f1',
+        picture: picture,
+      );
+
+      /// Storage fails with [code] after a first report.
+      void failWith(String code) {
+        events
+          ..add(snapshot(10, 100))
+          ..addError(FirebaseException(plugin: 'firebase_storage', code: code));
+        // Done only once the repository listens.
+        unawaited(events.close());
+      }
+
+      test(
+        'should give Storage the order and the picture when it uploads',
+        () async {
+          // Arrange
+          events.add(snapshot(100, 100, TaskState.success));
+
+          // Act
+          await upload().drain<void>();
+
+          // Assert
+          verify(
+            () => remote.putReceipt(
+              uid: 'u1',
+              orderId: 'o1',
+              file: 'f1',
+              picture: picture,
+            ),
+          ).called(1);
+        },
+      );
+
+      test(
+        'should emit the sent fractions and end when Storage says success',
+        () async {
+          // Arrange
+          events
+            ..add(snapshot(0, 100))
+            ..add(snapshot(50, 100))
+            ..add(snapshot(100, 100, TaskState.success));
+
+          // Act
+          final stream = upload();
+
+          // Assert
+          await expectLater(
+            stream,
+            emitsInOrder([
+              const ApiSuccess(0.0),
+              const ApiSuccess(0.5),
+              const ApiSuccess(1.0),
+              emitsDone,
+            ]),
+          );
+        },
+      );
+
+      test(
+        'should keep the fraction when Storage reports less than before',
+        () async {
+          // Arrange
+          events
+            ..add(snapshot(60, 100))
+            ..add(snapshot(40, 100));
+
+          // Act
+          final stream = upload();
+
+          // Assert
+          await expectLater(
+            stream,
+            emitsInOrder([const ApiSuccess(0.6), const ApiSuccess(0.6)]),
+          );
+        },
+      );
+
+      test('should emit 0 when the size is not known yet', () async {
+        // Arrange
+        events.add(snapshot(0, 0));
+
+        // Act
+        final stream = upload();
+
+        // Assert
+        await expectLater(stream, emits(const ApiSuccess(0.0)));
+      });
+
+      test(
+        'should emit 1 when Storage counts more bytes than the size',
+        () async {
+          // Arrange
+          events.add(snapshot(120, 100));
+
+          // Act
+          final stream = upload();
+
+          // Assert
+          await expectLater(stream, emits(const ApiSuccess(1.0)));
+        },
+      );
+
+      test('should not end when every byte is sent but Storage has not said success', () async {
+        // Arrange
+        events.add(snapshot(100, 100));
+        final firstReport = Completer<void>();
+        var isDone = false;
+
+        // Act
+        final subscription = upload().listen(
+          (_) => firstReport.complete(),
+          onDone: () => isDone = true,
+        );
+        await firstReport.future;
+        await pumpEventQueue();
+
+        // Assert
+        expect(isDone, isFalse);
+        await subscription.cancel();
+      });
+
+      test(
+        'should fail with a server failure when Storage stops with no success',
+        () async {
+          // Arrange
+          events.add(snapshot(100, 100));
+          unawaited(events.close());
+
+          // Act
+          final results = await upload().toList();
+
+          // Assert
+          expect(results, [
+            const ApiSuccess(1.0),
+            const ApiFailure<double>(ServerFailure()),
+          ]);
+        },
+      );
+
+      test(
+        'should fail with a network failure when the retry time is over',
+        () async {
+          // Arrange
+          failWith('retry-limit-exceeded');
+
+          // Act
+          final results = await upload().toList();
+
+          // Assert
+          expect(results.last, const ApiFailure<double>(NetworkFailure()));
+        },
+      );
+
+      test(
+        'should fail with a network failure when iOS stops with unknown',
+        () async {
+          // Arrange
+          debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+          failWith('unknown');
+
+          // Act
+          final results = await upload().toList();
+
+          // Assert
+          expect(results.last, const ApiFailure<double>(NetworkFailure()));
+        },
+      );
+
+      test(
+        'should fail with a server failure when Android stops with unknown',
+        () async {
+          // Arrange
+          debugDefaultTargetPlatformOverride = TargetPlatform.android;
+          failWith('unknown');
+
+          // Act
+          final results = await upload().toList();
+
+          // Assert
+          expect(results.last, const ApiFailure<double>(ServerFailure()));
+        },
+      );
+
+      test(
+        'should fail with a server failure when the rule refuses the picture',
+        () async {
+          // Arrange
+          failWith('unauthorized');
+
+          // Act
+          final results = await upload().toList();
+
+          // Assert
+          expect(results, [
+            const ApiSuccess(0.1),
+            const ApiFailure<double>(ServerFailure()),
+          ]);
+        },
+      );
+
+      test(
+        'should fail with a server failure when the error is not from Firebase',
+        () async {
+          // Arrange
+          events.addError(const FormatException('bad answer'));
+
+          // Act
+          final results = await upload().toList();
+
+          // Assert
+          expect(results, [const ApiFailure<double>(ServerFailure())]);
+        },
+      );
+
+      test(
+        'should fail with a server failure when the upload cannot start',
+        () async {
+          // Arrange
+          when(
+            () => remote.putReceipt(
+              uid: any(named: 'uid'),
+              orderId: any(named: 'orderId'),
+              file: any(named: 'file'),
+              picture: any(named: 'picture'),
+            ),
+          ).thenThrow(
+            FirebaseException(plugin: 'firebase_storage', code: 'unknown'),
+          );
+
+          // Act
+          final results = await upload().toList();
+
+          // Assert
+          expect(results, [const ApiFailure<double>(ServerFailure())]);
+        },
+      );
+
+      test('should refuse the picture when the file is gone', () async {
+        // Arrange
+        File(picture.path).deleteSync();
+
+        // Act
+        final results = await upload().toList();
+
+        // Assert
+        expect(results, [
+          const ApiFailure<double>(ValidationFailure({'picture': 'bad'})),
+        ]);
+        verifyNever(
+          () => remote.putReceipt(
+            uid: any(named: 'uid'),
+            orderId: any(named: 'orderId'),
+            file: any(named: 'file'),
+            picture: any(named: 'picture'),
+          ),
+        );
+      });
+
+      test(
+        'should cancel the task with no error when the stream is cancelled',
+        () async {
+          // Arrange
+          events.add(snapshot(10, 100));
+          final results = <ApiResult<double>>[];
+          final firstReport = Completer<void>();
+          final subscription = upload().listen((result) {
+            results.add(result);
+            if (!firstReport.isCompleted) firstReport.complete();
+          });
+          await firstReport.future;
+
+          // Act
+          await subscription.cancel();
+
+          // Assert
+          verify(() => task.cancel()).called(1);
+          expect(events.hasListener, isFalse);
+          expect(results, [const ApiSuccess(0.1)]);
+        },
+      );
+
+      test('should not cancel the task when the upload is over', () async {
+        // Arrange
+        events.add(snapshot(100, 100, TaskState.success));
+
+        // Act
+        await upload().drain<void>();
+
+        // Assert
+        verifyNever(() => task.cancel());
+      });
+
+      test('should log nothing when the upload fails', () async {
+        // Arrange
+        final logs = <String>[];
+        final debugPrintBefore = debugPrint;
+        debugPrint = (message, {wrapWidth}) => logs.add('$message');
+        addTearDown(() => debugPrint = debugPrintBefore);
+        failWith('unauthorized');
+
+        // Act
+        await runZoned(
+          () => upload().drain<void>(),
+          zoneSpecification: ZoneSpecification(
+            print: (_, _, _, line) => logs.add(line),
+          ),
+        );
+
+        // Assert
+        expect(logs, isEmpty);
       });
     });
   });

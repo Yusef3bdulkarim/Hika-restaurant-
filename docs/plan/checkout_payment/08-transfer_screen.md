@@ -278,7 +278,8 @@ The blocs know no other bloc. `WaitingTransferListener`, next to `SentOrderListe
   error · the file is gone → `ValidationFailure({'picture': 'bad'})` · no path, uid or order id in a log · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `StreamController`, a cancel calls `task.cancel()` · `retry-limit-exceeded` → `NetworkFailure`; on iOS no connection comes as `unknown` (SDK source), so `unknown` on iOS → `NetworkFailure` as `mapCallableException` does, a real server error there retries too · the file is checked before `putFile`
 
 ## 07 — Items go back to the cart
 
