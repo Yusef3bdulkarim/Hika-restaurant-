@@ -71,7 +71,8 @@ A normal transfer costs 2 calls and about 7 reads more than a cash order (estima
 - X2 The last 10 minutes show the countdown, by the clock of the phone. At 00:00 it stops there, up to a minute, until the server ends the hold. Until
   then everything can still be tapped
 - X3 One order is followed at a time, the newest one
-- X4 The phone keeps, per account: the order id, where the picture is, whether it was uploaded, and the sender. All of it goes when the order does not
+- X4 (orders/08 N18, 2026-12-23: the picture of a send is kept apart in `sent_receipt_{uid}`, for page 21)
+  The phone keeps, per account: the order id, where the picture is, whether it was uploaded, and the sender. All of it goes when the order does not
   wait any more
 - X5 Signed out or session lost: the upload stops, the page stays under the existing sheet. The same account → it goes on. Another one → home (as 06 Q6)
 - X6 An order that was sent and found later (07) is followed too, so a transfer gets its card
