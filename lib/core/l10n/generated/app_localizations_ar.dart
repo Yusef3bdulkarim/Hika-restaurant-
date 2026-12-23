@@ -2204,4 +2204,24 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get transferCancelOldFailed => 'تعذر إلغاء الطلب السابق';
+
+  @override
+  String get holdOverTitle => 'انتهت مدة الحجز';
+
+  @override
+  String get holdOverReturned =>
+      'ألغي الطلب لعدم وصول صورة الإيصال وأعيدت الأصناف إلى السلة';
+
+  @override
+  String get holdOverCart =>
+      'ألغي الطلب لعدم وصول صورة الإيصال والسلة فيها أصناف أخرى';
+
+  @override
+  String get holdOverFailed => 'ألغي الطلب لعدم وصول صورة الإيصال';
+
+  @override
+  String get holdOverAdd => 'إضافة الأصناف إلى السلة';
+
+  @override
+  String get holdOverPaid => 'إذا تم التحويل بالفعل اتصل بالمطعم';
 }

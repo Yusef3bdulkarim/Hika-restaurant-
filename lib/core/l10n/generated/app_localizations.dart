@@ -3571,6 +3571,42 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تعذر إلغاء الطلب السابق'**
   String get transferCancelOldFailed;
+
+  /// Transfer page, hold over: the title (designs M5-18-Expired, M5-18-ExpiredCart).
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت مدة الحجز'**
+  String get holdOverTitle;
+
+  /// Transfer page, hold over: the items of the order went back to the empty cart (design M5-18-Expired, plan 08 X27).
+  ///
+  /// In ar, this message translates to:
+  /// **'ألغي الطلب لعدم وصول صورة الإيصال وأعيدت الأصناف إلى السلة'**
+  String get holdOverReturned;
+
+  /// Transfer page, hold over: the cart had other items and was not touched (design M5-18-ExpiredCart, plan 08 X28).
+  ///
+  /// In ar, this message translates to:
+  /// **'ألغي الطلب لعدم وصول صورة الإيصال والسلة فيها أصناف أخرى'**
+  String get holdOverCart;
+
+  /// Transfer page, hold over: the items are still on their way back, or could not be put back (plan 08 P4).
+  ///
+  /// In ar, this message translates to:
+  /// **'ألغي الطلب لعدم وصول صورة الإيصال'**
+  String get holdOverFailed;
+
+  /// Transfer page, hold over: joins the items of the order to the cart and opens it (design M5-18-ExpiredCart, plan 08 X28).
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة الأصناف إلى السلة'**
+  String get holdOverAdd;
+
+  /// Transfer page, hold over: the line above the call button, for a customer who paid with no receipt sent (plan 08 P1).
+  ///
+  /// In ar, this message translates to:
+  /// **'إذا تم التحويل بالفعل اتصل بالمطعم'**
+  String get holdOverPaid;
 }
 
 class _AppLocalizationsDelegate

@@ -435,7 +435,8 @@ The blocs know no other bloc. `WaitingTransferListener`, next to `SentOrderListe
   phone → the line with no button · each tap → its callback once · announced · 360 × 640 at 130 % font: scrolls, no overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `HoldOverView` (body only): the line and buttons follow `HoldOverItems`, `pending` = the `failed` layout with a spinner on «إضافة الأصناف إلى السلة» · `holdOverFailed` and `holdOverPaid` added for the P4 texts, `maintenanceCall` reused for the call · the clock drawn in code from the theme colours, the P1 line under the buttons, no button with no phone
 
 ## 17 — The page
 
