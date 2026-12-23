@@ -653,7 +653,7 @@ void main() {
       });
 
       testWidgets(
-        'should show the no connection box with its retry when offline',
+        'should show the no connection box with no retry when offline',
         (tester) async {
           await pump(
             tester,
@@ -664,12 +664,8 @@ void main() {
             ),
           );
 
-          await tester.tap(find.text(_retry));
-          await tester.pump();
-
           expect(find.text(_offline), findsOneWidget);
-          verify(() => transfer.add(const TransferFollowed(_orderId)))
-              .called(1);
+          expect(find.text(_retry), findsNothing);
         },
       );
 

@@ -16,6 +16,7 @@ import '../../../../core/widgets/hika_icon.dart';
 import '../../../../core/widgets/hika_link_button.dart';
 import '../../../../core/widgets/hika_snackbar.dart';
 import '../../../../core/widgets/hika_spinner.dart';
+import '../../../../core/widgets/inline_alert.dart';
 import '../../../../core/widgets/inline_error_block.dart';
 import '../../../app_config/presentation/bloc/app_config_bloc.dart';
 import '../../../cart/presentation/bloc/cart_bloc.dart';
@@ -585,8 +586,8 @@ class _TransferPageState extends State<TransferPage> {
             selector: (state) => _bodyOf(state, orderId),
             builder: (context, body) => switch (body) {
               _Body.loading => const _Loading(),
-              _Body.offline || _Body.failed => _LoadFailed(
-                isOffline: body == _Body.offline,
+              _Body.offline => const _Offline(),
+              _Body.failed => _LoadFailed(
                 onRetry: () => _transfer.add(TransferFollowed(orderId)),
               ),
               _Body.waiting => _Waiting(
@@ -710,23 +711,40 @@ class _Loading extends StatelessWidget {
   );
 }
 
-/// «تعذر تحميل الطلب», or «لا يوجد اتصال بالإنترنت», with «إعادة المحاولة»
-/// (P4).
+/// «تعذر تحميل الطلب» with «إعادة المحاولة» (P4).
 class _LoadFailed extends StatelessWidget {
-  const _LoadFailed({required this.isOffline, required this.onRetry});
+  const _LoadFailed({required this.onRetry});
 
-  final bool isOffline;
   final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     return ListView(
       padding: const EdgeInsets.all(HikaSpacing.screenMargin),
       children: [
         InlineErrorBlock(
-          message: isOffline ? l10n.offlineTitle : l10n.transferLoadFailed,
+          message: AppLocalizations.of(context).transferLoadFailed,
           onRetry: onRetry,
+        ),
+      ],
+    );
+  }
+}
+
+/// «لا يوجد اتصال بالإنترنت» with no button: the order is still followed, so
+/// it shows by itself once the connection is back (user, 2026-12-24).
+class _Offline extends StatelessWidget {
+  const _Offline();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.all(HikaSpacing.screenMargin),
+      children: [
+        InlineAlert(
+          tone: InlineAlertTone.neutral,
+          icon: HikaIcons.offline,
+          title: AppLocalizations.of(context).offlineTitle,
         ),
       ],
     );
