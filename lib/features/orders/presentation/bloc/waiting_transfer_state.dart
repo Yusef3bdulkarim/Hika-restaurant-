@@ -67,6 +67,91 @@ final class TransferHoldOver extends TransferEnd {
   List<Object?> get props => [order, items];
 }
 
+/// Why the box of the picture is empty with a message.
+enum ReceiptProblem {
+  /// The chosen file is not a JPEG or PNG the server takes (X10).
+  badFile,
+
+  /// The camera is not allowed.
+  cameraDenied,
+}
+
+/// The box of the receipt picture.
+sealed class ReceiptState extends Equatable {
+  const ReceiptState();
+}
+
+/// No picture, with the [problem] of the last choice when it had one.
+final class ReceiptEmpty extends ReceiptState {
+  const ReceiptEmpty({this.problem});
+
+  final ReceiptProblem? problem;
+
+  @override
+  List<Object?> get props => [problem];
+}
+
+/// [picture] is uploading: [fraction] of it was sent, from 0 to 1.
+final class ReceiptUploading extends ReceiptState {
+  const ReceiptUploading(this.picture, this.fraction);
+
+  final ReceiptPicture picture;
+  final double fraction;
+
+  @override
+  List<Object?> get props => [picture, fraction];
+}
+
+/// [picture] was uploaded to [file], ready to be sent.
+final class ReceiptUploaded extends ReceiptState {
+  const ReceiptUploaded(this.picture, this.file);
+
+  final ReceiptPicture picture;
+  final String file;
+
+  @override
+  List<Object?> get props => [picture, file];
+}
+
+/// The upload of [picture] did not end: it can be tried again (X14).
+final class ReceiptFailed extends ReceiptState {
+  const ReceiptFailed(this.picture);
+
+  final ReceiptPicture picture;
+
+  @override
+  List<Object?> get props => [picture];
+}
+
+/// What a [ReceiptNotice] tells.
+enum ReceiptNoticeKind {
+  /// The chosen file cannot be used: the picture in the box stays.
+  badFile,
+
+  /// The camera is not allowed: the picture in the box stays.
+  cameraDenied,
+
+  /// The camera did not open.
+  cameraFailed,
+
+  /// The gallery did not open.
+  galleryFailed,
+}
+
+/// A one-time message about the picture, for the page (X13). It carries a
+/// growing [seq], so the same notice twice in a row is still a new state.
+final class ReceiptNotice extends Equatable {
+  const ReceiptNotice(this.seq, this.kind);
+
+  final int seq;
+  final ReceiptNoticeKind kind;
+
+  @override
+  List<Object?> get props => [seq, kind];
+}
+
+/// [toString] never shows the account, the order id or the sender: a printed
+/// state in a debug build must not leak them.
 final class WaitingTransferState extends Equatable {
   const WaitingTransferState({
     this.uid,
@@ -75,6 +160,9 @@ final class WaitingTransferState extends Equatable {
     this.load = TransferLoad.loading,
     this.end,
     this.isPageShown = false,
+    this.receipt = const ReceiptEmpty(),
+    this.sender = '',
+    this.notice,
   });
 
   /// The account, null when there is none.
@@ -93,12 +181,24 @@ final class WaitingTransferState extends Equatable {
   /// Whether the transfer page is on the screen.
   final bool isPageShown;
 
-  /// A copy with the passed fields changed.
+  /// The box of the receipt picture of the followed order.
+  final ReceiptState receipt;
+
+  /// The sender as the customer typed it, empty when nothing was typed.
+  final String sender;
+
+  /// Set by the action that produced this state, null otherwise.
+  final ReceiptNotice? notice;
+
+  /// A copy with the passed fields changed. The [notice] is not carried over.
   WaitingTransferState copyWith({
     Order? order,
     TransferLoad? load,
     TransferEnd? end,
     bool? isPageShown,
+    ReceiptState? receipt,
+    String? sender,
+    ReceiptNotice? notice,
   }) => WaitingTransferState(
     uid: uid,
     orderId: orderId,
@@ -106,8 +206,28 @@ final class WaitingTransferState extends Equatable {
     load: load ?? this.load,
     end: end ?? this.end,
     isPageShown: isPageShown ?? this.isPageShown,
+    receipt: receipt ?? this.receipt,
+    sender: sender ?? this.sender,
+    notice: notice,
   );
 
   @override
-  List<Object?> get props => [uid, orderId, order, load, end, isPageShown];
+  List<Object?> get props => [
+    uid,
+    orderId,
+    order,
+    load,
+    end,
+    isPageShown,
+    receipt,
+    sender,
+    notice,
+  ];
+
+  @override
+  String toString() =>
+      'WaitingTransferState(hasAccount: ${uid != null}, '
+      'hasOrder: ${orderId != null}, load: ${load.name}, end: ${end?.runtimeType}, '
+      'isPageShown: $isPageShown, receipt: $receipt, '
+      'hasSender: ${sender.isNotEmpty}, notice: $notice)';
 }

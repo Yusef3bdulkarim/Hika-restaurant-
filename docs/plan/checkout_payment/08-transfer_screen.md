@@ -332,7 +332,8 @@ The blocs know no other bloc. `WaitingTransferListener`, next to `SentOrderListe
   account → again · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** a file gone during the upload → empty box, no problem (X15) · a bad file or denied camera keeps any picture in the box, with a notice · `TransferPictureMissing` acts on an uploaded picture only · P2 is seen between two snapshots: a change made while the app was closed keeps the old sender · `_online` starts `true`, 21 sends the connection
 
 ## 10 — `TransferActionBloc`
 

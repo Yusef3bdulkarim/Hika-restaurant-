@@ -5,12 +5,17 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/core/error/failure.dart';
 import 'package:hika_app/core/result/api_result.dart';
+import 'package:hika_app/core/usecase/usecase.dart';
 import 'package:hika_app/features/orders/domain/entities/kept_transfer.dart';
 import 'package:hika_app/features/orders/domain/entities/order.dart';
 import 'package:hika_app/features/orders/domain/entities/order_payment.dart';
+import 'package:hika_app/features/orders/domain/entities/receipt.dart';
 import 'package:hika_app/features/orders/domain/usecases/forget_kept_transfer.dart';
 import 'package:hika_app/features/orders/domain/usecases/load_kept_transfer.dart';
+import 'package:hika_app/features/orders/domain/usecases/pick_receipt.dart';
+import 'package:hika_app/features/orders/domain/usecases/recover_receipt.dart';
 import 'package:hika_app/features/orders/domain/usecases/save_kept_transfer.dart';
+import 'package:hika_app/features/orders/domain/usecases/upload_receipt.dart';
 import 'package:hika_app/features/orders/domain/usecases/watch_order.dart';
 import 'package:hika_app/features/orders/presentation/bloc/waiting_transfer_bloc.dart';
 import 'package:mocktail/mocktail.dart';
@@ -22,6 +27,12 @@ class _MockSaveKeptTransfer extends Mock implements SaveKeptTransfer {}
 class _MockForgetKeptTransfer extends Mock implements ForgetKeptTransfer {}
 
 class _MockWatchOrder extends Mock implements WatchOrder {}
+
+class _MockPickReceipt extends Mock implements PickReceipt {}
+
+class _MockRecoverReceipt extends Mock implements RecoverReceipt {}
+
+class _MockUploadReceipt extends Mock implements UploadReceipt {}
 
 const _uid = 'u1';
 const _otherUid = 'u2';
@@ -89,6 +100,33 @@ const _kept = KeptTransfer(
   sender: '',
 );
 
+const _picture = ReceiptPicture(path: 'receipt.jpg', type: ReceiptType.jpeg);
+const _newPicture = ReceiptPicture(path: 'new.png', type: ReceiptType.png);
+const _file = 'f1';
+
+KeptTransfer _keptWith({
+  ReceiptPicture? picture,
+  String? file,
+  String sender = '',
+}) => KeptTransfer(
+  orderId: _orderId,
+  picture: picture,
+  file: file,
+  sender: sender,
+);
+
+final _instapay = _order(
+  payment: TransferPayment(
+    method: PaymentMethod.instapay,
+    account: const InstapayAccount(address: 'hika@instapay', name: 'هيكا'),
+    holdUntil: _holdUntil,
+    reviewMinutes: 10,
+    isHoldExtended: false,
+    uploadFile: null,
+    isReceiptSent: false,
+  ),
+);
+
 const _signedIn = WaitingTransferState(uid: _uid);
 const _following = WaitingTransferState(uid: _uid, orderId: _orderId);
 
@@ -116,11 +154,19 @@ void main() {
   late _MockSaveKeptTransfer saveKeptTransfer;
   late _MockForgetKeptTransfer forgetKeptTransfer;
   late _MockWatchOrder watchOrder;
+  late _MockPickReceipt pickReceipt;
+  late _MockRecoverReceipt recoverReceipt;
+  late _MockUploadReceipt uploadReceipt;
   // Each call of WatchOrder gets a new controller, in call order.
   late List<StreamController<ApiResult<Order>>> controllers;
+  // Each call of UploadReceipt gets a new controller, in call order.
+  late List<StreamController<ApiResult<UploadStep>>> uploads;
 
   setUpAll(() {
     registerFallbackValue((uid: _uid, kept: _kept));
+    registerFallbackValue(ReceiptSource.gallery);
+    registerFallbackValue(const NoParams());
+    registerFallbackValue((uid: _uid, orderId: _orderId, picture: _picture));
   });
 
   setUp(() {
@@ -128,7 +174,11 @@ void main() {
     saveKeptTransfer = _MockSaveKeptTransfer();
     forgetKeptTransfer = _MockForgetKeptTransfer();
     watchOrder = _MockWatchOrder();
+    pickReceipt = _MockPickReceipt();
+    recoverReceipt = _MockRecoverReceipt();
+    uploadReceipt = _MockUploadReceipt();
     controllers = [];
+    uploads = [];
     when(() => loadKeptTransfer(any()))
         .thenAnswer((_) async => const ApiSuccess(null));
     when(() => saveKeptTransfer(any()))
@@ -140,6 +190,15 @@ void main() {
       controllers.add(controller);
       return controller.stream;
     });
+    when(() => pickReceipt(any()))
+        .thenAnswer((_) async => const ApiSuccess(null));
+    when(() => recoverReceipt(any()))
+        .thenAnswer((_) async => const ApiSuccess(null));
+    when(() => uploadReceipt(any())).thenAnswer((_) {
+      final controller = StreamController<ApiResult<UploadStep>>();
+      uploads.add(controller);
+      return controller.stream;
+    });
   });
 
   WaitingTransferBloc build() => WaitingTransferBloc(
@@ -147,6 +206,9 @@ void main() {
     saveKeptTransfer,
     forgetKeptTransfer,
     watchOrder,
+    pickReceipt,
+    recoverReceipt,
+    uploadReceipt,
   );
 
   /// Signs in [_uid] with nothing kept and follows [_orderId].
@@ -161,6 +223,49 @@ void main() {
   Future<void> followWith(WaitingTransferBloc bloc, Order order) async {
     await follow(bloc);
     controllers[0].add(ApiSuccess(order));
+    await pumpEventQueue();
+  }
+
+  /// Chooses [picture] from the gallery.
+  Future<void> choose(
+    WaitingTransferBloc bloc, [
+    ReceiptPicture picture = _picture,
+  ]) async {
+    when(() => pickReceipt(any())).thenAnswer((_) async => ApiSuccess(picture));
+    bloc.add(const TransferPictureAsked(ReceiptSource.gallery));
+    await pumpEventQueue();
+  }
+
+  /// The picker of the next choice answers [failure].
+  void pickFails(Failure failure) =>
+      when(() => pickReceipt(any()))
+          .thenAnswer((_) async => ApiFailure(failure));
+
+  /// Follows the waiting order and chooses [_picture]: its upload runs.
+  Future<void> uploading(WaitingTransferBloc bloc) async {
+    await followWith(bloc, _waiting);
+    await choose(bloc);
+  }
+
+  /// Follows the waiting order, chooses [_picture] and uploads it.
+  Future<void> uploaded(WaitingTransferBloc bloc) async {
+    await uploading(bloc);
+    uploads[0].add(const ApiSuccess(UploadDone(_file)));
+    await pumpEventQueue();
+  }
+
+  /// Follows the waiting order, chooses [_picture] and fails its upload.
+  Future<void> failed(WaitingTransferBloc bloc) async {
+    await uploading(bloc);
+    uploads[0].add(const ApiFailure(NetworkFailure()));
+    await pumpEventQueue();
+  }
+
+  /// Signs in [_uid] with [kept] on the phone.
+  Future<void> startWith(WaitingTransferBloc bloc, KeptTransfer kept) async {
+    when(() => loadKeptTransfer(_uid))
+        .thenAnswer((_) async => ApiSuccess(kept));
+    bloc.add(const TransferAccountChanged(_uid));
     await pumpEventQueue();
   }
 
@@ -901,6 +1006,886 @@ void main() {
       build: build,
       act: (bloc) => bloc.add(const TransferPageShown(true)),
       expect: () => [const WaitingTransferState(isPageShown: true)],
+    );
+  });
+
+  group('TransferPictureAsked', () {
+    test('should keep the chosen picture and then upload it when a picture '
+        'is chosen', () async {
+      // Arrange
+      final bloc = build();
+      addTearDown(bloc.close);
+      await followWith(bloc, _waiting);
+
+      // Act
+      await choose(bloc);
+
+      // Assert
+      verifyInOrder([
+        () => saveKeptTransfer((uid: _uid, kept: _keptWith(picture: _picture))),
+        () => uploadReceipt((uid: _uid, orderId: _orderId, picture: _picture)),
+      ]);
+    });
+
+    blocTest<WaitingTransferBloc, WaitingTransferState>(
+      'should emit uploading with the picture when a picture is chosen',
+      build: build,
+      act: (bloc) async {
+        await followWith(bloc, _waiting);
+        await choose(bloc);
+      },
+      skip: 3,
+      expect: () => [
+        _ready(_waiting).copyWith(receipt: const ReceiptUploading(_picture, 0)),
+      ],
+    );
+
+    blocTest<WaitingTransferBloc, WaitingTransferState>(
+      'should change nothing when the picker is closed without a picture',
+      build: build,
+      act: (bloc) async {
+        await followWith(bloc, _waiting);
+        bloc.add(const TransferPictureAsked(ReceiptSource.camera));
+      },
+      skip: 3,
+      expect: () => <WaitingTransferState>[],
+      verify: (_) => verifyNever(() => uploadReceipt(any())),
+    );
+
+    blocTest<WaitingTransferBloc, WaitingTransferState>(
+      'should show a bad file in the empty box when the file is bad',
+      build: build,
+      act: (bloc) async {
+        await followWith(bloc, _waiting);
+        pickFails(const ValidationFailure({'picture': 'bad'}));
+        bloc.add(const TransferPictureAsked(ReceiptSource.gallery));
+      },
+      skip: 3,
+      expect: () => [
+        _ready(_waiting).copyWith(
+          receipt: const ReceiptEmpty(problem: ReceiptProblem.badFile),
+        ),
+      ],
+    );
+
+    blocTest<WaitingTransferBloc, WaitingTransferState>(
+      'should show a denied camera in the empty box when the camera is not '
+      'allowed',
+      build: build,
+      act: (bloc) async {
+        await followWith(bloc, _waiting);
+        pickFails(const ValidationFailure({'camera': 'denied'}));
+        bloc.add(const TransferPictureAsked(ReceiptSource.camera));
+      },
+      skip: 3,
+      expect: () => [
+        _ready(_waiting).copyWith(
+          receipt: const ReceiptEmpty(problem: ReceiptProblem.cameraDenied),
+        ),
+      ],
+    );
+
+    blocTest<WaitingTransferBloc, WaitingTransferState>(
+      'should keep the uploaded picture with a notice when the file is bad',
+      build: build,
+      act: (bloc) async {
+        await uploaded(bloc);
+        pickFails(const ValidationFailure({'picture': 'bad'}));
+        bloc.add(const TransferPictureAsked(ReceiptSource.gallery));
+      },
+      skip: 5,
+      expect: () => [
+        _ready(_waiting).copyWith(
+          receipt: const ReceiptUploaded(_picture, _file),
+          notice: const ReceiptNotice(1, ReceiptNoticeKind.badFile),
+        ),
+      ],
+    );
+
+    blocTest<WaitingTransferBloc, WaitingTransferState>(
+      'should keep the uploaded picture with a notice when the camera is not '
+      'allowed',
+      build: build,
+      act: (bloc) async {
+        await uploaded(bloc);
+        pickFails(const ValidationFailure({'camera': 'denied'}));
+        bloc.add(const TransferPictureAsked(ReceiptSource.camera));
+      },
+      skip: 5,
+      expect: () => [
+        _ready(_waiting).copyWith(
+          receipt: const ReceiptUploaded(_picture, _file),
+          notice: const ReceiptNotice(1, ReceiptNoticeKind.cameraDenied),
+        ),
+      ],
+    );
+
+    blocTest<WaitingTransferBloc, WaitingTransferState>(
+      'should give a notice that the camera did not open when it fails to '
+      'open',
+      build: build,
+      act: (bloc) async {
+        await followWith(bloc, _waiting);
+        pickFails(const LaunchFailure());
+        bloc.add(const TransferPictureAsked(ReceiptSource.camera));
+      },
+      skip: 3,
+      expect: () => [
+        _ready(_waiting).copyWith(
+          notice: const ReceiptNotice(1, ReceiptNoticeKind.cameraFailed),
+        ),
+      ],
+    );
+
+    blocTest<WaitingTransferBloc, WaitingTransferState>(
+      'should give a notice that the gallery did not open when it fails to '
+      'open',
+      build: build,
+      act: (bloc) async {
+        await followWith(bloc, _waiting);
+        pickFails(const LaunchFailure());
+        bloc.add(const TransferPictureAsked(ReceiptSource.gallery));
+      },
+      skip: 3,
+      expect: () => [
+        _ready(_waiting).copyWith(
+          notice: const ReceiptNotice(1, ReceiptNoticeKind.galleryFailed),
+        ),
+      ],
+    );
+
+    blocTest<WaitingTransferBloc, WaitingTransferState>(
+      'should give a new notice when the same problem comes twice',
+      build: build,
+      act: (bloc) async {
+        await followWith(bloc, _waiting);
+        pickFails(const LaunchFailure());
+        bloc.add(const TransferPictureAsked(ReceiptSource.gallery));
+        await pumpEventQueue();
+        bloc.add(const TransferPictureAsked(ReceiptSource.gallery));
+      },
+      skip: 4,
+      expect: () => [
+        _ready(_waiting).copyWith(
+          notice: const ReceiptNotice(2, ReceiptNoticeKind.galleryFailed),
+        ),
+      ],
+    );
+
+    test('should open one picker when it is asked twice at once', () async {
+      // Arrange
+      final picker = Completer<ApiResult<ReceiptPicture?>>();
+      when(() => pickReceipt(any())).thenAnswer((_) => picker.future);
+      final bloc = build();
+      addTearDown(bloc.close);
+      await followWith(bloc, _waiting);
+
+      // Act
+      bloc
+        ..add(const TransferPictureAsked(ReceiptSource.gallery))
+        ..add(const TransferPictureAsked(ReceiptSource.gallery));
+      await pumpEventQueue();
+      picker.complete(const ApiSuccess(null));
+      await pumpEventQueue();
+
+      // Assert
+      verify(() => pickReceipt(ReceiptSource.gallery)).called(1);
+    });
+
+    test('should stop the old upload when a new picture is chosen', () async {
+      // Arrange
+      final bloc = build();
+      addTearDown(bloc.close);
+      await uploading(bloc);
+
+      // Act
+      await choose(bloc, _newPicture);
+
+      // Assert
+      expect(uploads[0].hasListener, isFalse);
+    });
+
+    test(
+      'should upload the new picture when it is chosen during an upload',
+      () async {
+        // Arrange
+        final bloc = build();
+        addTearDown(bloc.close);
+        await uploading(bloc);
+
+        // Act
+        await choose(bloc, _newPicture);
+
+        // Assert
+        verify(
+          () => uploadReceipt((
+            uid: _uid,
+            orderId: _orderId,
+            picture: _newPicture,
+          )),
+        ).called(1);
+      },
+    );
+
+    test('should ignore a late step of the old upload when a new picture was '
+        'chosen', () async {
+      // Arrange
+      final bloc = build();
+      addTearDown(bloc.close);
+      await uploading(bloc);
+      final old = uploads[0];
+      await choose(bloc, _newPicture);
+
+      // Act
+      old.add(const ApiSuccess(UploadDone(_file)));
+      await pumpEventQueue();
+
+      // Assert
+      expect(bloc.state.receipt, const ReceiptUploading(_newPicture, 0));
+    });
+
+    blocTest<WaitingTransferBloc, WaitingTransferState>(
+      'should fail at once with no upload when the phone is known offline',
+      build: build,
+      act: (bloc) async {
+        await followWith(bloc, _waiting);
+        bloc.add(const TransferOnlineChanged(false));
+        await choose(bloc);
+      },
+      skip: 3,
+      expect: () => [
+        _ready(_waiting).copyWith(receipt: const ReceiptFailed(_picture)),
+      ],
+      verify: (_) => verifyNever(() => uploadReceipt(any())),
+    );
+
+    test(
+      'should keep the picture on the phone when it is chosen offline',
+      () async {
+        // Arrange
+        final bloc = build();
+        addTearDown(bloc.close);
+        await followWith(bloc, _waiting);
+        bloc.add(const TransferOnlineChanged(false));
+
+        // Act
+        await choose(bloc);
+
+        // Assert
+        verify(
+          () =>
+              saveKeptTransfer((uid: _uid, kept: _keptWith(picture: _picture))),
+        ).called(1);
+      },
+    );
+
+    test('should ignore the picture when the order ended while the picker was '
+        'open', () async {
+      // Arrange
+      final picker = Completer<ApiResult<ReceiptPicture?>>();
+      when(() => pickReceipt(any())).thenAnswer((_) => picker.future);
+      final bloc = build();
+      addTearDown(bloc.close);
+      await followWith(bloc, _waiting);
+      bloc.add(const TransferPictureAsked(ReceiptSource.gallery));
+      await pumpEventQueue();
+      controllers[0].add(ApiSuccess(_byHold));
+      await pumpEventQueue();
+
+      // Act
+      picker.complete(const ApiSuccess(_picture));
+      await pumpEventQueue();
+
+      // Assert
+      expect(bloc.state.receipt, const ReceiptEmpty());
+      verifyNever(() => uploadReceipt(any()));
+    });
+
+    test('should upload once the order is seen waiting when the picture was '
+        'chosen before it came', () async {
+      // Arrange
+      final bloc = build();
+      addTearDown(bloc.close);
+      await follow(bloc);
+      await choose(bloc);
+
+      // Act
+      controllers[0].add(ApiSuccess(_waiting));
+      await pumpEventQueue();
+
+      // Assert
+      verify(() => uploadReceipt(any())).called(1);
+    });
+  });
+
+  group('the upload', () {
+    blocTest<WaitingTransferBloc, WaitingTransferState>(
+      'should emit the progress of the upload',
+      build: build,
+      act: (bloc) async {
+        await uploading(bloc);
+        uploads[0]
+          ..add(const ApiSuccess(UploadProgress(0.4)))
+          ..add(const ApiSuccess(UploadProgress(0.9)));
+      },
+      skip: 4,
+      expect: () => [
+        _ready(_waiting)
+            .copyWith(receipt: const ReceiptUploading(_picture, 0.4)),
+        _ready(_waiting)
+            .copyWith(receipt: const ReceiptUploading(_picture, 0.9)),
+      ],
+    );
+
+    blocTest<WaitingTransferBloc, WaitingTransferState>(
+      'should emit uploaded with the file when the upload is done',
+      build: build,
+      act: uploaded,
+      skip: 4,
+      expect: () => [
+        _ready(_waiting)
+            .copyWith(receipt: const ReceiptUploaded(_picture, _file)),
+      ],
+    );
+
+    test('should keep the file on the phone when the upload is done', () async {
+      // Arrange
+      final bloc = build();
+      addTearDown(bloc.close);
+
+      // Act
+      await uploaded(bloc);
+
+      // Assert
+      verify(
+        () => saveKeptTransfer((
+          uid: _uid,
+          kept: _keptWith(picture: _picture, file: _file),
+        )),
+      ).called(1);
+    });
+
+    blocTest<WaitingTransferBloc, WaitingTransferState>(
+      'should emit failed when the upload fails',
+      build: build,
+      act: failed,
+      skip: 4,
+      expect: () => [
+        _ready(_waiting).copyWith(receipt: const ReceiptFailed(_picture)),
+      ],
+    );
+
+    blocTest<WaitingTransferBloc, WaitingTransferState>(
+      'should empty the box with no problem when the picture is gone from '
+      'the phone',
+      build: build,
+      act: (bloc) async {
+        await uploading(bloc);
+        uploads[0].add(const ApiFailure(ValidationFailure({'picture': 'bad'})));
+      },
+      skip: 4,
+      expect: () => [_ready(_waiting)],
+    );
+
+    test(
+      'should keep no picture on the phone when the picture is gone',
+      () async {
+        // Arrange
+        final bloc = build();
+        addTearDown(bloc.close);
+        await uploading(bloc);
+
+        // Act
+        uploads[0].add(const ApiFailure(ValidationFailure({'picture': 'bad'})));
+        await pumpEventQueue();
+
+        // Assert
+        verify(() => saveKeptTransfer((uid: _uid, kept: _kept))).called(2);
+      },
+    );
+
+    test('should fail and leave the end to the order when the hold ended '
+        'during the upload', () async {
+      // Arrange
+      final bloc = build();
+      addTearDown(bloc.close);
+      await uploading(bloc);
+
+      // Act
+      uploads[0].add(
+        const ApiFailure(ValidationFailure({'order': 'holdOver'})),
+      );
+      await pumpEventQueue();
+
+      // Assert
+      expect(bloc.state.receipt, const ReceiptFailed(_picture));
+      expect(bloc.state.end, isNull);
+    });
+
+    test('should stop the upload when the order ends', () async {
+      // Arrange
+      final bloc = build();
+      addTearDown(bloc.close);
+      await uploading(bloc);
+
+      // Act
+      controllers[0].add(ApiSuccess(_cash));
+      await pumpEventQueue();
+
+      // Assert
+      expect(uploads[0].hasListener, isFalse);
+    });
+
+    test(
+      'should show the upload failed when the order ends during it',
+      () async {
+        // Arrange
+        final bloc = build();
+        addTearDown(bloc.close);
+        await uploading(bloc);
+
+        // Act
+        controllers[0].add(ApiSuccess(_byHold));
+        await pumpEventQueue();
+
+        // Assert
+        expect(bloc.state.receipt, const ReceiptFailed(_picture));
+      },
+    );
+
+    test('should stop the upload when the account signs out', () async {
+      // Arrange
+      final bloc = build();
+      addTearDown(bloc.close);
+      await uploading(bloc);
+
+      // Act
+      bloc.add(const TransferAccountChanged(null));
+      await pumpEventQueue();
+
+      // Assert
+      expect(uploads[0].hasListener, isFalse);
+    });
+
+    test('should upload the kept picture again when the same account signs '
+        'in again', () async {
+      // Arrange
+      final bloc = build();
+      addTearDown(bloc.close);
+      await uploading(bloc);
+      bloc.add(const TransferAccountChanged(null));
+      await pumpEventQueue();
+
+      // Act
+      await startWith(bloc, _keptWith(picture: _picture));
+      controllers[1].add(ApiSuccess(_waiting));
+      await pumpEventQueue();
+
+      // Assert
+      verify(
+        () => uploadReceipt((uid: _uid, orderId: _orderId, picture: _picture)),
+      ).called(2);
+    });
+  });
+
+  group('the start of the app', () {
+    blocTest<WaitingTransferBloc, WaitingTransferState>(
+      'should show the kept picture and sender when it was uploaded',
+      build: build,
+      act: (bloc) => startWith(
+        bloc,
+        _keptWith(picture: _picture, file: _file, sender: '01012345678'),
+      ),
+      expect: () => [
+        _signedIn,
+        const WaitingTransferState(
+          uid: _uid,
+          orderId: _orderId,
+          receipt: ReceiptUploaded(_picture, _file),
+          sender: '01012345678',
+        ),
+      ],
+    );
+
+    test('should not upload the kept picture before the order is seen '
+        'waiting', () async {
+      // Arrange
+      final bloc = build();
+      addTearDown(bloc.close);
+
+      // Act
+      await startWith(bloc, _keptWith(picture: _picture));
+
+      // Assert
+      expect(bloc.state.receipt, const ReceiptUploading(_picture, 0));
+      verifyNever(() => uploadReceipt(any()));
+    });
+
+    test('should upload the kept picture by itself once the order is seen '
+        'waiting', () async {
+      // Arrange
+      final bloc = build();
+      addTearDown(bloc.close);
+      await startWith(bloc, _keptWith(picture: _picture));
+
+      // Act
+      controllers[0].add(ApiSuccess(_waiting));
+      await pumpEventQueue();
+
+      // Assert
+      verify(
+        () => uploadReceipt((uid: _uid, orderId: _orderId, picture: _picture)),
+      ).called(1);
+    });
+
+    test('should not upload the kept picture when the order ended while the '
+        'app was closed', () async {
+      // Arrange
+      final bloc = build();
+      addTearDown(bloc.close);
+      await startWith(bloc, _keptWith(picture: _picture));
+
+      // Act
+      controllers[0].add(ApiSuccess(_byHold));
+      await pumpEventQueue();
+
+      // Assert
+      verifyNever(() => uploadReceipt(any()));
+    });
+
+    test('should upload the recovered picture in place of the kept one when '
+        'the system closed the app', () async {
+      // Arrange
+      when(() => recoverReceipt(any()))
+          .thenAnswer((_) async => const ApiSuccess(_newPicture));
+      final bloc = build();
+      addTearDown(bloc.close);
+      await startWith(bloc, _keptWith(picture: _picture));
+
+      // Act
+      controllers[0].add(ApiSuccess(_waiting));
+      await pumpEventQueue();
+
+      // Assert
+      verify(
+        () =>
+            uploadReceipt((uid: _uid, orderId: _orderId, picture: _newPicture)),
+      ).called(1);
+    });
+
+    test('should keep the recovered picture on the phone when the system '
+        'closed the app', () async {
+      // Arrange
+      when(() => recoverReceipt(any()))
+          .thenAnswer((_) async => const ApiSuccess(_newPicture));
+      final bloc = build();
+      addTearDown(bloc.close);
+
+      // Act
+      await startWith(bloc, _kept);
+
+      // Assert
+      verify(
+        () => saveKeptTransfer((
+          uid: _uid,
+          kept: _keptWith(picture: _newPicture),
+        )),
+      ).called(1);
+    });
+
+    test('should show a bad file when the recovered picture is bad', () async {
+      // Arrange
+      when(() => recoverReceipt(any())).thenAnswer(
+        (_) async => const ApiFailure(ValidationFailure({'picture': 'bad'})),
+      );
+      final bloc = build();
+      addTearDown(bloc.close);
+
+      // Act
+      await startWith(bloc, _kept);
+
+      // Assert
+      expect(
+        bloc.state.receipt,
+        const ReceiptEmpty(problem: ReceiptProblem.badFile),
+      );
+    });
+
+    test('should ask for no recovered picture when nothing is kept', () async {
+      // Arrange
+      final bloc = build();
+      addTearDown(bloc.close);
+
+      // Act
+      bloc.add(const TransferAccountChanged(_uid));
+      await pumpEventQueue();
+
+      // Assert
+      verifyNever(() => recoverReceipt(any()));
+    });
+  });
+
+  group('TransferOnlineChanged', () {
+    test('should try the failed upload once more when the connection is '
+        'back', () async {
+      // Arrange
+      final bloc = build();
+      addTearDown(bloc.close);
+      await failed(bloc);
+      bloc.add(const TransferOnlineChanged(false));
+      await pumpEventQueue();
+
+      // Act
+      bloc.add(const TransferOnlineChanged(true));
+      await pumpEventQueue();
+
+      // Assert
+      verify(() => uploadReceipt(any())).called(2);
+    });
+
+    test('should start no upload when the connection is told again with no '
+        'loss', () async {
+      // Arrange
+      final bloc = build();
+      addTearDown(bloc.close);
+      await failed(bloc);
+
+      // Act
+      bloc.add(const TransferOnlineChanged(true));
+      await pumpEventQueue();
+
+      // Assert
+      verify(() => uploadReceipt(any())).called(1);
+    });
+
+    test(
+      'should keep the running upload when the connection is back',
+      () async {
+        // Arrange
+        final bloc = build();
+        addTearDown(bloc.close);
+        await uploading(bloc);
+        bloc.add(const TransferOnlineChanged(false));
+        await pumpEventQueue();
+
+        // Act
+        bloc.add(const TransferOnlineChanged(true));
+        await pumpEventQueue();
+
+        // Assert
+        expect(uploads[0].hasListener, isTrue);
+        verify(() => uploadReceipt(any())).called(1);
+      },
+    );
+  });
+
+  group('TransferUploadRetried', () {
+    test('should upload under a new name when the failed upload is tried '
+        'again', () async {
+      // Arrange
+      final bloc = build();
+      addTearDown(bloc.close);
+      await failed(bloc);
+
+      // Act
+      bloc.add(const TransferUploadRetried());
+      await pumpEventQueue();
+
+      // Assert
+      verify(
+        () => uploadReceipt((uid: _uid, orderId: _orderId, picture: _picture)),
+      ).called(2);
+    });
+
+    blocTest<WaitingTransferBloc, WaitingTransferState>(
+      'should emit uploading when the failed upload is tried again',
+      build: build,
+      act: (bloc) async {
+        await failed(bloc);
+        bloc.add(const TransferUploadRetried());
+      },
+      skip: 5,
+      expect: () => [
+        _ready(_waiting).copyWith(receipt: const ReceiptUploading(_picture, 0)),
+      ],
+    );
+
+    blocTest<WaitingTransferBloc, WaitingTransferState>(
+      'should stay failed with no call when it is tried again offline',
+      build: build,
+      act: (bloc) async {
+        await failed(bloc);
+        bloc
+          ..add(const TransferOnlineChanged(false))
+          ..add(const TransferUploadRetried());
+      },
+      skip: 5,
+      expect: () => <WaitingTransferState>[],
+      verify: (_) => verify(() => uploadReceipt(any())).called(1),
+    );
+  });
+
+  group('TransferPictureMissing', () {
+    blocTest<WaitingTransferBloc, WaitingTransferState>(
+      'should emit failed when the server has no uploaded picture',
+      build: build,
+      act: (bloc) async {
+        await uploaded(bloc);
+        bloc.add(const TransferPictureMissing());
+      },
+      skip: 5,
+      expect: () => [
+        _ready(_waiting).copyWith(receipt: const ReceiptFailed(_picture)),
+      ],
+    );
+
+    test('should keep the picture with no file when the server has no '
+        'uploaded picture', () async {
+      // Arrange
+      final bloc = build();
+      addTearDown(bloc.close);
+      await uploaded(bloc);
+
+      // Act
+      bloc.add(const TransferPictureMissing());
+      await pumpEventQueue();
+
+      // Assert
+      verify(
+        () => saveKeptTransfer((uid: _uid, kept: _keptWith(picture: _picture))),
+      ).called(2);
+    });
+  });
+
+  group('TransferSenderChanged', () {
+    blocTest<WaitingTransferBloc, WaitingTransferState>(
+      'should emit the sender when it is typed',
+      build: build,
+      act: (bloc) async {
+        await followWith(bloc, _waiting);
+        bloc.add(const TransferSenderChanged('010'));
+      },
+      skip: 3,
+      expect: () => [_ready(_waiting).copyWith(sender: '010')],
+    );
+
+    test('should keep the sender half a second after the last letter', () {
+      inFakeTime((bloc, time) {
+        // Act
+        bloc.add(const TransferSenderChanged('01'));
+        time.elapse(const Duration(milliseconds: 300));
+        bloc.add(const TransferSenderChanged('010'));
+        time.elapse(const Duration(milliseconds: 500));
+
+        // Assert
+        verify(
+          () => saveKeptTransfer((uid: _uid, kept: _keptWith(sender: '010'))),
+        ).called(1);
+        verifyNever(
+          () => saveKeptTransfer((uid: _uid, kept: _keptWith(sender: '01'))),
+        );
+      });
+    });
+
+    test('should not keep the sender before half a second passed', () {
+      inFakeTime((bloc, time) {
+        // Act
+        bloc.add(const TransferSenderChanged('010'));
+        time.elapse(const Duration(milliseconds: 499));
+
+        // Assert
+        verifyNever(
+          () => saveKeptTransfer((uid: _uid, kept: _keptWith(sender: '010'))),
+        );
+      });
+    });
+
+    test('should hide the sender when the state is printed', () async {
+      // Arrange
+      final bloc = build();
+      addTearDown(bloc.close);
+      await followWith(bloc, _waiting);
+
+      // Act
+      bloc.add(const TransferSenderChanged('01012345678'));
+      await pumpEventQueue();
+
+      // Assert
+      expect(bloc.state.toString(), isNot(contains('01012345678')));
+    });
+  });
+
+  group('the other transfer method', () {
+    blocTest<WaitingTransferBloc, WaitingTransferState>(
+      'should empty the sender and keep the picture when the method changes '
+      'to the other transfer',
+      build: build,
+      act: (bloc) async {
+        await uploaded(bloc);
+        bloc.add(const TransferSenderChanged('01012345678'));
+        await pumpEventQueue();
+        controllers[0].add(ApiSuccess(_instapay));
+      },
+      skip: 6,
+      expect: () => [
+        _ready(_instapay)
+            .copyWith(receipt: const ReceiptUploaded(_picture, _file)),
+      ],
+    );
+
+    test('should keep the empty sender on the phone when the method changes '
+        'to the other transfer', () async {
+      // Arrange
+      final bloc = build();
+      addTearDown(bloc.close);
+      await uploaded(bloc);
+      bloc.add(const TransferSenderChanged('01012345678'));
+      await pumpEventQueue();
+
+      // Act
+      controllers[0].add(ApiSuccess(_instapay));
+      await pumpEventQueue();
+
+      // Assert
+      verify(
+        () => saveKeptTransfer((
+          uid: _uid,
+          kept: _keptWith(picture: _picture, file: _file),
+        )),
+      ).called(2);
+    });
+
+    blocTest<WaitingTransferBloc, WaitingTransferState>(
+      'should keep the sender when the order changes with the same method',
+      build: build,
+      act: (bloc) async {
+        await followWith(bloc, _waiting);
+        bloc.add(const TransferSenderChanged('01012345678'));
+        await pumpEventQueue();
+        controllers[0].add(
+          ApiSuccess(
+            _order(
+              payment: _transfer(
+                holdUntil: _holdUntil.add(const Duration(minutes: 10)),
+              ),
+            ),
+          ),
+        );
+      },
+      skip: 4,
+      expect: () => [
+        WaitingTransferState(
+          uid: _uid,
+          orderId: _orderId,
+          order: _order(
+            payment: _transfer(
+              holdUntil: _holdUntil.add(const Duration(minutes: 10)),
+            ),
+          ),
+          load: TransferLoad.ready,
+          sender: '01012345678',
+        ),
+      ],
     );
   });
 }

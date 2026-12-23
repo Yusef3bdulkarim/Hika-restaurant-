@@ -55,6 +55,73 @@ final class TransferItemsHandled extends WaitingTransferEvent {
   List<Object?> get props => [orderId, result];
 }
 
+/// The phone has a connection, or lost it.
+final class TransferOnlineChanged extends WaitingTransferEvent {
+  const TransferOnlineChanged(this.online);
+
+  final bool online;
+
+  @override
+  List<Object?> get props => [online];
+}
+
+/// The customer asked for a receipt picture from [source].
+final class TransferPictureAsked extends WaitingTransferEvent {
+  const TransferPictureAsked(this.source);
+
+  final ReceiptSource source;
+
+  @override
+  List<Object?> get props => [source];
+}
+
+/// The customer tapped to try the failed upload again.
+final class TransferUploadRetried extends WaitingTransferEvent {
+  const TransferUploadRetried();
+}
+
+/// The server said that the uploaded picture is not there.
+final class TransferPictureMissing extends WaitingTransferEvent {
+  const TransferPictureMissing();
+}
+
+/// The customer typed [text] as the sender.
+///
+/// [toString] never shows the [text].
+final class TransferSenderChanged extends WaitingTransferEvent {
+  const TransferSenderChanged(this.text);
+
+  final String text;
+
+  @override
+  List<Object?> get props => [text];
+
+  @override
+  String toString() => 'TransferSenderChanged(isEmpty: ${text.isEmpty})';
+}
+
+/// [result] came from the upload numbered [upload].
+final class _TransferUploadStepped extends WaitingTransferEvent {
+  const _TransferUploadStepped(this.upload, this.result);
+
+  final int upload;
+  final ApiResult<UploadStep> result;
+
+  @override
+  List<Object?> get props => [upload, result];
+}
+
+/// Half a second passed since the last letter of the sender: the sender
+/// typed for the follow numbered [follow] is kept.
+final class _TransferSenderDue extends WaitingTransferEvent {
+  const _TransferSenderDue(this.follow);
+
+  final int follow;
+
+  @override
+  List<Object?> get props => [follow];
+}
+
 /// [result] came from the listener numbered [listener].
 final class _TransferOrderReceived extends WaitingTransferEvent {
   const _TransferOrderReceived(this.listener, this.result);
