@@ -82,3 +82,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-23 · checkout_payment/08 task 05: choosing a picture: `ReceiptPickerDataSource`, `ReceiptRepositoryImpl` pick, lost data, the checks of the file (37 tests) · unit 8270 / 8270
 - 2026-12-23 · checkout_payment/08 task 06: uploading: `ReceiptRemoteDataSource`, `upload` with progress and cancel (22 tests) · unit 8292 / 8292
 - 2026-12-23 · checkout_payment/08 task 07: items of a cancelled order back to the cart: `ReturnLines`, `CartOrderReturned`, `CartReturnedNotice` (21 tests) · unit 8313 / 8313
+- 2026-12-23 · checkout_payment/08 task 08: `WaitingTransferBloc` follows the waiting order and says how it ended (49 tests) · unit 8362 / 8362

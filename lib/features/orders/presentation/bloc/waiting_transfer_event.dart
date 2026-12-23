@@ -1,0 +1,79 @@
+part of 'waiting_transfer_bloc.dart';
+
+sealed class WaitingTransferEvent extends Equatable {
+  const WaitingTransferEvent();
+
+  @override
+  List<Object?> get props => [];
+}
+
+/// The account is [uid], null when there is none.
+final class TransferAccountChanged extends WaitingTransferEvent {
+  const TransferAccountChanged(this.uid);
+
+  final String? uid;
+
+  @override
+  List<Object?> get props => [uid];
+}
+
+/// The order [orderId] waits, or may wait, for its transfer: it is followed
+/// in place of any other (X3).
+final class TransferFollowed extends WaitingTransferEvent {
+  const TransferFollowed(this.orderId);
+
+  final String orderId;
+
+  @override
+  List<Object?> get props => [orderId];
+}
+
+/// A call of the page about the followed order succeeded.
+final class TransferAnswered extends WaitingTransferEvent {
+  const TransferAnswered();
+}
+
+/// The transfer page came on the screen, or left it.
+final class TransferPageShown extends WaitingTransferEvent {
+  const TransferPageShown(this.isShown);
+
+  final bool isShown;
+
+  @override
+  List<Object?> get props => [isShown];
+}
+
+/// The items of the order [orderId], whose hold ended, were handled as
+/// [result] says. [HoldOverItems.pending] is not an answer and is ignored.
+final class TransferItemsHandled extends WaitingTransferEvent {
+  const TransferItemsHandled(this.orderId, this.result);
+
+  final String orderId;
+  final HoldOverItems result;
+
+  @override
+  List<Object?> get props => [orderId, result];
+}
+
+/// [result] came from the listener numbered [listener].
+final class _TransferOrderReceived extends WaitingTransferEvent {
+  const _TransferOrderReceived(this.listener, this.result);
+
+  final int listener;
+  final ApiResult<Order> result;
+
+  @override
+  List<Object?> get props => [listener, result];
+}
+
+/// The time after an answer is up: the listener numbered [listener] had
+/// given [order] when the answer came.
+final class _TransferAnswerChecked extends WaitingTransferEvent {
+  const _TransferAnswerChecked(this.listener, this.order);
+
+  final int listener;
+  final Order? order;
+
+  @override
+  List<Object?> get props => [listener, order];
+}

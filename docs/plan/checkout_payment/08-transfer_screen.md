@@ -314,7 +314,8 @@ The blocs know no other bloc. `WaitingTransferListener`, next to `SentOrderListe
   ignored · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** a manual subscription and two counters drop the answers of an old account or listener · `cancelledBy == hold` → hold over, any other cancel → dropped · `NotFoundFailure` → forgotten, `failed` · the retry of the page = `TransferFollowed` with the same id while `failed` · a follow during the start read waits for it (review fix) · online, picture and sender left to 09
 
 ## 09 — `WaitingTransferBloc`: the picture
 
