@@ -348,7 +348,8 @@ The blocs know no other bloc. `WaitingTransferListener`, next to `SentOrderListe
   dropped · the same refusal twice → two states · closed while a call runs → no error · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** the three taps share one `droppable` handler, so a tap of another kind is dropped too · the sender is checked before the offline check, so its error shows offline too · `senderTooLong` is its own reason (the field stops at 60) · the connection comes by `TransferActionOnlineChanged`, sent by the page
 
 ## 11 — Countdown and the strip
 
