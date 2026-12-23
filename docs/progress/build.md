@@ -2,14 +2,6 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines. Older log lines: `docs/progress/archive.md`._
 
-## Waiting for user
-
-- **What:** two points for task 17 (the page), the design does not draw them
-  1. the messages of the method and waiting sheets («تعذر تغيير طريقة الدفع», «الدفع عبر InstaPay غير متاح الآن», «تعذر إلغاء الطلب السابق», offline) are an `InlineAlert` inside the sheet (task 15). A snackbar would be behind the sheet
-  2. «تغيير الصورة» and «اختيار صورة أخرى» → a small `HikaBottomSheet` with «من المعرض» and «الكاميرا» (the buttons of the empty state)
-- **User:** okays both, or says what to change
-- **After the answer:** task 17
-
 ## For Prep
 
 - **Payment logos (user, 2026-12-23, during checkout_payment/08 task 12):** the real Vodafone Cash and InstaPay logos in place of the generic icons, in the payment part
@@ -22,8 +14,8 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 
 ## Now
 
-- **For 08 task 17 (user, 2026-12-23):** «تغيير الصورة» and «اختيار صورة أخرى» (`onChooseAgain` of `ReceiptPart`) open a choice between «من المعرض» and «الكاميرا»,
-  not the gallery straight away. Proposed: a small `HikaBottomSheet` with the two buttons of the empty state (not drawn, to confirm with the user at 17) · from 14: the page locks the sender field while sending (X22), and decides `senderTooLong` (no text, unreachable)
+- **For 08 task 17 (user, 2026-12-23, both points okayed 2026-12-24):** «تغيير الصورة» and «اختيار صورة أخرى» (`onChooseAgain` of `ReceiptPart`) open a choice between «من المعرض» and «الكاميرا»,
+  not the gallery straight away. Proposed: a small `HikaBottomSheet` with the two buttons of the empty state (not drawn, okayed) · sheet messages stay an `InlineAlert` in the sheet (okayed) · from 14: the page locks the sender field while sending (X22), and decides `senderTooLong` (no text, unreachable)
 - **Merged so far (details in `archive.md`):** E5 cart closed (cart/05, 07, 06) · E6 address closed (address/01-05) · checkout_payment/01-04 merged
   and on `hika-dev` (`checkoutOptions`, `placeOrder`, `counters/orders` at 1000, the 4 transfer callables, `endHolds`, `staffMessages`, both Telegram
   secrets, the bot in the test group «هيكا تجربه»). `config/app.restaurantPhone` is a test number, the real one is needed before the release.
