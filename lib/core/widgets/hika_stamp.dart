@@ -30,7 +30,8 @@ class HikaStamp extends StatefulWidget {
   const HikaStamp.order({required int number, this.animate = true, super.key})
     : _kind = _StampKind.order,
       _value = number,
-      onDone = null;
+      onDone = null,
+      waiting = false;
 
   /// Order delivered: `positive` rings, a check and the [amount] added to
   /// the balance in `positiveDeep`.
@@ -40,16 +41,20 @@ class HikaStamp extends StatefulWidget {
     super.key,
   }) : _kind = _StampKind.delivered,
        _value = amount,
-       onDone = null;
+       onDone = null,
+       waiting = false;
 
   /// Order confirmation page (`M5-19-Confirm`): [placedSize], `primary`
   /// rings, the word logo and `#`[number], no small text. [onDone] is called
   /// once when the moment (or the reduced motion fade) ends, after the first
   /// frame when [animate] is false, and never after the stamp is gone.
+  /// [waiting] draws it all in `infoFg`, the blue of a transfer under review
+  /// (`M5-19-Transfer`).
   const HikaStamp.placed({
     required int number,
     this.animate = true,
     this.onDone,
+    this.waiting = false,
     super.key,
   }) : _kind = _StampKind.placed,
        _value = number;
@@ -71,6 +76,9 @@ class HikaStamp extends StatefulWidget {
 
   /// Called once the stamp is at rest. Only on [HikaStamp.placed].
   final VoidCallback? onDone;
+
+  /// Blue (`infoFg`) in place of `primary`. Only on [HikaStamp.placed].
+  final bool waiting;
 
   final _StampKind _kind;
   final num _value;
@@ -178,6 +186,7 @@ class _HikaStampState extends State<HikaStamp>
     final l10n = AppLocalizations.of(context);
     final value = widget._value;
     final (ring, ink) = switch (widget._kind) {
+      _StampKind.placed when widget.waiting => (c.infoFg, c.infoFg),
       _StampKind.order || _StampKind.placed => (c.primary, c.primary),
       _StampKind.delivered => (c.positive, c.positiveDeep),
     };

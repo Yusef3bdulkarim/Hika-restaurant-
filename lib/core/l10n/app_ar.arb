@@ -2705,6 +2705,28 @@
   "@placedLoadFailed": {
     "description": "Box of the confirmation page, with a retry: the stored order could not be read (no connection or another failure). The stamp and the buttons stay."
   },
+  "placedReceipt": "تم استلام الإيصال",
+  "@placedReceipt": {
+    "description": "Title of the confirmation page under the blue stamp, for a transfer order whose receipt was sent (design M5-19-Transfer)."
+  },
+  "placedReview": "نراجع الدفع خلال {minutes, plural, one{دقيقة} two{دقيقتين} few{{minutes} دقائق} other{{minutes} دقيقة}} عادة وسيصلك إشعار عند التأكيد",
+  "@placedReview": {
+    "description": "Line under the title of the confirmation page for a transfer order. minutes is how long the review of a receipt takes, from the order.",
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "example": "10"
+      }
+    }
+  },
+  "placedAfterPayment": "بعد تأكيد الدفع",
+  "@placedAfterPayment": {
+    "description": "Time row of the confirmation card for a transfer as soon as possible, delivery or pickup: the time is known once the payment is confirmed."
+  },
+  "placedUnderReview": "قيد المراجعة",
+  "@placedUnderReview": {
+    "description": "Payment row of the confirmation card for a transfer, in blue after the method name: the receipt is under review."
+  },
   "changeItemOut": "نفد {item} اليوم وأزيل من الطلب",
   "@changeItemOut": {
     "description": "Checkout alert over the bill (cout): an item was sold out when the order was confirmed and left out. item has its size name when it has more than one.",

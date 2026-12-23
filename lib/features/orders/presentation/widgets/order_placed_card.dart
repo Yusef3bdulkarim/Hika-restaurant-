@@ -12,8 +12,8 @@ import '../../domain/entities/order.dart';
 import '../order_placed_text.dart';
 
 /// The rows of a stored order under the title of the confirmation page
-/// (design `M5-19-Confirm`: cash, scheduled, outrange, pickup; Z25-Z28),
-/// and the points line under them.
+/// (design `M5-19-Confirm`: cash, scheduled, outrange, pickup, transfer;
+/// Z25-Z28, X34), and the points line under them.
 ///
 /// The rows, in order: the time (none when told by phone), the address or
 /// the branch, the item count, the fee (only when told by phone), the total
@@ -71,14 +71,20 @@ class OrderPlacedCard extends StatelessWidget {
         value: _Texts(main: l10n.checkoutItems(order.lines.length)),
       ),
       if (fee != null)
-        _InfoRow(label: l10n.cartDeliveryFee, value: _Texts(main: fee)),
+        _InfoRow(
+          label: l10n.cartDeliveryFee,
+          value: _Texts(main: fee),
+        ),
       _InfoRow(
         label: l10n.cartTotal,
         value: _Texts(main: l10n.money(order.total)),
       ),
       _InfoRow(
         label: l10n.checkoutPayment,
-        value: _Texts(main: placedPaymentOf(l10n, order)),
+        value: _PaymentValue(
+          method: placedPaymentOf(l10n, order),
+          review: placedReviewOf(l10n, order),
+        ),
       ),
     ];
 
@@ -255,6 +261,34 @@ class _TimeValue extends StatelessWidget {
       children: [
         if (day != null) Text(day, style: style),
         Text(time, textAlign: TextAlign.end, style: style),
+      ],
+    );
+  }
+}
+
+/// The payment method, and «قيد المراجعة» in blue after it for a transfer,
+/// under it when they do not fit.
+class _PaymentValue extends StatelessWidget {
+  const _PaymentValue({required this.method, required this.review});
+
+  final String method;
+  final String? review;
+
+  // Design value, off the 4 scale.
+  static const _gap = 10.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final style = context.textStyles.bodyStrong.copyWith(color: c.textPrimary);
+    final review = this.review;
+    if (review == null) return _Texts(main: method);
+    return Wrap(
+      alignment: WrapAlignment.end,
+      spacing: _gap,
+      children: [
+        Text(method, style: style),
+        Text(review, style: style.copyWith(color: c.infoFg)),
       ],
     );
   }

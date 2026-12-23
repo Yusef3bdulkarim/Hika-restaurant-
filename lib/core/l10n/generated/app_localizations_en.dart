@@ -1896,6 +1896,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placedLoadFailed => 'تعذر تحميل تفاصيل الطلب';
 
   @override
+  String get placedReceipt => 'تم استلام الإيصال';
+
+  @override
+  String placedReview(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes دقيقة',
+      few: '$minutes دقائق',
+      two: 'دقيقتين',
+      one: 'دقيقة',
+    );
+    return 'نراجع الدفع خلال $_temp0 عادة وسيصلك إشعار عند التأكيد';
+  }
+
+  @override
+  String get placedAfterPayment => 'بعد تأكيد الدفع';
+
+  @override
+  String get placedUnderReview => 'قيد المراجعة';
+
+  @override
   String changeItemOut(String item) {
     return 'نفد $item اليوم وأزيل من الطلب';
   }

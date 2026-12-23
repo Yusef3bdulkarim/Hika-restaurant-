@@ -485,7 +485,8 @@ The blocs know no other bloc. `WaitingTransferListener`, next to `SentOrderListe
   text · an order changed to cash → the cash page · still waiting → the callback, no stamp, no vibration · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `HikaStamp.placed(waiting:)` in `infoFg` blue; a transfer gets «تم استلام الإيصال», the review minutes (with plurals), «بعد تأكيد الدفع» and «قيد المراجعة» in blue, by the payment type, not the status · `OrderPlacedPage(onStillWaiting:)`: when given, the stamp waits for the order, and one still waiting for its receipt calls back once, no stamp, no vibration · 21 gives it only on the route page 18 opens, not on the cash route of `SentOrderListener`
 
 ## 20 — The checkout sends transfers
 

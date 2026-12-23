@@ -15,6 +15,7 @@ import '../../../../core/widgets/inline_error_block.dart';
 import '../../../app_config/domain/entities/branch.dart';
 import '../../../app_config/presentation/bloc/app_config_bloc.dart';
 import '../../domain/entities/order.dart';
+import '../../domain/entities/order_payment.dart';
 import '../bloc/order_placed_bloc.dart';
 import '../order_placed_text.dart';
 import '../widgets/order_placed_card.dart';
@@ -32,12 +33,18 @@ import '../widgets/order_placed_skeleton.dart';
 /// at once, in the place of the stamp.
 ///
 /// System back is [onHome], never the checkout (Z29).
+///
+/// A transfer (`M5-19-Transfer`, X34) has the blue stamp. With
+/// [onStillWaiting] the stamp waits for the order in any case, and never
+/// starts for one that still waits for its receipt: that is no
+/// confirmation, the page calls [onStillWaiting] once and shows nothing.
 class OrderPlacedPage extends StatefulWidget {
   const OrderPlacedPage({
     required this.number,
     required this.launcher,
     required this.onTrack,
     required this.onHome,
+    this.onStillWaiting,
     super.key,
   });
 
@@ -52,6 +59,11 @@ class OrderPlacedPage extends StatefulWidget {
 
   /// «العودة إلى الرئيسية» and system back.
   final VoidCallback onHome;
+
+  /// Called once with the id of an order that still waits for its receipt,
+  /// so the transfer page opens in place of this one. Null = the stamp
+  /// starts with [number] at once, as for cash.
+  final ValueChanged<String>? onStillWaiting;
 
   @override
   State<OrderPlacedPage> createState() => _OrderPlacedPageState();
@@ -73,6 +85,7 @@ class _OrderPlacedPageState extends State<OrderPlacedPage>
   CurvedAnimation? _withStamp;
   late final Animation<double> _restOpacity;
   bool _reducedMotion = false;
+  bool _calledBack = false;
 
   @override
   void didChangeDependencies() {
@@ -94,7 +107,7 @@ class _OrderPlacedPageState extends State<OrderPlacedPage>
       _rest.duration = HikaMotion.base;
       _restOpacity = _rest;
     }
-    _follow(context.read<OrderPlacedBloc>().state);
+    _follow(context.read<OrderPlacedBloc>().state, inBuild: true);
   }
 
   @override
@@ -106,13 +119,43 @@ class _OrderPlacedPageState extends State<OrderPlacedPage>
 
   /// With reduced motion the page fades in with the stamp. With no number,
   /// an order that could not be read shows the box and the buttons at once.
-  void _follow(OrderPlacedState state) {
-    final hasNumber = (widget.number ?? state.order?.number) != null;
+  /// An order that still waits calls back, after the frame when [inBuild].
+  void _follow(OrderPlacedState state, {bool inBuild = false}) {
+    final onStillWaiting = widget.onStillWaiting;
+    final order = state.order;
+    if (onStillWaiting != null && order != null && _isStillWaiting(order)) {
+      if (_calledBack) return;
+      _calledBack = true;
+      if (inBuild) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) onStillWaiting(order.id);
+        });
+      } else {
+        onStillWaiting(order.id);
+      }
+      return;
+    }
+    final hasNumber = _stampOf(state).number != null;
     final failed = switch (state.load) {
       OrderPlacedLoad.offline || OrderPlacedLoad.failed => true,
       OrderPlacedLoad.loading || OrderPlacedLoad.ready => false,
     };
     if (hasNumber ? _reducedMotion : failed) _showRest();
+  }
+
+  /// The number and the tone of the stamp. With
+  /// [OrderPlacedPage.onStillWaiting] the number comes only with an order
+  /// that does not wait any more.
+  _StampFace _stampOf(OrderPlacedState state) {
+    final order = state.order;
+    final isTransfer = order?.payment is TransferPayment;
+    if (widget.onStillWaiting == null) {
+      return (number: widget.number ?? order?.number, isTransfer: isTransfer);
+    }
+    final number = order == null || _isStillWaiting(order)
+        ? null
+        : order.number;
+    return (number: number, isTransfer: isTransfer);
   }
 
   /// The stamp is at rest. Plan 09 starts the notifications sheet here.
@@ -156,7 +199,7 @@ class _OrderPlacedPageState extends State<OrderPlacedPage>
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Center(
-                    child: _Stamp(number: widget.number, onDone: _onStampDone),
+                    child: _Stamp(face: _stampOf, onDone: _onStampDone),
                   ),
                   // No taps on buttons that do not show yet.
                   ListenableBuilder(
@@ -189,25 +232,35 @@ Branch? _branchOf(AppConfigState state) => switch (state) {
   AppConfigInitial() || AppConfigLoading() || AppConfigError() => null,
 };
 
-/// The stamp with [number], or with the number of the order once it is
-/// read. Its place is kept while it waits.
-class _Stamp extends StatelessWidget {
-  const _Stamp({required this.number, required this.onDone});
+/// An order still waits for its receipt: no confirmation yet.
+bool _isStillWaiting(Order order) =>
+    order.status == OrderStatus.awaitingReceipt;
 
-  final int? number;
+/// The number on the stamp, null while there is none, and whether it is the
+/// blue one of a transfer.
+typedef _StampFace = ({int? number, bool isTransfer});
+
+/// The stamp with the number [face] gives for the state. Its place is kept
+/// while there is none.
+class _Stamp extends StatelessWidget {
+  const _Stamp({required this.face, required this.onDone});
+
+  final _StampFace Function(OrderPlacedState state) face;
   final VoidCallback onDone;
 
   @override
-  Widget build(BuildContext context) {
-    final number = this.number;
-    if (number != null) return HikaStamp.placed(number: number, onDone: onDone);
-    return BlocSelector<OrderPlacedBloc, OrderPlacedState, int?>(
-      selector: (state) => state.order?.number,
-      builder: (context, number) => number == null
-          ? const SizedBox.square(dimension: HikaStamp.placedSize)
-          : HikaStamp.placed(number: number, onDone: onDone),
-    );
-  }
+  Widget build(BuildContext context) =>
+      BlocSelector<OrderPlacedBloc, OrderPlacedState, _StampFace>(
+        selector: face,
+        builder: (context, face) => switch (face.number) {
+          null => const SizedBox.square(dimension: HikaStamp.placedSize),
+          final number => HikaStamp.placed(
+            number: number,
+            waiting: face.isTransfer,
+            onDone: onDone,
+          ),
+        },
+      );
 }
 
 /// Everything under the stamp: the order, its bars or its box, then the

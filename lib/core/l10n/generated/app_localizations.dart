@@ -3104,6 +3104,30 @@ abstract class AppLocalizations {
   /// **'تعذر تحميل تفاصيل الطلب'**
   String get placedLoadFailed;
 
+  /// Title of the confirmation page under the blue stamp, for a transfer order whose receipt was sent (design M5-19-Transfer).
+  ///
+  /// In ar, this message translates to:
+  /// **'تم استلام الإيصال'**
+  String get placedReceipt;
+
+  /// Line under the title of the confirmation page for a transfer order. minutes is how long the review of a receipt takes, from the order.
+  ///
+  /// In ar, this message translates to:
+  /// **'نراجع الدفع خلال {minutes, plural, one{دقيقة} two{دقيقتين} few{{minutes} دقائق} other{{minutes} دقيقة}} عادة وسيصلك إشعار عند التأكيد'**
+  String placedReview(int minutes);
+
+  /// Time row of the confirmation card for a transfer as soon as possible, delivery or pickup: the time is known once the payment is confirmed.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد تأكيد الدفع'**
+  String get placedAfterPayment;
+
+  /// Payment row of the confirmation card for a transfer, in blue after the method name: the receipt is under review.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد المراجعة'**
+  String get placedUnderReview;
+
   /// Checkout alert over the bill (cout): an item was sold out when the order was confirmed and left out. item has its size name when it has more than one.
   ///
   /// In ar, this message translates to:
