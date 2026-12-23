@@ -406,7 +406,8 @@ The blocs know no other bloc. `WaitingTransferListener`, next to `SentOrderListe
   no overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `SenderField.number` / `.name`: the page owns the controller, the focus node and `SenderError` (cleared in `onChanged`), «استخدام رقمي» fills the controller · the name stops at 60 UTF-16 units after `cleanAddressText`, as the server counts · the title is drawn over the field and the label also floats in it (M1), the number is not grouped, `senderTooLong` has no text (unreachable)
 
 ## 15 — Sheets
 

@@ -2136,4 +2136,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openSettings => 'فتح الإعدادات';
+
+  @override
+  String get senderNumber => 'الرقم المحول منه';
+
+  @override
+  String get senderUseMine => 'استخدام رقمي';
+
+  @override
+  String get senderMissing => 'اكتب الرقم المحول منه';
+
+  @override
+  String get senderName => 'اسم المحول أو عنوانه';
+
+  @override
+  String get senderOptional => 'اختياري';
+
+  @override
+  String get receiptSend => 'إرسال الإيصال';
+
+  @override
+  String get receiptSending => 'جار إرسال الإيصال';
+
+  @override
+  String get receiptFirst => 'يرجى رفع صورة الإيصال أولا';
 }

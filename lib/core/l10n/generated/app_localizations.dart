@@ -3445,6 +3445,54 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'فتح الإعدادات'**
   String get openSettings;
+
+  /// Transfer page, Vodafone Cash: the title and label of the field of the number the money came from (design M5-18-Empty, plan 08 X20).
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم المحول منه'**
+  String get senderNumber;
+
+  /// Transfer page, Vodafone Cash: puts the account phone in the sender field, next to its title (design M5-18-Empty, plan 08 X21).
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدام رقمي'**
+  String get senderUseMine;
+
+  /// Transfer page, Vodafone Cash: the error under an empty sender field after «إرسال الإيصال» (design M5-18-SenderMissing, plan 08 X20).
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب الرقم المحول منه'**
+  String get senderMissing;
+
+  /// Transfer page, InstaPay: the title and label of the field of the name or InstaPay address the money came from (design M5-18-InstaPay).
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المحول أو عنوانه'**
+  String get senderName;
+
+  /// Transfer page, InstaPay: the small text after «اسم المحول أو عنوانه» (design M5-18-InstaPay).
+  ///
+  /// In ar, this message translates to:
+  /// **'اختياري'**
+  String get senderOptional;
+
+  /// Transfer page: the fixed button that sends the receipt, with the amount at its end (design M5-18-Uploaded).
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال الإيصال'**
+  String get receiptSend;
+
+  /// Transfer page: the fixed button while the receipt is being sent, with a spinner and no amount (design M5-18-Sending, plan 08 X22).
+  ///
+  /// In ar, this message translates to:
+  /// **'جار إرسال الإيصال'**
+  String get receiptSending;
+
+  /// Transfer page: the line under «إرسال الإيصال» while it is off, until the picture is uploaded (design M5-18-Empty, plan 08 X19).
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى رفع صورة الإيصال أولا'**
+  String get receiptFirst;
 }
 
 class _AppLocalizationsDelegate

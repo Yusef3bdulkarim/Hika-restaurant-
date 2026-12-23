@@ -3056,5 +3056,37 @@
   "openSettings": "فتح الإعدادات",
   "@openSettings": {
     "description": "Opens the settings of the app on the phone, here to allow the camera (design M5-18-Denied, plan 08 X17: iOS only)."
+  },
+  "senderNumber": "الرقم المحول منه",
+  "@senderNumber": {
+    "description": "Transfer page, Vodafone Cash: the title and label of the field of the number the money came from (design M5-18-Empty, plan 08 X20)."
+  },
+  "senderUseMine": "استخدام رقمي",
+  "@senderUseMine": {
+    "description": "Transfer page, Vodafone Cash: puts the account phone in the sender field, next to its title (design M5-18-Empty, plan 08 X21)."
+  },
+  "senderMissing": "اكتب الرقم المحول منه",
+  "@senderMissing": {
+    "description": "Transfer page, Vodafone Cash: the error under an empty sender field after «إرسال الإيصال» (design M5-18-SenderMissing, plan 08 X20)."
+  },
+  "senderName": "اسم المحول أو عنوانه",
+  "@senderName": {
+    "description": "Transfer page, InstaPay: the title and label of the field of the name or InstaPay address the money came from (design M5-18-InstaPay)."
+  },
+  "senderOptional": "اختياري",
+  "@senderOptional": {
+    "description": "Transfer page, InstaPay: the small text after «اسم المحول أو عنوانه» (design M5-18-InstaPay)."
+  },
+  "receiptSend": "إرسال الإيصال",
+  "@receiptSend": {
+    "description": "Transfer page: the fixed button that sends the receipt, with the amount at its end (design M5-18-Uploaded)."
+  },
+  "receiptSending": "جار إرسال الإيصال",
+  "@receiptSending": {
+    "description": "Transfer page: the fixed button while the receipt is being sent, with a spinner and no amount (design M5-18-Sending, plan 08 X22)."
+  },
+  "receiptFirst": "يرجى رفع صورة الإيصال أولا",
+  "@receiptFirst": {
+    "description": "Transfer page: the line under «إرسال الإيصال» while it is off, until the picture is uploaded (design M5-18-Empty, plan 08 X19)."
   }
 }
