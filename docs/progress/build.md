@@ -9,9 +9,12 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - **User:** (a) add the icon as a small task now (`ic_external.svg`, its `HikaIcons` entry, `icon:` on the button) · (b) the button with no icon
 - **After the answer:** (a) the small task, then task 13 · (b) task 13
 
-## For Prep (user, 2026-12-22, checkout_payment/06 phone run)
+## For Prep
 
-- **Change of L8:** an area with its fee by phone while the restaurant is closed → the order is taken and marked «waiting for the opening», the restaurant
+- **Payment logos (user, 2026-12-23, during checkout_payment/08 task 12):** the real Vodafone Cash and InstaPay logos in place of the generic icons, in the payment part
+  of the checkout and in the transfer screen (`TransferAccountPart`), matching the app and our design. Open for Prep: design review, Claude Design round, where
+  the official logo files come from
+- **Change of L8 (user, 2026-12-22, checkout_payment/06 phone run):** an area with its fee by phone while the restaurant is closed → the order is taken and marked «waiting for the opening», the restaurant
   calls the customer when it opens, and these orders go first, in the order they were sent. Today (as approved) the page blocks it with
   «يمكن إرسال الطلب إلى هذه المنطقة بعد الفتح». Touches `placeOrder` (01/02), the time part of 06, the staff card (04/E8). Open for Prep: from when it can
   be sent while closed, the text the customer sees, the staff card
