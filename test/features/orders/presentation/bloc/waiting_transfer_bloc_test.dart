@@ -589,6 +589,66 @@ void main() {
     );
 
     blocTest<WaitingTransferBloc, WaitingTransferState>(
+      'should keep the waiting transfer when an order of unknown type is '
+      'followed',
+      build: build,
+      act: (bloc) async {
+        await followWith(bloc, _waiting);
+        bloc.add(const TransferFollowed(_secondId, isTransfer: null));
+        await pumpEventQueue();
+      },
+      skip: 3,
+      expect: () => <WaitingTransferState>[],
+      verify: (_) {
+        verify(() => saveKeptTransfer(any())).called(1);
+        verifyNever(() => watchOrder(_secondId));
+      },
+    );
+
+    blocTest<WaitingTransferBloc, WaitingTransferState>(
+      'should keep the followed order when an order of unknown type is '
+      'followed before its first answer',
+      build: build,
+      act: (bloc) async {
+        await follow(bloc);
+        bloc.add(const TransferFollowed(_secondId, isTransfer: null));
+        await pumpEventQueue();
+      },
+      skip: 2,
+      expect: () => <WaitingTransferState>[],
+      verify: (_) => verifyNever(() => watchOrder(_secondId)),
+    );
+
+    blocTest<WaitingTransferBloc, WaitingTransferState>(
+      'should follow an order of unknown type when nothing is followed',
+      build: build,
+      act: (bloc) async {
+        bloc.add(const TransferAccountChanged(_uid));
+        await pumpEventQueue();
+        bloc.add(const TransferFollowed(_secondId, isTransfer: null));
+        await pumpEventQueue();
+      },
+      expect: () => [
+        _signedIn,
+        const WaitingTransferState(uid: _uid, orderId: _secondId),
+      ],
+      verify: (_) => verify(() => watchOrder(_secondId)).called(1),
+    );
+
+    blocTest<WaitingTransferBloc, WaitingTransferState>(
+      'should follow an order of unknown type when the followed one ended',
+      build: build,
+      act: (bloc) async {
+        await followWith(bloc, _sent);
+        bloc.add(const TransferFollowed(_secondId, isTransfer: null));
+        await pumpEventQueue();
+      },
+      skip: 3,
+      expect: () => [const WaitingTransferState(uid: _uid, orderId: _secondId)],
+      verify: (_) => verify(() => watchOrder(_secondId)).called(1),
+    );
+
+    blocTest<WaitingTransferBloc, WaitingTransferState>(
       'should read the order again when it is followed after its read failed',
       build: build,
       act: (bloc) async {

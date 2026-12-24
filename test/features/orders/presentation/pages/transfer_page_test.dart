@@ -25,6 +25,9 @@ import 'package:hika_app/features/orders/presentation/bloc/transfer_action_bloc.
 import 'package:hika_app/features/orders/presentation/bloc/waiting_transfer_bloc.dart';
 import 'package:hika_app/features/orders/presentation/pages/transfer_page.dart';
 import 'package:hika_app/features/orders/presentation/widgets/hold_over_view.dart';
+import 'package:hika_app/features/orders/presentation/widgets/receipt_part.dart';
+import 'package:hika_app/features/orders/presentation/widgets/transfer_account_part.dart';
+import 'package:hika_app/features/orders/presentation/widgets/transfer_footer.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/mock_app_config_bloc.dart';
@@ -816,6 +819,37 @@ void main() {
         verify(
           () => transfer.add(const TransferPictureAsked(ReceiptSource.camera)),
         ).called(1);
+      });
+
+      testWidgets('should build only the receipt part again when the upload '
+          'moves on', (tester) async {
+        // Arrange
+        await pump(
+          tester,
+          state: _waiting(receipt: const ReceiptUploading(_picture, 0.4)),
+        );
+        final footer = tester.widget(find.byType(TransferFooter));
+        final account = tester.widget(find.byType(TransferAccountPart));
+
+        // Act
+        await emit(
+          tester,
+          _waiting(receipt: const ReceiptUploading(_picture, 0.7)),
+        );
+
+        // Assert
+        expect(
+          tester.widget<ReceiptPart>(find.byType(ReceiptPart)).receipt,
+          const ReceiptUploading(_picture, 0.7),
+        );
+        expect(
+          identical(tester.widget(find.byType(TransferFooter)), footer),
+          isTrue,
+        );
+        expect(
+          identical(tester.widget(find.byType(TransferAccountPart)), account),
+          isTrue,
+        );
       });
 
       testWidgets('should try the upload again when retry is tapped', (

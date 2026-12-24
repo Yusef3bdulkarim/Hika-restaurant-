@@ -809,8 +809,13 @@ class _Waiting extends StatelessWidget {
     final isSending = context.select(
       (TransferActionBloc bloc) => _isSending(bloc.state),
     );
-    final receipt = context.select(
-      (WaitingTransferBloc bloc) => bloc.state.receipt,
+    // Only the receipt part reads the picture itself: an upload step does
+    // not build the rest of the page again.
+    final isUploading = context.select(
+      (WaitingTransferBloc bloc) => bloc.state.receipt is ReceiptUploading,
+    );
+    final isUploaded = context.select(
+      (WaitingTransferBloc bloc) => bloc.state.receipt is ReceiptUploaded,
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -827,7 +832,7 @@ class _Waiting extends StatelessWidget {
                     orderNumber: order.number,
                     holdUntil: payment.holdUntil,
                     uploadsInExtendedHold:
-                        payment.isHoldExtended && receipt is ReceiptUploading,
+                        payment.isHoldExtended && isUploading,
                     clock: clock,
                   ),
                 ),
@@ -841,15 +846,23 @@ class _Waiting extends StatelessWidget {
                 ),
                 Padding(
                   padding: _side,
-                  child: ReceiptPart(
-                    receipt: receipt,
-                    locked: isSending,
-                    onGallery: onGallery,
-                    onCamera: onCamera,
-                    onRetry: onRetry,
-                    onChooseAgain: onChooseAgain,
-                    onOpenSettings: onOpenSettings,
-                  ),
+                  child:
+                      BlocSelector<
+                        WaitingTransferBloc,
+                        WaitingTransferState,
+                        ReceiptState
+                      >(
+                        selector: (state) => state.receipt,
+                        builder: (context, receipt) => ReceiptPart(
+                          receipt: receipt,
+                          locked: isSending,
+                          onGallery: onGallery,
+                          onCamera: onCamera,
+                          onRetry: onRetry,
+                          onChooseAgain: onChooseAgain,
+                          onOpenSettings: onOpenSettings,
+                        ),
+                      ),
                 ),
                 const SizedBox(height: _senderTop),
                 Padding(
@@ -895,7 +908,7 @@ class _Waiting extends StatelessWidget {
         ),
         TransferFooter(
           amount: order.total,
-          isPictureUploaded: receipt is ReceiptUploaded,
+          isPictureUploaded: isUploaded,
           isSending: isSending,
           onSend: onSend,
         ),

@@ -153,6 +153,9 @@ class WaitingTransferBloc
   /// order: only a restart would lose it. The same order again keeps its
   /// listener, unless its read failed: then it is read again. While the kept
   /// transfer is read it waits for it: the kept order is never saved over.
+  /// An order that may not be a transfer leaves one that still waits, or is
+  /// still on its way, as it is: a cash order found after a restart would
+  /// take its card, its picture and its hold over.
   Future<void> _onFollowed(
     TransferFollowed event,
     Emitter<WaitingTransferState> emit,
@@ -171,6 +174,7 @@ class WaitingTransferBloc
       _listen(orderId);
       return;
     }
+    if (event.isTransfer != true && _mayWait) return;
     final follow = ++_follow;
     _stopListening();
     _stopReceipt();
@@ -590,6 +594,14 @@ class WaitingTransferBloc
 
   bool get _isWaiting =>
       state.end == null && state.order?.status == OrderStatus.awaitingReceipt;
+
+  /// A followed order that waits, or whose first answer has not come yet.
+  bool get _mayWait =>
+      _isWaiting ||
+      (state.orderId != null &&
+          state.end == null &&
+          state.order == null &&
+          state.load != TransferLoad.failed);
 
   void _stopUpload() {
     _upload++;

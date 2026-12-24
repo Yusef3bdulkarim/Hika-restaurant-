@@ -14,7 +14,7 @@ import 'bloc/waiting_transfer_bloc.dart';
 ///   depend on the cart, and a later account never sees the card of an
 ///   earlier one (X5)
 /// - an order arrived that is a transfer, or may be one (found by a check
-///   after a restart) → [TransferFollowed] (X3, X6)
+///   after a restart) → [TransferFollowed] with what is known of it (X3, X6)
 /// - the hold of the followed order ended → [CartOrderReturned], only into an
 ///   empty cart of the same account (X27, X28), then the answer of the cart
 ///   → [TransferItemsHandled]. A cart that still cannot be read answers
@@ -43,7 +43,7 @@ class WaitingTransferListener extends StatelessWidget {
           listener: (context, state) {
             final arrived = state as OrderSendArrived;
             context.read<WaitingTransferBloc>().add(
-              TransferFollowed(arrived.sent.id),
+              TransferFollowed(arrived.sent.id, isTransfer: arrived.isTransfer),
             );
           },
         ),

@@ -217,9 +217,8 @@ void main() {
         ('a transfer', true),
         ('found by a check after a restart', null),
       ]) {
-        testWidgets('should follow the order when it arrived and is $name', (
-          tester,
-        ) async {
+        testWidgets('should follow the order with what is known of it when '
+            'it arrived and is $name', (tester) async {
           // Arrange
           await pump(tester);
 
@@ -227,8 +226,11 @@ void main() {
           await emit(tester, sendChanges, _arrived(isTransfer: isTransfer));
 
           // Assert
-          verify(() => transferBloc.add(const TransferFollowed('o1')))
-              .called(1);
+          verify(
+            () => transferBloc.add(
+              TransferFollowed('o1', isTransfer: isTransfer),
+            ),
+          ).called(1);
         });
       }
 

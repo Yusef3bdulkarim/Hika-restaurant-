@@ -18,14 +18,20 @@ final class TransferAccountChanged extends WaitingTransferEvent {
 }
 
 /// The order [orderId] waits, or may wait, for its transfer: it is followed
-/// in place of any other (X3).
+/// in place of any other (X3). One that may not be a transfer does not take
+/// the place of a transfer that still waits.
 final class TransferFollowed extends WaitingTransferEvent {
-  const TransferFollowed(this.orderId);
+  const TransferFollowed(this.orderId, {this.isTransfer = true});
 
   final String orderId;
 
+  /// Whether the order was sent to be paid by a transfer. Null when it is not
+  /// known: an order found by a check after a restart. The transfer page and
+  /// the checkout follow an order known to wait for its transfer.
+  final bool? isTransfer;
+
   @override
-  List<Object?> get props => [orderId];
+  List<Object?> get props => [orderId, isTransfer];
 }
 
 /// A call of the page about the followed order succeeded.

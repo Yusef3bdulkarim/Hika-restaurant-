@@ -106,20 +106,32 @@ class _HomePageState extends State<HomePage> {
 
   List<Widget> _bodySlivers(HomeState state) {
     final l10n = AppLocalizations.of(context);
+    final onOpenTransfer = widget.onOpenTransfer;
+    // The way back to the transfer page is there in every state: under the
+    // alert with the content, right under the header over a state view.
+    final transferCard = onOpenTransfer == null
+        ? null
+        : WaitingTransferCard(onOpen: onOpenTransfer);
+    final cardSliver = transferCard == null
+        ? null
+        : SliverToBoxAdapter(child: transferCard);
     return switch (state.status) {
-      ViewStatus.initial ||
-      ViewStatus.loading => const [SliverToBoxAdapter(child: HomeSkeleton())],
+      ViewStatus.initial || ViewStatus.loading => [
+        ?cardSliver,
+        const SliverToBoxAdapter(child: HomeSkeleton()),
+      ],
       ViewStatus.success ||
       ViewStatus.refreshing ||
       ViewStatus.offlineCached => _contentSlivers(
         context,
         state.content!,
         now: state.builtAt!,
-        onOpenTransfer: widget.onOpenTransfer,
+        transferCard: transferCard,
       ),
       // No retry button, as on the Menu tab: nothing failed, and new items
       // show by themselves.
       ViewStatus.empty => [
+        ?cardSliver,
         _StateSliver(
           EmptyState(
             illustration: HikaIllustrations.noSearchResults,
@@ -129,11 +141,13 @@ class _HomePageState extends State<HomePage> {
         ),
       ],
       ViewStatus.offlineEmpty => [
+        ?cardSliver,
         _StateSliver(
           OfflineFullScreen(message: l10n.menuOfflineMessage, onRetry: _retry),
         ),
       ],
       ViewStatus.error => [
+        ?cardSliver,
         _StateSliver(
           ErrorFullScreen(
             title: l10n.menuErrorTitle,
@@ -162,14 +176,14 @@ List<Widget> _contentSlivers(
   BuildContext context,
   HomeContent content, {
   required DateTime now,
-  required ValueChanged<String>? onOpenTransfer,
+  required Widget? transferCard,
 }) {
   void openItem(MenuItem item) => _openItem(context, item.id);
 
   return [
     for (final block in [
       const HomeAlert(),
-      if (onOpenTransfer != null) WaitingTransferCard(onOpen: onOpenTransfer),
+      ?transferCard,
       if (content.banners.isNotEmpty)
         Padding(
           padding: const EdgeInsets.only(top: HikaSpacing.lg),

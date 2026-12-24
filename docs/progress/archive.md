@@ -1429,3 +1429,24 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - Step 16: plan E6/03 `cart_delivery` ✓ approved (P1, P2 = (a), P3 texts, K1-K22) → `docs/plan/address/03-cart_delivery.md`
 - Step 17: plan E6/04 `address_form` ✓ approved (P1, P2 = (a), P3 texts, M1-M22, new package `geolocator`) → `docs/plan/address/04-address_form.md`
 - Step 18: plan E6/05 `my_addresses` ✓ approved (P1 = (b), P2 = (a), P3 texts, N1-N22) → `docs/plan/address/05-my_addresses.md`
+
+## Build log, checkout_payment/07 (moved from build.md, 2026-12-24)
+
+- 2026-12-22 · checkout_payment/07 task 01: `loadingLabel` already there, gallery sample and the price case (8 tests) · unit 7634 / 7634
+- 2026-12-22 · checkout_payment/07 task 02: `HikaStamp.placed` with `onDone` (11 tests) · unit 7645 / 7645
+- 2026-12-22 · checkout_payment/07 task 03: `CartOrdered` with `EmptyCart`, `CartBillOutdated` (15 tests) · unit 7660 / 7660
+- 2026-12-22 · checkout_payment/07 task 04: `orderDayOf`, `timeBetween` (24 tests) · unit 7684 / 7684
+- 2026-12-22 · checkout_payment/07 task 05: `OrderSendBloc` the answer (39 tests) · unit 7723 / 7723
+- 2026-12-22 · checkout_payment/07 task 06: `OrderSendBloc` no answer: the check at 10 s, `Unknown`, the start check (38 tests) · unit 7761 / 7761
+- 2026-12-22 · checkout_payment/07 task 07: `CheckoutBloc` takes the `changed` answer (42 tests) · unit 7803 / 7803
+- 2026-12-22 · checkout_payment/07 task 08: the alerts over the bill and the marked rows (64 tests) · unit 7864 / 7864
+- 2026-12-22 · checkout_payment/07 task 09: the lost time and the lost transfer (12 tests) · unit 7876 / 7876
+- 2026-12-22 · checkout_payment/07 task 10: the send alert and the footer by send state (41 tests) · unit 7917 / 7917
+- 2026-12-22 · checkout_payment/07 task 11: the checkout sends and follows the answer (70 tests) · unit 7972 / 7972
+- 2026-12-22 · checkout_payment/07 task 12: `OrderPlacedBloc` reads the order once (18 tests) · unit 7990 / 7990
+- 2026-12-22 · checkout_payment/07 task 13: the card of the confirmation and its texts (52 tests) · unit 8042 / 8042
+- 2026-12-22 · checkout_payment/07 task 14: the confirmation page with its motion (22 tests) · unit 8064 / 8064
+- 2026-12-22 · checkout_payment/07 task 15: wiring: cart to the stamp with the real router (41 tests) · unit 8104 / 8104
+- 2026-12-22 · checkout_payment/07: `@code-reviewer` (1 major, 8 minor, 2 nits) → fix round: the arrived message kept until the shell, a check after a reconnect during a tap, no locked button after a failed cart save, the stamp with reduced motion, the lost transfer alert in `CheckoutState` (27 tests) · the rest in `known-issues.md` · unit 8131 / 8131
+- 2026-12-23 · checkout_payment/07 phone run: 4 above and under a marked bill row (user) (1 test) · unit 8132 / 8132
+- 2026-12-22 · checkout_payment/07 task 16: phone run on RMX2001, user's «تمام» · PR #99 merged · no deploy · E7/07 closed

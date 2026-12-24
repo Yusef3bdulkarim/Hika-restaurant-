@@ -906,6 +906,79 @@ void main() {
       expect(card, lessThan(topOf(tester, find.byType(HomeBanners))));
     });
 
+    for (final status in [ViewStatus.refreshing, ViewStatus.offlineCached]) {
+      testWidgets('should show the card once between the alert and the '
+          'banners when the status is ${status.name}', (tester) async {
+        // Arrange
+        final content = _state();
+        final state = HomeState(
+          status: status,
+          content: content.content,
+          builtAt: content.builtAt,
+        );
+
+        // Act
+        await pump(
+          tester,
+          state: state,
+          transferBloc: _transferBloc(_waitingTransfer()),
+          onOpenTransfer: ignore,
+        );
+
+        // Assert
+        expect(find.text(_holdUpload), findsOneWidget);
+        final alert = tester.getBottomLeft(find.text(_closedAlert)).dy;
+        final card = topOf(tester, find.text(_holdUpload));
+        expect(card, greaterThan(alert));
+        expect(card, lessThan(topOf(tester, find.byType(HomeBanners))));
+      });
+    }
+
+    for (final (status, title) in [
+      (ViewStatus.offlineEmpty, 'لا يوجد اتصال بالإنترنت'),
+      (ViewStatus.error, 'تعذر تحميل القائمة'),
+      (ViewStatus.empty, 'لا توجد أصناف الآن'),
+    ]) {
+      testWidgets('should show the card between the header and «$title» when '
+          'the status is ${status.name}', (tester) async {
+        // Arrange + Act
+        await pump(
+          tester,
+          state: HomeState(status: status),
+          height: 900,
+          transferBloc: _transferBloc(_waitingTransfer()),
+          onOpenTransfer: ignore,
+        );
+
+        // Assert
+        expect(tester.takeException(), isNull);
+        final card = topOf(tester, find.text(_holdUpload));
+        expect(card, greaterThan(topOf(tester, find.text('البحث في القائمة'))));
+        expect(
+          topOf(tester, find.text(title)),
+          greaterThan(tester.getBottomLeft(find.text(_holdUpload)).dy),
+        );
+      });
+    }
+
+    testWidgets('should show the card over the skeleton when the page loads', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(
+        tester,
+        state: const HomeState(status: ViewStatus.loading),
+        transferBloc: _transferBloc(_waitingTransfer()),
+        onOpenTransfer: ignore,
+      );
+
+      // Assert
+      expect(
+        topOf(tester, find.byType(HomeSkeleton)),
+        greaterThan(tester.getBottomLeft(find.text(_holdUpload)).dy),
+      );
+    });
+
     testWidgets('should leave the card out with no gap when no order waits', (
       tester,
     ) async {
