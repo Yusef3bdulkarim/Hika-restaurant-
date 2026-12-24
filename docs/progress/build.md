@@ -2,6 +2,16 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines. Older log lines: `docs/progress/archive.md`._
 
+## Waiting for user
+
+- **What:** checkout_payment/08 `@code-reviewer` (2026-12-24): PASS, no major, 3 minor, 4 nits. Each minor changes behavior outside the approved plan, so the fix round waits for the user
+  1. Home card only in the content states: with no connection and no Home cache (or an error) Home shows the full screen state with no `WaitingTransferCard`, so the way back to page 18 is lost. Fix: the card out of the status switch, right under the header
+  2. A send found «unknown» after a restart (`isTransfer == null`) replaces the waiting transfer: a cash order sent while a transfer waits, the app dies, it restarts → the transfer loses its Home card, its kept picture and sender, and its hold over is never seen. Fix: replace a waiting order only for `isTransfer == true` (1 bloc test)
+  3. Page 18 rebuilds the whole column on each upload progress step. Fix: select the receipt only around `ReceiptPart`, a bool for the footer and the strip
+- **Nits → `known-issues.md`:** a failure after the order was read stops following it · 4 reformat hunks in `injection.dart` · `useStorageEmulator` not awaited · the receipt picture stays in the `image_picker` cache, the sender phone in SharedPreferences
+- **User:** fix 1, 2, 3 (one fix round, then PR and task 22), or some of them, or none
+- **After:** fix round as one task (subagent) → commit → PR to `develop` → task 22
+
 ## For Prep
 
 - **Payment logos (user, 2026-12-23, during checkout_payment/08 task 12):** the real Vodafone Cash and InstaPay logos in place of the generic icons, in the payment part
