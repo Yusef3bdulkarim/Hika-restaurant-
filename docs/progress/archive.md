@@ -1429,3 +1429,23 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - Step 16: plan E6/03 `cart_delivery` ✓ approved (P1, P2 = (a), P3 texts, K1-K22) → `docs/plan/address/03-cart_delivery.md`
 - Step 17: plan E6/04 `address_form` ✓ approved (P1, P2 = (a), P3 texts, M1-M22, new package `geolocator`) → `docs/plan/address/04-address_form.md`
 - Step 18: plan E6/05 `my_addresses` ✓ approved (P1 = (b), P2 = (a), P3 texts, N1-N22) → `docs/plan/address/05-my_addresses.md`
+
+## Prep steps 19-33 (moved from prep.md, 2026-12-24)
+
+- Step 19: E7 design review: research ✓, every point decided ✓, prompt written → `docs/plan/checkout_payment/00-design-review.md`
+- Step 20: E7 re-pull ✓ checked and okayed, review closed, no new prompt needed (artifact `1797720211-3c60`)
+- Step 21: plans address/02 (new tasks 06a backend, 06b app) and address/03 (task 02 dropped) without the minimum order ✓
+  approved · contract in address/01, E6 breakdown, overview and roadmap follow
+- Step 22: E7 breakdown ✓ approved (D1-D4 = (a), A1-A24, 9 sub-features ≈ 103 tasks) → `docs/plan/checkout_payment/00-breakdown.md`
+- Step 23: plan E7/01 `checkout_options` ✓ approved (P1, P2 = (a), V1-V15) → `docs/plan/checkout_payment/01-checkout_options.md`
+- Step 24: plan E7/02 `place_order` ✓ approved (P1, P2 = (a), W1-W21) → `docs/plan/checkout_payment/02-place_order.md`
+- Step 25: plan E7/03 `transfer_backend` ✓ approved (P1 = 2 days, P2 = (a), R1-R20) → `docs/plan/checkout_payment/03-transfer_backend.md`
+- Step 26: the bot talk ✓ (8 points, S1-S8) → `docs/plan/orders/00-staff-bot.md` · plan E7/04 `staff_telegram` ✓ approved
+  (P1, P2 = (a), Y1-Y18) → `docs/plan/checkout_payment/04-staff_telegram.md`
+- Step 27: plan E7/05 `checkout_data` ✓ approved (P1-P3 = (a), U1-U24) → `docs/plan/checkout_payment/05-checkout_data.md`
+- Step 28: plan E7/06 `checkout_screen` ✓ approved (P1-P3 = (a), P4 texts, P5 = read once, Q1-Q33) → `docs/plan/checkout_payment/06-checkout_screen.md`
+- Step 29: plan E7/07 `confirm_order` ✓ approved (P1-P3 = (a), P4 texts, Z1-Z30) → `docs/plan/checkout_payment/07-confirm_order.md`
+- Step 30: Home card of a waiting transfer (E7 D1) ✓ C1-C4 okayed, drawn, re-pulled and checked (artifact `1797730545-88e3`)
+- Step 31: InstaPay link ✓ tried on an iPhone: opens the transfer to that address, the customer types the amount · Android in the phone run of 08
+- Step 32: plan E7/08 `transfer_screen` ✓ approved (P1-P3 = (a), P4 texts, X1-X34), plans 03 and 05 follow → `docs/plan/checkout_payment/08-transfer_screen.md`
+- Step 33: plan E7/09 `order_permission` ✓ approved (P1 = (b), P2 = (a), P3 texts, F1-F15) → `docs/plan/checkout_payment/09-order_permission.md` · every E7 plan is done
