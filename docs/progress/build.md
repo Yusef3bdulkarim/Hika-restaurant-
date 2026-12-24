@@ -2,13 +2,6 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines. Older log lines: `docs/progress/archive.md`._
 
-## Waiting for user
-
-- **What:** task 21 (wiring) must also touch `lib/features/checkout/presentation/pages/checkout_page.dart` and its test: remove `onConfirmed`, the way to the temporary
-  page `/checkout/confirm` that 07 left, and make `transfer` required (task 20). The plan lists the route going, not this file
-- **User:** okays the two files in the Touch of 21 (small fix, noted in its `Result:`), or not
-- **After the answer:** task 21
-
 ## For Prep
 
 - **Payment logos (user, 2026-12-23, during checkout_payment/08 task 12):** the real Vodafone Cash and InstaPay logos in place of the generic icons, in the payment part
