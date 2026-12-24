@@ -4,16 +4,14 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 
 ## Waiting for user
 
-- **What:** checkout_payment/08 task 22, phone run (`Owner: Shared`). PR #113 open. Checked on `hika-dev` (2026-12-24, read only): both methods in `config/payments`,
-  `holdMinutes` 60, `reviewMinutes` 10 · Storage rules same as `storage.rules` · `endHolds`, `staffMessages`, `startReceiptUpload`, `submitReceipt`, `cancelWaitingOrder` deployed
-- **Why:** `config/payments.instapay.link` is still the seed test link (`example.com`): the user types the real InstaPay link in the Firebase console (never in a file or the chat) · no phone connected
-- **Done (2026-12-24):** the user typed the link (read back: `https`, host `ipn.eg`) · RMX2001 on USB
-- **Gradle (fixed, 2026-12-24):** the dev build failed on «immutable workspace … modified»: the move of the Gradle home to `F:\dev\.gradle` (05:13) ran while VS Code's Java and Gradle
-  extensions were building, so workspaces were split between C and F. Fix (user okayed): `.vscode/settings.json` of `hika_app` and `hika_prep` (local, ignored)
-  `java.import.gradle.enabled: false`, `gradle.autoDetect: off`, `java.gradle.buildServer.enabled: off` · daemons stopped · `F:\dev\.gradle\caches\9.3.1` removed. 37 broken files stay in
-  `C:\Users\Darwish\.gradle` (unused), the user decides later. Run from `F:\` (upper case) or Dart sees each file twice
-- **Now:** the dev build runs on RMX2001 → the check list of task 22, one step at a time
-- **After:** Claude reads back only the host of the link → dev build on the phone → the check list of task 22
+- **What:** checkout_payment/08 task 22. Claude ran the check list on RMX2001 with `adb` (user away, 2026-12-24, app only): all OK, no Flutter exception, no overflow.
+  Orders 1019-1028 on `hika-dev`; no transfer left waiting; 1019 `underReview`, 1020 / 1023 / 1026 cash `received`. `holdMinutes` 60 → 15 (the server refuses under 15) → back to
+  60 (read back). Test pictures in `/sdcard/Pictures/HikaTest/`. Not tested by Claude: biggest font (`font_scale` refused on this phone), TalkBack, the Telegram group, hold over
+  with the app closed and an empty cart, the balance back after a cancel (balance 0)
+- **Found:** (1) minor: with the keyboard open «اكتب رقم موبايل صحيح» stays under the footer: the field turns red with no visible reason (`_showSenderError`, `transfer_page.dart`)
+  (2) look, product: a 1080 × 9000 screenshot is sent as 384 × 3200 (X9: 3200 high at most also shrinks the width), small receipt text may not be readable in the group
+- **User:** the phone run behind Claude (+ font, TalkBack, the group) · decide (1) fix now or `known-issues.md` · (2) keep X9 or change it (goes to Prep)
+- **After:** «تمام» → task 22 done → merge PR #113 → `develop` · no `hika-dev` deploy
 
 ## For Prep
 

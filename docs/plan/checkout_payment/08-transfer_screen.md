@@ -545,6 +545,8 @@ The blocs know no other bloc. `WaitingTransferListener`, next to `SentOrderListe
 - **Model:** Opus
 - **Owner:** Shared
 - **Status:** todo
+- **Result:** Claude's run on RMX2001 (2026-12-24, before the user's): picture sizes in Storage, all `image/jpeg`: screenshot 1080 × 2000 62 KB · camera 201 KB · a 25 MB JPEG
+  962 KB · a 1080 × 9000 screenshot 135 KB at 384 × 3200 · `hika-dev` back as it was (`holdMinutes` 60)
 
 ---
 
