@@ -198,6 +198,12 @@ WaitingTransferState _holdOverState(HoldOverItems items) =>
 
 const _uploadedReceipt = ReceiptUploaded(_picture, _file);
 
+const _senderInvalidRefusal = TransferActionRefused(
+  TransferActionKind.submit,
+  TransferActionRefusal.senderInvalid,
+  1,
+);
+
 const _withPhone = AppConfigLoaded(
   AppConfig(
     minSupportedVersion: '1.0.0',
@@ -394,6 +400,15 @@ void main() {
   Future<void> tapSend(WidgetTester tester) async {
     await tester.tap(find.text(_send));
     await tester.pump();
+  }
+
+  /// [finder] is drawn whole above the footer, which sits on the keyboard.
+  void expectAboveFooter(WidgetTester tester, Finder finder) {
+    expect(finder.hitTestable(), findsOneWidget);
+    expect(
+      tester.getRect(finder).bottom,
+      lessThanOrEqualTo(tester.getRect(find.byType(TransferFooter)).top),
+    );
   }
 
   bool senderHasFocus(WidgetTester tester) =>
@@ -1109,6 +1124,58 @@ void main() {
         expect(find.text(_senderInvalid), findsOneWidget);
         expect(senderHasFocus(tester), isTrue);
       });
+
+      testWidgets(
+        'should show the error above the footer when sent with the keyboard open',
+        (tester) async {
+          await pump(
+            tester,
+            state: _waiting(receipt: _uploadedReceipt),
+            size: const Size(360, 640),
+          );
+          await typeSender(tester, '0123');
+          tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+          addTearDown(tester.view.resetViewInsets);
+          await tester.pump();
+          await tapSend(tester);
+          // The field lost the focus: the keyboard starts to close.
+          tester.view.viewInsets = const FakeViewPadding(bottom: 150);
+          await tester.pump();
+
+          await emitAction(tester, _senderInvalidRefusal);
+          // The field took the focus back: the keyboard opens again.
+          for (final inset in [200.0, 300.0]) {
+            tester.view.viewInsets = FakeViewPadding(bottom: inset);
+            await tester.pump();
+          }
+
+          expectAboveFooter(tester, find.text(_senderInvalid));
+        },
+      );
+
+      testWidgets(
+        'should keep the error above the footer when the keyboard opens with '
+        'the focus',
+        (tester) async {
+          await pump(
+            tester,
+            state: _waiting(receipt: _uploadedReceipt),
+            size: const Size(360, 640),
+          );
+          await typeSender(tester, '0123');
+          await tapSend(tester);
+          await emitAction(tester, _senderInvalidRefusal);
+
+          // The keyboard opens over a few frames, as on the phone.
+          addTearDown(tester.view.resetViewInsets);
+          for (final inset in [100.0, 200.0, 300.0]) {
+            tester.view.viewInsets = FakeViewPadding(bottom: inset);
+            await tester.pump();
+          }
+
+          expectAboveFooter(tester, find.text(_senderInvalid));
+        },
+      );
 
       testWidgets('should clear the error when the customer types', (
         tester,

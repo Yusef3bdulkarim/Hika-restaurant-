@@ -108,7 +108,8 @@ class TransferPage extends StatefulWidget {
   State<TransferPage> createState() => _TransferPageState();
 }
 
-class _TransferPageState extends State<TransferPage> {
+class _TransferPageState extends State<TransferPage>
+    with WidgetsBindingObserver {
   // Kept: `dispose` cannot read them from the context.
   late final WaitingTransferBloc _transfer;
   late final TransferActionBloc _action;
@@ -140,9 +141,13 @@ class _TransferPageState extends State<TransferPage> {
   /// The first `didChangeDependencies` ran.
   bool _isStarted = false;
 
+  /// The height of the keyboard at the last change of the screen.
+  double _keyboardInset = 0;
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _transfer = context.read<WaitingTransferBloc>()
       ..add(const TransferPageShown(true));
     _action = context.read<TransferActionBloc>()
@@ -171,8 +176,22 @@ class _TransferPageState extends State<TransferPage> {
     if (ModalRoute.isCurrentOf(context) == true) _leaveWhenTop();
   }
 
+  /// The keyboard opens over the error, as the field takes the focus with
+  /// it: the error line is kept above it, once the page is laid out at the
+  /// new height. The field keeps only its caret there.
+  @override
+  void didChangeMetrics() {
+    final inset = View.of(context).viewInsets.bottom;
+    final isOpening = inset > _keyboardInset;
+    _keyboardInset = inset;
+    if (isOpening && _senderError.value != null && _senderFocus.hasFocus) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _revealSender());
+    }
+  }
+
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _transfer.add(const TransferPageShown(false));
     _sender.dispose();
     _senderFocus.dispose();
@@ -299,8 +318,15 @@ class _TransferPageState extends State<TransferPage> {
   void _showSenderError(SenderError? error) {
     _senderError.value = error;
     _senderFocus.requestFocus();
-    final field = _senderKey.currentContext;
-    if (field != null) unawaited(Scrollable.ensureVisible(field));
+    // The error line is not built yet.
+    unawaited(WidgetsBinding.instance.endOfFrame.then((_) => _revealSender()));
+  }
+
+  /// Scrolls only as far as needed to show the whole sender part, with its
+  /// error line, above the footer and the keyboard.
+  void _revealSender() {
+    if (!mounted) return;
+    _senderKey.currentContext?.findRenderObject()?.showOnScreen();
   }
 
   /// With «إعادة المحاولة», which does nothing once the page is closed.

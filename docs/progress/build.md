@@ -10,6 +10,7 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
   with the app closed and an empty cart, the balance back after a cancel (balance 0)
 - **Found:** (1) minor: with the keyboard open «اكتب رقم موبايل صحيح» stays under the footer: the field turns red with no visible reason (`_showSenderError`, `transfer_page.dart`)
   (2) look, product: a 1080 × 9000 screenshot is sent as 384 × 3200 (X9: 3200 high at most also shrinks the width), small receipt text may not be readable in the group
+- **Decided (user):** (1) fixed (see the log) · (2) X9 stays as it is
 - **User:** the phone run behind Claude, from the check list artifact `797e8290-c10a-4180-9db4-7a8d86b57e63` (A1-A7 left by Claude, B1-B9 again, C1-C23 more; A5 / A6 / B8 / C10-C13 need Claude first: «قصر الحجز» = `holdMinutes` 15, «حط رصيد» = `users/{uid}.balance` 50 on `hika-dev`, both put back after) · decide (1) fix now or `known-issues.md` · (2) keep X9 or change it (goes to Prep)
 - **After:** «تمام» → task 22 done → merge PR #113 → `develop` · no `hika-dev` deploy
 
@@ -104,3 +105,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-24 · checkout_payment/08 task 21: wiring: `WaitingTransferListener`, DI, `/transfer/:id`, the shell messages, `/checkout/confirm` gone (43 tests) · unit 8904 / 8904
 - 2026-12-24 · checkout_payment/08 task 21 follow-up: the shell tells a hold over with items not put back too (user); the double message in `known-issues.md` (1 test) · unit 8905 / 8905
 - 2026-12-24 · checkout_payment/08: `@code-reviewer` (0 major, 3 minor, 4 nits) → fix round (user): the Home card in every Home state, a send of unknown type no longer replaces a waiting transfer, page 18 rebuilds only `ReceiptPart` on upload progress (11 tests) · nits in `known-issues.md` · unit 8916 / 8916
+- 2026-12-24 · checkout_payment/08 task 22 fix: the sender error stays above the footer and the keyboard, `WidgetsBindingObserver` on `TransferPage` (user) (2 tests) · unit 8918 / 8918
