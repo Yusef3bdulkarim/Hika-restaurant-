@@ -2,6 +2,14 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines. Older log lines: `docs/progress/archive.md`._
 
+## Waiting for user
+
+- **What:** checkout_payment/08 task 22, phone run (`Owner: Shared`). PR #113 open. Checked on `hika-dev` (2026-12-24, read only): both methods in `config/payments`,
+  `holdMinutes` 60, `reviewMinutes` 10 · Storage rules same as `storage.rules` · `endHolds`, `staffMessages`, `startReceiptUpload`, `submitReceipt`, `cancelWaitingOrder` deployed
+- **Why:** `config/payments.instapay.link` is still the seed test link (`example.com`): the user types the real InstaPay link in the Firebase console (never in a file or the chat) · no phone connected
+- **User:** (1) the link, step by step with Claude (2) the phone on USB with debugging on
+- **After:** Claude reads back only the host of the link → dev build on the phone → the check list of task 22
+
 ## For Prep
 
 - **Payment logos (user, 2026-12-23, during checkout_payment/08 task 12):** the real Vodafone Cash and InstaPay logos in place of the generic icons, in the payment part
