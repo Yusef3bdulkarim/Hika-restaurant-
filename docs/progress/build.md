@@ -8,9 +8,11 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
   `holdMinutes` 60, `reviewMinutes` 10 · Storage rules same as `storage.rules` · `endHolds`, `staffMessages`, `startReceiptUpload`, `submitReceipt`, `cancelWaitingOrder` deployed
 - **Why:** `config/payments.instapay.link` is still the seed test link (`example.com`): the user types the real InstaPay link in the Firebase console (never in a file or the chat) · no phone connected
 - **Done (2026-12-24):** the user typed the link (read back: `https`, host `ipn.eg`) · RMX2001 on USB
-- **Now:** the dev build fails in Gradle, not in our code: «immutable workspace … modified» in `F:\dev\.gradle\caches\9.3.1` (a cache cut by a crash). One entry of
-  `kotlin-dsl/accessors` removed by Claude → the next one is in `transforms/09f32a72…` (appcompat). Proposed: stop the Gradle daemons, remove `caches/9.3.1/transforms` and
-  `caches/9.3.1/kotlin-dsl` (both rebuilt by Gradle, the downloads in `modules-2` stay; the first build is longer). The user decides
+- **Gradle (fixed, 2026-12-24):** the dev build failed on «immutable workspace … modified»: the move of the Gradle home to `F:\dev\.gradle` (05:13) ran while VS Code's Java and Gradle
+  extensions were building, so workspaces were split between C and F. Fix (user okayed): `.vscode/settings.json` of `hika_app` and `hika_prep` (local, ignored)
+  `java.import.gradle.enabled: false`, `gradle.autoDetect: off`, `java.gradle.buildServer.enabled: off` · daemons stopped · `F:\dev\.gradle\caches\9.3.1` removed. 37 broken files stay in
+  `C:\Users\Darwish\.gradle` (unused), the user decides later. Run from `F:\` (upper case) or Dart sees each file twice
+- **Now:** the dev build runs on RMX2001 → the check list of task 22, one step at a time
 - **After:** Claude reads back only the host of the link → dev build on the phone → the check list of task 22
 
 ## For Prep
