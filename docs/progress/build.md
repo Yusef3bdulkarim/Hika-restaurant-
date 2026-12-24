@@ -7,7 +7,10 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - **What:** checkout_payment/08 task 22, phone run (`Owner: Shared`). PR #113 open. Checked on `hika-dev` (2026-12-24, read only): both methods in `config/payments`,
   `holdMinutes` 60, `reviewMinutes` 10 · Storage rules same as `storage.rules` · `endHolds`, `staffMessages`, `startReceiptUpload`, `submitReceipt`, `cancelWaitingOrder` deployed
 - **Why:** `config/payments.instapay.link` is still the seed test link (`example.com`): the user types the real InstaPay link in the Firebase console (never in a file or the chat) · no phone connected
-- **User:** (1) the link, step by step with Claude (2) the phone on USB with debugging on
+- **Done (2026-12-24):** the user typed the link (read back: `https`, host `ipn.eg`) · RMX2001 on USB
+- **Now:** the dev build fails in Gradle, not in our code: «immutable workspace … modified» in `F:\dev\.gradle\caches\9.3.1` (a cache cut by a crash). One entry of
+  `kotlin-dsl/accessors` removed by Claude → the next one is in `transforms/09f32a72…` (appcompat). Proposed: stop the Gradle daemons, remove `caches/9.3.1/transforms` and
+  `caches/9.3.1/kotlin-dsl` (both rebuilt by Gradle, the downloads in `modules-2` stay; the first build is longer). The user decides
 - **After:** Claude reads back only the host of the link → dev build on the phone → the check list of task 22
 
 ## For Prep
