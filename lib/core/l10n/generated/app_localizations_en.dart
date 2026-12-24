@@ -2251,6 +2251,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get holdOverPaid => 'إذا تم التحويل بالفعل اتصل بالمطعم';
 
   @override
+  String get holdOverEndedReturned =>
+      'انتهت مدة الحجز وأعيدت الأصناف إلى السلة';
+
+  @override
+  String get holdOverEndedCancelled => 'انتهت مدة الحجز وألغي الطلب';
+
+  @override
+  String get holdOverDetails => 'عرض التفاصيل';
+
+  @override
   String transferTitle(String method) {
     return 'الدفع عبر $method';
   }

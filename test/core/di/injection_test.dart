@@ -74,10 +74,18 @@ import 'package:hika_app/features/orders/domain/repositories/orders_repository.d
 import 'package:hika_app/features/orders/domain/repositories/transfer_repository.dart';
 import 'package:hika_app/features/orders/domain/usecases/cancel_waiting_order.dart';
 import 'package:hika_app/features/orders/domain/usecases/change_payment.dart';
+import 'package:hika_app/features/orders/domain/usecases/forget_kept_transfer.dart';
+import 'package:hika_app/features/orders/domain/usecases/load_kept_transfer.dart';
+import 'package:hika_app/features/orders/domain/usecases/pick_receipt.dart';
+import 'package:hika_app/features/orders/domain/usecases/recover_receipt.dart';
+import 'package:hika_app/features/orders/domain/usecases/save_kept_transfer.dart';
 import 'package:hika_app/features/orders/domain/usecases/start_receipt_upload.dart';
 import 'package:hika_app/features/orders/domain/usecases/submit_receipt.dart';
+import 'package:hika_app/features/orders/domain/usecases/upload_receipt.dart';
 import 'package:hika_app/features/orders/domain/usecases/watch_order.dart';
 import 'package:hika_app/features/orders/presentation/bloc/order_placed_bloc.dart';
+import 'package:hika_app/features/orders/presentation/bloc/transfer_action_bloc.dart';
+import 'package:hika_app/features/orders/presentation/bloc/waiting_transfer_bloc.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -123,6 +131,14 @@ void main() {
     sl
       ..unregister<FunctionsProvider>()
       ..registerLazySingleton<FunctionsProvider>(_MockFunctionsProvider.new);
+  }
+
+  // Firestore, Functions and Storage: the waiting transfer uses all three.
+  Future<void> configureWithFakeTransfer() async {
+    await configureWithFakeFirebase();
+    sl
+      ..unregister<StorageProvider>()
+      ..registerLazySingleton<StorageProvider>(_MockStorageProvider.new);
   }
 
   group('configureDependencies', () {
@@ -494,6 +510,43 @@ void main() {
         },
       );
 
+      test('should resolve the kept transfer and receipt use cases', () async {
+        await configureWithFakeTransfer();
+
+        expect(sl<LoadKeptTransfer>(), isA<LoadKeptTransfer>());
+        expect(sl<SaveKeptTransfer>(), isA<SaveKeptTransfer>());
+        expect(sl<ForgetKeptTransfer>(), isA<ForgetKeptTransfer>());
+        expect(sl<PickReceipt>(), isA<PickReceipt>());
+        expect(sl<RecoverReceipt>(), isA<RecoverReceipt>());
+        expect(sl<UploadReceipt>(), isA<UploadReceipt>());
+      });
+
+      test(
+        'should return the same WaitingTransferBloc when resolved twice',
+        () async {
+          await configureWithFakeTransfer();
+
+          final bloc = sl<WaitingTransferBloc>();
+          addTearDown(bloc.close);
+
+          expect(sl<WaitingTransferBloc>(), same(bloc));
+        },
+      );
+
+      test(
+        'should return a new TransferActionBloc when resolved twice',
+        () async {
+          await configureWithFakeFunctions();
+
+          final first = sl<TransferActionBloc>();
+          final second = sl<TransferActionBloc>();
+          addTearDown(first.close);
+          addTearDown(second.close);
+
+          expect(first, isNot(same(second)));
+        },
+      );
+
       test('should return a new OrderPlacedBloc when resolved twice', () async {
         await configureWithFakeFirestore();
 
@@ -617,3 +670,5 @@ void main() {
 class _MockFirestoreProvider extends Mock implements FirestoreProvider {}
 
 class _MockFunctionsProvider extends Mock implements FunctionsProvider {}
+
+class _MockStorageProvider extends Mock implements StorageProvider {}

@@ -34,6 +34,9 @@ import 'package:hika_app/features/checkout/presentation/bloc/order_send_bloc.dar
 import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bloc.dart';
 import 'package:hika_app/features/home/presentation/bloc/home_bloc.dart';
 import 'package:hika_app/features/menu/presentation/bloc/menu_bloc.dart';
+import 'package:hika_app/features/orders/domain/entities/order.dart';
+import 'package:hika_app/features/orders/domain/entities/order_payment.dart';
+import 'package:hika_app/features/orders/presentation/bloc/waiting_transfer_bloc.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/mock_addresses_bloc.dart';
@@ -44,6 +47,7 @@ import '../../helpers/mock_delivery_place_bloc.dart';
 import '../../helpers/mock_home_bloc.dart';
 import '../../helpers/mock_menu_bloc.dart';
 import '../../helpers/mock_order_send_bloc.dart';
+import '../../helpers/mock_waiting_transfer_bloc.dart';
 
 class _MockConnectivityBloc extends Mock implements ConnectivityBloc {
   _MockConnectivityBloc(this._state);
@@ -81,6 +85,9 @@ Future<GoRouter> pumpShell(
         BlocProvider<DeliveryPlaceBloc>.value(value: mockDeliveryPlaceBloc()),
         BlocProvider<AddressesBloc>.value(value: mockAddressesBloc()),
         BlocProvider<OrderSendBloc>.value(value: mockOrderSendBloc()),
+        BlocProvider<WaitingTransferBloc>.value(
+          value: mockWaitingTransferBloc(),
+        ),
         // The menu tab's closed banner reads it.
         BlocProvider<AppConfigBloc>.value(value: mockAppConfigBloc()),
       ],
@@ -466,13 +473,18 @@ void main() {
       addTearDown(changes.close);
     });
 
-    /// The order `o1`, sent with the cart of [_cartWith] `[1]`.
-    OrderSendArrived arrivedOrder({required bool isWatched, int? number}) =>
-        OrderSendArrived(
-          sent: SentOrder(id: 'o1', cart: _cartWith([1]).cart),
-          number: number,
-          isWatched: isWatched,
-        );
+    /// The order `o1`, sent with the cart of [_cartWith] `[1]`, in cash
+    /// unless [isTransfer] says otherwise.
+    OrderSendArrived arrivedOrder({
+      required bool isWatched,
+      int? number,
+      bool? isTransfer = false,
+    }) => OrderSendArrived(
+      sent: SentOrder(id: 'o1', cart: _cartWith([1]).cart),
+      number: number,
+      isWatched: isWatched,
+      isTransfer: isTransfer,
+    );
 
     /// The shell over a cart in [cart].
     Future<GoRouter> pumpSend(WidgetTester tester, CartState cart) =>
@@ -561,6 +573,29 @@ void main() {
       // Assert
       expect(find.text('/order-placed/o1 null'), findsOneWidget);
     });
+
+    for (final (name, isTransfer) in [
+      ('a transfer', true),
+      ('found by a check after a restart', null),
+    ]) {
+      testWidgets('should open the transfer page when «عرض الطلب» is tapped '
+          'for an order that is $name', (tester) async {
+        // Arrange
+        final router = await pumpSend(tester, _cartWith([1]));
+        await emitSend(
+          tester,
+          arrivedOrder(isWatched: false, number: 1024, isTransfer: isTransfer),
+        );
+
+        // Act
+        await tester.tap(_inSnackbar(show));
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(find.text('/transfer/o1'), findsOneWidget);
+        expect(router.canPop(), isTrue);
+      });
+    }
 
     testWidgets('should say it is missing when the page that sent it was '
         'left', (tester) async {
@@ -669,6 +704,164 @@ void main() {
 
       // Assert
       expect(find.byType(SnackBar), findsNothing);
+    });
+  });
+
+  group('ShellPage hold over notices', () {
+    const returned = 'انتهت مدة الحجز وأعيدت الأصناف إلى السلة';
+    const cancelled = 'انتهت مدة الحجز وألغي الطلب';
+    const details = 'عرض التفاصيل';
+    late StreamController<WaitingTransferState> changes;
+
+    setUp(() {
+      changes = StreamController<WaitingTransferState>();
+      addTearDown(changes.close);
+    });
+
+    final order = Order(
+      id: 'o1',
+      number: 1024,
+      status: OrderStatus.cancelled,
+      createdAt: DateTime(2026, 12, 24, 21),
+      place: const PickedUp(),
+      time: null,
+      lines: [ItemLine(itemId: 'i1', name: 'بيتزا', qty: 1, unitPrice: 100)],
+      promoCode: null,
+      total: 100,
+      deliveryFee: null,
+      points: null,
+      payment: const CashPayment(),
+      cancelledBy: CancelledBy.hold,
+    );
+
+    /// The order `o1` waits, its page shown or not.
+    WaitingTransferState waiting({bool isPageShown = false}) =>
+        WaitingTransferState(
+          uid: 'u1',
+          orderId: 'o1',
+          load: TransferLoad.ready,
+          isPageShown: isPageShown,
+        );
+
+    /// The hold of `o1` ended, with its [items] handled as said.
+    WaitingTransferState ended(
+      HoldOverItems items, {
+      bool isPageShown = false,
+    }) => WaitingTransferState(
+      uid: 'u1',
+      orderId: 'o1',
+      order: order,
+      load: TransferLoad.ready,
+      end: TransferHoldOver(order, items),
+      isPageShown: isPageShown,
+    );
+
+    Future<GoRouter> pumpHold(
+      WidgetTester tester, {
+      WaitingTransferState? initial,
+    }) => _pumpGated(
+      tester,
+      _authBloc(_signedIn),
+      transferBloc: mockWaitingTransferBloc(
+        initial: initial ?? waiting(),
+        changes: changes.stream,
+      ),
+    );
+
+    Future<void> emitHold(
+      WidgetTester tester,
+      WaitingTransferState state,
+    ) async {
+      changes.add(state);
+      await tester.pumpAndSettle();
+    }
+
+    for (final (items, text) in [
+      (HoldOverItems.returned, returned),
+      (HoldOverItems.cartBusy, cancelled),
+    ]) {
+      testWidgets('should say «$text» with «$details» when the hold ended '
+          'with the items ${items.name} and its page not shown', (
+        tester,
+      ) async {
+        // Arrange
+        await pumpHold(tester);
+
+        // Act
+        await emitHold(tester, ended(HoldOverItems.pending));
+        await emitHold(tester, ended(items));
+
+        // Assert
+        expect(_inSnackbar(text), findsOneWidget);
+        expect(_inSnackbar(details), findsOneWidget);
+      });
+    }
+
+    testWidgets('should say nothing while the items are on their way back or '
+        'could not be put back', (tester) async {
+      // Arrange
+      await pumpHold(tester);
+
+      // Act
+      await emitHold(tester, ended(HoldOverItems.pending));
+      await emitHold(tester, ended(HoldOverItems.failed));
+
+      // Assert
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('should say nothing when the hold ended on its page', (
+      tester,
+    ) async {
+      // Arrange
+      await pumpHold(tester, initial: waiting(isPageShown: true));
+
+      // Act
+      await emitHold(tester, ended(HoldOverItems.pending, isPageShown: true));
+      await emitHold(tester, ended(HoldOverItems.returned, isPageShown: true));
+
+      // Assert
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('should say nothing again when its page is left after the '
+        'hold ended on it', (tester) async {
+      // Arrange
+      await pumpHold(
+        tester,
+        initial: ended(HoldOverItems.returned, isPageShown: true),
+      );
+
+      // Act
+      await emitHold(tester, ended(HoldOverItems.returned));
+
+      // Assert
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('should say once a hold that ended before the shell was '
+        'built', (tester) async {
+      // Act
+      await pumpHold(tester, initial: ended(HoldOverItems.cartBusy));
+
+      // Assert
+      expect(_inSnackbar(cancelled), findsOneWidget);
+      expect(_inSnackbar(details), findsOneWidget);
+    });
+
+    testWidgets('should open the transfer page of the order when «$details» '
+        'is tapped', (tester) async {
+      // Arrange
+      final router = await pumpHold(tester);
+      await emitHold(tester, ended(HoldOverItems.returned));
+
+      // Act
+      await tester.tap(_inSnackbar(details));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.text('/transfer/o1'), findsOneWidget);
+      expect(router.canPop(), isTrue);
     });
   });
 
@@ -1174,10 +1367,10 @@ StatefulShellBranch _branch(String path) => StatefulShellBranch(
   ],
 );
 
-/// Pumps [ShellPage] in a router with stub `/auth`, `/phone` and
-/// `/order-placed/:id` pages, [authBloc], [cartBloc], [cartPageBloc],
-/// [placeBloc], [addressesBloc] and [sendBloc] (empty or idle when null);
-/// starts on home.
+/// Pumps [ShellPage] in a router with stub `/auth`, `/phone`,
+/// `/order-placed/:id` and `/transfer/:id` pages, [authBloc], [cartBloc],
+/// [cartPageBloc], [placeBloc], [addressesBloc], [sendBloc] and
+/// [transferBloc] (empty or idle when null); starts on home.
 Future<GoRouter> _pumpGated(
   WidgetTester tester,
   AuthBloc authBloc, {
@@ -1186,6 +1379,7 @@ Future<GoRouter> _pumpGated(
   DeliveryPlaceBloc? placeBloc,
   AddressesBloc? addressesBloc,
   OrderSendBloc? sendBloc,
+  WaitingTransferBloc? transferBloc,
 }) async {
   final router = GoRouter(
     routes: [
@@ -1199,6 +1393,11 @@ Future<GoRouter> _pumpGated(
         path: AppRoutes.orderPlaced,
         name: AppRoutes.orderPlacedName,
         builder: (_, state) => _StubPage('${state.uri} ${state.extra}'),
+      ),
+      GoRoute(
+        path: AppRoutes.transfer,
+        name: AppRoutes.transferName,
+        builder: (_, state) => _StubPage(state.uri.toString()),
       ),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => ShellPage(shell: shell),
@@ -1232,6 +1431,9 @@ Future<GoRouter> _pumpGated(
         ),
         BlocProvider<OrderSendBloc>.value(
           value: sendBloc ?? mockOrderSendBloc(),
+        ),
+        BlocProvider<WaitingTransferBloc>.value(
+          value: transferBloc ?? mockWaitingTransferBloc(),
         ),
       ],
       child: MaterialApp.router(

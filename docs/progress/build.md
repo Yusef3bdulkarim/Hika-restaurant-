@@ -20,14 +20,14 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
   and on `hika-dev` (`checkoutOptions`, `placeOrder`, `counters/orders` at 1000, the 4 transfer callables, `endHolds`, `staffMessages`, both Telegram
   secrets, the bot in the test group «هيكا تجربه»). `config/app.restaurantPhone` is a test number, the real one is needed before the release.
   Prod needs its own bot, group and secrets (E11). Set a secret with `--data-file <file>`, never by pasting in the prompt
-- **checkout_payment/05 `checkout_data`** merged (PR #95), no deploy needed (no backend change). **checkout_payment/06 `checkout_screen`** merged (PR #98), no deploy needed (no backend change). **checkout_payment/07 `confirm_order`** merged (PR #99), no deploy needed (no backend change). **Now: `checkout_payment/08 transfer_screen`** on `feat/transfer-screen`, tasks 01-20 done, **next: task 21** (the generated plugin files of `linux/`, `macos/`, `windows/` stay out of the commits)
+- **checkout_payment/05 `checkout_data`** merged (PR #95), no deploy needed (no backend change). **checkout_payment/06 `checkout_screen`** merged (PR #98), no deploy needed (no backend change). **checkout_payment/07 `confirm_order`** merged (PR #99), no deploy needed (no backend change). **Now: `checkout_payment/08 transfer_screen`** on `feat/transfer-screen`, tasks 01-21 done, **next: `@code-reviewer`, then PR and task 22** (the generated plugin files of `linux/`, `macos/`, `windows/` stay out of the commits)
   (then 07-09, all in `prep.md` «Ready for Build»). E8 after E7
 - Open for the user, from address/05: one shared «is it the current place» check in place of 4 private ones (`addresses_notice`, `address_form_page`,
   `addresses_page`, `place_sheet`; `DeliveryPlaceState` was not to change) · `_addressName` in `cart_place_row.dart` repeats `addressLabelText`
 - For Prep (user, 2026-12-20, address/05 phone run): the look of the «عناويني» screen will be changed as a whole later. Built now with the app's
   centered `EmptyState` for the empty view
 - Full test suite: `dart run tool/test_all.dart` (about 1 minute, every test file, same count as `flutter test`). A test that
-  fails there: confirm it alone with `flutter test <file>`. Out of memory («did not complete»): `test_all.dart 3`
+  fails there: confirm it alone with `flutter test <file>`. Out of memory («did not complete», a crash): run it folder by folder, `flutter test -j 2 test/<folder>` (2026-12-24: 6, 3 and 8 bundles all crashed)
 - No closed banner in the cart (user): the `closed` variant of `M5-15-Cart` is out
 - `hika-dev` has the cart/01 rules, `previewCart` and seeds (from `develop`, 2026-12-18). cart/03 and cart/04 need no deploy
 
@@ -102,3 +102,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-24 · checkout_payment/08 task 18: `WaitingTransferCard` on Home (29 tests) · unit 8793 / 8793
 - 2026-12-24 · checkout_payment/08 task 19: page 19 for a transfer, the blue stamp, `onStillWaiting` (37 tests) · unit 8830 / 8830
 - 2026-12-24 · checkout_payment/08 task 20: the checkout sends transfers, the waiting sheet, `CheckoutBillOutdated` (31 tests) · unit 8861 / 8861
+- 2026-12-24 · checkout_payment/08 task 21: wiring: `WaitingTransferListener`, DI, `/transfer/:id`, the shell messages, `/checkout/confirm` gone (43 tests) · unit 8904 / 8904

@@ -471,8 +471,7 @@ void main() {
   late _MockUrlLauncherService launcher;
   late GoRouter router;
 
-  /// How many times the page confirmed, and opened the phone step.
-  late int confirmed;
+  /// How many times the page opened the phone step.
   late int phoneSteps;
 
   /// The confirmation pages the page asked for: id and number.
@@ -504,7 +503,6 @@ void main() {
     Stream<CartState> cartChanges = const Stream.empty(),
     OrderSendState send = const OrderSendIdle(),
     Stream<OrderSendState> sendChanges = const Stream.empty(),
-    bool withTransfer = false,
     WaitingTransferState waiting = const WaitingTransferState(),
     Stream<TransferActionState> actionChanges = const Stream.empty(),
     Size size = const Size(360, 1600),
@@ -523,7 +521,6 @@ void main() {
       );
     addTearDown(tester.platformDispatcher.clearAllTestValues);
 
-    confirmed = 0;
     phoneSteps = 0;
     placed = [];
     transfers = [];
@@ -597,18 +594,15 @@ void main() {
               child: CheckoutPage(
                 uid: 'u1',
                 launcher: launcher,
-                onConfirmed: () => confirmed++,
                 onPlaced: (id, number) => placed.add((id, number)),
                 onPhoneStep: () async => phoneSteps++,
-                transfer: withTransfer
-                    ? (
-                        onTransfer: transfers.add,
-                        newTransferAction: () {
-                          actionsMade++;
-                          return actionBloc;
-                        },
-                      )
-                    : null,
+                transfer: (
+                  onTransfer: transfers.add,
+                  newTransferAction: () {
+                    actionsMade++;
+                    return actionBloc;
+                  },
+                ),
               ),
             ),
           ),
@@ -1867,7 +1861,7 @@ void main() {
 
           // Assert
           expect(find.byType(SnackBar), findsNothing);
-          expect(confirmed, 0);
+          verifyNever(() => sendBloc.add(any(that: isA<OrderSendRequested>())));
         });
       });
 
@@ -1949,27 +1943,6 @@ void main() {
         expect(find.text(_priceError), findsWidgets);
       });
 
-      testWidgets('should open the temporary page and send nothing when a '
-          'transfer order is confirmed', (tester) async {
-        // Arrange
-        final transfer = _full(payment: PaymentMethod.vodafoneCash);
-        final changes = StreamController<CheckoutState>();
-        addTearDown(changes.close);
-        await pump(tester, state: transfer, changes: changes.stream);
-
-        // Act
-        await emitOutcome(
-          tester,
-          changes,
-          CheckoutOutcome.confirmed,
-          base: transfer,
-        );
-
-        // Assert
-        expect(confirmed, 1);
-        verifyNever(() => sendBloc.add(any(that: isA<OrderSendRequested>())));
-      });
-
       testWidgets('should send the order when a cash order is confirmed', (
         tester,
       ) async {
@@ -1993,7 +1966,6 @@ void main() {
             ),
           ),
         ).called(1);
-        expect(confirmed, 0);
       });
     });
 
@@ -3213,14 +3185,12 @@ void main() {
         WidgetTester tester, {
         CheckoutState? state,
         WaitingTransferState waiting = const WaitingTransferState(),
-        bool withTransfer = true,
       }) => pump(
         tester,
         state: state ?? transferOn(),
         changes: changes.stream,
         sendChanges: sends.stream,
         connectionChanges: connections.stream,
-        withTransfer: withTransfer,
         waiting: waiting,
         actionChanges: actions.stream,
       );
@@ -3280,7 +3250,6 @@ void main() {
             ),
           ),
         ).called(1);
-        expect(confirmed, 0);
         expect(find.text(waitingTitle), findsNothing);
       });
 
@@ -3298,7 +3267,6 @@ void main() {
         expect(find.text(waitingTitle), findsOneWidget);
         expect(find.text(continuePayment), findsOneWidget);
         verifyNothingSent();
-        expect(confirmed, 0);
       });
 
       testWidgets('should send the order when the read of the waiting order '
@@ -3639,20 +3607,6 @@ void main() {
         // Assert
         expect(transfers, isEmpty);
         expect(placed, isEmpty);
-      });
-
-      testWidgets('should open the confirmation page when an order found by a '
-          'check arrived and the page has no transfer way', (tester) async {
-        // Arrange
-        await pumpTransfer(tester, state: _full(), withTransfer: false);
-
-        // Act
-        sends.add(_arrived(isTransfer: null));
-        await settle(tester);
-
-        // Assert
-        expect(placed, [('o1', null)]);
-        expect(transfers, isEmpty);
       });
     });
   });

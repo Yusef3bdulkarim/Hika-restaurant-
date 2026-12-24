@@ -139,12 +139,30 @@ import 'package:hika_app/features/offers/domain/entities/promo_code.dart';
 import 'package:hika_app/features/offers/domain/usecases/watch_promo_codes.dart';
 import 'package:hika_app/features/offers/presentation/bloc/offers_bloc.dart';
 import 'package:hika_app/features/offers/presentation/pages/offers_page.dart';
+import 'package:hika_app/features/orders/domain/entities/kept_transfer.dart';
 import 'package:hika_app/features/orders/domain/entities/order.dart';
 import 'package:hika_app/features/orders/domain/entities/order_payment.dart';
+import 'package:hika_app/features/orders/domain/entities/receipt.dart';
+import 'package:hika_app/features/orders/domain/repositories/kept_transfer_repository.dart';
 import 'package:hika_app/features/orders/domain/repositories/orders_repository.dart';
+import 'package:hika_app/features/orders/domain/repositories/receipt_repository.dart';
+import 'package:hika_app/features/orders/domain/repositories/transfer_repository.dart';
+import 'package:hika_app/features/orders/domain/usecases/cancel_waiting_order.dart';
+import 'package:hika_app/features/orders/domain/usecases/change_payment.dart';
+import 'package:hika_app/features/orders/domain/usecases/forget_kept_transfer.dart';
+import 'package:hika_app/features/orders/domain/usecases/load_kept_transfer.dart';
+import 'package:hika_app/features/orders/domain/usecases/pick_receipt.dart';
+import 'package:hika_app/features/orders/domain/usecases/recover_receipt.dart';
+import 'package:hika_app/features/orders/domain/usecases/save_kept_transfer.dart';
+import 'package:hika_app/features/orders/domain/usecases/submit_receipt.dart';
+import 'package:hika_app/features/orders/domain/usecases/upload_receipt.dart';
 import 'package:hika_app/features/orders/domain/usecases/watch_order.dart';
 import 'package:hika_app/features/orders/presentation/bloc/order_placed_bloc.dart';
+import 'package:hika_app/features/orders/presentation/bloc/transfer_action_bloc.dart';
+import 'package:hika_app/features/orders/presentation/bloc/waiting_transfer_bloc.dart';
 import 'package:hika_app/features/orders/presentation/pages/order_placed_page.dart';
+import 'package:hika_app/features/orders/presentation/pages/transfer_page.dart';
+import 'package:hika_app/features/orders/presentation/waiting_transfer_listener.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/mock_addresses_bloc.dart';
@@ -157,6 +175,7 @@ import '../../helpers/mock_meal_details_bloc.dart';
 import '../../helpers/mock_menu_bloc.dart';
 import '../../helpers/mock_offers_bloc.dart';
 import '../../helpers/mock_search_bloc.dart';
+import '../../helpers/mock_waiting_transfer_bloc.dart';
 
 class _MockConnectivityBloc extends Mock implements ConnectivityBloc {
   @override
@@ -312,13 +331,23 @@ class _FakePlaceRepository implements CheckoutRepository {
 }
 
 /// The orders on the server: [exists] answers whether one is there, and
-/// [watchOrder] gives [_placedOrder] at once. Counts the reads.
+/// [watchOrder] gives the latest order at once ([_placedOrder] until it
+/// [change]s), then every change, as Firestore does. Counts the reads.
 class _FakeOrdersRepository implements OrdersRepository {
   Future<ApiResult<bool>> Function() isThere = () async =>
       const ApiSuccess(true);
 
   int checks = 0;
   int reads = 0;
+
+  Order _latest = _placedOrder;
+  final _changes = StreamController<Order>.broadcast();
+
+  /// The server changes the order.
+  void change(Order order) {
+    _latest = order;
+    _changes.add(order);
+  }
 
   @override
   Future<ApiResult<bool>> exists(String id) {
@@ -329,9 +358,138 @@ class _FakeOrdersRepository implements OrdersRepository {
   @override
   Stream<ApiResult<Order>> watchOrder(String id) {
     reads++;
-    return Stream.value(ApiSuccess(_placedOrder));
+    return Stream.multi((listener) {
+      listener.add(ApiSuccess(_latest));
+      final subscription = _changes.stream.listen(
+        (order) => listener.add(ApiSuccess(order)),
+      );
+      listener.onCancel = subscription.cancel;
+    });
   }
 }
+
+/// The waiting transfer kept on the phone, in memory (X4). Counts the reads.
+class _FakeKeptTransferRepository implements KeptTransferRepository {
+  final kept = <String, KeptTransfer>{};
+  int loads = 0;
+
+  @override
+  Future<ApiResult<KeptTransfer?>> load(String uid) async {
+    loads++;
+    return ApiSuccess(kept[uid]);
+  }
+
+  @override
+  Future<ApiResult<void>> save(String uid, KeptTransfer transfer) async {
+    kept[uid] = transfer;
+    return const ApiSuccess(null);
+  }
+
+  @override
+  Future<ApiResult<void>> remove(String uid) async {
+    kept.remove(uid);
+    return const ApiSuccess(null);
+  }
+}
+
+const _receipt = ReceiptPicture(
+  path: 'missing/receipt.png',
+  type: ReceiptType.png,
+);
+
+/// The gallery gives [_receipt], which stays on the phone, and an upload
+/// ends at once. Counts the uploads.
+class _FakeReceiptRepository implements ReceiptRepository {
+  int uploads = 0;
+
+  @override
+  Future<ApiResult<ReceiptPicture?>> pick(ReceiptSource source) async =>
+      const ApiSuccess(_receipt);
+
+  @override
+  Future<ApiResult<ReceiptPicture?>> recoverLost() async =>
+      const ApiSuccess(null);
+
+  @override
+  Future<bool> isStillThere(ReceiptPicture picture) async => true;
+
+  @override
+  Stream<ApiResult<double>> upload({
+    required String uid,
+    required String orderId,
+    required String file,
+    required ReceiptPicture picture,
+  }) {
+    uploads++;
+    return Stream.value(const ApiSuccess(1));
+  }
+}
+
+/// The four transfer calls, each a success. Keeps what was sent.
+class _FakeTransferRepository implements TransferRepository {
+  final submitted = <String>[];
+  final changes = <PaymentMethod>[];
+
+  @override
+  Future<ApiResult<String>> startUpload(String orderId) async =>
+      const ApiSuccess('receipt-1.png');
+
+  @override
+  Future<ApiResult<void>> submitReceipt({
+    required String orderId,
+    required String file,
+    String? sender,
+  }) async {
+    submitted.add(orderId);
+    return const ApiSuccess(null);
+  }
+
+  @override
+  Future<ApiResult<void>> changePayment({
+    required String orderId,
+    required PaymentMethod method,
+  }) async {
+    changes.add(method);
+    return const ApiSuccess(null);
+  }
+
+  @override
+  Future<ApiResult<void>> cancelWaiting(String orderId) async =>
+      const ApiSuccess(null);
+}
+
+/// The order `o1` as the server stored it, a pickup of two sauces paid by
+/// Vodafone Cash: [status] waiting for its receipt by default, held for an
+/// hour.
+Order _transferOrder({
+  OrderStatus status = OrderStatus.awaitingReceipt,
+  CancelledBy? cancelledBy,
+  OrderPayment? payment,
+}) => Order(
+  id: 'o1',
+  number: 1024,
+  status: status,
+  createdAt: DateTime(2026, 12, 22, 21),
+  place: const PickedUp(),
+  time: ExpectedAt(at: DateTime(2026, 12, 22, 21, 20)),
+  lines: [ItemLine(itemId: 'ranch', name: 'صوص رانش', qty: 2, unitPrice: 30)],
+  promoCode: null,
+  total: 60,
+  deliveryFee: null,
+  points: null,
+  payment:
+      payment ??
+      TransferPayment(
+        method: PaymentMethod.vodafoneCash,
+        account: const VodafoneCashAccount(number: '01098765432', name: 'هيكا'),
+        holdUntil: DateTime.now().add(const Duration(hours: 1)),
+        reviewMinutes: 10,
+        isHoldExtended: false,
+        uploadFile: null,
+        isReceiptSent: false,
+      ),
+  cancelledBy: cancelledBy,
+);
 
 /// The order `o1` as the server stored it: a cash pickup of two sauces.
 final _placedOrder = Order(
@@ -537,6 +695,21 @@ const _settledMenu = MenuState(status: ViewStatus.empty);
 /// A home state that draws no animation, like [_settledMenu].
 const _settledHome = HomeState(status: ViewStatus.empty);
 
+/// A home with its blocks and nothing in them, so the card of a waiting
+/// transfer shows.
+final _homeWithContent = HomeState(
+  status: ViewStatus.success,
+  content: const HomeContent(
+    banners: [],
+    tiles: [],
+    bestSellers: [],
+    meals: [],
+    newItems: [],
+    offers: [],
+  ),
+  builtAt: DateTime(2026, 12, 22, 21),
+);
+
 /// A category that fills more than the screen.
 CategorySection _longCategory(String id) {
   final items = [
@@ -616,6 +789,7 @@ void main() {
     AuthState auth = const AuthGuest(),
     Stream<AuthState> authChanges = const Stream.empty(),
     OrderSendBloc? sendBloc,
+    WaitingTransferBloc? transferBloc,
   }) async {
     final router = createRouter(
       flavor: flavor,
@@ -654,15 +828,20 @@ void main() {
           BlocProvider<OrderSendBloc>.value(
             value: sendBloc ?? _orderSendBloc(),
           ),
+          BlocProvider<WaitingTransferBloc>.value(
+            value: transferBloc ?? mockWaitingTransferBloc(),
+          ),
         ],
         child: SentOrderListener(
-          child: CartAreaListener(
-            child: MaterialApp.router(
-              locale: const Locale('ar'),
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              theme: HikaTheme.light(),
-              routerConfig: router,
+          child: WaitingTransferListener(
+            child: CartAreaListener(
+              child: MaterialApp.router(
+                locale: const Locale('ar'),
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                supportedLocales: AppLocalizations.supportedLocales,
+                theme: HikaTheme.light(),
+                routerConfig: router,
+              ),
             ),
           ),
         ),
@@ -2427,6 +2606,7 @@ void main() {
     late List<Cart> priced;
 
     setUpAll(() {
+      registerFallbackValue(const OrderSendLeft());
       registerFallbackValue(Cart.empty);
       registerFallbackValue((
         uid: '',
@@ -3152,6 +3332,7 @@ void main() {
     );
 
     setUpAll(() {
+      registerFallbackValue(const OrderSendLeft());
       registerFallbackValue(Cart.empty);
       registerFallbackValue((
         uid: '',
@@ -3225,6 +3406,7 @@ void main() {
       CartState cart = const CartState(),
       CartBloc? realCart,
       OrderSendBloc? sendBloc,
+      WaitingTransferBloc? transferBloc,
       String? startAt,
     }) async {
       tester.platformDispatcher.accessibilityFeaturesTestValue =
@@ -3242,6 +3424,7 @@ void main() {
         auth: auth,
         authChanges: authChanges.stream,
         sendBloc: sendBloc,
+        transferBloc: transferBloc,
         initialLocation: startAt ?? AppRoutes.home,
       );
       if (startAt != null) return router;
@@ -3483,12 +3666,15 @@ void main() {
         verifyNever(() => remote.options(any()));
       });
 
-      testWidgets('should open the temporary confirm page, and come back, '
-          'when the button is tapped with nothing missing for a transfer', (
+      testWidgets('should send the transfer order, with no other page, when '
+          'the button is tapped with nothing missing for a transfer', (
         tester,
       ) async {
         // Arrange
-        final router = await pumpCheckout(tester);
+        final sendBloc = _orderSendBloc();
+        final router = await pumpCart(tester, sendBloc: sendBloc);
+        await tester.tap(find.text(l10n.cartCheckout));
+        await tester.pumpAndSettle();
         await tapText(tester, l10n.areaPickup);
         await tapText(tester, l10n.payVodafone);
 
@@ -3496,23 +3682,18 @@ void main() {
         await tapButton(tester);
 
         // Assert
-        expect(router.state.uri.path, AppRoutes.checkoutConfirm);
-        expect(
-          find.descendant(
-            of: find.byType(PlaceholderTabPage),
-            matching: find.text(l10n.checkoutConfirm),
+        verify(
+          () => sendBloc.add(
+            any(
+              that: isA<OrderSendRequested>().having(
+                (request) => request.draft.payment,
+                'payment',
+                PaymentMethod.vodafoneCash,
+              ),
+            ),
           ),
-          findsAtLeastNWidgets(1),
-        );
-        await tester.tap(
-          find.descendant(
-            of: find.byType(PlaceholderTabPage),
-            matching: find.bySemanticsLabel('رجوع'),
-          ),
-        );
-        await tester.pumpAndSettle();
+        ).called(1);
         expect(router.state.uri.path, AppRoutes.checkout);
-        expect(find.text(l10n.checkoutBranchName), findsOneWidget);
       });
     });
 
@@ -3521,24 +3702,47 @@ void main() {
       late _FakePlaceRepository server;
       late _FakeOrdersRepository orders;
       late _MockCartRepository cartRepository;
+      late _FakeKeptTransferRepository keptTransfers;
+      late _FakeReceiptRepository receipts;
+      late _FakeTransferRepository transferCalls;
       late CartBloc cartBloc;
       late OrderSendBloc sendBloc;
+      late WaitingTransferBloc transferBloc;
 
       setUp(() {
         sentOrders = _FakeSentOrderRepository();
         server = _FakePlaceRepository();
         orders = _FakeOrdersRepository();
+        keptTransfers = _FakeKeptTransferRepository();
+        receipts = _FakeReceiptRepository();
+        transferCalls = _FakeTransferRepository();
         cartRepository = _MockCartRepository();
         when(() => cartRepository.load('u1'))
             .thenAnswer((_) async => ApiSuccess(cart.cart));
         when(() => cartRepository.save('u1', any()))
             .thenAnswer((_) async => const ApiSuccess(null));
-        sl.registerFactory<OrderPlacedBloc>(
-          () => OrderPlacedBloc(WatchOrder(orders)),
-        );
+        sl
+          ..registerFactory<OrderPlacedBloc>(
+            () => OrderPlacedBloc(WatchOrder(orders)),
+          )
+          // The transfer page: its calls, the account phone and its method
+          // sheet.
+          ..registerFactory<TransferActionBloc>(
+            () => TransferActionBloc(
+              SubmitReceipt(transferCalls),
+              ChangePayment(transferCalls),
+              CancelWaitingOrder(transferCalls),
+            ),
+          )
+          ..registerLazySingleton<GetAccountPhone>(() => getAccountPhone)
+          ..registerLazySingleton<GetCheckoutOptions>(
+            () => GetCheckoutOptions(CheckoutRepositoryImpl(remote)),
+          );
       });
 
       /// The cart tab, then the cart of the account loads as at app start.
+      /// The app's waiting transfer is followed on [keptTransfers], [orders],
+      /// [receipts] and [transferCalls].
       /// The blocs are made here and not in `setUp`, so their events run on
       /// the test clock. With [startAt] the cart loads on that page, before
       /// the shell is built.
@@ -3561,13 +3765,25 @@ void main() {
           ForgetSentOrder(sentOrders),
           CheckSentOrder(sentOrders, orders),
         );
+        transferBloc = WaitingTransferBloc(
+          LoadKeptTransfer(keptTransfers, receipts),
+          SaveKeptTransfer(keptTransfers),
+          ForgetKeptTransfer(keptTransfers),
+          WatchOrder(orders),
+          PickReceipt(receipts),
+          RecoverReceipt(receipts),
+          UploadReceipt(transferCalls, receipts),
+        );
         // The bloc of the orders is not closed: it lives as long as the app,
-        // and an open checkout tells it it was left as the tree goes.
+        // and an open checkout tells it it was left as the tree goes. The one
+        // of the transfer too: an open transfer page tells it as the tree
+        // goes.
         addTearDown(() => unawaited(cartBloc.close()));
         final router = await pumpCart(
           tester,
           realCart: cartBloc,
           sendBloc: sendBloc,
+          transferBloc: transferBloc,
           startAt: startAt,
         );
         cartBloc.add(const CartUserChanged('u1'));
@@ -3887,6 +4103,401 @@ void main() {
         expect(cartBloc.state.cart.isEmpty, isTrue);
         expect(sentOrders.kept, isEmpty);
         expect(inSnackbar(l10n.orderArrived), findsOneWidget);
+      });
+      group('transfer', () {
+        setUp(() {
+          // Home with its blocks, so the card of the waiting order shows.
+          sl
+            ..unregister<HomeBloc>()
+            ..registerFactory<HomeBloc>(
+              () => mockHomeBloc(initial: _homeWithContent),
+            );
+        });
+
+        /// `o1` of `u1` is kept on the phone from an earlier run, with
+        /// [picture] when one was chosen.
+        void keepTransfer({ReceiptPicture? picture}) =>
+            keptTransfers.kept['u1'] = KeptTransfer(
+              orderId: 'o1',
+              picture: picture,
+              file: null,
+              sender: '',
+            );
+
+        /// `o1` as the server has it now, cancelled by its hold.
+        Order holdOver() => _transferOrder(
+          status: OrderStatus.cancelled,
+          cancelledBy: CancelledBy.hold,
+        );
+
+        /// A Vodafone Cash pickup sent from the checkout, which the server
+        /// takes to wait for its receipt: the transfer page in its place.
+        Future<GoRouter> placeTransfer(WidgetTester tester) async {
+          server.answer = () async => const ApiSuccess(
+            OrderPlaced(number: 1024, status: OrderStatus.awaitingReceipt),
+          );
+          orders.change(_transferOrder());
+          final router = await pumpApp(tester);
+          await tester.tap(find.text(l10n.cartCheckout));
+          await tester.pumpAndSettle();
+          await tapText(tester, l10n.areaPickup);
+          await tapText(tester, l10n.payVodafone);
+          await tapButton(tester);
+          return router;
+        }
+
+        /// Taps [text] and builds a few frames: a spinner that never settles
+        /// shows until the order changes.
+        Future<void> tapUnsettled(WidgetTester tester, String text) async {
+          await tester.ensureVisible(find.text(text));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text(text));
+          await tester.pump();
+          await tester.pump();
+        }
+
+        /// The server changes `o1` to [order].
+        Future<void> serverChanges(WidgetTester tester, Order order) async {
+          orders.change(order);
+          await tester.pumpAndSettle();
+        }
+
+        Finder inSnackbar(String text) => find.descendant(
+          of: find.byType(SnackBar),
+          matching: find.text(text),
+        );
+
+        group('from the checkout', () {
+          testWidgets('should open the transfer page in place of the '
+              'checkout when a transfer order is placed', (tester) async {
+            // Act
+            final router = await placeTransfer(tester);
+
+            // Assert
+            expect(router.state.uri.path, '/transfer/o1');
+            expect(find.byType(TransferPage), findsOneWidget);
+            expect(
+              find.byType(CheckoutPage, skipOffstage: false),
+              findsNothing,
+            );
+            expect(cartBloc.state.cart.isEmpty, isTrue);
+            expect(keptTransfers.kept['u1']?.orderId, 'o1');
+          });
+
+          testWidgets('should open the confirmation of the receipt in place '
+              'of the transfer page when the receipt is sent', (tester) async {
+            // Arrange
+            final router = await placeTransfer(tester);
+            await tapText(tester, l10n.receiptGallery);
+            await tapText(tester, l10n.senderUseMine);
+            // The sender is kept on the phone half a second later.
+            await tester.pump(const Duration(seconds: 1));
+            await tapUnsettled(tester, l10n.receiptSend);
+
+            // Act
+            await serverChanges(
+              tester,
+              _transferOrder(status: OrderStatus.received),
+            );
+
+            // Assert
+            expect(transferCalls.submitted, ['o1']);
+            expect(router.state.uri.path, '/order-placed/o1');
+            expect(find.text(l10n.placedReceipt), findsOneWidget);
+            expect(
+              find.byType(TransferPage, skipOffstage: false),
+              findsNothing,
+            );
+            expect(keptTransfers.kept, isEmpty);
+          });
+
+          testWidgets('should go home with no way back to the transfer page '
+              'or the checkout when «العودة إلى الرئيسية» is tapped after '
+              'the receipt was sent', (tester) async {
+            // Arrange
+            final router = await placeTransfer(tester);
+            await tapText(tester, l10n.receiptGallery);
+            await tapText(tester, l10n.senderUseMine);
+            await tester.pump(const Duration(seconds: 1));
+            await tapUnsettled(tester, l10n.receiptSend);
+            await serverChanges(
+              tester,
+              _transferOrder(status: OrderStatus.received),
+            );
+
+            // Act
+            await tapText(tester, l10n.placedHome);
+
+            // Assert
+            expect(router.state.uri.path, AppRoutes.home);
+            expect(router.canPop(), isFalse);
+            expect(
+              find.byType(TransferPage, skipOffstage: false),
+              findsNothing,
+            );
+            expect(
+              find.byType(CheckoutPage, skipOffstage: false),
+              findsNothing,
+            );
+            expect(find.byType(HomePage), findsOneWidget);
+            expect(find.text(l10n.homeHoldTitle), findsNothing);
+          });
+
+          testWidgets('should open the confirmation for cash in place of the '
+              'transfer page when the payment is changed to cash', (
+            tester,
+          ) async {
+            // Arrange
+            final router = await placeTransfer(tester);
+            await tapText(tester, l10n.transferChangeMethod);
+            await tapText(tester, l10n.payCash);
+            await tapUnsettled(tester, l10n.transferChangeConfirm);
+
+            // Act
+            await serverChanges(
+              tester,
+              _transferOrder(
+                status: OrderStatus.received,
+                payment: const CashPayment(),
+              ),
+            );
+
+            // Assert
+            expect(transferCalls.changes, [PaymentMethod.cash]);
+            expect(router.state.uri.path, '/order-placed/o1');
+            expect(find.byType(OrderPlacedPage), findsOneWidget);
+            expect(find.text(l10n.placedReceipt), findsNothing);
+            expect(
+              find.byType(TransferPage, skipOffstage: false),
+              findsNothing,
+            );
+          });
+
+          testWidgets('should go home from the back sheet, then open the '
+              'transfer page from the card with one order listener in all', (
+            tester,
+          ) async {
+            // Arrange
+            final router = await placeTransfer(tester);
+            await tester.binding.handlePopRoute();
+            await tester.pumpAndSettle();
+            expect(find.text(l10n.transferContinue), findsOneWidget);
+            await tapText(tester, l10n.placedHome);
+            expect(router.state.uri.path, AppRoutes.home);
+            expect(router.canPop(), isFalse);
+            expect(find.text(l10n.homeHoldTitle), findsOneWidget);
+
+            // Act
+            await tapText(tester, l10n.homeHoldUpload);
+
+            // Assert
+            expect(router.state.uri.path, '/transfer/o1');
+            expect(find.byType(TransferPage), findsOneWidget);
+            expect(find.text(l10n.receiptGallery), findsOneWidget);
+            expect(orders.reads, 1);
+          });
+        });
+
+        group('app start', () {
+          testWidgets('should read no order and show no card when nothing '
+              'is kept', (tester) async {
+            // Arrange
+            final router = await pumpApp(tester);
+
+            // Act
+            router.go(AppRoutes.home);
+            await tester.pumpAndSettle();
+
+            // Assert
+            expect(keptTransfers.loads, 1);
+            expect(orders.reads, 0);
+            expect(find.text(l10n.homeHoldTitle), findsNothing);
+          });
+
+          testWidgets('should show the card when the kept order still '
+              'waits', (tester) async {
+            // Arrange
+            keepTransfer();
+            orders.change(_transferOrder());
+            final router = await pumpApp(tester);
+
+            // Act
+            router.go(AppRoutes.home);
+            await tester.pumpAndSettle();
+
+            // Assert
+            expect(find.text(l10n.homeHoldTitle), findsOneWidget);
+            expect(orders.reads, 1);
+          });
+
+          testWidgets('should upload again by itself the kept picture that '
+              'was not uploaded', (tester) async {
+            // Arrange
+            keepTransfer(picture: _receipt);
+            orders.change(_transferOrder());
+            final router = await pumpApp(tester);
+
+            // Act
+            router.go(AppRoutes.home);
+            await tester.pumpAndSettle();
+
+            // Assert
+            expect(receipts.uploads, 1);
+            expect(keptTransfers.kept['u1']?.file, 'receipt-1.png');
+            expect(find.text(l10n.homeHoldReady), findsOneWidget);
+          });
+
+          testWidgets('should put the items back into the empty cart and say '
+              'it when the hold of the kept order ended', (tester) async {
+            // Arrange
+            keepTransfer();
+            orders.change(holdOver());
+            when(() => cartRepository.load('u1'))
+                .thenAnswer((_) async => const ApiSuccess(Cart.empty));
+
+            // Act
+            await pumpApp(tester);
+            // The cart prices its new lines after its pause.
+            await tester.pump(const Duration(seconds: 1));
+
+            // Assert
+            expect(cartBloc.state.cart.lines, holdOver().lines);
+            expect(keptTransfers.kept, isEmpty);
+            expect(inSnackbar(l10n.holdOverEndedReturned), findsOneWidget);
+            expect(inSnackbar(l10n.holdOverDetails), findsOneWidget);
+          });
+
+          testWidgets('should open the ended order on its transfer page when '
+              '«عرض التفاصيل» is tapped', (tester) async {
+            // Arrange
+            keepTransfer();
+            orders.change(holdOver());
+            when(() => cartRepository.load('u1'))
+                .thenAnswer((_) async => const ApiSuccess(Cart.empty));
+            final router = await pumpApp(tester);
+
+            // Act
+            await tester.tap(inSnackbar(l10n.holdOverDetails));
+            await tester.pumpAndSettle();
+
+            // Assert
+            expect(router.state.uri.path, '/transfer/o1');
+            expect(find.text(l10n.holdOverReturned), findsOneWidget);
+          });
+
+          testWidgets('should not touch a cart with items and say the order '
+              'was cancelled when the hold of the kept order ended', (
+            tester,
+          ) async {
+            // Arrange
+            keepTransfer();
+            orders.change(holdOver());
+
+            // Act
+            await pumpApp(tester);
+
+            // Assert
+            expect(cartBloc.state.cart, cart.cart);
+            verifyNever(() => cartRepository.save('u1', any()));
+            expect(keptTransfers.kept, isEmpty);
+            expect(inSnackbar(l10n.holdOverEndedCancelled), findsOneWidget);
+          });
+
+          testWidgets('should return nothing and forget nothing when the '
+              'cart could not be read', (tester) async {
+            // Arrange
+            keepTransfer();
+            orders.change(holdOver());
+            when(() => cartRepository.load('u1'))
+                .thenAnswer((_) async => const ApiFailure(CacheFailure()));
+
+            // Act
+            await pumpApp(tester);
+
+            // Assert
+            verifyNever(() => cartRepository.save('u1', any()));
+            expect(keptTransfers.kept['u1']?.orderId, 'o1');
+            expect(inSnackbar(l10n.holdOverEndedReturned), findsNothing);
+            expect(inSnackbar(l10n.holdOverEndedCancelled), findsNothing);
+          });
+
+          testWidgets('should show the card of an order found by the check '
+              'that is a transfer', (tester) async {
+            // Arrange
+            sentOrders.kept['u1'] = SentOrder(id: 'o1', cart: cart.cart);
+            orders.change(_transferOrder());
+            final router = await pumpApp(tester);
+
+            // Act
+            router.go(AppRoutes.home);
+            await tester.pumpAndSettle();
+
+            // Assert
+            expect(find.text(l10n.homeHoldTitle), findsOneWidget);
+            expect(keptTransfers.kept['u1']?.orderId, 'o1');
+          });
+
+          testWidgets('should open the transfer page when «عرض الطلب» of an '
+              'order found by the check that waits is tapped', (tester) async {
+            // Arrange
+            sentOrders.kept['u1'] = SentOrder(id: 'o1', cart: cart.cart);
+            orders.change(_transferOrder());
+            final router = await pumpApp(tester);
+
+            // Act
+            await tester.tap(inSnackbar(l10n.orderArrivedShow));
+            await tester.pumpAndSettle();
+
+            // Assert
+            expect(router.state.uri.path, '/transfer/o1');
+            expect(find.text(l10n.receiptGallery), findsOneWidget);
+            expect(orders.reads, 1);
+          });
+        });
+
+        group('account', () {
+          testWidgets('should show the card again when the same account '
+              'comes back after a sign out', (tester) async {
+            // Arrange
+            keepTransfer();
+            orders.change(_transferOrder());
+            final router = await pumpApp(tester);
+            router.go(AppRoutes.home);
+            await tester.pumpAndSettle();
+            cartBloc.add(const CartUserChanged(null));
+            await tester.pumpAndSettle();
+            expect(find.text(l10n.homeHoldTitle), findsNothing);
+
+            // Act
+            cartBloc.add(const CartUserChanged('u1'));
+            await tester.pumpAndSettle();
+
+            // Assert
+            expect(find.text(l10n.homeHoldTitle), findsOneWidget);
+          });
+
+          testWidgets('should show no card for another account', (
+            tester,
+          ) async {
+            // Arrange
+            keepTransfer();
+            orders.change(_transferOrder());
+            when(() => cartRepository.load('u2'))
+                .thenAnswer((_) async => const ApiSuccess(Cart.empty));
+            final router = await pumpApp(tester);
+            router.go(AppRoutes.home);
+            await tester.pumpAndSettle();
+            expect(find.text(l10n.homeHoldTitle), findsOneWidget);
+
+            // Act
+            cartBloc.add(const CartUserChanged('u2'));
+            await tester.pumpAndSettle();
+
+            // Assert
+            expect(find.text(l10n.homeHoldTitle), findsNothing);
+            expect(keptTransfers.kept['u1']?.orderId, 'o1');
+          });
+        });
       });
     });
 

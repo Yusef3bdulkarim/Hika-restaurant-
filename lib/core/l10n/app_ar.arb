@@ -3203,6 +3203,18 @@
   "@holdOverPaid": {
     "description": "Transfer page, hold over: the line above the call button, for a customer who paid with no receipt sent (plan 08 P1)."
   },
+  "holdOverEndedReturned": "انتهت مدة الحجز وأعيدت الأصناف إلى السلة",
+  "@holdOverEndedReturned": {
+    "description": "Snackbar of the app shell: the hold of the transfer order ended while its page was not shown, and its items went back to the empty cart (plan 08 P4, X27)."
+  },
+  "holdOverEndedCancelled": "انتهت مدة الحجز وألغي الطلب",
+  "@holdOverEndedCancelled": {
+    "description": "Snackbar of the app shell: the hold of the transfer order ended while its page was not shown, and the cart had other items, so it was not touched (plan 08 P4, X28)."
+  },
+  "holdOverDetails": "عرض التفاصيل",
+  "@holdOverDetails": {
+    "description": "Action of the hold over snackbars of the app shell: opens the transfer page of the order, on its hold over view (plan 08 P1, X29)."
+  },
   "transferTitle": "الدفع عبر {method}",
   "@transferTitle": {
     "description": "Transfer page: the title of the app bar (design M5-18-Transfer). method is payVodafone or payInstapay.",

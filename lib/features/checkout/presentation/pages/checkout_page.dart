@@ -127,17 +127,15 @@ enum _Account {
 /// account back goes on, another one or a sign-out by the customer goes home
 /// (Q6, from the app [AuthBloc]).
 ///
-/// A transfer order goes the same way when the page has its [transfer] way
-/// (08): an order of the account that is known to wait for its transfer, in
+/// A transfer order goes the same way, with its [transfer] way (08): an
+/// order of the account that is known to wait for its transfer, in
 /// the app's [WaitingTransferBloc], opens its sheet with no call (P3), and so
 /// does the refusal of the server that names one, which the app then
 /// follows. «متابعة الدفع» opens that order (X30); «إلغاء الطلب السابق» prices
 /// the bill again, and the customer taps once more (X31). An order that
 /// arrived and is a transfer, or may be one, opens its transfer page (X6).
 ///
-/// [launcher] opens the map and calls the branch. [onConfirmed] runs after a
-/// tap on the button that found nothing missing for a transfer while the page
-/// has no [transfer] way: nothing is sent then (07 Z6). [onPlaced] opens the
+/// [launcher] opens the map and calls the branch. [onPlaced] opens the
 /// confirmation page of the order [id] in place of this one, with its
 /// [number] when it is known. [onPhoneStep] opens the phone step of the
 /// account when it has no phone yet (Q21, Z19), and ends when it closes: the
@@ -146,25 +144,22 @@ class CheckoutPage extends StatelessWidget {
   const CheckoutPage({
     required this.uid,
     required this.launcher,
-    required this.onConfirmed,
     required this.onPlaced,
     required this.onPhoneStep,
-    this.transfer,
+    required this.transfer,
     super.key,
   });
 
   final String uid;
   final UrlLauncherService launcher;
-  final VoidCallback onConfirmed;
   final void Function(String id, int? number) onPlaced;
   final Future<void> Function() onPhoneStep;
-  final CheckoutTransferWay? transfer;
+  final CheckoutTransferWay transfer;
 
   @override
   Widget build(BuildContext context) => _PageLife(
     uid: uid,
     launcher: launcher,
-    onConfirmed: onConfirmed,
     onPlaced: onPlaced,
     onPhoneStep: onPhoneStep,
     transfer: transfer,
@@ -215,7 +210,6 @@ class _PageLife extends StatefulWidget {
   const _PageLife({
     required this.uid,
     required this.launcher,
-    required this.onConfirmed,
     required this.onPlaced,
     required this.onPhoneStep,
     required this.transfer,
@@ -224,10 +218,9 @@ class _PageLife extends StatefulWidget {
 
   final String uid;
   final UrlLauncherService launcher;
-  final VoidCallback onConfirmed;
   final void Function(String id, int? number) onPlaced;
   final Future<void> Function() onPhoneStep;
-  final CheckoutTransferWay? transfer;
+  final CheckoutTransferWay transfer;
   final Widget child;
 
   static _PageLifeState of(BuildContext context) =>
@@ -507,17 +500,12 @@ class _PageLifeState extends State<_PageLife> {
     }
   }
 
-  /// The order goes out (Z1). A transfer with no [_PageLife.transfer] way is
-  /// not sent: the temporary page (07 Z6). A transfer while an order of the
-  /// account is known to wait for its own opens the sheet of that order, with
-  /// no call (P3). The bloc confirms only with the times and a full bill of
+  /// The order goes out (Z1). A transfer while an order of the account is
+  /// known to wait for its own opens the sheet of that order, with no call
+  /// (P3). The bloc confirms only with the times and a full bill of
   /// the server, so the other case never comes.
   void _send(CheckoutState state) {
     if (state.draft.payment != PaymentMethod.cash) {
-      if (widget.transfer == null) {
-        widget.onConfirmed();
-        return;
-      }
       if (_waitingOrderId case final orderId?) {
         unawaited(_openWaitingSheet(orderId));
         return;
@@ -643,7 +631,6 @@ class _PageLifeState extends State<_PageLife> {
   /// X31). Closed with no choice → nothing is sent.
   Future<void> _openWaitingSheet(String orderId) async {
     final transfer = widget.transfer;
-    if (transfer == null) return;
     final choice = await _openOver(() async {
       final online = _isOnline(context.read<ConnectivityBloc>().state);
       final action = _transferAction = transfer.newTransferAction()
@@ -707,9 +694,8 @@ class _PageLifeState extends State<_PageLife> {
     if (!isWatched || !sent.isStillIn(context.read<CartBloc>().state.cart)) {
       return;
     }
-    final transfer = widget.transfer;
-    if (transfer != null && isTransfer != false) {
-      _leave(() => transfer.onTransfer(sent.id));
+    if (isTransfer != false) {
+      _leave(() => widget.transfer.onTransfer(sent.id));
       return;
     }
     _leave(() => widget.onPlaced(sent.id, number));

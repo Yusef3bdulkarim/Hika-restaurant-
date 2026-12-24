@@ -3638,6 +3638,24 @@ abstract class AppLocalizations {
   /// **'إذا تم التحويل بالفعل اتصل بالمطعم'**
   String get holdOverPaid;
 
+  /// Snackbar of the app shell: the hold of the transfer order ended while its page was not shown, and its items went back to the empty cart (plan 08 P4, X27).
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت مدة الحجز وأعيدت الأصناف إلى السلة'**
+  String get holdOverEndedReturned;
+
+  /// Snackbar of the app shell: the hold of the transfer order ended while its page was not shown, and the cart had other items, so it was not touched (plan 08 P4, X28).
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت مدة الحجز وألغي الطلب'**
+  String get holdOverEndedCancelled;
+
+  /// Action of the hold over snackbars of the app shell: opens the transfer page of the order, on its hold over view (plan 08 P1, X29).
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض التفاصيل'**
+  String get holdOverDetails;
+
   /// Transfer page: the title of the app bar (design M5-18-Transfer). method is payVodafone or payInstapay.
   ///
   /// In ar, this message translates to:

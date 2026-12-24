@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:geolocator_platform_interface/geolocator_platform_interface.dart';
 import 'package:get_it/get_it.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -132,18 +133,33 @@ import '../../features/offers/domain/repositories/promo_codes_repository.dart';
 import '../../features/offers/domain/usecases/start_promo_codes_sync.dart';
 import '../../features/offers/domain/usecases/watch_promo_codes.dart';
 import '../../features/offers/presentation/bloc/offers_bloc.dart';
+import '../../features/orders/data/data_sources/kept_transfer_local_data_source.dart';
 import '../../features/orders/data/data_sources/orders_remote_data_source.dart';
+import '../../features/orders/data/data_sources/receipt_picker_data_source.dart';
+import '../../features/orders/data/data_sources/receipt_remote_data_source.dart';
 import '../../features/orders/data/data_sources/transfer_remote_data_source.dart';
+import '../../features/orders/data/repositories/kept_transfer_repository_impl.dart';
 import '../../features/orders/data/repositories/orders_repository_impl.dart';
+import '../../features/orders/data/repositories/receipt_repository_impl.dart';
 import '../../features/orders/data/repositories/transfer_repository_impl.dart';
+import '../../features/orders/domain/repositories/kept_transfer_repository.dart';
 import '../../features/orders/domain/repositories/orders_repository.dart';
+import '../../features/orders/domain/repositories/receipt_repository.dart';
 import '../../features/orders/domain/repositories/transfer_repository.dart';
 import '../../features/orders/domain/usecases/cancel_waiting_order.dart';
 import '../../features/orders/domain/usecases/change_payment.dart';
+import '../../features/orders/domain/usecases/forget_kept_transfer.dart';
+import '../../features/orders/domain/usecases/load_kept_transfer.dart';
+import '../../features/orders/domain/usecases/pick_receipt.dart';
+import '../../features/orders/domain/usecases/recover_receipt.dart';
+import '../../features/orders/domain/usecases/save_kept_transfer.dart';
 import '../../features/orders/domain/usecases/start_receipt_upload.dart';
 import '../../features/orders/domain/usecases/submit_receipt.dart';
+import '../../features/orders/domain/usecases/upload_receipt.dart';
 import '../../features/orders/domain/usecases/watch_order.dart';
 import '../../features/orders/presentation/bloc/order_placed_bloc.dart';
+import '../../features/orders/presentation/bloc/transfer_action_bloc.dart';
+import '../../features/orders/presentation/bloc/waiting_transfer_bloc.dart';
 import '../firebase/firebase_auth_provider.dart';
 import '../firebase/firestore_provider.dart';
 import '../firebase/functions_provider.dart';
@@ -201,9 +217,7 @@ void configureDependencies() {
     ..registerLazySingleton<ObserveConnectivity>(
       () => ObserveConnectivity(sl()),
     )
-    ..registerLazySingleton<ConnectivityBloc>(
-      () => ConnectivityBloc(sl()),
-    )
+    ..registerLazySingleton<ConnectivityBloc>(() => ConnectivityBloc(sl()))
     ..registerLazySingleton<AuthRemoteDataSource>(
       () => AuthRemoteDataSource(sl(), sl()),
     )
@@ -232,13 +246,9 @@ void configureDependencies() {
     ..registerLazySingleton<RecentSearchesRepository>(
       () => RecentSearchesRepositoryImpl(sl()),
     )
-    ..registerLazySingleton<LoadRecentSearches>(
-      () => LoadRecentSearches(sl()),
-    )
+    ..registerLazySingleton<LoadRecentSearches>(() => LoadRecentSearches(sl()))
     ..registerLazySingleton<SaveRecentSearch>(() => SaveRecentSearch(sl()))
-    ..registerLazySingleton<RemoveRecentSearch>(
-      () => RemoveRecentSearch(sl()),
-    )
+    ..registerLazySingleton<RemoveRecentSearch>(() => RemoveRecentSearch(sl()))
     ..registerLazySingleton<ClearRecentSearches>(
       () => ClearRecentSearches(sl()),
     )
@@ -358,6 +368,44 @@ void configureDependencies() {
     ..registerLazySingleton<SubmitReceipt>(() => SubmitReceipt(sl()))
     ..registerLazySingleton<ChangePayment>(() => ChangePayment(sl()))
     ..registerLazySingleton<CancelWaitingOrder>(() => CancelWaitingOrder(sl()))
+    ..registerLazySingleton<KeptTransferLocalDataSource>(
+      () => KeptTransferLocalDataSource(sl()),
+    )
+    ..registerLazySingleton<KeptTransferRepository>(
+      () => KeptTransferRepositoryImpl(sl()),
+    )
+    ..registerLazySingleton<ReceiptPickerDataSource>(
+      () => ReceiptPickerDataSource(
+        ImagePicker(),
+        platform: defaultTargetPlatform,
+      ),
+    )
+    ..registerLazySingleton<ReceiptRemoteDataSource>(
+      () => ReceiptRemoteDataSource(sl()),
+    )
+    ..registerLazySingleton<ReceiptRepository>(
+      () => ReceiptRepositoryImpl(sl(), sl()),
+    )
+    ..registerLazySingleton<LoadKeptTransfer>(
+      () => LoadKeptTransfer(sl(), sl()),
+    )
+    ..registerLazySingleton<SaveKeptTransfer>(() => SaveKeptTransfer(sl()))
+    ..registerLazySingleton<ForgetKeptTransfer>(() => ForgetKeptTransfer(sl()))
+    ..registerLazySingleton<PickReceipt>(() => PickReceipt(sl()))
+    ..registerLazySingleton<RecoverReceipt>(() => RecoverReceipt(sl()))
+    ..registerLazySingleton<UploadReceipt>(() => UploadReceipt(sl(), sl()))
+    // The waiting order and its upload outlive the page (X10-X16).
+    ..registerLazySingleton<WaitingTransferBloc>(
+      () => WaitingTransferBloc(
+        sl<LoadKeptTransfer>(),
+        sl<SaveKeptTransfer>(),
+        sl<ForgetKeptTransfer>(),
+        sl<WatchOrder>(),
+        sl<PickReceipt>(),
+        sl<RecoverReceipt>(),
+        sl<UploadReceipt>(),
+      ),
+    )
     ..registerLazySingleton<CheckoutRemoteDataSource>(
       () => CheckoutRemoteDataSource(sl(), sl(), sl()),
     )
@@ -392,9 +440,7 @@ void configureDependencies() {
         sl(),
       ),
     )
-    ..registerFactory<WelcomeBloc>(
-      () => WelcomeBloc(sl<MarkFirstLaunchDone>()),
-    )
+    ..registerFactory<WelcomeBloc>(() => WelcomeBloc(sl<MarkFirstLaunchDone>()))
     ..registerFactory<SignInBloc>(() => SignInBloc(sl<SignInWithGoogle>()))
     ..registerFactory<PhoneBloc>(
       () => PhoneBloc(sl<CompleteProfile>(), sl<SignOut>()),
@@ -443,6 +489,13 @@ void configureDependencies() {
       ),
     )
     ..registerFactory<OrderPlacedBloc>(() => OrderPlacedBloc(sl<WatchOrder>()))
+    ..registerFactory<TransferActionBloc>(
+      () => TransferActionBloc(
+        sl<SubmitReceipt>(),
+        sl<ChangePayment>(),
+        sl<CancelWaitingOrder>(),
+      ),
+    )
     ..registerFactory<AreasBloc>(
       () => AreasBloc(sl<WatchDeliveryAreas>(), sl<StartAreasSync>()),
     )
