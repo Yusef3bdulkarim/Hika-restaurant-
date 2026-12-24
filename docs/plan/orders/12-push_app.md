@@ -1,6 +1,6 @@
 # Orders / 12 — Push in the app
 
-_Status: **draft** · 2026-12-24 · waiting for the user (P1, P2)._
+_Status: **approved** · 2026-12-24 · P1 = (a), P2 texts as listed · assumptions U1-U22 confirmed (user)._
 
 - **Goal:** the phone gets the pushes of orders/02: registration turns on once the notifications are allowed (E7 09), the token is
   saved to `push_tokens/{token}` only when it or the account changed, it is deleted before a sign-out, Android shows them in the
@@ -15,11 +15,11 @@ _Status: **draft** · 2026-12-24 · waiting for the user (P1, P2)._
 - **Out of scope:** the push words and who sends them (02, built) · the notice in the foreground (11) · iOS: APNs key, push
   entitlement, the iOS token (E11) · the notification switches and «closed from the phone» in the settings (E10) · account deletion
   removing the tokens (E10) · the in-app notifications list (E11) · any `functions/` or Rules change · new packages (none needed)
-- **Decision points for the user:** P1, P2 below
+- **Decision points for the user:** resolved (P1, P2)
 - **Starts after:** orders/11 is merged in `develop` (06 brings `/track/:id` that opens with an id only, 05 the push token repository
   and its use cases, E7 09 the package with its registration off and the permission) · orders/01-04 on `hika-dev` for the phone run
 
-## Decisions (to settle)
+## Decisions (user, 2026-12-24: P1 = (a), P2 texts as listed)
 
 - **P1 Sign-out with no internet.** The token doc must be deleted before the sign-out (the rule asks the owner, 05 K22), and a
   Firestore delete offline waits until the internet comes back.
@@ -36,7 +36,7 @@ _Status: **draft** · 2026-12-24 · waiting for the user (P1, P2)._
   | the channel name | «الطلبات» (breakdown A23) |
   | the channel description | «حالة طلباتك خطوة بخطوة» |
 
-## Assumptions
+## Assumptions (user confirmed, 2026-12-24)
 
 **Registration (E7 09 F13, breakdown A23)**
 - U1 Registration turns on only when the notifications are allowed (`granted`): `setAutoInitEnabled(true)` (the package keeps it
