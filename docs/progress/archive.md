@@ -1450,3 +1450,19 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-22 · checkout_payment/07: `@code-reviewer` (1 major, 8 minor, 2 nits) → fix round: the arrived message kept until the shell, a check after a reconnect during a tap, no locked button after a failed cart save, the stamp with reduced motion, the lost transfer alert in `CheckoutState` (27 tests) · the rest in `known-issues.md` · unit 8131 / 8131
 - 2026-12-23 · checkout_payment/07 phone run: 4 above and under a marked bill row (user) (1 test) · unit 8132 / 8132
 - 2026-12-22 · checkout_payment/07 task 16: phone run on RMX2001, user's «تمام» · PR #99 merged · no deploy · E7/07 closed
+
+## Build log, checkout_payment/08 tasks 01-12 (moved from build.md, 2026-12-24)
+
+- 2026-12-23 · checkout_payment/08 task 01: `firebase_storage`, `image_picker`, `StorageProvider`, iOS texts for the camera and the photos (1 test) · unit 8133 / 8133
+- 2026-12-23 · checkout_payment/08 task 02: `ReceiptPicture`, `UploadStep`, `KeptTransfer`, `checkSender` (28 tests) · unit 8161 / 8161
+- 2026-12-23 · checkout_payment/08 task 03: `ReceiptRepository`, `KeptTransferRepository` and six use cases (20 tests) · unit 8184 / 8184
+- 2026-12-23 · checkout_payment/08 task 04: `waiting_transfer_{uid}` on the phone (51 tests) · unit 8233 / 8233
+- 2026-12-23 · checkout_payment/08 task 05: choosing a picture: `ReceiptPickerDataSource`, `ReceiptRepositoryImpl` pick, lost data, the checks of the file (37 tests) · unit 8270 / 8270
+- 2026-12-23 · checkout_payment/08 task 06: uploading: `ReceiptRemoteDataSource`, `upload` with progress and cancel (22 tests) · unit 8292 / 8292
+- 2026-12-23 · checkout_payment/08 task 07: items of a cancelled order back to the cart: `ReturnLines`, `CartOrderReturned`, `CartReturnedNotice` (21 tests) · unit 8313 / 8313
+- 2026-12-23 · checkout_payment/08 task 08: `WaitingTransferBloc` follows the waiting order and says how it ended (49 tests) · unit 8362 / 8362
+- 2026-12-23 · checkout_payment/08 task 09: `WaitingTransferBloc` the picture: pick, upload by itself, retry, the sender kept after 0.5 s (53 tests) · unit 8414 / 8414
+- 2026-12-23 · checkout_payment/08 task 10: `TransferActionBloc` send, change, cancel (32 tests) · unit 8446 / 8446
+- 2026-12-23 · checkout_payment/08 task 11: `HoldTimer`, `HoldCountdown`, `HoldStrip`, `countdown` (45 tests) · unit 8491 / 8491
+- 2026-12-23 · checkout_payment/08 task 12: `CopyButton`, `TransferAccountPart` (31 tests) · unit 8522 / 8522
+- 2026-12-23 · checkout_payment/08 task 12 follow-up: `HikaIcons.external` on «فتح InstaPay» (user) (1 test) · unit 8523 / 8523
