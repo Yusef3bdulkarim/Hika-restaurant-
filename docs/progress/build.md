@@ -15,6 +15,12 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 
 ## For Prep
 
+- **No `checkoutOptions` call (user, 2026-12-24, during checkout_payment/08 task 22):** fewer server calls. The checkout works out «في أقرب وقت» and the slots on the phone,
+  from `AppConfig` opening hours and the area's minutes (`DeliveryArea`): no call when the page opens or the address changes. Small mistakes (a wrong phone clock,
+  closed by hand not read yet) are accepted: `placeOrder` still checks the time at send (`changed`, 07). **Payment: the 3 methods (cash, Vodafone Cash, InstaPay) always
+  on, option (a): the V12 rule (no transfer under 15 minutes before the closing or the slot) is dropped, also in `placeOrder`;** a late transfer is handled by the restaurant
+  by phone. Touches 01 (`checkoutOptions`, maybe removed), 02 (`compare.ts` `transferOff`), 05, 06. Open for Prep: `methodOff` when the owner sets a method to `null`, a
+  by phone area with a transfer, the hold of a transfer that ends after the closing
 - **Payment logos (user, 2026-12-23, during checkout_payment/08 task 12):** the real Vodafone Cash and InstaPay logos in place of the generic icons, in the payment part
   of the checkout and in the transfer screen (`TransferAccountPart`), matching the app and our design. Open for Prep: design review, Claude Design round, where
   the official logo files come from
