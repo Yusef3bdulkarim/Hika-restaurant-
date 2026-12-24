@@ -16,6 +16,9 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 
 ## For Prep
 
+- **Transfer end cases (user, 2026-12-25, checkout_payment/08 task 22, for E8):** (a) the app is killed during «إرسال الإيصال»: the receipt arrives (`underReview`) but when the app opens
+  again nothing tells the customer it was sent (no page 19, no card) · (b) leaving the hold over view (BACK or «العودة إلى الرئيسية») without «إضافة الأصناف إلى السلة» when the
+  cart has items loses those items for good: the card is gone and «طلباتي» is empty. Open for Prep: where the customer sees both (order list, order details)
 - **No `checkoutOptions` call (user, 2026-12-24, during checkout_payment/08 task 22):** fewer server calls. The checkout works out «في أقرب وقت» and the slots on the phone,
   from `AppConfig` opening hours and the area's minutes (`DeliveryArea`): no call when the page opens or the address changes. Small mistakes (a wrong phone clock,
   closed by hand not read yet) are accepted: `placeOrder` still checks the time at send (`changed`, 07). **Payment: the 3 methods (cash, Vodafone Cash, InstaPay) always
