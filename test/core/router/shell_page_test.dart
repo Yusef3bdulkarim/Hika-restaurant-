@@ -779,6 +779,7 @@ void main() {
     for (final (items, text) in [
       (HoldOverItems.returned, returned),
       (HoldOverItems.cartBusy, cancelled),
+      (HoldOverItems.failed, cancelled),
     ]) {
       testWidgets('should say «$text» with «$details» when the hold ended '
           'with the items ${items.name} and its page not shown', (
@@ -797,14 +798,14 @@ void main() {
       });
     }
 
-    testWidgets('should say nothing while the items are on their way back or '
-        'could not be put back', (tester) async {
+    testWidgets('should say nothing while the items are on their way back', (
+      tester,
+    ) async {
       // Arrange
       await pumpHold(tester);
 
       // Act
       await emitHold(tester, ended(HoldOverItems.pending));
-      await emitHold(tester, ended(HoldOverItems.failed));
 
       // Assert
       expect(find.byType(SnackBar), findsNothing);

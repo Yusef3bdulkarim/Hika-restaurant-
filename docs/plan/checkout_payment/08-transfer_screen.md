@@ -520,7 +520,7 @@ The blocs know no other bloc. `WaitingTransferListener`, next to `SentOrderListe
 - **Model:** Opus
 - **Owner:** Claude
 - **Status:** done
-- **Result:** listener, DI and routes: checkout → 18 → 19 (`?after=transfer`, `onStillWaiting` only there), Home card → 18, shell «عرض الطلب» of a transfer and «عرض التفاصيل» → 18 · `/checkout/confirm` and `onConfirmed` gone, `transfer` required (`checkout_page.dart` added to Touch, user 2026-12-24); two tests outside Touch only provide the new bloc · the account goes to the bloc even when its cart read fails; a failed return away from page 18 shows no shell message
+- **Result:** listener, DI and routes: checkout → 18 → 19 (`?after=transfer`, `onStillWaiting` only there), Home card → 18, shell «عرض الطلب» of a transfer and «عرض التفاصيل» → 18 · `/checkout/confirm` and `onConfirmed` gone, `transfer` required (`checkout_page.dart` added to Touch, user 2026-12-24); two tests outside Touch only provide the new bloc · the account goes to the bloc even when its cart read fails; a failed return away from page 18 says «انتهت مدة الحجز وألغي الطلب» + «عرض التفاصيل» too (user, fix after the task); a message said twice after the shell is built again is in `known-issues.md`
 
 ## 22 — Phone run
 

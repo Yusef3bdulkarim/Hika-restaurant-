@@ -346,7 +346,8 @@ typedef _HoldOverTold = ({String orderId, HoldOverItems items});
 /// Says the hold of the waiting order ended while its transfer page was not
 /// shown (P1, P4), once the cart answered for its items. A hold that ended
 /// before the shell was built is said once, after its first frame. Items that
-/// could not be put back are told by the page only.
+/// could not be put back are told as a cancelled order too, so the page and its
+/// «إضافة الأصناف إلى السلة» are one tap away (user, 2026-12-24).
 class _HoldOverNoticeListener extends StatefulWidget {
   const _HoldOverNoticeListener({required this.child});
 
@@ -375,7 +376,9 @@ class _HoldOverNoticeListenerState extends State<_HoldOverNoticeListener> {
       TransferHoldOver(
         :final order,
         items: final items &&
-            (HoldOverItems.returned || HoldOverItems.cartBusy),
+            (HoldOverItems.returned ||
+                HoldOverItems.cartBusy ||
+                HoldOverItems.failed),
       ) =>
         (orderId: order.id, items: items),
       TransferHoldOver() ||

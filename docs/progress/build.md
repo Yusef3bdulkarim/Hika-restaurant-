@@ -2,14 +2,6 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines. Older log lines: `docs/progress/archive.md`._
 
-## Waiting for user
-
-- **What:** two points from task 21, before `@code-reviewer`
-  1. the hold ends while the customer is away from page 18 and the items could not be put back (`failed`): the shell says nothing, the card just goes.
-     Proposed: «انتهت مدة الحجز وألغي الطلب» + «عرض التفاصيل» there too (the page has «إضافة الأصناف إلى السلة»)
-  2. if the shell is built again (maintenance → home), a hold over message can show a second time. Proposed: accept it, entry in `known-issues.md`
-- **After the answer:** a fix task if needed, then a new chat: `@code-reviewer` → PR → task 22
-
 ## For Prep
 
 - **Payment logos (user, 2026-12-23, during checkout_payment/08 task 12):** the real Vodafone Cash and InstaPay logos in place of the generic icons, in the payment part
@@ -111,3 +103,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-24 · checkout_payment/08 task 19: page 19 for a transfer, the blue stamp, `onStillWaiting` (37 tests) · unit 8830 / 8830
 - 2026-12-24 · checkout_payment/08 task 20: the checkout sends transfers, the waiting sheet, `CheckoutBillOutdated` (31 tests) · unit 8861 / 8861
 - 2026-12-24 · checkout_payment/08 task 21: wiring: `WaitingTransferListener`, DI, `/transfer/:id`, the shell messages, `/checkout/confirm` gone (43 tests) · unit 8904 / 8904
+- 2026-12-24 · checkout_payment/08 task 21 follow-up: the shell tells a hold over with items not put back too (user); the double message in `known-issues.md` (1 test) · unit 8905 / 8905

@@ -4403,8 +4403,10 @@ void main() {
             expect(inSnackbar(l10n.holdOverEndedCancelled), findsOneWidget);
           });
 
-          testWidgets('should return nothing and forget nothing when the '
-              'cart could not be read', (tester) async {
+          testWidgets('should return nothing, forget nothing and say the '
+              'order was cancelled when the cart could not be read', (
+            tester,
+          ) async {
             // Arrange
             keepTransfer();
             orders.change(holdOver());
@@ -4418,7 +4420,8 @@ void main() {
             verifyNever(() => cartRepository.save('u1', any()));
             expect(keptTransfers.kept['u1']?.orderId, 'o1');
             expect(inSnackbar(l10n.holdOverEndedReturned), findsNothing);
-            expect(inSnackbar(l10n.holdOverEndedCancelled), findsNothing);
+            expect(inSnackbar(l10n.holdOverEndedCancelled), findsOneWidget);
+            expect(inSnackbar(l10n.holdOverDetails), findsOneWidget);
           });
 
           testWidgets('should show the card of an order found by the check '
