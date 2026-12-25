@@ -108,7 +108,10 @@ The settings open with `GeolocatorPlatform.openAppSettings()`, in the app since 
   permission the package added · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `POST_NOTIFICATIONS` is the only permission new in the app (from `firebase_messaging`); the package also declares `INTERNET`, `ACCESS_NETWORK_STATE`,
+  `WAKE_LOCK` and `c2dm.permission.RECEIVE`, already there. Release merged manifest: switch at `false`. 3 new lock entries, no other version moved.
+  iOS: key set, not built (no Mac)
 
 ## 02 — The rule
 
