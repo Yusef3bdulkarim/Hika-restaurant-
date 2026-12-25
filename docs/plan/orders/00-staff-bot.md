@@ -34,3 +34,25 @@ transfer until the receipt is sent · refund in cash from the branch within 24 h
 - A typed answer works with `ForceReply`, with privacy mode on
 - `getUpdates` and a webhook do not work together: the script of 04 that finds the group stops working after E8
 - A message with inline buttons can be edited, no time limit is stated
+
+## Three groups (2026-12-26, user, still in discussion)
+
+Changes S1, S2 and S5 above, and the plans orders/01, 03, 04 (approved, not built) with a small part of the built card (E7/04). The plans are
+changed only when this section is decided as a whole.
+
+| # | Point | Decided (user) |
+|---|---|---|
+| T1 | Groups | Three: cashier, kitchen, owner. One group for everything is out |
+| T2 | Cashier | Gets every order first and holds everything about it. Cash: taps «بدء التحضير». Transfer: checks the money, accepts, then «بدء التحضير». Has both accounts (Vodafone Cash and InstaPay) in front of them, so the check is on the account, not on the picture |
+| T3 | Kitchen | Gets an order only after «بدء التحضير» |
+| T4 | Kitchen taps «خلص» | When the food is done. It is heard at the cashier and in the app, the cashier does not do this step |
+| T5 | No «admins» | The confirmations belong to the cashier, no check of a group admin |
+| T6 | Owner | A full report at the end of each day: orders, money, cancelled. Nobody else gets it |
+| T7 | Cancel | An order cannot be cancelled once it is being prepared |
+
+Proposed, not answered yet: accept and «بدء التحضير» stay two taps (a scheduled order) · the kitchen card has no phone, address or money · an alert to
+the cashier when an order waits 5 minutes with no «بدء التحضير» · the report names who cancelled or refunded, and why · «نفد اليوم» and «المطبخ
+مشغول» at the cashier, items and prices at the owner only.
+
+Open: what the customer of a delivery sees at «خلص» (the app has no such stage) · an order that went out and was not received (T7) · how the courier gets
+the address and the phone · where the menu is edited, then the points of the menu itself.
