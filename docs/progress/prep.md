@@ -4,6 +4,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 
 ## Waiting for user
 
+- **Where the owner edits the menu:** not the Firebase console (user, 2026-12-26), so the v1 decision of the overview (L25) and the roadmap changes. Options asked
+  in the chat: a web panel, the Telegram bot, a Google Sheet · C1 of menu/10 follows the answer. The user has a second point, not written yet
 - **menu/10 approval:** C1-C11 and the 8 tasks · asked in the chat · after it: the breakdown and the architecture change, docs PR, «Ready for Build»
 
 ## Now
