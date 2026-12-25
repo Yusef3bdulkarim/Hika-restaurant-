@@ -84,3 +84,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-25 · checkout_payment/08 task 22 fixes (user): `+20` in the sender number (`SenderNumberFormatter`), «فتح InstaPay» once on a double tap, no keyboard again after a sheet · the TalkBack copy label not reproduced in code (test added, check on the phone) (23 tests) · unit 8941 / 8941
 - 2026-12-25 · checkout_payment/08 task 22: phone run okayed (user), the five fixes checked on RMX2001 · not testable there: C2 / C3, C9, C21 · `hika-dev`: orders 1019-1037 stay as test data · unit 8941 / 8941
 - 2026-12-25 · checkout_payment/09 task 01: `firebase_messaging` 17.2.0, push registration off on both systems · unit 8941 / 8941
+- 2026-12-25 · checkout_payment/09 task 02: the rule of the sheet, `OpenPushPrompt`, `TurnOnNotifications` (53 tests) · unit 8994 / 8994

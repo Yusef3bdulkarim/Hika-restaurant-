@@ -126,7 +126,8 @@ The settings open with `GeolocatorPlatform.openAppSettings()`, in the app since 
   the dialog, never the settings after its answer; blocked → the settings, no dialog; granted → neither; each failure · analyze clean · tests pass · no `package:flutter` import
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** as planned. `canOpenPushPrompt` lives in `push_prompt.dart`; its count half is `PushPrompt.canOpenAgainFor`, so `OpenPushPrompt` stops before asking the phone
 
 ## 03 — Phone and storage
 
