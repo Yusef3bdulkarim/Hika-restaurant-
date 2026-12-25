@@ -14,8 +14,12 @@ _Status: **draft** · 2026-12-25 · decisions taken one by one with the user._
 - **P2 Points and balance before the server answers** ✓ (a) (user, 2026-12-25): the phone keeps the balance, the minimum and the points rate of
   the last answer (`previewCart` also sends the rate). Both lines show at once, follow the quantity, and the answer corrects them. The first
   time ever: the gray bar in place of the points until the answer. No extra read, `config/loyalty` stays server only
-- P3 A code the phone does not know (private, or already used): open
+- **P3 The promo code** ✓ (a) (user, 2026-12-25): the discount shows only after the server said the code is good, for a public code too (it can be
+  already used). Until then the total has no discount, with the loading mark of today at the code. Every new code is asked once, typed or from
+  Offers (a small change of P1). After that the phone keeps the rule of the code (percent or amount, most discount, least order, end; `previewCart`
+  sends it) and works the discount out by itself, on the next visits too
 - P4 The server answers with another total: open
-- P5 The pickup bill and the confirm button: open
-- P6 The times on the phone, and a wrong phone clock: open
-- P7 Transfers: a method that is off, a by phone area, a hold that ends after the closing: open
+- P5 The server does not answer (no connection, or it fails): open
+- P6 The pickup bill and the confirm button: open
+- P7 The times on the phone, and a wrong phone clock: open
+- P8 Transfers: a method that is off, a by phone area, a hold that ends after the closing: open
