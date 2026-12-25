@@ -197,7 +197,9 @@ The settings open with `GeolocatorPlatform.openAppSettings()`, in the app since 
   first order → sheet, second → sheet, third → none · the page under the sheet works after it is closed · old tests of 07 and 08 unchanged · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** as planned. Helper outside the list: `test/helpers/fake_push_prompt.dart` (shared by the page and router tests); old tests got an idle fake bloc only, no expectation changed
+  Another page opened between `Due` and `Ready` (a few ms) → no sheet, but the time is counted (F4 saves first)
 
 ## 07 — Phone run
 

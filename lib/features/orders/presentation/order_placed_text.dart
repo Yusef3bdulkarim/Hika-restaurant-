@@ -1,5 +1,6 @@
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/utils/formatters.dart';
+import '../../notifications/presentation/widgets/push_sample_cards.dart';
 import '../domain/entities/order.dart';
 import '../domain/entities/order_payment.dart';
 import '../domain/utils/order_day.dart';
@@ -119,6 +120,25 @@ String? placedPointsOf(AppLocalizations l10n, Order order) {
     PickedUp() => l10n.checkoutPointsPickup(points.points, count, value),
   };
 }
+
+/// The words of the notifications sheet over the page (plan 09 F9): of the
+/// payment while a transfer is under review, else of the delivery or the
+/// pickup. Null = no sheet: the order still waits for its receipt, or there
+/// is nothing left to tell (F8).
+PushPromptKind? pushPromptKindOf(Order order) => switch (order.status) {
+  OrderStatus.underReview => PushPromptKind.transfer,
+  OrderStatus.received ||
+  OrderStatus.preparing ||
+  OrderStatus.onTheWay ||
+  OrderStatus.ready => switch (order.place) {
+    DeliveredTo() => PushPromptKind.delivery,
+    PickedUp() => PushPromptKind.pickup,
+  },
+  OrderStatus.awaitingReceipt ||
+  OrderStatus.receiptRejected ||
+  OrderStatus.delivered ||
+  OrderStatus.cancelled => null,
+};
 
 /// The expected time [at], or «بعد تأكيد الدفع» while a transfer waits for
 /// its review.

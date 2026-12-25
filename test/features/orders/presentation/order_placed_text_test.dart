@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/core/l10n/generated/app_localizations.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_line.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_preview.dart';
+import 'package:hika_app/features/notifications/presentation/widgets/push_sample_cards.dart';
 import 'package:hika_app/features/orders/domain/entities/order.dart';
 import 'package:hika_app/features/orders/domain/entities/order_payment.dart';
 import 'package:hika_app/features/orders/presentation/order_placed_text.dart';
@@ -38,10 +39,11 @@ Order _order({
   required OrderTime? time,
   Points? points = const Points(points: 260, value: 13),
   OrderPayment payment = const CashPayment(),
+  OrderStatus status = OrderStatus.received,
 }) => Order(
   id: 'o1',
   number: 1024,
-  status: OrderStatus.received,
+  status: status,
   createdAt: DateTime(2026, 12, 22, 21),
   place: place,
   time: time,
@@ -450,5 +452,72 @@ void main() {
 
       expect(placedReviewOf(l10n, order), isNull);
     });
+  });
+
+  group('pushPromptKindOf', () {
+    for (final (name, place) in [
+      ('delivery', _delivered),
+      ('pickup', const PickedUp()),
+    ]) {
+      test('should be of the payment when the transfer of a $name is under '
+          'review', () {
+        final order = _order(
+          place: place,
+          time: _asap,
+          payment: _vodafone,
+          status: OrderStatus.underReview,
+        );
+
+        expect(pushPromptKindOf(order), PushPromptKind.transfer);
+      });
+    }
+
+    for (final status in [
+      OrderStatus.received,
+      OrderStatus.preparing,
+      OrderStatus.onTheWay,
+      OrderStatus.ready,
+    ]) {
+      for (final (name, place, kind) in [
+        ('delivery', _delivered, PushPromptKind.delivery),
+        ('pickup', const PickedUp(), PushPromptKind.pickup),
+      ]) {
+        test('should be of the $name when it is ${status.name}', () {
+          final order = _order(place: place, time: _asap, status: status);
+
+          expect(pushPromptKindOf(order), kind);
+        });
+      }
+    }
+
+    test('should be of the delivery when its transfer was confirmed', () {
+      final order = _order(place: _delivered, time: _asap, payment: _vodafone);
+
+      expect(pushPromptKindOf(order), PushPromptKind.delivery);
+    });
+
+    test('should be of the delivery when the time is told by phone', () {
+      final order = _order(place: _delivered, time: null);
+
+      expect(pushPromptKindOf(order), PushPromptKind.delivery);
+    });
+
+    for (final status in [
+      OrderStatus.awaitingReceipt,
+      OrderStatus.receiptRejected,
+      OrderStatus.delivered,
+      OrderStatus.cancelled,
+    ]) {
+      test('should be null when the order is ${status.name}', () {
+        final order = _order(
+          place: _delivered,
+          time: _asap,
+          payment: _vodafone,
+          status: status,
+        );
+
+        expect(pushPromptKindOf(order), isNull);
+      });
+    }
   });
 }
