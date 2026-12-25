@@ -49,7 +49,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - checkout_payment/09 order_permission ✓ merged (PR #82), after checkout_payment/08
 - checkout_payment/10 by_phone_while_closed ✓ merged (PR #116), after checkout_payment/09 and before orders/01 · the message at the opening is in orders/03
 - checkout_payment/11 local_bill_and_times ✓ merged (PR #118), after checkout_payment/10 and before orders/01 · deletes `checkoutOptions`, `previewCart` is deployed before the new app is used on `hika-dev`
-- menu/10 fewer_start_reads ✓ merged (PR #PRNUM), after checkout_payment/11 and before orders/01 · on `hika-dev`: `seed:catalog`, the functions, the new app, the rules last
+- menu/10 fewer_start_reads ✓ merged (PR #119), after checkout_payment/11 and before orders/01 · on `hika-dev`: `seed:catalog`, the functions, the new app, the rules last
 - orders/01 staff_buttons ✓ merged (PR #101), after checkout_payment/04 · backend only
 - orders/02 order_push ✓ merged (PR #102), after orders/01 · backend only, the pushes are seen on the phone in orders/12
 - orders/03 order_timers ✓ merged (PR #103), after orders/02 · backend only, the messages are checked in the test group
