@@ -62,6 +62,7 @@ changed only when this section is decided as a whole.
 | T17 | Kitchen card | Number, delivery or pickup, the time, items with choices and notes, «خلص». No name, phone, address or money. With sound |
 | T18 | After «خلص» | The card becomes one line «طلب 1024 خلص 9:20» with «رجوع» for a wrong tap, and is deleted when the cashier taps «خرج للتوصيل» or «تم التسليم». A step back by the cashier: «وقف طلب 1024» with sound, and the card is deleted |
 | T19 | Daily report | Owner group only, 4:00 ص, silent, one message, replaces the summary of orders/03. Orders (delivered, cancelled, open, delivery, pickup) · revenue, cash, transfer, the delivery fees in it, discounts and codes · cancels by whom, and each one by the restaurant with its order, sum, reason and name · money given back, each with its order and name · the 3 most ordered · the average rating and each bad one with its words. An empty part is left out |
+| T20 | Bad rating | No ratings group. 1 or 2 stars go to the alerts group with the words, the name, the phone, «افتح الطلب» and «تم التواصل», which deletes the alert. The daily report says «تم التواصل · {name}» or «محدش كلمه» next to it |
 
 Proposed, not answered yet: accept and «بدء التحضير» stay two taps (a scheduled order) · «نفد اليوم» and «المطبخ
 مشغول» at the cashier, items and prices at the owner only.
@@ -69,7 +70,7 @@ Proposed, not answered yet: accept and «بدء التحضير» stay two taps (
 Rare, nothing is built for it: an item runs out while the order is prepared and the customer does not want the rest → «رجوع خطوة», then cancel, and
 the kitchen gets «وقف طلب 1024» (told to the user with T8).
 
-Open: where a bad rating goes · where the menu is edited, then the points of the menu itself.
+Open: where the menu is edited, then the points of the menu itself.
 
 To check in the plan: a link to a message of a private group (`t.me/c/...`) needs the orders group to be a supergroup, and its id changes when a group
 becomes one · a bot deletes its own messages for 48 hours only. · the name of who gave the money back is not kept today
