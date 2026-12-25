@@ -2,6 +2,13 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines. Older log lines: `docs/progress/archive.md`._
 
+## Waiting for user
+
+- **checkout_payment/10 task 09, the phone run** (RMX2001 is enough, the Firebase Emulator runs on the PC, never the Android one). The user: (1) connects the phone by USB,
+  (2) answers: dummy Telegram values in `functions/.secret.local` first, so the test orders do not reach the real group «هيكا تجربه»? (Build's pick: yes). Look also at the
+  bottom padding (12) of the closed time card, and page 19 on a small screen with a big font. After «تمام»: merge → deploy `placeOrder` and `staffMessages` to `hika-dev`
+  from `develop` **before** the new app is tried there → one waiting order → the silent card in the group. Then a new chat: `checkout_payment/11`
+
 ## Before any release (must be done)
 
 - **checkout_payment/09 task 07, the test on Android 13 or newer:** put off by the user (2026-12-26), PR #117 merged without it, an exception for this sub-feature only. The task stays
@@ -30,10 +37,8 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - **Payment logos (user, 2026-12-23, during checkout_payment/08 task 12):** the real Vodafone Cash and InstaPay logos in place of the generic icons, in the payment part
   of the checkout and in the transfer screen (`TransferAccountPart`), matching the app and our design. Open for Prep: design review, Claude Design round, where
   the official logo files come from
-- **Change of L8 (user, 2026-12-22, checkout_payment/06 phone run):** an area with its fee by phone while the restaurant is closed → the order is taken and marked «waiting for the opening», the restaurant
-  calls the customer when it opens, and these orders go first, in the order they were sent. Today (as approved) the page blocks it with
-  «يمكن إرسال الطلب إلى هذه المنطقة بعد الفتح». Touches `placeOrder` (01/02), the time part of 06, the staff card (04/E8). Open for Prep: from when it can
-  be sent while closed, the text the customer sees, the staff card
+- **Old rule still in `checkout_payment/00-breakdown.md` (review of 10, nit 1):** D3 and A2 say that a by phone area waits until it opens, and the `orders` schema there has no
+  `waitsForOpening` → «changed by plan 10» at both, and one schema line, before the `orders/01` chat reads it
 
 ## Now
 
@@ -90,3 +95,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-26 · checkout_payment/10 task 06: a by phone area never stops the confirm because of the time (18 tests, 2 old ones gone) · unit 9219 / 9219
 - 2026-12-26 · checkout_payment/10 task 07: the closed time card says the order can be sent, no pickup link there (4 tests, 1 old one gone) · unit 9222 / 9222
 - 2026-12-26 · checkout_payment/10 task 08: page 19 says when the call comes (3 tests) · unit 9225 / 9225
+- 2026-12-26 · checkout_payment/10: `@code-reviewer` pass (0 major, 0 minor, 4 nits: 2 in `known-issues.md`, 1 for Prep, 1 fixed here) · PR open
