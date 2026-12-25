@@ -17,6 +17,9 @@ const HOURS: OpeningHours = { opens: 660, closes: 180, lastOrder: 150, closedByH
 const THURSDAY = '2026-01-15';
 const FRIDAY = '2026-01-16';
 const PICKUP_MINUTES = 20;
+const CLOSED_BY_HAND: OpeningHours = { ...HOURS, closedByHand: true };
+// After the closing, before the next opening.
+const NIGHT = cairo(FRIDAY, '4:00');
 
 const CENTER: DeliveryArea = { id: 'center', name: 'وسط البلد', fee: 25, minutes: 45, open: true };
 const BY_PHONE: DeliveryArea = { id: 'farm', name: 'العزبة', fee: null, minutes: null, open: true };
@@ -106,6 +109,11 @@ function input(overrides: Partial<CompareInput> = {}): CompareInput {
     now: cairo(THURSDAY, '20:00'),
     ...overrides,
   };
+}
+
+// A by phone order with nothing changed.
+function byPhoneInput(overrides: Partial<CompareInput> = {}): CompareInput {
+  return input({ request: byPhoneRequest(), bill: byPhoneBill(), area: BY_PHONE, ...overrides });
 }
 
 // Only the bill changed.
@@ -309,11 +317,78 @@ describe('changesOf', () => {
       });
     });
 
-    test('should be closed when a by phone order comes after the last order', () => {
-      const late = cairo(FRIDAY, '2:30');
+    test('should be closed when as soon as possible is closed by hand', () => {
+      expect(changesOf(input({ hours: CLOSED_BY_HAND }))).toEqual(timeOnly('closed'));
+    });
+  });
 
-      expect(changesOf(input({ request: byPhoneRequest(), bill: byPhoneBill(), area: BY_PHONE, now: late }))).toEqual({
+  describe('by phone while closed', () => {
+    test('should be null when a by phone order comes after the last order', () => {
+      expect(changesOf(byPhoneInput({ now: cairo(FRIDAY, '2:30') }))).toBeNull();
+    });
+
+    test('should be null when a by phone order comes after the closing', () => {
+      expect(changesOf(byPhoneInput({ now: NIGHT }))).toBeNull();
+    });
+
+    test('should be null when a by phone order comes while closed by hand', () => {
+      expect(changesOf(byPhoneInput({ hours: CLOSED_BY_HAND }))).toBeNull();
+    });
+
+    test('should hold only the bill when a price changed', () => {
+      const changed = byPhoneBill({
+        lines: [okLine('line-1', 150, { status: 'priceChanged', oldUnitPrice: 145 }), okLine('line-2', 155)],
+      });
+
+      expect(changesOf(byPhoneInput({ bill: changed, now: NIGHT }))).toEqual(billOnly(changed));
+    });
+
+    test('should hold only the fee change when the area turned by phone', () => {
+      const changed = byPhoneBill({ delivery: { areaId: 'center', state: 'byPhone' } });
+      const turned = { ...CENTER, fee: null, minutes: null };
+
+      expect(changesOf(input({ bill: changed, area: turned, now: NIGHT }))).toEqual(billOnly(changed));
+    });
+
+    test('should be by phone when the order pays by transfer', () => {
+      const transfer = byPhoneRequest({ payment: 'vodafoneCash' });
+
+      expect(changesOf(byPhoneInput({ request: transfer, now: NIGHT }))).toEqual({
         bill: byPhoneBill(),
+        time: null,
+        transferOff: 'byPhone',
+      });
+    });
+
+    test('should be slot gone when the order has a set time', () => {
+      const slot = byPhoneRequest({ time: slotAt(FRIDAY, '12:00') });
+
+      expect(changesOf(byPhoneInput({ request: slot, now: NIGHT }))).toEqual({
+        bill: byPhoneBill(),
+        time: 'slotGone',
+        transferOff: null,
+      });
+    });
+
+    test('should be closed when the area has a fixed fee', () => {
+      expect(changesOf(input({ now: NIGHT }))).toEqual(timeOnly('closed'));
+    });
+
+    test('should keep the area change when the area is closed', () => {
+      const changed = byPhoneBill({ delivery: { areaId: 'farm', state: 'closed' } });
+
+      expect(changesOf(byPhoneInput({ bill: changed, area: { ...BY_PHONE, open: false }, now: NIGHT }))).toEqual({
+        bill: changed,
+        time: 'closed',
+        transferOff: null,
+      });
+    });
+
+    test('should keep the area change when the area is missing', () => {
+      const changed = byPhoneBill({ delivery: { areaId: 'farm', state: 'missing' } });
+
+      expect(changesOf(byPhoneInput({ bill: changed, area: null, now: NIGHT }))).toEqual({
+        bill: changed,
         time: 'closed',
         transferOff: null,
       });

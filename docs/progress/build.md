@@ -94,3 +94,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-25 · checkout_payment/09 task 06: page 19 opens the sheet, DI, router (65 tests) · unit 9191 / 9191
 - 2026-12-25 · checkout_payment/09: `@code-reviewer` (0 major, 2 minor, 2 nits) → fix: the sheet closes on the answer also from under another route (2 tests) · backup minor waits for the user, nits in `known-issues.md` · unit 9193 / 9193
 - 2026-12-26 · checkout_payment/10 task 01: `nextOpening` (12 tests) · functions unit 1900 / 1900
+- 2026-12-26 · checkout_payment/10 task 02: the time never stops a by phone order (11 tests, 1 replaces an old one) · functions unit 1910 / 1910

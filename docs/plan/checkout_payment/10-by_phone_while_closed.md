@@ -113,7 +113,8 @@ Nothing new here: the same one `placeOrder` and one `staffMessages` per order, n
   today · a fixed fee area while closed → `closed` as today · build, lint, `test:unit` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** as planned. By phone = the area as the server reads it now. One old test replaced (by phone after the last order was `closed`). A closed or missing area while closed still answers its own change with `time: closed`, as before
 
 ## 03 — The order says it waits
 
