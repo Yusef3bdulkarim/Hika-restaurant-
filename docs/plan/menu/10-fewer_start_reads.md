@@ -1,6 +1,6 @@
 # Menu / 10 — Fewer reads at the start
 
-_Status: **draft** · 2026-12-26 · P1 and P2 decided (user) · C1-C11 and the tasks wait for approval._
+_Status: **approved** · 2026-12-26 · P1 and P2 decided one by one · assumptions C1-C11 confirmed (user)._
 
 - **Goal:** a start of the app reads the menu, banners, codes and areas from ready made docs, not doc by doc
 - **Branch:** `feat/fewer-start-reads` (from `develop`)
@@ -36,7 +36,7 @@ Customers a day inside the 50,000 free reads. An estimate: one start a day, 20 %
 | P1 (a) one doc | about 6 | about 2,500 |
 | P1 (a) + P2 (a) | about 6 | about 3,400 |
 
-## Assumptions (to confirm with the plan)
+## Assumptions (user confirmed, 2026-12-26)
 
 - C1 The restaurant changes the menu from the Telegram bot, never from the Firebase console (user, 2026-12-26). The bot has its own plan and writes the
   source docs. A trigger copies each change to `public/catalog` by itself, whoever wrote it: the bot, a seed, `resetSoldOut`
@@ -209,7 +209,8 @@ The entries keep every field and type of their docs (`active` and Timestamps too
 
 **Order:** 01 → 08.
 
-## Changes in the other docs (when the plan is approved)
+## Changes in the other docs (written there, 2026-12-26)
 
 - `00-breakdown.md` of the menu: row 10, the schema gets `public/catalog`, D1 (live menu) reads one doc, A5 (codes come from the catalog)
 - `00-architecture.md` § 5: `public/catalog`, the six triggers, the source collections are server only
+- `00-project-overview.md` and `00-roadmap.md`: the restaurant edits the menu from the Telegram bot

@@ -40,23 +40,25 @@ Guest: add · stepper · favorite · «استخدام» code ──▶ requireAc
 | 06 | `search` | `feat/menu-search` | **Plan `06-search.md` (S1-S4).** Search page per `M3-09` · route `/search` pushed (Menu search icon now, Home pill in 08) · pure `SearchMenu` (V10: from 2 chars, ignore tashkeel and end spaces, أ إ آ → ا, ة → ه, ى → ي, name + meal components) · results order V6 · highlight only the matched part in brand red, same weight (V7, check Arabic joining on device) · `SearchBloc` (`restartable`) · recent searches local (V9: save on result open or keyboard search, newest first, no duplicates, max 8) · «الأكثر طلبا» chips = best sellers → item page · no results · loading / offline empty / error from the menu stream | 01, 03 | 12 |
 | 07 | `offers` | `feat/menu-offers` | **Plan `07-offers.md` (O1-O3).** Offers page per `M4-14` ticket wallet · route `/offers` pushed · public codes (A5) + discounted items from the menu · `OffersBloc` · tickets (red stub, code body / item body, sold out last) · chips الكل / أكواد / أصناف (filter) · «ينتهي قريبا» group (≤ 3 days, relative words) then «كل العروض» by end date · «استخدام» → gate → `CartBloc` sets the code → «سيطبق في السلة» · another code → replaced + snackbar · free delivery strip (`AppConfig` free delivery fields, task here) · cap line only for percent codes · notifications row + empty «تفعيل إشعارات العروض» **hidden until E11** (S8) · filter empty · empty / loading / error | 01, 02 | 16 |
 | 08 | `home` (v1) | `feat/menu-home` | **Last. Plan `08-home.md` (K1 K2), approved 2026-12-17.** Red header (greeting, free delivery line, search pill → `/search`) · one operational alert (closed → last call → kitchen busy, `AppConfig`) · banners (max 5, by hand, Firestore `banners`) · category tiles 4 × 2 → Menu tab at that category · best sellers · meals · offers tickets → `/offers` · loading / offline empty / error. Not in v1: active order, previous order (E8), points line (E9), bell (E11) | 03, 06, 07 | 18 |
+| 10 | `fewer_start_reads` | `feat/fewer-start-reads` | **Plan `10-fewer_start_reads.md` (P1 P2), approved 2026-12-26.** The menu, banners, public codes and areas in one ready made doc `public/catalog`: 72 reads a start → 1 · six triggers keep it up to date · `previewCart` and `placeOrder` price from it · the source collections become server only | checkout_payment/11 | 8 |
 
 **Total ≈ 107 tasks** (02 = 9, 03 = 18, 04 = 16, 05 = 11, 06 = 12, 07 = 16, 08 = 18 after their plans; 03-15 … 03-17 added from the device run, 03-18 from the branch review). Main line 01 → 02 → 03 → 04. 06 and 07 can run after 03 in any order. 05 waits for the design; 08 is last.
 
 ## Firestore schema (draft, final in plan 01)
 
 ```
-menu_categories/{id}   ← public read
+public/catalog         ← public read, written by triggers only (10): { categories, items, meals, banners, codes, areas }, each { [id]: the doc }
+menu_categories/{id}   ← server only since 10 (public read before)
   name string · order int · active bool
-menu_items/{id}        ← public read
+menu_items/{id}        ← server only since 10
   categoryId · name · description · imageUrl? · order · active
   price? (fixed)  |  sizes [{ key: small|medium|large, price, soldOut }]   // one of the two
   addons [{ id, name, price }] · flavors? { max, options [{ id, name }] }
   discount? { percent, endsAt } · isBestSeller · isNew · soldOut
-combos/{id}            ← public read (UI name «الوجبات»)
+combos/{id}            ← server only since 10 (UI name «الوجبات»)
   name · imageUrl? · price · oldPrice · order · active · soldOut
   slots [{ name, fixed, defaultItemId, options [{ itemId, sizeKey?, priceDiff }] }]
-promo_codes/{code}     ← read only when public == true (A5); validation stays a callable (E5)
+promo_codes/{code}     ← server only since 10, the public ones are in `public/catalog`; validation stays a callable (E5)
 users/{uid}/favorites/{itemId}   ← owner read / create / delete (04)
 config/app             + openingHours · kitchenBusy · freeDelivery { enabled, minOrder }   (03 / 07 / 08)
 ```
@@ -65,7 +67,8 @@ config/app             + openingHours · kitchenBusy · freeDelivery { enabled, 
 
 - **D1 Menu reads.** (a) Live `snapshots()` on the 3 menu collections, one shared stream in the repository:
   sold out shows right away, Firestore cache serves it offline · (b) one `get()` per app open: fewer reads,
-  sold out shows only after a restart or pull to refresh. Small menu, one branch → read cost is low
+  sold out shows only after a restart or pull to refresh. Small menu, one branch → read cost is low.
+  _Changed 2026-12-26 (user, 10 P1): still live, from one doc `public/catalog` in place of the 3 collections_
 - **D2 Cart core.** (a) A small `cart_core` in E4 (lines, local save, `CartBloc`, badge, add feedback), E5 keeps
   the cart screen, edit, promo validation, summary — E4 can be tried end to end · (b) E4 add buttons do nothing
   until E5 — keeps E5 whole, but Menu / Item / Offers stay untestable on device
@@ -86,7 +89,7 @@ config/app             + openingHours · kitchenBusy · freeDelivery { enabled, 
 - A2 Item, Meal, Search and Offers are pushed on the root navigator (no bottom nav), back returns to the caller
 - A3 Photos: `imageUrl` nullable, placeholder until the real photos (photo identity steps 4-5); not blocking any task
 - A4 Seed data: from the Design Brief artifact module 4 (read during plan 01) + design samples, dev project only; prod waits for the restaurant data
-- A5 Offers codes come from `promo_codes` docs with `public == true` (no copy of the code data); server-only fields stay in another collection or the callable (E5)
+- A5 Offers codes come from `promo_codes` docs with `public == true` (since 10: from their copy in `public/catalog`, made by a trigger); server-only fields stay in another collection or the callable (E5)
 - A6 «الأكثر طلبا» everywhere (Menu, Search chips, Home) = admin flag `isBestSeller`; no search analytics (V5)
 - A7 «جديد» = admin flag `isNew`; discount ends by itself at `endsAt`
 - A8 No new packages: scroll spy with `ScrollController` + keys, local storage = `shared_preferences`, images = `cached_network_image` (all in use)
