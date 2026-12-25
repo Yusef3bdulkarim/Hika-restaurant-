@@ -544,9 +544,10 @@ The blocs know no other bloc. `WaitingTransferListener`, next to `SentOrderListe
 - **Done when:** the user says «تمام»
 - **Model:** Opus
 - **Owner:** Shared
-- **Status:** todo
+- **Status:** done
 - **Result:** Claude's run on RMX2001 (2026-12-24, before the user's): picture sizes in Storage, all `image/jpeg`: screenshot 1080 × 2000 62 KB · camera 201 KB · a 25 MB JPEG
   962 KB · a 1080 × 9000 screenshot 135 KB at 384 × 3200 · `hika-dev` back as it was (`holdMinutes` 60)
+  User okayed the phone run on 2026-12-25, with the fixes `ff01a57` and `718ab15` · open cases for E8: `build.md` «For Prep»
 
 ---
 

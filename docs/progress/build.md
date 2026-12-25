@@ -2,18 +2,6 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines. Older log lines: `docs/progress/archive.md`._
 
-## Waiting for user
-
-- **What:** checkout_payment/08 task 22. Runs on RMX2001: Claude (task 22 list, then C1-C23 of the check list artifact `797e8290-c10a-4180-9db4-7a8d86b57e63`), the user (A1-A7: font,
-  TalkBack, the group, said fine). The sender error fix (`ff01a57`) checked on the phone: visible above the footer and the keyboard. X9 stays (user). `hika-dev` back as it
-  was (`holdMinutes` 60, read back), no order `awaitingReceipt` left; orders 1019-1037 stay as test data
-- **Found in C1-C23, decided (user, 2026-12-25):** fixed `718ab15`: `+20` in the sender number, «فتح InstaPay» once, no keyboard after a sheet · the TalkBack copy
-  label not reproduced in code (check on the phone, within the 2 s) · BACK on the tabs → `known-issues.md` · the receipt sent during a kill, the items lost after the hold
-  over view → «For Prep» (E8)
-- **Not testable here:** C2 / C3 (the app asks no permission), C9 (no sign out in the app yet), C21 (weak network); C4 Arabic digits by code reading only
-- **Next:** the phone on USB → Claude builds and installs the dev build from `F:\\` → the user checks the fixes (sender error, `+20`, InstaPay double tap, keyboard after the
-  back sheet, TalkBack copy) → «تمام» → task 22 done → merge PR #113 → `develop` · no `hika-dev` deploy
-
 ## For Prep
 
 - **Transfer end cases (user, 2026-12-25, checkout_payment/08 task 22, for E8):** (a) the app is killed during «إرسال الإيصال»: the receipt arrives (`underReview`) but when the app opens
@@ -35,14 +23,11 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 
 ## Now
 
-- **For 08 task 17 (user, 2026-12-23, both points okayed 2026-12-24):** «تغيير الصورة» and «اختيار صورة أخرى» (`onChooseAgain` of `ReceiptPart`) open a choice between «من المعرض» and «الكاميرا»,
-  not the gallery straight away. Proposed: a small `HikaBottomSheet` with the two buttons of the empty state (not drawn, okayed) · sheet messages stay an `InlineAlert` in the sheet (okayed) · from 14: the page locks the sender field while sending (X22), and decides `senderTooLong` (no text, unreachable)
 - **Merged so far (details in `archive.md`):** E5 cart closed (cart/05, 07, 06) · E6 address closed (address/01-05) · checkout_payment/01-04 merged
   and on `hika-dev` (`checkoutOptions`, `placeOrder`, `counters/orders` at 1000, the 4 transfer callables, `endHolds`, `staffMessages`, both Telegram
   secrets, the bot in the test group «هيكا تجربه»). `config/app.restaurantPhone` is a test number, the real one is needed before the release.
   Prod needs its own bot, group and secrets (E11). Set a secret with `--data-file <file>`, never by pasting in the prompt
-- **checkout_payment/05 `checkout_data`** merged (PR #95), no deploy needed (no backend change). **checkout_payment/06 `checkout_screen`** merged (PR #98), no deploy needed (no backend change). **checkout_payment/07 `confirm_order`** merged (PR #99), no deploy needed (no backend change). **Now: `checkout_payment/08 transfer_screen`** on `feat/transfer-screen`, tasks 01-21 done, `@code-reviewer` and its fix round done, **next: PR and task 22** (the generated plugin files of `linux/`, `macos/`, `windows/` stay out of the commits)
-  (then 07-09, all in `prep.md` «Ready for Build»). E8 after E7
+- **checkout_payment/05 `checkout_data`** merged (PR #95), no deploy needed (no backend change). **checkout_payment/06 `checkout_screen`** merged (PR #98), no deploy needed (no backend change). **checkout_payment/07 `confirm_order`** merged (PR #99), no deploy needed (no backend change). **checkout_payment/08 `transfer_screen`** merged (PR #113), no deploy needed (no backend change). **Next: `checkout_payment/09 order_permission`** (the generated plugin files of `linux/`, `macos/`, `windows/` stay out of the commits). E8 after E7
 - Open for the user, from address/05: one shared «is it the current place» check in place of 4 private ones (`addresses_notice`, `address_form_page`,
   `addresses_page`, `place_sheet`; `DeliveryPlaceState` was not to change) · `_addressName` in `cart_place_row.dart` repeats `addressLabelText`
 - For Prep (user, 2026-12-20, address/05 phone run): the look of the «عناويني» screen will be changed as a whole later. Built now with the app's
@@ -97,3 +82,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-24 · checkout_payment/08: `@code-reviewer` (0 major, 3 minor, 4 nits) → fix round (user): the Home card in every Home state, a send of unknown type no longer replaces a waiting transfer, page 18 rebuilds only `ReceiptPart` on upload progress (11 tests) · nits in `known-issues.md` · unit 8916 / 8916
 - 2026-12-24 · checkout_payment/08 task 22 fix: the sender error stays above the footer and the keyboard, `WidgetsBindingObserver` on `TransferPage` (user) (2 tests) · unit 8918 / 8918
 - 2026-12-25 · checkout_payment/08 task 22 fixes (user): `+20` in the sender number (`SenderNumberFormatter`), «فتح InstaPay» once on a double tap, no keyboard again after a sheet · the TalkBack copy label not reproduced in code (test added, check on the phone) (23 tests) · unit 8941 / 8941
+- 2026-12-25 · checkout_payment/08 task 22: phone run okayed (user), the five fixes checked on RMX2001 · not testable there: C2 / C3, C9, C21 · `hika-dev`: orders 1019-1037 stay as test data · unit 8941 / 8941
