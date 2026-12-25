@@ -22,7 +22,7 @@ delivery or pickup, pay cash or by transfer, track orders and earn loyalty point
 |---|---|
 | Guest | Browse home + menu, offers, search. Any account action (cart add, favorite, checkout, orders, account tab, loyalty) → full Auth screen |
 | Customer | Everything: order, pay, track, rate, wallet, addresses, favorites, notifications, settings |
-| Restaurant owner / staff (outside app) | Review receipts, refunds, edit menu/config — via **Firebase console** in v1, separate admin panel later. Gets **Telegram alerts** for new orders and receipts, and changes the order status from the bot (2026-12-20, `docs/plan/orders/00-staff-bot.md`, built in E8) |
+| Restaurant owner / staff (outside app) | Review receipts, refunds, edit the menu from the **Telegram bot**, never from the Firebase console (user, 2026-12-26, its own plan before the release), separate admin panel later. Gets **Telegram alerts** for new orders and receipts, and changes the order status from the bot (2026-12-20, `docs/plan/orders/00-staff-bot.md`, built in E8) |
 
 ## 4. Features (v1)
 - **Onboarding:** splash with routing (first launch / guest / session / deep link), welcome — direction **ج · تايبوجرافي**, text option **1** (M2-02-Directions).
