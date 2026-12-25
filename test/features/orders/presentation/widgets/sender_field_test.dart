@@ -153,6 +153,24 @@ void main() {
         expect(controller.text, _phone);
       });
 
+      testWidgets('should drop the country code when +20 is pasted', (
+        tester,
+      ) async {
+        // Arrange
+        await pump(tester, number());
+
+        // Act
+        await tester.enterText(find.byType(TextField), '+20 112 345 6789');
+
+        // Assert
+        expect(controller.text, _phone);
+        expect(changes, [_phone]);
+        expect(
+          checkSender(PaymentMethod.vodafoneCash, controller.text),
+          const SenderOk(_phone),
+        );
+      });
+
       testWidgets('should stop the number at 11 digits', (tester) async {
         // Arrange
         await pump(tester, number());

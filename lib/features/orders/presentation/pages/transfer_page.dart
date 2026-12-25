@@ -131,6 +131,9 @@ class _TransferPageState extends State<TransferPage>
   /// «إضافة الأصناف إلى السلة» waits for the answer of the cart.
   bool _isAdding = false;
 
+  /// «فتح InstaPay» waits for the launcher: a second tap opens nothing.
+  bool _isOpeningInstapay = false;
+
   /// Where the page goes once it is the top one, null while it stays. The
   /// first way out wins.
   VoidCallback? _exit;
@@ -410,11 +413,14 @@ class _TransferPageState extends State<TransferPage>
   }
 
   Future<void> _openInstapay() async {
+    if (_isOpeningInstapay) return;
     final link = switch (_ownState.order?.payment) {
       TransferPayment(account: InstapayAccount(:final link)) => link,
       _ => null,
     };
+    _isOpeningInstapay = true;
     final result = await widget.launcher.openWebPage(link);
+    _isOpeningInstapay = false;
     if (result is ApiFailure && mounted) {
       showHikaSnackbar(
         context,
@@ -498,6 +504,9 @@ class _TransferPageState extends State<TransferPage>
   /// closed. Null when one is open already.
   Future<T?> _openSheet<T>(Future<T?> Function() open) async {
     if (_sheet != null) return null;
+    // The sheet would give the focus back to the field when it closes, and
+    // the keyboard would open again by itself.
+    _senderFocus.unfocus();
     final opened = open();
     // The sheet was pushed at once: it is the top route of the root
     // navigator. The predicate stops at it, so nothing is popped.

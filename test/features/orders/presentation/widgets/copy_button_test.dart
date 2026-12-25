@@ -184,6 +184,26 @@ void main() {
       semantics.dispose();
     });
 
+    testWidgets('should be read as «تم النسخ» when a screen reader copied', (
+      tester,
+    ) async {
+      // Arrange
+      final semantics = tester.ensureSemantics();
+      await pump(tester);
+
+      // Act
+      tester.semantics.tap(find.semantics.byLabel(_label));
+      await tester.pump();
+
+      // Assert
+      expect(clipboard, ['403']);
+      expect(
+        tester.getSemantics(find.byType(CopyButton)),
+        isSemantics(label: _copied, isButton: true, isLiveRegion: true),
+      );
+      semantics.dispose();
+    });
+
     testWidgets('should not be a live region when nothing was copied', (
       tester,
     ) async {

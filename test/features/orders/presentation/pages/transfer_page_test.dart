@@ -1347,6 +1347,25 @@ void main() {
         expect(find.text(_order), findsOneWidget);
       });
 
+      testWidgets('should keep the keyboard closed when the sheet closes', (
+        tester,
+      ) async {
+        // Arrange
+        await pump(tester);
+        await typeSender(tester, '011');
+        expect(senderHasFocus(tester), isTrue);
+        await back(tester);
+
+        // Act
+        await tester.tap(find.text(_continue));
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(find.text(_continue), findsNothing);
+        expect(senderHasFocus(tester), isFalse);
+        expect(tester.testTextInput.isVisible, isFalse);
+      });
+
       testWidgets('should do nothing while the receipt is sent', (
         tester,
       ) async {
@@ -1588,6 +1607,59 @@ void main() {
         await tester.pump();
 
         verify(() => launcher.openWebPage('https://ipn.eg/hika')).called(1);
+      });
+
+      testWidgets(
+        'should open InstaPay once when tapped again while it opens',
+        (tester) async {
+          // Arrange
+          final opening = Completer<ApiResult<void>>();
+          when(() => launcher.openWebPage(any()))
+              .thenAnswer((_) => opening.future);
+          await pump(
+            tester,
+            state: _waiting(
+              payment: _payment(
+                method: PaymentMethod.instapay,
+                account: _instapayAccount,
+              ),
+            ),
+          );
+          await tester.tap(find.text(_openInstapay));
+          await tester.pump();
+
+          // Act
+          await tester.tap(find.text(_openInstapay));
+          await tester.pump();
+
+          // Assert
+          verify(() => launcher.openWebPage(any())).called(1);
+          opening.complete(const ApiSuccess(null));
+        },
+      );
+
+      testWidgets('should open InstaPay again when tapped after it opened', (
+        tester,
+      ) async {
+        // Arrange
+        await pump(
+          tester,
+          state: _waiting(
+            payment: _payment(
+              method: PaymentMethod.instapay,
+              account: _instapayAccount,
+            ),
+          ),
+        );
+        await tester.tap(find.text(_openInstapay));
+        await tester.pump();
+
+        // Act
+        await tester.tap(find.text(_openInstapay));
+        await tester.pump();
+
+        // Assert
+        verify(() => launcher.openWebPage(any())).called(2);
       });
 
       testWidgets('should say it when InstaPay does not open', (tester) async {

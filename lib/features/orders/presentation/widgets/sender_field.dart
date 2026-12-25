@@ -9,6 +9,7 @@ import '../../../../core/theme/theme_context.dart';
 import '../../../../core/widgets/hika_link_button.dart';
 import '../../../../core/widgets/hika_text_field.dart';
 import '../../../address/domain/utils/address_rules.dart';
+import '../sender_number_formatter.dart';
 
 /// Why the number of [SenderField.number] is refused (plan 08 X20).
 enum SenderError {
@@ -66,12 +67,6 @@ class SenderField extends StatelessWidget {
 
   final bool _isNumber;
 
-  /// Digits only, Arabic ones too, and `01` + 9 of them (`phone_rules.dart`).
-  static final _numberFormatters = [
-    FilteringTextInputFormatter.allow(RegExp('[0-9٠-٩۰-۹]')),
-    LengthLimitingTextInputFormatter(11),
-  ];
-
   void _useMine(String phone) {
     controller.value = TextEditingValue(
       text: phone,
@@ -121,7 +116,7 @@ class SenderField extends StatelessWidget {
             ltr: true,
             keyboardType: TextInputType.phone,
             textInputAction: TextInputAction.done,
-            inputFormatters: _numberFormatters,
+            inputFormatters: const [SenderNumberFormatter()],
             errorText: switch (error) {
               SenderError.missing => l10n.senderMissing,
               SenderError.invalid => l10n.checkoutPhoneInvalid,
