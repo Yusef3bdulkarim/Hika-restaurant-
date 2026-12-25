@@ -1,6 +1,6 @@
 # Orders / 07 — Order end
 
-_Status: **approved** · 2026-12-23 · P1-P3 = (a), P4 texts as listed · assumptions R1-R24 confirmed (user)._
+_Status: **approved** · 2026-12-23 · P1-P3 = (a), P4 texts as listed · assumptions R1-R24 confirmed (user) · changed 2026-12-25 for A25, no time on the order page (user)._
 
 - **Goal:** the order page knows how an order ends. The customer cancels while it is allowed, with an optional reason, and hears at
   once when the restaurant started first. A cancelled order says who cancelled, why, and what comes back. A delivered order folds
@@ -41,7 +41,7 @@ _Status: **approved** · 2026-12-23 · P1-P3 = (a), P4 texts as listed · assump
 
   | Case | Text |
   |---|---|
-  | pickup handed over: title, label under the time, folded stage row | «استلمت طلبك» · «وقت الاستلام» · «تم الاستلام 9:38 م» |
+  | pickup handed over, the folded stage row | «تم الاستلام 9:38 م» |
   | cancelled by the restaurant, under «السبب» | itemOut «صنف غير متوفر» · noAnswer «تعذر الاتصال بك» · customerAsked «بناء على طلبك» · cannotDeliver «تعذر التوصيل إلى عنوانك» · other: the typed text, none typed → «سبب آخر» |
   | money line, a receipt was sent and the staff have not said what arrived | «سيتواصل المطعم معك بخصوص المبلغ المحول» |
   | money line, nothing arrived | «لم يصل مبلغ التحويل إلى المطعم» |
@@ -71,7 +71,7 @@ _Status: **approved** · 2026-12-23 · P1-P3 = (a), P4 texts as listed · assump
 - R4 A transfer cancelled from this page is the E7 08 `TransferDropped`: nothing goes back to the cart (only a hold over does)
 
 **Cancelled (review A8, A9)**
-- R5 One card in place of the alert, the status card and the stages; no cancel button. The title by who: «ألغى المطعم طلبك» ·
+- R5 One card in place of the alert and the stages; no cancel button. The title by who: «ألغى المطعم طلبك» ·
   «ألغيت طلبك» · «انتهى وقت التحويل». Under it the day and time of `cancel.at`: «الخميس 22 أكتوبر» «9:12 م» (`weekdayAndDate`,
   `time`)
 - R6 The why: restaurant → «السبب» and its words (P4) · hold → «ألغي الطلب لعدم وصول صورة الإيصال» · customer → nothing (its reason
@@ -85,10 +85,11 @@ _Status: **approved** · 2026-12-23 · P1-P3 = (a), P4 texts as listed · assump
 - R10 «اتصال» and «واتساب» stay on a cancelled page (drawn). The items stay open as 06 J18 (the drawing has them folded)
 
 **Delivered (review A1, D2, A11)**
-- R11 The status card «تم توصيل طلبك», the big time of `stageAt.delivered` and «وقت التوصيل» (pickup: P4). The 4 stages fold into one
-  done row «تم التوصيل 9:38 م». No alert, no cancel, no «اتصال» and «واتساب» row: the phone icon on top and the «مشكلة في الطلب»
+- R11 The 4 stages fold into one done row, «تم التوصيل» with the time of `stageAt.delivered` «9:38 م» (pickup: P4), at the top of the
+  page. No status card over it (A25, as drawn). No alert, no cancel, no «اتصال» and «واتساب» row: the phone icon on top and the
+  «مشكلة في الطلب»
   sheet keep the call (drawn)
-- R12 A delivered order with no `stageAt.delivered` (a test order written before orders/01): the card with no time, no rating card,
+- R12 A delivered order with no `stageAt.delivered` (a test order written before orders/01): the row with no time, no rating card,
   no «مشكلة في الطلب»
 - R13 The rating card, one of 4, by `canRate` and `canComment` (05) at the time the page is built (06 J22):
   - no stars, open → «كيف كان طلب #1024», 5 empty stars, «يصل التقييم إلى المطعم فقط»
@@ -133,7 +134,7 @@ _Status: **approved** · 2026-12-23 · P1-P3 = (a), P4 texts as listed · assump
 order page (06) ── order ──▶ running: «إلغاء الطلب» while canCustomerCancel ──▶ dialog ──▶ OrderCancelBloc ── CancelOrder(id, reason?)
                    │                                                             done → snackbar, the stream turns the page
                    ├─▶ cancelled: cancelViewOf(order) ──▶ one card (who, when, why, money, balance and code)
-                   └─▶ delivered: status card + folded stage + ratingCardOf(order, now)
+                   └─▶ delivered: folded stage row + ratingCardOf(order, now)
                                    stars ──▶ OrderRatingBloc ── RateOrder ──▶ 1-2: badsent · expired · rated → GetOrder once
                                    «أضف تعليقا» sheet ── AddRatingComment
                                    «مشكلة في الطلب» sheet ──▶ WhatsApp · call
@@ -158,7 +159,7 @@ lib/features/orders/presentation
                                               · expired(seq) · badSent(seq)
   bloc/my_orders_bloc.dart          + MyOrdersOrderRated(id, rating) (P2)
   order_rating_listener.dart
-  widgets/order_cancel_{button,dialog}.dart · order_cancelled_card.dart · order_delivered_card.dart · order_rating_card.dart
+  widgets/order_cancel_{button,dialog}.dart · order_cancelled_card.dart · order_delivered_row.dart · order_rating_card.dart
   widgets/rating_comment_sheet.dart · rating_notice_sheets.dart (badsent, expired) · order_problem_sheet.dart · order_bottom_bar.dart
 ```
 
@@ -274,14 +275,14 @@ One order, cancelled or rated with a comment: 1 to 2 calls, no read of its own. 
 - **Owner:** Claude
 - **Status:** todo
 
-## 08 — Delivered card and rating card
+## 08 — Delivered row and rating card
 
 - **Layer:** presentation (widgets)
 - **Goal:** the top of a delivered order (R11-R14).
-- **Touch:** create `lib/features/orders/presentation/widgets/order_delivered_card.dart` (status card and the folded stage row) ·
+- **Touch:** create `lib/features/orders/presentation/widgets/order_delivered_row.dart` (the folded stage row) ·
   `order_rating_card.dart` (`StarRating` as it is, read-only once sent) · ARB · tests mirrored
-- **Do NOT touch:** `StarRating`, the running status card (06)
-- **Done when:** tests: delivery and pickup words with the time · no time (R12) · the 4 cards of R13 · a star tap → its callback once
+- **Do NOT touch:** `StarRating`, the running stages (06)
+- **Done when:** tests: «تم التوصيل» and «تم الاستلام» with the time · no time (R12) · the 4 cards of R13 · a star tap → its callback once
   with n · stars sending take no tap · «أضف تعليقا» → its callback · tags and comment in `ratedfull` · read by screen readers · 360
   wide at 130 % · analyze clean · tests pass
 - **Model:** Opus
@@ -326,7 +327,8 @@ One order, cancelled or rated with a comment: 1 to 2 calls, no read of its own. 
 - **Do NOT touch:** the blocs, the parts of 06 not named here
 - **Done when:** tests with mocked blocs: running cash `received` → the cancel button, `preparing` → none · the dialog → the bloc gets the
   reason · done, started (with «اتصال»), failed (retry) snackbars, holdOver none · each cancelled kind: the card, no stages, «اتصال» and
-  «واتساب» · delivered: the card, the rating card, no contact row, «مشكلة في الطلب» inside 24 hours and no bar after · a star tap → the
+  «واتساب» · delivered: the folded row, the rating card, no contact row, «مشكلة في الطلب» inside 24 hours and no bar after · a star
+  tap → the
   bloc, badSent → the sheet once, expired → the sheet once · «أضف تعليقا» → the sheet · 360 × 640 at 130 %: scrolls, no overflow ·
   analyze clean · tests pass
 - **Model:** Opus

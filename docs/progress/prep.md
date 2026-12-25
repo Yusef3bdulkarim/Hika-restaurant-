@@ -25,7 +25,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 48: plan E8/12 `push_app` ✓ approved (P1 = (a), P2 texts, U1-U22; 10 tasks) → `docs/plan/orders/12-push_app.md` · every E8 plan is done
 - Step 49: E9 wallet design review ✓ research, W1-W10 + H1-H2 decided, prompt written → `docs/plan/wallet/00-design-review.md`
 - Step 50: E9 re-pull ✓ checked (artifact `1798159271-0586`) · the order page lost its time card (orders review A25, user)
-- Step 51 (next): orders/06 plan fix for A25 (docs PR, before Build reaches E8) · update overview L42 (W5, W8, W10) · then E9 breakdown
+- Step 51: plan fix for A25 ✓ approved in orders/06, 07, 08, 11, the breakdown and overview L39 · 09: the scheduled card shows its slot (M7)
+- Step 52 (next): update overview L42 (W5, W8, W10) · then E9 breakdown
 
 ## Ready for Build
 
