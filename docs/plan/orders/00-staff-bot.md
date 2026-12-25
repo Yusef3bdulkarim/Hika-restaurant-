@@ -52,6 +52,8 @@ changed only when this section is decided as a whole.
 | T7 | Cancel | An order cannot be cancelled once it is being prepared |
 | T8 | Not received | «لم يستلم» at the cashier, after «خرج للتوصيل» only (pickup: after it is ready), with «متأكد». The order ends as cancelled by the restaurant, reason «تعذر التوصيل»: not in the revenue, no points, a paid transfer goes to the refund. No new design |
 | T9 | Couriers | Not in any group: the restaurant has no couriers of its own, it calls different people (tuk-tuk, motorcycle) by phone |
+| T10 | Words for the courier | The cashier's «طلب 1024 جاهز» (T4b) carries what the courier needs: name, phone, area and description, map link, «المطلوب تحصيله 403 ج.م» or «مدفوع · لا يحصل شيء». The cashier copies it to WhatsApp or reads it on the phone. One message, not two |
+| T11 | Late | Counted until «خرج للتوصيل» only (changes L1 of orders/03, a pickup already stops at ready). After it nobody at the door taps. Accepted: a courier late on the road gives no alert. «تم التوصيل» is tapped by the cashier when the courier tells them or comes back |
 
 Proposed, not answered yet: accept and «بدء التحضير» stay two taps (a scheduled order) · the kitchen card has no phone, address or money · an alert to
 the cashier when an order waits 5 minutes with no «بدء التحضير» · the report names who cancelled or refunded, and why · «نفد اليوم» and «المطبخ
@@ -60,4 +62,4 @@ the cashier when an order waits 5 minutes with no «بدء التحضير» · t
 Rare, nothing is built for it: an item runs out while the order is prepared and the customer does not want the rest → «رجوع خطوة», then cancel, and
 the kitchen gets «وقف طلب 1024» (told to the user with T8).
 
-Open: how the address and the phone reach the courier (T9), and «late» after «خرج للتوصيل» as nobody taps at the door · where the menu is edited, then the points of the menu itself.
+Open: where the menu is edited, then the points of the menu itself.
