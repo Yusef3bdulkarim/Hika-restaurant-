@@ -25,9 +25,23 @@ _Status: **draft** · started 2026-12-25 · the decision points are discussed wi
   first tap. Closed in between (page opened 2:25 ص, sent 2:32): it is taken as a waiting order, page 19 says the call comes after the
   opening. Opened in between (10:50 ص, sent 11:03): it is a normal by phone order. So `placeOrder` never answers `changed` with a
   `time` for a by phone area; the bill, the fee and the transfer are still compared (L5)
+- **P4 The staff group** ✓ (a) (user, 2026-12-25): a silent card at night, one message with sound at the opening
+  - The card of a waiting order comes silent. Its second line: «اتصل بالعميل بعد الفتح الساعة 11:00 ص لتحديد الرسوم», closed by hand
+    «اتصل بالعميل بعد الفتح لتحديد الرسوم»
+  - At the opening, one message with sound lists every order still waiting for its call, oldest first:
+
+    ```
+    طلبات مستنية المكالمة 2
+    1021 · 2:40 ص · أحمد · 0112 345 6789 · قرية د
+    1022 · 4:05 ص · سارة · 0100 123 4567 · قرية د
+    ```
+
+  - Closed by hand: the message comes when the admin takes `closedNow` off inside the opening hours; taken off outside them, it comes
+    with the next opening
+  - Built in two parts: the card here, the message in `orders/03` (its every minute job), a plan change there
+- **P5 The order of the calls** ✓ follows from P4: the list is in the order they were sent and comes at the opening, before the new
+  orders. The app cannot force who is called first
 
 ## Open
 
-- P4 The staff card: the waiting mark, the sound at night, the reminder at the opening
-- P5 The order of the calls after the opening
 - P6 A set time order sent at night from a fixed fee area rings in the group today: silent too?
