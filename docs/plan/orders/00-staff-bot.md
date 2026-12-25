@@ -56,6 +56,9 @@ changed only when this section is decided as a whole.
 | T11 | Late | Counted until «خرج للتوصيل» only (changes L1 of orders/03, a pickup already stops at ready). After it nobody at the door taps. Accepted: a courier late on the road gives no alert. «تم التوصيل» is tapped by the cashier when the courier tells them or comes back |
 | T12 | Not started | «طلب 1024 مستني بدء التحضير من 5 دقايق» with sound, once more after 10 minutes, then no more. Not for a scheduled order (45 minutes reminder), a receipt in review (its own alert, the 5 minutes start at the accept) or an order sent while closed (the message at the opening) |
 | T13 | Alerts group | A second group for the cashier, alerts only, so the orders group stays clean. The groups are four: orders, alerts, kitchen, owner |
+| T14 | An alert | Has «افتح الطلب», a link to the card of that order in the orders group, and is deleted by the bot when it is handled: the alerts group shows only what still waits |
+| T15 | Orders group | The card of every order with its buttons (a new order with sound) · the receipt picture with accept and reject · the customer cancelled or changed to cash |
+| T16 | Alerts group | All with sound: not started (T12) · receipt waiting for review · rejected with no answer · scheduled soon · late · «طلب 1024 جاهز» with the courier's words (T10) · the customers to call at the opening |
 
 Proposed, not answered yet: accept and «بدء التحضير» stay two taps (a scheduled order) · the kitchen card has no phone, address or money · the report names who cancelled or refunded, and why · «نفد اليوم» and «المطبخ
 مشغول» at the cashier, items and prices at the owner only.
@@ -63,4 +66,7 @@ Proposed, not answered yet: accept and «بدء التحضير» stay two taps (
 Rare, nothing is built for it: an item runs out while the order is prepared and the customer does not want the rest → «رجوع خطوة», then cancel, and
 the kitchen gets «وقف طلب 1024» (told to the user with T8).
 
-Open: which message goes to which cashier group, a link from the alert to the card, an alert that goes when it is handled (T13) · where the menu is edited, then the points of the menu itself.
+Open: the kitchen card and what happens to it after «خلص» · where the menu is edited, then the points of the menu itself.
+
+To check in the plan: a link to a message of a private group (`t.me/c/...`) needs the orders group to be a supergroup, and its id changes when a group
+becomes one · a bot deletes its own messages for 48 hours only.
