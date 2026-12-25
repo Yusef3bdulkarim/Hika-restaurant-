@@ -8,25 +8,19 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Steps 5-10: plans E5/01-06 ✓ approved → `docs/plan/cart/01-06` (cart_pricing, cart_preview, cart_screen, cart_discounts, edit_from_cart, cross_sell)
 - Steps 11-18 (E6 review, breakdown, plans address/01-05, cart/07): `docs/progress/archive.md` § Prep steps 11-18
 - Steps 19-33 (E7 review, breakdown, plans checkout_payment/01-09): `docs/progress/archive.md` § Prep steps 19-33
-- Step 34: E8 orders design review ✓ research, 22 points decided, prompt written → `docs/plan/orders/00-design-review.md` (Build is on E7/02)
-- Step 35: E8 re-pull ✓ checked (artifact `1797904111-a697`), review closed
-- Step 36: E8 breakdown ✓ approved (D1-D6 = (a), A1-A24, 12 sub-features ≈ 130 tasks) → `docs/plan/orders/00-breakdown.md`
-- Step 37: plan E8/01 `staff_buttons` ✓ approved (P1-P3 = (a), P4 texts, T1-T24) → `docs/plan/orders/01-staff_buttons.md`
-- Step 38: plan E8/02 `order_push` ✓ approved (P1, P2 = (a), P3 texts, G1-G13; tokens in `push_tokens/{token}`) → `docs/plan/orders/02-order_push.md`
-- Step 39: plan E8/03 `order_timers` ✓ approved (P1, P2 = (a), P3 texts, L1-L22; the summary inside `orderTimers`) → `docs/plan/orders/03-order_timers.md`
-- Step 40: plan E8/04 `order_actions` ✓ approved (P1, P2 = (a), P3 texts, H1-H24) → `docs/plan/orders/04-order_actions.md`
-- Step 41: plan E8/05 `orders_data` ✓ approved (P1, P2 = (a), K1-K24) → `docs/plan/orders/05-orders_data.md`
-- Step 42: plan E8/06 `order_page` ✓ approved (P1-P3 = (a), P3 texts, J1-J26; new `config/app.whatsappPhone`) → `docs/plan/orders/06-order_page.md`
-- Step 43: plan E8/07 `order_end` ✓ approved (P1-P3 = (a), P4 texts, R1-R24; «إعادة الطلب» on the page moves to 10) → `docs/plan/orders/07-order_end.md`
-- Step 44: plan E8/08 `receipt_rejected` ✓ approved (P1-P3 = (a), P4 = (b), P5 = (a), P6 texts, N1-N24; P5 changes 04 H16) → `docs/plan/orders/08-receipt_rejected.md`
-- Step 45: plan E8/09 `orders_list` ✓ approved (P1-P5 = (a), P6 texts, M1-M24) → `docs/plan/orders/09-orders_list.md`
-- Step 46: plan E8/10 `reorder` ✓ approved (P1-P4 = (a), P5 texts, V1-V22; «طلبك السابق» on Home moves from 11 to 10) → `docs/plan/orders/10-reorder.md`
-- Step 47: plan E8/11 `home_orders` ✓ approved (P1-P4 = (a), P5 texts, H1-H24; page 19 keeps its one read) → `docs/plan/orders/11-home_orders.md`
-- Step 48: plan E8/12 `push_app` ✓ approved (P1 = (a), P2 texts, U1-U22; 10 tasks) → `docs/plan/orders/12-push_app.md` · every E8 plan is done
+- Steps 34-48 (E8 review, breakdown, plans orders/01-12): `docs/progress/archive.md` § Prep steps 34-48
 - Step 49: E9 wallet design review ✓ research, W1-W10 + H1-H2 decided, prompt written → `docs/plan/wallet/00-design-review.md`
 - Step 50: E9 re-pull ✓ checked (artifact `1798159271-0586`) · the order page lost its time card (orders review A25, user)
 - Step 51: plan fix for A25 ✓ approved in orders/06, 07, 08, 11, the breakdown and overview L39 · 09: the scheduled card shows its slot (M7)
-- Step 52 (next): update overview L42 (W5, W8, W10) · then E9 breakdown
+- Step 52: plan `checkout_payment/10-by_phone_while_closed` ✓ approved (P1, P2, P4 = (a), P3, P6 = (b), C1-C10) · orders/03, 05, 06, 11 changed with it
+- Step 53 (next): change plan for built code, «No `checkoutOptions` call» of `build.md` + **the cart opens with its total at once** (user, 2026-12-25): the phone
+  works out the bill from the menu, codes and area it already has, the server checks in the background when the cart is open, not on every
+  add from outside. Cause today: `CartPageBloc` prices in the background but drops the old bill, so the skeleton shows until the answer
+- Step 54: plan «fewer reads at the start» (user, 2026-12-25): the menu in one doc in place of 56, the same for banners, codes and areas. About 80 → 9 reads a start.
+  Estimate at 20 % buyers, one start a day: 450 users a day now, 2,300 after both steps (50,000 free reads, about 3,000 of them the server's after E8)
+- Step 55: «Transfer end cases» of `build.md`, checked case by case against orders/07, 09, 10, 11 (they look covered, not verified) ·
+  then «Payment logos»: design review and a Claude Design round
+- Step 56: update overview L42 (W5, W8, W10) · then E9 breakdown
 
 ## Ready for Build
 
@@ -52,6 +46,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - checkout_payment/07 confirm_order ✓ merged (PR #77), after checkout_payment/06
 - checkout_payment/08 transfer_screen ✓ merged (PR #80), after checkout_payment/07 · changed 03 (task 07, and task 11: 2 days) and 05 (tasks 02-05)
 - checkout_payment/09 order_permission ✓ merged (PR #82), after checkout_payment/08
+- checkout_payment/10 by_phone_while_closed ✓ merged (PR #116), after checkout_payment/09 and before orders/01 · the message at the opening is in orders/03
 - orders/01 staff_buttons ✓ merged (PR #101), after checkout_payment/04 · backend only
 - orders/02 order_push ✓ merged (PR #102), after orders/01 · backend only, the pushes are seen on the phone in orders/12
 - orders/03 order_timers ✓ merged (PR #103), after orders/02 · backend only, the messages are checked in the test group
@@ -67,17 +62,20 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 
 ## Open decisions
 
+- Asked 2026-12-25, not answered: the fee row when `previewCart` fails on the server, «تحدد بعد تحديث السلة»? · dummy Telegram values in
+  `functions/.secret.local` before the next Emulator run (Claude's pick: yes)
 - **Loyalty numbers task (user + Claude) before the prod deploy:** a setup the restaurant does not lose on, the owner sets it · every
   number from `config/loyalty` (points per pound, tiers, rates, minimum, expiry days, welcome gift), today's are test values (user, 2026-12-25)
 
 - Every plan from here on counts its server calls and Firestore reads: stay in the free limits as much as possible. Whole app: read
   once, ask again only when something changed or the server is really needed (user, 2026-12-20). Example: «Server calls»
   in `docs/plan/checkout_payment/06-checkout_screen.md`
-- To offer after plan E7/06: a look at what the built parts read today (menu, offers, areas, config, favorites, the profile at every start) against the same rule
 - Every step that only the user can do (bot, Storage, InstaPay link, real data): the lane guides it in the chat, one step at a time, and checks
   it before the next (user, 2026-12-20)
 - checkout_payment/03 task 12, «User first» is done: Storage is on in `hika-dev` (2026-12-20, checked: `hika-dev-3fb2e.firebasestorage.app`,
   `europe-west1`, rules closed). Prod: with the release (E11), in `europe-west1` too (user, 2026-12-20)
+- Not free on Blaze (checked 2026-12-25): a `europe-west1` Storage bucket has no free quota (receipts, cents a month) · 3 free Scheduler jobs per billing
+  account, 6 with prod ($0.30 a month) · the run time of the functions is not measured yet, for E11
 - Before the address/04 phone run (task 12): a public point near the user, for the test areas on `hika-dev` (never written in a file)
 - Before the address/03 phone run (task 13): restaurant phone for `config/app` on `hika-dev` (user) · real areas list from the
   restaurant (test areas until then)

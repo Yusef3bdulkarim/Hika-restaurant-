@@ -58,7 +58,7 @@ _Status: **approved** · 2026-12-24 · P1-P4 = (a), P5 texts as listed · assump
   | pickup before ready, the line | «الاستلام المتوقع حوالي 9:20 م» |
   | a booked slot after «بدء التحضير», the line | delivery «الوصول المتوقع بين 6:15 و 6:45 م» · pickup «الاستلام المتوقع بين 6:15 و 6:45 م» |
   | scheduled, the line under «طلبك مجدول بين 1:00 و 1:30 ص» | today «اليوم» · today after midnight «بعد منتصف الليل» (drawn) · tomorrow «غدا» · tomorrow after midnight «غدا بعد منتصف الليل» · tonight «الليلة» · another day «الخميس 22 أكتوبر» |
-  | by phone before the fee (06) · after it (the push of 02) | «يتصل بك المطعم لتحديد رسوم التوصيل ووقت الوصول» · «رسوم التوصيل 40 ج.م والإجمالي 418 ج.م» |
+  | by phone before the fee (06) · after it (the push of 02) | «يتصل بك المطعم لتحديد رسوم التوصيل ووقت الوصول» · «رسوم التوصيل 40 ج.م والإجمالي 418 ج.م» · before the fee and waiting for the opening (checkout_payment/10 P2, 2026-12-25): the sentence of page 19 |
   | late (06) · review too long (06), the line in place of the time | «تأخر الطلب عن موعده» · «تستغرق المراجعة وقتا أطول من المعتاد» |
   | locked (P2 (a)) | «الرفع متوقف بعد 3 محاولات» · «سيتواصل المطعم معك على رقمك» |
   | the chip of more running orders | one more «طلب آخر» (drawn) · two or more «طلبات أخرى» |
@@ -200,7 +200,7 @@ A customer with one transfer order that changes 4 times: 5 reads fewer than befo
   the rating end) · its test
 - **Do NOT touch:** `arrivalRangeOf`, `orderDayOf`, `ratingCardOf`, `rejectedViewOf`
 - **Done when:** tests: each status, delivery and pickup · as soon as possible and slot · scheduled today, after midnight, tomorrow,
-  tomorrow after midnight, another day · by phone before and after the fee · delayed → the new range · late → the late line ·
+  tomorrow after midnight, another day · by phone before the fee, waiting for the opening with and without its hour, after the fee · delayed → the new range · late → the late line ·
   review and review too long · rejected attempt 1, 2 and 3 (locked) · delivered with the rating open → its end · stars, the 12 hours
   over, no `stageAt.delivered` → null · past and cancelled → null · the bars of each · analyze clean · no `package:flutter` import
 - **Model:** Opus

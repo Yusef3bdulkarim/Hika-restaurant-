@@ -58,7 +58,9 @@ _Status: **approved** · 2026-12-23 · P1-P3 = (a), P3 texts as listed · assump
 - J7 One alert at a time, the first that applies: hold (`awaitingReceipt`: «بانتظار صورة الإيصال», «الطلب محجوز حتى 10:05 م»,
   «رفع الإيصال» → page 18 of E7 08) · rejected («نحتاج صورة أخرى للإيصال» with the reason, J9) · review too long (`reviewLateAt`
   while `underReview`, with the call) · review («الدفع قيد المراجعة», «نراجع الدفع خلال 10 دقائق عادة» from `reviewMinutes`) ·
-  late (with the call) · by phone before the fee («يتصل بك المطعم لتحديد رسوم التوصيل ووقت الوصول»)
+  late (with the call) · by phone before the fee («يتصل بك المطعم لتحديد رسوم التوصيل ووقت الوصول»; an order with `waitsForOpening`
+  says the sentence of page 19 in its place: «يتصل بك المطعم بعد الساعة 11:00 ص …», closed by hand «… بعد الفتح …»,
+  checkout_payment/10 P2, 2026-12-25)
 - J8 Dropped with the status card (A25): the hold end is in its alert (J7), the rejected alert has the reason only (J9)
 - J9 The rejected alert has the reason only (P3), no button: «رفع صورة جديدة» and page 21 are 08. Until 08 a rejected order is
   answered by a call (the phone icon, «اتصال»)
@@ -136,7 +138,7 @@ lib/features/orders/domain
   utils/order_stages_view.dart   StageStep(kind, state: done(at) | current | todo) · stagesOf(order) → 4 steps
                                  StageKind received · confirmPayment · preparing · onTheWay · ready · delivered · pickedUp
   utils/order_alert_view.dart    alertOf(order) → OrderAlert hold · rejected(reason) · reviewLong · review
-                                 · late · byPhone · none
+                                 · late · byPhone(waitsForOpening?) · none
 lib/features/app_config   AppConfig + whatsappPhone
 lib/core/launcher          UrlLauncherService.openWhatsApp(phone, text) · openWhatsApp(context, …) helper
 lib/features/orders/presentation
@@ -243,7 +245,7 @@ A customer who opens the page of a running order 10 times reads nothing more. Fa
 - **Do NOT touch:** the entities
 - **Done when:** tests: each alert of J7 from its order · the order of J7 when two apply (rejected and
   late, review too long and late, by phone and late) · the 4 rejection reasons · by phone after the fee, a delay, scheduled →
-  none · `delivered`, `cancelled` → none · analyze clean
+  none · by phone waiting for the opening, with and without its hour · `delivered`, `cancelled` → none · analyze clean
 - **Model:** Opus
 - **Owner:** Claude
 - **Status:** todo
@@ -284,7 +286,7 @@ A customer who opens the page of a running order 10 times reads nothing more. Fa
 - **Touch:** create `lib/features/orders/presentation/widgets/order_alert.dart` · ARB · its test
 - **Do NOT touch:** `InlineAlert` (used as it is)
 - **Done when:** widget tests with the texts and numbers of `hold`, `review`, `reviewlong`, `rejected` (each reason), `late`,
-  `byphone` · no alert → nothing drawn, no gap · the call action of late and review too long, «رفع الإيصال» → their callbacks once ·
+  `byphone` and its two waiting sentences · no alert → nothing drawn, no gap · the call action of late and review too long, «رفع الإيصال» → their callbacks once ·
   360 wide at 130 % · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude

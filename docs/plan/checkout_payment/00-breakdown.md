@@ -48,8 +48,9 @@ Cart «إتمام الطلب» ──▶ 16 checkout ── time ──▶ 17 ti
 | 07 | `confirm_order` | `feat/confirm-order` | Sending, offline, error, the 11 cases at confirm, stacked alerts and scroll · cart emptied after the order · page 19 with the stamp: cash, set time, pickup, by phone area · **first real order on the phone** | 06 | 14 |
 | 08 | `transfer_screen` | `feat/transfer-screen` | Page 18: copy, InstaPay link, gallery / camera, smaller picture, upload that outlives the page and starts again with the app, sender, countdown, method sheet, back sheet, hold over with an empty or a full cart · «يوجد طلب في انتظار التحويل» sheet · way back to a waiting transfer (D1) · page 19 under review | 07, 04 | 17 |
 | 09 | `order_permission` | `feat/order-permission` | Notifications sheet after the stamp, its motion and the reduced one, twice at most (O4) · system permission (D4) | 08 | 5 |
+| 10 | `by_phone_while_closed` | `feat/by-phone-while-closed` | Added 2026-12-25 (user), changes L8: a by phone area takes orders while closed, the order waits for the opening, silent staff card, new texts · the message at the opening is in orders/03 | 09 | 9 |
 
-**Total ≈ 106 tasks.** 01-04 are backend only, merged and deployed to `hika-dev` before 06 runs on the phone.
+**Total ≈ 115 tasks.** 01-04 are backend only, merged and deployed to `hika-dev` before 06 runs on the phone.
 01-04 touch `functions/` and rules only, so they are also the work of a separate Backend lane if the user opens one when
 Build gets here (pipeline §1): they do not wait for E6 02-05.
 
