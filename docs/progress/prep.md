@@ -13,9 +13,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 50: E9 re-pull ✓ checked (artifact `1798159271-0586`) · the order page lost its time card (orders review A25, user)
 - Step 51: plan fix for A25 ✓ approved in orders/06, 07, 08, 11, the breakdown and overview L39 · 09: the scheduled card shows its slot (M7)
 - Step 52: plan `checkout_payment/10-by_phone_while_closed` ✓ approved (P1, P2, P4 = (a), P3, P6 = (b), C1-C10) · orders/03, 05, 06, 11 changed with it
-- Step 53 (next): change plan for built code, «No `checkoutOptions` call» of `build.md` + **the cart opens with its total at once** (user, 2026-12-25): the phone
-  works out the bill from the menu, codes and area it already has, the server checks in the background when the cart is open, not on every
-  add from outside. Cause today: `CartPageBloc` prices in the background but drops the old bill, so the skeleton shows until the answer
+- Step 53: plan `checkout_payment/11-local_bill_and_times` written, P1-P9 decided (user, 2026-12-25) · **waits for the user's okay on the plan and B1-B14**, then
+  the changes in the other docs (listed at its end), the docs PR, and a line in «Ready for Build»
 - Step 54: plan «fewer reads at the start» (user, 2026-12-25): the menu in one doc in place of 56, the same for banners, codes and areas. About 80 → 9 reads a start.
   Estimate at 20 % buyers, one start a day: 450 users a day now, 2,300 after both steps (50,000 free reads, about 3,000 of them the server's after E8)
 - Step 55: «Transfer end cases» of `build.md`, checked case by case against orders/07, 09, 10, 11 (they look covered, not verified) ·
