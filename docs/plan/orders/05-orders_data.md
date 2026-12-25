@@ -53,6 +53,7 @@ _Status: **approved** · 2026-12-23 · P1, P2 = (a) · assumptions K1-K24 confir
   the names of the day of the order, never today's menu
 - K4 `total`, `deliveryFee`, `lines`, `isReceiptSent` and `cancelledBy` stay as getters, so the E7 code keeps compiling. A by phone
   order after its fee has `deliveryFee` and the new `total` (01 A5)
+- K4b `waitsForOpening` (checkout_payment/10, 2026-12-25) stays on `Order` as it is; a missing key reads as `null`
 - K5 `toString` shows no address, phone, account, typed staff note, comment or token (E7 U23)
 
 **Running orders (D3, P1)**

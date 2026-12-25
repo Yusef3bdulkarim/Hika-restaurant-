@@ -2,7 +2,8 @@
 
 _Status: **approved** · 2026-12-23 · P1, P2 = (a), P3 texts · assumptions L1-L22 confirmed (user).
 Changes of the breakdown: the summary runs inside `orderTimers` (P2), its window is 4:00 to 4:00 (L17, A15), sold out covers
-`combos` and sizes too (L21). The breakdown shape and `00-architecture.md` follow._
+`combos` and sizes too (L21). The breakdown shape and `00-architecture.md` follow. Changed 2026-12-25 (user, checkout_payment/10 P4): the message at the opening, L23-L27,
+tasks 12 and 13._
 
 - **Goal:** what must happen when time passes with nobody tapping happens by itself: a late order is flagged and the group told,
   a receipt waiting too long is flagged, a rejected receipt with no answer is reminded, a scheduled order is announced 45 minutes
@@ -99,6 +100,18 @@ Changes of the breakdown: the summary runs inside `orderTimers` (P2), its window
   night reset (`resetSoldOut`) only turns them false: no message. Silent: the staff marked it themselves in the console
 - L22 One Telegram call per change, no retry: a lost one is logged (the item still shows sold out in the app). No Firestore read
 
+**The message at the opening (2026-12-25, checkout_payment/10 P4)**
+- L23 A waiting order = a by phone delivery that is `received`, has `waitsForOpening` and no fee yet. Its `dueAt` is
+  `waitsForOpening.opensAt`; closed by hand (`null`) it has none, L26 gives it one. Once announced (`reminded.opening`) it has none
+- L24 The job finds the first one due, reads `config/app` once, and when the restaurant is open sends **one** message with sound with
+  every waiting order, oldest first: also one that is not due by itself. It never goes through `staffMessages`: it is about many orders
+- L25 `reminded.opening` is written on each of them after the send: a crash between the two can send the message twice, never skips it.
+  Telegram down → they stay due, the next minute tries again. A list over Telegram's limit goes on in a second message, no line is cut
+- L26 `closedNow` can still be on at the opening: the job sends nothing and deletes the `dueAt`. A new trigger on `config/app` acts only when
+  `closedNow` goes from true to false: inside the hours each waiting order gets `dueAt` = now, outside them the next opening
+  (`nextOpening`, checkout_payment/10 task 01). The job sends within a minute, one path for the message
+- L27 The hours changed and the restaurant is not open yet at the `dueAt` → the next opening is written, nothing is sent
+
 ## Texts
 
 Words of the staff group: no tashkeel, `·` between two things on one line (E7 04 Y8). Sample order 1024, Cairo times.
@@ -112,6 +125,7 @@ Words of the staff group: no tashkeel, `·` between two things on one line (E7 0
 | Rejected, attempt 3 | «طلب 1024 · الإيصال اترفض 3 مرات» · «اتصل بالعميل لإكمال الطلب أو الغيه» · the phone |
 | Scheduled soon | «طلب 1024 مجدول · الوصول بين 6:15 و 6:45 م · ابدأ التحضير» · pickup «… الاستلام بين 6:15 و 6:45 م …» |
 | Sold out | «بيتزا مارجريتا نفد اليوم» · «بيتزا مارجريتا · كبير نفد اليوم» · «وجبة العيلة نفد اليوم» |
+| Waiting for the call | «طلبات مستنية المكالمة 2», then one line an order: «1021 · 2:40 ص · أحمد · 0112 345 6789 · قرية د» (no name → without it) |
 | Summary | below |
 
 ```
@@ -132,6 +146,8 @@ any writer of an order ──▶ the order + dueAt (L9) ──▶ staffMessages 
 orderTimers every minute ──▶ orders dueAt <= now ──▶ per order, one transaction: flags + next dueAt
                                                    └▶ rating flag → sendOrderPush (02)
                          ──▶ 4:00-4:59 ص, no staff_summaries/{date} ──▶ orders of the day ──▶ summary ──▶ record · old questions go
+                         ──▶ a waiting order due, really open ──▶ one message with all of them ──▶ reminded.opening (L24, L25)
+config/app, closedNow true → false ──▶ openingDue ──▶ dueAt on each waiting order (L26)
 menu_items or combos updated, soldOut false → true ──▶ soldOutNotice ──▶ one message
 ```
 
@@ -140,13 +156,13 @@ orders/{id}  + these fields, server written
   dueAt?                     Timestamp   the next moment the job must look (L8)
   lateAt?                    Timestamp   deleted by «تأخير» and «قبول»
   reviewLateAt?              Timestamp   deleted by a new receipt
-  reminded { rejected?: 1-3, scheduled?: true, rating?: true }
+  reminded { rejected?: 1-3, scheduled?: true, rating?: true, opening?: true }
 staff_messages/{orderId}.timers   string[]   what the trigger sent: late@{ms} · review@{attempt} · rejected@{attempt} · scheduled
 staff_summaries/{date}            { sentAt }  server only
 ```
 
 New files: `functions/src/orders/{timer-rules,order-timers}.ts` · `functions/src/staff/{timer-notices,daily-summary,run-summary,
-sold-out}.ts`. No new package, no new secret: `orderTimers` and `soldOutNotice` get the two E7 Telegram secrets. Indexes: `dueAt`,
+sold-out,opening-notice}.ts` · `functions/src/orders/opening-due.ts`. No new package, no new secret: `orderTimers` and `soldOutNotice` get the two E7 Telegram secrets. Indexes: `dueAt`,
 `createdAt` and `askedAt` are single fields, made by Firestore on its own.
 
 ## Server calls
@@ -158,6 +174,8 @@ Free limits: functions 2M calls a month, Firestore 50,000 reads and 20,000 write
 | `orderTimers`, nothing due | 1 a minute (1,440 a day) | 1 read (an empty query counts 1) | — |
 | a due order | — | 1 read, 1 write · `staffMessages` 2 reads, 1 write | 1 message · rating: the push of 02 |
 | the summary | inside the 4:00 run | ≈ 60 reads of the record in that hour, 1 per order of the day, 1 write, old questions deleted | 1 message |
+| the opening, with waiting orders | inside the job | 1 read of the config, 1 per order that is `received`, 1 write per waiting order (each wakes `staffMessages`: 2 reads) | 1 message |
+| any change of `config/app` | 1 trigger | none, unless `closedNow` went off: 1 read per `received` order, 1 write per waiting one | — |
 | a sold out mark | 1 trigger per write of a menu doc | none | 1 message when it turns sold out |
 
 A cash delivery adds 2-3 due moments (late check, rating) ≈ 6 reads and 4 writes. 100 orders a day ≈ 1,440 + 600 + 160 reads: far
@@ -185,7 +203,7 @@ under the limits. `endHolds` keeps its own 1,440.
   `functions/test/unit/orders/timer-rules.test.ts`
 - **Do NOT touch:** anything that writes
 - **Done when:** tests: late for delivery and pickup, as soon as possible and slot, each status in and out (L1, L2) · by phone and
-  awaiting receipt → none · a transfer before and after accept (L3) · review with and without the flag, attempt 2 · rejected
+  awaiting receipt → none · a waiting order → its opening, closed by hand, announced or with its fee → none (L23) · a transfer before and after accept (L3) · review with and without the flag, attempt 2 · rejected
   attempts 1 and 3, already reminded · scheduled: placed early, placed late, accepted late, already preparing (L6) · rating at 20
   minutes, rated, after 12 hours · two open moments → the earlier · cancelled and done → none · build, lint, `test:unit` clean
 - **Model:** Opus
@@ -200,7 +218,7 @@ under the limits. `endHolds` keeps its own 1,440.
   (`reviewLateAt` deleted too) · `functions/src/orders/cancel-order.ts` (`dueAt` deleted) · their tests in `functions/test/unit/orders/`
   and `functions/test/functions/`
 - **Do NOT touch:** `end-holds.ts` (it cancels through `cancelOrder`) · what the callables answer
-- **Done when:** tests: cash as soon as possible → expected + 15 · slot placed early → `from` − 45 · transfer → none · cash after
+- **Done when:** tests: a waiting order → its opening · cash as soon as possible → expected + 15 · slot placed early → `from` − 45 · transfer → none · cash after
   the change → the new time + 15 · a receipt → `sentAt` + `reviewMinutes`, the flag gone · each cancel → none · the E7 tests still
   pass · build, lint, `test:unit`, `test:functions` clean
 - **Model:** Opus
@@ -313,18 +331,48 @@ under the limits. `endHolds` keeps its own 1,440.
 - **Owner:** Claude
 - **Status:** todo
 
-## 12 — Review, merge, deploy, try in the group
+## 12 — The words at the opening
+
+- **Layer:** backend (pure TS)
+- **Goal:** the waiting orders → the message or messages (L23-L25, Texts).
+- **Touch:** create `functions/src/staff/opening-notice.ts` (`waitingOrders(orders)`, `openingNotices(orders)`) ·
+  `functions/test/unit/staff/opening-notice.test.ts`
+- **Do NOT touch:** anything that reads or sends · `order-card.ts`
+- **Done when:** tests, the whole text: one, two in the order they were sent, no name, HTML in a name · with its fee, cancelled, preparing,
+  already announced, an ordinary by phone order → not in it · none → no message · over the limit → two messages, no line cut · build,
+  lint, `test:unit` clean
+- **Model:** Opus
+- **Owner:** Claude
+- **Status:** todo
+
+## 13 — The opening is announced
+
+- **Layer:** backend
+- **Goal:** the job sends the message once, and `closedNow` going off makes it due (L24-L27).
+- **Touch:** `functions/src/orders/order-timers.ts` · create `functions/src/orders/opening-due.ts` · `functions/src/index.ts` (`openingDue`,
+  `onDocumentUpdated` on `config/app`) · `functions/test/functions/order-timers.test.ts` · create
+  `functions/test/functions/opening-due.test.ts` · `functions/test/unit/index.test.ts`
+- **Do NOT touch:** `core/opening-hours.ts` · `placeOrder`
+- **Done when:** Emulator tests with a fake Telegram: 11:00 with two waiting → one message, both marked, the next minute → none · 10:59 →
+  nothing · Telegram fails, then works → one message · still closed by hand → nothing sent, no `dueAt` · `closedNow` off inside the
+  hours → due now, off at 5:00 ص → 11:00 · another field of the config → nothing written · the hours moved to 12:00 → due at 12:00 · build,
+  lint, `test:unit`, `test:functions` clean
+- **Model:** Opus
+- **Owner:** Claude
+- **Status:** todo
+
+## 14 — Review, merge, deploy, try in the group
 
 - **Layer:** wiring
 - **Goal:** the timers run on `hika-dev` and the user sees each message in the test group.
 - **Touch:** none (Build's progress files only)
 - **Steps:** `@code-reviewer` opus on the whole branch: every writer has `dueAt`, never twice, stale messages, the summary window,
-  no token or name in a log · PR · the user okays the merge on the review and the tests → from `develop`: deploy `orderTimers`,
+  no token or name in a log · PR · the user okays the merge on the review and the tests → from `develop`: deploy `orderTimers`, `openingDue`,
   `soldOutNotice`, `staffMessages`, `placeOrder`, `changePayment`, `submitReceipt`, `cancelWaitingOrder`, `endHolds`,
   `telegramWebhook` → sample orders on `hika-dev`, Build guiding one step at a time: a cash order with a short area time left with no
   tap → late message · then «تأخير 15» → late again later · a transfer receipt left alone → review message · a rejected one → the
   reminder after 30 minutes · a slot order placed an hour early → the 45 minutes message · an item marked sold out in the console →
-  its message · the next morning → the summary
+  its message · a by phone order with `closedNow` on, then off → the list with sound within a minute · the next morning → the summary
 - **Done when:** the user said «تمام» on the messages · the logs of the functions have no error · the rating push is checked on the
   phone in 12
 - **Model:** Opus
@@ -333,7 +381,7 @@ under the limits. `endHolds` keeps its own 1,440.
 
 ---
 
-**Order:** 01 → 12.
+**Order:** 01 → 14.
 
 **For 04:** `rateOrder` writes `rating` with the new `dueAt` (the rating moment closes) · the customer cancel goes through
 `cancelOrder` (`dueAt` deleted there) · attempts 2 and 3 go through `submitReceipt` (`reviewLateAt` deleted there). **For 06:** the
