@@ -54,12 +54,13 @@ changed only when this section is decided as a whole.
 | T9 | Couriers | Not in any group: the restaurant has no couriers of its own, it calls different people (tuk-tuk, motorcycle) by phone |
 | T10 | Words for the courier | The cashier's «طلب 1024 جاهز» (T4b) carries what the courier needs: name, phone, area and description, map link, «المطلوب تحصيله 403 ج.م» or «مدفوع · لا يحصل شيء». The cashier copies it to WhatsApp or reads it on the phone. One message, not two |
 | T11 | Late | Counted until «خرج للتوصيل» only (changes L1 of orders/03, a pickup already stops at ready). After it nobody at the door taps. Accepted: a courier late on the road gives no alert. «تم التوصيل» is tapped by the cashier when the courier tells them or comes back |
+| T12 | Not started | «طلب 1024 مستني بدء التحضير من 5 دقايق» with sound, once more after 10 minutes, then no more. Not for a scheduled order (45 minutes reminder), a receipt in review (its own alert, the 5 minutes start at the accept) or an order sent while closed (the message at the opening) |
+| T13 | Alerts group | A second group for the cashier, alerts only, so the orders group stays clean. The groups are four: orders, alerts, kitchen, owner |
 
-Proposed, not answered yet: accept and «بدء التحضير» stay two taps (a scheduled order) · the kitchen card has no phone, address or money · an alert to
-the cashier when an order waits 5 minutes with no «بدء التحضير» · the report names who cancelled or refunded, and why · «نفد اليوم» and «المطبخ
+Proposed, not answered yet: accept and «بدء التحضير» stay two taps (a scheduled order) · the kitchen card has no phone, address or money · the report names who cancelled or refunded, and why · «نفد اليوم» and «المطبخ
 مشغول» at the cashier, items and prices at the owner only.
 
 Rare, nothing is built for it: an item runs out while the order is prepared and the customer does not want the rest → «رجوع خطوة», then cancel, and
 the kitchen gets «وقف طلب 1024» (told to the user with T8).
 
-Open: where the menu is edited, then the points of the menu itself.
+Open: which message goes to which cashier group, a link from the alert to the card, an alert that goes when it is handled (T13) · where the menu is edited, then the points of the menu itself.
