@@ -23,7 +23,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 46: plan E8/10 `reorder` ✓ approved (P1-P4 = (a), P5 texts, V1-V22; «طلبك السابق» on Home moves from 11 to 10) → `docs/plan/orders/10-reorder.md`
 - Step 47: plan E8/11 `home_orders` ✓ approved (P1-P4 = (a), P5 texts, H1-H24; page 19 keeps its one read) → `docs/plan/orders/11-home_orders.md`
 - Step 48: plan E8/12 `push_app` ✓ approved (P1 = (a), P2 texts, U1-U22; 10 tasks) → `docs/plan/orders/12-push_app.md` · every E8 plan is done
-- Step 49 (next): E9 wallet design review
+- Step 49: E9 wallet design review ✓ research, W1-W10 + H1-H2 decided, prompt written → `docs/plan/wallet/00-design-review.md`
+- Step 50 (next): the user runs the prompt «M7-25 v2» in Claude Design → E9 re-pull + check · then update overview L42 (W5 expiry, W10 gift, W8 rate only)
 
 ## Ready for Build
 
@@ -63,6 +64,9 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - orders/12 push_app ✓ merged (PR #112), after orders/11 · no backend change · the real pushes on the phone need orders/01-04 on `hika-dev`
 
 ## Open decisions
+
+- **Loyalty numbers task (user + Claude) before the prod deploy:** a setup the restaurant does not lose on, the owner sets it · every
+  number from `config/loyalty` (points per pound, tiers, rates, minimum, expiry days, welcome gift), today's are test values (user, 2026-12-25)
 
 - Every plan from here on counts its server calls and Firestore reads: stay in the free limits as much as possible. Whole app: read
   once, ask again only when something changed or the server is really needed (user, 2026-12-20). Example: «Server calls»
