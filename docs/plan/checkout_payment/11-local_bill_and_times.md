@@ -18,7 +18,9 @@ _Status: **draft** · 2026-12-25 · decisions taken one by one with the user._
   already used). Until then the total has no discount, with the loading mark of today at the code. Every new code is asked once, typed or from
   Offers (a small change of P1). After that the phone keeps the rule of the code (percent or amount, most discount, least order, end; `previewCart`
   sends it) and works the discount out by itself, on the next visits too
-- P4 The server answers with another total: open
+- **P4 The server answers with another total** ✓ nothing is built for it (user, 2026-12-25: too rare, the restaurant does not change prices in the
+  middle of the orders, and the confirm checks again). The answer takes the place of the phone's bill, no new message, no task. The alerts that exist
+  (a price, an item that is out, the fee, the code) stay as they are
 - P5 The server does not answer (no connection, or it fails): open
 - P6 The pickup bill and the confirm button: open
 - P7 The times on the phone, and a wrong phone clock: open
