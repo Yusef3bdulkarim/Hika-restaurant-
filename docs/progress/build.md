@@ -7,12 +7,12 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - **What:** checkout_payment/08 task 22. Runs on RMX2001: Claude (task 22 list, then C1-C23 of the check list artifact `797e8290-c10a-4180-9db4-7a8d86b57e63`), the user (A1-A7: font,
   TalkBack, the group, said fine). The sender error fix (`ff01a57`) checked on the phone: visible above the footer and the keyboard. X9 stays (user). `hika-dev` back as it
   was (`holdMinutes` 60, read back), no order `awaitingReceipt` left; orders 1019-1037 stay as test data
-- **Found in C1-C23 (all minor, none a crash), the user decides fix now or `known-issues.md`:** (1) BACK on a tab other than Home closes the app (no `PopScope` in
-  `shell_page.dart`, from E2, not this branch) (2) `+20 100 000 0000` becomes `20100000000` and is refused (`sender_field.dart` filter) (3) «فتح InstaPay» has no guard against a
-  double tap (`_openInstapay`) (4) after a force stop during the send the receipt arrived but the app shows nothing about it (5) leaving the hold over view without «إضافة
-  الأصناف إلى السلة» loses the items for good (E8) (6) the keyboard opens again after the back sheet closes (7) the copy button keeps «نسخ رقم المحفظة» for TalkBack while it shows «تم النسخ»
+- **Found in C1-C23, decided (user, 2026-12-25):** fixed `718ab15`: `+20` in the sender number, «فتح InstaPay» once, no keyboard after a sheet · the TalkBack copy
+  label not reproduced in code (check on the phone, within the 2 s) · BACK on the tabs → `known-issues.md` · the receipt sent during a kill, the items lost after the hold
+  over view → «For Prep» (E8)
 - **Not testable here:** C2 / C3 (the app asks no permission), C9 (no sign out in the app yet), C21 (weak network); C4 Arabic digits by code reading only
-- **After:** the user's choice on (1)-(7) → «تمام» → task 22 done → merge PR #113 → `develop` · no `hika-dev` deploy
+- **Next:** the phone on USB → Claude builds and installs the dev build from `F:\\` → the user checks the fixes (sender error, `+20`, InstaPay double tap, keyboard after the
+  back sheet, TalkBack copy) → «تمام» → task 22 done → merge PR #113 → `develop` · no `hika-dev` deploy
 
 ## For Prep
 
