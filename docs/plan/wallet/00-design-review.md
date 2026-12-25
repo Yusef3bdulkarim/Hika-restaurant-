@@ -194,3 +194,4 @@ Artifact version `1798159271-0586`: 11 pages changed, 2 new (`M7-25-Near`, `M6-2
 - **Outside E9, by the user in Claude Design:** the top status card of the order page (title, the time range «9:30 – 9:50 م الوصول
   المتوقع», «تم تحديث الوقت», the scheduled day, the pickup time) is gone from every `M6-20-Track` variant. Page 20 now starts with «طلب
   #1024» and the stages. Affects E8 review A2, A3, A5 and plans orders/06 (and the late / delayed texts of 03, 04). Build has not reached E8
+  → ✓ the user: no time on the page at all, recorded as A25 in `docs/plan/orders/00-design-review.md` (2026-12-25)

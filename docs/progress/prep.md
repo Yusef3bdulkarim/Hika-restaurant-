@@ -24,7 +24,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 47: plan E8/11 `home_orders` ✓ approved (P1-P4 = (a), P5 texts, H1-H24; page 19 keeps its one read) → `docs/plan/orders/11-home_orders.md`
 - Step 48: plan E8/12 `push_app` ✓ approved (P1 = (a), P2 texts, U1-U22; 10 tasks) → `docs/plan/orders/12-push_app.md` · every E8 plan is done
 - Step 49: E9 wallet design review ✓ research, W1-W10 + H1-H2 decided, prompt written → `docs/plan/wallet/00-design-review.md`
-- Step 50 (next): the user runs the prompt «M7-25 v2» in Claude Design → E9 re-pull + check · then update overview L42 (W5 expiry, W10 gift, W8 rate only)
+- Step 50: E9 re-pull ✓ checked (artifact `1798159271-0586`) · the order page lost its time card (orders review A25, user)
+- Step 51 (next): orders/06 plan fix for A25 (docs PR, before Build reaches E8) · update overview L42 (W5, W8, W10) · then E9 breakdown
 
 ## Ready for Build
 

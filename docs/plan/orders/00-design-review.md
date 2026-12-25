@@ -195,3 +195,12 @@ looked at.
   the cancel rule (it stays in the overview)
 - Not pulled, not from this prompt: new `Dir2-Receipt`, `Dir3-Tray`, `M1-Home*`, `Main`, `Nav-Options`, `Artboard-hbeu`, `canvas.json`, and
   `M2-02-Welcome*` removed upstream. Asked the user
+
+## Change after the E9 re-pull (user, 2026-12-25)
+
+- **A25 No time on the order page:** the top status card (title, the range «9:30 – 9:50 م الوصول المتوقع», «تم تحديث الوقت», the scheduled
+  day, the pickup time) is removed from every `M6-20-Track` variant (artifact `1798159271-0586`). The page starts with «طلب #1024» and the
+  stages. No time line anywhere on the page. Why (user): the customer follows the stages and gets a push at each step, and the courier
+  calls before leaving. Kept as decided: the range on the Home order card and on page 19 (A3), the pushes with their times (A2, F1), the
+  late and review flags for the staff (03). To change: plan orders/06 (the status card and its time), and every text of 06, 07, 08, 11
+  that puts a time on page 20
