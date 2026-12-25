@@ -2,6 +2,13 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines. Older log lines: `docs/progress/archive.md`._
 
+## Waiting for user
+
+- **checkout_payment/09 task 07, the test on Android 13 or newer (user, 2026-12-25):** put off until the PC is free. **Do not start the emulator before the user says so.**
+  Why: the phone (RMX2001, Android 11) never shows the sheet (F6). Then: `emulator -avd Pixel_4a -skin 1080x2340` (Android 17; its skin file is missing, `Medium_Phone_API_36.1` has
+  no files), the check list of task 07, «تمام» → merge. After the merge stop: `orders/01` starts only when the user says that Prep finished Step 52
+- **Decision, asked after the test:** the Android backup can bring the count of the sheet and the «was asked» flag of the package to a new phone or a reinstall (review 09, minor 2)
+
 ## For Prep
 
 - **Android 12 and older, for E10 (Build, 2026-12-25, checkout_payment/09 task 03):** when the notifications are off there, the permission reads `refused`, but the system never
