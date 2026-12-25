@@ -1487,7 +1487,7 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - Step 32: plan E7/08 `transfer_screen` ✓ approved (P1-P3 = (a), P4 texts, X1-X34), plans 03 and 05 follow → `docs/plan/checkout_payment/08-transfer_screen.md`
 - Step 33: plan E7/09 `order_permission` ✓ approved (P1 = (b), P2 = (a), P3 texts, F1-F15) → `docs/plan/checkout_payment/09-order_permission.md` · every E7 plan is done
 
-## Prep steps 34-48
+## Prep steps 34-48 (moved from prep.md, 2026-12-25)
 
 - Step 34: E8 orders design review ✓ research, 22 points decided, prompt written → `docs/plan/orders/00-design-review.md` (Build is on E7/02)
 - Step 35: E8 re-pull ✓ checked (artifact `1797904111-a697`), review closed
