@@ -26,8 +26,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 49: E9 wallet design review ✓ research, W1-W10 + H1-H2 decided, prompt written → `docs/plan/wallet/00-design-review.md`
 - Step 50: E9 re-pull ✓ checked (artifact `1798159271-0586`) · the order page lost its time card (orders review A25, user)
 - Step 51: plan fix for A25 ✓ approved in orders/06, 07, 08, 11, the breakdown and overview L39 · 09: the scheduled card shows its slot (M7)
-- Step 52 (next): «Change of L8» from `build.md` § For Prep: a by phone area while the restaurant is closed → the order is taken and waits for the opening.
-  Before E8 (user, 2026-12-25). Touches `placeOrder` (built), the time part of checkout 06 (built), the staff card (orders/01)
+- Step 52: plan `checkout_payment/10-by_phone_while_closed` written, P1-P6 decided, **waits for the user's okay** (C1-C10 and its «Changes in the E8 plans»).
+  After it: those E8 changes, status approved, the docs PR, «Ready for Build» (after 09, before orders/01)
 - Step 53: «Transfer end cases» of `build.md`, checked case by case against orders/07, 09, 10, 11 (they look covered, not verified)
 - Step 54: «No `checkoutOptions` call» of `build.md`: a change plan for built code · then «Payment logos»: design review and a Claude Design round
 - Step 55: update overview L42 (W5, W8, W10) · then E9 breakdown
