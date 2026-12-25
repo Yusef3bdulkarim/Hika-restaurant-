@@ -158,7 +158,8 @@ Nothing new here: the same one `placeOrder` and one `staffMessages` per order, n
   that differ only here are not equal · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** as planned
 
 ## 06 — The confirm button works while closed
 
