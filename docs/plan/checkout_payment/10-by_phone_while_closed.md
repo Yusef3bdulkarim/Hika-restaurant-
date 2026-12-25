@@ -176,7 +176,8 @@ Nothing new here: the same one `placeOrder` and one `staffMessages` per order, n
   sends once · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** as planned. Old tests: 2 removed with what they tested (`byPhoneClosed`, the button turned off), 2 changed to the new behavior. A pickup with no time still gives `noTime`
 
 ## 07 — The time card
 

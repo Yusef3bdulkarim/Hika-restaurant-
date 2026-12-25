@@ -1518,3 +1518,17 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - Step 46: plan E8/10 `reorder` ✓ approved (P1-P4 = (a), P5 texts, V1-V22; «طلبك السابق» on Home moves from 11 to 10) → `docs/plan/orders/10-reorder.md`
 - Step 47: plan E8/11 `home_orders` ✓ approved (P1-P4 = (a), P5 texts, H1-H24; page 19 keeps its one read) → `docs/plan/orders/11-home_orders.md`
 - Step 48: plan E8/12 `push_app` ✓ approved (P1 = (a), P2 texts, U1-U22; 10 tasks) → `docs/plan/orders/12-push_app.md` · every E8 plan is done
+
+## Build log moved from build.md (2026-12-26)
+
+- 2026-12-24 · checkout_payment/08: `@code-reviewer` (0 major, 3 minor, 4 nits) → fix round (user): the Home card in every Home state, a send of unknown type no longer replaces a waiting transfer, page 18 rebuilds only `ReceiptPart` on upload progress (11 tests) · nits in `known-issues.md` · unit 8916 / 8916
+- 2026-12-24 · checkout_payment/08 task 22 fix: the sender error stays above the footer and the keyboard, `WidgetsBindingObserver` on `TransferPage` (user) (2 tests) · unit 8918 / 8918
+- 2026-12-25 · checkout_payment/08 task 22 fixes (user): `+20` in the sender number (`SenderNumberFormatter`), «فتح InstaPay» once on a double tap, no keyboard again after a sheet · the TalkBack copy label not reproduced in code (test added, check on the phone) (23 tests) · unit 8941 / 8941
+- 2026-12-25 · checkout_payment/08 task 22: phone run okayed (user), the five fixes checked on RMX2001 · not testable there: C2 / C3, C9, C21 · `hika-dev`: orders 1019-1037 stay as test data · unit 8941 / 8941
+- 2026-12-25 · checkout_payment/09 task 01: `firebase_messaging` 17.2.0, push registration off on both systems · unit 8941 / 8941
+- 2026-12-25 · checkout_payment/09 task 02: the rule of the sheet, `OpenPushPrompt`, `TurnOnNotifications` (53 tests) · unit 8994 / 8994
+- 2026-12-25 · checkout_payment/09 task 03: the permission of the phone and the stored count (66 tests) · unit 9060 / 9060
+- 2026-12-25 · checkout_payment/09 task 04: `PushPromptBloc` (20 tests) · unit 9080 / 9080
+- 2026-12-25 · checkout_payment/09 task 05: `showPushPromptSheet`, `PushSampleCards` (46 tests) · unit 9126 / 9126
+- 2026-12-25 · checkout_payment/09 task 06: page 19 opens the sheet, DI, router (65 tests) · unit 9191 / 9191
+- 2026-12-25 · checkout_payment/09: `@code-reviewer` (0 major, 2 minor, 2 nits) → fix: the sheet closes on the answer also from under another route (2 tests) · backup minor waits for the user, nits in `known-issues.md` · unit 9193 / 9193

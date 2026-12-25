@@ -36,7 +36,6 @@ class CheckoutFooter extends StatelessWidget {
     required this.kind,
     required this.total,
     required this.isBusy,
-    required this.isEnabled,
     required this.onTap,
     this.send = const OrderSendIdle(),
     super.key,
@@ -50,9 +49,6 @@ class CheckoutFooter extends StatelessWidget {
 
   /// The bill or the times are on their way.
   final bool isBusy;
-
-  /// False turns the button off.
-  final bool isEnabled;
   final VoidCallback onTap;
 
   /// The order of this page, as `OrderSendBloc` tells it.
@@ -82,7 +78,7 @@ class CheckoutFooter extends StatelessWidget {
             label: l10n.retry,
             size: HikaButtonSize.large,
             isLoading: isBusy,
-            onPressed: isEnabled ? onTap : null,
+            onPressed: onTap,
           ),
           OrderSendIdle() ||
           OrderSendRejected() ||
@@ -92,7 +88,7 @@ class CheckoutFooter extends StatelessWidget {
             price: total == null ? null : l10n.money(total),
             size: HikaButtonSize.large,
             isLoading: isBusy,
-            onPressed: isEnabled ? onTap : null,
+            onPressed: onTap,
           ),
         },
       ),
