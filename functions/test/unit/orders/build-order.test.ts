@@ -153,6 +153,17 @@ function pickupInput(overrides: Partial<OrderInput> = {}): OrderInput {
   });
 }
 
+// A by phone area: no fee, no minutes.
+function byPhoneInput(overrides: Partial<OrderInput> = {}): OrderInput {
+  return input({
+    request: request({ seen: { discount: 50, deliveryFee: null, balance: 17 } }),
+    bill: bill({ deliveryFee: null, delivery: { areaId: 'farm', state: 'byPhone' }, total: 378 }),
+    address: { ...HOME, areaId: 'farm' },
+    area: BY_PHONE,
+    ...overrides,
+  });
+}
+
 function transferInput(overrides: Partial<OrderInput> = {}): OrderInput {
   return input({ request: request({ payment: 'vodafoneCash' }), ...overrides });
 }
@@ -173,6 +184,7 @@ describe('buildOrder', () => {
         address: { ...HOME, areaName: 'وسط البلد' },
         contact: { name: 'احمد محمد', phone: '01098765432' },
         time: { kind: 'asap', expectedAt: cairo(THURSDAY, '21:45') },
+        waitsForOpening: null,
         lines: LINES,
         bill: {
           subtotal: 445,
@@ -232,19 +244,65 @@ describe('buildOrder', () => {
     });
 
     test('should have no time and no fee when the fee is agreed by phone', () => {
-      const order = buildOrder(
-        input({
-          request: request({ seen: { discount: 50, deliveryFee: null, balance: 17 } }),
-          bill: bill({ deliveryFee: null, delivery: { areaId: 'farm', state: 'byPhone' }, total: 378 }),
-          address: { ...HOME, areaId: 'farm' },
-          area: BY_PHONE,
-        }),
-      );
+      const order = buildOrder(byPhoneInput());
 
       expect(order.time).toBeNull();
       expect(order.bill.deliveryFee).toBeNull();
       expect(order.bill.total).toBe(378);
       expect(order.address?.areaName).toBe('العزبة');
+    });
+  });
+
+  describe('waiting for the opening', () => {
+    const CLOSED_BY_HAND: OpeningHours = { ...HOURS, closedByHand: true };
+
+    test.each([
+      ['4:00, after the closing', '04:00'],
+      ['10:59, before the opening', '10:59'],
+      ['2:30, the last order', '02:30'],
+    ])('should wait for 11:00 of the same date when a by phone order comes at %s', (_, clock) => {
+      const order = buildOrder(byPhoneInput({ now: cairo(FRIDAY, clock) }));
+
+      expect(order.waitsForOpening).toEqual({ opensAt: cairo(FRIDAY, '11:00') });
+    });
+
+    test('should stay received with no time when it waits', () => {
+      const order = buildOrder(byPhoneInput({ now: cairo(FRIDAY, '04:00') }));
+
+      expect(order).toMatchObject({ status: 'received', time: null });
+    });
+
+    test.each([
+      ['inside the hours', cairo(THURSDAY, '21:00')],
+      ['outside the hours', cairo(FRIDAY, '04:00')],
+    ])('should wait with no opening when the restaurant is closed by hand %s', (_, now) => {
+      const order = buildOrder(byPhoneInput({ now, hours: CLOSED_BY_HAND }));
+
+      expect(order.waitsForOpening).toEqual({ opensAt: null });
+    });
+
+    test.each([
+      ['at 11:00, the opening', cairo(FRIDAY, '11:00')],
+      ['at 21:00', cairo(THURSDAY, '21:00')],
+      ['a minute before the last order', cairo(FRIDAY, '02:29')],
+    ])('should not wait when a by phone order comes while open, %s', (_, now) => {
+      expect(buildOrder(byPhoneInput({ now })).waitsForOpening).toBeNull();
+    });
+
+    test('should not wait when a set time of a fixed fee area is sent while closed', () => {
+      const time = { kind: 'slot', start: cairo(FRIDAY, '13:00').toISOString() } as const;
+
+      const order = buildOrder(input({ now: cairo(FRIDAY, '04:00'), request: request({ time }) }));
+
+      expect(order.waitsForOpening).toBeNull();
+    });
+
+    // changesOf refuses these two while closed, so they never get here; the field still stays null.
+    test.each([
+      ['a fixed fee area', input({ now: cairo(FRIDAY, '04:00') })],
+      ['a pickup', pickupInput({ now: cairo(FRIDAY, '04:00') })],
+    ])('should not wait when it is %s', (_, closedInput) => {
+      expect(buildOrder(closedInput).waitsForOpening).toBeNull();
     });
   });
 

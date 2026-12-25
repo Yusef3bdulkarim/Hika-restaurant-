@@ -53,6 +53,7 @@ function order(overrides: Partial<FullOrder> = {}): FullOrder {
     status: 'received',
     createdAt: cairo('2026-01-15', '21:00'),
     time: { kind: 'asap', expectedAt: cairo('2026-01-15', '21:40') },
+    waitsForOpening: null,
     balanceUsed: 17,
     code: 'HIKA50',
     payment: { method: 'cash' },

@@ -38,6 +38,7 @@ function order(overrides: Partial<FullOrder> = {}): FullOrder {
     status: 'received',
     createdAt: cairo('21:00'),
     time: { kind: 'asap', expectedAt: cairo('21:40') },
+    waitsForOpening: null,
     balanceUsed: 0,
     code: null,
     payment: { method: 'cash' },

@@ -9,9 +9,18 @@ import type { SizeKey } from '../cart/request.js';
 import type { Instapay, TransferMethod, VodafoneCash } from '../checkout/payments.js';
 import { readFullAddress } from '../core/address-doc.js';
 import { readConfigDoc } from '../core/config-doc.js';
-import { asDocMap, BadDoc, type DocMap, readBool, readInt, readNonEmptyString, toDate } from '../core/doc-fields.js';
+import {
+  asDocMap,
+  BadDoc,
+  type DocMap,
+  isPresent,
+  readBool,
+  readInt,
+  readNonEmptyString,
+  toDate,
+} from '../core/doc-fields.js';
 import { isPhone } from '../core/phone.js';
-import type { OrderAddress, OrderBill, OrderTimeDoc } from './build-order.js';
+import type { OrderAddress, OrderBill, OrderTimeDoc, WaitsForOpening } from './build-order.js';
 import type { CancelledBy } from './cancel-order.js';
 import type { OrderFlavor, OrderLine, OrderMealPick, OrderNamedId } from './order-lines.js';
 import type { OrderType } from './request.js';
@@ -54,6 +63,8 @@ export interface StoredOrder {
   status: StoredOrderStatus;
   createdAt: Date;
   time: OrderTimeDoc;
+  // null when it does not wait, and for an order of before the field.
+  waitsForOpening: WaitsForOpening | null;
   // `bill.balance`: what goes back when the order is cancelled.
   balanceUsed: number;
   code: string | null;
@@ -112,6 +123,7 @@ export function readOrder(data: unknown): StoredOrder {
     status: readStatus(doc),
     createdAt: toDate(doc.createdAt),
     time: readTime(doc),
+    waitsForOpening: readWaitsForOpening(doc),
     balanceUsed: readIntFrom(asDocMap(doc.bill), 'balance', 0),
     code: readCode(doc),
     payment: readPayment(asDocMap(doc.payment)),
@@ -155,6 +167,14 @@ function readTime(doc: DocMap): OrderTimeDoc {
     default:
       throw new BadDoc('Unknown time kind');
   }
+}
+
+// A missing key is an order of before the field (plan checkout_payment/10 C3). Inside the map only an
+// explicit null means closed by hand.
+function readWaitsForOpening(doc: DocMap): WaitsForOpening | null {
+  if (!isPresent(doc.waitsForOpening)) return null;
+  const { opensAt } = asDocMap(doc.waitsForOpening);
+  return { opensAt: opensAt === null ? null : toDate(opensAt) };
 }
 
 // Only an explicit null means no code. It is stored normalized, as in the redemption's id.

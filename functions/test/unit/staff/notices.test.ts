@@ -15,6 +15,7 @@ function order(overrides: Partial<FullOrder> = {}): FullOrder {
     status: 'received',
     createdAt: new Date('2026-01-15T19:00:00Z'),
     time: { kind: 'asap', expectedAt: new Date('2026-01-15T19:40:00Z') },
+    waitsForOpening: null,
     balanceUsed: 0,
     code: null,
     payment: { method: 'cash' },

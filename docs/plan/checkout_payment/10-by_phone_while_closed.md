@@ -129,7 +129,9 @@ Nothing new here: the same one `placeOrder` and one `staffMessages` per order, n
   field; the same id again → the same order · build, lint, `test:unit`, `test:functions` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** as planned; «closed» is `asapOf`'s answer, no second rule. Outside the list: one fixture line in `test/unit/staff/{notices,order-card,steps}.test.ts` (`FullOrder` needs the field)
+  `npm run build` does not check the types of the tests: `npx tsc --noEmit` does
 
 ## 04 — The staff card
 
