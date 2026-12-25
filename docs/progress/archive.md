@@ -1486,3 +1486,21 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - Step 31: InstaPay link ✓ tried on an iPhone: opens the transfer to that address, the customer types the amount · Android in the phone run of 08
 - Step 32: plan E7/08 `transfer_screen` ✓ approved (P1-P3 = (a), P4 texts, X1-X34), plans 03 and 05 follow → `docs/plan/checkout_payment/08-transfer_screen.md`
 - Step 33: plan E7/09 `order_permission` ✓ approved (P1 = (b), P2 = (a), P3 texts, F1-F15) → `docs/plan/checkout_payment/09-order_permission.md` · every E7 plan is done
+
+## Prep steps 34-48
+
+- Step 34: E8 orders design review ✓ research, 22 points decided, prompt written → `docs/plan/orders/00-design-review.md` (Build is on E7/02)
+- Step 35: E8 re-pull ✓ checked (artifact `1797904111-a697`), review closed
+- Step 36: E8 breakdown ✓ approved (D1-D6 = (a), A1-A24, 12 sub-features ≈ 130 tasks) → `docs/plan/orders/00-breakdown.md`
+- Step 37: plan E8/01 `staff_buttons` ✓ approved (P1-P3 = (a), P4 texts, T1-T24) → `docs/plan/orders/01-staff_buttons.md`
+- Step 38: plan E8/02 `order_push` ✓ approved (P1, P2 = (a), P3 texts, G1-G13; tokens in `push_tokens/{token}`) → `docs/plan/orders/02-order_push.md`
+- Step 39: plan E8/03 `order_timers` ✓ approved (P1, P2 = (a), P3 texts, L1-L22; the summary inside `orderTimers`) → `docs/plan/orders/03-order_timers.md`
+- Step 40: plan E8/04 `order_actions` ✓ approved (P1, P2 = (a), P3 texts, H1-H24) → `docs/plan/orders/04-order_actions.md`
+- Step 41: plan E8/05 `orders_data` ✓ approved (P1, P2 = (a), K1-K24) → `docs/plan/orders/05-orders_data.md`
+- Step 42: plan E8/06 `order_page` ✓ approved (P1-P3 = (a), P3 texts, J1-J26; new `config/app.whatsappPhone`) → `docs/plan/orders/06-order_page.md`
+- Step 43: plan E8/07 `order_end` ✓ approved (P1-P3 = (a), P4 texts, R1-R24; «إعادة الطلب» on the page moves to 10) → `docs/plan/orders/07-order_end.md`
+- Step 44: plan E8/08 `receipt_rejected` ✓ approved (P1-P3 = (a), P4 = (b), P5 = (a), P6 texts, N1-N24; P5 changes 04 H16) → `docs/plan/orders/08-receipt_rejected.md`
+- Step 45: plan E8/09 `orders_list` ✓ approved (P1-P5 = (a), P6 texts, M1-M24) → `docs/plan/orders/09-orders_list.md`
+- Step 46: plan E8/10 `reorder` ✓ approved (P1-P4 = (a), P5 texts, V1-V22; «طلبك السابق» on Home moves from 11 to 10) → `docs/plan/orders/10-reorder.md`
+- Step 47: plan E8/11 `home_orders` ✓ approved (P1-P4 = (a), P5 texts, H1-H24; page 19 keeps its one read) → `docs/plan/orders/11-home_orders.md`
+- Step 48: plan E8/12 `push_app` ✓ approved (P1 = (a), P2 texts, U1-U22; 10 tasks) → `docs/plan/orders/12-push_app.md` · every E8 plan is done

@@ -1,13 +1,13 @@
 # Checkout and payment / 10 — By phone area while closed
 
-_Status: **draft** · 2026-12-25 · P1-P6 decided (user) · assumptions C1-C10 and the E8 changes wait for the user's okay._
+_Status: **approved** · 2026-12-25 · P1, P2, P4 = (a), P3, P6 = (b) · assumptions C1-C10 and the E8 changes confirmed (user)._
 
 - **Goal:** an area with its fee by phone takes orders while the restaurant is closed. The order waits, and the restaurant calls the
   customer when it opens. Replaces the «restaurant closed» half of L8 (`00-design-review.md`).
 - **Branch:** `feat/by-phone-while-closed` (from `develop`)
 - **API:** `placeOrder` (same request, same answers) · the trigger `staffMessages`. `checkoutOptions` does not change
 - **Out of scope:** the message at the opening (`orders/03`) · the order page and the Home card (`orders/06`, `orders/11`) · fixed fee
-  areas, pickup and set times · the «No `checkoutOptions` call» change (Prep step 54) · anything on prod
+  areas, pickup and set times · the «No `checkoutOptions` call» change (Prep step 53) · anything on prod
 - **Decision points for the user:** resolved (P1-P6)
 - **Starts after:** `checkout_payment/09` is merged, and before `orders/01` (user, 2026-12-25)
 
@@ -49,7 +49,7 @@ _Status: **draft** · 2026-12-25 · P1-P6 decided (user) · assumptions C1-C10 a
 - **P6 A set time order sent at night from a fixed fee area** ✓ (b) (user, 2026-12-25), not Claude's pick: its card rings as today.
   Only a waiting by phone order comes silent
 
-## Assumptions
+## Assumptions (user confirmed, 2026-12-25)
 
 - C1 «Closed» is what the server sees at the moment of the order: outside the hours, from the last order on, or `closedNow`. The same
   rule as today (01 V6)
@@ -219,18 +219,8 @@ Nothing new here: the same one `placeOrder` and one `staffMessages` per order, n
 
 **Order:** 01 → 09.
 
-## Changes in the E8 plans (written there after the user's okay)
+## Changes in the E8 plans (written there, 2026-12-25)
 
-- **orders/03**, the message at the opening (P4), two new tasks:
-  - `dueAt` of a waiting order with no fee yet = its `opensAt`. The every minute job finds the first one due, reads `config/app` once, and when
-    the restaurant is really open sends one message with **every** waiting order, then marks each `reminded.opening`. Marked after the send:
-    a crash can send it twice, never skips it
-  - still closed by hand at the opening → nothing is sent. A new trigger on `config/app` sends the message when `closedNow` goes off inside the
-    hours; off outside them → each waiting order gets the next opening as its `dueAt`
-  - a cancelled order or one with its fee is not in the list; an empty list sends nothing. More than one message only when the text is over
-    Telegram's limit
-  - reads: one per order that is `received` at the opening + one of the config, once a day. No read on a minute with nothing due
-- **orders/05**: `waitsForOpening` stays on `Order` as it grows
-- **orders/06** J7 and **orders/11**: before the fee, a waiting order shows the sentence of page 19 (P2) in place of «يتصل بك المطعم لتحديد
-  رسوم التوصيل ووقت الوصول»
-- **`00-design-review.md`** L8 and **`00-project-overview.md`** (Checkout): the new rule
+- **orders/03** L23-L27, tasks 12 and 13: the message at the opening
+- **orders/05** K4b · **orders/06** J7 · **orders/11** P5: the field stays, the sentence of page 19 shows before the fee
+- `00-design-review.md` L8, `00-breakdown.md`, `00-project-overview.md` (Checkout)

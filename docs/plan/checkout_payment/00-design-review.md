@@ -214,7 +214,8 @@ Discussed one by one with the user (from 2026-12-19).
     and the `hika-dev` seed · overview, roadmap and the E6 breakdown follow
 - **L8** ✓ an area with its fee by phone has no «وقت محدد», only «يحدد المطعم وقت الوصول عند التواصل»: the fee and the time are
   agreed in the same call · restaurant closed → such an order cannot be sent until it opens, the customer can change the
-  address or pick up · this area has no time, so its orders are taken until closing (follows from S1)
+  address or pick up · this area has no time, so its orders are taken until closing (follows from S1) · **changed 2026-12-25 (user):** while
+  closed the order is taken too and waits, the restaurant calls after the opening → plan 10
 - **K1-K4** ✓ all four fixes as listed
 - **Follows from the approved minimum balance (15 ج.م):** `cbalance` shows a balance that fell to 5 ج.م and still takes it
   off. Below 15 it cannot be used: no balance row, total 420 ج.م
