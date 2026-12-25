@@ -20,7 +20,9 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
   Estimate at 20 % buyers, one start a day: 450 users a day now, 2,300 after both steps (50,000 free reads, about 3,000 of them the server's after E8)
 - Step 55: «Transfer end cases» of `build.md`, checked case by case against orders/07, 09, 10, 11 (they look covered, not verified) ·
   then «Payment logos»: design review and a Claude Design round
-- Step 56: update overview L42 (W5, W8, W10) · then E9 breakdown
+- Step 56: review «weak connection in the whole app» (user, 2026-12-25): the first load of the menu, the receipt upload, addresses, orders. The cart and the
+  checkout are covered in step 53 (P5). The aim: few errors, nothing waits 60 seconds on a slow connection
+- Step 57: update overview L42 (W5, W8, W10) · then E9 breakdown
 
 ## Ready for Build
 
