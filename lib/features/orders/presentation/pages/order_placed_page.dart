@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -14,6 +16,9 @@ import '../../../../core/widgets/hika_stamp.dart';
 import '../../../../core/widgets/inline_error_block.dart';
 import '../../../app_config/domain/entities/branch.dart';
 import '../../../app_config/presentation/bloc/app_config_bloc.dart';
+import '../../../notifications/presentation/bloc/push_prompt_bloc.dart';
+import '../../../notifications/presentation/widgets/push_prompt_sheet.dart';
+import '../../../notifications/presentation/widgets/push_sample_cards.dart';
 import '../../domain/entities/order.dart';
 import '../../domain/entities/order_payment.dart';
 import '../bloc/order_placed_bloc.dart';
@@ -38,6 +43,11 @@ import '../widgets/order_placed_skeleton.dart';
 /// [onStillWaiting] the stamp waits for the order in any case, and never
 /// starts for one that still waits for its receipt: that is no
 /// confirmation, the page calls [onStillWaiting] once and shows nothing.
+///
+/// One second after both the stamp is at rest and the order is here, the
+/// page asks once to turn the notifications on (`M5-19-PermCash`, plan 09),
+/// through the [PushPromptBloc] above: only while nothing is over it, and
+/// never for an order with no [pushPromptKindOf].
 class OrderPlacedPage extends StatefulWidget {
   const OrderPlacedPage({
     required this.number,
@@ -74,6 +84,10 @@ class _OrderPlacedPageState extends State<OrderPlacedPage>
   // Design values.
   static const _top = 36.0;
 
+  /// From the later of the stamp and the order to the notifications sheet
+  /// (plan 09 F1).
+  static const _pushDelay = Duration(seconds: 1);
+
   /// Fades in everything under the stamp. `preserve`: the phone's reduced
   /// motion keeps the planned times, as the stamp does.
   late final AnimationController _rest = AnimationController(
@@ -86,6 +100,14 @@ class _OrderPlacedPageState extends State<OrderPlacedPage>
   late final Animation<double> _restOpacity;
   bool _reducedMotion = false;
   bool _calledBack = false;
+
+  bool _isStampDone = false;
+
+  /// Set once: the second never starts again.
+  Timer? _pushTimer;
+
+  /// The words of the notifications sheet, from the order as the second ended.
+  PushPromptKind? _pushKind;
 
   @override
   void didChangeDependencies() {
@@ -112,6 +134,7 @@ class _OrderPlacedPageState extends State<OrderPlacedPage>
 
   @override
   void dispose() {
+    _pushTimer?.cancel();
     _withStamp?.dispose();
     _rest.dispose();
     super.dispose();
@@ -141,6 +164,7 @@ class _OrderPlacedPageState extends State<OrderPlacedPage>
       OrderPlacedLoad.loading || OrderPlacedLoad.ready => false,
     };
     if (hasNumber ? _reducedMotion : failed) _showRest();
+    _waitToAsk();
   }
 
   /// The number and the tone of the stamp. With
@@ -158,8 +182,45 @@ class _OrderPlacedPageState extends State<OrderPlacedPage>
     return (number: number, isTransfer: isTransfer);
   }
 
-  /// The stamp is at rest. Plan 09 starts the notifications sheet here.
-  void _onStampDone() => _showRest();
+  void _onStampDone() {
+    _showRest();
+    _isStampDone = true;
+    _waitToAsk();
+  }
+
+  /// Starts the second before the notifications sheet, once the stamp is at
+  /// rest and the order is here.
+  void _waitToAsk() {
+    if (_pushTimer != null || !_isStampDone) return;
+    if (context.read<OrderPlacedBloc>().state.order == null) return;
+    _pushTimer = Timer(_pushDelay, _askForPush);
+  }
+
+  /// The second is over. With another page or a sheet over this one, nothing
+  /// opens, now or later, and nothing is counted (plan 09 F7).
+  void _askForPush() {
+    if (ModalRoute.isCurrentOf(context) != true) return;
+    final order = context.read<OrderPlacedBloc>().state.order;
+    if (order == null) return;
+    _pushKind = pushPromptKindOf(order);
+    if (_pushKind == null) return;
+    context.read<PushPromptBloc>().add(PushPromptDue(order.id));
+  }
+
+  /// Opens the notifications sheet, unless the page was covered since it
+  /// asked. Says so when the notifications could not be turned on.
+  Future<void> _openPushSheet() async {
+    final kind = _pushKind;
+    if (kind == null || ModalRoute.isCurrentOf(context) != true) return;
+    final bloc = context.read<PushPromptBloc>();
+    await showPushPromptSheet(context, kind: kind, bloc: bloc);
+    if (!mounted || bloc.state is! PushPromptFailed) return;
+    showHikaSnackbar(
+      context,
+      AppLocalizations.of(context).pushFailed,
+      tone: HikaSnackbarTone.error,
+    );
+  }
 
   void _showRest() {
     if (_rest.isDismissed) _rest.forward();
@@ -189,8 +250,16 @@ class _OrderPlacedPageState extends State<OrderPlacedPage>
       value: HikaSystemBars.onLight,
       child: Scaffold(
         backgroundColor: context.colors.background,
-        body: BlocListener<OrderPlacedBloc, OrderPlacedState>(
-          listener: (context, state) => _follow(state),
+        body: MultiBlocListener(
+          listeners: [
+            BlocListener<OrderPlacedBloc, OrderPlacedState>(
+              listener: (context, state) => _follow(state),
+            ),
+            BlocListener<PushPromptBloc, PushPromptState>(
+              listenWhen: (_, state) => state is PushPromptReady,
+              listener: (context, _) => _openPushSheet(),
+            ),
+          ],
           child: SafeArea(
             // The top margin leaves room for the stamp's 130 % frame.
             child: SingleChildScrollView(

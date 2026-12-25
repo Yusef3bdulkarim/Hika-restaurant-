@@ -1,4 +1,7 @@
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_core_platform_interface/test.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/core/di/injection.dart';
 import 'package:hika_app/core/firebase/firestore_provider.dart';
@@ -66,6 +69,10 @@ import 'package:hika_app/features/menu/domain/usecases/save_recent_search.dart';
 import 'package:hika_app/features/menu/domain/usecases/start_menu_sync.dart';
 import 'package:hika_app/features/menu/domain/usecases/watch_menu.dart';
 import 'package:hika_app/features/menu/presentation/bloc/search_bloc.dart';
+import 'package:hika_app/features/notifications/data/data_sources/notification_permission_data_source.dart';
+import 'package:hika_app/features/notifications/domain/repositories/notification_permission_repository.dart';
+import 'package:hika_app/features/notifications/domain/repositories/push_prompt_repository.dart';
+import 'package:hika_app/features/notifications/presentation/bloc/push_prompt_bloc.dart';
 import 'package:hika_app/features/offers/domain/repositories/promo_codes_repository.dart';
 import 'package:hika_app/features/offers/domain/usecases/start_promo_codes_sync.dart';
 import 'package:hika_app/features/offers/domain/usecases/watch_promo_codes.dart';
@@ -557,6 +564,84 @@ void main() {
 
         expect(first, isNot(same(second)));
       });
+    });
+
+    group('notifications', () {
+      // FirebaseMessaging needs a Firebase app.
+      setUpAll(() async {
+        setupFirebaseCoreMocks();
+        await Firebase.initializeApp();
+      });
+
+      test('should return a new PushPromptBloc when resolved twice', () async {
+        configureDependencies();
+        await sl.allReady();
+
+        final first = sl<PushPromptBloc>();
+        final second = sl<PushPromptBloc>();
+        addTearDown(first.close);
+        addTearDown(second.close);
+
+        expect(first, isNot(same(second)));
+      });
+
+      test(
+        'should return the same PushPromptRepository when resolved twice',
+        () async {
+          configureDependencies();
+          await sl.allReady();
+
+          expect(sl<PushPromptRepository>(), same(sl<PushPromptRepository>()));
+        },
+      );
+
+      test('should return the same NotificationPermissionRepository when '
+          'resolved twice', () async {
+        configureDependencies();
+        await sl.allReady();
+
+        expect(
+          sl<NotificationPermissionRepository>(),
+          same(sl<NotificationPermissionRepository>()),
+        );
+      });
+
+      test(
+        'should call nothing on the phone when the bloc is created',
+        () async {
+          final calls = <String>[];
+          const channel = MethodChannel(
+            'plugins.flutter.io/firebase_messaging',
+          );
+          final messenger =
+              TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+                ..setMockMethodCallHandler(channel, (call) async {
+                  calls.add(call.method);
+                  return null;
+                });
+          addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+          configureDependencies();
+          await sl.allReady();
+
+          final bloc = sl<PushPromptBloc>();
+          addTearDown(bloc.close);
+          await pumpEventQueue();
+
+          expect(calls, isEmpty);
+        },
+      );
+
+      for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+        test('should read the permission as on ${platform.name} when the phone '
+            'is one', () async {
+          debugDefaultTargetPlatformOverride = platform;
+          addTearDown(() => debugDefaultTargetPlatformOverride = null);
+          configureDependencies();
+          await sl.allReady();
+
+          expect(sl<NotificationPermissionDataSource>().platform, platform);
+        });
+      }
     });
 
     group('checkout', () {

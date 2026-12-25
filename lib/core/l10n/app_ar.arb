@@ -3270,5 +3270,69 @@
   "homeHoldUpload": "رفع الإيصال",
   "@homeHoldUpload": {
     "description": "Home card of an order that waits for its transfer: the button that opens the transfer page when there is no picture yet."
+  },
+  "pushTitle": "إشعارات بكل خطوة في طلبك",
+  "@pushTitle": {
+    "description": "Notification sheet over the confirmation page: title for a delivery or pickup order (design M5-19-PermCash)."
+  },
+  "pushLine": "تصلك الإشعارات عند تأكيد الطلب وخروجه للتوصيل",
+  "@pushLine": {
+    "description": "Notification sheet: line under pushTitle for a delivery order (design M5-19-PermCash)."
+  },
+  "pushLinePickup": "تصلك الإشعارات عند تأكيد الطلب وتجهيزه",
+  "@pushLinePickup": {
+    "description": "Notification sheet: line under pushTitle for a pickup order (plan 09 P3)."
+  },
+  "pushTitleTransfer": "إشعار فوري عند تأكيد الدفع",
+  "@pushTitleTransfer": {
+    "description": "Notification sheet: title for a transfer under review (design M5-19-PermTransfer)."
+  },
+  "pushLineTransfer": "يصلك إشعار لحظة تأكيد الدفع ثم مع كل خطوة في الطلب",
+  "@pushLineTransfer": {
+    "description": "Notification sheet: line under pushTitleTransfer (design M5-19-PermTransfer)."
+  },
+  "pushAllow": "تفعيل الإشعارات",
+  "@pushAllow": {
+    "description": "Notification sheet: main button, opens the permission dialog of the phone."
+  },
+  "pushLater": "ليس الآن",
+  "@pushLater": {
+    "description": "Notification sheet: text button that closes it."
+  },
+  "pushFailed": "تعذر تفعيل الإشعارات",
+  "@pushFailed": {
+    "description": "Snackbar after the notification sheet: the permission dialog or the phone settings could not be opened (plan 09 P3)."
+  },
+  "pushSampleConfirmed": "تم تأكيد طلبك",
+  "@pushSampleConfirmed": {
+    "description": "Notification sheet: title of the back sample card for a delivery or pickup order."
+  },
+  "pushSampleCooking": "المطعم بدأ تحضير الطلب",
+  "@pushSampleCooking": {
+    "description": "Notification sheet: line of a sample card, under pushSampleConfirmed or pushSamplePaid."
+  },
+  "pushSampleOnWay": "طلبك في الطريق",
+  "@pushSampleOnWay": {
+    "description": "Notification sheet: title of the front sample card for a delivery order."
+  },
+  "pushSampleOnWayLine": "المندوب خرج بالطلب الآن",
+  "@pushSampleOnWayLine": {
+    "description": "Notification sheet: line under pushSampleOnWay."
+  },
+  "pushSampleReady": "طلبك جاهز",
+  "@pushSampleReady": {
+    "description": "Notification sheet: title of the front sample card for a pickup order (plan 09 P3)."
+  },
+  "pushSampleReadyLine": "يمكن استلامه من الفرع الآن",
+  "@pushSampleReadyLine": {
+    "description": "Notification sheet: line under pushSampleReady (plan 09 P3)."
+  },
+  "pushSamplePaid": "تم تأكيد الدفع",
+  "@pushSamplePaid": {
+    "description": "Notification sheet: title of the front sample card for a transfer."
+  },
+  "pushSampleReview": "المطعم يراجع الدفع",
+  "@pushSampleReview": {
+    "description": "Notification sheet: line of the back sample card for a transfer, under placedReceipt."
   }
 }

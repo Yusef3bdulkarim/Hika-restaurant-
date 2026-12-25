@@ -108,7 +108,10 @@ The settings open with `GeolocatorPlatform.openAppSettings()`, in the app since 
   permission the package added · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `POST_NOTIFICATIONS` is the only permission new in the app (from `firebase_messaging`); the package also declares `INTERNET`, `ACCESS_NETWORK_STATE`,
+  `WAKE_LOCK` and `c2dm.permission.RECEIVE`, already there. Release merged manifest: switch at `false`. 3 new lock entries, no other version moved.
+  iOS: key set, not built (no Mac)
 
 ## 02 — The rule
 
@@ -123,7 +126,8 @@ The settings open with `GeolocatorPlatform.openAppSettings()`, in the app since 
   the dialog, never the settings after its answer; blocked → the settings, no dialog; granted → neither; each failure · analyze clean · tests pass · no `package:flutter` import
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** as planned. `canOpenPushPrompt` lives in `push_prompt.dart`; its count half is `PushPrompt.canOpenAgainFor`, so `OpenPushPrompt` stops before asking the phone
 
 ## 03 — Phone and storage
 
@@ -139,7 +143,9 @@ The settings open with `GeolocatorPlatform.openAppSettings()`, in the app since 
   a text, no order id · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** as planned. From the source of the package: on Android 12 and older an «off» is `denied` → `refused`, but the system never asks there (note for E10 in `build.md`)
+  For 07: the package keeps its own «was asked» flag in the shared preferences file `io.flutter.plugins.firebase.messaging.permissions`: remove it too when resetting with `adb`
 
 ## 04 — `PushPromptBloc`
 
@@ -153,7 +159,8 @@ The settings open with `GeolocatorPlatform.openAppSettings()`, in the app since 
   clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** as planned. The states only move forward: a `Due` after the sheet opened does nothing, one after a «no» asks again. `Failed` carries no failure (one text, P3)
 
 ## 05 — The sheet
 
@@ -170,7 +177,9 @@ The settings open with `GeolocatorPlatform.openAppSettings()`, in the app since 
   with the sheet · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** matches the drawn pages side by side, except the icons, dimming and shadow of the app (F12). While the system dialog is open nothing closes the sheet, as the transfer sheets do
+  Times of the transfer cards as drawn: 9:07 م and 9:12 م. The panel stays, the text and the buttons scroll. `PushPromptKind` is in `push_sample_cards.dart`
 
 ## 06 — Page 19 asks
 
@@ -188,7 +197,9 @@ The settings open with `GeolocatorPlatform.openAppSettings()`, in the app since 
   first order → sheet, second → sheet, third → none · the page under the sheet works after it is closed · old tests of 07 and 08 unchanged · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** as planned. Helper outside the list: `test/helpers/fake_push_prompt.dart` (shared by the page and router tests); old tests got an idle fake bloc only, no expectation changed
+  Another page opened between `Due` and `Ready` (a few ms) → no sheet, but the time is counted (F4 saves first)
 
 ## 07 — Phone run
 

@@ -49,6 +49,7 @@ import '../../features/menu/presentation/pages/item_details_page.dart';
 import '../../features/menu/presentation/pages/meal_details_page.dart';
 import '../../features/menu/presentation/pages/menu_page.dart';
 import '../../features/menu/presentation/pages/search_page.dart';
+import '../../features/notifications/presentation/bloc/push_prompt_bloc.dart';
 import '../../features/offers/presentation/bloc/offers_bloc.dart';
 import '../../features/offers/presentation/pages/offers_page.dart';
 import '../../features/orders/presentation/bloc/order_placed_bloc.dart';
@@ -488,8 +489,14 @@ class _OrderPlacedRoute extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => sl<OrderPlacedBloc>()..add(OrderPlacedStarted(orderId)),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (_) =>
+              sl<OrderPlacedBloc>()..add(OrderPlacedStarted(orderId)),
+        ),
+        BlocProvider(create: (_) => sl<PushPromptBloc>()),
+      ],
       child: OrderPlacedPage(
         number: number,
         launcher: sl<UrlLauncherService>(),

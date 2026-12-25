@@ -134,6 +134,8 @@ import 'package:hika_app/features/menu/presentation/pages/item_details_page.dart
 import 'package:hika_app/features/menu/presentation/pages/meal_details_page.dart';
 import 'package:hika_app/features/menu/presentation/pages/menu_page.dart';
 import 'package:hika_app/features/menu/presentation/pages/search_page.dart';
+import 'package:hika_app/features/notifications/domain/entities/push_prompt.dart';
+import 'package:hika_app/features/notifications/presentation/bloc/push_prompt_bloc.dart';
 import 'package:hika_app/features/offers/domain/entities/offers.dart';
 import 'package:hika_app/features/offers/domain/entities/promo_code.dart';
 import 'package:hika_app/features/offers/domain/usecases/watch_promo_codes.dart';
@@ -165,6 +167,7 @@ import 'package:hika_app/features/orders/presentation/pages/transfer_page.dart';
 import 'package:hika_app/features/orders/presentation/waiting_transfer_listener.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../helpers/fake_push_prompt.dart';
 import '../../helpers/mock_addresses_bloc.dart';
 import '../../helpers/mock_cart_bloc.dart';
 import '../../helpers/mock_cart_page_bloc.dart';
@@ -199,6 +202,20 @@ class _MockAuthBloc extends MockBloc<AuthEvent, AuthState>
 
 class _MockOrderSendBloc extends MockBloc<OrderSendEvent, OrderSendState>
     implements OrderSendBloc {}
+
+class _MockPushPromptBloc extends MockBloc<PushPromptEvent, PushPromptState>
+    implements PushPromptBloc {}
+
+/// Never opens the notifications sheet of the order page.
+_MockPushPromptBloc _idlePushPromptBloc() {
+  final bloc = _MockPushPromptBloc();
+  whenListen(
+    bloc,
+    const Stream<PushPromptState>.empty(),
+    initialState: const PushPromptIdle(),
+  );
+  return bloc;
+}
 
 /// App-wide in the app; the checkout page sends its order to it.
 _MockOrderSendBloc _orderSendBloc() {
@@ -492,8 +509,11 @@ Order _transferOrder({
 );
 
 /// The order `o1` as the server stored it: a cash pickup of two sauces.
-final _placedOrder = Order(
-  id: 'o1',
+final _placedOrder = _placedOrderOf('o1');
+
+/// [_placedOrder] with the id [id].
+Order _placedOrderOf(String id) => Order(
+  id: id,
   number: 1024,
   status: OrderStatus.received,
   createdAt: DateTime(2026, 12, 22, 21),
@@ -3725,6 +3745,7 @@ void main() {
           ..registerFactory<OrderPlacedBloc>(
             () => OrderPlacedBloc(WatchOrder(orders)),
           )
+          ..registerFactory<PushPromptBloc>(_idlePushPromptBloc)
           // The transfer page: its calls, the account phone and its method
           // sheet.
           ..registerFactory<TransferActionBloc>(
@@ -3908,6 +3929,151 @@ void main() {
           router.pop();
           await tester.pumpAndSettle();
           expect(find.byType(OrderPlacedPage), findsOneWidget);
+        });
+      });
+
+      group('notifications sheet', () {
+        late FakePushPhone phone;
+
+        setUp(() {
+          phone = FakePushPhone();
+          sl
+            ..unregister<PushPromptBloc>()
+            ..registerFactory<PushPromptBloc>(phone.bloc);
+        });
+
+        final sheet = find.byType(BottomSheet);
+
+        /// More than the stamp and its second.
+        Future<void> waitForSheet(WidgetTester tester) async {
+          await tester.pump(const Duration(seconds: 2));
+          await tester.pumpAndSettle();
+        }
+
+        /// Home, then the page of the placed order [id].
+        Future<void> openNextOrder(
+          WidgetTester tester,
+          GoRouter router,
+          String id,
+        ) async {
+          router.goNamed(AppRoutes.homeName);
+          await tester.pumpAndSettle();
+          orders.change(_placedOrderOf(id));
+          unawaited(
+            router.pushNamed(
+              AppRoutes.orderPlacedName,
+              pathParameters: {'id': id},
+              extra: 1024,
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(find.byType(OrderPlacedPage), findsOneWidget);
+          await waitForSheet(tester);
+        }
+
+        /// «ليس الآن» on the open sheet.
+        Future<void> refuse(WidgetTester tester) async {
+          await tester.tap(find.text(l10n.pushLater));
+          await tester.pumpAndSettle();
+          expect(sheet, findsNothing);
+        }
+
+        testWidgets('should open with the pickup words when the first order '
+            'is placed', (tester) async {
+          // Arrange
+          await confirmOrder(tester);
+
+          // Act
+          await waitForSheet(tester);
+
+          // Assert
+          expect(sheet, findsOneWidget);
+          expect(find.text(l10n.pushLinePickup), findsOneWidget);
+          expect(phone.kept, const PushPrompt(times: 1, lastOrderId: 'o1'));
+        });
+
+        testWidgets('should open again when the second order is placed', (
+          tester,
+        ) async {
+          // Arrange
+          final router = await confirmOrder(tester);
+          await waitForSheet(tester);
+          await refuse(tester);
+
+          // Act
+          await openNextOrder(tester, router, 'o2');
+
+          // Assert
+          expect(sheet, findsOneWidget);
+          expect(phone.kept, const PushPrompt(times: 2, lastOrderId: 'o2'));
+        });
+
+        testWidgets('should not open when the third order is placed', (
+          tester,
+        ) async {
+          // Arrange
+          final router = await confirmOrder(tester);
+          await waitForSheet(tester);
+          await refuse(tester);
+          await openNextOrder(tester, router, 'o2');
+          await refuse(tester);
+
+          // Act
+          await openNextOrder(tester, router, 'o3');
+
+          // Assert
+          expect(sheet, findsNothing);
+          expect(phone.kept, const PushPrompt(times: 2, lastOrderId: 'o2'));
+        });
+
+        testWidgets('should not open when the page of the same order is '
+            'opened again', (tester) async {
+          // Arrange
+          final router = await confirmOrder(tester);
+          await waitForSheet(tester);
+          await refuse(tester);
+
+          // Act
+          await openNextOrder(tester, router, 'o1');
+
+          // Assert
+          expect(sheet, findsNothing);
+          expect(phone.kept, const PushPrompt(times: 1, lastOrderId: 'o1'));
+        });
+
+        for (final (button, path) in [
+          (l10n.placedTrack, '/track/o1'),
+          (l10n.placedHome, AppRoutes.home),
+        ]) {
+          testWidgets('should open and count nothing on the other page when '
+              '«$button» is tapped inside the second', (tester) async {
+            // Arrange
+            final router = await confirmOrder(tester);
+            await tester.tap(find.text(button));
+            await tester.pumpAndSettle();
+            expect(router.state.uri.path, path);
+
+            // Act
+            await waitForSheet(tester);
+
+            // Assert
+            expect(sheet, findsNothing);
+            expect(phone.loads, 0);
+          });
+        }
+
+        testWidgets('should go home when the button is tapped after the sheet '
+            'was closed', (tester) async {
+          // Arrange
+          final router = await confirmOrder(tester);
+          await waitForSheet(tester);
+          await refuse(tester);
+
+          // Act
+          await tapText(tester, l10n.placedHome);
+
+          // Assert
+          expect(router.state.uri.path, AppRoutes.home);
         });
       });
 

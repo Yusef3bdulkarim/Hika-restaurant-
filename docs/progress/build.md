@@ -2,8 +2,22 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines. Older log lines: `docs/progress/archive.md`._
 
+## Before any release (must be done)
+
+- **checkout_payment/09 task 07, the test on Android 13 or newer:** put off by the user (2026-12-26), PR #117 merged without it, an exception for this sub-feature only. The task stays
+  `todo` in the plan. **Never start the Android emulator before the user says so.** The phone (RMX2001, Android 11) never shows the sheet (F6). To run it:
+  `emulator -avd Pixel_4a -skin 1080x2340` (Android 17; its skin file is missing, `Medium_Phone_API_36.1` has no files)
+- **The Android backup decision (user):** the backup can bring the count of the sheet and the «was asked» flag of `firebase_messaging` to a new phone or a reinstall (review 09, minor 2).
+  (a) keep the stored data of the app out of the backup (Build's pick) · (b) accept it, into `known-issues.md`
+
+## Order of work (user, 2026-12-26), one chat each
+
+`checkout_payment/10` → `checkout_payment/11` → `menu/10` → `orders/01`
+
 ## For Prep
 
+- **Android 12 and older, for E10 (Build, 2026-12-25, checkout_payment/09 task 03):** when the notifications are off there, the permission reads `refused`, but the system never
+  shows a dialog: a button of the settings page through `TurnOnNotifications` would do nothing, with no message. The sheet of 09 never opens there (F6). Open for Prep: the button opens the phone settings there
 - **Transfer end cases (user, 2026-12-25, checkout_payment/08 task 22, for E8):** (a) the app is killed during «إرسال الإيصال»: the receipt arrives (`underReview`) but when the app opens
   again nothing tells the customer it was sent (no page 19, no card) · (b) leaving the hold over view (BACK or «العودة إلى الرئيسية») without «إضافة الأصناف إلى السلة» when the
   cart has items loses those items for good: the card is gone and «طلباتي» is empty. Open for Prep: where the customer sees both (order list, order details)
@@ -27,7 +41,7 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
   and on `hika-dev` (`checkoutOptions`, `placeOrder`, `counters/orders` at 1000, the 4 transfer callables, `endHolds`, `staffMessages`, both Telegram
   secrets, the bot in the test group «هيكا تجربه»). `config/app.restaurantPhone` is a test number, the real one is needed before the release.
   Prod needs its own bot, group and secrets (E11). Set a secret with `--data-file <file>`, never by pasting in the prompt
-- **checkout_payment/05 `checkout_data`** merged (PR #95), no deploy needed (no backend change). **checkout_payment/06 `checkout_screen`** merged (PR #98), no deploy needed (no backend change). **checkout_payment/07 `confirm_order`** merged (PR #99), no deploy needed (no backend change). **checkout_payment/08 `transfer_screen`** merged (PR #113), no deploy needed (no backend change). **Next: `checkout_payment/09 order_permission`** (the generated plugin files of `linux/`, `macos/`, `windows/` stay out of the commits). E8 after E7
+- **checkout_payment/05 `checkout_data`** merged (PR #95), no deploy needed (no backend change). **checkout_payment/06 `checkout_screen`** merged (PR #98), no deploy needed (no backend change). **checkout_payment/07 `confirm_order`** merged (PR #99), no deploy needed (no backend change). **checkout_payment/08 `transfer_screen`** merged (PR #113), no deploy needed (no backend change). **checkout_payment/09 `order_permission`** merged (PR #117) without its task 07 (see above), no deploy needed (no backend change). **Next: `checkout_payment/10 by_phone_while_closed`** (the generated plugin files of `linux/`, `macos/`, `windows/` stay out of the commits). E8 after E7
 - Open for the user, from address/05: one shared «is it the current place» check in place of 4 private ones (`addresses_notice`, `address_form_page`,
   `addresses_page`, `place_sheet`; `DeliveryPlaceState` was not to change) · `_addressName` in `cart_place_row.dart` repeats `addressLabelText`
 - For Prep (user, 2026-12-20, address/05 phone run): the look of the «عناويني» screen will be changed as a whole later. Built now with the app's
@@ -68,18 +82,14 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 ## Log
 
 - 2026-12-18 · pipeline started · history before this date is in `docs/progress/archive.md`
-- 2026-12-23 · checkout_payment/08 task 13: `ReceiptPart` in its six states (43 tests) · unit 8566 / 8566
-- 2026-12-23 · checkout_payment/08 task 14: `SenderField`, `TransferFooter` (39 tests) · unit 8605 / 8605
-- 2026-12-23 · checkout_payment/08 task 15: the back, method and waiting sheets (48 tests) · unit 8653 / 8653
-- 2026-12-23 · checkout_payment/08 task 16: `HoldOverView` (31 tests) · unit 8684 / 8684
-- 2026-12-24 · checkout_payment/08 task 17: `TransferPage`, `openAppSettings` (80 tests) · unit 8764 / 8764
-- 2026-12-24 · checkout_payment/08 task 17 follow-up: no retry on the offline box of the page (user) · unit 8764 / 8764
-- 2026-12-24 · checkout_payment/08 task 18: `WaitingTransferCard` on Home (29 tests) · unit 8793 / 8793
-- 2026-12-24 · checkout_payment/08 task 19: page 19 for a transfer, the blue stamp, `onStillWaiting` (37 tests) · unit 8830 / 8830
-- 2026-12-24 · checkout_payment/08 task 20: the checkout sends transfers, the waiting sheet, `CheckoutBillOutdated` (31 tests) · unit 8861 / 8861
-- 2026-12-24 · checkout_payment/08 task 21: wiring: `WaitingTransferListener`, DI, `/transfer/:id`, the shell messages, `/checkout/confirm` gone (43 tests) · unit 8904 / 8904
-- 2026-12-24 · checkout_payment/08 task 21 follow-up: the shell tells a hold over with items not put back too (user); the double message in `known-issues.md` (1 test) · unit 8905 / 8905
 - 2026-12-24 · checkout_payment/08: `@code-reviewer` (0 major, 3 minor, 4 nits) → fix round (user): the Home card in every Home state, a send of unknown type no longer replaces a waiting transfer, page 18 rebuilds only `ReceiptPart` on upload progress (11 tests) · nits in `known-issues.md` · unit 8916 / 8916
 - 2026-12-24 · checkout_payment/08 task 22 fix: the sender error stays above the footer and the keyboard, `WidgetsBindingObserver` on `TransferPage` (user) (2 tests) · unit 8918 / 8918
 - 2026-12-25 · checkout_payment/08 task 22 fixes (user): `+20` in the sender number (`SenderNumberFormatter`), «فتح InstaPay» once on a double tap, no keyboard again after a sheet · the TalkBack copy label not reproduced in code (test added, check on the phone) (23 tests) · unit 8941 / 8941
 - 2026-12-25 · checkout_payment/08 task 22: phone run okayed (user), the five fixes checked on RMX2001 · not testable there: C2 / C3, C9, C21 · `hika-dev`: orders 1019-1037 stay as test data · unit 8941 / 8941
+- 2026-12-25 · checkout_payment/09 task 01: `firebase_messaging` 17.2.0, push registration off on both systems · unit 8941 / 8941
+- 2026-12-25 · checkout_payment/09 task 02: the rule of the sheet, `OpenPushPrompt`, `TurnOnNotifications` (53 tests) · unit 8994 / 8994
+- 2026-12-25 · checkout_payment/09 task 03: the permission of the phone and the stored count (66 tests) · unit 9060 / 9060
+- 2026-12-25 · checkout_payment/09 task 04: `PushPromptBloc` (20 tests) · unit 9080 / 9080
+- 2026-12-25 · checkout_payment/09 task 05: `showPushPromptSheet`, `PushSampleCards` (46 tests) · unit 9126 / 9126
+- 2026-12-25 · checkout_payment/09 task 06: page 19 opens the sheet, DI, router (65 tests) · unit 9191 / 9191
+- 2026-12-25 · checkout_payment/09: `@code-reviewer` (0 major, 2 minor, 2 nits) → fix: the sheet closes on the answer also from under another route (2 tests) · backup minor waits for the user, nits in `known-issues.md` · unit 9193 / 9193

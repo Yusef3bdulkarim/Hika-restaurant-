@@ -2296,4 +2296,53 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get homeHoldUpload => 'رفع الإيصال';
+
+  @override
+  String get pushTitle => 'إشعارات بكل خطوة في طلبك';
+
+  @override
+  String get pushLine => 'تصلك الإشعارات عند تأكيد الطلب وخروجه للتوصيل';
+
+  @override
+  String get pushLinePickup => 'تصلك الإشعارات عند تأكيد الطلب وتجهيزه';
+
+  @override
+  String get pushTitleTransfer => 'إشعار فوري عند تأكيد الدفع';
+
+  @override
+  String get pushLineTransfer =>
+      'يصلك إشعار لحظة تأكيد الدفع ثم مع كل خطوة في الطلب';
+
+  @override
+  String get pushAllow => 'تفعيل الإشعارات';
+
+  @override
+  String get pushLater => 'ليس الآن';
+
+  @override
+  String get pushFailed => 'تعذر تفعيل الإشعارات';
+
+  @override
+  String get pushSampleConfirmed => 'تم تأكيد طلبك';
+
+  @override
+  String get pushSampleCooking => 'المطعم بدأ تحضير الطلب';
+
+  @override
+  String get pushSampleOnWay => 'طلبك في الطريق';
+
+  @override
+  String get pushSampleOnWayLine => 'المندوب خرج بالطلب الآن';
+
+  @override
+  String get pushSampleReady => 'طلبك جاهز';
+
+  @override
+  String get pushSampleReadyLine => 'يمكن استلامه من الفرع الآن';
+
+  @override
+  String get pushSamplePaid => 'تم تأكيد الدفع';
+
+  @override
+  String get pushSampleReview => 'المطعم يراجع الدفع';
 }

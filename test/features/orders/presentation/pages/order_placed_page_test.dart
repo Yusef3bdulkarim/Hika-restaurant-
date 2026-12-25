@@ -16,6 +16,9 @@ import 'package:hika_app/features/app_config/domain/entities/branch.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/app_config_bloc.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_line.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_preview.dart';
+import 'package:hika_app/features/notifications/domain/entities/notification_permission.dart';
+import 'package:hika_app/features/notifications/domain/entities/push_prompt.dart';
+import 'package:hika_app/features/notifications/presentation/bloc/push_prompt_bloc.dart';
 import 'package:hika_app/features/orders/domain/entities/order.dart';
 import 'package:hika_app/features/orders/domain/entities/order_payment.dart';
 import 'package:hika_app/features/orders/presentation/bloc/order_placed_bloc.dart';
@@ -23,12 +26,27 @@ import 'package:hika_app/features/orders/presentation/pages/order_placed_page.da
 import 'package:hika_app/features/orders/presentation/widgets/order_placed_skeleton.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../helpers/fake_push_prompt.dart';
 import '../../../../helpers/mock_app_config_bloc.dart';
 
 class _MockUrlLauncherService extends Mock implements UrlLauncherService {}
 
 class _MockOrderPlacedBloc extends MockBloc<OrderPlacedEvent, OrderPlacedState>
     implements OrderPlacedBloc {}
+
+class _MockPushPromptBloc extends MockBloc<PushPromptEvent, PushPromptState>
+    implements PushPromptBloc {}
+
+/// Never opens the notifications sheet.
+_MockPushPromptBloc _idlePushPromptBloc() {
+  final bloc = _MockPushPromptBloc();
+  whenListen(
+    bloc,
+    const Stream<PushPromptState>.empty(),
+    initialState: const PushPromptIdle(),
+  );
+  return bloc;
+}
 
 const _title = 'تم تسجيل طلبك';
 const _track = 'تتبع الطلب';
@@ -123,7 +141,8 @@ void main() {
   });
 
   /// Pumps the page with [number] over a bloc in [state] that then emits
-  /// [changes]. The first frame is pumped, the motion is not.
+  /// [changes]. The first frame is pumped, the motion is not. Without
+  /// [pushPrompt] the notifications sheet never opens.
   Future<void> pump(
     WidgetTester tester, {
     int? number = 1024,
@@ -135,6 +154,7 @@ void main() {
     Size size = const Size(360, 800),
     double textScale = 1,
     ValueChanged<String>? onStillWaiting,
+    PushPromptBloc? pushPrompt,
   }) async {
     tester.view
       ..physicalSize = size
@@ -168,6 +188,9 @@ void main() {
             BlocProvider<OrderPlacedBloc>.value(value: bloc),
             BlocProvider<AppConfigBloc>.value(
               value: mockAppConfigBloc(initial: config),
+            ),
+            BlocProvider<PushPromptBloc>.value(
+              value: pushPrompt ?? _idlePushPromptBloc(),
             ),
           ],
           child: OrderPlacedPage(
@@ -747,6 +770,446 @@ void main() {
       expect(find.byType(HikaStamp), findsNothing);
       expect(shown(tester, find.text(_loadFailed)), 1);
       expect(shown(tester, find.text(_home)), 1);
+    });
+  });
+
+  group('notifications sheet', () {
+    const wait = Duration(seconds: 1);
+    const almost = Duration(milliseconds: 999);
+    const reducedStampEnd = Duration(milliseconds: 600);
+    const pushTitle = 'إشعارات بكل خطوة في طلبك';
+    const pushTitleTransfer = 'إشعار فوري عند تأكيد الدفع';
+    const pushLine = 'تصلك الإشعارات عند تأكيد الطلب وخروجه للتوصيل';
+    const pushLinePickup = 'تصلك الإشعارات عند تأكيد الطلب وتجهيزه';
+    const allow = 'تفعيل الإشعارات';
+    const later = 'ليس الآن';
+    const pushFailed = 'تعذر تفعيل الإشعارات';
+
+    final sheet = find.byType(BottomSheet);
+
+    late FakePushPhone phone;
+    late StreamController<OrderPlacedState> changes;
+
+    setUp(() {
+      phone = FakePushPhone();
+      changes = StreamController<OrderPlacedState>.broadcast();
+      addTearDown(changes.close);
+    });
+
+    /// [pump] with a real [PushPromptBloc] on [phone].
+    Future<void> pumpAsking(
+      WidgetTester tester, {
+      required OrderPlacedState state,
+      bool reducedMotion = false,
+      ValueChanged<String>? onStillWaiting,
+    }) async {
+      final pushPrompt = phone.bloc();
+      // Not awaited: the pumped clock is gone by then.
+      addTearDown(() => unawaited(pushPrompt.close()));
+      await pump(
+        tester,
+        state: state,
+        changes: changes.stream,
+        reducedMotion: reducedMotion,
+        onStillWaiting: onStillWaiting,
+        pushPrompt: pushPrompt,
+      );
+    }
+
+    /// The bloc of the order says [state].
+    Future<void> change(WidgetTester tester, OrderPlacedState state) async {
+      changes.add(state);
+      await tester.pump();
+    }
+
+    /// The sheet, opened over a cash order.
+    Future<void> openSheet(WidgetTester tester) async {
+      await pumpAsking(tester, state: _ready(_order()));
+      await tester.pump(_stampEnd);
+      await tester.pump(wait);
+      await tester.pumpAndSettle();
+      expect(sheet, findsOneWidget);
+    }
+
+    /// Another page over this one.
+    NavigatorState coverPage(WidgetTester tester) {
+      final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+      unawaited(
+        navigator.push(
+          MaterialPageRoute<void>(builder: (_) => const Scaffold()),
+        ),
+      );
+      return navigator;
+    }
+
+    for (final (name, order, reducedMotion, stampEnd, text) in [
+      ('the order is a cash delivery', _order(), false, _stampEnd, pushLine),
+      (
+        'the order is a cash pickup',
+        _order(place: const PickedUp()),
+        false,
+        _stampEnd,
+        pushLinePickup,
+      ),
+      (
+        'the stamp is blue',
+        _transfer(status: OrderStatus.underReview),
+        false,
+        _stampEnd,
+        pushTitleTransfer,
+      ),
+      ('motion is reduced', _order(), true, reducedStampEnd, pushLine),
+    ]) {
+      testWidgets('should not open the sheet before the second is over when '
+          '$name', (tester) async {
+        // Arrange
+        await pumpAsking(
+          tester,
+          state: _ready(order),
+          reducedMotion: reducedMotion,
+        );
+        await tester.pump(stampEnd);
+
+        // Act
+        await tester.pump(almost);
+        await tester.pump();
+
+        // Assert
+        expect(sheet, findsNothing);
+        expect(phone.loads, 0);
+      });
+
+      testWidgets('should open its sheet when the second after the stamp is '
+          'over and $name', (tester) async {
+        // Arrange
+        await pumpAsking(
+          tester,
+          state: _ready(order),
+          reducedMotion: reducedMotion,
+        );
+        await tester.pump(stampEnd);
+
+        // Act
+        await tester.pump(wait);
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(sheet, findsOneWidget);
+        expect(find.text(text), findsOneWidget);
+        expect(phone.kept, const PushPrompt(times: 1, lastOrderId: 'o1'));
+      });
+    }
+
+    testWidgets('should not open the sheet before the second is over when '
+        'the order comes after the stamp', (tester) async {
+      // Arrange
+      await pumpAsking(tester, state: _loading);
+      await tester.pump(_stampEnd);
+      await tester.pump(const Duration(seconds: 5));
+      await change(tester, _ready(_order()));
+
+      // Act
+      await tester.pump(almost);
+      await tester.pump();
+
+      // Assert
+      expect(sheet, findsNothing);
+    });
+
+    testWidgets('should open the sheet one second after the order when it '
+        'comes after the stamp', (tester) async {
+      // Arrange
+      await pumpAsking(tester, state: _loading);
+      await tester.pump(_stampEnd);
+      await tester.pump(const Duration(seconds: 5));
+      await change(tester, _ready(_order()));
+
+      // Act
+      await tester.pump(wait);
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(sheet, findsOneWidget);
+    });
+
+    for (final (name, state) in [('failed', _failed), ('offline', _offline)]) {
+      testWidgets('should open and count nothing when the order is $name', (
+        tester,
+      ) async {
+        // Arrange
+        await pumpAsking(tester, state: state);
+        await tester.pump(_stampEnd);
+
+        // Act
+        await tester.pump(const Duration(seconds: 5));
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(sheet, findsNothing);
+        expect(phone.loads, 0);
+        expect(phone.kept, isNull);
+      });
+
+      testWidgets('should open the sheet one second after the order when it '
+          'was $name and comes on a retry', (tester) async {
+        // Arrange
+        await pumpAsking(tester, state: state);
+        await tester.pump(_stampEnd);
+        await tester.pump(const Duration(seconds: 5));
+        await change(tester, _loading);
+        await change(tester, _ready(_order()));
+
+        // Act
+        await tester.pump(wait);
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(sheet, findsOneWidget);
+      });
+    }
+
+    for (final status in OrderStatus.values) {
+      final opens = switch (status) {
+        OrderStatus.underReview ||
+        OrderStatus.received ||
+        OrderStatus.preparing ||
+        OrderStatus.onTheWay ||
+        OrderStatus.ready => true,
+        OrderStatus.awaitingReceipt ||
+        OrderStatus.receiptRejected ||
+        OrderStatus.delivered ||
+        OrderStatus.cancelled => false,
+      };
+      testWidgets('should ${opens ? 'open the' : 'open and count no'} sheet '
+          'when the order is ${status.name}', (tester) async {
+        // Arrange
+        await pumpAsking(tester, state: _ready(_transfer(status: status)));
+        await tester.pump(_stampEnd);
+
+        // Act
+        await tester.pump(wait);
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(sheet, opens ? findsOneWidget : findsNothing);
+        expect(phone.kept, opens ? isNotNull : isNull);
+      });
+    }
+
+    testWidgets('should open no sheet when the page gives way to the transfer '
+        'page', (tester) async {
+      // Arrange
+      await pumpAsking(
+        tester,
+        state: _ready(_transfer(status: OrderStatus.awaitingReceipt)),
+        onStillWaiting: (_) {},
+      );
+
+      // Act
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(sheet, findsNothing);
+      expect(phone.loads, 0);
+    });
+
+    testWidgets('should open no sheet when the order is cancelled inside the '
+        'second', (tester) async {
+      // Arrange
+      await pumpAsking(tester, state: _ready(_order()));
+      await tester.pump(_stampEnd);
+      await change(tester, _ready(_order(status: OrderStatus.cancelled)));
+
+      // Act
+      await tester.pump(wait);
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(sheet, findsNothing);
+      expect(phone.loads, 0);
+    });
+
+    testWidgets('should not start the second again when the order changes '
+        'inside it', (tester) async {
+      // Arrange
+      await pumpAsking(tester, state: _ready(_order()));
+      await tester.pump(_stampEnd);
+      await tester.pump(const Duration(milliseconds: 600));
+      await change(tester, _ready(_order(status: OrderStatus.preparing)));
+
+      // Act
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(sheet, findsOneWidget);
+    });
+
+    testWidgets('should not open the sheet again when the order changes after '
+        'it was closed', (tester) async {
+      // Arrange
+      await openSheet(tester);
+      await tester.tap(find.text(later));
+      await tester.pumpAndSettle();
+
+      // Act
+      await change(tester, _ready(_order(status: OrderStatus.preparing)));
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(sheet, findsNothing);
+      expect(phone.loads, 1);
+    });
+
+    testWidgets('should open and count nothing when another page is over it '
+        'as the second ends', (tester) async {
+      // Arrange
+      await pumpAsking(tester, state: _ready(_order()));
+      await tester.pump(_stampEnd);
+      coverPage(tester);
+
+      // Act
+      await tester.pump(wait);
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(sheet, findsNothing);
+      expect(phone.loads, 0);
+    });
+
+    testWidgets('should not open the sheet later when the page over it is '
+        'closed after the second', (tester) async {
+      // Arrange
+      await pumpAsking(tester, state: _ready(_order()));
+      await tester.pump(_stampEnd);
+      final navigator = coverPage(tester);
+      await tester.pump(wait);
+      await tester.pumpAndSettle();
+
+      // Act
+      navigator.pop();
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(sheet, findsNothing);
+      expect(phone.loads, 0);
+    });
+
+    testWidgets('should open no sheet when another page came over it before '
+        'the phone answered', (tester) async {
+      // Arrange
+      final status = Completer<ApiResult<NotificationPermission>>();
+      phone.onStatus = () => status.future;
+      await pumpAsking(tester, state: _ready(_order()));
+      await tester.pump(_stampEnd);
+      await tester.pump(wait);
+      coverPage(tester);
+      await tester.pumpAndSettle();
+
+      // Act
+      status.complete(const ApiSuccess(NotificationPermission.notAsked));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(sheet, findsNothing);
+    });
+
+    testWidgets('should ask nothing when the page is gone inside the second', (
+      tester,
+    ) async {
+      // Arrange
+      await pumpAsking(tester, state: _ready(_order()));
+      await tester.pump(_stampEnd);
+
+      // Act: a timer left behind fails the test too.
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(wait);
+
+      // Assert
+      expect(phone.loads, 0);
+    });
+
+    testWidgets('should show the sheet on the return when the app was in the '
+        'background as the second ended', (tester) async {
+      // Arrange
+      await pumpAsking(tester, state: _ready(_order()));
+      await tester.pump(_stampEnd);
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await tester.pump(const Duration(seconds: 5));
+
+      // Act
+      for (final state in [
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(sheet, findsOneWidget);
+      expect(find.text(pushTitle), findsOneWidget);
+    });
+
+    testWidgets('should close the sheet and say so when the notifications '
+        'could not be turned on', (tester) async {
+      // Arrange
+      phone.answer = const ApiFailure(ServerFailure());
+      await openSheet(tester);
+      expect(find.text(pushFailed), findsNothing);
+
+      // Act
+      await tester.tap(find.text(allow));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(sheet, findsNothing);
+      expect(find.text(pushFailed), findsOneWidget);
+    });
+
+    for (final (name, button) in [
+      ('the system dialog was answered', allow),
+      ('«ليس الآن» is tapped', later),
+    ]) {
+      testWidgets('should close the sheet with no message when $name', (
+        tester,
+      ) async {
+        // Arrange
+        await openSheet(tester);
+
+        // Act
+        await tester.tap(find.text(button));
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(sheet, findsNothing);
+        expect(find.byType(SnackBar), findsNothing);
+      });
+    }
+
+    testWidgets('should track the order when the button is tapped after the '
+        'sheet was closed', (tester) async {
+      // Arrange
+      await openSheet(tester);
+      await tester.tap(find.text(later));
+      await tester.pumpAndSettle();
+
+      // Act
+      await tester.tap(find.text(_track));
+
+      // Assert
+      expect(tracked, 1);
     });
   });
 }

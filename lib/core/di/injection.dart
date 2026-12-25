@@ -1,5 +1,6 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:geolocator_platform_interface/geolocator_platform_interface.dart';
 import 'package:get_it/get_it.dart';
@@ -127,6 +128,15 @@ import '../../features/menu/presentation/bloc/item_details_bloc.dart';
 import '../../features/menu/presentation/bloc/meal_details_bloc.dart';
 import '../../features/menu/presentation/bloc/menu_bloc.dart';
 import '../../features/menu/presentation/bloc/search_bloc.dart';
+import '../../features/notifications/data/data_sources/notification_permission_data_source.dart';
+import '../../features/notifications/data/data_sources/push_prompt_local_data_source.dart';
+import '../../features/notifications/data/repositories/notification_permission_repository_impl.dart';
+import '../../features/notifications/data/repositories/push_prompt_repository_impl.dart';
+import '../../features/notifications/domain/repositories/notification_permission_repository.dart';
+import '../../features/notifications/domain/repositories/push_prompt_repository.dart';
+import '../../features/notifications/domain/usecases/open_push_prompt.dart';
+import '../../features/notifications/domain/usecases/turn_on_notifications.dart';
+import '../../features/notifications/presentation/bloc/push_prompt_bloc.dart';
 import '../../features/offers/data/data_sources/promo_codes_remote_data_source.dart';
 import '../../features/offers/data/repositories/promo_codes_repository_impl.dart';
 import '../../features/offers/domain/repositories/promo_codes_repository.dart';
@@ -406,6 +416,26 @@ void configureDependencies() {
         sl<UploadReceipt>(),
       ),
     )
+    ..registerLazySingleton<NotificationPermissionDataSource>(
+      () => NotificationPermissionDataSource(
+        FirebaseMessaging.instance,
+        GeolocatorPlatform.instance,
+        platform: defaultTargetPlatform,
+      ),
+    )
+    ..registerLazySingleton<NotificationPermissionRepository>(
+      () => NotificationPermissionRepositoryImpl(sl()),
+    )
+    ..registerLazySingleton<PushPromptLocalDataSource>(
+      () => PushPromptLocalDataSource(sl()),
+    )
+    ..registerLazySingleton<PushPromptRepository>(
+      () => PushPromptRepositoryImpl(sl()),
+    )
+    ..registerLazySingleton<OpenPushPrompt>(() => OpenPushPrompt(sl(), sl()))
+    ..registerLazySingleton<TurnOnNotifications>(
+      () => TurnOnNotifications(sl()),
+    )
     ..registerLazySingleton<CheckoutRemoteDataSource>(
       () => CheckoutRemoteDataSource(sl(), sl(), sl()),
     )
@@ -489,6 +519,9 @@ void configureDependencies() {
       ),
     )
     ..registerFactory<OrderPlacedBloc>(() => OrderPlacedBloc(sl<WatchOrder>()))
+    ..registerFactory<PushPromptBloc>(
+      () => PushPromptBloc(sl<OpenPushPrompt>(), sl<TurnOnNotifications>()),
+    )
     ..registerFactory<TransferActionBloc>(
       () => TransferActionBloc(
         sl<SubmitReceipt>(),
