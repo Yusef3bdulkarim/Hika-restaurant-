@@ -4,6 +4,8 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 
 ## For Prep
 
+- **Android 12 and older, for E10 (Build, 2026-12-25, checkout_payment/09 task 03):** when the notifications are off there, the permission reads `refused`, but the system never
+  shows a dialog: a button of the settings page through `TurnOnNotifications` would do nothing, with no message. The sheet of 09 never opens there (F6). Open for Prep: the button opens the phone settings there
 - **Transfer end cases (user, 2026-12-25, checkout_payment/08 task 22, for E8):** (a) the app is killed during «إرسال الإيصال»: the receipt arrives (`underReview`) but when the app opens
   again nothing tells the customer it was sent (no page 19, no card) · (b) leaving the hold over view (BACK or «العودة إلى الرئيسية») without «إضافة الأصناف إلى السلة» when the
   cart has items loses those items for good: the card is gone and «طلباتي» is empty. Open for Prep: where the customer sees both (order list, order details)
@@ -85,3 +87,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-25 · checkout_payment/08 task 22: phone run okayed (user), the five fixes checked on RMX2001 · not testable there: C2 / C3, C9, C21 · `hika-dev`: orders 1019-1037 stay as test data · unit 8941 / 8941
 - 2026-12-25 · checkout_payment/09 task 01: `firebase_messaging` 17.2.0, push registration off on both systems · unit 8941 / 8941
 - 2026-12-25 · checkout_payment/09 task 02: the rule of the sheet, `OpenPushPrompt`, `TurnOnNotifications` (53 tests) · unit 8994 / 8994
+- 2026-12-25 · checkout_payment/09 task 03: the permission of the phone and the stored count (66 tests) · unit 9060 / 9060

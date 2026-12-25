@@ -143,7 +143,9 @@ The settings open with `GeolocatorPlatform.openAppSettings()`, in the app since 
   a text, no order id · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** as planned. From the source of the package: on Android 12 and older an «off» is `denied` → `refused`, but the system never asks there (note for E10 in `build.md`)
+  For 07: the package keeps its own «was asked» flag in the shared preferences file `io.flutter.plugins.firebase.messaging.permissions`: remove it too when resetting with `adb`
 
 ## 04 — `PushPromptBloc`
 
