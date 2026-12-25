@@ -192,7 +192,8 @@ Nothing new here: the same one `placeOrder` and one `staffMessages` per order, n
   clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** as planned. The bottom padding of the closed card is 12 now, as the open one: it was 0 because the touch area of the link filled it (look at it in the phone run)
 
 ## 08 — Page 19
 

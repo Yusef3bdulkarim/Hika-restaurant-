@@ -6,7 +6,6 @@ import '../../../../core/theme/hika_spacing.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/hika_icon.dart';
-import '../../../../core/widgets/hika_link_button.dart';
 import '../../../../core/widgets/hika_pressable.dart';
 import '../../../../core/widgets/hika_radio_mark.dart';
 import '../../../../core/widgets/inline_alert.dart';
@@ -25,7 +24,8 @@ import 'checkout_time_skeleton.dart';
 /// restaurant turns the first row off and says when it opens. A choice that
 /// was lost puts the alert over the card and tints the row that lost it,
 /// with nothing chosen. An area whose time is told by phone has no choices:
-/// one line while open, the closed block with «استلام من الفرع» otherwise.
+/// one line while open, the closed card otherwise: the order goes now and the
+/// call comes after the opening.
 /// Gray bars while the times load the first time, an error box when they
 /// could not come. The widget decides nothing: it draws what it is given.
 class CheckoutTimePart extends StatelessWidget {
@@ -37,7 +37,6 @@ class CheckoutTimePart extends StatelessWidget {
     required this.onAsap,
     required this.onSlot,
     required this.onRetry,
-    required this.onPickup,
     super.key,
   });
 
@@ -60,9 +59,6 @@ class CheckoutTimePart extends StatelessWidget {
 
   /// Asks for the times again, from the error box.
   final VoidCallback onRetry;
-
-  /// Pickup instead, from the closed block of a by-phone area.
-  final VoidCallback onPickup;
 
   @override
   Widget build(BuildContext context) {
@@ -103,10 +99,7 @@ class CheckoutTimePart extends StatelessWidget {
     }
     if (options.place == PlaceState.byPhone) {
       return switch (options.asap) {
-        AsapClosed(:final opensAt) => _ByPhoneClosed(
-          opensAt: opensAt,
-          onPickup: onPickup,
-        ),
+        AsapClosed(:final opensAt) => _ByPhoneClosed(opensAt: opensAt),
         AsapOk() || AsapEnded() => const _ByPhoneOpen(),
       };
     }
@@ -494,14 +487,7 @@ class _ChangeLink extends StatelessWidget {
 
 /// The white card of the by-phone states, with the clock at the start.
 class _ByPhoneCard extends StatelessWidget {
-  const _ByPhoneCard({
-    required this.bottomPadding,
-    required this.alignTop,
-    required this.child,
-  });
-
-  /// Zero when a link ends the card: its touch target fills the padding.
-  final double bottomPadding;
+  const _ByPhoneCard({required this.alignTop, required this.child});
 
   /// The clock on the first line of several, not in the middle.
   final bool alignTop;
@@ -521,11 +507,9 @@ class _ByPhoneCard extends StatelessWidget {
         border: Border.all(color: c.border),
       ),
       child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          HikaSpacing.lg,
-          HikaSpacing.md,
-          HikaSpacing.lg,
-          bottomPadding,
+        padding: const EdgeInsets.symmetric(
+          horizontal: HikaSpacing.lg,
+          vertical: HikaSpacing.md,
         ),
         child: Row(
           crossAxisAlignment: alignTop
@@ -558,7 +542,6 @@ class _ByPhoneOpen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _ByPhoneCard(
-    bottomPadding: HikaSpacing.md,
     alignTop: false,
     child: ConstrainedBox(
       constraints: const BoxConstraints(minHeight: _minHeight),
@@ -575,16 +558,12 @@ class _ByPhoneOpen extends StatelessWidget {
   );
 }
 
-/// A by-phone area while closed (`outrangeclosed`): the closed line, when
-/// the order can go, and «استلام من الفرع».
+/// A by-phone area while closed (`outrangeclosed`): the closed line, and that
+/// the order can go now with the call after the opening.
 class _ByPhoneClosed extends StatelessWidget {
-  const _ByPhoneClosed({required this.opensAt, required this.onPickup});
+  const _ByPhoneClosed({required this.opensAt});
 
   final int? opensAt;
-  final VoidCallback onPickup;
-
-  // Design value.
-  static const _linkTopGap = 2.0;
 
   @override
   Widget build(BuildContext context) {
@@ -592,7 +571,6 @@ class _ByPhoneClosed extends StatelessWidget {
     final t = context.textStyles;
     final l10n = AppLocalizations.of(context);
     return _ByPhoneCard(
-      bottomPadding: 0,
       alignTop: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -604,14 +582,6 @@ class _ByPhoneClosed extends StatelessWidget {
           Text(
             l10n.checkoutByPhoneClosed,
             style: t.caption.copyWith(color: c.textSecondary),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(top: _linkTopGap),
-            child: HikaLinkButton(
-              label: l10n.areaPickup,
-              onPressed: onPickup,
-              padding: 0,
-            ),
           ),
         ],
       ),

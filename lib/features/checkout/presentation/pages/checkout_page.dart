@@ -1131,7 +1131,6 @@ class _Time extends StatelessWidget {
       onAsap: () => life.choose(const CheckoutTimeChosen(AsapChoice())),
       onSlot: () => unawaited(life.openTimeSheet()),
       onRetry: () => context.read<CheckoutBloc>().add(const CheckoutRetried()),
-      onPickup: () => _choosePickup(context),
     );
   }
 }

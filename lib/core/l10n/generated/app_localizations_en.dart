@@ -1634,7 +1634,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get checkoutByPhoneClosed =>
-      'يمكن إرسال الطلب إلى هذه المنطقة بعد الفتح';
+      'يمكن إرسال الطلب الآن ويتصل بك المطعم بعد الفتح لتحديد رسوم التوصيل ووقت الوصول';
 
   @override
   String get checkoutAsapEnded => 'انتهى استقبال الطلبات الفورية اليوم';
