@@ -34,4 +34,7 @@ _Status: **draft** · 2026-12-25 · decisions taken one by one with the user._
 - **P7 The times on the phone** ✓ (a) (user, 2026-12-25): the app works in Cairo time by itself, summer time included (last Friday of April to the last
   Thursday of October), from the real instant of the phone and never from its time zone, so the label the customer picks is the instant the
   restaurant gets. No package. A slot that is gone is still refused by `placeOrder`. A change of the summer time law needs an app update
-- P8 Transfers: a method that is off, a by phone area, a hold that ends after the closing: open
+- **P8 The hold of a transfer near the closing** ✓ (a) (user, 2026-12-25), not Claude's pick: always the full `holdMinutes`, also past the closing or
+  the start of the slot. The end of W16 and the 15 minutes of V12 go. A transfer that comes after the closing: the restaurant calls the customer,
+  gives the money back or keeps the order for the next day. A by phone area stays cash only: its total is not known yet, and the phone knows the area
+- P9 A transfer method the owner switched off: open
