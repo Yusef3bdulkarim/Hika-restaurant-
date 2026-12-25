@@ -13,14 +13,14 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 50: E9 re-pull ✓ checked (artifact `1798159271-0586`) · the order page lost its time card (orders review A25, user)
 - Step 51: plan fix for A25 ✓ approved in orders/06, 07, 08, 11, the breakdown and overview L39 · 09: the scheduled card shows its slot (M7)
 - Step 52: plan `checkout_payment/10-by_phone_while_closed` ✓ approved (P1, P2, P4 = (a), P3, P6 = (b), C1-C10) · orders/03, 05, 06, 11 changed with it
-- Step 53 (next): change plan for built code, «No `checkoutOptions` call» of `build.md` + **the cart opens with its total at once** (user, 2026-12-25): the phone
-  works out the bill from the menu, codes and area it already has, the server checks in the background when the cart is open, not on every
-  add from outside. Cause today: `CartPageBloc` prices in the background but drops the old bill, so the skeleton shows until the answer
-- Step 54: plan «fewer reads at the start» (user, 2026-12-25): the menu in one doc in place of 56, the same for banners, codes and areas. About 80 → 9 reads a start.
+- Step 53: plan `checkout_payment/11-local_bill_and_times` ✓ approved (P1-P9, B1-B14): the cart opens with its total at once, no `checkoutOptions`
+- Step 54 (next): plan «fewer reads at the start» (user, 2026-12-25): the menu in one doc in place of 56, the same for banners, codes and areas. About 80 → 9 reads a start.
   Estimate at 20 % buyers, one start a day: 450 users a day now, 2,300 after both steps (50,000 free reads, about 3,000 of them the server's after E8)
 - Step 55: «Transfer end cases» of `build.md`, checked case by case against orders/07, 09, 10, 11 (they look covered, not verified) ·
   then «Payment logos»: design review and a Claude Design round
-- Step 56: update overview L42 (W5, W8, W10) · then E9 breakdown
+- Step 56: review «weak connection in the whole app» (user, 2026-12-25): the first load of the menu, the receipt upload, addresses, orders. The cart and the
+  checkout are covered in step 53 (P5). The aim: few errors, nothing waits 60 seconds on a slow connection
+- Step 57: update overview L42 (W5, W8, W10) · then E9 breakdown
 
 ## Ready for Build
 
@@ -47,6 +47,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - checkout_payment/08 transfer_screen ✓ merged (PR #80), after checkout_payment/07 · changed 03 (task 07, and task 11: 2 days) and 05 (tasks 02-05)
 - checkout_payment/09 order_permission ✓ merged (PR #82), after checkout_payment/08
 - checkout_payment/10 by_phone_while_closed ✓ merged (PR #116), after checkout_payment/09 and before orders/01 · the message at the opening is in orders/03
+- checkout_payment/11 local_bill_and_times ✓ merged (PR #118), after checkout_payment/10 and before orders/01 · deletes `checkoutOptions`, `previewCart` is deployed before the new app is used on `hika-dev`
 - orders/01 staff_buttons ✓ merged (PR #101), after checkout_payment/04 · backend only
 - orders/02 order_push ✓ merged (PR #102), after orders/01 · backend only, the pushes are seen on the phone in orders/12
 - orders/03 order_timers ✓ merged (PR #103), after orders/02 · backend only, the messages are checked in the test group
@@ -62,7 +63,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 
 ## Open decisions
 
-- Asked 2026-12-25, not answered: the fee row when `previewCart` fails on the server, «تحدد بعد تحديث السلة»? · dummy Telegram values in
+- Asked 2026-12-25, not answered: dummy Telegram values in
   `functions/.secret.local` before the next Emulator run (Claude's pick: yes)
 - **Loyalty numbers task (user + Claude) before the prod deploy:** a setup the restaurant does not lose on, the owner sets it · every
   number from `config/loyalty` (points per pound, tiers, rates, minimum, expiry days, welcome gift), today's are test values (user, 2026-12-25)

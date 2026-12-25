@@ -49,6 +49,7 @@ Cart «إتمام الطلب» ──▶ 16 checkout ── time ──▶ 17 ti
 | 08 | `transfer_screen` | `feat/transfer-screen` | Page 18: copy, InstaPay link, gallery / camera, smaller picture, upload that outlives the page and starts again with the app, sender, countdown, method sheet, back sheet, hold over with an empty or a full cart · «يوجد طلب في انتظار التحويل» sheet · way back to a waiting transfer (D1) · page 19 under review | 07, 04 | 17 |
 | 09 | `order_permission` | `feat/order-permission` | Notifications sheet after the stamp, its motion and the reduced one, twice at most (O4) · system permission (D4) | 08 | 5 |
 | 10 | `by_phone_while_closed` | `feat/by-phone-while-closed` | Added 2026-12-25 (user), changes L8: a by phone area takes orders while closed, the order waits for the opening, silent staff card, new texts · the message at the opening is in orders/03 | 09 | 9 |
+| 11 | `local_bill_and_times` | `feat/local-bill-and-times` | Added 2026-12-25 (user), changes 01, 02, 05, 06, 08 and E5: the bill of the cart and the times of the checkout are worked out on the phone, `previewCart` only when the cart opens after a change or for a new code, `checkoutOptions` deleted, a transfer at any time with a full hold | 10 | 15 |
 
 **Total ≈ 115 tasks.** 01-04 are backend only, merged and deployed to `hika-dev` before 06 runs on the phone.
 01-04 touch `functions/` and rules only, so they are also the work of a separate Backend lane if the user opens one when
@@ -68,7 +69,7 @@ orders/{requestId}  owner read · written by the server only
 counters/orders     server only
 receipts/{uid}/{orderId}/{file}   Storage
 
-checkoutOptions({ type, areaId? })                            → times, days, methods
+(checkoutOptions was deleted by plan 11, 2026-12-25)
 placeOrder({ requestId, cart, type, place, time, phone, method, seen, appVersion })
                                                               → placed { orderId } | changed { bill, reasons }
 startReceiptUpload({ orderId }) · submitReceipt({ orderId, file, sender? })

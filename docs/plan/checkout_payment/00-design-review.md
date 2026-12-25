@@ -170,6 +170,8 @@ Discussed one by one with the user (from 2026-12-19).
   area time for an order as soon as possible, the start of the slot − the area time for a set time (pickup: the branch
   pickup time) · examples for 45 minutes: ordered 2:00 ص → held until 2:15 ص, ordered 9:00 م for 10:00 م → 9:15 م · less
   than 15 minutes left → the transfer methods are disabled in checkout with «الدفع نقدا فقط لضيق الوقت» (new variant)
+  **Changed 2026-12-25 (user, plan 11 P8):** the hold is always the full time and a transfer can be chosen at any time. One that comes after the
+  closing: the restaurant calls, gives the money back or keeps the order for the next day. The variant `transferoff` is not used any more
 - **T2** ✓ Vodafone Cash: «الرقم المحول منه» is required, empty at the start, text button «استخدام رقمي» fills in the account
   phone · «إرسال الإيصال» without it → error under the field «اكتب الرقم المحول منه» · InstaPay: the field is «اسم المحول أو
   عنوانه», optional · staff see it next to the picture
