@@ -46,6 +46,7 @@ changed only when this section is decided as a whole.
 | T2 | Cashier | Gets every order first and holds everything about it. Cash: taps «بدء التحضير». Transfer: checks the money, accepts, then «بدء التحضير». Has both accounts (Vodafone Cash and InstaPay) in front of them, so the check is on the account, not on the picture |
 | T3 | Kitchen | Gets an order only after «بدء التحضير» |
 | T4 | Kitchen taps «خلص» | When the food is done. It is heard at the cashier and in the app, the cashier does not do this step |
+| T4b | «خلص» and the customer | Pickup: the customer gets «طلبك جاهز» at once. Delivery (a): the page stays on «قيد التحضير», the cashier gets «طلب 1024 جاهز» with sound and taps «خرج للتوصيل» when the courier really leaves. No change in the app, no fifth stage |
 | T5 | No «admins» | The confirmations belong to the cashier, no check of a group admin |
 | T6 | Owner | A full report at the end of each day: orders, money, cancelled. Nobody else gets it |
 | T7 | Cancel | An order cannot be cancelled once it is being prepared |
@@ -54,5 +55,5 @@ Proposed, not answered yet: accept and «بدء التحضير» stay two taps (
 the cashier when an order waits 5 minutes with no «بدء التحضير» · the report names who cancelled or refunded, and why · «نفد اليوم» and «المطبخ
 مشغول» at the cashier, items and prices at the owner only.
 
-Open: what the customer of a delivery sees at «خلص» (the app has no such stage) · an order that went out and was not received (T7) · how the courier gets
+Open: an order that went out and was not received (T7) · how the courier gets
 the address and the phone · where the menu is edited, then the points of the menu itself.
