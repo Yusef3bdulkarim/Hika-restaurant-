@@ -144,7 +144,8 @@ Nothing new here: the same one `placeOrder` and one `staffMessages` per order, n
   phone order while open and for a set time order at night · a receipt still rings · build, lint, `test:unit` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** as planned. A waiting order cancelled before its first card went out gets a silent card too (C9)
 
 ## 05 — The app reads the field
 

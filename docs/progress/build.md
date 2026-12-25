@@ -97,3 +97,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-26 · checkout_payment/10 task 02: the time never stops a by phone order (11 tests, 1 replaces an old one) · functions unit 1910 / 1910
 - 2026-12-26 · checkout_payment/10 task 03: `waitsForOpening` on the order, written and read (22 tests) · functions unit 1930 / 1930, functions 334 / 334
 - 2026-12-26 · checkout_payment/10 task 05: `Order.waitsForOpening` in the app (10 tests) · unit 9203 / 9203
+- 2026-12-26 · checkout_payment/10 task 04: the silent staff card with when to call (6 tests) · functions unit 1936 / 1936, functions 334 / 334
