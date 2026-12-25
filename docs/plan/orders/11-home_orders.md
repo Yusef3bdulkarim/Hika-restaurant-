@@ -1,6 +1,6 @@
 # Orders / 11 — Home orders
 
-_Status: **approved** · 2026-12-24 · P1-P4 = (a), P5 texts as listed · assumptions H1-H24 confirmed (user) · changed 2026-12-25 for A25, no time on the order page (waiting for the user)._
+_Status: **approved** · 2026-12-24 · P1-P4 = (a), P5 texts as listed · assumptions H1-H24 confirmed (user) · changed 2026-12-25 for A25, no time on the order page (user)._
 
 - **Goal:** Home v2: one order card for every stage from the running stream (the one that needs the customer first, then the nearest
   arrival) with «طلب آخر», the delivered card while the rating is open, «طلبك السابق» only when no card shows, the dot on «طلباتي»

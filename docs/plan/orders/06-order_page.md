@@ -1,6 +1,6 @@
 # Orders / 06 — Order page
 
-_Status: **approved** · 2026-12-23 · P1-P3 = (a), P3 texts as listed · assumptions J1-J26 confirmed (user) · changed 2026-12-25 for A25, no time on the order page (waiting for the user)._
+_Status: **approved** · 2026-12-23 · P1-P3 = (a), P3 texts as listed · assumptions J1-J26 confirmed (user) · changed 2026-12-25 for A25, no time on the order page (user)._
 
 - **Goal:** one page `«طلب #1024»` for a running order: the 4 stages, the alerts of each case, the delivery or the branch, the items
   folded and open, the bill, the payment, the call and WhatsApp. No arrival time on it (A25). It follows the

@@ -203,4 +203,4 @@ looked at.
   stages. No time line anywhere on the page. Why (user): the customer follows the stages and gets a push at each step, and the courier
   calls before leaving. Kept as decided: the range on the Home order card and on page 19 (A3), the pushes with their times (A2, F1), the
   late and review flags for the staff (03). To change: plan orders/06 (the status card and its time), and every text of 06, 07, 08, 11
-  that puts a time on page 20
+  that puts a time on page 20 → ✓ changed in 06, 07, 08, 11 (2026-12-25). The scheduled card of «طلباتي» shows its slot (09 M7, user)

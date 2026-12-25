@@ -1,6 +1,6 @@
 # Orders / 07 — Order end
 
-_Status: **approved** · 2026-12-23 · P1-P3 = (a), P4 texts as listed · assumptions R1-R24 confirmed (user) · changed 2026-12-25 for A25, no time on the order page (waiting for the user)._
+_Status: **approved** · 2026-12-23 · P1-P3 = (a), P4 texts as listed · assumptions R1-R24 confirmed (user) · changed 2026-12-25 for A25, no time on the order page (user)._
 
 - **Goal:** the order page knows how an order ends. The customer cancels while it is allowed, with an optional reason, and hears at
   once when the restaurant started first. A cancelled order says who cancelled, why, and what comes back. A delivered order folds

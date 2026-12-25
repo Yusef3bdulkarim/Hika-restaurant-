@@ -1,6 +1,7 @@
 # Orders / 09 — Orders list
 
-_Status: **approved** · 2026-12-23 · P1-P5 = (a), P6 texts as listed · assumptions M1-M24 confirmed (user)._
+_Status: **approved** · 2026-12-23 · P1-P5 = (a), P6 texts as listed · assumptions M1-M24 confirmed (user) · changed 2026-12-25: a scheduled card shows
+its slot (M7, user)._
 
 - **Goal:** the «طلباتي» tab: one list with «الحالية» from the running stream and «السابقة» 10 at a time, each card with its status, its
   items, its day and total, and the one button that fits (track, upload the receipt, rate). A tap opens the order page with no new read.
@@ -55,6 +56,7 @@ _Status: **approved** · 2026-12-23 · P1-P5 = (a), P6 texts as listed · assump
   | status on a card: `received` · scheduled (a slot while `received`) · `underReview` · `onTheWay` · `ready` · pickup handed over | «تم استلام الطلب» · «طلب مجدول» · «قيد المراجعة» · «في الطريق» · «جاهز للاستلام» · «تم الاستلام» |
   | status on a card, locked after 3 rejections (its button is «تتبع الطلب», the order page has the call, 08 N21) | «الرفع متوقف» |
   | day of a running card: yesterday · older (the time stays) | «أمس 9:05 م» · «20 أكتوبر 9:05 م» |
+  | the day line of a scheduled card, its slot (M7) | «غدا بين 9:30 و 10:00 م» · «اليوم بين 6:15 و 6:45 م» · «الخميس 22 أكتوبر بين 6:15 و 6:45 م» |
   | day of a past card from another year | «24 أكتوبر 2025» |
   | the next 10 failed, row at the end | «تعذر تحميل المزيد» with «إعادة المحاولة» |
   | no connection and nothing saved on the phone (the app's `OfflineFullScreen`) | «اتصل بالإنترنت لعرض طلباتك» |
@@ -79,7 +81,9 @@ _Status: **approved** · 2026-12-23 · P1-P5 = (a), P6 texts as listed · assump
   adds none). A line with no picture shows the first word of its name in the round (drawn «كريب», «رانش»). Beside them one line of
   the item names joined with «و», each name once, cut with «…» when long. The names of the day of the order (05 K3)
 - M7 Under them the day and the total: running «اليوم 9:05 م» (P6 for the others), past «24 أكتوبر» with no time; the day by the
-  phone's calendar from `createdAt`. The total is `Order.total` (a by phone order after its fee: the new total, 05 K4)
+  phone's calendar from `createdAt`. A scheduled card (a slot while `received`, chip «طلب مجدول») shows its slot in place of the day
+  it was ordered: the day word of `orderDayOf` (E7 07) and `timeBetween` (user, 2026-12-25: the order page has no time, A25, and
+  Home shows one order only). The other cards, a slot order after «بدء التحضير» too, keep `createdAt`. The total is `Order.total` (a by phone order after its fee: the new total, 05 K4)
 - M8 One button, outlined, full width: running → «تتبع الطلب» · `awaitingReceipt` and `receiptRejected` attempts 1 and 2 → «رفع
   الإيصال» (secondary, not red, review C3) → `/transfer/:id` (08 N1) · locked → «تتبع الطلب» · delivered while `canRate` (no stars, 12
   hours from `stageAt.delivered`, 05) → «التقييم» → the order page, where the stars are (07) · any other past card → no button row
@@ -139,7 +143,8 @@ lib/features/orders/domain
   entities/order.dart            OrderLine + imageUrl? (P1)
   utils/order_card_view.dart     OrderCardView(number, chip: OrderChip, pictures: List<CardPicture>, names, day: CardDay, total,
                                  action: track | upload | rate | none) · CardPicture = PictureUrl(url) | PictureWord(word)
-                                 CardDay = Today(at) | Yesterday(at) | OnDate(at, withTime, withYear) · orderCardOf(order, now)
+                                 CardDay = Today(at) | Yesterday(at) | OnDate(at, withTime, withYear) | Slot(day, from, to) ·
+                                 orderCardOf(order, now)
   utils/orders_list_view.dart    OrdersListView(current, past) · ordersListOf(running, ended, pages, sentRatings)
 lib/features/orders/data
   models/order_model.dart        reads `imageUrl` per line (blank → null)
@@ -192,10 +197,11 @@ A customer who opens «طلباتي» 3 times a day and looks at 2 past orders: 
 - **Layer:** domain (pure)
 - **Goal:** what a card says and which button it has (M5-M8, M10, P6).
 - **Touch:** create `lib/features/orders/domain/utils/order_card_view.dart` (`orderCardOf(order, now)`) · its test
-- **Do NOT touch:** the entities, `order_rules.dart` (its `canRate` is used as it is)
+- **Do NOT touch:** the entities, `orderDayOf`, `order_rules.dart` (its `canRate` is used as it is)
 - **Done when:** tests: every status to its chip, scheduled, pickup handed over, locked · pictures: 3 lines with pictures, 4 lines → 3,
   the same item twice → once, a line with no picture → its first word, a meal line · names joined with «و», each once · day: today,
-  yesterday, older with time, past with no time, past of another year · button: running → track, awaiting and rejected 1-2 → upload,
+  yesterday, older with time, past with no time, past of another year,
+  scheduled → its slot (today, tomorrow, another day, delayed → the moved slot), the same order `preparing` → `createdAt` · button: running → track, awaiting and rejected 1-2 → upload,
   locked → track, delivered open → rate, rated or 12 hours over → none, cancelled → none, delivered with no `stageAt.delivered` → none
   · analyze clean · no `package:flutter` import
 - **Model:** Opus
@@ -251,7 +257,7 @@ A customer who opens «طلباتي» 3 times a day and looks at 2 past orders: 
   as drawn, `HikaNetworkImage` small, the word round) · ARB · their tests
 - **Do NOT touch:** `HikaNetworkImage`, `HikaButton`
 - **Done when:** tests: every chip word and its colour family · 1, 2 and 3 rounds, a word round, a picture that fails → the word round ·
-  the names cut on one line · the day texts · each button and its callback once, no row when none · a tap on the card → its callback
+  the names cut on one line · the day texts, the slot of a scheduled card · each button and its callback once, no row when none · a tap on the card → its callback
   once · read as one node with the P6 sentence, the button its own node · 360 wide at 130 % · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
@@ -311,7 +317,8 @@ A customer who opens «طلباتي» 3 times a day and looks at 2 past orders: 
 - **Before:** orders/01-04 deployed on `hika-dev` · the test account with more than 10 past orders (delivered and cancelled, made in
   the phone runs before or by the user in the test group)
 - **Steps (check list for the user):** as a guest tap «طلباتي» → the Auth page · sign in → the skeleton, then the list · a running cash
-  order in «الحالية», its pictures and names, «اليوم» and the time · «تم التوصيل» in the group → it moves to «السابقة» with «التقييم» ·
+  order in «الحالية», its pictures and names, «اليوم» and the time · an order booked for tomorrow → «طلب مجدول» with
+  its slot, not the time it was ordered · «تم التوصيل» in the group → it moves to «السابقة» with «التقييم» ·
   tap «التقييم» → 4 stars → back → the button is gone · a transfer waiting → «رفع الإيصال» opens page 18, a rejected one page 21 ·
   scroll to the end → the next 10 load · pull to refresh · airplane mode → the offline bar and the saved list · a past card opens its
   page at once · a delivered order older than 12 hours has no button · 130 % font
