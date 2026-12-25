@@ -1,6 +1,6 @@
 # Menu / 10 — Fewer reads at the start
 
-_Status: **draft** · 2026-12-25 · decisions open: P1, P2 · the tasks are written after them._
+_Status: **draft** · 2026-12-25 · P1 decided, P2 open · the tasks are written after it._
 
 - **Goal:** a start of the app reads the menu, banners, codes and areas from ready made docs, not doc by doc
 - **Branch:** `feat/fewer-start-reads` (from `develop`)
@@ -21,8 +21,8 @@ _Status: **draft** · 2026-12-25 · decisions open: P1, P2 · the tasks are writ
 
 ## Decisions (user)
 
-- **P1 One doc or four** (open): (a) everything in one doc `public/catalog`, 1 read · (b) four docs, one each for the menu, banners, codes and areas,
-  4 reads. The menu is 26 of the 29 KB, so splitting saves almost nothing in size. **Claude's pick: (a)**
+- **P1 One doc or four** ✓ (a) (user, 2026-12-26): everything in one doc `public/catalog`, 1 read. Not four docs (menu, banners, codes, areas), 4 reads:
+  the menu is 26 of the 29 KB, so splitting saves almost nothing in size. Accepted: any change sends the whole doc to the open phones
 - **P2 The cart and the confirm on the server** (open): (a) they price from the same ready made doc too · (b) they stay doc by doc, as today. A cart of
   3 items with an area: 16 reads → 4 for `previewCart`, the same saving in `placeOrder`. **Claude's pick: (a)**
 
