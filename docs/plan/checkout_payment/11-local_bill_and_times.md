@@ -31,5 +31,7 @@ _Status: **draft** · 2026-12-25 · decisions taken one by one with the user._
   - the confirm stays as built in 07 (asks after 10 seconds whether the order arrived, never makes it twice)
 - **P6 The pickup bill and the confirm button** ✓ follows from P1 and P5: the pickup bill is the phone's too (no fee), with no `previewCart`, and the
   confirm does not wait for a check that runs
-- P7 The times on the phone, and a wrong phone clock: open
+- **P7 The times on the phone** ✓ (a) (user, 2026-12-25): the app works in Cairo time by itself, summer time included (last Friday of April to the last
+  Thursday of October), from the real instant of the phone and never from its time zone, so the label the customer picks is the instant the
+  restaurant gets. No package. A slot that is gone is still refused by `placeOrder`. A change of the summer time law needs an app update
 - P8 Transfers: a method that is off, a by phone area, a hold that ends after the closing: open
