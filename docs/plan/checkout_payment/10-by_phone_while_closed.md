@@ -206,7 +206,8 @@ Nothing new here: the same one `placeOrder` and one `staffMessages` per order, n
   tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** as planned, from the order only, with no clock. The hour is in the phone's time zone, as every time of the page
 
 ## 09 — Review, phone run, merge
 

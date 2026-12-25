@@ -1859,6 +1859,15 @@ class AppLocalizationsAr extends AppLocalizations {
       'يتواصل المطعم معك لتحديد رسوم التوصيل ووقت الوصول';
 
   @override
+  String placedByPhoneAfter(String time) {
+    return 'يتصل بك المطعم بعد الساعة $time لتحديد رسوم التوصيل ووقت الوصول';
+  }
+
+  @override
+  String get placedByPhoneAfterOpening =>
+      'يتصل بك المطعم بعد الفتح لتحديد رسوم التوصيل ووقت الوصول';
+
+  @override
   String placedSlot(String day, String between) {
     return 'موعد الوصول $day $between';
   }

@@ -2641,6 +2641,20 @@
   "@placedByPhone": {
     "description": "Line under the title of the confirmation page: a delivery to an area whose fee and time the restaurant tells by phone."
   },
+  "placedByPhoneAfter": "يتصل بك المطعم بعد الساعة {time} لتحديد رسوم التوصيل ووقت الوصول",
+  "@placedByPhoneAfter": {
+    "description": "Replaces placedByPhone for an order sent while the restaurant was closed. time is the next opening, formatted with time(). Stays true after the opening.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "11:00 ص"
+      }
+    }
+  },
+  "placedByPhoneAfterOpening": "يتصل بك المطعم بعد الفتح لتحديد رسوم التوصيل ووقت الوصول",
+  "@placedByPhoneAfterOpening": {
+    "description": "Replaces placedByPhoneAfter when the owner closed by hand, so no opening time is known."
+  },
   "placedSlot": "موعد الوصول {day} {between}",
   "@placedSlot": {
     "description": "Line under the title of the confirmation page: a delivery booked for a set time. day is the day word (غدا) or a date, between is placedBetween.",

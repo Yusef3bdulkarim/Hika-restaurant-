@@ -3038,6 +3038,18 @@ abstract class AppLocalizations {
   /// **'يتواصل المطعم معك لتحديد رسوم التوصيل ووقت الوصول'**
   String get placedByPhone;
 
+  /// Replaces placedByPhone for an order sent while the restaurant was closed. time is the next opening, formatted with time(). Stays true after the opening.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتصل بك المطعم بعد الساعة {time} لتحديد رسوم التوصيل ووقت الوصول'**
+  String placedByPhoneAfter(String time);
+
+  /// Replaces placedByPhoneAfter when the owner closed by hand, so no opening time is known.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتصل بك المطعم بعد الفتح لتحديد رسوم التوصيل ووقت الوصول'**
+  String get placedByPhoneAfterOpening;
+
   /// Line under the title of the confirmation page: a delivery booked for a set time. day is the day word (غدا) or a date, between is placedBetween.
   ///
   /// In ar, this message translates to:
