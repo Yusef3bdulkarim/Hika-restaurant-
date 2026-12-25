@@ -89,3 +89,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-25 · checkout_payment/09 task 02: the rule of the sheet, `OpenPushPrompt`, `TurnOnNotifications` (53 tests) · unit 8994 / 8994
 - 2026-12-25 · checkout_payment/09 task 03: the permission of the phone and the stored count (66 tests) · unit 9060 / 9060
 - 2026-12-25 · checkout_payment/09 task 04: `PushPromptBloc` (20 tests) · unit 9080 / 9080
+- 2026-12-25 · checkout_payment/09 task 05: `showPushPromptSheet`, `PushSampleCards` (46 tests) · unit 9126 / 9126

@@ -177,7 +177,9 @@ The settings open with `GeolocatorPlatform.openAppSettings()`, in the app since 
   with the sheet · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** matches the drawn pages side by side, except the icons, dimming and shadow of the app (F12). While the system dialog is open nothing closes the sheet, as the transfer sheets do
+  Times of the transfer cards as drawn: 9:07 م and 9:12 م. The panel stays, the text and the buttons scroll. `PushPromptKind` is in `push_sample_cards.dart`
 
 ## 06 — Page 19 asks
 

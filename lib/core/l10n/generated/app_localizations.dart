@@ -3721,6 +3721,102 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'رفع الإيصال'**
   String get homeHoldUpload;
+
+  /// Notification sheet over the confirmation page: title for a delivery or pickup order (design M5-19-PermCash).
+  ///
+  /// In ar, this message translates to:
+  /// **'إشعارات بكل خطوة في طلبك'**
+  String get pushTitle;
+
+  /// Notification sheet: line under pushTitle for a delivery order (design M5-19-PermCash).
+  ///
+  /// In ar, this message translates to:
+  /// **'تصلك الإشعارات عند تأكيد الطلب وخروجه للتوصيل'**
+  String get pushLine;
+
+  /// Notification sheet: line under pushTitle for a pickup order (plan 09 P3).
+  ///
+  /// In ar, this message translates to:
+  /// **'تصلك الإشعارات عند تأكيد الطلب وتجهيزه'**
+  String get pushLinePickup;
+
+  /// Notification sheet: title for a transfer under review (design M5-19-PermTransfer).
+  ///
+  /// In ar, this message translates to:
+  /// **'إشعار فوري عند تأكيد الدفع'**
+  String get pushTitleTransfer;
+
+  /// Notification sheet: line under pushTitleTransfer (design M5-19-PermTransfer).
+  ///
+  /// In ar, this message translates to:
+  /// **'يصلك إشعار لحظة تأكيد الدفع ثم مع كل خطوة في الطلب'**
+  String get pushLineTransfer;
+
+  /// Notification sheet: main button, opens the permission dialog of the phone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفعيل الإشعارات'**
+  String get pushAllow;
+
+  /// Notification sheet: text button that closes it.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليس الآن'**
+  String get pushLater;
+
+  /// Snackbar after the notification sheet: the permission dialog or the phone settings could not be opened (plan 09 P3).
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تفعيل الإشعارات'**
+  String get pushFailed;
+
+  /// Notification sheet: title of the back sample card for a delivery or pickup order.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تأكيد طلبك'**
+  String get pushSampleConfirmed;
+
+  /// Notification sheet: line of a sample card, under pushSampleConfirmed or pushSamplePaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'المطعم بدأ تحضير الطلب'**
+  String get pushSampleCooking;
+
+  /// Notification sheet: title of the front sample card for a delivery order.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبك في الطريق'**
+  String get pushSampleOnWay;
+
+  /// Notification sheet: line under pushSampleOnWay.
+  ///
+  /// In ar, this message translates to:
+  /// **'المندوب خرج بالطلب الآن'**
+  String get pushSampleOnWayLine;
+
+  /// Notification sheet: title of the front sample card for a pickup order (plan 09 P3).
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبك جاهز'**
+  String get pushSampleReady;
+
+  /// Notification sheet: line under pushSampleReady (plan 09 P3).
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكن استلامه من الفرع الآن'**
+  String get pushSampleReadyLine;
+
+  /// Notification sheet: title of the front sample card for a transfer.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تأكيد الدفع'**
+  String get pushSamplePaid;
+
+  /// Notification sheet: line of the back sample card for a transfer, under placedReceipt.
+  ///
+  /// In ar, this message translates to:
+  /// **'المطعم يراجع الدفع'**
+  String get pushSampleReview;
 }
 
 class _AppLocalizationsDelegate
