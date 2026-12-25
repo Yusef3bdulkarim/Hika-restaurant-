@@ -177,3 +177,20 @@ Rules behind the samples: a tier only gives a higher rate (bronze 3%, silver 4%,
 
 9. M2-08-Phone-Done: the snackbar says «حسابك جاهز وفي رصيدك 15 ج.م هدية».
 ```
+
+## Re-pull (2026-12-25)
+
+Artifact version `1798159271-0586`: 11 pages changed, 2 new (`M7-25-Near`, `M6-20-DeliveredTier`). Checked from the page source.
+
+- ✓ wallet: pounds big, points small under earnings only · far / near / gold lines · «باقي 6 ج.م وتقدر تستخدم رصيدك» · whole balance expiry
+  «ينتهي رصيدك 17 ج.م يوم 20 يناير اطلب قبلها» · paused alert · the customer's rate in «كيف يعمل» (3 / 4 / 5 %) · «يبقى رصيدك صالحا 90 يوما من
+  آخر طلب» · no «هدية من هيكا» · «هدية الترحيب» +15 · history in every state with rows · tier row and one expired row in `history` ·
+  samples rounded and adding up · no tashkeel, no punctuation
+- ✓ Home card and `M1-Loyalty`: chevron, one line by priority (written in `M3-08-Blocks`), no card at 0 ج.م, new account «هديتك جاهزة لأول طلب»,
+  guest «أنشئ حسابك واحصل على 15 ج.م هدية» · `Loyalty-Tiers` «هذا أعلى مستوى 5% على كل طلب»
+- ✓ `M2-08-Phone-Done` «حسابك جاهز وفي رصيدك 15 ج.م هدية» · ✓ `M6-20-DeliveredTier` «مستواك الآن فضي 4% على كل طلب» under the points row
+- Nit: `first` shows «هديتك جاهزة لأول طلب» and the green «الرصيد جاهز» line, saying the same twice (as the prompt asked) · Home writes
+  «300 نقطة تساوي» and the wallet «300 نقطة =» (as before)
+- **Outside E9, by the user in Claude Design:** the top status card of the order page (title, the time range «9:30 – 9:50 م الوصول
+  المتوقع», «تم تحديث الوقت», the scheduled day, the pickup time) is gone from every `M6-20-Track` variant. Page 20 now starts with «طلب
+  #1024» and the stages. Affects E8 review A2, A3, A5 and plans orders/06 (and the late / delayed texts of 03, 04). Build has not reached E8
