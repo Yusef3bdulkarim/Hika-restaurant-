@@ -1,7 +1,13 @@
 import { describe, expect, test } from 'vitest';
 
 import { ConfigError } from '../../../src/core/errors.js';
-import { type OpeningHours, readOpeningHours, type WorkingDay, workingDays } from '../../../src/core/opening-hours.js';
+import {
+  nextOpening,
+  type OpeningHours,
+  readOpeningHours,
+  type WorkingDay,
+  workingDays,
+} from '../../../src/core/opening-hours.js';
 
 // January is winter in Cairo (+02:00). Hours of the restaurant: 11:00 → 3:00, last order 2:30.
 const NIGHT_HOURS: OpeningHours = { opens: 660, closes: 180, lastOrder: 150, closedByHand: false };
@@ -207,5 +213,52 @@ describe('workingDays', () => {
     test('should keep today, already closed, when it is after the closing', () => {
       expect(workingDays(DAY_HOURS, cairo('2026-01-15T23:30:00'))).toEqual([thursday, friday]);
     });
+  });
+});
+
+describe('nextOpening', () => {
+  test.each([
+    ['4:00', '2026-01-16T04:00:00'],
+    ['10:59', '2026-01-16T10:59:00'],
+  ])('should return 11:00 of the same date when it is %s, before the opening', (_, now) => {
+    expect(nextOpening(NIGHT_HOURS, cairo(now))).toEqual(cairo('2026-01-16T11:00:00'));
+  });
+
+  test('should return 11:00 of the coming working day when it is 2:32, after the last order', () => {
+    expect(nextOpening(NIGHT_HOURS, cairo('2026-01-16T02:32:00'))).toEqual(cairo('2026-01-16T11:00:00'));
+  });
+
+  test.each([
+    ['11:00', '2026-01-15T11:00:00'],
+    ['23:30', '2026-01-15T23:30:00'],
+  ])('should return 11:00 of the next working day when it is %s, open', (_, now) => {
+    expect(nextOpening(NIGHT_HOURS, cairo(now))).toEqual(cairo('2026-01-16T11:00:00'));
+  });
+
+  test('should return 11:00 of tomorrow when the hours do not cross midnight and it is after the closing', () => {
+    expect(nextOpening(DAY_HOURS, cairo('2026-01-15T23:30:00'))).toEqual(cairo('2026-01-16T11:00:00'));
+  });
+
+  test.each([
+    ['inside the hours', '2026-01-15T14:00:00'],
+    ['outside the hours', '2026-01-16T04:00:00'],
+  ])('should return null when closed by hand %s', (_, now) => {
+    expect(nextOpening({ ...NIGHT_HOURS, closedByHand: true }, cairo(now))).toBeNull();
+  });
+
+  // 2026-04-24 00:00 (+2) jumps to 01:00 (+3).
+  test.each([
+    ['before the change', DAY_HOURS, '2026-04-23T23:30:00+02:00'],
+    ['after the change', NIGHT_HOURS, '2026-04-24T02:32:00+03:00'],
+  ])('should return 11:00 summer time when it is closed %s on the spring night', (_, hours, now) => {
+    expect(nextOpening(hours, new Date(now))).toEqual(new Date('2026-04-24T11:00:00+03:00'));
+  });
+
+  // 2026-10-29 24:00 (+3) goes back to 23:00 (+2).
+  test.each([
+    ['before the change', DAY_HOURS, '2026-10-29T23:30:00+03:00'],
+    ['after the change', NIGHT_HOURS, '2026-10-30T02:32:00+02:00'],
+  ])('should return 11:00 winter time when it is closed %s on the autumn night', (_, hours, now) => {
+    expect(nextOpening(hours, new Date(now))).toEqual(new Date('2026-10-30T11:00:00+02:00'));
   });
 });

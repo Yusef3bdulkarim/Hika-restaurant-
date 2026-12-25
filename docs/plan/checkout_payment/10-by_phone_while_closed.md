@@ -99,7 +99,8 @@ Nothing new here: the same one `placeOrder` and one `staffMessages` per order, n
   clock changes · build, lint, `test:unit` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** as planned. While open it answers the opening of the next working day (also at exactly 11:00): callers ask only when closed
 
 ## 02 — The time never stops a by phone order
 
