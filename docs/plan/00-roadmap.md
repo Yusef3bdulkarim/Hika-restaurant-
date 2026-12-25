@@ -32,7 +32,8 @@ Each epic gets its own breakdown: `docs/plan/{epic}/00-breakdown.md`.
 | **M5 — Release** | E11 | Play Store production (Android). iOS after (Mac / cloud CI) |
 
 ## Notes
-- Admin work in v1 = Firebase console + seed scripts (`functions/scripts/`, Admin SDK). Separate admin panel later.
+- The restaurant edits the menu in v1 from the Telegram bot, never from the Firebase console (user, 2026-12-26): its own plan, before the real data goes in.
+  Seed scripts (`functions/seed/`, Admin SDK) are for dev. Separate admin panel later.
 - Real restaurant data replaces seed data before M5 (open question in overview).
 - Design screens for each epic are pulled from the Design artifact into `docs/brief/design/` at breakdown time.
 - `@code-reviewer` with `opus` is mandatory for E3 (auth), E5/E7 (money), and every Rules change.

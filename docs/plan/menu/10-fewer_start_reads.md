@@ -5,8 +5,8 @@ _Status: **draft** · 2026-12-26 · P1 and P2 decided (user) · C1-C11 and the t
 - **Goal:** a start of the app reads the menu, banners, codes and areas from ready made docs, not doc by doc
 - **Branch:** `feat/fewer-start-reads` (from `develop`)
 - **API:** no callable changes its request or answer · new Firestore triggers that keep the ready made doc up to date
-- **Out of scope:** `config/app` (1 read, it opens the gates before anything else) · the account's own docs (user, addresses, orders, favorites) · an
-  admin panel · weak connection in the rest of the app (Prep step 56) · anything on prod
+- **Out of scope:** `config/app` (1 read, it opens the gates before anything else) · the account's own docs (user, addresses, orders, favorites) · how
+  the restaurant edits the menu (the Telegram bot, its own plan) · weak connection in the rest of the app (Prep step 56) · anything on prod
 - **Starts after:** `checkout_payment/11` is merged, and before `orders/01`
 
 ## What the code does today (checked 2026-12-25)
@@ -38,7 +38,8 @@ Customers a day inside the 50,000 free reads. An estimate: one start a day, 20 %
 
 ## Assumptions (to confirm with the plan)
 
-- C1 The owner edits the same docs in the same places of the Firebase console. A trigger copies each change to `public/catalog` by itself
+- C1 The restaurant changes the menu from the Telegram bot, never from the Firebase console (user, 2026-12-26). The bot has its own plan and writes the
+  source docs. A trigger copies each change to `public/catalog` by itself, whoever wrote it: the bot, a seed, `resetSoldOut`
 - C2 A change shows on the phones a few seconds later (today: at once), as the trigger runs in between
 - C3 The trigger copies only the entry that changed: 1 read and 1 write per change, never the whole menu again. It reads the source doc in a
   transaction, not the event, as Firestore does not promise the order of events. A failed run is tried again
@@ -58,7 +59,7 @@ Customers a day inside the 50,000 free reads. An estimate: one start a day, 20 %
 ## How it works
 
 ```
-Firebase console / seeds / resetSoldOut
+Telegram bot (its own plan) / seeds / resetSoldOut
         │ write
         ▼
 menu_categories · menu_items · combos · banners · promo_codes · delivery_areas      server only

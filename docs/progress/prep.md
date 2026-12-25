@@ -4,8 +4,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 
 ## Waiting for user
 
-- **Where the owner edits the menu:** not the Firebase console (user, 2026-12-26), so the v1 decision of the overview (L25) and the roadmap changes. Options asked
-  in the chat: a web panel, the Telegram bot, a Google Sheet · C1 of menu/10 follows the answer. The user has a second point, not written yet
+- The second point of the user (2026-12-26) arrived empty: ask for it
 - **menu/10 approval:** C1-C11 and the 8 tasks · asked in the chat · after it: the breakdown and the architecture change, docs PR, «Ready for Build»
 
 ## Now
@@ -22,6 +21,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 53: plan `checkout_payment/11-local_bill_and_times` ✓ approved (P1-P9, B1-B14): the cart opens with its total at once, no `checkoutOptions`
 - Step 54 (now, draft in `docs/plan/menu/10-fewer_start_reads.md`, P1 and P2 = (a), waits for approval): plan «fewer reads at the start» (user, 2026-12-25): the menu in one doc in place of 56, the same for banners, codes and areas. About 80 → 9 reads a start.
   Estimate at 20 % buyers, one start a day: 450 users a day now, 2,300 after both steps (50,000 free reads, about 3,000 of them the server's after E8)
+- Step 54b: design of «the menu from the Telegram bot» (user, 2026-12-26: the bot, not the Firebase console and not a web panel), one point at a time as
+  `docs/plan/orders/00-staff-bot.md`: a new item with sizes, add-ons and a photo · price · sold out · offers, banners, codes, areas, hours · who may. Built on orders/01-04
 - Step 55: «Transfer end cases» of `build.md`, checked case by case against orders/07, 09, 10, 11 (they look covered, not verified) ·
   then «Payment logos»: design review and a Claude Design round
 - Step 56: review «weak connection in the whole app» (user, 2026-12-25): the first load of the menu, the receipt upload, addresses, orders. The cart and the
