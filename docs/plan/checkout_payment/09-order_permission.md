@@ -159,7 +159,8 @@ The settings open with `GeolocatorPlatform.openAppSettings()`, in the app since 
   clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** as planned. The states only move forward: a `Due` after the sheet opened does nothing, one after a «no» asks again. `Failed` carries no failure (one text, P3)
 
 ## 05 — The sheet
 
