@@ -51,6 +51,7 @@ changed only when this section is decided as a whole.
 | T6 | Owner | A full report at the end of each day: orders, money, cancelled. Nobody else gets it |
 | T7 | Cancel | An order cannot be cancelled once it is being prepared |
 | T8 | Not received | «لم يستلم» at the cashier, after «خرج للتوصيل» only (pickup: after it is ready), with «متأكد». The order ends as cancelled by the restaurant, reason «تعذر التوصيل»: not in the revenue, no points, a paid transfer goes to the refund. No new design |
+| T9 | Couriers | Not in any group: the restaurant has no couriers of its own, it calls different people (tuk-tuk, motorcycle) by phone |
 
 Proposed, not answered yet: accept and «بدء التحضير» stay two taps (a scheduled order) · the kitchen card has no phone, address or money · an alert to
 the cashier when an order waits 5 minutes with no «بدء التحضير» · the report names who cancelled or refunded, and why · «نفد اليوم» and «المطبخ
@@ -59,5 +60,4 @@ the cashier when an order waits 5 minutes with no «بدء التحضير» · t
 Rare, nothing is built for it: an item runs out while the order is prepared and the customer does not want the rest → «رجوع خطوة», then cancel, and
 the kitchen gets «وقف طلب 1024» (told to the user with T8).
 
-Open: how the courier gets
-the address and the phone · where the menu is edited, then the points of the menu itself.
+Open: how the address and the phone reach the courier (T9), and «late» after «خرج للتوصيل» as nobody taps at the door · where the menu is edited, then the points of the menu itself.
