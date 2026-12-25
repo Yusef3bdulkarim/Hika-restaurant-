@@ -29,6 +29,9 @@ const _later = 'ليس الآن';
 /// The back card of a delivery order.
 const _confirmed = 'تم تأكيد طلبك';
 
+/// The text of a route opened over the sheet.
+const _over = 'فوق';
+
 /// A place on the page above the sheet.
 const _outside = Offset(200, 20);
 
@@ -358,6 +361,29 @@ void main() {
         await tester.pumpAndSettle();
 
         // Assert
+        expectOnlySheetClosed();
+      });
+
+      testWidgets('should be gone from under the route over it when the '
+          'answer is $name', (tester) async {
+        // Arrange
+        await open(tester);
+        await emit(tester, const PushPromptAsking());
+        final context = tester.element(sheet);
+        final navigator = Navigator.of(context);
+        unawaited(
+          showDialog<void>(context: context, builder: (_) => const Text(_over)),
+        );
+        await slideOut(tester);
+
+        // Act
+        await emit(tester, answer);
+        final over = find.text(_over).evaluate().length;
+        navigator.pop();
+        await slideOut(tester);
+
+        // Assert
+        expect(over, 1);
         expectOnlySheetClosed();
       });
     }

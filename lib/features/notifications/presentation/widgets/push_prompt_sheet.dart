@@ -54,6 +54,15 @@ void _close(BuildContext context) {
   Navigator.of(context).pop();
 }
 
+/// Closes the sheet of [context] on the answer, also from under a route over
+/// it: the answer comes once. A route that is closing is no longer active.
+void _closeOnAnswer(BuildContext context) {
+  final route = ModalRoute.of(context);
+  if (route == null || !route.isActive) return;
+  final navigator = Navigator.of(context);
+  route.isCurrent ? navigator.pop() : navigator.removeRoute(route);
+}
+
 class _PushPromptSheet extends StatelessWidget {
   const _PushPromptSheet({required this.kind, required this.bloc});
 
@@ -97,7 +106,7 @@ class _PushPromptSheet extends StatelessWidget {
       bloc: bloc,
       listenWhen: (_, state) =>
           state is PushPromptDone || state is PushPromptFailed,
-      listener: (context, _) => _close(context),
+      listener: (context, _) => _closeOnAnswer(context),
       child: BlocSelector<PushPromptBloc, PushPromptState, bool>(
         bloc: bloc,
         selector: (state) => state is PushPromptAsking,
