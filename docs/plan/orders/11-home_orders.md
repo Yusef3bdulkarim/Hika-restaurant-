@@ -1,6 +1,6 @@
 # Orders / 11 — Home orders
 
-_Status: **approved** · 2026-12-24 · P1-P4 = (a), P5 texts as listed · assumptions H1-H24 confirmed (user)._
+_Status: **approved** · 2026-12-24 · P1-P4 = (a), P5 texts as listed · assumptions H1-H24 confirmed (user) · changed 2026-12-25 for A25, no time on the order page (waiting for the user)._
 
 - **Goal:** Home v2: one order card for every stage from the running stream (the one that needs the customer first, then the nearest
   arrival) with «طلب آخر», the delivered card while the rating is open, «طلبك السابق» only when no card shows, the dot on «طلباتي»
@@ -17,7 +17,7 @@ _Status: **approved** · 2026-12-24 · P1-P4 = (a), P5 texts as listed · assump
   new packages (none needed)
 - **Decision points for the user:** resolved (P1-P5)
 - **Starts after:** orders/10 is merged in `develop` (10 brings «طلبك السابق» and `LastDeliveredBloc`, 09 the sent ratings of
-  `MyOrdersBloc`, 08 the rejected follow of `WaitingTransferBloc`, 07 `ratingCardOf`, 06 `MyOrdersBloc` and `arrivalOf`)
+  `MyOrdersBloc`, 08 the rejected follow of `WaitingTransferBloc`, 07 `ratingCardOf`, 06 `MyOrdersBloc` and `arrivalRangeOf`)
 
 ## Decisions (user, 2026-12-24: P1-P4 = (a), P5 texts as listed)
 
@@ -54,7 +54,7 @@ _Status: **approved** · 2026-12-24 · P1-P4 = (a), P5 texts as listed · assump
 
   | Case | Text |
   |---|---|
-  | received, as soon as possible, title (06 J6) · on the way · ready (06 J3) | «تم استلام طلبك» · «طلبك في الطريق» · «طلبك جاهز للاستلام» with «جاهز من 9:18 م ويمكن الاستلام الآن» |
+  | received, as soon as possible, title · on the way · ready | «تم استلام طلبك» · «طلبك في الطريق» · «طلبك جاهز للاستلام» with «جاهز من 9:18 م ويمكن الاستلام الآن» |
   | pickup before ready, the line | «الاستلام المتوقع حوالي 9:20 م» |
   | a booked slot after «بدء التحضير», the line | delivery «الوصول المتوقع بين 6:15 و 6:45 م» · pickup «الاستلام المتوقع بين 6:15 و 6:45 م» |
   | scheduled, the line under «طلبك مجدول بين 1:00 و 1:30 ص» | today «اليوم» · today after midnight «بعد منتصف الليل» (drawn) · tomorrow «غدا» · tomorrow after midnight «غدا بعد منتصف الليل» · tonight «الليلة» · another day «الخميس 22 أكتوبر» |
@@ -62,7 +62,7 @@ _Status: **approved** · 2026-12-24 · P1-P4 = (a), P5 texts as listed · assump
   | late (06) · review too long (06), the line in place of the time | «تأخر الطلب عن موعده» · «تستغرق المراجعة وقتا أطول من المعتاد» |
   | locked (P2 (a)) | «الرفع متوقف بعد 3 محاولات» · «سيتواصل المطعم معك على رقمك» |
   | the chip of more running orders | one more «طلب آخر» (drawn) · two or more «طلبات أخرى» |
-  | delivered, pickup (07 P4) | «استلمت طلبك» · «يمكن تقييم الطلب حتى 9:38 ص» |
+  | delivered, pickup | «استلمت طلبك» · «يمكن تقييم الطلب حتى 9:38 ص» |
   | screen readers, the orders tab with the dot (today «طلباتي فيه طلب جار») | «طلباتي فيه طلب ينتظرك» |
   | the notice (P3): the push title of 02, then the button | «جار تحضير طلبك» · «تم تأكيد الدفع» · «نحتاج صورة أخرى للإيصال» · «تعذر تأكيد الدفع» · «طلبك في الطريق» · «طلبك جاهز» · «تم تحديث وقت الوصول» (pickup «تم تحديث وقت الاستلام») · «تم تحديد رسوم التوصيل» · «ألغى المطعم طلبك» · button «عرض الطلب» |
   | screen readers, a whole card (one node, the link or button its own node) | «جار تحضير طلبك الوصول المتوقع بين 9:30 و 9:50 م طلب 1024» |
@@ -82,8 +82,9 @@ _Status: **approved** · 2026-12-24 · P1-P4 = (a), P5 texts as listed · assump
   new icon is drawn by Claude
 - H3 The bars: the done stages of the 4 of 06 J10, in the card's colour: received 1, preparing 2, on the way or ready 3, delivered 4
   (green). Review, scheduled and rejected: the first bar only, as drawn. The hold card keeps no bars (E7 C3)
-- H4 The line follows the order page (06): the range of `arrivalOf` (A3), one time for pickup, «جاهز من» for ready, the by phone
-  sentences before and after the fee, no time ever for a by phone order (A5). A delay just moves the range (no chip on Home); late
+- H4 The line has the arrival, which the order page does not show (A25): as soon as possible = the range of `arrivalRangeOf` (06, A3),
+  a slot = its `from` and `to`, one time for pickup, «جاهز من» with `stageAt.ready` for ready, the by phone sentences before and
+  after the fee, no time ever for a by phone order (A5). A delay just moves the range (no chip on Home); late
   (`lateAt`) puts «تأخر الطلب عن موعده» in place of the range. The app never decides late from its own clock (E7 A17)
 - H5 Which card first (E1): the orders that need the customer: `awaitingReceipt` (nearest `holdUntil` first), then `receiptRejected`
   attempt 1-2 (oldest rejection first) · then the others by the nearest arrival (`expectedAt`, the slot `from`, the pickup time),
@@ -194,9 +195,10 @@ A customer with one transfer order that changes 4 times: 5 reads fewer than befo
 - **Layer:** domain (pure)
 - **Goal:** which card a running or delivered order has, and what it says (H1-H4, H7, P2, P5).
 - **Touch:** create `lib/features/orders/domain/utils/home_order_card.dart` (`homeOrderCardOf(order, now)`: the card, its title kind,
-  its line kind with the times from `arrivalOf` (06), the bars, the day of a slot from `orderDayOf` (E7 07) and after midnight,
+  its line kind with its times (H4, the range from `arrivalRangeOf` of 06), the bars, the day of a slot from `orderDayOf` (E7 07)
+  and after midnight,
   the rating end) · its test
-- **Do NOT touch:** `arrivalOf`, `orderDayOf`, `ratingCardOf`, `rejectedViewOf`
+- **Do NOT touch:** `arrivalRangeOf`, `orderDayOf`, `ratingCardOf`, `rejectedViewOf`
 - **Done when:** tests: each status, delivery and pickup · as soon as possible and slot · scheduled today, after midnight, tomorrow,
   tomorrow after midnight, another day · by phone before and after the fee · delayed → the new range · late → the late line ·
   review and review too long · rejected attempt 1, 2 and 3 (locked) · delivered with the rating open → its end · stars, the 12 hours

@@ -1,10 +1,10 @@
 # Orders / 06 — Order page
 
-_Status: **approved** · 2026-12-23 · P1-P3 = (a), P3 texts as listed · assumptions J1-J26 confirmed (user)._
+_Status: **approved** · 2026-12-23 · P1-P3 = (a), P3 texts as listed · assumptions J1-J26 confirmed (user) · changed 2026-12-25 for A25, no time on the order page (waiting for the user)._
 
-- **Goal:** one page `«طلب #1024»` for a running order: the status card with the arrival as a range, the 4 stages, the alerts of
-  each case, the delivery or the branch, the items folded and open, the bill, the payment, the call and WhatsApp. It follows the
-  running stream of 05 with no listener of its own, and reads a past order once. Page 19 says the range too.
+- **Goal:** one page `«طلب #1024»` for a running order: the 4 stages, the alerts of each case, the delivery or the branch, the items
+  folded and open, the bill, the payment, the call and WhatsApp. No arrival time on it (A25). It follows the
+  running stream of 05 with no listener of its own, and reads a past order once. Page 19 says the arrival as a range.
 - **Branch:** `feat/order-page` (from `develop`)
 - **API:** Firestore `orders` through 05 (`WatchMyOrders`, `GetOrder`) · `config/app` (`restaurantPhone`, new `whatsappPhone`,
   `branch`) · no callable
@@ -36,7 +36,6 @@ _Status: **approved** · 2026-12-23 · P1-P3 = (a), P3 texts as listed · assump
 
   | Case | Text |
   |---|---|
-  | pickup, the time on the status card, label under the big time | «الاستلام المتوقع» |
   | rejected receipt, the line under the title, the 3 reasons that are not drawn on this page | «المبلغ الواصل أقل من المطلوب» · «التحويل غير ظاهر لدينا» · «الإيصال مرتبط بطلب آخر» |
   | the message WhatsApp opens with | «استفسار عن الطلب #1024» |
   | WhatsApp did not open, snackbar | «تعذر فتح واتساب» |
@@ -47,25 +46,20 @@ _Status: **approved** · 2026-12-23 · P1-P3 = (a), P3 texts as listed · assump
 **What the page shows**
 - J1 One route `/track/:id` (breakdown A22), the number as `extra` when the caller knows it (page 19, later the list and Home). The
   title is «طلب #1024» as soon as the number is known, «طلب» before
-- J2 Parts in the order of the design: alert (only when there is one) · status card · 4 stages · «التوصيل» or «الاستلام من الفرع» ·
+- J2 Parts in the order of the design: alert (only when there is one) · 4 stages · «التوصيل» or «الاستلام من الفرع» ·
   «الأصناف» folded · «الحساب» · «الدفع» · «اتصال» and «واتساب» side by side. The phone icon on top calls at once. No help sheet
-- J3 The arrival (A3) is shown by the app only, from the server's time: as soon as possible = 10 minutes before and after
-  `expectedAt` («9:30 – 9:50 م»); a slot = its `from` and `to`; pickup = one time «9:20 م» with «الاستلام المتوقع»; `ready` = the
-  big `stageAt.ready` with «جاهز من 9:18 م ويمكن الاستلام الآن»; a by phone order (no time, A5) = no time at all. Seconds are
-  dropped before the 10 minutes are counted. Two times in one half of the day share «م» or «ص» once; across it each keeps its own
-  («11:50 م – 12:10 ص»)
-- J4 Scheduled = a slot order while `received`: title «تم حجز طلبك» and «غدا بين 9:30 و 10:00 م» with the day word of
-  `orderDayOf` (E7 07). From «بدء التحضير» on it shows like any order, with the slot as its range
-- J5 «تم تحديث الوقت» shows when `time.delayedAt` is set and `lateAt` is not. Late (`lateAt`) keeps the range on the card as it is
-  and adds the alert. The app never decides «late» from its own clock (E7 A17)
-- J6 The titles: `received` «تم استلام طلبك» · `preparing` «جار تحضير طلبك» · `onTheWay` «طلبك في الطريق» · `ready` «طلبك جاهز
-  للاستلام» · `awaitingReceipt`, `receiptRejected` «لم يبدأ تحضير الطلب بعد» · `underReview` «يبدأ التحضير بعد تأكيد الدفع»
+- J3 No status card and no arrival time on the page (A25): no range, no pickup time, no «جاهز من», no title over the stages. The
+  times that stay are the drawn ones: the done stages (J10), the hold end in its alert (J7), the accept in «الدفع» (J14), «آخر
+  تحديث» offline (J16). The arrival range is on page 19 (J23) and on the Home card (11)
+- J4 Scheduled = a slot order while `received`: the page looks like any `received` order, with no day and no slot (as drawn)
+- J5 A delay (`time.delayedAt`) changes nothing on the page: its push says the new time (02). Late (`lateAt`) adds the alert only.
+  The app never decides «late» from its own clock (E7 A17)
+- J6 Dropped with the status card (A25): the page has no title of its own state, the stages say it
 - J7 One alert at a time, the first that applies: hold (`awaitingReceipt`: «بانتظار صورة الإيصال», «الطلب محجوز حتى 10:05 م»,
   «رفع الإيصال» → page 18 of E7 08) · rejected («نحتاج صورة أخرى للإيصال» with the reason, J9) · review too long (`reviewLateAt`
   while `underReview`, with the call) · review («الدفع قيد المراجعة», «نراجع الدفع خلال 10 دقائق عادة» from `reviewMinutes`) ·
   late (with the call) · by phone before the fee («يتصل بك المطعم لتحديد رسوم التوصيل ووقت الوصول»)
-- J8 Hold: the status card shows the big `holdUntil` with «آخر موعد لرفع الإيصال», no arrival. Rejected: no time on the card,
-  the line «يبدأ التحضير بعد قبول الإيصال»
+- J8 Dropped with the status card (A25): the hold end is in its alert (J7), the rejected alert has the reason only (J9)
 - J9 The rejected alert has the reason only (P3), no button: «رفع صورة جديدة» and page 21 are 08. Until 08 a rejected order is
   answered by a call (the phone icon, «اتصال»)
 - J10 The stages, always 4 (A4): delivery «تم استلام الطلب» «قيد التحضير» «في الطريق» «تم التوصيل», pickup with «جاهز للاستلام»
@@ -86,14 +80,15 @@ _Status: **approved** · 2026-12-23 · P1-P3 = (a), P3 texts as listed · assump
   «بانتظار الإيصال» · «قيد المراجعة» · «الإيصال مرفوض» · «تم تأكيد الدفع 9:16 م». No receipt picture on this page
 - J15 «اتصال» and the phone icon: `restaurantPhone` with `dialPhone` (a missing number → «تعذر فتح الاتصال», as E7). «واتساب»:
   `https://wa.me/20…` with the message of P3, opened outside the app; a missing or bad number → «تعذر فتح واتساب» (P1)
-- J16 Loading: the bars of `loading` with «جار تحميل حالة الطلب» for screen readers · error: «تعذر تحميل حالة الطلب»,
+- J16 Loading: the bars of `loading` (the stages card and one block, no status card) with «جار تحميل حالة الطلب» for screen readers
+  · error: «تعذر تحميل حالة الطلب»,
   «يمكن المحاولة مرة أخرى بعد لحظات», «إعادة المحاولة» (a missing order too: it is never a page a customer opens by hand) ·
   offline: the page stays with «لا يوجد اتصال بالإنترنت» and «آخر تحديث 9:12 م» = the last live answer; never live on this page →
   no second line
 - J17 Cancel is 07. The design draws «إلغاء الطلب» on `review`, `reviewlong` and `rejected`, but the rule (A19, D5) is a transfer
   until its receipt is sent: 07 follows the rule (`canCustomerCancel` of 05), not these three pictures
 - J18 An order that is `delivered` or `cancelled` (a past one, or one that ends while the page is open): in 06 the page shows the
-  delivery, the items open, the bill, the payment and the call, with no alert, card or stages. 07 adds its tops. No temporary code
+  delivery, the items open, the bill, the payment and the call, with no alert and no stages. 07 adds its tops. No temporary code
   that 07 has to remove
 
 **Where the order comes from (05 P1, D3)**
@@ -105,12 +100,12 @@ _Status: **approved** · 2026-12-23 · P1-P3 = (a), P3 texts as listed · assump
   answered → `GetOrder` once (a past order, another phone). A `GetOrder` answer is replaced by the stream when the stream brings the
   same order running
 - J21 The account signs out while the page is open → the page closes to Home
-- J22 No clock in the blocs except the time of the last live answer. The day word (J4) uses the time of the build, the page has no
-  ticker
+- J22 No clock in the blocs except the time of the last live answer. The page has no ticker
 
 **Page 19 (A3, A5)**
 - J23 `placedAsap` becomes «وصل طلبك إلى المطعم والوصول المتوقع بين 9:30 و 9:50 م», the row label «الوصول المتوقع» and the
-  value «9:30 – 9:50 م», from the same rule as J3. Slot, pickup and by phone texts of E7 07 do not change. Plan
+  value «9:30 – 9:50 م»: 10 minutes before and after the server's `expectedAt`, seconds dropped first (A3). The two texts
+  come from `timeBetween` and `slotRange`, already in the app. Slot, pickup and by phone texts of E7 07 do not change. Plan
   checkout_payment/07 is not edited (breakdown «Doc updates»)
 
 **Config and checks**
@@ -128,8 +123,8 @@ AuthBloc ─▶ MyOrdersAccountListener ─▶ MyOrdersBloc (app) ─ WatchMyOrd
                                               │
 /track/:id (number?) ─▶ OrderPage ─ OrderPageListener ─▶ OrderPageBloc(id) ── not in the stream ─▶ GetOrder(id) once
                                                               │
-                         order ─▶ arrivalOf · stagesOf · headlineOf · alertOf (pure, domain) ─▶ the parts of the page
-page 19 ─▶ arrivalOf ─▶ «بين 9:30 و 9:50 م»
+                         order ─▶ alertOf · stagesOf (pure, domain) ─▶ the parts of the page
+page 19 ─▶ arrivalRangeOf(expectedAt) ─▶ «بين 9:30 و 9:50 م»
 ```
 
 ## Shape
@@ -137,11 +132,10 @@ page 19 ─▶ arrivalOf ─▶ «بين 9:30 و 9:50 م»
 ```
 lib/features/orders/domain
   Order              + contactPhone · DeliveredTo + label: AddressLabel (address domain)
-  utils/order_arrival.dart   sealed OrderArrival  ArriveBetween(from, to, isUpdated) · ReadyAround(at) · ReadySince(at)
-                                                  BookedBetween(from, to) · HoldUntil(at) · NoArrival
+  utils/order_arrival.dart   arrivalRangeOf(expectedAt) → (from, to)
   utils/order_stages_view.dart   StageStep(kind, state: done(at) | current | todo) · stagesOf(order) → 4 steps
                                  StageKind received · confirmPayment · preparing · onTheWay · ready · delivered · pickedUp
-  utils/order_headline.dart      OrderHeadline (J6 + scheduled) · OrderAlert hold · rejected(reason) · reviewLong · review
+  utils/order_alert_view.dart    alertOf(order) → OrderAlert hold · rejected(reason) · reviewLong · review
                                  · late · byPhone · none
 lib/features/app_config   AppConfig + whatsappPhone
 lib/core/launcher          UrlLauncherService.openWhatsApp(phone, text) · openWhatsApp(context, …) helper
@@ -151,7 +145,7 @@ lib/features/orders/presentation
   bloc/order_page_{bloc,event,state}.dart  OrderPageStarted(id, number?) · OrderPageSourceChanged(source) · OrderPageRetried
                                            state: id · number? · order? · load: loading | ready | offline | failed · lastLiveAt?
   my_orders_account_listener.dart · order_page_listener.dart
-  pages/order_page.dart · widgets/order_{alert,status_card,stages,place_section,items_section,bill_section,payment_section,contact_row}.dart
+  pages/order_page.dart · widgets/order_{alert,stages,place_section,items_section,bill_section,payment_section,contact_row}.dart
 ```
 
 The blocs know no other bloc (as E7). The listeners connect them.
@@ -216,16 +210,14 @@ A customer who opens the page of a running order 10 times reads nothing more. Fa
 - **Owner:** Claude
 - **Status:** todo
 
-## 04 — Arrival rule
+## 04 — Arrival range rule
 
 - **Layer:** domain (pure)
-- **Goal:** what the status card shows as time (J3-J5, J8).
-- **Touch:** create `lib/features/orders/domain/utils/order_arrival.dart` (`arrivalOf(order)`) · its test
+- **Goal:** the range around the server's time, for page 19 (J23) and later the Home card (11).
+- **Touch:** create `lib/features/orders/domain/utils/order_arrival.dart` (`arrivalRangeOf(expectedAt)` → `from`, `to`) · its test
 - **Do NOT touch:** the entities
-- **Done when:** tests: as soon as possible 9:40 → 9:30-9:50 · seconds dropped · a slot → its from and to · scheduled
-  (`received` with a slot) → `BookedBetween` · pickup → `ReadyAround` · `ready` → `ReadySince(stageAt.ready)` · `awaitingReceipt` →
-  `HoldUntil(holdUntil)` · `receiptRejected`, a by phone order, `delivered`, `cancelled` → `NoArrival` · `underReview` → the range ·
-  `delayedAt` → `isUpdated`, with `lateAt` too → not · 11:55 م → 11:45 م-12:05 ص · analyze clean · no `package:flutter` import
+- **Done when:** tests: 9:40 م → 9:30-9:50 · seconds dropped · 11:55 م → 11:45 م-12:05 ص of the next day · analyze clean · no
+  `package:flutter` import
 - **Model:** Opus
 - **Owner:** Claude
 - **Status:** todo
@@ -243,15 +235,15 @@ A customer who opens the page of a running order 10 times reads nothing more. Fa
 - **Owner:** Claude
 - **Status:** todo
 
-## 06 — Title and alert rule
+## 06 — Alert rule
 
 - **Layer:** domain (pure)
-- **Goal:** which title and which one alert (J6, J7).
-- **Touch:** create `lib/features/orders/domain/utils/order_headline.dart` (`headlineOf(order)`, `alertOf(order)`) · its test
+- **Goal:** which one alert (J7).
+- **Touch:** create `lib/features/orders/domain/utils/order_alert_view.dart` (`alertOf(order)`) · its test
 - **Do NOT touch:** the entities
-- **Done when:** tests: each running status → its title, scheduled → its own · the alert order of J7 when two apply (rejected and
-  late, review too long and late, by phone and late) · the 4 rejection reasons · by phone after the fee → none · `delivered`,
-  `cancelled` → no title, no alert · analyze clean
+- **Done when:** tests: each alert of J7 from its order · the order of J7 when two apply (rejected and
+  late, review too long and late, by phone and late) · the 4 rejection reasons · by phone after the fee, a delay, scheduled →
+  none · `delivered`, `cancelled` → none · analyze clean
 - **Model:** Opus
 - **Owner:** Claude
 - **Status:** todo
@@ -285,17 +277,15 @@ A customer who opens the page of a running order 10 times reads nothing more. Fa
 - **Owner:** Claude
 - **Status:** todo
 
-## 09 — Alert and status card
+## 09 — Alert
 
 - **Layer:** presentation (widgets)
-- **Goal:** the top of the page in every running case (J3-J9, J16).
-- **Touch:** create `lib/features/orders/presentation/widgets/order_alert.dart` · `order_status_card.dart` · a range text next to
-  the time ones in `lib/core/utils/formatters.dart` (`formatClockRange`) · ARB · tests mirrored
+- **Goal:** the alert of each case, at the top of the page (J7, J9).
+- **Touch:** create `lib/features/orders/presentation/widgets/order_alert.dart` · ARB · its test
 - **Do NOT touch:** `InlineAlert` (used as it is)
-- **Done when:** widget tests with the texts and numbers of `received`, `preparing`, `ontheway`, `ready`, `scheduled`, `hold`,
-  `review`, `reviewlong`, `rejected` (each reason), `late`, `delayed`, `byphone`, `byphonefee`, pickup · the call action of late and
-  review too long, «رفع الإيصال» → their callbacks once · the card is one node for screen readers («الوصول المتوقع بين 9:30 و 9:50
-  م») · the range formatter: same half, across «م» and «ص», midnight · 360 wide at 130 % · analyze clean · tests pass
+- **Done when:** widget tests with the texts and numbers of `hold`, `review`, `reviewlong`, `rejected` (each reason), `late`,
+  `byphone` · no alert → nothing drawn, no gap · the call action of late and review too long, «رفع الإيصال» → their callbacks once ·
+  360 wide at 130 % · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
 - **Status:** todo
@@ -348,7 +338,8 @@ A customer who opens the page of a running order 10 times reads nothing more. Fa
 - **Touch:** create `lib/features/orders/presentation/pages/order_page.dart` · `widgets/order_contact_row.dart` ·
   `widgets/order_page_skeleton.dart` · ARB · tests mirrored
 - **Do NOT touch:** the blocs, the parts of 09-12
-- **Done when:** tests with a mocked `OrderPageBloc`: the parts in the order of J2 for a running order · a past one with no top (J18)
+- **Done when:** tests with a mocked `OrderPageBloc`: the parts in the order of J2 for a running order · no arrival time for a
+  running, a scheduled, a delayed, a pickup and a `ready` order (A25) · a past one with no top (J18)
   · loading bars · error and retry · offline with «آخر تحديث 9:12 م» and without it · the phone icon, «اتصال» → the dialer, «واتساب»
   → the link with the order number · a launch failure → its snackbar · title «طلب» then «طلب #1024» · back → its callback · 360 ×
   640 at 130 %: scrolls, no overflow · analyze clean · tests pass
@@ -361,10 +352,10 @@ A customer who opens the page of a running order 10 times reads nothing more. Fa
 - **Layer:** presentation (orders)
 - **Goal:** the cash confirmation as `M5-19-Confirm` `cash` (A3, A5, J23).
 - **Touch:** `lib/features/orders/presentation/order_placed_text.dart` · `widgets/order_placed_card.dart` · ARB (`placedAsap`,
-  `placedArrival`) · their tests
-- **Do NOT touch:** the slot, pickup and by phone texts · `order_placed_page.dart`
-- **Done when:** tests: «وصل طلبك إلى المطعم والوصول المتوقع بين 9:30 و 9:50 م» · the row «الوصول المتوقع» «9:30 – 9:50 م» · the
-  other variants unchanged · analyze clean · tests pass
+  `placedArrival`) · their tests. The range from `arrivalRangeOf` (04)
+- **Do NOT touch:** the slot, pickup and by phone texts · `order_placed_page.dart` · `timeBetween`, `slotRange` (used as they are)
+- **Done when:** tests: «وصل طلبك إلى المطعم والوصول المتوقع بين 9:30 و 9:50 م» · the row «الوصول المتوقع» «9:30 – 9:50 م» ·
+  across midnight «11:45 م – 12:05 ص» · the other variants unchanged · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
 - **Status:** todo
@@ -391,8 +382,9 @@ A customer who opens the page of a running order 10 times reads nothing more. Fa
 - **Goal:** the page with real orders and real taps on `hika-dev`.
 - **Before:** orders/01-04 deployed on `hika-dev` · the user's test WhatsApp number in `config/app.whatsappPhone` on `hika-dev`
   (J24, guided one step at a time)
-- **Steps (check list for the user):** a cash order → page 19 says the range → «تتبع الطلب» · taps in the test group: «بدء التحضير»,
-  «تأخير 15», «خرج للتوصيل», «تم التوصيل» → the page follows each without leaving it · items open and close · call and WhatsApp ·
+- **Steps (check list for the user):** a cash order → page 19 says the range → «تتبع الطلب» · the page starts with the
+  stages, no time over them · taps in the test group: «بدء التحضير», «خرج للتوصيل», «تم التوصيل» → the page follows each without
+  leaving it · «تأخير 15» → nothing changes on the page · items open and close · call and WhatsApp ·
   airplane mode → the offline bar · a pickup order to «جاهز للاستلام» · a transfer: hold, receipt sent, review, accepted · a rejected
   receipt (reason only, no button until 08) · a by phone area → the alert, then the fee tap → 418 · a delivered order → no top until 07
 - **Done when:** the user says «تمام» or names a difference (a new task)
@@ -409,5 +401,6 @@ A customer who opens the page of a running order 10 times reads nothing more. Fa
 `canCustomerCancel` · the delivered page opens the items.
 **For 08:** the rejected alert of 09 gets «رفع صورة جديدة» → page 21 · the reason texts of P3 are reused there.
 **For 09:** `MyOrdersBloc` gives «الحالية» · a card opens `/track/:id` with the number as `extra`.
-**For 11:** `arrivalOf` gives the Home card range · `MyOrdersBloc` replaces the E7 08 follow.
+**For 11:** `arrivalRangeOf` gives the Home card range, the titles and the other times are 11's own · `MyOrdersBloc` replaces the E7
+  08 follow.
 **For 12:** a push tap opens `/track/:id` with no number.

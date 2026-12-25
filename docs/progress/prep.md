@@ -2,6 +2,13 @@
 
 _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/pipeline.md`. Max 100 lines._
 
+## Waiting for user
+
+- **What:** okay the A25 change (no time on the order page) in plans orders/06, 07, 08, 11, then decide where the slot of a scheduled order shows
+- **Why:** 06 loses its status card, 07 the delivered card on top; the list (09) shows «طلب مجدول» with the day it was ordered, not its slot
+- **Steps:** answer in the Prep chat: the plan change yes or no · the slot on the scheduled card of «طلباتي» yes or no
+- **After:** the plans' status lines get the approval, 09 changes if yes, docs PR merged
+
 ## Now
 
 - Steps 1-4 (design pull, pre-E5 fixes, E5 review and breakdown): `docs/progress/archive.md` § Prep steps 1-4
@@ -25,7 +32,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 48: plan E8/12 `push_app` ✓ approved (P1 = (a), P2 texts, U1-U22; 10 tasks) → `docs/plan/orders/12-push_app.md` · every E8 plan is done
 - Step 49: E9 wallet design review ✓ research, W1-W10 + H1-H2 decided, prompt written → `docs/plan/wallet/00-design-review.md`
 - Step 50: E9 re-pull ✓ checked (artifact `1798159271-0586`) · the order page lost its time card (orders review A25, user)
-- Step 51 (next): orders/06 plan fix for A25 (docs PR, before Build reaches E8) · update overview L42 (W5, W8, W10) · then E9 breakdown
+- Step 51: plan fix for A25 written in orders/06, 07, 08, 11, the breakdown and overview L39, waits for the user (docs PR before Build reaches E8)
+- Step 52 (next): update overview L42 (W5, W8, W10) · then E9 breakdown
 
 ## Ready for Build
 

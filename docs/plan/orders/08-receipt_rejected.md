@@ -142,7 +142,7 @@ WaitingTransferBloc (app, E7 08) ── follows the order while waitsForPicture 
 lib/features/orders/domain
   utils/receipt_rejected_view.dart   RejectedView(reason, attempt, sentAt, isLocked, step: TransferStepNone | TransferStepFull(total)
                                      | TransferStepLeft(left, received)) · rejectedViewOf(order) · waitsForPicture(order)
-  utils/order_headline.dart          OrderAlert + locked
+  utils/order_alert_view.dart        OrderAlert + locked
   entities/sent_picture.dart         SentPicture(orderId, attempt, picture)
   repositories/sent_picture_repository.dart   load(uid) · save(uid, sent)
   usecases/keep_sent_picture.dart · load_sent_picture.dart (a picture that is gone → null, through ReceiptRepository.isStillThere)
@@ -182,7 +182,7 @@ One rejection answered with a new picture: 2 calls and about 6 reads. Far under 
 - **Layer:** domain (pure)
 - **Goal:** what page 21 says, and which orders wait for a picture (N3-N5, N9, N16, N21, P4).
 - **Touch:** create `lib/features/orders/domain/utils/receipt_rejected_view.dart` (`rejectedViewOf(order)`, `waitsForPicture(order)`) ·
-  `lib/features/orders/domain/utils/order_headline.dart` (`OrderAlert.locked` for attempt 3) · their tests
+  `lib/features/orders/domain/utils/order_alert_view.dart` (`OrderAlert.locked` for attempt 3) · their tests
 - **Do NOT touch:** the entities
 - **Done when:** tests: each reason, attempts 1, 2 and 3 (locked) · «المبلغ ناقص» 353 of 403 → left 50 · unclear on a receipt with
   `receivedBefore` 353 → no step (P4) · otherOrder with `receivedBefore` 353 → left 50 · none → full 403 · InstaPay and Vodafone Cash ·
