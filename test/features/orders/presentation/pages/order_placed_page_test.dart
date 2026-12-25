@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/core/error/failure.dart';
@@ -41,13 +42,18 @@ const _loading = OrderPlacedState();
 const _offline = OrderPlacedState(load: OrderPlacedLoad.offline);
 const _failed = OrderPlacedState(load: OrderPlacedLoad.failed);
 
-Order _order({OrderPlace place = _delivered}) => Order(
+Order _order({
+  OrderPlace place = _delivered,
+  OrderStatus status = OrderStatus.received,
+  OrderTime? time,
+  OrderPayment payment = const CashPayment(),
+}) => Order(
   id: 'o1',
   number: 1024,
-  status: OrderStatus.received,
+  status: status,
   createdAt: DateTime(2026, 12, 22, 21),
   place: place,
-  time: ExpectedAt(at: DateTime(2026, 12, 22, 21, 40)),
+  time: time ?? ExpectedAt(at: DateTime(2026, 12, 22, 21, 40)),
   lines: [
     ItemLine(itemId: 'i1', name: 'صنف', qty: 1, unitPrice: 100),
     ItemLine(itemId: 'i2', name: 'صنف', qty: 1, unitPrice: 100),
@@ -57,9 +63,26 @@ Order _order({OrderPlace place = _delivered}) => Order(
   total: 403,
   deliveryFee: 20,
   points: const Points(points: 260, value: 13),
-  payment: const CashPayment(),
+  payment: payment,
   cancelledBy: null,
 );
+
+final _vodafone = TransferPayment(
+  method: PaymentMethod.vodafoneCash,
+  account: const VodafoneCashAccount(number: '01012345678', name: 'هيكا'),
+  holdUntil: DateTime(2026, 12, 22, 21, 30),
+  reviewMinutes: 10,
+  isHoldExtended: false,
+  uploadFile: 'r1.jpg',
+  isReceiptSent: true,
+);
+
+/// A transfer whose receipt was sent.
+Order _transfer({
+  OrderPlace place = _delivered,
+  OrderTime? time,
+  OrderStatus status = OrderStatus.received,
+}) => _order(place: place, time: time, status: status, payment: _vodafone);
 
 const _delivered = DeliveredTo(
   areaName: 'منطقة ج',
@@ -111,6 +134,7 @@ void main() {
     bool reducedMotion = false,
     Size size = const Size(360, 800),
     double textScale = 1,
+    ValueChanged<String>? onStillWaiting,
   }) async {
     tester.view
       ..physicalSize = size
@@ -151,6 +175,7 @@ void main() {
             launcher: launcher,
             onTrack: () => tracked++,
             onHome: () => wentHome++,
+            onStillWaiting: onStillWaiting,
           ),
         ),
       ),
@@ -539,6 +564,189 @@ void main() {
 
       // Assert
       expect(wentHome, 1);
+    });
+  });
+
+  group('transfer', () {
+    const receipt = 'تم استلام الإيصال';
+    const review = 'نراجع الدفع خلال 10 دقائق عادة وسيصلك إشعار عند التأكيد';
+    const afterPayment = 'بعد تأكيد الدفع';
+    final nbsp = String.fromCharCode(0xA0);
+    final slot = BookedFor(
+      from: DateTime(2026, 12, 23, 22),
+      to: DateTime(2026, 12, 23, 22, 30),
+    );
+
+    late List<String> calledBack;
+
+    setUp(() => calledBack = []);
+
+    /// Records every haptic the page asks for.
+    List<String> recordHaptics(WidgetTester tester) {
+      final haptics = <String>[];
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'HapticFeedback.vibrate') {
+          haptics.add(call.arguments as String);
+        }
+        return null;
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+      );
+      return haptics;
+    }
+
+    HikaStamp stamp(WidgetTester tester) =>
+        tester.widget<HikaStamp>(find.byType(HikaStamp));
+
+    for (final (name, place, time, timeText) in [
+      ('a delivery is asap', _delivered, null, afterPayment),
+      ('a delivery is booked', _delivered, slot, '10:00 \u2013 10:30$nbspم'),
+      ('a pickup is asap', const PickedUp(), null, afterPayment),
+      (
+        'a pickup is booked',
+        const PickedUp(),
+        slot,
+        '10:00 \u2013 10:30$nbspم',
+      ),
+    ]) {
+      testWidgets(
+        'should show the blue stamp, the title, the line and the time '
+        'when $name',
+        (tester) async {
+          // Arrange
+          await pump(
+            tester,
+            state: _ready(_transfer(place: place, time: time)),
+            onStillWaiting: calledBack.add,
+          );
+
+          // Act
+          await settle(tester);
+
+          // Assert
+          expect(stamp(tester).waiting, isTrue);
+          expect(find.text('#1024'), findsOneWidget);
+          expect(shown(tester, find.text(receipt)), 1);
+          expect(find.text(review), findsOneWidget);
+          expect(find.text(timeText), findsOneWidget);
+          expect(find.text('قيد المراجعة'), findsOneWidget);
+          expect(calledBack, isEmpty);
+        },
+      );
+    }
+
+    testWidgets(
+      'should show the cash page when the order was changed to cash',
+      (tester) async {
+        // Arrange
+        await pump(
+          tester,
+          state: _ready(_order()),
+          onStillWaiting: calledBack.add,
+        );
+
+        // Act
+        await settle(tester);
+
+        // Assert
+        expect(stamp(tester).waiting, isFalse);
+        expect(find.text(_title), findsOneWidget);
+        expect(find.text('الدفع نقدا'), findsOneWidget);
+        expect(find.text(receipt), findsNothing);
+        expect(find.text('قيد المراجعة'), findsNothing);
+        expect(calledBack, isEmpty);
+      },
+    );
+
+    testWidgets('should call back once with no stamp and no vibration when the '
+        'order still waits', (tester) async {
+      // Arrange
+      final haptics = recordHaptics(tester);
+
+      // Act
+      await pump(
+        tester,
+        state: _ready(_transfer(status: OrderStatus.awaitingReceipt)),
+        onStillWaiting: calledBack.add,
+      );
+      await tester.pump();
+      await settle(tester);
+
+      // Assert
+      expect(calledBack, ['o1']);
+      expect(find.byType(HikaStamp), findsNothing);
+      expect(haptics, isEmpty);
+      expect(shown(tester, find.text(_home)), 0);
+    });
+
+    testWidgets('should call back once when the order read later still waits', (
+      tester,
+    ) async {
+      // Arrange
+      final haptics = recordHaptics(tester);
+      final changes = StreamController<OrderPlacedState>();
+      addTearDown(changes.close);
+      await pump(
+        tester,
+        changes: changes.stream,
+        onStillWaiting: calledBack.add,
+      );
+
+      // Act
+      changes.add(_ready(_transfer(status: OrderStatus.awaitingReceipt)));
+      await tester.pump();
+      await settle(tester);
+
+      // Assert
+      expect(calledBack, ['o1']);
+      expect(find.byType(HikaStamp), findsNothing);
+      expect(haptics, isEmpty);
+    });
+
+    testWidgets('should not start the stamp with the number before the order '
+        'is read', (tester) async {
+      // Arrange + Act
+      await pump(tester, onStillWaiting: calledBack.add);
+      await settle(tester);
+
+      // Assert
+      expect(find.byType(HikaStamp), findsNothing);
+      expect(calledBack, isEmpty);
+    });
+
+    testWidgets('should start the stamp when the order read later was sent', (
+      tester,
+    ) async {
+      // Arrange
+      final changes = StreamController<OrderPlacedState>();
+      addTearDown(changes.close);
+      await pump(
+        tester,
+        changes: changes.stream,
+        onStillWaiting: calledBack.add,
+      );
+
+      // Act
+      changes.add(_ready(_transfer()));
+      await tester.pump();
+
+      // Assert
+      expect(stamp(tester).waiting, isTrue);
+      expect(calledBack, isEmpty);
+    });
+
+    testWidgets('should show the box and the buttons at once with no stamp '
+        'when the order failed', (tester) async {
+      // Arrange + Act
+      await pump(tester, state: _failed, onStillWaiting: calledBack.add);
+      await tester.pump(_fade);
+
+      // Assert
+      expect(find.byType(HikaStamp), findsNothing);
+      expect(shown(tester, find.text(_loadFailed)), 1);
+      expect(shown(tester, find.text(_home)), 1);
     });
   });
 }

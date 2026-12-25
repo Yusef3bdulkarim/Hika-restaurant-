@@ -80,6 +80,7 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
     on<CheckoutOnlineChanged>(_onOnlineChanged);
     on<CheckoutConfirmTapped>(_onConfirmTapped, transformer: droppable());
     on<CheckoutAnswerReceived>(_onAnswerReceived);
+    on<CheckoutBillOutdated>(_onBillOutdated);
     on<_CheckoutTimesLoad>(_onTimesLoad, transformer: restartable());
     on<_CheckoutBillLoad>(_onBillLoad, transformer: restartable());
     on<_CheckoutPhoneLoad>(_onPhoneLoad, transformer: restartable());
@@ -470,6 +471,26 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
     }
     _freshTimes = _requestOf(draft);
     _askTimes(emit, from: from, draft: draft, loud: true, fresh: true);
+  }
+
+  /// No bill the page knows is the server's any more (08 X31): the kept
+  /// pickup bill goes. On pickup the bill, and that of a `changed` answer, is
+  /// priced again at once, and the cart's bill is older too: the way back to
+  /// delivery asks the cart to price again. On delivery the bill is the
+  /// cart's, which the page asks to price again.
+  void _onBillOutdated(
+    CheckoutBillOutdated event,
+    Emitter<CheckoutState> emit,
+  ) {
+    _pickupBill = null;
+    switch (state.draft.method) {
+      case CheckoutMethod.delivery:
+        return;
+      case CheckoutMethod.pickup:
+        _holdsAnswerBill = false;
+        _isCartBillOutdated = true;
+        emit(_withBill(CheckoutMethod.pickup));
+    }
   }
 
   /// The time, the area or the transfer moved: the times shown may offer a

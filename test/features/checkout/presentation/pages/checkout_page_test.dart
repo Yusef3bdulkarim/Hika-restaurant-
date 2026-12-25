@@ -56,6 +56,8 @@ import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bl
 import 'package:hika_app/features/menu/domain/entities/menu.dart';
 import 'package:hika_app/features/menu/domain/entities/menu_item.dart';
 import 'package:hika_app/features/orders/domain/entities/order_payment.dart';
+import 'package:hika_app/features/orders/presentation/bloc/transfer_action_bloc.dart';
+import 'package:hika_app/features/orders/presentation/bloc/waiting_transfer_bloc.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/mock_addresses_bloc.dart';
@@ -79,6 +81,14 @@ class _MockConnectivityBloc
 
 class _MockOrderSendBloc extends MockBloc<OrderSendEvent, OrderSendState>
     implements OrderSendBloc {}
+
+class _MockWaitingTransferBloc
+    extends MockBloc<WaitingTransferEvent, WaitingTransferState>
+    implements WaitingTransferBloc {}
+
+class _MockTransferActionBloc
+    extends MockBloc<TransferActionEvent, TransferActionState>
+    implements TransferActionBloc {}
 
 class _MockUrlLauncherService extends Mock implements UrlLauncherService {}
 
@@ -409,12 +419,18 @@ OrderSendChanged _changed({PaymentMethod payment = PaymentMethod.cash}) =>
     );
 
 /// The order `o1` number 1024 arrived with [cart], [_cart] by default.
-OrderSendArrived _arrived({Cart? cart, bool isWatched = true}) =>
-    OrderSendArrived(
-      sent: SentOrder(id: 'o1', cart: cart ?? _cart),
-      number: 1024,
-      isWatched: isWatched,
-    );
+/// A cash order unless [isTransfer] says; null is an order found by a
+/// check, whose number is not known.
+OrderSendArrived _arrived({
+  Cart? cart,
+  bool isWatched = true,
+  bool? isTransfer = false,
+}) => OrderSendArrived(
+  sent: SentOrder(id: 'o1', cart: cart ?? _cart),
+  number: isTransfer == null ? null : 1024,
+  isWatched: isWatched,
+  isTransfer: isTransfer,
+);
 
 AppConfig _config({
   bool withBranch = true,
@@ -450,15 +466,21 @@ void main() {
   late MockAppConfigBloc configBloc;
   late MockDeliveryPlaceBloc placeBloc;
   late MockCartPageBloc cartPageBloc;
+  late _MockWaitingTransferBloc waitingBloc;
+  late _MockTransferActionBloc actionBloc;
   late _MockUrlLauncherService launcher;
   late GoRouter router;
 
-  /// How many times the page confirmed, and opened the phone step.
-  late int confirmed;
+  /// How many times the page opened the phone step.
   late int phoneSteps;
 
   /// The confirmation pages the page asked for: id and number.
   late List<(String, int?)> placed;
+
+  /// The transfer pages the page asked for, and how many sheet blocs it
+  /// made.
+  late List<String> transfers;
+  late int actionsMade;
 
   /// The `extra` the address form was opened with, and how many times.
   Object? addressExtra;
@@ -481,6 +503,8 @@ void main() {
     Stream<CartState> cartChanges = const Stream.empty(),
     OrderSendState send = const OrderSendIdle(),
     Stream<OrderSendState> sendChanges = const Stream.empty(),
+    WaitingTransferState waiting = const WaitingTransferState(),
+    Stream<TransferActionState> actionChanges = const Stream.empty(),
     Size size = const Size(360, 1600),
     double textScale = 1,
     bool reduceMotion = true,
@@ -497,9 +521,10 @@ void main() {
       );
     addTearDown(tester.platformDispatcher.clearAllTestValues);
 
-    confirmed = 0;
     phoneSteps = 0;
     placed = [];
+    transfers = [];
+    actionsMade = 0;
     addressExtra = null;
     addressOpens = 0;
 
@@ -525,6 +550,18 @@ void main() {
     whenListen(authBloc, authChanges, initialState: _signedIn);
     sendBloc = _MockOrderSendBloc();
     whenListen(sendBloc, sendChanges, initialState: send);
+    waitingBloc = _MockWaitingTransferBloc();
+    whenListen(
+      waitingBloc,
+      const Stream<WaitingTransferState>.empty(),
+      initialState: waiting,
+    );
+    actionBloc = _MockTransferActionBloc();
+    whenListen(
+      actionBloc,
+      actionChanges,
+      initialState: const TransferActionIdle(),
+    );
     configBloc = mockAppConfigBloc(
       initial: AppConfigLoaded(config ?? _config()),
     );
@@ -557,9 +594,15 @@ void main() {
               child: CheckoutPage(
                 uid: 'u1',
                 launcher: launcher,
-                onConfirmed: () => confirmed++,
                 onPlaced: (id, number) => placed.add((id, number)),
                 onPhoneStep: () async => phoneSteps++,
+                transfer: (
+                  onTransfer: transfers.add,
+                  newTransferAction: () {
+                    actionsMade++;
+                    return actionBloc;
+                  },
+                ),
               ),
             ),
           ),
@@ -610,6 +653,7 @@ void main() {
           ),
           BlocProvider<AppConfigBloc>.value(value: configBloc),
           BlocProvider<OrderSendBloc>.value(value: sendBloc),
+          BlocProvider<WaitingTransferBloc>.value(value: waitingBloc),
         ],
         child: MaterialApp.router(
           theme: HikaTheme.light(),
@@ -1817,7 +1861,7 @@ void main() {
 
           // Assert
           expect(find.byType(SnackBar), findsNothing);
-          expect(confirmed, 0);
+          verifyNever(() => sendBloc.add(any(that: isA<OrderSendRequested>())));
         });
       });
 
@@ -1899,27 +1943,6 @@ void main() {
         expect(find.text(_priceError), findsWidgets);
       });
 
-      testWidgets('should open the temporary page and send nothing when a '
-          'transfer order is confirmed', (tester) async {
-        // Arrange
-        final transfer = _full(payment: PaymentMethod.vodafoneCash);
-        final changes = StreamController<CheckoutState>();
-        addTearDown(changes.close);
-        await pump(tester, state: transfer, changes: changes.stream);
-
-        // Act
-        await emitOutcome(
-          tester,
-          changes,
-          CheckoutOutcome.confirmed,
-          base: transfer,
-        );
-
-        // Assert
-        expect(confirmed, 1);
-        verifyNever(() => sendBloc.add(any(that: isA<OrderSendRequested>())));
-      });
-
       testWidgets('should send the order when a cash order is confirmed', (
         tester,
       ) async {
@@ -1943,7 +1966,6 @@ void main() {
             ),
           ),
         ).called(1);
-        expect(confirmed, 0);
       });
     });
 
@@ -3119,6 +3141,472 @@ void main() {
         expect(find.text(_openText), findsOneWidget);
         expect(find.text(_title), findsNothing);
         verifyNever(() => bloc.add(const CheckoutConfirmTapped()));
+      });
+    });
+
+    group('transfer', () {
+      const waitingTitle = 'يوجد طلب في انتظار التحويل';
+      const continuePayment = 'متابعة الدفع';
+      const cancelOld = 'إلغاء الطلب السابق';
+      const cancelledOld = 'ألغي الطلب السابق';
+
+      /// The earlier order `o0` of the account, waiting for its transfer.
+      const waitingOrder = WaitingTransferState(
+        uid: 'u1',
+        orderId: 'o0',
+        load: TransferLoad.ready,
+      );
+
+      late StreamController<OrderSendState> sends;
+      late StreamController<CheckoutState> changes;
+      late StreamController<TransferActionState> actions;
+      late StreamController<ConnectivityState> connections;
+
+      setUp(() {
+        sends = StreamController<OrderSendState>.broadcast();
+        changes = StreamController<CheckoutState>.broadcast();
+        actions = StreamController<TransferActionState>.broadcast();
+        connections = StreamController<ConnectivityState>.broadcast();
+        addTearDown(() {
+          unawaited(sends.close());
+          unawaited(changes.close());
+          unawaited(actions.close());
+          unawaited(connections.close());
+        });
+      });
+
+      /// A Vodafone Cash order on [method].
+      CheckoutState transferOn([
+        CheckoutMethod method = CheckoutMethod.delivery,
+      ]) => _full(method: method, payment: PaymentMethod.vodafoneCash);
+
+      /// The page with its transfer way, on [state].
+      Future<void> pumpTransfer(
+        WidgetTester tester, {
+        CheckoutState? state,
+        WaitingTransferState waiting = const WaitingTransferState(),
+      }) => pump(
+        tester,
+        state: state ?? transferOn(),
+        changes: changes.stream,
+        sendChanges: sends.stream,
+        connectionChanges: connections.stream,
+        waiting: waiting,
+        actionChanges: actions.stream,
+      );
+
+      /// The bloc confirms the tap number [seq] on [state].
+      Future<void> confirm(
+        WidgetTester tester, {
+        CheckoutState? state,
+        int seq = 1,
+      }) async {
+        changes.add(
+          (state ?? transferOn()).copyWith(
+            outcome: (kind: CheckoutOutcome.confirmed, seq: seq),
+          ),
+        );
+        await settle(tester);
+      }
+
+      /// Opens the sheet of `o0` by a tap that finds it waiting.
+      Future<void> openSheet(
+        WidgetTester tester, {
+        CheckoutState? state,
+      }) async {
+        await pumpTransfer(tester, state: state, waiting: waitingOrder);
+        await confirm(tester, state: state);
+        expect(find.text(waitingTitle), findsOneWidget);
+      }
+
+      /// «إلغاء الطلب السابق», and the server cancels the order.
+      Future<void> cancelEarlier(WidgetTester tester) async {
+        await tester.tap(find.text(cancelOld));
+        await tester.pump();
+        actions.add(const TransferActionDone(TransferActionKind.cancel, 1));
+        await settle(tester);
+      }
+
+      void verifyNothingSent() =>
+          verifyNever(() => sendBloc.add(any(that: isA<OrderSendRequested>())));
+
+      testWidgets('should send the transfer order when it is confirmed and no '
+          'order waits', (tester) async {
+        // Arrange
+        await pumpTransfer(tester);
+
+        // Act
+        await confirm(tester);
+
+        // Assert
+        verify(
+          () => sendBloc.add(
+            OrderSendRequested(
+              uid: 'u1',
+              cart: _cart,
+              preview: _bill().preview,
+              draft: transferOn().draft,
+              options: _options(),
+            ),
+          ),
+        ).called(1);
+        expect(find.text(waitingTitle), findsNothing);
+      });
+
+      testWidgets('should open the sheet of the waiting order and send '
+          'nothing when an order of the account is known to wait', (
+        tester,
+      ) async {
+        // Arrange
+        await pumpTransfer(tester, waiting: waitingOrder);
+
+        // Act
+        await confirm(tester);
+
+        // Assert
+        expect(find.text(waitingTitle), findsOneWidget);
+        expect(find.text(continuePayment), findsOneWidget);
+        verifyNothingSent();
+      });
+
+      testWidgets('should send the order when the read of the waiting order '
+          'failed', (tester) async {
+        // Arrange
+        await pumpTransfer(
+          tester,
+          waiting: const WaitingTransferState(
+            uid: 'u1',
+            orderId: 'o0',
+            load: TransferLoad.failed,
+          ),
+        );
+
+        // Act
+        await confirm(tester);
+
+        // Assert
+        verify(() => sendBloc.add(any(that: isA<OrderSendRequested>())))
+            .called(1);
+        expect(find.text(waitingTitle), findsNothing);
+      });
+
+      testWidgets('should send the order when the followed order does not '
+          'wait any more', (tester) async {
+        // Arrange
+        await pumpTransfer(
+          tester,
+          waiting: const WaitingTransferState(
+            uid: 'u1',
+            orderId: 'o0',
+            load: TransferLoad.ready,
+            end: TransferDropped('o0'),
+          ),
+        );
+
+        // Act
+        await confirm(tester);
+
+        // Assert
+        verify(() => sendBloc.add(any(that: isA<OrderSendRequested>())))
+            .called(1);
+        expect(find.text(waitingTitle), findsNothing);
+      });
+
+      testWidgets('should send the order when the waiting order is of another '
+          'account', (tester) async {
+        // Arrange
+        await pumpTransfer(
+          tester,
+          waiting: const WaitingTransferState(
+            uid: 'u2',
+            orderId: 'o0',
+            load: TransferLoad.ready,
+          ),
+        );
+
+        // Act
+        await confirm(tester);
+
+        // Assert
+        verify(() => sendBloc.add(any(that: isA<OrderSendRequested>())))
+            .called(1);
+      });
+
+      testWidgets('should send a cash order when an order waits for its '
+          'transfer', (tester) async {
+        // Arrange
+        await pumpTransfer(tester, state: _full(), waiting: waitingOrder);
+
+        // Act
+        await confirm(tester, state: _full());
+
+        // Assert
+        verify(() => sendBloc.add(any(that: isA<OrderSendRequested>())))
+            .called(1);
+        expect(find.text(waitingTitle), findsNothing);
+      });
+
+      testWidgets('should follow the waiting order and open its sheet when '
+          'the server says one waits', (tester) async {
+        // Arrange
+        await pumpTransfer(tester);
+
+        // Act
+        sends.add(
+          const OrderSendRefused(
+            refusal: TransferWaiting(orderId: 'o0'),
+            seq: 1,
+          ),
+        );
+        await settle(tester);
+
+        // Assert
+        verify(() => waitingBloc.add(const TransferFollowed('o0'))).called(1);
+        expect(find.text(waitingTitle), findsOneWidget);
+      });
+
+      testWidgets('should open one sheet when the tap is confirmed twice '
+          'while an order waits', (tester) async {
+        // Arrange
+        await openSheet(tester);
+
+        // Act
+        await confirm(tester, seq: 2);
+
+        // Assert
+        expect(find.text(waitingTitle), findsOneWidget);
+        expect(actionsMade, 1);
+        verifyNothingSent();
+      });
+
+      testWidgets('should tell the bloc of the sheet the connection when it '
+          'opens and when it changes', (tester) async {
+        // Arrange
+        await openSheet(tester);
+
+        // Act
+        connections.add(const ConnectivityOffline());
+        await settle(tester);
+
+        // Assert
+        verifyInOrder([
+          () => actionBloc.add(const TransferActionOnlineChanged(true)),
+          () => actionBloc.add(const TransferActionOnlineChanged(false)),
+        ]);
+      });
+
+      testWidgets('should open the waiting order in place of the page when '
+          'continue is tapped', (tester) async {
+        // Arrange
+        await openSheet(tester);
+
+        // Act
+        await tester.tap(find.text(continuePayment));
+        await settle(tester);
+
+        // Assert
+        expect(transfers, ['o0']);
+        expect(find.text(waitingTitle), findsNothing);
+        verifyNothingSent();
+        verify(() => actionBloc.close()).called(1);
+      });
+
+      testWidgets('should send nothing and price nothing when the sheet is '
+          'closed', (tester) async {
+        // Arrange
+        await openSheet(tester);
+
+        // Act
+        await tester.tapAt(const Offset(180, 20));
+        await settle(tester);
+
+        // Assert
+        expect(find.text(waitingTitle), findsNothing);
+        expect(transfers, isEmpty);
+        expect(find.text(cancelledOld), findsNothing);
+        verifyNothingSent();
+        verifyNever(() => cartPageBloc.add(const CartPageRetried()));
+        verifyNever(() => cartPageBloc.add(const CartBillOutdated()));
+        verify(() => actionBloc.close()).called(1);
+      });
+
+      testWidgets('should cancel the waiting order when its button is tapped', (
+        tester,
+      ) async {
+        // Arrange
+        await openSheet(tester);
+
+        // Act
+        await tester.tap(find.text(cancelOld));
+        await tester.pump();
+
+        // Assert
+        verify(() => actionBloc.add(const TransferCancelled('o0'))).called(1);
+      });
+
+      testWidgets('should price the delivery bill again, say it, and send '
+          'nothing when the earlier order was cancelled', (tester) async {
+        // Arrange
+        await openSheet(tester);
+
+        // Act
+        await cancelEarlier(tester);
+
+        // Assert
+        expect(find.text(waitingTitle), findsNothing);
+        expect(find.text(cancelledOld), findsOneWidget);
+        verifyInOrder([
+          () => cartPageBloc.add(const CartBillOutdated()),
+          () => cartPageBloc.add(const CartPageRetried()),
+        ]);
+        verifyNever(() => bloc.add(const CheckoutBillOutdated()));
+        verifyNothingSent();
+        expect(transfers, isEmpty);
+      });
+
+      testWidgets('should price the pickup bill again and send nothing when '
+          'the earlier order was cancelled on pickup', (tester) async {
+        // Arrange
+        final pickup = transferOn(CheckoutMethod.pickup);
+        await openSheet(tester, state: pickup);
+
+        // Act
+        await cancelEarlier(tester);
+
+        // Assert
+        expect(find.text(cancelledOld), findsOneWidget);
+        verify(() => bloc.add(const CheckoutBillOutdated())).called(1);
+        verify(() => cartPageBloc.add(const CartBillOutdated())).called(1);
+        verifyNever(() => cartPageBloc.add(const CartPageRetried()));
+        verifyNothingSent();
+      });
+
+      testWidgets('should show the new total on the button before the next '
+          'tap when the balance came back', (tester) async {
+        // Arrange
+        await openSheet(tester);
+        await cancelEarlier(tester);
+        final back = CartPreview(
+          lines: _bill().preview.lines,
+          subtotal: 370,
+          code: null,
+          freeDelivery: null,
+          // The balance is back: 50 off.
+          balance: null,
+          points: null,
+          deliveryFee: 25,
+          delivery: const DeliveryPriced(
+            areaId: 'station',
+            fee: 25,
+            isFree: false,
+          ),
+          savings: 0,
+          total: 345,
+        );
+
+        // Act
+        changes.add(
+          transferOn().copyWith(
+            bill: FullBill(preview: back),
+            outcome: (kind: CheckoutOutcome.confirmed, seq: 1),
+          ),
+        );
+        await settle(tester);
+
+        // Assert
+        expect(footerOf(tester).total, 345);
+        verifyNothingSent();
+      });
+
+      testWidgets('should send the transfer with a real answer when it is '
+          'lost at confirm', (tester) async {
+        // Arrange
+        await pumpTransfer(tester);
+        await confirm(tester);
+        final answer = OrderChanged(
+          preview: _bill().preview,
+          time: null,
+          transferOff: TransferLostReason.methodOff,
+        );
+
+        // Act
+        sends.add(
+          OrderSendChanged(
+            request: _request(payment: PaymentMethod.vodafoneCash),
+            answer: answer,
+            seq: 1,
+          ),
+        );
+        await settle(tester);
+
+        // Assert
+        verify(() => sendBloc.add(any(that: isA<OrderSendRequested>())))
+            .called(1);
+        verify(
+          () => bloc.add(
+            CheckoutAnswerReceived(
+              request: _request(payment: PaymentMethod.vodafoneCash),
+              answer: answer,
+            ),
+          ),
+        ).called(1);
+        verify(() => cartPageBloc.add(const CartBillOutdated())).called(1);
+      });
+
+      testWidgets('should open the transfer page in place of the page when a '
+          'transfer arrived', (tester) async {
+        // Arrange
+        await pumpTransfer(tester);
+
+        // Act
+        sends.add(_arrived(isTransfer: true));
+        await settle(tester);
+
+        // Assert
+        expect(transfers, ['o1']);
+        expect(placed, isEmpty);
+      });
+
+      testWidgets('should open the transfer page when the order was found by '
+          'a check', (tester) async {
+        // Arrange
+        await pumpTransfer(tester);
+
+        // Act
+        sends.add(_arrived(isTransfer: null));
+        await settle(tester);
+
+        // Assert
+        expect(transfers, ['o1']);
+        expect(placed, isEmpty);
+      });
+
+      testWidgets('should open the confirmation page when a cash order '
+          'arrived', (tester) async {
+        // Arrange
+        await pumpTransfer(tester, state: _full());
+
+        // Act
+        sends.add(_arrived());
+        await settle(tester);
+
+        // Assert
+        expect(placed, [('o1', 1024)]);
+        expect(transfers, isEmpty);
+      });
+
+      testWidgets('should open nothing when a transfer arrived with another '
+          'cart', (tester) async {
+        // Arrange
+        await pumpTransfer(tester);
+
+        // Act
+        sends.add(_arrived(cart: Cart(lines: [_sauce]), isTransfer: true));
+        await settle(tester);
+
+        // Assert
+        expect(transfers, isEmpty);
+        expect(placed, isEmpty);
       });
     });
   });

@@ -338,6 +338,36 @@ void main() {
         },
       );
 
+      testWidgets('should draw everything in infoFg when waiting', (
+        tester,
+      ) async {
+        // Arrange + Act
+        await pump(tester, const HikaStamp.placed(number: 1024, waiting: true));
+
+        // Assert
+        expect(logo(tester, HikaLogoVariant.rings).color, colors.infoFg);
+        expect(logo(tester, HikaLogoVariant.word).color, colors.infoFg);
+        expect(textColor(tester, '#1024'), colors.infoFg);
+        expect(tester.getSize(find.byType(HikaStamp)), const Size(120, 120));
+      });
+
+      testWidgets('should fire one haptic at the hit when waiting', (
+        tester,
+      ) async {
+        // Arrange
+        final haptics = recordHaptics(tester);
+        await pumpMoment(
+          tester,
+          const HikaStamp.placed(number: 1024, waiting: true),
+        );
+
+        // Act
+        await tester.pump(HikaStamp.delay + HikaMotion.moment);
+
+        // Assert
+        expect(haptics, [medium]);
+      });
+
       testWidgets('should show the number left to right', (tester) async {
         // Arrange + Act
         await pump(tester, placed);

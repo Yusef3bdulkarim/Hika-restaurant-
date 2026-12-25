@@ -1896,6 +1896,28 @@ class AppLocalizationsAr extends AppLocalizations {
   String get placedLoadFailed => 'تعذر تحميل تفاصيل الطلب';
 
   @override
+  String get placedReceipt => 'تم استلام الإيصال';
+
+  @override
+  String placedReview(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes دقيقة',
+      few: '$minutes دقائق',
+      two: 'دقيقتين',
+      one: 'دقيقة',
+    );
+    return 'نراجع الدفع خلال $_temp0 عادة وسيصلك إشعار عند التأكيد';
+  }
+
+  @override
+  String get placedAfterPayment => 'بعد تأكيد الدفع';
+
+  @override
+  String get placedUnderReview => 'قيد المراجعة';
+
+  @override
   String changeItemOut(String item) {
     return 'نفد $item اليوم وأزيل من الطلب';
   }
@@ -1998,4 +2020,280 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get orderLeftMissing => 'لم يصل طلبك ويمكن إرساله من السلة';
+
+  @override
+  String transferOrder(int number) {
+    return 'طلب #$number';
+  }
+
+  @override
+  String transferHeldUntil(String time) {
+    return 'محجوز حتى $time';
+  }
+
+  @override
+  String transferLeftLabel(int minutes, int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes دقيقة و',
+      few: '$minutes دقائق و',
+      two: 'دقيقتان و',
+      one: 'دقيقة واحدة و',
+      zero: '',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: '$seconds ثانية',
+      few: '$seconds ثوان',
+      two: 'ثانيتان',
+      one: 'ثانية واحدة',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes دقيقة',
+      few: '$minutes دقائق',
+      two: 'دقيقتان',
+      one: 'دقيقة واحدة',
+      zero: '0 ثانية',
+    );
+    String _temp3 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: 'باقي $_temp0$_temp1',
+      zero: 'باقي $_temp2',
+    );
+    return '$_temp3';
+  }
+
+  @override
+  String get transferExtended =>
+      'جار رفع الإيصال ويبقى الطلب محجوزا حتى ينتهي الرفع';
+
+  @override
+  String get transferStep => 'التحويل';
+
+  @override
+  String get transferAmount => 'المبلغ المطلوب تحويله';
+
+  @override
+  String get transferWallet => 'رقم المحفظة';
+
+  @override
+  String get transferInstapay => 'عنوان InstaPay';
+
+  @override
+  String transferOwner(String name) {
+    return 'باسم $name';
+  }
+
+  @override
+  String get copy => 'نسخ';
+
+  @override
+  String get copied => 'تم النسخ';
+
+  @override
+  String get transferCopyAmountLabel => 'نسخ المبلغ';
+
+  @override
+  String get transferCopyWalletLabel => 'نسخ رقم المحفظة';
+
+  @override
+  String get transferCopyInstapayLabel => 'نسخ عنوان InstaPay';
+
+  @override
+  String get transferSameAmount => 'التحويل بالمبلغ نفسه يسرع المراجعة';
+
+  @override
+  String get transferOpenInstapay => 'فتح InstaPay';
+
+  @override
+  String get receiptStep => 'صورة الإيصال';
+
+  @override
+  String get receiptUpload => 'رفع صورة الإيصال';
+
+  @override
+  String get receiptGallery => 'من المعرض';
+
+  @override
+  String get receiptCamera => 'الكاميرا';
+
+  @override
+  String get receiptHint =>
+      'صورة الشاشة التي تظهر المبلغ ورقم العملية والتاريخ';
+
+  @override
+  String get receiptUploading => 'جار الرفع';
+
+  @override
+  String receiptPercent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get receiptUploaded => 'تم رفع الصورة';
+
+  @override
+  String get receiptChange => 'تغيير الصورة';
+
+  @override
+  String get receiptFailed => 'لم يكتمل الرفع وقد يكون الاتصال ضعيفا';
+
+  @override
+  String get receiptBad => 'تعذر فتح هذه الصورة';
+
+  @override
+  String get receiptOther => 'اختيار صورة أخرى';
+
+  @override
+  String get receiptDenied => 'الوصول إلى الكاميرا غير مسموح';
+
+  @override
+  String get receiptDeniedHint =>
+      'يمكن تفعيل الإذن من إعدادات الهاتف أو اختيار الصورة من المعرض';
+
+  @override
+  String get openSettings => 'فتح الإعدادات';
+
+  @override
+  String get senderNumber => 'الرقم المحول منه';
+
+  @override
+  String get senderUseMine => 'استخدام رقمي';
+
+  @override
+  String get senderMissing => 'اكتب الرقم المحول منه';
+
+  @override
+  String get senderName => 'اسم المحول أو عنوانه';
+
+  @override
+  String get senderOptional => 'اختياري';
+
+  @override
+  String get receiptSend => 'إرسال الإيصال';
+
+  @override
+  String get receiptSending => 'جار إرسال الإيصال';
+
+  @override
+  String get receiptFirst => 'يرجى رفع صورة الإيصال أولا';
+
+  @override
+  String transferBackTitle(String time) {
+    return 'الطلب محجوز حتى $time';
+  }
+
+  @override
+  String get transferBackLater => 'يمكن رفع الإيصال لاحقا من الرئيسية';
+
+  @override
+  String get transferBackSendLater => 'يمكن إرسال الإيصال لاحقا من الرئيسية';
+
+  @override
+  String get transferContinue => 'متابعة الدفع';
+
+  @override
+  String get transferChangeMethod => 'تغيير طريقة الدفع';
+
+  @override
+  String get transferChangeHint => 'رقم الطلب ووقت الحجز لن يتغيرا';
+
+  @override
+  String get transferChangeConfirm => 'تأكيد التغيير';
+
+  @override
+  String get transferChangeFailed => 'تعذر تغيير طريقة الدفع';
+
+  @override
+  String transferMethodOff(String method) {
+    return 'الدفع عبر $method غير متاح الآن';
+  }
+
+  @override
+  String get transferWaitingTitle => 'يوجد طلب في انتظار التحويل';
+
+  @override
+  String get transferWaitingHint =>
+      'يمكن إرسال طلب واحد بالتحويل في المرة الواحدة';
+
+  @override
+  String get transferCancelOld => 'إلغاء الطلب السابق';
+
+  @override
+  String get transferCancelOldFailed => 'تعذر إلغاء الطلب السابق';
+
+  @override
+  String get transferCancelOldDone => 'ألغي الطلب السابق';
+
+  @override
+  String get holdOverTitle => 'انتهت مدة الحجز';
+
+  @override
+  String get holdOverReturned =>
+      'ألغي الطلب لعدم وصول صورة الإيصال وأعيدت الأصناف إلى السلة';
+
+  @override
+  String get holdOverCart =>
+      'ألغي الطلب لعدم وصول صورة الإيصال والسلة فيها أصناف أخرى';
+
+  @override
+  String get holdOverFailed => 'ألغي الطلب لعدم وصول صورة الإيصال';
+
+  @override
+  String get holdOverAdd => 'إضافة الأصناف إلى السلة';
+
+  @override
+  String get holdOverPaid => 'إذا تم التحويل بالفعل اتصل بالمطعم';
+
+  @override
+  String get holdOverEndedReturned =>
+      'انتهت مدة الحجز وأعيدت الأصناف إلى السلة';
+
+  @override
+  String get holdOverEndedCancelled => 'انتهت مدة الحجز وألغي الطلب';
+
+  @override
+  String get holdOverDetails => 'عرض التفاصيل';
+
+  @override
+  String transferTitle(String method) {
+    return 'الدفع عبر $method';
+  }
+
+  @override
+  String get transferLoadFailed => 'تعذر تحميل الطلب';
+
+  @override
+  String get transferSendFailed => 'تعذر إرسال الإيصال';
+
+  @override
+  String get transferInstapayFailed => 'تعذر فتح InstaPay';
+
+  @override
+  String get receiptCameraFailed => 'تعذر فتح الكاميرا';
+
+  @override
+  String get receiptGalleryFailed => 'تعذر فتح المعرض';
+
+  @override
+  String get homeHoldTitle => 'بانتظار صورة الإيصال';
+
+  @override
+  String get homeHoldUploading => 'جار رفع صورة الإيصال';
+
+  @override
+  String get homeHoldReady => 'الصورة جاهزة للإرسال';
+
+  @override
+  String homeHoldOrder(int number) {
+    return 'طلب $number';
+  }
+
+  @override
+  String get homeHoldUpload => 'رفع الإيصال';
 }

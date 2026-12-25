@@ -34,6 +34,9 @@ import '../../../cart/presentation/bloc/cart_page_bloc.dart'
     hide CheckoutOutcome;
 import '../../../connectivity/presentation/bloc/connectivity_bloc.dart';
 import '../../../orders/domain/entities/order_payment.dart';
+import '../../../orders/presentation/bloc/transfer_action_bloc.dart';
+import '../../../orders/presentation/bloc/waiting_transfer_bloc.dart';
+import '../../../orders/presentation/widgets/waiting_transfer_sheet.dart';
 import '../../domain/entities/checkout_draft.dart';
 import '../../domain/entities/order_change.dart';
 import '../../domain/entities/order_request.dart';
@@ -79,6 +82,15 @@ DeliveryArea? liveAreaOf(PlaceArea area) => switch (area) {
 /// Not known yet counts as online: the call itself will tell.
 bool _isOnline(ConnectivityState state) => state is! ConnectivityOffline;
 
+/// What the page needs to send a transfer order (08). [onTransfer] opens the
+/// transfer page of the order [orderId] in place of this one (X30).
+/// [newTransferAction] makes the bloc of the sheet of an order that waits for
+/// its transfer, closed with the sheet (X31).
+typedef CheckoutTransferWay = ({
+  void Function(String orderId) onTransfer,
+  TransferActionBloc Function() newTransferAction,
+});
+
 /// Where the account of the page stands (Q6).
 enum _Account {
   /// Signed in: the page goes on.
@@ -115,36 +127,42 @@ enum _Account {
 /// account back goes on, another one or a sign-out by the customer goes home
 /// (Q6, from the app [AuthBloc]).
 ///
-/// [launcher] opens the map and calls the branch. [onConfirmed] runs after a
-/// tap on the button that found nothing missing for a transfer: it is not
-/// sent before 08 (Z6). [onPlaced] opens the confirmation page of the order
-/// [id] in place of this one, with its [number] when it is known.
-/// [onPhoneStep] opens the phone step of the account when it has no phone
-/// yet (Q21, Z19), and ends when it closes: the account phone is then asked
-/// again.
+/// A transfer order goes the same way, with its [transfer] way (08): an
+/// order of the account that is known to wait for its transfer, in
+/// the app's [WaitingTransferBloc], opens its sheet with no call (P3), and so
+/// does the refusal of the server that names one, which the app then
+/// follows. «متابعة الدفع» opens that order (X30); «إلغاء الطلب السابق» prices
+/// the bill again, and the customer taps once more (X31). An order that
+/// arrived and is a transfer, or may be one, opens its transfer page (X6).
+///
+/// [launcher] opens the map and calls the branch. [onPlaced] opens the
+/// confirmation page of the order [id] in place of this one, with its
+/// [number] when it is known. [onPhoneStep] opens the phone step of the
+/// account when it has no phone yet (Q21, Z19), and ends when it closes: the
+/// account phone is then asked again.
 class CheckoutPage extends StatelessWidget {
   const CheckoutPage({
     required this.uid,
     required this.launcher,
-    required this.onConfirmed,
     required this.onPlaced,
     required this.onPhoneStep,
+    required this.transfer,
     super.key,
   });
 
   final String uid;
   final UrlLauncherService launcher;
-  final VoidCallback onConfirmed;
   final void Function(String id, int? number) onPlaced;
   final Future<void> Function() onPhoneStep;
+  final CheckoutTransferWay transfer;
 
   @override
   Widget build(BuildContext context) => _PageLife(
     uid: uid,
     launcher: launcher,
-    onConfirmed: onConfirmed,
     onPlaced: onPlaced,
     onPhoneStep: onPhoneStep,
+    transfer: transfer,
     child: _BackGuard(
       child: Scaffold(
         appBar: HikaAppBar(title: AppLocalizations.of(context).cartCheckout),
@@ -192,17 +210,17 @@ class _PageLife extends StatefulWidget {
   const _PageLife({
     required this.uid,
     required this.launcher,
-    required this.onConfirmed,
     required this.onPlaced,
     required this.onPhoneStep,
+    required this.transfer,
     required this.child,
   });
 
   final String uid;
   final UrlLauncherService launcher;
-  final VoidCallback onConfirmed;
   final void Function(String id, int? number) onPlaced;
   final Future<void> Function() onPhoneStep;
+  final CheckoutTransferWay transfer;
   final Widget child;
 
   static _PageLifeState of(BuildContext context) =>
@@ -244,6 +262,10 @@ class _PageLifeState extends State<_PageLife> {
 
   /// [_exit] is on its way: asked once.
   bool _isLeaving = false;
+
+  /// The bloc of the waiting order sheet while it is open: it is told the
+  /// connection.
+  TransferActionBloc? _transferAction;
 
   /// The account of the page is signed in: what the other blocs say is for
   /// it.
@@ -339,6 +361,7 @@ class _PageLifeState extends State<_PageLife> {
   }
 
   void _onConnectionChanged(BuildContext context, ConnectivityState state) {
+    _transferAction?.add(TransferActionOnlineChanged(_isOnline(state)));
     if (!_hasAccount) return;
     _bloc.add(CheckoutOnlineChanged(_isOnline(state)));
   }
@@ -477,13 +500,16 @@ class _PageLifeState extends State<_PageLife> {
     }
   }
 
-  /// A cash order goes out (Z1). A transfer is not sent before 08: the
-  /// temporary page (Z6). The bloc confirms only with the times and a full
-  /// bill of the server, so the other case never comes.
+  /// The order goes out (Z1). A transfer while an order of the account is
+  /// known to wait for its own opens the sheet of that order, with no call
+  /// (P3). The bloc confirms only with the times and a full bill of
+  /// the server, so the other case never comes.
   void _send(CheckoutState state) {
     if (state.draft.payment != PaymentMethod.cash) {
-      widget.onConfirmed();
-      return;
+      if (_waitingOrderId case final orderId?) {
+        unawaited(_openWaitingSheet(orderId));
+        return;
+      }
     }
     if (state case CheckoutState(
       bill: FullBill(:final preview),
@@ -582,10 +608,70 @@ class _PageLifeState extends State<_PageLife> {
       case AddressGone():
         showHikaSnackbar(context, AppLocalizations.of(context).addressGone);
         unawaited(pickPlace());
-      // No transfer is sent before 08, which opens its sheet.
-      case TransferWaiting():
+      // The app follows it from now on, so the next tap knows it (P3).
+      case TransferWaiting(:final orderId):
+        context.read<WaitingTransferBloc>().add(TransferFollowed(orderId));
+        unawaited(_openWaitingSheet(orderId));
+    }
+  }
+
+  /// The order of the account known to wait for its transfer, null when
+  /// none is. An order whose read failed does not count: the server tells.
+  String? get _waitingOrderId {
+    final WaitingTransferState(:uid, :orderId, :end, :load) = context
+        .read<WaitingTransferBloc>()
+        .state;
+    if (uid != widget.uid || end != null || load == TransferLoad.failed) {
+      return null;
+    }
+    return orderId;
+  }
+
+  /// The sheet of the order [orderId] that waits for its transfer (X30,
+  /// X31). Closed with no choice → nothing is sent.
+  Future<void> _openWaitingSheet(String orderId) async {
+    final transfer = widget.transfer;
+    final choice = await _openOver(() async {
+      final online = _isOnline(context.read<ConnectivityBloc>().state);
+      final action = _transferAction = transfer.newTransferAction()
+        ..add(TransferActionOnlineChanged(online));
+      try {
+        return await showWaitingTransferSheet(
+          context,
+          bloc: action,
+          orderId: orderId,
+        );
+      } finally {
+        _transferAction = null;
+        await action.close();
+      }
+    });
+    if (!mounted) return;
+    switch (choice) {
+      case WaitingTransferChoice.continuePayment:
+        _leave(() => transfer.onTransfer(orderId));
+      case WaitingTransferChoice.cancelled:
+        _onEarlierCancelled();
+      case null:
         break;
     }
+  }
+
+  /// The earlier order was cancelled: its balance and its code are back, so
+  /// every bill is priced again (X31). Nothing is sent: the customer taps
+  /// again on the total they see.
+  void _onEarlierCancelled() {
+    _cartPageBloc.add(const CartBillOutdated());
+    switch (_bloc.state.draft.method) {
+      case CheckoutMethod.delivery:
+        retryCartBill();
+      case CheckoutMethod.pickup:
+        _bloc.add(const CheckoutBillOutdated());
+    }
+    showHikaSnackbar(
+      context,
+      AppLocalizations.of(context).transferCancelOldDone,
+    );
   }
 
   /// Maintenance or an old version (Z20): the config is read again first, so
@@ -598,12 +684,18 @@ class _PageLifeState extends State<_PageLife> {
   }
 
   /// Decided as it comes: the cart the order took is still here → the
-  /// confirmation page in place of this one; another cart → the shell tells
-  /// it, and the customer taps again for this one (Z9). An order that the
-  /// page did not watch is the shell's too.
+  /// confirmation page in place of this one, or the transfer page for a
+  /// transfer; another cart → the shell tells it, and the customer taps again
+  /// for this one (Z9). An order that the page did not watch is the shell's
+  /// too. An order found by a check that the app did not send in this run may
+  /// be a transfer: its transfer page tells by the order itself (X1, X6).
   void _onArrived(OrderSendArrived arrived) {
-    final OrderSendArrived(:sent, :number, :isWatched) = arrived;
+    final OrderSendArrived(:sent, :number, :isWatched, :isTransfer) = arrived;
     if (!isWatched || !sent.isStillIn(context.read<CartBloc>().state.cart)) {
+      return;
+    }
+    if (isTransfer != false) {
+      _leave(() => widget.transfer.onTransfer(sent.id));
       return;
     }
     _leave(() => widget.onPlaced(sent.id, number));

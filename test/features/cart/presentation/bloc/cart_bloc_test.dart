@@ -14,6 +14,7 @@ import 'package:hika_app/features/cart/domain/usecases/empty_cart.dart';
 import 'package:hika_app/features/cart/domain/usecases/load_cart.dart';
 import 'package:hika_app/features/cart/domain/usecases/replace_line.dart';
 import 'package:hika_app/features/cart/domain/usecases/restore_cart.dart';
+import 'package:hika_app/features/cart/domain/usecases/return_lines.dart';
 import 'package:hika_app/features/cart/domain/usecases/set_promo_code.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:mocktail/mocktail.dart';
@@ -36,6 +37,8 @@ class _MockRestoreCart extends Mock implements RestoreCart {}
 
 class _MockEmptyCart extends Mock implements EmptyCart {}
 
+class _MockReturnLines extends Mock implements ReturnLines {}
+
 void main() {
   late _MockLoadCart mockLoadCart;
   late _MockAddToCart mockAddToCart;
@@ -46,6 +49,7 @@ void main() {
   late _MockClearCart mockClearCart;
   late _MockRestoreCart mockRestoreCart;
   late _MockEmptyCart mockEmptyCart;
+  late _MockReturnLines mockReturnLines;
 
   const uid = 'u1';
   final line = ItemLine(itemId: 'i1', name: 'بيتزا', qty: 1, unitPrice: 100);
@@ -64,6 +68,13 @@ void main() {
     registerFallbackValue((uid: '', cart: Cart.empty, prices: <String, int>{}));
     registerFallbackValue((uid: '', cart: Cart.empty));
     registerFallbackValue((uid: '', cart: Cart.empty, lines: <CartLine>[]));
+    registerFallbackValue((
+      uid: '',
+      cart: Cart.empty,
+      lines: <CartLine>[],
+      promoCode: null,
+      onlyIfEmpty: false,
+    ));
   });
 
   setUp(() {
@@ -76,6 +87,7 @@ void main() {
     mockClearCart = _MockClearCart();
     mockRestoreCart = _MockRestoreCart();
     mockEmptyCart = _MockEmptyCart();
+    mockReturnLines = _MockReturnLines();
   });
 
   CartBloc buildBloc() => CartBloc(
@@ -88,6 +100,7 @@ void main() {
     mockClearCart,
     mockRestoreCart,
     mockEmptyCart,
+    mockReturnLines,
   );
 
   void stubLoad(ApiResult<Cart> result) {
@@ -124,6 +137,10 @@ void main() {
 
   void stubEmpty(ApiResult<Cart> result) {
     when(() => mockEmptyCart(any())).thenAnswer((_) async => result);
+  }
+
+  void stubReturn(ApiResult<Cart?> result) {
+    when(() => mockReturnLines(any())).thenAnswer((_) async => result);
   }
 
   group('CartBloc', () {
@@ -1235,6 +1252,225 @@ void main() {
         expect(
           const CartOrderedNotice(1, 'o1'),
           isNot(const CartOrderedNotice(1, 'o2')),
+        );
+      });
+    });
+
+    group('CartOrderReturned', () {
+      // One list: the use case gets the lines of the event as they are.
+      final orderLines = [line];
+      final returnedCart = Cart(lines: orderLines, promoCode: 'HIKA20');
+      final returned = CartOrderReturned(
+        orderId: 'o1',
+        lines: orderLines,
+        promoCode: 'HIKA20',
+        onlyIfEmpty: true,
+      );
+
+      blocTest<CartBloc, CartState>(
+        'should emit the returned cart and the returned notice when the save '
+        'works',
+        build: () {
+          stubReturn(ApiSuccess(returnedCart));
+          return buildBloc();
+        },
+        seed: () => const CartState(uid: uid),
+        act: (bloc) => bloc.add(returned),
+        expect: () => [
+          CartState(
+            uid: uid,
+            cart: returnedCart,
+            notice: const CartReturnedNotice(
+              1,
+              'o1',
+              CartReturnResult.returned,
+            ),
+          ),
+        ],
+        verify: (_) => verify(
+          () => mockReturnLines((
+            uid: uid,
+            cart: Cart.empty,
+            lines: orderLines,
+            promoCode: 'HIKA20',
+            onlyIfEmpty: true,
+          )),
+        ).called(1),
+      );
+
+      blocTest<CartBloc, CartState>(
+        'should pass onlyIfEmpty false to the use case when the return is '
+        'forced',
+        build: () {
+          stubReturn(ApiSuccess(addedCart));
+          return buildBloc();
+        },
+        seed: () => seeded,
+        act: (bloc) => bloc.add(
+          CartOrderReturned(
+            orderId: 'o1',
+            lines: orderLines,
+            promoCode: null,
+            onlyIfEmpty: false,
+          ),
+        ),
+        expect: () => [
+          CartState(
+            uid: uid,
+            cart: addedCart,
+            notice: const CartReturnedNotice(
+              1,
+              'o1',
+              CartReturnResult.returned,
+            ),
+          ),
+        ],
+        verify: (_) => verify(
+          () => mockReturnLines((
+            uid: uid,
+            cart: storedCart,
+            lines: orderLines,
+            promoCode: null,
+            onlyIfEmpty: false,
+          )),
+        ).called(1),
+      );
+
+      blocTest<CartBloc, CartState>(
+        'should keep the cart and emit cartBusy when the use case leaves a '
+        'cart with lines',
+        build: () {
+          stubReturn(const ApiSuccess(null));
+          return buildBloc();
+        },
+        seed: () => seeded,
+        act: (bloc) => bloc.add(returned),
+        expect: () => [
+          CartState(
+            uid: uid,
+            cart: storedCart,
+            notice: const CartReturnedNotice(
+              1,
+              'o1',
+              CartReturnResult.cartBusy,
+            ),
+          ),
+        ],
+      );
+
+      blocTest<CartBloc, CartState>(
+        'should keep the cart and emit failed when the save fails',
+        build: () {
+          stubReturn(const ApiFailure(CacheFailure()));
+          return buildBloc();
+        },
+        seed: () => const CartState(uid: uid),
+        act: (bloc) => bloc.add(returned),
+        expect: () => const [
+          CartState(
+            uid: uid,
+            notice: CartReturnedNotice(1, 'o1', CartReturnResult.failed),
+          ),
+        ],
+      );
+
+      blocTest<CartBloc, CartState>(
+        'should emit failed without a return when the stored cart still cannot '
+        'be read',
+        build: () {
+          stubLoad(const ApiFailure(CacheFailure()));
+          return buildBloc();
+        },
+        seed: () => loadFailed,
+        act: (bloc) => bloc.add(returned),
+        expect: () => const [
+          CartState(
+            uid: uid,
+            loadFailed: true,
+            notice: CartReturnedNotice(1, 'o1', CartReturnResult.failed),
+          ),
+        ],
+        verify: (_) => verifyNever(() => mockReturnLines(any())),
+      );
+
+      blocTest<CartBloc, CartState>(
+        'should return into the stored cart read again when the last load '
+        'failed',
+        build: () {
+          stubLoad(ApiSuccess(storedCart));
+          stubReturn(const ApiSuccess(null));
+          return buildBloc();
+        },
+        seed: () => loadFailed,
+        act: (bloc) => bloc.add(returned),
+        expect: () => [
+          CartState(
+            uid: uid,
+            cart: storedCart,
+            notice: const CartReturnedNotice(
+              1,
+              'o1',
+              CartReturnResult.cartBusy,
+            ),
+          ),
+        ],
+        verify: (_) => verify(
+          () => mockReturnLines((
+            uid: uid,
+            cart: storedCart,
+            lines: orderLines,
+            promoCode: 'HIKA20',
+            onlyIfEmpty: true,
+          )),
+        ).called(1),
+      );
+
+      blocTest<CartBloc, CartState>(
+        'should do nothing when there is no account',
+        build: buildBloc,
+        act: (bloc) => bloc.add(returned),
+        expect: () => const <CartState>[],
+        verify: (_) => verifyNever(() => mockReturnLines(any())),
+      );
+
+      blocTest<CartBloc, CartState>(
+        'should emit cartBusy when a line is added right before it',
+        build: () {
+          stubAdd(ApiSuccess((cart: Cart(lines: [otherLine]), capped: false)));
+          stubReturn(const ApiSuccess(null));
+          return buildBloc();
+        },
+        seed: () => const CartState(uid: uid),
+        act: (bloc) => bloc
+          ..add(CartLineAdded(otherLine))
+          ..add(returned),
+        expect: () => [
+          CartState(uid: uid, cart: storedCart),
+          CartState(
+            uid: uid,
+            cart: storedCart,
+            notice: const CartReturnedNotice(
+              1,
+              'o1',
+              CartReturnResult.cartBusy,
+            ),
+          ),
+        ],
+        verify: (_) => verify(
+          () => mockReturnLines((
+            uid: uid,
+            cart: storedCart,
+            lines: orderLines,
+            promoCode: 'HIKA20',
+            onlyIfEmpty: true,
+          )),
+        ).called(1),
+      );
+
+      test('should not be equal when only the result differs', () {
+        expect(
+          const CartReturnedNotice(1, 'o1', CartReturnResult.returned),
+          isNot(const CartReturnedNotice(1, 'o1', CartReturnResult.cartBusy)),
         );
       });
     });

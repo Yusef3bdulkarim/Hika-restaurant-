@@ -281,4 +281,50 @@ void main() {
       expect(result, const ApiFailure<void>(LaunchFailure()));
     });
   });
+
+  group('UrlLauncherService.openAppSettings', () {
+    test('should open the app settings outside the app when iOS', () async {
+      // Arrange
+      final launch = _FakeLaunch();
+
+      // Act
+      final result = await _service(
+        launch,
+        platform: TargetPlatform.iOS,
+      ).openAppSettings();
+
+      // Assert
+      expect(result, const ApiSuccess<void>(null));
+      expect(launch.calls, [
+        (Uri.parse('app-settings:'), LaunchMode.externalApplication),
+      ]);
+    });
+
+    test('should fail without launching when android', () async {
+      final launch = _FakeLaunch();
+
+      final result = await _service(launch).openAppSettings();
+
+      expect(result, const ApiFailure<void>(LaunchFailure()));
+      expect(launch.calls, isEmpty);
+    });
+
+    test('should fail when launch returns false', () async {
+      final result = await _service(
+        _FakeLaunch(result: false),
+        platform: TargetPlatform.iOS,
+      ).openAppSettings();
+
+      expect(result, const ApiFailure<void>(LaunchFailure()));
+    });
+
+    test('should fail when launch throws', () async {
+      final result = await _service(
+        _FakeLaunch(error: PlatformException(code: 'ACTIVITY_NOT_FOUND')),
+        platform: TargetPlatform.iOS,
+      ).openAppSettings();
+
+      expect(result, const ApiFailure<void>(LaunchFailure()));
+    });
+  });
 }

@@ -2,6 +2,8 @@
 // push = detail pages opened on top of a tab (context.push — back button works)
 // goNamed = preferred for named shell-level destinations
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -20,6 +22,7 @@ import '../../features/app_config/presentation/pages/maintenance_page.dart';
 import '../../features/app_config/presentation/pages/splash_page.dart';
 import '../../features/app_config/presentation/pages/welcome_page.dart';
 import '../../features/auth/domain/entities/auth_reason.dart';
+import '../../features/auth/domain/usecases/get_account_phone.dart';
 import '../../features/auth/presentation/account_gate.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../features/auth/presentation/bloc/phone_bloc.dart';
@@ -32,6 +35,7 @@ import '../../features/cart/presentation/bloc/cart_menu_bloc.dart';
 import '../../features/cart/presentation/bloc/cart_page_bloc.dart';
 import '../../features/cart/presentation/pages/cart_page.dart';
 import '../../features/checkout/domain/entities/checkout_draft.dart';
+import '../../features/checkout/domain/usecases/get_checkout_options.dart';
 import '../../features/checkout/presentation/bloc/checkout_bloc.dart';
 import '../../features/checkout/presentation/pages/checkout_page.dart';
 import '../../features/connectivity/presentation/bloc/connectivity_bloc.dart';
@@ -48,12 +52,15 @@ import '../../features/menu/presentation/pages/search_page.dart';
 import '../../features/offers/presentation/bloc/offers_bloc.dart';
 import '../../features/offers/presentation/pages/offers_page.dart';
 import '../../features/orders/presentation/bloc/order_placed_bloc.dart';
+import '../../features/orders/presentation/bloc/transfer_action_bloc.dart';
 import '../../features/orders/presentation/pages/order_placed_page.dart';
+import '../../features/orders/presentation/pages/transfer_page.dart';
 import '../config/flavor.dart';
 import '../dev/design_gallery/design_gallery_page.dart';
 import '../di/injection.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../launcher/url_launcher_service.dart';
+import '../result/api_result.dart';
 import 'account_tab_page.dart';
 import 'app_routes.dart';
 import 'fade_page.dart';
@@ -217,14 +224,14 @@ GoRouter createRouter({
           ),
         ),
       ),
-      // Temporary until a transfer is sent from the app (07 Z6, plan 08).
       GoRoute(
-        path: AppRoutes.checkoutConfirm,
-        name: AppRoutes.checkoutConfirmName,
+        path: AppRoutes.transfer,
+        name: AppRoutes.transferName,
         pageBuilder: (context, state) => MaterialPage(
           key: state.pageKey,
-          child: PlaceholderTabPage(
-            title: AppLocalizations.of(context).checkoutConfirm,
+          child: BlocProvider(
+            create: (_) => sl<TransferActionBloc>(),
+            child: _TransferRoute(orderId: state.pathParameters['id']!),
           ),
         ),
       ),
@@ -239,6 +246,9 @@ GoRouter createRouter({
               final int number => number,
               _ => null,
             },
+            isAfterTransfer:
+                state.uri.queryParameters['after'] ==
+                AppRoutes.orderPlacedAfterTransfer['after'],
           ),
         ),
       ),
@@ -282,7 +292,12 @@ GoRouter createRouter({
                 name: AppRoutes.homeName,
                 builder: (context, state) => BlocProvider(
                   create: (_) => sl<HomeBloc>()..add(const HomeStarted()),
-                  child: const HomePage(),
+                  child: HomePage(
+                    onOpenTransfer: (id) => context.pushNamed(
+                      AppRoutes.transferName,
+                      pathParameters: {'id': id},
+                    ),
+                  ),
                 ),
                 routes: [
                   // Placeholder detail route — real feature sub-routes added in E3+.
@@ -434,7 +449,6 @@ class _CheckoutRouteState extends State<_CheckoutRoute> {
       child: CheckoutPage(
         uid: uid,
         launcher: sl<UrlLauncherService>(),
-        onConfirmed: () => context.pushNamed(AppRoutes.checkoutConfirmName),
         // In place of the checkout: back from it never comes here (Z29).
         onPlaced: (id, number) => context.pushReplacementNamed(
           AppRoutes.orderPlacedName,
@@ -442,6 +456,14 @@ class _CheckoutRouteState extends State<_CheckoutRoute> {
           extra: number,
         ),
         onPhoneStep: () => openPhoneStep(context),
+        // In place of the checkout too: its way home never comes here (X26).
+        transfer: (
+          onTransfer: (id) => context.pushReplacementNamed(
+            AppRoutes.transferName,
+            pathParameters: {'id': id},
+          ),
+          newTransferAction: () => sl<TransferActionBloc>(),
+        ),
       ),
     );
   }
@@ -449,11 +471,20 @@ class _CheckoutRouteState extends State<_CheckoutRoute> {
 
 /// The confirmation of the order [orderId], read once, with its [number]
 /// when it is known. «العودة إلى الرئيسية» and back go home (Z29).
+///
+/// [isAfterTransfer]: it took the place of the transfer page, so an order
+/// that still waits for its receipt opens the transfer page in its place
+/// (X23). The cash way of the checkout and of the shell has none.
 class _OrderPlacedRoute extends StatelessWidget {
-  const _OrderPlacedRoute({required this.orderId, required this.number});
+  const _OrderPlacedRoute({
+    required this.orderId,
+    required this.number,
+    required this.isAfterTransfer,
+  });
 
   final String orderId;
   final int? number;
+  final bool isAfterTransfer;
 
   @override
   Widget build(BuildContext context) {
@@ -467,7 +498,71 @@ class _OrderPlacedRoute extends StatelessWidget {
           pathParameters: {'id': orderId},
         ),
         onHome: () => context.goNamed(AppRoutes.homeName),
+        onStillWaiting: isAfterTransfer
+            ? (id) => context.pushReplacementNamed(
+                AppRoutes.transferName,
+                pathParameters: {'id': id},
+              )
+            : null,
       ),
+    );
+  }
+}
+
+/// The transfer page of the order [orderId] (page 18), with the account
+/// phone read once as it opens: «استخدام رقمي» shows once it is known (X21).
+/// Sent, or cash now → the confirmation in its place, which never comes back
+/// here (X23, X25). Home and the cart are gone to, never popped to: the
+/// checkout under it is never shown again (X26).
+class _TransferRoute extends StatefulWidget {
+  const _TransferRoute({required this.orderId});
+
+  final String orderId;
+
+  @override
+  State<_TransferRoute> createState() => _TransferRouteState();
+}
+
+class _TransferRouteState extends State<_TransferRoute> {
+  /// Null until it is read, and when it could not be: no «استخدام رقمي».
+  String? _accountPhone;
+
+  @override
+  void initState() {
+    super.initState();
+    final uid = switch (context.read<AuthBloc>().state) {
+      AuthSignedIn(:final user) => user.uid,
+      AuthUnknown() || AuthGuest() || AuthNeedsPhone() => null,
+    };
+    if (uid != null) unawaited(_readAccountPhone(uid));
+  }
+
+  Future<void> _readAccountPhone(String uid) async {
+    final result = await sl<GetAccountPhone>()(uid);
+    if (!mounted) return;
+    switch (result) {
+      case ApiSuccess(:final data):
+        setState(() => _accountPhone = data);
+      // The field is typed by hand.
+      case ApiFailure():
+        break;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return TransferPage(
+      orderId: widget.orderId,
+      accountPhone: _accountPhone,
+      launcher: sl<UrlLauncherService>(),
+      getOptions: sl<GetCheckoutOptions>(),
+      onSettled: (id) => context.pushReplacementNamed(
+        AppRoutes.orderPlacedName,
+        pathParameters: {'id': id},
+        queryParameters: AppRoutes.orderPlacedAfterTransfer,
+      ),
+      onHome: () => context.goNamed(AppRoutes.homeName),
+      onCart: () => context.goNamed(AppRoutes.cartName),
     );
   }
 }

@@ -2705,6 +2705,28 @@
   "@placedLoadFailed": {
     "description": "Box of the confirmation page, with a retry: the stored order could not be read (no connection or another failure). The stamp and the buttons stay."
   },
+  "placedReceipt": "تم استلام الإيصال",
+  "@placedReceipt": {
+    "description": "Title of the confirmation page under the blue stamp, for a transfer order whose receipt was sent (design M5-19-Transfer)."
+  },
+  "placedReview": "نراجع الدفع خلال {minutes, plural, one{دقيقة} two{دقيقتين} few{{minutes} دقائق} other{{minutes} دقيقة}} عادة وسيصلك إشعار عند التأكيد",
+  "@placedReview": {
+    "description": "Line under the title of the confirmation page for a transfer order. minutes is how long the review of a receipt takes, from the order.",
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "example": "10"
+      }
+    }
+  },
+  "placedAfterPayment": "بعد تأكيد الدفع",
+  "@placedAfterPayment": {
+    "description": "Time row of the confirmation card for a transfer as soon as possible, delivery or pickup: the time is known once the payment is confirmed."
+  },
+  "placedUnderReview": "قيد المراجعة",
+  "@placedUnderReview": {
+    "description": "Payment row of the confirmation card for a transfer, in blue after the method name: the receipt is under review."
+  },
   "changeItemOut": "نفد {item} اليوم وأزيل من الطلب",
   "@changeItemOut": {
     "description": "Checkout alert over the bill (cout): an item was sold out when the order was confirmed and left out. item has its size name when it has more than one.",
@@ -2898,5 +2920,355 @@
   "orderLeftMissing": "لم يصل طلبك ويمكن إرساله من السلة",
   "@orderLeftMissing": {
     "description": "Shell snackbar: the checkout was left while the app checked, and the server says the order is not there (plan 07 P4)."
+  },
+  "transferOrder": "طلب #{number}",
+  "@transferOrder": {
+    "description": "Top strip of the transfer page (design M5-18-Transfer): the order number.",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "1024"
+      }
+    }
+  },
+  "transferHeldUntil": "محجوز حتى {time}",
+  "@transferHeldUntil": {
+    "description": "Top strip of the transfer page: when the hold on the order ends. time is formatted with time() (e.g. 10:05 م).",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "10:05 م"
+      }
+    }
+  },
+  "transferLeftLabel": "{seconds, plural, =0{باقي {minutes, plural, =0{0 ثانية} one{دقيقة واحدة} two{دقيقتان} few{{minutes} دقائق} other{{minutes} دقيقة}}} other{باقي {minutes, plural, =0{} one{دقيقة واحدة و} two{دقيقتان و} few{{minutes} دقائق و} other{{minutes} دقيقة و}}{seconds, plural, one{ثانية واحدة} two{ثانيتان} few{{seconds} ثوان} other{{seconds} ثانية}}}}",
+  "@transferLeftLabel": {
+    "description": "Screen reader label of the hold countdown in the last 10 minutes (design M5-18-Expiring, M3-08-OrderHoldSoon), read in place of 04:12. Not announced on each second.",
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "example": "4"
+      },
+      "seconds": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "transferExtended": "جار رفع الإيصال ويبقى الطلب محجوزا حتى ينتهي الرفع",
+  "@transferExtended": {
+    "description": "Top strip of the transfer page while the receipt uploads in a hold the restaurant extended (design M5-18-HoldExtended, plan 08 X18)."
+  },
+  "transferStep": "التحويل",
+  "@transferStep": {
+    "description": "Transfer page, title of step 1 (design M5-18-Transfer)."
+  },
+  "transferAmount": "المبلغ المطلوب تحويله",
+  "@transferAmount": {
+    "description": "Transfer page, step 1: label over the amount to transfer."
+  },
+  "transferWallet": "رقم المحفظة",
+  "@transferWallet": {
+    "description": "Transfer page, step 1: label over the Vodafone Cash wallet number."
+  },
+  "transferInstapay": "عنوان InstaPay",
+  "@transferInstapay": {
+    "description": "Transfer page, step 1: label over the InstaPay address (design M5-18-InstaPay)."
+  },
+  "transferOwner": "باسم {name}",
+  "@transferOwner": {
+    "description": "Transfer page, step 1: the name the account is under, under the number or the address.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "مطعم هيكا"
+      }
+    }
+  },
+  "copy": "نسخ",
+  "@copy": {
+    "description": "Copy button next to a value (design M1-Payment, M5-18-Transfer)."
+  },
+  "copied": "تم النسخ",
+  "@copied": {
+    "description": "The copy button for 2 seconds after a copy, read by screen readers when it appears (design M1-Payment, plan 08 X7)."
+  },
+  "transferCopyAmountLabel": "نسخ المبلغ",
+  "@transferCopyAmountLabel": {
+    "description": "Screen reader label of the copy button of the amount, read in place of «نسخ»."
+  },
+  "transferCopyWalletLabel": "نسخ رقم المحفظة",
+  "@transferCopyWalletLabel": {
+    "description": "Screen reader label of the copy button of the wallet number, read in place of «نسخ»."
+  },
+  "transferCopyInstapayLabel": "نسخ عنوان InstaPay",
+  "@transferCopyInstapayLabel": {
+    "description": "Screen reader label of the copy button of the InstaPay address, read in place of «نسخ»."
+  },
+  "transferSameAmount": "التحويل بالمبلغ نفسه يسرع المراجعة",
+  "@transferSameAmount": {
+    "description": "Transfer page, step 1: the hint under the account."
+  },
+  "transferOpenInstapay": "فتح InstaPay",
+  "@transferOpenInstapay": {
+    "description": "Transfer page, step 1: opens the InstaPay link of the order outside the app. Shown only when there is a link (plan 08 X8)."
+  },
+  "receiptStep": "صورة الإيصال",
+  "@receiptStep": {
+    "description": "Transfer page: the title of step 2 (design M5-18-Transfer)."
+  },
+  "receiptUpload": "رفع صورة الإيصال",
+  "@receiptUpload": {
+    "description": "Transfer page, step 2: the line in the empty box of the picture (design M5-18-Empty)."
+  },
+  "receiptGallery": "من المعرض",
+  "@receiptGallery": {
+    "description": "Transfer page, step 2: chooses the picture from the gallery (designs M5-18-Empty, M5-18-Denied)."
+  },
+  "receiptCamera": "الكاميرا",
+  "@receiptCamera": {
+    "description": "Transfer page, step 2: takes the picture with the camera (design M5-18-Empty)."
+  },
+  "receiptHint": "صورة الشاشة التي تظهر المبلغ ورقم العملية والتاريخ",
+  "@receiptHint": {
+    "description": "Transfer page, step 2: the line under the box of the picture, in every state."
+  },
+  "receiptUploading": "جار الرفع",
+  "@receiptUploading": {
+    "description": "Transfer page, step 2: the picture is uploading, next to its percent (design M5-18-Uploading). Read when it appears."
+  },
+  "receiptPercent": "{percent}%",
+  "@receiptPercent": {
+    "description": "Transfer page, step 2: how much of the picture was uploaded, shown and read by screen readers as the value of the progress bar.",
+    "placeholders": {
+      "percent": {
+        "type": "int",
+        "example": "60"
+      }
+    }
+  },
+  "receiptUploaded": "تم رفع الصورة",
+  "@receiptUploaded": {
+    "description": "Transfer page, step 2: the picture was uploaded (design M5-18-Uploaded). Read when it appears."
+  },
+  "receiptChange": "تغيير الصورة",
+  "@receiptChange": {
+    "description": "Transfer page, step 2: chooses another picture in place of the uploaded one (design M5-18-Uploaded, plan 08 X13)."
+  },
+  "receiptFailed": "لم يكتمل الرفع وقد يكون الاتصال ضعيفا",
+  "@receiptFailed": {
+    "description": "Transfer page, step 2: the upload did not end, with «إعادة المحاولة» (design M5-18-Failed, plan 08 X14). Read when it appears."
+  },
+  "receiptBad": "تعذر فتح هذه الصورة",
+  "@receiptBad": {
+    "description": "Transfer page, step 2: the chosen file is not a picture the server takes (design M5-18-BadFile, plan 08 X10). Read when it appears."
+  },
+  "receiptOther": "اختيار صورة أخرى",
+  "@receiptOther": {
+    "description": "Transfer page, step 2: chooses another picture after a bad one (design M5-18-BadFile)."
+  },
+  "receiptDenied": "الوصول إلى الكاميرا غير مسموح",
+  "@receiptDenied": {
+    "description": "Transfer page, step 2: the camera is not allowed (design M5-18-Denied, plan 08 X17). Read when it appears, with its hint."
+  },
+  "receiptDeniedHint": "يمكن تفعيل الإذن من إعدادات الهاتف أو اختيار الصورة من المعرض",
+  "@receiptDeniedHint": {
+    "description": "Transfer page, step 2: the line under «الوصول إلى الكاميرا غير مسموح» (design M5-18-Denied)."
+  },
+  "openSettings": "فتح الإعدادات",
+  "@openSettings": {
+    "description": "Opens the settings of the app on the phone, here to allow the camera (design M5-18-Denied, plan 08 X17: iOS only)."
+  },
+  "senderNumber": "الرقم المحول منه",
+  "@senderNumber": {
+    "description": "Transfer page, Vodafone Cash: the title and label of the field of the number the money came from (design M5-18-Empty, plan 08 X20)."
+  },
+  "senderUseMine": "استخدام رقمي",
+  "@senderUseMine": {
+    "description": "Transfer page, Vodafone Cash: puts the account phone in the sender field, next to its title (design M5-18-Empty, plan 08 X21)."
+  },
+  "senderMissing": "اكتب الرقم المحول منه",
+  "@senderMissing": {
+    "description": "Transfer page, Vodafone Cash: the error under an empty sender field after «إرسال الإيصال» (design M5-18-SenderMissing, plan 08 X20)."
+  },
+  "senderName": "اسم المحول أو عنوانه",
+  "@senderName": {
+    "description": "Transfer page, InstaPay: the title and label of the field of the name or InstaPay address the money came from (design M5-18-InstaPay)."
+  },
+  "senderOptional": "اختياري",
+  "@senderOptional": {
+    "description": "Transfer page, InstaPay: the small text after «اسم المحول أو عنوانه» (design M5-18-InstaPay)."
+  },
+  "receiptSend": "إرسال الإيصال",
+  "@receiptSend": {
+    "description": "Transfer page: the fixed button that sends the receipt, with the amount at its end (design M5-18-Uploaded)."
+  },
+  "receiptSending": "جار إرسال الإيصال",
+  "@receiptSending": {
+    "description": "Transfer page: the fixed button while the receipt is being sent, with a spinner and no amount (design M5-18-Sending, plan 08 X22)."
+  },
+  "receiptFirst": "يرجى رفع صورة الإيصال أولا",
+  "@receiptFirst": {
+    "description": "Transfer page: the line under «إرسال الإيصال» while it is off, until the picture is uploaded (design M5-18-Empty, plan 08 X19)."
+    },
+  "transferBackTitle": "الطلب محجوز حتى {time}",
+  "@transferBackTitle": {
+    "description": "Back sheet of the transfer page (design M5-18-Back) and the line of the Home card: when the hold on the order ends. time is formatted with time() (e.g. 10:05 م).",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "10:05 م"
+      }
+    }
+  },
+  "transferBackLater": "يمكن رفع الإيصال لاحقا من الرئيسية",
+  "@transferBackLater": {
+    "description": "Back sheet of the transfer page, no picture uploading or uploaded: the way back is on Home (design M5-18-Back, plan 08 X26)."
+  },
+  "transferBackSendLater": "يمكن إرسال الإيصال لاحقا من الرئيسية",
+  "@transferBackSendLater": {
+    "description": "Back sheet of the transfer page while the picture uploads or after it was uploaded: the receipt can be sent from Home (plan 08 P4)."
+  },
+  "transferContinue": "متابعة الدفع",
+  "@transferContinue": {
+    "description": "Back sheet of the transfer page and the sheet of an order that waits for its transfer: stays with, or opens, the waiting order (designs M5-18-Back, M5-16-TransferWaiting)."
+  },
+  "transferChangeMethod": "تغيير طريقة الدفع",
+  "@transferChangeMethod": {
+    "description": "Title of the sheet that changes the payment method of a waiting transfer order (design M5-18-Method)."
+  },
+  "transferChangeHint": "رقم الطلب ووقت الحجز لن يتغيرا",
+  "@transferChangeHint": {
+    "description": "Method sheet: the line under the title (design M5-18-Method)."
+  },
+  "transferChangeConfirm": "تأكيد التغيير",
+  "@transferChangeConfirm": {
+    "description": "Method sheet: the button that changes the payment method, off until one is chosen (design M5-18-Method)."
+  },
+  "transferChangeFailed": "تعذر تغيير طريقة الدفع",
+  "@transferChangeFailed": {
+    "description": "Method sheet: the change did not succeed, the sheet stays (plan 08 P4)."
+  },
+  "transferMethodOff": "الدفع عبر {method} غير متاح الآن",
+  "@transferMethodOff": {
+    "description": "Method sheet: the restaurant switched the chosen transfer method off, it goes from the sheet (plan 08 P4). method is payVodafone or payInstapay.",
+    "placeholders": {
+      "method": {
+        "type": "String",
+        "example": "InstaPay"
+      }
+    }
+  },
+  "transferWaitingTitle": "يوجد طلب في انتظار التحويل",
+  "@transferWaitingTitle": {
+    "description": "Checkout sheet: a transfer order is sent while an earlier one still waits for its transfer (design M5-16-TransferWaiting, plan 08 X30)."
+  },
+  "transferWaitingHint": "يمكن إرسال طلب واحد بالتحويل في المرة الواحدة",
+  "@transferWaitingHint": {
+    "description": "Waiting order sheet: the line under the title (design M5-16-TransferWaiting)."
+  },
+  "transferCancelOld": "إلغاء الطلب السابق",
+  "@transferCancelOld": {
+    "description": "Waiting order sheet: cancels the earlier order that waits for its transfer (design M5-16-TransferWaiting, plan 08 X31)."
+  },
+  "transferCancelOldFailed": "تعذر إلغاء الطلب السابق",
+  "@transferCancelOldFailed": {
+    "description": "Waiting order sheet: the earlier order could not be cancelled, the sheet stays (plan 08 P4)."
+  },
+  "transferCancelOldDone": "ألغي الطلب السابق",
+  "@transferCancelOldDone": {
+    "description": "Checkout snackbar: the earlier order that waited for its transfer was cancelled, the bill is priced again and the customer taps once more (plan 08 P4, X31)."
+  },
+  "holdOverTitle": "انتهت مدة الحجز",
+  "@holdOverTitle": {
+    "description": "Transfer page, hold over: the title (designs M5-18-Expired, M5-18-ExpiredCart)."
+  },
+  "holdOverReturned": "ألغي الطلب لعدم وصول صورة الإيصال وأعيدت الأصناف إلى السلة",
+  "@holdOverReturned": {
+    "description": "Transfer page, hold over: the items of the order went back to the empty cart (design M5-18-Expired, plan 08 X27)."
+  },
+  "holdOverCart": "ألغي الطلب لعدم وصول صورة الإيصال والسلة فيها أصناف أخرى",
+  "@holdOverCart": {
+    "description": "Transfer page, hold over: the cart had other items and was not touched (design M5-18-ExpiredCart, plan 08 X28)."
+  },
+  "holdOverFailed": "ألغي الطلب لعدم وصول صورة الإيصال",
+  "@holdOverFailed": {
+    "description": "Transfer page, hold over: the items are still on their way back, or could not be put back (plan 08 P4)."
+  },
+  "holdOverAdd": "إضافة الأصناف إلى السلة",
+  "@holdOverAdd": {
+    "description": "Transfer page, hold over: joins the items of the order to the cart and opens it (design M5-18-ExpiredCart, plan 08 X28)."
+  },
+  "holdOverPaid": "إذا تم التحويل بالفعل اتصل بالمطعم",
+  "@holdOverPaid": {
+    "description": "Transfer page, hold over: the line above the call button, for a customer who paid with no receipt sent (plan 08 P1)."
+  },
+  "holdOverEndedReturned": "انتهت مدة الحجز وأعيدت الأصناف إلى السلة",
+  "@holdOverEndedReturned": {
+    "description": "Snackbar of the app shell: the hold of the transfer order ended while its page was not shown, and its items went back to the empty cart (plan 08 P4, X27)."
+  },
+  "holdOverEndedCancelled": "انتهت مدة الحجز وألغي الطلب",
+  "@holdOverEndedCancelled": {
+    "description": "Snackbar of the app shell: the hold of the transfer order ended while its page was not shown, and the cart had other items, so it was not touched (plan 08 P4, X28)."
+  },
+  "holdOverDetails": "عرض التفاصيل",
+  "@holdOverDetails": {
+    "description": "Action of the hold over snackbars of the app shell: opens the transfer page of the order, on its hold over view (plan 08 P1, X29)."
+  },
+  "transferTitle": "الدفع عبر {method}",
+  "@transferTitle": {
+    "description": "Transfer page: the title of the app bar (design M5-18-Transfer). method is payVodafone or payInstapay.",
+    "placeholders": {
+      "method": {
+        "type": "String",
+        "example": "Vodafone Cash"
+      }
+    }
+  },
+  "transferLoadFailed": "تعذر تحميل الطلب",
+  "@transferLoadFailed": {
+    "description": "Transfer page: the order could not be read, a box with the retry link (plan 08 P4)."
+  },
+  "transferSendFailed": "تعذر إرسال الإيصال",
+  "@transferSendFailed": {
+    "description": "Transfer page: snackbar with the retry action, the receipt was not sent (plan 08 P4)."
+  },
+  "transferInstapayFailed": "تعذر فتح InstaPay",
+  "@transferInstapayFailed": {
+    "description": "Transfer page: snackbar, the InstaPay link did not open (plan 08 P4)."
+  },
+  "receiptCameraFailed": "تعذر فتح الكاميرا",
+  "@receiptCameraFailed": {
+    "description": "Transfer page: snackbar, the camera did not open (plan 08 P4)."
+  },
+  "receiptGalleryFailed": "تعذر فتح المعرض",
+  "@receiptGalleryFailed": {
+    "description": "Transfer page: snackbar, the gallery did not open (plan 08 P4)."
+  },
+  "homeHoldTitle": "بانتظار صورة الإيصال",
+  "@homeHoldTitle": {
+    "description": "Home card of an order that waits for its transfer (design M3-08-OrderHold): no picture yet, or its upload failed (plan 08 X33)."
+  },
+  "homeHoldUploading": "جار رفع صورة الإيصال",
+  "@homeHoldUploading": {
+    "description": "Home card of an order that waits for its transfer (design M3-08-OrderHoldUploading): the picture uploads."
+  },
+  "homeHoldReady": "الصورة جاهزة للإرسال",
+  "@homeHoldReady": {
+    "description": "Home card of an order that waits for its transfer (design M3-08-OrderHoldReady): the picture was uploaded, the receipt is not sent yet."
+  },
+  "homeHoldOrder": "طلب {number}",
+  "@homeHoldOrder": {
+    "description": "Home card of an order that waits for its transfer: the order number, with no #.",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "1024"
+      }
+    }
+  },
+  "homeHoldUpload": "رفع الإيصال",
+  "@homeHoldUpload": {
+    "description": "Home card of an order that waits for its transfer: the button that opens the transfer page when there is no picture yet."
   }
 }

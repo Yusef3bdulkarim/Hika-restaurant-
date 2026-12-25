@@ -24,6 +24,7 @@ import 'package:hika_app/features/cart/presentation/cart_area_listener.dart';
 import 'package:hika_app/features/checkout/presentation/bloc/order_send_bloc.dart';
 import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bloc.dart';
 import 'package:hika_app/features/home/presentation/bloc/home_bloc.dart';
+import 'package:hika_app/features/orders/presentation/bloc/waiting_transfer_bloc.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/mock_addresses_bloc.dart';
@@ -33,6 +34,7 @@ import '../../../helpers/mock_cart_page_bloc.dart';
 import '../../../helpers/mock_delivery_place_bloc.dart';
 import '../../../helpers/mock_home_bloc.dart';
 import '../../../helpers/mock_order_send_bloc.dart';
+import '../../../helpers/mock_waiting_transfer_bloc.dart';
 
 void main() {
   late StreamController<DeliveryPlaceState> changes;
@@ -287,6 +289,7 @@ void main() {
         ..registerLazySingleton<DeliveryPlaceBloc>(() => placeBloc)
         ..registerLazySingleton<AddressesBloc>(mockAddressesBloc)
         ..registerLazySingleton<OrderSendBloc>(mockOrderSendBloc)
+        ..registerLazySingleton<WaitingTransferBloc>(mockWaitingTransferBloc)
         ..registerFactory<HomeBloc>(
           () =>
               mockHomeBloc(initial: const HomeState(status: ViewStatus.empty)),

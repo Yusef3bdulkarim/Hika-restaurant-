@@ -2,9 +2,21 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines. Older log lines: `docs/progress/archive.md`._
 
-## For Prep (user, 2026-12-22, checkout_payment/06 phone run)
+## For Prep
 
-- **Change of L8:** an area with its fee by phone while the restaurant is closed → the order is taken and marked «waiting for the opening», the restaurant
+- **Transfer end cases (user, 2026-12-25, checkout_payment/08 task 22, for E8):** (a) the app is killed during «إرسال الإيصال»: the receipt arrives (`underReview`) but when the app opens
+  again nothing tells the customer it was sent (no page 19, no card) · (b) leaving the hold over view (BACK or «العودة إلى الرئيسية») without «إضافة الأصناف إلى السلة» when the
+  cart has items loses those items for good: the card is gone and «طلباتي» is empty. Open for Prep: where the customer sees both (order list, order details)
+- **No `checkoutOptions` call (user, 2026-12-24, during checkout_payment/08 task 22):** fewer server calls. The checkout works out «في أقرب وقت» and the slots on the phone,
+  from `AppConfig` opening hours and the area's minutes (`DeliveryArea`): no call when the page opens or the address changes. Small mistakes (a wrong phone clock,
+  closed by hand not read yet) are accepted: `placeOrder` still checks the time at send (`changed`, 07). **Payment: the 3 methods (cash, Vodafone Cash, InstaPay) always
+  on, option (a): the V12 rule (no transfer under 15 minutes before the closing or the slot) is dropped, also in `placeOrder`;** a late transfer is handled by the restaurant
+  by phone. Touches 01 (`checkoutOptions`, maybe removed), 02 (`compare.ts` `transferOff`), 05, 06. Open for Prep: `methodOff` when the owner sets a method to `null`, a
+  by phone area with a transfer, the hold of a transfer that ends after the closing
+- **Payment logos (user, 2026-12-23, during checkout_payment/08 task 12):** the real Vodafone Cash and InstaPay logos in place of the generic icons, in the payment part
+  of the checkout and in the transfer screen (`TransferAccountPart`), matching the app and our design. Open for Prep: design review, Claude Design round, where
+  the official logo files come from
+- **Change of L8 (user, 2026-12-22, checkout_payment/06 phone run):** an area with its fee by phone while the restaurant is closed → the order is taken and marked «waiting for the opening», the restaurant
   calls the customer when it opens, and these orders go first, in the order they were sent. Today (as approved) the page blocks it with
   «يمكن إرسال الطلب إلى هذه المنطقة بعد الفتح». Touches `placeOrder` (01/02), the time part of 06, the staff card (04/E8). Open for Prep: from when it can
   be sent while closed, the text the customer sees, the staff card
@@ -15,14 +27,13 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
   and on `hika-dev` (`checkoutOptions`, `placeOrder`, `counters/orders` at 1000, the 4 transfer callables, `endHolds`, `staffMessages`, both Telegram
   secrets, the bot in the test group «هيكا تجربه»). `config/app.restaurantPhone` is a test number, the real one is needed before the release.
   Prod needs its own bot, group and secrets (E11). Set a secret with `--data-file <file>`, never by pasting in the prompt
-- **checkout_payment/05 `checkout_data`** merged (PR #95), no deploy needed (no backend change). **checkout_payment/06 `checkout_screen`** merged (PR #98), no deploy needed (no backend change). **checkout_payment/07 `confirm_order`** merged (PR #99), no deploy needed (no backend change). **Next: `checkout_payment/08 transfer_screen`**
-  (then 07-09, all in `prep.md` «Ready for Build»). E8 after E7
+- **checkout_payment/05 `checkout_data`** merged (PR #95), no deploy needed (no backend change). **checkout_payment/06 `checkout_screen`** merged (PR #98), no deploy needed (no backend change). **checkout_payment/07 `confirm_order`** merged (PR #99), no deploy needed (no backend change). **checkout_payment/08 `transfer_screen`** merged (PR #113), no deploy needed (no backend change). **Next: `checkout_payment/09 order_permission`** (the generated plugin files of `linux/`, `macos/`, `windows/` stay out of the commits). E8 after E7
 - Open for the user, from address/05: one shared «is it the current place» check in place of 4 private ones (`addresses_notice`, `address_form_page`,
   `addresses_page`, `place_sheet`; `DeliveryPlaceState` was not to change) · `_addressName` in `cart_place_row.dart` repeats `addressLabelText`
 - For Prep (user, 2026-12-20, address/05 phone run): the look of the «عناويني» screen will be changed as a whole later. Built now with the app's
   centered `EmptyState` for the empty view
 - Full test suite: `dart run tool/test_all.dart` (about 1 minute, every test file, same count as `flutter test`). A test that
-  fails there: confirm it alone with `flutter test <file>`. Out of memory («did not complete»): `test_all.dart 3`
+  fails there: confirm it alone with `flutter test <file>`. Out of memory («did not complete», a crash): run it folder by folder, `flutter test -j 2 test/<folder>` (2026-12-24: 6, 3 and 8 bundles all crashed)
 - No closed banner in the cart (user): the `closed` variant of `M5-15-Cart` is out
 - `hika-dev` has the cart/01 rules, `previewCart` and seeds (from `develop`, 2026-12-18). cart/03 and cart/04 need no deploy
 
@@ -57,21 +68,18 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 ## Log
 
 - 2026-12-18 · pipeline started · history before this date is in `docs/progress/archive.md`
-- 2026-12-22 · checkout_payment/07 task 01: `loadingLabel` already there, gallery sample and the price case (8 tests) · unit 7634 / 7634
-- 2026-12-22 · checkout_payment/07 task 02: `HikaStamp.placed` with `onDone` (11 tests) · unit 7645 / 7645
-- 2026-12-22 · checkout_payment/07 task 03: `CartOrdered` with `EmptyCart`, `CartBillOutdated` (15 tests) · unit 7660 / 7660
-- 2026-12-22 · checkout_payment/07 task 04: `orderDayOf`, `timeBetween` (24 tests) · unit 7684 / 7684
-- 2026-12-22 · checkout_payment/07 task 05: `OrderSendBloc` the answer (39 tests) · unit 7723 / 7723
-- 2026-12-22 · checkout_payment/07 task 06: `OrderSendBloc` no answer: the check at 10 s, `Unknown`, the start check (38 tests) · unit 7761 / 7761
-- 2026-12-22 · checkout_payment/07 task 07: `CheckoutBloc` takes the `changed` answer (42 tests) · unit 7803 / 7803
-- 2026-12-22 · checkout_payment/07 task 08: the alerts over the bill and the marked rows (64 tests) · unit 7864 / 7864
-- 2026-12-22 · checkout_payment/07 task 09: the lost time and the lost transfer (12 tests) · unit 7876 / 7876
-- 2026-12-22 · checkout_payment/07 task 10: the send alert and the footer by send state (41 tests) · unit 7917 / 7917
-- 2026-12-22 · checkout_payment/07 task 11: the checkout sends and follows the answer (70 tests) · unit 7972 / 7972
-- 2026-12-22 · checkout_payment/07 task 12: `OrderPlacedBloc` reads the order once (18 tests) · unit 7990 / 7990
-- 2026-12-22 · checkout_payment/07 task 13: the card of the confirmation and its texts (52 tests) · unit 8042 / 8042
-- 2026-12-22 · checkout_payment/07 task 14: the confirmation page with its motion (22 tests) · unit 8064 / 8064
-- 2026-12-22 · checkout_payment/07 task 15: wiring: cart to the stamp with the real router (41 tests) · unit 8104 / 8104
-- 2026-12-22 · checkout_payment/07: `@code-reviewer` (1 major, 8 minor, 2 nits) → fix round: the arrived message kept until the shell, a check after a reconnect during a tap, no locked button after a failed cart save, the stamp with reduced motion, the lost transfer alert in `CheckoutState` (27 tests) · the rest in `known-issues.md` · unit 8131 / 8131
-- 2026-12-23 · checkout_payment/07 phone run: 4 above and under a marked bill row (user) (1 test) · unit 8132 / 8132
-- 2026-12-22 · checkout_payment/07 task 16: phone run on RMX2001, user's «تمام» · PR #99 merged · no deploy · E7/07 closed
+- 2026-12-23 · checkout_payment/08 task 13: `ReceiptPart` in its six states (43 tests) · unit 8566 / 8566
+- 2026-12-23 · checkout_payment/08 task 14: `SenderField`, `TransferFooter` (39 tests) · unit 8605 / 8605
+- 2026-12-23 · checkout_payment/08 task 15: the back, method and waiting sheets (48 tests) · unit 8653 / 8653
+- 2026-12-23 · checkout_payment/08 task 16: `HoldOverView` (31 tests) · unit 8684 / 8684
+- 2026-12-24 · checkout_payment/08 task 17: `TransferPage`, `openAppSettings` (80 tests) · unit 8764 / 8764
+- 2026-12-24 · checkout_payment/08 task 17 follow-up: no retry on the offline box of the page (user) · unit 8764 / 8764
+- 2026-12-24 · checkout_payment/08 task 18: `WaitingTransferCard` on Home (29 tests) · unit 8793 / 8793
+- 2026-12-24 · checkout_payment/08 task 19: page 19 for a transfer, the blue stamp, `onStillWaiting` (37 tests) · unit 8830 / 8830
+- 2026-12-24 · checkout_payment/08 task 20: the checkout sends transfers, the waiting sheet, `CheckoutBillOutdated` (31 tests) · unit 8861 / 8861
+- 2026-12-24 · checkout_payment/08 task 21: wiring: `WaitingTransferListener`, DI, `/transfer/:id`, the shell messages, `/checkout/confirm` gone (43 tests) · unit 8904 / 8904
+- 2026-12-24 · checkout_payment/08 task 21 follow-up: the shell tells a hold over with items not put back too (user); the double message in `known-issues.md` (1 test) · unit 8905 / 8905
+- 2026-12-24 · checkout_payment/08: `@code-reviewer` (0 major, 3 minor, 4 nits) → fix round (user): the Home card in every Home state, a send of unknown type no longer replaces a waiting transfer, page 18 rebuilds only `ReceiptPart` on upload progress (11 tests) · nits in `known-issues.md` · unit 8916 / 8916
+- 2026-12-24 · checkout_payment/08 task 22 fix: the sender error stays above the footer and the keyboard, `WidgetsBindingObserver` on `TransferPage` (user) (2 tests) · unit 8918 / 8918
+- 2026-12-25 · checkout_payment/08 task 22 fixes (user): `+20` in the sender number (`SenderNumberFormatter`), «فتح InstaPay» once on a double tap, no keyboard again after a sheet · the TalkBack copy label not reproduced in code (test added, check on the phone) (23 tests) · unit 8941 / 8941
+- 2026-12-25 · checkout_payment/08 task 22: phone run okayed (user), the five fixes checked on RMX2001 · not testable there: C2 / C3, C9, C21 · `hika-dev`: orders 1019-1037 stay as test data · unit 8941 / 8941

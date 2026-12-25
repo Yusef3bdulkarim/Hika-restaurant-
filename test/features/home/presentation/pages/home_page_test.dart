@@ -8,12 +8,15 @@ import 'package:go_router/go_router.dart';
 import 'package:hika_app/core/l10n/generated/app_localizations.dart';
 import 'package:hika_app/core/presentation/view_status.dart';
 import 'package:hika_app/core/router/app_routes.dart';
+import 'package:hika_app/core/theme/hika_spacing.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/core/widgets/hika_logo.dart';
+import 'package:hika_app/core/widgets/inline_alert.dart';
 import 'package:hika_app/features/app_config/domain/entities/app_config.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/app_config_bloc.dart';
 import 'package:hika_app/features/auth/domain/entities/app_user.dart';
 import 'package:hika_app/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:hika_app/features/cart/domain/entities/cart_line.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:hika_app/features/cart/presentation/fly_to_cart.dart';
 import 'package:hika_app/features/home/domain/entities/home_banner.dart';
@@ -30,6 +33,11 @@ import 'package:hika_app/features/menu/domain/entities/menu_item.dart';
 import 'package:hika_app/features/menu/domain/entities/menu_tile.dart';
 import 'package:hika_app/features/menu/presentation/widgets/category_tiles.dart';
 import 'package:hika_app/features/offers/domain/entities/offers.dart';
+import 'package:hika_app/features/orders/domain/entities/order.dart';
+import 'package:hika_app/features/orders/domain/entities/order_payment.dart';
+import 'package:hika_app/features/orders/presentation/bloc/waiting_transfer_bloc.dart';
+import 'package:hika_app/features/orders/presentation/widgets/hold_timer.dart';
+import 'package:hika_app/features/orders/presentation/widgets/waiting_transfer_card.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/mock_app_config_bloc.dart';
@@ -38,6 +46,10 @@ import '../../../../helpers/mock_home_bloc.dart';
 
 class _MockAuthBloc extends MockBloc<AuthEvent, AuthState>
     implements AuthBloc {}
+
+class _MockWaitingTransferBloc
+    extends MockBloc<WaitingTransferEvent, WaitingTransferState>
+    implements WaitingTransferBloc {}
 
 final _now = DateTime(2026, 12, 17, 20);
 
@@ -129,7 +141,51 @@ const _closed = AppConfigLoaded(
   ),
 );
 const _closedAlert = 'يمكن الطلب لوقت لاحق';
+const _transferOrderId = 'order-1';
+const _holdUpload = 'رفع الإيصال';
 const _retry = 'إعادة المحاولة';
+
+/// An order that waits for its transfer, its hold ending [left] from now.
+WaitingTransferState _waitingTransfer({
+  Duration left = const Duration(minutes: 30),
+}) => WaitingTransferState(
+  uid: 'u1',
+  orderId: _transferOrderId,
+  order: Order(
+    id: _transferOrderId,
+    number: 1024,
+    status: OrderStatus.awaitingReceipt,
+    createdAt: _now,
+    place: const PickedUp(),
+    time: null,
+    lines: [ItemLine(itemId: 'i1', name: 'صنف', qty: 1, unitPrice: 403)],
+    promoCode: null,
+    total: 403,
+    deliveryFee: null,
+    points: null,
+    payment: TransferPayment(
+      method: PaymentMethod.vodafoneCash,
+      account: const VodafoneCashAccount(number: '01012345678', name: 'هيكا'),
+      holdUntil: DateTime.now().add(left),
+      reviewMinutes: 10,
+      isHoldExtended: false,
+      uploadFile: null,
+      isReceiptSent: false,
+    ),
+    cancelledBy: null,
+  ),
+  load: TransferLoad.ready,
+);
+
+_MockWaitingTransferBloc _transferBloc(WaitingTransferState state) {
+  final bloc = _MockWaitingTransferBloc();
+  whenListen(
+    bloc,
+    const Stream<WaitingTransferState>.empty(),
+    initialState: state,
+  );
+  return bloc;
+}
 
 void main() {
   setUpAll(() {
@@ -148,9 +204,12 @@ void main() {
     AuthState auth = const AuthSignedIn(AppUser(uid: 'u1', hasProfile: true)),
     Stream<AuthState> authChanges = const Stream.empty(),
     double height = 2400,
+    double width = 375,
     double textScale = 1,
+    WaitingTransferBloc? transferBloc,
+    ValueChanged<String>? onOpenTransfer,
   }) async {
-    tester.view.physicalSize = Size(375, height);
+    tester.view.physicalSize = Size(width, height);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final homeBloc = bloc ?? mockHomeBloc(initial: state);
@@ -167,7 +226,7 @@ void main() {
               Expanded(
                 child: BlocProvider<HomeBloc>.value(
                   value: homeBloc,
-                  child: const HomePage(),
+                  child: HomePage(onOpenTransfer: onOpenTransfer),
                 ),
               ),
               SizedBox(key: cartTabKey, width: 64, height: 32),
@@ -192,6 +251,8 @@ void main() {
           BlocProvider<AppConfigBloc>.value(
             value: configBloc ?? mockAppConfigBloc(initial: _closed),
           ),
+          if (transferBloc != null)
+            BlocProvider<WaitingTransferBloc>.value(value: transferBloc),
         ],
         child: MaterialApp.router(
           theme: HikaTheme.light(),
@@ -821,6 +882,206 @@ void main() {
       // Assert
       expect(tester.takeException(), isNull);
       verifyNever(() => bloc.add(const HomeRefreshed()));
+    });
+  });
+
+  group('HomePage waiting transfer', () {
+    void ignore(String _) {}
+
+    testWidgets('should show the card between the alert and the banners '
+        'when an order waits for its transfer', (tester) async {
+      // Arrange + Act
+      await pump(
+        tester,
+        state: _state(),
+        transferBloc: _transferBloc(_waitingTransfer()),
+        onOpenTransfer: ignore,
+      );
+
+      // Assert
+      expect(find.text(_holdUpload), findsOneWidget);
+      final alert = tester.getBottomLeft(find.text(_closedAlert)).dy;
+      final card = topOf(tester, find.text(_holdUpload));
+      expect(card, greaterThan(alert));
+      expect(card, lessThan(topOf(tester, find.byType(HomeBanners))));
+    });
+
+    for (final status in [ViewStatus.refreshing, ViewStatus.offlineCached]) {
+      testWidgets('should show the card once between the alert and the '
+          'banners when the status is ${status.name}', (tester) async {
+        // Arrange
+        final content = _state();
+        final state = HomeState(
+          status: status,
+          content: content.content,
+          builtAt: content.builtAt,
+        );
+
+        // Act
+        await pump(
+          tester,
+          state: state,
+          transferBloc: _transferBloc(_waitingTransfer()),
+          onOpenTransfer: ignore,
+        );
+
+        // Assert
+        expect(find.text(_holdUpload), findsOneWidget);
+        final alert = tester.getBottomLeft(find.text(_closedAlert)).dy;
+        final card = topOf(tester, find.text(_holdUpload));
+        expect(card, greaterThan(alert));
+        expect(card, lessThan(topOf(tester, find.byType(HomeBanners))));
+      });
+    }
+
+    for (final (status, title) in [
+      (ViewStatus.offlineEmpty, 'لا يوجد اتصال بالإنترنت'),
+      (ViewStatus.error, 'تعذر تحميل القائمة'),
+      (ViewStatus.empty, 'لا توجد أصناف الآن'),
+    ]) {
+      testWidgets('should show the card between the header and «$title» when '
+          'the status is ${status.name}', (tester) async {
+        // Arrange + Act
+        await pump(
+          tester,
+          state: HomeState(status: status),
+          height: 900,
+          transferBloc: _transferBloc(_waitingTransfer()),
+          onOpenTransfer: ignore,
+        );
+
+        // Assert
+        expect(tester.takeException(), isNull);
+        final card = topOf(tester, find.text(_holdUpload));
+        expect(card, greaterThan(topOf(tester, find.text('البحث في القائمة'))));
+        expect(
+          topOf(tester, find.text(title)),
+          greaterThan(tester.getBottomLeft(find.text(_holdUpload)).dy),
+        );
+      });
+    }
+
+    testWidgets('should show the card over the skeleton when the page loads', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(
+        tester,
+        state: const HomeState(status: ViewStatus.loading),
+        transferBloc: _transferBloc(_waitingTransfer()),
+        onOpenTransfer: ignore,
+      );
+
+      // Assert
+      expect(
+        topOf(tester, find.byType(HomeSkeleton)),
+        greaterThan(tester.getBottomLeft(find.text(_holdUpload)).dy),
+      );
+    });
+
+    testWidgets('should leave the card out with no gap when no order waits', (
+      tester,
+    ) async {
+      // Arrange + Act
+      await pump(
+        tester,
+        state: _state(),
+        transferBloc: _transferBloc(const WaitingTransferState(uid: 'u1')),
+        onOpenTransfer: ignore,
+      );
+
+      // Assert
+      // Zero high, so it is not on the screen for a finder.
+      final card = find.byType(WaitingTransferCard, skipOffstage: false);
+      expect(card, findsOneWidget);
+      expect(find.text(_holdUpload, skipOffstage: false), findsNothing);
+      expect(tester.getSize(card).height, 0);
+      expect(
+        topOf(tester, find.byType(HomeBanners)),
+        tester.getBottomLeft(find.byType(InlineAlert)).dy + HikaSpacing.lg,
+      );
+    });
+
+    testWidgets('should have no card when the page has no way to the '
+        'transfer page', (tester) async {
+      // Arrange + Act
+      await pump(
+        tester,
+        state: _state(),
+        transferBloc: _transferBloc(_waitingTransfer()),
+      );
+
+      // Assert
+      expect(find.byType(WaitingTransferCard), findsNothing);
+    });
+
+    testWidgets('should open the transfer page of the order once when the '
+        'button is tapped', (tester) async {
+      // Arrange
+      final opened = <String>[];
+      await pump(
+        tester,
+        state: _state(),
+        transferBloc: _transferBloc(_waitingTransfer()),
+        onOpenTransfer: opened.add,
+      );
+
+      // Act
+      await tester.tap(find.text(_holdUpload));
+      await tester.pump();
+
+      // Assert
+      expect(opened, [_transferOrderId]);
+    });
+
+    testWidgets('should not build the rest of the page again when the '
+        'countdown ticks', (tester) async {
+      // Arrange
+      await pump(
+        tester,
+        state: _state(),
+        transferBloc: _transferBloc(
+          _waitingTransfer(left: const Duration(minutes: 5)),
+        ),
+        onOpenTransfer: ignore,
+      );
+      final banners = tester.widget(find.byType(HomeBanners));
+      final points = tester.widget(find.byType(HomePointsCard));
+
+      // Act
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+
+      // Assert
+      expect(find.byType(HoldCountdown), findsOneWidget);
+      expect(
+        identical(tester.widget(find.byType(HomeBanners)), banners),
+        isTrue,
+      );
+      expect(
+        identical(tester.widget(find.byType(HomePointsCard)), points),
+        isTrue,
+      );
+    });
+
+    testWidgets('should fit with no overflow when the text is 130 % on a 360 '
+        'wide screen with the card', (tester) async {
+      // Arrange + Act
+      await pump(
+        tester,
+        state: _state(),
+        height: 3200,
+        width: 360,
+        textScale: 1.3,
+        transferBloc: _transferBloc(
+          _waitingTransfer(left: const Duration(minutes: 5)),
+        ),
+        onOpenTransfer: ignore,
+      );
+
+      // Assert
+      expect(tester.takeException(), isNull);
+      expect(find.byType(HoldCountdown), findsOneWidget);
     });
   });
 }

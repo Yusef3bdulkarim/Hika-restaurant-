@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/core/l10n/generated/app_localizations.dart';
+import 'package:hika_app/core/theme/hika_colors.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/features/app_config/domain/entities/branch.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_line.dart';
@@ -57,6 +58,7 @@ Order _order({
   int total = 403,
   int lineCount = 3,
   Points? points = _points,
+  OrderPayment payment = const CashPayment(),
 }) => Order(
   id: 'o1',
   number: 1024,
@@ -72,7 +74,7 @@ Order _order({
   total: total,
   deliveryFee: time == null || place is PickedUp ? null : 20,
   points: points,
-  payment: const CashPayment(),
+  payment: payment,
   cancelledBy: null,
 );
 
@@ -112,6 +114,37 @@ final _pickup = _order(
   place: const PickedUp(),
   time: ExpectedAt(at: DateTime(2026, 12, 22, 21, 20)),
   total: 378,
+);
+
+final _vodafone = TransferPayment(
+  method: PaymentMethod.vodafoneCash,
+  account: const VodafoneCashAccount(number: '01012345678', name: 'هيكا'),
+  holdUntil: DateTime(2026, 12, 22, 21, 30),
+  reviewMinutes: 10,
+  isHoldExtended: false,
+  uploadFile: 'r1.jpg',
+  isReceiptSent: true,
+);
+
+const _afterPayment = 'بعد تأكيد الدفع';
+const _underReview = 'قيد المراجعة';
+
+/// Design `transfer`.
+final _transfer = _order(
+  place: const DeliveredTo(
+    areaName: 'منطقة ج',
+    description: 'بجوار مسجد النور',
+  ),
+  time: ExpectedAt(at: DateTime(2026, 12, 22, 21, 40)),
+  payment: _vodafone,
+);
+
+/// A transfer for pickup, as soon as possible.
+final _transferPickup = _order(
+  place: const PickedUp(),
+  time: ExpectedAt(at: DateTime(2026, 12, 22, 21, 20)),
+  total: 378,
+  payment: _vodafone,
 );
 
 void main() {
@@ -364,6 +397,7 @@ void main() {
       ('scheduled', _scheduled),
       ('outrange', _outRange),
       ('pickup', _pickup),
+      ('transfer', _transfer),
     ]) {
       testWidgets('should not overflow when $name is at 130 % on 360 wide', (
         tester,
@@ -373,5 +407,123 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+
+    group('transfer', () {
+      testWidgets(
+        'should show the rows of the design when a delivery is asap',
+        (tester) async {
+          await pump(tester, _transfer);
+
+          expectRows(tester, [_arrival, _address, _items, _total, _payment]);
+          expect(find.text(_afterPayment), findsOneWidget);
+          expect(find.text('9:40$nbspم'), findsNothing);
+          expect(find.text('منطقة ج'), findsOneWidget);
+          expect(find.text('3 أصناف'), findsOneWidget);
+          expect(find.text('403$nbspج.م'), findsOneWidget);
+          expect(find.text('Vodafone Cash'), findsOneWidget);
+        },
+      );
+
+      testWidgets('should show after the payment when a pickup is asap', (
+        tester,
+      ) async {
+        await pump(tester, _transferPickup);
+
+        expectRows(tester, [
+          _pickupTime,
+          _branchLabel,
+          _items,
+          _total,
+          _payment,
+        ]);
+        expect(find.text(_afterPayment), findsOneWidget);
+        expect(find.text('9:20$nbspم'), findsNothing);
+      });
+
+      testWidgets(
+        'should show the day and the slot when a delivery is booked',
+        (tester) async {
+          final order = _order(
+            place: const DeliveredTo(
+              areaName: 'منطقة ج',
+              description: 'بجوار مسجد النور',
+            ),
+            time: BookedFor(
+              from: DateTime(2026, 12, 23, 22),
+              to: DateTime(2026, 12, 23, 22, 30),
+            ),
+            payment: _vodafone,
+          );
+
+          await pump(tester, order);
+
+          expectRows(tester, [
+            _arrivalSlot,
+            _address,
+            _items,
+            _total,
+            _payment,
+          ]);
+          expect(find.text('غدا'), findsOneWidget);
+          expect(find.text('10:00 \u2013 10:30$nbspم'), findsOneWidget);
+          expect(find.text(_afterPayment), findsNothing);
+        },
+      );
+
+      testWidgets('should show the pickup slot when a pickup is booked', (
+        tester,
+      ) async {
+        final order = _order(
+          place: const PickedUp(),
+          time: BookedFor(
+            from: DateTime(2026, 12, 23, 22),
+            to: DateTime(2026, 12, 23, 22, 30),
+          ),
+          payment: _vodafone,
+        );
+
+        await pump(tester, order);
+
+        expectRows(tester, [
+          _pickupSlot,
+          _branchLabel,
+          _items,
+          _total,
+          _payment,
+        ]);
+        expect(find.text('غدا'), findsOneWidget);
+        expect(find.text('10:00 \u2013 10:30$nbspم'), findsOneWidget);
+      });
+
+      testWidgets('should show under review in blue as its own text', (
+        tester,
+      ) async {
+        await pump(tester, _transfer);
+
+        final review = tester.widget<Text>(find.text(_underReview));
+        expect(review.style?.color, HikaColors.light.infoFg);
+        final method = tester.widget<Text>(find.text('Vodafone Cash'));
+        expect(method.style?.color, HikaColors.light.textPrimary);
+      });
+
+      testWidgets('should read the method and under review in the payment '
+          'node', (tester) async {
+        final handle = tester.ensureSemantics();
+        await pump(tester, _transfer);
+
+        expect(nodeOf(tester, _payment), contains('Vodafone Cash'));
+        expect(nodeOf(tester, _payment), contains(_underReview));
+        handle.dispose();
+      });
+
+      testWidgets(
+        'should show no under review when the order is paid in cash',
+        (tester) async {
+          await pump(tester, _cash);
+
+          expect(find.text(_underReview), findsNothing);
+        },
+      );
+    });
   });
 }

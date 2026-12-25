@@ -3104,6 +3104,30 @@ abstract class AppLocalizations {
   /// **'تعذر تحميل تفاصيل الطلب'**
   String get placedLoadFailed;
 
+  /// Title of the confirmation page under the blue stamp, for a transfer order whose receipt was sent (design M5-19-Transfer).
+  ///
+  /// In ar, this message translates to:
+  /// **'تم استلام الإيصال'**
+  String get placedReceipt;
+
+  /// Line under the title of the confirmation page for a transfer order. minutes is how long the review of a receipt takes, from the order.
+  ///
+  /// In ar, this message translates to:
+  /// **'نراجع الدفع خلال {minutes, plural, one{دقيقة} two{دقيقتين} few{{minutes} دقائق} other{{minutes} دقيقة}} عادة وسيصلك إشعار عند التأكيد'**
+  String placedReview(int minutes);
+
+  /// Time row of the confirmation card for a transfer as soon as possible, delivery or pickup: the time is known once the payment is confirmed.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد تأكيد الدفع'**
+  String get placedAfterPayment;
+
+  /// Payment row of the confirmation card for a transfer, in blue after the method name: the receipt is under review.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد المراجعة'**
+  String get placedUnderReview;
+
   /// Checkout alert over the bill (cout): an item was sold out when the order was confirmed and left out. item has its size name when it has more than one.
   ///
   /// In ar, this message translates to:
@@ -3259,6 +3283,444 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لم يصل طلبك ويمكن إرساله من السلة'**
   String get orderLeftMissing;
+
+  /// Top strip of the transfer page (design M5-18-Transfer): the order number.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب #{number}'**
+  String transferOrder(int number);
+
+  /// Top strip of the transfer page: when the hold on the order ends. time is formatted with time() (e.g. 10:05 م).
+  ///
+  /// In ar, this message translates to:
+  /// **'محجوز حتى {time}'**
+  String transferHeldUntil(String time);
+
+  /// Screen reader label of the hold countdown in the last 10 minutes (design M5-18-Expiring, M3-08-OrderHoldSoon), read in place of 04:12. Not announced on each second.
+  ///
+  /// In ar, this message translates to:
+  /// **'{seconds, plural, =0{باقي {minutes, plural, =0{0 ثانية} one{دقيقة واحدة} two{دقيقتان} few{{minutes} دقائق} other{{minutes} دقيقة}}} other{باقي {minutes, plural, =0{} one{دقيقة واحدة و} two{دقيقتان و} few{{minutes} دقائق و} other{{minutes} دقيقة و}}{seconds, plural, one{ثانية واحدة} two{ثانيتان} few{{seconds} ثوان} other{{seconds} ثانية}}}}'**
+  String transferLeftLabel(int minutes, int seconds);
+
+  /// Top strip of the transfer page while the receipt uploads in a hold the restaurant extended (design M5-18-HoldExtended, plan 08 X18).
+  ///
+  /// In ar, this message translates to:
+  /// **'جار رفع الإيصال ويبقى الطلب محجوزا حتى ينتهي الرفع'**
+  String get transferExtended;
+
+  /// Transfer page, title of step 1 (design M5-18-Transfer).
+  ///
+  /// In ar, this message translates to:
+  /// **'التحويل'**
+  String get transferStep;
+
+  /// Transfer page, step 1: label over the amount to transfer.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ المطلوب تحويله'**
+  String get transferAmount;
+
+  /// Transfer page, step 1: label over the Vodafone Cash wallet number.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم المحفظة'**
+  String get transferWallet;
+
+  /// Transfer page, step 1: label over the InstaPay address (design M5-18-InstaPay).
+  ///
+  /// In ar, this message translates to:
+  /// **'عنوان InstaPay'**
+  String get transferInstapay;
+
+  /// Transfer page, step 1: the name the account is under, under the number or the address.
+  ///
+  /// In ar, this message translates to:
+  /// **'باسم {name}'**
+  String transferOwner(String name);
+
+  /// Copy button next to a value (design M1-Payment, M5-18-Transfer).
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ'**
+  String get copy;
+
+  /// The copy button for 2 seconds after a copy, read by screen readers when it appears (design M1-Payment, plan 08 X7).
+  ///
+  /// In ar, this message translates to:
+  /// **'تم النسخ'**
+  String get copied;
+
+  /// Screen reader label of the copy button of the amount, read in place of «نسخ».
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ المبلغ'**
+  String get transferCopyAmountLabel;
+
+  /// Screen reader label of the copy button of the wallet number, read in place of «نسخ».
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ رقم المحفظة'**
+  String get transferCopyWalletLabel;
+
+  /// Screen reader label of the copy button of the InstaPay address, read in place of «نسخ».
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ عنوان InstaPay'**
+  String get transferCopyInstapayLabel;
+
+  /// Transfer page, step 1: the hint under the account.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحويل بالمبلغ نفسه يسرع المراجعة'**
+  String get transferSameAmount;
+
+  /// Transfer page, step 1: opens the InstaPay link of the order outside the app. Shown only when there is a link (plan 08 X8).
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح InstaPay'**
+  String get transferOpenInstapay;
+
+  /// Transfer page: the title of step 2 (design M5-18-Transfer).
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة الإيصال'**
+  String get receiptStep;
+
+  /// Transfer page, step 2: the line in the empty box of the picture (design M5-18-Empty).
+  ///
+  /// In ar, this message translates to:
+  /// **'رفع صورة الإيصال'**
+  String get receiptUpload;
+
+  /// Transfer page, step 2: chooses the picture from the gallery (designs M5-18-Empty, M5-18-Denied).
+  ///
+  /// In ar, this message translates to:
+  /// **'من المعرض'**
+  String get receiptGallery;
+
+  /// Transfer page, step 2: takes the picture with the camera (design M5-18-Empty).
+  ///
+  /// In ar, this message translates to:
+  /// **'الكاميرا'**
+  String get receiptCamera;
+
+  /// Transfer page, step 2: the line under the box of the picture, in every state.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة الشاشة التي تظهر المبلغ ورقم العملية والتاريخ'**
+  String get receiptHint;
+
+  /// Transfer page, step 2: the picture is uploading, next to its percent (design M5-18-Uploading). Read when it appears.
+  ///
+  /// In ar, this message translates to:
+  /// **'جار الرفع'**
+  String get receiptUploading;
+
+  /// Transfer page, step 2: how much of the picture was uploaded, shown and read by screen readers as the value of the progress bar.
+  ///
+  /// In ar, this message translates to:
+  /// **'{percent}%'**
+  String receiptPercent(int percent);
+
+  /// Transfer page, step 2: the picture was uploaded (design M5-18-Uploaded). Read when it appears.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم رفع الصورة'**
+  String get receiptUploaded;
+
+  /// Transfer page, step 2: chooses another picture in place of the uploaded one (design M5-18-Uploaded, plan 08 X13).
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير الصورة'**
+  String get receiptChange;
+
+  /// Transfer page, step 2: the upload did not end, with «إعادة المحاولة» (design M5-18-Failed, plan 08 X14). Read when it appears.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يكتمل الرفع وقد يكون الاتصال ضعيفا'**
+  String get receiptFailed;
+
+  /// Transfer page, step 2: the chosen file is not a picture the server takes (design M5-18-BadFile, plan 08 X10). Read when it appears.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر فتح هذه الصورة'**
+  String get receiptBad;
+
+  /// Transfer page, step 2: chooses another picture after a bad one (design M5-18-BadFile).
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار صورة أخرى'**
+  String get receiptOther;
+
+  /// Transfer page, step 2: the camera is not allowed (design M5-18-Denied, plan 08 X17). Read when it appears, with its hint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوصول إلى الكاميرا غير مسموح'**
+  String get receiptDenied;
+
+  /// Transfer page, step 2: the line under «الوصول إلى الكاميرا غير مسموح» (design M5-18-Denied).
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكن تفعيل الإذن من إعدادات الهاتف أو اختيار الصورة من المعرض'**
+  String get receiptDeniedHint;
+
+  /// Opens the settings of the app on the phone, here to allow the camera (design M5-18-Denied, plan 08 X17: iOS only).
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح الإعدادات'**
+  String get openSettings;
+
+  /// Transfer page, Vodafone Cash: the title and label of the field of the number the money came from (design M5-18-Empty, plan 08 X20).
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم المحول منه'**
+  String get senderNumber;
+
+  /// Transfer page, Vodafone Cash: puts the account phone in the sender field, next to its title (design M5-18-Empty, plan 08 X21).
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدام رقمي'**
+  String get senderUseMine;
+
+  /// Transfer page, Vodafone Cash: the error under an empty sender field after «إرسال الإيصال» (design M5-18-SenderMissing, plan 08 X20).
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب الرقم المحول منه'**
+  String get senderMissing;
+
+  /// Transfer page, InstaPay: the title and label of the field of the name or InstaPay address the money came from (design M5-18-InstaPay).
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المحول أو عنوانه'**
+  String get senderName;
+
+  /// Transfer page, InstaPay: the small text after «اسم المحول أو عنوانه» (design M5-18-InstaPay).
+  ///
+  /// In ar, this message translates to:
+  /// **'اختياري'**
+  String get senderOptional;
+
+  /// Transfer page: the fixed button that sends the receipt, with the amount at its end (design M5-18-Uploaded).
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال الإيصال'**
+  String get receiptSend;
+
+  /// Transfer page: the fixed button while the receipt is being sent, with a spinner and no amount (design M5-18-Sending, plan 08 X22).
+  ///
+  /// In ar, this message translates to:
+  /// **'جار إرسال الإيصال'**
+  String get receiptSending;
+
+  /// Transfer page: the line under «إرسال الإيصال» while it is off, until the picture is uploaded (design M5-18-Empty, plan 08 X19).
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى رفع صورة الإيصال أولا'**
+  String get receiptFirst;
+
+  /// Back sheet of the transfer page (design M5-18-Back) and the line of the Home card: when the hold on the order ends. time is formatted with time() (e.g. 10:05 م).
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب محجوز حتى {time}'**
+  String transferBackTitle(String time);
+
+  /// Back sheet of the transfer page, no picture uploading or uploaded: the way back is on Home (design M5-18-Back, plan 08 X26).
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكن رفع الإيصال لاحقا من الرئيسية'**
+  String get transferBackLater;
+
+  /// Back sheet of the transfer page while the picture uploads or after it was uploaded: the receipt can be sent from Home (plan 08 P4).
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكن إرسال الإيصال لاحقا من الرئيسية'**
+  String get transferBackSendLater;
+
+  /// Back sheet of the transfer page and the sheet of an order that waits for its transfer: stays with, or opens, the waiting order (designs M5-18-Back, M5-16-TransferWaiting).
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة الدفع'**
+  String get transferContinue;
+
+  /// Title of the sheet that changes the payment method of a waiting transfer order (design M5-18-Method).
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير طريقة الدفع'**
+  String get transferChangeMethod;
+
+  /// Method sheet: the line under the title (design M5-18-Method).
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الطلب ووقت الحجز لن يتغيرا'**
+  String get transferChangeHint;
+
+  /// Method sheet: the button that changes the payment method, off until one is chosen (design M5-18-Method).
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد التغيير'**
+  String get transferChangeConfirm;
+
+  /// Method sheet: the change did not succeed, the sheet stays (plan 08 P4).
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تغيير طريقة الدفع'**
+  String get transferChangeFailed;
+
+  /// Method sheet: the restaurant switched the chosen transfer method off, it goes from the sheet (plan 08 P4). method is payVodafone or payInstapay.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع عبر {method} غير متاح الآن'**
+  String transferMethodOff(String method);
+
+  /// Checkout sheet: a transfer order is sent while an earlier one still waits for its transfer (design M5-16-TransferWaiting, plan 08 X30).
+  ///
+  /// In ar, this message translates to:
+  /// **'يوجد طلب في انتظار التحويل'**
+  String get transferWaitingTitle;
+
+  /// Waiting order sheet: the line under the title (design M5-16-TransferWaiting).
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكن إرسال طلب واحد بالتحويل في المرة الواحدة'**
+  String get transferWaitingHint;
+
+  /// Waiting order sheet: cancels the earlier order that waits for its transfer (design M5-16-TransferWaiting, plan 08 X31).
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الطلب السابق'**
+  String get transferCancelOld;
+
+  /// Waiting order sheet: the earlier order could not be cancelled, the sheet stays (plan 08 P4).
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر إلغاء الطلب السابق'**
+  String get transferCancelOldFailed;
+
+  /// Checkout snackbar: the earlier order that waited for its transfer was cancelled, the bill is priced again and the customer taps once more (plan 08 P4, X31).
+  ///
+  /// In ar, this message translates to:
+  /// **'ألغي الطلب السابق'**
+  String get transferCancelOldDone;
+
+  /// Transfer page, hold over: the title (designs M5-18-Expired, M5-18-ExpiredCart).
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت مدة الحجز'**
+  String get holdOverTitle;
+
+  /// Transfer page, hold over: the items of the order went back to the empty cart (design M5-18-Expired, plan 08 X27).
+  ///
+  /// In ar, this message translates to:
+  /// **'ألغي الطلب لعدم وصول صورة الإيصال وأعيدت الأصناف إلى السلة'**
+  String get holdOverReturned;
+
+  /// Transfer page, hold over: the cart had other items and was not touched (design M5-18-ExpiredCart, plan 08 X28).
+  ///
+  /// In ar, this message translates to:
+  /// **'ألغي الطلب لعدم وصول صورة الإيصال والسلة فيها أصناف أخرى'**
+  String get holdOverCart;
+
+  /// Transfer page, hold over: the items are still on their way back, or could not be put back (plan 08 P4).
+  ///
+  /// In ar, this message translates to:
+  /// **'ألغي الطلب لعدم وصول صورة الإيصال'**
+  String get holdOverFailed;
+
+  /// Transfer page, hold over: joins the items of the order to the cart and opens it (design M5-18-ExpiredCart, plan 08 X28).
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة الأصناف إلى السلة'**
+  String get holdOverAdd;
+
+  /// Transfer page, hold over: the line above the call button, for a customer who paid with no receipt sent (plan 08 P1).
+  ///
+  /// In ar, this message translates to:
+  /// **'إذا تم التحويل بالفعل اتصل بالمطعم'**
+  String get holdOverPaid;
+
+  /// Snackbar of the app shell: the hold of the transfer order ended while its page was not shown, and its items went back to the empty cart (plan 08 P4, X27).
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت مدة الحجز وأعيدت الأصناف إلى السلة'**
+  String get holdOverEndedReturned;
+
+  /// Snackbar of the app shell: the hold of the transfer order ended while its page was not shown, and the cart had other items, so it was not touched (plan 08 P4, X28).
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت مدة الحجز وألغي الطلب'**
+  String get holdOverEndedCancelled;
+
+  /// Action of the hold over snackbars of the app shell: opens the transfer page of the order, on its hold over view (plan 08 P1, X29).
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض التفاصيل'**
+  String get holdOverDetails;
+
+  /// Transfer page: the title of the app bar (design M5-18-Transfer). method is payVodafone or payInstapay.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع عبر {method}'**
+  String transferTitle(String method);
+
+  /// Transfer page: the order could not be read, a box with the retry link (plan 08 P4).
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل الطلب'**
+  String get transferLoadFailed;
+
+  /// Transfer page: snackbar with the retry action, the receipt was not sent (plan 08 P4).
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر إرسال الإيصال'**
+  String get transferSendFailed;
+
+  /// Transfer page: snackbar, the InstaPay link did not open (plan 08 P4).
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر فتح InstaPay'**
+  String get transferInstapayFailed;
+
+  /// Transfer page: snackbar, the camera did not open (plan 08 P4).
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر فتح الكاميرا'**
+  String get receiptCameraFailed;
+
+  /// Transfer page: snackbar, the gallery did not open (plan 08 P4).
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر فتح المعرض'**
+  String get receiptGalleryFailed;
+
+  /// Home card of an order that waits for its transfer (design M3-08-OrderHold): no picture yet, or its upload failed (plan 08 X33).
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار صورة الإيصال'**
+  String get homeHoldTitle;
+
+  /// Home card of an order that waits for its transfer (design M3-08-OrderHoldUploading): the picture uploads.
+  ///
+  /// In ar, this message translates to:
+  /// **'جار رفع صورة الإيصال'**
+  String get homeHoldUploading;
+
+  /// Home card of an order that waits for its transfer (design M3-08-OrderHoldReady): the picture was uploaded, the receipt is not sent yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصورة جاهزة للإرسال'**
+  String get homeHoldReady;
+
+  /// Home card of an order that waits for its transfer: the order number, with no #.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب {number}'**
+  String homeHoldOrder(int number);
+
+  /// Home card of an order that waits for its transfer: the button that opens the transfer page when there is no picture yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفع الإيصال'**
+  String get homeHoldUpload;
 }
 
 class _AppLocalizationsDelegate

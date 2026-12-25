@@ -22,6 +22,8 @@ import 'package:hika_app/features/cart/presentation/bloc/cart_page_bloc.dart';
 import 'package:hika_app/features/checkout/presentation/bloc/order_send_bloc.dart';
 import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bloc.dart';
 import 'package:hika_app/features/home/presentation/bloc/home_bloc.dart';
+import 'package:hika_app/features/orders/presentation/bloc/waiting_transfer_bloc.dart';
+import 'package:hika_app/features/orders/presentation/waiting_transfer_listener.dart';
 import 'package:mocktail/mocktail.dart';
 
 import 'helpers/mock_addresses_bloc.dart';
@@ -30,6 +32,7 @@ import 'helpers/mock_cart_page_bloc.dart';
 import 'helpers/mock_delivery_place_bloc.dart';
 import 'helpers/mock_home_bloc.dart';
 import 'helpers/mock_order_send_bloc.dart';
+import 'helpers/mock_waiting_transfer_bloc.dart';
 
 class _MockAppConfigBloc extends Mock implements AppConfigBloc {
   @override
@@ -100,6 +103,7 @@ void main() {
         ..registerLazySingleton<DeliveryPlaceBloc>(mockDeliveryPlaceBloc)
         ..registerLazySingleton<AddressesBloc>(mockAddressesBloc)
         ..registerLazySingleton<OrderSendBloc>(mockOrderSendBloc)
+        ..registerLazySingleton<WaitingTransferBloc>(mockWaitingTransferBloc)
         ..registerFactory<HomeBloc>(() => mockHomeBloc(initial: _settledHome))
         ..registerFactory<SplashBloc>(_MockSplashBloc.new)
         ..registerLazySingleton<UrlLauncherService>(
@@ -143,16 +147,14 @@ void main() {
       },
     );
 
-    testWidgets(
-      'should dispatch StartListening to ConnectivityBloc on start',
-      (tester) async {
-        await tester.pumpWidget(const App(flavor: Flavor.prod));
-        await tester.pumpAndSettle();
+    testWidgets('should dispatch StartListening to ConnectivityBloc on start', (
+      tester,
+    ) async {
+      await tester.pumpWidget(const App(flavor: Flavor.prod));
+      await tester.pumpAndSettle();
 
-        verify(() => mockConnectivityBloc.add(const StartListening()))
-            .called(1);
-      },
-    );
+      verify(() => mockConnectivityBloc.add(const StartListening())).called(1);
+    });
 
     testWidgets('should provide AuthBloc when app starts', (tester) async {
       await tester.pumpWidget(const App(flavor: Flavor.prod));
@@ -190,15 +192,27 @@ void main() {
       expect(context.read<OrderSendBloc>(), same(sl<OrderSendBloc>()));
     });
 
-    testWidgets(
-      'should dispatch AuthStarted to AuthBloc on start',
-      (tester) async {
-        await tester.pumpWidget(const App(flavor: Flavor.prod));
-        await tester.pumpAndSettle();
+    testWidgets('should provide the WaitingTransferBloc of sl, with its '
+        'listener, when app starts', (tester) async {
+      await tester.pumpWidget(const App(flavor: Flavor.prod));
+      await tester.pumpAndSettle();
 
-        verify(() => mockAuthBloc.add(const AuthStarted())).called(1);
-      },
-    );
+      final context = tester.element(find.byType(ShellPage));
+      expect(
+        context.read<WaitingTransferBloc>(),
+        same(sl<WaitingTransferBloc>()),
+      );
+      expect(find.byType(WaitingTransferListener), findsOneWidget);
+    });
+
+    testWidgets('should dispatch AuthStarted to AuthBloc on start', (
+      tester,
+    ) async {
+      await tester.pumpWidget(const App(flavor: Flavor.prod));
+      await tester.pumpAndSettle();
+
+      verify(() => mockAuthBloc.add(const AuthStarted())).called(1);
+    });
 
     // Every step, as the engine sends them.
     const leaveAndReturn = [
@@ -213,31 +227,28 @@ void main() {
     void sendLifecycle(WidgetTester tester, List<AppLifecycleState> states) =>
         states.forEach(tester.binding.handleAppLifecycleStateChanged);
 
-    testWidgets(
-      'should refresh the config when the user returns to the app',
-      (tester) async {
-        await tester.pumpWidget(const App(flavor: Flavor.prod));
-        await tester.pumpAndSettle();
+    testWidgets('should refresh the config when the user returns to the app', (
+      tester,
+    ) async {
+      await tester.pumpWidget(const App(flavor: Flavor.prod));
+      await tester.pumpAndSettle();
 
-        sendLifecycle(tester, leaveAndReturn);
+      sendLifecycle(tester, leaveAndReturn);
 
-        verify(() => mockAppConfigBloc.add(const AppConfigRefreshed()))
-            .called(1);
-      },
-    );
+      verify(() => mockAppConfigBloc.add(const AppConfigRefreshed())).called(1);
+    });
 
-    testWidgets(
-      'should not refresh the config when the user leaves the app',
-      (tester) async {
-        await tester.pumpWidget(const App(flavor: Flavor.prod));
-        await tester.pumpAndSettle();
+    testWidgets('should not refresh the config when the user leaves the app', (
+      tester,
+    ) async {
+      await tester.pumpWidget(const App(flavor: Flavor.prod));
+      await tester.pumpAndSettle();
 
-        sendLifecycle(tester, leaveAndReturn.take(3).toList());
+      sendLifecycle(tester, leaveAndReturn.take(3).toList());
 
-        verifyNever(() => mockAppConfigBloc.add(const AppConfigRefreshed()));
-        sendLifecycle(tester, leaveAndReturn.skip(3).toList());
-      },
-    );
+      verifyNever(() => mockAppConfigBloc.add(const AppConfigRefreshed()));
+      sendLifecycle(tester, leaveAndReturn.skip(3).toList());
+    });
 
     testWidgets(
       'should not refresh the config when a system dialog covered the app',
@@ -254,37 +265,33 @@ void main() {
       },
     );
 
-    testWidgets(
-      'should not refresh the config when the app widget is gone',
-      (tester) async {
-        await tester.pumpWidget(const App(flavor: Flavor.prod));
-        await tester.pumpAndSettle();
-        await tester.pumpWidget(const SizedBox());
+    testWidgets('should not refresh the config when the app widget is gone', (
+      tester,
+    ) async {
+      await tester.pumpWidget(const App(flavor: Flavor.prod));
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(const SizedBox());
 
-        sendLifecycle(tester, leaveAndReturn);
+      sendLifecycle(tester, leaveAndReturn);
 
-        verifyNever(() => mockAppConfigBloc.add(const AppConfigRefreshed()));
-      },
-    );
+      verifyNever(() => mockAppConfigBloc.add(const AppConfigRefreshed()));
+    });
 
-    testWidgets(
-      'should clamp text scale to 1.3 when system scale is 2.0',
-      (tester) async {
-        await tester.pumpWidget(
-          const MediaQuery(
-            data: MediaQueryData(
-              textScaler: TextScaler.linear(2.0),
-            ),
-            child: App(flavor: Flavor.prod),
-          ),
-        );
-        await tester.pumpAndSettle();
+    testWidgets('should clamp text scale to 1.3 when system scale is 2.0', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        const MediaQuery(
+          data: MediaQueryData(textScaler: TextScaler.linear(2.0)),
+          child: App(flavor: Flavor.prod),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-        final context = tester.element(find.byType(Scaffold).first);
-        final scaler = MediaQuery.textScalerOf(context);
-        expect(scaler, const TextScaler.linear(1.3));
-      },
-    );
+      final context = tester.element(find.byType(Scaffold).first);
+      final scaler = MediaQuery.textScalerOf(context);
+      expect(scaler, const TextScaler.linear(1.3));
+    });
 
     testWidgets(
       'should navigate from splash to home when no gates and not first launch',
@@ -328,6 +335,7 @@ void main() {
         ..registerLazySingleton<DeliveryPlaceBloc>(() => placeBloc)
         ..registerLazySingleton<AddressesBloc>(() => addressesBloc)
         ..registerLazySingleton<OrderSendBloc>(mockOrderSendBloc)
+        ..registerLazySingleton<WaitingTransferBloc>(mockWaitingTransferBloc)
         ..registerFactory<HomeBloc>(() => mockHomeBloc(initial: _settledHome))
         ..registerFactory<SplashBloc>(_MockSplashBloc.new)
         ..registerLazySingleton<UrlLauncherService>(
@@ -351,18 +359,16 @@ void main() {
         'in', (tester) async {
       await emitAuth(tester, _signedIn);
 
-      verify(
-        () => placeBloc.add(DeliveryPlaceUserChanged(_signedIn.user.uid)),
-      ).called(1);
+      verify(() => placeBloc.add(DeliveryPlaceUserChanged(_signedIn.user.uid)))
+          .called(1);
     });
 
     testWidgets('should send the uid to AddressesBloc when the user signs '
         'in', (tester) async {
       await emitAuth(tester, _signedIn);
 
-      verify(
-        () => addressesBloc.add(AddressesUserChanged(_signedIn.user.uid)),
-      ).called(1);
+      verify(() => addressesBloc.add(AddressesUserChanged(_signedIn.user.uid)))
+          .called(1);
     });
 
     testWidgets('should send the uid to CartBloc when the user signs in', (

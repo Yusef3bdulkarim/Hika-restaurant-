@@ -133,6 +133,12 @@ final class CheckoutAnswerReceived extends CheckoutEvent {
   List<Object?> get props => [request, answer];
 }
 
+/// The bills the page knows are older than the server: an earlier order was
+/// cancelled, and its balance and code are back (08 X31).
+final class CheckoutBillOutdated extends CheckoutEvent {
+  const CheckoutBillOutdated();
+}
+
 final class CheckoutOnlineChanged extends CheckoutEvent {
   const CheckoutOnlineChanged(this.online);
 

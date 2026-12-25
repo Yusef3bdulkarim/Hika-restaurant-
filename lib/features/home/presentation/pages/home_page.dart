@@ -16,6 +16,7 @@ import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../menu/domain/entities/menu_item.dart';
 import '../../../menu/presentation/open_menu_tile.dart';
 import '../../../menu/presentation/widgets/category_tiles.dart';
+import '../../../orders/presentation/widgets/waiting_transfer_card.dart';
 import '../../domain/entities/home_banner.dart';
 import '../../domain/entities/home_content.dart';
 import '../bloc/home_bloc.dart';
@@ -27,14 +28,18 @@ import '../widgets/home_rows.dart';
 import '../widgets/home_skeleton.dart';
 
 /// The Home tab (design `M3-08`): the red header, always there, over the alert,
-/// the banners, the points card, the categories, the best sellers, the meals,
-/// the new items and the offers. A block with nothing to show is left out with
-/// its title.
+/// the card of the order that waits for its transfer, the banners, the points
+/// card, the categories, the best sellers, the meals, the new items and the
+/// offers. A block with nothing to show is left out with its title.
 ///
 /// The page stays alive behind the other tabs, so a pull and a return to the
 /// app work the prices and the offers out again ([HomeRefreshed]).
 class HomePage extends StatefulWidget {
-  const HomePage({super.key});
+  const HomePage({this.onOpenTransfer, super.key});
+
+  /// Opens the transfer page of the order with this id. The card of the
+  /// waiting order is there only with it: it reads `WaitingTransferBloc`.
+  final ValueChanged<String>? onOpenTransfer;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -101,14 +106,32 @@ class _HomePageState extends State<HomePage> {
 
   List<Widget> _bodySlivers(HomeState state) {
     final l10n = AppLocalizations.of(context);
+    final onOpenTransfer = widget.onOpenTransfer;
+    // The way back to the transfer page is there in every state: under the
+    // alert with the content, right under the header over a state view.
+    final transferCard = onOpenTransfer == null
+        ? null
+        : WaitingTransferCard(onOpen: onOpenTransfer);
+    final cardSliver = transferCard == null
+        ? null
+        : SliverToBoxAdapter(child: transferCard);
     return switch (state.status) {
-      ViewStatus.initial ||
-      ViewStatus.loading => const [SliverToBoxAdapter(child: HomeSkeleton())],
-      ViewStatus.success || ViewStatus.refreshing || ViewStatus.offlineCached =>
-        _contentSlivers(context, state.content!, now: state.builtAt!),
+      ViewStatus.initial || ViewStatus.loading => [
+        ?cardSliver,
+        const SliverToBoxAdapter(child: HomeSkeleton()),
+      ],
+      ViewStatus.success ||
+      ViewStatus.refreshing ||
+      ViewStatus.offlineCached => _contentSlivers(
+        context,
+        state.content!,
+        now: state.builtAt!,
+        transferCard: transferCard,
+      ),
       // No retry button, as on the Menu tab: nothing failed, and new items
       // show by themselves.
       ViewStatus.empty => [
+        ?cardSliver,
         _StateSliver(
           EmptyState(
             illustration: HikaIllustrations.noSearchResults,
@@ -118,11 +141,13 @@ class _HomePageState extends State<HomePage> {
         ),
       ],
       ViewStatus.offlineEmpty => [
+        ?cardSliver,
         _StateSliver(
           OfflineFullScreen(message: l10n.menuOfflineMessage, onRetry: _retry),
         ),
       ],
       ViewStatus.error => [
+        ?cardSliver,
         _StateSliver(
           ErrorFullScreen(
             title: l10n.menuErrorTitle,
@@ -151,12 +176,14 @@ List<Widget> _contentSlivers(
   BuildContext context,
   HomeContent content, {
   required DateTime now,
+  required Widget? transferCard,
 }) {
   void openItem(MenuItem item) => _openItem(context, item.id);
 
   return [
     for (final block in [
       const HomeAlert(),
+      ?transferCard,
       if (content.banners.isNotEmpty)
         Padding(
           padding: const EdgeInsets.only(top: HikaSpacing.lg),

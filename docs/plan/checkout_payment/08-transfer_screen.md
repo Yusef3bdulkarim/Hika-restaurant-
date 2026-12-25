@@ -198,7 +198,8 @@ The blocs know no other bloc. `WaitingTransferListener`, next to `SentOrderListe
 - **Done when:** `flutter build apk --flavor dev -t lib/main_dev.dart` works, and the merged manifest has no `CAMERA` · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `firebase_storage` 14.2.0 and `image_picker` 1.2.4, still the latest on 2026-12-23 · `StorageProvider` as `FirebaseAuthProvider` (the emulator call is a Future), both flavors have a bucket · the two iOS texts are ours, the plan had none: «لاختيار صورة إيصال التحويل من المعرض وإرسالها مع الطلب» · «لتصوير إيصال التحويل وإرساله مع الطلب» · APK built, no `CAMERA` in the merged manifest · the test only checks the registration (the core mocks have no bucket)
 
 ## 02 — Receipt entities and the sender
 
@@ -211,7 +212,8 @@ The blocs know no other bloc. `WaitingTransferListener`, next to `SentOrderListe
   InstaPay: blank → ok with `null`, 60 ok, 61 too long, counted as the server does (`String.length`) · analyze clean · tests pass · no `package:flutter` import
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `checkSender` matches the server: Vodafone Cash through `normalizePhone` + `isValidPhone`, InstaPay through `cleanAddressText` of address (as checkout does), cash throws `ArgumentError` · `KeptTransfer.sender` is the raw text · a pasted number with a bidi mark (U+200E) is refused, as on the server
 
 ## 03 — Contracts and use cases
 
@@ -230,7 +232,8 @@ The blocs know no other bloc. `WaitingTransferListener`, next to `SentOrderListe
   pass through · analyze clean · tests pass · no `package:flutter` import
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `UploadReceipt` with `asyncExpand`, not `async*`, so a cancel stops a stalled upload · uploaded but the picture is gone → kept as it is (the frame shows the gray drawing, 13) · gone and not uploaded → `picture: null`, not saved back until the next save
 
 ## 04 — The waiting order on the phone
 
@@ -243,7 +246,8 @@ The blocs know no other bloc. `WaitingTransferListener`, next to `SentOrderListe
   failure → `CacheFailure` · two accounts do not mix · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** a copy of the sent order storage (`SentOrderRepositoryImpl`) · an empty `orderId`, `path` or `file` is a bad value, removed · text that is not JSON at all → `CacheFailure` and not removed, as the cart and the sent order (`local_storage.dart` not touched)
 
 ## 05 — Choosing a picture
 
@@ -260,7 +264,8 @@ The blocs know no other bloc. `WaitingTransferListener`, next to `SentOrderListe
   choosing → `null` · each error · lost data: one, none, an error; iOS → not asked · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** no new package: the type from the first bytes, a whole file checked by its structure (JPEG markers to `FFD9`, PNG chunks with their CRC), the engine decoder opened cut files · 5 MB as `storage.rules` · a file that cannot be read → bad picture · for E11 on an iPhone: `multiple_request`, `camera_access_restricted`, `photo_access_denied` give `LaunchFailure`, as the plan says
 
 ## 06 — Uploading
 
@@ -274,7 +279,8 @@ The blocs know no other bloc. `WaitingTransferListener`, next to `SentOrderListe
   error · the file is gone → `ValidationFailure({'picture': 'bad'})` · no path, uid or order id in a log · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `StreamController`, a cancel calls `task.cancel()` · `retry-limit-exceeded` → `NetworkFailure`; on iOS no connection comes as `unknown` (SDK source), so `unknown` on iOS → `NetworkFailure` as `mapCallableException` does, a real server error there retries too · the file is checked before `putFile`
 
 ## 07 — Items go back to the cart
 
@@ -290,7 +296,8 @@ The blocs know no other bloc. `WaitingTransferListener`, next to `SentOrderListe
   account → nothing · an add right before it → `cartBusy` · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `Order.lines` is already `List<CartLine>`, no mapping · `CartOrderReturned` with named fields (a bool) · cart not loaded → read again first · `CartBloc` takes `ReturnLines`: one more argument in `app_router_test`, `add_to_cart_test`, `use_promo_code_test` (outside Touch, nothing else changed there)
 
 ## 08 — `WaitingTransferBloc`: the order
 
@@ -308,7 +315,8 @@ The blocs know no other bloc. `WaitingTransferListener`, next to `SentOrderListe
   ignored · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** a manual subscription and two counters drop the answers of an old account or listener · `cancelledBy == hold` → hold over, any other cancel → dropped · `NotFoundFailure` → forgotten, `failed` · the retry of the page = `TransferFollowed` with the same id while `failed` · a follow during the start read waits for it (review fix) · online, picture and sender left to 09
 
 ## 09 — `WaitingTransferBloc`: the picture
 
@@ -325,7 +333,8 @@ The blocs know no other bloc. `WaitingTransferListener`, next to `SentOrderListe
   account → again · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** a file gone during the upload → empty box, no problem (X15) · a bad file or denied camera keeps any picture in the box, with a notice · `TransferPictureMissing` acts on an uploaded picture only · P2 is seen between two snapshots: a change made while the app was closed keeps the old sender · `_online` starts `true`, 21 sends the connection
 
 ## 10 — `TransferActionBloc`
 
@@ -340,7 +349,8 @@ The blocs know no other bloc. `WaitingTransferListener`, next to `SentOrderListe
   dropped · the same refusal twice → two states · closed while a call runs → no error · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** the three taps share one `droppable` handler, so a tap of another kind is dropped too · the sender is checked before the offline check, so its error shows offline too · `senderTooLong` is its own reason (the field stops at 60) · the connection comes by `TransferActionOnlineChanged`, sent by the page
 
 ## 11 — Countdown and the strip
 
@@ -354,7 +364,8 @@ The blocs know no other bloc. `WaitingTransferListener`, next to `SentOrderListe
   overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `HoldCountdown` added in `hold_timer.dart` for the Home card (18), not in the plan · `transferOrder` added here with the strip · `app_en.arb` has only `@@locale`, not touched · at 00:00 the reader says «باقي 0 ثانية» (ours) · the extended strip stays blue in the last 10 minutes, as drawn
 
 ## 12 — Step 1
 
@@ -367,7 +378,8 @@ The blocs know no other bloc. `WaitingTransferListener`, next to `SentOrderListe
   overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `CopyButton` and `TransferAccountPart` added, with `TransferStepTitle` public for Step 2 · the number is grouped 0101 234 5678 with `phoneGroups`, as M1-Payment draws it (M5-18 draws 010 1234 5678) · «فتح InstaPay» has the external link icon of M5-18: `HikaIcons.external` added after the task (user, 2026-12-23)
 
 ## 13 — Step 2
 
@@ -380,7 +392,8 @@ The blocs know no other bloc. `WaitingTransferListener`, next to `SentOrderListe
   tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `ReceiptPart` with one `onChooseAgain` for «تغيير الصورة» and «اختيار صورة أخرى» (where it opens is asked for 17) · the progress bar is read as Material's, 0 to 100, and only the state text is announced · `receiptPercent` «{percent}%» added, not in the plan
 
 ## 14 — Sender and button
 
@@ -393,7 +406,8 @@ The blocs know no other bloc. `WaitingTransferListener`, next to `SentOrderListe
   no overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `SenderField.number` / `.name`: the page owns the controller, the focus node and `SenderError` (cleared in `onChanged`), «استخدام رقمي» fills the controller · the name stops at 60 UTF-16 units after `cleanAddressText`, as the server counts · the title is drawn over the field and the label also floats in it (M1), the number is not grouped, `senderTooLong` has no text (unreachable)
 
 ## 15 — Sheets
 
@@ -408,7 +422,8 @@ The blocs know no other bloc. `WaitingTransferListener`, next to `SentOrderListe
   clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** the three sheets share `TransferSheetFrame` (locked while a call runs; a drag on the 12 px handle strip of `hika_bottom_sheet.dart` still closes it) · the method sheet loads its options with a small private bloc in its own file (`GetCheckoutOptions` for pickup, kept answer, not in DI) · refusals show as an `InlineAlert` in the sheet (user to confirm), `transferMethodOff` takes `{method}`, «ألغي الطلب السابق» is left to 20
 
 ## 16 — Hold over
 
@@ -420,7 +435,8 @@ The blocs know no other bloc. `WaitingTransferListener`, next to `SentOrderListe
   phone → the line with no button · each tap → its callback once · announced · 360 × 640 at 130 % font: scrolls, no overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `HoldOverView` (body only): the line and buttons follow `HoldOverItems`, `pending` = the `failed` layout with a spinner on «إضافة الأصناف إلى السلة» · `holdOverFailed` and `holdOverPaid` added for the P4 texts, `maintenanceCall` reused for the call · the clock drawn in code from the theme colours, the P1 line under the buttons, no button with no phone
 
 ## 17 — The page
 
@@ -438,7 +454,8 @@ The blocs know no other bloc. `WaitingTransferListener`, next to `SentOrderListe
   overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `TransferPage` from the 11-16 parts and the two blocs, callbacks for page 19, home and the cart; «إضافة الأصناف إلى السلة» sends `CartOrderReturned(onlyIfEmpty: false)` and opens the cart once it says `returned` · back sheet, the picture source sheet (user), any sheet or keyboard closed when the order ends; loading = spinner, failed = `InlineErrorBlock`, offline = `InlineAlert` with no retry (user, 2026-12-24: it loads by itself) · `openAppSettings` (iOS only) and 6 texts, «الدفع عبر {method}» and «تعذر تحميل الطلب» not in P4; `senderTooLong` focuses the field with no text
 
 ## 18 — Home card
 
@@ -452,7 +469,8 @@ The blocs know no other bloc. `WaitingTransferListener`, next to `SentOrderListe
   unchanged · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `WaitingTransferCard` reads the bloc itself, so only the card rebuilds every second · Home builds it only when `HomePage(onOpenTransfer:)` is given (a new optional parameter), so old tests need no bloc and 21 passes the route · amber uses the clock icon for every picture state, uploading has the outlined «متابعة الدفع», the card has no extended strip (check in the phone run)
 
 ## 19 — Confirmation under review
 
@@ -467,7 +485,8 @@ The blocs know no other bloc. `WaitingTransferListener`, next to `SentOrderListe
   text · an order changed to cash → the cash page · still waiting → the callback, no stamp, no vibration · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `HikaStamp.placed(waiting:)` in `infoFg` blue; a transfer gets «تم استلام الإيصال», the review minutes (with plurals), «بعد تأكيد الدفع» and «قيد المراجعة» in blue, by the payment type, not the status · `OrderPlacedPage(onStillWaiting:)`: when given, the stamp waits for the order, and one still waiting for its receipt calls back once, no stamp, no vibration · 21 gives it only on the route page 18 opens, not on the cash route of `SentOrderListener`
 
 ## 20 — The checkout sends transfers
 
@@ -482,7 +501,8 @@ The blocs know no other bloc. `WaitingTransferListener`, next to `SentOrderListe
   is on the button before the next tap · the order is found by the check → page 18 too · two taps → one order · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** `OrderSendArrived.isTransfer` from the payment the order was sent with (null only for one kept by an earlier run → page 18, which sends cash on to 19); a transfer opens page 18 through `CheckoutPage(transfer:)` · the waiting sheet opens with no call when the order is known, or after `TransferWaiting` → `TransferFollowed`; cancel prices again and says «ألغي الطلب السابق» (`transferCancelOldDone`, plain snackbar) · with no `transfer` the temporary page stays: 21 removes it in `checkout_page.dart` too
 
 ## 21 — Wiring
 
@@ -499,7 +519,8 @@ The blocs know no other bloc. `WaitingTransferListener`, next to `SentOrderListe
   read → nothing returned, nothing forgotten · signed out and back → goes on · another account → no card · one order listener in all · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** listener, DI and routes: checkout → 18 → 19 (`?after=transfer`, `onStillWaiting` only there), Home card → 18, shell «عرض الطلب» of a transfer and «عرض التفاصيل» → 18 · `/checkout/confirm` and `onConfirmed` gone, `transfer` required (`checkout_page.dart` added to Touch, user 2026-12-24); two tests outside Touch only provide the new bloc · the account goes to the bloc even when its cart read fails; a failed return away from page 18 says «انتهت مدة الحجز وألغي الطلب» + «عرض التفاصيل» too (user, fix after the task); a message said twice after the shell is built again is in `known-issues.md`
 
 ## 22 — Phone run
 
@@ -523,7 +544,10 @@ The blocs know no other bloc. `WaitingTransferListener`, next to `SentOrderListe
 - **Done when:** the user says «تمام»
 - **Model:** Opus
 - **Owner:** Shared
-- **Status:** todo
+- **Status:** done
+- **Result:** Claude's run on RMX2001 (2026-12-24, before the user's): picture sizes in Storage, all `image/jpeg`: screenshot 1080 × 2000 62 KB · camera 201 KB · a 25 MB JPEG
+  962 KB · a 1080 × 9000 screenshot 135 KB at 384 × 3200 · `hika-dev` back as it was (`holdMinutes` 60)
+  User okayed the phone run on 2026-12-25, with the fixes `ff01a57` and `718ab15` · open cases for E8: `build.md` «For Prep»
 
 ---
 

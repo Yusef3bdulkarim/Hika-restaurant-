@@ -32,6 +32,15 @@ String formatNumber(num value) {
   return (clock: '$hour12:${minute.toString().padLeft(2, '0')}', isAm: isAm);
 }
 
+/// `4 min 12 s` → `04:12`, minutes and seconds. Parts of a second are
+/// dropped, and a time under zero is `00:00`.
+String countdown(Duration left) {
+  if (left.isNegative) return '00:00';
+  final minutes = left.inMinutes.toString().padLeft(2, '0');
+  final seconds = (left.inSeconds % 60).toString().padLeft(2, '0');
+  return '$minutes:$seconds';
+}
+
 /// Display text built from l10n strings, e.g. `l10n.money(220)`.
 extension HikaFormatters on AppLocalizations {
   /// `220` → `220 ج.م` (non-breaking space). [amount] is in pounds.

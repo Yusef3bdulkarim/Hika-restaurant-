@@ -71,16 +71,22 @@ abstract final class AppRoutes {
   static const checkoutName = 'checkout';
   static const checkoutPickup = {'method': 'pickup'};
 
-  /// The last step of a transfer order, opened with `push` over [checkout].
-  /// Temporary until a transfer is sent from the app (07 Z6, plan 08).
-  static const checkoutConfirm = '/checkout/confirm';
-  static const checkoutConfirmName = 'checkoutConfirm';
+  /// The transfer of the order `:id` that waits for it (page 18), over the
+  /// shell (no bottom nav). It takes the place of [checkout], or is opened
+  /// with `push` from Home and the shell. Back opens its sheet while the
+  /// order waits; its «العودة إلى الرئيسية» goes home, never to [checkout].
+  static const transfer = '/transfer/:id';
+  static const transferName = 'transfer';
 
   /// The confirmation of a placed order, over the shell (no bottom nav).
   /// `:id` is the order id. `extra` is the order number when it is known.
   /// It takes the place of [checkout]; back goes home, never to [checkout].
+  /// Optional `?after=transfer` ([orderPlacedAfterTransfer]): it takes the
+  /// place of [transfer], and an order that still waits for its receipt
+  /// opens [transfer] in its place.
   static const orderPlaced = '/order-placed/:id';
   static const orderPlacedName = 'orderPlaced';
+  static const orderPlacedAfterTransfer = {'after': 'transfer'};
 
   /// Tracking of the order `:id`, opened with `push`. Temporary until the
   /// tracking page (E8, breakdown A22).

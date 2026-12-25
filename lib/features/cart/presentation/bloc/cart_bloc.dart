@@ -13,6 +13,7 @@ import '../../domain/usecases/empty_cart.dart';
 import '../../domain/usecases/load_cart.dart';
 import '../../domain/usecases/replace_line.dart';
 import '../../domain/usecases/restore_cart.dart';
+import '../../domain/usecases/return_lines.dart';
 import '../../domain/usecases/set_promo_code.dart';
 
 part 'cart_event.dart';
@@ -31,6 +32,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     this._clearCart,
     this._restoreCart,
     this._emptyCart,
+    this._returnLines,
   ) : super(const CartState()) {
     on<CartEvent>(_onEvent, transformer: sequential());
   }
@@ -44,6 +46,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
   final ClearCart _clearCart;
   final RestoreCart _restoreCart;
   final EmptyCart _emptyCart;
+  final ReturnLines _returnLines;
 
   int _seq = 0;
 
@@ -85,6 +88,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
           emit,
         ),
         CartOrdered(:final orderId) => _ordered(orderId, emit),
+        CartOrderReturned() => _returned(event, emit),
       };
 
   Future<void> _changeUser(String? uid, Emitter<CartState> emit) async {
@@ -319,6 +323,52 @@ class CartBloc extends Bloc<CartEvent, CartState> {
           ApiSuccess() => CartOrderedNotice(++_seq, orderId),
           ApiFailure() => null,
         },
+      ),
+    );
+  }
+
+  /// Puts the lines of a cancelled order back (X27, X28). Every end has its
+  /// [CartReturnedNotice]; a cart that could not be read or saved stays as it
+  /// was, or becomes the stored one read again.
+  Future<void> _returned(
+    CartOrderReturned event,
+    Emitter<CartState> emit,
+  ) async {
+    final uid = state.uid;
+    if (uid == null) return;
+    final current = await _cartToChange(uid);
+    if (current == null) {
+      emit(
+        CartState(
+          uid: uid,
+          cart: state.cart,
+          loadFailed: state.loadFailed,
+          notice: CartReturnedNotice(
+            ++_seq,
+            event.orderId,
+            CartReturnResult.failed,
+          ),
+        ),
+      );
+      return;
+    }
+    final result = await _returnLines((
+      uid: uid,
+      cart: current,
+      lines: event.lines,
+      promoCode: event.promoCode,
+      onlyIfEmpty: event.onlyIfEmpty,
+    ));
+    final (cart, outcome) = switch (result) {
+      ApiSuccess(data: final Cart cart) => (cart, CartReturnResult.returned),
+      ApiSuccess(data: null) => (current, CartReturnResult.cartBusy),
+      ApiFailure() => (current, CartReturnResult.failed),
+    };
+    emit(
+      CartState(
+        uid: uid,
+        cart: cart,
+        notice: CartReturnedNotice(++_seq, event.orderId, outcome),
       ),
     );
   }

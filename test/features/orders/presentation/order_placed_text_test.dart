@@ -196,7 +196,11 @@ void main() {
 
       final row = placedTimeRowOf(l10n, order, _now);
 
-      expect(row, (label: 'وقت الوصول المتوقع', day: null, value: '9:40$nbspم'));
+      expect(row, (
+        label: 'وقت الوصول المتوقع',
+        day: null,
+        value: '9:40$nbspم',
+      ));
     });
 
     test('should give the expected pickup when the pickup is asap', () {
@@ -287,7 +291,10 @@ void main() {
         time: _asap,
         payment: TransferPayment(
           method: PaymentMethod.instapay,
-          account: const InstapayAccount(address: 'hika@instapay', name: 'هيكا'),
+          account: const InstapayAccount(
+            address: 'hika@instapay',
+            name: 'هيكا',
+          ),
           holdUntil: DateTime(2026, 12, 22, 21, 30),
           reviewMinutes: 10,
           isHoldExtended: false,
@@ -321,6 +328,127 @@ void main() {
       final order = _order(place: _delivered, time: _asap, points: null);
 
       expect(placedPointsOf(l10n, order), isNull);
+    });
+  });
+
+  group('transfer', () {
+    Order transfer({
+      required OrderPlace place,
+      required OrderTime time,
+      int reviewMinutes = 10,
+    }) => _order(
+      place: place,
+      time: time,
+      payment: TransferPayment(
+        method: PaymentMethod.vodafoneCash,
+        account: const VodafoneCashAccount(number: '01012345678', name: 'هيكا'),
+        holdUntil: DateTime(2026, 12, 22, 21, 30),
+        reviewMinutes: reviewMinutes,
+        isHoldExtended: false,
+        uploadFile: 'r1.jpg',
+        isReceiptSent: true,
+      ),
+    );
+
+    for (final (name, place, time) in [
+      ('a delivery is asap', _delivered, _asap),
+      ('a delivery is booked', _delivered, _tomorrowSlot),
+      ('a pickup is asap', const PickedUp(), _pickupAsap),
+      ('a pickup is booked', const PickedUp(), _tomorrowSlot),
+    ]) {
+      test('should say the receipt came when $name', () {
+        final order = transfer(place: place, time: time);
+
+        expect(placedTitleOf(l10n, order), 'تم استلام الإيصال');
+      });
+
+      test('should give the minutes of the review when $name', () {
+        final order = transfer(place: place, time: time);
+
+        final line = placedLineOf(l10n, order, _now);
+
+        expect(line, 'نراجع الدفع خلال 10 دقائق عادة وسيصلك إشعار عند التأكيد');
+      });
+    }
+
+    for (final (minutes, text) in [
+      (1, 'دقيقة'),
+      (2, 'دقيقتين'),
+      (15, '15 دقيقة'),
+    ]) {
+      test('should say $text when the review takes $minutes minutes', () {
+        final order = transfer(
+          place: _delivered,
+          time: _asap,
+          reviewMinutes: minutes,
+        );
+
+        final line = placedLineOf(l10n, order, _now);
+
+        expect(line, 'نراجع الدفع خلال $text عادة وسيصلك إشعار عند التأكيد');
+      });
+    }
+
+    test('should give after the payment when a delivery is asap', () {
+      final order = transfer(place: _delivered, time: _asap);
+
+      final row = placedTimeRowOf(l10n, order, _now);
+
+      expect(row, (
+        label: 'وقت الوصول المتوقع',
+        day: null,
+        value: 'بعد تأكيد الدفع',
+      ));
+    });
+
+    test('should give after the payment when a pickup is asap', () {
+      final order = transfer(place: const PickedUp(), time: _pickupAsap);
+
+      final row = placedTimeRowOf(l10n, order, _now);
+
+      expect(row, (
+        label: 'وقت الاستلام المتوقع',
+        day: null,
+        value: 'بعد تأكيد الدفع',
+      ));
+    });
+
+    test('should give the booked slot when a delivery is booked', () {
+      final order = transfer(place: _delivered, time: _tomorrowSlot);
+
+      final row = placedTimeRowOf(l10n, order, _now);
+
+      expect(row, (
+        label: 'موعد الوصول',
+        day: 'غدا',
+        value: '10:00 \u2013 10:30$nbspم',
+      ));
+    });
+
+    test('should give the booked slot when a pickup is booked', () {
+      final order = transfer(place: const PickedUp(), time: _tomorrowSlot);
+
+      final row = placedTimeRowOf(l10n, order, _now);
+
+      expect(row, (
+        label: 'موعد الاستلام',
+        day: 'غدا',
+        value: '10:00 \u2013 10:30$nbspم',
+      ));
+    });
+  });
+
+  group('placedReviewOf', () {
+    test('should say under review when the order is a transfer', () {
+      final order = _order(place: _delivered, time: _asap, payment: _vodafone);
+
+      expect(placedReviewOf(l10n, order), 'قيد المراجعة');
+    });
+
+    test('should give nothing when the order is paid in cash', () {
+      final order = _order(place: _delivered, time: _asap);
+
+      expect(placedReviewOf(l10n, order), isNull);
     });
   });
 }

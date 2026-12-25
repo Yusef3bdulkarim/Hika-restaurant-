@@ -14,6 +14,7 @@ import '../../features/cart/presentation/bloc/cart_bloc.dart';
 import '../../features/cart/presentation/bloc/cart_page_bloc.dart';
 import '../../features/cart/presentation/fly_to_cart.dart';
 import '../../features/checkout/presentation/bloc/order_send_bloc.dart';
+import '../../features/orders/presentation/bloc/waiting_transfer_bloc.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../widgets/hika_bottom_nav.dart';
 import '../widgets/hika_snackbar.dart';
@@ -39,7 +40,14 @@ const _gatedTabs = {
 /// cart (Z8, Z9) → «وصل طلبك إلى المطعم» with «عرض الطلب» · not there after
 /// its page was left → «لم يصل طلبك ويمكن إرساله من السلة». An arrival that
 /// came before the shell was built, under the splash, is said once it is
-/// built ([OrderSendIdle.untold]).
+/// built ([OrderSendIdle.untold]). «عرض الطلب» of an order that is a
+/// transfer, or may be one, opens its transfer page (X6).
+///
+/// The hold of the order of the [WaitingTransferBloc] that ended while its
+/// transfer page was not shown is told here too (P1, P4): the items are back
+/// → «انتهت مدة الحجز وأعيدت الأصناف إلى السلة» · the cart had other items →
+/// «انتهت مدة الحجز وألغي الطلب», both with «عرض التفاصيل», which opens that
+/// page. One that ended before the shell was built is told once it is.
 ///
 /// A gated tab goes through [requireAccount] first and switches only when it
 /// returns `true`. A lost session is shown once: a snackbar when it was
@@ -54,52 +62,54 @@ class ShellPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return _SessionLostListener(
       child: _SendNoticeListener(
-        child: MultiBlocListener(
-          listeners: [
-            BlocListener<CartBloc, CartState>(
-              listenWhen: (prev, curr) =>
-                  curr.notice != null && curr.notice != prev.notice,
-              listener: (context, state) =>
-                  _showCartNotice(context, state.notice!),
-            ),
-            BlocListener<DeliveryPlaceBloc, DeliveryPlaceState>(
-              listenWhen: (prev, curr) =>
-                  curr.notice != null && curr.notice != prev.notice,
-              listener: (context, state) =>
-                  _showPlaceNotice(context, state.place, state.notice!),
-            ),
-            // The stored cart read at app start comes with its account, so it is
-            // not priced until it is opened or changed.
-            BlocListener<CartBloc, CartState>(
-              listenWhen: (prev, curr) => prev.uid != curr.uid,
-              listener: (context, state) => context.read<CartPageBloc>().add(
-                CartPageAccountChanged(uid: state.uid),
+        child: _HoldOverNoticeListener(
+          child: MultiBlocListener(
+            listeners: [
+              BlocListener<CartBloc, CartState>(
+                listenWhen: (prev, curr) =>
+                    curr.notice != null && curr.notice != prev.notice,
+                listener: (context, state) =>
+                    _showCartNotice(context, state.notice!),
               ),
-            ),
-            BlocListener<CartBloc, CartState>(
-              listenWhen: (prev, curr) =>
-                  prev.uid == curr.uid && prev.cart != curr.cart,
-              listener: (context, state) => context.read<CartPageBloc>().add(
-                CartPageCartChanged(uid: state.uid, cart: state.cart),
+              BlocListener<DeliveryPlaceBloc, DeliveryPlaceState>(
+                listenWhen: (prev, curr) =>
+                    curr.notice != null && curr.notice != prev.notice,
+                listener: (context, state) =>
+                    _showPlaceNotice(context, state.place, state.notice!),
               ),
-            ),
-          ],
-          child: AddressesNoticeListener(
-            child: Scaffold(
-              body: Column(
-                children: [
-                  Expanded(child: shell),
-                  BlocSelector<CartBloc, CartState, (int, String?)>(
-                    selector: (state) => (state.cart.pieces, state.uid),
-                    builder: (context, cart) => HikaBottomNav(
-                      currentTab: HikaNavTab.values[shell.currentIndex],
-                      onTap: (tab) => _onTabTap(context, tab),
-                      cartCount: cart.$1,
-                      cartOwner: cart.$2,
-                      cartTabKey: cartTabKey,
+              // The stored cart read at app start comes with its account, so
+              // it is not priced until it is opened or changed.
+              BlocListener<CartBloc, CartState>(
+                listenWhen: (prev, curr) => prev.uid != curr.uid,
+                listener: (context, state) => context.read<CartPageBloc>().add(
+                  CartPageAccountChanged(uid: state.uid),
+                ),
+              ),
+              BlocListener<CartBloc, CartState>(
+                listenWhen: (prev, curr) =>
+                    prev.uid == curr.uid && prev.cart != curr.cart,
+                listener: (context, state) => context.read<CartPageBloc>().add(
+                  CartPageCartChanged(uid: state.uid, cart: state.cart),
+                ),
+              ),
+            ],
+            child: AddressesNoticeListener(
+              child: Scaffold(
+                body: Column(
+                  children: [
+                    Expanded(child: shell),
+                    BlocSelector<CartBloc, CartState, (int, String?)>(
+                      selector: (state) => (state.cart.pieces, state.uid),
+                      builder: (context, cart) => HikaBottomNav(
+                        currentTab: HikaNavTab.values[shell.currentIndex],
+                        onTap: (tab) => _onTabTap(context, tab),
+                        cartCount: cart.$1,
+                        cartOwner: cart.$2,
+                        cartTabKey: cartTabKey,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -141,6 +151,9 @@ class ShellPage extends StatelessWidget {
         );
       // The confirmation page says it: no «تم إفراغ السلة» (Z7).
       case CartOrderedNotice():
+        break;
+      // The page of the cancelled order tells what happened to its lines.
+      case CartReturnedNotice():
         break;
     }
   }
@@ -294,7 +307,7 @@ class _SendNoticeListenerState extends State<_SendNoticeListener> {
   /// «وصل طلبك إلى المطعم» with «عرض الطلب».
   void _tellArrived(OrderSendArrived arrived) {
     final l10n = AppLocalizations.of(context);
-    final OrderSendArrived(:sent, :number) = arrived;
+    final OrderSendArrived(:sent, :number, :isTransfer) = arrived;
     // Read now: the snackbar can outlive this context.
     final router = GoRouter.of(context);
     showHikaSnackbar(
@@ -302,11 +315,17 @@ class _SendNoticeListenerState extends State<_SendNoticeListener> {
       l10n.orderArrived,
       tone: HikaSnackbarTone.success,
       actionLabel: l10n.orderArrivedShow,
-      onAction: () => router.pushNamed(
-        AppRoutes.orderPlacedName,
-        pathParameters: {'id': sent.id},
-        extra: number,
-      ),
+      // The transfer page sends one that does not wait on to page 19.
+      onAction: () => isTransfer == false
+          ? router.pushNamed(
+              AppRoutes.orderPlacedName,
+              pathParameters: {'id': sent.id},
+              extra: number,
+            )
+          : router.pushNamed(
+              AppRoutes.transferName,
+              pathParameters: {'id': sent.id},
+            ),
     );
     context.read<OrderSendBloc>().add(OrderSendArrivalTold(sent.id));
   }
@@ -316,6 +335,81 @@ class _SendNoticeListenerState extends State<_SendNoticeListener> {
     return BlocListener<OrderSendBloc, OrderSendState>(
       listenWhen: (prev, curr) => prev != curr,
       listener: _showSendNotice,
+      child: widget.child,
+    );
+  }
+}
+
+/// The ended hold of the [WaitingTransferBloc] order, as the shell tells it.
+typedef _HoldOverTold = ({String orderId, HoldOverItems items});
+
+/// Says the hold of the waiting order ended while its transfer page was not
+/// shown (P1, P4), once the cart answered for its items. A hold that ended
+/// before the shell was built is said once, after its first frame. Items that
+/// could not be put back are told as a cancelled order too, so the page and its
+/// «إضافة الأصناف إلى السلة» are one tap away (user, 2026-12-24).
+class _HoldOverNoticeListener extends StatefulWidget {
+  const _HoldOverNoticeListener({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_HoldOverNoticeListener> createState() =>
+      _HoldOverNoticeListenerState();
+}
+
+class _HoldOverNoticeListenerState extends State<_HoldOverNoticeListener> {
+  @override
+  void initState() {
+    super.initState();
+    final untold = _toTell(context.read<WaitingTransferBloc>().state);
+    if (untold == null) return;
+    // A snackbar cannot be shown while the first frame builds.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _tell(untold);
+    });
+  }
+
+  static _HoldOverTold? _toTell(WaitingTransferState state) {
+    if (state.isPageShown) return null;
+    return switch (state.end) {
+      TransferHoldOver(
+        :final order,
+        items: final items &&
+            (HoldOverItems.returned ||
+                HoldOverItems.cartBusy ||
+                HoldOverItems.failed),
+      ) =>
+        (orderId: order.id, items: items),
+      TransferHoldOver() ||
+      TransferSettled() ||
+      TransferDropped() ||
+      null => null,
+    };
+  }
+
+  void _tell(_HoldOverTold told) {
+    final l10n = AppLocalizations.of(context);
+    // Read now: the snackbar can outlive this context.
+    final router = GoRouter.of(context);
+    showHikaSnackbar(
+      context,
+      told.items == HoldOverItems.returned
+          ? l10n.holdOverEndedReturned
+          : l10n.holdOverEndedCancelled,
+      actionLabel: l10n.holdOverDetails,
+      onAction: () => router.pushNamed(
+        AppRoutes.transferName,
+        pathParameters: {'id': told.orderId},
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocListener<WaitingTransferBloc, WaitingTransferState>(
+      listenWhen: (prev, curr) => prev.end != curr.end && _toTell(curr) != null,
+      listener: (context, state) => _tell(_toTell(state)!),
       child: widget.child,
     );
   }

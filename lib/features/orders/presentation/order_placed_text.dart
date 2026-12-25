@@ -8,19 +8,28 @@ import '../domain/utils/order_day.dart';
 /// booked time (null for an expected one) and the time [value].
 typedef PlacedTimeRow = ({String label, String? day, String value});
 
-/// The title under the stamp (Z25): «تم حجز طلبك» for a booked time,
-/// «تم تسجيل طلبك» otherwise.
+/// The title under the stamp (Z25): «تم استلام الإيصال» for a transfer
+/// (X34), else «تم حجز طلبك» for a booked time and «تم تسجيل طلبك»
+/// otherwise.
 String placedTitleOf(AppLocalizations l10n, Order order) =>
-    switch (order.time) {
-      BookedFor() => l10n.placedTitleSlot,
-      ExpectedAt() || null => l10n.placedTitle,
+    switch ((order.payment, order.time)) {
+      (TransferPayment(), _) => l10n.placedReceipt,
+      (CashPayment(), BookedFor()) => l10n.placedTitleSlot,
+      (CashPayment(), ExpectedAt() || null) => l10n.placedTitle,
     };
 
-/// The line under the title (Z25, Z30): the server's expected time, the
-/// booked day and time, or «يتواصل المطعم معك» when the time is told by
-/// phone. Null for a pickup with no time, which the server never stores.
-/// [now] picks the day word (Z26).
+/// The line under the title (Z25, Z30): for a transfer the minutes of its
+/// review (X34), else the server's expected time, the booked day and time,
+/// or «يتواصل المطعم معك» when the time is told by phone. Null for a cash
+/// pickup with no time, which the server never stores. [now] picks the day
+/// word (Z26).
 String? placedLineOf(AppLocalizations l10n, Order order, DateTime now) =>
+    switch (order.payment) {
+      TransferPayment(:final reviewMinutes) => l10n.placedReview(reviewMinutes),
+      CashPayment() => _cashLineOf(l10n, order, now),
+    };
+
+String? _cashLineOf(AppLocalizations l10n, Order order, DateTime now) =>
     switch ((order.place, order.time)) {
       (DeliveredTo(), ExpectedAt(:final at)) => l10n.placedAsap(
         l10n.time(at.toLocal()),
@@ -41,7 +50,8 @@ String? placedLineOf(AppLocalizations l10n, Order order, DateTime now) =>
     };
 
 /// The first row of the card, null when there is no time to show (told by
-/// phone). [now] picks the day word (Z26).
+/// phone). A transfer as soon as possible has «بعد تأكيد الدفع» in place of
+/// the time (X34). [now] picks the day word (Z26).
 PlacedTimeRow? placedTimeRowOf(
   AppLocalizations l10n,
   Order order,
@@ -50,12 +60,12 @@ PlacedTimeRow? placedTimeRowOf(
   (DeliveredTo(), ExpectedAt(:final at)) => (
     label: l10n.placedArrival,
     day: null,
-    value: l10n.time(at.toLocal()),
+    value: _expectedOf(l10n, order, at),
   ),
   (PickedUp(), ExpectedAt(:final at)) => (
     label: l10n.placedPickupTime,
     day: null,
-    value: l10n.time(at.toLocal()),
+    value: _expectedOf(l10n, order, at),
   ),
   (DeliveredTo(), BookedFor(:final from, :final to)) => (
     label: l10n.placedArrivalSlot,
@@ -89,6 +99,14 @@ String placedPaymentOf(AppLocalizations l10n, Order order) =>
       TransferPayment() => l10n.payVodafone,
     };
 
+/// The blue word after the method of a transfer: «قيد المراجعة». Null for
+/// cash.
+String? placedReviewOf(AppLocalizations l10n, Order order) =>
+    switch (order.payment) {
+      TransferPayment() => l10n.placedUnderReview,
+      CashPayment() => null,
+    };
+
 /// The points line under the card, after the delivery or after the pickup.
 /// Null when the order earns no points (Z27).
 String? placedPointsOf(AppLocalizations l10n, Order order) {
@@ -101,6 +119,14 @@ String? placedPointsOf(AppLocalizations l10n, Order order) {
     PickedUp() => l10n.checkoutPointsPickup(points.points, count, value),
   };
 }
+
+/// The expected time [at], or «بعد تأكيد الدفع» while a transfer waits for
+/// its review.
+String _expectedOf(AppLocalizations l10n, Order order, DateTime at) =>
+    switch (order.payment) {
+      TransferPayment() => l10n.placedAfterPayment,
+      CashPayment() => l10n.time(at.toLocal()),
+    };
 
 /// The day word of the tab the slot was picked on, or its date (Z26).
 String _dayOf(AppLocalizations l10n, DateTime from, DateTime now) =>
