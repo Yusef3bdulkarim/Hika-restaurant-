@@ -1,6 +1,6 @@
 # Checkout and payment / 11 — The bill and the times on the phone
 
-_Status: **draft, waits for the user's okay** · 2026-12-25 · P1-P9 decided one by one with the user · assumptions B1-B14 not confirmed yet._
+_Status: **approved** · 2026-12-25 · P1-P9 decided one by one · assumptions B1-B14 confirmed (user)._
 
 - **Goal:** the cart opens with its total at once and the checkout knows its times by itself: no `checkoutOptions` call, one `previewCart` per cart
   visit at most, and nothing but a new code waits for a weak connection
@@ -48,7 +48,7 @@ _Status: **draft, waits for the user's okay** · 2026-12-25 · P1-P9 decided one
 - **P9 A transfer method the owner switched off** ✓ (a) (user, 2026-12-25): the three methods always show. The confirm says «لم يعد الدفع عبر فودافون كاش
   متاحا وأصبح الدفع نقدا», as built. «تغيير طريقة الدفع» on the transfer page shows the other method always too, and its refusal is built
 
-## Assumptions (to confirm)
+## Assumptions (user confirmed, 2026-12-25)
 
 **The bill**
 - B1 The phone works out the bill with the same rules as the server (`functions/src/cart/`): live prices and offers, what is out or gone, the code, free
@@ -352,7 +352,7 @@ Example (4 adds from the menu, 3 quantity changes, checkout): 7 `previewCart` + 
 
 **Order:** 01 → 15. The new app reads `earn` and `codeRule` strictly: `hika-dev` must have the new `previewCart` before it is used there.
 
-## Changes in the other docs (written when this plan is approved)
+## Changes in the other docs (written there, 2026-12-25)
 
 - `00-breakdown.md`: row 11, `checkoutOptions` gone · `00-design-review.md`: T1 and the transfer limit of V12, W16
 - `00-architecture.md`: `checkoutOptions` out of the callables, the bill worked out on the phone · `00-project-overview.md` L38: the hold is always full
