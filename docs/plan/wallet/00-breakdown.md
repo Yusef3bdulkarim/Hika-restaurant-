@@ -1,6 +1,6 @@
 # E9 — Wallet · Breakdown
 
-_Status: **draft** · 2026-12-26 · D1-D3 = (a), D4 open · A1-A24 to confirm.
+_Status: **draft** · 2026-12-26 · D1-D4 = (a) (user) · A1-A24 to confirm.
 Built on the design review `00-design-review.md` (W1-W10, H1, H2, artifact version `1798159271-0586`), the E8 plans (`orders/01`-`15`) and
 `app_shell/00-weak-connection.md`._
 
@@ -87,9 +87,9 @@ welcome_gifts/{hash of the phone}         { at }      server only (D1)
   (a) they move into `config/app`, which the app and the server read already: 0 reads more in the app, 1 less in every `previewCart` and `placeOrder`,
   `config/loyalty` goes. The app can read them all, and the wallet shows them anyway · (b) `config/loyalty` opens to the app: 1 read more every start.
   **My pick: (a)**. It changes P2 of `checkout_payment/11` («server only») in this one thing, the bill rules stay
-- **D4 The owner's daily report.** The revenue there is what was paid, so a used balance is not in it. Example: 37 orders delivered, 5 customers used
+- **D4 The owner's daily report** ✓ (a) (user, 2026-12-26). The revenue there is what was paid, so a used balance is not in it. Example: 37 orders delivered, 5 customers used
   85 ج.م of balance, and 340 ج.م of points were added.
-  (a) one line «رصيد مستخدم 85 ج.م · نقاط اتضافت 340 ج.م», from the orders the report reads already: 0 reads, left out when both are 0 · (b) nothing.
+  (a) one line «رصيد مستخدم 85 ج.م · نقاط اتضافت 340 ج.م», from the orders the report reads already: 0 reads, left out when both are 0. Gifts and ended balances are not in it · (b) nothing.
   **My pick: (a)**: the owner sees every day what the points cost
 
 ## Assumptions

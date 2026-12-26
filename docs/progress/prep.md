@@ -4,7 +4,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 
 ## Waiting for user
 
-- **E9 breakdown, D4** (a points line in the owner's daily report): answer (a) or (b) in the Prep chat. D1-D3 ✓ (a). Then the
+- **E9 breakdown, the last step:** D1-D4 ✓ (a). Read the summary in the Prep chat and say «تمام» or what to change:
   assumptions A1-A24 → approved → docs PR merged → plan wallet/01
 
 ## Now
