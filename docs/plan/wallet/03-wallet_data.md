@@ -1,6 +1,6 @@
 # Wallet / 03 — Wallet data (app)
 
-_Status: **draft** · 2026-12-26 · waits for the user: assumptions C1-C24. Built on `00-breakdown.md` (D1-D4, A1-A24: «A…» and «D…» here), `01-loyalty_backend.md` («M…»)
+_Status: **approved** · 2026-12-26 · assumptions C1-C24 confirmed (user). Built on `00-breakdown.md` (D1-D4, A1-A24: «A…» and «D…» here), `01-loyalty_backend.md` («M…»)
 and `02-balance_expiry.md` («B…»)._
 
 - **Goal:** the app knows the loyalty numbers, follows the balance and the level live, reads the history 10 at a time, and has the rules that say what the cards show. The cart uses the
@@ -13,7 +13,7 @@ and `02-balance_expiry.md` («B…»)._
 - **Starts after:** `checkout_payment/11` (`BillRules`, `cairo_time.dart`), `app_shell/05` (`firstAnswer`) and `orders/05` are merged, and wallet/01 is **deployed on `hika-dev`** (C2). The evening
   try of wallet/02 does not hold it
 
-## Assumptions (to confirm)
+## Assumptions (user confirmed, 2026-12-26)
 
 **The numbers**
 - C1 `AppConfig.loyalty` is read whole and strictly, the same rules as the server (M1). No number is written in the app

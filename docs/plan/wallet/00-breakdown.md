@@ -129,7 +129,7 @@ welcome_gifts/{hash of the phone}         { at }      server only (D1)
 - A19 The alert and the orange Home line show from 5 days before to the last day, with a balance above 0, by the Cairo day. Expiry and paused together: the wallet
   shows both, expiry first · Home only the first (H1)
 - A20 Start and weak connection as the orders (W7): the server has 3 seconds, with a gray card in place when the copy has a balance, then the copy. Never an
-  old balance that jumps on a good connection. The first load of the wallet with no copy: gray bars, 30 seconds, then the error
+  old balance that jumps on a good connection. The first load of the wallet with no copy: gray bars, 30 seconds, then the error (the history part alone: 10 seconds, `03` C21, user, 2026-12-26)
 - A21 The offline line «لا يوجد اتصال بالإنترنت وهذه آخر نسخة محفوظة من المحفظة» only with no network at all, as in «طلباتي»
 - A22 History: newest first, by month, 10 a page, the next 10 load by themselves at the end, a failed page has «إعادة المحاولة» (as `orders/09`). It is read again only
   when the account changed. A row of an order opens nothing: not drawn
