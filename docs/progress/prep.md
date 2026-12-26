@@ -2,6 +2,11 @@
 
 _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/pipeline.md`. Max 100 lines._
 
+## Waiting for user
+
+- Plan `docs/plan/wallet/05-wallet_links.md` is drafted. The user decides P1 (the level line on an old order), then P2 (the screen reader words of the Home card), then
+  okays the assumptions L1-L20, in the Prep chat, one at a time. After it: approved → docs PR merged → «Ready for Build»
+
 ## Now
 
 - Steps 1-4 (design pull, pre-E5 fixes, E5 review and breakdown): `docs/progress/archive.md` § Prep steps 1-4
@@ -12,7 +17,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Steps 49-54b (E9 review, A25 fix, plans checkout_payment/10, 11 and menu/10, the staff bot): `docs/progress/archive.md` § Prep steps 49-54b
 - Steps 54c-60 (staff bot plans, payment logos, weak connection, E9 breakdown, plans wallet/01-03): `docs/progress/archive.md` § Prep steps 54c-60
 - Step 61: plan `wallet/04-wallet_screen` ✓ approved (P1, P2 = (a), P3 texts, S1-S24, 9 tasks)
-- Step 62 (next): plan `wallet/05-wallet_links`
+- Step 62: plan `wallet/05-wallet_links` drafted (12 tasks), waits for P1, P2 and L1-L20
 
 ## Ready for Build
 
