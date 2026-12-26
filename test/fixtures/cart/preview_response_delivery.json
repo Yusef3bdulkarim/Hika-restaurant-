@@ -17,9 +17,17 @@
   ],
   "subtotal": 445,
   "code": { "code": "HIKA20", "state": "applied", "discount": 50 },
+  "codeRule": {
+    "type": "percent",
+    "value": 20,
+    "maxDiscount": 50,
+    "minOrder": 200,
+    "endsAt": "2026-12-31T22:00:00.000Z"
+  },
   "freeDelivery": { "minOrder": 470, "left": 75 },
   "balance": { "available": 17, "minUse": 15, "applied": 17, "left": 0 },
   "points": { "points": 260, "value": 13 },
+  "earn": { "rate": 3, "pointsPerPound": 20 },
   "deliveryFee": 25,
   "delivery": { "areaId": "city-c", "state": "ok", "fee": 25, "free": false },
   "savings": 50,

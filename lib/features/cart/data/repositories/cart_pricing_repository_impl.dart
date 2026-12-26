@@ -5,6 +5,7 @@ import '../../../../core/error/exceptions.dart';
 import '../../../../core/error/failure.dart';
 import '../../../../core/firebase/firebase_failure_mapper.dart';
 import '../../../../core/result/api_result.dart';
+import '../../domain/entities/bill_rules.dart';
 import '../../domain/entities/cart.dart';
 import '../../domain/entities/cart_bill.dart';
 import '../../domain/entities/cart_preview.dart';
@@ -75,6 +76,16 @@ class CartPricingRepositoryImpl implements CartPricingRepository {
     }
     return priced == null ? _dropBadValue(uid) : ApiSuccess(priced);
   }
+
+  @override
+  Future<ApiResult<BillRules?>> lastRules(String uid) async =>
+      switch (await lastPreview(uid)) {
+        ApiFailure(:final failure) => ApiFailure(failure),
+        ApiSuccess(data: null) => const ApiSuccess(null),
+        ApiSuccess(data: PricedCart(:final preview)) => ApiSuccess(
+          BillRules.fromAnswer(preview),
+        ),
+      };
 
   /// Removes a stored preview that cannot be parsed, as if there was none. A
   /// failed remove changes nothing for the caller.

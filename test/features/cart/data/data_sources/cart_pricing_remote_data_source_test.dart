@@ -29,7 +29,8 @@ void main() {
     callResult = _MockHttpsCallableResult();
 
     when(() => provider.instance).thenReturn(functions);
-    when(() => functions.httpsCallable(any())).thenReturn(callable);
+    when(() => functions.httpsCallable(any(), options: any(named: 'options')))
+        .thenReturn(callable);
     when(() => callable.call<Object?>(any<Object?>()))
         .thenAnswer((_) async => callResult);
 
@@ -38,12 +39,20 @@ void main() {
 
   group('CartPricingRemoteDataSource', () {
     group('preview', () {
-      test('should call previewCart when pricing the cart', () async {
+      test('should call previewCart with a 10-second timeout', () async {
         // Act
         await dataSource.preview(request);
 
         // Assert
-        verify(() => functions.httpsCallable('previewCart')).called(1);
+        final options =
+            verify(
+                  () => functions.httpsCallable(
+                    'previewCart',
+                    options: captureAny(named: 'options'),
+                  ),
+                ).captured.single
+                as HttpsCallableOptions;
+        expect(options.timeout, const Duration(seconds: 10));
       });
 
       test('should send the request as it is when pricing the cart', () async {

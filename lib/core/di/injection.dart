@@ -73,6 +73,7 @@ import '../../features/cart/domain/usecases/add_to_cart.dart';
 import '../../features/cart/domain/usecases/change_line_qty.dart';
 import '../../features/cart/domain/usecases/clear_cart.dart';
 import '../../features/cart/domain/usecases/empty_cart.dart';
+import '../../features/cart/domain/usecases/load_bill_rules.dart';
 import '../../features/cart/domain/usecases/load_cart.dart';
 import '../../features/cart/domain/usecases/load_last_bill.dart';
 import '../../features/cart/domain/usecases/preview_cart.dart';
@@ -287,6 +288,7 @@ void configureDependencies() {
     )
     ..registerLazySingleton<PreviewCart>(() => PreviewCart(sl()))
     ..registerLazySingleton<LoadLastBill>(() => LoadLastBill(sl()))
+    ..registerLazySingleton<LoadBillRules>(() => LoadBillRules(sl()))
     ..registerLazySingleton<CartBloc>(
       () =>
           CartBloc(sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl()),

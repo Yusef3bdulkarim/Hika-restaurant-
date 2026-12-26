@@ -9,10 +9,12 @@ import 'package:hika_app/features/cart/data/data_sources/cart_pricing_local_data
 import 'package:hika_app/features/cart/data/data_sources/cart_pricing_remote_data_source.dart';
 import 'package:hika_app/features/cart/data/models/cart_preview_model.dart';
 import 'package:hika_app/features/cart/data/repositories/cart_pricing_repository_impl.dart';
+import 'package:hika_app/features/cart/domain/entities/bill_rules.dart';
 import 'package:hika_app/features/cart/domain/entities/cart.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_bill.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_line.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_preview.dart';
+import 'package:hika_app/features/offers/domain/entities/promo_code.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -61,15 +63,29 @@ void main() {
       'state': 'applied',
       'discount': 50,
     },
+    'codeRule': <Object?, Object?>{
+      'type': 'amount',
+      'value': 50,
+      'maxDiscount': null,
+      'minOrder': null,
+      'endsAt': '2026-12-31T22:00:00.000Z',
+    },
     'freeDelivery': null,
     'balance': null,
     'points': null,
+    'earn': <Object?, Object?>{'rate': 3, 'pointsPerPound': 20},
     'deliveryFee': null,
     'delivery': null,
     'savings': 50,
     'total': 250,
   };
 
+  final rule = CodeRule(
+    value: const AmountOff(50),
+    minOrder: null,
+    endsAt: DateTime.utc(2026, 12, 31, 22).toLocal(),
+  );
+  const earn = EarnRate(rate: 3, pointsPerPound: 20);
   final preview = CartPreview(
     lines: {
       pizza.key: const LineOk(unitPrice: 130),
@@ -77,11 +93,11 @@ void main() {
     },
     subtotal: 300,
     code: const CodeApplied(code: 'HIKA20', discount: 50),
-    codeRule: null,
+    codeRule: rule,
     freeDelivery: null,
     balance: null,
     points: null,
-    earn: null,
+    earn: earn,
     deliveryFee: null,
     delivery: null,
     savings: 50,
@@ -367,11 +383,11 @@ void main() {
       }
     });
 
-    group('lastPreview', () {
-      Map<String, dynamic> stored() => {
-        ...pricedCartToJson(cart, true, null, answer([pizza, fries])),
-      };
+    Map<String, dynamic> stored() => {
+      ...pricedCartToJson(cart, true, null, answer([pizza, fries])),
+    };
 
+    group('lastPreview', () {
       test('should return null when nothing is stored', () async {
         // Arrange
         when(() => local.read('u1')).thenAnswer((_) async => null);
@@ -406,6 +422,13 @@ void main() {
                 },
               ],
             },
+        ),
+        (
+          'the answer is from before the rules',
+          stored()
+            ..['response'] = (answer([pizza, fries])
+              ..remove('codeRule')
+              ..remove('earn')),
         ),
         ('the value is not a map', 'pricing'),
       ]) {
@@ -450,6 +473,72 @@ void main() {
         // Assert
         expect(result, const ApiFailure<PricedCart?>(CacheFailure()));
         verifyNever(() => local.remove(any()));
+      });
+    });
+
+    group('lastRules', () {
+      test(
+        'should return the rules of the last answer when one is stored',
+        () async {
+          // Arrange
+          when(() => local.read('u1')).thenAnswer((_) async => stored());
+
+          // Act
+          final result = await repository.lastRules('u1');
+
+          // Assert
+          expect(
+            result,
+            ApiSuccess<BillRules?>(
+              BillRules(
+                balance: null,
+                earn: earn,
+                code: GoodCode(code: 'HIKA20', rule: rule),
+              ),
+            ),
+          );
+        },
+      );
+
+      test('should return null when nothing is stored', () async {
+        // Arrange
+        when(() => local.read('u1')).thenAnswer((_) async => null);
+
+        // Act
+        final result = await repository.lastRules('u1');
+
+        // Assert
+        expect(result, const ApiSuccess<BillRules?>(null));
+      });
+
+      test('should remove the answer and return null when it is from before '
+          'the rules', () async {
+        // Arrange
+        final old = answer([pizza, fries])
+          ..remove('codeRule')
+          ..remove('earn');
+        when(() => local.read('u1'))
+            .thenAnswer((_) async => stored()..['response'] = old);
+        when(() => local.remove('u1')).thenAnswer((_) async {});
+
+        // Act
+        final result = await repository.lastRules('u1');
+
+        // Assert
+        expect(result, const ApiSuccess<BillRules?>(null));
+        verify(() => local.remove('u1')).called(1);
+      });
+
+      test('should return CacheFailure when the read fails', () async {
+        // Arrange
+        when(() => local.read('u1'))
+            .thenThrow(const CacheException('disk error'));
+
+        // Act
+        final result = await repository.lastRules('u1');
+
+        // Assert
+        expect(result, const ApiFailure<BillRules?>(CacheFailure()));
       });
     });
 

@@ -12,6 +12,26 @@ final class BillRules extends Equatable {
     required this.code,
   });
 
+  /// The rules in [answer], a bill from the server (a `changed` one too). A
+  /// bill worked out on the phone does not fit: there a code can be unknown.
+  factory BillRules.fromAnswer(CartPreview answer) => BillRules(
+    balance: switch (answer.balance) {
+      null => null,
+      BalanceState(:final available, :final minUse) => BalanceRule(
+        available: available,
+        minUse: minUse,
+      ),
+    },
+    earn: answer.earn,
+    code: switch (answer.code) {
+      null => null,
+      final CodeRefusal refusal => RefusedCode(refusal),
+      // An answer always has the rule of such a code.
+      CodeApplied(:final code) ||
+      CodeBelowMin(:final code) => GoodCode(code: code, rule: answer.codeRule!),
+    },
+  );
+
   /// Null when the customer has no balance.
   final BalanceRule? balance;
 

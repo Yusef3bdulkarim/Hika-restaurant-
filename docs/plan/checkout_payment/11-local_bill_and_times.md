@@ -226,7 +226,8 @@ Example (4 adds from the menu, 3 quantity changes, checkout): 7 `previewCart` + 
   there was none · nothing stored → no rules · a timeout → a failure · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** as planned. `BillRules.fromAnswer` is the one conversion, in `bill_rules.dart` (added to Touch by the orchestrator, 08 needs it too), for server answers only. `code` and `codeRule` must fit each other. `lastRules` is built on `lastPreview` (no new store): a `changed` answer is not kept on the phone
 
 ## 08 — The cart works out its bill
 

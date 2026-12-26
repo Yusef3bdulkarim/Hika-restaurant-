@@ -1,4 +1,6 @@
 import '../../../../core/utils/json_readers.dart';
+import '../../../offers/domain/entities/promo_code.dart';
+import '../../domain/entities/bill_rules.dart';
 import '../../domain/entities/cart.dart';
 import '../../domain/entities/cart_bill.dart';
 import '../../domain/entities/cart_line.dart';
@@ -22,9 +24,10 @@ Map<String, dynamic> previewRequestToJson(
 /// The bill in a `previewCart` answer. Every field must be there, null only
 /// where the contract allows it. A missing nullable field, an unknown code or
 /// delivery state, a line whose values do not fit its status, a delivery fee
-/// that does not fit the delivery, a repeated line key, a fraction or a bad
-/// date throws [FormatException]; any other missing or wrongly typed field
-/// throws [TypeError].
+/// that does not fit the delivery, a code rule that does not fit the code, a
+/// rule or rate out of its range, a repeated line key, a fraction or a bad date
+/// throws [FormatException]; any other missing or wrongly typed field throws
+/// [TypeError].
 CartPreview cartPreviewFromJson(Object? json) {
   final map = asJsonMap(json);
   final deliveryFee = readNullableInt(map, 'deliveryFee');
@@ -35,17 +38,20 @@ CartPreview cartPreviewFromJson(Object? json) {
       deliveryFee,
     );
   }
+  final code = _nullable(map, 'code', _code);
+  final codeRule = _nullable(map, 'codeRule', _codeRule);
+  if (!_ruleFits(code, codeRule)) {
+    throw const FormatException('Code rule that does not fit the code');
+  }
   return CartPreview(
     lines: _lines(map['lines'] as List<Object?>),
     subtotal: readInt(map, 'subtotal'),
-    code: _nullable(map, 'code', _code),
-    // Not read yet, as `earn`: nothing uses the two before plan
-    // checkout_payment/11 task 07.
-    codeRule: null,
+    code: code,
+    codeRule: codeRule,
     freeDelivery: _nullable(map, 'freeDelivery', _freeDelivery),
     balance: _nullable(map, 'balance', _balance),
     points: _nullable(map, 'points', _points),
-    earn: null,
+    earn: _nullable(map, 'earn', _earn),
     deliveryFee: deliveryFee,
     delivery: delivery,
     savings: readInt(map, 'savings'),
@@ -162,6 +168,36 @@ CodeState _code(Map<String, dynamic> json) {
   };
 }
 
+CodeRule _codeRule(Map<String, dynamic> json) {
+  final type = json['type'] as String;
+  final value = _readFrom1(json, 'value');
+  final maxDiscount = _readNullableFrom1(json, 'maxDiscount');
+  return CodeRule(
+    value: switch ((type, maxDiscount)) {
+      ('percent', _) when value <= 99 => PercentOff(
+        value,
+        maxDiscount: maxDiscount,
+      ),
+      ('amount', null) => AmountOff(value),
+      _ => throw FormatException(
+        'Unknown code rule type, or values that do not fit it',
+        type,
+      ),
+    },
+    minOrder: _readNullableFrom1(json, 'minOrder'),
+    // As in `code`.
+    endsAt: DateTime.parse(json['endsAt'] as String).toLocal(),
+  );
+}
+
+/// Whether [rule] goes with [code]: only a code that is applied or below its
+/// minimum has one.
+bool _ruleFits(CodeState? code, CodeRule? rule) => switch (code) {
+  CodeApplied() => rule != null,
+  CodeBelowMin(:final minOrder) => rule?.minOrder == minOrder,
+  CodeRefusal() || null => rule == null,
+};
+
 FreeDelivery _freeDelivery(Map<String, dynamic> json) => FreeDelivery(
   minOrder: readInt(json, 'minOrder'),
   left: readInt(json, 'left'),
@@ -176,6 +212,15 @@ BalanceState _balance(Map<String, dynamic> json) => BalanceState(
 
 Points _points(Map<String, dynamic> json) =>
     Points(points: readInt(json, 'points'), value: readInt(json, 'value'));
+
+EarnRate _earn(Map<String, dynamic> json) {
+  final rate = _readFrom1(json, 'rate');
+  if (rate > 100) throw FormatException('Points rate over 100', rate);
+  return EarnRate(
+    rate: rate,
+    pointsPerPound: _readFrom1(json, 'pointsPerPound'),
+  );
+}
 
 CartDelivery _delivery(Map<String, dynamic> json) {
   final areaId = json['areaId'] as String;
@@ -200,6 +245,17 @@ int? _feeToPay(CartDelivery? delivery) => switch (delivery) {
   DeliveryAreaMissing() ||
   null => null,
 };
+
+/// A whole number, 1 or more, else [FormatException].
+int _readFrom1(Map<String, dynamic> json, String key) {
+  final value = readInt(json, key);
+  if (value < 1) throw FormatException('Below 1: $key', value);
+  return value;
+}
+
+/// As [_readFrom1], or null when the key holds null.
+int? _readNullableFrom1(Map<String, dynamic> json, String key) =>
+    readPresent(json, key) == null ? null : _readFrom1(json, key);
 
 T? _nullable<T>(
   Map<String, dynamic> json,
