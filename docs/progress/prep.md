@@ -2,6 +2,10 @@
 
 _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/pipeline.md`. Max 100 lines._
 
+## Waiting for user
+
+- **Plan `checkout_payment/12-payment_logos`:** the okay, and its place: after `checkout_payment/11`, before `menu/10`. After it: docs PR, «Ready for Build», then step 56
+
 ## Now
 
 - Steps 1-4 (design pull, pre-E5 fixes, E5 review and breakdown): `docs/progress/archive.md` § Prep steps 1-4
