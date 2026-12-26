@@ -1,6 +1,6 @@
 # Orders / 14 — Daily report
 
-_Status: **waiting for the user's okay** · 2026-12-26 · built on `00-staff-bot.md` T6, T19, T20 («bot T…» here). Takes the place of the daily summary
+_Status: **approved** · 2026-12-26 · assumptions N1-N11 confirmed (user) · built on `00-staff-bot.md` T6, T19, T20 («bot T…» here). Takes the place of the daily summary
 of orders/03 (P2 (a) there stays: it runs inside `orderTimers`)._
 
 - **Goal:** every night at 4:00 ص the owner gets one silent message with the day: orders, money, who cancelled and why, money given back, the 3 most
@@ -11,7 +11,7 @@ of orders/03 (P2 (a) there stays: it runs inside `orderTimers`)._
 - **Decision points for the user:** none, all in `00-staff-bot.md`
 - **Starts after:** orders/04 is merged (ratings, «تم التواصل»)
 
-## Assumptions (to confirm)
+## Assumptions (user confirmed, 2026-12-26)
 
 - N1 The window is 4:00 ص to 4:00 ص, Cairo. An order counts on the day it **ended**, not the day it was made. Example: ordered Sunday 11:00 م for Monday 2:00 م
   → it is in Monday's money. By the day it was made it would never be in any report. So each delivered order is counted once

@@ -1,6 +1,6 @@
 # Orders / 03 — Order timers
 
-_Status: **approved** 2026-12-23, then **changed 2026-12-26** on the four groups (`00-staff-bot.md` T1-T28, «bot T…» here), waits for the user's okay:
+_Status: **approved** 2026-12-23, then **changed 2026-12-26** on the four groups (`00-staff-bot.md` T1-T28, «bot T…» here), approved (user, 2026-12-26):
 the messages are alerts of the alerts group (13), new «not started» alert, late until the courier leaves, one alert per order at the opening. Moved out: the
 daily summary (→ 14). Dropped: the sold out message (→ the panel of 15). The numbers L17-L22 are gone with them._
 

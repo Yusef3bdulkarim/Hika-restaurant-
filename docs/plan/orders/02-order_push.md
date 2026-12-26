@@ -2,7 +2,7 @@
 
 _Status: **approved** · 2026-12-22 · P1, P2 = (a), P3 texts · assumptions G1-G13 confirmed (user).
 Changes of the breakdown: the tokens live in `push_tokens/{token}` (P1), the breakdown shape and `00-architecture.md` follow.
-**Changed 2026-12-26** (`00-staff-bot.md` T4b, T8, T27, T28), waits for the user's okay: one push for accept and start, «خلص» of a pickup, «لم يستلم»._
+**Changed 2026-12-26** (`00-staff-bot.md` T4b, T8, T27, T28), approved (user, 2026-12-26): one push for accept and start, «خلص» of a pickup, «لم يستلم»._
 
 - **Goal:** the customer gets a push at the 10 steps of F1 (design review), with the words of each step, on every phone signed in
   to the account. The code that writes the order sends it right after the write (breakdown D2), and a push that fails never stops

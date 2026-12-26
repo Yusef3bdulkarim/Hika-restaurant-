@@ -3,7 +3,7 @@
 _Status: **approved** · 2026-12-23 · P1, P2 = (a), P3 texts · assumptions H1-H24 confirmed (user).
 Changes of the breakdown: the customer's cancel reason is kept on the order (H3), the receipt keeps what arrived before (P2),
 the index of the job is a single field (H22). The breakdown shape follows.
-**Changed 2026-12-26** (`00-staff-bot.md` T13-T16, T20, «bot T…» here), waits for the user's okay: a bad rating is one alert with «تم التواصل»._
+**Changed 2026-12-26** (`00-staff-bot.md` T13-T16, T20, «bot T…» here), approved (user, 2026-12-26): a bad rating is one alert with «تم التواصل»._
 
 - **Goal:** what the customer does to an order after it is placed works on the server: cancel a cash order until preparing starts,
   with an optional reason the staff see · rate it with one tap, then add tags and a comment, inside 12 hours, a bad rating is an

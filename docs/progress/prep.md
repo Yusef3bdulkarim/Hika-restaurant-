@@ -1,10 +1,5 @@
 # Prep lane
 
-## Waiting for user
-
-- **Step 54c: «تمام» on the changed plans.** What: orders/01, 02, 03, 04 changed, 13, 14, 15 new, small lines in 05-12, on T1-T28 of `00-staff-bot.md`.
-  Why: they were approved before the four groups. After «تمام»: the statuses become approved → docs PR merged → the hold on orders/01-04 is lifted
-
 _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/pipeline.md`. Max 100 lines._
 
 ## Now
@@ -22,9 +17,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 54: plan `menu/10-fewer_start_reads` ✓ approved (P1, P2 = (a), C1-C11): one doc `public/catalog`, 72 reads a start → 1, the server prices from it too
 - Step 54b: staff bot ✓ decided (T1-T23): four groups (orders, alerts, kitchen, owner) → `docs/plan/orders/00-staff-bot.md` · the owner edits the menu from a small admin app
   after the release (E12) → `docs/plan/admin_app/00-decisions.md`
-- Step 54c: T24-T28 ✓ decided, the plans are written on T1-T28 (orders/01-04, new 13 kitchen_and_alerts, 14 daily_report, 15 shift_panel, lines in 05-12), wait for
-  the okay · Build order: 01 → 13 → 02 → 03 → 04 → 14 → 15 → 05
-- Step 55: «Transfer end cases» of `build.md`, checked case by case against orders/07, 09, 10, 11 (they look covered, not verified) ·
+- Step 54c: ✓ approved, the plans follow T1-T28 (orders/01-04, new 13 kitchen_and_alerts, 14 daily_report, 15 shift_panel, lines in 05-12) · Build order: 01 → 13 → 02 → 03 → 04 → 14 → 15 → 05
+- Step 55 (next): «Transfer end cases» of `build.md`, checked case by case against orders/07, 09, 10, 11 (they look covered, not verified) ·
   then «Payment logos»: design review and a Claude Design round
 - Step 56: review «weak connection in the whole app» (user, 2026-12-25): the first load of the menu, the receipt upload, addresses, orders. The cart and the
   checkout are covered in step 53 (P5). The aim: few errors, nothing waits 60 seconds on a slow connection
@@ -58,11 +52,13 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - checkout_payment/10 by_phone_while_closed ✓ merged (PR #116), after checkout_payment/09 and before orders/01 · the message at the opening is in orders/03
 - checkout_payment/11 local_bill_and_times ✓ merged (PR #118), after checkout_payment/10 and before orders/01 · deletes `checkoutOptions`, `previewCart` is deployed before the new app is used on `hika-dev`
 - menu/10 fewer_start_reads ✓ merged (PR #119), after checkout_payment/11 and before orders/01 · on `hika-dev`: `seed:catalog`, the functions, the new app, the rules last
-- **HOLD orders/01-04: do not build, the plans change in step 54c (2026-12-26)**
-- orders/01 staff_buttons ✓ merged (PR #101), after checkout_payment/04 · backend only
-- orders/02 order_push ✓ merged (PR #102), after orders/01 · backend only, the pushes are seen on the phone in orders/12
-- orders/03 order_timers ✓ merged (PR #103), after orders/02 · backend only, the messages are checked in the test group
-- orders/04 order_actions ✓ merged (PR #104), after orders/03 · backend only, the messages are checked in the test group
+- **orders backend, changed for the four groups (PR #NNN, the hold is lifted). Build order: 01 → 13 → 02 → 03 → 04 → 14 → 15 → 05**
+- orders/01 staff_buttons ✓ merged (PR #101), changed (PR #NNN), after menu/10 · backend only · user: the four test groups (task 17)
+- orders/13 kitchen_and_alerts ✓ merged (PR #NNN), after orders/01 · backend only
+- orders/02 order_push ✓ merged (PR #102), changed (PR #NNN), after orders/13 · backend only, the pushes are seen on the phone in orders/12
+- orders/03 order_timers ✓ merged (PR #103), changed (PR #NNN), after orders/02 · backend only
+- orders/04 order_actions ✓ merged (PR #104), changed (PR #NNN), after orders/03 · backend only
+- orders/14 daily_report ✓ merged (PR #NNN), after orders/04 · orders/15 shift_panel ✓ merged (PR #NNN), after orders/14 · backend only
 - orders/05 orders_data ✓ merged (PR #105), after all of E7 and orders/04 · no screen, no phone run
 - orders/06 order_page ✓ merged (PR #106), after orders/05 · phone run needs orders/01-04 on `hika-dev` and a test WhatsApp number
 - orders/07 order_end ✓ merged (PR #107), after orders/06 · no backend change · «إعادة الطلب» on the page is in 10 (P1)

@@ -1,6 +1,6 @@
 # Orders / 15 — Shift panel
 
-_Status: **waiting for the user's okay** · 2026-12-26 · built on `00-staff-bot.md` T21-T23, T26 («bot T…» here)._
+_Status: **approved** · 2026-12-26 · assumptions B1-B13 confirmed (user) · built on `00-staff-bot.md` T21-T23, T26 («bot T…» here)._
 
 - **Goal:** the cashier runs the shift from one pinned message on top of the alerts group: what is sold out today, kitchen busy, orders closed and open again. All
   of it goes back by itself at 3:00 ص, and the owner hears when the orders close and open.
@@ -12,7 +12,7 @@ _Status: **waiting for the user's okay** · 2026-12-26 · built on `00-staff-bot
 - **Decision points for the user:** none, all in `00-staff-bot.md`
 - **Starts after:** orders/14 is merged (`staff_state`), and `menu/10` (`public/catalog`)
 
-## Assumptions (to confirm)
+## Assumptions (user confirmed, 2026-12-26)
 
 **The panel**
 - B1 One message in the alerts group, always the state of now: orders open or closed, kitchen busy or not, what is sold out today. The two triggers redraw it

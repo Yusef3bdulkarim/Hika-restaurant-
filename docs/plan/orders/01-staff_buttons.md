@@ -2,7 +2,7 @@
 
 _Status: **approved** · 2026-12-22 · P1-P3 = (a), P4 texts · assumptions T1-T24 confirmed (user).
 Changes of the breakdown: A9 (no «رجوع» button on a question, P1), A11 (no timer, P2; the fee asks «متأكد» too, P3), A4 (T15).
-**Changed 2026-12-26** on the four groups (`00-staff-bot.md` T1-T28, «bot T…» here), waits for the user's okay: no admins, cancel before preparing only, «لم يستلم»,
+**Changed 2026-12-26** on the four groups (`00-staff-bot.md` T1-T28, «bot T…» here), approved (user, 2026-12-26): no admins, cancel before preparing only, «لم يستلم»,
 «قبول وبدء التحضير», accept and reject under the picture, one secret for the four groups._
 
 - **Goal:** the cashier moves every order from the orders group: the 3 stage taps and «رجوع خطوة», accept or reject a receipt,

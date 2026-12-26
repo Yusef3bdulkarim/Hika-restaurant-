@@ -4,7 +4,7 @@ _Status: **approved** · 2026-12-22 · D1-D6 = (a) · A1-A24 confirmed (user).
 Built on the design review `00-design-review.md` (artifact version `1797904111-a697`), the bot talk `00-staff-bot.md` (S1-S8)
 and the E7 plans 02-09 (their «For E8» lines)._
 
-**Changed 2026-12-26** on the four groups (`00-staff-bot.md` T1-T28), waits for the user's okay. Where this file and the plans differ, the plans win:
+**Changed 2026-12-26** on the four groups (`00-staff-bot.md` T1-T28), approved (user, 2026-12-26). Where this file and the plans differ, the plans win:
 three new backend plans (13, 14, 15) · D4 is out (no admins) · A3 cancel before preparing only, then «لم يستلم» · A7 accept and start in one tap ·
 A13 late until the courier leaves · A14 the messages are alerts that go when handled · A15 a report to the owner group · A16 dropped, the panel shows it.
 

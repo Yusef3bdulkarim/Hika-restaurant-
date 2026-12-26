@@ -1,6 +1,6 @@
 # Orders / 13 — Kitchen and alerts groups
 
-_Status: **waiting for the user's okay** · 2026-12-26 · built on `00-staff-bot.md` T1-T28 («bot T…» here). Runs right after 01 and before 02: the number
+_Status: **approved** · 2026-12-26 · assumptions Q1-Q16 confirmed (user) · built on `00-staff-bot.md` T1-T28 («bot T…» here). Runs right after 01 and before 02: the number
 is only the next free one._
 
 - **Goal:** the kitchen sees an order only once the cashier started it, taps «خلص» when the food is done, and never sees a name, a phone or money. The
@@ -13,7 +13,7 @@ is only the next free one._
 - **Decision points for the user:** none, all in `00-staff-bot.md`
 - **Starts after:** orders/01 is merged and its four test groups are set (01 task 17)
 
-## Assumptions (to confirm)
+## Assumptions (user confirmed, 2026-12-26)
 
 **«خلص»**
 - Q1 Delivery: «خلص» writes `kitchenDoneAt` = now, the status stays `preparing` and the customer sees nothing new (bot T4b). The card in the orders group
