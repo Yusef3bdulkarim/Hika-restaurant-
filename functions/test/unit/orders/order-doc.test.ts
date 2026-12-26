@@ -187,6 +187,7 @@ describe('readOrder', () => {
         status: 'received',
         createdAt: NOW,
         time: { kind: 'asap', expectedAt: cairo('21:45') },
+        waitsForOpening: null,
         balanceUsed: 17,
         code: 'HIKA50',
         payment: { method: 'cash' },
@@ -266,6 +267,44 @@ describe('readOrder', () => {
 
     test.each(['expired', '', null, 1])('should throw a ConfigError when the status is %j', (status) => {
       expectBadOrder(cashDoc({ status }));
+    });
+  });
+
+  describe('waiting for the opening', () => {
+    // The by phone order at 4:00 the same day, 7 hours before the opening.
+    function waitingDoc(closedByHand: boolean): unknown {
+      const waiting = input({
+        now: cairo('04:00'),
+        bill: bill({ deliveryFee: null, delivery: { areaId: 'farm', state: 'byPhone' }, total: 378 }),
+        area: { id: 'farm', name: 'العزبة', fee: null, minutes: null, open: true },
+        hours: { opens: 660, closes: 180, lastOrder: 150, closedByHand },
+      });
+      return stored(buildOrder(waiting));
+    }
+
+    test('should read the opening when a by phone order was sent while closed', () => {
+      expect(readOrder(waitingDoc(false)).waitsForOpening).toEqual({ opensAt: cairo('11:00') });
+    });
+
+    test('should read a null opening when it was closed by hand', () => {
+      expect(readOrder(waitingDoc(true)).waitsForOpening).toEqual({ opensAt: null });
+    });
+
+    test('should read null when the order is of before the field', () => {
+      expect(readOrder(without(cashDoc(), 'waitsForOpening')).waitsForOpening).toBeNull();
+    });
+
+    test('should keep the opening when the whole order is read', () => {
+      expect(readFullOrder(waitingDoc(false)).waitsForOpening).toEqual({ opensAt: cairo('11:00') });
+    });
+
+    test.each<[string, unknown]>([
+      ['it is not a map', true],
+      ['it is a timestamp', Timestamp.fromDate(cairo('11:00'))],
+      ['it has no opensAt', {}],
+      ['opensAt is not a timestamp', { opensAt: '11:00' }],
+    ])('should throw a ConfigError when %s', (_, waitsForOpening) => {
+      expectBadOrder(cashDoc({ waitsForOpening }));
     });
   });
 
@@ -367,6 +406,7 @@ describe('readFullOrder', () => {
         },
         contact: { name: 'احمد محمد', phone: '01098765432' },
         time: { kind: 'asap', expectedAt: cairo('21:45') },
+        waitsForOpening: null,
         lines: LINES,
         bill: { subtotal: 445, discount: 50, deliveryFee: 25, deliveryFree: false, balance: 17, savings: 50, total: 403 },
         balanceUsed: 17,

@@ -122,7 +122,9 @@ const _slot = 'وقت محدد';
 const _change = 'تغيير';
 const _closed = 'مغلق الآن';
 const _byPhone = 'يحدد المطعم وقت الوصول عند التواصل';
-const _byPhoneClosed = 'يمكن إرسال الطلب إلى هذه المنطقة بعد الفتح';
+const _byPhoneClosed =
+    'يمكن إرسال الطلب الآن ويتصل بك المطعم بعد الفتح '
+    'لتحديد رسوم التوصيل ووقت الوصول';
 const _asapEnded = 'انتهى استقبال الطلبات الفورية اليوم';
 const _slotGone = 'لم يعد الوقت المختار متاحا';
 const _timesFailed = 'تعذر تحميل الأوقات المتاحة';
@@ -839,7 +841,7 @@ void main() {
         expect(find.text(_payCashOnlyArea), findsOneWidget);
       });
 
-      testWidgets('should turn the button off when a by phone area is closed '
+      testWidgets('should show the closed line when a by phone area is closed '
           '(outrangeclosed)', (tester) async {
         // Arrange + Act
         await pump(
@@ -855,8 +857,56 @@ void main() {
 
         // Assert
         expect(find.text(_byPhoneClosed), findsOneWidget);
-        expect(footerOf(tester).isEnabled, isFalse);
       });
+
+      testWidgets('should offer pickup in the method switch only when a by '
+          'phone area is closed', (tester) async {
+        // Arrange + Act
+        await pump(
+          tester,
+          state: _full(
+            time: const NoTime(lost: null),
+            options: _options(
+              place: PlaceState.byPhone,
+              asap: const AsapClosed(opensAt: 11 * 60),
+            ),
+          ),
+        );
+
+        // Assert
+        expect(find.text(_pickup), findsOneWidget);
+        expect(inPart<CheckoutTimePart>(find.text(_pickup)), findsNothing);
+      });
+
+      for (final (name, opensAt) in [
+        ('until 11', 11 * 60),
+        ('by hand', null),
+      ]) {
+        testWidgets('should not overflow at 360 by 640 with 130 percent font '
+            'when a by phone area is closed $name', (tester) async {
+          // Arrange
+          await pump(
+            tester,
+            state: _full(
+              time: const NoTime(lost: null),
+              options: _options(
+                place: PlaceState.byPhone,
+                asap: AsapClosed(opensAt: opensAt),
+              ),
+            ),
+            size: const Size(360, 640),
+            textScale: 1.3,
+          );
+
+          // Act
+          await tester.ensureVisible(find.text(_byPhoneClosed));
+          await settle(tester);
+
+          // Assert
+          expect(tester.takeException(), isNull);
+          expect(find.text(_byPhoneClosed).hitTestable(), findsOneWidget);
+        });
+      }
 
       testWidgets('should say closed until the opening when the restaurant '
           'is closed (closed)', (tester) async {
@@ -1585,6 +1635,27 @@ void main() {
       ) async {
         // Arrange
         await pump(tester, state: _full());
+
+        // Act
+        await tester.tap(find.text(_confirm));
+
+        // Assert
+        verify(() => bloc.add(const CheckoutConfirmTapped())).called(1);
+      });
+
+      testWidgets('should tell the bloc once when the confirm button is '
+          'tapped while a by phone area is closed', (tester) async {
+        // Arrange
+        await pump(
+          tester,
+          state: _full(
+            time: const NoTime(lost: null),
+            options: _options(
+              place: PlaceState.byPhone,
+              asap: const AsapClosed(opensAt: 11 * 60),
+            ),
+          ),
+        );
 
         // Act
         await tester.tap(find.text(_confirm));

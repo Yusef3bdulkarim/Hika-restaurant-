@@ -21,9 +21,9 @@ String placedTitleOf(AppLocalizations l10n, Order order) =>
 
 /// The line under the title (Z25, Z30): for a transfer the minutes of its
 /// review (X34), else the server's expected time, the booked day and time,
-/// or «يتواصل المطعم معك» when the time is told by phone. Null for a cash
-/// pickup with no time, which the server never stores. [now] picks the day
-/// word (Z26).
+/// or that the restaurant calls when the time is told by phone. Null for a
+/// cash pickup with no time, which the server never stores. [now] picks the
+/// day word (Z26).
 String? placedLineOf(AppLocalizations l10n, Order order, DateTime now) =>
     switch (order.payment) {
       TransferPayment(:final reviewMinutes) => l10n.placedReview(reviewMinutes),
@@ -46,8 +46,20 @@ String? _cashLineOf(AppLocalizations l10n, Order order, DateTime now) =>
         _dayOf(l10n, from, now),
         l10n.timeBetween(from.toLocal(), to.toLocal()),
       ),
-      (DeliveredTo(), null) => l10n.placedByPhone,
+      (DeliveredTo(), null) => _byPhoneLineOf(l10n, order.waitsForOpening),
       (PickedUp(), null) => null,
+    };
+
+/// When the restaurant calls: after its opening for an order sent while it
+/// was closed, with the hour unless it was closed by hand. It follows the
+/// order, not the clock: the line stays true after the opening.
+String _byPhoneLineOf(AppLocalizations l10n, WaitsForOpening? waits) =>
+    switch (waits) {
+      null => l10n.placedByPhone,
+      WaitsForOpening(opensAt: null) => l10n.placedByPhoneAfterOpening,
+      WaitsForOpening(:final opensAt?) => l10n.placedByPhoneAfter(
+        l10n.time(opensAt.toLocal()),
+      ),
     };
 
 /// The first row of the card, null when there is no time to show (told by

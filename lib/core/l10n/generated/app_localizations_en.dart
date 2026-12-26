@@ -1634,7 +1634,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get checkoutByPhoneClosed =>
-      'يمكن إرسال الطلب إلى هذه المنطقة بعد الفتح';
+      'يمكن إرسال الطلب الآن ويتصل بك المطعم بعد الفتح لتحديد رسوم التوصيل ووقت الوصول';
 
   @override
   String get checkoutAsapEnded => 'انتهى استقبال الطلبات الفورية اليوم';
@@ -1857,6 +1857,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get placedByPhone =>
       'يتواصل المطعم معك لتحديد رسوم التوصيل ووقت الوصول';
+
+  @override
+  String placedByPhoneAfter(String time) {
+    return 'يتصل بك المطعم بعد الساعة $time لتحديد رسوم التوصيل ووقت الوصول';
+  }
+
+  @override
+  String get placedByPhoneAfterOpening =>
+      'يتصل بك المطعم بعد الفتح لتحديد رسوم التوصيل ووقت الوصول';
 
   @override
   String placedSlot(String day, String between) {

@@ -1808,7 +1808,7 @@ void main() {
       );
 
       blocTest<CheckoutBloc, CheckoutState>(
-        'should do nothing when the by phone area is closed',
+        'should confirm once when the by phone area is closed',
         setUp: () => stub(
           _delivery('city-a'),
           ApiSuccess(
@@ -1826,8 +1826,15 @@ void main() {
             ..add(const CheckoutConfirmTapped());
         },
         skip: 3,
-        expect: () => <CheckoutState>[],
-        verify: (bloc) => expect(bloc.state.outcome, isNull),
+        expect: () => [
+          billed(
+            _draft(time: _fresh, phone: _phone),
+            _options(
+              place: PlaceState.byPhone,
+              asap: const AsapClosed(opensAt: 12 * 60),
+            ),
+          ).copyWith(outcome: _outcome(CheckoutOutcome.confirmed)),
+        ],
       );
 
       blocTest<CheckoutBloc, CheckoutState>(

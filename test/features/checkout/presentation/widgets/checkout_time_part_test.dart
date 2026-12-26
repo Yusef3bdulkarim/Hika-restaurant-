@@ -5,7 +5,6 @@ import 'package:hika_app/core/l10n/generated/app_localizations.dart';
 import 'package:hika_app/core/theme/hika_colors.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/core/widgets/hika_icon.dart';
-import 'package:hika_app/core/widgets/hika_link_button.dart';
 import 'package:hika_app/core/widgets/hika_radio_mark.dart';
 import 'package:hika_app/core/widgets/inline_alert.dart';
 import 'package:hika_app/core/widgets/inline_error_block.dart';
@@ -29,8 +28,9 @@ const _changePickup = 'تغيير وقت الاستلام';
 const _closedNoTime = 'مغلق الآن';
 const _closedUntil = 'مغلق الآن ونفتح الساعة 11:00$_nbspص';
 const _byPhone = 'يحدد المطعم وقت الوصول عند التواصل';
-const _byPhoneClosed = 'يمكن إرسال الطلب إلى هذه المنطقة بعد الفتح';
-const _pickup = 'استلام من الفرع';
+const _byPhoneClosed =
+    'يمكن إرسال الطلب الآن ويتصل بك المطعم بعد الفتح '
+    'لتحديد رسوم التوصيل ووقت الوصول';
 const _asapEnded = 'انتهى استقبال الطلبات الفورية اليوم';
 const _pickSlot = 'اختيار وقت محدد';
 const _slotGone = 'لم يعد الوقت المختار متاحا';
@@ -87,7 +87,6 @@ final class _Taps {
   int asap = 0;
   int slot = 0;
   int retry = 0;
-  int pickup = 0;
 }
 
 void main() {
@@ -123,7 +122,6 @@ void main() {
                     onAsap: () => taps.asap++,
                     onSlot: () => taps.slot++,
                     onRetry: () => taps.retry++,
-                    onPickup: () => taps.pickup++,
                   ),
                 ),
               ),
@@ -517,12 +515,10 @@ void main() {
         );
       });
 
-      testWidgets('should show the closed block with «استلام من الفرع» '
-          'when the area is by phone and the restaurant is closed', (
-        tester,
-      ) async {
+      testWidgets('should say when it opens and that the order can be sent '
+          'when the area is by phone and closed until 11', (tester) async {
         // Act
-        final taps = await pump(
+        await pump(
           tester,
           options: _options(
             place: PlaceState.byPhone,
@@ -531,23 +527,15 @@ void main() {
           ),
           choice: const NoTime(lost: null),
         );
-        await tester.tap(find.text(_pickup));
 
         // Assert
-        expect(textsOf(tester), [
-          _titleDelivery,
-          _closedUntil,
-          _byPhoneClosed,
-          _pickup,
-        ]);
+        expect(textsOf(tester), [_titleDelivery, _closedUntil, _byPhoneClosed]);
         expect(find.byType(HikaRadioMark), findsNothing);
         expect(find.byType(InlineAlert), findsNothing);
-        expect(taps.pickup, 1);
-        expect(taps.slot, 0);
       });
 
-      testWidgets('should say «مغلق الآن» in the closed block '
-          'when closed by hand', (tester) async {
+      testWidgets('should say «مغلق الآن» and that the order can be sent '
+          'when the area is by phone and closed by hand', (tester) async {
         // Act
         await pump(
           tester,
@@ -564,8 +552,28 @@ void main() {
           _titleDelivery,
           _closedNoTime,
           _byPhoneClosed,
-          _pickup,
         ]);
+      });
+
+      testWidgets('should offer nothing to tap '
+          'when the area is by phone and closed', (tester) async {
+        // Arrange
+        final semantics = tester.ensureSemantics();
+
+        // Act
+        await pump(
+          tester,
+          options: _options(
+            place: PlaceState.byPhone,
+            asap: const AsapClosed(opensAt: _elevenAm),
+            days: [],
+          ),
+          choice: const NoTime(lost: null),
+        );
+
+        // Assert
+        expect(find.semantics.byAction(SemanticsAction.tap), findsNothing);
+        semantics.dispose();
       });
     });
 
@@ -779,32 +787,6 @@ void main() {
             hasCheckedState: true,
             isChecked: true,
           ),
-        );
-        semantics.dispose();
-      });
-
-      testWidgets('should give the by phone pickup link a tap action', (
-        tester,
-      ) async {
-        // Arrange
-        final semantics = tester.ensureSemantics();
-
-        // Act
-        await pump(
-          tester,
-          options: _options(
-            place: PlaceState.byPhone,
-            asap: const AsapClosed(opensAt: _elevenAm),
-            days: [],
-          ),
-          choice: const NoTime(lost: null),
-        );
-
-        // Assert
-        expect(find.byType(HikaLinkButton), findsOneWidget);
-        expect(
-          tester.getSemantics(find.text(_pickup)),
-          isSemantics(label: _pickup, isButton: true, hasTapAction: true),
         );
         semantics.dispose();
       });

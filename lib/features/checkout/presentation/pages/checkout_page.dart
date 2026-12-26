@@ -1131,7 +1131,6 @@ class _Time extends StatelessWidget {
       onAsap: () => life.choose(const CheckoutTimeChosen(AsapChoice())),
       onSlot: () => unawaited(life.openTimeSheet()),
       onRetry: () => context.read<CheckoutBloc>().add(const CheckoutRetried()),
-      onPickup: () => _choosePickup(context),
     );
   }
 }
@@ -1263,23 +1262,18 @@ class _Summary extends StatelessWidget {
 }
 
 /// The fixed button: «العودة إلى السلة» when every item is out (Q28), else
-/// «تأكيد الطلب» or «متابعة إلى التحويل» with the total. Off while the
-/// restaurant is closed for an area whose fee is told by phone: there is
-/// nothing a tap could do. The order of the page takes its place while it
-/// has no sure answer: «إعادة المحاولة» taps the same way, and the app checks
-/// before it sends again (Z4).
+/// «تأكيد الطلب» or «متابعة إلى التحويل» with the total. The order of the page
+/// takes its place while it has no sure answer: «إعادة المحاولة» taps the same
+/// way, and the app checks before it sends again (Z4).
 class _Footer extends StatelessWidget {
   const _Footer();
 
   @override
   Widget build(BuildContext context) {
-    final (:kind, :total, :isBusy, :isEnabled) = context.select((
-      CheckoutBloc bloc,
-    ) {
+    final (:kind, :total, :isBusy) = context.select((CheckoutBloc bloc) {
       final state = bloc.state;
-      final block = state.block;
       return (
-        kind: switch ((block, state.draft.payment)) {
+        kind: switch ((state.block, state.draft.payment)) {
           (ConfirmBlock.allOut, _) => CheckoutFooterKind.backToCart,
           (_, PaymentMethod.cash) => CheckoutFooterKind.confirm,
           (_, PaymentMethod.vodafoneCash || PaymentMethod.instapay) =>
@@ -1291,7 +1285,6 @@ class _Footer extends StatelessWidget {
           null => null,
         },
         isBusy: state.isBusy,
-        isEnabled: block != ConfirmBlock.byPhoneClosed,
       );
     });
     final send = context.select((OrderSendBloc bloc) => bloc.state);
@@ -1299,7 +1292,6 @@ class _Footer extends StatelessWidget {
       kind: kind,
       total: total,
       isBusy: isBusy,
-      isEnabled: isEnabled,
       send: send,
       onTap: switch (kind) {
         CheckoutFooterKind.backToCart => context.pop,

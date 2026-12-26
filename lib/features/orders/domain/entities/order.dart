@@ -74,6 +74,19 @@ final class BookedFor extends OrderTime {
   List<Object?> get props => [from, to];
 }
 
+/// The order was sent while the restaurant was closed: it calls the customer
+/// after it opens, to set the fee and the time.
+final class WaitsForOpening extends Equatable {
+  const WaitsForOpening({required this.opensAt});
+
+  /// The next opening. Null when the restaurant was closed by hand, so no
+  /// opening time is known.
+  final DateTime? opensAt;
+
+  @override
+  List<Object?> get props => [opensAt];
+}
+
 /// A stored order of the customer. Amounts are whole pounds.
 final class Order extends Equatable {
   Order({
@@ -90,6 +103,7 @@ final class Order extends Equatable {
     required this.points,
     required this.payment,
     required this.cancelledBy,
+    this.waitsForOpening,
   }) : lines = List.unmodifiable(lines);
 
   final String id;
@@ -122,6 +136,11 @@ final class Order extends Equatable {
   /// Null while the order is not cancelled.
   final CancelledBy? cancelledBy;
 
+  /// Null when the order did not have to wait for the opening, and on an order
+  /// stored before this field existed. Written once: it stays after the
+  /// restaurant sets the fee or the order is cancelled.
+  final WaitsForOpening? waitsForOpening;
+
   @override
   List<Object?> get props => [
     id,
@@ -137,6 +156,7 @@ final class Order extends Equatable {
     points,
     payment,
     cancelledBy,
+    waitsForOpening,
   ];
 
   @override

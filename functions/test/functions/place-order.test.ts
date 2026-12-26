@@ -155,6 +155,14 @@ const transferPickup = {
   appVersion: '1.0.0',
 };
 
+// 04:00 in Cairo, an hour after the closing; it opens at 11:00.
+const closedNight = new Date('2026-12-19T02:00:00.000Z');
+const nextOpening = new Date('2026-12-19T09:00:00.000Z');
+
+const byPhoneDocs = { ...baseDocs, 'delivery_areas/village-1': { ...village, fee: null, minutes: null } };
+
+const byPhoneDelivery = { ...cashDelivery, seen: { ...cashDelivery.seen, deliveryFee: null } };
+
 // The can at 15, live 20: a price that went up.
 const priceUp = { ...cashDelivery, lines: [pizzaLine, { ...canLine, unitPrice: 15 }] };
 
@@ -221,6 +229,7 @@ describe('handlePlaceOrder', () => {
         },
         contact: { name: 'احمد علي', phone: '01098765432' },
         time: { kind: 'asap', expectedAt: minutesFromNow(45) },
+        waitsForOpening: null,
         lines: [
           {
             type: 'item',
@@ -281,6 +290,7 @@ describe('handlePlaceOrder', () => {
         address: null,
         contact: { name: 'احمد علي', phone: '01012345678' },
         time: { kind: 'asap', expectedAt: minutesFromNow(20) },
+        waitsForOpening: null,
         lines: [
           {
             type: 'item',
@@ -375,6 +385,35 @@ describe('handlePlaceOrder', () => {
 
       expect(await readData('users/user-1')).toMatchObject({ balance: 0 });
       expect(await readData('counters/orders')).toEqual({ last: 1001 });
+    });
+  });
+
+  describe('by phone while closed', () => {
+    test('should place a cash order that waits for the opening when it comes at 4:00', async () => {
+      await writeDocs(byPhoneDocs);
+
+      const answer = await handlePlaceOrder(byPhoneDelivery, auth, closedNight);
+
+      expect(answer).toEqual({ result: 'placed', number: 1001, status: 'received' });
+      expect(await readData('orders/order-1')).toMatchObject({
+        status: 'received',
+        time: null,
+        waitsForOpening: { opensAt: Timestamp.fromDate(nextOpening) },
+        bill: { deliveryFee: null },
+        payment: { method: 'cash' },
+      });
+    });
+
+    test('should answer the same order and leave it as it is when the same id comes again after the opening', async () => {
+      await writeDocs(byPhoneDocs);
+      const first = await handlePlaceOrder(byPhoneDelivery, auth, closedNight);
+      const placed = await readData('orders/order-1');
+
+      const again = await handlePlaceOrder(byPhoneDelivery, auth, nextOpening);
+
+      expect(again).toEqual(first);
+      expect(await orderIds()).toEqual(['order-1']);
+      expect(await readData('orders/order-1')).toEqual(placed);
     });
   });
 

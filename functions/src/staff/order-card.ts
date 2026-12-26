@@ -70,7 +70,7 @@ function headLines(order: FullOrder): string[] {
 
 // By phone wins over a time (Y6): the fee and the time are agreed in the call.
 function timeText(order: FullOrder): string {
-  if (isByPhone(order)) return 'اتصل بالعميل لتحديد الرسوم';
+  if (isByPhone(order)) return callText(order);
   const { time } = order;
   if (time === null) throw new ConfigError('order', 'No time');
   switch (time.kind) {
@@ -79,6 +79,16 @@ function timeText(order: FullOrder): string {
     case 'slot':
       return `${dayText(time.from)} · ${clockText(time.from)} إلى ${clockText(time.to)}`;
   }
+}
+
+// When to call: a waiting order after the opening, with no hour when closed by hand (plan
+// checkout_payment/10 P4).
+function callText({ waitsForOpening }: FullOrder): string {
+  if (waitsForOpening === null) return 'اتصل بالعميل لتحديد الرسوم';
+  const { opensAt } = waitsForOpening;
+  return opensAt === null
+    ? 'اتصل بالعميل بعد الفتح لتحديد الرسوم'
+    : `اتصل بالعميل بعد الفتح الساعة ${clockText(opensAt)} لتحديد الرسوم`;
 }
 
 function paymentText({ payment }: FullOrder): string {

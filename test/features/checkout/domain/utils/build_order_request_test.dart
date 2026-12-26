@@ -42,10 +42,11 @@ final _slot = TimeSlot(
 
 CheckoutOptions _options({
   PlaceState place = PlaceState.ok,
+  AsapState asap = _open,
   List<TimeSlot> slots = const [],
 }) => CheckoutOptions(
   place: place,
-  asap: _open,
+  asap: asap,
   days: [
     SlotDay(day: SlotDayKind.today, date: DateTime(2026, 12, 22), slots: slots),
   ],
@@ -315,6 +316,28 @@ void main() {
           expect(request.time, const AsapChoice());
         },
       );
+
+      for (final (state, asap) in const [
+        ('closed by its hours', AsapClosed(opensAt: 11 * 60)),
+        ('closed by hand', AsapClosed(opensAt: null)),
+      ]) {
+        for (final (choice, time) in [
+          ('nothing chosen', const NoTime(lost: null)),
+          ('a lost time', const NoTime(lost: TimeLostReason.closed)),
+          ('a kept slot', SlotChoice(_slot)),
+        ]) {
+          test('should send as soon as possible when a by phone area is $state '
+              'with $choice', () {
+            final request = _build(
+              preview: _preview(deliveryFee: null),
+              draft: _draft(time: time),
+              options: _options(place: PlaceState.byPhone, asap: asap),
+            );
+
+            expect(request.time, const AsapChoice());
+          });
+        }
+      }
 
       test('should keep a slot on a priced area', () {
         final request = _build(

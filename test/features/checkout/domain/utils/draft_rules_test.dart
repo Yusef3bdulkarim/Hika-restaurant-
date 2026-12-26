@@ -545,16 +545,73 @@ void main() {
       });
     }
 
-    test('should return byPhoneClosed when a by phone area is closed', () {
+    test('should return null when a by phone area is open', () {
+      expect(blockOf(options: _slotless(PlaceState.byPhone)), isNull);
+    });
+
+    for (final (state, asap) in [
+      ('open', _open),
+      ('after its last order', _ended),
+      ('closed by its hours', _closed),
+      ('closed by hand', _closedByHand),
+    ]) {
+      test(
+        'should return null when a by phone area is $state with nothing chosen',
+        () {
+          final block = blockOf(
+            draft: _draft(time: _fresh),
+            options: _slotless(PlaceState.byPhone, asap: asap),
+          );
+
+          expect(block, isNull);
+        },
+      );
+
+      test('should return null when a by phone area is $state with a lost '
+          'time', () {
+        final block = blockOf(
+          draft: _draft(time: const NoTime(lost: TimeLostReason.closed)),
+          options: _slotless(PlaceState.byPhone, asap: asap),
+        );
+
+        expect(block, isNull);
+      });
+    }
+
+    test('should return noAddress when a closed by phone area has no saved '
+        'address', () {
       final block = blockOf(
+        draft: _draft(place: const AreaPlace('city-a'), time: _fresh),
         options: _slotless(PlaceState.byPhone, asap: _closed),
       );
 
-      expect(block, ConfirmBlock.byPhoneClosed);
+      expect(block, ConfirmBlock.noAddress);
     });
 
-    test('should return null when a by phone area is open', () {
-      expect(blockOf(options: _slotless(PlaceState.byPhone)), isNull);
+    test('should return noPhone when a closed by phone area has no time and '
+        'no phone', () {
+      final block = blockOf(
+        draft: _draft(time: _fresh, phone: null),
+        options: _slotless(PlaceState.byPhone, asap: _closed),
+      );
+
+      expect(block, ConfirmBlock.noPhone);
+    });
+
+    test('should return noTime when a time lost on a closed by phone area '
+        'comes back to a fixed fee area', () {
+      final onByPhone = settleDraft(
+        _draft(),
+        _slotless(PlaceState.byPhone, asap: _closed),
+      );
+      final fixedFee = _options(asap: _closed);
+
+      final block = blockOf(
+        draft: settleDraft(onByPhone, fixedFee),
+        options: fixedFee,
+      );
+
+      expect(block, ConfirmBlock.noTime);
     });
 
     test('should return noTime when no time is chosen', () {

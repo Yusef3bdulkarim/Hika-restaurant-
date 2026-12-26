@@ -10,13 +10,14 @@ import '../../domain/entities/order_payment.dart';
 ///
 /// The data source turns every Firestore `Timestamp` into a `DateTime` first,
 /// nested ones too: `createdAt`, `time.expectedAt`, `time.from`, `time.to`,
-/// `payment.holdUntil`, `payment.receipt.sentAt` and `cancel.at` arrive as
-/// `DateTime`.
+/// `payment.holdUntil`, `payment.receipt.sentAt`, `cancel.at` and
+/// `waitsForOpening.opensAt` arrive as `DateTime`.
 ///
 /// Absent means «not yet» only for `payment.uploadFile`, `payment.holdExtended`,
-/// `payment.receipt` and `cancel`. Every other nullable field must be there,
-/// with an explicit null. The contact phone, the names of add-ons, flavors and
-/// meal picks, the pictures and the rest of the bill are not read.
+/// `payment.receipt` and `cancel`. An absent `waitsForOpening` is an order of
+/// before that field, and reads as null. Every other nullable field must be
+/// there, with an explicit null. The contact phone, the names of add-ons,
+/// flavors and meal picks, the pictures and the rest of the bill are not read.
 ///
 /// A missing nullable field, an unknown status, type, time kind, payment
 /// method, size or cancel side, a `link` that is not `https`, a `holdExtended`
@@ -41,6 +42,7 @@ Order orderFromJson(String id, Object? json) {
     points: _points(readPresent(map, 'points')),
     payment: _payment(asJsonMap(map['payment'])),
     cancelledBy: _cancelledBy(map),
+    waitsForOpening: _waitsForOpening(map['waitsForOpening']),
   );
 }
 
@@ -225,4 +227,12 @@ CancelledBy? _cancelledBy(Map<String, dynamic> json) {
   if (!json.containsKey('cancel')) return null;
   final cancel = asJsonMap(json['cancel']);
   return readNamed(CancelledBy.values, cancel['by'], 'cancel by');
+}
+
+/// Null, or absent on an older order: it does not wait. A null `opensAt` means
+/// closed by hand, but its key must be there.
+WaitsForOpening? _waitsForOpening(Object? json) {
+  if (json == null) return null;
+  final waits = asJsonMap(json);
+  return WaitsForOpening(opensAt: readPresent(waits, 'opensAt') as DateTime?);
 }

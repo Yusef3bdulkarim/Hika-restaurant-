@@ -5,11 +5,12 @@
 
 import type { Bill } from '../cart/bill.js';
 import type { Instapay, Payments, TransferMethod, VodafoneCash } from '../checkout/payments.js';
+import { asapOf } from '../checkout/times.js';
 import type { FullAddress } from '../core/address-doc.js';
 import { readConfigDoc } from '../core/config-doc.js';
 import type { DeliveryArea } from '../core/delivery-area.js';
 import { isPresent, readNonEmptyString } from '../core/doc-fields.js';
-import { type OpeningHours, workingDays } from '../core/opening-hours.js';
+import { nextOpening, type OpeningHours, workingDays } from '../core/opening-hours.js';
 import type { OrderLine } from './order-lines.js';
 import type { OrderType, PlaceOrderRequest } from './request.js';
 
@@ -22,6 +23,12 @@ export interface OrderAddress extends FullAddress {
 
 // null when the fee is agreed by phone: no time can be promised (W11).
 export type OrderTimeDoc = { kind: 'asap'; expectedAt: Date } | { kind: 'slot'; from: Date; to: Date } | null;
+
+// A by phone order sent while the restaurant is closed (plan checkout_payment/10 C2): the restaurant
+// calls after [opensAt], null when closed by hand. Written once, it never changes (C4).
+export interface WaitsForOpening {
+  opensAt: Date | null;
+}
 
 // The bill as the customer saw it. [deliveryFee] is 0 when free, null for pickup or by phone;
 // [balance] is the balance used.
@@ -50,6 +57,8 @@ export interface OrderDoc {
   address: OrderAddress | null;
   contact: { name: string | null; phone: string };
   time: OrderTimeDoc;
+  // null for every order that does not wait (C3).
+  waitsForOpening: WaitsForOpening | null;
   lines: OrderLine[];
   bill: OrderBill;
   // The applied code only: one that does not count in the bill is not used.
@@ -107,6 +116,7 @@ export function buildOrder({
     address: place.address,
     contact: { name: profileNameOf(user), phone: request.phone },
     time: timeOf(request, place.minutes, now),
+    waitsForOpening: waitsForOpeningOf(request, place.minutes, hours, now),
     lines,
     bill: orderBillOf(bill),
     code: bill.code?.state === 'applied' ? bill.code.code : null,
@@ -142,6 +152,18 @@ function timeOf({ time }: PlaceOrderRequest, minutes: number | null, now: Date):
   if (time.kind === 'asap') return { kind: 'asap', expectedAt: addMinutes(now, minutes) };
   const from = new Date(time.start);
   return { kind: 'slot', from, to: addMinutes(from, SLOT_MINUTES) };
+}
+
+// Only as soon as possible for a by phone area, the place with no minutes. Closed is asapOf's rule (C1).
+function waitsForOpeningOf(
+  { time }: PlaceOrderRequest,
+  minutes: number | null,
+  hours: OpeningHours,
+  now: Date,
+): WaitsForOpening | null {
+  if (minutes !== null || time.kind !== 'asap') return null;
+  const asap = asapOf({ hours, days: workingDays(hours, now), minutes, now });
+  return asap.state === 'closed' ? { opensAt: nextOpening(hours, now) } : null;
 }
 
 function orderBillOf(bill: Bill): OrderBill {

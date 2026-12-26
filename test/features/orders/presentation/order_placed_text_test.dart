@@ -40,6 +40,7 @@ Order _order({
   Points? points = const Points(points: 260, value: 13),
   OrderPayment payment = const CashPayment(),
   OrderStatus status = OrderStatus.received,
+  WaitsForOpening? waitsForOpening,
 }) => Order(
   id: 'o1',
   number: 1024,
@@ -54,6 +55,7 @@ Order _order({
   points: points,
   payment: payment,
   cancelledBy: null,
+  waitsForOpening: waitsForOpening,
 );
 
 void main() {
@@ -127,6 +129,50 @@ void main() {
       final line = placedLineOf(l10n, order, _now);
 
       expect(line, 'يتواصل المطعم معك لتحديد رسوم التوصيل ووقت الوصول');
+    });
+
+    test('should say after which hour when it waits for the opening', () {
+      final order = _order(
+        place: _delivered,
+        time: null,
+        waitsForOpening: WaitsForOpening(opensAt: DateTime(2026, 12, 23, 11)),
+      );
+
+      final line = placedLineOf(l10n, order, _now);
+
+      expect(
+        line,
+        'يتصل بك المطعم بعد الساعة 11:00$nbspص لتحديد رسوم التوصيل '
+        'ووقت الوصول',
+      );
+    });
+
+    test('should name no hour when it was sent while closed by hand', () {
+      final order = _order(
+        place: _delivered,
+        time: null,
+        waitsForOpening: const WaitsForOpening(opensAt: null),
+      );
+
+      final line = placedLineOf(l10n, order, _now);
+
+      expect(line, 'يتصل بك المطعم بعد الفتح لتحديد رسوم التوصيل ووقت الوصول');
+    });
+
+    test('should keep the hour when the opening has passed', () {
+      final order = _order(
+        place: _delivered,
+        time: null,
+        waitsForOpening: WaitsForOpening(opensAt: DateTime(2026, 12, 23, 11)),
+      );
+
+      final line = placedLineOf(l10n, order, DateTime(2026, 12, 23, 12));
+
+      expect(
+        line,
+        'يتصل بك المطعم بعد الساعة 11:00$nbspص لتحديد رسوم التوصيل '
+        'ووقت الوصول',
+      );
     });
 
     test('should give nothing when a pickup has no time', () {

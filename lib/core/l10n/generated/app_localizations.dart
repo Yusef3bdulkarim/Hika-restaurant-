@@ -2654,10 +2654,10 @@ abstract class AppLocalizations {
   /// **'يحدد المطعم وقت الوصول عند التواصل'**
   String get checkoutTimeByPhone;
 
-  /// Second line of the checkout time part for a by-phone area while the restaurant is closed, under the closed line.
+  /// Second line of the checkout time part for a by-phone area while the restaurant is closed, under the closed line: the order can be sent now and the restaurant calls after the opening. The same when the owner closed by hand, so it names no hour.
   ///
   /// In ar, this message translates to:
-  /// **'يمكن إرسال الطلب إلى هذه المنطقة بعد الفتح'**
+  /// **'يمكن إرسال الطلب الآن ويتصل بك المطعم بعد الفتح لتحديد رسوم التوصيل ووقت الوصول'**
   String get checkoutByPhoneClosed;
 
   /// Alert over the checkout time part when the chosen «في أقرب وقت» is not possible any more (ended or closed).
@@ -3037,6 +3037,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'يتواصل المطعم معك لتحديد رسوم التوصيل ووقت الوصول'**
   String get placedByPhone;
+
+  /// Replaces placedByPhone for an order sent while the restaurant was closed. time is the next opening, formatted with time(). Stays true after the opening.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتصل بك المطعم بعد الساعة {time} لتحديد رسوم التوصيل ووقت الوصول'**
+  String placedByPhoneAfter(String time);
+
+  /// Replaces placedByPhoneAfter when the owner closed by hand, so no opening time is known.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتصل بك المطعم بعد الفتح لتحديد رسوم التوصيل ووقت الوصول'**
+  String get placedByPhoneAfterOpening;
 
   /// Line under the title of the confirmation page: a delivery booked for a set time. day is the day word (غدا) or a date, between is placedBetween.
   ///

@@ -2,6 +2,14 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines. Older log lines: `docs/progress/archive.md`._
 
+## Waiting for user
+
+- **checkout_payment/10 task 09, «تمام» for the merge of PR #120.** The phone run passed (RMX2001, Firebase Emulator, 5 orders; step 1 by the user, 2-4 by Build over adb at the user's request).
+  After «تمام»: merge → deploy `placeOrder` and `staffMessages` to `hika-dev` from `develop` **before** the normal dev app goes back on the phone → one waiting order → the silent card in
+  the group. Then a new chat: `checkout_payment/11`
+- A real phone reaches the Firebase Emulator only with `adb reverse` on 8080 / 9099 / 5001 / 9199, `automaticHostMapping: false` in the 4 providers and cleartext on in the debug manifest
+  (edits for the build only, never committed). `functions/.secret.local` holds dummy Telegram values (user, 2026-12-26)
+
 ## Before any release (must be done)
 
 - **checkout_payment/09 task 07, the test on Android 13 or newer:** put off by the user (2026-12-26), PR #117 merged without it, an exception for this sub-feature only. The task stays
@@ -30,10 +38,8 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - **Payment logos (user, 2026-12-23, during checkout_payment/08 task 12):** the real Vodafone Cash and InstaPay logos in place of the generic icons, in the payment part
   of the checkout and in the transfer screen (`TransferAccountPart`), matching the app and our design. Open for Prep: design review, Claude Design round, where
   the official logo files come from
-- **Change of L8 (user, 2026-12-22, checkout_payment/06 phone run):** an area with its fee by phone while the restaurant is closed → the order is taken and marked «waiting for the opening», the restaurant
-  calls the customer when it opens, and these orders go first, in the order they were sent. Today (as approved) the page blocks it with
-  «يمكن إرسال الطلب إلى هذه المنطقة بعد الفتح». Touches `placeOrder` (01/02), the time part of 06, the staff card (04/E8). Open for Prep: from when it can
-  be sent while closed, the text the customer sees, the staff card
+- **Old rule still in `checkout_payment/00-breakdown.md` (review of 10, nit 1):** D3 and A2 say that a by phone area waits until it opens, and the `orders` schema there has no
+  `waitsForOpening` → «changed by plan 10» at both, and one schema line, before the `orders/01` chat reads it
 
 ## Now
 
@@ -82,14 +88,12 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 ## Log
 
 - 2026-12-18 · pipeline started · history before this date is in `docs/progress/archive.md`
-- 2026-12-24 · checkout_payment/08: `@code-reviewer` (0 major, 3 minor, 4 nits) → fix round (user): the Home card in every Home state, a send of unknown type no longer replaces a waiting transfer, page 18 rebuilds only `ReceiptPart` on upload progress (11 tests) · nits in `known-issues.md` · unit 8916 / 8916
-- 2026-12-24 · checkout_payment/08 task 22 fix: the sender error stays above the footer and the keyboard, `WidgetsBindingObserver` on `TransferPage` (user) (2 tests) · unit 8918 / 8918
-- 2026-12-25 · checkout_payment/08 task 22 fixes (user): `+20` in the sender number (`SenderNumberFormatter`), «فتح InstaPay» once on a double tap, no keyboard again after a sheet · the TalkBack copy label not reproduced in code (test added, check on the phone) (23 tests) · unit 8941 / 8941
-- 2026-12-25 · checkout_payment/08 task 22: phone run okayed (user), the five fixes checked on RMX2001 · not testable there: C2 / C3, C9, C21 · `hika-dev`: orders 1019-1037 stay as test data · unit 8941 / 8941
-- 2026-12-25 · checkout_payment/09 task 01: `firebase_messaging` 17.2.0, push registration off on both systems · unit 8941 / 8941
-- 2026-12-25 · checkout_payment/09 task 02: the rule of the sheet, `OpenPushPrompt`, `TurnOnNotifications` (53 tests) · unit 8994 / 8994
-- 2026-12-25 · checkout_payment/09 task 03: the permission of the phone and the stored count (66 tests) · unit 9060 / 9060
-- 2026-12-25 · checkout_payment/09 task 04: `PushPromptBloc` (20 tests) · unit 9080 / 9080
-- 2026-12-25 · checkout_payment/09 task 05: `showPushPromptSheet`, `PushSampleCards` (46 tests) · unit 9126 / 9126
-- 2026-12-25 · checkout_payment/09 task 06: page 19 opens the sheet, DI, router (65 tests) · unit 9191 / 9191
-- 2026-12-25 · checkout_payment/09: `@code-reviewer` (0 major, 2 minor, 2 nits) → fix: the sheet closes on the answer also from under another route (2 tests) · backup minor waits for the user, nits in `known-issues.md` · unit 9193 / 9193
+- 2026-12-26 · checkout_payment/10 task 01: `nextOpening` (12 tests) · functions unit 1900 / 1900
+- 2026-12-26 · checkout_payment/10 task 02: the time never stops a by phone order (11 tests, 1 replaces an old one) · functions unit 1910 / 1910
+- 2026-12-26 · checkout_payment/10 task 03: `waitsForOpening` on the order, written and read (22 tests) · functions unit 1930 / 1930, functions 334 / 334
+- 2026-12-26 · checkout_payment/10 task 05: `Order.waitsForOpening` in the app (10 tests) · unit 9203 / 9203
+- 2026-12-26 · checkout_payment/10 task 04: the silent staff card with when to call (6 tests) · functions unit 1936 / 1936, functions 334 / 334
+- 2026-12-26 · checkout_payment/10 task 06: a by phone area never stops the confirm because of the time (18 tests, 2 old ones gone) · unit 9219 / 9219
+- 2026-12-26 · checkout_payment/10 task 07: the closed time card says the order can be sent, no pickup link there (4 tests, 1 old one gone) · unit 9222 / 9222
+- 2026-12-26 · checkout_payment/10 task 08: page 19 says when the call comes (3 tests) · unit 9225 / 9225
+- 2026-12-26 · checkout_payment/10: `@code-reviewer` pass (0 major, 0 minor, 4 nits: 2 in `known-issues.md`, 1 for Prep, 1 fixed here) · PR open

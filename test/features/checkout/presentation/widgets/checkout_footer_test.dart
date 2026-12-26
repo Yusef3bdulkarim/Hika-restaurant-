@@ -64,7 +64,6 @@ void main() {
     CheckoutFooterKind kind = CheckoutFooterKind.confirm,
     int? total = 403,
     bool isBusy = false,
-    bool isEnabled = true,
     OrderSendState send = const OrderSendIdle(),
     double width = 360,
     double textScale = 1,
@@ -86,7 +85,6 @@ void main() {
                   kind: kind,
                   total: total,
                   isBusy: isBusy,
-                  isEnabled: isEnabled,
                   onTap: () => taps.add(null),
                   send: send,
                 ),
@@ -158,18 +156,6 @@ void main() {
       await tester.tap(find.byType(HikaButton));
 
       expect(find.byType(HikaSpinner), findsOneWidget);
-      expect(taps, isEmpty);
-    });
-
-    testWidgets('should be off and take no tap when not enabled', (
-      tester,
-    ) async {
-      final taps = await pump(tester, isEnabled: false);
-
-      await tester.tap(find.byType(HikaButton));
-
-      expect(buttonOf(tester).onPressed, isNull);
-      expect(find.byType(HikaSpinner), findsNothing);
       expect(taps, isEmpty);
     });
 

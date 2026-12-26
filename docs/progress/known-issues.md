@@ -124,3 +124,5 @@ _Owner: Build. One entry per issue; delete it when fixed. Moved from the old pro
 - checkout_payment/09 review nit 3: `order_placed_text.dart` imports the widget file `push_sample_cards.dart` only for the enum `PushPromptKind` → its own file when next touched
 - checkout_payment/09 review nit 4: another page opened in the few ms between `PushPromptDue` and `PushPromptReady` → no sheet, but one of the two times is used (F4 saves the count first)
 - checkout_payment/09 fix round: the permission dialog fails while another sheet covers ours → the snackbar «تعذر تفعيل الإشعارات» shows at once and may be hidden by that sheet (very rare)
+- checkout_payment/10 review nit 3: `waitsForOpeningOf` (`functions/src/orders/build-order.ts`) also checks `time.kind`, which no real order can reach and no test covers → one test, by phone with a set time at 4:00 ص → `null`
+- checkout_payment/10 review nit 4: the «delivery only» half of `isTimeByPhone` (`draft_rules.dart`) has no test that depends on it → one test, pickup with no time and `PlaceState.byPhone` → `noTime`

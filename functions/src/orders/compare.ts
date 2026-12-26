@@ -49,7 +49,7 @@ type TimeCheck = { change: TimeChange } | { change: null; transfer: boolean };
 // null when nothing the customer saw changed. Points alone never stop the order (W5).
 export function changesOf({ request, bill, area, payments, hours, pickupMinutes, now }: CompareInput): Changes | null {
   const place: PlaceTimes = request.type === 'pickup' ? pickupTimes(pickupMinutes) : deliveryTimes(area);
-  const timeCheck = checkTime(request.time, hours, place.minutes, now);
+  const timeCheck = checkTime(request.time, hours, place, now);
   const time = timeCheck.change;
   const transferOff = transferOffOf(request, payments, place.byPhone, timeCheck);
 
@@ -87,8 +87,10 @@ function deliveryTimes(area: DeliveryArea | null): PlaceTimes {
 }
 
 // W10: as soon as possible must still be ok; a slot must be one of the slots given now. With no
-// minutes there are no slots, so a by phone area has no set time (W11).
-function checkTime(time: OrderTime, hours: OpeningHours, minutes: number | null, now: Date): TimeCheck {
+// minutes there are no slots, so a by phone area has no set time (W11). As soon as possible for a
+// by phone area is always taken, open or closed: the restaurant calls when it opens (plan 10 P1, P3).
+function checkTime(time: OrderTime, hours: OpeningHours, { minutes, byPhone }: PlaceTimes, now: Date): TimeCheck {
+  if (byPhone && time.kind === 'asap') return { change: null, transfer: false };
   const days = workingDays(hours, now);
   if (time.kind === 'asap') {
     const asap = asapOf({ hours, days, minutes, now });

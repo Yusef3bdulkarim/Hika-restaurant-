@@ -49,7 +49,12 @@ export function stepsFor(order: FullOrder, record: StaffRecord | null, options: 
   const notices = record?.notices ?? [];
 
   const steps: Step[] = [];
-  if (newCard) steps.push({ kind: 'card', silent: record !== null || waitsForReceipt(order.status) });
+  if (newCard) {
+    // A waiting order is silent whenever its card goes out: the message at the opening rings (plan
+    // checkout_payment/10 P4, C9).
+    const silent = record !== null || waitsForReceipt(order.status) || order.waitsForOpening !== null;
+    steps.push({ kind: 'card', silent });
+  }
   for (let index = itemsSent; index < itemCount; index++) steps.push({ kind: 'items', index });
   if (!newCard && record.cardKey !== cardKey(order, cardOptions)) steps.push({ kind: 'edit' });
 

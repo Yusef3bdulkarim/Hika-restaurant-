@@ -6,14 +6,7 @@ import 'package:hika_app/features/checkout/domain/entities/checkout_options.dart
 import 'package:hika_app/features/orders/domain/entities/order_payment.dart';
 
 /// What stops the confirm button, in the order of U13.
-enum ConfirmBlock {
-  allOut,
-  noAddress,
-  areaClosedOrGone,
-  byPhoneClosed,
-  noTime,
-  noPhone,
-}
+enum ConfirmBlock { allOut, noAddress, areaClosedOrGone, noTime, noPhone }
 
 /// [draft] after [options] arrived: what stays chosen, what is lost and what
 /// is chosen by itself (U9-U12, P1). Place, method and phone are untouched.
@@ -48,7 +41,8 @@ TransferLostReason? transferBlockOf(CheckoutOptions options, TimeChoice time) {
 }
 
 /// The first thing that stops the confirm button (U13), null when nothing
-/// does. A null [preview] blocks nothing by itself.
+/// does. A null [preview] blocks nothing by itself. A delivery to a by phone
+/// area needs no time, open or closed: the restaurant tells it on the call.
 ConfirmBlock? confirmBlockOf({
   required CheckoutDraft draft,
   required CheckoutOptions options,
@@ -59,7 +53,10 @@ ConfirmBlock? confirmBlockOf({
     final placeBlock = _placeBlock(draft.place, options);
     if (placeBlock != null) return placeBlock;
   }
-  if (draft.time is NoTime) return ConfirmBlock.noTime;
+  final isTimeByPhone =
+      draft.method == CheckoutMethod.delivery &&
+      options.place == PlaceState.byPhone;
+  if (draft.time is NoTime && !isTimeByPhone) return ConfirmBlock.noTime;
   return switch (draft.phone) {
     null || '' => ConfirmBlock.noPhone,
     final phone when !isValidPhone(phone) => ConfirmBlock.noPhone,
@@ -135,8 +132,6 @@ ConfirmBlock? _placeBlock(DeliveryPlace place, CheckoutOptions options) {
     PlaceState.closed ||
     PlaceState.none ||
     PlaceState.missing => ConfirmBlock.areaClosedOrGone,
-    PlaceState.byPhone when options.asap is AsapClosed =>
-      ConfirmBlock.byPhoneClosed,
     PlaceState.ok || PlaceState.byPhone => null,
   };
 }

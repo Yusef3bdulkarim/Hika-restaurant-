@@ -2331,9 +2331,9 @@
   "@checkoutTimeByPhone": {
     "description": "The only line of the checkout time part for an area whose fee and time are told by phone, while the restaurant is open."
   },
-  "checkoutByPhoneClosed": "يمكن إرسال الطلب إلى هذه المنطقة بعد الفتح",
+  "checkoutByPhoneClosed": "يمكن إرسال الطلب الآن ويتصل بك المطعم بعد الفتح لتحديد رسوم التوصيل ووقت الوصول",
   "@checkoutByPhoneClosed": {
-    "description": "Second line of the checkout time part for a by-phone area while the restaurant is closed, under the closed line."
+    "description": "Second line of the checkout time part for a by-phone area while the restaurant is closed, under the closed line: the order can be sent now and the restaurant calls after the opening. The same when the owner closed by hand, so it names no hour."
   },
   "checkoutAsapEnded": "انتهى استقبال الطلبات الفورية اليوم",
   "@checkoutAsapEnded": {
@@ -2640,6 +2640,20 @@
   "placedByPhone": "يتواصل المطعم معك لتحديد رسوم التوصيل ووقت الوصول",
   "@placedByPhone": {
     "description": "Line under the title of the confirmation page: a delivery to an area whose fee and time the restaurant tells by phone."
+  },
+  "placedByPhoneAfter": "يتصل بك المطعم بعد الساعة {time} لتحديد رسوم التوصيل ووقت الوصول",
+  "@placedByPhoneAfter": {
+    "description": "Replaces placedByPhone for an order sent while the restaurant was closed. time is the next opening, formatted with time(). Stays true after the opening.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "11:00 ص"
+      }
+    }
+  },
+  "placedByPhoneAfterOpening": "يتصل بك المطعم بعد الفتح لتحديد رسوم التوصيل ووقت الوصول",
+  "@placedByPhoneAfterOpening": {
+    "description": "Replaces placedByPhoneAfter when the owner closed by hand, so no opening time is known."
   },
   "placedSlot": "موعد الوصول {day} {between}",
   "@placedSlot": {

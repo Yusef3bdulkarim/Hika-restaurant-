@@ -335,7 +335,7 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
 
   /// Does the first thing that is missing (Q27), in the order of
   /// [confirmBlockOf]. Nothing while an answer is on its way (Q24), and
-  /// nothing for a block the button does not take a tap for. Times or a
+  /// nothing when every item is out: the button goes to the cart. Times or a
   /// bill that got no answer are asked again: the bloc asks for the times
   /// and the pickup bill and says how it went, the delivery bill is the
   /// cart's and goes through the page. An answer that arrives confirms
@@ -348,15 +348,13 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
   ) async {
     if (state.isBusy) return;
     final block = state.block;
-    // The alerts of a `changed` answer go with the next tap (Z16). A block
-    // that takes no tap keeps them.
-    if (block != ConfirmBlock.allOut &&
-        block != ConfirmBlock.byPhoneClosed &&
-        state.changes.isNotEmpty) {
+    // The alerts of a `changed` answer go with the next tap (Z16). A cart with
+    // every item out keeps them.
+    if (block != ConfirmBlock.allOut && state.changes.isNotEmpty) {
       emit(state.copyWith(changes: const []));
     }
     switch (block) {
-      case ConfirmBlock.allOut || ConfirmBlock.byPhoneClosed:
+      case ConfirmBlock.allOut:
         return;
       case ConfirmBlock.noAddress:
         _emitOutcome(emit, CheckoutOutcome.addressMissing, markAddress: true);

@@ -99,7 +99,8 @@ Nothing new here: the same one `placeOrder` and one `staffMessages` per order, n
   clock changes · build, lint, `test:unit` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** as planned. While open it answers the opening of the next working day (also at exactly 11:00): callers ask only when closed
 
 ## 02 — The time never stops a by phone order
 
@@ -112,7 +113,8 @@ Nothing new here: the same one `placeOrder` and one `staffMessages` per order, n
   today · a fixed fee area while closed → `closed` as today · build, lint, `test:unit` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** as planned. By phone = the area as the server reads it now. One old test replaced (by phone after the last order was `closed`). A closed or missing area while closed still answers its own change with `time: closed`, as before
 
 ## 03 — The order says it waits
 
@@ -127,7 +129,9 @@ Nothing new here: the same one `placeOrder` and one `staffMessages` per order, n
   field; the same id again → the same order · build, lint, `test:unit`, `test:functions` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** as planned; «closed» is `asapOf`'s answer, no second rule. Outside the list: one fixture line in `test/unit/staff/{notices,order-card,steps}.test.ts` (`FullOrder` needs the field)
+  `npm run build` does not check the types of the tests: `npx tsc --noEmit` does
 
 ## 04 — The staff card
 
@@ -140,7 +144,8 @@ Nothing new here: the same one `placeOrder` and one `staffMessages` per order, n
   phone order while open and for a set time order at night · a receipt still rings · build, lint, `test:unit` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** as planned. A waiting order cancelled before its first card went out gets a silent card too (C9)
 
 ## 05 — The app reads the field
 
@@ -154,7 +159,8 @@ Nothing new here: the same one `placeOrder` and one `staffMessages` per order, n
   that differ only here are not equal · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** as planned
 
 ## 06 — The confirm button works while closed
 
@@ -170,7 +176,8 @@ Nothing new here: the same one `placeOrder` and one `staffMessages` per order, n
   sends once · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** as planned. Old tests: 2 removed with what they tested (`byPhoneClosed`, the button turned off), 2 changed to the new behavior. A pickup with no time still gives `noTime`
 
 ## 07 — The time card
 
@@ -185,7 +192,8 @@ Nothing new here: the same one `placeOrder` and one `staffMessages` per order, n
   clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** as planned. The bottom padding of the closed card is 12 now, as the open one: it was 0 because the touch area of the link filled it (look at it in the phone run)
 
 ## 08 — Page 19
 
@@ -198,7 +206,8 @@ Nothing new here: the same one `placeOrder` and one `staffMessages` per order, n
   tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** as planned, from the order only, with no clock. The hour is in the phone's time zone, as every time of the page
 
 ## 09 — Review, phone run, merge
 

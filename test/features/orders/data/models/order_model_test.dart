@@ -501,5 +501,56 @@ void main() {
         );
       });
     });
+
+    group('waits for opening', () {
+      final opensAt = DateTime.parse('2026-01-16T09:00:00.000Z');
+
+      test('should read the opening time when it is there', () {
+        final order = parse(
+          byPhone()..['waitsForOpening'] = {'opensAt': opensAt},
+        );
+
+        expect(order.waitsForOpening, WaitsForOpening(opensAt: opensAt));
+      });
+
+      test('should read no opening time when it is null', () {
+        final order = parse(byPhone()..['waitsForOpening'] = {'opensAt': null});
+
+        expect(order.waitsForOpening, const WaitsForOpening(opensAt: null));
+      });
+
+      test('should read no wait when the field is null', () {
+        final order = parse(byPhone()..['waitsForOpening'] = null);
+
+        expect(order.waitsForOpening, isNull);
+      });
+
+      test('should read no wait when the field is missing', () {
+        final order = parse(byPhone()..remove('waitsForOpening'));
+
+        expect(order.waitsForOpening, isNull);
+      });
+
+      test('should throw TypeError when the field is not a map', () {
+        expect(
+          () => parse(byPhone()..['waitsForOpening'] = true),
+          throwsA(isA<TypeError>()),
+        );
+      });
+
+      test('should throw FormatException when the opening is missing', () {
+        expect(
+          () => parse(byPhone()..['waitsForOpening'] = <String, dynamic>{}),
+          throwsFormatException,
+        );
+      });
+
+      test('should throw TypeError when the opening is not a date', () {
+        expect(
+          () => parse(byPhone()..['waitsForOpening'] = {'opensAt': '11:00'}),
+          throwsA(isA<TypeError>()),
+        );
+      });
+    });
   });
 }

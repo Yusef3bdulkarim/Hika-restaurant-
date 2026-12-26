@@ -38,6 +38,7 @@ function order(overrides: Partial<FullOrder> = {}): FullOrder {
     status: 'received',
     createdAt: cairo('21:00'),
     time: { kind: 'asap', expectedAt: cairo('21:40') },
+    waitsForOpening: null,
     balanceUsed: 0,
     code: null,
     payment: { method: 'cash' },
@@ -78,6 +79,19 @@ const UNDER_REVIEW = order({
   payment: transfer({ uploadFile: 'receipt-1.jpg', receipt: receipt(1) }),
 });
 const HOLD_OVER = order({ status: 'cancelled', payment: transfer(), cancel: { by: 'hold', at: cairo('22:00') } });
+const BY_PHONE = order({
+  type: 'delivery',
+  address: {
+    id: 'home',
+    label: 'home',
+    name: null,
+    areaId: 'd',
+    areaName: 'قرية د',
+    description: 'بجوار مسجد النور',
+    location: null,
+  },
+  time: null,
+});
 const LONG_LINES = Array.from({ length: 50 }, (_, index) =>
   item({ name: `بيتزا ${String(index + 1)}`, note: 'ن'.repeat(500) }),
 );
@@ -157,6 +171,32 @@ describe('stepsFor', () => {
         { kind: 'card', silent: false },
         { kind: 'notice', notice: 'cancelled', silent: false, hasPicture: true },
       ]);
+    });
+
+    test.each([
+      ['the hours', cairo('11:00')],
+      ['hand', null],
+    ])('should send the card without sound when the order waits and it is closed by %s', (_, opensAt) => {
+      const steps = stepsFor({ ...BY_PHONE, waitsForOpening: { opensAt } }, null, NO_PICTURE);
+
+      expect(steps).toEqual([{ kind: 'card', silent: true }]);
+    });
+
+    test('should send the card with sound when the fee is by phone and the order does not wait', () => {
+      const steps = stepsFor(BY_PHONE, null, NO_PICTURE);
+
+      expect(steps).toEqual([{ kind: 'card', silent: false }]);
+    });
+
+    test('should send the card with sound when a set time order is sent at night', () => {
+      const atNight = order({
+        createdAt: cairo('04:00'),
+        time: { kind: 'slot', from: cairo('18:00'), to: cairo('18:30') },
+      });
+
+      const steps = stepsFor(atNight, null, NO_PICTURE);
+
+      expect(steps).toEqual([{ kind: 'card', silent: false }]);
     });
 
     test('should send the items silently under the card when the order is too long for one message', () => {

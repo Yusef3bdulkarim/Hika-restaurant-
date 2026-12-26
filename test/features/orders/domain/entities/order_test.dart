@@ -38,6 +38,7 @@ void main() {
     Points? points = const Points(points: 36, value: 3),
     OrderPayment payment = const CashPayment(),
     CancelledBy? cancelledBy,
+    WaitsForOpening? waitsForOpening,
   }) => Order(
     id: id,
     number: number,
@@ -54,6 +55,7 @@ void main() {
     points: points,
     payment: payment,
     cancelledBy: cancelledBy,
+    waitsForOpening: waitsForOpening,
   );
 
   group('DeliveredTo', () {
@@ -138,6 +140,24 @@ void main() {
     });
   });
 
+  group('WaitsForOpening', () {
+    test('should be equal when the opening is the same', () {
+      // Assert
+      expect(
+        WaitsForOpening(opensAt: createdAt),
+        WaitsForOpening(opensAt: createdAt),
+      );
+    });
+
+    test('should not be equal when the other has no opening time', () {
+      // Assert
+      expect(
+        WaitsForOpening(opensAt: createdAt),
+        isNot(const WaitsForOpening(opensAt: null)),
+      );
+    });
+  });
+
   group('Order', () {
     test('should be equal when all props are the same', () {
       // Assert
@@ -152,6 +172,16 @@ void main() {
     test('should not be equal when a line differs', () {
       // Assert
       expect(order(), isNot(order(lines: [pizza])));
+    });
+
+    test('should not be equal when only one waits for the opening', () {
+      // Arrange
+      final waiting = order(
+        waitsForOpening: const WaitsForOpening(opensAt: null),
+      );
+
+      // Assert
+      expect(order(), isNot(waiting));
     });
 
     test('should be equal when the nullable props are all null', () {

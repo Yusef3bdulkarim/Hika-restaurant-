@@ -53,6 +53,7 @@ function order(overrides: Partial<FullOrder> = {}): FullOrder {
     status: 'received',
     createdAt: cairo('2026-01-15', '21:00'),
     time: { kind: 'asap', expectedAt: cairo('2026-01-15', '21:40') },
+    waitsForOpening: null,
     balanceUsed: 17,
     code: 'HIKA50',
     payment: { method: 'cash' },
@@ -214,6 +215,24 @@ describe('orderCard', () => {
     const result = orderCard(order({ bill: { ...order().bill, deliveryFee: null, total: 378 } }));
 
     expect(result.card.split('\n')[1]).toBe('اتصل بالعميل لتحديد الرسوم');
+  });
+
+  test.each([
+    ['with the hour', 'the hours', cairo('2026-01-16', '11:00'), `اتصل بالعميل بعد الفتح الساعة 11:00${NBSP}ص لتحديد الرسوم`],
+    ['with no hour', 'hand', null, 'اتصل بالعميل بعد الفتح لتحديد الرسوم'],
+  ])('should ask to call after the opening %s when the order waits and it is closed by %s', (_, __, opensAt, call) => {
+    const result = orderCard(
+      order({ time: null, waitsForOpening: { opensAt }, bill: { ...order().bill, deliveryFee: null, total: 378 } }),
+    );
+
+    expect(result.card).toBe(
+      text(
+        ['طلب 1024 · توصيل', call, 'الدفع نقدا'],
+        ITEMS,
+        bill('التوصيل يحدد بالتليفون', `الإجمالي من غير التوصيل 378${EGP}`),
+        CUSTOMER,
+      ),
+    );
   });
 
   test('should say the delivery is free when the delivery is free', () => {

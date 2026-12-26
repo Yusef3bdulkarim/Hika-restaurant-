@@ -63,6 +63,15 @@ export function workingDays(hours: OpeningHours, now: Date): [WorkingDay, Workin
   return [workingDay(hours, today, 'today'), workingDay(hours, addDays(today, 1), 'tomorrow')];
 }
 
+// The first opening after [now] (plan checkout_payment/10 C2), null when closed by hand: nobody
+// knows when that ends. After the last order it is the opening of the coming working day. While
+// open it is that same opening, not the one that already passed; callers ask when closed.
+export function nextOpening(hours: OpeningHours, now: Date): Date | null {
+  if (hours.closedByHand) return null;
+  const [current, next] = workingDays(hours, now);
+  return now.getTime() < current.opensAt.getTime() ? current.opensAt : next.opensAt;
+}
+
 function workingDay(hours: OpeningHours, date: string, day: WorkingDay['day']): WorkingDay {
   // Every moment is counted from the opening, so a time after midnight falls on the next date.
   const at = (minute: number): Date => cairoInstant(date, hours.opens + minutesAfter(hours.opens, minute));
