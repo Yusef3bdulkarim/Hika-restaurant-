@@ -20,7 +20,7 @@ _Started 2026-12-26 (prep step 56). One point at a time with the user → a Buil
 
 | # | Where | Today | Decision |
 |---|---|---|---|
-| W1 | Opening the app, a customer who used it before | the splash waits for `config/app` and `users/{uid}` from the server: 10 seconds with no answer, no limit when slow, with everything already on the phone | open |
+| W1 | Opening the app, a customer who used it before | the splash waits for `config/app` and `users/{uid}` from the server: 10 seconds with no answer, no limit when slow, with everything already on the phone | ✓ (a) |
 | W2 | The very first opening, nothing on the phone | the splash, then the gray bars with no limit · with no answer «no connection» after 10 seconds, and its retry gives the same failure at once while the SDK goes on trying | open |
 | W3 | Menu photos | a photo that failed waits for a tap, also when the connection is back | open |
 | W4 | Receipt upload | its name (`startReceiptUpload`) can wait 60 seconds · a failure retries by itself only when the network went away and came back, which a slow phone never sees | open |
@@ -30,4 +30,6 @@ _Started 2026-12-26 (prep step 56). One point at a time with the user → a Buil
 
 ## Decisions (user)
 
-_None yet._
+- **W1 Opening the app again** ✓ (a) (user, 2026-12-26): the splash waits 3 seconds at most for the settings of the restaurant, then opens with the ones on the
+  phone. The answer is used when it comes, in the background. A copy that says the account has its phone number is enough, nothing waits for
+  that question. Accepted: in maintenance, on a slow connection, the customer may see the menu until the answer comes. `placeOrder` refuses the order
