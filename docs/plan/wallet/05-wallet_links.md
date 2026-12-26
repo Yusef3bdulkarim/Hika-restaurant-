@@ -1,6 +1,6 @@
 # Wallet / 05 — Wallet links
 
-_Status: **draft** · 2026-12-26 · P1 = (a), P2 dropped, L1-L20 open. Built on `00-breakdown.md` (D1-D4, A1-A24: «A…» and «D…» here), `03-wallet_data.md` («C…») and `04-wallet_screen.md` («S…»)._
+_Status: **approved** · 2026-12-26 · P1 = (a), P2 dropped · assumptions L1-L20 confirmed (user). Built on `00-breakdown.md` (D1-D4, A1-A24: «A…» and «D…» here), `03-wallet_data.md` («C…») and `04-wallet_screen.md` («S…»)._
 
 - **Goal:** the balance shows where the customer already is: the real card on Home with its one line, the gift for a guest and after the phone step, what a delivered order added and the
   level it reached. The push before the end opens the wallet, and the balance switch goes off after an order.
@@ -21,7 +21,7 @@ _Status: **draft** · 2026-12-26 · P1 = (a), P2 dropped, L1-L20 open. Built on 
   drawn. **My pick: (a)**: 0 reads, the app knows the level already
 - **P2 Special words of the Home card for screen readers** ✓ dropped (user, 2026-12-26): no text is added for them. The card is one button that reads the texts it shows
 
-## Assumptions
+## Assumptions (user confirmed, 2026-12-26)
 
 **The Home card** (its rules are in 03: `homePointsOf`)
 - L1 In the place of today's card, under the banners and over the categories. The whole card is one button to the wallet, with «›». It writes «340 نقطة تساوي 17 ج.م» as drawn, the wallet keeps its «=»
