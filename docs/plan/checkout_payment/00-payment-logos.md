@@ -47,6 +47,7 @@ Wallet and arrows icons: `HikaIcons.mobileWallet`, `HikaIcons.transfer`. Cash: `
 | L2 + L3 | Which mark for each, and the shape around it, seen together in `docs/brief/design/payment-logos/options.png` | ✓ (B) (user, 2026-12-26) |
 | L4 | The places: the 5 of the table, the button «فتح InstaPay», page 19 | ✓ (a) (user, 2026-12-26) |
 | L5 | The mark when the transfer is off | ✓ (a) (user, 2026-12-26) |
+| L6 | The cash icon beside the logos (asked by the user after the run) | open, asked 2026-12-26 |
 
 ### L1 Source and permission
 
@@ -88,7 +89,7 @@ Wallet and arrows icons: `HikaIcons.mobileWallet`, `HikaIcons.transfer`. Cash: `
 
 ## Claude Design prompt · payment logos
 
-Attach with it: `docs/brief/design/payment-logos/vodafone.png` and `docs/brief/design/payment-logos/instapay.png`. Written, not run yet.
+Attach with it: `docs/brief/design/payment-logos/vodafone.png` and `docs/brief/design/payment-logos/instapay.png`. Run by the user, pulled 2026-12-26.
 
 ```
 Replace the two generic payment icons (the phone icon of Vodafone Cash and the two arrows icon of InstaPay) with the real logos in the two attached files: vodafone.png and instapay.png. Add both files to the project and use them as images. Do not redraw them, do not trace them, do not change their colors or proportions.
@@ -123,7 +124,20 @@ Do not touch M5-19-Confirm (name only, no logo), M7-31-Help and any other screen
 Copy rule: no tashkeel and no punctuation in any new Arabic text.
 ```
 
-After the run: re-pull `M1-Payment`, `M1-Selections`, `M5-16-*`, `M5-18-*`, `M6-20-*`, `M6-21-*`, check them against the points, then a small Build plan (`checkout_payment/12`).
+### Re-pull ✓ (2026-12-26, artifact version `1798248649-d585`)
+
+6 pages changed, the 6 of the prompt, and only the marks in them (compared tag by tag): 40 square in the checkout (29 variants, 4 with the off look),
+the transfer page, the change sheet and page 21, 24 square on the 8 transfer rows of the order page, the block «شعارات الدفع» in `M1-Payment`.
+Not rendered: read from the page source. The two images are `/_blob/` links in the pages; the files are in `docs/brief/design/payment-logos/`.
+
+### L6 The cash icon
+
+The gray line icon looks weak beside two full colour logos. Three marks drawn in the same square, seen in `docs/brief/design/payment-logos/cash-options.png`:
+- (1) a white note on the app's green `#2E7D4F` · (2) two green notes on white with the border · (3) a white note with a gold coin on green
+- The chosen one goes on every place of L4, the cash row of the order page at 24 too (it kept its line icon in the first prompt)
+- **My pick: (1)**: as simple as the speech mark, and still clear at 24
+
+First plan for after the run: re-pull `M1-Payment`, `M1-Selections`, `M5-16-*`, `M5-18-*`, `M6-20-*`, `M6-21-*`, check them against the points, then a small Build plan (`checkout_payment/12`).
 The order page is not built yet: its row goes into `orders/06` task 12.
 
 ## Sources

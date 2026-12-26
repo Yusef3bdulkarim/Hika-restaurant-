@@ -4,8 +4,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 
 ## Waiting for user
 
-- **Payment logos, the Claude Design run:** paste the prompt of `docs/plan/checkout_payment/00-payment-logos.md` with its two files, then say «تم».
-  After it: re-pull, check, the Build plan `checkout_payment/12`
+- **Payment logos, point L6** (the cash icon: 1, 2 or 3) in `docs/plan/checkout_payment/00-payment-logos.md`. After the answer: a short Claude Design prompt
 
 ## Now
 
