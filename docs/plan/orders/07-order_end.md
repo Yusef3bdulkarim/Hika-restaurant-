@@ -1,6 +1,7 @@
 # Orders / 07 — Order end
 
-_Status: **approved** · 2026-12-23 · P1-P3 = (a), P4 texts as listed · assumptions R1-R24 confirmed (user) · changed 2026-12-25 for A25, no time on the order page (user)._
+_Status: **approved** · 2026-12-23 · P1-P3 = (a), P4 texts as listed · assumptions R1-R24 confirmed (user) · changed 2026-12-25 for A25, no time on the order page (user) · 2026-12-26: a pickup nobody
+collected has its own words (`00-staff-bot.md` T28)._
 
 - **Goal:** the order page knows how an order ends. The customer cancels while it is allowed, with an optional reason, and hears at
   once when the restaurant started first. A cancelled order says who cancelled, why, and what comes back. A delivered order folds
@@ -42,7 +43,7 @@ _Status: **approved** · 2026-12-23 · P1-P3 = (a), P4 texts as listed · assump
   | Case | Text |
   |---|---|
   | pickup handed over, the folded stage row | «تم الاستلام 9:38 م» |
-  | cancelled by the restaurant, under «السبب» | itemOut «صنف غير متوفر» · noAnswer «تعذر الاتصال بك» · customerAsked «بناء على طلبك» · cannotDeliver «تعذر التوصيل إلى عنوانك» · other: the typed text, none typed → «سبب آخر» |
+  | cancelled by the restaurant, under «السبب» | itemOut «صنف غير متوفر» · noAnswer «تعذر الاتصال بك» · customerAsked «بناء على طلبك» · cannotDeliver «تعذر التوصيل إلى عنوانك», on a pickup «لم يتم استلام الطلب من الفرع» · other: the typed text, none typed → «سبب آخر» |
   | money line, a receipt was sent and the staff have not said what arrived | «سيتواصل المطعم معك بخصوص المبلغ المحول» |
   | money line, nothing arrived | «لم يصل مبلغ التحويل إلى المطعم» |
   | cancel dialog, only one of the two was used | «سيعاد الرصيد إلى حسابك» · «سيعاد كود الخصم إلى حسابك» |
@@ -185,7 +186,7 @@ One order, cancelled or rated with a comment: 1 to 2 calls, no read of its own. 
 - **Goal:** what a cancelled card says, and what the dialog says comes back (R5-R8, P3, P4).
 - **Touch:** create `lib/features/orders/domain/utils/order_cancel_view.dart` (`cancelViewOf(order)`, `usedBackOf(order)`) · its test
 - **Do NOT touch:** the entities
-- **Done when:** tests: restaurant with each reason, «سبب آخر» with a note and with none · hold · customer with and without a reason →
+- **Done when:** tests: restaurant with each reason, `cannotDeliver` of a delivery and of a pickup, «سبب آخر» with a note and with none · hold · customer with and without a reason →
   no why · money: cash none, transfer with no receipt none, receipt sent and no refund → waiting, 0 → nothing, 353 → ready 353,
   collected → with its time, accepted and refunded · back: both, balance only, code only, none · a running order → `ArgumentError` ·
   analyze clean · no `package:flutter` import
@@ -354,13 +355,13 @@ One order, cancelled or rated with a comment: 1 to 2 calls, no read of its own. 
 
 - **Layer:** check
 - **Goal:** the ends with real orders and real taps on `hika-dev`.
-- **Before:** orders/01-04 deployed on `hika-dev` · the test WhatsApp number in `config/app.whatsappPhone` (06)
+- **Before:** orders/01-04 and 13 deployed on `hika-dev` · the test WhatsApp number in `config/app.whatsappPhone` (06)
 - **Steps (check list for the user):** a cash order → «إلغاء الطلب» → the dialog with a reason → «تم إلغاء الطلب» and the cancelled
-  card · a second cash order → «بدء التحضير» in the group → cancel from the page (still open) → «بدأ تحضير الطلب» with «اتصال» ·
-  airplane mode → cancel → «تعذر إلغاء الطلب» → back online → «إعادة المحاولة» · a cash order cancelled by an admin with «صنف غير
-  متوفر» · a transfer accepted, then cancelled by an admin, «وصل كله», then «تم رد المبلغ» → the two money lines · a transfer left to
+  card · a second cash order → «بدء التحضير» in the orders group → cancel from the page (still open) → «بدأ تحضير الطلب» with «اتصال» ·
+  airplane mode → cancel → «تعذر إلغاء الطلب» → back online → «إعادة المحاولة» · a cash order cancelled in the orders group with «صنف غير
+  متوفر» · a pickup ended with «لم يستلم» · a transfer accepted with «قبول بس», then cancelled in the group, «وصل كله», then «تم رد المبلغ» → the two money lines · a transfer left to
   its hold → «انتهى وقت التحويل» · an order taken to «تم التوصيل» with the page open → the delivered page · 2 stars → `badsent` →
-  WhatsApp · «أضف تعليقا» with tags and a comment → the full card, the group gets both messages · back and open again → still there ·
+  WhatsApp · «أضف تعليقا» with tags and a comment → the full card, the alerts group gets one alert that grows · back and open again → still there ·
   a pickup order → its words and tags · «مشكلة في الطلب» → WhatsApp with the message
 - **Done when:** the user says «تمام» or names a difference (a new task)
 - **Model:** Opus

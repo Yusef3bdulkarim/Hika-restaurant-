@@ -318,7 +318,7 @@ A customer who opens «طلباتي» 3 times a day and looks at 2 past orders: 
   the phone runs before or by the user in the test group)
 - **Steps (check list for the user):** as a guest tap «طلباتي» → the Auth page · sign in → the skeleton, then the list · a running cash
   order in «الحالية», its pictures and names, «اليوم» and the time · an order booked for tomorrow → «طلب مجدول» with
-  its slot, not the time it was ordered · «تم التوصيل» in the group → it moves to «السابقة» with «التقييم» ·
+  its slot, not the time it was ordered · «تم التوصيل» in the orders group → it moves to «السابقة» with «التقييم» ·
   tap «التقييم» → 4 stars → back → the button is gone · a transfer waiting → «رفع الإيصال» opens page 18, a rejected one page 21 ·
   scroll to the end → the next 10 load · pull to refresh · airplane mode → the offline bar and the saved list · a past card opens its
   page at once · a delivered order older than 12 hours has no button · 130 % font

@@ -300,17 +300,17 @@ The pushes themselves are counted in orders/02 (1 read of the tokens a push).
 
 - **Layer:** check
 - **Goal:** every push of orders/02 on a real Android phone, closed, in the background and open.
-- **Before:** orders/01-04 deployed on `hika-dev` (02 sends) · the test group with the bot · the test account and a second Google
+- **Before:** orders/01-04 and 13 deployed on `hika-dev` (02 sends) · the four test groups · the test account and a second Google
   account · the dev build on the phone · the Cloud Messaging API on in `hika-dev` (the user checks it in the console, guided)
 - **Steps (check list for the user):**
-  - first sign-in, the sheet, «تفعيل الإشعارات» → allowed → a cash order → «بدء التحضير» in the group with the app closed → «جار تحضير
+  - first sign-in, the sheet, «تفعيل الإشعارات» → allowed → a cash order → «بدء التحضير» in the orders group with the app closed → «جار تحضير
     طلبك» with the H and the range → tap → the order page
   - app in the background → «خرج للتوصيل» → «طلبك في الطريق» takes the place of the first one (one line in the list) → tap → the page
   - app open on the menu → «بدء التحضير» on another order → no system banner, the notice of 11 · «تم التوصيل» → no push (F1)
-  - a transfer: «قبول» → «تم تأكيد الدفع» · another: «رفض» with «المبلغ ناقص» → its words → tap → the order page with the alert ·
+  - a transfer: «قبول بس» → «تم تأكيد الدفع» · another: «قبول وبدء التحضير» → one push for both · another: «رفض» with «المبلغ ناقص» → its words → tap → the order page with the alert ·
     attempt 3 → «تعذر تأكيد الدفع»
-  - a pickup → «جاهز للاستلام» → «طلبك جاهز» · «تأخير 15» → «تم تحديث وقت الوصول» with the new range · a by phone area → the fee →
-    «تم تحديد رسوم التوصيل» · «إلغاء» by an admin → «ألغى المطعم طلبك» with the reason · 20 minutes after a delivery → «ما رأيك في
+  - a pickup → «خلص» in the kitchen group → «طلبك جاهز» · «لم يستلم» → its words · «تأخير 15» → «تم تحديث وقت الوصول» with the new range · a by phone area → the fee →
+    «تم تحديد رسوم التوصيل» · «إلغاء» in the orders group → «ألغى المطعم طلبك» with the reason · 20 minutes after a delivery → «ما رأيك في
     طلبك» → tap → the stars · if time allows: a transfer left to its hold end → «انتهى وقت التحويل»
   - Android settings → the app → notifications: the channel «الطلبات» and its line (P2)
   - sign out → a tap in the group → no push · sign in with the second account → a push of the first account's order → none

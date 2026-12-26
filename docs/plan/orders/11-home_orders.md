@@ -64,7 +64,7 @@ _Status: **approved** · 2026-12-24 · P1-P4 = (a), P5 texts as listed · assump
   | the chip of more running orders | one more «طلب آخر» (drawn) · two or more «طلبات أخرى» |
   | delivered, pickup | «استلمت طلبك» · «يمكن تقييم الطلب حتى 9:38 ص» |
   | screen readers, the orders tab with the dot (today «طلباتي فيه طلب جار») | «طلباتي فيه طلب ينتظرك» |
-  | the notice (P3): the push title of 02, then the button | «جار تحضير طلبك» · «تم تأكيد الدفع» · «نحتاج صورة أخرى للإيصال» · «تعذر تأكيد الدفع» · «طلبك في الطريق» · «طلبك جاهز» · «تم تحديث وقت الوصول» (pickup «تم تحديث وقت الاستلام») · «تم تحديد رسوم التوصيل» · «ألغى المطعم طلبك» · button «عرض الطلب» |
+  | the notice (P3): the push title of 02, then the button | «جار تحضير طلبك» · «تم تأكيد الدفع» · «تم تأكيد الدفع وجار تحضير طلبك» (both in one tap, `00-staff-bot.md` T27, 2026-12-26) · «نحتاج صورة أخرى للإيصال» · «تعذر تأكيد الدفع» · «طلبك في الطريق» · «طلبك جاهز» · «تم تحديث وقت الوصول» (pickup «تم تحديث وقت الاستلام») · «تم تحديد رسوم التوصيل» · «ألغى المطعم طلبك» · button «عرض الطلب» |
   | screen readers, a whole card (one node, the link or button its own node) | «جار تحضير طلبك الوصول المتوقع بين 9:30 و 9:50 م طلب 1024» |
 
 ## Assumptions (user confirmed, 2026-12-24)
@@ -113,7 +113,7 @@ _Status: **approved** · 2026-12-24 · P1-P4 = (a), P5 texts as listed · assump
 
 **The notice (D6, P3)**
 - H14 From the running stream: a change of a running order shows the snackbar with the push title of 02 and «عرض الطلب» →
-  `/track/:id`. The changes: preparing started, payment accepted, receipt rejected (attempt 3: «تعذر تأكيد الدفع»), on the way, ready,
+  `/track/:id`. The changes: preparing started, payment accepted, accepted and started in one (under review or rejected → preparing), receipt rejected (attempt 3: «تعذر تأكيد الدفع»), on the way, ready,
   time updated (`delayedAt` changed), fee set, cancelled by the restaurant (from `ended`). Not for: received, delivered, «رجوع خطوة»,
   the customer's own cancel, the hold over (E7 08 has its own), the rating (the dot and the card ask) — the same list as the pushes
   (F1)
@@ -308,7 +308,7 @@ A customer with one transfer order that changes 4 times: 5 reads fewer than befo
 - **Touch:** create `lib/features/orders/domain/utils/order_change.dart` (`orderChangeOf(before, after)`, the ended order as `after`) ·
   its test
 - **Do NOT touch:** `Order`, `MyOrdersBloc`
-- **Done when:** tests: received → preparing, slot too · awaitingReceipt or underReview → received (payment accepted) · underReview →
+- **Done when:** tests: received → preparing, slot too · awaitingReceipt or underReview → received (payment accepted) · underReview or receiptRejected → preparing (accepted and started) · underReview →
   receiptRejected, attempt 3 locked · preparing → onTheWay · preparing → ready · `delayedAt` changed, delivery and pickup · fee set ·
   ended by the restaurant · none for: a new order, «رجوع خطوة», delivered, the customer's cancel, the hold over, a rating, no change ·
   analyze clean · no `package:flutter` import
@@ -348,8 +348,8 @@ A customer with one transfer order that changes 4 times: 5 reads fewer than befo
 
 - **Layer:** check
 - **Goal:** the Home cards, the dot and the notice with real orders on `hika-dev`.
-- **Before:** orders/01-04 deployed on `hika-dev` · the test group with the bot · the test account
-- **Steps (check list for the user):** a cash order → «تم استلام طلبك» with the range → «بدء التحضير» in the group → the card follows
+- **Before:** orders/01-04 and 13 deployed on `hika-dev` · the four test groups · the test account
+- **Steps (check list for the user):** a cash order → «تم استلام طلبك» with the range → «بدء التحضير» in the orders group → the card follows
   → «خرج للتوصيل» while on the menu → the notice → «عرض الطلب» → the order page · «تم التوصيل» → the delivered card and the dot → stars
   → «طلبك السابق», no dot · a transfer → the hold card and the dot → send → review card, no dot → «رفض» → rejected card and the dot →
   three times → locked card, no dot · a cash order and a transfer together → the transfer first and «طلب آخر» → «طلباتي» · a slot

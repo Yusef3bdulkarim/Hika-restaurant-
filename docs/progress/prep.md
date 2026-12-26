@@ -1,5 +1,10 @@
 # Prep lane
 
+## Waiting for user
+
+- **Step 54c: «تمام» on the changed plans.** What: orders/01, 02, 03, 04 changed, 13, 14, 15 new, small lines in 05-12, on T1-T28 of `00-staff-bot.md`.
+  Why: they were approved before the four groups. After «تمام»: the statuses become approved → docs PR merged → the hold on orders/01-04 is lifted
+
 _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/pipeline.md`. Max 100 lines._
 
 ## Now
@@ -17,12 +22,13 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 54: plan `menu/10-fewer_start_reads` ✓ approved (P1, P2 = (a), C1-C11): one doc `public/catalog`, 72 reads a start → 1, the server prices from it too
 - Step 54b: staff bot ✓ decided (T1-T23): four groups (orders, alerts, kitchen, owner) → `docs/plan/orders/00-staff-bot.md` · the owner edits the menu from a small admin app
   after the release (E12) → `docs/plan/admin_app/00-decisions.md`
-- Step 54c (next): change the plans to T1-T23: orders/01, 02, 03, 04, the built card (E7/04), the E8 breakdown, and check 05-12 · first ask: «قبول» and
-  «بدء التحضير» stay two taps (told to the user, not answered)
+- Step 54c: T24-T28 ✓ decided, the plans are written on T1-T28 (orders/01-04, new 13 kitchen_and_alerts, 14 daily_report, 15 shift_panel, lines in 05-12), wait for
+  the okay · Build order: 01 → 13 → 02 → 03 → 04 → 14 → 15 → 05
 - Step 55: «Transfer end cases» of `build.md`, checked case by case against orders/07, 09, 10, 11 (they look covered, not verified) ·
   then «Payment logos»: design review and a Claude Design round
 - Step 56: review «weak connection in the whole app» (user, 2026-12-25): the first load of the menu, the receipt upload, addresses, orders. The cart and the
   checkout are covered in step 53 (P5). The aim: few errors, nothing waits 60 seconds on a slow connection
+- Before orders/01 is built: D3 and A2 of `checkout_payment/00-breakdown.md` still have the old by phone rule (`build.md` «For Prep»)
 - Step 57: update overview L42 (W5, W8, W10) · then E9 breakdown
 
 ## Ready for Build

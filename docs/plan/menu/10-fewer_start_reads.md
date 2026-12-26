@@ -51,7 +51,7 @@ Customers a day inside the 50,000 free reads. An estimate: one start a day, 20 %
 - C7 A script builds the doc the first time on `hika-dev`, and after the seeds. On prod (E11) the triggers are deployed before the real menu is typed,
   so the doc builds itself
 - C8 The look and the behavior of every screen stay as they are
-- C9 `soldOutNotice` (orders/03 L21) and `resetSoldOut` keep working on the source docs, with no change
+- C9 `resetSoldOut` keeps working on the source docs, with no change (the sold out message was dropped, 2026-12-26: orders/15 shows it)
 - C10 `saveAddress` keeps reading its area from `delivery_areas`: 1 read in both ways
 - C11 The four repositories each listen to `public/catalog`, with no shared stream of our own: the Firestore SDK opens one listen for identical ones
   («Identical queries will re-use the same watch on the backend», `EventManager.java`). Checked in 08 on the Emulator

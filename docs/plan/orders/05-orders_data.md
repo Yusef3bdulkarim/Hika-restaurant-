@@ -40,7 +40,7 @@ _Status: **approved** · 2026-12-23 · P1, P2 = (a) · assumptions K1-K24 confir
 - K1 `Order` grows with everything the server writes for the customer: the whole bill, the names in each line, the stage times,
   the delay, the late and review-too-long flags, the receipt (attempt, rejection with its reason and sum, what arrived before, sent
   time), the payment confirmation, the cancel of all three sides with its reason, the refund and the rating. Not read: `dueAt`,
-  `reminded`, the contact, `address.location`, the line pictures (the order page draws none), `offerSaving` and `bill.savings`
+  `reminded`, `waitingSince`, `kitchenDoneAt`, `ratingContactedAt` (staff only, 2026-12-26), the contact, `address.location`, the line pictures (the order page draws none), `offerSaving` and `bill.savings`
   (the page shows no savings row)
 - K2 Strict as E7 (U21): a field that must be there and is not, or a value the app does not know (a reason, a tag, a stage), fails
   the whole order with `ServerFailure`. Absent means «not yet» only for: `stageAt` and each of its keys, `time.delayedAt`, `lateAt`,
@@ -234,7 +234,7 @@ Far under the limits.
   `ExpectedAt` and `BookedFor` get an optional `delayedAt`) · `order_model.dart` · `test/helpers/order_samples.dart` · their tests
 - **Do NOT touch:** the payment part (06)
 - **Done when:** tests: no `stageAt` → none · each stage · back a step (the key gone) · `delayedAt` on as soon as possible and on a
-  slot · `lateAt`, `reviewLateAt` · an unknown stage key → `FormatException` · `dueAt` and `reminded` present → ignored · E7 docs
+  slot · `lateAt`, `reviewLateAt` · an unknown stage key → `FormatException` · `dueAt`, `reminded`, `waitingSince`, `kitchenDoneAt` and `ratingContactedAt` present → ignored · E7 docs
   read the same · analyze clean · all tests pass
 - **Model:** Opus
 - **Owner:** Claude

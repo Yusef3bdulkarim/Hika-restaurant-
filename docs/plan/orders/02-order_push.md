@@ -1,7 +1,8 @@
 # Orders / 02 — Order push
 
 _Status: **approved** · 2026-12-22 · P1, P2 = (a), P3 texts · assumptions G1-G13 confirmed (user).
-Changes of the breakdown: the tokens live in `push_tokens/{token}` (P1), the breakdown shape and `00-architecture.md` follow._
+Changes of the breakdown: the tokens live in `push_tokens/{token}` (P1), the breakdown shape and `00-architecture.md` follow.
+**Changed 2026-12-26** (`00-staff-bot.md` T4b, T8, T27, T28), waits for the user's okay: one push for accept and start, «خلص» of a pickup, «لم يستلم»._
 
 - **Goal:** the customer gets a push at the 10 steps of F1 (design review), with the words of each step, on every phone signed in
   to the account. The code that writes the order sends it right after the write (breakdown D2), and a push that fails never stops
@@ -13,7 +14,7 @@ Changes of the breakdown: the tokens live in `push_tokens/{token}` (P1), the bre
   push is written here and sent by the `orderTimers` job (03) · the late flag sends no push (A13) · the notification switches
   (E10) · iOS: APNs key and entitlement (E11) · the in-app notifications list (E11) · anything on prod
 - **Decision points for the user:** resolved (P1-P3)
-- **Starts after:** orders/01 `staff_buttons` is built and merged (its `run-action.ts`, `staff-updates.ts`, `handle-tap.ts`,
+- **Starts after:** orders/01 `staff_buttons` and orders/13 `kitchen_and_alerts` are built and merged (their `run-action.ts`, `staff-updates.ts`, `handle-tap.ts`,
   `handle-answer.ts`)
 
 ## Decisions (user, 2026-12-22: P1, P2 = (a), P3 texts as written)
@@ -33,9 +34,11 @@ Changes of the breakdown: the tokens live in `push_tokens/{token}` (P1), the bre
 ## Assumptions (user confirmed, 2026-12-22)
 
 **Which push, when**
-- G1 The 10 pushes of F1 and the action that sends each: «بدء التحضير» · «قبول» · «رفض» · «خرج للتوصيل» · «جاهز للاستلام» ·
+- G1 The 10 pushes of F1 and the action that sends each: «بدء التحضير» · «قبول بس» · «قبول وبدء التحضير» (one push for both, T27) · «رفض» ·
+  «خرج للتوصيل» · «خلص» of a pickup or the cashier's «جاهز للاستلام» · «لم يستلم» (as a cancel, T28) ·
   «تأخير 15» and «تأخير 30» · «متأكد» of the fee · «متأكد» of «إلغاء الطلب» · `endHolds` cancels · the rating (03's job, written
-  here). No push for: a new order, «تم التوصيل» and «تم التسليم», «رجوع خطوة», the refund, the customer's own cancel (F1)
+  here). No push for: a new order, «تم التوصيل» and «تم التسليم», «رجوع خطوة», «خلص» of a delivery, «رجوع» of the kitchen, the refund, the customer's own
+  cancel (F1)
 - G2 A rejection of attempt 3 locks the page (A8): its push has its own words (Texts), not the 4 reasons
 - G3 The words are built from the order as it is after the write: a delay and an accept give the new time. They come from the same
   pure functions that build the write in `staff-updates.ts` (01), so the push and the order never disagree
@@ -75,13 +78,14 @@ Customer words, sample order #1024, as soon as possible delivery at 9:40 م.
 |---|---|---|
 | Preparing | «جار تحضير طلبك» · slot: «بدأ تحضير طلبك المجدول» | the time line |
 | Payment accepted | «تم تأكيد الدفع» | the time line |
+| Accepted and started (T27) | «تم تأكيد الدفع وجار تحضير طلبك» | the time line |
 | Receipt rejected | «نحتاج صورة أخرى للإيصال» | «الصورة غير واضحة ونحتاج صورة أوضح» · «وصل 353 ج.م من 403 ج.م والباقي 50 ج.م» · «التحويل غير ظاهر لدينا ونحتاج صورة الإيصال الصحيح» · «الإيصال لطلب آخر ونحتاج إيصال طلب #1024» |
 | Attempt 3 rejected | «تعذر تأكيد الدفع» | «يرجى الاتصال بالمطعم لإكمال طلب #1024» |
 | On the way | «طلبك في الطريق» | the time line |
 | Ready | «طلبك جاهز» | «بانتظارك في الفرع» |
 | Delay | «تم تحديث وقت الوصول» · pickup: «تم تحديث وقت الاستلام» | the new time line |
 | Fee set | «تم تحديد رسوم التوصيل» | «رسوم التوصيل 40 ج.م والإجمالي 418 ج.م» |
-| Cancelled by the restaurant | «ألغى المطعم طلبك» | «بسبب صنف غير متوفر» · «لتعذر الاتصال بك» · «بناء على طلبك» · «لتعذر التوصيل إلى عنوانك» · «سبب آخر»: the typed text |
+| Cancelled by the restaurant | «ألغى المطعم طلبك» | «بسبب صنف غير متوفر» · «لتعذر الاتصال بك» · «بناء على طلبك» · «لتعذر التوصيل إلى عنوانك» · the same on a pickup (T28): «لعدم استلام الطلب من الفرع» · «سبب آخر»: the typed text |
 | Hold over | «انتهى وقت التحويل» | «تم إلغاء طلب #1024 لعدم وصول الإيصال في وقته» |
 | Rating (03) | «ما رأيك في طلبك» | «تقييمك لطلب #1024 يهمنا» |
 
@@ -99,7 +103,7 @@ orderTimers (03) ──▶ rating flag in its transaction ──▶ sendOrderPus
 
 ```
 push_tokens/{token}   { uid, platform: 'android' | 'ios', updatedAt }   owner create, update, delete · no read · server read, delete
-OrderPush             { orderId, uid, type, title, body }               type: preparing | paymentAccepted | receiptRejected |
+OrderPush             { orderId, uid, type, title, body }               type: preparing | paymentAccepted | acceptedPreparing | receiptRejected |
                                                                         receiptLocked | onTheWay | ready | delayed | feeSet |
                                                                         cancelled | holdOver | rating
 ```
@@ -116,7 +120,7 @@ Free limits: functions 2M calls a month, Firestore 50,000 reads and 20,000 write
 | a push | none more (inside the tap or the job) | 1 query: 1 read per token, 1 read when there is none | 1 call |
 | a dead token | — | 1 delete | — |
 
-A cash delivery gets 2 pushes (preparing, on the way) + the rating; a transfer up to 5. 100 orders a day ≈ 300-400 reads: far under
+A cash delivery gets 2 pushes (preparing, on the way) + the rating; a transfer up to 4. 100 orders a day ≈ 300-400 reads: far under
 the limits.
 
 ---
@@ -142,7 +146,7 @@ the limits.
   `functions/test/unit/push/order-push.test.ts`
 - **Do NOT touch:** anything that writes or sends
 - **Done when:** tests, each the whole title and body: the time line for delivery, pickup, both slots, no time, a range over
-  midnight (11:50 م to 12:10 ص) · each type · each reject reason and the short amount · attempt 3 · each cancel reason and a typed
+  midnight (11:50 م to 12:10 ص) · each type · each reject reason and the short amount · attempt 3 · each cancel reason, «لم يستلم» of a pickup and a typed
   one · no text has tashkeel or punctuation outside `ج.م`, times and `#` · build, lint, `test:unit` clean
 - **Model:** Opus
 - **Owner:** Claude
@@ -155,7 +159,7 @@ the limits.
 - **Touch:** create `functions/src/push/staff-push.ts` (`staffPush(order, action, value, now)`) · `functions/src/orders/staff-updates.ts`
   (export the new time of a delay and of an accept, no change in what it writes) · `functions/test/unit/push/staff-push.test.ts`
 - **Do NOT touch:** `run-action.ts` (05)
-- **Done when:** tests: every action of 01's «Rules» → its push or none · a delay of 15 then 30 → the time after each · accept as
+- **Done when:** tests: every action of 01's «Rules» and of 13 → its push or none · accept and start → one · a delay of 15 then 30 → the time after each · accept as
   soon as possible (the area minutes from now) and slot · fee 40 on 378 → 418 · attempt 3 rejected → locked · the push time equals
   the time `staffUpdate` writes · build, lint, `test:unit` clean
 - **Model:** Opus
@@ -198,8 +202,8 @@ the limits.
   messaging passed down, `getMessaging()`) · `functions/test/functions/run-action.test.ts` · `functions/test/functions/handle-tap.test.ts`
   · `functions/test/functions/handle-answer.test.ts`
 - **Do NOT touch:** the rules and the writes of 01
-- **Done when:** Emulator tests with a fake Telegram and a fake messaging: «بدء التحضير» → one push after the toast · «رجوع خطوة»,
-  «تم التوصيل», the refund → none · a stale tap (`changed`) → none · fee, reject with «المبلغ ناقص», cancel with «سبب آخر» → their push
+- **Done when:** Emulator tests with a fake Telegram and a fake messaging: «بدء التحضير» → one push after the toast · «خلص» of a pickup → one, of a delivery → none ·
+  «رجوع خطوة», «تم التوصيل», the refund → none · a stale tap (`changed`) → none · fee, reject with «المبلغ ناقص», cancel with «سبب آخر» → their push
   after «متأكد» · the messaging fails → the toast and the write as without it · the 01 tests still pass · build, lint,
   `test:functions` clean
 - **Model:** Opus
