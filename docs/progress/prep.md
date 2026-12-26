@@ -18,7 +18,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - D3, A2 and the `orders` schema of `checkout_payment/00-breakdown.md` ✓ follow plan 10 (`build.md` «For Prep»)
 - Step 57: overview L42 ✓ updated · E9 breakdown ✓ approved → `docs/plan/wallet/00-breakdown.md` (D1-D4 = (a), A1-A24, the balance 30 days, the alert 5 days before)
 - Step 58: plan `wallet/01-loyalty_backend` ✓ approved (P1 = (a) a plain hash marks the gift, M1-M14, 15 tasks)
-- Step 59 (next): plan `wallet/02-balance_expiry`
+- Step 59 (now): plan `wallet/02-balance_expiry` drafted, waits for the user: P1 (the Android channel) and B1-B14
 
 ## Ready for Build
 
