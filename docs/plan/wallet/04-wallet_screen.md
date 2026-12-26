@@ -14,7 +14,7 @@ _Status: **draft** · 2026-12-26 · P1-P3 and S1-S24 wait for the user. Built on
 
 ## Decisions (user)
 
-- **P1 A history with no rows.** Not drawn: every variant has at least «هدية الترحيب». It happens for real.
+- **P1 A history with no rows** ✓ (a) (user, 2026-12-26). Not drawn: every variant has at least «هدية الترحيب». It happens for real.
   Example: Ahmed deletes his account and signs up again with the same number. No second gift (D1), so his wallet has 0 ج.م and not one row.
   (a) no «السجل» part at all until the first row. The card already says «تبدأ نقاطك مع أول طلب» · (b) the title «السجل» with one gray line «ستظهر هنا كل حركة على رصيدك».
   **My pick: (a)**: nothing new to draw, and nothing looks missing
