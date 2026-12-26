@@ -35,10 +35,10 @@ transfer until the receipt is sent · refund in cash from the branch within 24 h
 - `getUpdates` and a webhook do not work together: the script of 04 that finds the group stops working after E8
 - A message with inline buttons can be edited, no time limit is stated
 
-## Three groups (2026-12-26, user, still in discussion)
+## Four groups (2026-12-26, user, one point at a time)
 
 Changes S1, S2 and S5 above, and the plans orders/01, 03, 04 (approved, not built) with a small part of the built card (E7/04). The plans are
-changed only when this section is decided as a whole.
+not changed yet (Prep step 54c): do not build orders/01-04 before that.
 
 | # | Point | Decided (user) |
 |---|---|---|

@@ -11,6 +11,7 @@ _Status: **in discussion** · 2026-12-26 (user). Epic E12, after the release (E1
 | D3 | Sign-in | One account, one email and one password, made by us and given to the owner. No sign-up |
 | D4 | What it edits | Everything of the menu and the app: items, prices, discounts, add-ons, sections, meals, banners, codes, areas, hours · and sends notifications |
 | D5 | When | After the customer app is released |
+| D6 | Until then | The owner calls the user, who changes prices and the rest with Claude. Nothing is built for it in the bot |
 
 ## Rules agreed when this was planned for the bot (they hold here, the screens are new)
 
@@ -26,4 +27,5 @@ _Status: **in discussion** · 2026-12-26 (user). Epic E12, after the release (E1
 
 ## Open
 
-- What «sends notifications» covers · who changes prices and items between the release and this app · Android only or iPhone too
+- What «sends notifications» covers: taken as an offer written by the owner and sent to every customer who left «العروض الجديدة وأكواد الخصم» on (`M7-29-Settings`), said to
+  the user, not refused. The customer app must be able to receive it **before** the release (E10 switch, E11) · Android only or iPhone too
