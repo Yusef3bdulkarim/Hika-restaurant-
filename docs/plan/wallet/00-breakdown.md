@@ -1,6 +1,6 @@
 # E9 — Wallet · Breakdown
 
-_Status: **draft** · 2026-12-26 · D1-D4 = (a) (user) · A1-A24 to confirm.
+_Status: **approved** · 2026-12-26 · D1-D4 = (a) · A1-A24 confirmed · the balance stays 30 days, the alert comes 5 days before (user).
 Built on the design review `00-design-review.md` (W1-W10, H1, H2, artifact version `1798159271-0586`), the E8 plans (`orders/01`-`15`) and
 `app_shell/00-weak-connection.md`._
 
@@ -15,7 +15,7 @@ phone saved (completeProfile) ──▶ gift +15 ج.م ──▶ snackbar «حس
 placeOrder with the balance on ──▶ −17 ج.م, row «في الطلب #1031»          the points are written in the order with the customer's own rate
 any cancel ──▶ +17 ج.م, row «مسترد من الطلب الملغي #1031»
 «تم التوصيل» in the orders group ──▶ one transaction: order delivered · balance +13 · row «من الطلب #1024» · spent + · level up? · ends 30 days from today
-orderTimers (E8) ─┬▶ 6:00 م: ends in 10 days ──▶ one push ──▶ wallet
+orderTimers (E8) ─┬▶ 6:00 م: ends in 5 days ──▶ one push ──▶ wallet
                   └▶ after 4:00 ص: the end day has passed ──▶ balance 0, row «انتهت صلاحية الرصيد»
 
 users/{uid}, one live listener ──▶ Home card ──tap──▶ wallet «المحفظة» ◀──tap── points line of the delivered order · push
@@ -36,7 +36,7 @@ users/{uid}, one live listener ──▶ Home card ──tap──▶ wallet «�
 | # | Sub-feature | Branch | Contents | Depends on | ~Tasks |
 |---|---|---|---|---|---|
 | 01 | `loyalty_backend` (backend) | `feat/loyalty-backend` | the loyalty numbers in their new place (D3), read strictly · the customer's own rate in `previewCart` and `placeOrder` · one writer of the history rows · rows for a used and a returned balance · «تم التوصيل» adds points, spent, level and the end day in its own transaction · welcome gift in `completeProfile` (D1) · rules · seeds and a test customer near a level · the line of the daily report (D4) | E8 01-04, 14 | 13 |
-| 02 | `balance_expiry` (backend) | `feat/balance-expiry` | the end of a balance and the push 10 days before, both inside `orderTimers` · a push that is not about an order | 01, E8 02, 03 | 6 |
+| 02 | `balance_expiry` (backend) | `feat/balance-expiry` | the end of a balance and the push 5 days before, both inside `orderTimers` · a push that is not about an order | 01, E8 02, 03 | 6 |
 | 03 | `wallet_data` (app domain + data) | `feat/wallet-data` | `AppConfig.loyalty` · the live account of points (D2) · history pages of 10 · the level reached on `Order` · the pure rules: which line on the card, how full the bar is, when the alert shows | 01, E8 05, app_shell/05 | 9 |
 | 04 | `wallet_screen` | `feat/wallet-screen` | page `/wallet`: card, balance line, alerts, «مستويات هيكا», «كيف يعمل», «السجل» by month, load more, first, paused, gold, loading, offline, error | 03 | 9 |
 | 05 | `wallet_links` | `feat/wallet-links` | Home card with its one line and its tap, no card at 0 · guest card with the gift · snackbar after the phone step · points line and level line on the delivered order · the tap on the expiry push · the balance switch goes off after an order | 04, E8 07, 11, 12 | 9 |
@@ -46,7 +46,7 @@ users/{uid}, one live listener ──▶ Home card ──tap──▶ wallet «�
 ## Backend shape (draft: the final one is in plans 01 and 02)
 
 ```
-config/app.loyalty (D3)         { pointsPaused, pointsPerPound 20, minBalanceUse 15, expiryDays 30, alertDays 10, welcomeGift 15,
+config/app.loyalty (D3)         { pointsPaused, pointsPerPound 20, minBalanceUse 15, expiryDays 30, alertDays 5, welcomeGift 15,
                                   tiers [{ key: bronze, rate 3, from 0 }, { silver, 4, 25000 }, { gold, 5, 50000 }] }      test values
 users/{uid}                     + spent int · tier 'bronze' | 'silver' | 'gold' · balanceEndsOn 'YYYY-MM-DD' (Cairo)      server written
                                   absent = 0, bronze, no end day
@@ -110,7 +110,7 @@ welcome_gifts/{hash of the phone}         { at }      server only (D1)
   November. The gift: its day + 30. The pages draw 90 days and 20 January: samples, the app writes the number of the config, no Claude Design round
 - A9 The balance can be used all through its last day and the night of it. It goes after 4:00 ص of the next day, so `previewCart` and `placeOrder` need no
   check of the date
-- A10 The push goes once, at 6:00 م, 10 days before, only with a balance above 0: title «رصيدك ينتهي قريبا», body «رصيدك 25 ج.م ينتهي يوم 30 ديسمبر اطلب
+- A10 The push goes once, at 6:00 م, 5 days before (user, 2026-12-26, was 10), only with a balance above 0: title «رصيدك ينتهي قريبا», body «رصيدك 25 ج.م ينتهي يوم 30 ديسمبر اطلب
   قبلها». Its tap opens the wallet
 - A11 Both runs are inside `orderTimers`, as the report is: once a day, tried again each minute inside their hour. A failure of one never stops the order timers.
   A missed end run is caught up the next night, a missed push is not sent late
@@ -126,7 +126,7 @@ welcome_gifts/{hash of the phone}         { at }      server only (D1)
 - A17 The bar = spent ÷ the limit of the next level (1,200 of 25,000 = 5 %, 25,600 of 50,000 = 51 %, as drawn), full for gold. «Near» = the last 20 % between two
   levels: from 20,000 and from 45,000 (W3)
 - A18 The line under the bar with nothing spent yet: «هديتك جاهزة لأول طلب» with a balance, «تبدأ نقاطك مع أول طلب» without one
-- A19 The alert and the orange Home line show from 10 days before to the last day, with a balance above 0, by the Cairo day. Expiry and paused together: the wallet
+- A19 The alert and the orange Home line show from 5 days before to the last day, with a balance above 0, by the Cairo day. Expiry and paused together: the wallet
   shows both, expiry first · Home only the first (H1)
 - A20 Start and weak connection as the orders (W7): the server has 3 seconds, with a gray card in place when the copy has a balance, then the copy. Never an
   old balance that jumps on a good connection. The first load of the wallet with no copy: gray bars, 30 seconds, then the error
@@ -150,11 +150,11 @@ welcome_gifts/{hash of the phone}         { at }      server only (D1)
 - **E11:** the points rows of the notifications list, the real numbers on prod
 - **Not built:** «هدية من هيكا» (W7) · a push when points are added or a level is reached (H2) · a running balance in the history (W2)
 
-## Doc updates on approval
+## Doc updates on approval (✓ done 2026-12-26)
 
 - `00-roadmap.md` E9 row: whole balance, 30 days after the last delivered order · welcome gift · Home points card in place of «points line in the header»
 - `00-architecture.md` §5: `config/app.loyalty` in place of `config/loyalty`, the new fields of `users/{uid}`, `welcome_gifts`, balance expiry inside `orderTimers`
-- `00-project-overview.md`: done with Step 57 (W5, W8, W10)
+- `00-project-overview.md`: W5, W8, W10, 30 days, the alert 5 days before
 
 ## Review
 

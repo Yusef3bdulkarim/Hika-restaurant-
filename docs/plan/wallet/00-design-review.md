@@ -180,8 +180,8 @@ Rules behind the samples: a tier only gives a higher rate (bronze 3%, silver 4%,
 
 ## Change (user, 2026-12-26)
 
-The balance stays **30 days**, not 90 (W5, W10 and every text above): from the last delivered order, the gift from its day. The number comes from the
-config, so the pages keep their samples.
+The balance stays **30 days**, not 90 (W5, W10 and every text above): from the last delivered order, the gift from its day. The push and the
+alerts come **5 days** before, not 10 (W6). The numbers come from the config, so the pages keep their samples.
 
 ## Re-pull (2026-12-25)
 

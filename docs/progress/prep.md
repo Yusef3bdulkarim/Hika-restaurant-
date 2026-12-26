@@ -2,11 +2,6 @@
 
 _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/pipeline.md`. Max 100 lines._
 
-## Waiting for user
-
-- **E9 breakdown, the last step:** D1-D4 ✓ (a), the balance stays 30 days (was 90). Answer when the alert comes (5 or 10 days before), then:
-  assumptions A1-A24 → approved → docs PR merged → plan wallet/01
-
 ## Now
 
 - Steps 1-4 (design pull, pre-E5 fixes, E5 review and breakdown): `docs/progress/archive.md` § Prep steps 1-4
@@ -21,7 +16,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 56: «weak connection in the whole app» ✓ reviewed, W1-W7 → `docs/plan/app_shell/00-weak-connection.md` · the owner's app makes the photo sizes itself (`admin_app/00-decisions.md`)
 - Step 56b: plan `app_shell/05-weak_connection` ✓ approved (W1-W6, P1, P2 = (a), E1-E20, 17 tasks) · orders/05-09 and 11 changed for W4, W5, W7, orders/08 P7 = (a): 20 upload tries
 - D3, A2 and the `orders` schema of `checkout_payment/00-breakdown.md` ✓ follow plan 10 (`build.md` «For Prep»)
-- Step 57: overview L42 ✓ updated (W5, W8, W10) · E9 breakdown **drafted** → `docs/plan/wallet/00-breakdown.md`, D1-D4 discussed one by one, then A1-A24
+- Step 57: overview L42 ✓ updated · E9 breakdown ✓ approved → `docs/plan/wallet/00-breakdown.md` (D1-D4 = (a), A1-A24, the balance 30 days, the alert 5 days before)
+- Step 58 (next): plan `wallet/01-loyalty_backend`
 
 ## Ready for Build
 
