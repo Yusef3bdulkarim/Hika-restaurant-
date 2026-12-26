@@ -1,6 +1,6 @@
 # App shell / 05 — Weak connection
 
-_Status: **draft** · 2026-12-26 · P1 = (a) (user), P2 not decided yet · assumptions E1-E20 not confirmed yet._
+_Status: **draft** · 2026-12-26 · P1, P2 = (a) (user) · assumptions E1-E20 not confirmed yet._
 
 - **Goal:** on a very weak connection the app opens in 3 seconds with what the phone has, says an error only after 30, never locks a page for 60, and loads
   a quarter of the photo bytes
@@ -10,7 +10,7 @@ _Status: **draft** · 2026-12-26 · P1 = (a) (user), P2 not decided yet · assum
 - **Review:** `00-weak-connection.md`, W1-W6 (user, 2026-12-26)
 - **Out of scope:** orders (W7, written in `orders/05-09` and `11`) · «تأكيد الطلب» (`checkout_payment/07` P1) · `previewCart` (10 seconds, `checkout_payment/11` P5) ·
   Google sign-in · page 19 · the location · the real photos · new packages (none needed) · anything on prod
-- **Decision points for the user:** P2 (P1 resolved)
+- **Decision points for the user:** resolved (P1, P2)
 - **Starts after:** `menu/10` is merged, and before `orders/01`
 
 ## Decisions
@@ -21,11 +21,11 @@ _Status: **draft** · 2026-12-26 · P1 = (a) (user), P2 not decided yet · assum
   (a) nothing moves in front of him: the answer is kept on the phone, the next opening shows the maintenance page, and `placeOrder` refuses an order meanwhile (built) ·
   (b) the app goes to the maintenance page at once, wherever he is, also in the middle of choosing an item. (a): rare, and the server already
   protects the order. (b) needs a listener over the whole app and care for the pages open at that moment
-- **P2 The words after 30 seconds.** W2: with a network and no answer in 30 seconds, an error shows with «إعادة المحاولة». The two screens of today are both wrong for it:
+- **P2 The words after 30 seconds** ✓ (a), the words as written (user, 2026-12-26). W2: with a network and no answer in 30 seconds, an error shows with «إعادة المحاولة». The two screens of today are both wrong for it:
   «لا يوجد اتصال بالإنترنت» is only for no network at all (W2), and «حدثت مشكلة من جهتنا» says that the fault is ours.
   Example: a new customer opens the menu in a far village, his phone shows one bar of network, and nothing came for 30 seconds.
   (a) the same screen and picture as no connection, with other words: «الاتصال ضعيف» and «التحميل مستمر ويمكن إعادة المحاولة الآن» ·
-  (b) «حدثت مشكلة من جهتنا» as it is, no new text. **My pick: (a)**: no new look, so no Claude Design round
+  (b) «حدثت مشكلة من جهتنا» as it is, no new text. (a): no new look, so no Claude Design round
 
 ## Assumptions
 
