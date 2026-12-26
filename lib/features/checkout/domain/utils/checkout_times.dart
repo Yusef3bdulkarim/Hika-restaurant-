@@ -20,7 +20,7 @@ const _slot = Duration(minutes: 30);
 
 /// What can be chosen at [now], worked out on the phone in Cairo time, the
 /// same as the server gives (`functions/src/checkout/times.ts` and
-/// `checkout-options.ts`, `functions/src/core/opening-hours.ts`).
+/// `functions/src/core/opening-hours.ts`).
 ///
 /// [delivery] is ignored for pickup. It is null with no area chosen; its
 /// `area` is null when that area is no longer there. The dates of the days are

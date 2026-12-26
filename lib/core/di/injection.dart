@@ -91,7 +91,6 @@ import '../../features/checkout/domain/repositories/checkout_repository.dart';
 import '../../features/checkout/domain/repositories/sent_order_repository.dart';
 import '../../features/checkout/domain/usecases/check_sent_order.dart';
 import '../../features/checkout/domain/usecases/forget_sent_order.dart';
-import '../../features/checkout/domain/usecases/get_checkout_options.dart';
 import '../../features/checkout/domain/usecases/order_id_for.dart';
 import '../../features/checkout/domain/usecases/place_order.dart';
 import '../../features/checkout/presentation/bloc/checkout_bloc.dart';
@@ -448,7 +447,6 @@ void configureDependencies() {
     ..registerLazySingleton<SentOrderRepository>(
       () => SentOrderRepositoryImpl(sl()),
     )
-    ..registerLazySingleton<GetCheckoutOptions>(() => GetCheckoutOptions(sl()))
     ..registerLazySingleton<OrderIdFor>(() => OrderIdFor(sl(), sl()))
     ..registerLazySingleton<PlaceOrder>(() => PlaceOrder(sl(), sl()))
     ..registerLazySingleton<CheckSentOrder>(() => CheckSentOrder(sl(), sl()))

@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-/// What the server says about the chosen place. Pickup is always [ok].
+/// What the chosen place is for an order. Pickup is always [ok].
 enum PlaceState {
   /// A delivery area with a price and slots.
   ok,

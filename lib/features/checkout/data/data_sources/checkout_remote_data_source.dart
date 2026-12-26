@@ -18,16 +18,6 @@ class CheckoutRemoteDataSource {
   /// The version of the app, as `placeOrder` wants it.
   String get appVersion => _packageInfo.version;
 
-  /// Asks the callable `checkoutOptions` what is open for the place in [json]
-  /// and returns the answer as it comes. Errors pass through untouched: the
-  /// repository maps them.
-  Future<Object?> options(Map<String, dynamic> json) async {
-    final result = await _functionsProvider.instance
-        .httpsCallable('checkoutOptions')
-        .call<Object?>(json);
-    return result.data;
-  }
-
   /// The id of a new `orders` doc reference. Made on the phone, nothing is
   /// written.
   String newOrderId() =>

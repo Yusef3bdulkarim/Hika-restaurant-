@@ -349,7 +349,8 @@ Example (4 adds from the menu, 3 quantity changes, checkout): 7 `previewCart` + 
 - **Done when:** no `checkoutOptions` left in `lib/`, `test/`, `functions/` but in old comments that name a plan · analyze, build, lint clean · all suites pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** as planned. `request.ts` had no other user. The kept answers of 30 minutes went with the call. Outside the list: comments that named the deleted files, and `config-data.test.ts` checks both transfer methods through `readPayments` in place of `transfersOf`. The function on `hika-dev` is deleted after the merge (15)
 
 ## 15 — Review, phone run, merge
 

@@ -1,7 +1,7 @@
 // Compare with what the customer saw (plan checkout_payment/02 task 07, W4-W6, W9-W11): the live
 // bill, time and transfer against the request, every change in one answer (W6), never only the
 // first. Pure: the caller reads the docs and builds the bill with `readCart`.
-// The time follows checkoutOptions (plan 01): the place gives the minutes, and a slot must be one
+// The time follows `checkout/times.ts`: the place gives the minutes, and a slot must be one
 // `slotDays` gives now. A transfer has no limit by time (plan 11 P8).
 
 import type { Bill } from '../cart/bill.js';
@@ -31,13 +31,13 @@ export interface CompareInput {
   area: DeliveryArea | null;
   payments: Pick<Payments, TransferMethod>;
   hours: OpeningHours;
-  // Read for pickup only, null for delivery, so a bad `pickupMinutes` never stops a delivery (as
-  // checkoutOptions). A pickup with none is the bad `config/app` checkoutOptions refuses.
+  // Read for pickup only, null for delivery, so a bad `pickupMinutes` never stops a delivery. A
+  // pickup with none is a bad `config/app`.
   pickupMinutes: number | null;
   now: Date;
 }
 
-// What the place gives, as in checkoutOptions: minutes only for pickup and an ok area.
+// What the place gives: minutes only for pickup and an ok area.
 interface PlaceTimes {
   minutes: number | null;
   byPhone: boolean;
@@ -73,9 +73,9 @@ function pickupTimes(pickupMinutes: number | null): PlaceTimes {
   return { minutes: pickupMinutes, byPhone: false };
 }
 
-// As checkoutOptions: a by phone, closed or missing area gives no minutes, so no slots, and only
-// a by phone area turns the transfer off. A fixed fee area always has minutes (G2); none would be
-// a bad doc, so it gives none.
+// A by phone, closed or missing area gives no minutes, so no slots, and only a by phone area turns
+// the transfer off. A fixed fee area always has minutes (G2); none would be a bad doc, so it gives
+// none.
 function deliveryTimes(area: DeliveryArea | null): PlaceTimes {
   if (area === null || !area.open) return { minutes: null, byPhone: false };
   if (area.fee === null) return { minutes: null, byPhone: true };

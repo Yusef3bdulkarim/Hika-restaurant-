@@ -93,7 +93,6 @@ function placeOrder(db: Firestore, uid: string, request: PlaceOrderRequest, now:
       throw new HttpsError('failed-precondition', 'Order refused.', { reason: 'transferWaiting', orderId: waitingId });
     }
 
-    // Hours, payments and pickup minutes as checkoutOptions reads them.
     const hours = readOpeningHours(cart.app);
     const payments = readPayments(paymentsSnap.data());
     if (payments.problems.length > 0) {

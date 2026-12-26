@@ -8,8 +8,8 @@ import '../../domain/entities/place_order_result.dart';
 
 /// The `placeOrder` request for [request] (02 § Request and response). Every
 /// key is sent, null where the contract allows it: the server refuses a
-/// missing one. A line is its `previewCart` form plus the note. `start` goes
-/// back as `checkoutOptions` gave it: a UTC instant.
+/// missing one. A line is its `previewCart` form plus the note. `start` is a
+/// UTC instant.
 ///
 /// A [NoTime] cannot be sent and throws [ArgumentError]: a draft without a
 /// time cannot be confirmed, so reaching here is a bug.

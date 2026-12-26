@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
-import { readPayments, readPickupMinutes, transfersOf } from '../../../src/checkout/payments.js';
+import { readPayments, readPickupMinutes } from '../../../src/checkout/payments.js';
 import { type ConfigDocName, ConfigError } from '../../../src/core/errors.js';
 
 const VODAFONE_CASH = { number: '01012345678', name: 'Hika' };
@@ -201,24 +201,6 @@ describe('readPayments', () => {
     const payments = readPayments(paymentsDoc({ vodafoneCash: {}, holdMinutes: 0, reviewMinutes: 0 }));
 
     expect(payments.problems).toEqual(['vodafoneCash', 'holdMinutes', 'reviewMinutes']);
-  });
-});
-
-describe('transfersOf', () => {
-  test('should list Vodafone Cash then InstaPay when both are on', () => {
-    expect(transfersOf(readPayments(paymentsDoc()))).toEqual(['vodafoneCash', 'instapay']);
-  });
-
-  test('should list only InstaPay when Vodafone Cash is off', () => {
-    expect(transfersOf(readPayments(paymentsDoc({ vodafoneCash: null })))).toEqual(['instapay']);
-  });
-
-  test('should list only Vodafone Cash when InstaPay is off', () => {
-    expect(transfersOf(readPayments(paymentsDoc({ instapay: null })))).toEqual(['vodafoneCash']);
-  });
-
-  test('should list nothing when the doc is missing', () => {
-    expect(transfersOf(readPayments(undefined))).toEqual([]);
   });
 });
 

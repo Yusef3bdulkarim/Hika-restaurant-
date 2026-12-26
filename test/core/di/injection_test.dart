@@ -48,7 +48,6 @@ import 'package:hika_app/features/checkout/domain/repositories/checkout_reposito
 import 'package:hika_app/features/checkout/domain/repositories/sent_order_repository.dart';
 import 'package:hika_app/features/checkout/domain/usecases/check_sent_order.dart';
 import 'package:hika_app/features/checkout/domain/usecases/forget_sent_order.dart';
-import 'package:hika_app/features/checkout/domain/usecases/get_checkout_options.dart';
 import 'package:hika_app/features/checkout/domain/usecases/order_id_for.dart';
 import 'package:hika_app/features/checkout/domain/usecases/place_order.dart';
 import 'package:hika_app/features/checkout/presentation/bloc/checkout_bloc.dart';
@@ -645,12 +644,6 @@ void main() {
     });
 
     group('checkout', () {
-      test('should resolve GetCheckoutOptions', () async {
-        await configureWithFakeFirebase();
-
-        expect(sl<GetCheckoutOptions>(), isA<GetCheckoutOptions>());
-      });
-
       test('should resolve OrderIdFor', () async {
         await configureWithFakeFirebase();
 

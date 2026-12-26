@@ -53,14 +53,6 @@ export function readPayments(data: unknown): Payments {
   return { vodafoneCash, instapay, holdMinutes, reviewMinutes, problems };
 }
 
-// The methods that are on, Vodafone Cash first.
-export function transfersOf(payments: Pick<Payments, TransferMethod>): TransferMethod[] {
-  const methods: TransferMethod[] = [];
-  if (payments.vodafoneCash !== null) methods.push('vodafoneCash');
-  if (payments.instapay !== null) methods.push('instapay');
-  return methods;
-}
-
 // `config/app.pickupMinutes`: a whole number ≥ 1, else a ConfigError.
 export function readPickupMinutes(appData: unknown): number {
   return readConfigDoc('app', appData, (doc) => {

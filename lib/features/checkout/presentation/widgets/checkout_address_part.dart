@@ -47,8 +47,8 @@ class CheckoutAddressPart extends StatelessWidget {
   /// The chosen place with its live address and area.
   final DeliveryPlaceState state;
 
-  /// What the server said about the place, null until it answers. A closed,
-  /// missing or by-phone word counts next to the live area.
+  /// What the checkout knows about the place, null until its times are worked
+  /// out. A closed, missing or by-phone word counts next to the live area.
   final PlaceState? placeState;
 
   /// With saved addresses, no place opens the choice instead of the form.

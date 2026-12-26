@@ -32,7 +32,6 @@ class _MockDocumentReference extends Mock
 class _MockPackageInfo extends Mock implements PackageInfo {}
 
 void main() {
-  const request = <String, dynamic>{'type': 'delivery', 'areaId': 'city-c'};
   const order = <String, dynamic>{'id': 'order-1', 'type': 'pickup'};
 
   late _MockFirebaseFunctions functions;
@@ -53,7 +52,6 @@ void main() {
     callResult = _MockHttpsCallableResult();
 
     when(() => functionsProvider.instance).thenReturn(functions);
-    when(() => functions.httpsCallable(any())).thenReturn(callable);
     when(() => functions.httpsCallable(any(), options: any(named: 'options')))
         .thenReturn(callable);
     when(() => callable.call<Object?>(any<Object?>()))
@@ -82,57 +80,6 @@ void main() {
 
         // Act + Assert
         expect(dataSource.appVersion, '1.2.0');
-      });
-    });
-
-    group('options', () {
-      test('should call checkoutOptions when asking for the options', () async {
-        // Act
-        await dataSource.options(request);
-
-        // Assert
-        verify(() => functions.httpsCallable('checkoutOptions')).called(1);
-      });
-
-      test(
-        'should send the request as it is when asking for the options',
-        () async {
-          // Act
-          await dataSource.options(request);
-
-          // Assert
-          final payload = verify(
-            () => callable.call<Object?>(captureAny<Object?>()),
-          ).captured.single;
-          expect(payload, same(request));
-        },
-      );
-
-      test(
-        'should return the answer as it comes when the call succeeds',
-        () async {
-          // Arrange
-          final answer = <Object?, Object?>{'place': 'ok'};
-          when(() => callResult.data).thenReturn(answer);
-
-          // Act
-          final result = await dataSource.options(request);
-
-          // Assert
-          expect(result, same(answer));
-        },
-      );
-
-      test('should pass the error through when the call fails', () {
-        // Arrange
-        final error = FirebaseException(
-          plugin: 'firebase_functions',
-          code: 'unavailable',
-        );
-        when(() => callable.call<Object?>(any<Object?>())).thenThrow(error);
-
-        // Act + Assert
-        expect(dataSource.options(request), throwsA(same(error)));
       });
     });
 

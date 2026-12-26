@@ -11,7 +11,6 @@ import { handleDeleteAddress } from './address/delete-address.js';
 import { handleSaveAddress } from './address/save-address.js';
 import { handleCompleteProfile } from './auth/complete-profile.js';
 import { handlePreviewCart } from './cart/preview-cart.js';
-import { handleCheckoutOptions } from './checkout/checkout-options.js';
 import { resetSoldOut as clearSoldOut } from './menu/reset-sold-out.js';
 import { handleCancelWaitingOrder } from './orders/cancel-waiting-order.js';
 import { handleChangePayment } from './orders/change-payment.js';
@@ -45,10 +44,6 @@ export const saveAddress = onCall((request) => handleSaveAddress(request.data, r
 
 export const deleteAddress = onCall((request) =>
   handleDeleteAddress(request.data, request.auth),
-);
-
-export const checkoutOptions = onCall((request) =>
-  handleCheckoutOptions(request.data, request.auth, new Date()),
 );
 
 export const placeOrder = onCall((request) => handlePlaceOrder(request.data, request.auth, new Date()));

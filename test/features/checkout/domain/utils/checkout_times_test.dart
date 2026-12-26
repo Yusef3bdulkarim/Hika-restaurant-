@@ -13,8 +13,8 @@ import 'package:hika_app/features/checkout/domain/utils/checkout_times.dart';
 typedef _Json = Map<String, dynamic>;
 
 // The cases the server runs too (functions/test/unit/checkout/times.test.ts).
-// The expected times are written once, in the file, as `checkoutOptions`
-// answers them.
+// The expected times are written once, in the file, in the form of the server
+// (`functions/src/checkout/times.ts`).
 final _cases = [
   for (final json in jsonDecode(
     File('functions/test/fixtures/times-cases.json').readAsStringSync(),
@@ -73,8 +73,8 @@ CheckoutOptions? _optionsOf(_Json input) {
   );
 }
 
-/// The times of [options] as `checkoutOptions` answers them, to compare them
-/// with the file whole.
+/// The times of [options] in the form of the file, to compare them with it
+/// whole.
 _Json _answerOf(CheckoutOptions options) => {
   'asap': switch (options.asap) {
     AsapOk(:final minutes) => {'state': 'ok', 'minutes': minutes},

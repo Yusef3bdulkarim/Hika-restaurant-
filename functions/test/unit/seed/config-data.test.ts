@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 
 import { appData, configDocs, counterData, counterToCreate, missingKeys, paymentsData } from '../../../seed/config-data.js';
-import { readPayments, readPickupMinutes, transfersOf } from '../../../src/checkout/payments.js';
+import { readPayments, readPickupMinutes } from '../../../src/checkout/payments.js';
 import { readConfigDoc } from '../../../src/core/config-doc.js';
 import { readInt } from '../../../src/core/doc-fields.js';
 import { readOpeningHours } from '../../../src/core/opening-hours.js';
@@ -78,7 +78,10 @@ describe('seeded config', () => {
   });
 
   test('should turn both transfer methods on when config/payments is seeded', () => {
-    expect(transfersOf(readPayments(paymentsData))).toEqual(['vodafoneCash', 'instapay']);
+    const { vodafoneCash, instapay } = readPayments(paymentsData);
+
+    expect(vodafoneCash).not.toBeNull();
+    expect(instapay).not.toBeNull();
   });
 
   test('should pass the counter reader at 1000 when counters/orders is seeded', () => {

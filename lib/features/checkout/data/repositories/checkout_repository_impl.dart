@@ -1,62 +1,18 @@
 import 'package:cloud_functions/cloud_functions.dart';
-import 'package:firebase_core/firebase_core.dart';
 
 import '../../../../core/error/failure.dart';
 import '../../../../core/firebase/firebase_failure_mapper.dart';
 import '../../../../core/result/api_result.dart';
-import '../../domain/entities/checkout_draft.dart';
-import '../../domain/entities/checkout_options.dart';
 import '../../domain/entities/order_request.dart';
 import '../../domain/entities/place_order_result.dart';
 import '../../domain/repositories/checkout_repository.dart';
 import '../data_sources/checkout_remote_data_source.dart';
-import '../models/checkout_options_model.dart';
 import '../models/place_order_model.dart';
 
 class CheckoutRepositoryImpl implements CheckoutRepository {
-  CheckoutRepositoryImpl(this._remote, {this._clock = DateTime.now});
+  const CheckoutRepositoryImpl(this._remote);
 
   final CheckoutRemoteDataSource _remote;
-  final DateTime Function() _clock;
-
-  /// The times change with the clock: an answer is good for the length of
-  /// one slot (06 Q31).
-  static const _keepFor = Duration(minutes: 30);
-
-  /// The last good answer per method and area, with the time it came. In
-  /// memory only: it stays while the app runs, also after the page is closed.
-  final _kept = <(CheckoutMethod, String?), (DateTime, CheckoutOptions)>{};
-
-  @override
-  Future<ApiResult<CheckoutOptions>> options({
-    required CheckoutMethod method,
-    String? areaId,
-    bool fresh = false,
-  }) async {
-    final key = (method, areaId);
-    if (!fresh) {
-      final kept = _kept[key];
-      if (kept != null && _clock().difference(kept.$1) < _keepFor) {
-        return ApiSuccess(kept.$2);
-      }
-    }
-    // Built outside the try: a bug here must not look like a server failure.
-    final request = optionsRequestToJson(method: method, areaId: areaId);
-    try {
-      final response = await _remote.options(request);
-      final options = checkoutOptionsFromJson(response);
-      // A failure below leaves the kept answer as it was.
-      _kept[key] = (_clock(), options);
-      return ApiSuccess(options);
-    } on FirebaseException catch (e) {
-      return ApiFailure(mapCallableException(e));
-    } on Exception {
-      // An answer that cannot be read (FormatException) or anything else.
-      return const ApiFailure(ServerFailure());
-    } on TypeError {
-      return const ApiFailure(ServerFailure());
-    }
-  }
 
   @override
   String newOrderId() => _remote.newOrderId();

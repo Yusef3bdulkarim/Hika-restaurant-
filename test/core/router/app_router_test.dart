@@ -96,7 +96,6 @@ import 'package:hika_app/features/cart/presentation/widgets/cart_line_row.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_place_row.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cross_sell_card.dart';
 import 'package:hika_app/features/checkout/domain/entities/checkout_draft.dart';
-import 'package:hika_app/features/checkout/domain/entities/checkout_options.dart';
 import 'package:hika_app/features/checkout/domain/entities/order_request.dart';
 import 'package:hika_app/features/checkout/domain/entities/place_order_result.dart';
 import 'package:hika_app/features/checkout/domain/entities/sent_order.dart';
@@ -312,13 +311,6 @@ class _FakePlaceRepository implements CheckoutRepository {
     places++;
     return answer();
   }
-
-  @override
-  Future<ApiResult<CheckoutOptions>> options({
-    required CheckoutMethod method,
-    String? areaId,
-    bool fresh = false,
-  }) => throw UnimplementedError('the phone works out the times');
 }
 
 /// The orders on the server: [exists] answers whether one is there, and

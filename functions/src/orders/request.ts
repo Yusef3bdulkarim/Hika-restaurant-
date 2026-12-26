@@ -13,7 +13,7 @@ export type OrderType = 'delivery' | 'pickup';
 
 export type PaymentMethod = 'cash' | TransferMethod;
 
-// [start] is the real start of the slot, as checkoutOptions gave it (ISO 8601 UTC).
+// [start] is the real start of the slot, as the app worked it out (ISO 8601 UTC).
 export type OrderTime = { kind: 'asap' } | { kind: 'slot'; start: string };
 
 // What the bill showed (W5). [deliveryFee] is null when no fee was shown (pickup, by phone).
@@ -123,7 +123,7 @@ function parseTime(value: unknown): OrderTime | null {
   }
 }
 
-// Exactly the form of Date.toISOString, the form checkoutOptions sends: a real date and time.
+// Exactly the form of Date.toISOString, the form the app sends: a real date and time.
 function isIsoInstant(value: unknown): value is string {
   if (typeof value !== 'string') return false;
   const ms = Date.parse(value);
