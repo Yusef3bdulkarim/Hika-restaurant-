@@ -23,7 +23,7 @@ _Started 2026-12-26 (prep step 56). One point at a time with the user → a Buil
 | W1 | Opening the app, a customer who used it before | the splash waits for `config/app` and `users/{uid}` from the server: 10 seconds with no answer, no limit when slow, with everything already on the phone | ✓ (a) |
 | W2 | The very first opening, nothing on the phone | the splash, then the gray bars with no limit · with no answer «no connection» after 10 seconds, and its retry gives the same failure at once while the SDK goes on trying | ✓ (b) |
 | W3 | Size of the menu photos | an item has one `imageUrl`, used by the small row (96) and the big item page alike. In the photo test the big one was about 108 KB, the small one about 7 KB: 45 items = about 4.9 MB or 0.3 MB | ✓ two photos |
-| W3b | A photo that failed | it waits for a tap, also when the connection is back | open |
+| W3b | A photo that failed | it waits for a tap, also when the connection is back | ✓ (a) |
 | W4 | Receipt upload | its name (`startReceiptUpload`) can wait 60 seconds · a failure retries by itself only when the network went away and came back, which a slow phone never sees | open |
 | W5 | Buttons that lock the page: send the receipt, change the method, cancel, save an address, save the phone | up to 60 seconds, and back does nothing while the receipt is sent. The same call again is safe for the transfer calls (03 R18), `saveAddress` (01) and `completeProfile` | open |
 | W6 | Delete an address and «تراجع» | the card goes at once, the failure can come 60 seconds later, on another page | open |
@@ -42,3 +42,5 @@ _Started 2026-12-26 (prep step 56). One point at a time with the user → a Buil
   one at once, the big one takes its place when it comes. An item with no small one uses the big one. `tool/hika_photo` gets the 468 size. Done before the
   real photos are uploaded. Measured on 2 public pizza photos (WebP q85): 468 is 20-30 % of the big one, so about 27 KB for our 108 KB, 45 items about 1.2 MB
   in place of 4.9. After the handover the owner's app makes both sizes itself (`docs/plan/admin_app/00-decisions.md`)
+- **W3b A photo that failed** ✓ (a) (user, 2026-12-26): it tries again by itself after 5 seconds, then after 15 more, only while it is on the screen, and looks like loading
+  meanwhile. Then the failed look of today, a tap loads it. The connection back after none at all → the photos on the screen load by themselves
