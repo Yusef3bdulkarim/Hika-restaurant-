@@ -19,7 +19,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 57: overview L42 ✓ updated · E9 breakdown ✓ approved → `docs/plan/wallet/00-breakdown.md` (D1-D4 = (a), A1-A24, the balance 30 days, the alert 5 days before)
 - Step 58: plan `wallet/01-loyalty_backend` ✓ approved (P1 = (a) a plain hash marks the gift, M1-M14, 15 tasks)
 - Step 59: plan `wallet/02-balance_expiry` ✓ approved (P1 = (a) a channel of its own «رصيد النقاط», made in wallet/05, B1-B14, 8 tasks)
-- Step 60 (next): plan `wallet/03-wallet_data`
+- Step 60: plan `wallet/03-wallet_data` ✓ approved (C1-C24, 12 tasks; the history waits 10 seconds, not 30)
+- Step 61 (next): plan `wallet/04-wallet_screen`
 
 ## Ready for Build
 
@@ -67,6 +68,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - orders/12 push_app ✓ merged (PR #112), after orders/11 · no backend change · the real pushes on the phone need orders/01-04 on `hika-dev`
 - wallet/01 loyalty_backend ✓ merged (PR #130), after orders/12 · backend only · on `hika-dev` in this order: `seed:config`, the rules, all the functions, then `config/loyalty` is deleted
 - wallet/02 balance_expiry ✓ merged (PR #131), after wallet/01 is deployed on `hika-dev` · backend only · on `hika-dev`: `orderTimers`, `telegramWebhook`, `endHolds` · the try takes an evening and a night
+- wallet/03 wallet_data ✓ merged (PR #132), after wallet/02 is merged and wallet/01 is deployed on `hika-dev` (the app refuses a config with no `loyalty`) · no backend change, no deploy, no phone run (the live balance of the cart is seen in wallet/04)
 
 ## Open decisions
 
