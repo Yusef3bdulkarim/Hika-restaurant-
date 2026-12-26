@@ -192,7 +192,8 @@ Example (4 adds from the menu, 3 quantity changes, checkout): 7 `previewCart` + 
   add-on or flavor gone · a meal out, a pick out, a pick gone, a price difference · no menu → every line `LineOk` at its own price · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** as planned. `offerSaving` is per piece and also there on a sold out line, as on the server: 06 counts billed lines only. A menu cached in part shows missing lines as `LineRemoved` until the server snapshot (read in the code, for 08)
 
 ## 06 — The bill on the phone
 
