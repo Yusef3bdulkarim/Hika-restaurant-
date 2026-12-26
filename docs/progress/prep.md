@@ -10,17 +10,9 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Steps 19-33 (E7 review, breakdown, plans checkout_payment/01-09): `docs/progress/archive.md` § Prep steps 19-33
 - Steps 34-48 (E8 review, breakdown, plans orders/01-12): `docs/progress/archive.md` § Prep steps 34-48
 - Steps 49-54b (E9 review, A25 fix, plans checkout_payment/10, 11 and menu/10, the staff bot): `docs/progress/archive.md` § Prep steps 49-54b
-- Step 54c: ✓ approved, the plans follow T1-T28 (orders/01-04, new 13 kitchen_and_alerts, 14 daily_report, 15 shift_panel, lines in 05-12) · Build order: 01 → 13 → 02 → 03 → 04 → 14 → 15 → 05
-- Step 55: «Transfer end cases» ✓ checked, (a) and (b) covered, (c) a hold that ended while the app was closed added to orders/11 (H18)
-- Step 55b: «Payment logos» ✓ L1-L6 → `docs/plan/checkout_payment/00-payment-logos.md` · plan `checkout_payment/12-payment_logos` ✓ approved · orders/06 task 12 changed
-- Step 56: «weak connection in the whole app» ✓ reviewed, W1-W7 → `docs/plan/app_shell/00-weak-connection.md` · the owner's app makes the photo sizes itself (`admin_app/00-decisions.md`)
-- Step 56b: plan `app_shell/05-weak_connection` ✓ approved (W1-W6, P1, P2 = (a), E1-E20, 17 tasks) · orders/05-09 and 11 changed for W4, W5, W7, orders/08 P7 = (a): 20 upload tries
-- D3, A2 and the `orders` schema of `checkout_payment/00-breakdown.md` ✓ follow plan 10 (`build.md` «For Prep»)
-- Step 57: overview L42 ✓ updated · E9 breakdown ✓ approved → `docs/plan/wallet/00-breakdown.md` (D1-D4 = (a), A1-A24, the balance 30 days, the alert 5 days before)
-- Step 58: plan `wallet/01-loyalty_backend` ✓ approved (P1 = (a) a plain hash marks the gift, M1-M14, 15 tasks)
-- Step 59: plan `wallet/02-balance_expiry` ✓ approved (P1 = (a) a channel of its own «رصيد النقاط», made in wallet/05, B1-B14, 8 tasks)
-- Step 60: plan `wallet/03-wallet_data` ✓ approved (C1-C24, 12 tasks; the history waits 10 seconds, not 30)
-- Step 61 (next): plan `wallet/04-wallet_screen`
+- Steps 54c-60 (staff bot plans, payment logos, weak connection, E9 breakdown, plans wallet/01-03): `docs/progress/archive.md` § Prep steps 54c-60
+- Step 61: plan `wallet/04-wallet_screen` ✓ approved (P1, P2 = (a), P3 texts, S1-S24, 9 tasks)
+- Step 62 (next): plan `wallet/05-wallet_links`
 
 ## Ready for Build
 
