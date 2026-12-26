@@ -68,6 +68,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - orders/12 push_app ✓ merged (PR #112), after orders/11 · no backend change · the real pushes on the phone need orders/01-04 on `hika-dev`
 - wallet/01 loyalty_backend ✓ merged (PR #130), after orders/12 · backend only · on `hika-dev` in this order: `seed:config`, the rules, all the functions, then `config/loyalty` is deleted
 - wallet/02 balance_expiry ✓ merged (PR #131), after wallet/01 is deployed on `hika-dev` · backend only · on `hika-dev`: `orderTimers`, `telegramWebhook`, `endHolds` · the try takes an evening and a night
+- wallet/03 wallet_data ✓ merged (PR #132), after wallet/02 is merged and wallet/01 is deployed on `hika-dev` (the app refuses a config with no `loyalty`) · no backend change, no deploy, no phone run (the live balance of the cart is seen in wallet/04)
 
 ## Open decisions
 
