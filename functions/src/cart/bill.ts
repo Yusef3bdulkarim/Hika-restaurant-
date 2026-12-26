@@ -1,14 +1,15 @@
 // Bill (plan cart/01 task 07, B3, B5-B9; delivery: plan address/01 task 04, G3-G6, G8): the priced
 // lines, the code result, the configs, the user's balance and the chosen area give the full
-// `previewCart` response. Every field is always there (null, never absent) and the lines keep
-// the request order.
+// `previewCart` response, with the points rate and the code rule the app keeps to work the bill out
+// by itself (plan checkout_payment/11 P2, P3). Every field is always there (null, never absent) and
+// the lines keep the request order.
 
 import type { DeliveryArea } from '../core/delivery-area.js';
 import type { FreeDelivery, Loyalty } from './config-docs.js';
 import { type BillDelivery, deliveryOf } from './delivery.js';
 import type { ItemLinePrice } from './price-item.js';
 import type { MealLinePrice } from './price-meal.js';
-import type { CodeCheck } from './promo.js';
+import type { CodeCheck, PromoRule, PromoValue } from './promo.js';
 
 // One request line with its priced result, from priceItemLine or priceMealLine.
 export type PricedLine =
@@ -37,7 +38,7 @@ export interface BillLine {
   outItemId: string | null;
 }
 
-// CodeCheck with `endsAt` as an ISO 8601 string.
+// CodeCheck without its rule, and with `endsAt` as an ISO 8601 string.
 export type BillCode =
   | { code: string; state: 'applied'; discount: number }
   | { code: string; state: 'belowMin'; minOrder: number; left: number }
@@ -45,13 +46,27 @@ export type BillCode =
   | { code: string; state: 'expired'; endsAt: string }
   | { code: string; state: 'used' };
 
+// PromoRule as one flat map, with `endsAt` as an ISO 8601 string. `maxDiscount` is null for an amount.
+export interface BillCodeRule {
+  type: PromoValue['type'];
+  // The percent (1-99) or the amount in pounds.
+  value: number;
+  maxDiscount: number | null;
+  minOrder: number | null;
+  endsAt: string;
+}
+
 export interface Bill {
   lines: BillLine[];
   subtotal: number;
   code: BillCode | null;
+  // Only with a code that is `applied` or `belowMin`.
+  codeRule: BillCodeRule | null;
   freeDelivery: { minOrder: number; left: number } | null;
   balance: { available: number; minUse: number; applied: number; left: number } | null;
   points: { points: number; value: number } | null;
+  // The rate `points` comes from, there also when they round down to none; null when paused.
+  earn: { rate: number; pointsPerPound: number } | null;
   // What the customer pays: 0 when free, null when there is no fee to add (G4).
   deliveryFee: number | null;
   delivery: BillDelivery | null;
@@ -90,6 +105,7 @@ export function buildBill({
     lines: lines.map(billLine),
     subtotal,
     code: code === null ? null : billCode(code),
+    codeRule: code?.state === 'applied' || code?.state === 'belowMin' ? billCodeRule(code.rule) : null,
     // A by phone area is never free, so its bill does not show the offer (G6).
     freeDelivery:
       freeDelivery === null || deliveryBill?.state === 'byPhone'
@@ -97,6 +113,7 @@ export function buildBill({
         : { minOrder: freeDelivery.minOrder, left: Math.max(0, freeDelivery.minOrder - afterCode) },
     balance: balanceBill,
     points: pointsOf(subtotal, loyalty),
+    earn: loyalty.pointsPaused ? null : { rate: loyalty.bronzeRate, pointsPerPound: loyalty.pointsPerPound },
     deliveryFee,
     delivery: deliveryBill,
     savings: discount + offerSavings(lines) + waivedFee,
@@ -131,6 +148,16 @@ function billCode(code: CodeCheck): BillCode {
       return { code: code.code, state: 'expired', endsAt: code.endsAt.toISOString() };
     case 'used':
       return { code: code.code, state: 'used' };
+  }
+}
+
+function billCodeRule({ value, minOrder, endsAt }: PromoRule): BillCodeRule {
+  const limits = { minOrder, endsAt: endsAt.toISOString() };
+  switch (value.type) {
+    case 'percent':
+      return { type: 'percent', value: value.percent, maxDiscount: value.maxDiscount, ...limits };
+    case 'amount':
+      return { type: 'amount', value: value.amount, maxDiscount: null, ...limits };
   }
 }
 

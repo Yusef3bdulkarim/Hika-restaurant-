@@ -14,17 +14,22 @@ export type PromoValue =
   | { type: 'percent'; percent: number; maxDiscount: number | null }
   | { type: 'amount'; amount: number };
 
-export interface PromoCodeDoc {
-  active: boolean;
+// What a code gives and until when. The app keeps it to work the discount out by itself (plan
+// checkout_payment/11 P3).
+export interface PromoRule {
   value: PromoValue;
   // The lowest subtotal the code works on, null when there is none.
   minOrder: number | null;
   endsAt: Date;
 }
 
+export interface PromoCodeDoc extends PromoRule {
+  active: boolean;
+}
+
 export type CodeCheck =
-  | { code: string; state: 'applied'; discount: number }
-  | { code: string; state: 'belowMin'; minOrder: number; left: number }
+  | { code: string; state: 'applied'; discount: number; rule: PromoRule }
+  | { code: string; state: 'belowMin'; minOrder: number; left: number; rule: PromoRule }
   | { code: string; state: 'notFound' }
   | { code: string; state: 'expired'; endsAt: Date }
   | { code: string; state: 'used' };
@@ -66,10 +71,12 @@ export function checkCode({ code, doc, redeemed, subtotal, now }: CodeCheckInput
   if (promo === null || !promo.active) return { code, state: 'notFound' };
   if (now.getTime() >= promo.endsAt.getTime()) return { code, state: 'expired', endsAt: promo.endsAt };
   if (redeemed) return { code, state: 'used' };
-  if (promo.minOrder !== null && subtotal < promo.minOrder) {
-    return { code, state: 'belowMin', minOrder: promo.minOrder, left: promo.minOrder - subtotal };
+  const { value, minOrder, endsAt } = promo;
+  const rule: PromoRule = { value, minOrder, endsAt };
+  if (minOrder !== null && subtotal < minOrder) {
+    return { code, state: 'belowMin', minOrder, left: minOrder - subtotal, rule };
   }
-  return { code, state: 'applied', discount: discountOf(promo.value, subtotal) };
+  return { code, state: 'applied', discount: discountOf(value, subtotal), rule };
 }
 
 function discountOf(value: PromoValue, subtotal: number): number {

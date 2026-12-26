@@ -1532,3 +1532,13 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - 2026-12-25 · checkout_payment/09 task 05: `showPushPromptSheet`, `PushSampleCards` (46 tests) · unit 9126 / 9126
 - 2026-12-25 · checkout_payment/09 task 06: page 19 opens the sheet, DI, router (65 tests) · unit 9191 / 9191
 - 2026-12-25 · checkout_payment/09: `@code-reviewer` (0 major, 2 minor, 2 nits) → fix: the sheet closes on the answer also from under another route (2 tests) · backup minor waits for the user, nits in `known-issues.md` · unit 9193 / 9193
+- 2026-12-26 · checkout_payment/10 task 01: `nextOpening` (12 tests) · functions unit 1900 / 1900
+- 2026-12-26 · checkout_payment/10 task 02: the time never stops a by phone order (11 tests, 1 replaces an old one) · functions unit 1910 / 1910
+- 2026-12-26 · checkout_payment/10 task 03: `waitsForOpening` on the order, written and read (22 tests) · functions unit 1930 / 1930, functions 334 / 334
+- 2026-12-26 · checkout_payment/10 task 05: `Order.waitsForOpening` in the app (10 tests) · unit 9203 / 9203
+- 2026-12-26 · checkout_payment/10 task 04: the silent staff card with when to call (6 tests) · functions unit 1936 / 1936, functions 334 / 334
+- 2026-12-26 · checkout_payment/10 task 06: a by phone area never stops the confirm because of the time (18 tests, 2 old ones gone) · unit 9219 / 9219
+- 2026-12-26 · checkout_payment/10 task 07: the closed time card says the order can be sent, no pickup link there (4 tests, 1 old one gone) · unit 9222 / 9222
+- 2026-12-26 · checkout_payment/10 task 08: page 19 says when the call comes (3 tests) · unit 9225 / 9225
+- 2026-12-26 · checkout_payment/10: `@code-reviewer` pass (0 major, 0 minor, 4 nits: 2 in `known-issues.md`, 1 for Prep, 1 fixed here) · PR open
+- 2026-12-26 · checkout_payment/10 task 09: «تمام», PR #120 merged, `placeOrder` and `staffMessages` on `hika-dev`, order 1039 stays there as test data

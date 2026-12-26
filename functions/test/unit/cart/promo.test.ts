@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 
 import { checkCode, normalizeCode, readPromoCode } from '../../../src/cart/promo.js';
-import type { CodeCheckInput } from '../../../src/cart/promo.js';
+import type { CodeCheckInput, PromoRule } from '../../../src/cart/promo.js';
 
 const now = new Date('2026-12-18T12:00:00Z');
 const endsAt = new Date('2026-12-31T00:00:00Z');
@@ -21,6 +21,10 @@ function amountDoc(overrides: Record<string, unknown> = {}): Record<string, unkn
 function without(doc: Record<string, unknown>, key: string): Record<string, unknown> {
   return Object.fromEntries(Object.entries(doc).filter(([field]) => field !== key));
 }
+
+// The rules of `percentDoc` and `amountDoc` as they are.
+const percentRule: PromoRule = { value: { type: 'percent', percent: 20, maxDiscount: null }, minOrder: null, endsAt };
+const amountRule: PromoRule = { value: { type: 'amount', amount: 50 }, minOrder: null, endsAt };
 
 function input(overrides: Partial<CodeCheckInput> = {}): CodeCheckInput {
   return { code: 'HIKA20', doc: percentDoc(), redeemed: false, subtotal: 400, now, ...overrides };
@@ -159,6 +163,7 @@ describe('checkCode', () => {
       code: 'HIKA20',
       state: 'applied',
       discount: 80,
+      rule: percentRule,
     });
   });
 
@@ -180,6 +185,7 @@ describe('checkCode', () => {
       state: 'belowMin',
       minOrder: 200,
       left: 50,
+      rule: { ...percentRule, minOrder: 200 },
     });
   });
 
@@ -189,6 +195,14 @@ describe('checkCode', () => {
       state: 'belowMin',
       minOrder: 200,
       left: 1,
+      rule: { ...percentRule, minOrder: 200 },
+    });
+  });
+
+  test('should keep both limits in the rule when the doc has maxDiscount and minOrder', () => {
+    expect(checkCode(input({ doc: percentDoc({ maxDiscount: 50, minOrder: 200 }) }))).toMatchObject({
+      state: 'applied',
+      rule: { value: { type: 'percent', percent: 20, maxDiscount: 50 }, minOrder: 200, endsAt },
     });
   });
 
@@ -197,6 +211,7 @@ describe('checkCode', () => {
       code: 'HIKA20',
       state: 'applied',
       discount: 40,
+      rule: { ...percentRule, minOrder: 200 },
     });
   });
 
@@ -213,12 +228,22 @@ describe('checkCode', () => {
   });
 
   test('should apply a discount of 0 when the subtotal is 0 and there is no min', () => {
-    expect(checkCode(input({ subtotal: 0 }))).toEqual({ code: 'HIKA20', state: 'applied', discount: 0 });
+    expect(checkCode(input({ subtotal: 0 }))).toEqual({
+      code: 'HIKA20',
+      state: 'applied',
+      discount: 0,
+      rule: percentRule,
+    });
   });
 
   describe('percent discount', () => {
     test('should take the percent of the subtotal when there is no cap', () => {
-      expect(checkCode(input({ subtotal: 400 }))).toEqual({ code: 'HIKA20', state: 'applied', discount: 80 });
+      expect(checkCode(input({ subtotal: 400 }))).toEqual({
+        code: 'HIKA20',
+        state: 'applied',
+        discount: 80,
+        rule: percentRule,
+      });
     });
 
     // 333 × 15 % = 49.95: round and ceil give 50.
@@ -227,12 +252,18 @@ describe('checkCode', () => {
         code: 'HIKA20',
         state: 'applied',
         discount: 49,
+        rule: { ...percentRule, value: { type: 'percent', percent: 15, maxDiscount: null } },
       });
     });
 
     // 101 × 20 % = 20.2: ceil gives 21.
     test('should round down when the percent gives a fraction below .5', () => {
-      expect(checkCode(input({ subtotal: 101 }))).toEqual({ code: 'HIKA20', state: 'applied', discount: 20 });
+      expect(checkCode(input({ subtotal: 101 }))).toEqual({
+        code: 'HIKA20',
+        state: 'applied',
+        discount: 20,
+        rule: percentRule,
+      });
     });
 
     test('should cap the discount when the percent is above maxDiscount', () => {
@@ -240,6 +271,7 @@ describe('checkCode', () => {
         code: 'HIKA20',
         state: 'applied',
         discount: 50,
+        rule: { ...percentRule, value: { type: 'percent', percent: 20, maxDiscount: 50 } },
       });
     });
 
@@ -248,6 +280,7 @@ describe('checkCode', () => {
         code: 'HIKA20',
         state: 'applied',
         discount: 80,
+        rule: { ...percentRule, value: { type: 'percent', percent: 20, maxDiscount: 81 } },
       });
     });
 
@@ -256,6 +289,7 @@ describe('checkCode', () => {
         code: 'HIKA20',
         state: 'applied',
         discount: 80,
+        rule: { ...percentRule, value: { type: 'percent', percent: 20, maxDiscount: 80 } },
       });
     });
   });
@@ -266,6 +300,7 @@ describe('checkCode', () => {
         code: 'HIKA20',
         state: 'applied',
         discount: 50,
+        rule: amountRule,
       });
     });
 
@@ -274,6 +309,7 @@ describe('checkCode', () => {
         code: 'HIKA20',
         state: 'applied',
         discount: 30,
+        rule: amountRule,
       });
     });
 
@@ -282,6 +318,7 @@ describe('checkCode', () => {
         code: 'HIKA20',
         state: 'applied',
         discount: 50,
+        rule: amountRule,
       });
     });
   });

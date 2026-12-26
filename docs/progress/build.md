@@ -12,7 +12,7 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 
 ## Order of work (user, 2026-12-26), one chat each
 
-`checkout_payment/10` ✓ → `checkout_payment/11` (branch `feat/local-bill-and-times`, made, no task started) → `menu/10` → `orders/01`
+`checkout_payment/10` ✓ → `checkout_payment/11` (branch `feat/local-bill-and-times`, running) → `menu/10` → `orders/01`
 
 ## For Prep
 
@@ -82,13 +82,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 ## Log
 
 - 2026-12-18 · pipeline started · history before this date is in `docs/progress/archive.md`
-- 2026-12-26 · checkout_payment/10 task 01: `nextOpening` (12 tests) · functions unit 1900 / 1900
-- 2026-12-26 · checkout_payment/10 task 02: the time never stops a by phone order (11 tests, 1 replaces an old one) · functions unit 1910 / 1910
-- 2026-12-26 · checkout_payment/10 task 03: `waitsForOpening` on the order, written and read (22 tests) · functions unit 1930 / 1930, functions 334 / 334
-- 2026-12-26 · checkout_payment/10 task 05: `Order.waitsForOpening` in the app (10 tests) · unit 9203 / 9203
-- 2026-12-26 · checkout_payment/10 task 04: the silent staff card with when to call (6 tests) · functions unit 1936 / 1936, functions 334 / 334
-- 2026-12-26 · checkout_payment/10 task 06: a by phone area never stops the confirm because of the time (18 tests, 2 old ones gone) · unit 9219 / 9219
-- 2026-12-26 · checkout_payment/10 task 07: the closed time card says the order can be sent, no pickup link there (4 tests, 1 old one gone) · unit 9222 / 9222
-- 2026-12-26 · checkout_payment/10 task 08: page 19 says when the call comes (3 tests) · unit 9225 / 9225
-- 2026-12-26 · checkout_payment/10: `@code-reviewer` pass (0 major, 0 minor, 4 nits: 2 in `known-issues.md`, 1 for Prep, 1 fixed here) · PR open
-- 2026-12-26 · checkout_payment/10 task 09: «تمام», PR #120 merged, `placeOrder` and `staffMessages` on `hika-dev`, order 1039 stays there as test data
+- 2026-12-26 · checkout_payment/11 task 01: `previewCart` sends `earn` and `codeRule` (12 tests) · functions unit 1948 / 1948, functions 334 / 334

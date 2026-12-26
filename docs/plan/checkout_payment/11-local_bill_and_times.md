@@ -130,7 +130,9 @@ Example (4 adds from the menu, 3 quantity changes, checkout): 7 `previewCart` + 
   no code, not found, expired, used → `null` · every other field as before · build, lint, `test:unit`, `test:functions` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** as planned. `earn` is sent also when the points round down to none, `null` only when paused; `endsAt` is an ISO 8601 UTC string, as in `code`. Outside the list: two fixture lines in
+  `test/unit/orders/{build-order,compare,order-doc}.test.ts` (`Bill` needs the fields, `npx tsc --noEmit`). `place-order.test.ts` has no whole bill, so no change there
 
 ## 02 — A transfer at any time, a full hold
 

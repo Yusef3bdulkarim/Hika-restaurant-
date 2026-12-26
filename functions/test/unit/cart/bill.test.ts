@@ -3,6 +3,7 @@ import { describe, expect, test } from 'vitest';
 import { billedSubtotal, buildBill } from '../../../src/cart/bill.js';
 import type { Bill, BillInput, PricedLine } from '../../../src/cart/bill.js';
 import type { Loyalty } from '../../../src/cart/config-docs.js';
+import type { CodeCheck, PromoRule } from '../../../src/cart/promo.js';
 import type { DeliveryArea } from '../../../src/core/delivery-area.js';
 
 const loyalty: Loyalty = { pointsPaused: false, pointsPerPound: 20, minBalanceUse: 50, bronzeRate: 3 };
@@ -13,6 +14,21 @@ function item(key: string, unitPrice: number, qty = 1, offerSaving = 0): PricedL
 
 function meal(key: string, unitPrice: number, qty = 1): PricedLine {
   return { key, qty, type: 'meal', price: { status: 'ok', unitPrice, oldUnitPrice: null, outItemId: null } };
+}
+
+// 20 % with no limits, to the end of the year.
+const percentRule: PromoRule = {
+  value: { type: 'percent', percent: 20, maxDiscount: null },
+  minOrder: null,
+  endsAt: new Date('2026-12-31T00:00:00Z'),
+};
+
+function applied(discount: number, rule: PromoRule = percentRule): CodeCheck {
+  return { code: 'HIKA', state: 'applied', discount, rule };
+}
+
+function belowMin(minOrder: number, left: number): CodeCheck {
+  return { code: 'HIKA', state: 'belowMin', minOrder, left, rule: { ...percentRule, minOrder } };
 }
 
 function input(overrides: Partial<BillInput> = {}): BillInput {
@@ -101,9 +117,23 @@ describe('buildBill', () => {
     });
 
     test('should use the subtotal before the code when a code is applied', () => {
-      const code = { code: 'HIKA', state: 'applied', discount: 100 } as const;
+      const code = applied(100);
 
       expect(buildBill(input({ code })).points).toEqual({ points: 260, value: 13 });
+    });
+  });
+
+  describe('earn', () => {
+    test('should give the bronze rate and the points of a pound when points are on', () => {
+      expect(buildBill(input()).earn).toEqual({ rate: 3, pointsPerPound: 20 });
+    });
+
+    test('should be null when points are paused', () => {
+      expect(buildBill(input({ loyalty: { ...loyalty, pointsPaused: true } })).earn).toBeNull();
+    });
+
+    test('should still give the rate when the points round down to none', () => {
+      expect(buildBill(input({ lines: [item('a', 33)] })).earn).toEqual({ rate: 3, pointsPerPound: 20 });
     });
   });
 
@@ -113,18 +143,21 @@ describe('buildBill', () => {
     });
 
     test('should take the discount off the total when the code is applied', () => {
-      const bill = buildBill(input({ code: { code: 'HIKA', state: 'applied', discount: 45 } }));
+      const bill = buildBill(input({ code: applied(45) }));
 
       expect([bill.code, bill.total]).toEqual([{ code: 'HIKA', state: 'applied', discount: 45 }, 400]);
     });
 
     test('should take nothing off and leave the code out of savings when the code is below its minimum', () => {
       const lines = [item('a', 200, 1, 30)];
-      const code = { code: 'HIKA', state: 'belowMin', minOrder: 300, left: 100 } as const;
 
-      const bill = buildBill(input({ lines, code }));
+      const bill = buildBill(input({ lines, code: belowMin(300, 100) }));
 
-      expect([bill.code, bill.total, bill.savings]).toEqual([code, 200, 30]);
+      expect([bill.code, bill.total, bill.savings]).toEqual([
+        { code: 'HIKA', state: 'belowMin', minOrder: 300, left: 100 },
+        200,
+        30,
+      ]);
     });
 
     test('should return endsAt as an ISO 8601 string when the code is expired', () => {
@@ -144,13 +177,72 @@ describe('buildBill', () => {
     });
   });
 
+  describe('codeRule', () => {
+    test('should give the percent and both limits when a percent code has them', () => {
+      const code = applied(45, {
+        ...percentRule,
+        value: { type: 'percent', percent: 20, maxDiscount: 45 },
+        minOrder: 200,
+      });
+
+      expect(buildBill(input({ code })).codeRule).toEqual({
+        type: 'percent',
+        value: 20,
+        maxDiscount: 45,
+        minOrder: 200,
+        endsAt: '2026-12-31T00:00:00.000Z',
+      });
+    });
+
+    test('should give null limits when a percent code has none', () => {
+      expect(buildBill(input({ code: applied(89) })).codeRule).toEqual({
+        type: 'percent',
+        value: 20,
+        maxDiscount: null,
+        minOrder: null,
+        endsAt: '2026-12-31T00:00:00.000Z',
+      });
+    });
+
+    test('should give the amount and no maxDiscount when the code is an amount off', () => {
+      const code = applied(50, { ...percentRule, value: { type: 'amount', amount: 50 }, minOrder: 200 });
+
+      expect(buildBill(input({ code })).codeRule).toEqual({
+        type: 'amount',
+        value: 50,
+        maxDiscount: null,
+        minOrder: 200,
+        endsAt: '2026-12-31T00:00:00.000Z',
+      });
+    });
+
+    test('should give the rule when the code is below its minimum', () => {
+      expect(buildBill(input({ code: belowMin(500, 55) })).codeRule).toEqual({
+        type: 'percent',
+        value: 20,
+        maxDiscount: null,
+        minOrder: 500,
+        endsAt: '2026-12-31T00:00:00.000Z',
+      });
+    });
+
+    test.each<[string, CodeCheck | null]>([
+      ['not sent', null],
+      ['not found', { code: 'HIKA', state: 'notFound' }],
+      ['expired', { code: 'HIKA', state: 'expired', endsAt: new Date('2026-12-01T00:00:00Z') }],
+      ['used', { code: 'HIKA', state: 'used' }],
+    ])('should be null when the code is %s', (_, code) => {
+      expect(buildBill(input({ code })).codeRule).toBeNull();
+    });
+  });
+
   describe('freeDelivery', () => {
     test('should be null when free delivery is off', () => {
       expect(buildBill(input()).freeDelivery).toBeNull();
     });
 
     test('should give what is left after the code when the order is below the minimum', () => {
-      const code = { code: 'HIKA', state: 'applied', discount: 50 } as const;
+      const code = applied(50);
 
       const bill = buildBill(input({ lines: [item('a', 300)], code, freeDelivery: { minOrder: 300 } }));
 
@@ -158,7 +250,7 @@ describe('buildBill', () => {
     });
 
     test('should give 0 left when the order after the code reaches the minimum', () => {
-      const code = { code: 'HIKA', state: 'applied', discount: 45 } as const;
+      const code = applied(45);
 
       expect(buildBill(input({ code, freeDelivery: { minOrder: 400 } })).freeDelivery).toEqual({
         minOrder: 400,
@@ -191,7 +283,7 @@ describe('buildBill', () => {
     });
 
     test('should cap it at the items after the code when the balance is more', () => {
-      const code = { code: 'HIKA', state: 'applied', discount: 20 } as const;
+      const code = applied(20);
 
       const bill = buildBill(input({ lines: [item('a', 80)], code, balance: 100, useBalance: true }));
 
@@ -201,7 +293,7 @@ describe('buildBill', () => {
 
   describe('savings', () => {
     test('should add the code discount and the billed item offers when there are both', () => {
-      const code = { code: 'HIKA', state: 'applied', discount: 25 } as const;
+      const code = applied(25);
       const changed: PricedLine = {
         key: 'b',
         qty: 1,
@@ -225,13 +317,13 @@ describe('buildBill', () => {
 
   describe('total', () => {
     test('should be the subtotal minus the code and the balance when both apply', () => {
-      const code = { code: 'HIKA', state: 'applied', discount: 45 } as const;
+      const code = applied(45);
 
       expect(buildBill(input({ code, balance: 100, useBalance: true })).total).toBe(300);
     });
 
     test('should never go below 0 when the discount is more than the subtotal', () => {
-      const code = { code: 'HIKA', state: 'applied', discount: 500 } as const;
+      const code = applied(500);
 
       const bill = buildBill(input({ code, balance: 100, useBalance: true }));
 
@@ -245,7 +337,7 @@ describe('buildBill', () => {
 
   describe('delivery', () => {
     // The design numbers: free delivery from 470, code 50, balance 17.
-    const code = { code: 'HIKA', state: 'applied', discount: 50 } as const;
+    const code = applied(50);
     const area: DeliveryArea = { id: 'area-1', name: 'وسط البلد', fee: 25, minutes: 30, open: true };
 
     function designBill(subtotal: number, chosen: DeliveryArea | null, overrides: Partial<BillInput> = {}): Bill {
@@ -353,9 +445,17 @@ describe('buildBill', () => {
         lines: [{ key: 'a', status: 'ok', unitPrice: 565, oldUnitPrice: null, outItemId: null }],
         subtotal: 565,
         code: { code: 'HIKA', state: 'applied', discount: 50 },
+        codeRule: {
+          type: 'percent',
+          value: 20,
+          maxDiscount: null,
+          minOrder: null,
+          endsAt: '2026-12-31T00:00:00.000Z',
+        },
         freeDelivery: { minOrder: 470, left: 0 },
         balance: { available: 17, minUse: 10, applied: 17, left: 0 },
         points: { points: 320, value: 16 },
+        earn: { rate: 3, pointsPerPound: 20 },
         deliveryFee: null,
         delivery: null,
         savings: 50,
@@ -386,8 +486,10 @@ describe('buildBill', () => {
     const responseKeys = [
       'balance',
       'code',
+      'codeRule',
       'delivery',
       'deliveryFee',
+      'earn',
       'freeDelivery',
       'lines',
       'points',
@@ -400,21 +502,23 @@ describe('buildBill', () => {
       const bill = buildBill(input({ lines: [item('a', 10)], loyalty: { ...loyalty, pointsPaused: true } }));
 
       expect(sortedKeys(bill)).toEqual(responseKeys);
-      expect([bill.code, bill.freeDelivery, bill.balance, bill.points, bill.deliveryFee, bill.delivery]).toEqual([
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-      ]);
+      expect([
+        bill.code,
+        bill.codeRule,
+        bill.freeDelivery,
+        bill.balance,
+        bill.points,
+        bill.earn,
+        bill.deliveryFee,
+        bill.delivery,
+      ]).toEqual([null, null, null, null, null, null, null, null]);
     });
 
     test('should have every field of every nested object when everything is on', () => {
       const bill = buildBill(
         input({
           lines: mixedLines,
-          code: { code: 'HIKA', state: 'applied', discount: 10 },
+          code: applied(10),
           freeDelivery: { minOrder: 300 },
           balance: 100,
           useBalance: true,
@@ -426,9 +530,11 @@ describe('buildBill', () => {
         expect(sortedKeys(line)).toEqual(['key', 'oldUnitPrice', 'outItemId', 'status', 'unitPrice']);
       }
       expect(sortedKeys(bill.code ?? {})).toEqual(['code', 'discount', 'state']);
+      expect(sortedKeys(bill.codeRule ?? {})).toEqual(['endsAt', 'maxDiscount', 'minOrder', 'type', 'value']);
       expect(sortedKeys(bill.freeDelivery ?? {})).toEqual(['left', 'minOrder']);
       expect(sortedKeys(bill.balance ?? {})).toEqual(['applied', 'available', 'left', 'minUse']);
       expect(sortedKeys(bill.points ?? {})).toEqual(['points', 'value']);
+      expect(sortedKeys(bill.earn ?? {})).toEqual(['pointsPerPound', 'rate']);
     });
 
     test('should leave the input lines unchanged when the bill is built', () => {
