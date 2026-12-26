@@ -19,7 +19,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 57: overview L42 ✓ updated · E9 breakdown ✓ approved → `docs/plan/wallet/00-breakdown.md` (D1-D4 = (a), A1-A24, the balance 30 days, the alert 5 days before)
 - Step 58: plan `wallet/01-loyalty_backend` ✓ approved (P1 = (a) a plain hash marks the gift, M1-M14, 15 tasks)
 - Step 59: plan `wallet/02-balance_expiry` ✓ approved (P1 = (a) a channel of its own «رصيد النقاط», made in wallet/05, B1-B14, 8 tasks)
-- Step 60 (next): plan `wallet/03-wallet_data`
+- Step 60 (now): plan `wallet/03-wallet_data` drafted, waits for the user: C1-C24 (no decision point)
 
 ## Ready for Build
 
