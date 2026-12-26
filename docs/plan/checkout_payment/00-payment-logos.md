@@ -47,7 +47,7 @@ Wallet and arrows icons: `HikaIcons.mobileWallet`, `HikaIcons.transfer`. Cash: `
 | L2 + L3 | Which mark for each, and the shape around it, seen together in `docs/brief/design/payment-logos/options.png` | ✓ (B) (user, 2026-12-26) |
 | L4 | The places: the 5 of the table, the button «فتح InstaPay», page 19 | ✓ (a) (user, 2026-12-26) |
 | L5 | The mark when the transfer is off | ✓ (a) (user, 2026-12-26) |
-| L6 | The cash icon beside the logos (asked by the user after the run) | open, asked 2026-12-26 |
+| L6 | The cash icon beside the logos (asked by the user after the run) | ✓ second round (4) (user, 2026-12-26) |
 
 ### L1 Source and permission
 
@@ -142,9 +142,14 @@ Second round, in the app's own colours, `docs/brief/design/payment-logos/cash-op
   (3) a coin with «ج.م» on `primaryDeep`, the word is small at 24 · (4) the hand and coin in burgundy on white with the border
 - **My pick: (1)**: it says «paid by hand», as strong as the speech mark, and its dark burgundy is far from the Vodafone red. The hand is drawn after the
   Lucide icon `hand-coins`: check its licence note before Build
+- **Decided (user, 2026-12-26): (4)**, with no Claude Design round for it. White square with the 1 border `#E8E0D6`, the hand in `primary` `#8E1B25`, the coin in
+  gold `#F2A900`, on every place of L4, the cash row of the order page at 24 too. **The design pages still draw the old gray cash icon: this line wins**
+- Licence: Lucide is ISC, free to use and change, its notice ships with the app
 
-First plan for after the run: re-pull `M1-Payment`, `M1-Selections`, `M5-16-*`, `M5-18-*`, `M6-20-*`, `M6-21-*`, check them against the points, then a small Build plan (`checkout_payment/12`).
-The order page is not built yet: its row goes into `orders/06` task 12.
+Files for Build, ready in size, in `docs/brief/design/payment-logos/app/`: `payment_vodafone.png` · `payment_instapay.png` · `payment_cash.svg` ·
+`LICENSE-Lucide.txt`
+
+Next: a small Build plan, `checkout_payment/12`. The order page is not built yet: its row goes into `orders/06` task 12.
 
 ## Sources
 
