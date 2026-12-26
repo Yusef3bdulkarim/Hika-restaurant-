@@ -69,13 +69,14 @@ changed only when this section is decided as a whole.
 | T24 | Discounts | «العروض» → «خصم على صنف»: tick items or «القسم كله» (the screen of T22) → 10, 15, 20, 25 or a typed percent → ends today, in 3 days, a week or a typed date → old ← new prices and «متأكد». It ends after the closing of its last day (3:00 ص), not at midnight. A new discount replaces the old one, the bot says so before «متأكد». «الخصومات الشغالة» stops one early |
 | T25 | New item | «المنيو» → «صنف جديد», one step at a time: section · name · what is in it (or «تخطي») · one price or 3 sizes · add-ons, those of the section ticked already · photo or «بعدين» → a review with «انشر», «عدل» (any step), «امسح». A draft is kept 24 hours («كمل بيتزا سوسيس»). Published at the end of its section with «جديد» on. The page of an item turns «جديد» and «الأكثر طلبا» on and off and edits every step. An item with flavors is not made in the bot, we add it |
 | T26 | Photos | The owner sends the photo to the bot, the item is published at once with the placeholder, the original is kept on the server. The user is told, runs `tool/hika_photo` with Claude, looks at it and uploads it, then the owner hears «صورة بيتزا سوسيس نزلت», or is asked for another one. Not built now: the server does it by itself, offered to the client after the handover as a paid extra (the model is chosen then) |
+| T27 | Add-ons | From the section: «إضافات القسم» → «إضافة جديدة» (name and price, on every item of the section), «غير سعر», «شيل إضافة». The bot says old ← new and on how many items, then «متأكد». The same add-on in another section keeps its price. An item drops one from its own page, and a later price change does not bring it back |
 
 Proposed, not answered yet: accept and «بدء التحضير» stay two taps (a scheduled order).
 
 Rare, nothing is built for it: an item runs out while the order is prepared and the customer does not want the rest → «رجوع خطوة», then cancel, and
 the kitchen gets «وقف طلب 1024» (told to the user with T8).
 
-Open: the points of the menu itself at the owner: add-ons (a new one, its price) · hide and order · meals · banners · codes · areas · hours.
+Open: the points of the menu itself at the owner: hide and order · meals · banners · codes · areas · hours.
 
 To check in the plan: a link to a message of a private group (`t.me/c/...`) needs the orders group to be a supergroup, and its id changes when a group
 becomes one · a bot deletes its own messages for 48 hours only. · the name of who gave the money back is not kept today
