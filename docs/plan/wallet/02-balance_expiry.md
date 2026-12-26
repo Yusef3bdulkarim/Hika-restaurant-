@@ -1,18 +1,18 @@
 # Wallet / 02 — Balance expiry
 
-_Status: **draft** · 2026-12-26 · P1 open · assumptions B1-B14 to confirm. Built on `00-breakdown.md` (A8-A13: «A…» here) and `01-loyalty_backend.md` («M…»)._
+_Status: **draft** · 2026-12-26 · P1 = (a) (user) · assumptions B1-B14 to confirm. Built on `00-breakdown.md` (A8-A13: «A…» here) and `01-loyalty_backend.md` («M…»)._
 
 - **Goal:** a balance whose last day has passed goes to 0 with its row in the history, and the customer gets one push at 6:00 م, 5 days before.
 - **Branch:** `feat/balance-expiry` (from `develop`)
 - **API:** `orderTimers` (orders/03) runs both · FCM through the sender of orders/02
 - **Out of scope:** the tap that opens the wallet and the orange lines in the app (03-05) · the switch that stops this push (E10) · its row in the notifications list
   (E11) · anything on prod
-- **Decision points for the user:** P1
+- **Decision points for the user:** resolved (P1)
 - **Starts after:** wallet/01 is merged and deployed on `hika-dev` (so orders/02, 03, 12 and 14 are too)
 
 ## Decisions (user)
 
-- **P1 The Android channel of this push.** Android lets the customer mute one kind of notification of an app, by its channel. Today there is one, «الطلبات».
+- **P1 The Android channel of this push** ✓ (a) «رصيد النقاط», «تذكير قبل انتهاء رصيدك» (user, 2026-12-26). Android lets the customer mute one kind of notification of an app, by its channel. Today there is one, «الطلبات».
   Example: Ahmed gets «رصيدك ينتهي قريبا», does not want it, holds it and turns it off. With one channel he turned off «الطلبات», so tomorrow
   «طلبك في الطريق» does not come.
   (a) a channel of its own, «رصيد النقاط», with the line «تذكير قبل انتهاء رصيدك»: the server names it from now, wallet/05 makes it on the phone with a few lines.
