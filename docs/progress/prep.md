@@ -66,6 +66,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - orders/11 home_orders ✓ merged (PR #111), changed (H18, 2026-12-26; PR #128), after orders/10 · no backend change · the waiting transfer moves to the running stream, page 19 keeps its read (P4)
 - orders/12 push_app ✓ merged (PR #112), after orders/11 · no backend change · the real pushes on the phone need orders/01-04 on `hika-dev`
 - wallet/01 loyalty_backend ✓ merged (PR #130), after orders/12 · backend only · on `hika-dev` in this order: `seed:config`, the rules, all the functions, then `config/loyalty` is deleted
+- wallet/02 balance_expiry ✓ merged (PR #131), after wallet/01 is deployed on `hika-dev` · backend only · on `hika-dev`: `orderTimers`, `telegramWebhook`, `endHolds` · the try takes an evening and a night
 
 ## Open decisions
 
