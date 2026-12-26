@@ -1,6 +1,6 @@
 # Orders / 08 — Receipt rejected
 
-_Status: **approved** · 2026-12-23 · P1-P3 = (a), P4 = (b), P5 = (a), P6 texts as listed · assumptions N1-N24 confirmed (user) · changed 2026-12-26: a weak connection, N25 and **P7 (not decided yet)** (W4, W5 of `app_shell/00-weak-connection.md`)._
+_Status: **approved** · 2026-12-23 · P1-P3 = (a), P4 = (b), P5 = (a), P6 texts as listed · assumptions N1-N24 confirmed (user) · changed 2026-12-26: a weak connection, N25 and P7 = (a) (user) (W4, W5 of `app_shell/00-weak-connection.md`)._
 
 - **Goal:** when the staff reject a receipt, the customer sees why, sees the picture that was rejected and the attempt, and sends a new
   picture (attempts 2 and 3) with the same steps as page 18. After 3 rejections the page only offers the call.
@@ -13,7 +13,7 @@ _Status: **approved** · 2026-12-23 · P1-P3 = (a), P4 = (b), P5 = (a), P6 texts
 - **Out of scope:** the Home rejected card and the dot (11) · the «رفع الإيصال» button in «طلباتي» (09) · the push and its tap (02, 12) ·
   «تغيير طريقة الدفع» and cancel on page 21 (04 H18, 07 R1) · any `functions/src` or Rules change (P5 changes plan 04, not this one) · new
   packages (none needed)
-- **Decision points for the user:** P7 (P1-P6 resolved)
+- **Decision points for the user:** resolved (P1-P7)
 - **Starts after:** orders/07 is merged in `develop` · E7 08 is merged (page 18, `WaitingTransferBloc`) · orders/01-04 on `hika-dev` for the
   phone run
 
@@ -62,10 +62,10 @@ _Status: **approved** · 2026-12-23 · P1-P3 = (a), P4 = (b), P5 = (a), P6 texts
   | screen readers, the fixed receipt icon | «صورة الإيصال غير موجودة على الهاتف» |
   | page 21 title for InstaPay | «الدفع عبر InstaPay» (`transferTitle` with the method, as page 18) |
 
-- **P7 How long page 21 goes on trying by itself (2026-12-26, W4).** Page 18 tries until its hold ends (`app_shell/05` E16). A rejected order has no hold, so nothing stops it.
+- **P7 How long page 21 goes on trying by itself (W4)** ✓ (a) (user, 2026-12-26). Page 18 tries until its hold ends (`app_shell/05` E16). A rejected order has no hold, so nothing stops it.
   Example: Ahmed chooses the new picture at 9:30 م in a place with almost no network, puts the phone in his pocket with the app open, and the picture does not go.
   (a) 20 tries behind the failed box, about half an hour, then it waits for a tap on «إعادة المحاولة», for the network to come back after none at all, or for the next start of the app ·
-  (b) no end while the order is rejected: it can go on for hours with calls and battery. **My pick: (a)**
+  (b) no end while the order is rejected: it can go on for hours with calls and battery
 
 ## Assumptions (user confirmed, 2026-12-23)
 

@@ -355,4 +355,4 @@ lib/core/widgets/network_scope.dart      InheritedWidget: isOffline, for the pho
 ## Changes in the other docs
 
 - `menu/00-breakdown.md`: `thumbUrl?` in the schema of `menu_items` and `combos`, A3 · `menu/00-photo-identity.md`: the sizes · `app_shell/00-breakdown.md`: row 05
-- `orders/05`, `06`, `07`, `08`, `09`, `11`: W4, W5, W7, each marked «changed 2026-12-26». `08` has its own open point, P7 (how long page 21 goes on trying)
+- `orders/05`, `06`, `07`, `08`, `09`, `11`: W4, W5, W7, each marked «changed 2026-12-26». `08` P7: page 21 stops after 20 tries
