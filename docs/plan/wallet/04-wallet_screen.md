@@ -1,6 +1,6 @@
 # Wallet / 04 — Wallet screen
 
-_Status: **draft** · 2026-12-26 · P1-P3 and S1-S24 wait for the user. Built on `00-breakdown.md` (D1-D4, A1-A24: «A…» and «D…» here) and `03-wallet_data.md` («C…»)._
+_Status: **approved** · 2026-12-26 · P1, P2 = (a), P3 texts as listed · assumptions S1-S24 confirmed (user). Built on `00-breakdown.md` (D1-D4, A1-A24: «A…» and «D…» here) and `03-wallet_data.md` («C…»)._
 
 - **Goal:** the page «المحفظة»: the card with the balance and the level, the balance line, the alerts, «مستويات هيكا», «كيف يعمل» and «السجل» by month, 10 rows at a time. It changes by
   itself when an order is delivered or cancelled.
@@ -9,7 +9,7 @@ _Status: **draft** · 2026-12-26 · P1-P3 and S1-S24 wait for the user. Built on
 - **Design:** `M7-25-Wallet` and its variants `full` `near` `history` `first` `maxtier` `paused` `loading` `loadmore` `offline` `error`
 - **Out of scope:** the new Home card and the guest card, the delivered order, the snackbar, the push and its tap, the balance switch after an order (05) · the way in from the account page (E10) ·
   any `functions/` or Rules change · new packages (none needed)
-- **Decision points for the user:** P1-P3
+- **Decision points for the user:** resolved (P1-P3)
 - **Starts after:** wallet/03 is merged (wallet/01 and 02 are on `hika-dev` by then)
 
 ## Decisions (user)
@@ -35,7 +35,7 @@ _Status: **draft** · 2026-12-26 · P1-P3 and S1-S24 wait for the user. Built on
   | screen readers, a row: added · taken | «من الطلب #1024 يوم 22 أكتوبر أضيف 13 ج.م 260 نقطة» · «في الطلب #1031 يوم 24 أكتوبر خصم 17 ج.م» |
   | screen readers, the history is loading | «جار تحميل السجل» |
 
-## Assumptions
+## Assumptions (user confirmed, 2026-12-26)
 
 **The page**
 - S1 `/wallet`, over the tabs with no bottom bar, back goes to where it was opened from. Nobody signed in, or the phone step not done → Home, as the addresses page. A sign-out while it is open → Home
