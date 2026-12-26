@@ -4,7 +4,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 
 ## Waiting for user
 
-- **Payment logos, point L2 + L3** (the look: A, B or C) in `docs/plan/checkout_payment/00-payment-logos.md`. After the answer: L4, L5, then the Claude Design prompt
+- **Payment logos, point L4** (the places) in `docs/plan/checkout_payment/00-payment-logos.md`. After the answer: L5, then the Claude Design prompt
 
 ## Now
 

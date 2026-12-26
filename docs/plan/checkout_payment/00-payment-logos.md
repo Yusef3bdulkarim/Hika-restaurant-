@@ -44,8 +44,8 @@ Wallet and arrows icons: `HikaIcons.mobileWallet`, `HikaIcons.transfer`. Cash: `
 | # | Point | Status |
 |---|---|---|
 | L1 | Where the files come from, and the permission of the two companies | ✓ the official files, no permission step (user, 2026-12-26) |
-| L2 + L3 | Which mark for each, and the shape around it, seen together in `docs/brief/design/payment-logos/options.png` | open, asked 2026-12-26 |
-| L4 | The places: the 5 of the table, the button «فتح InstaPay», page 19 | open |
+| L2 + L3 | Which mark for each, and the shape around it, seen together in `docs/brief/design/payment-logos/options.png` | ✓ (B) (user, 2026-12-26) |
+| L4 | The places: the 5 of the table, the button «فتح InstaPay», page 19 | open, asked 2026-12-26 |
 | L5 | The mark when the transfer is off | open |
 
 ### L1 Source and permission
@@ -66,6 +66,16 @@ Wallet and arrows icons: `HikaIcons.mobileWallet`, `HikaIcons.transfer`. Cash: `
 - (B) rounded square of 40, as the icons on the phone's home screen, the InstaPay mark 34 wide; the cash icon gets the same square
 - (C) rectangle 60 × 40 with the wide InstaPay word, less room for the title
 - **My pick: (B)**: the largest mark in the same room, and the shape the customer knows from the apps
+- **Decided (user, 2026-12-26): (B).** Rounded square of 40, radius 10: Vodafone the speech mark on its red, no border · InstaPay the short mark, 34
+  wide, on white with the 1 border · cash its line icon on the muted square
+
+### L4 The places
+
+- (a) Every place that draws the method's icon today: the checkout cards, the title of step 1 on the transfer page and page 21, the sheet «تغيير طريقة الدفع»,
+  the payment row of the order page (24, the same shape). Not in «فتح InstaPay» (it keeps the «opens outside» icon) and not on page 19 (name only, as drawn)
+- (b) The checkout and the transfer page only, as asked on 2026-12-23. The sheet and the order page keep the generic icons
+- (c) (a), and the logo in «فتح InstaPay» and on page 19 too
+- **My pick: (a)**: one method has one face in the whole app
 
 ## Sources
 
