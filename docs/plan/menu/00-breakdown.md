@@ -103,7 +103,7 @@ config/app             + openingHours · kitchenBusy · freeDelivery { enabled, 
 ## Not in E4
 
 Cart screen, edit from cart, promo validation, price summary (E5) · favorites screen (E10) · offer notification
-switch (E11) · Home active order / loyalty / previous order (E8 / E9) · admin menu editing (Firebase console in v1).
+switch (E11) · Home active order / loyalty / previous order (E8 / E9) · admin menu editing (the admin app, E12).
 
 ## Review
 

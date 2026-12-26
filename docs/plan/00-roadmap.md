@@ -21,6 +21,7 @@ Each epic gets its own breakdown: `docs/plan/{epic}/00-breakdown.md`.
 | E9 | `wallet` | Points on delivery (round down to whole pound), tiers (lifetime, never drop), balance expiry (90d) + 10-day alert, system paused, wallet screen + history, **Home v3**: points line in the header | E8 |
 | E10 | `account` | Account tab, edit profile (the Home greeting then uses the saved name, menu 08 K1), settings (notification switches), delete account (3 steps, callable), favorites screen, help (call / WhatsApp / FAQ), about (hours, social, delivery areas sheet) | E3, E6, E4 |
 | E11 | `notifications_release` | Notifications list (by day, guest/empty), deep links from push, global states polish (unexpected error, global offline), full states audit, Play Store build + internal testing → production | all |
+| E12 | `admin_app` | After the release: a small app for the owner, one account, edits the menu, prices, codes, banners, areas, hours, sends notifications (`docs/plan/admin_app/00-decisions.md`) | E11 |
 
 ## Milestones
 | Milestone | After | What you can do |
@@ -32,8 +33,8 @@ Each epic gets its own breakdown: `docs/plan/{epic}/00-breakdown.md`.
 | **M5 — Release** | E11 | Play Store production (Android). iOS after (Mac / cloud CI) |
 
 ## Notes
-- The restaurant edits the menu in v1 from the Telegram bot, never from the Firebase console (user, 2026-12-26): its own plan, before the real data goes in.
-  Seed scripts (`functions/seed/`, Admin SDK) are for dev. Separate admin panel later.
+- The owner edits the menu from a small admin app built after the release (E12, user, 2026-12-26), never from the Firebase console. The Telegram bot marks sold out, busy and closed.
+  Seed scripts (`functions/seed/`, Admin SDK) are for dev.
 - Real restaurant data replaces seed data before M5 (open question in overview).
 - Design screens for each epic are pulled from the Design artifact into `docs/brief/design/` at breakdown time.
 - `@code-reviewer` with `opus` is mandatory for E3 (auth), E5/E7 (money), and every Rules change.
