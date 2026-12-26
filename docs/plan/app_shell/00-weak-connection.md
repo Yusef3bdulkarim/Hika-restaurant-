@@ -24,7 +24,7 @@ _Started 2026-12-26 (prep step 56). One point at a time with the user → a Buil
 | W2 | The very first opening, nothing on the phone | the splash, then the gray bars with no limit · with no answer «no connection» after 10 seconds, and its retry gives the same failure at once while the SDK goes on trying | ✓ (b) |
 | W3 | Size of the menu photos | an item has one `imageUrl`, used by the small row (96) and the big item page alike. In the photo test the big one was about 108 KB, the small one about 7 KB: 45 items = about 4.9 MB or 0.3 MB | ✓ two photos |
 | W3b | A photo that failed | it waits for a tap, also when the connection is back | ✓ (a) |
-| W4 | Receipt upload | its name (`startReceiptUpload`) can wait 60 seconds · a failure retries by itself only when the network went away and came back, which a slow phone never sees | open |
+| W4 | Receipt upload | its name (`startReceiptUpload`) can wait 60 seconds · a failure retries by itself only when the network went away and came back, which a slow phone never sees | ✓ (a) |
 | W5 | Buttons that lock the page: send the receipt, change the method, cancel, save an address, save the phone | up to 60 seconds, and back does nothing while the receipt is sent. The same call again is safe for the transfer calls (03 R18), `saveAddress` (01) and `completeProfile` | open |
 | W6 | Delete an address and «تراجع» | the card goes at once, the failure can come 60 seconds later, on another page | open |
 | W7 | Orders, plans 05-09, not built | one order and the past pages are single reads (10 seconds, or no limit) · cancel and rating: 60 seconds | open |
@@ -44,3 +44,7 @@ _Started 2026-12-26 (prep step 56). One point at a time with the user → a Buil
   in place of 4.9. After the handover the owner's app makes both sizes itself (`docs/plan/admin_app/00-decisions.md`)
 - **W3b A photo that failed** ✓ (a) (user, 2026-12-26): it tries again by itself after 5 seconds, then after 15 more, only while it is on the screen, and looks like loading
   meanwhile. Then the failed look of today, a tap loads it. The connection back after none at all → the photos on the screen load by themselves
+- **W4 The receipt upload** ✓ (a) (user, 2026-12-26): the app goes on trying by itself while the hold stands. The name waits 20 seconds at most. The first two
+  failures still show «جار الرفع», then «لم يكتمل الرفع» with «إعادة المحاولة» while a new try goes on every 30 seconds behind it. A try that works shows «تم رفع
+  الصورة» by itself. «جار الرفع» has no percent until there is a real one above 0. The quality of the picture stays. About 20 calls in the worst case.
+  Also page 21 (`orders/08`), which has no hold: its limit is set in the plan
