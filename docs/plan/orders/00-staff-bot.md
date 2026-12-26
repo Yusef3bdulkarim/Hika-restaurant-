@@ -1,6 +1,6 @@
 # Staff bot — what was agreed
 
-_Status: **decided** · 2026-12-20 (user, one point at a time). Input for `checkout_payment/04-staff_telegram.md` (messages) and for
+_Status: **decided** · 2026-12-20, the four groups 2026-12-26 (user, one point at a time). Input for `checkout_payment/04-staff_telegram.md` (messages) and for
 the E8 breakdown (buttons)._
 
 ## Decisions
@@ -37,8 +37,8 @@ transfer until the receipt is sent · refund in cash from the branch within 24 h
 
 ## Four groups (2026-12-26, user, one point at a time)
 
-Changes S1, S2 and S5 above, and the plans orders/01, 03, 04 (approved, not built) with a small part of the built card (E7/04). The plans are
-not changed yet (Prep step 54c): do not build orders/01-04 before that.
+Changes S1, S2, S4 and S5 above and A3, A7, A13-A16, D4 of the breakdown. Written into the plans in Prep step 54c: 01 (the orders group), 13 (kitchen,
+alerts, «جاهز»), 02 (push), 03 (alerts of time), 04 (bad rating), 14 (report), 15 (panel). The built card (E7/04) changes through 01 and 13.
 
 | # | Point | Decided (user) |
 |---|---|---|
@@ -66,8 +66,11 @@ not changed yet (Prep step 54c): do not build orders/01-04 before that.
 | T21 | Who edits what | Cashier, the shift: an item or a size sold out or back, kitchen busy, orders closed now and open again. Owner, in the owner group: all of that and prices, discounts, items, photos, meals, banners, codes, areas and fees, hours. The owner group hears «الطلبات اتقفلت 9:15 م · {name}» and when they open again, nothing for sold out and busy |
 | T22 | The shift panel | One pinned message on top of the alerts group: open or closed, what is sold out today, «نفد اليوم», «المطبخ مشغول», «اقفل الطلبات» (with «متأكد»). «نفد اليوم»: section → tick the items, or «القسم كله», a size through «الأحجام» → «حفظ». Back: the same screen, the tick taken off; all of it is back at 3:00 ص by itself (`resetSoldOut`, built). The message per sold out item (orders/03 L21, L22) is dropped, the panel shows it. An add-on or a flavor that ran out: nothing is built, the cashier calls |
 | T23 | Not in the bot | The owner edits nothing in Telegram: prices, discounts, items, codes and the rest go to a small admin app, built after the release (`docs/plan/admin_app/00-decisions.md`). This changes the owner part of T21. The owner group keeps the daily report and the closed and open news |
-
-Proposed, not answered yet: accept and «بدء التحضير» stay two taps (a scheduled order).
+| T24 | Accept and start | In place of «متأكد» after «قبول» the card shows «قبول وبدء التحضير» · «قبول بس» · «رجوع»: two taps for a usual transfer. A scheduled order shows «قبول بس» only, «بدء التحضير» comes at its time |
+| T25 | At the opening | One alert per waiting order (name, phone, area, «افتح الطلب»), deleted when its fee is typed. The one message with all of them (checkout_payment/10 P4, orders/03 L24) is dropped |
+| T26 | Forgotten switches | «اقفل الطلبات» and «المطبخ مشغول» go back by themselves at 3:00 ص, as the sold out items do. A holiday longer than a day: the cashier closes again each day, or calls us |
+| T27 | One push for accept and start | «تم تأكيد الدفع وجار تحضير طلبك» with the time line, in place of two pushes in one second |
+| T28 | «لم يستلم», a pickup | The customer reads «لم يتم استلام الطلب من الفرع» on the order page and «لعدم استلام الطلب من الفرع» in the push, in place of «تعذر التوصيل إلى عنوانك» |
 
 Rare, nothing is built for it: an item runs out while the order is prepared and the customer does not want the rest → «رجوع خطوة», then cancel, and
 the kitchen gets «وقف طلب 1024» (told to the user with T8).

@@ -33,6 +33,7 @@ _Status: **approved** · 2026-12-25 · P1, P2, P4 = (a), P3, P6 = (b) · assumpt
 - **P4 The staff group** ✓ (a) (user, 2026-12-25): a silent card at night, one message with sound at the opening
   - The card of a waiting order comes silent. Its second line: «اتصل بالعميل بعد الفتح الساعة 11:00 ص لتحديد الرسوم», closed by hand
     «اتصل بالعميل بعد الفتح لتحديد الرسوم»
+  - (Changed 2026-12-26, `orders/00-staff-bot.md` T25: one alert per order in the alerts group, not this list. The card here stays as built)
   - At the opening, one message with sound lists every order still waiting for its call, oldest first:
 
     ```

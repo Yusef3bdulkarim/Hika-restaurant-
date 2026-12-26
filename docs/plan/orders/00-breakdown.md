@@ -4,6 +4,10 @@ _Status: **approved** · 2026-12-22 · D1-D6 = (a) · A1-A24 confirmed (user).
 Built on the design review `00-design-review.md` (artifact version `1797904111-a697`), the bot talk `00-staff-bot.md` (S1-S8)
 and the E7 plans 02-09 (their «For E8» lines)._
 
+**Changed 2026-12-26** on the four groups (`00-staff-bot.md` T1-T28), approved (user, 2026-12-26). Where this file and the plans differ, the plans win:
+three new backend plans (13, 14, 15) · D4 is out (no admins) · A3 cancel before preparing only, then «لم يستلم» · A7 accept and start in one tap ·
+A13 late until the courier leaves · A14 the messages are alerts that go when handled · A15 a report to the owner group · A16 dropped, the panel shows it.
+
 Goal: the order lives after the confirmation. The staff move it from Telegram (3 taps, receipts, cancel, fee, delay, refund),
 the customer follows it on one order page with a time range, gets a push at every step that matters, cancels while allowed,
 uploads a new receipt after a rejection, sees all orders in one list, orders again and rates. Home gets the order cards and the
@@ -12,13 +16,16 @@ dot. Milestone **M4, full lifecycle**, with E9.
 ## Flow
 
 ```
-staff group (Telegram)                                   customer (app)
- new order card (E7) ──▶ «بدء التحضير» ──▶ «خرج للتوصيل» | «جاهز للاستلام» ──▶ «تم التوصيل» | «تم التسليم»
+orders group (Telegram, the cashier)                     customer (app)
+ new order card (E7) ──▶ «بدء التحضير» ──▶ kitchen group: card, «خلص» ──▶ alerts group: «طلب 1024 جاهز»
+                     ──▶ «بدء التحضير» ──▶ «خرج للتوصيل» | «جاهز للاستلام» ──▶ «تم التوصيل» | «تم التسليم»
    │ «رجوع خطوة» on the first two         │ each tap: order written → card redrawn (E7 trigger) → push (F1)
-   │ receipt card: «قبول» → payment accepted, the time starts again · «رفض» → 4 reasons → attempt 2, 3 → locked
+   │ under the picture: «قبول وبدء التحضير» or «قبول بس» → payment accepted, the time starts again · «رفض» → 4 reasons → attempt 2, 3 → locked
    │ «تأخير 15» «تأخير 30» → new range, push      «رسوم التوصيل» (by phone) → typed fee → new total, push
-   │ «إلغاء» (admins) → reason → cancelled, push · paid → «كم وصل» → refund waiting → «تم رد المبلغ» (admins)
-   │ job every minute: late · review too long · rejected with no answer · scheduled in 45 minutes · rating push
+   │ «إلغاء» (before preparing) → reason → cancelled, push · paid → «كم وصل» → refund waiting → «تم رد المبلغ»
+   │ «لم يستلم» (on the way, ready) → cancelled, refund as above
+   │ job every minute → alerts group: not started · late · review too long · rejected with no answer · scheduled in 45 minutes · the calls at the
+   │   opening · and the rating push · 4:00 ص → owner group: the report
    ▼
  order page «طلب #1024» ◀── Home card · «طلباتي» list · push tap · page 19 «تتبع الطلب»
    running: alert? · 4 stages (no time on the page, A25 of the review) · delivery · items folded · bill · payment · call, WhatsApp · cancel
@@ -44,10 +51,13 @@ staff group (Telegram)                                   customer (app)
 
 | # | Sub-feature | Branch | Contents | Depends on | ~Tasks |
 |---|---|---|---|---|---|
-| 01 | `staff_buttons` (backend) | `feat/staff-buttons` | HTTPS `telegramWebhook` with the secret header · one status-rules module (which tap is allowed from which status, delivery and pickup) · the 3 stage taps and «رجوع خطوة» (S1, S3) · «متأكد» before delivered, cancel, accept, reject · admin check by `getChatMember` (S2) · accept a receipt: `received`, `payment.confirmedAt`, the expected time starts again · reject with the 4 reasons, «المبلغ ناقص» asks the sum (S4), attempts 2 and 3, locked after 3 · cancel by the restaurant with the 5 reasons, typed one ≤ 150 (S5) · fee by phone typed (S6) · «تأخير 15» «تأخير 30» (A2) · refund: «كم وصل» after a paid cancel, «تم رد المبلغ» (A9) · typed answers with `ForceReply`, owned by the asker, «رجوع» closes them · `cardKey` grows with status, fee, buttons (E7 04) · `setWebhook` script and `my_chat_member` log for the group id | E7 04 | 17 |
-| 02 | `order_push` (backend) | `feat/order-push` | `push_tokens/{token}` with its rules (02 P1) · `sendOrderPush(order, kind)`: the 10 pushes of F1 with their words, to every token, dead tokens deleted, data `{ orderId }` · sent by the writer right after the write (D2): the taps of 01, the hold job of E7 03 (hold over), the callables and the job of 03 and 04 · never blocks the tap | 01 | 8 |
-| 03 | `order_timers` (backend) | `feat/order-timers` | `dueAt` on the order, computed by every write (D1) · job `orderTimers` every minute, one query: late (flag + group message) · review too long (flag + message) · rejected receipt with no answer in 30 minutes (reminder, B1) · scheduled order 45 minutes before (message) · rating push 20 minutes after delivery · `dailySummary` once a day (A18) · `soldOutNotice` trigger on `menu_items` · `endHolds` of E7 untouched · the message at the opening with the by phone orders taken while closed (2026-12-25) | 02 | 14 |
-| 04 | `order_actions` (backend) | `feat/order-actions` | the customer cancel callable grows (D5): cash and by phone until preparing, transfer until the receipt is sent, optional reason, group message with it · `rateOrder`: stars once, then tags and comment once, 12 hours after `deliveredAt`, 1 or 2 stars → group message · attempts 2 and 3 open `startReceiptUpload` and `submitReceipt` to `receiptRejected` (E7 03) · indexes for the lists and the job · rules: nothing else opens (the token rules are in 02) | 03 | 9 |
+| 01 | `staff_buttons` (backend) | `feat/staff-buttons` | HTTPS `telegramWebhook` with the secret header · one status-rules module (which tap is allowed from which status, delivery and pickup) · the 3 stage taps and «رجوع خطوة» (S1, S3) · «متأكد» before delivered, cancel, reject, «لم يستلم» · accept a receipt with or without starting it (T24): `payment.confirmedAt`, the expected time starts again · reject with the 4 reasons, «المبلغ ناقص» asks the sum (S4), attempts 2 and 3, locked after 3 · cancel by the restaurant before preparing with 4 reasons, typed one ≤ 150 (S5, T7) · the secret of the four groups · fee by phone typed (S6) · «تأخير 15» «تأخير 30» (A2) · refund: «كم وصل» after a paid cancel, «تم رد المبلغ» (A9) · typed answers with `ForceReply`, owned by the asker, «رجوع» closes them · `cardKey` grows with status, fee, buttons (E7 04) · `setWebhook` script and `my_chat_member` log for the group id | E7 04 | 17 |
+| 13 | `kitchen_and_alerts` (backend) | `feat/kitchen-and-alerts` | the kitchen card with «خلص» and its line · the alerts of an order worked out from its state, deleted when handled, «افتح الطلب» · «طلب 1024 جاهز» with the courier's words | 01 | 7 |
+| 02 | `order_push` (backend) | `feat/order-push` | `push_tokens/{token}` with its rules (02 P1) · `sendOrderPush(order, kind)`: the 10 pushes of F1 with their words, to every token, dead tokens deleted, data `{ orderId }` · sent by the writer right after the write (D2): the taps of 01 and 13, the hold job of E7 03 (hold over), the callables and the job of 03 and 04 · never blocks the tap | 13 | 8 |
+| 03 | `order_timers` (backend) | `feat/order-timers` | `dueAt` on the order, computed by every write (D1) · job `orderTimers` every minute, one query, each a flag and its alert (13): not started after 5 and 10 minutes · late · review too long · rejected receipt with no answer in 30 minutes (B1) · scheduled order 45 minutes before · one alert per by phone order at the opening · rating push 20 minutes after delivery · `endHolds` of E7 untouched | 02 | 9 |
+| 04 | `order_actions` (backend) | `feat/order-actions` | the customer cancel callable grows (D5): cash and by phone until preparing, transfer until the receipt is sent, optional reason, group message with it · `rateOrder`: stars once, then tags and comment once, 12 hours after `deliveredAt`, 1 or 2 stars → an alert with «تم التواصل» · attempts 2 and 3 open `startReceiptUpload` and `submitReceipt` to `receiptRejected` (E7 03) · indexes for the lists and the job · rules: nothing else opens (the token rules are in 02) | 03 | 14 |
+| 14 | `daily_report` (backend) | `feat/daily-report` | the owner's report at 4:00 ص inside `orderTimers`: orders, money, cancels, refunds, most ordered, ratings | 04 | 3 |
+| 15 | `shift_panel` (backend) | `feat/shift-panel` | the pinned panel: sold out, busy, closed and open, all back at 3:00 ص, the owner told of closed and open | 14, menu/10 | 7 |
 | 05 | `orders_data` (app domain + data) | `feat/orders-data` | `Order` grows: stage times, delay, late, by phone fee, confirmed payment, rejection with reason and attempt, cancel by the restaurant with reason, refund, rating, `deliveredAt` · `watchRunningOrders()` one stream (D3) · `loadPastOrders(after)` 10 at a time · `getOrder(id)` once · use cases: cancel with reason, rate, add a comment, `buildReorder(order, menu)` pure (A11) · push token repository · failures mapped | 04, E7 05, 08 | 14 |
 | 06 | `order_page` | `feat/order-page` | one page `/orders/:id` in place of `/track/:id` (E7 07): 4 stages for delivery, pickup and transfer, scheduled, late, delayed, by phone before and after the fee, items folded and open, bill, payment, phone icon, call and WhatsApp with the order number, loading, offline, error · a running order from the stream, a past one read once · the confirmation texts of E7 07 become the range (A3, A5) | 05 | 15 |
 | 07 | `order_end` | `feat/order-end` | cancel dialog with and without the line, started, failed, cancelled cards (restaurant, customer, hold over, refunded) · delivered: folded stage row, rating card, stars sent with one tap, `BadSent`, «أضف تعليقا» sheet with tags that follow the stars, sending, failed, expired, pickup tags · «مشكلة في الطلب» sheet for 24 hours · sticky «إعادة الطلب» (the action itself is 10) | 06 | 13 |
@@ -57,7 +67,7 @@ staff group (Telegram)                                   customer (app)
 | 11 | `home_orders` | `feat/home-orders` | Home v2: the order cards for every stage from the running stream, the E7 hold cards follow it, which card first (E1), «طلب آخر» → «طلباتي», «طلبك السابق» only when no order runs, the dot rules (E3), an in-app notice when the app is open on another page (D6) | 10 | 10 |
 | 12 | `push_app` | `feat/push-app` | registration on after the permission (E7 09), the token saved and refreshed, removed at sign-out, the Android channel, a tap opens the order page from the background and from a cold start, no banner while the app is open (D6) · **pushes on the phone** | 11 | 8 |
 
-**Total ≈ 134 tasks.** 01-04 are backend only and go to the Backend lane if the user opened one (pipeline §1); they wait for
+**Total ≈ 151 tasks.** 01, 13, 02, 03, 04, 14, 15 (built in this order) are backend only and go to the Backend lane if the user opened one (pipeline §1); they wait for
 E7 03 and 04 on `develop`. 05-12 wait for all of E7. The order inside the app follows the pages a customer meets first.
 
 ## Backend shape (draft: the final one is in plans 01-04)
@@ -73,14 +83,16 @@ orders/{id}  (E7) + these fields, server written
   cancel { by: 'customer' | 'hold' | 'restaurant', reason?, at }
   refund { amount, collectedAt? }                         money that arrived for a cancelled order
   rating { stars, at, tags?, comment?, commentAt? }
-  dueAt · lateAt · reviewLateAt · reminded { rejected, scheduled, rating }      the job
+  dueAt · waitingSince · lateAt · reviewLateAt · reminded { notStarted, rejected, scheduled, rating, opening }      the job
+  kitchenDoneAt (13) · ratingContactedAt (04)             staff only, the app ignores them
+staff_state/{panel | shift | report-{date}}               server only (14, 15)
 push_tokens/{token}              { uid, platform, updatedAt }    owner write · server read and delete (02 P1)
 staff_questions/{chatId}_{msgId} { orderId, kind, by, askedAt }  server only · a typed answer waits here
 indexes: orders (uid, status, createdAt) · orders (dueAt)
 
 telegramWebhook (HTTPS, secret header) · cancelWaitingOrder({ orderId, reason? }) grows (D5) ·
-rateOrder({ orderId, stars } | { orderId, tags, comment }) · orderTimers every minute, the daily summary inside it (03 P2) ·
-soldOutNotice on menu_items/{id} and combos/{id} (03 L21)
+rateOrder({ orderId, stars } | { orderId, tags, comment }) · orderTimers every minute, the daily report inside it (03 P2, 14) ·
+openingDue and shiftConfig on config/app (03, 15) · shiftPanel on public/catalog (15)
 ```
 
 ## Server calls and reads (free tier, prep.md «Open decisions»)
@@ -93,7 +105,7 @@ soldOutNotice on menu_items/{id} and combos/{id} (03 L21)
 | «طلبك السابق» on Home | 0 or 1 | the newest delivered order, from the list when loaded |
 | `orderTimers` | ≈ 1,440 a day + the due orders | one query a minute (D1 (a)); `endHolds` of E7 adds the same |
 | a push | 1 read of the tokens, per push | 10 pushes an order at most |
-| a tap in the group | 1 read of the order, 1 write, the E7 card redraw | admin taps add 1 Telegram call |
+| a tap in a group | 1 read of the order, 1 write, the E7 card redraw | the kitchen and the alerts in the same run |
 
 ## Decisions (user)
 
@@ -193,9 +205,10 @@ soldOutNotice on menu_items/{id} and combos/{id} (03 L21)
 
 | What | Before |
 |---|---|
-| Make the bot an admin of the test group (D4) | 01 phone run |
+| Four test groups with the bot in each (01 task 17), guided | 01 deploy |
+| Pin the shift panel in the alerts group | 15 |
 | `TELEGRAM_WEBHOOK_SECRET` set by hand in the Functions secrets of `hika-dev`, then the `setWebhook` script (guided, one step at a time) | 01 deploy |
-| Taps in the test group on a sample order of `hika-dev`, as an admin and as a plain member | after 01 is merged and deployed |
+| Taps in the test group on sample orders of `hika-dev` | after 01 is merged and deployed |
 | WhatsApp number of the restaurant for `config/app.branch` (test value until then) | 06 phone run |
 | Android phone with the dev build, notifications allowed, app closed, in the background and open | 12 |
 | Apple developer account for APNs | E11, iOS |
@@ -206,7 +219,7 @@ soldOutNotice on menu_items/{id} and combos/{id} (03 L21)
 - **E10:** notification switches in the settings (they filter the pushes of A17), the privacy text with Telegram and push,
   account deletion removes the tokens, `sent_order_{uid}` and `waiting_transfer_{uid}`
 - **E11:** the in-app notifications list, iOS push (entitlement, APNs key), the email alert on webhook errors, App Check on the
-  webhook and the callables, the bot and the group of prod with their three secrets
+  webhook and the callables, the bot and the four groups of prod with their three secrets
 - **Not built:** the empty-cart reorder card (cart redesign took it out) · `M2-GS-Orders` (obsolete) · a foreground banner (D6)
 
 ## Doc updates on approval (✓ done 2026-12-22)

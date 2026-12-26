@@ -382,12 +382,12 @@ A customer who opens the page of a running order 10 times reads nothing more. Fa
 
 - **Layer:** check
 - **Goal:** the page with real orders and real taps on `hika-dev`.
-- **Before:** orders/01-04 deployed on `hika-dev` · the user's test WhatsApp number in `config/app.whatsappPhone` on `hika-dev`
+- **Before:** orders/01-04 and 13 deployed on `hika-dev` · the user's test WhatsApp number in `config/app.whatsappPhone` on `hika-dev`
   (J24, guided one step at a time)
 - **Steps (check list for the user):** a cash order → page 19 says the range → «تتبع الطلب» · the page starts with the
-  stages, no time over them · taps in the test group: «بدء التحضير», «خرج للتوصيل», «تم التوصيل» → the page follows each without
+  stages, no time over them · taps in the orders group: «بدء التحضير», «خرج للتوصيل», «تم التوصيل» → the page follows each without
   leaving it · «تأخير 15» → nothing changes on the page · items open and close · call and WhatsApp ·
-  airplane mode → the offline bar · a pickup order to «جاهز للاستلام» · a transfer: hold, receipt sent, review, accepted · a rejected
+  airplane mode → the offline bar · a pickup order, «خلص» in the kitchen group → «جاهز للاستلام» · a transfer: hold, receipt sent, review, accepted · a rejected
   receipt (reason only, no button until 08) · a by phone area → the alert, then the fee tap → 418 · a delivered order → no top until 07
 - **Done when:** the user says «تمام» or names a difference (a new task)
 - **Model:** Opus

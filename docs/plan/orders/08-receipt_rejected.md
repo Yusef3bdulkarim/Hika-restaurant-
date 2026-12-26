@@ -314,8 +314,8 @@ One rejection answered with a new picture: 2 calls and about 6 reads. Far under 
 
 - **Layer:** check
 - **Goal:** the rejections with real taps on `hika-dev`.
-- **Before:** orders/01-04 deployed on `hika-dev` (with the P5 change) · the test group with the bot as admin
-- **Steps (check list for the user):** a Vodafone Cash order with a screenshot → «رفض» «الصورة غير واضحة» in the group → the push or the
+- **Before:** orders/01-04 and 13 deployed on `hika-dev` (with the P5 change) · the four test groups
+- **Steps (check list for the user):** a Vodafone Cash order with a screenshot → «رفض» «الصورة غير واضحة» under the picture in the orders group → the push or the
   order page → «رفع صورة جديدة» → page 21 with the same screenshot, «المحاولة 1 من 3», no amount → a new picture, airplane mode while it
   uploads → «لم يكتمل الرفع» → back online → it goes on → «استخدام رقمي» → «إرسال الإيصال» → the order page with «تم إرسال الإيصال» and the
   group gets «المحاولة 2» · «رفض» «المبلغ ناقص» 353 → «يتبقى تحويل 50 ج.م» and «نسخ» copies 50 · close the app while a new picture
