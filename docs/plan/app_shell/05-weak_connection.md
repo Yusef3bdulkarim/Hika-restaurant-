@@ -1,6 +1,6 @@
 # App shell / 05 — Weak connection
 
-_Status: **draft** · 2026-12-26 · P1, P2 = (a) (user) · assumptions E1-E20 not confirmed yet._
+_Status: **approved** · 2026-12-26 · P1, P2 = (a) · assumptions E1-E20 confirmed (user)._
 
 - **Goal:** on a very weak connection the app opens in 3 seconds with what the phone has, says an error only after 30, never locks a page for 60, and loads
   a quarter of the photo bytes
@@ -13,7 +13,7 @@ _Status: **draft** · 2026-12-26 · P1, P2 = (a) (user) · assumptions E1-E20 no
 - **Decision points for the user:** resolved (P1, P2)
 - **Starts after:** `menu/10` is merged, and before `orders/01`
 
-## Decisions
+## Decisions (user, 2026-12-26)
 
 - **P1 The late answer says «maintenance» or «old version»** ✓ (a) (user, 2026-12-26). W1: after 3 seconds the app opens with the settings on the phone, the real ones come later.
   Example: the restaurant turned maintenance on at 8:00 م. Ahmed opens the app at 8:05 م on a weak connection. The menu opens after 3 seconds with
@@ -27,7 +27,7 @@ _Status: **draft** · 2026-12-26 · P1, P2 = (a) (user) · assumptions E1-E20 no
   (a) the same screen and picture as no connection, with other words: «الاتصال ضعيف» and «التحميل مستمر ويمكن إعادة المحاولة الآن» ·
   (b) «حدثت مشكلة من جهتنا» as it is, no new text. (a): no new look, so no Claude Design round
 
-## Assumptions
+## Assumptions (user confirmed, 2026-12-26)
 
 **The network**
 - E1 «No network at all» = the phone says it has none (`connectivity_plus`, as today). Unknown counts as online. A Wi-Fi with no internet behind it counts as weak

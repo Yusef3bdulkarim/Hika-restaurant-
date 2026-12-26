@@ -1,6 +1,6 @@
 # Weak connection in the whole app · Review
 
-_Status: **decided** · 2026-12-26 · W1-W7 one by one (user). Next: a Build plan, and changes in the orders plans not built yet._
+_Status: **decided** · 2026-12-26 · W1-W7 one by one (user). Written in the plans: `05-weak_connection.md` (W1-W6), `orders/05-09` and `11` (W4, W5, W7)._
 
 - **Ask (user, 2026-12-25):** the connection in the villages is very weak: few errors, nothing waits 60 seconds
 - **Covered already:** cart and checkout (`checkout_payment/11` P5) · reorder waits 10 seconds at most (`orders/10` P2) · sign-out waits 5 (`orders/12` P1)

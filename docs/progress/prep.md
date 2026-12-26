@@ -2,13 +2,6 @@
 
 _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/pipeline.md`. Max 100 lines._
 
-## Waiting for user
-
-- **What:** the open points of step 56b, one at a time: app_shell/05 P1 ✓ (a) → P2 ✓ (a) → orders/08 P7 ✓ (a) → the assumptions (now: E1-E20, and the lines marked 2026-12-26 in the orders plans)
-- **Why:** product decisions that W1-W7 did not settle
-- **User:** says «تمام» or names the assumption to change, in the Prep chat
-- **After:** the plan is marked approved, docs PR merged, «Ready for Build» gets `app_shell/05` (after menu/10, before orders/01), then step 57
-
 ## Now
 
 - Steps 1-4 (design pull, pre-E5 fixes, E5 review and breakdown): `docs/progress/archive.md` § Prep steps 1-4
@@ -21,9 +14,9 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 55: «Transfer end cases» ✓ checked, (a) and (b) covered, (c) a hold that ended while the app was closed added to orders/11 (H18)
 - Step 55b: «Payment logos» ✓ L1-L6 → `docs/plan/checkout_payment/00-payment-logos.md` · plan `checkout_payment/12-payment_logos` ✓ approved · orders/06 task 12 changed
 - Step 56: «weak connection in the whole app» ✓ reviewed, W1-W7 → `docs/plan/app_shell/00-weak-connection.md` · the owner's app makes the photo sizes itself (`admin_app/00-decisions.md`)
-- Step 56b: plan `app_shell/05-weak_connection` (W1-W6, 17 tasks) **written, not approved**: P1, P2 ✓ (a), E1-E20 open · orders/05-09 and 11 changed for W4, W5, W7, orders/08 P7 ✓ (a) · no docs PR yet
+- Step 56b: plan `app_shell/05-weak_connection` ✓ approved (W1-W6, P1, P2 = (a), E1-E20, 17 tasks) · orders/05-09 and 11 changed for W4, W5, W7, orders/08 P7 = (a): 20 upload tries
 - D3, A2 and the `orders` schema of `checkout_payment/00-breakdown.md` ✓ follow plan 10 (`build.md` «For Prep»)
-- Step 57: update overview L42 (W5, W8, W10) · then E9 breakdown
+- Step 57 (next): update overview L42 (W5, W8, W10) · then E9 breakdown
 
 ## Ready for Build
 
@@ -53,6 +46,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - checkout_payment/11 local_bill_and_times ✓ merged (PR #118), after checkout_payment/10 and before orders/01 · deletes `checkoutOptions`, `previewCart` is deployed before the new app is used on `hika-dev`
 - checkout_payment/12 payment_logos ✓ merged (PR #126), after checkout_payment/11 and **before menu/10** · app only, no deploy
 - menu/10 fewer_start_reads ✓ merged (PR #119), after checkout_payment/12 and before orders/01 · on `hika-dev`: `seed:catalog`, the functions, the new app, the rules last
+- app_shell/05 weak_connection ✓ merged (PR #NNN), after menu/10 and before orders/01 · on `hika-dev`: `placeOrder` · the phone run needs a slow proxy, Build makes it (task 17)
 - **orders backend, changed for the four groups (PR #122, the hold is lifted). Build order: 01 → 13 → 02 → 03 → 04 → 14 → 15 → 05**
 - orders/01 staff_buttons ✓ merged (PR #101), changed (PR #122), after menu/10 · backend only · user: the four test groups (task 17)
 - orders/13 kitchen_and_alerts ✓ merged (PR #122), after orders/01 · backend only
@@ -60,13 +54,13 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - orders/03 order_timers ✓ merged (PR #103), changed (PR #122), after orders/02 · backend only
 - orders/04 order_actions ✓ merged (PR #104), changed (PR #122), after orders/03 · backend only
 - orders/14 daily_report ✓ merged (PR #122), after orders/04 · orders/15 shift_panel ✓ merged (PR #122), after orders/14 · backend only
-- orders/05 orders_data ✓ merged (PR #105), after all of E7 and orders/04 · no screen, no phone run
-- orders/06 order_page ✓ merged (PR #106), after orders/05 · phone run needs orders/01-04 on `hika-dev` and a test WhatsApp number
-- orders/07 order_end ✓ merged (PR #107), after orders/06 · no backend change · «إعادة الطلب» on the page is in 10 (P1)
-- orders/08 receipt_rejected ✓ merged (PR #108), after orders/07 and checkout_payment/08 · no backend change here, P5 is one line in orders/04 task 06
-- orders/09 orders_list ✓ merged (PR #109), after orders/08 · no backend change · «إعادة الطلب» on the cards is in 10, the tab dot in 11
+- orders/05 orders_data ✓ merged (PR #105), changed (PR #NNN), after all of E7 and orders/04 · no screen, no phone run
+- orders/06 order_page ✓ merged (PR #106), changed (PR #NNN), after orders/05 · phone run needs orders/01-04 on `hika-dev` and a test WhatsApp number
+- orders/07 order_end ✓ merged (PR #107), changed (PR #NNN), after orders/06 · no backend change · «إعادة الطلب» on the page is in 10 (P1)
+- orders/08 receipt_rejected ✓ merged (PR #108), changed (PR #NNN), after orders/07 and checkout_payment/08 · no backend change here, P5 is one line in orders/04 task 06
+- orders/09 orders_list ✓ merged (PR #109), changed (PR #NNN), after orders/08 · no backend change · «إعادة الطلب» on the cards is in 10, the tab dot in 11
 - orders/10 reorder ✓ merged (PR #110), after orders/09 · no backend change · «طلبك السابق» on Home is built here, 11 adds the order cards above it
-- orders/11 home_orders ✓ merged (PR #111), changed (H18, 2026-12-26), after orders/10 · no backend change · the waiting transfer moves to the running stream, page 19 keeps its read (P4)
+- orders/11 home_orders ✓ merged (PR #111), changed (H18, 2026-12-26; PR #NNN), after orders/10 · no backend change · the waiting transfer moves to the running stream, page 19 keeps its read (P4)
 - orders/12 push_app ✓ merged (PR #112), after orders/11 · no backend change · the real pushes on the phone need orders/01-04 on `hika-dev`
 
 ## Open decisions
