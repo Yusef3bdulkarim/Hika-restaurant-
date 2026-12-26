@@ -1,6 +1,6 @@
 # Wallet / 02 — Balance expiry
 
-_Status: **draft** · 2026-12-26 · P1 = (a) (user) · assumptions B1-B14 to confirm. Built on `00-breakdown.md` (A8-A13: «A…» here) and `01-loyalty_backend.md` («M…»)._
+_Status: **approved** · 2026-12-26 · P1 = (a) · assumptions B1-B14 confirmed (user). Built on `00-breakdown.md` (A8-A13: «A…» here) and `01-loyalty_backend.md` («M…»)._
 
 - **Goal:** a balance whose last day has passed goes to 0 with its row in the history, and the customer gets one push at 6:00 م, 5 days before.
 - **Branch:** `feat/balance-expiry` (from `develop`)
@@ -18,7 +18,7 @@ _Status: **draft** · 2026-12-26 · P1 = (a) (user) · assumptions B1-B14 to con
   (a) a channel of its own, «رصيد النقاط», with the line «تذكير قبل انتهاء رصيدك»: the server names it from now, wallet/05 makes it on the phone with a few lines.
   Until then Android shows the push in «الطلبات» · (b) everything in «الطلبات», nothing to build. **My pick: (a)**
 
-## Assumptions (user to confirm)
+## Assumptions (user confirmed, 2026-12-26)
 
 **The end of a balance**
 - B1 From 4:00 to 4:59 ص, each minute, one query: `balanceEndsOn` before today (Cairo). Example: last day 21 November → it can be used until 3:59 ص of the 22nd, and it goes at
