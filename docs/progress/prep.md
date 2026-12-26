@@ -4,7 +4,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 
 ## Waiting for user
 
-- **E9 breakdown, D2** (how the app knows the balance, live or on opening): answer (a) or (b) in the Prep chat. D1 ✓ (a). Then D3, D4, then the
+- **E9 breakdown, D3** (the loyalty numbers move into `config/app`): answer (a) or (b) in the Prep chat. D1, D2 ✓ (a). Then D4, then the
   assumptions A1-A24 → approved → docs PR merged → plan wallet/01
 
 ## Now

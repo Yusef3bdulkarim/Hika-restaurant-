@@ -1,6 +1,6 @@
 # E9 — Wallet · Breakdown
 
-_Status: **draft** · 2026-12-26 · D1 = (a), D2-D4 open, discussed one by one · A1-A24 to confirm.
+_Status: **draft** · 2026-12-26 · D1, D2 = (a), D3 and D4 open, discussed one by one · A1-A24 to confirm.
 Built on the design review `00-design-review.md` (W1-W10, H1, H2, artifact version `1798159271-0586`), the E8 plans (`orders/01`-`15`) and
 `app_shell/00-weak-connection.md`._
 
@@ -79,7 +79,7 @@ welcome_gifts/{hash of the phone}         { at }      server only (D1)
   (a) one gift per phone number for good: the server keeps a mark of the phone (a hash, no name, no account) that stays after the deletion; the second
   time the account opens with no gift · (b) nothing is built: the gift comes again after a deletion. **My pick: (a)**: 1 read and 1 write at the sign-up.
   Known and not solved by both: the phone has no OTP, so a made up number gets a gift too
-- **D2 How the app knows the balance.** Example: Ahmed has Home open when the staff tap «تم التوصيل» and he earned 13 ج.م.
+- **D2 How the app knows the balance** ✓ (a) (user, 2026-12-26). Example: Ahmed has Home open when the staff tap «تم التوصيل» and he earned 13 ج.م.
   (a) one live listener on `users/{uid}` while signed in: Home and the wallet change by themselves · 1 read at the start in place of the one there today,
   and 1 per change (1 or 2 an order) · (b) read at the start and when the wallet opens: Home shows the old balance until then, 1 read per opening.
   **My pick: (a)**
