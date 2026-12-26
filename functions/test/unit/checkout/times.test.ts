@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
-import { asapOf, canTransfer, type Slot, slotDays, type TimesInput } from '../../../src/checkout/times.js';
+import { asapOf, type Slot, slotDays, type TimesInput } from '../../../src/checkout/times.js';
 import { cairoInstant } from '../../../src/core/cairo-time.js';
 import { type OpeningHours, workingDays } from '../../../src/core/opening-hours.js';
 
@@ -41,35 +41,10 @@ function endOf(slot: Slot): number {
 }
 
 describe('asapOf', () => {
-  test('should allow a transfer when exactly 15 minutes are left to send it', () => {
-    expect(asapOf(input(cairo(FRIDAY, '2:00'), AREA_MINUTES))).toEqual({
-      state: 'ok',
-      minutes: AREA_MINUTES,
-      transfer: true,
-    });
-  });
-
-  test('should refuse a transfer when 14 minutes are left to send it', () => {
-    expect(asapOf(input(cairo(FRIDAY, '2:01'), AREA_MINUTES))).toEqual({
-      state: 'ok',
-      minutes: AREA_MINUTES,
-      transfer: false,
-    });
-  });
-
-  test('should allow a transfer when the seconds of now would leave less than 15 minutes', () => {
-    expect(asapOf(input(cairo(FRIDAY, '2:00', 59), AREA_MINUTES))).toEqual({
-      state: 'ok',
-      minutes: AREA_MINUTES,
-      transfer: true,
-    });
-  });
-
   test('should be ok when now plus the minutes reaches the closing exactly', () => {
     expect(asapOf(input(cairo(FRIDAY, '2:15'), AREA_MINUTES))).toEqual({
       state: 'ok',
       minutes: AREA_MINUTES,
-      transfer: false,
     });
   });
 
@@ -89,24 +64,15 @@ describe('asapOf', () => {
     expect(asapOf(input(cairo(FRIDAY, '2:30'), AREA_MINUTES))).toEqual({ state: 'closed', opensAt: 660 });
   });
 
-  test('should allow a pickup transfer when 15 minutes are left before the closing minus the pickup minutes', () => {
-    expect(asapOf(input(cairo(FRIDAY, '2:25'), PICKUP_MINUTES))).toEqual({
-      state: 'ok',
-      minutes: PICKUP_MINUTES,
-      transfer: true,
-    });
-  });
-
-  test('should refuse a pickup transfer when 11 minutes are left to send it', () => {
+  test('should be ok when a pickup comes one minute before the last order', () => {
     expect(asapOf(input(cairo(FRIDAY, '2:29'), PICKUP_MINUTES))).toEqual({
       state: 'ok',
       minutes: PICKUP_MINUTES,
-      transfer: false,
     });
   });
 
-  test('should be ok with no minutes and a transfer when it is one minute before the last order', () => {
-    expect(asapOf(input(cairo(FRIDAY, '2:29'), null))).toEqual({ state: 'ok', minutes: null, transfer: true });
+  test('should be ok with no minutes when it is one minute before the last order', () => {
+    expect(asapOf(input(cairo(FRIDAY, '2:29'), null))).toEqual({ state: 'ok', minutes: null });
   });
 
   test('should be closed with the opening when there are no minutes and it is the last order', () => {
@@ -131,7 +97,6 @@ describe('asapOf', () => {
     expect(asapOf(input(cairo(THURSDAY, '11:00'), AREA_MINUTES))).toEqual({
       state: 'ok',
       minutes: AREA_MINUTES,
-      transfer: true,
     });
   });
 
@@ -150,33 +115,13 @@ describe('asapOf', () => {
   test('should be ok with no minutes up to the closing when there is no last order', () => {
     const hours = { ...HOURS, lastOrder: null };
 
-    expect(asapOf(input(cairo(FRIDAY, '2:59'), null, hours))).toEqual({ state: 'ok', minutes: null, transfer: true });
+    expect(asapOf(input(cairo(FRIDAY, '2:59'), null, hours))).toEqual({ state: 'ok', minutes: null });
   });
 
   test('should be closed with the opening when hours that do not cross midnight have closed', () => {
     const hours: OpeningHours = { opens: 660, closes: 1380, lastOrder: 1350, closedByHand: false };
 
     expect(asapOf(input(cairo(THURSDAY, '23:30'), AREA_MINUTES, hours))).toEqual({ state: 'closed', opensAt: 660 });
-  });
-});
-
-describe('canTransfer', () => {
-  const until = cairo(FRIDAY, '2:15');
-
-  test('should be true when exactly 15 minutes are left', () => {
-    expect(canTransfer(until, cairo(FRIDAY, '2:00'))).toBe(true);
-  });
-
-  test('should be false when 14 minutes are left', () => {
-    expect(canTransfer(until, cairo(FRIDAY, '2:01'))).toBe(false);
-  });
-
-  test('should be true when the seconds of now would leave less than 15 minutes', () => {
-    expect(canTransfer(until, cairo(FRIDAY, '2:00', 30))).toBe(true);
-  });
-
-  test('should be false when the last moment has passed', () => {
-    expect(canTransfer(until, cairo(FRIDAY, '2:20'))).toBe(false);
   });
 });
 
@@ -204,7 +149,7 @@ describe('slotDays', () => {
   test('should give the start as an ISO 8601 UTC time when the slot is in winter', () => {
     const [{ slots }] = slotsAt(cairo(THURSDAY, '20:55'), AREA_MINUTES);
 
-    expect(slots[0]).toEqual({ start: '2026-01-15T20:00:00.000Z', from: 1320, to: 1350, transfer: true });
+    expect(slots[0]).toEqual({ start: '2026-01-15T20:00:00.000Z', from: 1320, to: 1350 });
   });
 
   test('should give tomorrow 30 slots from 12:00 when the area takes 45 minutes', () => {
@@ -271,24 +216,6 @@ describe('slotDays', () => {
     expect(tomorrow.slots[0].from).toBe(minuteOf('12:00'));
   });
 
-  test('should allow a transfer for the 10:00 م slot when it is 9:00 م', () => {
-    const [{ slots }] = slotsAt(cairo(THURSDAY, '21:00'), AREA_MINUTES);
-
-    expect(slots[0]).toMatchObject({ from: minuteOf('22:00'), transfer: true });
-  });
-
-  test('should refuse a transfer for the 10:00 م slot when it is 9:05 م', () => {
-    const [{ slots }] = slotsAt(cairo(THURSDAY, '21:05'), AREA_MINUTES);
-
-    expect(slots[0]).toMatchObject({ from: minuteOf('22:00'), transfer: false });
-  });
-
-  test('should allow a transfer for the 10:30 م slot when it is 9:05 م', () => {
-    const [{ slots }] = slotsAt(cairo(THURSDAY, '21:05'), AREA_MINUTES);
-
-    expect(slots[1]).toMatchObject({ from: minuteOf('22:30'), transfer: true });
-  });
-
   test('should end the 11:30 م slot at 0', () => {
     const [{ slots }] = slotsAt(cairo(THURSDAY, '20:55'), AREA_MINUTES);
 
@@ -314,7 +241,6 @@ describe('slotDays', () => {
         start: '2026-04-23T21:30:00.000Z',
         from: minuteOf('23:30'),
         to: minuteOf('1:00'),
-        transfer: true,
       });
     });
 

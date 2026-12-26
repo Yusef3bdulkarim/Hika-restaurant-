@@ -364,20 +364,20 @@ describe('buildOrder', () => {
       expect(order.payment).toMatchObject({ holdUntil: cairo(THURSDAY, '22:00') });
     });
 
-    test('should hold until the closing less the minutes when it comes first', () => {
-      const order = buildOrder(transferInput({ now: cairo(FRIDAY, '02:00') }));
+    test('should hold for the hold minutes when they pass the closing', () => {
+      const order = buildOrder(transferInput({ now: cairo(FRIDAY, '02:15') }));
 
-      expect(order.payment).toMatchObject({ holdUntil: cairo(FRIDAY, '02:15') });
+      expect(order.payment).toMatchObject({ holdUntil: cairo(FRIDAY, '03:15') });
     });
 
-    test('should hold until the slot less the minutes when it comes first', () => {
+    test('should hold for the hold minutes when they pass the start of the slot', () => {
       const slot = { kind: 'slot', start: cairo(THURSDAY, '22:00').toISOString() } as const;
 
       const order = buildOrder(
-        transferInput({ now: cairo(THURSDAY, '21:00'), request: request({ payment: 'vodafoneCash', time: slot }) }),
+        transferInput({ now: cairo(THURSDAY, '21:15'), request: request({ payment: 'vodafoneCash', time: slot }) }),
       );
 
-      expect(order.payment).toMatchObject({ holdUntil: cairo(THURSDAY, '21:15') });
+      expect(order.payment).toMatchObject({ holdUntil: cairo(THURSDAY, '22:15') });
     });
   });
 

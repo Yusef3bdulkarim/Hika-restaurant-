@@ -83,3 +83,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 
 - 2026-12-18 · pipeline started · history before this date is in `docs/progress/archive.md`
 - 2026-12-26 · checkout_payment/11 task 01: `previewCart` sends `earn` and `codeRule` (12 tests) · functions unit 1948 / 1948, functions 334 / 334
+- 2026-12-26 · checkout_payment/11 task 02: a transfer at any time, the hold is always full (4 tests, 13 old ones gone) · functions unit 1935 / 1935, functions 338 / 338

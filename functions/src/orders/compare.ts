@@ -1,8 +1,8 @@
 // Compare with what the customer saw (plan checkout_payment/02 task 07, W4-W6, W9-W11): the live
 // bill, time and transfer against the request, every change in one answer (W6), never only the
 // first. Pure: the caller reads the docs and builds the bill with `readCart`.
-// The time and the transfer follow checkoutOptions (plan 01): the place gives the minutes, a slot
-// must be one `slotDays` gives now, and a transfer needs the time `canTransfer` asks for (V12).
+// The time follows checkoutOptions (plan 01): the place gives the minutes, and a slot must be one
+// `slotDays` gives now. A transfer has no limit by time (plan 11 P8).
 
 import type { Bill } from '../cart/bill.js';
 import type { Payments, TransferMethod } from '../checkout/payments.js';
@@ -14,7 +14,7 @@ import type { OrderTime, PlaceOrderRequest } from './request.js';
 
 export type TimeChange = 'ended' | 'closed' | 'slotGone';
 
-export type TransferOff = 'time' | 'byPhone' | 'methodOff';
+export type TransferOff = 'byPhone' | 'methodOff';
 
 // The `changed` answer without its `result`. [bill] is the live bill, as previewCart answers it.
 export interface Changes {
@@ -43,15 +43,11 @@ interface PlaceTimes {
   byPhone: boolean;
 }
 
-// The chosen time now: its change, or whether it still takes a transfer.
-type TimeCheck = { change: TimeChange } | { change: null; transfer: boolean };
-
 // null when nothing the customer saw changed. Points alone never stop the order (W5).
 export function changesOf({ request, bill, area, payments, hours, pickupMinutes, now }: CompareInput): Changes | null {
   const place: PlaceTimes = request.type === 'pickup' ? pickupTimes(pickupMinutes) : deliveryTimes(area);
-  const timeCheck = checkTime(request.time, hours, place, now);
-  const time = timeCheck.change;
-  const transferOff = transferOffOf(request, payments, place.byPhone, timeCheck);
+  const time = timeChangeOf(request.time, hours, place, now);
+  const transferOff = transferOffOf(request, payments, place.byPhone);
 
   if (!billChanged(request, bill) && time === null && transferOff === null) return null;
   return { bill, time, transferOff };
@@ -89,32 +85,34 @@ function deliveryTimes(area: DeliveryArea | null): PlaceTimes {
 // W10: as soon as possible must still be ok; a slot must be one of the slots given now. With no
 // minutes there are no slots, so a by phone area has no set time (W11). As soon as possible for a
 // by phone area is always taken, open or closed: the restaurant calls when it opens (plan 10 P1, P3).
-function checkTime(time: OrderTime, hours: OpeningHours, { minutes, byPhone }: PlaceTimes, now: Date): TimeCheck {
-  if (byPhone && time.kind === 'asap') return { change: null, transfer: false };
+function timeChangeOf(
+  time: OrderTime,
+  hours: OpeningHours,
+  { minutes, byPhone }: PlaceTimes,
+  now: Date,
+): TimeChange | null {
+  if (byPhone && time.kind === 'asap') return null;
   const days = workingDays(hours, now);
   if (time.kind === 'asap') {
     const asap = asapOf({ hours, days, minutes, now });
-    return asap.state === 'ok' ? { change: null, transfer: asap.transfer } : { change: asap.state };
+    return asap.state === 'ok' ? null : asap.state;
   }
-  if (minutes === null) return { change: 'slotGone' };
-  const slot = slotDays({ hours, days, minutes, now })
+  if (minutes === null) return 'slotGone';
+  const given = slotDays({ hours, days, minutes, now })
     .flatMap((day) => day.slots)
-    .find((given) => given.start === time.start);
-  return slot === undefined ? { change: 'slotGone' } : { change: null, transfer: slot.transfer };
+    .some((slot) => slot.start === time.start);
+  return given ? null : 'slotGone';
 }
 
-// Cash never has one. First match: a by phone area takes no transfer (W11) · too little time left
-// for the chosen time (V12); a time that is gone is its own change, the next one is checked again ·
-// the method is off in `config/payments`.
+// Cash never has one. First match: a by phone area takes no transfer (W11) · the method is off in
+// `config/payments`.
 function transferOffOf(
   { payment }: PlaceOrderRequest,
   payments: Pick<Payments, TransferMethod>,
   byPhone: boolean,
-  timeCheck: TimeCheck,
 ): TransferOff | null {
   if (payment === 'cash') return null;
   if (byPhone) return 'byPhone';
-  if (timeCheck.change === null && !timeCheck.transfer) return 'time';
   if (payments[payment] === null) return 'methodOff';
   return null;
 }

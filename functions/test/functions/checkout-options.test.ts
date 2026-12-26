@@ -129,17 +129,15 @@ describe('handleCheckoutOptions', () => {
       const options = await handleCheckoutOptions(pickup, auth, now);
 
       expect(options.place).toBe('ok');
-      expect(options.asap).toEqual({ state: 'ok', minutes: 20, transfer: true });
+      expect(options.asap).toEqual({ state: 'ok', minutes: 20 });
       expect(options.days.map(({ day, date, slots }) => [day, date, slots.length])).toEqual([
         ['today', '2026-12-18', 11],
         ['tomorrow', '2026-12-19', 31],
       ]);
-      // Its transfer must come by 21:10, 10 minutes from now.
       expect(options.days[0]?.slots[0]).toEqual({
         start: '2026-12-18T19:30:00.000Z',
         from: 1290,
         to: 1320,
-        transfer: false,
       });
       expect(options.transfers).toEqual(['vodafoneCash', 'instapay']);
     });
@@ -162,7 +160,7 @@ describe('handleCheckoutOptions', () => {
       const options = await handleCheckoutOptions(delivery('village-1'), auth, now);
 
       expect(options.place).toBe('ok');
-      expect(options.asap).toEqual({ state: 'ok', minutes: 45, transfer: true });
+      expect(options.asap).toEqual({ state: 'ok', minutes: 45 });
       expect(options.days.map(({ day, date, slots }) => [day, date, slots.length])).toEqual([
         ['today', '2026-12-18', 10],
         ['tomorrow', '2026-12-19', 30],
@@ -171,7 +169,6 @@ describe('handleCheckoutOptions', () => {
         start: '2026-12-18T20:00:00.000Z',
         from: 1320,
         to: 1350,
-        transfer: true,
       });
     });
 
@@ -185,14 +182,14 @@ describe('handleCheckoutOptions', () => {
       expect(readPaths(getAllSpy)).toEqual(['config/app', 'config/payments', 'delivery_areas/village-1']);
     });
 
-    test('should return place none with no minutes, a transfer and no days when no area is sent', async () => {
+    test('should return place none with no minutes and no days when no area is sent', async () => {
       await writeDocs(baseDocs);
 
       const options = await handleCheckoutOptions(delivery(null), auth, now);
 
       expect(options).toEqual({
         place: 'none',
-        asap: { state: 'ok', minutes: null, transfer: true },
+        asap: { state: 'ok', minutes: null },
         days: [],
         transfers: ['vodafoneCash', 'instapay'],
       });
@@ -207,14 +204,14 @@ describe('handleCheckoutOptions', () => {
       expect(readPaths(getAllSpy)).toEqual(['config/app', 'config/payments']);
     });
 
-    test('should return place byPhone with no minutes, no transfer and no days when the area is by phone', async () => {
+    test('should return place byPhone with no minutes and no days when the area is by phone', async () => {
       await writeDocs(baseDocs);
 
       const options = await handleCheckoutOptions(delivery('by-phone'), auth, now);
 
       expect(options).toMatchObject({
         place: 'byPhone',
-        asap: { state: 'ok', minutes: null, transfer: false },
+        asap: { state: 'ok', minutes: null },
         days: [],
       });
     });
@@ -231,12 +228,12 @@ describe('handleCheckoutOptions', () => {
       ['closed', 'closed', 'closed'],
       ['missing', 'not there', 'nowhere'],
       ['missing', 'a bad doc', 'bad'],
-    ])('should return place %s with no minutes, a transfer and no days when the area is %s', async (place, _, areaId) => {
+    ])('should return place %s with no minutes and no days when the area is %s', async (place, _, areaId) => {
       await writeDocs(baseDocs);
 
       const options = await handleCheckoutOptions(delivery(areaId), auth, now);
 
-      expect(options).toMatchObject({ place, asap: { state: 'ok', minutes: null, transfer: true }, days: [] });
+      expect(options).toMatchObject({ place, asap: { state: 'ok', minutes: null }, days: [] });
     });
   });
 

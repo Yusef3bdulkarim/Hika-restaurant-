@@ -121,7 +121,7 @@ export function buildOrder({
     bill: orderBillOf(bill),
     code: bill.code?.state === 'applied' ? bill.code.code : null,
     points: bill.points,
-    payment: paymentOf(request, payments, hours, place.minutes, now),
+    payment: paymentOf(request, payments, place.minutes, now),
   };
 }
 
@@ -178,20 +178,19 @@ function orderBillOf(bill: Bill): OrderBill {
   };
 }
 
-// A transfer keeps a copy of the chosen account only, the review minutes and its hold (W16).
+// A transfer keeps a copy of the chosen account only, the review minutes and its hold (W16): always
+// the full hold minutes, also past the closing or the start of the slot (plan 11 P8).
 function paymentOf(
-  request: PlaceOrderRequest,
+  { payment: method }: PlaceOrderRequest,
   payments: Payments,
-  hours: OpeningHours,
   minutes: number | null,
   now: Date,
 ): OrderPayment {
-  const { payment: method } = request;
   if (method === 'cash') return { method };
 
   const { holdMinutes, reviewMinutes } = payments;
   if (holdMinutes === null || reviewMinutes === null || minutes === null) throw new Error('Transfer is off');
-  const holdUntil = earlier(addMinutes(now, holdMinutes), lastTransferMoment(request, hours, minutes, now));
+  const holdUntil = addMinutes(now, holdMinutes);
   switch (method) {
     case 'vodafoneCash':
       return { method, to: { ...accountOf(payments.vodafoneCash, method) }, holdUntil, reviewMinutes };
@@ -203,17 +202,6 @@ function paymentOf(
 function accountOf<T>(account: T | null, method: TransferMethod): T {
   if (account === null) throw new Error(`Transfer method off: ${method}`);
   return account;
-}
-
-// V12: the closing − the minutes for as soon as possible, the start of the slot − the minutes for
-// a set time.
-function lastTransferMoment({ time }: PlaceOrderRequest, hours: OpeningHours, minutes: number, now: Date): Date {
-  const end = time.kind === 'asap' ? workingDays(hours, now)[0].closesAt : new Date(time.start);
-  return addMinutes(end, -minutes);
-}
-
-function earlier(a: Date, b: Date): Date {
-  return a.getTime() <= b.getTime() ? a : b;
 }
 
 function addMinutes(instant: Date, minutes: number): Date {

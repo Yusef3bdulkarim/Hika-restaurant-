@@ -146,7 +146,7 @@ describe('changesOf', () => {
       expect(changesOf(input({ request: request({ time: slotAt(FRIDAY, '12:00') }) }))).toBeNull();
     });
 
-    test('should be null when a transfer still has time and its method is on', () => {
+    test('should be null when a transfer is sent and its method is on', () => {
       expect(changesOf(input({ request: request({ payment: 'vodafoneCash' }) }))).toBeNull();
     });
 
@@ -398,24 +398,16 @@ describe('changesOf', () => {
   });
 
   describe('transfer', () => {
-    test('should be time when as soon as possible leaves 14 minutes to send the transfer', () => {
+    test('should be null when a transfer comes at the last minute of as soon as possible', () => {
       const transfer = request({ payment: 'vodafoneCash' });
 
-      expect(changesOf(input({ request: transfer, now: cairo(FRIDAY, '2:01') }))).toEqual({
-        bill: bill(),
-        time: null,
-        transferOff: 'time',
-      });
+      expect(changesOf(input({ request: transfer, now: cairo(FRIDAY, '2:15') }))).toBeNull();
     });
 
-    test('should be time when the slot leaves 14 minutes to send the transfer', () => {
+    test('should be null when a transfer comes at the last minute of its slot', () => {
       const transfer = request({ payment: 'instapay', time: slotAt(THURSDAY, '22:00') });
 
-      expect(changesOf(input({ request: transfer, now: cairo(THURSDAY, '21:01') }))).toEqual({
-        bill: bill(),
-        time: null,
-        transferOff: 'time',
-      });
+      expect(changesOf(input({ request: transfer, now: cairo(THURSDAY, '21:15') }))).toBeNull();
     });
 
     test('should be by phone when a transfer is sent for a by phone area', () => {
@@ -438,10 +430,6 @@ describe('changesOf', () => {
       });
     });
 
-    test('should be null when cash leaves 14 minutes', () => {
-      expect(changesOf(input({ now: cairo(FRIDAY, '2:01') }))).toBeNull();
-    });
-
     test('should be null when cash is sent and both methods are off', () => {
       expect(changesOf(input({ payments: { vodafoneCash: null, instapay: null } }))).toBeNull();
     });
@@ -457,15 +445,7 @@ describe('changesOf', () => {
       });
     });
 
-    test('should be time before method off when both are true', () => {
-      const transfer = request({ payment: 'instapay' });
-
-      expect(
-        changesOf(input({ request: transfer, payments: { ...PAYMENTS, instapay: null }, now: cairo(FRIDAY, '2:01') })),
-      ).toEqual({ bill: bill(), time: null, transferOff: 'time' });
-    });
-
-    test('should leave the time reason out when the chosen time is gone', () => {
+    test('should be only the time change when the chosen time of a transfer is gone', () => {
       const transfer = request({ payment: 'vodafoneCash' });
 
       expect(changesOf(input({ request: transfer, now: cairo(FRIDAY, '2:16') }))).toEqual({

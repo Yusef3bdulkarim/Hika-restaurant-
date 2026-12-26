@@ -84,11 +84,9 @@ async function checkoutOptions(db: Firestore, request: CheckoutOptionsRequest, n
     };
   }
 
-  const asap = asapOf({ hours, days, minutes: null, now });
   return {
     place: placeOf.place,
-    // A by phone area takes no transfer at all; with no usable area yet it stays open.
-    asap: placeOf.place === 'byPhone' && asap.state === 'ok' ? { ...asap, transfer: false } : asap,
+    asap: asapOf({ hours, days, minutes: null, now }),
     days: [],
     transfers: transfersOf(payments),
   };

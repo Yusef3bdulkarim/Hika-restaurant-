@@ -147,7 +147,8 @@ Example (4 adds from the menu, 3 quantity changes, checkout): 7 `previewCart` + 
   `byPhone` · a method that is `null` → `methodOff` · build, lint, `test:unit`, `test:functions` clean
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** as planned. 13 old tests removed with the limit they tested, 4 changed to the new behavior. 2:38 ص is orderable only as a pickup with no `lastOrder` (with 2:30 the server says `closed`): the phone run of 15 near the closing comes before 2:30
 
 ## 03 — The app has no transfer limit by time
 

@@ -309,8 +309,38 @@ describe('handlePlaceOrder', () => {
         bill: { subtotal: 20, discount: 0, deliveryFee: null, deliveryFree: false, balance: 0, savings: 0, total: 20 },
         code: null,
         points: null,
-        // The hold: now + 60, before the last moment (03:00 − 20).
+        // The hold: now + 60.
         payment: { method: 'vodafoneCash', to: vodafoneCash, holdUntil: minutesFromNow(60), reviewMinutes: 10 },
+      });
+    });
+
+    test('should place a transfer with a full hold when it comes 22 minutes before the closing', async () => {
+      const noLastOrder = { ...baseDocs['config/app'], openingHours: { opens: '11:00', closes: '03:00' } };
+      await writeDocs({ ...baseDocs, 'config/app': noLastOrder });
+
+      // 02:38 in Cairo, held to 03:38; it closes at 03:00.
+      const answer = await handlePlaceOrder(transferPickup, auth, new Date('2026-12-19T00:38:00.000Z'));
+
+      expect(answer).toMatchObject({ result: 'placed', status: 'awaitingReceipt' });
+      expect(await readData('orders/order-2')).toMatchObject({
+        payment: { holdUntil: Timestamp.fromDate(new Date('2026-12-19T01:38:00.000Z')) },
+      });
+    });
+
+    test('should place a transfer with a full hold when the slot starts before the hold ends', async () => {
+      await writeDocs(baseDocs);
+      const slot = { kind: 'slot', start: '2026-12-18T18:00:00.000Z' };
+
+      // 19:25 in Cairo for the slot of 20:00, held to 20:25.
+      const answer = await handlePlaceOrder(
+        { ...transferPickup, time: slot },
+        auth,
+        new Date('2026-12-18T17:25:00.000Z'),
+      );
+
+      expect(answer).toMatchObject({ result: 'placed', status: 'awaitingReceipt' });
+      expect(await readData('orders/order-2')).toMatchObject({
+        payment: { holdUntil: Timestamp.fromDate(new Date('2026-12-18T18:25:00.000Z')) },
       });
     });
 
@@ -431,6 +461,22 @@ describe('handlePlaceOrder', () => {
         oldUnitPrice: 15,
         outItemId: null,
       });
+    });
+
+    test('should answer changed with byPhone when a transfer is sent for a by phone area', async () => {
+      await writeDocs(byPhoneDocs);
+
+      const answer = await handlePlaceOrder({ ...byPhoneDelivery, payment: 'vodafoneCash' }, auth, now);
+
+      expect(answer).toMatchObject({ result: 'changed', time: null, transferOff: 'byPhone' });
+    });
+
+    test('should answer changed with methodOff when the transfer method is null in the config', async () => {
+      await writeDocs(baseDocs);
+
+      const answer = await handlePlaceOrder({ ...transferPickup, payment: 'instapay' }, auth, now);
+
+      expect(answer).toMatchObject({ result: 'changed', time: null, transferOff: 'methodOff' });
     });
 
     test('should write no order, number, code or balance when the answer is changed', async () => {
