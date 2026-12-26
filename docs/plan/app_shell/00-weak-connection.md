@@ -55,9 +55,12 @@ _Status: **decided** · 2026-12-26 · W1-W7 one by one (user). Next: a Build pla
 - **W6 Addresses** ✓ (a) (user, 2026-12-26): no rule of their own. Delete and «تراجع» follow W5, the card still goes at once. A failure brings the address back with
   «تعذر حذف العنوان» and «إعادة المحاولة», which names the action also from another page. The first load follows W2 (30 seconds), and so do offers, search, the item and
   meal pages and the list of areas
-- **W7 Orders** ✓ (b) (user, 2026-12-26), not Claude's pick: the running order shows at once from the phone and corrects itself when the answer comes, the past ones load under
-  it by themselves. They wait 10 seconds at most for the server, then the copy, or the retry when there is none. Cancel and rating follow W5. No line for a slow
-  connection, so an old stage on the page is not marked as old (accepted). «لا يوجد اتصال بالإنترنت» with «آخر تحديث» only when the phone has no network at all
+- **W7 Orders** ✓ (b), changed the same day (user, 2026-12-26): a good connection must show the real stage at once, never an old one that then changes. So the running
+  order waits for the server 3 seconds at most, with the loading look, then the copy of the phone shows and corrects itself when the answer comes (as W1; the 3
+  seconds are Claude's number, to confirm with the plan). Also the order page and the cards of Home. A live list that is already here shows with no wait.
+  The past orders load under it by themselves and never hold it back: 10 seconds at most for the server, then the copy, or the retry when there is none.
+  Cancel and rating follow W5. No line for a slow connection, so an old stage from the copy is not marked as old (accepted). «لا يوجد اتصال
+  بالإنترنت» with «آخر تحديث» only when the phone has no network at all: then the copy shows at once
 
 ## For the plan
 
