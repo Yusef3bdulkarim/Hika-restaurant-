@@ -2,14 +2,6 @@
 
 _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/pipeline.md`. Max 100 lines. Older log lines: `docs/progress/archive.md`._
 
-## Waiting for user
-
-- **checkout_payment/10 task 09, «تمام» for the merge of PR #120.** The phone run passed (RMX2001, Firebase Emulator, 5 orders; step 1 by the user, 2-4 by Build over adb at the user's request).
-  After «تمام»: merge → deploy `placeOrder` and `staffMessages` to `hika-dev` from `develop` **before** the normal dev app goes back on the phone → one waiting order → the silent card in
-  the group. Then a new chat: `checkout_payment/11`
-- A real phone reaches the Firebase Emulator only with `adb reverse` on 8080 / 9099 / 5001 / 9199, `automaticHostMapping: false` in the 4 providers and cleartext on in the debug manifest
-  (edits for the build only, never committed). `functions/.secret.local` holds dummy Telegram values (user, 2026-12-26)
-
 ## Before any release (must be done)
 
 - **checkout_payment/09 task 07, the test on Android 13 or newer:** put off by the user (2026-12-26), PR #117 merged without it, an exception for this sub-feature only. The task stays
@@ -20,7 +12,7 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 
 ## Order of work (user, 2026-12-26), one chat each
 
-`checkout_payment/10` → `checkout_payment/11` → `menu/10` → `orders/01`
+`checkout_payment/10` ✓ → `checkout_payment/11` (branch `feat/local-bill-and-times`, made, no task started) → `menu/10` → `orders/01`
 
 ## For Prep
 
@@ -47,11 +39,13 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
   and on `hika-dev` (`checkoutOptions`, `placeOrder`, `counters/orders` at 1000, the 4 transfer callables, `endHolds`, `staffMessages`, both Telegram
   secrets, the bot in the test group «هيكا تجربه»). `config/app.restaurantPhone` is a test number, the real one is needed before the release.
   Prod needs its own bot, group and secrets (E11). Set a secret with `--data-file <file>`, never by pasting in the prompt
-- **checkout_payment/05 `checkout_data`** merged (PR #95), no deploy needed (no backend change). **checkout_payment/06 `checkout_screen`** merged (PR #98), no deploy needed (no backend change). **checkout_payment/07 `confirm_order`** merged (PR #99), no deploy needed (no backend change). **checkout_payment/08 `transfer_screen`** merged (PR #113), no deploy needed (no backend change). **checkout_payment/09 `order_permission`** merged (PR #117) without its task 07 (see above), no deploy needed (no backend change). **Next: `checkout_payment/10 by_phone_while_closed`** (the generated plugin files of `linux/`, `macos/`, `windows/` stay out of the commits). E8 after E7
+- **checkout_payment/05 `checkout_data`** merged (PR #95), no deploy needed (no backend change). **checkout_payment/06 `checkout_screen`** merged (PR #98), no deploy needed (no backend change). **checkout_payment/07 `confirm_order`** merged (PR #99), no deploy needed (no backend change). **checkout_payment/08 `transfer_screen`** merged (PR #113), no deploy needed (no backend change). **checkout_payment/09 `order_permission`** merged (PR #117) without its task 07 (see above), no deploy needed (no backend change). **checkout_payment/10 `by_phone_while_closed`** merged (PR #120), `placeOrder` and `staffMessages` on `hika-dev`. **Next: `checkout_payment/11 local_bill_and_times`** (the generated plugin files of `linux/`, `macos/`, `windows/` stay out of the commits). E8 after E7
 - Open for the user, from address/05: one shared «is it the current place» check in place of 4 private ones (`addresses_notice`, `address_form_page`,
   `addresses_page`, `place_sheet`; `DeliveryPlaceState` was not to change) · `_addressName` in `cart_place_row.dart` repeats `addressLabelText`
 - For Prep (user, 2026-12-20, address/05 phone run): the look of the «عناويني» screen will be changed as a whole later. Built now with the app's
   centered `EmptyState` for the empty view
+- A real phone reaches the Firebase Emulator only with `adb reverse` on 8080 / 9099 / 5001 / 9199, `automaticHostMapping: false` in the 4 providers and cleartext on in the debug manifest
+  (edits for that build only, never committed). `functions/.secret.local` holds dummy Telegram values, so test orders never reach the group (user, 2026-12-26)
 - Full test suite: `dart run tool/test_all.dart` (about 1 minute, every test file, same count as `flutter test`). A test that
   fails there: confirm it alone with `flutter test <file>`. Out of memory («did not complete», a crash): run it folder by folder, `flutter test -j 2 test/<folder>` (2026-12-24: 6, 3 and 8 bundles all crashed)
 - No closed banner in the cart (user): the `closed` variant of `M5-15-Cart` is out
@@ -97,3 +91,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-26 · checkout_payment/10 task 07: the closed time card says the order can be sent, no pickup link there (4 tests, 1 old one gone) · unit 9222 / 9222
 - 2026-12-26 · checkout_payment/10 task 08: page 19 says when the call comes (3 tests) · unit 9225 / 9225
 - 2026-12-26 · checkout_payment/10: `@code-reviewer` pass (0 major, 0 minor, 4 nits: 2 in `known-issues.md`, 1 for Prep, 1 fixed here) · PR open
+- 2026-12-26 · checkout_payment/10 task 09: «تمام», PR #120 merged, `placeOrder` and `staffMessages` on `hika-dev`, order 1039 stays there as test data

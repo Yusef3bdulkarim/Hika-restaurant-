@@ -222,7 +222,9 @@ Nothing new here: the same one `placeOrder` and one `staffMessages` per order, n
 - **Done when:** the user said «تمام» · the logs have no error
 - **Model:** Opus
 - **Owner:** Shared
-- **Status:** todo
+- **Status:** done
+- **Result:** phone run on RMX2001 against the Firebase Emulator (5 orders, step 1 by the user, 2-4 by Build over adb), «تمام», PR #120 merged, both functions deployed to `hika-dev`, no error in the logs
+  Order 1039 on `hika-dev`: `waitsForOpening` 11:00, its card went to the group (message 82). Big font only in tests (the phone refuses the change from adb)
 
 ---
 
