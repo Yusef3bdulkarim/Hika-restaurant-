@@ -17,7 +17,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 56b: plan `app_shell/05-weak_connection` ✓ approved (W1-W6, P1, P2 = (a), E1-E20, 17 tasks) · orders/05-09 and 11 changed for W4, W5, W7, orders/08 P7 = (a): 20 upload tries
 - D3, A2 and the `orders` schema of `checkout_payment/00-breakdown.md` ✓ follow plan 10 (`build.md` «For Prep»)
 - Step 57: overview L42 ✓ updated · E9 breakdown ✓ approved → `docs/plan/wallet/00-breakdown.md` (D1-D4 = (a), A1-A24, the balance 30 days, the alert 5 days before)
-- Step 58 (next): plan `wallet/01-loyalty_backend`
+- Step 58: plan `wallet/01-loyalty_backend` ✓ approved (P1 = (a) a plain hash marks the gift, M1-M14, 15 tasks)
+- Step 59 (next): plan `wallet/02-balance_expiry`
 
 ## Ready for Build
 

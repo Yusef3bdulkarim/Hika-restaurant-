@@ -1,6 +1,6 @@
 # Wallet / 01 — Loyalty backend
 
-_Status: **draft** · 2026-12-26 · P1 = (a) (user) · assumptions M1-M14 not confirmed yet. Built on `00-breakdown.md` (D1-D4, A1-A24: «A…» and «D…» here)._
+_Status: **approved** · 2026-12-26 · P1 = (a) · assumptions M1-M14 confirmed (user). Built on `00-breakdown.md` (D1-D4, A1-A24: «A…» and «D…» here)._
 
 - **Goal:** «تم التوصيل» adds the points of the order to the balance, moves the level and renews the balance for 30 days. A used and a returned balance
   leave a row in the history, a new account gets its gift, and the owner sees every night what the points cost.
@@ -20,7 +20,7 @@ _Status: **draft** · 2026-12-26 · P1 = (a) (user) · assumptions M1-M14 not co
   database alone tells nothing. A 4th secret: 8 active versions with prod, 6 are free, so about $0.12 a month, and a lost key gives every number its gift again.
   **My pick: (a)**: only the owner and the developer can open the database, and they see the numbers of all the open accounts there anyway
 
-## Assumptions
+## Assumptions (user confirmed, 2026-12-26)
 
 **The numbers**
 - M1 `config/app.loyalty` is read whole and strictly: `pointsPerPound` ≥ 1 · `minBalanceUse` ≥ 0 · `expiryDays` ≥ 1 · `alertDays` from 1 to under `expiryDays` ·
