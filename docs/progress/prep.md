@@ -2,6 +2,10 @@
 
 _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/pipeline.md`. Max 100 lines._
 
+## Waiting for user
+
+- **Payment logos, point L1** (source and permission) in `docs/plan/checkout_payment/00-payment-logos.md`. After the answer: L2-L5 one by one, then the Claude Design prompt
+
 ## Now
 
 - Steps 1-4 (design pull, pre-E5 fixes, E5 review and breakdown): `docs/progress/archive.md` § Prep steps 1-4

@@ -1,0 +1,68 @@
+# Payment logos · Design review
+
+_Started 2026-12-26 (prep step 55b). Agree here, one point at a time → Claude Design prompt → re-pull → a small Build plan._
+
+- **Ask (user, 2026-12-23):** the real Vodafone Cash and InstaPay logos in place of the generic icons, in the payment part of the checkout and
+  in the transfer screen, matching the app and our design. The logo files come from official sources or from the user, never drawn
+- **Out of scope:** payment behavior, texts, any backend change
+
+## Where the generic icons are today
+
+| Place | Design | Built | Mark today |
+|---|---|---|---|
+| checkout, the two transfer cards | `M5-16-Checkout`, `M1-Selections` | `checkout_payment_part.dart` → `HikaRadioCard` | 22 line icon in a gray circle of 40 |
+| the same cards when transfer is off | `M5-16-TransferOff` | the same | the icon in gray |
+| transfer page and page 21, title of step 1 | `M5-18-Transfer`, `M6-21-Reject` | `transfer_account_part.dart` → `_MethodMark` | 22 line icon in a white circle of 40 with a border |
+| sheet «تغيير طريقة الدفع» | `M5-18-Method` | `change_method_sheet.dart` | line icon |
+| order page, payment row | `M6-20-Track` | orders/06, not built yet | 22 line icon, no circle |
+
+Wallet and arrows icons: `HikaIcons.mobileWallet`, `HikaIcons.transfer`. Cash: `HikaIcons.cash`. Page 19 shows the name only, no icon.
+`assets/brand/google_g.svg` is already a brand mark drawn with its own colours, the same way fits here.
+
+## Research (2026-12-26)
+
+**Official files**
+- InstaPay: `instapay.eg` serves its logo as a 512 PNG, the wide word «INSTAPAY» on white. The store icon of «InstaPay Egypt» (seller: Egyptian
+  Banks for Technological Advancement) is the short mark «iP» with the word under it. No public logo kit or usage page was found
+- Vodafone Cash: no logo of its own and no public kit found. The official «Ana Vodafone» store icon is the white speech mark on red. A copy
+  of the brand book on issuu is marked «Vodafone Restricted»
+- Vodafone Egypt's website terms: its marks and logos are trademarks, not to be framed or used in a link without «express written consent». They are the terms
+  of its website, and nothing public was found that lets a shop use the logo. Not legal advice
+- At 40 and 24 the wide InstaPay word cannot be read, the short mark can at 40. The speech mark is clear at both (checked by scaling the files)
+
+**How others draw them**
+- Paymob's WooCommerce plugin ships InstaPay as the short mark in a white circle (its `instapay.png`, 48), a generic wallet icon for the wallets, and
+  recommends not to modify the logos of the methods
+- Google Pay rules, a good base for any mark: beside the other methods at the same height, never smaller than them, clear space
+  around it, never recoloured or altered, the name in text when the others have it
+- Baymard: a long row of logos is noise, methods are grouped and clearly named. Ours is 3 cards with a name, so one mark per card is fine
+- talabat (a UX case study): one list with cards and cash, a method that cannot be chosen is dimmed with its reason
+- Not seen: the live checkout screens of Talabat, Breadfast and elmenus. The search gave case studies only, no screenshots
+
+## Points
+
+| # | Point | Status |
+|---|---|---|
+| L1 | Where the files come from, and the permission of the two companies | open, asked 2026-12-26 |
+| L2 | Which mark for each: speech mark · short «iP» or the wide word | open |
+| L3 | The shape around it: circle, rounded square, size, border, beside the cash icon | open |
+| L4 | The places: the 5 of the table, the button «فتح InstaPay», page 19 | open |
+| L5 | The mark when the transfer is off | open |
+
+### L1 Source and permission
+
+- (a) Design and build now with the marks as the two companies publish them (site and store), not changed, only to name the method. The restaurant asks
+  both for a written okay at the same time, and it is a line in the release checks (E11): no okay by then → the user decides, and going back to the
+  generic icons is one small change
+- (b) Wait for the files and the okay before any design
+- (c) Keep the generic icons
+- **My pick: (a)**
+
+## Sources
+
+[instapay.eg](https://www.instapay.eg/) · [InstaPay Egypt, App Store](https://apps.apple.com/us/app/instapay-egypt/id1592108795) ·
+[Vodafone Egypt website terms](https://web.vodafone.com.eg/en/website-terms-conditions) ·
+[Vodafone guidelines copy, issuu](https://issuu.com/logobr/docs/vodafone_core_master_interactive_gu) ·
+[Google Pay brand guidelines](https://developers.google.com/pay/api/android/guides/brand-guidelines) ·
+[Paymob for WooCommerce](https://wordpress.org/plugins/paymob-for-woocommerce/) · [Baymard, payment UX](https://baymard.com/blog/payment-ux) ·
+[talabat Pay case study](https://ramyelbasty.medium.com/enhancing-checkout-with-talabat-pay-e1cbddcd3210)
