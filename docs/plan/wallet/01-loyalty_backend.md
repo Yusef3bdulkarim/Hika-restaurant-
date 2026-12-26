@@ -1,6 +1,6 @@
 # Wallet / 01 — Loyalty backend
 
-_Status: **draft** · 2026-12-26 · P1 open · assumptions M1-M14 not confirmed yet. Built on `00-breakdown.md` (D1-D4, A1-A24: «A…» and «D…» here)._
+_Status: **draft** · 2026-12-26 · P1 = (a) (user) · assumptions M1-M14 not confirmed yet. Built on `00-breakdown.md` (D1-D4, A1-A24: «A…» and «D…» here)._
 
 - **Goal:** «تم التوصيل» adds the points of the order to the balance, moves the level and renews the balance for 30 days. A used and a returned balance
   leave a row in the history, a new account gets its gift, and the owner sees every night what the points cost.
@@ -8,12 +8,12 @@ _Status: **draft** · 2026-12-26 · P1 open · assumptions M1-M14 not confirmed 
 - **API:** `previewCart`, `placeOrder` (the same requests and answers, the customer's own rate) · `completeProfile` (the answer gets `gift`) · `telegramWebhook`
   («تم التوصيل», «تم التسليم») · every cancel · `orderTimers` (one line of the report) · `firestore.rules`
 - **Out of scope:** the end of a balance and its push (02) · any Flutter code (03-05) · the account deletion (E10) · the real numbers and anything on prod (E11)
-- **Decision points for the user:** P1
+- **Decision points for the user:** resolved (P1)
 - **Starts after:** orders/01-04 and orders/13-15 are merged, `checkout_payment/11` and `menu/10` too
 
 ## Decisions (user)
 
-- **P1 The mark that a phone took its gift** (D1 (a) says «a hash»). Example: Ahmed deletes his account. His orders and his number go, and one mark stays, so the same
+- **P1 The mark that a phone took its gift** ✓ (a) (user, 2026-12-26) (D1 (a) says «a hash»). Example: Ahmed deletes his account. His orders and his number go, and one mark stays, so the same
   number gets no second gift. An Egyptian number has only a billion forms, so whoever holds the database can try them all on a plain hash in seconds and
   know the number again. Clients never read the mark in both ways.
   (a) a plain hash (SHA-256): free, nothing to keep safe. The privacy text of E10 says that a mark of the number stays · (b) a hash with a secret key: the
