@@ -30,7 +30,6 @@ CheckoutOptions _options() => CheckoutOptions(
   place: PlaceState.ok,
   asap: const AsapOk(minutes: 45),
   days: const [],
-  transfers: const [],
 );
 
 void main() {

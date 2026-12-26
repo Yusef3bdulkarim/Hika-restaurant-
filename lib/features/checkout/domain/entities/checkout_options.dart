@@ -1,5 +1,4 @@
 import 'package:equatable/equatable.dart';
-import 'package:hika_app/features/orders/domain/entities/order_payment.dart';
 
 /// What the server says about the chosen place. Pickup is always [ok].
 enum PlaceState {
@@ -113,9 +112,7 @@ final class CheckoutOptions extends Equatable {
     required this.place,
     required this.asap,
     required List<SlotDay> days,
-    required List<PaymentMethod> transfers,
-  }) : days = List.unmodifiable(days),
-       transfers = List.unmodifiable(transfers);
+  }) : days = List.unmodifiable(days);
 
   final PlaceState place;
   final AsapState asap;
@@ -123,9 +120,6 @@ final class CheckoutOptions extends Equatable {
   /// Two days when [place] is [PlaceState.ok], else empty.
   final List<SlotDay> days;
 
-  /// The transfer methods that are on, in the server's order.
-  final List<PaymentMethod> transfers;
-
   @override
-  List<Object?> get props => [place, asap, days, transfers];
+  List<Object?> get props => [place, asap, days];
 }

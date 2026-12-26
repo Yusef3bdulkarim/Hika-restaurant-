@@ -14,9 +14,6 @@ import 'package:hika_app/features/app_config/domain/entities/app_config.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/app_config_bloc.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_line.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
-import 'package:hika_app/features/checkout/domain/entities/checkout_draft.dart';
-import 'package:hika_app/features/checkout/domain/entities/checkout_options.dart';
-import 'package:hika_app/features/checkout/domain/usecases/get_checkout_options.dart';
 import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bloc.dart';
 import 'package:hika_app/features/orders/domain/entities/order.dart';
 import 'package:hika_app/features/orders/domain/entities/order_payment.dart';
@@ -46,8 +43,6 @@ class _MockConnectivityBloc
     implements ConnectivityBloc {}
 
 class _MockUrlLauncherService extends Mock implements UrlLauncherService {}
-
-class _MockGetCheckoutOptions extends Mock implements GetCheckoutOptions {}
 
 const _uid = 'uid-1';
 const _orderId = 'order-1';
@@ -230,7 +225,6 @@ void main() {
   late MockCartBloc cart;
   late StreamController<CartState> cartStates;
   late _MockUrlLauncherService launcher;
-  late _MockGetCheckoutOptions getOptions;
   late GlobalKey<NavigatorState> navigatorKey;
   late List<String> settled;
   late int wentHome;
@@ -266,23 +260,6 @@ void main() {
         .thenAnswer((_) async => const ApiSuccess(null));
     when(() => launcher.dial(any()))
         .thenAnswer((_) async => const ApiSuccess(null));
-    getOptions = _MockGetCheckoutOptions();
-    when(
-      () => getOptions((
-        method: CheckoutMethod.pickup,
-        areaId: null,
-        fresh: false,
-      )),
-    ).thenAnswer(
-      (_) async => ApiSuccess(
-        CheckoutOptions(
-          place: PlaceState.ok,
-          asap: const AsapOk(minutes: 30),
-          days: const [],
-          transfers: const [PaymentMethod.vodafoneCash, PaymentMethod.instapay],
-        ),
-      ),
-    );
     navigatorKey = GlobalKey<NavigatorState>();
     settled = [];
     wentHome = 0;
@@ -350,7 +327,6 @@ void main() {
             orderId: _orderId,
             accountPhone: accountPhone,
             launcher: launcher,
-            getOptions: getOptions,
             onSettled: settled.add,
             onHome: () => wentHome++,
             onCart: () => wentToCart++,

@@ -49,7 +49,6 @@ void main() {
         ],
       },
     ],
-    'transfers': <Object?>['vodafoneCash'],
   };
 
   final options = CheckoutOptions(
@@ -68,7 +67,6 @@ void main() {
         ],
       ),
     ],
-    transfers: const [PaymentMethod.vodafoneCash],
   );
 
   /// The clock of the repository: tests move it.
@@ -233,7 +231,6 @@ void main() {
         place: options.place,
         asap: const AsapOk(minutes: 60),
         days: options.days,
-        transfers: options.transfers,
       );
 
       Future<ApiResult<CheckoutOptions>> act({bool fresh = false}) =>

@@ -269,7 +269,6 @@ CheckoutOptions _options({
       slots: [_slotAt10()],
     ),
   ],
-  transfers: const [PaymentMethod.vodafoneCash, PaymentMethod.instapay],
 );
 
 DeliveryArea _area(

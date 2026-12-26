@@ -49,7 +49,6 @@ CheckoutOptions _options({
   days: [
     SlotDay(day: SlotDayKind.today, date: DateTime(2026, 12, 22), slots: slots),
   ],
-  transfers: const [PaymentMethod.vodafoneCash],
 );
 
 CheckoutDraft _draft({

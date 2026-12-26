@@ -3,16 +3,11 @@ import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hika_app/core/error/failure.dart';
 import 'package:hika_app/core/l10n/generated/app_localizations.dart';
-import 'package:hika_app/core/result/api_result.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/core/widgets/hika_button.dart';
 import 'package:hika_app/core/widgets/hika_radio_card.dart';
 import 'package:hika_app/core/widgets/skeleton.dart';
-import 'package:hika_app/features/checkout/domain/entities/checkout_draft.dart';
-import 'package:hika_app/features/checkout/domain/entities/checkout_options.dart';
-import 'package:hika_app/features/checkout/domain/usecases/get_checkout_options.dart';
 import 'package:hika_app/features/orders/domain/entities/order.dart';
 import 'package:hika_app/features/orders/domain/entities/order_payment.dart';
 import 'package:hika_app/features/orders/presentation/bloc/transfer_action_bloc.dart';
@@ -22,8 +17,6 @@ import 'package:mocktail/mocktail.dart';
 class _MockTransferActionBloc
     extends MockBloc<TransferActionEvent, TransferActionState>
     implements TransferActionBloc {}
-
-class _MockGetCheckoutOptions extends Mock implements GetCheckoutOptions {}
 
 const _openText = 'فتح';
 const _title = 'تغيير طريقة الدفع';
@@ -44,43 +37,22 @@ const _delivered = DeliveredTo(
   description: 'شارع النيل',
 );
 
-/// How the sheet asks for the transfer methods.
-const _asked = (method: CheckoutMethod.pickup, areaId: null, fresh: false);
-
-CheckoutOptions _optionsWith(List<PaymentMethod> transfers) => CheckoutOptions(
-  place: PlaceState.ok,
-  asap: const AsapOk(minutes: 30),
-  days: const [],
-  transfers: transfers,
-);
-
 const _working = TransferActionWorking(TransferActionKind.change);
 
 void main() {
   late _MockTransferActionBloc bloc;
   late StreamController<TransferActionState> states;
-  late _MockGetCheckoutOptions getOptions;
 
   setUp(() {
     bloc = _MockTransferActionBloc();
     states = StreamController<TransferActionState>();
     whenListen(bloc, states.stream, initialState: const TransferActionIdle());
-    getOptions = _MockGetCheckoutOptions();
-    when(() => getOptions(_asked)).thenAnswer(
-      (_) async => ApiSuccess(
-        _optionsWith(const [
-          PaymentMethod.vodafoneCash,
-          PaymentMethod.instapay,
-        ]),
-      ),
-    );
   });
 
   tearDown(() => unawaited(states.close()));
 
   /// Opens the sheet from a page pushed over another one: a second pop would
-  /// close that page. With [settle] false the frames are pumped by time, for
-  /// a gray card or a spinner that never settles.
+  /// close that page. With [settle] false only its first frame is pumped.
   Future<void> open(
     WidgetTester tester, {
     PaymentMethod current = PaymentMethod.vodafoneCash,
@@ -116,7 +88,6 @@ void main() {
                 onPressed: () => showChangeMethodSheet(
                   context,
                   bloc: bloc,
-                  getOptions: getOptions,
                   orderId: _orderId,
                   current: current,
                   place: place,
@@ -134,7 +105,6 @@ void main() {
       await tester.pumpAndSettle();
     } else {
       await tester.pump();
-      await tester.pump(const Duration(seconds: 1));
     }
   }
 
@@ -183,7 +153,7 @@ void main() {
       expect(find.widgetWithText(HikaRadioCard, _instapay), findsNothing);
     });
 
-    testWidgets('should show the other transfer over cash when both are on', (
+    testWidgets('should show the other transfer over cash when it opens', (
       tester,
     ) async {
       // Arrange & Act
@@ -196,63 +166,15 @@ void main() {
       );
     });
 
-    testWidgets('should ask the kept options of a pickup once when it opens', (
-      tester,
-    ) async {
+    testWidgets('should show the other transfer and cash with no gray card at '
+        'the first frame', (tester) async {
       // Arrange & Act
-      await open(tester);
-
-      // Assert
-      verify(() => getOptions(_asked)).called(1);
-    });
-
-    testWidgets('should show a gray card and cash while the options load', (
-      tester,
-    ) async {
-      // Arrange
-      when(() => getOptions(_asked))
-          .thenAnswer((_) => Completer<ApiResult<CheckoutOptions>>().future);
-
-      // Act
       await open(tester, settle: false);
 
       // Assert
-      expect(find.byType(HikaShimmer), findsOneWidget);
+      expect(find.widgetWithText(HikaRadioCard, _instapay), findsOneWidget);
       expect(find.widgetWithText(HikaRadioCard, _cash), findsOneWidget);
-      expect(find.widgetWithText(HikaRadioCard, _instapay), findsNothing);
-    });
-
-    testWidgets('should show cash only when the other transfer is off', (
-      tester,
-    ) async {
-      // Arrange
-      when(() => getOptions(_asked)).thenAnswer(
-        (_) async =>
-            ApiSuccess(_optionsWith(const [PaymentMethod.vodafoneCash])),
-      );
-
-      // Act
-      await open(tester);
-
-      // Assert
-      expect(find.byType(HikaRadioCard), findsOneWidget);
-      expect(find.widgetWithText(HikaRadioCard, _cash), findsOneWidget);
-    });
-
-    testWidgets('should show cash only when the options could not be asked', (
-      tester,
-    ) async {
-      // Arrange
-      when(() => getOptions(_asked))
-          .thenAnswer((_) async => const ApiFailure(NetworkFailure()));
-
-      // Act
-      await open(tester);
-
-      // Assert
       expect(find.byType(HikaShimmer), findsNothing);
-      expect(find.byType(HikaRadioCard), findsOneWidget);
-      expect(find.widgetWithText(HikaRadioCard, _cash), findsOneWidget);
     });
 
     testWidgets('should say the courier takes the cash when the order is '
@@ -370,6 +292,31 @@ void main() {
       expect(find.text(_instapayOff), findsOneWidget);
       expect(find.widgetWithText(HikaRadioCard, _instapay), findsNothing);
       expect(tester.widget<HikaButton>(confirmButton).onPressed, isNull);
+    });
+
+    testWidgets('should stay open with cash when the method was switched '
+        'off', (tester) async {
+      // Arrange
+      await open(tester);
+      await tester.tap(find.text(_instapay));
+      await tester.pump();
+      await tester.tap(confirmButton);
+      states.add(_working);
+      await wait(tester);
+
+      // Act
+      states.add(
+        const TransferActionRefused(
+          TransferActionKind.change,
+          TransferActionRefusal.methodOff,
+          1,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.text(_title), findsOneWidget);
+      expect(find.widgetWithText(HikaRadioCard, _cash), findsOneWidget);
     });
 
     testWidgets('should stay open with its message when the change failed', (
@@ -554,7 +501,6 @@ void main() {
       void show() => showChangeMethodSheet(
         context,
         bloc: bloc,
-        getOptions: getOptions,
         orderId: _orderId,
         current: PaymentMethod.cash,
         place: _delivered,

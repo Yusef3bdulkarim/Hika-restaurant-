@@ -51,7 +51,6 @@ const _work = AddressPlace(addressId: 'work', areaId: 'city-a');
 const _far = AddressPlace(addressId: 'far', areaId: 'village-d');
 const _farther = AddressPlace(addressId: 'farther', areaId: 'village-e');
 const _fresh = NoTime(lost: null);
-const _bothTransfers = [PaymentMethod.vodafoneCash, PaymentMethod.instapay];
 const CartBillView _cartBill = (
   cart: Cart.empty,
   useBalance: false,
@@ -144,7 +143,6 @@ CheckoutOptions _options({
   days: [
     SlotDay(day: SlotDayKind.today, date: DateTime(2026, 12, 22), slots: slots),
   ],
-  transfers: _bothTransfers,
 );
 
 CheckoutDraft _draft({

@@ -35,7 +35,6 @@ import '../../features/cart/presentation/bloc/cart_menu_bloc.dart';
 import '../../features/cart/presentation/bloc/cart_page_bloc.dart';
 import '../../features/cart/presentation/pages/cart_page.dart';
 import '../../features/checkout/domain/entities/checkout_draft.dart';
-import '../../features/checkout/domain/usecases/get_checkout_options.dart';
 import '../../features/checkout/presentation/bloc/checkout_bloc.dart';
 import '../../features/checkout/presentation/pages/checkout_page.dart';
 import '../../features/connectivity/presentation/bloc/connectivity_bloc.dart';
@@ -562,7 +561,6 @@ class _TransferRouteState extends State<_TransferRoute> {
       orderId: widget.orderId,
       accountPhone: _accountPhone,
       launcher: sl<UrlLauncherService>(),
-      getOptions: sl<GetCheckoutOptions>(),
       onSettled: (id) => context.pushReplacementNamed(
         AppRoutes.orderPlacedName,
         pathParameters: {'id': id},

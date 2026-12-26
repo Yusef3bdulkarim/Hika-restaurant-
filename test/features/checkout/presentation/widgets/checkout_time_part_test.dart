@@ -77,7 +77,6 @@ CheckoutOptions _options({
   place: place,
   asap: asap,
   days: days ?? [_day(SlotDayKind.today)],
-  transfers: const [],
 );
 
 /// How many times each callback was called.

@@ -115,7 +115,6 @@ CheckoutOptions _options({
   place: days.isEmpty ? PlaceState.closed : PlaceState.ok,
   asap: asap,
   days: days,
-  transfers: const [],
 );
 
 CheckoutState _state({

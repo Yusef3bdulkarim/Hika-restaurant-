@@ -1,5 +1,4 @@
 import '../../../../core/utils/json_readers.dart';
-import '../../../orders/domain/entities/order_payment.dart';
 import '../../domain/entities/checkout_draft.dart';
 import '../../domain/entities/checkout_options.dart';
 
@@ -16,9 +15,9 @@ Map<String, dynamic> optionsRequestToJson({
 
 /// The options in a `checkoutOptions` answer. Every field must be there, null
 /// only where the contract allows it (`minutes`, `opensAt`). An unknown place,
-/// state, day or method, a minute of the day outside 0-1439, a bad date or
-/// a `start` that is not a UTC instant throws [FormatException]; any other
-/// missing or wrongly typed field throws [TypeError].
+/// state or day, a minute of the day outside 0-1439, a bad date or a `start`
+/// that is not a UTC instant throws [FormatException]; any other missing or
+/// wrongly typed field throws [TypeError].
 ///
 /// `start` is kept in UTC as the server gave it: the slots are shown from
 /// `from` and `to`, which come ready in Cairo minutes (U18), and `start` only
@@ -31,14 +30,8 @@ CheckoutOptions checkoutOptionsFromJson(Object? json) {
     days: [
       for (final day in map['days'] as List<Object?>) _day(asJsonMap(day)),
     ],
-    transfers: [
-      for (final method in map['transfers'] as List<Object?>)
-        readNamed(_transferMethods, method, 'transfer method'),
-    ],
   );
 }
-
-const _transferMethods = [PaymentMethod.vodafoneCash, PaymentMethod.instapay];
 
 AsapState _asap(Map<String, dynamic> json) => switch (json['state'] as String) {
   'ok' => AsapOk(minutes: readNullableInt(json, 'minutes')),

@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/features/checkout/data/models/checkout_options_model.dart';
 import 'package:hika_app/features/checkout/domain/entities/checkout_draft.dart';
 import 'package:hika_app/features/checkout/domain/entities/checkout_options.dart';
-import 'package:hika_app/features/orders/domain/entities/order_payment.dart';
 
 void main() {
   Map<String, dynamic> fixture() => jsonDecode(
@@ -85,17 +84,13 @@ void main() {
 
   group('checkoutOptionsFromJson', () {
     group('the fixture', () {
-      test('should read the place, the asap and the transfers', () {
+      test('should read the place and the asap', () {
         // Act
         final options = checkoutOptionsFromJson(fixture());
 
         // Assert
         expect(options.place, PlaceState.ok);
         expect(options.asap, const AsapOk(minutes: 45));
-        expect(options.transfers, [
-          PaymentMethod.vodafoneCash,
-          PaymentMethod.instapay,
-        ]);
       });
 
       test('should read two days with their slots', () {
@@ -339,34 +334,6 @@ void main() {
       });
     });
 
-    group('transfers', () {
-      test('should read no transfers when the list is empty', () {
-        // Act
-        final options = checkoutOptionsFromJson(
-          fixture()..['transfers'] = <Object?>[],
-        );
-
-        // Assert
-        expect(options.transfers, isEmpty);
-      });
-
-      test('should throw FormatException when a method is unknown', () {
-        // Act + Assert
-        expect(
-          () => checkoutOptionsFromJson(fixture()..['transfers'] = ['paypal']),
-          throwsFormatException,
-        );
-      });
-
-      test('should throw FormatException when a method is cash', () {
-        // Act + Assert
-        expect(
-          () => checkoutOptionsFromJson(fixture()..['transfers'] = ['cash']),
-          throwsFormatException,
-        );
-      });
-    });
-
     group('missing fields', () {
       test('should throw FormatException when place is missing', () {
         // Act + Assert
@@ -376,7 +343,7 @@ void main() {
         );
       });
 
-      for (final key in ['asap', 'days', 'transfers']) {
+      for (final key in ['asap', 'days']) {
         test('should throw TypeError when $key is missing', () {
           // Act + Assert
           expect(

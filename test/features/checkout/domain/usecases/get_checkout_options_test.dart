@@ -17,7 +17,6 @@ void main() {
     place: PlaceState.none,
     asap: const AsapEnded(),
     days: const [],
-    transfers: const [],
   );
 
   setUp(() {

@@ -62,7 +62,6 @@ final _options = CheckoutOptions(
   place: PlaceState.ok,
   asap: const AsapOk(minutes: 45),
   days: const [],
-  transfers: const [],
 );
 
 const _placed = OrderPlaced(number: 1024, status: OrderStatus.received);
@@ -119,12 +118,6 @@ OrderSendArrived _found(String id, {bool isWatched = true, bool? isTransfer}) =>
     );
 
 final _transferDraft = _draft.copyWith(payment: PaymentMethod.vodafoneCash);
-final _transferOptions = CheckoutOptions(
-  place: PlaceState.ok,
-  asap: const AsapOk(minutes: 45),
-  days: const [],
-  transfers: const [PaymentMethod.vodafoneCash],
-);
 
 /// A tap on «متابعة إلى التحويل», or on «تأكيد الطلب» with [draft].
 OrderSendRequested _transferRequested({CheckoutDraft? draft}) =>
@@ -133,7 +126,7 @@ OrderSendRequested _transferRequested({CheckoutDraft? draft}) =>
       cart: _cart,
       preview: _preview,
       draft: draft ?? _transferDraft,
-      options: _transferOptions,
+      options: _options,
     );
 
 /// [value] after [delay], in fake time.

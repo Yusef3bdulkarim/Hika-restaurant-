@@ -10,7 +10,6 @@ const _open = AsapOk(minutes: 45);
 const _ended = AsapEnded();
 const _closed = AsapClosed(opensAt: 12 * 60);
 const _closedByHand = AsapClosed(opensAt: null);
-const _bothTransfers = [PaymentMethod.vodafoneCash, PaymentMethod.instapay];
 const _address = AddressPlace(addressId: 'home', areaId: 'city-a');
 
 /// A Cairo slot at [hour] o'clock on 22 Dec 2026 (UTC+2).
@@ -48,7 +47,6 @@ CheckoutOptions _options({
   place: place,
   asap: asap,
   days: days ?? _days(today: [_slot(10), _slot(11)]),
-  transfers: _bothTransfers,
 );
 
 /// Options of an area that gives no slots: by phone, none, closed, missing.

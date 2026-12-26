@@ -178,7 +178,8 @@ Example (4 adds from the menu, 3 quantity changes, checkout): 7 `previewCart` + 
 - **Done when:** tests: the other method and cash at once, no gray card · `methodOff` → its alert, the sheet stays · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** as planned, with `CheckoutOptions.transfers` out (moved here from 03): entity, model, their tests, the fixture and the `transfers:` lines of the tests
 
 ## 05 — The lines at the live prices
 

@@ -20,7 +20,6 @@ import '../../../../core/widgets/inline_alert.dart';
 import '../../../../core/widgets/inline_error_block.dart';
 import '../../../app_config/presentation/bloc/app_config_bloc.dart';
 import '../../../cart/presentation/bloc/cart_bloc.dart';
-import '../../../checkout/domain/usecases/get_checkout_options.dart';
 import '../../../connectivity/presentation/bloc/connectivity_bloc.dart';
 import '../../domain/entities/order.dart';
 import '../../domain/entities/order_payment.dart';
@@ -79,15 +78,13 @@ enum _Body { loading, offline, failed, waiting, holdOver }
 ///
 /// [accountPhone] is the phone of the account from the phone's copy, null
 /// when it is not known: no «استخدام رقمي» (X21). [launcher] opens InstaPay,
-/// the settings of the app and the dialer. [getOptions] asks the method
-/// sheet for the transfer methods that are on. [onCart] opens the cart.
-/// [clock] is the current time; tests pass a fake one.
+/// the settings of the app and the dialer. [onCart] opens the cart. [clock] is
+/// the current time; tests pass a fake one.
 class TransferPage extends StatefulWidget {
   const TransferPage({
     required this.orderId,
     required this.accountPhone,
     required this.launcher,
-    required this.getOptions,
     required this.onSettled,
     required this.onHome,
     required this.onCart,
@@ -98,7 +95,6 @@ class TransferPage extends StatefulWidget {
   final String orderId;
   final String? accountPhone;
   final UrlLauncherService launcher;
-  final GetCheckoutOptions getOptions;
   final ValueChanged<String> onSettled;
   final VoidCallback onHome;
   final VoidCallback onCart;
@@ -452,7 +448,6 @@ class _TransferPageState extends State<TransferPage>
       () => showChangeMethodSheet(
         context,
         bloc: _action,
-        getOptions: widget.getOptions,
         orderId: widget.orderId,
         current: payment.method,
         place: order.place,

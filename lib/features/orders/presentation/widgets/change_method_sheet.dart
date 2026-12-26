@@ -1,21 +1,15 @@
 import 'dart:ui' show SemanticsRole;
 
-import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/l10n/generated/app_localizations.dart';
-import '../../../../core/result/api_result.dart';
-import '../../../../core/theme/hika_radii.dart';
 import '../../../../core/theme/hika_spacing.dart';
 import '../../../../core/widgets/hika_bottom_sheet.dart';
 import '../../../../core/widgets/hika_button.dart';
 import '../../../../core/widgets/hika_icon.dart';
 import '../../../../core/widgets/hika_radio_card.dart';
 import '../../../../core/widgets/inline_alert.dart';
-import '../../../../core/widgets/skeleton.dart';
-import '../../../checkout/domain/entities/checkout_draft.dart';
-import '../../../checkout/domain/usecases/get_checkout_options.dart';
 import '../../domain/entities/order.dart';
 import '../../domain/entities/order_payment.dart';
 import '../bloc/transfer_action_bloc.dart';
@@ -25,11 +19,9 @@ import 'transfer_back_sheet.dart';
 /// `M5-18-Method`, plan 08 X24, X25): «تغيير طريقة الدفع», «رقم الطلب ووقت
 /// الحجز لن يتغيرا», the other transfer method then cash, and «تأكيد التغيير».
 ///
-/// [current] is the transfer method of the order. The other one shows only
-/// when the restaurant has it on: a gray card until [getOptions] answers
-/// (asked for pickup, which needs no area: only its transfers are used), no
-/// card when it is off or could not be asked. Cash is there at once, paid to
-/// the courier or at the branch by [place].
+/// [current] is the transfer method of the order. The other one always shows
+/// (plan 11 P9): whether it is off is said by the refusal of the change. Cash
+/// is paid to the courier or at the branch by [place].
 ///
 /// «تأكيد التغيير» is off until a method is chosen, and sends
 /// [TransferMethodChanged] to [bloc], which the caller made and started. While
@@ -42,7 +34,6 @@ import 'transfer_back_sheet.dart';
 Future<void> showChangeMethodSheet(
   BuildContext context, {
   required TransferActionBloc bloc,
-  required GetCheckoutOptions getOptions,
   required String orderId,
   required PaymentMethod current,
   required OrderPlace place,
@@ -59,15 +50,8 @@ Future<void> showChangeMethodSheet(
   return showHikaBottomSheet<void>(
     // Over the bottom nav too, which is outside the navigator of a tab.
     Navigator.of(context, rootNavigator: true).context,
-    child: MultiBlocProvider(
-      providers: [
-        BlocProvider<TransferActionBloc>.value(value: bloc),
-        BlocProvider<_TransferOptionsBloc>(
-          create: (_) =>
-              _TransferOptionsBloc(getOptions)
-                ..add(const _TransferOptionsAsked()),
-        ),
-      ],
+    child: BlocProvider<TransferActionBloc>.value(
+      value: bloc,
       child: _ChangeMethodSheet(orderId: orderId, other: other, place: place),
     ),
   );
@@ -205,8 +189,7 @@ class _ChangeMethodSheetState extends State<_ChangeMethodSheet> {
   static const _gap = 14.0;
 }
 
-/// The other transfer method: a gray card while the server is asked, its
-/// radio card when it is on, nothing when it is off or could not be asked.
+/// The radio card of the other transfer method.
 class _OtherTransferCard extends StatelessWidget {
   const _OtherTransferCard({
     required this.method,
@@ -218,37 +201,23 @@ class _OtherTransferCard extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
-  /// A radio card with its 40 icon circle and 14 over and under it.
-  static const _cardHeight = 68.0;
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return BlocBuilder<_TransferOptionsBloc, _TransferOptionsState>(
-      builder: (context, state) => switch (state) {
-        _TransferOptionsLoading() => const HikaShimmer(
-          child: SkeletonBox(height: _cardHeight, radius: HikaRadii.md),
-        ),
-        _TransferOptionsReady(:final transfers)
-            when transfers.contains(method) =>
-          HikaRadioCard(
-            title: switch (method) {
-              PaymentMethod.vodafoneCash => l10n.payVodafone,
-              PaymentMethod.instapay => l10n.payInstapay,
-              PaymentMethod.cash => l10n.payCash,
-            },
-            subtitle: l10n.payTransferHint,
-            icon: switch (method) {
-              PaymentMethod.vodafoneCash => HikaIcons.mobileWallet,
-              PaymentMethod.instapay => HikaIcons.transfer,
-              PaymentMethod.cash => HikaIcons.cash,
-            },
-            selected: selected,
-            onTap: onTap,
-          ),
-        _TransferOptionsReady() ||
-        _TransferOptionsFailed() => const SizedBox.shrink(),
+    return HikaRadioCard(
+      title: switch (method) {
+        PaymentMethod.vodafoneCash => l10n.payVodafone,
+        PaymentMethod.instapay => l10n.payInstapay,
+        PaymentMethod.cash => l10n.payCash,
       },
+      subtitle: l10n.payTransferHint,
+      icon: switch (method) {
+        PaymentMethod.vodafoneCash => HikaIcons.mobileWallet,
+        PaymentMethod.instapay => HikaIcons.transfer,
+        PaymentMethod.cash => HikaIcons.cash,
+      },
+      selected: selected,
+      onTap: onTap,
     );
   }
 }
@@ -289,71 +258,5 @@ class _RefusalAlert extends StatelessWidget {
         title: l10n.transferChangeFailed,
       ),
     };
-  }
-}
-
-/// Asks once which transfer methods are on, for the other transfer card.
-sealed class _TransferOptionsEvent extends Equatable {
-  const _TransferOptionsEvent();
-
-  @override
-  List<Object?> get props => [];
-}
-
-final class _TransferOptionsAsked extends _TransferOptionsEvent {
-  const _TransferOptionsAsked();
-}
-
-sealed class _TransferOptionsState extends Equatable {
-  const _TransferOptionsState();
-
-  @override
-  List<Object?> get props => [];
-}
-
-final class _TransferOptionsLoading extends _TransferOptionsState {
-  const _TransferOptionsLoading();
-}
-
-final class _TransferOptionsReady extends _TransferOptionsState {
-  const _TransferOptionsReady(this.transfers);
-
-  /// The transfer methods that are on.
-  final List<PaymentMethod> transfers;
-
-  @override
-  List<Object?> get props => [transfers];
-}
-
-/// The server could not be asked: cash only (X24).
-final class _TransferOptionsFailed extends _TransferOptionsState {
-  const _TransferOptionsFailed();
-}
-
-/// The transfer methods of the sheet, for as long as it is open. It lives in
-/// this file: no other bloc has them without a change, and only this sheet
-/// needs them. `checkoutOptions` gives its kept answer for 30 minutes.
-class _TransferOptionsBloc
-    extends Bloc<_TransferOptionsEvent, _TransferOptionsState> {
-  _TransferOptionsBloc(this._getOptions)
-    : super(const _TransferOptionsLoading()) {
-    on<_TransferOptionsAsked>(_onAsked);
-  }
-
-  final GetCheckoutOptions _getOptions;
-
-  Future<void> _onAsked(
-    _TransferOptionsAsked event,
-    Emitter<_TransferOptionsState> emit,
-  ) async {
-    final result = await _getOptions((
-      method: CheckoutMethod.pickup,
-      areaId: null,
-      fresh: false,
-    ));
-    emit(switch (result) {
-      ApiSuccess(:final data) => _TransferOptionsReady(data.transfers),
-      ApiFailure() => const _TransferOptionsFailed(),
-    });
   }
 }

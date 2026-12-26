@@ -252,7 +252,7 @@ const _signedIn = AuthSignedIn(AppUser(uid: 'u1', hasProfile: true));
 const _accountPhone = '01012345678';
 
 /// What `checkoutOptions` answers for any method and area: open, as soon as
-/// possible in 45 minutes, one slot, Vodafone Cash.
+/// possible in 45 minutes, one slot.
 final _optionsAnswer = <Object?, Object?>{
   'place': 'ok',
   'asap': <Object?, Object?>{'state': 'ok', 'minutes': 45, 'transfer': true},
@@ -270,7 +270,6 @@ final _optionsAnswer = <Object?, Object?>{
       ],
     },
   ],
-  'transfers': <Object?>['vodafoneCash'],
 };
 
 /// Registers the [CheckoutBloc] of the checkout route in `sl`, on the real
@@ -3746,8 +3745,7 @@ void main() {
             () => OrderPlacedBloc(WatchOrder(orders)),
           )
           ..registerFactory<PushPromptBloc>(_idlePushPromptBloc)
-          // The transfer page: its calls, the account phone and its method
-          // sheet.
+          // The transfer page: its calls and the account phone.
           ..registerFactory<TransferActionBloc>(
             () => TransferActionBloc(
               SubmitReceipt(transferCalls),
@@ -3755,10 +3753,7 @@ void main() {
               CancelWaitingOrder(transferCalls),
             ),
           )
-          ..registerLazySingleton<GetAccountPhone>(() => getAccountPhone)
-          ..registerLazySingleton<GetCheckoutOptions>(
-            () => GetCheckoutOptions(CheckoutRepositoryImpl(remote)),
-          );
+          ..registerLazySingleton<GetAccountPhone>(() => getAccountPhone);
       });
 
       /// The cart tab, then the cart of the account loads as at app start.

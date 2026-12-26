@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/features/checkout/domain/entities/checkout_options.dart';
-import 'package:hika_app/features/orders/domain/entities/order_payment.dart';
 
 void main() {
   final date = DateTime(2026, 12, 22);
@@ -26,13 +25,7 @@ void main() {
     PlaceState place = PlaceState.ok,
     AsapState asap = const AsapOk(minutes: 45),
     List<SlotDay>? days,
-    List<PaymentMethod> transfers = const [PaymentMethod.vodafoneCash],
-  }) => CheckoutOptions(
-    place: place,
-    asap: asap,
-    days: days ?? [day()],
-    transfers: transfers,
-  );
+  }) => CheckoutOptions(place: place, asap: asap, days: days ?? [day()]);
 
   group('AsapOk', () {
     test('should be equal when minutes are the same', () {
@@ -203,28 +196,12 @@ void main() {
       expect(options(), isNot(options(days: [])));
     });
 
-    test('should not be equal when transfers differ', () {
-      // Assert
-      expect(options(), isNot(options(transfers: const [])));
-    });
-
     test('should throw UnsupportedError when days are changed', () {
       // Arrange
       final value = options();
 
       // Act & Assert
       expect(() => value.days.add(day()), throwsUnsupportedError);
-    });
-
-    test('should throw UnsupportedError when transfers are changed', () {
-      // Arrange
-      final value = options();
-
-      // Act & Assert
-      expect(
-        () => value.transfers.add(PaymentMethod.instapay),
-        throwsUnsupportedError,
-      );
     });
 
     test('should not see a later change of the passed days list', () {
@@ -237,18 +214,6 @@ void main() {
 
       // Assert
       expect(value.days, hasLength(1));
-    });
-
-    test('should not see a later change of the passed transfers list', () {
-      // Arrange
-      final passed = [PaymentMethod.vodafoneCash];
-      final value = options(transfers: passed);
-
-      // Act
-      passed.add(PaymentMethod.instapay);
-
-      // Assert
-      expect(value.transfers, hasLength(1));
     });
   });
 }
