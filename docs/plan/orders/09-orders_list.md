@@ -1,7 +1,7 @@
 # Orders / 09 — Orders list
 
 _Status: **approved** · 2026-12-23 · P1-P5 = (a), P6 texts as listed · assumptions M1-M24 confirmed (user) · changed 2026-12-25: a scheduled card shows
-its slot (M7, user)._
+its slot (M7, user) · changed 2026-12-26: a weak connection, M15, M16 (W7 of `app_shell/00-weak-connection.md`)._
 
 - **Goal:** the «طلباتي» tab: one list with «الحالية» from the running stream and «السابقة» 10 at a time, each card with its status, its
   items, its day and total, and the one button that fits (track, upload the receipt, rate). A tap opens the order page with no new read.
@@ -100,11 +100,15 @@ its slot (M7, user)._
   needs no refresh (the stream). One refresh at a time (`droppable`)
 - M14 P2 (a): the next page loads when the end of the list comes into view and the last page was full and live (05 K12). One at a
   time. The tap that finds nothing costs 1 read and ends the list
-- M15 Loading: the drawn skeleton (3 cards, «جار تحميل الطلبات» for screen readers) until both the stream and the first page have
-  answered once
-- M16 Offline: the running copy or a past page from the phone's copy (`isLive` false, 05 K8, K14) → the list with the drawn bar «لا
-  يوجد اتصال بالإنترنت وهذه آخر نسخة محفوظة من طلباتك» (`OfflineBar`). A page from the copy never ends the list: at the end the
-  failed row of P6. Offline with nothing saved at all → `OfflineFullScreen` (P6), its button tries again
+- M15 Loading (W7, 2026-12-26): the drawn skeleton (3 cards, «جار تحميل الطلبات» for screen readers) until the stream answered: 3 seconds at most, then the copy of the phone (05 K8). It never waits
+  for the past orders:
+  - running orders → «الحالية» shows at once, and under «السابقة» the skeleton cards until the first page answered, 10 seconds at most (05 K14)
+  - no running order → the skeleton stays until the first page answered
+  - `none` only when both answers are the server's
+- M16 No network at all (W7, 2026-12-26: from `ConnectivityBloc`, not from `isLive`) → the copy at once with the drawn bar «لا
+  يوجد اتصال بالإنترنت وهذه آخر نسخة محفوظة من طلباتك» (`OfflineBar`). A copy on a weak connection shows with no bar and no words (accepted by the user). A page from the copy never ends the list: at the end the
+  failed row of P6. No network with nothing saved at all → `OfflineFullScreen` (P6), its button tries again. A network, no answer in 10 seconds and
+  nothing saved → the weak screen of `app_shell/05` in the place where M17 puts the error
 - M17 Errors: the first page fails with no running order → the drawn `error` page «تعذر تحميل الطلبات», «يمكن المحاولة مرة أخرى بعد
   لحظات», «إعادة المحاولة» · with running orders → P5 · the next page fails → the row of P6, the cards stay · the stream fails → the
   error of `MyOrdersBloc` (06), the past part stays
@@ -152,7 +156,7 @@ lib/features/orders/presentation
   bloc/my_orders_{bloc,state}.dart        + sentRatings by id (P3)
   bloc/orders_list_{bloc,event,state}.dart  OrdersListAccountChanged(uid?) · OrdersListOpened · OrdersListRefreshed ·
                                             OrdersListMoreWanted · OrdersListRetried
-                                            state: uid? · pages · hasMore · isLive · first: idle | loading | ready | failed(f) ·
+                                            state: uid? · pages · hasMore · isLive · first: idle | loading | ready | failed(f: offline, weak, other) ·
                                             more: idle | loading | failed
   bloc/order_page_{bloc,event}.dart       OrderPageStarted + order? (P4) · a sent rating applied (M20)
   orders_list_account_listener.dart
@@ -243,7 +247,7 @@ A customer who opens «طلباتي» 3 times a day and looks at 2 past orders: 
 - **Do NOT touch:** `MyOrdersBloc`, the use case
 - **Done when:** tests: opened → one read, a second open → none · refresh → the first page again, later pages dropped · more → `after`
   = the last order, appended, only after a full live page, one at a time (`droppable`) · the empty page → `hasMore` false · a page from
-  the copy → `isLive` false and `hasMore` kept · first page fails → failed, retry reads once · more fails → `more` failed, the pages
+  the copy → `isLive` false and `hasMore` kept · first page fails → failed with its kind, retry reads once · more fails → `more` failed, the pages
   stay · another account → cleared, nothing read until opened · signed out → cleared · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
@@ -270,9 +274,9 @@ A customer who opens «طلباتي» 3 times a day and looks at 2 past orders: 
 - **Touch:** create `lib/features/orders/presentation/pages/orders_page.dart` · `widgets/orders_list_skeleton.dart` · ARB · their tests
 - **Do NOT touch:** the blocs, `OfflineBar`, `HikaRefresh`, `state_views.dart`
 - **Done when:** tests with mocked blocs: `list` · `past` (no running) · running only · `waiting` (upload and new picture cards) ·
-  `none` and «تصفح القائمة» → the menu tab · `loading` until both answered · `refresh` → one refresh event · `loadmore`: the end in view
-  → one more event, the spinner row, the failed row and its retry · `offline` bar from the stream or the page · nothing saved offline
-  → the full screen · `error` page with no running order, the block under «الحالية» with one (P5) · an order ending moves to «السابقة»
+  `none` and «تصفح القائمة» → the menu tab, not from a copy · `loading` until the stream answered · a running order while the past loads → its card at once, the skeleton under «السابقة» · `refresh` → one refresh event · `loadmore`: the end in view
+  → one more event, the spinner row, the failed row and its retry · `offline` bar with no network only, none for a copy on a weak connection · nothing saved offline
+  → the full screen · nothing saved on a weak connection → the weak screen · `error` page with no running order, the block under «الحالية» with one (P5) · an order ending moves to «السابقة»
   · taps go to `/track/:id` with the order, `/transfer/:id` · 360 × 640 at 130 %, no overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
@@ -320,7 +324,7 @@ A customer who opens «طلباتي» 3 times a day and looks at 2 past orders: 
   order in «الحالية», its pictures and names, «اليوم» and the time · an order booked for tomorrow → «طلب مجدول» with
   its slot, not the time it was ordered · «تم التوصيل» in the orders group → it moves to «السابقة» with «التقييم» ·
   tap «التقييم» → 4 stars → back → the button is gone · a transfer waiting → «رفع الإيصال» opens page 18, a rejected one page 21 ·
-  scroll to the end → the next 10 load · pull to refresh · airplane mode → the offline bar and the saved list · a past card opens its
+  scroll to the end → the next 10 load · pull to refresh · airplane mode → the offline bar and the saved list · answers held (the proxy of `app_shell/05` task 17) → the running order after 3 seconds, the past ones after 10, no bar · a past card opens its
   page at once · a delivered order older than 12 hours has no button · 130 % font
 - **Done when:** the user says «تمام» or names a difference (a new task)
 - **Model:** Opus

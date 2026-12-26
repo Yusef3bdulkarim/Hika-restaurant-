@@ -1,6 +1,6 @@
 # Orders / 11 — Home orders
 
-_Status: **approved** · 2026-12-24 · P1-P4 = (a), P5 texts as listed · assumptions H1-H24 confirmed (user) · changed 2026-12-25 for A25, no time on the order page (user) · changed 2026-12-26: H18, a hold that ended while the app was closed (user)._
+_Status: **approved** · 2026-12-24 · P1-P4 = (a), P5 texts as listed · assumptions H1-H24 confirmed (user) · changed 2026-12-25 for A25, no time on the order page (user) · changed 2026-12-26: H18, a hold that ended while the app was closed (user) · a weak connection, H9, H16-H18 (W7 of `app_shell/00-weak-connection.md`)._
 
 - **Goal:** Home v2: one order card for every stage from the running stream (the one that needs the customer first, then the nearest
   arrival) with «طلب آخر», the delivered card while the rating is open, «طلبك السابق» only when no card shows, the dot on «طلباتي»
@@ -98,8 +98,10 @@ _Status: **approved** · 2026-12-24 · P1-P4 = (a), P5 texts as listed · assump
   → no card (07 R12)
 - H8 «طلبك السابق» of 10 shows only when Home shows no card: hidden while an order runs (10 V15) and now also while the delivered card
   shows (the design hides it there). `previousOrderOf` of 10 gets the delivered card's rule; its other tests stay
-- H9 No card and no gap: a guest, an account that needs a phone, `MyOrdersBloc` before its first answer, a failed stream. Home never
-  shows an error for the orders (10 V16). The phone's copy (offline) shows its cards as they were
+- H9 No card and no gap: a guest, an account that needs a phone, a failed stream, and `MyOrdersBloc` before its first answer when the copy has no running order.
+  **The first answer (W7, 2026-12-26):** when the copy of the phone has a running order, a gray card (`SkeletonBox`, the height of the drawn card) keeps its place 3 seconds at most, then the
+  card of the server, or of the copy, which corrects itself. So an old stage never shows on a good connection. Home never
+  shows an error for the orders (10 V16). A copy shows its cards as they were, with nothing that says so
 - H10 A cancelled order leaves the stream and has no card (not drawn): the order page and the notice of a restaurant cancel say it, the
   E7 08 hold over keeps its own notice
 
@@ -120,7 +122,7 @@ _Status: **approved** · 2026-12-24 · P1-P4 = (a), P5 texts as listed · assump
 - H15 Not shown on the order page of that order (D6), and not on Home (the card changed in front of the customer). Shown on every
   other page, also the order page of another order
 - H16 Only for a change that comes while the app is in the foreground and the stream is live: the first answer after a start, a
-  sign-in or a reconnect compares with nothing (or the copy) and shows nothing; a change that came while the app was in the background
+  sign-in or a reconnect compares with nothing (or the copy, also the one shown after 3 seconds, W7) and shows nothing; a change that came while the app was in the background
   is the push's (12). Two changes at once → the last one only
 
 **The waiting transfer on the stream (D3, 05 «For 11», 08 N16)**
@@ -136,6 +138,8 @@ _Status: **approved** · 2026-12-24 · P1-P4 = (a), P5 texts as listed · assump
   goes the way of today: hold over → the items back and the message, cancelled → `TransferDropped`, sent or accepted →
   `TransferSettled`. The phone's copy without it → no read, the bloc waits for a live answer. The read fails → the kept data stays and
   the next start tries again, `NotFoundFailure` → forgotten (E7 08). An order just placed is never read, it waits for the stream
+- H18b A waiting order that came from the copy is followed as the server's: its card shows and its picture may start to upload. An order that does not wait any more is refused by the server, and the
+  live answer tells its end. Only a server answer ends an order (W7, 2026-12-26)
 - H19 Every E7 08 and orders/08 behavior of the bloc stays: the upload that outlives the page and the app, the picture, the sender,
   the countdown, the hold over return, `sent_receipt_{uid}`. Their tests keep passing with the stream as the source
 - H20 A hold card of an order the bloc does not follow shows the empty picture state (`ReceiptEmpty`); the button opens page 18,
@@ -239,7 +243,7 @@ A customer with one transfer order that changes 4 times: 5 reads fewer than befo
   its constructor, `GetOrder` in) · its test
 - **Do NOT touch:** `MyOrdersBloc`, `TransferActionBloc`, the kept data source, page 18 and 21
 - **Done when:** tests: the kept order in the running list → followed, ready · not kept → the page's order, else the first waiting one ·
-  copy → offline · unread → failed · ended `HoldCancel` → `TransferHoldOver` pending · ended by the customer → `TransferDropped` ·
+  no network and no order → offline · a waiting order from the copy → followed, then the server's answer · no end from a copy · unread → failed · ended `HoldCancel` → `TransferHoldOver` pending · ended by the customer → `TransferDropped` ·
   moved to `underReview` → `TransferSettled` and `sent_receipt_{uid}` kept (08 N18) · a rejected order attempt 1-2 followed, 3 shown
   with no picture · another account → cleared · the kept order not in the first live answer → one `GetOrder`: hold over →
   `TransferHoldOver` pending, cancelled by the customer → `TransferDropped`, `underReview` or later → `TransferSettled`, still waiting →
@@ -293,7 +297,7 @@ A customer with one transfer order that changes 4 times: 5 reads fewer than befo
 - **Do NOT touch:** `HomeBloc`, the other Home sections, the cards of 05
 - **Done when:** tests with mocked blocs: each card in its place · a hold first with the picture state, an unfollowed hold empty ·
   «طلب آخر» → the tab · «تتبع الطلب» → the order page with the order, no read · «رفع الإيصال» → page 21 · «تقييم الطلب» → the order
-  page · guest, no answer yet, failure → no block, no gap · «طلبك السابق» hidden under a card, shown when nothing shows · the rest of
+  page · guest, no answer yet with nothing in the copy, failure → no block, no gap · no answer yet with a running order in the copy → the gray card, then the card in its place · «طلبك السابق» hidden under a card, shown when nothing shows · the rest of
   Home does not rebuild with every stream answer · old Home tests pass · 360 × 640 at 130 % · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
@@ -365,7 +369,8 @@ A customer with one transfer order that changes 4 times: 5 reads fewer than befo
   → «خرج للتوصيل» while on the menu → the notice → «عرض الطلب» → the order page · «تم التوصيل» → the delivered card and the dot → stars
   → «طلبك السابق», no dot · a transfer → the hold card and the dot → send → review card, no dot → «رفض» → rejected card and the dot →
   three times → locked card, no dot · a cash order and a transfer together → the transfer first and «طلب آخر» → «طلباتي» · a slot
-  order → the scheduled card · a pickup order → its line · a delay → the new range · 130 % font
+  order → the scheduled card · a pickup order → its line · a delay → the new range · answers held (the proxy of `app_shell/05` task 17), the app opened again → the gray card 3 seconds, the old stage, then the
+  new one · 130 % font
 - **Done when:** the user says «تمام» or names a difference (a new task)
 - **Model:** Opus
 - **Owner:** Shared

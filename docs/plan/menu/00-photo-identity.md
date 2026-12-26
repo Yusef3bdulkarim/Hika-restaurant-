@@ -23,7 +23,8 @@ _Started 2026-12-11. Inserted before the rest of the E4 design review (M4-14, M3
 - Lesson from the meals: a meal is **one photo of the whole meal** together, not separate cutouts placed around each other
 - What makes a digital background look real: clean edges (good matting model), a soft contact shadow under the product, matching light direction and color temperature between product and background, the same camera height / framing for every item of the same type
 - The Hika background itself is not designed yet: color (cream / terracotta family from the tokens), light texture, light falloff. Options to decide: make it with Pillow from the tokens, or photograph one real empty surface once and use it as the background plate for every product
-- Output sizes come from the screens: item hero (M4-12, ~375 × 360), menu thumb (96 px square), Home / meal cards (280 px wide), similar items cards · export @2x / @3x, WebP
+- Output sizes come from the screens: item hero (M4-12, ~375 × 360), menu thumb (96 px square), Home / meal cards (280 px wide), similar items cards · export @2x / @3x, WebP. _Changed 2026-12-26 (user, `app_shell/00-weak-connection.md` W3): one small file of 468 × 468 for every small
+  place, and the big one for the item page and the wide cards; `thumb` (96) goes_
 
 ## Steps
 

@@ -1,6 +1,6 @@
 # Orders / 06 — Order page
 
-_Status: **approved** · 2026-12-23 · P1-P3 = (a), P3 texts as listed · assumptions J1-J26 confirmed (user) · changed 2026-12-25 for A25, no time on the order page (user)._
+_Status: **approved** · 2026-12-23 · P1-P3 = (a), P3 texts as listed · assumptions J1-J26 confirmed (user) · changed 2026-12-25 for A25, no time on the order page (user) · changed 2026-12-26: a weak connection, J16, J19, J20 (W7 of `app_shell/00-weak-connection.md`)._
 
 - **Goal:** one page `«طلب #1024»` for a running order: the 4 stages, the alerts of each case, the delivery or the branch, the items
   folded and open, the bill, the payment, the call and WhatsApp. No arrival time on it (A25). It follows the
@@ -85,8 +85,11 @@ _Status: **approved** · 2026-12-23 · P1-P3 = (a), P3 texts as listed · assump
 - J16 Loading: the bars of `loading` (the stages card and one block, no status card) with «جار تحميل حالة الطلب» for screen readers
   · error: «تعذر تحميل حالة الطلب»,
   «يمكن المحاولة مرة أخرى بعد لحظات», «إعادة المحاولة» (a missing order too: it is never a page a customer opens by hand) ·
-  offline: the page stays with «لا يوجد اتصال بالإنترنت» and «آخر تحديث 9:12 م» = the last live answer; never live on this page →
-  no second line
+  no network at all: the page stays with «لا يوجد اتصال بالإنترنت» and «آخر تحديث 9:12 م» = the last live answer; never live on this page →
+  no second line.
+  **A weak connection (W7, 2026-12-26):** a running order shows the bars 3 seconds at most, then the copy of the phone, which corrects itself when the answer comes. Nothing says that it
+  is the copy, and no bar shows (accepted by the user). An order that the stream already has shows with no wait. No answer and no copy → the weak screen of
+  `app_shell/05` with its retry
 - J17 Cancel is 07. The design draws «إلغاء الطلب» on `review`, `reviewlong` and `rejected`, but the rule (A19, D5) is a transfer
   until its receipt is sent: 07 follows the rule (`canCustomerCancel` of 05), not these three pictures
 - J18 An order that is `delivered` or `cancelled` (a past one, or one that ends while the page is open): in 06 the page shows the
@@ -96,10 +99,10 @@ _Status: **approved** · 2026-12-23 · P1-P3 = (a), P3 texts as listed · assump
 **Where the order comes from (05 P1, D3)**
 - J19 One app-lifetime `MyOrdersBloc` on `WatchMyOrders(uid)`, started for a signed-in account by `MyOrdersAccountListener` next to
   `CartAccountListener`, stopped for a guest. It keeps the running list, every order that ended in this session by id, the unread
-  ids, live or copy, and the time of the last live answer. 09, 11 and 12 read the same bloc
+  ids, live or copy, waiting (05 K8), and the time of the last live answer. 09, 11 and 12 read the same bloc
 - J20 `OrderPageBloc` (one per page) gets what the stream knows of its id from `OrderPageListener`: running → that order, followed
   with no read · ended → that order, final · unread → error with «إعادة المحاولة» = `GetOrder` · not in the stream once it has
-  answered → `GetOrder` once (a past order, another phone). A `GetOrder` answer is replaced by the stream when the stream brings the
+  answered, from the server or from the copy → `GetOrder` once (a past order, another phone), 10 seconds at most (05 K14). A `GetOrder` answer is replaced by the stream when the stream brings the
   same order running
 - J21 The account signs out while the page is open → the page closes to Home
 - J22 No clock in the blocs except the time of the last live answer. The page has no ticker
@@ -143,9 +146,9 @@ lib/features/app_config   AppConfig + whatsappPhone
 lib/core/launcher          UrlLauncherService.openWhatsApp(phone, text) · openWhatsApp(context, …) helper
 lib/features/orders/presentation
   bloc/my_orders_{bloc,event,state}.dart   MyOrdersAccountChanged(uid?) · MyOrdersRetried
-                                           state: uid? · running · ended (by id) · unread · isLive · lastLiveAt? · load
+                                           state: uid? · running · ended (by id) · unread · isLive · lastLiveAt? · load: waiting(hasCopy) | ready | failed
   bloc/order_page_{bloc,event,state}.dart  OrderPageStarted(id, number?) · OrderPageSourceChanged(source) · OrderPageRetried
-                                           state: id · number? · order? · load: loading | ready | offline | failed · lastLiveAt?
+                                           state: id · number? · order? · load: loading | ready | offline | weak | failed · isOffline · lastLiveAt?
   my_orders_account_listener.dart · order_page_listener.dart
   pages/order_page.dart · widgets/order_{alert,stages,place_section,items_section,bill_section,payment_section,contact_row}.dart
 ```
@@ -159,7 +162,7 @@ Free limits: Firestore 50,000 reads a day.
 | Moment | Reads | Notes |
 |---|---|---|
 | the page of a running order | 0 | the order is in the stream (05), one read per change is already counted there |
-| the page of a past order, or one not in the stream | 1 | `GetOrder`, once; offline → the phone's copy |
+| the page of a past order, or one not in the stream | 1 | `GetOrder`, once; no answer in 10 seconds or no network → the phone's copy |
 | an order that ends while the page is open | 0 more | 05 P1 read it once already |
 | call, WhatsApp, the config | 0 | the config is read by the app already |
 | until 11 | +1 per change of a waiting transfer | E7 08 still follows its own order beside the stream; 11 removes it |
@@ -257,7 +260,7 @@ A customer who opens the page of a running order 10 times reads nothing more. Fa
 - **Touch:** create `lib/features/orders/presentation/bloc/my_orders_{bloc,event,state}.dart` (`WatchMyOrders`, a clock injected for
   `lastLiveAt`) · its test
 - **Do NOT touch:** the use cases
-- **Done when:** tests (`bloc_test`): an account → loading → the list · ended orders kept by id across emissions, the same id running
+- **Done when:** tests (`bloc_test`): an account → loading → the list · waiting with and without a running order in the copy · a copy, then the server's list → both, `lastLiveAt` from the second only · ended orders kept by id across emissions, the same id running
   again (another phone) → back in running · unread kept until retried · live and copy, `lastLiveAt` only from live ones · a failure
   item → failed, the next list → ready · another account → the old stream cancelled, everything cleared · null → idle, no stream ·
   closed → the stream cancelled · analyze clean · tests pass
@@ -273,7 +276,7 @@ A customer who opens the page of a running order 10 times reads nothing more. Fa
 - **Do NOT touch:** `MyOrdersBloc`
 - **Done when:** tests: running → ready with no read · the stream moves it → the new order · ended → that order, no read · unread
   → failed · not in an answered stream → one `GetOrder` · a stream that has not answered → waits, no read · `NetworkFailure` →
-  offline, others → failed · retry → one read at a time (`droppable`) · the stream brings it running after a read → follows the
+  offline, `WeakConnectionFailure` → weak, others → failed · a copy of the stream → ready, not marked · the network gone and back → `isOffline` on and off, the order stays · retry → one read at a time (`droppable`) · the stream brings it running after a read → follows the
   stream · the number from the order replaces the `extra` · signed out → `closed` · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
@@ -343,7 +346,7 @@ A customer who opens the page of a running order 10 times reads nothing more. Fa
 - **Do NOT touch:** the blocs, the parts of 09-12
 - **Done when:** tests with a mocked `OrderPageBloc`: the parts in the order of J2 for a running order · no arrival time for a
   running, a scheduled, a delayed, a pickup and a `ready` order (A25) · a past one with no top (J18)
-  · loading bars · error and retry · offline with «آخر تحديث 9:12 م» and without it · the phone icon, «اتصال» → the dialer, «واتساب»
+  · loading bars · error and retry · no network with «آخر تحديث 9:12 م» and without it · the copy on a weak connection → no bar · the weak screen and its retry · the phone icon, «اتصال» → the dialer, «واتساب»
   → the link with the order number · a launch failure → its snackbar · title «طلب» then «طلب #1024» · back → its callback · 360 ×
   640 at 130 %: scrolls, no overflow · analyze clean · tests pass
 - **Model:** Opus
@@ -368,7 +371,7 @@ A customer who opens the page of a running order 10 times reads nothing more. Fa
 - **Layer:** wiring
 - **Goal:** the page behind `/track/:id` with the real router and the app-lifetime stream (J1, J19-J21).
 - **Touch:** create `lib/features/orders/presentation/my_orders_account_listener.dart` · `order_page_listener.dart` · `lib/app.dart`
-  (`MyOrdersBloc` and its listener) · `lib/core/di/injection.dart` (`MyOrdersBloc` lazy singleton, `OrderPageBloc` factory, the
+  (`MyOrdersBloc` and its listener; `OrderPageListener` gives `OrderPageBloc` «no network at all» from `ConnectivityBloc`) · `lib/core/di/injection.dart` (`MyOrdersBloc` lazy singleton, `OrderPageBloc` factory, the
   launcher if not there) · `lib/core/router/app_{router,routes}.dart` (`/track/:id` opens `OrderPage`, the number as `extra`; the
   temporary page of E7 07 goes) · their tests, `app_router_test.dart`, `injection_test.dart`
 - **Do NOT touch:** the blocs, the other routes, `WaitingTransferBloc` (11)
@@ -388,7 +391,7 @@ A customer who opens the page of a running order 10 times reads nothing more. Fa
 - **Steps (check list for the user):** a cash order → page 19 says the range → «تتبع الطلب» · the page starts with the
   stages, no time over them · taps in the orders group: «بدء التحضير», «خرج للتوصيل», «تم التوصيل» → the page follows each without
   leaving it · «تأخير 15» → nothing changes on the page · items open and close · call and WhatsApp ·
-  airplane mode → the offline bar · a pickup order, «خلص» in the kitchen group → «جاهز للاستلام» · a transfer: hold, receipt sent, review, accepted · a rejected
+  airplane mode → the offline bar · answers held (the proxy of `app_shell/05` task 17) → the page after 3 seconds with no bar, then the new stage by itself · a pickup order, «خلص» in the kitchen group → «جاهز للاستلام» · a transfer: hold, receipt sent, review, accepted · a rejected
   receipt (reason only, no button until 08) · a by phone area → the alert, then the fee tap → 418 · a delivered order → no top until 07
 - **Done when:** the user says «تمام» or names a difference (a new task)
 - **Model:** Opus

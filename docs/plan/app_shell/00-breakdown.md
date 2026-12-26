@@ -26,7 +26,9 @@ first implementation task starts.**
 | 03 | `shell_tabs` | `feat/shell-tabs` | Rewrite `app_router.dart` with `StatefulShellRoute` for 5 tabs (`HikaNavTab`); `ShellPage` wires `HikaBottomNav` to current tab + `ConnectivityBloc` → `OfflineBar` (D4); placeholder pages per tab; dev gallery route kept; `NotFoundPage` "go home"; text scale clamp (D2); `go` inside shell / `push` for detail — pattern documented; tests | 01, 02 | 4 |
 | 04 | `splash_welcome_gates` | `feat/shell-splash-welcome` | Add `package_info_plus`; `IsFirstLaunch` + `MarkFirstLaunchDone` (shared_preferences flag); `SplashBloc` (loads AppConfig → version gate → maintenance gate → first launch → route); splash screen (D5); welcome screen (direction ج, text 1); force update screen (store link, dead end); optional update dialog (dismissable); maintenance screen (retry + call + return time); wire as initial route; tests | 01, 02, 03 | 7 |
 
-**Total ≈ 18 tasks.** Sub-features 01 and 02 are independent of each other; 03 needs both
+| 05 | `weak_connection` | `feat/weak-connection` | (added 2026-12-26) W1-W6 of `00-weak-connection.md`: the start in 3 seconds, the error after 30, buttons in two tries, the receipt goes on by itself, two photos an item | `menu/10` | 17 |
+
+**Total ≈ 18 tasks** (01-04). Sub-features 01 and 02 are independent of each other; 03 needs both
 (Bloc packages from 01, `ConnectivityBloc` from 02); 04 depends on all three.
 
 ## Explicitly NOT in E2
