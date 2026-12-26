@@ -45,8 +45,8 @@ Wallet and arrows icons: `HikaIcons.mobileWallet`, `HikaIcons.transfer`. Cash: `
 |---|---|---|
 | L1 | Where the files come from, and the permission of the two companies | ✓ the official files, no permission step (user, 2026-12-26) |
 | L2 + L3 | Which mark for each, and the shape around it, seen together in `docs/brief/design/payment-logos/options.png` | ✓ (B) (user, 2026-12-26) |
-| L4 | The places: the 5 of the table, the button «فتح InstaPay», page 19 | open, asked 2026-12-26 |
-| L5 | The mark when the transfer is off | open |
+| L4 | The places: the 5 of the table, the button «فتح InstaPay», page 19 | ✓ (a) (user, 2026-12-26) |
+| L5 | The mark when the transfer is off | open, asked 2026-12-26 |
 
 ### L1 Source and permission
 
@@ -76,6 +76,14 @@ Wallet and arrows icons: `HikaIcons.mobileWallet`, `HikaIcons.transfer`. Cash: `
 - (b) The checkout and the transfer page only, as asked on 2026-12-23. The sheet and the order page keep the generic icons
 - (c) (a), and the logo in «فتح InstaPay» and on page 19 too
 - **My pick: (a)**: one method has one face in the whole app
+- **Decided (user, 2026-12-26): (a)**
+
+### L5 The mark when the transfer is off
+
+- (a) Gray and faded (no colour, 40 %), as drawn in `options.png`: the whole card reads as off, like its text and radio
+- (b) Its colours, faded to 40 %: still known at a glance, but the pale red pulls the eye to a card that takes no tap
+- (c) Full colours, only the text and the radio gray
+- **My pick: (a)**
 
 ## Sources
 
