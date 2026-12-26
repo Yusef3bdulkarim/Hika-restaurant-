@@ -23,7 +23,7 @@ _Status: **draft** · 2026-12-26 · P1-P3 and S1-S24 wait for the user. Built on
   Example: the row «مسترد من الطلب الملغي #1031»: the page draws two arrows in a circle, the set has one arrow in a circle.
   (a) the nearest icon of the set for all of them (coins → `points`, returned → `refresh`, level → `tier`): the same icon means the same thing in the whole app, no new file · (b) three new files
   with the exact drawing of the page, the rest from the set. **My pick: (a)**
-- **P3 Texts the design does not have.** **My pick:**
+- **P3 Texts the design does not have** ✓ as listed (user, 2026-12-26):
 
   | Case | Text |
   |---|---|
