@@ -1,0 +1,33 @@
+# Weak connection in the whole app · Review
+
+_Started 2026-12-26 (prep step 56). One point at a time with the user → a Build plan, and changes in the orders plans not built yet._
+
+- **Ask (user, 2026-12-25):** the connection in the villages is very weak: few errors, nothing waits 60 seconds
+- **Covered already:** cart and checkout (`checkout_payment/11` P5) · reorder waits 10 seconds at most (`orders/10` P2) · sign-out waits 5 (`orders/12` P1)
+- **Out of scope:** anything on prod · a new look: a point that needs one goes to Claude Design first
+
+## How the waiting works today (checked 2026-12-26, code and SDK sources)
+
+- **«Offline» is known only with no network at all.** A slow connection counts as online (`connectivity_data_source.dart`)
+- **Firestore, no answer:** after 10 seconds, or 1 failed try, the SDK counts itself offline and gives the phone's copy (`OnlineStateTracker.java`)
+- **Firestore, slow answer:** once the server sent its first message there is no limit at all
+- **Live lists** (menu, areas, addresses) show the phone's copy at once and correct themselves later. Single reads wait for the server first
+- **Callables:** 60 seconds, the default of the plugin. Only `placeOrder` sets its own, and `previewCart` gets 10 with plan 11
+- **Receipt upload (Android):** the 60 seconds of `StorageProvider` limit the retries of the start request, not the whole upload. A slow upload that moves
+  is not cut. Progress moves once per finished chunk of 256 KB, so a small picture stays at 0 until its end. iOS not checked
+
+## Points
+
+| # | Where | Today | Decision |
+|---|---|---|---|
+| W1 | Opening the app, a customer who used it before | the splash waits for `config/app` and `users/{uid}` from the server: 10 seconds with no answer, no limit when slow, with everything already on the phone | open |
+| W2 | The very first opening, nothing on the phone | the splash, then the gray bars with no limit · with no answer «no connection» after 10 seconds, and its retry gives the same failure at once while the SDK goes on trying | open |
+| W3 | Menu photos | a photo that failed waits for a tap, also when the connection is back | open |
+| W4 | Receipt upload | its name (`startReceiptUpload`) can wait 60 seconds · a failure retries by itself only when the network went away and came back, which a slow phone never sees | open |
+| W5 | Buttons that lock the page: send the receipt, change the method, cancel, save an address, save the phone | up to 60 seconds, and back does nothing while the receipt is sent. The same call again is safe for the transfer calls (03 R18), `saveAddress` (01) and `completeProfile` | open |
+| W6 | Delete an address and «تراجع» | the card goes at once, the failure can come 60 seconds later, on another page | open |
+| W7 | Orders, plans 05-09, not built | one order and the past pages are single reads (10 seconds, or no limit) · cancel and rating: 60 seconds | open |
+
+## Decisions (user)
+
+_None yet._
