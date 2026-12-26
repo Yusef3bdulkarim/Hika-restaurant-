@@ -4,7 +4,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 
 ## Waiting for user
 
-- **Payment logos, point L5** (the mark when the transfer is off) in `docs/plan/checkout_payment/00-payment-logos.md`. After the answer: the Claude Design prompt
+- **Payment logos, the Claude Design run:** paste the prompt of `docs/plan/checkout_payment/00-payment-logos.md` with its two files, then say «تم».
+  After it: re-pull, check, the Build plan `checkout_payment/12`
 
 ## Now
 
@@ -24,7 +25,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 54c: ✓ approved, the plans follow T1-T28 (orders/01-04, new 13 kitchen_and_alerts, 14 daily_report, 15 shift_panel, lines in 05-12) · Build order: 01 → 13 → 02 → 03 → 04 → 14 → 15 → 05
 - Step 55 (now): «Transfer end cases» of `build.md` checked: (a) killed while sending ✓ covered (11 H1 review card, 09 P6 chip, 06 page) · (b) left the hold over
   view ✓ covered (09 M3 «السابقة», 07 R5-R6 the page, 10 V1 V12 V13 «إعادة الطلب») · (c) a hold that ended while the app was closed ✓ added to orders/11 (H18, user)
-- Step 55b (now): «Payment logos»: design review and a Claude Design round → `docs/plan/checkout_payment/00-payment-logos.md`
+- Step 55b (now): «Payment logos» ✓ reviewed (L1-L5), prompt written → `docs/plan/checkout_payment/00-payment-logos.md`
 - Step 56: review «weak connection in the whole app» (user, 2026-12-25): the first load of the menu, the receipt upload, addresses, orders. The cart and the
   checkout are covered in step 53 (P5). The aim: few errors, nothing waits 60 seconds on a slow connection
 - D3, A2 and the `orders` schema of `checkout_payment/00-breakdown.md` ✓ follow plan 10 (`build.md` «For Prep»)

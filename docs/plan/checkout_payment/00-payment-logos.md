@@ -46,7 +46,7 @@ Wallet and arrows icons: `HikaIcons.mobileWallet`, `HikaIcons.transfer`. Cash: `
 | L1 | Where the files come from, and the permission of the two companies | ✓ the official files, no permission step (user, 2026-12-26) |
 | L2 + L3 | Which mark for each, and the shape around it, seen together in `docs/brief/design/payment-logos/options.png` | ✓ (B) (user, 2026-12-26) |
 | L4 | The places: the 5 of the table, the button «فتح InstaPay», page 19 | ✓ (a) (user, 2026-12-26) |
-| L5 | The mark when the transfer is off | open, asked 2026-12-26 |
+| L5 | The mark when the transfer is off | ✓ (a) (user, 2026-12-26) |
 
 ### L1 Source and permission
 
@@ -84,6 +84,47 @@ Wallet and arrows icons: `HikaIcons.mobileWallet`, `HikaIcons.transfer`. Cash: `
 - (b) Its colours, faded to 40 %: still known at a glance, but the pale red pulls the eye to a card that takes no tap
 - (c) Full colours, only the text and the radio gray
 - **My pick: (a)**
+- **Decided (user, 2026-12-26): (a)**
+
+## Claude Design prompt · payment logos
+
+Attach with it: `docs/brief/design/payment-logos/vodafone.png` and `docs/brief/design/payment-logos/instapay.png`. Written, not run yet.
+
+```
+Replace the two generic payment icons (the phone icon of Vodafone Cash and the two arrows icon of InstaPay) with the real logos in the two attached files: vodafone.png and instapay.png. Add both files to the project and use them as images. Do not redraw them, do not trace them, do not change their colors or proportions.
+
+Only change what is written here. Keep every text, size, spacing, color, variant and other screen as it is.
+
+1. The payment mark, one shared look
+- A rounded square 40 x 40, corner radius 10, content centered and clipped to the corners. It takes the place of the 40 circle.
+- Vodafone Cash: vodafone.png fills the whole square (white mark on its red), no border.
+- InstaPay: white background #FFFFFF, 1px border #E8E0D6, instapay.png 34 wide, height by its own proportions.
+- Cash: the same square with background #F3EDE5 and no border, the cash line icon 22 as now in #2B2523.
+- Off (the method cannot be chosen): the logo square in grayscale at 40% opacity. The text and the radio of an off card stay as they are now.
+
+2. Checkout, M5-16-Checkout, every variant that shows the payment cards, and the payment cards of M1-Selections
+- The three cards (cash, Vodafone Cash, InstaPay) use the mark of point 1 between the radio and the text.
+- Where the two transfer cards are off (transferoff, outrangepay and any other variant with off cards) they use the off look.
+
+3. Transfer page, M5-18-Transfer, every variant, and M6-21-Reject, every variant
+- The mark at the end of the title «التحويل» of step 1 becomes the 40 square of the method of that variant: Vodafone Cash, or InstaPay in instapay and instapaynolink. Keep its aria-label with the method name.
+- The method variant (the sheet that changes the payment method): its cards use the mark of point 1, the cash card too.
+- The button «فتح InstaPay» keeps its own icon, no logo in it.
+
+4. Order page, M6-20-Track, every variant with a transfer payment row
+- The 22 icon beside «Vodafone Cash» becomes the logo in a small square 24 x 24, corner radius 6: vodafone.png fills it. For an InstaPay order: white background, 1px border #E8E0D6, instapay.png 20 wide. The status text under the name keeps its color.
+- A cash order keeps its line icon as it is.
+
+5. M1-Icons and M1-Payment
+- Add a small block «شعارات الدفع» in M1-Payment that shows both logos in the 40 square, the off look and the 24 square, with cash in the 40 square beside them.
+- Leave the two generic icons in M1-Icons.
+
+Do not touch M5-19-Confirm (name only, no logo), M7-31-Help and any other screen.
+Copy rule: no tashkeel and no punctuation in any new Arabic text.
+```
+
+After the run: re-pull `M1-Payment`, `M1-Selections`, `M5-16-*`, `M5-18-*`, `M6-20-*`, `M6-21-*`, check them against the points, then a small Build plan (`checkout_payment/12`).
+The order page is not built yet: its row goes into `orders/06` task 12.
 
 ## Sources
 
