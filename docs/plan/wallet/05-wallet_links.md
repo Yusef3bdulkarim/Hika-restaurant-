@@ -1,6 +1,6 @@
 # Wallet / 05 — Wallet links
 
-_Status: **draft** · 2026-12-26 · P1, P2 open. Built on `00-breakdown.md` (D1-D4, A1-A24: «A…» and «D…» here), `03-wallet_data.md` («C…») and `04-wallet_screen.md` («S…»)._
+_Status: **draft** · 2026-12-26 · P1 = (a), P2 open. Built on `00-breakdown.md` (D1-D4, A1-A24: «A…» and «D…» here), `03-wallet_data.md` («C…») and `04-wallet_screen.md` («S…»)._
 
 - **Goal:** the balance shows where the customer already is: the real card on Home with its one line, the gift for a guest and after the phone step, what a delivered order added and the
   level it reached. The push before the end opens the wallet, and the balance switch goes off after an order.
@@ -10,12 +10,12 @@ _Status: **draft** · 2026-12-26 · P1, P2 open. Built on `00-breakdown.md` (D1-
   `problem`, `latepast`) · `M2-08-Phone-Done`
 - **Out of scope:** the wallet page (04) · the points card of the account page, the switch that stops the expiry push (E10) · the points rows of the notifications list (E11) · any `functions/` or
   Rules change · new packages (none needed)
-- **Decision points for the user:** P1, P2
+- **Decision points for the user:** P2
 - **Starts after:** wallet/04 is merged (so orders/07, 11, 12 and wallet/01-03 are too, and wallet/01 and 02 are on `hika-dev`)
 
 ## Decisions (user)
 
-- **P1 «مستواك الآن فضي» on an old order.** The line is on the one order that moved the level (H2), and that order stays in «طلباتي».
+- **P1 «مستواك الآن فضي» on an old order** ✓ (a) (user, 2026-12-26). The line is on the one order that moved the level (H2), and that order stays in «طلباتي».
   Example: order 1024 made Ahmed silver in October, and he became gold in May. In June he opens 1024 again, and it says «مستواك الآن فضي 4% على كل طلب» to a gold customer who earns 5 %.
   (a) the line shows only while it is still true: his level is silver and its rate is still 4 %. Once he is gold it goes, and «أضيفت 260 نقطة بقيمة 13 ج.م» stays · (b) it stays on that order for good, as
   drawn. **My pick: (a)**: 0 reads, the app knows the level already
@@ -126,7 +126,7 @@ lib/features/notifications   domain/entities/push_target.dart          sealed Pu
 - **Goal:** the points and the level line of an order (L10-L12, P1).
 - **Touch:** create `lib/features/orders/domain/utils/order_points_view.dart` · its test
 - **Do NOT touch:** `Order` · `ratingCardOf`
-- **Done when:** tests, for P1 (a): delivered with points → them, a delivery and a pickup · no points → none · running, cancelled → null · the level reached, the account at it with the same rate → the line · the account
+- **Done when:** tests: delivered with points → them, a delivery and a pickup · no points → none · running, cancelled → null · the level reached, the account at it with the same rate → the line · the account
   at a higher level, another rate in the config, the account or the config not known → no line, the points stay · a level with no points → the line alone · analyze clean · no `package:flutter` import
 - **Model:** Opus
 - **Owner:** Claude
