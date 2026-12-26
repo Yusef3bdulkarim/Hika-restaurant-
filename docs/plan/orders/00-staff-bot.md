@@ -67,13 +67,14 @@ changed only when this section is decided as a whole.
 | T22 | The shift panel | One pinned message on top of the alerts group: open or closed, what is sold out today, «نفد اليوم», «المطبخ مشغول», «اقفل الطلبات» (with «متأكد»). «نفد اليوم»: section → tick the items, or «القسم كله», a size through «الأحجام» → «حفظ». Back: the same screen, the tick taken off; all of it is back at 3:00 ص by itself (`resetSoldOut`, built). The message per sold out item (orders/03 L21, L22) is dropped, the panel shows it. An add-on or a flavor that ran out: nothing is built, the cashier calls |
 | T23 | Prices | The owner group has its own pinned panel: «المنيو» · «العروض» · «التوصيل» · «المواعيد». One item: section → item → «السعر», the new prices in one answer in the order of the sizes («180 230 285»), then old ← new and «متأكد». A whole section: «زود القسم كله», in pounds only (minus lowers), the whole list old ← new, then «متأكد». No percent. An order already sent keeps its price |
 | T24 | Discounts | «العروض» → «خصم على صنف»: tick items or «القسم كله» (the screen of T22) → 10, 15, 20, 25 or a typed percent → ends today, in 3 days, a week or a typed date → old ← new prices and «متأكد». It ends after the closing of its last day (3:00 ص), not at midnight. A new discount replaces the old one, the bot says so before «متأكد». «الخصومات الشغالة» stops one early |
+| T25 | New item | «المنيو» → «صنف جديد», one step at a time: section · name · what is in it (or «تخطي») · one price or 3 sizes · add-ons, those of the section ticked already · photo or «بعدين» → a review with «انشر», «عدل» (any step), «امسح». A draft is kept 24 hours («كمل بيتزا سوسيس»). Published at the end of its section with «جديد» on. The page of an item turns «جديد» and «الأكثر طلبا» on and off and edits every step. An item with flavors is not made in the bot, we add it |
 
 Proposed, not answered yet: accept and «بدء التحضير» stay two taps (a scheduled order).
 
 Rare, nothing is built for it: an item runs out while the order is prepared and the customer does not want the rest → «رجوع خطوة», then cancel, and
 the kitchen gets «وقف طلب 1024» (told to the user with T8).
 
-Open: the points of the menu itself at the owner: a new item · the photo · hide and order · meals · banners · codes · areas · hours.
+Open: the points of the menu itself at the owner: the photo · add-ons (a new one, its price) · hide and order · meals · banners · codes · areas · hours.
 
 To check in the plan: a link to a message of a private group (`t.me/c/...`) needs the orders group to be a supergroup, and its id changes when a group
 becomes one · a bot deletes its own messages for 48 hours only. · the name of who gave the money back is not kept today
