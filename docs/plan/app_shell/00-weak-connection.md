@@ -26,7 +26,7 @@ _Started 2026-12-26 (prep step 56). One point at a time with the user → a Buil
 | W3b | A photo that failed | it waits for a tap, also when the connection is back | ✓ (a) |
 | W4 | Receipt upload | its name (`startReceiptUpload`) can wait 60 seconds · a failure retries by itself only when the network went away and came back, which a slow phone never sees | ✓ (a) |
 | W5 | Buttons that lock the page: send the receipt, change the method, cancel, save an address, save the phone | up to 60 seconds, and back does nothing while the receipt is sent. The same call again is safe for the transfer calls (03 R18), `saveAddress` (01) and `completeProfile` | ✓ (a) |
-| W6 | Delete an address and «تراجع» | the card goes at once, the failure can come 60 seconds later, on another page | open |
+| W6 | Delete an address and «تراجع» | the card goes at once, the failure can come 60 seconds later, on another page | ✓ (a) |
 | W7 | Orders, plans 05-09, not built | one order and the past pages are single reads (10 seconds, or no limit) · cancel and rating: 60 seconds | open |
 
 ## Decisions (user)
@@ -52,3 +52,6 @@ _Started 2026-12-26 (prep step 56). One point at a time with the user → a Buil
   itself, 15 more. Both fail → the page opens again with everything typed still there, «الاتصال ضعيف حاول مرة أخرى» with «إعادة المحاولة». «لا يوجد اتصال بالإنترنت»
   only when the phone has no network at all. Send the receipt, change the method, cancel, save an address, save the phone. Not «تأكيد الطلب»: it keeps
   its own way (`checkout_payment/07` P1)
+- **W6 Addresses** ✓ (a) (user, 2026-12-26): no rule of their own. Delete and «تراجع» follow W5, the card still goes at once. A failure brings the address back with
+  «تعذر حذف العنوان» and «إعادة المحاولة», which names the action also from another page. The first load follows W2 (30 seconds), and so do offers, search, the item and
+  meal pages and the list of areas
