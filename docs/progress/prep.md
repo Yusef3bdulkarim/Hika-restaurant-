@@ -2,12 +2,6 @@
 
 _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/pipeline.md`. Max 100 lines._
 
-## Waiting for user
-
-- **Step 55, one change in `orders/11` (H18 and tasks 03, 04):** its waiting transfer moves to the running stream, which never tells about an order that ended while the
-  app was closed (05 K9). So a hold that ended then gives no message and no items back, which works today (E7 08). Fix: the kept order is not in the first live
-  answer → one `GetOrder`, as 06 J20. After the okay: the plan is changed, docs PR with the breakdown fix, then «Payment logos»
-
 ## Now
 
 - Steps 1-4 (design pull, pre-E5 fixes, E5 review and breakdown): `docs/progress/archive.md` § Prep steps 1-4
@@ -25,8 +19,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
   after the release (E12) → `docs/plan/admin_app/00-decisions.md`
 - Step 54c: ✓ approved, the plans follow T1-T28 (orders/01-04, new 13 kitchen_and_alerts, 14 daily_report, 15 shift_panel, lines in 05-12) · Build order: 01 → 13 → 02 → 03 → 04 → 14 → 15 → 05
 - Step 55 (now): «Transfer end cases» of `build.md` checked: (a) killed while sending ✓ covered (11 H1 review card, 09 P6 chip, 06 page) · (b) left the hold over
-  view ✓ covered (09 M3 «السابقة», 07 R5-R6 the page, 10 V1 V12 V13 «إعادة الطلب») · a third case found, see «Waiting for user» ·
-  then «Payment logos»: design review and a Claude Design round
+  view ✓ covered (09 M3 «السابقة», 07 R5-R6 the page, 10 V1 V12 V13 «إعادة الطلب») · (c) a hold that ended while the app was closed ✓ added to orders/11 (H18, user)
+- Step 55b (now): «Payment logos»: design review and a Claude Design round → `docs/plan/checkout_payment/00-payment-logos.md`
 - Step 56: review «weak connection in the whole app» (user, 2026-12-25): the first load of the menu, the receipt upload, addresses, orders. The cart and the
   checkout are covered in step 53 (P5). The aim: few errors, nothing waits 60 seconds on a slow connection
 - D3, A2 and the `orders` schema of `checkout_payment/00-breakdown.md` ✓ follow plan 10 (`build.md` «For Prep»)
@@ -72,7 +66,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - orders/08 receipt_rejected ✓ merged (PR #108), after orders/07 and checkout_payment/08 · no backend change here, P5 is one line in orders/04 task 06
 - orders/09 orders_list ✓ merged (PR #109), after orders/08 · no backend change · «إعادة الطلب» on the cards is in 10, the tab dot in 11
 - orders/10 reorder ✓ merged (PR #110), after orders/09 · no backend change · «طلبك السابق» on Home is built here, 11 adds the order cards above it
-- orders/11 home_orders ✓ merged (PR #111), after orders/10 · no backend change · the waiting transfer moves to the running stream, page 19 keeps its read (P4)
+- orders/11 home_orders ✓ merged (PR #111), changed (H18, 2026-12-26), after orders/10 · no backend change · the waiting transfer moves to the running stream, page 19 keeps its read (P4)
 - orders/12 push_app ✓ merged (PR #112), after orders/11 · no backend change · the real pushes on the phone need orders/01-04 on `hika-dev`
 
 ## Open decisions
