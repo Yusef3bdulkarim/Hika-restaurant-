@@ -20,6 +20,8 @@ void main() {
   const remove = 'إزالة';
   const longCode = 'ABCDEFGHIJKLMNOPQRST';
   const notFound = 'هذا الكود غير موجود';
+  const unchecked = 'تعذر التحقق من الكود';
+  const retry = 'إعادة المحاولة';
   const used = 'سبق استخدام هذا الكود على حسابك';
   const applied = CodeApplied(code: code, discount: 50);
   const belowMin = CodeBelowMin(code: code, minOrder: 200, left: 35);
@@ -31,11 +33,13 @@ void main() {
   late List<String> appliedCodes;
   late List<bool> focusChanges;
   late int removals;
+  late int retries;
 
   setUp(() {
     appliedCodes = [];
     focusChanges = [];
     removals = 0;
+    retries = 0;
   });
 
   /// Pumped again in the same test, it updates the section in place.
@@ -44,7 +48,7 @@ void main() {
     String? promoCode,
     CodeState? state,
     bool isPricing = false,
-    bool showAmounts = true,
+    bool isUnchecked = false,
     double textScale = 1,
   }) async {
     await tester.pumpWidget(
@@ -66,8 +70,9 @@ void main() {
                   promoCode: promoCode,
                   codeState: state,
                   isPricing: isPricing,
-                  showAmounts: showAmounts,
+                  isUnchecked: isUnchecked,
                   onApply: appliedCodes.add,
+                  onRetry: () => retries++,
                   onRemove: () => removals++,
                   onFocusChanged: focusChanges.add,
                 ),
@@ -471,7 +476,7 @@ void main() {
       );
 
       testWidgets(
-        'should show the code with no amount when the app is offline',
+        'should show the code with no amount when it was not asked about yet',
         (tester) async {
           // Arrange + Act
           await pump(tester, promoCode: code);
@@ -506,17 +511,70 @@ void main() {
         expect(textsOf(tester), [code, remove]);
       });
 
-      testWidgets('should show the code when the network fails after apply', (
-        tester,
-      ) async {
+      testWidgets('should show the code, why and a retry when the check fails '
+          'after apply', (tester) async {
         // Arrange
         await check(tester, code);
 
         // Act
-        await pump(tester, promoCode: code);
+        await pump(tester, promoCode: code, isUnchecked: true);
 
         // Assert
-        expect(textsOf(tester), [code, remove]);
+        expect(textsOf(tester), [code, remove, unchecked, retry]);
+      });
+
+      testWidgets('should read why when the check fails', (tester) async {
+        // Arrange + Act
+        await pump(tester, promoCode: code, isUnchecked: true);
+
+        // Assert
+        expect(
+          tester.getSemantics(find.text(unchecked)),
+          isSemantics(label: unchecked, isLiveRegion: true),
+        );
+      });
+
+      testWidgets('should call onRetry when the retry is tapped', (
+        tester,
+      ) async {
+        // Arrange
+        await pump(tester, promoCode: code, isUnchecked: true);
+
+        // Act
+        await tester.tap(find.text(retry));
+
+        // Assert
+        expect(retries, 1);
+      });
+
+      testWidgets('should check in the field when the retry is tapped', (
+        tester,
+      ) async {
+        // Arrange
+        await pump(tester, promoCode: code, isUnchecked: true);
+        await tester.tap(find.text(retry));
+
+        // Act
+        await pump(tester, promoCode: code, isPricing: true);
+
+        // Assert
+        expect(textOf(tester), code);
+        expect(find.byType(HikaSpinner), findsOneWidget);
+        expect(find.text(unchecked), findsNothing);
+      });
+
+      testWidgets('should not overflow at 130 % font when the check '
+          'failed', (tester) async {
+        // Arrange + Act
+        await pump(
+          tester,
+          promoCode: longCode,
+          isUnchecked: true,
+          textScale: 1.3,
+        );
+
+        // Assert
+        expect(tester.takeException(), isNull);
       });
 
       testWidgets(
@@ -524,7 +582,7 @@ void main() {
         (tester) async {
           // Arrange
           await check(tester, code);
-          await pump(tester, promoCode: code);
+          await pump(tester, promoCode: code, isUnchecked: true);
 
           // Act
           await pump(tester, promoCode: code, isPricing: true);
@@ -568,16 +626,6 @@ void main() {
         ]);
       });
 
-      testWidgets('should show no amount when the amounts are off', (
-        tester,
-      ) async {
-        // Arrange + Act
-        await pump(tester, promoCode: code, state: applied, showAmounts: false);
-
-        // Assert
-        expect(textsOf(tester), [code, remove]);
-      });
-
       testWidgets('should keep the code when priced again after applied', (
         tester,
       ) async {
@@ -614,21 +662,15 @@ void main() {
         expect(onCartOf(tester).isApplied, isTrue);
       });
 
-      for (final (name, state, showAmounts) in [
-        ('not checked yet', null, true),
-        ('below min', belowMin, true),
-        ('applied and the amounts are off', applied, false),
+      for (final (name, state) in [
+        ('not checked yet', null),
+        ('below min', belowMin),
       ]) {
         testWidgets('should not be green when the code is $name', (
           tester,
         ) async {
           // Arrange + Act
-          await pump(
-            tester,
-            promoCode: code,
-            state: state,
-            showAmounts: showAmounts,
-          );
+          await pump(tester, promoCode: code, state: state);
 
           // Assert
           expect(onCartOf(tester).isApplied, isFalse);
@@ -643,20 +685,6 @@ void main() {
           tester,
           promoCode: code,
           state: const CodeApplied(code: code, discount: 0),
-        );
-
-        // Assert
-        expect(textsOf(tester), [code, remove]);
-      });
-
-      testWidgets('should show the code only when it is below min and the '
-          'amounts are off', (tester) async {
-        // Arrange + Act
-        await pump(
-          tester,
-          promoCode: code,
-          state: belowMin,
-          showAmounts: false,
         );
 
         // Assert

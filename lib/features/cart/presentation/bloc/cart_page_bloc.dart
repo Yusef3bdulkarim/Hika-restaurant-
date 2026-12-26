@@ -81,8 +81,12 @@ class CartPageBloc extends Bloc<CartPageEvent, CartPageState> {
   /// Null until the first answer the account ever had.
   BillRules? _rules;
 
-  /// Whether the rules kept on the phone for the account were read.
+  /// Whether the answer kept on the phone for the account was read.
   bool _areRulesRead = false;
+
+  /// The answer kept from an earlier run of the app, until the first bill that
+  /// comes with it here. [_lastDelivery] starts from it.
+  PricedCart? _kept;
 
   _Check _check = _Check.none;
 
@@ -167,13 +171,14 @@ class CartPageBloc extends Bloc<CartPageEvent, CartPageState> {
         _menu.take(result);
         await _update(emit, state);
       case _CartAccountEntered(:final uid):
-        final rules = switch (await _loadBillRules(uid)) {
+        final kept = switch (await _loadBillRules(uid)) {
           ApiSuccess(:final data) => data,
           ApiFailure() => null,
         };
         if (emit.isDone || uid != _uid) return;
         _areRulesRead = true;
-        _rules ??= rules;
+        _kept = kept;
+        if (kept != null) _rules ??= BillRules.fromAnswer(kept.preview);
         await _update(emit, state);
     }
   }
@@ -186,6 +191,7 @@ class CartPageBloc extends Bloc<CartPageEvent, CartPageState> {
     if (_area?.uid != uid) _area = null;
     _rules = null;
     _areRulesRead = false;
+    _kept = null;
     _check = _Check.none;
     _isVisitCheck = false;
     _asked = null;
@@ -238,6 +244,7 @@ class CartPageBloc extends Bloc<CartPageEvent, CartPageState> {
     if (_check == _Check.waiting && !_online) _check = _Check.failed;
 
     final (:bill, :pickupBill) = _billsOf(nextCart, withBalance, answer);
+    if (bill != null) _startFromKept(nextCart, withBalance);
     final feeChange = bill == null
         ? from.feeChange
         : _feeChangeTo(bill.delivery, from.feeChange);
@@ -397,6 +404,20 @@ class CartPageBloc extends Bloc<CartPageEvent, CartPageState> {
       useBalance: asked.useBalance,
       areaId: asked.areaId,
     );
+  }
+
+  /// The customer knows the fee of the kept answer when it is about the same
+  /// cart, switch and area as the first bill: a fee that changed between two
+  /// runs of the app is told too.
+  void _startFromKept(Cart cart, bool useBalance) {
+    final kept = _kept;
+    if (kept == null) return;
+    _kept = null;
+    if (kept.cart == cart &&
+        kept.useBalance == useBalance &&
+        kept.areaId == _ownArea?.areaId) {
+      _lastDelivery = kept.preview.delivery;
+    }
   }
 
   /// The change from the last bill to [delivery], or from the fee before

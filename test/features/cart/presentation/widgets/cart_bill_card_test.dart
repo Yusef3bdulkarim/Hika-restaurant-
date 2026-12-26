@@ -18,7 +18,6 @@ const _totalLabel = 'الإجمالي';
 const _feeLater = 'تحدد بعد اختيار المنطقة';
 const _feeFree = 'مجانا';
 const _feeByPhone = 'يحددها المطعم عند التواصل';
-const _feeOffline = 'تحدد عند عودة الاتصال';
 
 const _priced = DeliveryPriced(areaId: 'a', fee: 25, isFree: false);
 const _free = DeliveryPriced(areaId: 'a', fee: 25, isFree: true);
@@ -60,7 +59,6 @@ void main() {
   Future<void> pump(
     WidgetTester tester,
     CartBill bill, {
-    bool hasArea = false,
     bool showFee = true,
     String? feeLaterText,
     Set<CartBillRow> marked = const {},
@@ -81,13 +79,11 @@ void main() {
             // The card scrolls with the cart page.
             child: SingleChildScrollView(
               child: switch ((showFee, feeLaterText, marked.isEmpty)) {
-                (true, null, true) => CartBillCard(
-                  bill: bill,
-                  hasArea: hasArea,
+                (true, null, true) when bill is FullBill => CartBillCard(
+                  bill: bill.preview,
                 ),
                 _ => CartBillRows(
                   bill: bill,
-                  hasArea: hasArea,
                   showFee: showFee,
                   feeLaterText: feeLaterText,
                   marked: marked,
@@ -483,33 +479,12 @@ void main() {
         ]);
       });
 
-      testWidgets('should say the fee comes with the connection when an area '
-          'is chosen', (tester) async {
-        // Arrange + Act
-        await pump(
-          tester,
-          LocalBill(subtotal: 445, unavailable: const {}),
-          hasArea: true,
-        );
-
-        // Assert
-        expect(textsOf(tester), [
-          _subtotalLabel,
-          l10n.money(445),
-          _feeLabel,
-          _feeOffline,
-          _totalLabel,
-          l10n.money(445),
-        ]);
-      });
-
-      testWidgets('should not overflow at 130% font on a 360 wide screen when '
-          'an area is chosen', (tester) async {
+      testWidgets('should not overflow at 130% font on a 360 wide '
+          'screen', (tester) async {
         // Arrange + Act
         await pump(
           tester,
           LocalBill(subtotal: 12445, unavailable: const {}),
-          hasArea: true,
           textScale: 1.3,
         );
 
@@ -536,23 +511,18 @@ void main() {
     });
 
     group('layout', () {
-      for (final (name, bill) in [
-        ('the bill is full', _full()),
-        ('the bill is local', LocalBill(subtotal: 445, unavailable: const {})),
-      ]) {
-        testWidgets('should end with the total when $name', (tester) async {
-          // Arrange + Act
-          await pump(tester, bill);
+      testWidgets('should end with the total', (tester) async {
+        // Arrange + Act
+        await pump(tester, _full());
 
-          // Assert: 16 padding and a 1 border under it.
-          final card = tester.getRect(find.byType(CartBillCard));
-          final row = find.ancestor(
-            of: find.text(_totalLabel),
-            matching: find.byType(Row),
-          );
-          expect(card.bottom - tester.getRect(row).bottom, 17);
-        });
-      }
+        // Assert: 16 padding and a 1 border under it.
+        final card = tester.getRect(find.byType(CartBillCard));
+        final row = find.ancestor(
+          of: find.text(_totalLabel),
+          matching: find.byType(Row),
+        );
+        expect(card.bottom - tester.getRect(row).bottom, 17);
+      });
 
       testWidgets('should put the labels at the right and the values at the '
           'left', (tester) async {
@@ -606,7 +576,7 @@ void main() {
           tester,
         ) async {
           // Arrange + Act
-          await pump(tester, bill, hasArea: true, showFee: false);
+          await pump(tester, bill, showFee: false);
 
           // Assert
           expect(find.text(_feeLabel), findsNothing);
@@ -645,21 +615,6 @@ void main() {
         });
       }
 
-      testWidgets('should keep the note of the connection when an area is '
-          'chosen in a local bill', (tester) async {
-        // Arrange + Act
-        await pump(
-          tester,
-          LocalBill(subtotal: 445, unavailable: const {}),
-          hasArea: true,
-          feeLaterText: later,
-        );
-
-        // Assert
-        expect(find.text(_feeOffline), findsOneWidget);
-        expect(find.text(later), findsNothing);
-      });
-
       testWidgets('should keep the fee of the area when it is known', (
         tester,
       ) async {
@@ -696,7 +651,7 @@ void main() {
         testWidgets('should draw the row $label alone on yellow when it is '
             'marked', (tester) async {
           // Arrange + Act
-          await pump(tester, bill, hasArea: true, marked: {row});
+          await pump(tester, bill, marked: {row});
 
           // Assert
           expect(yellow, findsOneWidget);
@@ -709,7 +664,7 @@ void main() {
       testWidgets('should keep the label of a marked row in line with the '
           'other rows', (tester) async {
         // Arrange + Act
-        await pump(tester, bill, hasArea: true, marked: {CartBillRow.fee});
+        await pump(tester, bill, marked: {CartBillRow.fee});
 
         // Assert
         expect(
@@ -726,7 +681,7 @@ void main() {
         tester,
       ) async {
         // Arrange + Act
-        await pump(tester, bill, hasArea: true, marked: {CartBillRow.subtotal});
+        await pump(tester, bill, marked: {CartBillRow.subtotal});
 
         // Assert
         final yellowBottom = tester.getRect(yellow).bottom;
@@ -742,7 +697,7 @@ void main() {
         await pump(
           tester,
           _full(delivery: const DeliveryByPhone(areaId: 'a'), total: 378),
-          hasArea: true,
+
           marked: {CartBillRow.fee},
         );
 
@@ -759,12 +714,7 @@ void main() {
         tester,
       ) async {
         // Arrange + Act
-        await pump(
-          tester,
-          bill,
-          hasArea: true,
-          marked: CartBillRow.values.toSet(),
-        );
+        await pump(tester, bill, marked: CartBillRow.values.toSet());
 
         // Assert
         expect(yellow, findsNWidgets(3));
@@ -774,7 +724,7 @@ void main() {
         tester,
       ) async {
         // Arrange + Act
-        await pump(tester, bill, hasArea: true);
+        await pump(tester, bill);
 
         // Assert
         expect(find.byType(CartBillCard), findsOneWidget);
@@ -787,7 +737,7 @@ void main() {
         await pump(
           tester,
           bill,
-          hasArea: true,
+
           marked: CartBillRow.values.toSet(),
           width: 360,
           textScale: 1.3,

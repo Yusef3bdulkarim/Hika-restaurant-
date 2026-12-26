@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import 'bill_rules.dart';
+import 'cart.dart';
 
 /// What the server says about one cart line: its live price, and whether it
 /// can be ordered now.
@@ -350,4 +351,25 @@ final class CartPreview extends Equatable {
     savings,
     total,
   ];
+}
+
+/// The last [preview] kept on the device, with what it priced.
+final class PricedCart extends Equatable {
+  const PricedCart({
+    required this.cart,
+    required this.useBalance,
+    required this.areaId,
+    required this.preview,
+  });
+
+  final Cart cart;
+  final bool useBalance;
+
+  /// Null when it was priced with no area.
+  final String? areaId;
+
+  final CartPreview preview;
+
+  @override
+  List<Object?> get props => [cart, useBalance, areaId, preview];
 }

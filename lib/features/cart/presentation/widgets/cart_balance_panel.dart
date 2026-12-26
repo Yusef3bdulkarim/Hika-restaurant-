@@ -15,33 +15,23 @@ class CartBalancePanel extends StatelessWidget {
   const CartBalancePanel({
     required this.balance,
     required this.useBalance,
-    required this.pricedWithBalance,
-    required this.showAmounts,
     required this.onChanged,
     required this.points,
     required this.isPointsPending,
     super.key,
   });
 
-  /// What the last answer says about the balance. Null while none is known: no
-  /// switch.
+  /// The balance in the bill. Null while none is known: no switch.
   final BalanceState? balance;
 
-  /// The switch position now.
+  /// The switch position that [balance] was worked out with.
   final bool useBalance;
-
-  /// The switch position that [balance] was priced with. While it differs from
-  /// [useBalance], what the balance takes off is not known yet.
-  final bool pricedWithBalance;
-
-  /// False with a `LocalBill`: not what the balance takes off.
-  final bool showAmounts;
   final ValueChanged<bool> onChanged;
 
   /// Null when the order earns none, or it is not known.
   final Points? points;
 
-  /// The points are being priced: a bar in their place.
+  /// The server never answered this account: a bar in place of the points.
   final bool isPointsPending;
 
   // Design values, off the 4 scale and the palette.
@@ -74,11 +64,6 @@ class CartBalancePanel extends StatelessWidget {
             _BalanceRow(
               balance: balance,
               useBalance: useBalance,
-              isApplied:
-                  useBalance &&
-                  pricedWithBalance &&
-                  showAmounts &&
-                  balance.applied > 0,
               onChanged: onChanged,
             ),
           if (balance != null && hasPointsLine)
@@ -99,15 +84,11 @@ class _BalanceRow extends StatelessWidget {
   const _BalanceRow({
     required this.balance,
     required this.useBalance,
-    required this.isApplied,
     required this.onChanged,
   });
 
   final BalanceState balance;
   final bool useBalance;
-
-  /// The bill on the screen takes the balance off.
-  final bool isApplied;
   final ValueChanged<bool> onChanged;
 
   @override
@@ -117,6 +98,7 @@ class _BalanceRow extends StatelessWidget {
     final t = context.textStyles;
     final BalanceState(:available, :minUse, :applied, :left, :canUse) = balance;
     final value = useBalance && canUse;
+    final isApplied = applied > 0;
 
     return MergeSemantics(
       child: GestureDetector(

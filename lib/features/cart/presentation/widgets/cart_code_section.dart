@@ -5,15 +5,16 @@ import '../../../../core/theme/hika_spacing.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/hika_icon.dart';
+import '../../../../core/widgets/inline_alert.dart';
 import '../../../offers/domain/utils/days_left.dart';
 import '../../domain/entities/cart_preview.dart';
 import 'cart_code_box.dart';
 
 /// The promo code part of the discounts card (design `M5-15-Parts`): one box,
 /// always there. A field while no code is on the cart or the one on it is
-/// refused, the code itself otherwise. Under it, why the code is refused or
-/// how much is left to its lowest order, read by screen readers when it
-/// appears.
+/// refused, the code itself otherwise. Under it, why the code is refused, how
+/// much is left to its lowest order, or that it could not be checked, read by
+/// screen readers when it appears.
 ///
 /// It has no background and no padding: the discounts card brings both.
 class CartCodeSection extends StatefulWidget {
@@ -21,8 +22,9 @@ class CartCodeSection extends StatefulWidget {
     required this.promoCode,
     required this.codeState,
     required this.isPricing,
-    required this.showAmounts,
+    required this.isUnchecked,
     required this.onApply,
+    required this.onRetry,
     required this.onRemove,
     required this.onFocusChanged,
     super.key,
@@ -37,11 +39,14 @@ class CartCodeSection extends StatefulWidget {
   /// The answer for [promoCode] is on its way.
   final bool isPricing;
 
-  /// False with a `LocalBill`: the code shows as not checked.
-  final bool showAmounts;
+  /// The server could not be asked about [promoCode].
+  final bool isUnchecked;
 
   /// Gets the typed code, never empty.
   final ValueChanged<String> onApply;
+
+  /// Checks [promoCode] again, when it [isUnchecked].
+  final VoidCallback onRetry;
   final VoidCallback onRemove;
 
   /// Whether the field has the focus. Not called when the section itself goes.
@@ -58,9 +63,9 @@ class _CartCodeSectionState extends State<CartCodeSection> {
   /// The field is shown, not the code on the cart.
   late bool _isField;
 
-  /// The code sent from the field, until it is accepted or another one takes
-  /// its place. Only this one is checked in the field: a code from Offers is
-  /// not.
+  /// The code sent from the field, or checked again, until it is accepted or
+  /// another one takes its place. Only this one is checked in the field: a code
+  /// from Offers is not.
   String? _sent;
 
   /// The text changed since the code on the cart was refused: no red.
@@ -142,6 +147,12 @@ class _CartCodeSectionState extends State<CartCodeSection> {
     widget.onApply(code);
   }
 
+  /// The check shows in the field, as after «تطبيق».
+  void _retry() {
+    _sent = widget.promoCode;
+    widget.onRetry();
+  }
+
   @override
   Widget build(BuildContext context) {
     final code = widget.promoCode;
@@ -188,7 +199,7 @@ class _CartCodeSectionState extends State<CartCodeSection> {
 
   (Widget, Widget?) _onCart(BuildContext context, String code) {
     final l10n = AppLocalizations.of(context);
-    final state = widget.showAmounts ? widget.codeState : null;
+    final state = widget.codeState;
     return (
       CartCodeOnCart(
         code: code,
@@ -205,6 +216,12 @@ class _CartCodeSectionState extends State<CartCodeSection> {
           color: context.colors.warningFg,
           text: l10n.cartCodeBelowMin(code, l10n.money(minOrder)),
           detail: l10n.cartCodeLeft(l10n.money(left)),
+        ),
+        null when widget.isUnchecked => InlineAlert(
+          tone: InlineAlertTone.error,
+          title: l10n.cartCodeUnchecked,
+          actionLabel: l10n.retry,
+          onAction: _retry,
         ),
         _ => null,
       },

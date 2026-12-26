@@ -6,8 +6,6 @@ import 'package:hika_app/core/theme/hika_motion.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/core/utils/formatters.dart';
 import 'package:hika_app/core/widgets/hika_button.dart';
-import 'package:hika_app/core/widgets/hika_spinner.dart';
-import 'package:hika_app/features/cart/domain/entities/cart_bill.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_preview.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_footer.dart';
 
@@ -17,24 +15,20 @@ const _nothing = 'لا توجد أصناف متاحة في السلة';
 
 const _left75 = FreeDeliveryLeft(left: 75, progress: 0.85);
 
-FullBill _full({int total = 395}) => FullBill(
-  preview: CartPreview(
-    lines: const {},
-    subtotal: 445,
-    code: null,
-    codeRule: null,
-    freeDelivery: null,
-    balance: null,
-    points: null,
-    earn: null,
-    deliveryFee: null,
-    delivery: null,
-    savings: 0,
-    total: total,
-  ),
+CartPreview _full({int total = 395}) => CartPreview(
+  lines: const {},
+  subtotal: 445,
+  code: null,
+  codeRule: null,
+  freeDelivery: null,
+  balance: null,
+  points: null,
+  earn: null,
+  deliveryFee: null,
+  delivery: null,
+  savings: 0,
+  total: total,
 );
-
-final _local = LocalBill(subtotal: 445, unavailable: const {});
 
 void main() {
   const colors = HikaColors.light;
@@ -43,9 +37,8 @@ void main() {
 
   Future<void> pump(
     WidgetTester tester, {
-    CartBill? bill,
+    CartPreview? bill,
     FooterStrip strip = const NoStrip(),
-    bool checkoutPending = false,
     bool nothingToOrder = false,
     VoidCallback? onCheckout,
     double textScale = 1,
@@ -68,7 +61,6 @@ void main() {
             child: CartFooter(
               bill: bill,
               strip: strip,
-              checkoutPending: checkoutPending,
               nothingToOrder: nothingToOrder,
               onCheckout: onCheckout ?? () {},
             ),
@@ -179,7 +171,7 @@ void main() {
         await pump(tester, strip: _left75);
 
         // Act
-        await pump(tester, bill: _local);
+        await pump(tester, bill: _full());
 
         // Assert
         expect(bar, findsNothing);
@@ -267,26 +259,21 @@ void main() {
     });
 
     group('button', () {
-      for (final (name, bill, total) in [
-        ('the bill is full', _full(), 395),
-        ('the bill is local', _local, 445),
-      ]) {
-        testWidgets('should show the total of the bill when $name', (
-          tester,
-        ) async {
-          // Arrange + Act
-          await pump(tester, bill: bill);
+      testWidgets('should show the total of the bill when there is one', (
+        tester,
+      ) async {
+        // Arrange + Act
+        await pump(tester, bill: _full());
 
-          // Assert
-          expect(
-            find.descendant(
-              of: find.byType(HikaButton),
-              matching: find.text(l10n.money(total)),
-            ),
-            findsOneWidget,
-          );
-        });
-      }
+        // Assert
+        expect(
+          find.descendant(
+            of: find.byType(HikaButton),
+            matching: find.text(l10n.money(395)),
+          ),
+          findsOneWidget,
+        );
+      });
 
       testWidgets('should keep the label in place with no total when there is '
           'no bill', (tester) async {
@@ -327,26 +314,6 @@ void main() {
 
         // Assert
         expect(taps, 1);
-      });
-
-      testWidgets('should show the spinner when a tap waits', (tester) async {
-        // Arrange + Act
-        await pump(tester, checkoutPending: true);
-
-        // Assert
-        expect(find.byType(HikaSpinner), findsOneWidget);
-      });
-
-      testWidgets('should ignore a second tap when one waits', (tester) async {
-        // Arrange
-        var taps = 0;
-        await pump(tester, checkoutPending: true, onCheckout: () => taps++);
-
-        // Act
-        await tester.tap(find.byType(HikaButton));
-
-        // Assert
-        expect(taps, 0);
       });
     });
 

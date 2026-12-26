@@ -450,10 +450,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cartPriceErrorTitle => 'تعذر تحديث الأسعار';
 
   @override
-  String get cartPriceErrorMessage =>
-      'الأسعار المعروضة من آخر تحديث وقد تتغير عند إتمام الطلب';
-
-  @override
   String get cartLoadingLabel => 'جار تحميل السلة';
 
   @override
@@ -470,9 +466,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get cartDeliveryFeeByPhone => 'يحددها المطعم عند التواصل';
-
-  @override
-  String get cartDeliveryFeeOffline => 'تحدد عند عودة الاتصال';
 
   @override
   String get cartDeliveryFree => 'مجانا';
@@ -560,6 +553,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String cartCodeExpired(String day) {
     return 'انتهت صلاحية هذا الكود يوم $day';
   }
+
+  @override
+  String get cartCodeUnchecked => 'تعذر التحقق من الكود';
 
   @override
   String get cartCodeUsed => 'سبق استخدام هذا الكود على حسابك';

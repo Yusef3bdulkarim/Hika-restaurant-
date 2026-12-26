@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/features/cart/data/models/cart_preview_model.dart';
 import 'package:hika_app/features/cart/domain/entities/bill_rules.dart';
 import 'package:hika_app/features/cart/domain/entities/cart.dart';
-import 'package:hika_app/features/cart/domain/entities/cart_bill.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_line.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_preview.dart';
 import 'package:hika_app/features/menu/domain/entities/menu_item.dart';

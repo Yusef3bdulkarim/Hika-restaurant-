@@ -34,7 +34,6 @@ import '../../../connectivity/presentation/bloc/connectivity_bloc.dart';
 import '../../../menu/domain/entities/menu_item.dart';
 import '../../../menu/presentation/open_menu_tile.dart';
 import '../../domain/entities/cart.dart';
-import '../../domain/entities/cart_bill.dart';
 import '../../domain/entities/cart_line.dart';
 import '../../domain/entities/cart_preview.dart';
 import '../../domain/utils/line_edit.dart';
@@ -54,7 +53,6 @@ import '../widgets/cart_line_row.dart';
 import '../widgets/cart_line_sheet.dart';
 import '../widgets/cart_place_row.dart';
 import '../widgets/cart_price_alert.dart';
-import '../widgets/cart_price_error.dart';
 import '../widgets/cross_sell_row.dart';
 import '../widgets/keep_below_in_place.dart';
 
@@ -553,7 +551,6 @@ class _CartContentState extends State<_CartContent>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const _CodeError(),
                 const _PriceAlert(),
                 const _AreaClosedAlert(),
                 const _Place(),
@@ -591,29 +588,6 @@ const _alertPadding = EdgeInsets.fromLTRB(
   HikaSpacing.screenMargin,
   HikaSpacing.sm,
 );
-
-/// The code could not be checked. Stays while it is checked again: if it went
-/// and came back, the extras would move under the finger.
-class _CodeError extends StatelessWidget {
-  const _CodeError();
-
-  @override
-  Widget build(BuildContext context) =>
-      BlocBuilder<CartPageBloc, CartPageState>(
-        buildWhen: (prev, curr) =>
-            curr.codeCheck != CodeCheck.checking &&
-            prev.codeCheck != curr.codeCheck,
-        builder: (context, state) => state.codeCheck == CodeCheck.failed
-            ? Padding(
-                padding: _alertPadding,
-                child: CartPriceError(
-                  onRetry: () =>
-                      context.read<CartPageBloc>().add(const CartPageRetried()),
-                ),
-              )
-            : const SizedBox.shrink(),
-      );
-}
 
 class _PriceAlert extends StatelessWidget {
   const _PriceAlert();
@@ -857,8 +831,8 @@ class _DiscountsTitle extends StatelessWidget {
 }
 
 /// «الخصومات»: the promo code goes to the [CartBloc], the balance switch to the
-/// [CartPageBloc]. With no connection neither is sent, and a snackbar says so.
-/// Removing the code needs no connection.
+/// [CartPageBloc]. With no connection a new code is not sent, and a snackbar
+/// says so. Nothing else here needs a connection.
 class _Discounts extends StatefulWidget {
   const _Discounts({required this.onCodeFocusChanged});
 
@@ -900,14 +874,6 @@ class _DiscountsState extends State<_Discounts> {
     _cartBloc.add(CartPromoCodeSet(code, announceReplaced: false));
   }
 
-  void _toggleBalance(bool useBalance) {
-    if (!_isOnline(context.read<ConnectivityBloc>().state)) {
-      _showOffline(() => _toggleBalance(useBalance));
-      return;
-    }
-    _pageBloc.add(CartBalanceToggled(useBalance));
-  }
-
   void _showOffline(VoidCallback retry) {
     final l10n = AppLocalizations.of(context);
     showHikaSnackbar(
@@ -926,17 +892,20 @@ class _DiscountsState extends State<_Discounts> {
     final promoCode = context.select(
       (CartBloc bloc) => bloc.state.cart.promoCode,
     );
-    final (:codeState, :isPricing) = context.select((CartPageBloc bloc) {
+    final (:codeState, :isPricing, :isUnchecked) = context.select((
+      CartPageBloc bloc,
+    ) {
       final state = bloc.state;
       final codeState = state.codeOf(_cartBloc.state.cart);
+      // A new code is on the cart a moment before its check starts.
+      final isNew = state.cart.promoCode != promoCode;
       return (
         codeState: codeState,
-        // A new code is on the cart a moment before its check starts.
         isPricing:
             promoCode != null &&
             codeState == null &&
-            (state.codeCheck == CodeCheck.checking ||
-                state.cart.promoCode != promoCode),
+            (state.codeCheck == CodeCheck.checking || isNew),
+        isUnchecked: state.codeCheck == CodeCheck.failed && !isNew,
       );
     });
 
@@ -947,12 +916,14 @@ class _DiscountsState extends State<_Discounts> {
           promoCode: promoCode,
           codeState: codeState,
           isPricing: isPricing,
-          showAmounts: true,
+          isUnchecked: isUnchecked,
           onApply: _apply,
+          onRetry: () => _pageBloc.add(const CartPageRetried()),
           onRemove: () => _cartBloc.add(const CartPromoCodeSet(null)),
           onFocusChanged: widget.onCodeFocusChanged,
         ),
-        onBalanceToggled: _toggleBalance,
+        onBalanceToggled: (useBalance) =>
+            _pageBloc.add(CartBalanceToggled(useBalance)),
       ),
     );
   }
@@ -987,8 +958,6 @@ class _DiscountsCard extends StatelessWidget {
           : CartBalancePanel(
               balance: balance,
               useBalance: useBalance,
-              pricedWithBalance: useBalance,
-              showAmounts: true,
               onChanged: onBalanceToggled,
               points: points,
               isPointsPending: isPointsPending,
@@ -999,12 +968,11 @@ class _DiscountsCard extends StatelessWidget {
 
 /// The bill, only when it is of the cart on the screen. Null → the area is not
 /// here yet.
-CartBill? _watchBill(BuildContext context) {
+CartPreview? _watchBill(BuildContext context) {
   final cart = context.select((CartBloc bloc) => bloc.state.cart);
-  final bill = context.select(
+  return context.select(
     (CartPageBloc bloc) => bloc.state.cart == cart ? bloc.state.bill : null,
   );
-  return bill == null ? null : FullBill(preview: bill);
 }
 
 class _Bill extends StatelessWidget {
@@ -1014,23 +982,10 @@ class _Bill extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(horizontal: HikaSpacing.screenMargin),
     child: switch (_watchBill(context)) {
-      final bill? => CartBillCard(
-        bill: bill,
-        hasArea: context.select(
-          (DeliveryPlaceBloc bloc) => _hasArea(bloc.state.area),
-        ),
-      ),
+      final bill? => CartBillCard(bill: bill),
       null => const CartBillSkeleton(),
     },
   );
-
-  /// A closed or removed area counts as none, as in the [CartPlaceRow]: the
-  /// customer has to choose another one.
-  static bool _hasArea(PlaceArea area) => switch (area) {
-    AreaFound(:final area) => area.isOpen,
-    AreaPending() => true,
-    NoArea() || AreaMissing() => false,
-  };
 }
 
 class _Footer extends StatelessWidget {
@@ -1045,7 +1000,6 @@ class _Footer extends StatelessWidget {
     return CartFooter(
       bill: _watchBill(context),
       strip: strip,
-      checkoutPending: false,
       nothingToOrder: nothingToOrder,
       onCheckout: () => unawaited(_PageLife.of(context).openCheckout()),
     );

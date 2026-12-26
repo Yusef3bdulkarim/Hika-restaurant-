@@ -48,8 +48,6 @@ void main() {
     Points? points,
     bool isPointsPending = false,
     bool useBalance = true,
-    bool pricedWithBalance = true,
-    bool showAmounts = true,
     ValueChanged<bool>? onChanged,
     // A 360 screen, less the page margins, the card padding and its border.
     double width = 294,
@@ -70,8 +68,6 @@ void main() {
               child: CartBalancePanel(
                 balance: balance,
                 useBalance: useBalance,
-                pricedWithBalance: pricedWithBalance,
-                showAmounts: showAmounts,
                 onChanged: onChanged ?? (_) {},
                 points: points,
                 isPointsPending: isPointsPending,
@@ -102,7 +98,7 @@ void main() {
         tester,
       ) async {
         // Arrange + Act
-        await pump(tester, unused, useBalance: false, pricedWithBalance: false);
+        await pump(tester, unused, useBalance: false);
 
         // Assert
         expect(textsOf(tester), [title, yours17]);
@@ -111,13 +107,7 @@ void main() {
       testWidgets('should turn on when tapped', (tester) async {
         // Arrange
         final changes = <bool>[];
-        await pump(
-          tester,
-          unused,
-          useBalance: false,
-          pricedWithBalance: false,
-          onChanged: changes.add,
-        );
+        await pump(tester, unused, useBalance: false, onChanged: changes.add);
 
         // Act
         await tester.tap(find.text(title));
@@ -198,63 +188,6 @@ void main() {
       });
     });
 
-    group('priced with the other switch position', () {
-      testWidgets('should show the balance only when just turned on', (
-        tester,
-      ) async {
-        // Arrange + Act
-        await pump(tester, unused, pricedWithBalance: false);
-
-        // Assert
-        expect(textsOf(tester), [title, yours17]);
-      });
-
-      testWidgets('should show the balance only when just turned off', (
-        tester,
-      ) async {
-        // Arrange + Act
-        await pump(tester, partUsed, useBalance: false);
-
-        // Assert
-        expect(textsOf(tester), [title, yours100]);
-      });
-
-      testWidgets('should show the new switch position when just turned on', (
-        tester,
-      ) async {
-        // Arrange + Act
-        await pump(tester, unused, pricedWithBalance: false);
-
-        // Assert
-        expect(switchOf(tester).value, isTrue);
-      });
-    });
-
-    group('amounts off', () {
-      for (final (name, balance, yours) in [
-        ('all of the balance is used', allUsed, yours17),
-        ('a part is used', partUsed, yours100),
-      ]) {
-        testWidgets('should show the balance only when $name', (tester) async {
-          // Arrange + Act
-          await pump(tester, balance, showAmounts: false);
-
-          // Assert
-          expect(textsOf(tester), [title, yours]);
-        });
-      }
-
-      testWidgets('should still show the least balance when below it', (
-        tester,
-      ) async {
-        // Arrange + Act
-        await pump(tester, belowMin, showAmounts: false);
-
-        // Assert
-        expect(textsOf(tester), [title, yours12, minText]);
-      });
-    });
-
     group('below min', () {
       testWidgets('should show the balance and the least one when below', (
         tester,
@@ -328,23 +261,15 @@ void main() {
     });
 
     group('balance color', () {
-      for (final (name, balance, yours, useBalance, priced, showAmounts) in [
-        ('off', unused, yours17, false, false, true),
-        ('just turned on', unused, yours17, true, false, true),
-        ('on with nothing taken off', unused, yours17, true, true, true),
-        ('on with a local bill', allUsed, yours17, true, true, false),
-        ('on with a part used', partUsed, yours100, true, true, true),
-        ('below the least balance', belowMin, yours12, true, true, true),
+      for (final (name, balance, yours, useBalance) in [
+        ('off', unused, yours17, false),
+        ('on with nothing taken off', unused, yours17, true),
+        ('on with a part used', partUsed, yours100, true),
+        ('below the least balance', belowMin, yours12, true),
       ]) {
         testWidgets('should be grey when $name', (tester) async {
           // Arrange + Act
-          await pump(
-            tester,
-            balance,
-            useBalance: useBalance,
-            pricedWithBalance: priced,
-            showAmounts: showAmounts,
-          );
+          await pump(tester, balance, useBalance: useBalance);
 
           // Assert
           expect(colorOf(tester, yours), colors.textSecondary);

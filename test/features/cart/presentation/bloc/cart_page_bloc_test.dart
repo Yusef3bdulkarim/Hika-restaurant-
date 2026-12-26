@@ -148,6 +148,27 @@ CartPreview _answer(
   now: _now,
 );
 
+/// The last answer of the server, about [cart], kept from an earlier run.
+PricedCart _kept({
+  BillRules? rules,
+  Cart? cart,
+  bool useBalance = false,
+  String? areaId = 'a1',
+  int fee = 25,
+}) {
+  final priced = cart ?? _cart1;
+  return PricedCart(
+    cart: priced,
+    useBalance: useBalance,
+    areaId: areaId,
+    preview: _answer(
+      (uid: _uid, cart: priced, useBalance: useBalance, areaId: areaId),
+      rules: rules,
+      fee: fee,
+    ),
+  );
+}
+
 void main() {
   late _MockPreviewCart previewCart;
   late _MockLoadBillRules loadBillRules;
@@ -214,6 +235,11 @@ void main() {
   /// The server knows these [rules].
   void stubRules(BillRules rules) =>
       stubAnswer((request) => _answer(request, rules: rules));
+
+  /// The phone kept [answer] from an earlier run.
+  void stubKept(PricedCart answer) =>
+      when(() => loadBillRules(_uid))
+          .thenAnswer((_) async => ApiSuccess(answer));
 
   void stubFailure([Failure failure = const ServerFailure()]) {
     when(() => previewCart(any())).thenAnswer((_) async => ApiFailure(failure));
@@ -728,13 +754,9 @@ void main() {
     });
 
     group('the kept rules', () {
-      void stubKept(BillRules? rules) =>
-          when(() => loadBillRules(_uid))
-              .thenAnswer((_) async => ApiSuccess(rules));
-
       test('should give the balance and the points at once when the page opens '
           'in a new run', () async {
-        stubKept(_rules());
+        stubKept(_kept());
         await enter();
         stubSlow();
         states.clear();
@@ -766,14 +788,14 @@ void main() {
 
       test('should be read before the server is asked when the account comes '
           'with the visit', () async {
-        final kept = Completer<ApiResult<BillRules?>>();
+        final kept = Completer<ApiResult<PricedCart?>>();
         when(() => loadBillRules(_uid)).thenAnswer((_) => kept.future);
         await enter();
         stubRules(_rules());
         await send(_opened(_cart1));
         verifyCalls(0);
 
-        kept.complete(ApiSuccess(_rules()));
+        kept.complete(ApiSuccess(_kept()));
         await settle();
 
         verifyCalls(1);
@@ -781,7 +803,12 @@ void main() {
 
       test('should give the discount with 0 calls when they have the code that '
           'is set', () async {
-        stubKept(_rules(code: _goodCode));
+        stubKept(
+          _kept(
+            rules: _rules(code: _goodCode),
+            cart: _codeCart1,
+          ),
+        );
         await enter();
         await send(_changed(_cart1));
 
@@ -1382,12 +1409,12 @@ void main() {
 
       test('should not get the kept rules of the last one when they are read '
           'late', () async {
-        final kept = Completer<ApiResult<BillRules?>>();
+        final kept = Completer<ApiResult<PricedCart?>>();
         when(() => loadBillRules(_uid)).thenAnswer((_) => kept.future);
         await send(const CartPageAccountChanged(uid: _uid));
         await send(_changed(_cart1, account: 'u2'));
 
-        kept.complete(ApiSuccess(_rules()));
+        kept.complete(ApiSuccess(_kept()));
         await settle();
 
         expect(bloc.state.hasRules, isFalse);
@@ -1806,6 +1833,80 @@ void main() {
 
         expect(bloc.state.bill?.deliveryFee, 35);
         expect(bloc.state.feeChange, isNull);
+      });
+
+      group('in a new run', () {
+        /// The first bill of the run: [_cart1] to a1, which costs [fee], with no
+        /// answer from the server yet.
+        Future<void> openNewRun(PricedCart kept, {int fee = 35}) async {
+          stubKept(kept);
+          await enter();
+          await send(_area('a1', fee: fee));
+          stubSlow();
+          await send(_opened(_cart1));
+        }
+
+        test('should be set when the fee is not the kept one', () async {
+          await openNewRun(_kept());
+
+          expect(bloc.state.feeChange, unseen);
+        });
+
+        test('should be set when the kept fee is read after the first '
+            'bill', () async {
+          final kept = Completer<ApiResult<PricedCart?>>();
+          when(() => loadBillRules(_uid)).thenAnswer((_) => kept.future);
+          await enter();
+          await send(_area('a1', fee: 35));
+          await send(_changed(_cart1));
+          expect(bloc.state.feeChange, isNull);
+
+          kept.complete(ApiSuccess(_kept()));
+          await settle();
+
+          expect(bloc.state.feeChange, unseen);
+        });
+
+        test('should not come back when it was seen', () async {
+          await openNewRun(_kept());
+          await send(const CartFeeChangeSeen());
+
+          await send(_changed(_cart2));
+          await send(_opened(_cart1));
+
+          expect(bloc.state.feeChange, isNull);
+        });
+
+        test('should be null when the fee is the kept one', () async {
+          await openNewRun(_kept(), fee: 25);
+
+          expect(bloc.state.feeChange, isNull);
+        });
+
+        for (final (name, kept) in [
+          ('cart', _kept(cart: _cart2)),
+          ('switch', _kept(useBalance: true)),
+          ('area', _kept(areaId: 'a2')),
+        ]) {
+          test(
+            'should be null when the kept fee is of another $name',
+            () async {
+              await openNewRun(kept);
+
+              expect(bloc.state.bill?.deliveryFee, 35);
+              expect(bloc.state.feeChange, isNull);
+            },
+          );
+        }
+
+        test('should be null when the kept cart comes back after another '
+            'one', () async {
+          await openNewRun(_kept(cart: _cart2));
+
+          await send(_changed(_cart2));
+
+          expect(bloc.state.feeChange, isNull);
+        });
       });
 
       group('CartFeeChangeSeen', () {

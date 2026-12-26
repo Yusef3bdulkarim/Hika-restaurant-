@@ -10,16 +10,13 @@ import '../../domain/entities/cart_preview.dart';
 
 /// The bill of the cart (design `M5-15-Cart`): [CartBillRows] in a card.
 class CartBillCard extends StatelessWidget {
-  const CartBillCard({required this.bill, required this.hasArea, super.key});
+  const CartBillCard({required this.bill, super.key});
 
-  final CartBill bill;
-
-  /// See [CartBillRows.hasArea].
-  final bool hasArea;
+  final CartPreview bill;
 
   @override
   Widget build(BuildContext context) => CartBillFrame(
-    child: CartBillRows(bill: bill, hasArea: hasArea),
+    child: CartBillRows(bill: FullBill(preview: bill)),
   );
 }
 
@@ -29,12 +26,12 @@ enum CartBillRow { subtotal, fee, total }
 /// The rows of a bill, then the total, without the card. Checkout shows them
 /// in its own frame.
 ///
-/// A [LocalBill] knows the items only: subtotal, delivery fee and total.
+/// A [LocalBill] knows the items only: subtotal, delivery fee and total. Only
+/// checkout has one.
 /// Screen readers hear each row as one node.
 class CartBillRows extends StatelessWidget {
   const CartBillRows({
     required this.bill,
-    required this.hasArea,
     this.showFee = true,
     this.feeLaterText,
     this.marked = const {},
@@ -42,10 +39,6 @@ class CartBillRows extends StatelessWidget {
   });
 
   final CartBill bill;
-
-  /// Whether a delivery area is chosen. Read for a [LocalBill] only: a
-  /// [FullBill] has the area it was priced with.
-  final bool hasArea;
 
   /// False leaves the delivery fee row out, for an order that is picked up.
   final bool showFee;
@@ -66,16 +59,7 @@ class CartBillRows extends StatelessWidget {
       FullBill(:final preview) => _full(context, preview),
       LocalBill(:final subtotal) => [
         _subtotalRow(context, subtotal),
-        if (showFee)
-          _mark(
-            CartBillRow.fee,
-            hasArea
-                ? _feeNoteRow(
-                    context,
-                    AppLocalizations.of(context).cartDeliveryFeeOffline,
-                  )
-                : _feeLaterRow(context),
-          ),
+        if (showFee) _mark(CartBillRow.fee, _feeLaterRow(context)),
         const CartBillDivider(),
         _mark(CartBillRow.total, _TotalRow(total: subtotal)),
       ],

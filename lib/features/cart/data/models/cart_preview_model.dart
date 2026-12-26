@@ -2,7 +2,6 @@ import '../../../../core/utils/json_readers.dart';
 import '../../../offers/domain/entities/promo_code.dart';
 import '../../domain/entities/bill_rules.dart';
 import '../../domain/entities/cart.dart';
-import '../../domain/entities/cart_bill.dart';
 import '../../domain/entities/cart_line.dart';
 import '../../domain/entities/cart_preview.dart';
 import 'cart_model.dart';

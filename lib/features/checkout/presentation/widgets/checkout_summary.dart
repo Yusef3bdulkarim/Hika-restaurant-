@@ -180,7 +180,6 @@ class CheckoutSummary extends StatelessWidget {
           _ItemsRow(lines: lines, menu: menu),
           CartBillRows(
             bill: bill,
-            hasArea: hasPlace,
             showFee: method == CheckoutMethod.delivery,
             feeLaterText: hasPlace ? null : l10n.checkoutFeeLater,
             marked: markedBillRowsOf(changes),

@@ -818,17 +818,11 @@ abstract class AppLocalizations {
   /// **'{count, plural, two{تغيرت أسعار صنفين في السلة} few{تغيرت أسعار {count} أصناف في السلة} many{تغيرت أسعار {count} صنفا في السلة} other{تغيرت أسعار {count} صنف في السلة}}'**
   String cartPricesChanged(int count);
 
-  /// Title of the cart alert when the server could not price the cart.
+  /// Checkout message when the server could not price the cart.
   ///
   /// In ar, this message translates to:
   /// **'تعذر تحديث الأسعار'**
   String get cartPriceErrorTitle;
-
-  /// Line under cartPriceErrorTitle, above the retry link.
-  ///
-  /// In ar, this message translates to:
-  /// **'الأسعار المعروضة من آخر تحديث وقد تتغير عند إتمام الطلب'**
-  String get cartPriceErrorMessage;
 
   /// Screen-reader text of the cart bill skeleton, while the server prices the cart.
   ///
@@ -865,12 +859,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'يحددها المطعم عند التواصل'**
   String get cartDeliveryFeeByPhone;
-
-  /// In place of the delivery fee when an area is chosen and the cart cannot be priced with no connection.
-  ///
-  /// In ar, this message translates to:
-  /// **'تحدد عند عودة الاتصال'**
-  String get cartDeliveryFeeOffline;
 
   /// In place of the delivery fee when the order reached free delivery.
   ///
@@ -1003,6 +991,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'انتهت صلاحية هذا الكود يوم {day}'**
   String cartCodeExpired(String day);
+
+  /// Under the promo code box, over a retry link: the server could not be asked about the code.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر التحقق من الكود'**
+  String get cartCodeUnchecked;
 
   /// Error under the promo code field of the cart: the customer already used the code in an order.
   ///

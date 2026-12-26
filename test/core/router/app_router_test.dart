@@ -1648,10 +1648,7 @@ void main() {
     /// The total of the bill on the screen, null when there is none.
     int? shownTotal(WidgetTester tester) {
       final cards = tester.widgetList<CartBillCard>(find.byType(CartBillCard));
-      return switch (cards.firstOrNull?.bill) {
-        FullBill(:final preview) => preview.total,
-        _ => null,
-      };
+      return cards.firstOrNull?.bill.total;
     }
 
     testWidgets('should make no call when a line is added on home', (
@@ -2005,13 +2002,11 @@ void main() {
     Finder feeMessage(int fee) =>
         find.text('تغيرت رسوم التوصيل إلى ${l10n.money(fee)}');
 
-    int? shownTotal(WidgetTester tester) => switch (tester
+    int? shownTotal(WidgetTester tester) => tester
         .widgetList<CartBillCard>(find.byType(CartBillCard))
         .firstOrNull
-        ?.bill) {
-      FullBill(:final preview) => preview.total,
-      _ => null,
-    };
+        ?.bill
+        .total;
 
     testWidgets('should show the new area and its bill at once with no pricing '
         'when one is picked', (tester) async {

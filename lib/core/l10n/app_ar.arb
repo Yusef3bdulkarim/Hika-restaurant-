@@ -629,11 +629,7 @@
   },
   "cartPriceErrorTitle": "تعذر تحديث الأسعار",
   "@cartPriceErrorTitle": {
-    "description": "Title of the cart alert when the server could not price the cart."
-  },
-  "cartPriceErrorMessage": "الأسعار المعروضة من آخر تحديث وقد تتغير عند إتمام الطلب",
-  "@cartPriceErrorMessage": {
-    "description": "Line under cartPriceErrorTitle, above the retry link."
+    "description": "Checkout message when the server could not price the cart."
   },
   "cartLoadingLabel": "جار تحميل السلة",
   "@cartLoadingLabel": {
@@ -658,10 +654,6 @@
   "cartDeliveryFeeByPhone": "يحددها المطعم عند التواصل",
   "@cartDeliveryFeeByPhone": {
     "description": "In place of the delivery fee when the restaurant tells the fee of the area by phone."
-  },
-  "cartDeliveryFeeOffline": "تحدد عند عودة الاتصال",
-  "@cartDeliveryFeeOffline": {
-    "description": "In place of the delivery fee when an area is chosen and the cart cannot be priced with no connection."
   },
   "cartDeliveryFree": "مجانا",
   "@cartDeliveryFree": {
@@ -798,6 +790,10 @@
         "example": "15 أكتوبر"
       }
     }
+  },
+  "cartCodeUnchecked": "تعذر التحقق من الكود",
+  "@cartCodeUnchecked": {
+    "description": "Under the promo code box, over a retry link: the server could not be asked about the code."
   },
   "cartCodeUsed": "سبق استخدام هذا الكود على حسابك",
   "@cartCodeUsed": {

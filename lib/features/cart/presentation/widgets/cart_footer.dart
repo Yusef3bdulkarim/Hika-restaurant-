@@ -7,7 +7,6 @@ import '../../../../core/theme/theme_context.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/hika_button.dart';
 import '../../../../core/widgets/hika_icon.dart';
-import '../../domain/entities/cart_bill.dart';
 import '../../domain/entities/cart_preview.dart';
 
 /// The bar over the bottom nav of the cart (design `M5-15-Cart`): the free
@@ -16,21 +15,17 @@ class CartFooter extends StatelessWidget {
   const CartFooter({
     required this.bill,
     required this.strip,
-    required this.checkoutPending,
     required this.nothingToOrder,
     required this.onCheckout,
     super.key,
   });
 
-  /// Null while the cart is being priced: the button has no total then.
-  final CartBill? bill;
+  /// Null while the area is not here: the button has no total then.
+  final CartPreview? bill;
 
-  /// Not read from [bill]: it stays while the cart is being priced, so the
-  /// footer keeps its height.
+  /// Not read from [bill]: it stays for the moment [bill] is not of the cart on
+  /// the screen, so the footer keeps its height.
   final FooterStrip strip;
-
-  /// A tap waits for the pricing: the button shows its spinner.
-  final bool checkoutPending;
 
   /// No line can be ordered: the button is off and says why.
   final bool nothingToOrder;
@@ -43,11 +38,7 @@ class CartFooter extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final c = context.colors;
-    final total = switch (bill) {
-      null => null,
-      FullBill(:final preview) => preview.total,
-      LocalBill(:final subtotal) => subtotal,
-    };
+    final total = bill?.total;
 
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -91,7 +82,6 @@ class CartFooter extends StatelessWidget {
             price: total == null ? null : l10n.money(total),
             priceLoading: total == null,
             size: HikaButtonSize.large,
-            isLoading: checkoutPending,
             disabledReason: l10n.cartNothingToOrder,
             onPressed: nothingToOrder ? null : onCheckout,
           ),

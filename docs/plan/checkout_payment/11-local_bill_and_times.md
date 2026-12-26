@@ -267,7 +267,9 @@ Example (4 adds from the menu, 3 quantity changes, checkout): 7 `previewCart` + 
   to order → off · 360 × 640 at 130 % font, no overflow · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** as planned. Approved by the user (2026-12-26): the fee that changed between two runs of the app is told again (`LoadBillRules` gives the kept `PricedCart`, `lastRules` gone), the balance switch moves offline with no snackbar, and with no config a fee can show that the answer or the confirm waives.
+  Left for 13, as the checkout still uses them: `LoadLastBill`, `CartBill`, the key `cartPriceErrorTitle`. The unchecked code shows in the existing `InlineAlert` under the code box
 
 ## 10 — Cairo time in the app
 
