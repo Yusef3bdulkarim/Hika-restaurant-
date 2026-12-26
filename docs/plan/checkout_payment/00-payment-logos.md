@@ -43,9 +43,8 @@ Wallet and arrows icons: `HikaIcons.mobileWallet`, `HikaIcons.transfer`. Cash: `
 
 | # | Point | Status |
 |---|---|---|
-| L1 | Where the files come from, and the permission of the two companies | open, asked 2026-12-26 |
-| L2 | Which mark for each: speech mark · short «iP» or the wide word | open |
-| L3 | The shape around it: circle, rounded square, size, border, beside the cash icon | open |
+| L1 | Where the files come from, and the permission of the two companies | ✓ the official files, no permission step (user, 2026-12-26) |
+| L2 + L3 | Which mark for each, and the shape around it, seen together in `docs/brief/design/payment-logos/options.png` | open, asked 2026-12-26 |
 | L4 | The places: the 5 of the table, the button «فتح InstaPay», page 19 | open |
 | L5 | The mark when the transfer is off | open |
 
@@ -57,6 +56,16 @@ Wallet and arrows icons: `HikaIcons.mobileWallet`, `HikaIcons.transfer`. Cash: `
 - (b) Wait for the files and the okay before any design
 - (c) Keep the generic icons
 - **My pick: (a)**
+- **Decided (user, 2026-12-26):** use the logos now, without asking the two companies. No permission step and no release check for it.
+  Files in `docs/brief/design/payment-logos/`: `vodafone.png` (1024, the «Ana Vodafone» store icon) · `instapay.png` (the mark of the InstaPay store
+  icon, its white margin cut) · `instapay_wide.png` (the word of `instapay.eg`, small: 337 wide)
+
+### L2 + L3 The mark and its shape
+
+- (A) circle of 40, as the icons today: speech mark on red, short InstaPay mark 29 wide on white with a border
+- (B) rounded square of 40, as the icons on the phone's home screen, the InstaPay mark 34 wide; the cash icon gets the same square
+- (C) rectangle 60 × 40 with the wide InstaPay word, less room for the title
+- **My pick: (B)**: the largest mark in the same room, and the shape the customer knows from the apps
 
 ## Sources
 
