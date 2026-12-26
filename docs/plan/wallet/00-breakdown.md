@@ -1,6 +1,6 @@
 # E9 — Wallet · Breakdown
 
-_Status: **draft** · 2026-12-26 · D1, D2 = (a), D3 and D4 open, discussed one by one · A1-A24 to confirm.
+_Status: **draft** · 2026-12-26 · D1-D3 = (a), D4 open · A1-A24 to confirm.
 Built on the design review `00-design-review.md` (W1-W10, H1, H2, artifact version `1798159271-0586`), the E8 plans (`orders/01`-`15`) and
 `app_shell/00-weak-connection.md`._
 
@@ -83,7 +83,7 @@ welcome_gifts/{hash of the phone}         { at }      server only (D1)
   (a) one live listener on `users/{uid}` while signed in: Home and the wallet change by themselves · 1 read at the start in place of the one there today,
   and 1 per change (1 or 2 an order) · (b) read at the start and when the wallet opens: Home shows the old balance until then, 1 read per opening.
   **My pick: (a)**
-- **D3 Where the loyalty numbers live.** Home and the wallet need the levels, the minimum and «paused», and `config/loyalty` is closed to the app (cart D3).
+- **D3 Where the loyalty numbers live** ✓ (a) (user, 2026-12-26). Home and the wallet need the levels, the minimum and «paused», and `config/loyalty` is closed to the app (cart D3).
   (a) they move into `config/app`, which the app and the server read already: 0 reads more in the app, 1 less in every `previewCart` and `placeOrder`,
   `config/loyalty` goes. The app can read them all, and the wallet shows them anyway · (b) `config/loyalty` opens to the app: 1 read more every start.
   **My pick: (a)**. It changes P2 of `checkout_payment/11` («server only») in this one thing, the bill rules stay
