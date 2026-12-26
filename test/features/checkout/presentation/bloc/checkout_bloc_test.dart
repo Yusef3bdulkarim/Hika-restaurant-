@@ -7,6 +7,8 @@ import 'package:hika_app/core/result/api_result.dart';
 import 'package:hika_app/features/address/domain/entities/delivery_area.dart';
 import 'package:hika_app/features/address/domain/entities/delivery_place.dart';
 import 'package:hika_app/features/address/domain/entities/geo_location.dart';
+import 'package:hika_app/features/app_config/domain/entities/app_config.dart';
+import 'package:hika_app/features/app_config/domain/entities/opening_hours.dart';
 import 'package:hika_app/features/auth/domain/usecases/get_account_phone.dart';
 import 'package:hika_app/features/cart/domain/entities/cart.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_bill.dart';
@@ -19,22 +21,18 @@ import 'package:hika_app/features/checkout/domain/entities/checkout_options.dart
 import 'package:hika_app/features/checkout/domain/entities/order_change.dart';
 import 'package:hika_app/features/checkout/domain/entities/order_request.dart';
 import 'package:hika_app/features/checkout/domain/entities/place_order_result.dart';
-import 'package:hika_app/features/checkout/domain/usecases/get_checkout_options.dart';
 import 'package:hika_app/features/checkout/domain/utils/build_order_request.dart';
+import 'package:hika_app/features/checkout/domain/utils/checkout_times.dart';
 import 'package:hika_app/features/checkout/domain/utils/draft_rules.dart';
 import 'package:hika_app/features/checkout/presentation/bloc/checkout_bloc.dart';
 import 'package:hika_app/features/orders/domain/entities/order_payment.dart';
 import 'package:mocktail/mocktail.dart';
-
-class _MockGetCheckoutOptions extends Mock implements GetCheckoutOptions {}
 
 class _MockPreviewCart extends Mock implements PreviewCart {}
 
 class _MockLoadLastBill extends Mock implements LoadLastBill {}
 
 class _MockGetAccountPhone extends Mock implements GetAccountPhone {}
-
-typedef _Params = ({CheckoutMethod method, String? areaId, bool fresh});
 
 typedef _BillParams = ({
   String uid,
@@ -49,7 +47,6 @@ const _otherPhone = '01111111111';
 const _home = AddressPlace(addressId: 'home', areaId: 'city-a');
 const _work = AddressPlace(addressId: 'work', areaId: 'city-a');
 const _far = AddressPlace(addressId: 'far', areaId: 'village-d');
-const _farther = AddressPlace(addressId: 'farther', areaId: 'village-e');
 const _fresh = NoTime(lost: null);
 const CartBillView _cartBill = (
   cart: Cart.empty,
@@ -102,50 +99,73 @@ const Object _unset = Object();
 _BillParams _pickupBillOf(Cart cart, {bool useBalance = false}) =>
     (uid: _uid, cart: cart, useBalance: useBalance, areaId: null);
 
-_Params _delivery(String areaId, {bool fresh = false}) =>
-    (method: CheckoutMethod.delivery, areaId: areaId, fresh: fresh);
+/// 12:00 م of 22 Dec 2026 in Cairo (UTC+2).
+final _noon = DateTime.utc(2026, 12, 22, 10);
 
-const _Params _pickup = (
-  method: CheckoutMethod.pickup,
-  areaId: null,
-  fresh: false,
+/// Open from 11:00 ص to 11:00 م, a pickup in 20 minutes.
+AppConfig _config({
+  OpeningHours? hours = const OpeningHours(opens: 11 * 60, closes: 23 * 60),
+  bool closedNow = false,
+  int? pickupMinutes = 20,
+}) => AppConfig(
+  minSupportedVersion: '1.0.0',
+  latestVersion: '1.0.0',
+  isUnderMaintenance: false,
+  openingHours: hours,
+  closedNow: closedNow,
+  pickupMinutes: pickupMinutes,
 );
 
-/// Delivery with no place chosen yet.
-const _Params _noArea = (
-  method: CheckoutMethod.delivery,
-  areaId: null,
-  fresh: false,
-);
-
-DeliveryArea _area({bool isOpen = true, int minutes = 45}) => DeliveryArea(
-  id: 'city-a',
+DeliveryArea _area({
+  String id = 'city-a',
+  bool isOpen = true,
+  AreaFee fee = const FixedFee(amount: 20, minutes: 45),
+}) => DeliveryArea(
+  id: id,
   name: 'المدينة',
   group: AreaGroup.city,
-  fee: FixedFee(amount: 20, minutes: minutes),
+  fee: fee,
   isOpen: isOpen,
   center: const GeoLocation(lat: 27.1, lng: 29.2),
   limitKm: 3,
 );
 
+final _byPhoneArea = _area(fee: const FeeByPhone(minutes: null));
+final _farArea = _area(
+  id: 'village-d',
+  fee: const FixedFee(amount: 40, minutes: 90),
+);
+
+CheckoutArea _live(DeliveryArea area) => (area: area, isPending: false);
+
+/// No place is chosen, or the area is gone.
+const CheckoutArea _noArea = (area: null, isPending: false);
+const CheckoutArea _pendingArea = (area: null, isPending: true);
+
 /// A Cairo slot at [hour] o'clock on 22 Dec 2026 (UTC+2).
 TimeSlot _slot(int hour) => TimeSlot(
   start: DateTime.utc(2026, 12, 22, hour - 2),
   from: hour * 60,
-  to: hour * 60 + 60,
+  to: hour * 60 + 30,
 );
 
+/// What can be chosen for [place] in [area], or for a pickup.
 CheckoutOptions _options({
-  PlaceState place = PlaceState.ok,
-  AsapState asap = const AsapOk(minutes: 45),
-  List<TimeSlot> slots = const [],
-}) => CheckoutOptions(
-  place: place,
-  asap: asap,
-  days: [
-    SlotDay(day: SlotDayKind.today, date: DateTime(2026, 12, 22), slots: slots),
-  ],
-);
+  CheckoutMethod method = CheckoutMethod.delivery,
+  DeliveryPlace place = _home,
+  DeliveryArea? area,
+  bool isGone = false,
+  AppConfig? config,
+  DateTime? now,
+}) => checkoutOptionsOf(
+  config: config ?? _config(),
+  method: method,
+  delivery: switch (place.areaId) {
+    final areaId? => (areaId: areaId, area: isGone ? null : area ?? _area()),
+    null => null,
+  },
+  now: now ?? _noon,
+)!;
 
 CheckoutDraft _draft({
   CheckoutMethod method = CheckoutMethod.delivery,
@@ -175,34 +195,27 @@ CheckoutState _without(CheckoutDraft draft, CheckoutLoad times) =>
     CheckoutState(draft: draft, times: times);
 
 void main() {
-  late _MockGetCheckoutOptions mockGetOptions;
   late _MockPreviewCart mockPreviewCart;
   late _MockLoadLastBill mockLoadLastBill;
   late _MockGetAccountPhone mockGetAccountPhone;
 
-  final slot10 = _slot(10);
-  final slot11 = _slot(11);
-  final slot12 = _slot(12);
-  final cityOptions = _options(slots: [slot10, slot11, slot12]);
-  final cityOptionsLater = _options(slots: [slot11, slot12]);
-  final villageOptions = _options(slots: [slot11]);
-  final otherVillageOptions = _options(slots: [slot12]);
-  final pickupOptions = _options(
-    asap: const AsapOk(minutes: 20),
-    slots: [slot11],
-  );
-  final closedOptions = _options(
-    asap: const AsapClosed(opensAt: 12 * 60),
-    slots: [slot12],
-  );
+  /// The clock of the phone.
+  late DateTime now;
+
+  /// The first slot of the city at noon, gone half an hour later.
+  final slot13 = _slot(13);
+  final slot14 = _slot(14);
+  final halfPastNoon = _noon.add(const Duration(minutes: 30));
+  final cityOptions = _options();
+  final cityOptionsLater = _options(now: halfPastNoon);
+  final pickupOptions = _options(method: CheckoutMethod.pickup);
 
   setUpAll(() {
-    registerFallbackValue(_pickup);
     registerFallbackValue(_pickupBillOf(Cart.empty));
   });
 
   setUp(() {
-    mockGetOptions = _MockGetCheckoutOptions();
+    now = _noon;
     mockPreviewCart = _MockPreviewCart();
     mockLoadLastBill = _MockLoadLastBill();
     mockGetAccountPhone = _MockGetAccountPhone();
@@ -212,10 +225,10 @@ void main() {
   });
 
   CheckoutBloc buildBloc() => CheckoutBloc(
-    mockGetOptions,
     mockPreviewCart,
     mockLoadLastBill,
     mockGetAccountPhone,
+    clock: () => now,
   );
 
   void stubPhone(ApiResult<String> result) {
@@ -247,51 +260,43 @@ void main() {
         .thenAnswer((_) async => ApiSuccess(bill));
   }
 
-  void stub(_Params params, ApiResult<CheckoutOptions> result) {
-    when(() => mockGetOptions(params)).thenAnswer((_) async => result);
-  }
-
-  /// The server answers [params] only when the completer is completed.
-  Completer<ApiResult<CheckoutOptions>> stubSlow(_Params params) {
-    final answer = Completer<ApiResult<CheckoutOptions>>();
-    when(() => mockGetOptions(params)).thenAnswer((_) => answer.future);
-    return answer;
-  }
-
-  /// Without [withArea] the live area is not known yet.
   CheckoutStarted started({
     DeliveryPlace place = _home,
-    bool withArea = true,
+    CheckoutArea? area,
     CheckoutMethod method = CheckoutMethod.delivery,
     CartBillView cartBill = _cartBill,
     bool online = true,
   }) => CheckoutStarted(
     uid: _uid,
     place: place,
-    area: withArea ? _area() : null,
+    area: area ?? (place is NoPlace ? _noArea : _live(_area())),
     method: method,
     cartBill: cartBill,
     online: online,
   );
 
-  void stubCity() => stub(_delivery('city-a'), ApiSuccess(cityOptions));
-
-  /// Starts the page and waits for the first answer of the times.
+  /// Starts the page, with the config right after it as the page sends it,
+  /// and waits for the times: two states.
   Future<void> startedAnswered(
     CheckoutBloc bloc, {
     DeliveryPlace place = _home,
-    bool withArea = true,
+    CheckoutArea? area,
     CheckoutMethod method = CheckoutMethod.delivery,
     CartBillView cartBill = _cartBill,
+    AppConfig? config,
+    bool online = true,
   }) async {
-    bloc.add(
-      started(
-        place: place,
-        withArea: withArea,
-        method: method,
-        cartBill: cartBill,
-      ),
-    );
+    bloc
+      ..add(
+        started(
+          place: place,
+          area: area,
+          method: method,
+          cartBill: cartBill,
+          online: online,
+        ),
+      )
+      ..add(CheckoutConfigChanged(config ?? _config()));
     await bloc.stream.firstWhere((s) => s.times != CheckoutLoad.loading);
   }
 
@@ -338,75 +343,123 @@ void main() {
 
     group('CheckoutStarted', () {
       blocTest<CheckoutBloc, CheckoutState>(
-        'should ask the delivery times of the area then settle the draft',
-        setUp: stubCity,
+        'should have the delivery times and a settled draft as soon as the '
+        'config is here',
         build: buildBloc,
-        act: (bloc) => bloc.add(started()),
+        act: startedAnswered,
         expect: () => [
           _loading(_draft(time: _fresh)),
           _ready(_draft(), cityOptions),
         ],
-        verify: (_) {
-          verify(() => mockGetOptions(_delivery('city-a'))).called(1);
-          verifyNoMoreInteractions(mockGetOptions);
+        verify: (bloc) {
+          final options = bloc.state.options!;
+          expect(options.asap, const AsapOk(minutes: 45));
+          expect(options.days.first.slots.first, slot13);
         },
       );
 
       blocTest<CheckoutBloc, CheckoutState>(
-        'should ask the pickup times with no area when started on pickup',
-        setUp: () => stub(_pickup, ApiSuccess(pickupOptions)),
+        'should have the pickup times when started on pickup',
         build: buildBloc,
-        act: (bloc) => bloc.add(started(method: CheckoutMethod.pickup)),
+        act: (bloc) => startedAnswered(bloc, method: CheckoutMethod.pickup),
+        skip: 1,
         expect: () => [
-          _loading(_draft(method: CheckoutMethod.pickup, time: _fresh)),
           _ready(_draft(method: CheckoutMethod.pickup), pickupOptions),
         ],
-        verify: (_) {
-          verify(() => mockGetOptions(_pickup)).called(1);
-          verifyNoMoreInteractions(mockGetOptions);
-        },
+        verify: (bloc) =>
+            expect(bloc.state.options!.asap, const AsapOk(minutes: 20)),
       );
 
       blocTest<CheckoutBloc, CheckoutState>(
-        'should show offline with no call when started offline',
+        'should have the times when started offline',
         build: buildBloc,
-        act: (bloc) => bloc.add(started(online: false)),
-        expect: () => [_without(_draft(time: _fresh), CheckoutLoad.offline)],
-        verify: (_) => verifyNever(() => mockGetOptions(any())),
+        act: (bloc) => startedAnswered(bloc, online: false),
+        skip: 1,
+        expect: () => [_ready(_draft(), cityOptions)],
       );
 
       blocTest<CheckoutBloc, CheckoutState>(
-        'should show offline when the first load has no connection',
-        setUp: () =>
-            stub(_delivery('city-a'), const ApiFailure(NetworkFailure())),
+        'should wait for the area then have its times when it is not here',
         build: buildBloc,
-        act: (bloc) => bloc.add(started()),
+        act: (bloc) => bloc
+          ..add(started(area: _pendingArea))
+          ..add(CheckoutConfigChanged(_config()))
+          ..add(CheckoutPlaceChanged(place: _home, area: _live(_area()))),
         expect: () => [
           _loading(_draft(time: _fresh)),
-          _without(_draft(time: _fresh), CheckoutLoad.offline),
+          _ready(_draft(), cityOptions),
+        ],
+      );
+    });
+
+    group('config', () {
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should wait while the config is on its way',
+        build: buildBloc,
+        act: (bloc) => bloc
+          ..add(started())
+          ..add(const CheckoutConfigAsked()),
+        expect: () => [_loading(_draft(time: _fresh))],
+      );
+
+      for (final (name, method, config) in [
+        ('the config could not be read', CheckoutMethod.delivery, null),
+        ('there are no hours', CheckoutMethod.delivery, _config(hours: null)),
+        (
+          'a pickup has no minutes',
+          CheckoutMethod.pickup,
+          _config(pickupMinutes: null),
+        ),
+      ]) {
+        blocTest<CheckoutBloc, CheckoutState>(
+          'should show failed when $name',
+          build: buildBloc,
+          act: (bloc) => bloc
+            ..add(started(method: method))
+            ..add(CheckoutConfigChanged(config)),
+          skip: 1,
+          expect: () => [
+            _without(_draft(method: method, time: _fresh), CheckoutLoad.failed),
+          ],
+        );
+      }
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should wait then have the times when a broken config is read again',
+        build: buildBloc,
+        act: (bloc) async {
+          await startedAnswered(bloc, config: _config(hours: null));
+          bloc
+            ..add(const CheckoutConfigAsked())
+            ..add(CheckoutConfigChanged(_config()));
+        },
+        skip: 2,
+        expect: () => [
+          _loading(_draft(time: _fresh)),
+          _ready(_draft(), cityOptions),
         ],
       );
 
       blocTest<CheckoutBloc, CheckoutState>(
-        'should show failed when the first load fails otherwise',
-        setUp: () =>
-            stub(_delivery('city-a'), const ApiFailure(ServerFailure())),
+        'should have the new times in one state when the config changes',
         build: buildBloc,
-        act: (bloc) => bloc.add(started()),
+        act: (bloc) async {
+          await startedAnswered(bloc);
+          bloc.add(CheckoutConfigChanged(_config(closedNow: true)));
+        },
+        skip: 2,
         expect: () => [
-          _loading(_draft(time: _fresh)),
-          _without(_draft(time: _fresh), CheckoutLoad.failed),
+          _ready(
+            _draft(time: const NoTime(lost: TimeLostReason.closed)),
+            _options(config: _config(closedNow: true)),
+          ),
         ],
       );
     });
 
     group('CheckoutMethodChosen', () {
       blocTest<CheckoutBloc, CheckoutState>(
-        'should drop the times and ask once when pickup is chosen',
-        setUp: () {
-          stubCity();
-          stub(_pickup, ApiSuccess(pickupOptions));
-        },
+        'should have the pickup times in the same state when pickup is chosen',
         build: buildBloc,
         act: (bloc) async {
           await startedAnswered(bloc);
@@ -414,15 +467,12 @@ void main() {
         },
         skip: 2,
         expect: () => [
-          _loading(_draft(method: CheckoutMethod.pickup)),
           _ready(_draft(method: CheckoutMethod.pickup), pickupOptions),
         ],
-        verify: (_) => verify(() => mockGetOptions(_pickup)).called(1),
       );
 
       blocTest<CheckoutBloc, CheckoutState>(
         'should do nothing when the same method is chosen',
-        setUp: stubCity,
         build: buildBloc,
         act: (bloc) async {
           await startedAnswered(bloc);
@@ -430,183 +480,182 @@ void main() {
         },
         skip: 2,
         expect: () => <CheckoutState>[],
-        verify: (_) =>
-            verify(() => mockGetOptions(_delivery('city-a'))).called(1),
       );
 
       blocTest<CheckoutBloc, CheckoutState>(
-        'should keep the address and use the delivery answer again when '
-        'back to delivery',
-        setUp: () {
-          stubCity();
-          stub(_pickup, ApiSuccess(pickupOptions));
-        },
-        build: buildBloc,
-        act: (bloc) async {
-          await startedAnswered(bloc);
-          bloc.add(const CheckoutMethodChosen(CheckoutMethod.pickup));
-          await bloc.stream.firstWhere((s) => s.options == pickupOptions);
-          bloc.add(const CheckoutMethodChosen(CheckoutMethod.delivery));
-        },
-        skip: 4,
-        expect: () => [_loading(_draft()), _ready(_draft(), cityOptions)],
-        verify: (_) =>
-            verify(() => mockGetOptions(_delivery('city-a'))).called(2),
-      );
-
-      blocTest<CheckoutBloc, CheckoutState>(
-        'should keep a slot that pickup has too',
-        setUp: () {
-          stubCity();
-          stub(_pickup, ApiSuccess(pickupOptions));
-        },
+        'should keep the address and have its times when back to delivery',
         build: buildBloc,
         act: (bloc) async {
           await startedAnswered(bloc);
           bloc
-            ..add(CheckoutTimeChosen(SlotChoice(slot11)))
+            ..add(const CheckoutMethodChosen(CheckoutMethod.pickup))
+            ..add(const CheckoutMethodChosen(CheckoutMethod.delivery));
+        },
+        skip: 3,
+        expect: () => [_ready(_draft(), cityOptions)],
+      );
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should keep a slot that pickup has too',
+        build: buildBloc,
+        act: (bloc) async {
+          await startedAnswered(bloc);
+          bloc
+            ..add(CheckoutTimeChosen(SlotChoice(slot14)))
             ..add(const CheckoutMethodChosen(CheckoutMethod.pickup));
         },
-        skip: 4,
+        skip: 3,
         expect: () => [
           _ready(
-            _draft(method: CheckoutMethod.pickup, time: SlotChoice(slot11)),
+            _draft(method: CheckoutMethod.pickup, time: SlotChoice(slot14)),
             pickupOptions,
           ),
+        ],
+      );
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should have the pickup times when the method changes while known '
+        'offline',
+        build: buildBloc,
+        act: (bloc) async {
+          await startedAnswered(bloc);
+          bloc
+            ..add(const CheckoutOnlineChanged(false))
+            ..add(const CheckoutMethodChosen(CheckoutMethod.pickup));
+        },
+        skip: 2,
+        expect: () => [
+          _ready(_draft(method: CheckoutMethod.pickup), pickupOptions),
         ],
       );
     });
 
     group('CheckoutPlaceChanged', () {
       blocTest<CheckoutBloc, CheckoutState>(
-        'should drop the times and ask once when the area changes',
-        setUp: () {
-          stubCity();
-          stub(_delivery('village-d'), ApiSuccess(villageOptions));
-        },
+        'should have the times of the new area in the same state',
         build: buildBloc,
         act: (bloc) async {
           await startedAnswered(bloc);
-          bloc.add(CheckoutPlaceChanged(place: _far, area: _area()));
+          bloc.add(CheckoutPlaceChanged(place: _far, area: _live(_farArea)));
+        },
+        skip: 2,
+        expect: () => [
+          _ready(_draft(place: _far), _options(place: _far, area: _farArea)),
+        ],
+        verify: (bloc) =>
+            expect(bloc.state.options!.asap, const AsapOk(minutes: 90)),
+      );
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should wait for the live data of another area then have its times',
+        build: buildBloc,
+        act: (bloc) async {
+          await startedAnswered(bloc);
+          bloc
+            ..add(const CheckoutPlaceChanged(place: _far, area: _pendingArea))
+            ..add(CheckoutPlaceChanged(place: _far, area: _live(_farArea)));
         },
         skip: 2,
         expect: () => [
           _loading(_draft(place: _far)),
-          _ready(_draft(place: _far), villageOptions),
+          _ready(_draft(place: _far), _options(place: _far, area: _farArea)),
         ],
-        verify: (_) {
-          verify(() => mockGetOptions(_delivery('city-a'))).called(1);
-          verify(() => mockGetOptions(_delivery('village-d'))).called(1);
-          verifyNoMoreInteractions(mockGetOptions);
-        },
       );
 
       blocTest<CheckoutBloc, CheckoutState>(
-        'should keep the times and not ask when another address of the '
-        'same area is chosen',
-        setUp: stubCity,
-        build: buildBloc,
-        act: (bloc) async {
-          await startedAnswered(bloc);
-          bloc.add(CheckoutPlaceChanged(place: _work, area: _area()));
-        },
-        skip: 2,
-        expect: () => [_ready(_draft(place: _work), cityOptions)],
-        verify: (_) {
-          verify(() => mockGetOptions(_delivery('city-a'))).called(1);
-          verifyNoMoreInteractions(mockGetOptions);
-        },
-      );
-
-      blocTest<CheckoutBloc, CheckoutState>(
-        'should ask the server once quietly when the live area closed',
-        setUp: () {
-          stubCity();
-          stub(_delivery('city-a', fresh: true), ApiSuccess(closedOptions));
-        },
+        'should keep the last live area when its live data fails later',
         build: buildBloc,
         act: (bloc) async {
           await startedAnswered(bloc);
           bloc.add(
-            CheckoutPlaceChanged(place: _home, area: _area(isOpen: false)),
+            const CheckoutPlaceChanged(place: _home, area: _pendingArea),
+          );
+        },
+        skip: 2,
+        expect: () => <CheckoutState>[],
+        verify: (bloc) => expect(bloc.state, _ready(_draft(), cityOptions)),
+      );
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should keep the times when another address of the same area is '
+        'chosen',
+        build: buildBloc,
+        act: (bloc) async {
+          await startedAnswered(bloc);
+          bloc.add(CheckoutPlaceChanged(place: _work, area: _live(_area())));
+        },
+        skip: 2,
+        expect: () => [_ready(_draft(place: _work), cityOptions)],
+      );
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should show the area closed when the live area closed',
+        build: buildBloc,
+        act: (bloc) async {
+          await startedAnswered(bloc);
+          bloc.add(
+            CheckoutPlaceChanged(
+              place: _home,
+              area: _live(_area(isOpen: false)),
+            ),
+          );
+        },
+        skip: 2,
+        expect: () => [_ready(_draft(), _options(area: _area(isOpen: false)))],
+        verify: (bloc) => expect(bloc.state.options!.place, PlaceState.closed),
+      );
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should show the area missing when it was removed',
+        build: buildBloc,
+        act: (bloc) async {
+          await startedAnswered(bloc);
+          bloc.add(const CheckoutPlaceChanged(place: _home, area: _noArea));
+        },
+        skip: 2,
+        expect: () => [_ready(_draft(), _options(isGone: true))],
+        verify: (bloc) => expect(bloc.state.options!.place, PlaceState.missing),
+      );
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should have the new times when the minutes of the live area changed',
+        build: buildBloc,
+        act: (bloc) async {
+          await startedAnswered(bloc);
+          bloc.add(
+            CheckoutPlaceChanged(
+              place: _home,
+              area: _live(_area(fee: const FixedFee(amount: 20, minutes: 60))),
+            ),
           );
         },
         skip: 2,
         expect: () => [
           _ready(
-            _draft(time: const NoTime(lost: TimeLostReason.closed)),
-            closedOptions,
+            _draft(),
+            _options(area: _area(fee: const FixedFee(amount: 20, minutes: 60))),
           ),
         ],
-        verify: (_) {
-          verify(() => mockGetOptions(_delivery('city-a', fresh: true)))
-              .called(1);
-        },
       );
 
       blocTest<CheckoutBloc, CheckoutState>(
-        'should ask the server once quietly when the minutes of the live '
-        'area changed',
-        setUp: () {
-          stubCity();
-          stub(_delivery('city-a', fresh: true), ApiSuccess(cityOptionsLater));
-        },
+        'should change nothing when the same place comes with the same live '
+        'area',
         build: buildBloc,
         act: (bloc) async {
           await startedAnswered(bloc);
-          bloc.add(
-            CheckoutPlaceChanged(place: _home, area: _area(minutes: 60)),
-          );
-        },
-        skip: 2,
-        expect: () => [_ready(_draft(), cityOptionsLater)],
-        verify: (_) {
-          verify(() => mockGetOptions(_delivery('city-a', fresh: true)))
-              .called(1);
-        },
-      );
-
-      blocTest<CheckoutBloc, CheckoutState>(
-        'should not ask when the same place comes with the same live area',
-        setUp: stubCity,
-        build: buildBloc,
-        act: (bloc) async {
-          await startedAnswered(bloc);
-          bloc.add(CheckoutPlaceChanged(place: _home, area: _area()));
+          bloc.add(CheckoutPlaceChanged(place: _home, area: _live(_area())));
         },
         skip: 2,
         expect: () => <CheckoutState>[],
-        verify: (_) {
-          verify(() => mockGetOptions(_delivery('city-a'))).called(1);
-          verifyNoMoreInteractions(mockGetOptions);
-        },
       );
 
       blocTest<CheckoutBloc, CheckoutState>(
-        'should not ask when the live area becomes known for the first time',
-        setUp: stubCity,
-        build: buildBloc,
-        act: (bloc) async {
-          await startedAnswered(bloc, withArea: false);
-          bloc.add(CheckoutPlaceChanged(place: _home, area: _area()));
-        },
-        skip: 2,
-        expect: () => <CheckoutState>[],
-        verify: (_) {
-          verify(() => mockGetOptions(_delivery('city-a'))).called(1);
-          verifyNoMoreInteractions(mockGetOptions);
-        },
-      );
-
-      blocTest<CheckoutBloc, CheckoutState>(
-        'should keep the place and not ask when it changes on pickup',
-        setUp: () => stub(_pickup, ApiSuccess(pickupOptions)),
+        'should keep the place and the pickup times when it changes on pickup',
         build: buildBloc,
         act: (bloc) async {
           await startedAnswered(bloc, method: CheckoutMethod.pickup);
-          bloc.add(
-            CheckoutPlaceChanged(place: _far, area: _area(isOpen: false)),
-          );
+          bloc.add(const CheckoutPlaceChanged(place: _far, area: _pendingArea));
         },
         skip: 2,
         expect: () => [
@@ -615,162 +664,48 @@ void main() {
             pickupOptions,
           ),
         ],
-        verify: (_) {
-          verify(() => mockGetOptions(_pickup)).called(1);
-          verifyNoMoreInteractions(mockGetOptions);
-        },
       );
 
       blocTest<CheckoutBloc, CheckoutState>(
-        'should ask the server once on the way back to delivery when the '
-        'live area changed while on pickup',
-        setUp: () {
-          stubCity();
-          stub(_pickup, ApiSuccess(pickupOptions));
-          stub(_delivery('city-a', fresh: true), ApiSuccess(closedOptions));
-        },
+        'should have the new live area on the way back to delivery when it '
+        'changed while on pickup',
         build: buildBloc,
         act: (bloc) async {
-          await startedAnswered(bloc);
-          bloc.add(const CheckoutMethodChosen(CheckoutMethod.pickup));
-          await bloc.stream.firstWhere((s) => s.options == pickupOptions);
+          await startedAnswered(bloc, method: CheckoutMethod.pickup);
           bloc
-            ..add(
-              CheckoutPlaceChanged(place: _home, area: _area(isOpen: false)),
-            )
+            ..add(CheckoutPlaceChanged(place: _home, area: _live(_byPhoneArea)))
             ..add(const CheckoutMethodChosen(CheckoutMethod.delivery));
-          await bloc.stream.firstWhere((s) => s.options == closedOptions);
-          bloc.add(const CheckoutMethodChosen(CheckoutMethod.pickup));
-          await bloc.stream.firstWhere((s) => s.options == pickupOptions);
-          bloc.add(const CheckoutMethodChosen(CheckoutMethod.delivery));
-        },
-        skip: 4,
-        expect: () => [
-          _loading(_draft()),
-          _ready(
-            _draft(time: const NoTime(lost: TimeLostReason.closed)),
-            closedOptions,
-          ),
-          _loading(
-            _draft(
-              method: CheckoutMethod.pickup,
-              time: const NoTime(lost: TimeLostReason.closed),
-            ),
-          ),
-          _ready(
-            _draft(
-              method: CheckoutMethod.pickup,
-              time: const NoTime(lost: TimeLostReason.closed),
-            ),
-            pickupOptions,
-          ),
-          // The mark is cleared: the second way back takes the kept answer.
-          _loading(_draft(time: const NoTime(lost: TimeLostReason.closed))),
-          _ready(
-            _draft(time: const NoTime(lost: TimeLostReason.closed)),
-            cityOptions,
-          ),
-        ],
-        verify: (_) {
-          verify(() => mockGetOptions(_delivery('city-a', fresh: true)))
-              .called(1);
-          verify(() => mockGetOptions(_delivery('city-a'))).called(2);
-        },
-      );
-
-      blocTest<CheckoutBloc, CheckoutState>(
-        'should use only the last answer when two areas change quickly',
-        build: buildBloc,
-        act: (bloc) async {
-          stubCity();
-          await startedAnswered(bloc);
-          final first = stubSlow(_delivery('village-d'));
-          final second = stubSlow(_delivery('village-e'));
-          bloc
-            ..add(CheckoutPlaceChanged(place: _far, area: _area()))
-            ..add(CheckoutPlaceChanged(place: _farther, area: _area()));
-          await Future<void>.delayed(Duration.zero);
-          second.complete(ApiSuccess(otherVillageOptions));
-          await Future<void>.delayed(Duration.zero);
-          first.complete(ApiSuccess(villageOptions));
-          await Future<void>.delayed(Duration.zero);
         },
         skip: 2,
-        expect: () => [
-          _loading(_draft(place: _far)),
-          _loading(_draft(place: _farther)),
-          _ready(_draft(place: _farther), otherVillageOptions),
-        ],
+        expect: () => [_ready(_draft(), _options(area: _byPhoneArea))],
       );
     });
 
     group('CheckoutTimesAsked', () {
       blocTest<CheckoutBloc, CheckoutState>(
-        'should keep the old times until the answer and show no loading',
+        'should work the times out for the moment they are asked at',
         build: buildBloc,
         act: (bloc) async {
-          stubCity();
           await startedAnswered(bloc);
-          final answer = stubSlow(_delivery('city-a'));
+          now = halfPastNoon;
           bloc.add(const CheckoutTimesAsked());
-          await Future<void>.delayed(Duration.zero);
-          expect(bloc.state, _ready(_draft(), cityOptions));
-          answer.complete(ApiSuccess(cityOptionsLater));
-          await Future<void>.delayed(Duration.zero);
         },
         skip: 2,
         expect: () => [_ready(_draft(), cityOptionsLater)],
-        verify: (_) =>
-            verify(() => mockGetOptions(_delivery('city-a'))).called(2),
       );
 
       blocTest<CheckoutBloc, CheckoutState>(
-        'should change nothing when the quiet ask fails',
-        build: buildBloc,
-        act: (bloc) async {
-          stubCity();
-          await startedAnswered(bloc);
-          stub(_delivery('city-a'), const ApiFailure(NetworkFailure()));
-          bloc.add(const CheckoutTimesAsked());
-        },
-        skip: 2,
-        expect: () => <CheckoutState>[],
-        verify: (bloc) => expect(bloc.state, _ready(_draft(), cityOptions)),
-      );
-
-      blocTest<CheckoutBloc, CheckoutState>(
-        'should not call when known offline with times shown',
-        setUp: stubCity,
+        'should have the times when known offline',
         build: buildBloc,
         act: (bloc) async {
           await startedAnswered(bloc);
+          now = halfPastNoon;
           bloc
             ..add(const CheckoutOnlineChanged(false))
             ..add(const CheckoutTimesAsked());
         },
         skip: 2,
-        expect: () => <CheckoutState>[],
-        verify: (_) {
-          verify(() => mockGetOptions(_delivery('city-a'))).called(1);
-          verifyNoMoreInteractions(mockGetOptions);
-        },
-      );
-
-      blocTest<CheckoutBloc, CheckoutState>(
-        'should show offline with no call when known offline with no times',
-        setUp: () =>
-            stub(_delivery('city-a'), const ApiFailure(ServerFailure())),
-        build: buildBloc,
-        act: (bloc) async {
-          await startedAnswered(bloc);
-          bloc
-            ..add(const CheckoutOnlineChanged(false))
-            ..add(const CheckoutTimesAsked());
-        },
-        skip: 2,
-        expect: () => [_without(_draft(time: _fresh), CheckoutLoad.offline)],
-        verify: (_) =>
-            verify(() => mockGetOptions(_delivery('city-a'))).called(1),
+        expect: () => [_ready(_draft(), cityOptionsLater)],
       );
     });
 
@@ -780,20 +715,20 @@ void main() {
         'went',
         build: buildBloc,
         act: (bloc) async {
-          stubCity();
           await startedAnswered(bloc);
-          bloc.add(CheckoutTimeChosen(SlotChoice(slot10)));
-          stub(_delivery('city-a'), ApiSuccess(cityOptionsLater));
+          bloc.add(CheckoutTimeChosen(SlotChoice(slot13)));
+          await pumpEventQueue();
+          now = halfPastNoon;
           bloc.add(const CheckoutTimesAsked());
-          await bloc.stream.firstWhere((s) => s.options == cityOptionsLater);
-          stub(_delivery('city-a'), ApiSuccess(cityOptions));
-          bloc.add(const CheckoutTimesAsked());
-          await bloc.stream.firstWhere((s) => s.options == cityOptions);
-          bloc.add(const CheckoutTimeChosen(AsapChoice()));
+          await pumpEventQueue();
+          now = _noon;
+          bloc
+            ..add(const CheckoutTimesAsked())
+            ..add(const CheckoutTimeChosen(AsapChoice()));
         },
         skip: 2,
         expect: () => [
-          _ready(_draft(time: SlotChoice(slot10)), cityOptions),
+          _ready(_draft(time: SlotChoice(slot13)), cityOptions),
           _ready(
             _draft(time: const NoTime(lost: TimeLostReason.slotGone)),
             cityOptionsLater,
@@ -810,19 +745,18 @@ void main() {
     group('CheckoutTimeChosen', () {
       blocTest<CheckoutBloc, CheckoutState>(
         'should choose the slot and keep the transfer',
-        setUp: stubCity,
         build: buildBloc,
         act: (bloc) async {
           await startedAnswered(bloc);
           bloc
             ..add(const CheckoutPaymentChosen(PaymentMethod.vodafoneCash))
-            ..add(CheckoutTimeChosen(SlotChoice(slot11)));
+            ..add(CheckoutTimeChosen(SlotChoice(slot14)));
         },
         skip: 3,
         expect: () => [
           _ready(
             _draft(
-              time: SlotChoice(slot11),
+              time: SlotChoice(slot14),
               payment: PaymentMethod.vodafoneCash,
             ),
             cityOptions,
@@ -834,7 +768,6 @@ void main() {
     group('CheckoutPaymentChosen', () {
       blocTest<CheckoutBloc, CheckoutState>(
         'should choose the transfer when it is possible',
-        setUp: stubCity,
         build: buildBloc,
         act: (bloc) async {
           await startedAnswered(bloc);
@@ -848,13 +781,9 @@ void main() {
 
       blocTest<CheckoutBloc, CheckoutState>(
         'should stay on cash when the area pays by phone',
-        setUp: () => stub(
-          _delivery('city-a'),
-          ApiSuccess(_options(place: PlaceState.byPhone)),
-        ),
         build: buildBloc,
         act: (bloc) async {
-          await startedAnswered(bloc);
+          await startedAnswered(bloc, area: _live(_byPhoneArea));
           bloc.add(const CheckoutPaymentChosen(PaymentMethod.instapay));
         },
         skip: 2,
@@ -866,17 +795,15 @@ void main() {
         'should fall back to cash by itself when the area is by phone now',
         build: buildBloc,
         act: (bloc) async {
-          stubCity();
           await startedAnswered(bloc);
-          bloc.add(const CheckoutPaymentChosen(PaymentMethod.vodafoneCash));
-          stub(
-            _delivery('city-a'),
-            ApiSuccess(_options(place: PlaceState.byPhone)),
-          );
-          bloc.add(const CheckoutTimesAsked());
+          bloc
+            ..add(const CheckoutPaymentChosen(PaymentMethod.vodafoneCash))
+            ..add(
+              CheckoutPlaceChanged(place: _home, area: _live(_byPhoneArea)),
+            );
         },
         skip: 3,
-        expect: () => [_ready(_draft(), _options(place: PlaceState.byPhone))],
+        expect: () => [_ready(_draft(), _options(area: _byPhoneArea))],
       );
 
       blocTest<CheckoutBloc, CheckoutState>(
@@ -884,15 +811,10 @@ void main() {
         'a by phone one',
         build: buildBloc,
         act: (bloc) async {
-          stub(
-            _delivery('city-a'),
-            ApiSuccess(_options(place: PlaceState.byPhone)),
-          );
-          await startedAnswered(bloc);
-          stubCity();
-          bloc.add(const CheckoutTimesAsked());
-          await bloc.stream.firstWhere((s) => s.options == cityOptions);
-          bloc.add(const CheckoutPaymentChosen(PaymentMethod.instapay));
+          await startedAnswered(bloc, area: _live(_byPhoneArea));
+          bloc
+            ..add(CheckoutPlaceChanged(place: _home, area: _live(_area())))
+            ..add(const CheckoutPaymentChosen(PaymentMethod.instapay));
         },
         skip: 3,
         expect: () => [
@@ -902,91 +824,11 @@ void main() {
       );
     });
 
-    group('CheckoutRetried', () {
-      blocTest<CheckoutBloc, CheckoutState>(
-        'should load again after a failure',
-        build: buildBloc,
-        act: (bloc) async {
-          stub(_delivery('city-a'), const ApiFailure(ServerFailure()));
-          bloc.add(started());
-          await bloc.stream.firstWhere((s) => s.times == CheckoutLoad.failed);
-          stubCity();
-          bloc.add(const CheckoutRetried());
-        },
-        skip: 2,
-        expect: () => [
-          _loading(_draft(time: _fresh)),
-          _ready(_draft(), cityOptions),
-        ],
-        verify: (_) =>
-            verify(() => mockGetOptions(_delivery('city-a'))).called(2),
-      );
-    });
-
-    group('CheckoutOnlineChanged', () {
-      blocTest<CheckoutBloc, CheckoutState>(
-        'should ask by itself when back online with no times',
-        build: buildBloc,
-        act: (bloc) async {
-          stub(_delivery('city-a'), const ApiFailure(NetworkFailure()));
-          bloc.add(started());
-          await bloc.stream.firstWhere((s) => s.times == CheckoutLoad.offline);
-          stubCity();
-          bloc
-            ..add(const CheckoutOnlineChanged(false))
-            ..add(const CheckoutOnlineChanged(true));
-        },
-        skip: 2,
-        expect: () => [
-          _loading(_draft(time: _fresh)),
-          _ready(_draft(), cityOptions),
-        ],
-      );
-
-      blocTest<CheckoutBloc, CheckoutState>(
-        'should not ask when back online with the times ready',
-        setUp: stubCity,
-        build: buildBloc,
-        act: (bloc) async {
-          await startedAnswered(bloc);
-          bloc
-            ..add(const CheckoutOnlineChanged(false))
-            ..add(const CheckoutOnlineChanged(true));
-        },
-        skip: 2,
-        expect: () => <CheckoutState>[],
-        verify: (_) {
-          verify(() => mockGetOptions(_delivery('city-a'))).called(1);
-          verifyNoMoreInteractions(mockGetOptions);
-        },
-      );
-
-      blocTest<CheckoutBloc, CheckoutState>(
-        'should show offline with no call when the method changes while '
-        'known offline',
-        setUp: stubCity,
-        build: buildBloc,
-        act: (bloc) async {
-          await startedAnswered(bloc);
-          bloc
-            ..add(const CheckoutOnlineChanged(false))
-            ..add(const CheckoutMethodChosen(CheckoutMethod.pickup));
-        },
-        skip: 2,
-        expect: () => [
-          _without(_draft(method: CheckoutMethod.pickup), CheckoutLoad.offline),
-        ],
-        verify: (_) => verifyNever(() => mockGetOptions(_pickup)),
-      );
-    });
-
     group('CheckoutCartBillChanged', () {
       blocTest<CheckoutBloc, CheckoutState>(
         'should open on the bill of the cart with no pricing call',
-        setUp: stubCity,
         build: buildBloc,
-        act: (bloc) =>
-            bloc.add(started(cartBill: _view(_cart1, bill: _deliveryBill))),
+        act: startedPriced,
         expect: () => [
           _loading(_draft(time: _fresh)).copyWith(
             cart: _cart1,
@@ -1004,7 +846,6 @@ void main() {
       blocTest<CheckoutBloc, CheckoutState>(
         'should follow the cart through loading offline and failed on '
         'delivery',
-        setUp: stubCity,
         build: buildBloc,
         act: (bloc) async {
           await startedPriced(bloc);
@@ -1047,8 +888,6 @@ void main() {
       blocTest<CheckoutBloc, CheckoutState>(
         'should keep a cart bill that comes on pickup for the way back',
         setUp: () {
-          stubCity();
-          stub(_pickup, ApiSuccess(pickupOptions));
           stubPreview(_cart1, ApiSuccess(_pickupBill.preview));
         },
         build: buildBloc,
@@ -1062,15 +901,8 @@ void main() {
             ..add(CheckoutCartBillChanged(_view(_cart1, bill: _pickupBill2)))
             ..add(const CheckoutMethodChosen(CheckoutMethod.delivery));
         },
-        skip: 5,
-        expect: () => [
-          _loading(_draft()).copyWith(
-            cart: _cart1,
-            bill: _pickupBill2,
-            pricing: CheckoutLoad.ready,
-          ),
-          delivered(bill: _pickupBill2),
-        ],
+        skip: 4,
+        expect: () => [delivered(bill: _pickupBill2)],
         verify: (_) => verify(() => mockPreviewCart(any())).called(1),
       );
     });
@@ -1079,8 +911,6 @@ void main() {
       blocTest<CheckoutBloc, CheckoutState>(
         'should price the cart once with no area when pickup is chosen',
         setUp: () {
-          stubCity();
-          stub(_pickup, ApiSuccess(pickupOptions));
           stubPreview(_cart1, ApiSuccess(_pickupBill.preview));
         },
         build: buildBloc,
@@ -1090,14 +920,7 @@ void main() {
         },
         skip: 2,
         expect: () => [
-          _loading(
-            _draft(method: CheckoutMethod.pickup),
-          ).copyWith(cart: _cart1, bill: null, pricing: CheckoutLoad.loading),
-          _loading(_draft(method: CheckoutMethod.pickup)).copyWith(
-            cart: _cart1,
-            bill: _pickupBill,
-            pricing: CheckoutLoad.ready,
-          ),
+          pickedUp(pricing: CheckoutLoad.loading),
           pickedUp(bill: _pickupBill),
         ],
         verify: (_) {
@@ -1110,8 +933,6 @@ void main() {
         'should show the bill of the cart at once when back to delivery and '
         'the kept pickup bill when pickup again',
         setUp: () {
-          stubCity();
-          stub(_pickup, ApiSuccess(pickupOptions));
           stubPreview(_cart1, ApiSuccess(_pickupBill.preview));
         },
         build: buildBloc,
@@ -1125,29 +946,14 @@ void main() {
           await bloc.stream.firstWhere((s) => s.options == cityOptions);
           bloc.add(const CheckoutMethodChosen(CheckoutMethod.pickup));
         },
-        skip: 5,
-        expect: () => [
-          _loading(_draft()).copyWith(
-            cart: _cart1,
-            bill: _deliveryBill,
-            pricing: CheckoutLoad.ready,
-          ),
-          delivered(),
-          _loading(_draft(method: CheckoutMethod.pickup)).copyWith(
-            cart: _cart1,
-            bill: _pickupBill,
-            pricing: CheckoutLoad.ready,
-          ),
-          pickedUp(bill: _pickupBill),
-        ],
+        skip: 4,
+        expect: () => [delivered(), pickedUp(bill: _pickupBill)],
         verify: (_) => verify(() => mockPreviewCart(any())).called(1),
       );
 
       blocTest<CheckoutBloc, CheckoutState>(
         'should price again when the cart changed while on pickup',
         setUp: () {
-          stubCity();
-          stub(_pickup, ApiSuccess(pickupOptions));
           stubPreview(_cart1, ApiSuccess(_pickupBill.preview));
           stubPreview(_cart2, ApiSuccess(_pickupBill2.preview));
         },
@@ -1160,7 +966,7 @@ void main() {
           );
           bloc.add(CheckoutCartBillChanged(_view(_cart2, bill: _deliveryBill)));
         },
-        skip: 5,
+        skip: 4,
         expect: () => [
           pickedUp(cart: _cart2, pricing: CheckoutLoad.loading),
           pickedUp(cart: _cart2, bill: _pickupBill2),
@@ -1174,8 +980,6 @@ void main() {
       blocTest<CheckoutBloc, CheckoutState>(
         'should not use the kept pickup bill when the balance choice changed',
         setUp: () {
-          stubCity();
-          stub(_pickup, ApiSuccess(pickupOptions));
           stubPreview(_cart1, ApiSuccess(_pickupBill.preview));
           when(() => mockPreviewCart(_pickupBillOf(_cart1, useBalance: true)))
               .thenAnswer((_) async => ApiSuccess(_pickupBill2.preview));
@@ -1197,16 +1001,9 @@ void main() {
             )
             ..add(const CheckoutMethodChosen(CheckoutMethod.pickup));
         },
-        skip: 7,
+        skip: 5,
         expect: () => [
-          _loading(
-            _draft(method: CheckoutMethod.pickup),
-          ).copyWith(cart: _cart1, bill: null, pricing: CheckoutLoad.loading),
-          _loading(_draft(method: CheckoutMethod.pickup)).copyWith(
-            cart: _cart1,
-            bill: _pickupBill2,
-            pricing: CheckoutLoad.ready,
-          ),
+          pickedUp(pricing: CheckoutLoad.loading),
           pickedUp(bill: _pickupBill2),
         ],
         verify: (_) => verify(
@@ -1217,10 +1014,6 @@ void main() {
       blocTest<CheckoutBloc, CheckoutState>(
         'should keep the bill of the cart when a pickup answer comes after '
         'back to delivery',
-        setUp: () {
-          stubCity();
-          stub(_pickup, ApiSuccess(pickupOptions));
-        },
         build: buildBloc,
         act: (bloc) async {
           final answer = stubPreviewSlow(_cart1);
@@ -1232,23 +1025,12 @@ void main() {
           answer.complete(ApiSuccess(_pickupBill.preview));
           await Future<void>.delayed(Duration.zero);
         },
-        skip: 4,
-        expect: () => [
-          _loading(_draft()).copyWith(
-            cart: _cart1,
-            bill: _deliveryBill,
-            pricing: CheckoutLoad.ready,
-          ),
-          delivered(),
-        ],
+        skip: 3,
+        expect: () => [delivered()],
       );
 
       blocTest<CheckoutBloc, CheckoutState>(
         'should show the last answer only when the method changed twice',
-        setUp: () {
-          stubCity();
-          stub(_pickup, ApiSuccess(pickupOptions));
-        },
         build: buildBloc,
         act: (bloc) async {
           final first = stubPreviewSlow(_cart1);
@@ -1264,7 +1046,7 @@ void main() {
           await Future<void>.delayed(Duration.zero);
           second.complete(ApiSuccess(_pickupBill2.preview));
         },
-        skip: 8,
+        skip: 5,
         expect: () => [pickedUp(bill: _pickupBill2)],
         verify: (_) => verify(() => mockPreviewCart(any())).called(2),
       );
@@ -1273,8 +1055,6 @@ void main() {
         'should show offline with the last bill when pickup has no '
         'connection',
         setUp: () {
-          stubCity();
-          stub(_pickup, ApiSuccess(pickupOptions));
           stubPreview(_cart1, const ApiFailure(NetworkFailure()));
           stubLastBill(_cart1, _localBill);
         },
@@ -1283,7 +1063,7 @@ void main() {
           await startedPriced(bloc);
           bloc.add(const CheckoutMethodChosen(CheckoutMethod.pickup));
         },
-        skip: 4,
+        skip: 3,
         expect: () => [
           pickedUp(bill: _localBill, pricing: CheckoutLoad.offline),
         ],
@@ -1292,8 +1072,6 @@ void main() {
       blocTest<CheckoutBloc, CheckoutState>(
         'should show failed with the last bill when pickup fails otherwise',
         setUp: () {
-          stubCity();
-          stub(_pickup, ApiSuccess(pickupOptions));
           stubPreview(_cart1, const ApiFailure(ServerFailure()));
           stubLastBill(_cart1, _pickupBill);
         },
@@ -1302,7 +1080,7 @@ void main() {
           await startedPriced(bloc);
           bloc.add(const CheckoutMethodChosen(CheckoutMethod.pickup));
         },
-        skip: 4,
+        skip: 3,
         expect: () => [
           pickedUp(bill: _pickupBill, pricing: CheckoutLoad.failed),
         ],
@@ -1312,7 +1090,6 @@ void main() {
         'should show offline with the last bill and no call when pickup is '
         'chosen while known offline',
         setUp: () {
-          stubCity();
           stubLastBill(_cart1, _localBill);
         },
         build: buildBloc,
@@ -1324,14 +1101,7 @@ void main() {
         },
         skip: 3,
         expect: () => [
-          _without(
-            _draft(method: CheckoutMethod.pickup),
-            CheckoutLoad.offline,
-          ).copyWith(
-            cart: _cart1,
-            bill: _localBill,
-            pricing: CheckoutLoad.offline,
-          ),
+          pickedUp(bill: _localBill, pricing: CheckoutLoad.offline),
         ],
         verify: (_) => verifyNever(() => mockPreviewCart(any())),
       );
@@ -1339,8 +1109,6 @@ void main() {
       blocTest<CheckoutBloc, CheckoutState>(
         'should ask the pickup bill by itself when back online',
         setUp: () {
-          stubCity();
-          stub(_pickup, ApiSuccess(pickupOptions));
           stubLastBill(_cart1, _localBill);
           stubPreview(_cart1, ApiSuccess(_pickupBill.preview));
         },
@@ -1357,14 +1125,7 @@ void main() {
         },
         skip: 4,
         expect: () => [
-          _loading(
-            _draft(method: CheckoutMethod.pickup),
-          ).copyWith(cart: _cart1, bill: null, pricing: CheckoutLoad.loading),
-          _loading(_draft(method: CheckoutMethod.pickup)).copyWith(
-            cart: _cart1,
-            bill: _pickupBill,
-            pricing: CheckoutLoad.ready,
-          ),
+          pickedUp(pricing: CheckoutLoad.loading),
           pickedUp(bill: _pickupBill),
         ],
         verify: (_) => verify(() => mockPreviewCart(any())).called(1),
@@ -1373,8 +1134,6 @@ void main() {
       blocTest<CheckoutBloc, CheckoutState>(
         'should ask the pickup bill again on retry after it failed',
         setUp: () {
-          stubCity();
-          stub(_pickup, ApiSuccess(pickupOptions));
           stubLastBill(_cart1, _pickupBill);
         },
         build: buildBloc,
@@ -1386,7 +1145,7 @@ void main() {
           stubPreview(_cart1, ApiSuccess(_pickupBill2.preview));
           bloc.add(const CheckoutRetried());
         },
-        skip: 5,
+        skip: 4,
         expect: () => [
           pickedUp(pricing: CheckoutLoad.loading),
           pickedUp(bill: _pickupBill2),
@@ -1396,9 +1155,8 @@ void main() {
 
       blocTest<CheckoutBloc, CheckoutState>(
         'should not price an empty cart on pickup',
-        setUp: () => stub(_pickup, ApiSuccess(pickupOptions)),
         build: buildBloc,
-        act: (bloc) => bloc.add(started(method: CheckoutMethod.pickup)),
+        act: (bloc) => startedAnswered(bloc, method: CheckoutMethod.pickup),
         skip: 2,
         expect: () => <CheckoutState>[],
         verify: (_) {
@@ -1406,65 +1164,11 @@ void main() {
           verifyNever(() => mockLoadLastBill(any()));
         },
       );
-
-      blocTest<CheckoutBloc, CheckoutState>(
-        'should land both when the times answer before the bill',
-        build: buildBloc,
-        act: (bloc) async {
-          final bill = stubPreviewSlow(_cart1);
-          final times = stubSlow(_pickup);
-          bloc.add(
-            started(
-              method: CheckoutMethod.pickup,
-              cartBill: _view(_cart1, bill: _deliveryBill),
-            ),
-          );
-          await bloc.stream.first;
-          times.complete(ApiSuccess(pickupOptions));
-          await bloc.stream.firstWhere((s) => s.options == pickupOptions);
-          bill.complete(ApiSuccess(_pickupBill.preview));
-        },
-        skip: 1,
-        expect: () => [
-          pickedUp(pricing: CheckoutLoad.loading),
-          pickedUp(bill: _pickupBill),
-        ],
-      );
-
-      blocTest<CheckoutBloc, CheckoutState>(
-        'should land both when the bill answers before the times',
-        build: buildBloc,
-        act: (bloc) async {
-          final bill = stubPreviewSlow(_cart1);
-          final times = stubSlow(_pickup);
-          bloc.add(
-            started(
-              method: CheckoutMethod.pickup,
-              cartBill: _view(_cart1, bill: _deliveryBill),
-            ),
-          );
-          await bloc.stream.first;
-          bill.complete(ApiSuccess(_pickupBill.preview));
-          await bloc.stream.firstWhere((s) => s.pricing == CheckoutLoad.ready);
-          times.complete(ApiSuccess(pickupOptions));
-        },
-        skip: 1,
-        expect: () => [
-          _loading(_draft(method: CheckoutMethod.pickup, time: _fresh))
-              .copyWith(
-                cart: _cart1,
-                bill: _pickupBill,
-                pricing: CheckoutLoad.ready,
-              ),
-          pickedUp(bill: _pickupBill),
-        ],
-      );
     });
 
     group('account phone', () {
       blocTest<CheckoutBloc, CheckoutState>(
         'should make the account phone the phone of the draft when it arrives',
-        setUp: stubCity,
         build: buildBloc,
         act: (bloc) async {
           final answer = stubPhoneSlow();
@@ -1483,7 +1187,6 @@ void main() {
 
       blocTest<CheckoutBloc, CheckoutState>(
         'should keep a phone chosen before the account phone arrives',
-        setUp: stubCity,
         build: buildBloc,
         act: (bloc) async {
           final answer = stubPhoneSlow();
@@ -1505,11 +1208,10 @@ void main() {
         'should tell there is no account phone when the account has no '
         'profile',
         setUp: () {
-          stubCity();
           stubPhone(const ApiFailure(NotFoundFailure()));
         },
         build: buildBloc,
-        act: (bloc) => bloc.add(started()),
+        act: startedAnswered,
         skip: 2,
         expect: () => [
           _ready(
@@ -1522,11 +1224,10 @@ void main() {
       blocTest<CheckoutBloc, CheckoutState>(
         'should tell the account phone is unknown when it could not be read',
         setUp: () {
-          stubCity();
           stubPhone(const ApiFailure(ServerFailure()));
         },
         build: buildBloc,
-        act: (bloc) => bloc.add(started()),
+        act: startedAnswered,
         skip: 2,
         expect: () => [
           _ready(
@@ -1538,7 +1239,6 @@ void main() {
 
       blocTest<CheckoutBloc, CheckoutState>(
         'should know the account phone when asked again after the phone step',
-        setUp: stubCity,
         build: buildBloc,
         act: (bloc) async {
           stubPhone(const ApiFailure(NotFoundFailure()));
@@ -1564,7 +1264,6 @@ void main() {
     group('CheckoutPhoneChosen', () {
       blocTest<CheckoutBloc, CheckoutState>(
         'should set the phone of the draft at once',
-        setUp: stubCity,
         build: buildBloc,
         act: (bloc) async {
           await startedAnswered(bloc);
@@ -1578,7 +1277,6 @@ void main() {
     group('address missing', () {
       blocTest<CheckoutBloc, CheckoutState>(
         'should mark the address when a slot is asked with no place',
-        setUp: stubCity,
         build: buildBloc,
         act: (bloc) async {
           await startedAnswered(bloc);
@@ -1592,13 +1290,12 @@ void main() {
 
       blocTest<CheckoutBloc, CheckoutState>(
         'should take the mark off when a saved address is chosen',
-        setUp: stubCity,
         build: buildBloc,
         act: (bloc) async {
           await startedAnswered(bloc);
           bloc
             ..add(const CheckoutSlotWithoutPlace())
-            ..add(CheckoutPlaceChanged(place: _work, area: _area()));
+            ..add(CheckoutPlaceChanged(place: _work, area: _live(_area())));
         },
         skip: 3,
         expect: () => [_ready(_draft(place: _work), cityOptions)],
@@ -1606,26 +1303,20 @@ void main() {
 
       blocTest<CheckoutBloc, CheckoutState>(
         'should keep the mark when only an area is chosen',
-        setUp: () {
-          stub(_noArea, ApiSuccess(_options(place: PlaceState.none)));
-          stubCity();
-        },
         build: buildBloc,
         act: (bloc) async {
-          await startedAnswered(bloc, place: const NoPlace(), withArea: false);
+          await startedAnswered(bloc, place: const NoPlace());
           bloc
             ..add(const CheckoutSlotWithoutPlace())
             ..add(
               CheckoutPlaceChanged(
                 place: const AreaPlace('city-a'),
-                area: _area(),
+                area: _live(_area()),
               ),
             );
         },
         skip: 3,
         expect: () => [
-          _loading(_draft(place: const AreaPlace('city-a')))
-              .copyWith(isAddressMissing: true),
           _ready(
             _draft(place: const AreaPlace('city-a')),
             cityOptions,
@@ -1635,10 +1326,6 @@ void main() {
 
       blocTest<CheckoutBloc, CheckoutState>(
         'should take the mark off when pickup is chosen',
-        setUp: () {
-          stubCity();
-          stub(_pickup, ApiSuccess(pickupOptions));
-        },
         build: buildBloc,
         act: (bloc) async {
           await startedAnswered(bloc);
@@ -1648,7 +1335,6 @@ void main() {
         },
         skip: 3,
         expect: () => [
-          _loading(_draft(method: CheckoutMethod.pickup)),
           _ready(_draft(method: CheckoutMethod.pickup), pickupOptions),
         ],
       );
@@ -1667,11 +1353,13 @@ void main() {
       Future<void> startedBilled(
         CheckoutBloc bloc, {
         DeliveryPlace place = _home,
-        bool withArea = true,
+        CheckoutArea? area,
+        AppConfig? config,
       }) => startedAnswered(
         bloc,
         place: place,
-        withArea: withArea,
+        area: area,
+        config: config,
         cartBill: _view(_cart1, bill: pricedBill),
       );
 
@@ -1683,6 +1371,12 @@ void main() {
             pricing: CheckoutLoad.ready,
           );
 
+      /// 10:30 م: as soon as possible does not reach the closing any more.
+      final lateEvening = DateTime.utc(2026, 12, 22, 20, 30);
+
+      /// 9:00 ص: closed until 11:00 ص.
+      final beforeOpening = DateTime.utc(2026, 12, 22, 7);
+
       /// The delivery state with the priced cart, the times not here.
       CheckoutState unTimed(CheckoutLoad times) => _without(
         _draft(time: _fresh, phone: _phone),
@@ -1693,10 +1387,15 @@ void main() {
         'should do nothing while the times are on their way',
         build: buildBloc,
         act: (bloc) async {
-          stubSlow(_delivery('city-a'));
-          bloc.add(started(cartBill: _view(_cart1, bill: pricedBill)));
-          await bloc.stream.first;
-          bloc.add(const CheckoutConfirmTapped());
+          bloc
+            ..add(
+              started(
+                area: _pendingArea,
+                cartBill: _view(_cart1, bill: pricedBill),
+              ),
+            )
+            ..add(CheckoutConfigChanged(_config()))
+            ..add(const CheckoutConfirmTapped());
         },
         skip: 1,
         expect: () => <CheckoutState>[],
@@ -1706,18 +1405,16 @@ void main() {
       blocTest<CheckoutBloc, CheckoutState>(
         'should mark the address and point to it first when there is no '
         'address and no phone',
-        setUp: () =>
-            stub(_noArea, ApiSuccess(_options(place: PlaceState.none))),
         build: buildBloc,
         act: (bloc) async {
-          await startedBilled(bloc, place: const NoPlace(), withArea: false);
+          await startedBilled(bloc, place: const NoPlace());
           bloc.add(const CheckoutConfirmTapped());
         },
         skip: 2,
         expect: () => [
           billed(
             _draft(place: const NoPlace()),
-            _options(place: PlaceState.none),
+            _options(place: const NoPlace()),
           ).copyWith(
             isAddressMissing: true,
             outcome: _outcome(CheckoutOutcome.addressMissing),
@@ -1727,30 +1424,23 @@ void main() {
 
       blocTest<CheckoutBloc, CheckoutState>(
         'should point to the place when the area is closed',
-        setUp: () => stub(
-          _delivery('city-a'),
-          ApiSuccess(_options(place: PlaceState.closed)),
-        ),
         build: buildBloc,
         act: (bloc) async {
-          await startedBilled(bloc);
+          await startedBilled(bloc, area: _live(_area(isOpen: false)));
           bloc.add(const CheckoutConfirmTapped());
         },
         skip: 2,
         expect: () => [
           billed(
             _draft(),
-            _options(place: PlaceState.closed),
+            _options(area: _area(isOpen: false)),
           ).copyWith(outcome: _outcome(CheckoutOutcome.choosePlace)),
         ],
       );
 
       blocTest<CheckoutBloc, CheckoutState>(
         'should point to the time when none is chosen',
-        setUp: () => stub(
-          _delivery('city-a'),
-          ApiSuccess(_options(asap: const AsapEnded())),
-        ),
+        setUp: () => now = lateEvening,
         build: buildBloc,
         act: (bloc) async {
           await startedBilled(bloc);
@@ -1760,14 +1450,101 @@ void main() {
         expect: () => [
           billed(
             _draft(time: const NoTime(lost: TimeLostReason.asapEnded)),
-            _options(asap: const AsapEnded()),
+            _options(now: lateEvening),
           ).copyWith(outcome: _outcome(CheckoutOutcome.chooseTime)),
+        ],
+      );
+
+      for (final (name, choice, config, lost) in [
+        (
+          'the slot went at the tap',
+          SlotChoice(slot14),
+          null,
+          TimeLostReason.slotGone,
+        ),
+        (
+          'as soon as possible ended at the tap',
+          const AsapChoice(),
+          null,
+          TimeLostReason.asapEnded,
+        ),
+        (
+          'the last order passed at the tap',
+          const AsapChoice(),
+          _config(
+            hours: const OpeningHours(
+              opens: 11 * 60,
+              closes: 23 * 60,
+              lastOrder: 22 * 60,
+            ),
+          ),
+          TimeLostReason.closed,
+        ),
+      ]) {
+        blocTest<CheckoutBloc, CheckoutState>(
+          'should tell the lost time and send nothing when $name',
+          build: buildBloc,
+          act: (bloc) async {
+            await startedBilled(bloc, config: config);
+            bloc
+              ..add(const CheckoutPhoneChosen(_phone))
+              ..add(CheckoutTimeChosen(choice));
+            await pumpEventQueue();
+            now = lateEvening;
+            bloc.add(const CheckoutConfirmTapped());
+          },
+          verify: (bloc) => expect(
+            bloc.state,
+            billed(
+              _draft(
+                time: NoTime(lost: lost),
+                phone: _phone,
+              ),
+              _options(now: lateEvening, config: config),
+            ).copyWith(outcome: _outcome(CheckoutOutcome.timeLost)),
+          ),
+        );
+      }
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should point to the time on the next tap after it was lost',
+        build: buildBloc,
+        act: (bloc) async {
+          await startedBilled(bloc);
+          now = lateEvening;
+          bloc
+            ..add(const CheckoutConfirmTapped())
+            ..add(const CheckoutPhoneChosen(_phone));
+          await pumpEventQueue();
+          bloc.add(const CheckoutConfirmTapped());
+        },
+        verify: (bloc) =>
+            expect(bloc.state.outcome, _outcome(CheckoutOutcome.chooseTime, 2)),
+      );
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should confirm with the times of the tap when the choice is still '
+        'there',
+        build: buildBloc,
+        act: (bloc) async {
+          await startedBilled(bloc);
+          bloc.add(const CheckoutPhoneChosen(_phone));
+          await pumpEventQueue();
+          now = halfPastNoon;
+          bloc.add(const CheckoutConfirmTapped());
+        },
+        skip: 3,
+        expect: () => [
+          billed(_draft(phone: _phone), cityOptionsLater),
+          billed(
+            _draft(phone: _phone),
+            cityOptionsLater,
+          ).copyWith(outcome: _outcome(CheckoutOutcome.confirmed)),
         ],
       );
 
       blocTest<CheckoutBloc, CheckoutState>(
         'should point to the phone when none is there',
-        setUp: stubCity,
         build: buildBloc,
         act: (bloc) async {
           await startedBilled(bloc);
@@ -1784,7 +1561,6 @@ void main() {
 
       blocTest<CheckoutBloc, CheckoutState>(
         'should do nothing when every item is out',
-        setUp: stubCity,
         build: buildBloc,
         act: (bloc) async {
           await startedAnswered(
@@ -1810,18 +1586,10 @@ void main() {
 
       blocTest<CheckoutBloc, CheckoutState>(
         'should confirm once when the by phone area is closed',
-        setUp: () => stub(
-          _delivery('city-a'),
-          ApiSuccess(
-            _options(
-              place: PlaceState.byPhone,
-              asap: const AsapClosed(opensAt: 12 * 60),
-            ),
-          ),
-        ),
+        setUp: () => now = beforeOpening,
         build: buildBloc,
         act: (bloc) async {
-          await startedBilled(bloc);
+          await startedBilled(bloc, area: _live(_byPhoneArea));
           bloc
             ..add(const CheckoutPhoneChosen(_phone))
             ..add(const CheckoutConfirmTapped());
@@ -1830,17 +1598,13 @@ void main() {
         expect: () => [
           billed(
             _draft(time: _fresh, phone: _phone),
-            _options(
-              place: PlaceState.byPhone,
-              asap: const AsapClosed(opensAt: 12 * 60),
-            ),
+            _options(area: _byPhoneArea, now: beforeOpening),
           ).copyWith(outcome: _outcome(CheckoutOutcome.confirmed)),
         ],
       );
 
       blocTest<CheckoutBloc, CheckoutState>(
         'should confirm when everything is there with a full bill',
-        setUp: stubCity,
         build: buildBloc,
         act: (bloc) async {
           await startedBilled(bloc);
@@ -1859,7 +1623,6 @@ void main() {
 
       blocTest<CheckoutBloc, CheckoutState>(
         'should give two states when the same outcome comes twice',
-        setUp: stubCity,
         build: buildBloc,
         act: (bloc) async {
           await startedBilled(bloc);
@@ -1883,7 +1646,6 @@ void main() {
       blocTest<CheckoutBloc, CheckoutState>(
         'should send the delivery bill to the page when the cart has no '
         'connection',
-        setUp: stubCity,
         build: buildBloc,
         act: (bloc) async {
           await startedAnswered(
@@ -1906,15 +1668,12 @@ void main() {
           ),
         ],
         verify: (_) {
-          verify(() => mockGetOptions(_delivery('city-a'))).called(1);
-          verifyNoMoreInteractions(mockGetOptions);
           verifyNever(() => mockPreviewCart(any()));
         },
       );
 
       blocTest<CheckoutBloc, CheckoutState>(
         'should never confirm a local bill',
-        setUp: stubCity,
         build: buildBloc,
         act: (bloc) async {
           await startedAnswered(
@@ -1935,70 +1694,52 @@ void main() {
       );
 
       blocTest<CheckoutBloc, CheckoutState>(
-        'should ask the times again and tell offline when they still have '
-        'no connection',
+        'should ask for the config and tell failed when there are still no '
+        'times',
         build: buildBloc,
         act: (bloc) async {
-          stub(_delivery('city-a'), const ApiFailure(ServerFailure()));
-          await startedBilled(bloc);
-          bloc.add(const CheckoutPhoneChosen(_phone));
-          stub(_delivery('city-a'), const ApiFailure(NetworkFailure()));
-          bloc.add(const CheckoutConfirmTapped());
-        },
-        skip: 3,
-        expect: () => [
-          unTimed(CheckoutLoad.loading),
-          unTimed(CheckoutLoad.offline),
-          unTimed(CheckoutLoad.offline)
-              .copyWith(outcome: _outcome(CheckoutOutcome.offline)),
-        ],
-        verify: (_) =>
-            verify(() => mockGetOptions(_delivery('city-a'))).called(2),
-      );
-
-      blocTest<CheckoutBloc, CheckoutState>(
-        'should tell failed when the times still fail otherwise',
-        build: buildBloc,
-        act: (bloc) async {
-          stub(_delivery('city-a'), const ApiFailure(ServerFailure()));
-          await startedBilled(bloc);
+          await startedBilled(bloc, config: _config(hours: null));
           bloc
             ..add(const CheckoutPhoneChosen(_phone))
             ..add(const CheckoutConfirmTapped());
+          await pumpEventQueue();
+          bloc.add(CheckoutConfigChanged(_config(hours: null)));
         },
         skip: 3,
         expect: () => [
-          unTimed(CheckoutLoad.loading),
-          unTimed(CheckoutLoad.failed),
+          unTimed(CheckoutLoad.loading)
+              .copyWith(outcome: _outcome(CheckoutOutcome.retryTimes)),
           unTimed(CheckoutLoad.failed)
-              .copyWith(outcome: _outcome(CheckoutOutcome.failed)),
+              .copyWith(outcome: _outcome(CheckoutOutcome.retryTimes)),
+          unTimed(CheckoutLoad.failed)
+              .copyWith(outcome: _outcome(CheckoutOutcome.failed, 2)),
         ],
       );
 
       blocTest<CheckoutBloc, CheckoutState>(
-        'should not confirm by itself when the times arrive',
+        'should not confirm by itself when the times come after the tap',
         build: buildBloc,
         act: (bloc) async {
-          stub(_delivery('city-a'), const ApiFailure(ServerFailure()));
-          await startedBilled(bloc);
-          bloc.add(const CheckoutPhoneChosen(_phone));
-          stubCity();
-          bloc.add(const CheckoutConfirmTapped());
+          await startedBilled(bloc, config: _config(hours: null));
+          bloc
+            ..add(const CheckoutPhoneChosen(_phone))
+            ..add(const CheckoutConfirmTapped());
+          await pumpEventQueue();
+          bloc.add(CheckoutConfigChanged(_config()));
         },
-        skip: 3,
+        skip: 4,
         expect: () => [
-          unTimed(CheckoutLoad.loading),
-          billed(_draft(phone: _phone), cityOptions),
+          billed(
+            _draft(phone: _phone),
+            cityOptions,
+          ).copyWith(outcome: _outcome(CheckoutOutcome.retryTimes)),
         ],
-        verify: (bloc) => expect(bloc.state.outcome, isNull),
       );
 
       blocTest<CheckoutBloc, CheckoutState>(
         'should ask the pickup bill again and tell offline when it still has '
         'no connection',
         setUp: () {
-          stubCity();
-          stub(_pickup, ApiSuccess(pickupOptions));
           stubLastBill(_cart1, pricedBill);
         },
         build: buildBloc,
@@ -2013,7 +1754,7 @@ void main() {
           stubPreview(_cart1, const ApiFailure(NetworkFailure()));
           bloc.add(const CheckoutConfirmTapped());
         },
-        skip: 6,
+        skip: 5,
         expect: () => [
           pickedUp(pricing: CheckoutLoad.loading).copyWith(
             draft: _draft(method: CheckoutMethod.pickup, phone: _phone),
@@ -2032,7 +1773,6 @@ void main() {
       blocTest<CheckoutBloc, CheckoutState>(
         'should tell failed when the pickup bill is still not the server one '
         'after the ask',
-        setUp: () => stub(_pickup, ApiSuccess(pickupOptions)),
         build: buildBloc,
         act: (bloc) async {
           await startedAnswered(
@@ -2052,49 +1792,26 @@ void main() {
       blocTest<CheckoutBloc, CheckoutState>(
         'should tell nothing about the ask when the method changes while it '
         'waits',
-        setUp: () {
-          stub(_pickup, const ApiFailure(NetworkFailure()));
-          stubPreview(_cart1, const ApiFailure(NetworkFailure()));
-          stubLastBill(_cart1, pricedBill);
-        },
+        setUp: () => stubLastBill(_cart1, pricedBill),
         build: buildBloc,
         act: (bloc) async {
-          stub(_delivery('city-a'), const ApiFailure(NetworkFailure()));
+          stubPreview(_cart1, const ApiFailure(NetworkFailure()));
           await startedBilled(bloc);
-          bloc.add(const CheckoutPhoneChosen(_phone));
-          stubSlow(_delivery('city-a'));
-          bloc.add(const CheckoutConfirmTapped());
-          await bloc.stream.firstWhere((s) => s.isBusy);
           bloc.add(const CheckoutMethodChosen(CheckoutMethod.pickup));
           await bloc.stream.firstWhere(
-            (s) => s.draft.method == CheckoutMethod.pickup && !s.isBusy,
+            (s) => s.pricing == CheckoutLoad.offline,
           );
-          await Future<void>.delayed(Duration.zero);
+          bloc.add(const CheckoutPhoneChosen(_phone));
+          stubPreviewSlow(_cart1);
+          bloc.add(const CheckoutConfirmTapped());
+          await bloc.stream.firstWhere((s) => s.isBusy);
+          bloc.add(const CheckoutMethodChosen(CheckoutMethod.delivery));
+          await pumpEventQueue();
         },
         verify: (bloc) {
-          expect(bloc.state.times, CheckoutLoad.offline);
+          expect(bloc.state.isBusy, isFalse);
           expect(bloc.state.outcome, isNull);
         },
-      );
-
-      blocTest<CheckoutBloc, CheckoutState>(
-        'should tell offline with no call when known offline with no times',
-        build: buildBloc,
-        act: (bloc) async {
-          bloc.add(
-            started(online: false, cartBill: _view(_cart1, bill: pricedBill)),
-          );
-          await bloc.stream.first;
-          bloc
-            ..add(const CheckoutPhoneChosen(_phone))
-            ..add(const CheckoutConfirmTapped());
-        },
-        skip: 2,
-        expect: () => [
-          unTimed(CheckoutLoad.offline)
-              .copyWith(outcome: _outcome(CheckoutOutcome.offline)),
-        ],
-        verify: (_) => verifyNever(() => mockGetOptions(any())),
       );
     });
 
@@ -2236,8 +1953,6 @@ void main() {
       );
 
       setUp(() {
-        stubCity();
-        stub(_pickup, ApiSuccess(pickupOptions));
         stubPreview(designCart, ApiSuccess(pickupDesignBill.preview));
       });
 
@@ -2327,7 +2042,7 @@ void main() {
           });
         }
 
-        test('should ask no times when only a price changed', () async {
+        test('should keep the times when only a price changed', () async {
           // Arrange
           final bloc = await opened();
 
@@ -2337,7 +2052,6 @@ void main() {
           // Assert
           expect(bloc.state.times, CheckoutLoad.ready);
           expect(bloc.state.options, cityOptions);
-          verify(() => mockGetOptions(any())).called(1);
         });
 
         test('should keep the bill of the answer when the cart says nothing '
@@ -2444,7 +2158,10 @@ void main() {
           await answered(bloc, priceAnswer);
 
           // Act
-          await added(bloc, CheckoutPlaceChanged(place: _work, area: _area()));
+          await added(
+            bloc,
+            CheckoutPlaceChanged(place: _work, area: _live(_area())),
+          );
 
           // Assert
           expect(bloc.state.bill, FullBill(preview: priceAnswer.preview));
@@ -2453,14 +2170,13 @@ void main() {
 
         test('should wait for the cart bill of another area', () async {
           // Arrange
-          stub(_delivery('village-d'), ApiSuccess(villageOptions));
           final bloc = await opened();
           await answered(bloc, priceAnswer);
 
           // Act
           await added(
             bloc,
-            const CheckoutPlaceChanged(place: _far, area: null),
+            const CheckoutPlaceChanged(place: _far, area: _pendingArea),
           );
 
           // Assert
@@ -2472,12 +2188,11 @@ void main() {
         test('should show the cart bill of another area once the cart priced '
             'it', () async {
           // Arrange
-          stub(_delivery('village-d'), ApiSuccess(villageOptions));
           final bloc = await opened();
           await answered(bloc, priceAnswer);
           await added(
             bloc,
-            const CheckoutPlaceChanged(place: _far, area: null),
+            const CheckoutPlaceChanged(place: _far, area: _pendingArea),
           );
 
           // Act
@@ -2532,32 +2247,101 @@ void main() {
       });
 
       group('the times', () {
-        for (final (name, time, payment, answer, fresh, lossDraft) in [
-          (
-            'as soon as possible ended',
-            null,
-            null,
-            changed(designPreview(total: 403), time: TimeLostReason.asapEnded),
-            _options(asap: const AsapEnded()),
-            _draft(
-              time: const NoTime(lost: TimeLostReason.asapEnded),
-              phone: _phone,
-            ),
-          ),
-          (
-            'the slot is gone',
-            SlotChoice(slot10),
-            null,
-            changed(designPreview(total: 403), time: TimeLostReason.slotGone),
-            cityOptionsLater,
-            _draft(
-              time: const NoTime(lost: TimeLostReason.slotGone),
-              phone: _phone,
-            ),
-          ),
+        for (final (reason, time) in [
+          (TimeLostReason.asapEnded, null),
+          (TimeLostReason.closed, null),
+          (TimeLostReason.slotGone, SlotChoice(slot13)),
+        ]) {
+          final refused = changed(designPreview(total: 403), time: reason);
+          final lost = _draft(
+            time: NoTime(lost: reason),
+            phone: _phone,
+          );
+
+          test('should take the loss at once and hide the times until the '
+              'config is read when the answer is ${reason.name}', () async {
+            // Arrange
+            final bloc = await opened(time: time);
+
+            // Act
+            await answered(bloc, refused);
+
+            // Assert
+            expect(bloc.state.draft, lost);
+            expect(bloc.state.options, isNull);
+            expect(bloc.state.times, CheckoutLoad.loading);
+            expect(bloc.state.bill, FullBill(preview: refused.preview));
+            expect(bloc.state.changes, [TimeLost(reason)]);
+          });
+
+          test('should keep the loss and the alerts with the times back when '
+              'the config is the same after ${reason.name}', () async {
+            // Arrange
+            final bloc = await opened(time: time);
+            await answered(bloc, refused);
+
+            // Act
+            await added(bloc, CheckoutConfigChanged(_config()));
+
+            // Assert
+            expect(bloc.state.options, cityOptions);
+            expect(bloc.state.draft, lost);
+            expect(bloc.state.changes, [TimeLost(reason)]);
+          });
+        }
+
+        final closedAnswer = changed(
+          designPreview(total: 403),
+          time: TimeLostReason.closed,
+        );
+
+        test(
+          'should show closed by hand when the new config says it',
+          () async {
+            // Arrange
+            final bloc = await opened();
+            await answered(bloc, closedAnswer);
+
+            // Act
+            await added(bloc, CheckoutConfigChanged(_config(closedNow: true)));
+
+            // Assert
+            expect(bloc.state.options!.asap, const AsapClosed(opensAt: null));
+            expect(bloc.state.options!.days.first.slots, isEmpty);
+          },
+        );
+
+        test('should keep the times hidden when they are asked before the '
+            'config is read', () async {
+          // Arrange
+          final bloc = await opened();
+          await answered(bloc, closedAnswer);
+
+          // Act
+          await added(bloc, const CheckoutTimesAsked());
+
+          // Assert
+          expect(bloc.state.options, isNull);
+          expect(bloc.state.times, CheckoutLoad.loading);
+        });
+
+        test('should let the customer choose the time again after the config '
+            'was read', () async {
+          // Arrange
+          final bloc = await opened();
+          await answered(bloc, closedAnswer);
+          await added(bloc, CheckoutConfigChanged(_config()));
+
+          // Act
+          await added(bloc, const CheckoutTimeChosen(AsapChoice()));
+
+          // Assert
+          expect(bloc.state.draft.time, const AsapChoice());
+        });
+
+        for (final (name, payment, answer, options, change) in [
           (
             'the area closed',
-            null,
             null,
             changed(
               designPreview(
@@ -2566,15 +2350,24 @@ void main() {
                 delivery: const DeliveryClosed(areaId: 'city-a'),
               ),
             ),
-            _options(
-              place: PlaceState.closed,
-              asap: const AsapClosed(opensAt: null),
+            _options(area: _area(isOpen: false)),
+            const AreaClosedNow(),
+          ),
+          (
+            'the area is gone',
+            null,
+            changed(
+              designPreview(
+                total: 378,
+                deliveryFee: null,
+                delivery: const DeliveryAreaMissing(areaId: 'city-a'),
+              ),
             ),
-            _draft(phone: _phone),
+            _options(isGone: true),
+            const AreaGone(),
           ),
           (
             'the fee is told by phone now',
-            null,
             PaymentMethod.vodafoneCash,
             changed(
               designPreview(
@@ -2584,127 +2377,61 @@ void main() {
               ),
               transferOff: TransferLostReason.byPhone,
             ),
-            _options(
-              place: PlaceState.byPhone,
-              asap: const AsapOk(minutes: null),
-            ),
-            _draft(phone: _phone),
+            _options(area: _byPhoneArea),
+            const FeeByPhoneNow(),
           ),
           (
             'the transfer is lost',
-            null,
             PaymentMethod.instapay,
             changed(
               designPreview(total: 403),
               transferOff: TransferLostReason.methodOff,
             ),
-            _options(),
-            _draft(phone: _phone),
+            cityOptions,
+            const TransferLost(TransferLostReason.methodOff),
           ),
         ]) {
-          test('should take the loss at once and hide the times when '
+          test('should have the times of the answer in the same state when '
               '$name', () async {
             // Arrange
-            stubSlow(_delivery('city-a', fresh: true));
-            final bloc = await opened(time: time, payment: payment);
+            final bloc = await opened(payment: payment);
 
             // Act
+            final next = bloc.stream.first;
             await answered(bloc, answer);
 
             // Assert
-            expect(bloc.state.draft, lossDraft);
-            expect(bloc.state.options, isNull);
-            expect(bloc.state.times, CheckoutLoad.loading);
-            expect(bloc.state.bill, FullBill(preview: answer.preview));
-            expect(bloc.state.changes, isNotEmpty);
-          });
-
-          test('should ask the server once for the times when $name', () async {
-            // Arrange
-            stub(_delivery('city-a', fresh: true), ApiSuccess(fresh));
-            final bloc = await opened(time: time, payment: payment);
-
-            // Act
-            await answered(bloc, answer);
-
-            // Assert
-            expect(bloc.state.options, fresh);
-            expect(bloc.state.times, CheckoutLoad.ready);
-            expect(bloc.state.draft, settleDraft(lossDraft, fresh));
-            expect(bloc.state.draft.payment, PaymentMethod.cash);
-            verify(() => mockGetOptions(_delivery('city-a', fresh: true)))
-                .called(1);
+            final state = await next;
+            expect(state.options, options);
+            expect(state.times, CheckoutLoad.ready);
+            expect(state.draft, _draft(phone: _phone));
+            expect(state.changes.first, change);
           });
         }
 
-        test('should show the times box and keep the alerts when the fresh '
-            'times failed', () async {
+        test('should follow the live area again when it comes after the '
+            'answer', () async {
           // Arrange
-          stub(
-            _delivery('city-a', fresh: true),
-            const ApiFailure(NetworkFailure()),
-          );
-          final bloc = await opened();
-
-          // Act
-          await answered(
-            bloc,
-            changed(designPreview(total: 403), time: TimeLostReason.asapEnded),
-          );
-
-          // Assert
-          expect(bloc.state.times, CheckoutLoad.offline);
-          expect(bloc.state.options, isNull);
-          expect(bloc.state.changes, const [
-            TimeLost(TimeLostReason.asapEnded),
-          ]);
-        });
-
-        test('should ask the server again on retry after the fresh times '
-            'failed', () async {
-          // Arrange
-          stub(
-            _delivery('city-a', fresh: true),
-            const ApiFailure(NetworkFailure()),
-          );
           final bloc = await opened();
           await answered(
             bloc,
-            changed(designPreview(total: 403), time: TimeLostReason.asapEnded),
+            changed(
+              designPreview(
+                total: 378,
+                deliveryFee: null,
+                delivery: const DeliveryClosed(areaId: 'city-a'),
+              ),
+            ),
           );
-          final ended = _options(asap: const AsapEnded());
-          stub(_delivery('city-a', fresh: true), ApiSuccess(ended));
 
           // Act
-          await added(bloc, const CheckoutRetried());
-
-          // Assert
-          expect(bloc.state.options, ended);
-          expect(bloc.state.changes, isNotEmpty);
-          verify(() => mockGetOptions(_delivery('city-a', fresh: true)))
-              .called(2);
-        });
-
-        test('should take the kept times again once a fresh answer '
-            'came', () async {
-          // Arrange
-          stub(
-            _delivery('city-a', fresh: true),
-            ApiSuccess(_options(asap: const AsapEnded())),
-          );
-          final bloc = await opened();
-          await answered(
+          await added(
             bloc,
-            changed(designPreview(total: 403), time: TimeLostReason.asapEnded),
+            CheckoutPlaceChanged(place: _home, area: _live(_area())),
           );
 
-          // Act
-          await added(bloc, const CheckoutTimesAsked());
-
           // Assert
-          verify(() => mockGetOptions(_delivery('city-a'))).called(2);
-          verify(() => mockGetOptions(_delivery('city-a', fresh: true)))
-              .called(1);
+          expect(bloc.state.options, cityOptions);
         });
       });
 
@@ -2824,7 +2551,6 @@ void main() {
 
         /// Paid with InstaPay, and the answer says it is off.
         Future<CheckoutBloc> transferLost() async {
-          stub(_delivery('city-a', fresh: true), ApiSuccess(_options()));
           final bloc = await opened(payment: PaymentMethod.instapay);
           await answered(bloc, transferAnswer);
           return bloc;
@@ -2891,22 +2617,27 @@ void main() {
           expect(bloc.state.changes, isEmpty);
         });
 
-        test('should keep the alerts on a tap while the times load', () async {
-          // Arrange
-          stubSlow(_delivery('city-a', fresh: true));
-          final bloc = await opened();
-          await answered(
-            bloc,
-            changed(designPreview(total: 403), time: TimeLostReason.asapEnded),
-          );
+        test(
+          'should keep the alerts on a tap while the config is read',
+          () async {
+            // Arrange
+            final bloc = await opened();
+            await answered(
+              bloc,
+              changed(
+                designPreview(total: 403),
+                time: TimeLostReason.asapEnded,
+              ),
+            );
 
-          // Act
-          await added(bloc, const CheckoutConfirmTapped());
+            // Act
+            await added(bloc, const CheckoutConfirmTapped());
 
-          // Assert
-          expect(bloc.state.changes, isNotEmpty);
-          expect(bloc.state.outcome, isNull);
-        });
+            // Assert
+            expect(bloc.state.changes, isNotEmpty);
+            expect(bloc.state.outcome, isNull);
+          },
+        );
 
         test('should drop the alerts when the method changes', () async {
           // Arrange
@@ -2926,7 +2657,10 @@ void main() {
           await answered(bloc, priceAnswer);
 
           // Act
-          await added(bloc, CheckoutPlaceChanged(place: _work, area: _area()));
+          await added(
+            bloc,
+            CheckoutPlaceChanged(place: _work, area: _live(_area())),
+          );
 
           // Assert
           expect(bloc.state.changes, isEmpty);
@@ -3130,13 +2864,17 @@ void main() {
       'should emit nothing when it is closed while a call runs',
       build: buildBloc,
       act: (bloc) async {
-        final answer = stubSlow(_delivery('city-a'));
-        bloc.add(started());
-        await bloc.stream.first;
+        final answer = stubPreviewSlow(_cart1);
+        await startedAnswered(
+          bloc,
+          method: CheckoutMethod.pickup,
+          cartBill: _view(_cart1, bill: _deliveryBill),
+        );
         await bloc.close();
-        answer.complete(ApiSuccess(cityOptions));
+        answer.complete(ApiSuccess(_pickupBill.preview));
       },
-      expect: () => [_loading(_draft(time: _fresh))],
+      skip: 1,
+      expect: () => [pickedUp(pricing: CheckoutLoad.loading)],
     );
   });
 
@@ -3151,11 +2889,10 @@ void main() {
 
     /// Starts on pickup, priced with [_pickupBill], and waits for it.
     Future<void> startedOnPickup(CheckoutBloc bloc) async {
-      bloc.add(
-        started(
-          method: CheckoutMethod.pickup,
-          cartBill: _view(_cart1, bill: _deliveryBill),
-        ),
+      await startedAnswered(
+        bloc,
+        method: CheckoutMethod.pickup,
+        cartBill: _view(_cart1, bill: _deliveryBill),
       );
       await bloc.stream.firstWhere(
         (s) => s.pricing == CheckoutLoad.ready && s.options != null,
@@ -3166,7 +2903,6 @@ void main() {
       'should price the pickup bill again and show its new total when it is '
       'outdated on pickup',
       setUp: () {
-        stub(_pickup, ApiSuccess(pickupOptions));
         stubPreviews([_pickupBill, _pickupBill2]);
       },
       build: buildBloc,
@@ -3185,7 +2921,6 @@ void main() {
 
     blocTest<CheckoutBloc, CheckoutState>(
       'should emit nothing and price nothing when it is outdated on delivery',
-      setUp: stubCity,
       build: buildBloc,
       act: (bloc) async {
         await startedPriced(bloc);
@@ -3200,8 +2935,6 @@ void main() {
       'should price the pickup bill again when pickup is chosen after it was '
       'outdated on delivery',
       setUp: () {
-        stubCity();
-        stub(_pickup, ApiSuccess(pickupOptions));
         stubPreviews([_pickupBill, _pickupBill2]);
       },
       build: buildBloc,
@@ -3230,8 +2963,6 @@ void main() {
       'should ask the cart to price again when back to delivery after it was '
       'outdated on pickup',
       setUp: () {
-        stubCity();
-        stub(_pickup, ApiSuccess(pickupOptions));
         stubPreviews([_pickupBill, _pickupBill2]);
       },
       build: buildBloc,
@@ -3243,12 +2974,6 @@ void main() {
       },
       skip: 5,
       expect: () => [
-        _loading(_draft()).copyWith(
-          cart: _cart1,
-          bill: null,
-          pricing: CheckoutLoad.loading,
-          outcome: _outcome(CheckoutOutcome.retryCartBill),
-        ),
         delivered(
           bill: null,
           pricing: CheckoutLoad.loading,
@@ -3269,7 +2994,7 @@ void main() {
 
     test('should tell the first block and the transfer block of the draft', () {
       // Arrange
-      final state = _ready(_draft(), _options(place: PlaceState.byPhone));
+      final state = _ready(_draft(), _options(area: _byPhoneArea));
 
       // Assert
       expect(state.block, ConfirmBlock.noPhone);
@@ -3278,8 +3003,8 @@ void main() {
 
     for (final (name, time) in [
       ('as soon as possible', const AsapChoice()),
-      ('the first slot', SlotChoice(slot10)),
-      ('the last slot', SlotChoice(slot12)),
+      ('the first slot', SlotChoice(slot13)),
+      ('a later slot', SlotChoice(slot14)),
     ]) {
       test('should not block the transfer when $name is chosen', () {
         // Arrange

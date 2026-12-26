@@ -315,7 +315,9 @@ Example (4 adds from the menu, 3 quantity changes, checkout): 7 `previewCart` + 
   the config is asked once, closed by hand then shows · no hours → the box, its retry reads the config · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** as planned. The config comes from the page right after `CheckoutStarted` (the router was not in Touch), so at most the opening frame has bars. A refused time hides the times until one read of the config ended, 10 seconds at most, then the phone goes on with what it knows. A time lost at the tap shows its alert,
+  the next tap opens the sheet, as after a refusal of the server. An area told closed, gone or by phone by a `changed` answer counts at once. Outside the list: `app_router_test` (its mock of the times)
 
 ## 13 — The checkout has no pricing
 

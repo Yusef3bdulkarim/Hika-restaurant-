@@ -514,7 +514,6 @@ void configureDependencies() {
     )
     ..registerFactory<CheckoutBloc>(
       () => CheckoutBloc(
-        sl<GetCheckoutOptions>(),
         sl<PreviewCart>(),
         sl<LoadLastBill>(),
         sl<GetAccountPhone>(),

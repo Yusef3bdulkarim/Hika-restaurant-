@@ -53,6 +53,8 @@ import 'package:hika_app/features/address/presentation/pages/addresses_page.dart
 import 'package:hika_app/features/address/presentation/widgets/address_card.dart';
 import 'package:hika_app/features/address/presentation/widgets/address_menu_button.dart';
 import 'package:hika_app/features/address/presentation/widgets/area_row.dart';
+import 'package:hika_app/features/app_config/domain/entities/app_config.dart';
+import 'package:hika_app/features/app_config/domain/entities/opening_hours.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/app_config_bloc.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/splash_bloc.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/welcome_bloc.dart';
@@ -95,8 +97,6 @@ import 'package:hika_app/features/cart/presentation/widgets/cart_bill_skeleton.d
 import 'package:hika_app/features/cart/presentation/widgets/cart_line_row.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_place_row.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cross_sell_card.dart';
-import 'package:hika_app/features/checkout/data/data_sources/checkout_remote_data_source.dart';
-import 'package:hika_app/features/checkout/data/repositories/checkout_repository_impl.dart';
 import 'package:hika_app/features/checkout/domain/entities/checkout_draft.dart';
 import 'package:hika_app/features/checkout/domain/entities/checkout_options.dart';
 import 'package:hika_app/features/checkout/domain/entities/order_request.dart';
@@ -106,7 +106,6 @@ import 'package:hika_app/features/checkout/domain/repositories/checkout_reposito
 import 'package:hika_app/features/checkout/domain/repositories/sent_order_repository.dart';
 import 'package:hika_app/features/checkout/domain/usecases/check_sent_order.dart';
 import 'package:hika_app/features/checkout/domain/usecases/forget_sent_order.dart';
-import 'package:hika_app/features/checkout/domain/usecases/get_checkout_options.dart';
 import 'package:hika_app/features/checkout/domain/usecases/order_id_for.dart';
 import 'package:hika_app/features/checkout/domain/usecases/place_order.dart';
 import 'package:hika_app/features/checkout/presentation/bloc/checkout_bloc.dart';
@@ -245,58 +244,45 @@ class _MockLoadLastBill extends Mock implements LoadLastBill {}
 
 class _MockLoadBillRules extends Mock implements LoadBillRules {}
 
-class _MockCheckoutRemoteDataSource extends Mock
-    implements CheckoutRemoteDataSource {}
-
 class _MockGetAccountPhone extends Mock implements GetAccountPhone {}
 
 const _signedIn = AuthSignedIn(AppUser(uid: 'u1', hasProfile: true));
 
 const _accountPhone = '01012345678';
 
-/// What `checkoutOptions` answers for any method and area: open, as soon as
-/// possible in 45 minutes, one slot.
-final _optionsAnswer = <Object?, Object?>{
-  'place': 'ok',
-  'asap': <Object?, Object?>{'state': 'ok', 'minutes': 45, 'transfer': true},
-  'days': <Object?>[
-    <Object?, Object?>{
-      'day': 'today',
-      'date': '2026-12-22',
-      'slots': <Object?>[
-        <Object?, Object?>{
-          'start': '2026-12-22T21:30:00.000Z',
-          'from': 1410,
-          'to': 0,
-          'transfer': true,
-        },
-      ],
-    },
-  ],
-};
+/// What the checkout works its times out from: open from 11:00 ص to 3:00 ص, a
+/// pickup in 20 minutes.
+const _openConfig = AppConfigLoaded(
+  AppConfig(
+    minSupportedVersion: '1.0.0',
+    latestVersion: '1.0.0',
+    isUnderMaintenance: false,
+    openingHours: OpeningHours(opens: 11 * 60, closes: 3 * 60),
+    pickupMinutes: 20,
+  ),
+);
 
-/// Registers the [CheckoutBloc] of the checkout route in `sl`, on the real
-/// repository (it keeps the times 30 minutes) over a server that answers
-/// [_optionsAnswer] at once, the account phone known, and the cart priced by
-/// [previewCart] like the cart's own bloc. Returns the server, to count the
-/// `checkoutOptions` calls.
-_MockCheckoutRemoteDataSource _registerCheckout({
+/// Registers the [CheckoutBloc] of the checkout route in `sl`, at 12:00 م in
+/// Cairo, the account phone known, and the cart priced by [previewCart] like
+/// the cart's own bloc.
+void _registerCheckout({
   required PreviewCart previewCart,
   required LoadLastBill loadLastBill,
   GetAccountPhone? getAccountPhone,
 }) {
-  final remote = _MockCheckoutRemoteDataSource();
-  when(() => remote.options(any())).thenAnswer((_) async => _optionsAnswer);
   final phone = getAccountPhone ?? _MockGetAccountPhone();
   if (getAccountPhone == null) {
     when(() => phone('u1'))
         .thenAnswer((_) async => const ApiSuccess(_accountPhone));
   }
-  final getOptions = GetCheckoutOptions(CheckoutRepositoryImpl(remote));
   sl.registerFactory<CheckoutBloc>(
-    () => CheckoutBloc(getOptions, previewCart, loadLastBill, phone),
+    () => CheckoutBloc(
+      previewCart,
+      loadLastBill,
+      phone,
+      clock: () => DateTime.utc(2026, 12, 22, 10),
+    ),
   );
-  return remote;
 }
 
 /// The [CheckoutBloc] of the open checkout page.
@@ -346,7 +332,7 @@ class _FakePlaceRepository implements CheckoutRepository {
     required CheckoutMethod method,
     String? areaId,
     bool fresh = false,
-  }) => throw UnimplementedError('the page asks the remote of the checkout');
+  }) => throw UnimplementedError('the phone works out the times');
 }
 
 /// The orders on the server: [exists] answers whether one is there, and
@@ -693,14 +679,10 @@ class _MockWelcomeBloc extends MockBloc<WelcomeEvent, WelcomeState>
 class _MockAppConfigBloc extends MockBloc<AppConfigEvent, AppConfigState>
     implements AppConfigBloc {}
 
-/// App-wide in the app (`App`); the maintenance page reads it.
-_MockAppConfigBloc _initialAppConfigBloc() {
+/// App-wide in the app (`App`); the maintenance page and the checkout read it.
+_MockAppConfigBloc _appConfigBloc(AppConfigState state) {
   final bloc = _MockAppConfigBloc();
-  whenListen(
-    bloc,
-    const Stream<AppConfigState>.empty(),
-    initialState: const AppConfigInitial(),
-  );
+  whenListen(bloc, const Stream<AppConfigState>.empty(), initialState: state);
   return bloc;
 }
 
@@ -778,9 +760,6 @@ const _settledSearch = SearchState(status: ViewStatus.success);
 const _settledOffers = OffersState(status: ViewStatus.empty);
 
 void main() {
-  // The request of `checkoutOptions`.
-  setUpAll(() => registerFallbackValue(<String, dynamic>{}));
-
   // The home and menu tabs and the item, meal, search and offers pages get
   // their blocs from sl, and the cart the launcher.
   setUp(
@@ -818,6 +797,7 @@ void main() {
     Stream<AuthState> authChanges = const Stream.empty(),
     OrderSendBloc? sendBloc,
     WaitingTransferBloc? transferBloc,
+    AppConfigState config = const AppConfigInitial(),
   }) async {
     final router = createRouter(
       flavor: flavor,
@@ -833,7 +813,7 @@ void main() {
           BlocProvider<AuthBloc>.value(
             value: _authBloc(auth, changes: authChanges),
           ),
-          BlocProvider<AppConfigBloc>.value(value: _initialAppConfigBloc()),
+          BlocProvider<AppConfigBloc>.value(value: _appConfigBloc(config)),
           BlocProvider<CartBloc>.value(
             value:
                 realCart ?? mockCartBloc(initial: cart, changes: cartChanges),
@@ -1455,6 +1435,7 @@ void main() {
         cart: cart,
         cartPageBloc: realPageBloc(previewCart),
         auth: _signedIn,
+        config: _openConfig,
       );
       router.go(AppRoutes.cart);
       await tester.pumpAndSettle();
@@ -1970,6 +1951,7 @@ void main() {
         realPlace: placeBloc,
         realAddresses: addressesBloc,
         auth: auth,
+        config: _openConfig,
       );
       // As `PlaceAccountListener` does.
       placeBloc.add(const DeliveryPlaceUserChanged('u1'));
@@ -3301,7 +3283,6 @@ void main() {
     late _MockPreviewCart previewCart;
     late _MockLoadLastBill loadLastBill;
     late _MockGetAccountPhone getAccountPhone;
-    late _MockCheckoutRemoteDataSource remote;
     late StreamController<AuthState> authChanges;
     late StreamController<CartState> cartChanges;
     late StreamController<DeliveryPlaceState> placeChanges;
@@ -3350,7 +3331,7 @@ void main() {
       getAccountPhone = _MockGetAccountPhone();
       when(() => getAccountPhone('u1'))
           .thenAnswer((_) async => const ApiSuccess(_accountPhone));
-      remote = _registerCheckout(
+      _registerCheckout(
         previewCart: previewCart,
         loadLastBill: loadLastBill,
         getAccountPhone: getAccountPhone,
@@ -3423,6 +3404,7 @@ void main() {
         sendBloc: sendBloc,
         transferBloc: transferBloc,
         initialLocation: startAt ?? AppRoutes.home,
+        config: _openConfig,
       );
       if (startAt != null) return router;
       router.go(AppRoutes.cart);
@@ -3491,8 +3473,8 @@ void main() {
     }
 
     group('calls', () {
-      testWidgets('should open on the bill of the cart with one options call '
-          'and no new pricing when «إتمام الطلب» is tapped', (tester) async {
+      testWidgets('should open on the bill of the cart with its times and '
+          'no new pricing when «إتمام الطلب» is tapped', (tester) async {
         // Arrange + Act
         final router = await pumpCheckout(tester);
 
@@ -3503,27 +3485,23 @@ void main() {
         expect(state.pricing, CheckoutLoad.ready);
         expect(state.bill, isA<FullBill>());
         expect(state.times, CheckoutLoad.ready);
-        verify(() => remote.options(any())).called(1);
         verify(() => previewCart(request)).called(1);
       });
 
-      testWidgets('should ask once more for each when pickup is chosen, and '
+      testWidgets('should price once more when pickup is chosen, and '
           'not again on the way back and on pickup again', (tester) async {
         // Arrange
         await pumpCheckout(tester);
-        clearInteractions(remote);
         clearInteractions(previewCart);
 
         // Act
         await tapText(tester, l10n.areaPickup);
-        verify(() => remote.options(any())).called(1);
         verify(() => previewCart(request)).called(1);
         await tapText(tester, l10n.checkoutDelivery);
         await tapText(tester, l10n.areaPickup);
 
         // Assert
         expect(find.text(l10n.checkoutBranchName), findsOneWidget);
-        verifyNever(() => remote.options(any()));
         verifyNever(() => previewCart(request));
       });
 
@@ -3531,7 +3509,6 @@ void main() {
           'again', (tester) async {
         // Arrange
         final router = await pumpCheckout(tester);
-        clearInteractions(remote);
         clearInteractions(previewCart);
 
         // Act
@@ -3543,7 +3520,6 @@ void main() {
         // Assert
         expect(find.byType(CheckoutPage), findsOneWidget);
         expect(_checkoutBlocOf(tester).state.times, CheckoutLoad.ready);
-        verifyNever(() => remote.options(any()));
         verifyNever(() => previewCart(request));
       });
 
@@ -3645,7 +3621,6 @@ void main() {
         expect(router.canPop(), isFalse);
         expect(find.byType(HomePage), findsOneWidget);
         expect(find.byType(CheckoutPage, skipOffstage: false), findsNothing);
-        verifyNever(() => remote.options(any()));
       });
 
       testWidgets('should go home with nothing over it when the customer is '
@@ -3662,7 +3637,6 @@ void main() {
         expect(router.canPop(), isFalse);
         expect(find.byType(HomePage), findsOneWidget);
         expect(find.byType(CheckoutPage, skipOffstage: false), findsNothing);
-        verifyNever(() => remote.options(any()));
       });
 
       testWidgets('should send the transfer order, with no other page, when '
@@ -4653,7 +4627,6 @@ void main() {
         // Arrange
         final router = await pumpCheckout(tester);
         await tapText(tester, l10n.areaPickup);
-        clearInteractions(remote);
         clearInteractions(previewCart);
 
         // Act
@@ -4666,7 +4639,6 @@ void main() {
         expect(state.draft.method, CheckoutMethod.pickup);
         expect(state.cart, cart.cart);
         expect(state.pricing, CheckoutLoad.ready);
-        verifyNever(() => remote.options(any()));
         verifyNever(() => previewCart(any()));
       });
 
@@ -4676,7 +4648,6 @@ void main() {
         final router = await pumpCheckout(tester);
         await loseSession(tester);
         await openAuthFromSheet(tester);
-        clearInteractions(remote);
         clearInteractions(previewCart);
 
         // Act
@@ -4690,7 +4661,6 @@ void main() {
         expect(state.bill, isA<FullBill>());
         expect(state.times, CheckoutLoad.ready);
         verify(() => previewCart(request)).called(1);
-        verifyNever(() => remote.options(any()));
       });
 
       testWidgets('should go home after Auth closes when another account '

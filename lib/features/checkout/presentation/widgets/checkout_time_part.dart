@@ -26,8 +26,9 @@ import 'checkout_time_skeleton.dart';
 /// with nothing chosen. An area whose time is told by phone has no choices:
 /// one line while open, the closed card otherwise: the order goes now and the
 /// call comes after the opening.
-/// Gray bars while the times load the first time, an error box when they
-/// could not come. The widget decides nothing: it draws what it is given.
+/// Gray bars while the config or the area is on its way, an error box when
+/// the config has no times to work out (plan 11 B13). The widget decides
+/// nothing: it draws what it is given.
 class CheckoutTimePart extends StatelessWidget {
   const CheckoutTimePart({
     required this.method,
@@ -43,8 +44,7 @@ class CheckoutTimePart extends StatelessWidget {
   /// Delivery or pickup: the title and the label of «تغيير».
   final CheckoutMethod method;
 
-  /// What can be chosen, null while the times of this method and area never
-  /// came: [times] says why.
+  /// What can be chosen, null while there are no times: [times] says why.
   final CheckoutOptions? options;
   final CheckoutLoad times;
 
@@ -57,7 +57,7 @@ class CheckoutTimePart extends StatelessWidget {
   /// Opens the time sheet: «وقت محدد», «تغيير» and the alert actions.
   final VoidCallback onSlot;
 
-  /// Asks for the times again, from the error box.
+  /// Reads the config again, from the error box.
   final VoidCallback onRetry;
 
   @override
@@ -87,11 +87,8 @@ class CheckoutTimePart extends StatelessWidget {
         // The bloc never says ready with nothing: the bars are what is left.
         CheckoutLoad.loading ||
         CheckoutLoad.ready => const CheckoutTimeSkeleton(),
-        CheckoutLoad.offline => InlineErrorBlock(
-          message: l10n.offlineTitle,
-          onRetry: onRetry,
-        ),
-        CheckoutLoad.failed => InlineErrorBlock(
+        // The times need no connection: the bloc never says offline here.
+        CheckoutLoad.offline || CheckoutLoad.failed => InlineErrorBlock(
           message: l10n.checkoutTimesFailed,
           onRetry: onRetry,
         ),

@@ -37,7 +37,6 @@ const _slotGone = 'لم يعد الوقت المختار متاحا';
 const _pickOther = 'اختيار وقت آخر';
 const _loading = 'جار تحميل الأوقات';
 const _failed = 'تعذر تحميل الأوقات المتاحة';
-const _offline = 'لا يوجد اتصال بالإنترنت';
 const _retry = 'إعادة المحاولة';
 const _tonight = 'الليلة';
 const _today = 'اليوم';
@@ -236,7 +235,11 @@ void main() {
         expect(marksOf(tester).first.enabled, isFalse);
         expect(
           rowOf(tester, _asap),
-          isSemantics(isEnabled: false, hasCheckedState: true, isChecked: false),
+          isSemantics(
+            isEnabled: false,
+            hasCheckedState: true,
+            isChecked: false,
+          ),
         );
         expect(taps.asap, 0);
         expect(find.byType(InlineAlert), findsNothing);
@@ -354,7 +357,11 @@ void main() {
         tester,
       ) async {
         // Act
-        await pump(tester, options: _options(), choice: SlotChoice(_strangeSlot));
+        await pump(
+          tester,
+          options: _options(),
+          choice: SlotChoice(_strangeSlot),
+        );
 
         // Assert
         expect(textsOf(tester), [
@@ -604,18 +611,6 @@ void main() {
         expect(taps.retry, 1);
       });
 
-      testWidgets('should show the offline box with retry '
-          'when there is no connection', (tester) async {
-        // Act
-        final taps = await pump(tester, times: CheckoutLoad.offline);
-        await tester.tap(find.text(_retry));
-
-        // Assert
-        expect(find.byType(InlineErrorBlock), findsOneWidget);
-        expect(textsOf(tester), [_titleDelivery, _offline, _retry]);
-        expect(taps.retry, 1);
-      });
-
       testWidgets('should keep the known rows when a quiet ask failed', (
         tester,
       ) async {
@@ -848,7 +843,6 @@ void main() {
       for (final (kind, times) in [
         ('loading', CheckoutLoad.loading),
         ('failed', CheckoutLoad.failed),
-        ('offline', CheckoutLoad.offline),
       ]) {
         testWidgets(
           'should not overflow at font 1.3 on 360 when the times are $kind',

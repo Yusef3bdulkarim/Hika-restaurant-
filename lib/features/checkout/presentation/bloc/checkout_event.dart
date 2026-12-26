@@ -8,7 +8,8 @@ sealed class CheckoutEvent extends Equatable {
 }
 
 /// The page opens, with what the other blocs say at that moment. [area] is
-/// the live area of [place], null while it is not known or was removed.
+/// the live area of [place]. The config comes right after it, in a
+/// [CheckoutConfigChanged].
 final class CheckoutStarted extends CheckoutEvent {
   const CheckoutStarted({
     required this.uid,
@@ -21,13 +22,30 @@ final class CheckoutStarted extends CheckoutEvent {
 
   final String uid;
   final DeliveryPlace place;
-  final DeliveryArea? area;
+  final CheckoutArea area;
   final CheckoutMethod method;
   final CartBillView cartBill;
   final bool online;
 
   @override
   List<Object?> get props => [uid, place, area, method, cartBill, online];
+}
+
+/// The config is on its way: the first one, or a new one that the page asked
+/// for. The times are hidden until the [CheckoutConfigChanged].
+final class CheckoutConfigAsked extends CheckoutEvent {
+  const CheckoutConfigAsked();
+}
+
+/// The [config] of the app, null when it could not be read. It can be the
+/// same as before: the end of a new read, whatever it gave.
+final class CheckoutConfigChanged extends CheckoutEvent {
+  const CheckoutConfigChanged(this.config);
+
+  final AppConfig? config;
+
+  @override
+  List<Object?> get props => [config];
 }
 
 /// The cart's bloc said something new about its bill.
@@ -46,7 +64,7 @@ final class CheckoutPlaceChanged extends CheckoutEvent {
   const CheckoutPlaceChanged({required this.place, required this.area});
 
   final DeliveryPlace place;
-  final DeliveryArea? area;
+  final CheckoutArea area;
 
   @override
   List<Object?> get props => [place, area];
@@ -110,13 +128,13 @@ final class CheckoutConfirmTapped extends CheckoutEvent {
   const CheckoutConfirmTapped();
 }
 
-/// The time sheet opened, or the app came back (Q4): the times are looked at
-/// again quietly. What is shown stays until the answer.
+/// The time sheet opened, or the app came back: the times are worked out
+/// again for this moment (B11).
 final class CheckoutTimesAsked extends CheckoutEvent {
   const CheckoutTimesAsked();
 }
 
-/// «إعادة المحاولة» of the times box.
+/// «إعادة المحاولة» of the pickup bill.
 final class CheckoutRetried extends CheckoutEvent {
   const CheckoutRetried();
 }
@@ -148,22 +166,8 @@ final class CheckoutOnlineChanged extends CheckoutEvent {
   List<Object?> get props => [online];
 }
 
-/// The times of [request] are asked for. Private: the public handlers add it,
-/// and a newer one ends the older call.
-final class _CheckoutTimesLoad extends CheckoutEvent {
-  const _CheckoutTimesLoad(this.request, {required this.fresh});
-
-  final _TimesRequest request;
-
-  /// Wants a new answer from the server, not the kept one (Q31).
-  final bool fresh;
-
-  @override
-  List<Object?> get props => [request, fresh];
-}
-
-/// The account phone of [uid] is asked for. Private, like
-/// [_CheckoutTimesLoad]: asked again, an older answer never lands.
+/// The account phone of [uid] is asked for. Private: the public handlers add
+/// it, and asked again, an older answer never lands.
 final class _CheckoutPhoneLoad extends CheckoutEvent {
   const _CheckoutPhoneLoad(this.uid);
 
@@ -174,8 +178,7 @@ final class _CheckoutPhoneLoad extends CheckoutEvent {
 }
 
 /// The pickup bill of [request] is asked for. Private, like
-/// [_CheckoutTimesLoad], with its own handler: a times load and a bill load
-/// never end each other.
+/// [_CheckoutPhoneLoad], with its own handler: they never end each other.
 final class _CheckoutBillLoad extends CheckoutEvent {
   const _CheckoutBillLoad(this.request);
 

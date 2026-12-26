@@ -6,6 +6,7 @@ import '../../../../core/error/failure.dart';
 import '../../../../core/result/api_result.dart';
 import '../../../address/domain/entities/delivery_area.dart';
 import '../../../address/domain/entities/delivery_place.dart';
+import '../../../app_config/domain/entities/app_config.dart';
 import '../../../auth/domain/usecases/get_account_phone.dart';
 import '../../../cart/domain/entities/cart.dart';
 import '../../../cart/domain/entities/cart_bill.dart';
@@ -19,15 +20,12 @@ import '../../domain/entities/checkout_options.dart';
 import '../../domain/entities/order_change.dart';
 import '../../domain/entities/order_request.dart';
 import '../../domain/entities/place_order_result.dart';
-import '../../domain/usecases/get_checkout_options.dart';
+import '../../domain/utils/checkout_times.dart';
 import '../../domain/utils/draft_rules.dart';
 import '../../domain/utils/order_changes.dart';
 
 part 'checkout_event.dart';
 part 'checkout_state.dart';
-
-/// The method and area the times are asked for. A pickup has no area.
-typedef _TimesRequest = ({CheckoutMethod method, String? areaId});
 
 /// The cart and balance choice the pickup bill is asked for. Always with no
 /// area.
@@ -42,9 +40,11 @@ const CartBillView _noCartBill = (
 );
 
 /// The checkout page: what can be chosen and what is chosen. The choices
-/// change the state at once; the times and the pickup bill are loaded by two
-/// private events, each with its own `restartable` handler, so an older
-/// answer never reaches the state and one load never ends the other.
+/// change the state at once, with the times worked out for that moment from
+/// the config and the live area, with no server (plan 11 P5, P7). Nothing
+/// works them out by a timer: the page asks (B11). The pickup bill is loaded
+/// by a private event with a `restartable` handler, so an older answer never
+/// reaches the state.
 ///
 /// It never reads the other blocs: the page sends what they say. On delivery
 /// the bill is the cart's, as it comes (Q32); only pickup is priced here,
@@ -56,17 +56,20 @@ const CartBillView _noCartBill = (
 /// the page listens to.
 ///
 /// A `changed` answer of `placeOrder` puts its bill on the screen with no
-/// pricing, with the [CheckoutState.changes] it brings (Z12, Z16). After a
-/// change of the time, the area or the transfer the times are read again
-/// from the server before the page offers any (Z17).
+/// pricing, with the [CheckoutState.changes] it brings (Z12, Z16). A time the
+/// server refused hides the times until the page read the config again: the
+/// restaurant can be closed by hand, and the page never offers the same time
+/// before it knows (Z17, B12).
 class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
   CheckoutBloc(
-    this._getCheckoutOptions,
     this._previewCart,
     this._loadLastBill,
-    this._getAccountPhone,
-  ) : super(const CheckoutState()) {
+    this._getAccountPhone, {
+    this._clock = DateTime.now,
+  }) : super(const CheckoutState()) {
     on<CheckoutStarted>(_onStarted);
+    on<CheckoutConfigAsked>(_onConfigAsked);
+    on<CheckoutConfigChanged>(_onConfigChanged);
     on<CheckoutCartBillChanged>(_onCartBillChanged);
     on<CheckoutMethodChosen>(_onMethodChosen);
     on<CheckoutPlaceChanged>(_onPlaceChanged);
@@ -81,15 +84,14 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
     on<CheckoutConfirmTapped>(_onConfirmTapped, transformer: droppable());
     on<CheckoutAnswerReceived>(_onAnswerReceived);
     on<CheckoutBillOutdated>(_onBillOutdated);
-    on<_CheckoutTimesLoad>(_onTimesLoad, transformer: restartable());
     on<_CheckoutBillLoad>(_onBillLoad, transformer: restartable());
     on<_CheckoutPhoneLoad>(_onPhoneLoad, transformer: restartable());
   }
 
-  final GetCheckoutOptions _getCheckoutOptions;
   final PreviewCart _previewCart;
   final LoadLastBill _loadLastBill;
   final GetAccountPhone _getAccountPhone;
+  final DateTime Function() _clock;
 
   bool _online = true;
 
@@ -103,13 +105,15 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
   /// same cart and balance choice, never for another.
   ({_BillRequest request, FullBill bill})? _pickupBill;
 
-  /// The live area of the place, as the page last said it. Null while it is
-  /// not known.
-  DeliveryArea? _area;
+  /// The config of the app, null while it is not here or could not be read.
+  AppConfig? _config;
 
-  /// The live area changed while on pickup: the kept delivery answer is about
-  /// the area as it was (Q2), so the way back asks the server.
-  bool _isDeliveryStale = false;
+  /// The config is on its way: the first one, or a new one after the server
+  /// refused a time (B12) or a retry (B13). No times are shown until it came.
+  bool _isConfigPending = true;
+
+  /// The live area of the place, as the page last said it.
+  CheckoutArea _area = (area: null, isPending: false);
 
   /// The bill on the screen is the one of the last `changed` answer (Z16).
   /// It stays until the cart, the area or the method changes, or the cart
@@ -120,39 +124,38 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
   /// is not shown until the cart says something newer.
   bool _isCartBillOutdated = false;
 
-  /// The times of this method and area must come from the server, not from
-  /// the kept answer: a `changed` answer said that the time, the area or the
-  /// transfer moved (Z17). Null once a fresh answer came.
-  _TimesRequest? _freshTimes;
-
-  /// The method and area the times of [draft] are about.
-  _TimesRequest _requestOf(CheckoutDraft draft) => (
-    method: draft.method,
-    areaId: switch (draft.method) {
-      CheckoutMethod.delivery => draft.place.areaId,
-      CheckoutMethod.pickup => null,
-    },
-  );
-
   void _onStarted(CheckoutStarted event, Emitter<CheckoutState> emit) {
     _online = event.online;
     _area = event.area;
     _uid = event.uid;
     _cartBill = event.cartBill;
-    _askTimes(
-      emit,
-      from: _withBill(event.method),
-      draft: CheckoutDraft(
-        method: event.method,
-        place: event.place,
-        time: const NoTime(lost: null),
-        phone: null,
-        payment: PaymentMethod.cash,
+    emit(
+      _withTimes(
+        _withBill(event.method),
+        CheckoutDraft(
+          method: event.method,
+          place: event.place,
+          time: const NoTime(lost: null),
+          phone: null,
+          payment: PaymentMethod.cash,
+        ),
       ),
-      loud: true,
-      fresh: false,
     );
     add(_CheckoutPhoneLoad(event.uid));
+  }
+
+  void _onConfigAsked(CheckoutConfigAsked event, Emitter<CheckoutState> emit) {
+    _isConfigPending = true;
+    emit(_withTimes(state, state.draft));
+  }
+
+  void _onConfigChanged(
+    CheckoutConfigChanged event,
+    Emitter<CheckoutState> emit,
+  ) {
+    _config = event.config;
+    _isConfigPending = false;
+    emit(_withTimes(state, state.draft));
   }
 
   /// On delivery the state follows it. On pickup it is only kept, unless the
@@ -195,8 +198,8 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
     }
   }
 
-  /// The address, time and payment stay in the draft (Q12): the answer of the
-  /// other method settles them. Pickup needs no address: its mark goes (Q10).
+  /// The address, time and payment stay in the draft (Q12), settled on the
+  /// times of the other method. Pickup needs no address: its mark goes (Q10).
   ///
   /// The bill and the alerts of a `changed` answer go (Z16). The cart's bill
   /// that is older than the answer is not shown: the cart is asked to price
@@ -206,34 +209,30 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
     Emitter<CheckoutState> emit,
   ) {
     if (event.method == state.draft.method) return;
-    final fresh = event.method == CheckoutMethod.delivery && _isDeliveryStale;
-    _isDeliveryStale = false;
     _holdsAnswerBill = false;
     final asksCart =
         event.method == CheckoutMethod.delivery && _isCartBillOutdated;
-    _askTimes(
-      emit,
-      from: _withBill(event.method).copyWith(
-        isAddressMissing: switch (event.method) {
-          CheckoutMethod.delivery => null,
-          CheckoutMethod.pickup => false,
-        },
-        changes: const [],
-        outcome: asksCart ? _nextOutcome(CheckoutOutcome.retryCartBill) : null,
+    emit(
+      _withTimes(
+        _withBill(event.method).copyWith(
+          isAddressMissing: switch (event.method) {
+            CheckoutMethod.delivery => null,
+            CheckoutMethod.pickup => false,
+          },
+          changes: const [],
+          outcome: asksCart
+              ? _nextOutcome(CheckoutOutcome.retryCartBill)
+              : null,
+        ),
+        state.draft.copyWith(method: event.method),
       ),
-      draft: state.draft.copyWith(method: event.method),
-      loud: true,
-      fresh: fresh,
     );
   }
 
-  /// Another area is asked for. The same area whose live state changed
-  /// (opened, closed, another fee or minutes) is asked again quietly, from
-  /// the server: the kept answer is about the area as it was. Another
-  /// address in the same area asks nothing. Any place while on pickup asks
-  /// nothing either: a changed live area is remembered for the way back.
-  /// A saved address takes the missing mark off; an area alone does not
-  /// (Q10).
+  /// The times follow the place and its live area (opened, closed, another
+  /// fee or minutes). An area whose live data fails after it was here keeps
+  /// the last one. A saved address takes the missing mark off; an area alone
+  /// does not (Q10).
   ///
   /// Another place takes the alerts of a `changed` answer away (Z16). Its
   /// bill stays for another address in the same area: the bill is the
@@ -243,13 +242,12 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
     CheckoutPlaceChanged event,
     Emitter<CheckoutState> emit,
   ) {
-    final areaBefore = _area;
-    _area = event.area;
-    final draft = state.draft.copyWith(place: event.place);
-    final isAreaChanged = areaBefore != null && event.area != areaBefore;
-    final isRequestChanged = _requestOf(draft) != _requestOf(state.draft);
+    final isSameArea = event.place.areaId == state.draft.place.areaId;
+    if (!isSameArea || !event.area.isPending) _area = event.area;
     var base = state;
-    if (isRequestChanged && _holdsAnswerBill) {
+    if (!isSameArea &&
+        state.draft.method == CheckoutMethod.delivery &&
+        _holdsAnswerBill) {
       _holdsAnswerBill = false;
       base = _withBill(CheckoutMethod.delivery);
     }
@@ -260,16 +258,7 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
       AddressPlace() => base.copyWith(isAddressMissing: false),
       NoPlace() || AreaPlace() => base,
     };
-    if (isRequestChanged) {
-      _askTimes(emit, from: from, draft: draft, loud: true, fresh: false);
-    } else if (draft.method == CheckoutMethod.pickup) {
-      if (isAreaChanged) _isDeliveryStale = true;
-      emit(from.copyWith(draft: draft));
-    } else if (isAreaChanged) {
-      _askTimes(emit, from: from, draft: draft, loud: false, fresh: true);
-    } else {
-      emit(from.copyWith(draft: draft));
-    }
+    emit(_withTimes(from, state.draft.copyWith(place: event.place)));
   }
 
   void _onTimeChosen(CheckoutTimeChosen event, Emitter<CheckoutState> emit) {
@@ -313,46 +302,44 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
   }
 
   void _onTimesAsked(CheckoutTimesAsked event, Emitter<CheckoutState> emit) {
-    _askTimes(emit, draft: state.draft, loud: false, fresh: false);
+    emit(_withTimes(state, state.draft));
   }
 
   void _onRetried(CheckoutRetried event, Emitter<CheckoutState> emit) {
-    _askMissing(emit);
+    _askPickupBill(emit);
   }
 
-  /// Asks again for what is not here: the times, loud while they are not
-  /// here and else as quiet as [CheckoutTimesAsked], and a pickup bill that
-  /// got no answer (Q26).
-  void _askMissing(Emitter<CheckoutState> emit) {
-    _askTimes(
-      emit,
-      from: _isPickupBillMissing ? _withBill(CheckoutMethod.pickup) : state,
-      draft: state.draft,
-      loud: state.times != CheckoutLoad.ready,
-      fresh: false,
-    );
+  /// Asks again for a pickup bill that got no answer (Q26).
+  void _askPickupBill(Emitter<CheckoutState> emit) {
+    if (_isPickupBillMissing) emit(_withBill(CheckoutMethod.pickup));
   }
 
   /// Does the first thing that is missing (Q27), in the order of
-  /// [confirmBlockOf]. Nothing while an answer is on its way (Q24), and
-  /// nothing when every item is out: the button goes to the cart. Times or a
-  /// bill that got no answer are asked again: the bloc asks for the times
-  /// and the pickup bill and says how it went, the delivery bill is the
-  /// cart's and goes through the page. An answer that arrives confirms
-  /// nothing by itself: the customer taps again on the total they see. An
-  /// answer that ends after the customer moved to another method or area is
-  /// about a request that is gone: nothing is told.
+  /// [confirmBlockOf], with the times of this very moment (B11): a time that
+  /// is lost at the tap is told by its alert, as after a `changed` answer.
+  /// Nothing while an answer is on its way (Q24), and nothing when every item
+  /// is out: the button goes to the cart. Times or a bill that are not here
+  /// are asked again: the page reads the config, the bloc asks for the pickup
+  /// bill, and the bloc says how both went; the delivery bill is the cart's
+  /// and goes through the page. An answer that arrives confirms nothing by
+  /// itself: the customer taps again on the total they see. An answer that
+  /// ends after the customer moved to another method is about a request that
+  /// is gone: nothing is told.
   Future<void> _onConfirmTapped(
     CheckoutConfirmTapped event,
     Emitter<CheckoutState> emit,
   ) async {
     if (state.isBusy) return;
-    final block = state.block;
+    final timeBefore = state.draft.time;
+    final current = _withTimes(state, state.draft);
+    final block = current.block;
     // The alerts of a `changed` answer go with the next tap (Z16). A cart with
     // every item out keeps them.
-    if (block != ConfirmBlock.allOut && state.changes.isNotEmpty) {
-      emit(state.copyWith(changes: const []));
-    }
+    emit(
+      block == ConfirmBlock.allOut
+          ? current
+          : current.copyWith(changes: const []),
+    );
     switch (block) {
       case ConfirmBlock.allOut:
         return;
@@ -363,7 +350,12 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
         _emitOutcome(emit, CheckoutOutcome.choosePlace);
         return;
       case ConfirmBlock.noTime:
-        _emitOutcome(emit, CheckoutOutcome.chooseTime);
+        _emitOutcome(
+          emit,
+          state.draft.time == timeBefore
+              ? CheckoutOutcome.chooseTime
+              : CheckoutOutcome.timeLost,
+        );
         return;
       case ConfirmBlock.noPhone:
         _emitOutcome(emit, CheckoutOutcome.addPhone);
@@ -371,21 +363,27 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
       case null:
         break;
     }
-    if (state.times == CheckoutLoad.ready && _isBillReady) {
+    if (state.times != CheckoutLoad.ready) {
+      _isConfigPending = true;
+      emit(
+        _withTimes(
+          state,
+          state.draft,
+        ).copyWith(outcome: _nextOutcome(CheckoutOutcome.retryTimes)),
+      );
+    } else if (_isBillReady) {
       _emitOutcome(emit, CheckoutOutcome.confirmed);
       return;
-    }
-    if (state.times == CheckoutLoad.ready &&
-        state.draft.method == CheckoutMethod.delivery) {
+    } else if (state.draft.method == CheckoutMethod.delivery) {
       _emitOutcome(emit, CheckoutOutcome.retryCartBill);
       return;
     }
-    final request = _requestOf(state.draft);
-    _askMissing(emit);
+    final method = state.draft.method;
+    _askPickupBill(emit);
     final settled = state.isBusy
         ? await stream.firstWhere((s) => !s.isBusy, orElse: () => state)
         : state;
-    if (emit.isDone || _requestOf(state.draft) != request) return;
+    if (emit.isDone || state.draft.method != method) return;
     switch (_askedAgainOutcome(settled)) {
       case final kind?:
         _emitOutcome(emit, kind);
@@ -399,10 +397,9 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
   bool get _isBillReady =>
       state.pricing == CheckoutLoad.ready && state.bill is FullBill;
 
-  /// How the bloc's own ask went: the times, and the bill on pickup. The
-  /// cart's bill on delivery is not the bloc's to tell. A pickup bill that
-  /// is still not the server's after the ask failed too: a tap always ends
-  /// with an answer.
+  /// How the ask went: the times, and the bill on pickup. The cart's bill on
+  /// delivery is not the bloc's to tell. A pickup bill that is still not the
+  /// server's after the ask failed too: a tap always ends with an answer.
   CheckoutOutcome? _askedAgainOutcome(CheckoutState settled) {
     final isPickup = settled.draft.method == CheckoutMethod.pickup;
     final loads = [settled.times, if (isPickup) settled.pricing];
@@ -433,9 +430,9 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
   /// of this method, with no pricing (Z16). The other method's bill is older
   /// than it: the kept pickup bill is priced again, the cart's bill waits for
   /// the cart to price again. A lost time or transfer leaves the draft at
-  /// once; after a change of the time, the area or the transfer the times
-  /// are asked from the server, and nothing is offered until they come
-  /// (Z17).
+  /// once. After a lost time nothing is offered until the page read the
+  /// config again (Z17, B12): each answer waits for one
+  /// [CheckoutConfigChanged].
   void _onAnswerReceived(
     CheckoutAnswerReceived event,
     Emitter<CheckoutState> emit,
@@ -447,6 +444,8 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
     _holdsAnswerBill = true;
     _isCartBillOutdated = true;
     _pickupBill = null;
+    _area = _areaAsTold(answer.preview.delivery);
+    if (answer.time != null) _isConfigPending = true;
     final draft = state.draft.copyWith(
       time: switch (answer.time) {
         final reason? => NoTime(lost: reason),
@@ -457,18 +456,43 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
         null => null,
       },
     );
-    final from = state.copyWith(
-      bill: FullBill(preview: answer.preview),
-      pricing: CheckoutLoad.ready,
-      changes: changes,
-      sentPayment: event.request.payment,
+    emit(
+      _withTimes(
+        state.copyWith(
+          bill: FullBill(preview: answer.preview),
+          pricing: CheckoutLoad.ready,
+          changes: changes,
+          sentPayment: event.request.payment,
+        ),
+        draft,
+      ),
     );
-    if (!changes.any(_movesTimes)) {
-      emit(from.copyWith(draft: draft));
-      return;
-    }
-    _freshTimes = _requestOf(draft);
-    _askTimes(emit, from: from, draft: draft, loud: true, fresh: true);
+  }
+
+  /// The live area with what a `changed` answer says of it: the live data can
+  /// come after the answer, and an area that closed, went or is by phone now
+  /// is told at once (Z15).
+  CheckoutArea _areaAsTold(CartDelivery? told) {
+    final area = _area.area;
+    if (area == null || told?.areaId != area.id) return _area;
+    DeliveryArea changedTo({bool? isOpen, AreaFee? fee}) => DeliveryArea(
+      id: area.id,
+      name: area.name,
+      group: area.group,
+      fee: fee ?? area.fee,
+      isOpen: isOpen ?? area.isOpen,
+      center: area.center,
+      limitKm: area.limitKm,
+    );
+    return (
+      area: switch (told) {
+        DeliveryAreaMissing() => null,
+        DeliveryClosed() => changedTo(isOpen: false),
+        DeliveryByPhone() => changedTo(fee: const FeeByPhone(minutes: null)),
+        DeliveryPriced() || null => area,
+      },
+      isPending: false,
+    );
   }
 
   /// No bill the page knows is the server's any more (08 X31): the kept
@@ -491,39 +515,14 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
     }
   }
 
-  /// The time, the area or the transfer moved: the times shown may offer a
-  /// choice that is gone (Z17).
-  static bool _movesTimes(OrderChange change) => switch (change) {
-    AreaClosedNow() ||
-    AreaGone() ||
-    FeeByPhoneNow() ||
-    TimeLost() ||
-    TransferLost() => true,
-    PriceChanged() ||
-    LineOut() ||
-    MealPartOut() ||
-    LineGone() ||
-    FeeChanged() ||
-    CodeLost() ||
-    DiscountChanged() ||
-    BalanceChanged() => false,
-  };
-
-  /// Back online asks by itself, only for what is missing (Q25).
+  /// Back online asks by itself for a pickup bill that is missing (Q25). The
+  /// times need no connection.
   void _onOnlineChanged(
     CheckoutOnlineChanged event,
     Emitter<CheckoutState> emit,
   ) {
     _online = event.online;
-    if (!event.online) return;
-    final from = _isPickupBillMissing
-        ? _withBill(CheckoutMethod.pickup)
-        : state;
-    if (state.times != CheckoutLoad.ready) {
-      _askTimes(emit, from: from, draft: state.draft, loud: true, fresh: false);
-    } else if (from != state) {
-      emit(from);
-    }
+    if (event.online) _askPickupBill(emit);
   }
 
   /// The page is on pickup and its bill got no answer, or is ready with no
@@ -542,45 +541,40 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
     null => draft,
   };
 
-  /// Moves [from] (the state, unless the bill part changed too) to [draft]
-  /// and asks for its times, in one state. A [loud] ask drops the times shown
-  /// and shows the loading (another method or area, Q3); a quiet one keeps
-  /// them until the answer (Q4). Known offline → no call: the times shown
-  /// stay, and `offline` is shown where there are none.
-  void _askTimes(
-    Emitter<CheckoutState> emit, {
-    CheckoutState? from,
-    required CheckoutDraft draft,
-    required bool loud,
-    required bool fresh,
-  }) {
-    final base = from ?? state;
-    if (!_online) {
-      emit(
-        loud
-            ? base.copyWith(
-                draft: draft,
-                options: null,
-                times: CheckoutLoad.offline,
-              )
-            : base.copyWith(
-                draft: draft,
-                times: base.options == null ? CheckoutLoad.offline : null,
-              ),
-      );
-      return;
-    }
-    emit(
-      loud
-          ? base.copyWith(
-              draft: draft,
-              options: null,
-              times: CheckoutLoad.loading,
-            )
-          : base.copyWith(draft: draft),
+  /// [from] with [draft] and the times of this moment, the draft settled on
+  /// them: always one state, so nothing shows a time that cannot be chosen.
+  CheckoutState _withTimes(CheckoutState from, CheckoutDraft draft) {
+    final (options, times) = _timesOf(draft);
+    return from.copyWith(
+      draft: options == null ? draft : settleDraft(draft, options),
+      options: options,
+      times: times,
     );
-    final request = _requestOf(draft);
-    add(_CheckoutTimesLoad(request, fresh: fresh || request == _freshTimes));
+  }
+
+  /// What can be chosen for [draft] now, or why there is nothing: the config
+  /// or the area is still on its way, or the config could not be read or has
+  /// no hours or pickup minutes (B13).
+  (CheckoutOptions?, CheckoutLoad) _timesOf(CheckoutDraft draft) {
+    if (_isConfigPending) return (null, CheckoutLoad.loading);
+    final config = _config;
+    if (config == null) return (null, CheckoutLoad.failed);
+    if (draft.method == CheckoutMethod.delivery && _area.isPending) {
+      return (null, CheckoutLoad.loading);
+    }
+    final options = checkoutOptionsOf(
+      config: config,
+      method: draft.method,
+      delivery: switch (draft.place.areaId) {
+        final areaId? => (areaId: areaId, area: _area.area),
+        null => null,
+      },
+      now: _clock(),
+    );
+    return (
+      options,
+      options == null ? CheckoutLoad.failed : CheckoutLoad.ready,
+    );
   }
 
   /// The pickup bill request of the moment, null when there is nothing to
@@ -633,41 +627,6 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
       bill: null,
       pricing: CheckoutLoad.loading,
     );
-  }
-
-  /// Ended by a newer load, so an older answer never reaches the state. An
-  /// answer for another request than the current one is dropped too.
-  Future<void> _onTimesLoad(
-    _CheckoutTimesLoad event,
-    Emitter<CheckoutState> emit,
-  ) async {
-    final result = await _getCheckoutOptions((
-      method: event.request.method,
-      areaId: event.request.areaId,
-      fresh: event.fresh,
-    ));
-    // A fresh answer replaces the kept one: the next ask can take it.
-    if (result is ApiSuccess && event.fresh && event.request == _freshTimes) {
-      _freshTimes = null;
-    }
-    if (emit.isDone || event.request != _requestOf(state.draft)) return;
-    switch (result) {
-      case ApiSuccess(:final data):
-        emit(
-          state.copyWith(
-            draft: settleDraft(state.draft, data),
-            options: data,
-            times: CheckoutLoad.ready,
-          ),
-        );
-      // A quiet ask that fails changes nothing (Q4).
-      case ApiFailure() when state.options != null:
-        return;
-      case ApiFailure(failure: NetworkFailure()):
-        emit(state.copyWith(times: CheckoutLoad.offline));
-      case ApiFailure():
-        emit(state.copyWith(times: CheckoutLoad.failed));
-    }
   }
 
   /// Ended by a newer load, so an older answer never reaches the state. An

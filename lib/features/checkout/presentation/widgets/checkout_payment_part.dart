@@ -25,8 +25,8 @@ import '../bloc/checkout_bloc.dart';
 /// turns them off with the reason under them. A transfer that the `changed`
 /// answer of the order took away ([transferLost]) puts its alert over the
 /// cards (P4); a fee told by phone now has none (Z15). Two gray cards while
-/// the times load the first time. The widget decides nothing: it draws what
-/// it is given.
+/// the config or the area is on its way. The widget decides nothing: it draws
+/// what it is given.
 class CheckoutPaymentPart extends StatelessWidget {
   const CheckoutPaymentPart({
     required this.method,
@@ -42,8 +42,7 @@ class CheckoutPaymentPart extends StatelessWidget {
   /// Delivery or pickup: where the cash is paid.
   final CheckoutMethod method;
 
-  /// What can be chosen, null while the times of this method and area never
-  /// came: [times] says why.
+  /// What can be chosen, null while there are no times: [times] says why.
   final CheckoutOptions? options;
   final CheckoutLoad times;
 

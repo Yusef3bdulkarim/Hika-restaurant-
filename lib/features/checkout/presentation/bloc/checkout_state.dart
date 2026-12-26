@@ -2,16 +2,17 @@ part of 'checkout_bloc.dart';
 
 /// Where an answer the page waits for stands.
 enum CheckoutLoad {
-  /// The server is asked.
+  /// It is on its way.
   loading,
 
-  /// The answer is the server's.
+  /// It is here.
   ready,
 
-  /// No connection: what is shown is the last known, or nothing.
+  /// No connection: what is shown is the last known, or nothing. Never for
+  /// the times: they need none.
   offline,
 
-  /// The server could not answer.
+  /// The server could not answer, or the config has no times to work out.
   failed,
 }
 
@@ -57,12 +58,22 @@ enum CheckoutOutcome {
   addressMissing,
   choosePlace,
   chooseTime,
+
+  /// The chosen time went at this very tap: its alert tells it.
+  timeLost,
   addPhone,
+
+  /// There are no times: the config is read again.
+  retryTimes,
   retryCartBill,
   offline,
   failed,
   confirmed,
 }
+
+/// The live area of the place, as the page passes it on. Pending: it is not
+/// here yet. Null and not pending: no place is chosen, or the area is gone.
+typedef CheckoutArea = ({DeliveryArea? area, bool isPending});
 
 /// What the cart's bloc says about its bill: the page passes it on.
 typedef CartBillView = ({
@@ -105,8 +116,8 @@ final class CheckoutState extends Equatable {
   /// What the customer chose, settled on [options] when they are there.
   final CheckoutDraft draft;
 
-  /// What can be chosen for the method and area of [draft]. Null while the
-  /// times of that method and area are not here: [times] says why.
+  /// What can be chosen for the method and area of [draft], as it was worked
+  /// out last. Null while there are no times: [times] says why.
   final CheckoutOptions? options;
   final CheckoutLoad times;
 

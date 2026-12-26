@@ -17,7 +17,6 @@ import '../../../../core/widgets/hika_icon.dart';
 import '../../../../core/widgets/hika_segmented.dart';
 import '../../../../core/widgets/hika_snackbar.dart';
 import '../../../../core/widgets/section_title.dart';
-import '../../../address/domain/entities/delivery_area.dart';
 import '../../../address/domain/entities/delivery_place.dart';
 import '../../../address/presentation/bloc/addresses_bloc.dart';
 import '../../../address/presentation/bloc/delivery_place_bloc.dart';
@@ -74,11 +73,12 @@ CartBillView cartBillViewOf(CartPageState state) => (
   },
 );
 
-/// The live area of a place, for the [CheckoutBloc]: null while it is not
-/// known or was removed.
-DeliveryArea? liveAreaOf(PlaceArea area) => switch (area) {
-  AreaFound(:final area) => area,
-  NoArea() || AreaPending() || AreaMissing() => null,
+/// The live area of a place, for the [CheckoutBloc]. The route uses it for the
+/// start values, the page for every change after.
+CheckoutArea liveAreaOf(PlaceArea area) => switch (area) {
+  AreaFound(:final area) => (area: area, isPending: false),
+  AreaPending() => (area: null, isPending: true),
+  NoArea() || AreaMissing() => (area: null, isPending: false),
 };
 
 /// Not known yet counts as online: the call itself will tell.
@@ -116,7 +116,10 @@ enum _Account {
 /// and opens the sheets and pages its outcomes ask for. The names of the
 /// lines come from the [CartMenuBloc], the branch from the [AppConfigBloc],
 /// whether there are saved addresses from the [AddressesBloc]. All of them
-/// come from the context; `CheckoutStarted` is sent by the route.
+/// come from the context; `CheckoutStarted` is sent by the route, and the
+/// config, which the times are worked out from, by the page right after it.
+/// The page reads the config again after a time the server refused (plan 11
+/// B12), and from the retry of the times (B13).
 ///
 /// A confirmed cash order goes to the app's [OrderSendBloc] (Z1), and the
 /// page follows its answer: locked with back off while it is sent, locked
@@ -207,7 +210,8 @@ class _BackGuard extends StatelessWidget {
 /// delivery fee once the customer can see it: on delivery, not while the page
 /// is hidden or under a sheet (Q2). Asks for the times again when the app
 /// comes back (Q4). Follows the account of the page (Q6): nothing is
-/// forwarded while it is away. Sends the order, and follows its answer.
+/// forwarded while it is away, but the config, which is of no account. Sends
+/// the order, and follows its answer.
 class _PageLife extends StatefulWidget {
   const _PageLife({
     required this.uid,
@@ -233,6 +237,10 @@ class _PageLife extends StatefulWidget {
 }
 
 class _PageLifeState extends State<_PageLife> {
+  /// The longest the times wait for the config that is read again: after it
+  /// the page goes on with what the phone knows.
+  static const _configLimit = Duration(seconds: 10);
+
   // Kept: `dispose` cannot read them from the context.
   late final CheckoutBloc _bloc;
   late final CartPageBloc _cartPageBloc;
@@ -277,6 +285,7 @@ class _PageLifeState extends State<_PageLife> {
   void initState() {
     super.initState();
     _bloc = context.read<CheckoutBloc>();
+    _sendConfig(context.read<AppConfigBloc>().state);
     _cartPageBloc = context.read<CartPageBloc>();
     _sendBloc = context.read<OrderSendBloc>()..add(const OrderSendOpened());
     // `onShow`, not `onResume`: a system dialog over the app is not a return.
@@ -356,6 +365,12 @@ class _PageLifeState extends State<_PageLife> {
       CheckoutPlaceChanged(place: state.place, area: liveAreaOf(state.area)),
     );
   }
+
+  void _sendConfig(AppConfigState state) => _bloc.add(switch (state) {
+    AppConfigInitial() || AppConfigLoading() => const CheckoutConfigAsked(),
+    AppConfigLoaded(:final config) => CheckoutConfigChanged(config),
+    AppConfigError() => const CheckoutConfigChanged(null),
+  });
 
   void _onCartBillChanged(BuildContext context, CartPageState state) {
     if (!_hasAccount) return;
@@ -481,8 +496,12 @@ class _PageLifeState extends State<_PageLife> {
         unawaited(pickPlace());
       case CheckoutOutcome.chooseTime:
         unawaited(openTimeSheet());
+      case CheckoutOutcome.timeLost:
+        unawaited(_revealAtTop(_timeKey));
       case CheckoutOutcome.addPhone:
         unawaited(addPhone());
+      case CheckoutOutcome.retryTimes:
+        unawaited(readConfigAgain());
       case CheckoutOutcome.retryCartBill:
         unawaited(_retryCartBillForTap());
       case CheckoutOutcome.offline:
@@ -504,8 +523,8 @@ class _PageLifeState extends State<_PageLife> {
 
   /// The order goes out (Z1). A transfer while an order of the account is
   /// known to wait for its own opens the sheet of that order, with no call
-  /// (P3). The bloc confirms only with the times and a full bill of
-  /// the server, so the other case never comes.
+  /// (P3). The bloc confirms only with the times and a full bill, so the
+  /// other case never comes.
   void _send(CheckoutState state) {
     if (state.draft.payment != PaymentMethod.cash) {
       if (_waitingOrderId case final orderId?) {
@@ -560,13 +579,15 @@ class _PageLifeState extends State<_PageLife> {
 
   /// Nothing was made, and the server priced the order again (Z12, Z16): the
   /// page shows the answer, the cart prices again on its next visit (Z18),
-  /// and the fee the cart knew is told by the answer.
+  /// and the fee the cart knew is told by the answer. A refused time can mean
+  /// closed by hand, which only a new config tells: it is read once (B12).
   void _onAnswer(OrderRequest request, OrderChanged answer) {
     _bloc.add(CheckoutAnswerReceived(request: request, answer: answer));
     _cartPageBloc
       ..add(const CartBillOutdated())
       ..add(const CartFeeChangeSeen());
     _isRevealingChanges = true;
+    if (answer.time != null) unawaited(readConfigAgain());
   }
 
   /// The first alert of the answer, once the times are there (Z12, Z17): the
@@ -679,10 +700,22 @@ class _PageLifeState extends State<_PageLife> {
   /// Maintenance or an old version (Z20): the config is read again first, so
   /// its page tells what the config says now.
   Future<void> _openGate(String routeName) async {
+    await _refreshConfig();
+    if (mounted) _leave(() => context.goNamed(routeName));
+  }
+
+  Future<void> _refreshConfig() {
     final done = Completer<void>();
     context.read<AppConfigBloc>().add(AppConfigRefreshed(done: done));
-    await done.future;
-    if (mounted) _leave(() => context.goNamed(routeName));
+    return done.future;
+  }
+
+  /// One new read of the config, with the times hidden until it ends. A read
+  /// that failed changes nothing: the times are worked out from the last one.
+  Future<void> readConfigAgain() async {
+    _bloc.add(const CheckoutConfigAsked());
+    await _refreshConfig().timeout(_configLimit, onTimeout: () {});
+    if (mounted) _sendConfig(context.read<AppConfigBloc>().state);
   }
 
   /// Decided as it comes: the cart the order took is still here → the
@@ -930,6 +963,9 @@ class _PageLifeState extends State<_PageLife> {
         listenWhen: (prev, curr) => prev.place != curr.place,
         listener: (_, _) => _sendBloc.add(const OrderSendDismissed()),
       ),
+      BlocListener<AppConfigBloc, AppConfigState>(
+        listener: (_, state) => _sendConfig(state),
+      ),
       BlocListener<CartPageBloc, CartPageState>(
         listenWhen: (prev, curr) =>
             cartBillViewOf(prev) != cartBillViewOf(curr),
@@ -1136,7 +1172,7 @@ class _Time extends StatelessWidget {
       choice: choice,
       onAsap: () => life.choose(const CheckoutTimeChosen(AsapChoice())),
       onSlot: () => unawaited(life.openTimeSheet()),
-      onRetry: () => context.read<CheckoutBloc>().add(const CheckoutRetried()),
+      onRetry: () => unawaited(life.readConfigAgain()),
     );
   }
 }

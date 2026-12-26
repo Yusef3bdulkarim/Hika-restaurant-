@@ -28,11 +28,14 @@ import 'package:hika_app/features/app_config/domain/entities/branch.dart';
 import 'package:hika_app/features/app_config/domain/entities/opening_hours.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/app_config_bloc.dart';
 import 'package:hika_app/features/auth/domain/entities/app_user.dart';
+import 'package:hika_app/features/auth/domain/usecases/get_account_phone.dart';
 import 'package:hika_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:hika_app/features/cart/domain/entities/cart.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_bill.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_line.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_preview.dart';
+import 'package:hika_app/features/cart/domain/usecases/load_last_bill.dart';
+import 'package:hika_app/features/cart/domain/usecases/preview_cart.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_menu_bloc.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_page_bloc.dart';
@@ -51,6 +54,7 @@ import 'package:hika_app/features/checkout/presentation/widgets/checkout_change_
 import 'package:hika_app/features/checkout/presentation/widgets/checkout_footer.dart';
 import 'package:hika_app/features/checkout/presentation/widgets/checkout_phone_part.dart';
 import 'package:hika_app/features/checkout/presentation/widgets/checkout_time_part.dart';
+import 'package:hika_app/features/checkout/presentation/widgets/checkout_time_skeleton.dart';
 import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bloc.dart';
 import 'package:hika_app/features/menu/domain/entities/menu.dart';
 import 'package:hika_app/features/menu/domain/entities/menu_item.dart';
@@ -90,6 +94,12 @@ class _MockTransferActionBloc
     implements TransferActionBloc {}
 
 class _MockUrlLauncherService extends Mock implements UrlLauncherService {}
+
+class _MockPreviewCart extends Mock implements PreviewCart {}
+
+class _MockLoadLastBill extends Mock implements LoadLastBill {}
+
+class _MockGetAccountPhone extends Mock implements GetAccountPhone {}
 
 const _openText = 'open checkout';
 const _formText = 'address form';
@@ -404,16 +414,14 @@ OrderRequest _request({PaymentMethod payment = PaymentMethod.cash}) =>
     );
 
 /// `placeOrder` answered `changed` to [_request]: the bill of [_bill].
-OrderSendChanged _changed({PaymentMethod payment = PaymentMethod.cash}) =>
-    OrderSendChanged(
-      request: _request(payment: payment),
-      answer: OrderChanged(
-        preview: _bill().preview,
-        time: null,
-        transferOff: null,
-      ),
-      seq: 1,
-    );
+OrderSendChanged _changed({
+  PaymentMethod payment = PaymentMethod.cash,
+  TimeLostReason? time,
+}) => OrderSendChanged(
+  request: _request(payment: payment),
+  answer: OrderChanged(preview: _bill().preview, time: time, transferOff: null),
+  seq: 1,
+);
 
 /// The order `o1` number 1024 arrived with [cart], [_cart] by default.
 /// A cash order unless [isTransfer] says; null is an order found by a
@@ -432,12 +440,14 @@ OrderSendArrived _arrived({
 AppConfig _config({
   bool withBranch = true,
   String? restaurantPhone = _restaurantPhone,
+  bool closedNow = false,
 }) => AppConfig(
   minSupportedVersion: '1.0.0',
   latestVersion: '1.0.0',
   isUnderMaintenance: false,
   restaurantPhone: restaurantPhone,
   openingHours: const OpeningHours(opens: 11 * 60, closes: 3 * 60),
+  closedNow: closedNow,
   branch: withBranch
       ? const Branch(
           name: _branchName,
@@ -487,6 +497,7 @@ void main() {
     WidgetTester tester, {
     required CheckoutState state,
     Stream<CheckoutState> changes = const Stream.empty(),
+    CheckoutBloc? realBloc,
     DeliveryPlaceState place = const DeliveryPlaceState(),
     Stream<DeliveryPlaceState> placeChanges = const Stream.empty(),
     CartPageState? page,
@@ -496,6 +507,8 @@ void main() {
     AddressesState addresses = const AddressesState(uid: 'u1'),
     CartMenuState menu = const CartMenuState(menu: _menu),
     AppConfig? config,
+    AppConfigState? configState,
+    Stream<AppConfigState> configChanges = const Stream.empty(),
     Stream<AuthState> authChanges = const Stream.empty(),
     Stream<CartState> cartChanges = const Stream.empty(),
     OrderSendState send = const OrderSendIdle(),
@@ -560,7 +573,8 @@ void main() {
       initialState: const TransferActionIdle(),
     );
     configBloc = mockAppConfigBloc(
-      initial: AppConfigLoaded(config ?? _config()),
+      initial: configState ?? AppConfigLoaded(config ?? _config()),
+      changes: configChanges,
     );
     launcher = _MockUrlLauncherService();
 
@@ -585,7 +599,7 @@ void main() {
             key: state.pageKey,
             child: MultiBlocProvider(
               providers: [
-                BlocProvider<CheckoutBloc>.value(value: bloc),
+                BlocProvider<CheckoutBloc>.value(value: realBloc ?? bloc),
                 BlocProvider<CartMenuBloc>.value(value: menuBloc),
               ],
               child: CheckoutPage(
@@ -684,6 +698,16 @@ void main() {
 
   Finder inPart<T>(Finder matching) =>
       find.descendant(of: find.byType(T), matching: matching);
+
+  /// Nothing was sent to the bloc but what the test looked at.
+  void verifyNoMoreAdded() => verifyNever(() => bloc.add(any()));
+
+  /// The one read of the config that the page asked for.
+  AppConfigRefreshed refreshOf(MockAppConfigBloc configBloc) =>
+      verify(() => configBloc.add(captureAny(that: isA<AppConfigRefreshed>())))
+              .captured
+              .single
+          as AppConfigRefreshed;
 
   CheckoutFooter footerOf(WidgetTester tester) =>
       tester.widget<CheckoutFooter>(find.byType(CheckoutFooter));
@@ -1199,39 +1223,50 @@ void main() {
         // Assert
         verify(
           () => bloc.add(
-            CheckoutPlaceChanged(place: _addressPlace, area: _station),
+            CheckoutPlaceChanged(
+              place: _addressPlace,
+              area: (area: _station, isPending: false),
+            ),
           ),
         ).called(1);
         expect(find.text(_home), findsOneWidget);
         expect(find.text(_description), findsOneWidget);
       });
 
-      testWidgets('should forward a null area when the area is not known', (
-        tester,
-      ) async {
-        // Arrange
-        final placeChanges = StreamController<DeliveryPlaceState>();
-        addTearDown(placeChanges.close);
-        await pump(tester, state: _full(), placeChanges: placeChanges.stream);
+      for (final (name, area, isPending) in [
+        ('was removed', const AreaMissing(), false),
+        ('is not here yet', const AreaPending(), true),
+      ]) {
+        testWidgets('should forward no live area when the area $name', (
+          tester,
+        ) async {
+          // Arrange
+          final placeChanges = StreamController<DeliveryPlaceState>();
+          addTearDown(placeChanges.close);
+          await pump(tester, state: _full(), placeChanges: placeChanges.stream);
 
-        // Act
-        placeChanges.add(
-          const DeliveryPlaceState(
-            uid: 'u1',
-            isReady: true,
-            place: AreaPlace('station'),
-            area: AreaMissing(),
-          ),
-        );
-        await settle(tester);
+          // Act
+          placeChanges.add(
+            DeliveryPlaceState(
+              uid: 'u1',
+              isReady: true,
+              place: const AreaPlace('station'),
+              area: area,
+            ),
+          );
+          await settle(tester);
 
-        // Assert
-        verify(
-          () => bloc.add(
-            const CheckoutPlaceChanged(place: AreaPlace('station'), area: null),
-          ),
-        ).called(1);
-      });
+          // Assert
+          verify(
+            () => bloc.add(
+              CheckoutPlaceChanged(
+                place: const AreaPlace('station'),
+                area: (area: null, isPending: isPending),
+              ),
+            ),
+          ).called(1);
+        });
+      }
 
       testWidgets('should forward another area once when the place moves '
           'to it', (tester) async {
@@ -1249,7 +1284,7 @@ void main() {
           () => bloc.add(
             CheckoutPlaceChanged(
               place: const AddressPlace(addressId: 'a1', areaId: 'market'),
-              area: _market,
+              area: (area: _market, isPending: false),
             ),
           ),
         ).called(1);
@@ -1516,20 +1551,66 @@ void main() {
         expect(tester.getRect(mark).top, greaterThanOrEqualTo(0));
       });
 
-      testWidgets('should ask the bloc again when the times retry is tapped', (
-        tester,
-      ) async {
+      testWidgets('should read the config again when the times retry is '
+          'tapped', (tester) async {
         // Arrange
         await pump(
           tester,
           state: _full(options: null, times: CheckoutLoad.failed),
         );
+        clearInteractions(bloc);
 
         // Act
         await tapShown(tester, inPart<CheckoutTimePart>(find.text(_retry)));
+        verify(() => bloc.add(const CheckoutConfigAsked())).called(1);
+        verifyNoMoreAdded();
+        refreshOf(configBloc).done!.complete();
+        await settle(tester);
 
         // Assert
-        verify(() => bloc.add(const CheckoutRetried())).called(1);
+        verify(() => bloc.add(CheckoutConfigChanged(_config()))).called(1);
+      });
+
+      for (final (name, state, event) in [
+        (
+          'is here',
+          AppConfigLoaded(_config()),
+          CheckoutConfigChanged(_config()),
+        ),
+        (
+          'is on its way',
+          const AppConfigLoading(),
+          const CheckoutConfigAsked(),
+        ),
+        (
+          'could not be read',
+          const AppConfigError(NetworkFailure()),
+          const CheckoutConfigChanged(null),
+        ),
+      ]) {
+        testWidgets('should say what it knows of the config when it opens and '
+            'the config $name', (tester) async {
+          // Arrange + Act
+          await pump(tester, state: _full(), configState: state);
+
+          // Assert
+          verify(() => bloc.add(event)).called(1);
+        });
+      }
+
+      testWidgets('should forward the config when it changes', (tester) async {
+        // Arrange
+        final configs = StreamController<AppConfigState>();
+        addTearDown(configs.close);
+        await pump(tester, state: _full(), configChanges: configs.stream);
+
+        // Act
+        configs.add(AppConfigLoaded(_config(closedNow: true)));
+        await settle(tester);
+
+        // Assert
+        verify(() => bloc.add(CheckoutConfigChanged(_config(closedNow: true))))
+            .called(1);
       });
 
       testWidgets('should ask for the times when the app comes back', (
@@ -1544,6 +1625,86 @@ void main() {
 
         // Assert
         verify(() => bloc.add(const CheckoutTimesAsked())).called(1);
+      });
+    });
+
+    // The page over the real bloc: 12:00 م in Cairo, open.
+    group('times of the phone', () {
+      late StreamController<OrderSendState> sends;
+      late StreamController<AppConfigState> configs;
+
+      setUp(() {
+        sends = StreamController<OrderSendState>.broadcast();
+        configs = StreamController<AppConfigState>.broadcast();
+        addTearDown(() {
+          unawaited(sends.close());
+          unawaited(configs.close());
+        });
+      });
+
+      // The bloc is made here and not in `setUp`, so its events run on the
+      // test clock.
+      Future<void> pumpReal(WidgetTester tester) {
+        final getPhone = _MockGetAccountPhone();
+        when(() => getPhone('u1'))
+            .thenAnswer((_) async => const ApiSuccess(_accountPhone));
+        final real =
+            CheckoutBloc(
+              _MockPreviewCart(),
+              _MockLoadLastBill(),
+              getPhone,
+              clock: () => DateTime.utc(2026, 10, 22, 9),
+            )..add(
+              CheckoutStarted(
+                uid: 'u1',
+                place: _addressPlace,
+                area: (area: _station, isPending: false),
+                method: CheckoutMethod.delivery,
+                cartBill: cartBillViewOf(_priced()),
+                online: false,
+              ),
+            );
+        addTearDown(() => unawaited(real.close()));
+        return pump(
+          tester,
+          state: _full(),
+          realBloc: real,
+          sendChanges: sends.stream,
+          configChanges: configs.stream,
+        );
+      }
+
+      testWidgets('should show the times with no bars and no call when it '
+          'opens offline', (tester) async {
+        // Arrange + Act
+        await pumpReal(tester);
+
+        // Assert
+        expect(find.byType(CheckoutTimeSkeleton), findsNothing);
+        expect(
+          inPart<CheckoutTimePart>(find.text(l10n.addressMinutes(45))),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('should show closed by hand after a refused time, and bars '
+          'until the config is read', (tester) async {
+        // Arrange
+        await pumpReal(tester);
+
+        // Act
+        sends.add(_changed(time: TimeLostReason.closed));
+        await settle(tester);
+        expect(find.byType(CheckoutTimeSkeleton), findsOneWidget);
+        configs.add(AppConfigLoaded(_config(closedNow: true)));
+        await tester.pump();
+        refreshOf(configBloc).done!.complete();
+        await settle(tester);
+
+        // Assert
+        expect(find.byType(CheckoutTimeSkeleton), findsNothing);
+        expect(find.text(_closed), findsOneWidget);
+        expect(find.text(_asapEnded), findsOneWidget);
       });
     });
 
@@ -1791,6 +1952,62 @@ void main() {
         // Assert
         expect(find.text(_slotConfirm), findsOneWidget);
         verify(() => bloc.add(const CheckoutTimesAsked())).called(1);
+      });
+
+      testWidgets('should scroll to the alert and open no sheet when the time '
+          'was lost at the tap', (tester) async {
+        // Arrange
+        final changes = StreamController<CheckoutState>();
+        addTearDown(changes.close);
+        await pump(
+          tester,
+          state: _full(),
+          changes: changes.stream,
+          size: const Size(360, 640),
+        );
+        await tester.drag(
+          find.byType(SingleChildScrollView).first,
+          const Offset(0, -4000),
+        );
+        await settle(tester);
+
+        // Act
+        await emitOutcome(
+          tester,
+          changes,
+          CheckoutOutcome.timeLost,
+          base: _full(time: const NoTime(lost: TimeLostReason.slotGone)),
+        );
+
+        // Assert
+        final alert = tester.getRect(find.text(_slotGone));
+        expect(alert.top, greaterThanOrEqualTo(0));
+        expect(alert.bottom, lessThanOrEqualTo(640));
+        expect(find.text(_slotConfirm), findsNothing);
+        verifyNever(() => sendBloc.add(any(that: isA<OrderSendRequested>())));
+      });
+
+      testWidgets('should read the config once when a tap found no times', (
+        tester,
+      ) async {
+        // Arrange
+        final changes = StreamController<CheckoutState>();
+        addTearDown(changes.close);
+        await pump(tester, state: _full(), changes: changes.stream);
+
+        // Act
+        await emitOutcome(
+          tester,
+          changes,
+          CheckoutOutcome.retryTimes,
+          base: _full(options: null, times: CheckoutLoad.loading),
+        );
+        refreshOf(configBloc).done!.complete();
+        clearInteractions(bloc);
+        await settle(tester);
+
+        // Assert
+        verify(() => bloc.add(CheckoutConfigChanged(_config()))).called(1);
       });
 
       testWidgets('should open the phone sheet when the phone must be '
@@ -2417,6 +2634,63 @@ void main() {
           verify(() => cartPageBloc.add(const CartFeeChangeSeen())).called(1);
         });
 
+        testWidgets('should read the config once, after the answer, when the '
+            'server refused the time', (tester) async {
+          // Arrange
+          await pumpSending(tester);
+          clearInteractions(bloc);
+          final answer = _changed(time: TimeLostReason.closed);
+
+          // Act
+          sends.add(answer);
+          await settle(tester);
+
+          // Assert
+          verifyInOrder([
+            () => bloc.add(
+              CheckoutAnswerReceived(
+                request: answer.request,
+                answer: answer.answer,
+              ),
+            ),
+            () => bloc.add(const CheckoutConfigAsked()),
+          ]);
+          verifyNoMoreAdded();
+          refreshOf(configBloc).done!.complete();
+          await settle(tester);
+          verify(() => bloc.add(CheckoutConfigChanged(_config()))).called(1);
+        });
+
+        testWidgets('should go on with the config it knows when the read takes '
+            'over 10 seconds', (tester) async {
+          // Arrange
+          await pumpSending(tester);
+          clearInteractions(bloc);
+
+          // Act
+          sends.add(_changed(time: TimeLostReason.closed));
+          await settle(tester);
+          await tester.pump(const Duration(seconds: 10));
+
+          // Assert
+          verify(() => bloc.add(CheckoutConfigChanged(_config()))).called(1);
+        });
+
+        testWidgets('should not read the config when the time is still '
+            'there', (tester) async {
+          // Arrange
+          await pumpSending(tester);
+
+          // Act
+          sends.add(_changed());
+          await settle(tester);
+
+          // Assert
+          verifyNever(
+            () => configBloc.add(any(that: isA<AppConfigRefreshed>())),
+          );
+        });
+
         for (final (name, change, state, shown, fromBottom) in [
           (
             'cprice',
@@ -2816,13 +3090,7 @@ void main() {
             await pumpSending(tester);
             sends.add(OrderSendRefused(refusal: refusal, seq: 1));
             await settle(tester);
-            final refresh =
-                verify(
-                      () => configBloc.add(
-                        captureAny(that: isA<AppConfigRefreshed>()),
-                      ),
-                    ).captured.single
-                    as AppConfigRefreshed;
+            final refresh = refreshOf(configBloc);
             expect(find.text(text), findsNothing);
 
             // Act
@@ -3024,6 +3292,7 @@ void main() {
         // Arrange
         await pumpAccount(tester);
         await loseSession(tester);
+        clearInteractions(bloc);
 
         // Act
         places.add(_placeIn(_market));
