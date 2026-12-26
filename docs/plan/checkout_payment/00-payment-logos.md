@@ -135,7 +135,13 @@ Not rendered: read from the page source. The two images are `/_blob/` links in t
 The gray line icon looks weak beside two full colour logos. Three marks drawn in the same square, seen in `docs/brief/design/payment-logos/cash-options.png`:
 - (1) a white note on the app's green `#2E7D4F` · (2) two green notes on white with the border · (3) a white note with a gold coin on green
 - The chosen one goes on every place of L4, the cash row of the order page at 24 too (it kept its line icon in the first prompt)
-- **My pick: (1)**: as simple as the speech mark, and still clear at 24
+- **Refused (user, 2026-12-26):** all three, the drawings and the green too, which does not fit the app
+
+Second round, in the app's own colours, `docs/brief/design/payment-logos/cash-options-2.png`:
+- (1) an open hand and a gold coin on `primaryDeep` `#5C1118` · (2) a burgundy wallet on `primaryTint`, close to the wallet icon of the points ·
+  (3) a coin with «ج.م» on `primaryDeep`, the word is small at 24 · (4) the hand and coin in burgundy on white with the border
+- **My pick: (1)**: it says «paid by hand», as strong as the speech mark, and its dark burgundy is far from the Vodafone red. The hand is drawn after the
+  Lucide icon `hand-coins`: check its licence note before Build
 
 First plan for after the run: re-pull `M1-Payment`, `M1-Selections`, `M5-16-*`, `M5-18-*`, `M6-20-*`, `M6-21-*`, check them against the points, then a small Build plan (`checkout_payment/12`).
 The order page is not built yet: its row goes into `orders/06` task 12.

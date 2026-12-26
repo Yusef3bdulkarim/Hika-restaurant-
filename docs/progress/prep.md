@@ -4,7 +4,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 
 ## Waiting for user
 
-- **Payment logos, point L6** (the cash icon: 1, 2 or 3) in `docs/plan/checkout_payment/00-payment-logos.md`. After the answer: a short Claude Design prompt
+- **Payment logos, point L6** (the cash icon, second round: 1 to 4) in `docs/plan/checkout_payment/00-payment-logos.md`. After the answer: a short Claude Design prompt
 
 ## Now
 
