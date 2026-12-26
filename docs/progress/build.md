@@ -4,10 +4,11 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 
 ## Waiting for user
 
-- **checkout_payment/10 task 09, the phone run** (RMX2001 is enough, the Firebase Emulator runs on the PC, never the Android one). The user: (1) connects the phone by USB,
-  (2) answers: dummy Telegram values in `functions/.secret.local` first, so the test orders do not reach the real group «هيكا تجربه»? (Build's pick: yes). Look also at the
-  bottom padding (12) of the closed time card, and page 19 on a small screen with a big font. After «تمام»: merge → deploy `placeOrder` and `staffMessages` to `hika-dev`
-  from `develop` **before** the new app is tried there → one waiting order → the silent card in the group. Then a new chat: `checkout_payment/11`
+- **checkout_payment/10 task 09, «تمام» for the merge of PR #120.** The phone run passed (RMX2001, Firebase Emulator, 5 orders; step 1 by the user, 2-4 by Build over adb at the user's request).
+  After «تمام»: merge → deploy `placeOrder` and `staffMessages` to `hika-dev` from `develop` **before** the normal dev app goes back on the phone → one waiting order → the silent card in
+  the group. Then a new chat: `checkout_payment/11`
+- A real phone reaches the Firebase Emulator only with `adb reverse` on 8080 / 9099 / 5001 / 9199, `automaticHostMapping: false` in the 4 providers and cleartext on in the debug manifest
+  (edits for the build only, never committed). `functions/.secret.local` holds dummy Telegram values (user, 2026-12-26)
 
 ## Before any release (must be done)
 
