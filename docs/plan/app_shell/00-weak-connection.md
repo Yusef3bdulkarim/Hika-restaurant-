@@ -57,7 +57,7 @@ _Status: **decided** · 2026-12-26 · W1-W7 one by one (user). Next: a Build pla
   meal pages and the list of areas
 - **W7 Orders** ✓ (b), changed the same day (user, 2026-12-26): a good connection must show the real stage at once, never an old one that then changes. So the running
   order waits for the server 3 seconds at most, with the loading look, then the copy of the phone shows and corrects itself when the answer comes (as W1; the 3
-  seconds are Claude's number, to confirm with the plan). Also the order page and the cards of Home. A live list that is already here shows with no wait.
+  seconds confirmed by the user). Also the order page and the cards of Home. A live list that is already here shows with no wait.
   The past orders load under it by themselves and never hold it back: 10 seconds at most for the server, then the copy, or the retry when there is none.
   Cancel and rating follow W5. No line for a slow connection, so an old stage from the copy is not marked as old (accepted). «لا يوجد اتصال
   بالإنترنت» with «آخر تحديث» only when the phone has no network at all: then the copy shows at once
