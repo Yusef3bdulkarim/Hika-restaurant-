@@ -1,6 +1,6 @@
 # Weak connection in the whole app · Review
 
-_Started 2026-12-26 (prep step 56). One point at a time with the user → a Build plan, and changes in the orders plans not built yet._
+_Status: **decided** · 2026-12-26 · W1-W7 one by one (user). Next: a Build plan, and changes in the orders plans not built yet._
 
 - **Ask (user, 2026-12-25):** the connection in the villages is very weak: few errors, nothing waits 60 seconds
 - **Covered already:** cart and checkout (`checkout_payment/11` P5) · reorder waits 10 seconds at most (`orders/10` P2) · sign-out waits 5 (`orders/12` P1)
@@ -27,7 +27,7 @@ _Started 2026-12-26 (prep step 56). One point at a time with the user → a Buil
 | W4 | Receipt upload | its name (`startReceiptUpload`) can wait 60 seconds · a failure retries by itself only when the network went away and came back, which a slow phone never sees | ✓ (a) |
 | W5 | Buttons that lock the page: send the receipt, change the method, cancel, save an address, save the phone | up to 60 seconds, and back does nothing while the receipt is sent. The same call again is safe for the transfer calls (03 R18), `saveAddress` (01) and `completeProfile` | ✓ (a) |
 | W6 | Delete an address and «تراجع» | the card goes at once, the failure can come 60 seconds later, on another page | ✓ (a) |
-| W7 | Orders, plans 05-09, not built | «طلباتي» keeps its skeleton until the running stream **and** the first past page answered (09 M15), so a running order on the phone waits for the old ones: 10 seconds, or no limit · the copy shows «لا يوجد اتصال» also when the connection is only slow (`isLive` false, 06 J16, 09 M16) · cancel and rating: 60 seconds | open |
+| W7 | Orders, plans 05-09, not built | «طلباتي» keeps its skeleton until the running stream **and** the first past page answered (09 M15), so a running order on the phone waits for the old ones: 10 seconds, or no limit · the copy shows «لا يوجد اتصال» also when the connection is only slow (`isLive` false, 06 J16, 09 M16) · cancel and rating: 60 seconds | ✓ (b) |
 
 ## Decisions (user)
 
@@ -55,3 +55,14 @@ _Started 2026-12-26 (prep step 56). One point at a time with the user → a Buil
 - **W6 Addresses** ✓ (a) (user, 2026-12-26): no rule of their own. Delete and «تراجع» follow W5, the card still goes at once. A failure brings the address back with
   «تعذر حذف العنوان» and «إعادة المحاولة», which names the action also from another page. The first load follows W2 (30 seconds), and so do offers, search, the item and
   meal pages and the list of areas
+- **W7 Orders** ✓ (b) (user, 2026-12-26), not Claude's pick: the running order shows at once from the phone and corrects itself when the answer comes, the past ones load under
+  it by themselves. They wait 10 seconds at most for the server, then the copy, or the retry when there is none. Cancel and rating follow W5. No line for a slow
+  connection, so an old stage on the page is not marked as old (accepted). «لا يوجد اتصال بالإنترنت» with «آخر تحديث» only when the phone has no network at all
+
+## For the plan
+
+- **Build plan** `app_shell/05-weak_connection` (proposed name): W1-W6 in the built code, W3 also in the menu docs, `public/catalog` and `tool/hika_photo`.
+  Proposed place: after `menu/10`, which changes the same start and menu files, and before `orders/01`
+- **Changed plans, not built:** `orders/05` (K8, K14), `06` (J16), `07` (R3, R14, R15), `08` (page 21, W4), `09` (M15, M16), `11` (cards from the copy), only where they say otherwise
+- **Later epics** (wallet, account) follow the same rules: 3 seconds at the start · 30 before a first load says an error · two tries of 15 for a tap
+- To check on a phone: W2 when the first message came and the rest did not (no limit in the SDK) · the upload on iOS
