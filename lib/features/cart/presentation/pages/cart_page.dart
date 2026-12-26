@@ -123,13 +123,13 @@ enum _CartView { loadFailed, empty, lines }
 bool _isOnline(ConnectivityState state) => state is! ConnectivityOffline;
 
 /// Tells the [CartPageBloc] when the page is the visible one and when the
-/// connection changes, and answers its checkout outcomes. While the page is
-/// hidden (another tab, or a page over it) the outcomes are ignored. Leaving
-/// the page accepts the new prices and drops a refused promo code. The cart
-/// changes come from the shell, which sees them from every page.
+/// connection changes. Leaving the page accepts the new prices and drops a
+/// refused promo code. The cart changes come from the shell, which sees them
+/// from every page.
 ///
-/// It opens the sheets of the page, and says a changed delivery fee once the
-/// customer can see it: not while the page is hidden or under a sheet.
+/// It opens the checkout and the sheets of the page, and says a changed
+/// delivery fee once the customer can see it: not while the page is hidden or
+/// under a sheet.
 ///
 /// It also asks the [CartMenuBloc] for the extras, once each time the page opens
 /// with lines or an empty cart gets lines on it, so they stay the same while
@@ -243,32 +243,9 @@ class _PageLifeState extends State<_PageLife> {
   void _onConnectionChanged(BuildContext context, ConnectivityState state) =>
       _pageBloc.add(CartPageOnlineChanged(online: _isOnline(state)));
 
-  void _onCheckoutOutcome(BuildContext context, CartPageState state) {
-    if (!_visible) return;
-    switch (state.outcome?.result) {
-      case CheckoutResult.open:
-        unawaited(_openCheckout());
-      case CheckoutResult.offline:
-        final l10n = AppLocalizations.of(context);
-        showHikaSnackbar(
-          context,
-          l10n.offlineTitle,
-          actionLabel: l10n.retry,
-          onAction: _retryCheckout,
-        );
-      case null:
-        break;
-    }
-  }
-
-  void _retryCheckout() {
-    // The snackbar stays for a moment after the page is left.
-    if (mounted && _visible) _pageBloc.add(const CartCheckoutTapped());
-  }
-
-  /// Opens the checkout once: two taps answered in the same frame, before the
-  /// page could cover the button, open one page.
-  Future<void> _openCheckout({Map<String, String> query = const {}}) async {
+  /// Opens the checkout once: two taps in the same frame, before the page could
+  /// cover the button, open one page.
+  Future<void> openCheckout({Map<String, String> query = const {}}) async {
     if (_isCheckingOut) return;
     _isCheckingOut = true;
     try {
@@ -278,15 +255,15 @@ class _PageLifeState extends State<_PageLife> {
     }
   }
 
-  /// Waits for the pricing to end, as its answer can be another fee, and for a
-  /// full bill, so the bill on the screen says the same fee. A change that came
-  /// while the page was hidden is said when it opens, on the kept bill or on
-  /// the one that the opening prices.
+  /// Waits for the check that runs to end, as its answer can be another fee,
+  /// and for a bill, so the screen says the same fee. A change that came while
+  /// the page was hidden is said when it opens, or once the check that the
+  /// opening asks for ends.
   void _tellFeeChange() {
-    final CartPageState(:pricing, :bill, :feeChange) = _pageBloc.state;
+    final CartPageState(:isChecking, :bill, :feeChange) = _pageBloc.state;
     if (feeChange == null ||
-        pricing == CartPricing.pricing ||
-        bill is! FullBill ||
+        isChecking ||
+        bill == null ||
         !_visible ||
         _underSheet) {
       return;
@@ -391,7 +368,7 @@ class _PageLifeState extends State<_PageLife> {
         // Only offered with a phone.
         if (phone != null) await dialPhone(context, widget.launcher, phone);
       case AreaPickupChosen():
-        unawaited(_openCheckout(query: AppRoutes.checkoutPickup));
+        unawaited(openCheckout(query: AppRoutes.checkoutPickup));
     }
   }
 
@@ -413,12 +390,10 @@ class _PageLifeState extends State<_PageLife> {
         listener: _onConnectionChanged,
       ),
       BlocListener<CartPageBloc, CartPageState>(
-        listenWhen: (prev, curr) => prev.outcome != curr.outcome,
-        listener: _onCheckoutOutcome,
-      ),
-      BlocListener<CartPageBloc, CartPageState>(
         listenWhen: (prev, curr) =>
-            prev.feeChange != curr.feeChange || prev.pricing != curr.pricing,
+            prev.feeChange != curr.feeChange ||
+            prev.isChecking != curr.isChecking ||
+            (prev.bill == null) != (curr.bill == null),
         listener: (_, _) => _tellFeeChange(),
       ),
     ],
@@ -578,7 +553,7 @@ class _CartContentState extends State<_CartContent>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const _PriceError(),
+                const _CodeError(),
                 const _PriceAlert(),
                 const _AreaClosedAlert(),
                 const _Place(),
@@ -617,17 +592,18 @@ const _alertPadding = EdgeInsets.fromLTRB(
   HikaSpacing.sm,
 );
 
-/// Stays while a failed cart is priced again: if it went and came back with
-/// every change, the extras would move under the finger.
-class _PriceError extends StatelessWidget {
-  const _PriceError();
+/// The code could not be checked. Stays while it is checked again: if it went
+/// and came back, the extras would move under the finger.
+class _CodeError extends StatelessWidget {
+  const _CodeError();
 
   @override
   Widget build(BuildContext context) =>
       BlocBuilder<CartPageBloc, CartPageState>(
         buildWhen: (prev, curr) =>
-            curr.pricing != CartPricing.pricing && prev.pricing != curr.pricing,
-        builder: (context, state) => state.pricing == CartPricing.failed
+            curr.codeCheck != CodeCheck.checking &&
+            prev.codeCheck != curr.codeCheck,
+        builder: (context, state) => state.codeCheck == CodeCheck.failed
             ? Padding(
                 padding: _alertPadding,
                 child: CartPriceError(
@@ -897,10 +873,6 @@ class _DiscountsState extends State<_Discounts> {
   late final CartPageBloc _pageBloc;
   bool _visible = false;
 
-  /// The code, null for none, of the pricing the customer asked for with
-  /// «تطبيق» or its retry. Kept until that pricing ends, or the page is left.
-  ({String? code})? _asked;
-
   @override
   void initState() {
     super.initState();
@@ -912,7 +884,6 @@ class _DiscountsState extends State<_Discounts> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _visible = TickerMode.valuesOf(context).enabled;
-    if (!_visible) _asked = null;
   }
 
   void _apply(String code) {
@@ -920,8 +891,12 @@ class _DiscountsState extends State<_Discounts> {
       _showOffline(() => _apply(code));
       return;
     }
-    // The code that is already on the cart is not priced again.
-    if (code != _cartBloc.state.cart.promoCode) _asked = (code: code);
+    // The code is on the cart already, refused: the cart does not change, so
+    // nothing else asks about it again.
+    if (code == _cartBloc.state.cart.promoCode) {
+      _pageBloc.add(const CartPageRetried());
+      return;
+    }
     _cartBloc.add(CartPromoCodeSet(code, announceReplaced: false));
   }
 
@@ -931,32 +906,6 @@ class _DiscountsState extends State<_Discounts> {
       return;
     }
     _pageBloc.add(CartBalanceToggled(useBalance));
-  }
-
-  /// Says it once when the network fails after «تطبيق» or its retry.
-  void _onPageState(BuildContext context, CartPageState state) {
-    if (_asked != (code: state.cart.promoCode) ||
-        state.pricing == CartPricing.pricing) {
-      return;
-    }
-    _asked = null;
-    if (state.pricing == CartPricing.offline) _showOffline(_retryPricing);
-  }
-
-  void _retryPricing() {
-    final CartPageState(:pricing, :cart) = _pageBloc.state;
-    // Priced since: no new pricing would come to end the wait.
-    if (pricing == CartPricing.ready) return;
-    _asked = (code: cart.promoCode);
-    _pageBloc.add(const CartPageRetried());
-  }
-
-  /// The code never reached the cart, so its pricing will not come.
-  void _onCartState(BuildContext context, CartState state) {
-    if (state.notice is CartSaveFailedNotice &&
-        _asked != (code: state.cart.promoCode)) {
-      _asked = null;
-    }
   }
 
   void _showOffline(VoidCallback retry) {
@@ -977,44 +926,33 @@ class _DiscountsState extends State<_Discounts> {
     final promoCode = context.select(
       (CartBloc bloc) => bloc.state.cart.promoCode,
     );
-    final (:codeState, :isPricing, :showAmounts) = context.select((
-      CartPageBloc bloc,
-    ) {
+    final (:codeState, :isPricing) = context.select((CartPageBloc bloc) {
       final state = bloc.state;
       final codeState = state.codeOf(_cartBloc.state.cart);
       return (
         codeState: codeState,
-        // A new code is on the cart a moment before its pricing starts.
+        // A new code is on the cart a moment before its check starts.
         isPricing:
             promoCode != null &&
             codeState == null &&
-            (state.pricing == CartPricing.pricing ||
+            (state.codeCheck == CodeCheck.checking ||
                 state.cart.promoCode != promoCode),
-        showAmounts: state.bill is! LocalBill,
       );
     });
 
-    return MultiBlocListener(
-      listeners: [
-        BlocListener<CartPageBloc, CartPageState>(listener: _onPageState),
-        BlocListener<CartBloc, CartState>(listener: _onCartState),
-      ],
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: HikaSpacing.screenMargin,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: HikaSpacing.screenMargin),
+      child: _DiscountsCard(
+        code: CartCodeSection(
+          promoCode: promoCode,
+          codeState: codeState,
+          isPricing: isPricing,
+          showAmounts: true,
+          onApply: _apply,
+          onRemove: () => _cartBloc.add(const CartPromoCodeSet(null)),
+          onFocusChanged: widget.onCodeFocusChanged,
         ),
-        child: _DiscountsCard(
-          code: CartCodeSection(
-            promoCode: promoCode,
-            codeState: codeState,
-            isPricing: isPricing,
-            showAmounts: showAmounts,
-            onApply: _apply,
-            onRemove: () => _cartBloc.add(const CartPromoCodeSet(null)),
-            onFocusChanged: widget.onCodeFocusChanged,
-          ),
-          onBalanceToggled: _toggleBalance,
-        ),
+        onBalanceToggled: _toggleBalance,
       ),
     );
   }
@@ -1029,29 +967,18 @@ class _DiscountsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bill = _watchBill(context);
-    final (
-      :balance,
-      :useBalance,
-      :pricedWithBalance,
-      :showAmounts,
-      :isOffline,
-    ) = context.select((CartPageBloc bloc) {
+    final cart = context.select((CartBloc bloc) => bloc.state.cart);
+    final (:balance, :points, :useBalance, :isPointsPending) = context.select((
+      CartPageBloc bloc,
+    ) {
       final state = bloc.state;
       return (
-        balance: state.answer?.balance,
+        balance: state.itemsBill?.balance,
+        points: state.cart == cart ? state.itemsBill?.points : null,
         useBalance: state.useBalance,
-        pricedWithBalance: state.answer?.useBalance ?? false,
-        showAmounts: state.bill is! LocalBill,
-        isOffline: state.pricing == CartPricing.offline,
+        isPointsPending: !state.hasRules,
       );
     });
-    // Offline the points are not shown, also with a full bill.
-    final points = switch (bill) {
-      FullBill(:final preview) when !isOffline => preview.points,
-      _ => null,
-    };
-    final isPointsPending = bill == null && !isOffline;
 
     return CartDiscountsCard(
       code: code,
@@ -1060,8 +987,8 @@ class _DiscountsCard extends StatelessWidget {
           : CartBalancePanel(
               balance: balance,
               useBalance: useBalance,
-              pricedWithBalance: pricedWithBalance,
-              showAmounts: showAmounts,
+              pricedWithBalance: useBalance,
+              showAmounts: true,
               onChanged: onBalanceToggled,
               points: points,
               isPointsPending: isPointsPending,
@@ -1070,12 +997,14 @@ class _DiscountsCard extends StatelessWidget {
   }
 }
 
-/// The bill, only when it is of the cart on the screen. Null → not priced yet.
+/// The bill, only when it is of the cart on the screen. Null → the area is not
+/// here yet.
 CartBill? _watchBill(BuildContext context) {
   final cart = context.select((CartBloc bloc) => bloc.state.cart);
-  return context.select(
+  final bill = context.select(
     (CartPageBloc bloc) => bloc.state.cart == cart ? bloc.state.bill : null,
   );
+  return bill == null ? null : FullBill(preview: bill);
 }
 
 class _Bill extends StatelessWidget {
@@ -1109,20 +1038,16 @@ class _Footer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (:strip, :checkoutPending, :nothingToOrder) = context.select(
-      (CartPageBloc bloc) => (
-        strip: bloc.state.strip,
-        checkoutPending: bloc.state.checkoutPending,
-        nothingToOrder: bloc.state.nothingToOrder,
-      ),
+    final (:strip, :nothingToOrder) = context.select(
+      (CartPageBloc bloc) =>
+          (strip: bloc.state.strip, nothingToOrder: bloc.state.nothingToOrder),
     );
     return CartFooter(
       bill: _watchBill(context),
       strip: strip,
-      checkoutPending: checkoutPending,
+      checkoutPending: false,
       nothingToOrder: nothingToOrder,
-      onCheckout: () =>
-          context.read<CartPageBloc>().add(const CartCheckoutTapped()),
+      onCheckout: () => unawaited(_PageLife.of(context).openCheckout()),
     );
   }
 }

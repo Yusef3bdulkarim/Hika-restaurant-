@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/app.dart';
 import 'package:hika_app/core/config/flavor.dart';
 import 'package:hika_app/core/di/injection.dart';
+import 'package:hika_app/core/error/failure.dart';
 import 'package:hika_app/core/launcher/url_launcher_service.dart';
 import 'package:hika_app/core/presentation/view_status.dart';
 import 'package:hika_app/features/address/domain/entities/address.dart';
@@ -15,6 +16,7 @@ import 'package:hika_app/features/address/domain/entities/delivery_place.dart';
 import 'package:hika_app/features/address/domain/entities/geo_location.dart';
 import 'package:hika_app/features/address/presentation/bloc/addresses_bloc.dart';
 import 'package:hika_app/features/address/presentation/bloc/delivery_place_bloc.dart';
+import 'package:hika_app/features/app_config/domain/entities/app_config.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/app_config_bloc.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/splash_bloc.dart';
 import 'package:hika_app/features/auth/presentation/bloc/auth_bloc.dart';
@@ -38,6 +40,7 @@ import '../../../helpers/mock_waiting_transfer_bloc.dart';
 
 void main() {
   late StreamController<DeliveryPlaceState> changes;
+  late StreamController<AppConfigState> configs;
   late MockDeliveryPlaceBloc placeBloc;
   late MockCartPageBloc pageBloc;
 
@@ -45,11 +48,15 @@ void main() {
 
   setUp(() {
     changes = StreamController<DeliveryPlaceState>();
+    configs = StreamController<AppConfigState>();
     placeBloc = mockDeliveryPlaceBloc(changes: changes.stream);
     pageBloc = mockCartPageBloc();
   });
 
-  tearDown(() => changes.close());
+  tearDown(() async {
+    await changes.close();
+    await configs.close();
+  });
 
   /// The events sent since the last call.
   List<CartPageEvent> takeSent() {
@@ -71,6 +78,9 @@ void main() {
         MultiBlocProvider(
           providers: [
             BlocProvider<DeliveryPlaceBloc>.value(value: placeBloc),
+            BlocProvider<AppConfigBloc>.value(
+              value: mockAppConfigBloc(changes: configs.stream),
+            ),
             BlocProvider<CartPageBloc>.value(value: pageBloc),
           ],
           child: const CartAreaListener(child: SizedBox()),
@@ -102,7 +112,7 @@ void main() {
     ) async {
       await emit(tester, const [_reading, _noPlace]);
 
-      expect(takeSent(), const [CartPageAreaChanged(uid: 'u1', areaId: null)]);
+      expect(takeSent(), const [_noAreaEvent]);
     });
 
     final firstData = [
@@ -111,11 +121,11 @@ void main() {
       (name: 'missing', state: _missing),
     ];
     for (final (:name, :state) in firstData) {
-      testWidgets('should send one event when the stored area is ready and its '
-          'first data says $name', (tester) async {
+      testWidgets('should send the stored area as pending, then its first data '
+          'when it says $name', (tester) async {
         await emit(tester, [_reading, _pending, state]);
 
-        expect(takeSent(), const [_areaEvent]);
+        expect(takeSent(), [_pendingEvent, _eventOf(state)]);
       });
     }
 
@@ -132,10 +142,10 @@ void main() {
       (name: 'the area comes back', from: _missing, to: _found()),
     ];
     for (final (:name, :from, :to) in updates) {
-      testWidgets('should send one event when $name', (tester) async {
+      testWidgets('should send the new data once when $name', (tester) async {
         await emit(tester, [to], before: [_pending, from]);
 
-        expect(takeSent(), const [_areaEvent]);
+        expect(takeSent(), [_eventOf(to)]);
       });
     }
 
@@ -159,13 +169,11 @@ void main() {
 
     testWidgets('should send one event when the fee changed while the areas '
         'could not be read', (tester) async {
-      await emit(
-        tester,
-        [_pending, _found(fee: _fixed(35))],
-        before: [_found()],
-      );
+      final changed = _found(fee: _fixed(35));
 
-      expect(takeSent(), const [_areaEvent]);
+      await emit(tester, [_pending, changed], before: [_found()]);
+
+      expect(takeSent(), [_eventOf(changed)]);
     });
 
     testWidgets('should send nothing when the areas are back with the same '
@@ -178,15 +186,11 @@ void main() {
     testWidgets('should send the new area when another one is chosen', (
       tester,
     ) async {
-      await emit(
-        tester,
-        [_found(place: const AreaPlace('area2'))],
-        before: [_found()],
-      );
+      final other = _found(place: const AreaPlace('area2'));
 
-      expect(takeSent(), const [
-        CartPageAreaChanged(uid: 'u1', areaId: 'area2'),
-      ]);
+      await emit(tester, [other], before: [_found()]);
+
+      expect(takeSent(), [_eventOf(other)]);
     });
 
     testWidgets('should send a null area when the place is gone', (
@@ -194,7 +198,7 @@ void main() {
     ) async {
       await emit(tester, const [_noPlace], before: [_found(place: _home)]);
 
-      expect(takeSent(), const [CartPageAreaChanged(uid: 'u1', areaId: null)]);
+      expect(takeSent(), const [_noAreaEvent]);
     });
 
     testWidgets('should send nothing when an address with the same area is '
@@ -210,19 +214,13 @@ void main() {
 
     testWidgets('should send the new area once when the area of the address '
         'changes', (tester) async {
-      await emit(
-        tester,
-        [
-          _found(
-            place: const AddressPlace(addressId: 'home', areaId: 'area2'),
-          ),
-        ],
-        before: [_found(place: _home)],
+      final moved = _found(
+        place: const AddressPlace(addressId: 'home', areaId: 'area2'),
       );
 
-      expect(takeSent(), const [
-        CartPageAreaChanged(uid: 'u1', areaId: 'area2'),
-      ]);
+      await emit(tester, [moved], before: [_found(place: _home)]);
+
+      expect(takeSent(), [_eventOf(moved)]);
     });
 
     testWidgets('should send nothing when only a notice comes', (tester) async {
@@ -243,9 +241,7 @@ void main() {
         before: [_found()],
       );
 
-      expect(takeSent(), const [
-        CartPageAreaChanged(uid: 'u2', areaId: 'area1'),
-      ]);
+      expect(takeSent(), [_eventOf(_found(uid: 'u2'))]);
     });
 
     testWidgets('should send the area again when the same account comes '
@@ -256,7 +252,57 @@ void main() {
         before: [_found()],
       );
 
-      expect(takeSent(), const [_areaEvent]);
+      expect(takeSent(), const [_pendingEvent]);
+    });
+
+    group('free delivery', () {
+      /// Pumps the listener, then emits [states] of the config.
+      Future<void> emitConfigs(
+        WidgetTester tester,
+        List<AppConfigState> states,
+      ) async {
+        await emit(tester, const []);
+        states.forEach(configs.add);
+        await tester.pump();
+      }
+
+      testWidgets('should be sent when the config is loaded', (tester) async {
+        await emitConfigs(tester, [const AppConfigLoading(), _config(200)]);
+
+        expect(takeSent(), const [CartPageFreeDeliveryChanged(200)]);
+      });
+
+      testWidgets('should be sent again when it changes and when it ends', (
+        tester,
+      ) async {
+        await emitConfigs(tester, [_config(200), _config(300), _config(null)]);
+
+        expect(takeSent(), const [
+          CartPageFreeDeliveryChanged(200),
+          CartPageFreeDeliveryChanged(300),
+          CartPageFreeDeliveryChanged(null),
+        ]);
+      });
+
+      testWidgets('should not be sent when the config has none', (
+        tester,
+      ) async {
+        await emitConfigs(tester, [_config(null)]);
+
+        expectNothingSent();
+      });
+
+      testWidgets('should not be sent again when another load fails or has the '
+          'same one', (tester) async {
+        await emitConfigs(tester, [
+          _config(200),
+          const AppConfigLoading(),
+          const AppConfigError(NetworkFailure()),
+          _config(200),
+        ]);
+
+        expect(takeSent(), const [CartPageFreeDeliveryChanged(200)]);
+      });
     });
   });
 
@@ -282,7 +328,9 @@ void main() {
       );
       sl
         ..registerLazySingleton<AuthBloc>(() => authBloc)
-        ..registerLazySingleton<AppConfigBloc>(mockAppConfigBloc)
+        ..registerLazySingleton<AppConfigBloc>(
+          () => mockAppConfigBloc(changes: configs.stream),
+        )
         ..registerLazySingleton<ConnectivityBloc>(() => connectivityBloc)
         ..registerLazySingleton<CartBloc>(mockCartBloc)
         ..registerLazySingleton<CartPageBloc>(() => pageBloc)
@@ -313,7 +361,21 @@ void main() {
       await tester.pumpAndSettle();
 
       // Assert
-      expect(takeSent(), const [_areaEvent]);
+      expect(takeSent(), const [_pendingEvent]);
+    });
+
+    testWidgets('should send the free delivery to the CartPageBloc when the '
+        'config is loaded', (tester) async {
+      // Arrange
+      await tester.pumpWidget(const App(flavor: Flavor.prod));
+      await tester.pumpAndSettle();
+
+      // Act
+      configs.add(_config(200));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(takeSent(), const [CartPageFreeDeliveryChanged(200)]);
     });
   });
 }
@@ -330,7 +392,32 @@ class _MockSplashBloc extends MockBloc<SplashEvent, SplashState>
 
 class _MockUrlLauncherService extends Mock implements UrlLauncherService {}
 
-const _areaEvent = CartPageAreaChanged(uid: 'u1', areaId: 'area1');
+const _noAreaEvent = CartPageAreaChanged(uid: 'u1', areaId: null, area: null);
+const _pendingEvent = CartPageAreaChanged(
+  uid: 'u1',
+  areaId: 'area1',
+  area: null,
+  isPending: true,
+);
+
+/// The event of [state], whose area is here or missing.
+CartPageAreaChanged _eventOf(DeliveryPlaceState state) => CartPageAreaChanged(
+  uid: state.uid!,
+  areaId: state.place.areaId,
+  area: switch (state.area) {
+    AreaFound(:final area) => area,
+    NoArea() || AreaPending() || AreaMissing() => null,
+  },
+);
+
+AppConfigLoaded _config(int? freeDeliveryMinOrder) => AppConfigLoaded(
+  AppConfig(
+    minSupportedVersion: '1.0.0',
+    latestVersion: '1.0.0',
+    isUnderMaintenance: false,
+    freeDeliveryMinOrder: freeDeliveryMinOrder,
+  ),
+);
 
 const _guest = DeliveryPlaceState();
 const _reading = DeliveryPlaceState(uid: 'u1');

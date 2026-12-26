@@ -147,7 +147,22 @@ void main() {
     await tester.pumpWidget(
       BlocProvider<CartPageBloc>.value(
         value: mockCartPageBloc(
-          initial: CartPageState(statuses: {line.key: ?status}),
+          initial: CartPageState(
+            pickupBill: CartPreview(
+              lines: {line.key: ?status},
+              subtotal: 0,
+              code: null,
+              codeRule: null,
+              freeDelivery: null,
+              balance: null,
+              points: null,
+              earn: null,
+              deliveryFee: null,
+              delivery: null,
+              savings: 0,
+              total: 0,
+            ),
+          ),
         ),
         child: MaterialApp(
           theme: HikaTheme.light(),

@@ -1,433 +1,412 @@
-import 'package:bloc_concurrency/bloc_concurrency.dart';
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/error/failure.dart';
 import '../../../../core/result/api_result.dart';
+import '../../../../core/result/live_source.dart';
+import '../../../address/domain/entities/delivery_area.dart';
+import '../../../menu/domain/entities/menu.dart';
+import '../../../menu/domain/usecases/watch_menu.dart';
+import '../../domain/entities/bill_rules.dart';
 import '../../domain/entities/cart.dart';
-import '../../domain/entities/cart_bill.dart';
-import '../../domain/entities/cart_line.dart';
 import '../../domain/entities/cart_preview.dart';
-import '../../domain/usecases/load_last_bill.dart';
+import '../../domain/usecases/load_bill_rules.dart';
 import '../../domain/usecases/preview_cart.dart';
+import '../../domain/utils/local_bill.dart';
+import '../../domain/utils/price_lines.dart';
 
 part 'cart_page_event.dart';
 part 'cart_page_state.dart';
 
-typedef _PricingRequest = ({
-  String uid,
-  Cart cart,
-  bool useBalance,
-  String? areaId,
-});
+typedef _Request = ({String uid, Cart cart, bool useBalance, String? areaId});
+
+/// Where the last check that the cart wants from the server stands.
+enum _Check {
+  none,
+
+  /// Until the area of the account and its kept rules are known.
+  waiting,
+  running,
+
+  /// No connection or no answer: asked again when the connection is back.
+  failed,
+}
 
 /// The bill of the cart, whose lines come from the global `CartBloc`. It lives
-/// as long as the app: a change made from any page is priced in the background,
-/// so the cart opens on a ready bill.
+/// as long as the app.
+///
+/// The bill is worked out here, at once, with every change of the cart, the
+/// live menu, the area, the free delivery, the switch and the rules (B2). The
+/// server is asked in two cases only: the page opens on something it did not
+/// answer yet (P1), and a new code (P3). Its answer brings the rules the phone
+/// cannot know. They are used on the cart as it is then, so a change does not
+/// throw a running answer away (B7).
 class CartPageBloc extends Bloc<CartPageEvent, CartPageState> {
   CartPageBloc(
     this._previewCart,
-    this._loadLastBill, {
-    this._debounce = const Duration(milliseconds: 400),
+    this._loadBillRules,
+    WatchMenu watchMenu, {
+    this._clock = DateTime.now,
   }) : super(const CartPageState()) {
-    // One handler for all of them: a new event always ends the pricing that
-    // runs, so an older answer never reaches the state. An event with nothing
-    // new for the state is dropped before that, so it ends nothing.
-    on<CartPricingEvent>(
-      _onPricingEvent,
-      transformer: (events, mapper) =>
-          restartable<CartPricingEvent>()(events.where(_isForHandler), mapper),
+    // Concurrent: an event never waits for the answer another one asked for.
+    on<CartPageEvent>(_onEvent);
+    _menuSubscription = watchMenu().listen(
+      (result) => add(_CartMenuReceived(result)),
     );
-    on<CartCheckoutTapped>(_onCheckoutTapped, transformer: droppable());
-    on<CartFeeChangeSeen>(
-      (_, emit) => emit(state.copyWith(clearFeeChange: true)),
-    );
-    on<CartBillOutdated>((_, _) => _billOutdated = true);
   }
 
   final PreviewCart _previewCart;
-  final LoadLastBill _loadLastBill;
+  final LoadBillRules _loadBillRules;
+  final DateTime Function() _clock;
 
-  /// How long a cart change waits for the next one before it is priced. A
-  /// change of the code does not wait.
-  final Duration _debounce;
+  late final StreamSubscription<ApiResult<Menu>> _menuSubscription;
+  final _menu = LiveSource<Menu>();
+
+  /// Null when there is no offer, or while the config is not known.
+  int? _freeDeliveryMinOrder;
+
+  bool _online = true;
 
   /// The account the state is about.
   String? _uid;
-  bool _online = true;
 
-  /// The bill may not be the server's any more, even a `ready` one (Z18): the
-  /// next [CartPageOpened] or [CartPageRetried] prices it. A pricing that asks
-  /// the server ends it.
-  bool _billOutdated = false;
+  /// The last area received: it can come before [_uid] is its account. Null is
+  /// "not known yet", a null `areaId` is "no area".
+  CartPageAreaChanged? _area;
 
-  /// The last area received, with its account: it can come before [_uid] is
-  /// that account. Null is "not known yet", a null `areaId` is "no area".
-  ({String uid, String? areaId})? _area;
+  /// [_area], unless it came early for the next account.
+  CartPageAreaChanged? get _ownArea => _area?.uid == _uid ? _area : null;
 
-  /// The area of another account has nothing for the state: it is only kept,
-  /// for when that account comes.
-  bool _isForHandler(CartPricingEvent event) {
-    if (event case CartPageAreaChanged(:final uid, :final areaId)
-        when uid != _uid) {
-      _area = (uid: uid, areaId: areaId);
-      return false;
-    }
-    return !_isCovered(event);
-  }
+  /// Null until the first answer the account ever had.
+  BillRules? _rules;
 
-  /// Whether the state already is, or will be, what [event] asks for. A bill
-  /// that is the server's answer for the same cart is not asked for again
-  /// (P5): what the customer changes, the area and the connection have their
-  /// own events.
-  bool _isCovered(CartPricingEvent event) => switch (event) {
-    CartPageOpened(:final uid, :final cart, :final online) =>
-      !_billOutdated &&
-          (state.pricing == CartPricing.pricing ||
-              state.pricing == CartPricing.ready) &&
-          uid == _uid &&
-          cart == state.cart &&
-          online == _online,
-    // [CartPageOpened] can come first with the new account.
-    CartPageAccountChanged(:final uid) => uid == _uid,
-    CartPageCartChanged() ||
-    CartPageAreaChanged() ||
-    CartBalanceToggled() ||
-    CartPageOnlineChanged() ||
-    CartPageRetried() => false,
-  };
+  /// Whether the rules kept on the phone for the account were read.
+  bool _areRulesRead = false;
 
-  Future<void> _onPricingEvent(
-    CartPricingEvent event,
+  _Check _check = _Check.none;
+
+  /// A visit asked for the check, so it is wanted also with no code.
+  bool _isVisitCheck = false;
+
+  /// What the server was asked last, answered or not. The next visit asks when
+  /// it is not the same. Null when that visit has to ask anyway.
+  _Request? _asked;
+
+  /// Grows with every call.
+  int _seq = 0;
+
+  /// The call [_rules] came from. An older answer does not replace them.
+  int _rulesSeq = 0;
+
+  /// The last answer, for while the live area is not here.
+  ({_Request request, CartPreview preview})? _answer;
+
+  /// The delivery of the last bill, to tell a changed fee.
+  CartDelivery? _lastDelivery;
+
+  Future<void> _onEvent(
+    CartPageEvent event,
     Emitter<CartPageState> emit,
   ) async {
     switch (event) {
       case CartPageOpened(:final uid, :final cart, :final online):
+        final from = _enter(uid);
         _online = online;
-        final request = _begin(uid, cart, emit);
-        if (request == null) return;
-        if (online && state.bill == null) await _showSavedBill(request, emit);
-        await _price(request, emit);
-      case CartPageCartChanged(:final uid, :final cart):
-        if (uid == _uid && _hasAcceptedPrices(cart)) {
-          emit(_withAcceptedPrices(cart));
-          return;
+        if (_asked == null ||
+            _check == _Check.failed ||
+            _asked != _requestOf(cart, from.useBalance)) {
+          _isVisitCheck = true;
+          _want(cart, from.useBalance);
         }
-        final sameCode = cart.promoCode == state.cart.promoCode;
-        final request = _begin(uid, cart, emit);
-        if (request == null) return;
-        if (_online && sameCode) await Future<void>.delayed(_debounce);
-        await _price(request, emit);
-      case CartPageAreaChanged(:final uid, :final areaId):
-        final isFirst = _area?.uid != uid;
-        _area = (uid: uid, areaId: areaId);
-        final request = _begin(uid, state.cart, emit, isAreaEvent: true);
-        if (request == null) return;
-        // Only for a cart that waited for its area: after that, the saved bill
-        // can have the old fee.
-        if (isFirst && _online) await _showSavedBill(request, emit);
-        await _price(request, emit);
-      case CartBalanceToggled(:final useBalance):
-        final request = _begin(_uid, state.cart, emit, useBalance: useBalance);
-        if (request != null) await _price(request, emit);
+        await _update(emit, from, cart: cart);
+      case CartPageCartChanged(:final uid, :final cart):
+        final from = _enter(uid);
+        _followAcceptedPrices(from, cart);
+        final code = cart.promoCode;
+        if (code != null && code != from.cart.promoCode) {
+          _forgetRefusal(code);
+          if (!_isKnown(code)) _want(cart, from.useBalance);
+        }
+        await _update(emit, from, cart: cart);
       case CartPageAccountChanged(:final uid):
-        _changeAccount(uid);
-        emit(const CartPageState());
+        // [CartPageOpened] can come first with the new account.
+        if (uid != _uid) await _update(emit, _enter(uid));
+      case CartPageAreaChanged(:final uid):
+        _area = event;
+        if (uid == _uid) await _update(emit, state);
+      case CartPageFreeDeliveryChanged(:final minOrder):
+        _freeDeliveryMinOrder = minOrder;
+        await _update(emit, state);
+      case CartBalanceToggled(:final useBalance):
+        await _update(emit, state, useBalance: useBalance);
       case CartPageOnlineChanged(:final online):
         _online = online;
-        if (!online && state.pricing == CartPricing.offline) return;
-        await _priceAgain(emit);
+        if (online && _check == _Check.failed) _check = _Check.waiting;
+        // The answer of a running call is still used if it comes.
+        if (!online && _check == _Check.running) _check = _Check.failed;
+        await _update(emit, state);
       case CartPageRetried():
-        await _priceAgain(emit);
+        final code = state.cart.promoCode;
+        if (code != null) _forgetRefusal(code);
+        if (_asked == null) _isVisitCheck = true;
+        if (_asked == null || _check == _Check.failed || !_isKnown(code)) {
+          _want(state.cart, state.useBalance);
+        }
+        await _update(emit, state);
+      case CartFeeChangeSeen():
+        emit(state._withoutFeeChange());
+      case CartBillOutdated():
+        _asked = null;
+      case CartRulesReceived(:final uid, :final answer):
+        if (uid != _uid) return;
+        _takeRules(BillRules.fromAnswer(answer), isNewest: true);
+        _rulesSeq = _seq;
+        await _update(emit, state);
+      case _CartMenuReceived(:final result):
+        _menu.take(result);
+        await _update(emit, state);
+      case _CartAccountEntered(:final uid):
+        final rules = switch (await _loadBillRules(uid)) {
+          ApiSuccess(:final data) => data,
+          ApiFailure() => null,
+        };
+        if (emit.isDone || uid != _uid) return;
+        _areRulesRead = true;
+        _rules ??= rules;
+        await _update(emit, state);
     }
   }
 
-  /// Answers the tap at once when the pricing is done, else leaves it pending
-  /// for the pricing handler to answer.
-  void _onCheckoutTapped(
-    CartCheckoutTapped event,
-    Emitter<CartPageState> emit,
-  ) {
-    if (state.checkoutPending || state.nothingToOrder) return;
-    switch (state.pricing) {
-      case CartPricing.idle:
-        return;
-      case CartPricing.ready || CartPricing.failed:
-        emit(_answerTap(state));
-      case CartPricing.pricing:
-        emit(state.copyWith(checkoutPending: true));
-      case CartPricing.offline:
-        emit(state.copyWith(checkoutPending: true));
-        add(const CartPageRetried());
-    }
-  }
-
-  /// Ends the checkout tap on [priced], a state whose pricing is done. There is
-  /// no outcome when nothing can be ordered: the page shows the reason.
-  CartPageState _answerTap(CartPageState priced) => priced.copyWith(
-    checkoutPending: false,
-    outcome: priced.nothingToOrder
-        ? null
-        : (
-            result: priced.pricing == CartPricing.offline
-                ? CheckoutResult.offline
-                : CheckoutResult.open,
-            seq: (priced.outcome?.seq ?? 0) + 1,
-          ),
-  );
-
-  /// Prices the same cart again, unless its bill is already the server's and
-  /// not outdated. Also takes over a pricing that the event has just ended.
-  Future<void> _priceAgain(Emitter<CartPageState> emit) async {
-    if (state.pricing == CartPricing.idle) return;
-    if (state.pricing == CartPricing.ready && !_billOutdated) return;
-    final request = _begin(_uid, state.cart, emit);
-    if (request != null) await _price(request, emit);
-  }
-
-  /// Forgets the area of the last account, but not one that came early for
-  /// [uid].
-  void _changeAccount(String? uid) {
-    if (uid == _uid) return;
-    if (_area?.uid == _uid) _area = null;
+  /// Moves to the account [uid], with nothing of the last one but an area that
+  /// came early for it. Gives the state to go on from.
+  CartPageState _enter(String? uid) {
+    if (uid == _uid) return state;
     _uid = uid;
+    if (_area?.uid != uid) _area = null;
+    _rules = null;
+    _areRulesRead = false;
+    _check = _Check.none;
+    _isVisitCheck = false;
+    _asked = null;
+    _answer = null;
+    _lastDelivery = null;
+    if (uid != null) add(_CartAccountEntered(uid));
+    return const CartPageState();
   }
 
-  /// Moves the state to [cart] and [useBalance] at once. Null when there is
-  /// nothing to price, or when the area is not known yet: the state then waits
-  /// for [CartPageAreaChanged]. Without [useBalance] the switch stays as it is
-  /// for the same account, and is off for another one. The bill and a pending
-  /// checkout tap stay only for the same cart, switch position and account, and
-  /// never for an [isAreaEvent].
-  _PricingRequest? _begin(
-    String? uid,
-    Cart cart,
-    Emitter<CartPageState> emit, {
-    bool? useBalance,
-    bool isAreaEvent = false,
-  }) {
-    final sameAccount = uid == _uid;
-    _changeAccount(uid);
-    final withBalance = useBalance ?? (sameAccount && state.useBalance);
-    if (uid == null || cart.isEmpty) {
-      emit(
-        CartPageState(
-          cart: cart,
-          outcome: state.outcome,
-          useBalance: withBalance,
-        ),
-      );
-      return null;
-    }
-    final area = _area?.uid == uid ? _area : null;
-    final request = (
-      uid: uid,
-      cart: cart,
-      useBalance: withBalance,
-      areaId: area?.areaId,
-    );
-    final bill = state.bill;
-    final sameRequest =
-        !isAreaEvent &&
-        sameAccount &&
-        cart == state.cart &&
-        withBalance == state.useBalance;
-    if (bill is FullBill && sameRequest) {
-      emit(_withBill(CartPricing.pricing, request, bill));
-    } else {
-      // With no bill to drop, the next state can be equal to this one: it
-      // would not be emitted, and the answer of the last account would stay.
-      if (!sameAccount && bill == null && state.answer != null) {
-        emit(CartPageState(outcome: state.outcome));
-      }
-      emit(
-        CartPageState(
-          cart: cart,
-          pricing: CartPricing.pricing,
-          statuses: sameAccount ? _keptStatuses(cart) : const {},
-          strip: sameAccount ? state.strip : const NoStrip(),
-          checkoutPending: sameRequest && state.checkoutPending,
-          outcome: state.outcome,
-          useBalance: withBalance,
-          answer: sameAccount ? state.answer : null,
-          feeChange: sameAccount ? state.feeChange : null,
-        ),
-      );
-    }
-    return area == null ? null : request;
-  }
-
-  /// Whether [cart] is the priced one with the new prices of its bill, and
-  /// nothing else: the customer accepted them by leaving the page. The bill
-  /// is already at those prices, so the server has nothing to add.
-  bool _hasAcceptedPrices(Cart cart) {
-    if (state.pricing != CartPricing.ready || state.bill is! FullBill) {
-      return false;
-    }
-    final lines = state.cart.lines;
-    if (cart.promoCode != state.cart.promoCode ||
-        cart.lines.length != lines.length) {
-      return false;
-    }
-    for (var i = 0; i < lines.length; i++) {
-      final line = cart.lines[i];
-      final priced = lines[i];
-      if (priced.withUnitPrice(line.unitPrice) != line) return false;
-      if (priced.unitPrice == line.unitPrice) continue;
-      if (state.statuses[line.key] case LinePriceChanged(:final unitPrice)
-          when unitPrice == line.unitPrice) {
-        continue;
-      }
-      return false;
-    }
-    return true;
-  }
-
-  /// The same bill for [cart], without the price alerts it has accepted.
-  CartPageState _withAcceptedPrices(Cart cart) => CartPageState(
-    cart: cart,
-    pricing: state.pricing,
-    bill: state.bill,
-    statuses: _keptStatuses(cart),
-    strip: state.strip,
-    checkoutPending: state.checkoutPending,
-    outcome: state.outcome,
-    useBalance: state.useBalance,
-    answer: state.answer,
-    feeChange: state.feeChange,
-  );
-
-  /// The statuses of the lines that are still in [cart]. A price change goes
-  /// too once the line has the new price.
-  Map<String, LineStatus> _keptStatuses(Cart cart) => {
-    for (final CartLine(:key, :unitPrice) in cart.lines)
-      if (state.statuses[key] case final status?
-          when status is! LinePriceChanged || status.oldUnitPrice == unitPrice)
-        key: status,
-  };
-
-  /// Shows the bill kept from the last visit while the server is asked. The
-  /// items total alone is not shown, only the lines it leaves out.
-  Future<void> _showSavedBill(
-    _PricingRequest request,
-    Emitter<CartPageState> emit,
-  ) async {
-    final bill = await _lastBill(request);
-    if (emit.isDone) return;
-    switch (bill) {
-      case FullBill():
-        emit(_withBill(CartPricing.pricing, request, bill));
-      case LocalBill(:final unavailable):
-        emit(
-          CartPageState(
-            cart: request.cart,
-            pricing: CartPricing.pricing,
-            statuses: unavailable,
-            strip: state.strip,
-            checkoutPending: state.checkoutPending,
-            outcome: state.outcome,
-            useBalance: request.useBalance,
-            answer: state.answer,
-            feeChange: state.feeChange,
-          ),
-        );
-      case null:
-        break;
-    }
-  }
-
-  Future<void> _price(
-    _PricingRequest request,
-    Emitter<CartPageState> emit,
-  ) async {
-    if (emit.isDone) return;
-    if (!_online) {
-      await _fallBack(CartPricing.offline, request, emit);
+  /// [_update] asks the server, now or once it can. Not twice for the same.
+  void _want(Cart cart, bool useBalance) {
+    if (_check == _Check.running && _asked == _requestOf(cart, useBalance)) {
       return;
     }
-    _billOutdated = false;
+    _check = _Check.waiting;
+  }
+
+  /// The one way to a new state: [from] with the changes, its bills worked out
+  /// again. Then asks the server when a check is wanted and can be made.
+  /// [answer] is the bill the server just gave for this very state.
+  Future<void> _update(
+    Emitter<CartPageState> emit,
+    CartPageState from, {
+    Cart? cart,
+    bool? useBalance,
+    CartPreview? answer,
+  }) async {
+    final nextCart = cart ?? from.cart;
+    final withBalance = useBalance ?? from.useBalance;
+    if (_uid == null || nextCart.isEmpty) {
+      _leaveNothingToPrice();
+      emit(
+        CartPageState(
+          cart: nextCart,
+          hasRules: _rules != null,
+          useBalance: withBalance,
+        ),
+      );
+      return;
+    }
+
+    if (_check != _Check.running &&
+        !_isVisitCheck &&
+        _isKnown(nextCart.promoCode)) {
+      _check = _Check.none;
+    }
+    final canAsk = _check == _Check.waiting && _online && _areRulesRead;
+    final request = canAsk ? _requestOf(nextCart, withBalance) : null;
+    if (request != null) _check = _Check.running;
+    if (_check == _Check.waiting && !_online) _check = _Check.failed;
+
+    final (:bill, :pickupBill) = _billsOf(nextCart, withBalance, answer);
+    final feeChange = bill == null
+        ? from.feeChange
+        : _feeChangeTo(bill.delivery, from.feeChange);
+    if (bill != null) _lastDelivery = bill.delivery;
+    emit(
+      CartPageState(
+        cart: nextCart,
+        bill: bill,
+        pickupBill: pickupBill,
+        codeCheck: _codeCheckOf(nextCart.promoCode),
+        isChecking: _check == _Check.waiting || _check == _Check.running,
+        hasRules: _rules != null,
+        useBalance: withBalance,
+        feeChange: feeChange,
+      ),
+    );
+    if (request != null) await _ask(request, emit);
+  }
+
+  /// The next cart is a new one, also when it has the same lines: an order may
+  /// have emptied this one.
+  void _leaveNothingToPrice() {
+    _asked = null;
+    _answer = null;
+    _lastDelivery = null;
+    _isVisitCheck = false;
+    if (_check != _Check.running) _check = _Check.none;
+  }
+
+  Future<void> _ask(_Request request, Emitter<CartPageState> emit) async {
+    final seq = ++_seq;
+    _asked = request;
     final result = await _previewCart(request);
-    if (emit.isDone) return;
+    if (emit.isDone || request.uid != _uid) return;
+    final isLastCall = seq == _seq;
     switch (result) {
       case ApiSuccess(:final data):
-        emit(_withBill(CartPricing.ready, request, FullBill(preview: data)));
-      case ApiFailure(failure: NetworkFailure()):
-        await _fallBack(CartPricing.offline, request, emit);
+        final isNewest = seq > _rulesSeq;
+        _takeRules(BillRules.fromAnswer(data), isNewest: isNewest);
+        if (isNewest) {
+          _rulesSeq = seq;
+          _answer = (request: request, preview: data);
+        }
+        if (isLastCall) {
+          _isVisitCheck = false;
+          if (_check == _Check.running) _check = _Check.none;
+        }
+        final isCurrent = request == _requestOf(state.cart, state.useBalance);
+        await _update(emit, state, answer: isNewest && isCurrent ? data : null);
       case ApiFailure():
-        await _fallBack(CartPricing.failed, request, emit);
+        if (!isLastCall || _check != _Check.running) return;
+        _check = _Check.failed;
+        await _update(emit, state);
     }
   }
 
-  /// Ends the pricing without an answer, on the last bill known.
-  Future<void> _fallBack(
-    CartPricing pricing,
-    _PricingRequest request,
-    Emitter<CartPageState> emit,
-  ) async {
-    // A bill already shown is a full one of this request.
-    final bill = state.bill ?? await _lastBill(request);
-    if (emit.isDone) return;
-    emit(_withBill(pricing, request, bill));
+  /// Null with nothing to price, or while the area is not known.
+  _Request? _requestOf(Cart cart, bool useBalance) {
+    final uid = _uid;
+    final area = _ownArea;
+    if (uid == null || area == null || cart.isEmpty) return null;
+    return (uid: uid, cart: cart, useBalance: useBalance, areaId: area.areaId);
   }
 
-  /// Null never happens in practice: [LoadLastBill] always has a bill.
-  Future<CartBill?> _lastBill(_PricingRequest request) async =>
-      switch (await _loadLastBill(request)) {
-        ApiSuccess(:final data) => data,
-        ApiFailure() => null,
-      };
-
-  /// The statuses always come from the bill, so the lines and the totals say
-  /// the same thing. Answers the pending checkout tap once the pricing is done.
-  CartPageState _withBill(
-    CartPricing pricing,
-    _PricingRequest request,
-    CartBill? bill,
+  ({CartPreview? bill, CartPreview pickupBill}) _billsOf(
+    Cart cart,
+    bool useBalance,
+    CartPreview? answer,
   ) {
-    final next = CartPageState(
-      cart: request.cart,
-      pricing: pricing,
-      bill: bill,
-      statuses: switch (bill) {
-        FullBill(:final preview) => preview.lines,
-        LocalBill(:final unavailable) => unavailable,
-        null => state.statuses,
-      },
-      strip: switch (bill) {
-        FullBill(:final preview) => preview.footerStrip,
-        LocalBill() || null => const NoStrip(),
-      },
-      checkoutPending: state.checkoutPending,
-      outcome: state.outcome,
-      useBalance: request.useBalance,
-      answer: switch (bill) {
-        FullBill(:final preview) => (
-          cart: request.cart,
-          useBalance: request.useBalance,
-          code: preview.code,
-          balance: preview.balance,
-          delivery: preview.delivery,
-        ),
-        LocalBill() || null => state.answer,
-      },
-      feeChange: switch (bill) {
-        FullBill(:final preview) => _feeChangeTo(preview.delivery),
-        LocalBill() || null => state.feeChange,
-      },
+    final now = _clock();
+    final lines = priceLines(cart, _menu.value, now);
+    CartPreview billTo(({String areaId, DeliveryArea? area})? delivery) =>
+        localBill(
+          lines: lines,
+          promoCode: cart.promoCode,
+          rules: _rules,
+          useBalance: useBalance,
+          freeDeliveryMinOrder: _freeDeliveryMinOrder,
+          delivery: delivery,
+          now: now,
+        );
+    return (
+      bill:
+          answer ??
+          switch (_ownArea) {
+            null => null,
+            CartPageAreaChanged(isPending: true) => _answerOf(cart, useBalance),
+            CartPageAreaChanged(:final areaId?, :final area) => billTo((
+              areaId: areaId,
+              area: area,
+            )),
+            CartPageAreaChanged() => billTo(null),
+          },
+      pickupBill: billTo(null),
     );
-    return next.checkoutPending && pricing != CartPricing.pricing
-        ? _answerTap(next)
-        : next;
   }
 
-  /// The change from the last full bill to [delivery], or from the fee before
-  /// the change not seen yet. Null when the customer has no fee to pay, or the
-  /// last bill had none.
-  CartFeeChange? _feeChangeTo(CartDelivery? delivery) {
+  /// The last answer, null when it is not about [cart] as it is now.
+  CartPreview? _answerOf(Cart cart, bool useBalance) => switch (_answer) {
+    (:final request, :final preview)
+        when request == _requestOf(cart, useBalance) =>
+      preview,
+    _ => null,
+  };
+
+  /// Whether the server said something about [code] that is still kept.
+  bool _isKnown(String? code) => code == null || _rules?.code?.code == code;
+
+  CodeCheck _codeCheckOf(String? code) => _isKnown(code)
+      ? CodeCheck.none
+      : switch (_check) {
+          _Check.none => CodeCheck.none,
+          _Check.waiting || _Check.running => CodeCheck.checking,
+          _Check.failed => CodeCheck.failed,
+        };
+
+  /// A code that was refused, or ended since, and is put on the cart again is
+  /// a new one: it is asked about again (B6).
+  void _forgetRefusal(String code) {
+    final rules = _rules;
+    if (rules == null || !_isKnown(code)) return;
+    final isRefused = switch (rules.code) {
+      RefusedCode() => true,
+      GoodCode(:final rule) => !_clock().isBefore(rule.endsAt),
+      null => false,
+    };
+    if (!isRefused) return;
+    _rules = BillRules(balance: rules.balance, earn: rules.earn, code: null);
+  }
+
+  /// Keeps the balance and the rate of the newest answer. What another answer
+  /// said about the code of the cart stays when that one says nothing of it.
+  void _takeRules(BillRules rules, {required bool isNewest}) {
+    final kept = _rules;
+    final (newer, older) = isNewest ? (rules, kept) : (kept ?? rules, rules);
+    final codes = [?newer.code, ?older?.code];
+    _rules = BillRules(
+      balance: newer.balance,
+      earn: newer.earn,
+      code:
+          codes.where((c) => c.code == state.cart.promoCode).firstOrNull ??
+          codes.firstOrNull,
+    );
+  }
+
+  /// When [cart] is the one the server was asked about with the live prices of
+  /// the bill, and nothing else: the customer accepted them by leaving the
+  /// page, so the next visit has nothing new to ask.
+  void _followAcceptedPrices(CartPageState from, Cart cart) {
+    final asked = _asked;
+    if (asked == null || asked.cart != from.cart) return;
+    final prices = from.itemsBill?.changedPrices ?? const {};
+    if (from.cart.withPrices(prices) != cart) return;
+    _asked = (
+      uid: asked.uid,
+      cart: cart,
+      useBalance: asked.useBalance,
+      areaId: asked.areaId,
+    );
+  }
+
+  /// The change from the last bill to [delivery], or from the fee before
+  /// [unseen]. Null when the customer has no fee to pay, or the last bill had
+  /// none.
+  CartFeeChange? _feeChangeTo(CartDelivery? delivery, CartFeeChange? unseen) {
     if (delivery is! DeliveryPriced || delivery.isFree) return null;
     final from =
-        state.feeChange?.from ??
-        switch (state.answer?.delivery) {
+        unseen?.from ??
+        switch (_lastDelivery) {
           DeliveryPriced(:final fee) => fee,
           DeliveryByPhone() ||
           DeliveryClosed() ||
@@ -436,5 +415,11 @@ class CartPageBloc extends Bloc<CartPageEvent, CartPageState> {
         };
     if (from == null || from == delivery.fee) return null;
     return (from: from, to: delivery.fee);
+  }
+
+  @override
+  Future<void> close() async {
+    await _menuSubscription.cancel();
+    return super.close();
   }
 }

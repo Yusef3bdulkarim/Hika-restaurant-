@@ -32,11 +32,12 @@ import 'package:hika_app/features/address/presentation/widgets/address_card.dart
 import 'package:hika_app/features/address/presentation/widgets/area_row.dart';
 import 'package:hika_app/features/app_config/domain/entities/app_config.dart';
 import 'package:hika_app/features/app_config/presentation/bloc/app_config_bloc.dart';
+import 'package:hika_app/features/cart/domain/entities/bill_rules.dart';
 import 'package:hika_app/features/cart/domain/entities/cart.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_bill.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_line.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_preview.dart';
-import 'package:hika_app/features/cart/domain/usecases/load_last_bill.dart';
+import 'package:hika_app/features/cart/domain/usecases/load_bill_rules.dart';
 import 'package:hika_app/features/cart/domain/usecases/preview_cart.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_menu_bloc.dart';
@@ -64,6 +65,7 @@ import 'package:hika_app/features/menu/domain/entities/meal.dart';
 import 'package:hika_app/features/menu/domain/entities/menu.dart';
 import 'package:hika_app/features/menu/domain/entities/menu_item.dart';
 import 'package:hika_app/features/menu/domain/entities/menu_tile.dart';
+import 'package:hika_app/features/menu/domain/usecases/watch_menu.dart';
 import 'package:hika_app/features/offers/domain/entities/offers.dart';
 import 'package:hika_app/features/offers/domain/entities/promo_code.dart';
 import 'package:mocktail/mocktail.dart';
@@ -83,7 +85,9 @@ class _MockConnectivityBloc
 
 class _MockPreviewCart extends Mock implements PreviewCart {}
 
-class _MockLoadLastBill extends Mock implements LoadLastBill {}
+class _MockLoadBillRules extends Mock implements LoadBillRules {}
+
+class _MockWatchMenu extends Mock implements WatchMenu {}
 
 class _MockWatchDeliveryAreas extends Mock implements WatchDeliveryAreas {}
 
@@ -206,23 +210,26 @@ const _menu = Menu(
   meals: [],
 );
 
-FullBill _bill({Map<String, LineStatus> lines = const {}, Points? points}) =>
-    FullBill(
-      preview: CartPreview(
-        lines: lines,
-        subtotal: 370,
-        code: null,
-        codeRule: null,
-        freeDelivery: null,
-        balance: null,
-        points: points,
-        earn: null,
-        deliveryFee: null,
-        delivery: null,
-        savings: 0,
-        total: 370,
-      ),
-    );
+CartPreview _bill({
+  Map<String, LineStatus> lines = const {},
+  Points? points,
+  CodeState? code,
+  BalanceState? balance,
+  FreeDelivery? freeDelivery,
+}) => CartPreview(
+  lines: lines,
+  subtotal: 370,
+  code: code,
+  codeRule: null,
+  freeDelivery: freeDelivery,
+  balance: balance,
+  points: points,
+  earn: null,
+  deliveryFee: null,
+  delivery: null,
+  savings: 0,
+  total: 370,
+);
 
 /// The stored place was read, and nothing is chosen.
 const _noPlace = DeliveryPlaceState(uid: 'u1', isReady: true);
@@ -286,16 +293,18 @@ const _missingPlace = DeliveryPlaceState(
   area: AreaMissing(),
 );
 
-/// The answer of the server for [cart].
+/// [cart] with its [bill], of an account the server answered before.
 CartPageState _priced(
   Cart cart, {
-  CartPricing pricing = CartPricing.ready,
   Map<String, LineStatus> statuses = const {},
+  CartPreview? bill,
+  CodeCheck codeCheck = CodeCheck.none,
 }) => CartPageState(
   cart: cart,
-  pricing: pricing,
-  bill: _bill(lines: statuses),
-  statuses: statuses,
+  bill: bill ?? _bill(lines: statuses),
+  codeCheck: codeCheck,
+  isChecking: codeCheck == CodeCheck.checking,
+  hasRules: true,
 );
 
 void main() {
@@ -564,7 +573,7 @@ void main() {
         await pump(tester, cart: loaded(_cart()));
 
         // Assert
-        expect(footerOf(tester).bill, _bill());
+        expect(footerOf(tester).bill, FullBill(preview: _bill()));
       });
 
       testWidgets('should name the choices of a line from the live menu', (
@@ -636,20 +645,115 @@ void main() {
         expect(find.text('menu tab'), findsOneWidget);
       });
 
-      testWidgets('should send the checkout tap when the main button is '
-          'tapped', (tester) async {
-        // Arrange
-        await pump(tester, cart: loaded(_cart()));
+      group('when the main button is tapped', () {
+        Future<void> tapCheckout(WidgetTester tester) async {
+          await tester.tap(find.text(_checkout));
+          await tester.pumpAndSettle();
+        }
 
-        // Act
-        await tester.tap(find.text(_checkout));
+        testWidgets('should open the checkout', (tester) async {
+          // Arrange
+          await pump(tester, cart: loaded(_cart()));
 
-        // Assert
-        verify(() => pageBloc.add(const CartCheckoutTapped())).called(1);
+          // Act
+          await tapCheckout(tester);
+
+          // Assert
+          expect(find.text('checkout page'), findsOneWidget);
+          expect(checkoutQuery, isEmpty);
+        });
+
+        testWidgets('should open the checkout at once while the server is '
+            'asked', (tester) async {
+          // Arrange
+          final cart = _cart();
+          await pump(
+            tester,
+            cart: loaded(cart),
+            page: _priced(cart, codeCheck: CodeCheck.checking),
+          );
+
+          // Act
+          await tapCheckout(tester);
+
+          // Assert
+          expect(find.text('checkout page'), findsOneWidget);
+        });
+
+        testWidgets('should open the checkout with no message when there is no '
+            'connection', (tester) async {
+          // Arrange
+          await pump(
+            tester,
+            cart: loaded(_cart()),
+            connection: const ConnectivityOffline(),
+          );
+
+          // Act
+          await tapCheckout(tester);
+
+          // Assert
+          expect(find.text('checkout page'), findsOneWidget);
+          expect(find.text(_offline), findsNothing);
+        });
+
+        testWidgets('should open one checkout on a double tap', (tester) async {
+          // Arrange
+          await pump(tester, cart: loaded(_cart()));
+
+          // Act
+          await tester.tap(find.text(_checkout));
+          await tester.tap(find.text(_checkout));
+          await tester.pumpAndSettle();
+          router.pop();
+          await tester.pumpAndSettle();
+
+          // Assert
+          expect(find.text('checkout page'), findsNothing);
+          expect(find.byType(CartPage), findsOneWidget);
+        });
+
+        testWidgets('should open the checkout again after the first one '
+            'closed', (tester) async {
+          // Arrange
+          await pump(tester, cart: loaded(_cart()));
+          await tapCheckout(tester);
+          router.pop();
+          await tester.pumpAndSettle();
+
+          // Act
+          await tapCheckout(tester);
+
+          // Assert
+          expect(find.text('checkout page'), findsOneWidget);
+        });
+
+        testWidgets('should open nothing when there is nothing to '
+            'order', (tester) async {
+          // Arrange
+          final cart = _cart();
+          await pump(
+            tester,
+            cart: loaded(cart),
+            page: _priced(
+              cart,
+              statuses: {
+                _pizza().key: const LineSoldOut(unitPrice: 170),
+                _sauce().key: const LineRemoved(),
+              },
+            ),
+          );
+
+          // Act
+          await tapCheckout(tester);
+
+          // Assert
+          expect(find.text('checkout page'), findsNothing);
+        });
       });
     });
 
-    group('cart being priced', () {
+    group('no bill of the cart yet', () {
       testWidgets('should show the skeleton and no total when there is no '
           'bill', (tester) async {
         // Arrange + Act
@@ -657,7 +761,7 @@ void main() {
         await pump(
           tester,
           cart: loaded(cart),
-          page: CartPageState(cart: cart, pricing: CartPricing.pricing),
+          page: CartPageState(cart: cart, pickupBill: _bill()),
         );
 
         // Assert
@@ -681,102 +785,62 @@ void main() {
         expect(footerOf(tester).bill, isNull);
       });
 
-      testWidgets('should keep the strip of the last answer in the footer when '
+      testWidgets('should keep the strip in the footer when '
           'the bill is of another cart', (tester) async {
         // Arrange
-        const strip = FreeDeliveryLeft(left: 75, progress: 0.85);
-        final priced = _cart();
+        final bill = _bill(
+          freeDelivery: const FreeDelivery(minOrder: 500, left: 75),
+        );
 
         // Act
         await pump(
           tester,
           cart: loaded(_cart(pizzas: 3)),
-          page: CartPageState(
-            cart: priced,
-            pricing: CartPricing.ready,
-            bill: _bill(),
-            strip: strip,
-          ),
+          page: _priced(_cart(), bill: bill),
         );
 
         // Assert
         expect(footerOf(tester).bill, isNull);
-        expect(footerOf(tester).strip, strip);
-      });
-
-      testWidgets('should keep the line alert when the cart is priced again', (
-        tester,
-      ) async {
-        // Arrange + Act
-        final cart = _cart();
-        await pump(
-          tester,
-          cart: loaded(cart),
-          page: CartPageState(
-            cart: cart,
-            pricing: CartPricing.pricing,
-            statuses: {_sauce().key: const LineSoldOut(unitPrice: 30)},
-          ),
-        );
-
-        // Assert
-        expect(inRow(_sauce(), find.byType(CartLineAlert)), findsOneWidget);
-      });
-
-      testWidgets('should show the spinner of the button when a checkout tap '
-          'waits', (tester) async {
-        // Arrange + Act
-        final cart = _cart();
-        await pump(
-          tester,
-          cart: loaded(cart),
-          page: CartPageState(
-            cart: cart,
-            pricing: CartPricing.pricing,
-            checkoutPending: true,
-          ),
-        );
-
-        // Assert
-        expect(footerOf(tester).checkoutPending, isTrue);
-      });
-    });
-
-    group('offline', () {
-      testWidgets('should show the local bill and no banner', (tester) async {
-        // Arrange
-        final cart = _cart();
-        final bill = LocalBill(subtotal: 370, unavailable: const {});
-
-        // Act
-        await pump(
-          tester,
-          cart: loaded(cart),
-          page: CartPageState(
-            cart: cart,
-            pricing: CartPricing.offline,
-            bill: bill,
-          ),
-        );
-
-        // Assert
         expect(
-          tester.widget<CartBillCard>(find.byType(CartBillCard)).bill,
-          bill,
+          footerOf(tester).strip,
+          const FreeDeliveryLeft(left: 75, progress: 0.85),
         );
-        expect(find.byType(InlineAlert), findsNothing);
       });
+
+      testWidgets(
+        'should show the line alert when only the pickup bill is here',
+        (tester) async {
+          // Arrange + Act
+          final cart = _cart();
+          await pump(
+            tester,
+            cart: loaded(cart),
+            page: CartPageState(
+              cart: cart,
+              pickupBill: _bill(
+                lines: {_sauce().key: const LineSoldOut(unitPrice: 30)},
+              ),
+            ),
+          );
+
+          // Assert
+          expect(inRow(_sauce(), find.byType(CartLineAlert)), findsOneWidget);
+        },
+      );
     });
 
-    group('price error', () {
-      testWidgets('should show the banner over the last bill', (tester) async {
+    group('code not checked', () {
+      final cart = _cart().withPromoCode(_code);
+
+      Future<void> pumpFailed(WidgetTester tester) => pump(
+        tester,
+        cart: loaded(cart),
+        page: _priced(cart, codeCheck: CodeCheck.failed),
+      );
+
+      testWidgets('should show the banner over the full bill', (tester) async {
         // Arrange + Act
-        final cart = _cart();
-        await pump(
-          tester,
-          cart: loaded(cart),
-          page: _priced(cart, pricing: CartPricing.failed),
-        );
+        await pumpFailed(tester);
 
         // Assert
         expect(find.byType(CartPriceError), findsOneWidget);
@@ -787,12 +851,7 @@ void main() {
         tester,
       ) async {
         // Arrange + Act
-        final cart = _cart();
-        await pump(
-          tester,
-          cart: loaded(cart),
-          page: _priced(cart, pricing: CartPricing.failed),
-        );
+        await pumpFailed(tester);
 
         // Assert: 56 header, then 8 over the alert and 8 to the delivery row.
         final alert = tester.getRect(find.byType(InlineAlert));
@@ -803,16 +862,11 @@ void main() {
         );
       });
 
-      testWidgets('should price again when the retry is tapped', (
+      testWidgets('should check again when the retry is tapped', (
         tester,
       ) async {
         // Arrange
-        final cart = _cart();
-        await pump(
-          tester,
-          cart: loaded(cart),
-          page: _priced(cart, pricing: CartPricing.failed),
-        );
+        await pumpFailed(tester);
 
         // Act
         await tester.tap(find.text(_retry));
@@ -821,62 +875,49 @@ void main() {
         verify(() => pageBloc.add(const CartPageRetried())).called(1);
       });
 
-      group('when the cart is priced again', () {
-        final cart = _cart();
-
-        /// The page after a failed pricing, then through [next].
+      group('when it is checked again', () {
+        /// The page after a failed check, then through [next].
         Future<void> pumpThrough(
           WidgetTester tester,
-          List<CartPricing> next,
+          List<CodeCheck> next,
         ) async {
           final pages = StreamController<CartPageState>.broadcast();
           addTearDown(pages.close);
           await pump(
             tester,
             cart: loaded(cart),
-            page: _priced(cart, pricing: CartPricing.failed),
+            page: _priced(cart, codeCheck: CodeCheck.failed),
             pageChanges: pages.stream,
           );
-          for (final pricing in next) {
-            pages.add(_priced(cart, pricing: pricing));
+          for (final codeCheck in next) {
+            pages.add(_priced(cart, codeCheck: codeCheck));
             await tester.pump(Duration.zero);
           }
         }
 
         testWidgets('should stay when there is no answer yet', (tester) async {
           // Arrange + Act
-          await pumpThrough(tester, [CartPricing.pricing]);
+          await pumpThrough(tester, [CodeCheck.checking]);
 
           // Assert
           expect(find.byType(CartPriceError), findsOneWidget);
         });
 
-        for (final end in [
-          CartPricing.ready,
-          CartPricing.offline,
-          CartPricing.idle,
-        ]) {
-          testWidgets('should go when the pricing ends as ${end.name}', (
-            tester,
-          ) async {
-            // Arrange + Act
-            await pumpThrough(tester, [CartPricing.pricing, end]);
+        testWidgets('should go when the answer comes', (tester) async {
+          // Arrange + Act
+          await pumpThrough(tester, [CodeCheck.checking, CodeCheck.none]);
 
-            // Assert
-            expect(find.byType(CartPriceError), findsNothing);
-          });
-        }
+          // Assert
+          expect(find.byType(CartPriceError), findsNothing);
+        });
       });
 
-      testWidgets('should not show when the first pricing runs', (
-        tester,
-      ) async {
+      testWidgets('should not show when the first check runs', (tester) async {
         // Arrange + Act
-        final cart = _cart();
         await pump(
           tester,
           cart: loaded(cart),
-          page: CartPageState(cart: cart, pricing: CartPricing.pricing),
+          page: _priced(cart, codeCheck: CodeCheck.checking),
         );
 
         // Assert
@@ -1331,7 +1372,7 @@ void main() {
         // Act
         final changed = _cart(pizzas: 3);
         carts.add(loaded(changed));
-        pages.add(CartPageState(cart: changed, pricing: CartPricing.pricing));
+        pages.add(_priced(changed));
         await tester.pumpAndSettle();
 
         // Assert: a widget that was not built again is the same instance.
@@ -1976,188 +2017,6 @@ void main() {
       });
     });
 
-    group('checkout outcome', () {
-      const open = (result: CheckoutResult.open, seq: 1);
-      const offline = (result: CheckoutResult.offline, seq: 1);
-
-      late StreamController<CartPageState> pages;
-      late ValueNotifier<bool> visible;
-
-      setUp(() {
-        pages = StreamController<CartPageState>.broadcast();
-        visible = ValueNotifier(true);
-        addTearDown(pages.close);
-        addTearDown(visible.dispose);
-      });
-
-      Future<void> pumpPage(WidgetTester tester) => pump(
-        tester,
-        cart: loaded(_cart()),
-        pageChanges: pages.stream,
-        visible: visible,
-      );
-
-      Future<void> answer(WidgetTester tester, CheckoutOutcome outcome) async {
-        pages.add(_priced(_cart()).copyWith(outcome: outcome));
-        await tester.pumpAndSettle();
-      }
-
-      Future<void> show(WidgetTester tester, {required bool shown}) async {
-        visible.value = shown;
-        await tester.pumpAndSettle();
-      }
-
-      testWidgets('should open the checkout when the answer is open', (
-        tester,
-      ) async {
-        // Arrange
-        await pumpPage(tester);
-
-        // Act
-        await answer(tester, open);
-
-        // Assert
-        expect(find.text('checkout page'), findsOneWidget);
-      });
-
-      testWidgets('should open one checkout when two answers come in the same '
-          'frame', (tester) async {
-        // Arrange
-        await pumpPage(tester);
-
-        // Act
-        pages
-          ..add(_priced(_cart()).copyWith(outcome: open))
-          ..add(
-            _priced(_cart())
-                .copyWith(outcome: (result: CheckoutResult.open, seq: 2)),
-          );
-        await tester.pumpAndSettle();
-        router.pop();
-        await tester.pumpAndSettle();
-
-        // Assert
-        expect(find.text('checkout page'), findsNothing);
-        expect(find.byType(CartPage), findsOneWidget);
-      });
-
-      testWidgets('should open the checkout again when the answer comes after '
-          'the first one closed', (tester) async {
-        // Arrange
-        await pumpPage(tester);
-        await answer(tester, open);
-        router.pop();
-        await tester.pumpAndSettle();
-
-        // Act
-        await answer(tester, (result: CheckoutResult.open, seq: 2));
-
-        // Assert
-        expect(find.text('checkout page'), findsOneWidget);
-      });
-
-      testWidgets('should not open the checkout again when the state changes '
-          'with the same answer', (tester) async {
-        // Arrange
-        await pumpPage(tester);
-        await answer(tester, open);
-        router.pop();
-        await tester.pumpAndSettle();
-
-        // Act
-        pages.add(
-          _priced(
-            _cart(),
-            pricing: CartPricing.pricing,
-          ).copyWith(outcome: open),
-        );
-        await tester.pumpAndSettle();
-
-        // Assert
-        expect(find.text('checkout page'), findsNothing);
-      });
-
-      testWidgets('should not open the checkout when the answer comes while '
-          'the page is hidden', (tester) async {
-        // Arrange
-        await pumpPage(tester);
-        await show(tester, shown: false);
-
-        // Act
-        await answer(tester, open);
-
-        // Assert
-        expect(find.text('checkout page'), findsNothing);
-      });
-
-      testWidgets('should not open the checkout when the page is shown again '
-          'after an answer it missed', (tester) async {
-        // Arrange
-        await pumpPage(tester);
-        await show(tester, shown: false);
-        await answer(tester, open);
-
-        // Act
-        await show(tester, shown: true);
-
-        // Assert
-        expect(find.text('checkout page'), findsNothing);
-      });
-
-      testWidgets('should say there is no connection when the answer is '
-          'offline', (tester) async {
-        // Arrange
-        await pumpPage(tester);
-
-        // Act
-        await answer(tester, offline);
-
-        // Assert
-        expect(find.text(_offline), findsOneWidget);
-        expect(find.text('checkout page'), findsNothing);
-      });
-
-      testWidgets('should say nothing when the offline answer comes while the '
-          'page is hidden', (tester) async {
-        // Arrange
-        await pumpPage(tester);
-        await show(tester, shown: false);
-
-        // Act
-        await answer(tester, offline);
-
-        // Assert
-        expect(find.text(_offline), findsNothing);
-      });
-
-      testWidgets('should send the checkout tap again when the retry is '
-          'tapped', (tester) async {
-        // Arrange
-        await pumpPage(tester);
-        await answer(tester, offline);
-
-        // Act
-        await tester.tap(find.text(_retry));
-
-        // Assert
-        verify(() => pageBloc.add(const CartCheckoutTapped())).called(1);
-      });
-
-      testWidgets('should send nothing when the retry is tapped after the page '
-          'is left', (tester) async {
-        // Arrange
-        await pumpPage(tester);
-        await answer(tester, offline);
-        await show(tester, shown: false);
-
-        // Act
-        await tester.tap(find.text(_retry));
-
-        // Assert
-        verifyNever(() => pageBloc.add(const CartCheckoutTapped()));
-      });
-    });
-
     group('discounts', () {
       const balance = BalanceState(
         available: 17,
@@ -2188,30 +2047,28 @@ void main() {
 
       Cart coded([String code = _code]) => _cart().withPromoCode(code);
 
-      /// The state of [cart], with what the answer for it says.
+      /// The state of [cart], with what its bill says.
       CartPageState answered(
         Cart cart, {
         CodeState? code,
         BalanceState? balance,
-        CartPricing pricing = CartPricing.ready,
-        CartBill? bill,
+        Points? points,
+        CodeCheck codeCheck = CodeCheck.none,
         Map<String, LineStatus> statuses = const {},
-      }) => CartPageState(
-        cart: cart,
-        pricing: pricing,
-        bill: bill ?? _bill(),
-        statuses: statuses,
-        answer: (
-          cart: cart,
-          useBalance: false,
+      }) => _priced(
+        cart,
+        codeCheck: codeCheck,
+        bill: _bill(
+          lines: statuses,
           code: code,
           balance: balance,
-          delivery: null,
+          points: points,
         ),
       );
 
-      CartPageState unchecked(Cart cart, CartPricing pricing) =>
-          CartPageState(cart: cart, pricing: pricing);
+      /// The code of [cart] has no answer.
+      CartPageState unchecked(Cart cart, CodeCheck codeCheck) =>
+          answered(cart, codeCheck: codeCheck);
 
       Future<void> pumpPage(
         WidgetTester tester, {
@@ -2330,7 +2187,7 @@ void main() {
           expect(find.byType(CartDiscountsCard), findsNothing);
         });
 
-        testWidgets('should have no switch when no answer told a balance', (
+        testWidgets('should have no switch when the bill has no balance', (
           tester,
         ) async {
           // Arrange + Act
@@ -2353,25 +2210,23 @@ void main() {
           tester,
         ) async {
           // Arrange + Act
-          await pumpPage(
-            tester,
-            page: answered(_cart(), bill: _bill(points: points)),
-          );
+          await pumpPage(tester, page: answered(_cart(), points: points));
 
           // Assert
           expect(panelOf(tester).points, points);
         });
 
-        testWidgets('should keep the points when a full bill is priced again', (
+        testWidgets('should keep the points when the server is asked', (
           tester,
         ) async {
           // Arrange + Act
           await pumpPage(
             tester,
+            cart: coded(),
             page: answered(
-              _cart(),
-              pricing: CartPricing.pricing,
-              bill: _bill(points: points),
+              coded(),
+              points: points,
+              codeCheck: CodeCheck.checking,
             ),
           );
 
@@ -2380,50 +2235,48 @@ void main() {
           expect((panel.points, panel.isPointsPending), (points, false));
         });
 
-        for (final (name, page) in [
-          ('the cart is priced', unchecked(_cart(), CartPricing.pricing)),
-          (
-            'the bill is of another cart',
-            answered(_cart(pizzas: 3), bill: _bill(points: points)),
-          ),
-        ]) {
-          testWidgets('should show a bar in place of the points when $name', (
+        testWidgets('should show the points when offline', (tester) async {
+          // Arrange + Act
+          await pumpPage(
             tester,
-          ) async {
-            // Arrange + Act
-            await pumpPage(tester, page: page);
+            page: answered(_cart(), points: points),
+            connection: const ConnectivityOffline(),
+          );
 
-            // Assert
-            final panel = panelOf(tester);
-            expect((panel.points, panel.isPointsPending), (null, true));
-          });
-        }
+          // Assert
+          expect(panelOf(tester).points, points);
+        });
 
-        for (final (name, bill) in [
-          ('a full bill', _bill(points: points)),
-          ('a local bill', LocalBill(subtotal: 370, unavailable: const {})),
-        ]) {
-          testWidgets('should show no points when offline with $name', (
+        testWidgets('should show a bar in place of the points when the server '
+            'never answered the account', (tester) async {
+          // Arrange + Act
+          await pumpPage(
             tester,
-          ) async {
-            // Arrange + Act
-            await pumpPage(
-              tester,
-              page: answered(
-                _cart(),
-                balance: balance,
-                pricing: CartPricing.offline,
-                bill: bill,
-              ),
-            );
+            page: CartPageState(cart: _cart(), bill: _bill()),
+          );
 
-            // Assert
-            final panel = panelOf(tester);
-            expect((panel.points, panel.isPointsPending), (null, false));
-          });
-        }
+          // Assert
+          final panel = panelOf(tester);
+          expect((panel.points, panel.isPointsPending), (null, true));
+        });
 
-        testWidgets('should show the switch when the answer has a balance', (
+        testWidgets('should show the points when only the pickup bill is '
+            'here', (tester) async {
+          // Arrange + Act
+          await pumpPage(
+            tester,
+            page: CartPageState(
+              cart: _cart(),
+              pickupBill: _bill(points: points),
+              hasRules: true,
+            ),
+          );
+
+          // Assert
+          expect(panelOf(tester).points, points);
+        });
+
+        testWidgets('should show the switch when the bill has a balance', (
           tester,
         ) async {
           // Arrange + Act
@@ -2450,49 +2303,8 @@ void main() {
           expect(find.text(discount), findsOneWidget);
         });
 
-        testWidgets('should keep the discount when the cart is priced again', (
-          tester,
-        ) async {
-          // Arrange
-          final changed = _cart(pizzas: 3).withPromoCode(_code);
-
-          // Act
-          await pumpPage(
-            tester,
-            cart: changed,
-            page: CartPageState(
-              cart: changed,
-              pricing: CartPricing.pricing,
-              answer: answered(coded(), code: applied).answer,
-            ),
-          );
-
-          // Assert
-          expect(find.text(discount), findsOneWidget);
-        });
-
-        testWidgets('should show no discount when the bill is a local one', (
-          tester,
-        ) async {
-          // Arrange + Act
-          await pumpPage(
-            tester,
-            cart: coded(),
-            page: answered(
-              coded(),
-              code: applied,
-              pricing: CartPricing.offline,
-              bill: LocalBill(subtotal: 370, unavailable: const {}),
-            ),
-          );
-
-          // Assert
-          expect(find.byType(CartCodeOnCart), findsOneWidget);
-          expect(find.text(discount), findsNothing);
-        });
-
-        testWidgets('should say what the balance takes off when the answer is '
-            'for the switch on', (tester) async {
+        testWidgets('should say what the balance takes off when the switch is '
+            'on', (tester) async {
           // Arrange
           final cart = _cart();
 
@@ -2501,21 +2313,16 @@ void main() {
             tester,
             page: CartPageState(
               cart: cart,
-              pricing: CartPricing.ready,
-              bill: _bill(),
-              useBalance: true,
-              answer: (
-                cart: cart,
-                useBalance: true,
-                code: null,
+              bill: _bill(
                 balance: const BalanceState(
                   available: 17,
                   minUse: 15,
                   applied: 17,
                   left: 0,
                 ),
-                delivery: null,
               ),
+              hasRules: true,
+              useBalance: true,
             ),
           );
 
@@ -2537,7 +2344,7 @@ void main() {
               coded(),
               code: const CodeBelowMin(code: _code, minOrder: 400, left: 30),
               balance: balance,
-              bill: _bill(points: const Points(points: 12460, value: 623)),
+              points: const Points(points: 12460, value: 623),
             ),
             textScale: 1.3,
           );
@@ -2581,7 +2388,7 @@ void main() {
         });
 
         testWidgets('should keep checking in the field when the code is on the '
-            'cart a frame before its pricing starts', (tester) async {
+            'cart a frame before its check starts', (tester) async {
           // Arrange
           await pumpPage(tester);
           await typeCode(tester);
@@ -2589,7 +2396,7 @@ void main() {
 
           // Act
           await sendCart(tester, coded());
-          await send(tester, unchecked(coded(), CartPricing.pricing));
+          await send(tester, unchecked(coded(), CodeCheck.checking));
 
           // Assert
           expect(
@@ -2599,6 +2406,23 @@ void main() {
             ),
             findsOneWidget,
           );
+        });
+
+        testWidgets('should ask about the refused code again when «تطبيق» is '
+            'tapped on it', (tester) async {
+          // Arrange
+          await pumpPage(
+            tester,
+            cart: coded(),
+            page: answered(coded(), code: const CodeNotFound(code: _code)),
+          );
+
+          // Act
+          await tapText(tester, _apply);
+
+          // Assert
+          verify(() => pageBloc.add(const CartPageRetried())).called(1);
+          verifyNever(() => cartBloc.add(any()));
         });
 
         testWidgets('should take the code off when «إزالة» is tapped', (
@@ -2625,7 +2449,7 @@ void main() {
           await pumpPage(
             tester,
             cart: coded(),
-            page: unchecked(coded(), CartPricing.offline),
+            page: unchecked(coded(), CodeCheck.failed),
             connection: const ConnectivityOffline(),
           );
 
@@ -2770,223 +2594,24 @@ void main() {
         });
       });
 
-      group('network fails after «تطبيق»', () {
-        final failedOffline = unchecked(coded(), CartPricing.offline);
-
-        /// «تطبيق», then the code is on the cart and being priced.
-        Future<void> applyOnline(WidgetTester tester) async {
+      group('code not checked after «تطبيق»', () {
+        testWidgets('should show the code with no discount, and the error with '
+            'no snackbar', (tester) async {
+          // Arrange
           await pumpPage(tester);
           await typeCode(tester);
           await tester.tap(find.text(_apply));
           await sendCart(tester, coded());
-          await send(tester, unchecked(coded(), CartPricing.pricing));
-        }
-
-        testWidgets('should say it over the code when the pricing ends '
-            'offline', (tester) async {
-          // Arrange
-          await applyOnline(tester);
+          await send(tester, unchecked(coded(), CodeCheck.checking));
 
           // Act
-          await send(tester, failedOffline);
+          await send(tester, unchecked(coded(), CodeCheck.failed));
 
           // Assert
-          expect(find.text(_offline), findsOneWidget);
           expect(find.byType(CartCodeOnCart), findsOneWidget);
-        });
-
-        testWidgets('should price again when the retry is tapped', (
-          tester,
-        ) async {
-          // Arrange
-          await applyOnline(tester);
-          await send(tester, failedOffline);
-
-          // Act
-          await tapText(tester, _retry);
-
-          // Assert
-          verify(() => pageBloc.add(const CartPageRetried())).called(1);
-        });
-
-        testWidgets('should send nothing when the retry is tapped after the '
-            'page is left', (tester) async {
-          // Arrange
-          await applyOnline(tester);
-          await send(tester, failedOffline);
-          await hide(tester);
-
-          // Act
-          await tapText(tester, _retry);
-
-          // Assert
-          verifyNever(() => pageBloc.add(const CartPageRetried()));
-        });
-
-        testWidgets('should not say it again when a later pricing of the code '
-            'ends offline', (tester) async {
-          // Arrange
-          await applyOnline(tester);
-          await send(tester, failedOffline);
-          await tester.pump(const Duration(seconds: 5));
-          await settle(tester);
-
-          // Act
-          await send(tester, unchecked(coded(), CartPricing.pricing));
-          await send(tester, failedOffline);
-
-          // Assert
-          expect(find.text(_offline), findsNothing);
-        });
-
-        testWidgets('should say nothing when the code was answered and a later '
-            'pricing ends offline', (tester) async {
-          // Arrange
-          await applyOnline(tester);
-          await send(tester, answered(coded(), code: applied));
-
-          // Act
-          await send(tester, failedOffline);
-
-          // Assert
-          expect(find.text(_offline), findsNothing);
-        });
-
-        testWidgets('should say nothing when the same refused code is sent '
-            'again and a later pricing ends offline', (tester) async {
-          // Arrange
-          await pumpPage(
-            tester,
-            cart: coded(),
-            page: answered(coded(), code: const CodeNotFound(code: _code)),
-          );
-          await tapText(tester, _apply);
-
-          // Act
-          await send(tester, failedOffline);
-
-          // Assert
-          expect(find.text(_offline), findsNothing);
-        });
-
-        testWidgets('should say nothing when the code comes from Offers', (
-          tester,
-        ) async {
-          // Arrange
-          await pumpPage(
-            tester,
-            cart: coded(),
-            page: unchecked(coded(), CartPricing.pricing),
-          );
-
-          // Act
-          await send(tester, failedOffline);
-
-          // Assert
-          expect(find.text(_offline), findsNothing);
-        });
-
-        testWidgets('should show only the price error when the server could '
-            'not price the cart', (tester) async {
-          // Arrange
-          await applyOnline(tester);
-
-          // Act
-          await send(tester, unchecked(coded(), CartPricing.failed));
-
-          // Assert
-          expect(find.text(_offline), findsNothing);
           expect(find.byType(CartPriceError), findsOneWidget);
-        });
-
-        testWidgets('should say nothing when the page is left before the '
-            'pricing ends', (tester) async {
-          // Arrange
-          await applyOnline(tester);
-          await hide(tester);
-
-          // Act
-          await send(tester, failedOffline);
-
-          // Assert
-          expect(find.text(_offline), findsNothing);
-        });
-
-        testWidgets(
-          'should say it again when the code is removed and the retry '
-          'ends offline',
-          (tester) async {
-            // Arrange
-            await applyOnline(tester);
-            await send(tester, failedOffline);
-            await sendCart(tester, _cart());
-            await send(tester, unchecked(_cart(), CartPricing.offline));
-            await tapText(tester, _retry);
-
-            // Act
-            await send(tester, unchecked(_cart(), CartPricing.pricing));
-            await send(tester, unchecked(_cart(), CartPricing.offline));
-
-            // Assert
-            expect(find.text(_offline), findsOneWidget);
-          },
-        );
-
-        testWidgets('should say nothing when a pricing after the failed retry '
-            'ends offline', (tester) async {
-          // Arrange
-          await applyOnline(tester);
-          await send(tester, failedOffline);
-          await tapText(tester, _retry);
-          await send(tester, unchecked(coded(), CartPricing.pricing));
-          await send(tester, failedOffline);
-          await tester.pump(const Duration(seconds: 5));
-          await settle(tester);
-
-          // Act
-          await send(tester, unchecked(coded(), CartPricing.pricing));
-          await send(tester, failedOffline);
-
-          // Assert
-          expect(find.text(_offline), findsNothing);
-        });
-
-        testWidgets('should say nothing when the retry is tapped on a priced '
-            'cart and a later pricing ends offline', (tester) async {
-          // Arrange
-          await applyOnline(tester);
-          await send(tester, failedOffline);
-          await send(tester, answered(coded(), code: applied));
-          await tapText(tester, _retry);
-
-          // Act
-          await send(tester, failedOffline);
-
-          // Assert
-          expect(find.text(_offline), findsNothing);
-        });
-
-        testWidgets('should say nothing when the code was not saved and comes '
-            'later from elsewhere', (tester) async {
-          // Arrange
-          await pumpPage(tester);
-          await typeCode(tester);
-          await tester.tap(find.text(_apply));
-          carts.add(
-            CartState(
-              uid: 'u1',
-              cart: _cart(),
-              notice: const CartSaveFailedNotice(1),
-            ),
-          );
-          await settle(tester);
-
-          // Act
-          await sendCart(tester, coded());
-          await send(tester, failedOffline);
-
-          // Assert
-          expect(find.text(_offline), findsNothing);
+          expect(find.text(discount), findsNothing);
+          expect(find.byType(SnackBar), findsNothing);
         });
       });
 
@@ -3025,7 +2650,7 @@ void main() {
               code: const CodeBelowMin(code: _code, minOrder: 400, left: 30),
             ),
           ),
-          ('not checked yet', unchecked(coded(), CartPricing.offline)),
+          ('not checked yet', unchecked(coded(), CodeCheck.failed)),
           (
             'not the one that was refused',
             answered(coded('OLD10'), code: const CodeNotFound(code: 'OLD10')),
@@ -3311,22 +2936,16 @@ void main() {
           // Act
           final changed = _cart(pizzas: 3);
           await sendCart(tester, changed);
-          await send(tester, unchecked(changed, CartPricing.pricing));
+          await send(tester, _priced(changed));
 
           // Assert: a widget that was not built again is the same instance.
           expect(tester.widget(section), same(before));
         });
 
         for (final (name, next) in [
-          (
-            'a quantity changes',
-            unchecked(_cart(pizzas: 3), CartPricing.pricing),
-          ),
+          ('a quantity changes', _priced(_cart(pizzas: 3))),
           ('the balance panel comes', answered(_cart(), balance: balance)),
-          (
-            'the price error comes',
-            answered(_cart(), pricing: CartPricing.failed),
-          ),
+          ('the error of the code comes', unchecked(_cart(), CodeCheck.failed)),
           (
             'a price alert comes',
             answered(
@@ -3356,7 +2975,7 @@ void main() {
         }
       });
 
-      group('with the real pricing', () {
+      group('with the real bill', () {
         late _FakeCartBloc realCart;
         late Completer<ApiResult<CartPreview>> answer;
 
@@ -3369,12 +2988,22 @@ void main() {
           )),
         );
 
+        /// The bill of the server for a cart with no area.
         ApiResult<CartPreview> priced(CodeState? code) => ApiSuccess(
           CartPreview(
-            lines: const {},
+            lines: {
+              _pizza().key: const LineOk(unitPrice: 170),
+              _sauce().key: const LineOk(unitPrice: 30),
+            },
             subtotal: 370,
             code: code,
-            codeRule: null,
+            codeRule: code is CodeApplied
+                ? CodeRule(
+                    value: const AmountOff(50),
+                    minOrder: null,
+                    endsAt: DateTime.now().add(const Duration(days: 1)),
+                  )
+                : null,
             freeDelivery: null,
             balance: null,
             points: null,
@@ -3382,23 +3011,26 @@ void main() {
             deliveryFee: null,
             delivery: null,
             savings: 0,
-            total: 370,
+            total: code is CodeApplied ? 320 : 370,
           ),
         );
 
-        /// The page on a priced cart, then «تطبيق»: the pricing of the code
+        /// The page on a priced cart, then «تطبيق»: the check of the code
         /// waits for [answer].
         Future<void> applyCode(WidgetTester tester) async {
           final previewCart = _MockPreviewCart();
           when(() => previewCart(any())).thenAnswer((_) async => priced(null));
-          final loadLastBill = _MockLoadLastBill();
-          when(() => loadLastBill(any())).thenAnswer(
-            (_) async =>
-                ApiSuccess(LocalBill(subtotal: 370, unavailable: const {})),
-          );
+          final loadRules = _MockLoadBillRules();
+          when(() => loadRules(any()))
+              .thenAnswer((_) async => const ApiSuccess(null));
+          final watchMenu = _MockWatchMenu();
+          when(watchMenu.call)
+              .thenAnswer((_) => Stream.value(const ApiSuccess(_menu)));
           final cart = realCart = _FakeCartBloc(loaded(_cart()));
-          final page = CartPageBloc(previewCart, loadLastBill)
-            ..add(const CartPageAreaChanged(uid: 'u1', areaId: null));
+          final page = CartPageBloc(previewCart, loadRules, watchMenu)
+            ..add(
+              const CartPageAreaChanged(uid: 'u1', areaId: null, area: null),
+            );
           // As the shell does.
           final changes = cart.stream.listen(
             (state) =>
@@ -3467,34 +3099,39 @@ void main() {
           expect(textOf(tester), _code);
         });
 
-        testWidgets('should show the code and the message when the network '
-            'fails', (tester) async {
+        testWidgets(
+          'should show the code and the error over the full bill when '
+          'the network fails',
+          (tester) async {
+            // Arrange
+            await applyCode(tester);
+
+            // Act
+            answer.complete(const ApiFailure(NetworkFailure()));
+            await settle(tester);
+
+            // Assert
+            expect(find.byType(CartCodeOnCart), findsOneWidget);
+            expect(find.byType(CartPriceError), findsOneWidget);
+            expect(find.byType(CartBillCard), findsOneWidget);
+          },
+        );
+
+        testWidgets('should show the discount when the retry is '
+            'answered', (tester) async {
           // Arrange
           await applyCode(tester);
-
-          // Act
           answer.complete(const ApiFailure(NetworkFailure()));
           await settle(tester);
-
-          // Assert
-          expect(find.byType(CartCodeOnCart), findsOneWidget);
-          expect(find.text(_offline), findsOneWidget);
-        });
-
-        testWidgets('should show the message again when the retry fails too', (
-          tester,
-        ) async {
-          // Arrange
-          await applyCode(tester);
-          answer.complete(const ApiFailure(NetworkFailure()));
-          await settle(tester);
+          answer = Completer()..complete(priced(applied));
 
           // Act
           await tapText(tester, _retry);
           await settle(tester);
 
           // Assert
-          expect(find.text(_offline), findsOneWidget);
+          expect(find.text(discount), findsOneWidget);
+          expect(find.byType(CartPriceError), findsNothing);
         });
 
         testWidgets(
@@ -3657,24 +3294,16 @@ void main() {
         for (final (name, page, closed) in [
           ('the restaurant is closed', _priced(cart), true),
           (
-            'there is no connection',
-            CartPageState(
-              cart: cart,
-              pricing: CartPricing.offline,
-              bill: LocalBill(subtotal: 370, unavailable: const {}),
-            ),
+            'the server never answered',
+            CartPageState(cart: cart, bill: _bill()),
             false,
           ),
           (
-            'the cart could not be priced',
-            _priced(cart, pricing: CartPricing.failed),
+            'the code could not be checked',
+            _priced(cart, codeCheck: CodeCheck.failed),
             false,
           ),
-          (
-            'the cart is being priced',
-            CartPageState(cart: cart, pricing: CartPricing.pricing),
-            false,
-          ),
+          ('there is no bill yet', CartPageState(cart: cart), false),
           (
             'a line is sold out',
             _priced(
@@ -3897,11 +3526,11 @@ void main() {
         });
 
         testWidgets('should have the card at the same place when its line is '
-            'added and a failed cart is priced again', (tester) async {
+            'added while the error of the code shows', (tester) async {
           // Arrange
           await pumpPage(
             tester,
-            page: _priced(_cart(), pricing: CartPricing.failed),
+            page: _priced(_cart(), codeCheck: CodeCheck.failed),
           );
           // Under the alert, the row starts below the screen.
           position(tester).jumpTo(200);
@@ -3911,7 +3540,7 @@ void main() {
 
           // Act
           await addCan(tester);
-          pages.add(_priced(withCan, pricing: CartPricing.pricing));
+          pages.add(_priced(withCan, codeCheck: CodeCheck.checking));
           await tester.pump(Duration.zero);
 
           // Assert
@@ -4016,33 +3645,31 @@ void main() {
     group('delivery place', () {
       final row = find.byType(CartPlaceRow);
 
-      FullBill billWith(
+      CartPreview billWith(
         CartDelivery? delivery, {
         int total = 370,
         FreeDelivery? freeDelivery,
-      }) => FullBill(
-        preview: CartPreview(
-          lines: const {},
-          subtotal: 370,
-          code: null,
-          codeRule: null,
-          freeDelivery: freeDelivery,
-          balance: null,
-          points: null,
-          earn: null,
-          deliveryFee: null,
-          delivery: delivery,
-          savings: 0,
-          total: total,
-        ),
+      }) => CartPreview(
+        lines: const {},
+        subtotal: 370,
+        code: null,
+        codeRule: null,
+        freeDelivery: freeDelivery,
+        balance: null,
+        points: null,
+        earn: null,
+        deliveryFee: null,
+        delivery: delivery,
+        savings: 0,
+        total: total,
       );
 
-      /// The page on [place], with the [bill] of the server.
+      /// The page on [place], with [bill].
       Future<void> pumpPlace(
         WidgetTester tester,
         DeliveryPlaceState place, {
-        CartBill? bill,
-        CartPricing pricing = CartPricing.ready,
+        CartPreview? bill,
+        CodeCheck codeCheck = CodeCheck.none,
         Map<String, LineStatus> statuses = const {},
         Stream<CartPageState> pageChanges = const Stream.empty(),
         Stream<DeliveryPlaceState> placeChanges = const Stream.empty(),
@@ -4052,11 +3679,11 @@ void main() {
       }) => pump(
         tester,
         cart: loaded(_cart()),
-        page: CartPageState(
-          cart: _cart(),
-          pricing: pricing,
-          bill: bill ?? _bill(),
+        page: _priced(
+          _cart(),
           statuses: statuses,
+          bill: bill,
+          codeCheck: codeCheck,
         ),
         pageChanges: pageChanges,
         place: place,
@@ -4137,6 +3764,21 @@ void main() {
           expect(inBill(_feeLater), findsOneWidget);
         });
 
+        testWidgets('should ask for the area when it was removed', (
+          tester,
+        ) async {
+          // Arrange + Act
+          await pumpPlace(
+            tester,
+            _missingPlace,
+            bill: billWith(const DeliveryAreaMissing(areaId: 'station')),
+          );
+
+          // Assert
+          expect(inPlace('اختيار منطقة التوصيل'), findsOneWidget);
+          expect(inBill(_feeLater), findsOneWidget);
+        });
+
         testWidgets(
           'should keep the fee in the row when the delivery is free',
           (tester) async {
@@ -4194,7 +3836,6 @@ void main() {
           pages.add(
             CartPageState(
               cart: _cart(),
-              pricing: CartPricing.ready,
               bill: billWith(
                 const DeliveryPriced(areaId: 'market', fee: 35, isFree: false),
                 total: 405,
@@ -4216,36 +3857,37 @@ void main() {
       });
 
       group('layout', () {
-        testWidgets('should be under the price error, the price alert and the '
-            'closed alert, and over the lines, when all are there', (
-          tester,
-        ) async {
-          // Arrange + Act
-          await pumpPlace(
-            tester,
-            _placeIn(_closedStation),
-            pricing: CartPricing.failed,
-            statuses: {
-              _pizza().key: const LinePriceChanged(
-                unitPrice: 180,
-                oldUnitPrice: 170,
-              ),
-            },
-          );
+        testWidgets(
+          'should be under the error of the code, the price alert and the '
+          'closed alert, and over the lines, when all are there',
+          (tester) async {
+            // Arrange + Act
+            await pumpPlace(
+              tester,
+              _placeIn(_closedStation),
+              codeCheck: CodeCheck.failed,
+              statuses: {
+                _pizza().key: const LinePriceChanged(
+                  unitPrice: 180,
+                  oldUnitPrice: 170,
+                ),
+              },
+            );
 
-          // Assert
-          final tops = [
-            for (final finder in [
-              find.byType(CartPriceError),
-              find.byType(CartPriceAlert),
-              find.byType(CartAreaClosedAlert),
-              row,
-              find.text(_yourOrder),
-            ])
-              tester.getTopLeft(finder).dy,
-          ];
-          expect(tops, [...tops]..sort());
-        });
+            // Assert
+            final tops = [
+              for (final finder in [
+                find.byType(CartPriceError),
+                find.byType(CartPriceAlert),
+                find.byType(CartAreaClosedAlert),
+                row,
+                find.text(_yourOrder),
+              ])
+                tester.getTopLeft(finder).dy,
+            ];
+            expect(tops, [...tops]..sort());
+          },
+        );
 
         testWidgets('should keep the space of the design around the row when '
             'there is no alert', (tester) async {
@@ -4307,42 +3949,6 @@ void main() {
           // Assert
           expect((whenClosed, alert.evaluate().length), (1, 0));
         });
-      });
-
-      group('fee of a bill with the items only', () {
-        final cases = [
-          (name: 'no area is chosen', place: _noPlace, hasArea: false),
-          (name: 'an area is chosen', place: _placeIn(_station), hasArea: true),
-          (
-            name: 'the data of the area is not here',
-            place: _pendingPlace,
-            hasArea: true,
-          ),
-          (
-            name: 'the area is closed',
-            place: _placeIn(_closedStation),
-            hasArea: false,
-          ),
-          (name: 'the area was removed', place: _missingPlace, hasArea: false),
-        ];
-        for (final (:name, :place, :hasArea) in cases) {
-          final says = hasArea ? 'wait for the connection' : 'ask for the area';
-          testWidgets('should $says when $name', (tester) async {
-            // Arrange + Act
-            await pumpPlace(
-              tester,
-              place,
-              bill: LocalBill(subtotal: 370, unavailable: const {}),
-              pricing: CartPricing.offline,
-            );
-
-            // Assert
-            expect(
-              inBill(hasArea ? 'تحدد عند عودة الاتصال' : _feeLater),
-              findsOneWidget,
-            );
-          });
-        }
       });
 
       group('picker', () {
@@ -4527,7 +4133,7 @@ void main() {
         });
 
         testWidgets('should open the checkout as a pickup and keep the place '
-            'when the pickup is chosen while the cart is priced', (
+            'when the pickup is chosen while the server is asked', (
           tester,
         ) async {
           // Arrange
@@ -4535,7 +4141,7 @@ void main() {
           await pumpPlace(
             tester,
             _placeIn(_station),
-            pricing: CartPricing.pricing,
+            codeCheck: CodeCheck.checking,
           );
           await tapText(tester, _change);
           await tapText(tester, _notListed);
@@ -4842,7 +4448,6 @@ void main() {
             pages.add(
               CartPageState(
                 cart: _cart(),
-                pricing: CartPricing.ready,
                 bill: billWith(
                   const DeliveryPriced(
                     areaId: 'station',
@@ -4930,15 +4535,13 @@ void main() {
           addTearDown(visible.dispose);
         });
 
-        CartPageState changed({
-          CartPricing pricing = CartPricing.ready,
-          CartBill? bill,
-        }) => CartPageState(
-          cart: _cart(),
-          pricing: pricing,
-          bill: bill ?? bill35,
-          feeChange: (from: 25, to: 35),
-        );
+        CartPageState changed({bool isChecking = false, bool hasBill = true}) =>
+            CartPageState(
+              cart: _cart(),
+              bill: hasBill ? bill35 : null,
+              isChecking: isChecking,
+              feeChange: (from: 25, to: 35),
+            );
 
         Future<void> pumpPage(WidgetTester tester) => pumpPlace(
           tester,
@@ -4990,7 +4593,7 @@ void main() {
           clearInteractions(pageBloc);
 
           // Act
-          await send(tester, changed().copyWith(clearFeeChange: true));
+          await send(tester, CartPageState(cart: _cart(), bill: bill35));
 
           // Assert
           expectNotTold();
@@ -5018,25 +4621,23 @@ void main() {
           verify(() => pageBloc.add(const CartFeeChangeSeen())).called(1);
         });
 
-        testWidgets('should not be said when the cart is still being priced', (
+        testWidgets('should not be said when the server is still asked', (
           tester,
         ) async {
           // Arrange
           await pumpPage(tester);
 
           // Act
-          await send(tester, changed(pricing: CartPricing.pricing));
+          await send(tester, changed(isChecking: true));
 
           // Assert
           expectNotTold();
         });
 
-        testWidgets('should be said once when that pricing ends', (
-          tester,
-        ) async {
+        testWidgets('should be said once when that check ends', (tester) async {
           // Arrange
           await pumpPage(tester);
-          await send(tester, changed(pricing: CartPricing.pricing));
+          await send(tester, changed(isChecking: true));
 
           // Act
           await send(tester, changed());
@@ -5045,11 +4646,11 @@ void main() {
           expectToldOnce();
         });
 
-        testWidgets('should not be said when that pricing ends with the old '
+        testWidgets('should not be said when that check ends with the old '
             'fee', (tester) async {
           // Arrange
           await pumpPage(tester);
-          await send(tester, changed(pricing: CartPricing.pricing));
+          await send(tester, changed(isChecking: true));
 
           // Act
           await send(tester, _priced(_cart()));
@@ -5058,34 +4659,28 @@ void main() {
           expectNotTold();
         });
 
-        testWidgets('should be said when the pricing fails and the bill on the '
-            'screen has the new fee', (tester) async {
+        testWidgets('should not be said when there is no bill on the '
+            'screen', (tester) async {
           // Arrange
           await pumpPage(tester);
 
           // Act
-          await send(tester, changed(pricing: CartPricing.failed));
-
-          // Assert
-          expectToldOnce();
-        });
-
-        testWidgets('should not be said when the bill on the screen has no '
-            'fee', (tester) async {
-          // Arrange
-          await pumpPage(tester);
-
-          // Act
-          await send(
-            tester,
-            changed(
-              pricing: CartPricing.offline,
-              bill: LocalBill(subtotal: 370, unavailable: const {}),
-            ),
-          );
+          await send(tester, changed(hasBill: false));
 
           // Assert
           expectNotTold();
+        });
+
+        testWidgets('should be said once when that bill comes', (tester) async {
+          // Arrange
+          await pumpPage(tester);
+          await send(tester, changed(hasBill: false));
+
+          // Act
+          await send(tester, changed());
+
+          // Assert
+          expectToldOnce();
         });
 
         testWidgets('should not be said when the page is hidden', (

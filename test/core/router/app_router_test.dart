@@ -77,6 +77,7 @@ import 'package:hika_app/features/cart/domain/usecases/add_to_cart.dart';
 import 'package:hika_app/features/cart/domain/usecases/change_line_qty.dart';
 import 'package:hika_app/features/cart/domain/usecases/clear_cart.dart';
 import 'package:hika_app/features/cart/domain/usecases/empty_cart.dart';
+import 'package:hika_app/features/cart/domain/usecases/load_bill_rules.dart';
 import 'package:hika_app/features/cart/domain/usecases/load_cart.dart';
 import 'package:hika_app/features/cart/domain/usecases/load_last_bill.dart';
 import 'package:hika_app/features/cart/domain/usecases/preview_cart.dart';
@@ -241,6 +242,8 @@ _MockAuthBloc _authBloc(
 class _MockPreviewCart extends Mock implements PreviewCart {}
 
 class _MockLoadLastBill extends Mock implements LoadLastBill {}
+
+class _MockLoadBillRules extends Mock implements LoadBillRules {}
 
 class _MockCheckoutRemoteDataSource extends Mock
     implements CheckoutRemoteDataSource {}
@@ -667,6 +670,10 @@ ApiResult<CartPreview> _previewOf(int total) => ApiSuccess(
   ),
 );
 
+/// The account [uid] has no area chosen.
+CartPageAreaChanged _noAreaOf(String uid) =>
+    CartPageAreaChanged(uid: uid, areaId: null, area: null);
+
 /// The cart of [uid] with two sauces.
 CartState _cartOf(String uid) => CartState(
   uid: uid,
@@ -873,9 +880,16 @@ void main() {
   }
 
   /// Made in the test and not in `setUp`, so its events run on the test clock.
-  CartPageBloc realPageBloc(PreviewCart previewCart, LoadLastBill lastBill) {
-    final bloc = CartPageBloc(previewCart, lastBill)
-      ..add(const CartPageAreaChanged(uid: 'u1', areaId: null));
+  /// The account has no kept rules, and the live menu never comes: the lines
+  /// have the prices of the cart. Without [hasNoArea] its area is not known.
+  CartPageBloc realPageBloc(PreviewCart previewCart, {bool hasNoArea = true}) {
+    final loadRules = _MockLoadBillRules();
+    when(() => loadRules(any()))
+        .thenAnswer((_) async => const ApiSuccess(null));
+    final watchMenu = _MockWatchMenu();
+    when(watchMenu.call).thenAnswer((_) => const Stream.empty());
+    final bloc = CartPageBloc(previewCart, loadRules, watchMenu);
+    if (hasNoArea) bloc.add(_noAreaOf('u1'));
     // Not awaited: the pumped clock is gone by then.
     addTearDown(() => unawaited(bloc.close()));
     return bloc;
@@ -1439,7 +1453,7 @@ void main() {
         tester,
         Flavor.prod,
         cart: cart,
-        cartPageBloc: realPageBloc(previewCart, loadLastBill),
+        cartPageBloc: realPageBloc(previewCart),
         auth: _signedIn,
       );
       router.go(AppRoutes.cart);
@@ -1567,8 +1581,7 @@ void main() {
     });
   });
 
-  group('createRouter cart priced in the background', () {
-    const debounce = Duration(milliseconds: 400);
+  group('createRouter bill of the cart', () {
     const emptyCart = CartState(uid: 'u1');
 
     /// One per call, in order: a call waits until its answer is given.
@@ -1576,7 +1589,6 @@ void main() {
     late List<String> pricedUids;
     late _MockPreviewCart previewCart;
     late StreamController<CartState> changes;
-    late _MockLoadLastBill loadLastBill;
 
     setUpAll(
       () => registerFallbackValue((
@@ -1599,10 +1611,6 @@ void main() {
         calls.add(Completer());
         return calls.last.future;
       });
-      loadLastBill = _MockLoadLastBill();
-      when(() => loadLastBill(any())).thenAnswer(
-        (_) async => ApiSuccess(LocalBill(subtotal: 60, unavailable: const {})),
-      );
       changes = StreamController<CartState>();
       addTearDown(changes.close);
       sl.registerFactory<CartMenuBloc>(() {
@@ -1622,14 +1630,13 @@ void main() {
           Flavor.prod,
           cart: cart,
           cartChanges: changes.stream,
-          cartPageBloc: realPageBloc(previewCart, loadLastBill),
+          cartPageBloc: realPageBloc(previewCart),
         );
 
-    /// Delivers [cart] and waits out the debounce.
     Future<void> change(WidgetTester tester, CartState cart) async {
       changes.add(cart);
       await tester.pump();
-      await tester.pump(debounce);
+      await tester.pump();
     }
 
     Future<void> answerLast(WidgetTester tester, int total) async {
@@ -1647,28 +1654,24 @@ void main() {
       };
     }
 
-    testWidgets('should price the cart once after the debounce when a line is '
-        'added on home', (tester) async {
+    testWidgets('should make no call when a line is added on home', (
+      tester,
+    ) async {
       // Arrange
       await pumpHome(tester, emptyCart);
 
       // Act
-      changes.add(_cartOf('u1'));
-      await tester.pump();
-      await tester.pump(debounce - const Duration(milliseconds: 1));
-      final early = calls.length;
-      await tester.pump(const Duration(milliseconds: 1));
+      await change(tester, _cartOf('u1'));
 
       // Assert
-      expect((early, calls.length), (0, 1));
+      expect(calls, isEmpty);
     });
 
-    testWidgets('should show the bill on the first frame of the cart when it '
-        'was priced before', (tester) async {
+    testWidgets('should show the bill on the first frame of the cart, before '
+        'the answer, when a line was added on home', (tester) async {
       // Arrange
       final router = await pumpHome(tester, emptyCart);
       await change(tester, _cartOf('u1'));
-      await answerLast(tester, 60);
 
       // Act
       router.go(AppRoutes.cart);
@@ -1678,16 +1681,21 @@ void main() {
       expect(find.byType(CartPage), findsOneWidget);
       expect(find.byType(CartBillSkeleton), findsNothing);
       expect(shownTotal(tester), 60);
+      expect(calls, hasLength(1));
     });
 
-    testWidgets('should keep the bill on the screen with no second call when '
-        'the cart opens after it', (tester) async {
+    testWidgets('should make no second call when the cart opens again after '
+        'the answer', (tester) async {
       // Arrange
       final router = await pumpHome(tester, emptyCart);
       await change(tester, _cartOf('u1'));
+      router.go(AppRoutes.cart);
+      await tester.pump();
       await answerLast(tester, 60);
 
       // Act
+      router.go(AppRoutes.menu);
+      await tester.pumpAndSettle();
       router.go(AppRoutes.cart);
       await tester.pumpAndSettle();
 
@@ -1697,20 +1705,23 @@ void main() {
     });
 
     testWidgets('should show the running answer with no second call when the '
-        'cart opens before it', (tester) async {
+        'cart opens again before it', (tester) async {
       // Arrange
       final router = await pumpHome(tester, emptyCart);
       await change(tester, _cartOf('u1'));
+      router.go(AppRoutes.cart);
+      await tester.pumpAndSettle();
+      router.go(AppRoutes.menu);
+      await tester.pumpAndSettle();
 
       // Act
       router.go(AppRoutes.cart);
-      await tester.pump();
-      await tester.pump(debounce);
-      await answerLast(tester, 60);
+      await tester.pumpAndSettle();
+      await answerLast(tester, 50);
 
       // Assert
       expect(calls, hasLength(1));
-      expect(shownTotal(tester), 60);
+      expect(shownTotal(tester), 50);
     });
 
     testWidgets('should not price the stored cart when it is loaded at start', (
@@ -1748,15 +1759,15 @@ void main() {
         router.go(AppRoutes.cart);
         await tester.pump();
         await tester.pump();
-        await answerLast(tester, 60);
-        expect(shownTotal(tester), 60);
+        await answerLast(tester, 50);
+        expect(shownTotal(tester), 50);
         tester
             .element(find.byType(CartPage))
             .read<CartPageBloc>()
-            .add(const CartPageAreaChanged(uid: 'u2', areaId: null));
+            .add(_noAreaOf('u2'));
       }
 
-      testWidgets('should not show the old bill when the next frame is drawn', (
+      testWidgets('should show its own bill when the next frame is drawn', (
         tester,
       ) async {
         // Arrange
@@ -1768,7 +1779,7 @@ void main() {
         await tester.pump(Duration.zero);
 
         // Assert
-        expect(shownTotal(tester), isNull);
+        expect(shownTotal(tester), 60);
       });
 
       testWidgets('should show the bill of the new account when its answer '
@@ -1778,11 +1789,11 @@ void main() {
 
         // Act
         await change(tester, _cartOf('u2'));
-        await answerLast(tester, 50);
+        await answerLast(tester, 40);
 
         // Assert
         expect(pricedUids, ['u1', 'u2']);
-        expect(shownTotal(tester), 50);
+        expect(shownTotal(tester), 40);
       });
     });
   });
@@ -1912,8 +1923,7 @@ void main() {
       when(() => loadLastBill(any())).thenAnswer(
         (_) async => ApiSuccess(LocalBill(subtotal: 60, unavailable: const {})),
       );
-      final cartPageBloc = CartPageBloc(previewCart, loadLastBill);
-      addTearDown(() => unawaited(cartPageBloc.close()));
+      final cartPageBloc = realPageBloc(previewCart, hasNoArea: false);
       _registerCheckout(previewCart: previewCart, loadLastBill: loadLastBill);
 
       final loadPlace = _MockLoadDeliveryPlace();
@@ -2003,38 +2013,21 @@ void main() {
       _ => null,
     };
 
-    testWidgets('should show the new area at once over the skeleton when one '
-        'is picked', (tester) async {
+    testWidgets('should show the new area and its bill at once with no pricing '
+        'when one is picked', (tester) async {
       // Arrange
       await pumpCart(tester);
       expect(shownTotal(tester), 85);
+      pricedAreas.clear();
 
       // Act
       await pick(tester, 'السوق');
 
       // Assert
       expect(placeText('التوصيل إلى السوق'), findsOneWidget);
-      expect(find.byType(CartBillSkeleton), findsOneWidget);
-      expect(shownTotal(tester), isNull);
-
-      // The pricing ends before the test does.
-      await settlePricing(tester);
-    });
-
-    testWidgets('should show the bill of the new area, priced once, when its '
-        'answer comes', (tester) async {
-      // Arrange
-      await pumpCart(tester);
-      pricedAreas.clear();
-      await pick(tester, 'السوق');
-
-      // Act
-      await settlePricing(tester);
-
-      // Assert
-      expect(pricedAreas, ['market']);
       expect(shownTotal(tester), 95);
       expect(feeMessage(35), findsOneWidget);
+      expect(pricedAreas, isEmpty);
     });
 
     testWidgets('should price nothing when the current area is picked', (
@@ -2053,22 +2046,23 @@ void main() {
       expect(shownTotal(tester), 85);
     });
 
-    testWidgets('should keep the picked area with no pricing when the menu '
-        'is opened and the cart again', (tester) async {
+    testWidgets('should keep the picked area, priced once, when the menu is '
+        'opened and the cart twice after it', (tester) async {
       // Arrange
       final router = await pumpCart(tester);
       await pick(tester, 'السوق');
-      await settlePricing(tester);
       pricedAreas.clear();
 
       // Act
-      await goTo(tester, router, AppRoutes.menu);
-      await goTo(tester, router, AppRoutes.cart);
+      for (var visit = 0; visit < 2; visit++) {
+        await goTo(tester, router, AppRoutes.menu);
+        await goTo(tester, router, AppRoutes.cart);
+      }
 
       // Assert
       expect(placeText('التوصيل إلى السوق'), findsOneWidget);
       expect(shownTotal(tester), 95);
-      expect(pricedAreas, isEmpty);
+      expect(pricedAreas, ['market']);
     });
 
     testWidgets('should open the live areas when the cart is opened again', (
@@ -2258,8 +2252,8 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      testWidgets('should show the new address at once over the skeleton when '
-          'one in another area is picked', (tester) async {
+      testWidgets('should show the new address and its bill at once with no '
+          'pricing when one in another area is picked', (tester) async {
         // Arrange
         await pumpSheet(tester);
 
@@ -2269,24 +2263,8 @@ void main() {
         // Assert
         expect(placeText('التوصيل إلى العمل'), findsOneWidget);
         expect(placeText('السوق'), findsOneWidget);
-        expect(find.byType(CartBillSkeleton), findsOneWidget);
-
-        // The pricing ends before the test does.
-        await settlePricing(tester);
-      });
-
-      testWidgets('should show the bill of its area, priced once, when the '
-          'answer comes', (tester) async {
-        // Arrange
-        await pumpSheet(tester);
-        await tapText(tester, 'العمل');
-
-        // Act
-        await settlePricing(tester);
-
-        // Assert
-        expect(pricedAreas, ['market']);
         expect(shownTotal(tester), 95);
+        expect(pricedAreas, isEmpty);
       });
 
       testWidgets('should change the row and price nothing when another one in '
@@ -2762,7 +2740,7 @@ void main() {
         tester,
         Flavor.prod,
         realCart: cartBloc,
-        cartPageBloc: realPageBloc(previewCart, loadLastBill),
+        cartPageBloc: realPageBloc(previewCart),
         auth: const AuthSignedIn(AppUser(uid: 'u1', hasProfile: true)),
       );
       router.go(AppRoutes.cart);
@@ -3233,7 +3211,6 @@ void main() {
           await tester.pump(const Duration(milliseconds: 16));
           tops.add(tester.getTopLeft(cardOf(can)));
         }
-        // The pricing waits for its debounce.
         await tester.pumpAndSettle();
 
         // Assert
@@ -3274,7 +3251,7 @@ void main() {
         expect(cardOf(fries), findsOneWidget);
       });
 
-      testWidgets('should price the cart once when a plus is tapped', (
+      testWidgets('should not price the cart when a plus is tapped', (
         tester,
       ) async {
         // Arrange
@@ -3283,12 +3260,10 @@ void main() {
 
         // Act
         await tapAndSettle(tester, plusOf(can));
-        await tester.pump(const Duration(seconds: 1));
 
         // Assert
-        expect(priced, [
-          Cart(lines: [...lines, canLine]),
-        ]);
+        expect(cartBloc.state.cart.lines, [...lines, canLine]);
+        expect(priced, isEmpty);
       });
     });
 
@@ -3445,7 +3420,7 @@ void main() {
         Flavor.prod,
         cart: cart == const CartState() ? _cartOf('u1') : cart,
         cartChanges: cartChanges.stream,
-        cartPageBloc: realPageBloc(previewCart, loadLastBill),
+        cartPageBloc: realPageBloc(previewCart),
         realCart: realCart,
         placeChanges: placeChanges.stream,
         auth: auth,

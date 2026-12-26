@@ -247,7 +247,9 @@ Example (4 adds from the menu, 3 quantity changes, checkout): 7 `previewCart` + 
   bill · `CartBillOutdated` → the next visit asks · the rules of a `changed` answer replace the kept ones, 0 calls · the fee change message as today · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** as planned, but for the changed fee told across two runs of the app (the kept rules have no fee): it goes into 09. Two more state fields, `hasRules` (the gray bar of P2) and `isChecking` (the fee message waits for a running check). `CartRulesReceived` is built, 13 sends it.
+  `CheckoutBloc` still uses `LoadLastBill` and waits for a running check until 13, so that use case is deleted in 13, not 09. Outside the list: `app_router_test` (old pricing calls), fixtures. With no config the phone knows no free delivery until the answer
 
 ## 09 — The cart page without waiting
 

@@ -1,3718 +1,1953 @@
 import 'dart:async';
 
-import 'package:bloc_test/bloc_test.dart';
-import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hika_app/core/error/failure.dart';
 import 'package:hika_app/core/result/api_result.dart';
+import 'package:hika_app/features/address/domain/entities/delivery_area.dart';
+import 'package:hika_app/features/address/domain/entities/geo_location.dart';
+import 'package:hika_app/features/cart/domain/entities/bill_rules.dart';
 import 'package:hika_app/features/cart/domain/entities/cart.dart';
-import 'package:hika_app/features/cart/domain/entities/cart_bill.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_line.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_preview.dart';
-import 'package:hika_app/features/cart/domain/usecases/load_last_bill.dart';
+import 'package:hika_app/features/cart/domain/usecases/load_bill_rules.dart';
 import 'package:hika_app/features/cart/domain/usecases/preview_cart.dart';
+import 'package:hika_app/features/cart/domain/utils/local_bill.dart';
+import 'package:hika_app/features/cart/domain/utils/price_lines.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_page_bloc.dart';
+import 'package:hika_app/features/menu/domain/entities/menu.dart';
+import 'package:hika_app/features/menu/domain/entities/menu_item.dart';
+import 'package:hika_app/features/menu/domain/usecases/watch_menu.dart';
+import 'package:hika_app/features/offers/domain/entities/promo_code.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockPreviewCart extends Mock implements PreviewCart {}
 
-class _MockLoadLastBill extends Mock implements LoadLastBill {}
+class _MockLoadBillRules extends Mock implements LoadBillRules {}
 
-/// A fake clock for the debounce. The bloc also waits on futures that run on
-/// the real event loop (a cancelled stream), so each step lets both finish.
-class _FakeClock {
-  final _async = FakeAsync();
+class _MockWatchMenu extends Mock implements WatchMenu {}
 
-  T run<T>(T Function() body) => _async.run((_) => body());
+typedef _Request = ({String uid, Cart cart, bool useBalance, String? areaId});
 
-  Future<void> settle() async {
-    for (var i = 0; i < 5; i++) {
-      _async.flushMicrotasks();
-      await Future<void>.delayed(Duration.zero);
-    }
-  }
+const _uid = 'u1';
+const _code = 'HIKA10';
+final _now = DateTime.utc(2026, 12, 26, 18);
+final _codeEnd = DateTime.utc(2026, 12, 31);
 
-  Future<void> elapse(Duration duration) async {
-    await settle();
-    _async.elapse(duration);
-    await settle();
-  }
-}
+ItemLine _pizza(int qty, {int unitPrice = 100}) =>
+    ItemLine(itemId: 'i1', name: 'بيتزا', qty: qty, unitPrice: unitPrice);
+final _feteer = ItemLine(itemId: 'i2', name: 'فطير', qty: 1, unitPrice: 80);
+
+/// 180.
+final _cart1 = Cart(lines: [_pizza(1), _feteer]);
+
+/// 280.
+final _cart2 = Cart(lines: [_pizza(2), _feteer]);
+final _codeCart1 = _cart1.withPromoCode(_code);
+final _codeCart2 = _cart2.withPromoCode(_code);
+
+MenuItem _item(String id, int price, {bool soldOut = false}) => MenuItem(
+  id: id,
+  categoryId: 'c1',
+  name: id,
+  price: price,
+  isBestSeller: false,
+  isNew: false,
+  soldOut: soldOut,
+);
+
+Menu _menu({int pizza = 100, bool isFeteerOut = false}) => Menu(
+  categories: [
+    MenuCategory(
+      id: 'c1',
+      name: 'c1',
+      items: [
+        _item('i1', pizza),
+        _item('i2', 80, soldOut: isFeteerOut),
+      ],
+    ),
+  ],
+  meals: const [],
+);
+
+DeliveryArea _areaOf(
+  String id, {
+  AreaFee fee = const FixedFee(amount: 25, minutes: 45),
+  bool isOpen = true,
+}) => DeliveryArea(
+  id: id,
+  name: id,
+  group: AreaGroup.city,
+  fee: fee,
+  isOpen: isOpen,
+  center: const GeoLocation(lat: 30, lng: 31),
+  limitKm: 1,
+);
+
+FixedFee _fee(int amount) => FixedFee(amount: amount, minutes: 45);
+
+/// The live area [areaId] costs [fee].
+CartPageAreaChanged _area(
+  String areaId, {
+  int fee = 25,
+  String account = _uid,
+}) => CartPageAreaChanged(
+  uid: account,
+  areaId: areaId,
+  area: _areaOf(areaId, fee: _fee(fee)),
+);
+
+CartPageAreaChanged _pendingArea(String areaId) =>
+    CartPageAreaChanged(uid: _uid, areaId: areaId, area: null, isPending: true);
+
+CartPageAreaChanged _noArea({String account = _uid}) =>
+    CartPageAreaChanged(uid: account, areaId: null, area: null);
+
+CartPageOpened _opened(
+  Cart cart, {
+  String? account = _uid,
+  bool online = true,
+}) => CartPageOpened(uid: account, cart: cart, online: online);
+
+CartPageCartChanged _changed(Cart cart, {String? account = _uid}) =>
+    CartPageCartChanged(uid: account, cart: cart);
+
+const _balance = BalanceRule(available: 50, minUse: 20);
+
+/// 180 pounds earn 18, as 180 points.
+const _earn = EarnRate(rate: 10, pointsPerPound: 10);
+
+/// 10 percent off.
+final _goodCode = GoodCode(
+  code: _code,
+  rule: CodeRule(value: const PercentOff(10), minOrder: null, endsAt: _codeEnd),
+);
+const _usedCode = RefusedCode(CodeUsed(code: _code));
+
+BillRules _rules({
+  BalanceRule? balance = _balance,
+  EarnRate? earn = _earn,
+  CheckedCode? code,
+}) => BillRules(balance: balance, earn: earn, code: code);
+
+/// The bill of the server for [request], with [rules] and a menu of its own.
+CartPreview _answer(
+  _Request request, {
+  BillRules? rules,
+  Menu? menu,
+  int fee = 25,
+}) => localBill(
+  lines: priceLines(request.cart, menu ?? _menu(), _now),
+  promoCode: request.cart.promoCode,
+  rules: rules ?? _rules(),
+  useBalance: request.useBalance,
+  freeDeliveryMinOrder: null,
+  delivery: switch (request.areaId) {
+    final areaId? => (areaId: areaId, area: _areaOf(areaId, fee: _fee(fee))),
+    null => null,
+  },
+  now: _now,
+);
 
 void main() {
-  late _MockPreviewCart mockPreviewCart;
-  late _MockLoadLastBill mockLoadLastBill;
+  late _MockPreviewCart previewCart;
+  late _MockLoadBillRules loadBillRules;
+  late _MockWatchMenu watchMenu;
+  late StreamController<ApiResult<Menu>> menus;
+  late DateTime now;
+  late CartPageBloc bloc;
+  late List<CartPageState> states;
 
-  const uid = 'u1';
-  const debounce = Duration(milliseconds: 400);
-
-  ItemLine pizza(int qty, {int unitPrice = 100}) =>
-      ItemLine(itemId: 'i1', name: 'بيتزا', qty: qty, unitPrice: unitPrice);
-  final feteer = ItemLine(itemId: 'i2', name: 'فطير', qty: 1, unitPrice: 80);
-  final cart1 = Cart(lines: [pizza(1), feteer]);
-  final cart2 = Cart(lines: [pizza(2), feteer]);
-  final cart3 = Cart(lines: [pizza(3), feteer]);
-  final cart4 = Cart(lines: [pizza(4), feteer]);
-
-  CartPreview preview(
-    int total, [
-    Map<String, LineStatus> lines = const {},
-    FreeDelivery? freeDelivery,
-  ]) => CartPreview(
-    lines: lines,
-    subtotal: total,
-    code: null,
-    codeRule: null,
-    freeDelivery: freeDelivery,
-    balance: null,
-    points: null,
-    earn: null,
-    deliveryFee: null,
-    delivery: null,
-    savings: 0,
-    total: total,
+  setUpAll(
+    () => registerFallbackValue((
+      uid: '',
+      cart: Cart.empty,
+      useBalance: false,
+      areaId: null,
+    )),
   );
-
-  const soldOut = LineSoldOut(unitPrice: 80);
-  const priceChanged = LinePriceChanged(unitPrice: 120, oldUnitPrice: 100);
-  final bothStatuses = {pizza(1).key: priceChanged, feteer.key: soldOut};
-
-  final preview1 = preview(180);
-  final preview2 = preview(280);
-  final fullBill1 = FullBill(preview: preview1);
-  final fullBill2 = FullBill(preview: preview2);
-  final localBill = LocalBill(
-    subtotal: 100,
-    unavailable: {feteer.key: soldOut},
-  );
-
-  ({String uid, Cart cart, bool useBalance, String? areaId}) request(
-    Cart cart, {
-    String account = uid,
-    String? areaId,
-  }) => (uid: account, cart: cart, useBalance: false, areaId: areaId);
-
-  CartPageState pricingState(
-    Cart cart, {
-    CartBill? bill,
-    Map<String, LineStatus> statuses = const {},
-  }) => CartPageState(
-    cart: cart,
-    pricing: CartPricing.pricing,
-    bill: bill,
-    statuses: statuses,
-  );
-
-  CartPageState readyState(Cart cart, CartPreview preview) => CartPageState(
-    cart: cart,
-    pricing: CartPricing.ready,
-    bill: FullBill(preview: preview),
-    statuses: preview.lines,
-  );
-
-  CartPageState localState(Cart cart, CartPricing pricing) => CartPageState(
-    cart: cart,
-    pricing: pricing,
-    bill: localBill,
-    statuses: localBill.unavailable,
-  );
-
-  setUpAll(() => registerFallbackValue(request(Cart.empty)));
 
   setUp(() {
-    mockPreviewCart = _MockPreviewCart();
-    mockLoadLastBill = _MockLoadLastBill();
-    when(() => mockLoadLastBill(any())).thenAnswer(
-      (_) async => ApiSuccess(LocalBill(subtotal: 100, unavailable: const {})),
+    now = _now;
+    menus = StreamController<ApiResult<Menu>>();
+    previewCart = _MockPreviewCart();
+    loadBillRules = _MockLoadBillRules();
+    watchMenu = _MockWatchMenu();
+    when(watchMenu.call).thenAnswer((_) => menus.stream);
+    when(() => loadBillRules(any()))
+        .thenAnswer((_) async => const ApiSuccess(null));
+    bloc = CartPageBloc(
+      previewCart,
+      loadBillRules,
+      watchMenu,
+      clock: () => now,
     );
+    states = [];
+    bloc.stream.listen(states.add);
   });
 
-  CartPageAreaChanged areaChanged(String? areaId, {String account = uid}) =>
-      CartPageAreaChanged(uid: account, areaId: areaId);
+  tearDown(() async {
+    await bloc.close();
+    await menus.close();
+  });
 
-  /// The area of no account is known yet.
-  CartPageBloc buildBlocWithoutArea() =>
-      CartPageBloc(mockPreviewCart, mockLoadLastBill);
+  /// Lets every event and every answer that is on its way arrive.
+  Future<void> settle() => pumpEventQueue();
 
-  /// The account has no area chosen.
-  CartPageBloc buildBloc() => buildBlocWithoutArea()..add(areaChanged(null));
+  Future<void> send(CartPageEvent event) async {
+    bloc.add(event);
+    await settle();
+  }
 
-  CartPageOpened opened(
+  Future<void> sendMenu(ApiResult<Menu> menu) async {
+    menus.add(menu);
+    await settle();
+  }
+
+  /// The server answers every request as [answer] says.
+  void stubAnswer(CartPreview Function(_Request request) answer) {
+    when(() => previewCart(any())).thenAnswer(
+      (call) async =>
+          ApiSuccess(answer(call.positionalArguments.single as _Request)),
+    );
+  }
+
+  /// The server knows these [rules].
+  void stubRules(BillRules rules) =>
+      stubAnswer((request) => _answer(request, rules: rules));
+
+  void stubFailure([Failure failure = const ServerFailure()]) {
+    when(() => previewCart(any())).thenAnswer((_) async => ApiFailure(failure));
+  }
+
+  /// The next calls wait. Gives one completer per call, in order.
+  List<Completer<ApiResult<CartPreview>>> stubSlow() {
+    final calls = <Completer<ApiResult<CartPreview>>>[];
+    when(() => previewCart(any())).thenAnswer((_) {
+      calls.add(Completer());
+      return calls.last.future;
+    });
+    return calls;
+  }
+
+  void verifyCalls(int count) => count == 0
+      ? verifyNever(() => previewCart(any()))
+      : verify(() => previewCart(any())).called(count);
+
+  _Request requestOf(
     Cart cart, {
-    String? account = uid,
-    bool online = true,
-  }) => CartPageOpened(uid: account, cart: cart, online: online);
+    String account = _uid,
+    bool useBalance = false,
+    String? areaId = 'a1',
+  }) => (uid: account, cart: cart, useBalance: useBalance, areaId: areaId);
 
-  CartPageCartChanged changed(Cart cart, {String? account = uid}) =>
-      CartPageCartChanged(uid: account, cart: cart);
-
-  void stubPreview(Cart cart, ApiResult<CartPreview> result) {
-    when(() => mockPreviewCart(request(cart))).thenAnswer((_) async => result);
+  /// The account has the menu and the area a1, which costs 25, and nothing is
+  /// opened or asked yet.
+  Future<void> enter() async {
+    menus.add(ApiSuccess(_menu()));
+    bloc
+      ..add(const CartPageAccountChanged(uid: _uid))
+      ..add(_area('a1'));
+    await settle();
   }
 
-  /// The server answers for [cart] only when the completer is completed.
-  Completer<ApiResult<CartPreview>> stubSlowPreview(Cart cart) {
-    final answer = Completer<ApiResult<CartPreview>>();
-    when(() => mockPreviewCart(request(cart))).thenAnswer((_) => answer.future);
-    return answer;
-  }
-
-  void stubLastBill(CartBill bill) {
-    when(() => mockLoadLastBill(any()))
-        .thenAnswer((_) async => ApiSuccess(bill));
-  }
-
-  /// Runs [body] with a bloc on a fake clock and the states it emits.
-  Future<void> onFakeClock(
-    Future<void> Function(
-      _FakeClock clock,
-      CartPageBloc bloc,
-      List<CartPageState> states,
-    )
-    body, {
-    CartPageBloc Function()? build,
-  }) async {
-    final clock = _FakeClock();
-    final bloc = clock.run(build ?? buildBloc);
-    final states = <CartPageState>[];
-    final subscription = bloc.stream.listen(states.add);
-    await body(clock, bloc, states);
-    await subscription.cancel();
-    unawaited(bloc.close());
-    await clock.settle();
+  /// The page was opened on [cart] and the server answered, with [rules].
+  Future<void> openAnswered([Cart? cart, BillRules? rules]) async {
+    await enter();
+    stubRules(rules ?? _rules());
+    await send(_opened(cart ?? _cart1));
+    verifyCalls(1);
+    expect(bloc.state.isChecking, isFalse);
+    states.clear();
   }
 
   group('CartPageBloc', () {
-    test('should start idle with an empty cart', () {
-      // Arrange
-      final bloc = buildBloc();
-      addTearDown(bloc.close);
-
-      // Assert
+    test('should start with an empty cart and no call when it is made', () {
       expect(bloc.state, const CartPageState());
+      verifyCalls(0);
+    });
+
+    test(
+      'should watch the shared menu once when the page opens twice',
+      () async {
+        await openAnswered();
+
+        await send(_opened(_cart1));
+
+        verify(watchMenu.call).called(1);
+      },
+    );
+
+    group('a new bill at once', () {
+      for (final (name, event, total, pickupTotal)
+          in <(String, CartPageEvent, int, int)>[
+            ('a quantity changes', _changed(_cart2), 305, 280),
+            ('a line is removed', _changed(Cart(lines: [_pizza(1)])), 125, 100),
+            (
+              'the balance switch goes on',
+              const CartBalanceToggled(true),
+              155,
+              130,
+            ),
+            ('another area is chosen', _area('a2', fee: 40), 220, 180),
+            ('the fee of the area changes', _area('a1', fee: 30), 210, 180),
+            ('there is no area any more', _noArea(), 180, 180),
+            (
+              'the free delivery is reached',
+              const CartPageFreeDeliveryChanged(150),
+              180,
+              180,
+            ),
+          ]) {
+        test('should be one new state with 0 calls when $name', () async {
+          await openAnswered();
+
+          await send(event);
+
+          expect(states, hasLength(1));
+          expect(states.single.bill?.total, total);
+          expect(states.single.pickupBill?.total, pickupTotal);
+          expect(states.single.isChecking, isFalse);
+          verifyCalls(0);
+        });
+      }
+
+      test('should have the new prices with 0 calls when the menu '
+          'changes', () async {
+        await openAnswered();
+
+        await sendMenu(ApiSuccess(_menu(pizza: 120, isFeteerOut: true)));
+
+        expect(states, hasLength(1));
+        expect(states.single.bill?.total, 145);
+        expect(states.single.statuses, {
+          _pizza(1).key: const LinePriceChanged(
+            unitPrice: 120,
+            oldUnitPrice: 100,
+          ),
+          _feteer.key: const LineSoldOut(unitPrice: 80),
+        });
+        verifyCalls(0);
+      });
+
+      test('should have the bill with 0 calls when an item is added from '
+          'outside before the first visit', () async {
+        await enter();
+
+        await send(_changed(_cart1));
+
+        expect(bloc.state.bill?.total, 205);
+        expect(bloc.state.pickupBill?.total, 180);
+        verifyCalls(0);
+      });
+
+      test('should follow the points and the balance to the new quantity when '
+          'the rules are known', () async {
+        await openAnswered();
+
+        await send(_changed(_cart2));
+
+        expect(bloc.state.bill?.points, const Points(points: 280, value: 28));
+        expect(bloc.state.bill?.balance?.available, 50);
+      });
+
+      test('should keep the switch when the cart changes', () async {
+        await openAnswered();
+        await send(const CartBalanceToggled(true));
+
+        await send(_changed(_cart2));
+
+        expect(bloc.state.useBalance, isTrue);
+        expect(bloc.state.bill?.total, 255);
+      });
+
+      test('should keep the switch when the cart is emptied', () async {
+        await openAnswered();
+        await send(const CartBalanceToggled(true));
+
+        await send(_changed(Cart.empty));
+
+        expect(bloc.state.useBalance, isTrue);
+        expect(bloc.state.bill, isNull);
+        expect(bloc.state.pickupBill, isNull);
+      });
+
+      test('should move the switch with 0 calls when the cart is '
+          'empty', () async {
+        await enter();
+
+        await send(const CartBalanceToggled(true));
+
+        expect(bloc.state.useBalance, isTrue);
+        verifyCalls(0);
+      });
+    });
+
+    group('the menu', () {
+      /// The account and its area are here, the menu is not.
+      Future<void> enterWithoutMenu() async {
+        bloc
+          ..add(const CartPageAccountChanged(uid: _uid))
+          ..add(_area('a1'));
+        await settle();
+      }
+
+      test(
+        'should leave the prices of the cart in the bill when it is not here '
+        'yet',
+        () async {
+          await enterWithoutMenu();
+
+          await send(_changed(Cart(lines: [_pizza(1, unitPrice: 90)])));
+
+          expect(bloc.state.bill?.total, 115);
+          expect(bloc.state.statuses, {
+            _pizza(1).key: const LineOk(unitPrice: 90),
+          });
+        },
+      );
+
+      test('should leave the prices of the cart in the bill when it fails '
+          'first', () async {
+        await enterWithoutMenu();
+        await sendMenu(const ApiFailure(NetworkFailure()));
+
+        await send(_changed(_cart1));
+
+        expect(bloc.state.bill?.total, 205);
+      });
+
+      test('should keep the last good prices when it fails later', () async {
+        await openAnswered();
+        await sendMenu(ApiSuccess(_menu(pizza: 120)));
+        states.clear();
+
+        await sendMenu(const ApiFailure(ServerFailure()));
+
+        expect(states, isEmpty);
+        expect(bloc.state.bill?.total, 225);
+      });
+    });
+
+    group('the area', () {
+      Future<void> enterWithoutArea() async {
+        menus.add(ApiSuccess(_menu()));
+        await send(const CartPageAccountChanged(uid: _uid));
+        stubRules(_rules());
+      }
+
+      test('should leave only the pickup bill, with the lines, when it is not '
+          'known', () async {
+        await enterWithoutArea();
+
+        await send(_opened(_cart1));
+
+        expect(bloc.state.bill, isNull);
+        expect(bloc.state.pickupBill?.total, 180);
+        expect(bloc.state.statuses, hasLength(2));
+        expect(bloc.state.isChecking, isTrue);
+        verifyCalls(0);
+      });
+
+      test(
+        'should give the bill in one state when its live data comes',
+        () async {
+          await enterWithoutArea();
+          bloc
+            ..add(_pendingArea('a1'))
+            ..add(_changed(_cart1));
+          await settle();
+          expect(bloc.state.bill, isNull);
+          states.clear();
+
+          await send(_area('a1'));
+
+          expect(states.single.bill?.total, 205);
+          verifyCalls(0);
+        },
+      );
+
+      test('should end the wait of the visit with one call when its id is '
+          'known and its data is not', () async {
+        await enterWithoutArea();
+        await send(_opened(_cart1));
+
+        await send(_pendingArea('a1'));
+        await send(_area('a1'));
+
+        verify(() => previewCart(requestOf(_cart1))).called(1);
+        verifyNoMoreInteractions(previewCart);
+      });
+
+      test(
+        'should have the bill of the server when the answer comes before the '
+        'live data',
+        () async {
+          await enterWithoutArea();
+          await send(_pendingArea('a1'));
+
+          await send(_opened(_cart1));
+
+          expect(bloc.state.bill?.total, 205);
+        },
+      );
+
+      test(
+        'should keep the bill of the server when the menu changes before the '
+        'live data',
+        () async {
+          await enterWithoutArea();
+          await send(_pendingArea('a1'));
+          await send(_opened(_cart1));
+
+          await sendMenu(ApiSuccess(_menu(pizza: 120)));
+
+          expect(bloc.state.bill?.total, 205);
+        },
+      );
+
+      test('should have no bill when the cart changes after that '
+          'answer', () async {
+        await enterWithoutArea();
+        await send(_pendingArea('a1'));
+        await send(_opened(_cart1));
+
+        await send(_changed(_cart2));
+
+        expect(bloc.state.bill, isNull);
+        expect(bloc.state.pickupBill?.total, 280);
+      });
+
+      test('should give a bill with no fee when none is chosen', () async {
+        await enterWithoutArea();
+        await send(_noArea());
+
+        await send(_opened(_cart1));
+
+        expect(bloc.state.bill?.total, 180);
+        expect(bloc.state.bill?.delivery, isNull);
+        verify(() => previewCart(requestOf(_cart1, areaId: null))).called(1);
+      });
+
+      test(
+        'should be missing in the bill when it is no longer there',
+        () async {
+          await openAnswered();
+
+          await send(
+            const CartPageAreaChanged(uid: _uid, areaId: 'a1', area: null),
+          );
+
+          expect(
+            bloc.state.bill?.delivery,
+            const DeliveryAreaMissing(areaId: 'a1'),
+          );
+        },
+      );
+
+      test('should change nothing when it is of another account', () async {
+        await openAnswered();
+
+        await send(_area('a2', fee: 40, account: 'u2'));
+
+        expect(states, isEmpty);
+      });
+
+      test('should not be in the bill of this account when it came early for '
+          'the next one', () async {
+        await openAnswered();
+        await send(_area('a2', fee: 40, account: 'u2'));
+
+        await send(_changed(_cart2));
+
+        expect(bloc.state.bill, isNull);
+        expect(bloc.state.pickupBill?.total, 280);
+      });
+
+      test('should be used when it came before its account', () async {
+        await openAnswered();
+        await send(_area('a2', fee: 40, account: 'u2'));
+        stubAnswer((request) => _answer(request, fee: 40));
+
+        await send(_opened(_cart1, account: 'u2'));
+
+        expect(bloc.state.bill?.total, 220);
+        verify(
+          () => previewCart(requestOf(_cart1, account: 'u2', areaId: 'a2')),
+        ).called(1);
+      });
+
+      test('should make no call when the cart was not opened yet', () async {
+        await enterWithoutArea();
+
+        await send(_area('a1'));
+
+        verifyCalls(0);
+      });
     });
 
     group('CartPageOpened', () {
-      blocTest<CartPageBloc, CartPageState>(
-        'should show the skeleton then the bill when there is no saved bill',
-        setUp: () => stubPreview(cart1, ApiSuccess(preview1)),
-        build: buildBloc,
-        act: (bloc) => bloc.add(opened(cart1)),
-        expect: () => [pricingState(cart1), readyState(cart1, preview1)],
-      );
+      test('should show the bill in the state that asks when it is the first '
+          'visit', () async {
+        await enter();
+        stubSlow();
+        states.clear();
 
-      blocTest<CartPageBloc, CartPageState>(
-        'should show the saved bill while pricing when it is of the same cart',
-        setUp: () {
-          stubLastBill(fullBill1);
-          stubPreview(cart1, ApiSuccess(preview2));
-        },
-        build: buildBloc,
-        act: (bloc) => bloc.add(opened(cart1)),
-        expect: () => [
-          pricingState(cart1),
-          pricingState(cart1, bill: fullBill1),
-          readyState(cart1, preview2),
-        ],
-      );
+        await send(_opened(_cart1));
 
-      blocTest<CartPageBloc, CartPageState>(
-        'should show only the lines that are out when the saved bill is local',
-        setUp: () {
-          stubLastBill(localBill);
-          stubPreview(cart1, ApiSuccess(preview1));
-        },
-        build: buildBloc,
-        act: (bloc) => bloc.add(opened(cart1)),
-        expect: () => [
-          pricingState(cart1),
-          pricingState(cart1, statuses: {feteer.key: soldOut}),
-          readyState(cart1, preview1),
-        ],
-      );
-
-      test('should price at once when it is opened', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          stubPreview(cart1, ApiSuccess(preview1));
-
-          // Act
-          bloc.add(opened(cart1));
-          await clock.settle();
-
-          // Assert
-          expect(states.last, readyState(cart1, preview1));
-        });
+        expect(states.single.bill?.total, 205);
+        expect(states.single.isChecking, isTrue);
+        verifyCalls(1);
       });
 
-      blocTest<CartPageBloc, CartPageState>(
-        'should keep its bill without a call when the same cart opens again',
-        setUp: () => stubPreview(cart1, ApiSuccess(preview(180, bothStatuses))),
-        build: buildBloc,
-        act: (bloc) async {
-          bloc.add(opened(cart1));
-          await bloc.stream.firstWhere((s) => s.pricing == CartPricing.ready);
-          bloc.add(opened(cart1));
-        },
-        skip: 2,
-        expect: () => <CartPageState>[],
-        verify: (bloc) {
-          expect(bloc.state, readyState(cart1, preview(180, bothStatuses)));
-          verify(() => mockPreviewCart(request(cart1))).called(1);
-        },
-      );
+      test('should ask once when an item was added from outside, then not '
+          'again', () async {
+        await openAnswered();
+        await send(_changed(_cart2));
+        verifyCalls(0);
 
-      blocTest<CartPageBloc, CartPageState>(
-        'should price again when the same cart opens with another code',
-        setUp: () {
-          stubPreview(cart1, ApiSuccess(preview1));
-          stubPreview(
-            Cart(lines: cart1.lines, promoCode: 'HIKA10'),
-            ApiSuccess(preview2),
-          );
-        },
-        build: buildBloc,
-        act: (bloc) async {
-          bloc.add(opened(cart1));
-          await bloc.stream.firstWhere((s) => s.pricing == CartPricing.ready);
-          bloc.add(opened(Cart(lines: cart1.lines, promoCode: 'HIKA10')));
-        },
-        skip: 2,
-        expect: () => [
-          pricingState(Cart(lines: cart1.lines, promoCode: 'HIKA10')),
-          readyState(Cart(lines: cart1.lines, promoCode: 'HIKA10'), preview2),
-        ],
-        verify: (_) => verify(() => mockPreviewCart(any())).called(2),
-      );
+        await send(_opened(_cart2));
+        verify(() => previewCart(requestOf(_cart2))).called(1);
+        states.clear();
 
-      blocTest<CartPageBloc, CartPageState>(
-        'should price again when the same cart opens after the server failed',
-        setUp: () {
-          stubLastBill(localBill);
-          final answers = [
-            const ApiFailure<CartPreview>(ServerFailure()),
-            ApiSuccess(preview1),
-          ];
-          when(() => mockPreviewCart(request(cart1)))
-              .thenAnswer((_) async => answers.removeAt(0));
-        },
-        build: buildBloc,
-        act: (bloc) async {
-          bloc.add(opened(cart1));
-          await bloc.stream.firstWhere((s) => s.pricing == CartPricing.failed);
-          bloc.add(opened(cart1));
-        },
-        skip: 3,
-        expect: () => [
-          pricingState(cart1, statuses: localBill.unavailable),
-          readyState(cart1, preview1),
-        ],
-        verify: (_) => verify(() => mockPreviewCart(request(cart1))).called(2),
-      );
-
-      blocTest<CartPageBloc, CartPageState>(
-        'should price once when the same cart opens online after offline',
-        setUp: () {
-          stubLastBill(localBill);
-          stubPreview(cart1, ApiSuccess(preview1));
-        },
-        build: buildBloc,
-        act: (bloc) async {
-          bloc.add(opened(cart1, online: false));
-          await bloc.stream.firstWhere((s) => s.pricing == CartPricing.offline);
-          bloc.add(opened(cart1));
-        },
-        skip: 2,
-        expect: () => [
-          pricingState(cart1, statuses: localBill.unavailable),
-          readyState(cart1, preview1),
-        ],
-        verify: (_) => verify(() => mockPreviewCart(request(cart1))).called(1),
-      );
-
-      blocTest<CartPageBloc, CartPageState>(
-        'should drop the bill when another account opens an equal cart',
-        setUp: () {
-          stubPreview(cart1, ApiSuccess(preview(180, bothStatuses)));
-          when(() => mockPreviewCart(request(cart1, account: 'u2')))
-              .thenAnswer((_) async => ApiSuccess(preview2));
-        },
-        build: buildBloc,
-        act: (bloc) async {
-          bloc.add(opened(cart1));
-          await bloc.stream.firstWhere((s) => s.pricing == CartPricing.ready);
-          bloc
-            ..add(areaChanged(null, account: 'u2'))
-            ..add(opened(cart1, account: 'u2'));
-        },
-        skip: 2,
-        expect: () => [pricingState(cart1), readyState(cart1, preview2)],
-      );
-
-      blocTest<CartPageBloc, CartPageState>(
-        'should drop a price change when the line already has the new price',
-        setUp: () {
-          stubPreview(cart1, ApiSuccess(preview(200, bothStatuses)));
-          stubLastBill(localBill);
-          stubSlowPreview(Cart(lines: [pizza(1, unitPrice: 120), feteer]));
-        },
-        build: buildBloc,
-        act: (bloc) async {
-          bloc.add(opened(cart1));
-          await bloc.stream.firstWhere((s) => s.pricing == CartPricing.ready);
-          bloc.add(opened(Cart(lines: [pizza(1, unitPrice: 120), feteer])));
-        },
-        skip: 3,
-        expect: () => [
-          pricingState(
-            Cart(lines: [pizza(1, unitPrice: 120), feteer]),
-            statuses: {feteer.key: soldOut},
-          ),
-        ],
-      );
-
-      blocTest<CartPageBloc, CartPageState>(
-        'should be idle without a call when the cart is empty',
-        build: buildBloc,
-        act: (bloc) => bloc.add(opened(Cart.empty)),
-        expect: () => [const CartPageState()],
-        verify: (_) {
-          verifyNever(() => mockPreviewCart(any()));
-          verifyNever(() => mockLoadLastBill(any()));
-        },
-      );
-
-      blocTest<CartPageBloc, CartPageState>(
-        'should be idle without a call when there is no account',
-        build: buildBloc,
-        act: (bloc) => bloc.add(opened(cart1, account: null)),
-        expect: () => [CartPageState(cart: cart1)],
-        verify: (_) {
-          verifyNever(() => mockPreviewCart(any()));
-          verifyNever(() => mockLoadLastBill(any()));
-        },
-      );
-
-      blocTest<CartPageBloc, CartPageState>(
-        'should show the last bill without a call when it is known offline',
-        setUp: () => stubLastBill(localBill),
-        build: buildBloc,
-        act: (bloc) => bloc.add(opened(cart1, online: false)),
-        expect: () => [
-          pricingState(cart1),
-          localState(cart1, CartPricing.offline),
-        ],
-        verify: (_) {
-          verify(() => mockLoadLastBill(request(cart1))).called(1);
-          verifyNever(() => mockPreviewCart(any()));
-        },
-      );
-
-      blocTest<CartPageBloc, CartPageState>(
-        'should be offline with the last bill when the call has no network',
-        setUp: () {
-          stubLastBill(localBill);
-          stubPreview(cart1, const ApiFailure(NetworkFailure()));
-        },
-        build: buildBloc,
-        act: (bloc) => bloc.add(opened(cart1)),
-        skip: 2,
-        expect: () => [localState(cart1, CartPricing.offline)],
-      );
-
-      blocTest<CartPageBloc, CartPageState>(
-        'should be failed with the last bill when the server fails',
-        setUp: () {
-          stubLastBill(localBill);
-          stubPreview(cart1, const ApiFailure(ServerFailure()));
-        },
-        build: buildBloc,
-        act: (bloc) => bloc.add(opened(cart1)),
-        skip: 2,
-        expect: () => [localState(cart1, CartPricing.failed)],
-      );
-
-      blocTest<CartPageBloc, CartPageState>(
-        'should keep the bill it shows when the server fails and another '
-        'cart was stored since',
-        setUp: () {
-          final stored = [fullBill1, localBill];
-          when(() => mockLoadLastBill(any()))
-              .thenAnswer((_) async => ApiSuccess(stored.removeAt(0)));
-          stubPreview(cart1, const ApiFailure(ServerFailure()));
-        },
-        build: buildBloc,
-        act: (bloc) => bloc.add(opened(cart1)),
-        skip: 2,
-        expect: () => [
-          CartPageState(
-            cart: cart1,
-            pricing: CartPricing.failed,
-            bill: fullBill1,
-          ),
-        ],
-      );
-    });
-
-    group('CartPageOpened while the cart is being priced', () {
-      test(
-        'should keep the running call and show its answer when nothing is new',
-        () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            final answer = stubSlowPreview(cart2);
-            bloc.add(changed(cart2));
-            await clock.elapse(debounce);
-
-            // Act
-            bloc.add(opened(cart2));
-            await clock.settle();
-            answer.complete(ApiSuccess(preview2));
-            await clock.settle();
-
-            // Assert
-            expect(states, [pricingState(cart2), readyState(cart2, preview2)]);
-            verify(() => mockPreviewCart(any())).called(1);
-          });
-        },
-      );
-
-      test('should wait for the debounce when the cart just changed', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          stubPreview(cart2, ApiSuccess(preview2));
-
-          // Act
-          bloc
-            ..add(changed(cart2))
-            ..add(opened(cart2));
-          await clock.elapse(debounce - const Duration(milliseconds: 1));
-          verifyNever(() => mockPreviewCart(any()));
-          await clock.elapse(const Duration(milliseconds: 1));
-
-          // Assert
-          expect(states, [pricingState(cart2), readyState(cart2, preview2)]);
-          verify(() => mockPreviewCart(any())).called(1);
-        });
+        await send(_opened(_cart2));
+        expect(states, isEmpty);
+        verifyNoMoreInteractions(previewCart);
       });
 
-      test(
-        'should price the other cart when the cart is not the same',
-        () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            stubSlowPreview(cart1);
-            stubPreview(cart2, ApiSuccess(preview2));
-            bloc.add(opened(cart1));
-            await clock.settle();
+      for (final (name, change, cart, calls)
+          in <(String, CartPageEvent, Cart, int)>[
+            ('the balance switch', const CartBalanceToggled(true), _cart1, 1),
+            ('the area', _area('a2'), _cart1, 1),
+            ('the cart', _changed(_cart2), _cart2, 1),
+            ('only the fee of the area', _area('a1', fee: 30), _cart1, 0),
+          ]) {
+        test('should ask $calls times when $name changed since the last '
+            'answer', () async {
+          await openAnswered();
+          await send(change);
 
-            // Act
-            bloc.add(opened(cart2));
-            await clock.settle();
+          await send(_opened(cart));
 
-            // Assert
-            expect(bloc.state, readyState(cart2, preview2));
-          });
-        },
-      );
-
-      test(
-        'should be offline when the connection is known to be gone',
-        () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            stubLastBill(localBill);
-            stubSlowPreview(cart1);
-            bloc.add(changed(cart1));
-            await clock.elapse(debounce);
-
-            // Act
-            bloc.add(opened(cart1, online: false));
-            await clock.settle();
-
-            // Assert
-            expect(bloc.state, localState(cart1, CartPricing.offline));
-          });
-        },
-      );
-    });
-
-    group('CartPageAccountChanged', () {
-      const toU2 = CartPageAccountChanged(uid: 'u2');
-
-      void stubPreviewOfU2() {
-        when(() => mockPreviewCart(request(cart1, account: 'u2')))
-            .thenAnswer((_) async => ApiSuccess(preview2));
-      }
-
-      test(
-        'should be empty and idle with no call when a bill is ready',
-        () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            stubPreview(cart1, ApiSuccess(preview(200, bothStatuses)));
-            bloc.add(opened(cart1));
-            await clock.settle();
-            states.clear();
-            clearInteractions(mockPreviewCart);
-
-            // Act
-            bloc.add(toU2);
-            await clock.elapse(debounce);
-
-            // Assert
-            expect(states, [const CartPageState()]);
-            verifyNever(() => mockPreviewCart(any()));
-          });
-        },
-      );
-
-      test(
-        'should not show the answer for the last account when it comes after',
-        () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            final answer = stubSlowPreview(cart1);
-            bloc.add(opened(cart1));
-            await clock.settle();
-
-            // Act
-            bloc.add(toU2);
-            await clock.settle();
-            answer.complete(ApiSuccess(preview1));
-            await clock.settle();
-
-            // Assert
-            expect(bloc.state, const CartPageState());
-          });
-        },
-      );
-
-      for (final accountFirst in [true, false]) {
-        test('should price the new account once when the page opens '
-            '${accountFirst ? 'after' : 'before'} it', () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            stubPreview(cart1, ApiSuccess(preview(200, bothStatuses)));
-            stubPreviewOfU2();
-            bloc
-              ..add(opened(cart1))
-              ..add(areaChanged(null, account: 'u2'));
-            await clock.settle();
-            states.clear();
-            clearInteractions(mockPreviewCart);
-
-            // Act
-            final open = opened(cart1, account: 'u2');
-            (accountFirst ? [toU2, open] : [open, toU2]).forEach(bloc.add);
-            await clock.settle();
-
-            // Assert
-            expect(states, [
-              if (accountFirst) const CartPageState(),
-              pricingState(cart1),
-              readyState(cart1, preview2),
-            ]);
-            verify(() => mockPreviewCart(any())).called(1);
-          });
+          verifyCalls(calls);
         });
       }
 
-      test(
-        'should price nothing when the connection comes back after it',
-        () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            bloc.add(opened(cart1, online: false));
-            await clock.settle();
-            bloc.add(toU2);
-            await clock.settle();
+      group('with the live prices', () {
+        final accepted = _cart1.withPrices({_pizza(1).key: 120});
 
-            // Act
-            bloc.add(const CartPageOnlineChanged(online: true));
-            await clock.elapse(debounce);
-
-            // Assert
-            expect(bloc.state, const CartPageState());
-            verifyNever(() => mockPreviewCart(any()));
-          });
-        },
-      );
-
-      test('should price the cart when the new account changes it', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          stubPreviewOfU2();
-          bloc
-            ..add(toU2)
-            ..add(areaChanged(null, account: 'u2'));
-          await clock.settle();
-
-          // Act
-          bloc.add(changed(cart1, account: 'u2'));
-          await clock.elapse(debounce);
-
-          // Assert
-          expect(bloc.state, readyState(cart1, preview2));
-        });
-      });
-    });
-
-    group('CartPageCartChanged', () {
-      group('with the prices of the bill', () {
-        final newPrices = Cart(lines: [pizza(1, unitPrice: 120), feteer]);
-        final pricedPreview = preview(200, bothStatuses);
-
-        /// [cart1] is priced, with a new price for the pizza.
-        Future<void> openPriced(_FakeClock clock, CartPageBloc bloc) async {
-          stubPreview(cart1, ApiSuccess(pricedPreview));
-          bloc.add(opened(cart1));
-          await clock.settle();
-          expect(bloc.state, readyState(cart1, pricedPreview));
+        /// The bill has a price change, and the customer left the page.
+        Future<void> openAccepted() async {
+          await openAnswered();
+          await sendMenu(ApiSuccess(_menu(pizza: 120)));
+          await send(_changed(accepted));
         }
 
-        test('should keep the bill without a call and drop the price alert '
-            'when only the prices changed to the ones in it', () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            await openPriced(clock, bloc);
-            states.clear();
+        test('should not ask when the cart only took them over', () async {
+          await openAccepted();
 
-            // Act
-            bloc.add(changed(newPrices));
-            await clock.elapse(debounce);
+          await send(_opened(accepted));
 
-            // Assert
-            expect(states, [
-              CartPageState(
-                cart: newPrices,
-                pricing: CartPricing.ready,
-                bill: FullBill(preview: pricedPreview),
-                statuses: {feteer.key: soldOut},
-              ),
-            ]);
-            verify(() => mockPreviewCart(any())).called(1);
-          });
+          expect(bloc.state.statuses.values, everyElement(isA<LineOk>()));
+          expect(bloc.state.bill?.total, 225);
+          verifyCalls(0);
         });
 
-        test('should not price again when the cart with the accepted prices '
-            'opens', () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            await openPriced(clock, bloc);
-            bloc.add(changed(newPrices));
-            await clock.elapse(debounce);
-            states.clear();
+        test('should ask once when a quantity changed too', () async {
+          await openAccepted();
+          final cart = accepted.withQty(_pizza(1).key, 2);
+          await send(_changed(cart));
 
-            // Act
-            bloc.add(opened(newPrices));
-            await clock.settle();
+          await send(_opened(cart));
 
-            // Assert
-            expect(states, isEmpty);
-            expect(bloc.state.statuses, {feteer.key: soldOut});
-            verify(() => mockPreviewCart(any())).called(1);
-          });
+          verifyCalls(1);
         });
 
-        test('should open the checkout at once when it is tapped on the kept '
-            'bill', () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            await openPriced(clock, bloc);
-            bloc.add(changed(newPrices));
-            await clock.elapse(debounce);
+        test('should ask once when a price is not the live one', () async {
+          await openAnswered();
+          final cart = _cart1.withPrices({_pizza(1).key: 110});
+          await send(_changed(cart));
 
-            // Act
-            bloc.add(const CartCheckoutTapped());
-            await clock.settle();
+          await send(_opened(cart));
 
-            // Assert
-            expect(bloc.state.outcome, (result: CheckoutResult.open, seq: 1));
-            verify(() => mockPreviewCart(any())).called(1);
-          });
-        });
-
-        test('should price once more when a price changed to one that is not '
-            'in the bill', () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            await openPriced(clock, bloc);
-            final other = Cart(lines: [pizza(1, unitPrice: 130), feteer]);
-            stubPreview(other, ApiSuccess(preview1));
-
-            // Act
-            bloc.add(changed(other));
-            await clock.elapse(debounce);
-
-            // Assert
-            expect(bloc.state, readyState(other, preview1));
-            verify(() => mockPreviewCart(request(other))).called(1);
-          });
-        });
-
-        test('should price once more when the quantity changed with the '
-            'price', () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            await openPriced(clock, bloc);
-            final other = Cart(lines: [pizza(2, unitPrice: 120), feteer]);
-            stubPreview(other, ApiSuccess(preview2));
-
-            // Act
-            bloc.add(changed(other));
-            await clock.elapse(debounce);
-
-            // Assert
-            expect(bloc.state, readyState(other, preview2));
-            verify(() => mockPreviewCart(request(other))).called(1);
-          });
-        });
-
-        test('should price once more when the code changed with the '
-            'prices', () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            await openPriced(clock, bloc);
-            final other = Cart(lines: newPrices.lines, promoCode: 'HIKA10');
-            stubPreview(other, ApiSuccess(preview1));
-
-            // Act
-            bloc.add(changed(other));
-            await clock.settle();
-
-            // Assert
-            expect(bloc.state, readyState(other, preview1));
-            verify(() => mockPreviewCart(request(other))).called(1);
-          });
-        });
-
-        test('should price once more when another account has the same '
-            'cart', () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            await openPriced(clock, bloc);
-            when(() => mockPreviewCart(request(newPrices, account: 'u2')))
-                .thenAnswer((_) async => ApiSuccess(preview1));
-
-            // Act
-            bloc
-              ..add(areaChanged(null, account: 'u2'))
-              ..add(changed(newPrices, account: 'u2'));
-            await clock.elapse(debounce);
-
-            // Assert
-            expect(bloc.state, readyState(newPrices, preview1));
-            verify(() => mockPreviewCart(request(newPrices, account: 'u2')))
-                .called(1);
-          });
-        });
-
-        test('should price once more when the last pricing failed', () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            stubLastBill(localBill);
-            stubPreview(cart1, const ApiFailure(ServerFailure()));
-            bloc.add(opened(cart1));
-            await clock.settle();
-            expect(bloc.state.pricing, CartPricing.failed);
-            stubPreview(newPrices, ApiSuccess(preview1));
-
-            // Act
-            bloc.add(changed(newPrices));
-            await clock.elapse(debounce);
-
-            // Assert
-            expect(bloc.state, readyState(newPrices, preview1));
-            verify(() => mockPreviewCart(request(newPrices))).called(1);
-          });
+          verifyCalls(1);
         });
       });
 
-      test('should show the skeleton at once when the cart changes', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          stubPreview(cart1, ApiSuccess(preview1));
-          bloc.add(opened(cart1));
-          await clock.settle();
+      test('should ask once in all when it opens again while the server is '
+          'asked', () async {
+        await enter();
+        stubSlow();
+        await send(_opened(_cart1));
 
-          // Act
-          bloc.add(changed(cart2));
-          await clock.settle();
+        await send(_opened(_cart1));
 
-          // Assert
-          expect(states.last, pricingState(cart2));
-        });
+        verifyCalls(1);
       });
 
-      test('should call once after 400 ms when the cart changes', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          stubPreview(cart2, ApiSuccess(preview2));
-          bloc.add(changed(cart2));
+      test('should ask about the new cart when it changed while the server is '
+          'asked', () async {
+        await enter();
+        stubSlow();
+        await send(_opened(_cart1));
+        await send(_changed(_cart2));
 
-          // Act
-          await clock.elapse(debounce - const Duration(milliseconds: 1));
-          verifyNever(() => mockPreviewCart(any()));
-          await clock.elapse(const Duration(milliseconds: 1));
+        await send(_opened(_cart2));
 
-          // Assert
-          verify(() => mockPreviewCart(request(cart2))).called(1);
-          expect(states.last, readyState(cart2, preview2));
-        });
+        verify(() => previewCart(requestOf(_cart1))).called(1);
+        verify(() => previewCart(requestOf(_cart2))).called(1);
       });
 
-      test(
-        'should price only the last cart when it changes 3 times fast',
-        () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            stubPreview(cart4, ApiSuccess(preview2));
+      test('should ask once when the same lines come back to an emptied '
+          'cart', () async {
+        await openAnswered();
+        await send(_changed(Cart.empty));
+        await send(_changed(_cart1));
 
-            // Act
-            for (final cart in [cart2, cart3, cart4]) {
-              bloc.add(changed(cart));
-              await clock.elapse(const Duration(milliseconds: 100));
-            }
-            await clock.elapse(debounce);
+        await send(_opened(_cart1));
 
-            // Assert
-            verify(() => mockPreviewCart(request(cart4))).called(1);
-            verifyNoMoreInteractions(mockPreviewCart);
-            expect(states.last, readyState(cart4, preview2));
-          });
-        },
-      );
-
-      test(
-        'should ignore an older answer when it comes during the debounce',
-        () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            final older = stubSlowPreview(cart1);
-            bloc.add(opened(cart1));
-            await clock.settle();
-            bloc.add(changed(cart2));
-            await clock.settle();
-
-            // Act
-            older.complete(ApiSuccess(preview1));
-            await clock.settle();
-
-            // Assert
-            expect(bloc.state, pricingState(cart2));
-          });
-        },
-      );
-
-      test(
-        'should ignore an older answer when it comes after the new one',
-        () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            final older = stubSlowPreview(cart1);
-            stubPreview(cart2, ApiSuccess(preview2));
-            bloc.add(opened(cart1));
-            await clock.settle();
-            bloc.add(changed(cart2));
-            await clock.elapse(debounce);
-
-            // Act
-            older.complete(ApiSuccess(preview1));
-            await clock.settle();
-
-            // Assert
-            expect(bloc.state, readyState(cart2, preview2));
-          });
-        },
-      );
-
-      test('should ignore an older failure when a new pricing runs', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          final older = stubSlowPreview(cart1);
-          bloc.add(opened(cart1));
-          await clock.settle();
-          bloc.add(changed(cart2));
-          await clock.settle();
-          clearInteractions(mockLoadLastBill);
-
-          // Act
-          older.complete(const ApiFailure(ServerFailure()));
-          await clock.settle();
-
-          // Assert
-          expect(bloc.state, pricingState(cart2));
-          verifyNever(() => mockLoadLastBill(any()));
-        });
+        verifyCalls(1);
       });
 
-      test(
-        'should keep the statuses when a changed cart is being priced',
-        () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            stubPreview(cart1, ApiSuccess(preview(200, bothStatuses)));
-            bloc.add(opened(cart1));
-            await clock.settle();
+      for (final (name, event, state) in [
+        ('the cart is empty', _opened(Cart.empty), const CartPageState()),
+        (
+          'there is no account',
+          _opened(_cart1, account: null),
+          CartPageState(cart: _cart1),
+        ),
+      ]) {
+        test('should have no bill and no call when $name', () async {
+          await enter();
 
-            // Act
-            bloc.add(changed(cart2));
-            await clock.settle();
+          await send(event);
 
-            // Assert
-            expect(bloc.state, pricingState(cart2, statuses: bothStatuses));
-          });
-        },
-      );
-
-      test(
-        'should drop the status of a line when the line is removed',
-        () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            stubPreview(cart1, ApiSuccess(preview(200, bothStatuses)));
-            bloc.add(opened(cart1));
-            await clock.settle();
-
-            // Act
-            bloc.add(changed(Cart(lines: [pizza(1)])));
-            await clock.settle();
-
-            // Assert
-            expect(bloc.state.statuses, {pizza(1).key: priceChanged});
-          });
-        },
-      );
-
-      test(
-        'should show the last bill with no wait when it is offline',
-        () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            stubLastBill(localBill);
-            bloc.add(opened(cart1, online: false));
-            await clock.settle();
-
-            // Act
-            bloc.add(changed(cart2));
-            await clock.settle();
-
-            // Assert
-            expect(bloc.state, localState(cart2, CartPricing.offline));
-          });
-        },
-      );
-
-      test(
-        'should be idle with no call when the last line is removed',
-        () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            bloc.add(changed(cart1));
-            await clock.settle();
-
-            // Act
-            bloc.add(changed(Cart.empty));
-            await clock.elapse(debounce);
-
-            // Assert
-            expect(bloc.state, const CartPageState());
-            verifyNever(() => mockPreviewCart(any()));
-          });
-        },
-      );
-
-      test('should be idle when the account is gone', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          stubPreview(cart1, ApiSuccess(preview1));
-          bloc.add(opened(cart1));
-          await clock.settle();
-
-          // Act
-          bloc.add(changed(Cart.empty, account: null));
-          await clock.elapse(debounce);
-
-          // Assert
-          expect(bloc.state, const CartPageState());
+          expect(bloc.state, state);
+          verifyCalls(0);
         });
+      }
+    });
+
+    group('the kept rules', () {
+      void stubKept(BillRules? rules) =>
+          when(() => loadBillRules(_uid))
+              .thenAnswer((_) async => ApiSuccess(rules));
+
+      test('should give the balance and the points at once when the page opens '
+          'in a new run', () async {
+        stubKept(_rules());
+        await enter();
+        stubSlow();
+        states.clear();
+
+        await send(_opened(_cart1));
+
+        final bill = states.single.bill;
+        expect(bill?.balance?.available, 50);
+        expect(bill?.points, const Points(points: 180, value: 18));
+        expect(states.single.hasRules, isTrue);
+      });
+
+      test('should give no balance and no points until the answer when there '
+          'are none', () async {
+        await enter();
+        final calls = stubSlow();
+        await send(_opened(_cart1));
+        expect(bloc.state.hasRules, isFalse);
+        expect(bloc.state.bill?.balance, isNull);
+        expect(bloc.state.bill?.points, isNull);
+
+        calls.single.complete(ApiSuccess(_answer(requestOf(_cart1))));
+        await settle();
+
+        expect(bloc.state.hasRules, isTrue);
+        expect(bloc.state.bill?.balance?.available, 50);
+        expect(bloc.state.bill?.points, isNotNull);
+      });
+
+      test('should be read before the server is asked when the account comes '
+          'with the visit', () async {
+        final kept = Completer<ApiResult<BillRules?>>();
+        when(() => loadBillRules(_uid)).thenAnswer((_) => kept.future);
+        await enter();
+        stubRules(_rules());
+        await send(_opened(_cart1));
+        verifyCalls(0);
+
+        kept.complete(ApiSuccess(_rules()));
+        await settle();
+
+        verifyCalls(1);
+      });
+
+      test('should give the discount with 0 calls when they have the code that '
+          'is set', () async {
+        stubKept(_rules(code: _goodCode));
+        await enter();
+        await send(_changed(_cart1));
+
+        await send(_changed(_codeCart1));
+
+        expect(
+          bloc.state.codeOf(_codeCart1),
+          const CodeApplied(code: _code, discount: 18),
+        );
+        verifyCalls(0);
       });
     });
 
-    group('CartPageAreaChanged', () {
-      CartPageBloc withA1() => buildBlocWithoutArea()..add(areaChanged('a1'));
+    group('a new code', () {
+      const applied = CodeApplied(code: _code, discount: 18);
 
-      void stubAreaPreview(
-        Cart cart,
-        String? areaId,
-        CartPreview preview, {
-        String account = uid,
-      }) {
-        when(
-          () =>
-              mockPreviewCart(request(cart, account: account, areaId: areaId)),
-        ).thenAnswer((_) async => ApiSuccess(preview));
-      }
+      test(
+        'should have no discount before the answer and the discount after it '
+        'when it is good',
+        () async {
+          await openAnswered();
+          final calls = stubSlow();
 
-      void verifyOneCall(Cart cart, String? areaId, {String account = uid}) {
-        verify(
-          () =>
-              mockPreviewCart(request(cart, account: account, areaId: areaId)),
-        ).called(1);
-        verifyNoMoreInteractions(mockPreviewCart);
-      }
+          await send(_changed(_codeCart1));
+          expect(states.single.codeCheck, CodeCheck.checking);
+          expect(states.single.codeOf(_codeCart1), isNull);
+          expect(states.single.bill?.total, 205);
 
-      /// [cart1] is priced in the area a1.
-      Future<void> openPriced(_FakeClock clock, CartPageBloc bloc) async {
-        stubAreaPreview(cart1, 'a1', preview1);
-        bloc.add(opened(cart1));
-        await clock.settle();
-        expect(bloc.state, readyState(cart1, preview1));
-        clearInteractions(mockPreviewCart);
-      }
+          calls.single.complete(
+            ApiSuccess(
+              _answer(requestOf(_codeCart1), rules: _rules(code: _goodCode)),
+            ),
+          );
+          await settle();
 
-      test('should price nothing when the cart was not opened yet', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Act
-          bloc.add(areaChanged('a1'));
-          await clock.elapse(debounce);
+          expect(bloc.state.codeCheck, CodeCheck.none);
+          expect(bloc.state.codeOf(_codeCart1), applied);
+          expect(bloc.state.bill?.total, 187);
+          expect(bloc.state.pickupBill?.total, 162);
+          verifyCalls(1);
+        },
+      );
 
-          // Assert
-          expect(states, isEmpty);
-          verifyNever(() => mockPreviewCart(any()));
-        }, build: buildBlocWithoutArea);
+      test('should be asked about once when it is set before any '
+          'visit', () async {
+        await enter();
+        stubRules(_rules(code: _goodCode));
+        await send(_changed(_cart1));
+
+        await send(_changed(_codeCart1));
+
+        expect(bloc.state.codeOf(_codeCart1), applied);
+        verifyCalls(1);
       });
 
-      test('should price nothing when the new account did not open its cart '
-          'yet', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          bloc.add(const CartPageAccountChanged(uid: uid));
-          await clock.settle();
-          states.clear();
+      test(
+        'should have the right discount with 0 calls when a quantity changes '
+        'after it',
+        () async {
+          await openAnswered(_codeCart1, _rules(code: _goodCode));
 
-          // Act
-          bloc.add(areaChanged('a1'));
-          await clock.elapse(debounce);
+          await send(_changed(_codeCart2));
 
-          // Assert
-          expect(states, isEmpty);
-          verifyNever(() => mockPreviewCart(any()));
-        }, build: buildBlocWithoutArea);
+          expect(
+            states.single.codeOf(_codeCart2),
+            const CodeApplied(code: _code, discount: 28),
+          );
+          expect(states.single.bill?.total, 277);
+          verifyCalls(0);
+        },
+      );
+
+      test('should make 0 calls when a confirmed one is removed and set '
+          'again', () async {
+        await openAnswered(_codeCart1, _rules(code: _goodCode));
+        await send(_changed(_cart1));
+
+        await send(_changed(_codeCart1));
+
+        expect(bloc.state.codeOf(_codeCart1), applied);
+        expect(bloc.state.codeCheck, CodeCheck.none);
+        verifyCalls(0);
       });
 
-      test('should price nothing when the cart is empty', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          bloc.add(opened(Cart.empty));
-          await clock.settle();
+      test('should have its refusal and no discount when it is '
+          'refused', () async {
+        await openAnswered();
+        stubRules(_rules(code: _usedCode));
 
-          // Act
-          bloc.add(areaChanged('a1'));
-          await clock.elapse(debounce);
+        await send(_changed(_codeCart1));
 
-          // Assert
-          expect(bloc.state, const CartPageState());
-          verifyNever(() => mockPreviewCart(any()));
-        }, build: buildBlocWithoutArea);
-      });
-
-      test('should be priced with when the cart opens after it', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          stubAreaPreview(cart1, 'a1', preview1);
-
-          // Act
-          bloc.add(opened(cart1));
-          await clock.settle();
-
-          // Assert
-          expect(states, [pricingState(cart1), readyState(cart1, preview1)]);
-          verifyOneCall(cart1, 'a1');
-        }, build: withA1);
+        expect(bloc.state.codeOf(_codeCart1), const CodeUsed(code: _code));
+        expect(bloc.state.codeCheck, CodeCheck.none);
+        expect(bloc.state.bill?.total, 205);
+        verifyCalls(1);
       });
 
       for (final (name, event) in [
-        ('opened', opened(cart1)),
-        ('changed', changed(cart1)),
+        ('set again', _changed(_codeCart1)),
+        ('tried again while it is on the cart', const CartPageRetried()),
       ]) {
-        test('should be awaited with no call when the cart is '
-            '$name', () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Act
-            bloc.add(event);
-            await clock.elapse(debounce);
+        test('should be asked about again, with no old refusal, when a refused '
+            'one is $name', () async {
+          await openAnswered(_codeCart1, _rules(code: _usedCode));
+          if (event is CartPageCartChanged) await send(_changed(_cart1));
+          stubSlow();
 
-            // Assert
-            expect(states, [pricingState(cart1)]);
-            verifyNever(() => mockPreviewCart(any()));
-            verifyNever(() => mockLoadLastBill(any()));
-          }, build: buildBlocWithoutArea);
-        });
+          await send(event);
 
-        for (final areaId in ['a1', null]) {
-          test('should price once at once when it is $areaId and the cart was '
-              '$name before it', () async {
-            await onFakeClock((clock, bloc, states) async {
-              // Arrange
-              stubAreaPreview(cart1, areaId, preview1);
-              bloc.add(event);
-              await clock.settle();
-
-              // Act
-              bloc.add(areaChanged(areaId));
-              await clock.settle();
-
-              // Assert
-              expect(states, [
-                pricingState(cart1),
-                readyState(cart1, preview1),
-              ]);
-              verifyOneCall(cart1, areaId);
-            }, build: buildBlocWithoutArea);
-          });
-        }
-      }
-
-      test('should price once when the waiting cart is opened again before '
-          'it', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          stubAreaPreview(cart1, 'a1', preview1);
-          bloc
-            ..add(changed(cart1))
-            ..add(opened(cart1));
-          await clock.settle();
-
-          // Act
-          bloc.add(areaChanged('a1'));
-          await clock.elapse(debounce);
-
-          // Assert
-          expect(states, [pricingState(cart1), readyState(cart1, preview1)]);
-          verifyOneCall(cart1, 'a1');
-        }, build: buildBlocWithoutArea);
-      });
-
-      test('should show the saved bill of the area while pricing when the '
-          'cart waited for it', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          when(() => mockLoadLastBill(request(cart1, areaId: 'a1')))
-              .thenAnswer((_) async => ApiSuccess(fullBill1));
-          stubAreaPreview(cart1, 'a1', preview2);
-          bloc.add(opened(cart1));
-          await clock.settle();
-
-          // Act
-          bloc.add(areaChanged('a1'));
-          await clock.settle();
-
-          // Assert
-          expect(states, [
-            pricingState(cart1),
-            pricingState(cart1, bill: fullBill1),
-            readyState(cart1, preview2),
-          ]);
-        }, build: buildBlocWithoutArea);
-      });
-
-      for (final (name, areaId) in [
-        ('another area is chosen', 'a2'),
-        ('the same area has new data', 'a1'),
-        ('there is no area any more', null),
-      ]) {
-        test('should show the skeleton then price once with no wait when '
-            '$name', () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            await openPriced(clock, bloc);
-            // The saved bill has the old fee.
-            stubLastBill(fullBill1);
-            stubAreaPreview(cart1, areaId, preview2);
-            states.clear();
-
-            // Act
-            bloc.add(areaChanged(areaId));
-            await clock.settle();
-
-            // Assert
-            expect(states, [pricingState(cart1), readyState(cart1, preview2)]);
-            verifyOneCall(cart1, areaId);
-          }, build: withA1);
+          expect(bloc.state.codeOf(_codeCart1), isNull);
+          expect(bloc.state.codeCheck, CodeCheck.checking);
+          expect(bloc.state.bill?.balance?.available, 50);
+          verifyCalls(1);
         });
       }
 
-      test('should ignore the answer of the last area when it comes '
-          'after', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          final older = Completer<ApiResult<CartPreview>>();
-          when(() => mockPreviewCart(request(cart1, areaId: 'a1')))
-              .thenAnswer((_) => older.future);
-          stubAreaPreview(cart1, 'a2', preview2);
-          bloc.add(opened(cart1));
-          await clock.settle();
-          bloc.add(areaChanged('a2'));
-          await clock.settle();
+      test('should be asked about again when a confirmed one that ended since '
+          'is set again', () async {
+        await openAnswered(_codeCart1, _rules(code: _goodCode));
+        await send(_changed(_cart1));
+        now = _codeEnd;
+        stubSlow();
 
-          // Act
-          older.complete(ApiSuccess(preview1));
-          await clock.settle();
+        await send(_changed(_codeCart1));
 
-          // Assert
-          expect(bloc.state, readyState(cart1, preview2));
-        }, build: withA1);
+        expect(bloc.state.codeCheck, CodeCheck.checking);
+        verifyCalls(1);
       });
 
-      test('should price once with both when a cart change still '
-          'waits', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          await openPriced(clock, bloc);
-          stubAreaPreview(cart2, 'a2', preview2);
-          bloc.add(changed(cart2));
-          await clock.settle();
+      test('should make 0 calls when the cart is empty', () async {
+        await enter();
 
-          // Act
-          bloc.add(areaChanged('a2'));
-          await clock.elapse(debounce);
+        await send(_changed(Cart(promoCode: _code)));
 
-          // Assert
-          expect(bloc.state, readyState(cart2, preview2));
-          verifyOneCall(cart2, 'a2');
-        }, build: withA1);
+        expect(bloc.state.codeCheck, CodeCheck.none);
+        verifyCalls(0);
       });
 
-      test('should be used for the next cart change when it was the last '
-          'one', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          await openPriced(clock, bloc);
-          stubAreaPreview(cart1, 'a2', preview1);
-          stubAreaPreview(cart2, 'a2', preview2);
-          bloc.add(areaChanged('a2'));
-          await clock.settle();
-          clearInteractions(mockPreviewCart);
+      test('should wait with no call when the area is not known', () async {
+        menus.add(ApiSuccess(_menu()));
+        await send(const CartPageAccountChanged(uid: _uid));
+        stubRules(_rules(code: _goodCode));
+        await send(_changed(_codeCart1));
+        expect(bloc.state.codeCheck, CodeCheck.checking);
+        verifyCalls(0);
 
-          // Act
-          bloc.add(changed(cart2));
-          await clock.elapse(debounce);
+        await send(_area('a1'));
 
-          // Assert
-          verifyOneCall(cart2, 'a2');
-        }, build: withA1);
+        expect(bloc.state.codeOf(_codeCart1), applied);
+        verifyCalls(1);
       });
 
-      test('should keep the switch position when it changes', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          when(() => mockPreviewCart(any()))
-              .thenAnswer((_) async => ApiSuccess(preview1));
-          bloc
-            ..add(opened(cart1))
-            ..add(const CartBalanceToggled(true));
-          await clock.settle();
-          clearInteractions(mockPreviewCart);
+      test('should be asked about once in all when it is removed and set again '
+          'during the check', () async {
+        await openAnswered();
+        stubSlow();
+        await send(_changed(_codeCart1));
+        await send(_changed(_cart1));
 
-          // Act
-          bloc.add(areaChanged('a2'));
-          await clock.settle();
+        await send(_changed(_codeCart1));
 
-          // Assert
-          expect(bloc.state.useBalance, isTrue);
-          verify(
-            () => mockPreviewCart((
-              uid: uid,
-              cart: cart1,
-              useBalance: true,
-              areaId: 'a2',
-            )),
-          ).called(1);
-        }, build: withA1);
+        verifyCalls(1);
       });
 
-      group('of another account', () {
-        test('should not be used when the cart waits for its own', () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            bloc.add(opened(cart1));
-            await clock.settle();
+      test('should be asked about at once when a visit is still '
+          'asked', () async {
+        await enter();
+        stubSlow();
+        await send(_opened(_cart1));
 
-            // Act
-            bloc.add(areaChanged('a2', account: 'u2'));
-            await clock.elapse(debounce);
+        await send(_changed(_codeCart1));
 
-            // Assert
-            expect(states, [pricingState(cart1)]);
-            verifyNever(() => mockPreviewCart(any()));
-          }, build: buildBlocWithoutArea);
-        });
+        verify(() => previewCart(requestOf(_cart1))).called(1);
+        verify(() => previewCart(requestOf(_codeCart1))).called(1);
+      });
+    });
 
-        test('should not be used when the cart of this one is priced '
-            'again', () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            bloc
-              ..add(opened(cart1))
-              ..add(areaChanged('a2', account: 'u2'));
-            await clock.settle();
+    group('an answer', () {
+      test('should bring its rules to the cart as it is now when the cart '
+          'changed meanwhile', () async {
+        await enter();
+        final calls = stubSlow();
+        await send(_opened(_codeCart1));
+        await send(_changed(_codeCart2));
 
-            // Act
-            bloc.add(const CartPageRetried());
-            await clock.settle();
-
-            // Assert
-            expect(states, [pricingState(cart1)]);
-            verifyNever(() => mockPreviewCart(any()));
-          }, build: buildBlocWithoutArea);
-        });
-
-        test('should not end the pricing that runs when it comes', () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            final answer = Completer<ApiResult<CartPreview>>();
-            when(() => mockPreviewCart(request(cart1, areaId: 'a1')))
-                .thenAnswer((_) => answer.future);
-            bloc.add(opened(cart1));
-            await clock.settle();
-
-            // Act
-            bloc.add(areaChanged('a2', account: 'u2'));
-            await clock.settle();
-            answer.complete(ApiSuccess(preview1));
-            await clock.settle();
-
-            // Assert
-            expect(states, [pricingState(cart1), readyState(cart1, preview1)]);
-            verifyOneCall(cart1, 'a1');
-          }, build: withA1);
-        });
-
-        for (final (name, events) in <(String, List<CartPageEvent>)>[
-          ('opens the page', [opened(cart1, account: 'u2')]),
-          (
-            'comes then opens the page',
-            [
-              const CartPageAccountChanged(uid: 'u2'),
-              opened(cart1, account: 'u2'),
-            ],
+        calls.single.complete(
+          ApiSuccess(
+            _answer(requestOf(_codeCart1), rules: _rules(code: _goodCode)),
           ),
-        ]) {
-          test('should be used when that account $name after it', () async {
-            await onFakeClock((clock, bloc, states) async {
-              // Arrange
-              await openPriced(clock, bloc);
-              stubAreaPreview(cart1, 'a2', preview2, account: 'u2');
-              bloc.add(areaChanged('a2', account: 'u2'));
-              await clock.settle();
+        );
+        await settle();
 
-              // Act
-              events.forEach(bloc.add);
-              await clock.settle();
-
-              // Assert
-              expect(bloc.state, readyState(cart1, preview2));
-              verifyOneCall(cart1, 'a2', account: 'u2');
-            }, build: withA1);
-          });
-        }
+        expect(bloc.state.cart, _codeCart2);
+        expect(
+          bloc.state.codeOf(_codeCart2),
+          const CodeApplied(code: _code, discount: 28),
+        );
+        expect(bloc.state.bill?.total, 277);
+        expect(bloc.state.bill?.points, const Points(points: 280, value: 28));
+        expect(bloc.state.isChecking, isFalse);
+        verifyCalls(1);
       });
 
-      group('after an account change', () {
-        test('should be awaited when the new account opens the '
-            'page', () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            await openPriced(clock, bloc);
+      test('should bring its balance only when the code was removed '
+          'meanwhile', () async {
+        await enter();
+        final calls = stubSlow();
+        await send(_opened(_codeCart1));
+        await send(_changed(_cart1));
 
-            // Act
-            bloc.add(opened(cart1, account: 'u2'));
-            await clock.settle();
+        calls.single.complete(
+          ApiSuccess(
+            _answer(requestOf(_codeCart1), rules: _rules(code: _goodCode)),
+          ),
+        );
+        await settle();
 
-            // Assert
-            expect(bloc.state, pricingState(cart1));
-            verifyNever(() => mockPreviewCart(any()));
-          }, build: withA1);
-        });
-
-        test('should end the wait when the new account opened the page '
-            'first', () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            await openPriced(clock, bloc);
-            stubAreaPreview(cart1, 'a2', preview2, account: 'u2');
-            bloc
-              ..add(opened(cart1, account: 'u2'))
-              ..add(const CartPageAccountChanged(uid: 'u2'));
-            await clock.settle();
-
-            // Act
-            bloc.add(areaChanged('a2', account: 'u2'));
-            await clock.settle();
-
-            // Assert
-            expect(bloc.state, readyState(cart1, preview2));
-            verifyOneCall(cart1, 'a2', account: 'u2');
-          }, build: withA1);
-        });
-
-        test('should be awaited again when the first account comes '
-            'back', () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            await openPriced(clock, bloc);
-            bloc.add(const CartPageAccountChanged(uid: 'u2'));
-            await clock.settle();
-
-            // Act
-            bloc.add(opened(cart1));
-            await clock.settle();
-
-            // Assert
-            expect(bloc.state, pricingState(cart1));
-            verifyNever(() => mockPreviewCart(any()));
-          }, build: withA1);
-        });
+        expect(bloc.state.bill?.code, isNull);
+        expect(bloc.state.bill?.total, 205);
+        expect(bloc.state.bill?.balance?.available, 50);
       });
 
-      group('with no network', () {
-        for (final (name, saved, shown) in [
-          ('the last bill of the area', fullBill2, fullBill2),
-          ('the items total', null, localBill),
-        ]) {
-          test('should show $name with no call when it is the last one '
-              'known', () async {
-            await onFakeClock((clock, bloc, states) async {
-              // Arrange
-              stubLastBill(localBill);
-              if (saved != null) {
-                when(() => mockLoadLastBill(request(cart1, areaId: 'a2')))
-                    .thenAnswer((_) async => ApiSuccess(saved));
-              }
-              bloc.add(opened(cart1, online: false));
-              await clock.settle();
+      test('should leave the code to its own check when it is about the cart '
+          'without it', () async {
+        await enter();
+        final calls = stubSlow();
+        await send(_opened(_cart1));
+        await send(_changed(_codeCart1));
 
-              // Act
-              bloc.add(areaChanged('a2'));
-              await clock.settle();
+        calls.first.complete(ApiSuccess(_answer(requestOf(_cart1))));
+        await settle();
 
-              // Assert
-              expect(bloc.state.pricing, CartPricing.offline);
-              expect(bloc.state.bill, shown);
-              verifyNever(() => mockPreviewCart(any()));
-            }, build: withA1);
-          });
-        }
-
-        for (final (name, event) in <(String, CartPageEvent)>[
-          ('the connection goes', const CartPageOnlineChanged(online: false)),
-          ('the pricing is retried', const CartPageRetried()),
-        ]) {
-          test('should still be awaited when $name before it', () async {
-            await onFakeClock((clock, bloc, states) async {
-              // Arrange
-              bloc.add(opened(cart1));
-              await clock.settle();
-
-              // Act
-              bloc.add(event);
-              await clock.settle();
-
-              // Assert
-              expect(states, [pricingState(cart1)]);
-              verifyNever(() => mockPreviewCart(any()));
-            }, build: buildBlocWithoutArea);
-          });
-        }
-
-        test('should be offline when the connection went during the '
-            'wait', () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            stubLastBill(localBill);
-            bloc
-              ..add(opened(cart1))
-              ..add(const CartPageOnlineChanged(online: false));
-            await clock.settle();
-
-            // Act
-            bloc.add(areaChanged('a1'));
-            await clock.settle();
-
-            // Assert
-            expect(bloc.state, localState(cart1, CartPricing.offline));
-            verifyNever(() => mockPreviewCart(any()));
-          }, build: buildBlocWithoutArea);
-        });
+        expect(bloc.state.codeCheck, CodeCheck.checking);
+        expect(bloc.state.bill?.balance?.available, 50);
       });
 
-      for (final (name, build) in [
-        ('being priced', withA1),
-        ('waiting for its area', buildBlocWithoutArea),
+      test('should not replace the rules of a newer one when it comes '
+          'late', () async {
+        await enter();
+        final calls = stubSlow();
+        await send(_opened(_cart1));
+        await send(_changed(_codeCart1));
+        calls.last.complete(
+          ApiSuccess(
+            _answer(requestOf(_codeCart1), rules: _rules(code: _goodCode)),
+          ),
+        );
+        await settle();
+
+        calls.first.complete(
+          ApiSuccess(
+            _answer(
+              requestOf(_cart1),
+              rules: _rules(
+                balance: const BalanceRule(available: 90, minUse: 20),
+              ),
+            ),
+          ),
+        );
+        await settle();
+
+        expect(bloc.state.bill?.balance?.available, 50);
+        expect(bloc.state.codeOf(_codeCart1), isA<CodeApplied>());
+      });
+
+      test('should take the place of the bill when it has another '
+          'total', () async {
+        await enter();
+        stubAnswer((request) => _answer(request, menu: _menu(pizza: 120)));
+
+        await send(_opened(_cart1));
+
+        expect(bloc.state.bill?.total, 225);
+        expect(bloc.state.statuses[_pizza(1).key], isA<LinePriceChanged>());
+      });
+
+      test('should be left out when it is for the last account', () async {
+        await enter();
+        final calls = stubSlow();
+        await send(_opened(_cart1));
+        await send(_changed(_cart1, account: 'u2'));
+        states.clear();
+
+        calls.single.complete(ApiSuccess(_answer(requestOf(_cart1))));
+        await settle();
+
+        expect(states, isEmpty);
+        expect(bloc.state.hasRules, isFalse);
+      });
+    });
+
+    group('a failed check', () {
+      for (final (name, failure) in [
+        ('there is no network', const NetworkFailure()),
+        ('the server fails', const ServerFailure()),
       ]) {
-        test('should drop a pending checkout tap when the cart was '
-            '$name', () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            when(() => mockPreviewCart(request(cart1, areaId: 'a1')))
-                .thenAnswer((_) => Completer<ApiResult<CartPreview>>().future);
-            stubAreaPreview(cart1, 'a2', preview2);
-            bloc.add(opened(cart1));
-            await clock.settle();
-            bloc.add(const CartCheckoutTapped());
-            await clock.settle();
-            expect(bloc.state.checkoutPending, isTrue);
+        test('should leave the full bill when $name', () async {
+          await enter();
+          stubFailure(failure);
 
-            // Act
-            bloc.add(areaChanged('a2'));
-            await clock.settle();
+          await send(_opened(_cart1));
 
-            // Assert
-            expect(bloc.state, readyState(cart1, preview2));
-          }, build: build);
+          expect(bloc.state.bill?.total, 205);
+          expect(bloc.state.codeCheck, CodeCheck.none);
+          expect(bloc.state.isChecking, isFalse);
+        });
+
+        test('should say the code was not checked when $name', () async {
+          await openAnswered();
+          stubFailure(failure);
+
+          await send(_changed(_codeCart1));
+
+          expect(bloc.state.codeCheck, CodeCheck.failed);
+          expect(bloc.state.bill?.total, 205);
+          expect(bloc.state.bill?.balance?.available, 50);
         });
       }
+
+      test('should not say it of a code that is confirmed when the visit '
+          'fails', () async {
+        await openAnswered(_codeCart1, _rules(code: _goodCode));
+        await send(_changed(_codeCart2));
+        stubFailure();
+
+        await send(_opened(_codeCart2));
+
+        expect(bloc.state.codeCheck, CodeCheck.none);
+        expect(bloc.state.bill?.total, 277);
+      });
+
+      test('should be made with 0 calls when the page opens offline', () async {
+        await enter();
+
+        await send(_opened(_codeCart1, online: false));
+
+        expect(bloc.state.bill?.total, 205);
+        expect(bloc.state.codeCheck, CodeCheck.failed);
+        verifyCalls(0);
+      });
+
+      test('should be made again once when the connection is back', () async {
+        await enter();
+        stubFailure(const NetworkFailure());
+        await send(_opened(_codeCart1));
+        verifyCalls(1);
+        await send(const CartPageOnlineChanged(online: false));
+        stubRules(_rules(code: _goodCode));
+
+        await send(const CartPageOnlineChanged(online: true));
+        await send(const CartPageOnlineChanged(online: false));
+        await send(const CartPageOnlineChanged(online: true));
+
+        expect(bloc.state.codeOf(_codeCart1), isA<CodeApplied>());
+        verifyCalls(1);
+      });
+
+      test('should be made again once when a visit with no code was '
+          'offline', () async {
+        await enter();
+        stubRules(_rules());
+        await send(_opened(_cart1, online: false));
+
+        await send(const CartPageOnlineChanged(online: true));
+
+        expect(bloc.state.bill?.balance?.available, 50);
+        verifyCalls(1);
+      });
+
+      test('should not be made again when the code was removed '
+          'since', () async {
+        await openAnswered();
+        stubFailure();
+        await send(_changed(_codeCart1));
+        await send(_changed(_cart1));
+        verifyCalls(1);
+
+        await send(const CartPageOnlineChanged(online: true));
+
+        expect(bloc.state.codeCheck, CodeCheck.none);
+        verifyCalls(0);
+      });
+
+      test('should be made with 0 calls when the cart changes after '
+          'it', () async {
+        await enter();
+        stubFailure();
+        await send(_opened(_codeCart1));
+        verifyCalls(1);
+
+        await send(_changed(_codeCart2));
+
+        expect(bloc.state.codeCheck, CodeCheck.failed);
+        verifyCalls(0);
+      });
+
+      test('should be asked again when the page opens again', () async {
+        await enter();
+        stubFailure();
+        await send(_opened(_cart1));
+
+        await send(_opened(_cart1));
+
+        verifyCalls(2);
+      });
+
+      test('should be left out when a newer check runs', () async {
+        await enter();
+        final calls = stubSlow();
+        await send(_opened(_cart1));
+        await send(_changed(_codeCart1));
+
+        calls.first.complete(const ApiFailure(ServerFailure()));
+        await settle();
+
+        expect(bloc.state.codeCheck, CodeCheck.checking);
+      });
     });
 
     group('CartPageOnlineChanged', () {
-      test('should price again when it is back online', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          stubPreview(cart1, ApiSuccess(preview1));
-          bloc.add(opened(cart1, online: false));
-          await clock.settle();
+      for (final online in [true, false]) {
+        test('should make 0 calls when it is $online and nothing is '
+            'missing', () async {
+          await openAnswered();
 
-          // Act
-          bloc.add(const CartPageOnlineChanged(online: true));
-          await clock.settle();
+          await send(CartPageOnlineChanged(online: online));
 
-          // Assert
-          expect(bloc.state, readyState(cart1, preview1));
-        });
-      });
-
-      test(
-        'should price the cart when it was changed with no network',
-        () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            stubPreview(cart2, const ApiFailure(NetworkFailure()));
-            bloc.add(changed(cart2));
-            await clock.elapse(debounce);
-            stubPreview(cart2, ApiSuccess(preview2));
-
-            // Act
-            bloc.add(const CartPageOnlineChanged(online: true));
-            await clock.settle();
-
-            // Assert
-            expect(bloc.state, readyState(cart2, preview2));
-          });
-        },
-      );
-
-      blocTest<CartPageBloc, CartPageState>(
-        'should do nothing when the page was never opened',
-        build: buildBloc,
-        act: (bloc) => bloc.add(const CartPageOnlineChanged(online: true)),
-        expect: () => <CartPageState>[],
-        verify: (_) => verifyNever(() => mockPreviewCart(any())),
-      );
-
-      test('should keep the bill with no new call when it is ready', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          stubPreview(cart1, ApiSuccess(preview1));
-          bloc.add(opened(cart1));
-          await clock.settle();
-
-          // Act
-          bloc
-            ..add(const CartPageOnlineChanged(online: false))
-            ..add(const CartPageOnlineChanged(online: true));
-          await clock.settle();
-
-          // Assert
-          expect(states.last, readyState(cart1, preview1));
-          verify(() => mockPreviewCart(any())).called(1);
-        });
-      });
-
-      test(
-        'should show the last bill when the network goes while pricing',
-        () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            stubLastBill(localBill);
-            stubSlowPreview(cart1);
-            bloc.add(opened(cart1));
-            await clock.settle();
-
-            // Act
-            bloc.add(const CartPageOnlineChanged(online: false));
-            await clock.settle();
-
-            // Assert
-            expect(bloc.state, localState(cart1, CartPricing.offline));
-          });
-        },
-      );
-
-      test(
-        'should end ready when the network goes and comes while pricing',
-        () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            stubSlowPreview(cart1);
-            bloc.add(opened(cart1));
-            await clock.settle();
-            stubPreview(cart1, ApiSuccess(preview1));
-
-            // Act
-            bloc
-              ..add(const CartPageOnlineChanged(online: false))
-              ..add(const CartPageOnlineChanged(online: true));
-            await clock.settle();
-
-            // Assert
-            expect(bloc.state, readyState(cart1, preview1));
-          });
-        },
-      );
-
-      test(
-        'should price the new cart when it is back during the debounce',
-        () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            stubPreview(cart2, ApiSuccess(preview2));
-            bloc.add(changed(cart2));
-            await clock.settle();
-
-            // Act
-            bloc.add(const CartPageOnlineChanged(online: true));
-            await clock.elapse(debounce);
-
-            // Assert
-            expect(bloc.state, readyState(cart2, preview2));
-            verify(() => mockPreviewCart(any())).called(1);
-          });
-        },
-      );
-
-      test('should change nothing when it is already offline', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          stubPreview(cart1, const ApiFailure(NetworkFailure()));
-          bloc.add(opened(cart1));
-          await clock.settle();
-          states.clear();
-
-          // Act
-          bloc.add(const CartPageOnlineChanged(online: false));
-          await clock.settle();
-
-          // Assert
           expect(states, isEmpty);
+          verifyCalls(0);
         });
+      }
+
+      test('should end the check as failed when the connection goes during '
+          'it', () async {
+        await openAnswered();
+        stubSlow();
+        await send(_changed(_codeCart1));
+
+        await send(const CartPageOnlineChanged(online: false));
+
+        expect(bloc.state.codeCheck, CodeCheck.failed);
       });
 
-      test('should be offline when the network goes after a failure', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          stubLastBill(localBill);
-          stubPreview(cart1, const ApiFailure(ServerFailure()));
-          bloc.add(opened(cart1));
-          await clock.settle();
+      test('should still use the answer when it comes after the connection '
+          'went', () async {
+        await openAnswered();
+        final calls = stubSlow();
+        await send(_changed(_codeCart1));
+        await send(const CartPageOnlineChanged(online: false));
 
-          // Act
-          bloc.add(const CartPageOnlineChanged(online: false));
-          await clock.settle();
+        calls.single.complete(
+          ApiSuccess(
+            _answer(requestOf(_codeCart1), rules: _rules(code: _goodCode)),
+          ),
+        );
+        await settle();
+        await send(const CartPageOnlineChanged(online: true));
 
-          // Assert
-          expect(bloc.state, localState(cart1, CartPricing.offline));
-        });
+        expect(bloc.state.codeOf(_codeCart1), isA<CodeApplied>());
+        verifyCalls(1);
+      });
+
+      test('should ask once more when the connection went and came during the '
+          'check', () async {
+        await openAnswered();
+        stubSlow();
+        await send(_changed(_codeCart1));
+
+        await send(const CartPageOnlineChanged(online: false));
+        await send(const CartPageOnlineChanged(online: true));
+
+        expect(bloc.state.codeCheck, CodeCheck.checking);
+        verifyCalls(2);
+      });
+
+      test('should make 0 calls when the page was never opened', () async {
+        await enter();
+        await send(_changed(_cart1));
+
+        await send(const CartPageOnlineChanged(online: false));
+        await send(const CartPageOnlineChanged(online: true));
+
+        verifyCalls(0);
       });
     });
 
     group('CartPageRetried', () {
+      test('should check the code again when its check failed', () async {
+        await openAnswered();
+        stubFailure();
+        await send(_changed(_codeCart1));
+        verifyCalls(1);
+        stubRules(_rules(code: _goodCode));
+
+        await send(const CartPageRetried());
+
+        expect(bloc.state.codeOf(_codeCart1), isA<CodeApplied>());
+        expect(bloc.state.codeCheck, CodeCheck.none);
+        verifyCalls(1);
+      });
+
+      test('should make 0 calls when the answer is here', () async {
+        await openAnswered(_codeCart1, _rules(code: _goodCode));
+
+        await send(const CartPageRetried());
+
+        expect(states, isEmpty);
+        verifyCalls(0);
+      });
+
       test(
-        'should price again with a skeleton when the last bill is local',
+        'should make no other call when the server is still asked',
         () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            stubLastBill(localBill);
-            stubPreview(cart1, const ApiFailure(ServerFailure()));
-            bloc.add(opened(cart1));
-            await clock.settle();
-            states.clear();
-            stubPreview(cart1, ApiSuccess(preview1));
+          await enter();
+          stubSlow();
+          await send(_opened(_codeCart1));
 
-            // Act
-            bloc.add(const CartPageRetried());
-            await clock.settle();
+          await send(const CartPageRetried());
 
-            // Assert
-            expect(states, [
-              pricingState(cart1, statuses: localBill.unavailable),
-              readyState(cart1, preview1),
-            ]);
-          });
+          verifyCalls(1);
         },
       );
 
-      test(
-        'should price again over the bill when the last bill is full',
-        () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            stubLastBill(fullBill2);
-            stubPreview(cart2, const ApiFailure(ServerFailure()));
-            bloc.add(opened(cart2));
-            await clock.settle();
-            states.clear();
+      test('should make 0 calls when it is offline', () async {
+        await enter();
+        await send(_opened(_codeCart1, online: false));
 
-            // Act
-            bloc.add(const CartPageRetried());
-            await clock.settle();
+        await send(const CartPageRetried());
 
-            // Assert
-            expect(states, [
-              pricingState(cart2, bill: fullBill2),
-              CartPageState(
-                cart: cart2,
-                pricing: CartPricing.failed,
-                bill: fullBill2,
-              ),
-            ]);
-          });
-        },
-      );
+        expect(bloc.state.codeCheck, CodeCheck.failed);
+        verifyCalls(0);
+      });
 
-      test('should do nothing when the bill is ready', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          stubPreview(cart1, ApiSuccess(preview1));
-          bloc.add(opened(cart1));
-          await clock.settle();
+      test('should make 0 calls when the cart is empty', () async {
+        await enter();
+
+        await send(const CartPageRetried());
+        await send(_changed(_cart1));
+
+        verifyCalls(0);
+      });
+    });
+
+    group('another account', () {
+      for (final (name, event) in <(String, CartPageEvent)>[
+        ('comes', const CartPageAccountChanged(uid: 'u2')),
+        ('opens an equal cart', _opened(_codeCart1, account: 'u2')),
+        ('changes the cart', _changed(_codeCart1, account: 'u2')),
+        ('is none', const CartPageAccountChanged(uid: null)),
+      ]) {
+        test('should see nothing of the last one, in no state, when it '
+            '$name', () async {
+          await openAnswered(_codeCart1, _rules(code: _goodCode));
+          await send(const CartBalanceToggled(true));
+          await send(_area('a1', fee: 30));
+          expect(bloc.state.feeChange, isNotNull);
+          stubSlow();
           states.clear();
 
-          // Act
-          bloc.add(const CartPageRetried());
-          await clock.settle();
+          await send(event);
 
-          // Assert
-          expect(states, isEmpty);
-          verify(() => mockPreviewCart(any())).called(1);
+          expect(states, isNotEmpty);
+          for (final state in states) {
+            expect(state.bill, isNull);
+            expect(state.hasRules, isFalse);
+            expect(state.useBalance, isFalse);
+            expect(state.feeChange, isNull);
+            expect(state.codeOf(_codeCart1), isNull);
+            expect(state.pickupBill?.balance, isNull);
+            expect(state.pickupBill?.points, isNull);
+          }
         });
+      }
+
+      test('should be asked for once when it opens the page', () async {
+        await openAnswered();
+
+        await send(_area('a1', account: 'u2'));
+        await send(_opened(_cart1, account: 'u2'));
+
+        verify(() => previewCart(requestOf(_cart1, account: 'u2'))).called(1);
+        verifyNoMoreInteractions(previewCart);
+      });
+
+      test('should make no other call when it is told after the page '
+          'opened', () async {
+        await openAnswered();
+        await send(_area('a1', account: 'u2'));
+        await send(_opened(_cart1, account: 'u2'));
+        verifyCalls(1);
+        states.clear();
+
+        await send(const CartPageAccountChanged(uid: 'u2'));
+
+        expect(states, isEmpty);
+        verifyCalls(0);
+      });
+
+      test('should not get the kept rules of the last one when they are read '
+          'late', () async {
+        final kept = Completer<ApiResult<BillRules?>>();
+        when(() => loadBillRules(_uid)).thenAnswer((_) => kept.future);
+        await send(const CartPageAccountChanged(uid: _uid));
+        await send(_changed(_cart1, account: 'u2'));
+
+        kept.complete(ApiSuccess(_rules()));
+        await settle();
+
+        expect(bloc.state.hasRules, isFalse);
+      });
+
+      test('should wait for its area again when the first account comes '
+          'back', () async {
+        await openAnswered();
+        await send(const CartPageAccountChanged(uid: 'u2'));
+
+        await send(_opened(_cart1));
+
+        expect(bloc.state.bill, isNull);
+        expect(bloc.state.isChecking, isTrue);
+        verifyCalls(0);
       });
     });
 
     group('CartBillOutdated', () {
-      /// The cart opened on [cart1] and its bill is the server's.
-      Future<void> openReady(_FakeClock clock, CartPageBloc bloc) async {
-        stubPreview(cart1, ApiSuccess(preview1));
-        bloc.add(opened(cart1));
-        await clock.settle();
-        clearInteractions(mockPreviewCart);
-        stubPreview(cart1, ApiSuccess(preview2));
-      }
+      test('should emit nothing and make 0 calls when it is added', () async {
+        await openAnswered();
 
-      test('should make no call and emit nothing when it is added', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          await openReady(clock, bloc);
-          states.clear();
+        await send(const CartBillOutdated());
 
-          // Act
-          bloc.add(const CartBillOutdated());
-          await clock.elapse(debounce);
-
-          // Assert
-          expect(states, isEmpty);
-          verifyNever(() => mockPreviewCart(any()));
-        });
+        expect(states, isEmpty);
+        verifyCalls(0);
       });
 
-      test('should price once over the bill when the cart opens on a ready '
-          'bill', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          await openReady(clock, bloc);
-          states.clear();
+      test('should make the next visit ask once, then not again', () async {
+        await openAnswered();
+        await send(const CartBillOutdated());
 
-          // Act
-          bloc
-            ..add(const CartBillOutdated())
-            ..add(opened(cart1));
-          await clock.settle();
+        await send(_opened(_cart1));
+        verifyCalls(1);
 
-          // Assert
-          expect(states, [
-            pricingState(cart1, bill: fullBill1),
-            readyState(cart1, preview2),
-          ]);
-          verify(() => mockPreviewCart(request(cart1))).called(1);
-        });
+        await send(_opened(_cart1));
+        verifyCalls(0);
       });
 
-      test('should make no call when the cart opens again after that '
-          'pricing', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          await openReady(clock, bloc);
-          bloc
-            ..add(const CartBillOutdated())
-            ..add(opened(cart1));
-          await clock.settle();
-          clearInteractions(mockPreviewCart);
-          states.clear();
+      test('should make a retry ask once', () async {
+        await openAnswered();
+        await send(const CartBillOutdated());
 
-          // Act
-          bloc.add(opened(cart1));
-          await clock.settle();
+        await send(const CartPageRetried());
 
-          // Assert
-          expect(states, isEmpty);
-          verifyNever(() => mockPreviewCart(any()));
-        });
+        verifyCalls(1);
       });
 
-      test('should price once when it is retried on a ready bill', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          await openReady(clock, bloc);
-          bloc.add(const CartBillOutdated());
+      test('should make an offline retry ask once when the connection is '
+          'back', () async {
+        await openAnswered();
+        await send(const CartPageOnlineChanged(online: false));
+        await send(const CartBillOutdated());
+        await send(const CartPageRetried());
+        verifyCalls(0);
 
-          // Act
-          bloc.add(const CartPageRetried());
-          await clock.settle();
+        await send(const CartPageOnlineChanged(online: true));
 
-          // Assert
-          expect(bloc.state, readyState(cart1, preview2));
-          verify(() => mockPreviewCart(request(cart1))).called(1);
-        });
+        verifyCalls(1);
       });
 
-      test('should price once in all when the cart changes before the '
+      test('should make one call in all when the cart changes before the '
           'visit', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          await openReady(clock, bloc);
-          stubPreview(cart2, ApiSuccess(preview2));
-          bloc
-            ..add(const CartBillOutdated())
-            ..add(changed(cart2));
-          await clock.elapse(debounce);
+        await openAnswered();
+        await send(const CartBillOutdated());
+        await send(_changed(_cart2));
 
-          // Act
-          bloc.add(opened(cart2));
-          await clock.settle();
+        await send(_opened(_cart2));
 
-          // Assert
-          expect(bloc.state, readyState(cart2, preview2));
-          verify(() => mockPreviewCart(any())).called(1);
-        });
+        verifyCalls(1);
       });
 
-      test('should not end the pricing that runs when it is added, and price '
-          'again on the next visit', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          await openReady(clock, bloc);
-          final answer = stubSlowPreview(cart2);
-          bloc.add(changed(cart2));
-          await clock.elapse(debounce);
-          bloc.add(const CartBillOutdated());
-          await clock.settle();
-          answer.complete(ApiSuccess(preview1));
-          await clock.settle();
-          stubPreview(cart2, ApiSuccess(preview2));
+      test('should not end the check that runs, and make the next visit ask '
+          'again', () async {
+        await enter();
+        final calls = stubSlow();
+        await send(_opened(_cart1));
+        await send(const CartBillOutdated());
 
-          // Act
-          bloc.add(opened(cart2));
-          await clock.settle();
+        calls.single.complete(ApiSuccess(_answer(requestOf(_cart1))));
+        await settle();
+        expect(bloc.state.bill?.balance?.available, 50);
+        await send(_opened(_cart1));
 
-          // Assert
-          expect(bloc.state, readyState(cart2, preview2));
-          verify(() => mockPreviewCart(request(cart2))).called(2);
-        });
+        verifyCalls(2);
       });
     });
 
-    group('CartCheckoutTapped', () {
-      const open1 = (result: CheckoutResult.open, seq: 1);
-      const offline1 = (result: CheckoutResult.offline, seq: 1);
-      final allOut = {pizza(1).key: soldOut, feteer.key: const LineRemoved()};
-
-      test('should open the checkout when the bill is ready', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          stubPreview(cart1, ApiSuccess(preview1));
-          bloc.add(opened(cart1));
-          await clock.settle();
-          states.clear();
-
-          // Act
-          bloc.add(const CartCheckoutTapped());
-          await clock.settle();
-
-          // Assert
-          expect(states, [
-            readyState(cart1, preview1).copyWith(outcome: open1),
-          ]);
-          verify(() => mockPreviewCart(any())).called(1);
-        });
-      });
-
-      test(
-        'should wait for the answer when the bill is being priced',
-        () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            stubSlowPreview(cart1);
-            bloc.add(opened(cart1));
-            await clock.settle();
-            states.clear();
-
-            // Act
-            bloc.add(const CartCheckoutTapped());
-            await clock.settle();
-
-            // Assert
-            expect(states, [
-              pricingState(cart1).copyWith(checkoutPending: true),
-            ]);
-            verify(() => mockPreviewCart(any())).called(1);
-          });
-        },
+    group('CartRulesReceived', () {
+      CartRulesReceived received(
+        Cart cart,
+        BillRules rules, {
+        String account = _uid,
+      }) => CartRulesReceived(
+        uid: account,
+        answer: _answer(requestOf(cart), rules: rules),
       );
 
-      test('should open the checkout when the awaited bill comes', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          final answer = stubSlowPreview(cart1);
-          bloc.add(opened(cart1));
-          await clock.settle();
-          bloc.add(const CartCheckoutTapped());
-          await clock.settle();
+      test(
+        'should replace the balance, the rate and the code with 0 calls when '
+        'an order was answered',
+        () async {
+          await openAnswered(_codeCart1, _rules(code: _goodCode));
 
-          // Act
-          answer.complete(ApiSuccess(preview1));
-          await clock.settle();
-
-          // Assert
-          expect(
-            bloc.state,
-            readyState(cart1, preview1).copyWith(outcome: open1),
+          await send(
+            received(
+              _codeCart1,
+              _rules(
+                balance: const BalanceRule(available: 30, minUse: 20),
+                earn: null,
+                code: _usedCode,
+              ),
+            ),
           );
-        });
-      });
 
-      test('should open the checkout when the awaited pricing fails', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          stubLastBill(localBill);
-          final answer = stubSlowPreview(cart1);
-          bloc.add(opened(cart1));
-          await clock.settle();
-          bloc.add(const CartCheckoutTapped());
-          await clock.settle();
-
-          // Act
-          answer.complete(const ApiFailure(ServerFailure()));
-          await clock.settle();
-
-          // Assert
-          expect(
-            bloc.state,
-            localState(cart1, CartPricing.failed).copyWith(outcome: open1),
-          );
-        });
-      });
-
-      test(
-        'should be offline when the awaited pricing has no network',
-        () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            stubLastBill(localBill);
-            final answer = stubSlowPreview(cart1);
-            bloc.add(opened(cart1));
-            await clock.settle();
-            bloc.add(const CartCheckoutTapped());
-            await clock.settle();
-
-            // Act
-            answer.complete(const ApiFailure(NetworkFailure()));
-            await clock.settle();
-
-            // Assert
-            expect(
-              bloc.state,
-              localState(
-                cart1,
-                CartPricing.offline,
-              ).copyWith(outcome: offline1),
-            );
-          });
+          expect(states, hasLength(1));
+          expect(states.single.bill?.balance?.available, 30);
+          expect(states.single.bill?.points, isNull);
+          expect(states.single.codeOf(_codeCart1), const CodeUsed(code: _code));
+          expect(states.single.bill?.total, 205);
+          verifyCalls(0);
         },
       );
 
-      test(
-        'should stay pending when the saved bill shows before the answer',
-        () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            final saved = Completer<ApiResult<CartBill>>();
-            when(() => mockLoadLastBill(any())).thenAnswer((_) => saved.future);
-            stubSlowPreview(cart1);
-            bloc.add(opened(cart1));
-            await clock.settle();
-            bloc.add(const CartCheckoutTapped());
-            await clock.settle();
+      test('should not bring the refused code back when a quantity changes '
+          'after it', () async {
+        await openAnswered(_codeCart1, _rules(code: _goodCode));
+        await send(received(_codeCart1, _rules(code: _usedCode)));
 
-            // Act
-            saved.complete(ApiSuccess(localBill));
-            await clock.settle();
+        await send(_changed(_codeCart2));
 
-            // Assert
-            expect(
-              bloc.state,
-              pricingState(
-                cart1,
-                statuses: localBill.unavailable,
-              ).copyWith(checkoutPending: true),
-            );
-          });
-        },
-      );
-
-      test('should price once more then open when it was offline', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          stubLastBill(localBill);
-          stubPreview(cart1, const ApiFailure(NetworkFailure()));
-          bloc.add(opened(cart1));
-          await clock.settle();
-          states.clear();
-          clearInteractions(mockPreviewCart);
-          stubPreview(cart1, ApiSuccess(preview1));
-
-          // Act
-          bloc.add(const CartCheckoutTapped());
-          await clock.settle();
-
-          // Assert
-          expect(states, [
-            localState(
-              cart1,
-              CartPricing.offline,
-            ).copyWith(checkoutPending: true),
-            pricingState(
-              cart1,
-              statuses: localBill.unavailable,
-            ).copyWith(checkoutPending: true),
-            readyState(cart1, preview1).copyWith(outcome: open1),
-          ]);
-          verify(() => mockPreviewCart(request(cart1))).called(1);
-        });
-      });
-
-      test('should be offline when the new pricing has no network', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          stubLastBill(localBill);
-          stubPreview(cart1, const ApiFailure(NetworkFailure()));
-          bloc.add(opened(cart1));
-          await clock.settle();
-
-          // Act
-          bloc.add(const CartCheckoutTapped());
-          await clock.settle();
-
-          // Assert
-          expect(
-            bloc.state,
-            localState(cart1, CartPricing.offline).copyWith(outcome: offline1),
-          );
-          verify(() => mockPreviewCart(request(cart1))).called(2);
-        });
+        expect(bloc.state.codeOf(_codeCart2), const CodeUsed(code: _code));
+        verifyCalls(0);
       });
 
       test(
-        'should be offline without a call when it is known offline',
+        'should keep the refusal of the code when the order was sent with no '
+        'code',
         () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            stubLastBill(localBill);
-            bloc.add(opened(cart1, online: false));
-            await clock.settle();
+          await openAnswered(_codeCart1, _rules(code: _usedCode));
 
-            // Act
-            bloc.add(const CartCheckoutTapped());
-            await clock.settle();
+          await send(received(_cart1, _rules()));
 
-            // Assert
-            expect(
-              bloc.state,
-              localState(
-                cart1,
-                CartPricing.offline,
-              ).copyWith(outcome: offline1),
-            );
-            verifyNever(() => mockPreviewCart(any()));
-          });
+          expect(bloc.state.codeOf(_codeCart1), const CodeUsed(code: _code));
         },
       );
 
-      test('should open the checkout when the pricing failed', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          stubLastBill(localBill);
-          stubPreview(cart1, const ApiFailure(ServerFailure()));
-          bloc.add(opened(cart1));
-          await clock.settle();
-          states.clear();
+      test('should change nothing when it is for another account', () async {
+        await openAnswered();
 
-          // Act
-          bloc.add(const CartCheckoutTapped());
-          await clock.settle();
+        await send(received(_cart1, _rules(balance: null), account: 'u2'));
 
-          // Assert
-          expect(states, [
-            localState(cart1, CartPricing.failed).copyWith(outcome: open1),
-          ]);
-        });
+        expect(states, isEmpty);
       });
 
-      test('should do nothing when no line is billed', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          stubPreview(cart1, ApiSuccess(preview(0, allOut)));
-          bloc.add(opened(cart1));
-          await clock.settle();
-          states.clear();
+      test('should not be replaced when a call made before it is '
+          'answered', () async {
+        await enter();
+        final calls = stubSlow();
+        await send(_opened(_cart1));
+        await send(
+          received(
+            _cart1,
+            _rules(balance: const BalanceRule(available: 30, minUse: 20)),
+          ),
+        );
 
-          // Act
-          bloc.add(const CartCheckoutTapped());
-          await clock.settle();
+        calls.single.complete(ApiSuccess(_answer(requestOf(_cart1))));
+        await settle();
 
-          // Assert
-          expect(states, isEmpty);
-        });
+        expect(bloc.state.bill?.balance?.available, 30);
+        expect(bloc.state.isChecking, isFalse);
       });
 
-      test(
-        'should end the wait with no outcome when the answer bills no line',
-        () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            final answer = stubSlowPreview(cart1);
-            bloc.add(opened(cart1));
-            await clock.settle();
-            bloc.add(const CartCheckoutTapped());
-            await clock.settle();
+      test('should end a failed check when it tells about the code', () async {
+        await openAnswered();
+        stubFailure();
+        await send(_changed(_codeCart1));
+        expect(bloc.state.codeCheck, CodeCheck.failed);
 
-            // Act
-            answer.complete(ApiSuccess(preview(0, allOut)));
-            await clock.settle();
+        await send(received(_codeCart1, _rules(code: _goodCode)));
 
-            // Assert
-            expect(bloc.state, readyState(cart1, preview(0, allOut)));
-          });
-        },
-      );
-
-      blocTest<CartPageBloc, CartPageState>(
-        'should do nothing when there is nothing priced',
-        build: buildBloc,
-        act: (bloc) => bloc.add(const CartCheckoutTapped()),
-        expect: () => <CartPageState>[],
-      );
-
-      test(
-        'should answer once when it is tapped again while pending',
-        () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            stubLastBill(localBill);
-            stubPreview(cart1, const ApiFailure(NetworkFailure()));
-            bloc.add(opened(cart1));
-            await clock.settle();
-            clearInteractions(mockPreviewCart);
-            final answer = stubSlowPreview(cart1);
-
-            // Act
-            bloc
-              ..add(const CartCheckoutTapped())
-              ..add(const CartCheckoutTapped());
-            await clock.settle();
-            bloc.add(const CartCheckoutTapped());
-            await clock.settle();
-            answer.complete(ApiSuccess(preview1));
-            await clock.settle();
-
-            // Assert
-            expect(bloc.state.outcome, open1);
-            verify(() => mockPreviewCart(any())).called(1);
-          });
-        },
-      );
-
-      test('should cancel the wait when the cart changes', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          stubSlowPreview(cart1);
-          stubPreview(cart2, ApiSuccess(preview2));
-          bloc.add(opened(cart1));
-          await clock.settle();
-          bloc.add(const CartCheckoutTapped());
-          await clock.settle();
-          states.clear();
-
-          // Act
-          bloc.add(changed(cart2));
-          await clock.elapse(debounce);
-
-          // Assert
-          expect(states, [pricingState(cart2), readyState(cart2, preview2)]);
-        });
-      });
-
-      test('should cancel the wait when the cart is emptied', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          stubSlowPreview(cart1);
-          bloc.add(opened(cart1));
-          await clock.settle();
-          bloc.add(const CartCheckoutTapped());
-          await clock.settle();
-
-          // Act
-          bloc.add(changed(Cart.empty));
-          await clock.settle();
-
-          // Assert
-          expect(bloc.state, const CartPageState());
-        });
-      });
-
-      test('should cancel the wait when the account changes', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          stubSlowPreview(cart1);
-          when(() => mockPreviewCart(request(cart1, account: 'u2')))
-              .thenAnswer((_) async => ApiSuccess(preview2));
-          bloc
-            ..add(opened(cart1))
-            ..add(areaChanged(null, account: 'u2'));
-          await clock.settle();
-          bloc.add(const CartCheckoutTapped());
-          await clock.settle();
-
-          // Act
-          bloc.add(opened(cart1, account: 'u2'));
-          await clock.settle();
-
-          // Assert
-          expect(bloc.state, readyState(cart1, preview2));
-        });
-      });
-
-      test('should be offline when the network goes during the wait', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          stubLastBill(localBill);
-          stubSlowPreview(cart1);
-          bloc.add(opened(cart1));
-          await clock.settle();
-          bloc.add(const CartCheckoutTapped());
-          await clock.settle();
-
-          // Act
-          bloc.add(const CartPageOnlineChanged(online: false));
-          await clock.settle();
-
-          // Assert
-          expect(bloc.state.outcome, offline1);
-        });
-      });
-
-      test(
-        'should still open when the pricing is started again during the wait',
-        () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            stubLastBill(fullBill1);
-            stubSlowPreview(cart1);
-            bloc.add(opened(cart1));
-            await clock.settle();
-            bloc.add(const CartCheckoutTapped());
-            await clock.settle();
-            stubPreview(cart1, ApiSuccess(preview1));
-
-            // Act
-            bloc.add(const CartPageOnlineChanged(online: true));
-            await clock.settle();
-
-            // Assert
-            expect(
-              bloc.state,
-              readyState(cart1, preview1).copyWith(outcome: open1),
-            );
-          });
-        },
-      );
-
-      test('should give a new outcome when the result is the same', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          stubPreview(cart1, ApiSuccess(preview1));
-          bloc.add(opened(cart1));
-          await clock.settle();
-          states.clear();
-
-          // Act
-          bloc.add(const CartCheckoutTapped());
-          await clock.settle();
-          bloc.add(const CartCheckoutTapped());
-          await clock.settle();
-
-          // Assert
-          expect(states.map((s) => s.outcome), [
-            open1,
-            (result: CheckoutResult.open, seq: 2),
-          ]);
-        });
-      });
-
-      test('should keep the same outcome when other states follow', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          stubPreview(cart1, ApiSuccess(preview1));
-          stubPreview(cart2, ApiSuccess(preview2));
-          bloc.add(opened(cart1));
-          await clock.settle();
-          bloc.add(const CartCheckoutTapped());
-          await clock.settle();
-          states.clear();
-
-          // Act
-          bloc.add(changed(cart2));
-          await clock.elapse(debounce);
-          bloc.add(opened(cart2));
-          await clock.settle();
-          bloc.add(changed(Cart.empty));
-          await clock.settle();
-
-          // Assert
-          expect(states, hasLength(3));
-          expect(states.map((s) => s.outcome).toSet(), {open1});
-        });
+        expect(bloc.state.codeCheck, CodeCheck.none);
+        expect(bloc.state.codeOf(_codeCart1), isA<CodeApplied>());
       });
     });
 
     group('strip', () {
-      const left75 = FreeDeliveryLeft(left: 75, progress: 0.85);
-      final preview75 = preview(
-        425,
-        const {},
-        const FreeDelivery(minOrder: 500, left: 75),
-      );
-      final previewReached = preview(
-        525,
-        const {},
-        const FreeDelivery(minOrder: 500, left: 0),
-      );
+      test('should be how much is left when the config has a free '
+          'delivery', () async {
+        await openAnswered();
 
-      /// [cart1] is priced, with [left75] as its strip.
-      Future<void> openPriced(_FakeClock clock, CartPageBloc bloc) async {
-        stubPreview(cart1, ApiSuccess(preview75));
-        bloc.add(opened(cart1));
-        await clock.settle();
-        expect(bloc.state.strip, left75);
-      }
+        await send(const CartPageFreeDeliveryChanged(200));
 
-      test('should be none when the first answer has not come', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          stubSlowPreview(cart1);
-
-          // Act
-          bloc.add(opened(cart1));
-          await clock.settle();
-
-          // Assert
-          expect(bloc.state.pricing, CartPricing.pricing);
-          expect(bloc.state.strip, const NoStrip());
-        });
+        expect(
+          bloc.state.strip,
+          const FreeDeliveryLeft(left: 20, progress: 0.9),
+        );
       });
 
-      test('should be of the saved bill when it shows while pricing', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          stubLastBill(FullBill(preview: preview75));
-          stubSlowPreview(cart1);
+      test('should be none when there is no bill yet', () async {
+        await send(const CartPageFreeDeliveryChanged(200));
 
-          // Act
-          bloc.add(opened(cart1));
-          await clock.settle();
+        await send(_opened(_cart1));
 
-          // Assert
-          expect(bloc.state.pricing, CartPricing.pricing);
-          expect(bloc.state.strip, left75);
-        });
+        expect(bloc.state.strip, const NoStrip());
       });
 
-      test('should stay with no bill when a changed cart is being '
-          'priced', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          await openPriced(clock, bloc);
-
-          // Act
-          bloc.add(changed(cart2));
-          await clock.settle();
-
-          // Assert
-          expect(bloc.state.bill, isNull);
-          expect(bloc.state.strip, left75);
-        });
-      });
-
-      test('should stay when the saved bill of a changed cart is '
-          'local', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          await openPriced(clock, bloc);
-          stubLastBill(localBill);
-          stubSlowPreview(cart2);
-
-          // Act
-          bloc.add(opened(cart2));
-          await clock.settle();
-
-          // Assert
-          expect(bloc.state.statuses, localBill.unavailable);
-          expect(bloc.state.strip, left75);
-        });
-      });
-
-      test('should stay when a checkout tap waits for the pricing', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          await openPriced(clock, bloc);
-          bloc.add(changed(cart2));
-          await clock.settle();
-
-          // Act
-          bloc.add(const CartCheckoutTapped());
-          await clock.settle();
-
-          // Assert
-          expect(bloc.state.checkoutPending, isTrue);
-          expect(bloc.state.strip, left75);
-        });
-      });
-
-      test('should be the new one when the answer comes', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          await openPriced(clock, bloc);
-          stubPreview(cart2, ApiSuccess(previewReached));
-
-          // Act
-          bloc.add(changed(cart2));
-          await clock.elapse(debounce);
-
-          // Assert
-          expect(bloc.state.strip, const FreeDeliveryReached());
-        });
-      });
-
-      for (final (name, failure, pricing) in [
-        ('there is no network', const NetworkFailure(), CartPricing.offline),
-        ('the server fails', const ServerFailure(), CartPricing.failed),
-      ]) {
-        test('should go when $name and the last bill is local', () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            await openPriced(clock, bloc);
-            stubLastBill(localBill);
-            stubPreview(cart2, ApiFailure(failure));
-
-            // Act
-            bloc.add(changed(cart2));
-            await clock.elapse(debounce);
-
-            // Assert
-            expect(bloc.state.pricing, pricing);
-            expect(bloc.state.strip, const NoStrip());
-          });
-        });
-      }
-
-      test('should go when the cart is emptied', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          await openPriced(clock, bloc);
-
-          // Act
-          bloc.add(changed(Cart.empty));
-          await clock.settle();
-
-          // Assert
-          expect(bloc.state.strip, const NoStrip());
-        });
-      });
-
-      for (final (name, event) in <(String, CartPageEvent)>[
-        ('there is no account', changed(cart2, account: null)),
-        ('another account changes the cart', changed(cart2, account: 'u2')),
-        ('the account changes', const CartPageAccountChanged(uid: 'u2')),
+      for (final (name, event) in [
+        ('the cart is emptied', _changed(Cart.empty)),
+        ('the offer ends', const CartPageFreeDeliveryChanged(null)),
       ]) {
         test('should go when $name', () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            await openPriced(clock, bloc);
+          await openAnswered();
+          await send(const CartPageFreeDeliveryChanged(200));
 
-            // Act
-            bloc.add(event);
-            await clock.settle();
+          await send(event);
 
-            // Assert
-            expect(bloc.state.strip, const NoStrip());
-          });
+          expect(bloc.state.strip, const NoStrip());
         });
       }
-    });
-
-    group('CartBalanceToggled', () {
-      const on = CartBalanceToggled(true);
-      const off = CartBalanceToggled(false);
-      final balanceBill = FullBill(preview: preview(80));
-
-      ({String uid, Cart cart, bool useBalance, String? areaId}) onRequest(
-        Cart cart,
-      ) => (uid: uid, cart: cart, useBalance: true, areaId: null);
-
-      void stubOnPreview(Cart cart, ApiResult<CartPreview> result) {
-        when(() => mockPreviewCart(onRequest(cart)))
-            .thenAnswer((_) async => result);
-      }
-
-      /// The server answers with the balance on only when it is completed.
-      Completer<ApiResult<CartPreview>> stubSlowOnPreview(Cart cart) {
-        final answer = Completer<ApiResult<CartPreview>>();
-        when(() => mockPreviewCart(onRequest(cart)))
-            .thenAnswer((_) => answer.future);
-        return answer;
-      }
-
-      /// [cart1] is priced with the balance off.
-      Future<void> openPriced(
-        _FakeClock clock,
-        CartPageBloc bloc, {
-        CartPreview? priced,
-      }) async {
-        stubPreview(cart1, ApiSuccess(priced ?? preview1));
-        bloc.add(opened(cart1));
-        await clock.settle();
-        clearInteractions(mockPreviewCart);
-      }
-
-      test('should price once with the balance at once when it is '
-          'on', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          await openPriced(clock, bloc);
-          stubOnPreview(cart1, ApiSuccess(balanceBill.preview));
-
-          // Act
-          bloc.add(on);
-          await clock.settle();
-
-          // Assert
-          expect(
-            bloc.state,
-            CartPageState(
-              cart: cart1,
-              pricing: CartPricing.ready,
-              bill: balanceBill,
-              useBalance: true,
-            ),
-          );
-          verify(() => mockPreviewCart(onRequest(cart1))).called(1);
-          verifyNoMoreInteractions(mockPreviewCart);
-        });
-      });
-
-      test('should show no bill but keep the statuses and the strip when it '
-          'is being priced', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          const strip = FreeDeliveryLeft(left: 75, progress: 0.85);
-          const freeDelivery = FreeDelivery(minOrder: 500, left: 75);
-          await openPriced(
-            clock,
-            bloc,
-            priced: preview(425, bothStatuses, freeDelivery),
-          );
-          stubSlowOnPreview(cart1);
-
-          // Act
-          bloc.add(on);
-          await clock.settle();
-
-          // Assert
-          expect(
-            bloc.state,
-            CartPageState(
-              cart: cart1,
-              pricing: CartPricing.pricing,
-              statuses: bothStatuses,
-              strip: strip,
-              useBalance: true,
-            ),
-          );
-        });
-      });
-
-      test('should end off when it goes on then off fast', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          await openPriced(clock, bloc);
-          final onAnswer = stubSlowOnPreview(cart1);
-
-          // Act
-          bloc
-            ..add(on)
-            ..add(off);
-          await clock.settle();
-          onAnswer.complete(ApiSuccess(balanceBill.preview));
-          await clock.settle();
-
-          // Assert
-          expect(bloc.state, readyState(cart1, preview1));
-        });
-      });
-
-      test('should end on when it goes on, off then on fast', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          await openPriced(clock, bloc);
-          stubOnPreview(cart1, ApiSuccess(balanceBill.preview));
-
-          // Act
-          bloc
-            ..add(on)
-            ..add(off)
-            ..add(on);
-          await clock.settle();
-
-          // Assert
-          expect(bloc.state.useBalance, isTrue);
-          expect(bloc.state.bill, balanceBill);
-        });
-      });
-
-      test('should price the new cart once when a cart change still '
-          'waits', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          await openPriced(clock, bloc);
-          stubOnPreview(cart2, ApiSuccess(balanceBill.preview));
-          bloc.add(changed(cart2));
-          await clock.settle();
-
-          // Act
-          bloc.add(on);
-          await clock.elapse(debounce);
-
-          // Assert
-          verify(() => mockPreviewCart(onRequest(cart2))).called(1);
-          verifyNoMoreInteractions(mockPreviewCart);
-        });
-      });
-
-      test('should stay on when the cart changes', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          await openPriced(clock, bloc);
-          stubOnPreview(cart1, ApiSuccess(balanceBill.preview));
-          stubOnPreview(cart2, ApiSuccess(preview2));
-          bloc.add(on);
-          await clock.settle();
-
-          // Act
-          bloc.add(changed(cart2));
-          await clock.elapse(debounce);
-
-          // Assert
-          expect(bloc.state.useBalance, isTrue);
-          expect(bloc.state.bill, fullBill2);
-        });
-      });
-
-      test('should show the last bill of the new position when the server '
-          'fails', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          await openPriced(clock, bloc);
-          when(() => mockLoadLastBill(onRequest(cart1)))
-              .thenAnswer((_) async => ApiSuccess(localBill));
-          stubOnPreview(cart1, const ApiFailure(ServerFailure()));
-
-          // Act
-          bloc.add(on);
-          await clock.settle();
-
-          // Assert
-          expect(bloc.state.pricing, CartPricing.failed);
-          expect(bloc.state.bill, localBill);
-        });
-      });
-
-      test('should cancel a waiting checkout tap when it moves', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          stubSlowPreview(cart1);
-          stubOnPreview(cart1, ApiSuccess(balanceBill.preview));
-          bloc.add(opened(cart1));
-          await clock.settle();
-          bloc.add(const CartCheckoutTapped());
-          await clock.settle();
-
-          // Act
-          bloc.add(on);
-          await clock.settle();
-
-          // Assert
-          expect(bloc.state.checkoutPending, isFalse);
-          expect(bloc.state.outcome, isNull);
-        });
-      });
-
-      test('should move with no call when the cart is empty', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          bloc.add(opened(Cart.empty));
-          await clock.settle();
-
-          // Act
-          bloc.add(on);
-          await clock.settle();
-
-          // Assert
-          expect(bloc.state, const CartPageState(useBalance: true));
-          verifyNever(() => mockPreviewCart(any()));
-        });
-      });
-
-      test('should stay on when the cart is emptied', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          await openPriced(clock, bloc);
-          stubSlowOnPreview(cart1);
-          bloc.add(on);
-          await clock.settle();
-
-          // Act
-          bloc.add(changed(Cart.empty));
-          await clock.settle();
-
-          // Assert
-          expect(bloc.state, const CartPageState(useBalance: true));
-        });
-      });
-
-      for (final (name, event) in <(String, CartPageEvent)>[
-        ('the account changes', const CartPageAccountChanged(uid: 'u2')),
-        ('another account opens the page', opened(cart1, account: 'u2')),
-        ('another account changes the cart', changed(cart2, account: 'u2')),
-        ('there is no account', changed(Cart.empty, account: null)),
-      ]) {
-        test('should go off when $name', () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            await openPriced(clock, bloc);
-            stubOnPreview(cart1, ApiSuccess(balanceBill.preview));
-            when(() => mockPreviewCart(request(cart1, account: 'u2')))
-                .thenAnswer((_) async => ApiSuccess(preview2));
-            bloc.add(on);
-            await clock.settle();
-
-            // Act
-            bloc.add(event);
-            await clock.settle();
-
-            // Assert
-            expect(bloc.state.useBalance, isFalse);
-          });
-        });
-      }
-    });
-
-    group('a change of the code', () {
-      final withCode = cart1.withPromoCode('HIKA20');
-
-      for (final (name, from, to) in [
-        ('a code is set', cart1, withCode),
-        ('the code is replaced', withCode, cart1.withPromoCode('OLD10')),
-        ('the code is removed', withCode, cart1),
-      ]) {
-        test('should be priced at once when $name', () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            stubPreview(from, ApiSuccess(preview1));
-            stubPreview(to, ApiSuccess(preview2));
-            bloc.add(opened(from));
-            await clock.settle();
-
-            // Act
-            bloc.add(changed(to));
-            await clock.settle();
-
-            // Assert
-            expect(bloc.state, readyState(to, preview2));
-            verify(() => mockPreviewCart(request(to))).called(1);
-          });
-        });
-      }
-
-      test('should not be priced before 400 ms when only a quantity '
-          'changes', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          stubPreview(withCode, ApiSuccess(preview1));
-          bloc.add(opened(withCode));
-          await clock.settle();
-          clearInteractions(mockPreviewCart);
-
-          // Act
-          bloc.add(changed(cart2.withPromoCode('HIKA20')));
-          await clock.elapse(debounce - const Duration(milliseconds: 1));
-
-          // Assert
-          verifyNever(() => mockPreviewCart(any()));
-        });
-      });
-    });
-
-    group('answer', () {
-      const applied = CodeApplied(code: 'HIKA20', discount: 50);
-      const balance = BalanceState(
-        available: 17,
-        minUse: 15,
-        applied: 0,
-        left: 17,
-      );
-      final codeCart1 = cart1.withPromoCode('HIKA20');
-      final codeCart2 = cart2.withPromoCode('HIKA20');
-      final answered = CartPreview(
-        lines: const {},
-        subtotal: 250,
-        code: applied,
-        codeRule: null,
-        freeDelivery: null,
-        balance: balance,
-        points: null,
-        earn: null,
-        deliveryFee: null,
-        delivery: null,
-        savings: 50,
-        total: 200,
-      );
-      final answer1 = (
-        cart: codeCart1,
-        useBalance: false,
-        code: applied,
-        balance: balance,
-        delivery: null,
-      );
-
-      /// [codeCart1] is priced, with [answer1] as its answer.
-      Future<void> openAnswered(_FakeClock clock, CartPageBloc bloc) async {
-        stubPreview(codeCart1, ApiSuccess(answered));
-        bloc.add(opened(codeCart1));
-        await clock.settle();
-        expect(bloc.state.answer, answer1);
-      }
-
-      test('should have the code and the balance when the server '
-          'answers', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          stubPreview(codeCart1, ApiSuccess(answered));
-
-          // Act
-          bloc.add(opened(codeCart1));
-          await clock.settle();
-
-          // Assert
-          expect(bloc.state.answer, answer1);
-        });
-      });
-
-      test('should have the switch position it priced when the balance is '
-          'on', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          await openAnswered(clock, bloc);
-          when(
-            () => mockPreviewCart((
-              uid: uid,
-              cart: codeCart1,
-              useBalance: true,
-              areaId: null,
-            )),
-          ).thenAnswer((_) async => ApiSuccess(answered));
-
-          // Act
-          bloc.add(const CartBalanceToggled(true));
-          await clock.settle();
-
-          // Assert
-          expect(bloc.state.answer?.useBalance, isTrue);
-        });
-      });
-
-      test('should be of the saved bill when it is a full one', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          stubLastBill(FullBill(preview: answered));
-          stubSlowPreview(codeCart1);
-
-          // Act
-          bloc.add(opened(codeCart1));
-          await clock.settle();
-
-          // Assert
-          expect(bloc.state.pricing, CartPricing.pricing);
-          expect(bloc.state.answer, answer1);
-        });
-      });
-
-      test('should be null when only a local bill is known', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          stubLastBill(localBill);
-
-          // Act
-          bloc.add(opened(codeCart1, online: false));
-          await clock.settle();
-
-          // Assert
-          expect(bloc.state.bill, localBill);
-          expect(bloc.state.answer, isNull);
-        });
-      });
-
-      for (final (name, event) in <(String, CartPageEvent)>[
-        ('a changed cart', changed(codeCart2)),
-        ('the other switch position', const CartBalanceToggled(true)),
-        ('another area', areaChanged('a2')),
-      ]) {
-        test('should stay when $name is being priced', () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            await openAnswered(clock, bloc);
-            when(() => mockPreviewCart(any()))
-                .thenAnswer((_) => Completer<ApiResult<CartPreview>>().future);
-
-            // Act
-            bloc.add(event);
-            await clock.settle();
-
-            // Assert
-            expect(bloc.state.pricing, CartPricing.pricing);
-            expect(bloc.state.answer, answer1);
-          });
-        });
-      }
-
-      test('should stay when the saved bill of a changed cart is '
-          'local', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          await openAnswered(clock, bloc);
-          stubLastBill(localBill);
-          stubSlowPreview(codeCart2);
-
-          // Act
-          bloc.add(opened(codeCart2));
-          await clock.settle();
-
-          // Assert
-          expect(bloc.state.statuses, localBill.unavailable);
-          expect(bloc.state.answer, answer1);
-        });
-      });
-
-      for (final (name, failure, pricing) in [
-        ('there is no network', const NetworkFailure(), CartPricing.offline),
-        ('the server fails', const ServerFailure(), CartPricing.failed),
-      ]) {
-        test('should stay when $name for a changed cart', () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            await openAnswered(clock, bloc);
-            stubLastBill(localBill);
-            stubPreview(codeCart2, ApiFailure(failure));
-
-            // Act
-            bloc.add(changed(codeCart2));
-            await clock.elapse(debounce);
-
-            // Assert
-            expect(bloc.state.pricing, pricing);
-            expect(bloc.state.answer, answer1);
-          });
-        });
-      }
-
-      test('should stay when the checkout is tapped', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          await openAnswered(clock, bloc);
-
-          // Act
-          bloc.add(const CartCheckoutTapped());
-          await clock.settle();
-
-          // Assert
-          expect(bloc.state.outcome, isNotNull);
-          expect(bloc.state.answer, answer1);
-        });
-      });
-
-      for (final (name, event) in <(String, CartPageEvent)>[
-        ('the cart is emptied', changed(Cart.empty)),
-        ('the account changes', const CartPageAccountChanged(uid: 'u2')),
-        (
-          'another account opens an equal cart',
-          opened(codeCart1, account: 'u2'),
-        ),
-        ('another account changes the cart', changed(codeCart2, account: 'u2')),
-      ]) {
-        test('should go when $name', () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            await openAnswered(clock, bloc);
-            when(() => mockPreviewCart(any()))
-                .thenAnswer((_) => Completer<ApiResult<CartPreview>>().future);
-
-            // Act
-            bloc.add(event);
-            await clock.settle();
-
-            // Assert
-            expect(bloc.state.answer, isNull);
-          });
-        });
-      }
-
-      test('should go when another account opens the cart that was being '
-          'priced', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          await openAnswered(clock, bloc);
-          when(() => mockPreviewCart(any()))
-              .thenAnswer((_) => Completer<ApiResult<CartPreview>>().future);
-          bloc.add(changed(codeCart2));
-          await clock.settle();
-
-          // Act
-          bloc.add(opened(codeCart2, account: 'u2'));
-          await clock.settle();
-
-          // Assert
-          expect(bloc.state, pricingState(codeCart2));
-          expect(bloc.state.answer, isNull);
-        });
-      });
-
-      group('codeOf', () {
-        final state = CartPageState(answer: answer1);
-
-        test('should be the code of the answer when another cart has the same '
-            'code', () {
-          // Act & Assert
-          expect(state.codeOf(codeCart2), applied);
-        });
-
-        test('should be null when the cart has another code', () {
-          // Act & Assert
-          expect(state.codeOf(cart1.withPromoCode('OLD10')), isNull);
-        });
-
-        test('should be null when the cart has no code', () {
-          // Act & Assert
-          expect(state.codeOf(cart1), isNull);
-        });
-
-        test('should be null when there is no answer', () {
-          // Act & Assert
-          expect(const CartPageState().codeOf(codeCart1), isNull);
-        });
-      });
     });
 
     group('feeChange', () {
       const unseen = (from: 25, to: 35);
 
-      DeliveryPriced paid(int fee, {String areaId = 'a1'}) =>
-          DeliveryPriced(areaId: areaId, fee: fee, isFree: false);
-      DeliveryPriced free(int fee) =>
-          DeliveryPriced(areaId: 'a1', fee: fee, isFree: true);
-
-      CartPreview delivered(CartDelivery? delivery) => CartPreview(
-        lines: const {},
-        subtotal: 80,
-        code: null,
-        codeRule: null,
-        freeDelivery: null,
-        balance: null,
-        points: null,
-        earn: null,
-        deliveryFee: null,
-        delivery: delivery,
-        savings: 0,
-        total: 80,
-      );
-
-      CartPageBloc withA1() => buildBlocWithoutArea()..add(areaChanged('a1'));
-
-      /// Every cart, area and account gets [result] from now on.
-      void stubAnswer(ApiResult<CartPreview> result) {
-        when(() => mockPreviewCart(any())).thenAnswer((_) async => result);
-      }
-
-      /// The server is asked and does not answer.
-      void stubNoAnswer() {
-        when(() => mockPreviewCart(any()))
-            .thenAnswer((_) => Completer<ApiResult<CartPreview>>().future);
-      }
-
-      /// The cart is opened, and [delivery] is in its first bill.
-      Future<void> openWith(
-        _FakeClock clock,
-        CartPageBloc bloc,
-        CartDelivery? delivery,
-      ) async {
-        stubAnswer(ApiSuccess(delivered(delivery)));
-        bloc.add(opened(cart1));
-        await clock.settle();
-        expect(bloc.state.bill, FullBill(preview: delivered(delivery)));
-      }
-
-      /// The place is [areaId] or has new data, and its bill has [delivery].
-      Future<void> reprice(
-        _FakeClock clock,
-        CartPageBloc bloc,
-        CartDelivery? delivery, {
-        String? areaId = 'a1',
-      }) async {
-        stubAnswer(ApiSuccess(delivered(delivery)));
-        bloc.add(areaChanged(areaId));
-        await clock.settle();
-        expect(bloc.state.bill, FullBill(preview: delivered(delivery)));
-      }
-
       /// The fee went from 25 to 35, and the customer was not told.
-      Future<void> openChanged(_FakeClock clock, CartPageBloc bloc) async {
-        await openWith(clock, bloc, paid(25));
-        await reprice(clock, bloc, paid(35));
+      Future<void> openChanged() async {
+        await openAnswered();
+        await send(_area('a1', fee: 35));
         expect(bloc.state.feeChange, unseen);
+        states.clear();
       }
+
+      CartPageAreaChanged areaWith(DeliveryArea? area) =>
+          CartPageAreaChanged(uid: _uid, areaId: 'a1', area: area);
+      final byPhone = areaWith(
+        _areaOf('a1', fee: const FeeByPhone(minutes: null)),
+      );
+      final closed = areaWith(_areaOf('a1', isOpen: false));
+      final missing = areaWith(null);
 
       test('should be null when the bill is the first one', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Act
-          await openWith(clock, bloc, paid(25));
+        await openAnswered();
 
-          // Assert
-          expect(bloc.state.feeChange, isNull);
-        }, build: withA1);
+        expect(bloc.state.feeChange, isNull);
       });
 
-      for (final (name, areaId, from, to, expected)
-          in <(String, String, CartDelivery?, CartDelivery, CartFeeChange?)>[
+      for (final (name, event, expected)
+          in <(String, CartPageEvent, CartFeeChange?)>[
             (
               'set when the fee of the area changes',
-              'a1',
-              paid(25),
-              paid(35),
+              _area('a1', fee: 35),
               unseen,
             ),
             (
               'set when another area has another fee',
-              'a2',
-              paid(25),
-              paid(35, areaId: 'a2'),
+              _area('a2', fee: 35),
               unseen,
             ),
-            (
-              'set when the last delivery was free with another fee',
-              'a1',
-              free(25),
-              paid(35),
-              unseen,
-            ),
-            (
-              'null when the last delivery was free with the same fee',
-              'a1',
-              free(25),
-              paid(25),
-              null,
-            ),
-            ('null when the fee is the same', 'a1', paid(25), paid(25), null),
-            (
-              'null when another area has the same fee',
-              'a2',
-              paid(25),
-              paid(25, areaId: 'a2'),
-              null,
-            ),
-            ('null when the area is the first one', 'a1', null, paid(35), null),
-            (
-              'null when the last fee was told by phone',
-              'a1',
-              const DeliveryByPhone(areaId: 'a1'),
-              paid(35),
-              null,
-            ),
-            (
-              'null when the last area was closed',
-              'a1',
-              const DeliveryClosed(areaId: 'a1'),
-              paid(35),
-              null,
-            ),
-            (
-              'null when the last area was missing',
-              'a1',
-              const DeliveryAreaMissing(areaId: 'a1'),
-              paid(35),
-              null,
-            ),
+            ('null when another area has the same fee', _area('a2'), null),
+            ('null when the new fee is told by phone', byPhone, null),
+            ('null when the new area is closed', closed, null),
+            ('null when the new area is missing', missing, null),
+            ('null when there is no area any more', _noArea(), null),
           ]) {
         test('should be $name', () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            await openWith(clock, bloc, from);
+          await openAnswered();
 
-            // Act
-            await reprice(clock, bloc, to, areaId: areaId);
+          await send(event);
 
-            // Assert
-            expect(bloc.state.feeChange, expected);
-          }, build: withA1);
+          expect(bloc.state.feeChange, expected);
         });
       }
 
-      for (final (name, areaId, delivery) in <(String, String?, CartDelivery?)>[
-        ('is free', 'a1', free(35)),
-        ('is told by phone', 'a1', const DeliveryByPhone(areaId: 'a1')),
-        ('is closed', 'a1', const DeliveryClosed(areaId: 'a1')),
-        ('has a missing area', 'a1', const DeliveryAreaMissing(areaId: 'a1')),
-        ('has no area', null, null),
+      for (final (name, first) in [
+        ('was told by phone', byPhone),
+        ('was of a closed area', closed),
+        ('was of a missing area', missing),
+        ('was of no area', _noArea()),
       ]) {
-        test('should be null when the new delivery $name', () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            await openWith(clock, bloc, paid(25));
+        test('should be null when the last fee $name', () async {
+          await openAnswered();
+          await send(first);
 
-            // Act
-            await reprice(clock, bloc, delivery, areaId: areaId);
+          await send(_area('a1', fee: 35));
 
-            // Assert
-            expect(bloc.state.feeChange, isNull);
-          }, build: withA1);
-        });
-
-        test('should go before it is seen when the new delivery '
-            '$name', () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            await openChanged(clock, bloc);
-
-            // Act
-            await reprice(clock, bloc, delivery, areaId: areaId);
-
-            // Assert
-            expect(bloc.state.feeChange, isNull);
-          }, build: withA1);
+          expect(bloc.state.feeChange, isNull);
         });
       }
+
+      for (final (name, event) in [
+        ('is told by phone', byPhone),
+        ('is of a closed area', closed),
+        ('is of a missing area', missing),
+        ('is of no area', _noArea()),
+        ('is free', const CartPageFreeDeliveryChanged(100)),
+        ('is the first one again', _area('a1')),
+      ]) {
+        test('should go before it is seen when the new fee $name', () async {
+          await openChanged();
+
+          await send(event);
+
+          expect(bloc.state.feeChange, isNull);
+        });
+      }
+
+      test('should be set when the last delivery was free with another '
+          'fee', () async {
+        await openAnswered();
+        await send(const CartPageFreeDeliveryChanged(200));
+        await send(_changed(_cart2));
+        expect(bloc.state.bill?.deliveryFee, 0);
+        stubAnswer((request) => _answer(request, fee: 35));
+
+        await send(_opened(_cart2));
+
+        expect(bloc.state.feeChange, unseen);
+      });
+
+      test('should be null when the last delivery was free with the same '
+          'fee', () async {
+        await openAnswered();
+        await send(const CartPageFreeDeliveryChanged(200));
+        await send(_changed(_cart2));
+
+        await send(_changed(_cart1));
+
+        expect(bloc.state.bill?.deliveryFee, 25);
+        expect(bloc.state.feeChange, isNull);
+      });
 
       test('should start from the fee of the free bill when that bill came '
           'after a change not seen', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          await openChanged(clock, bloc);
-          await reprice(clock, bloc, free(35));
+        await openChanged();
+        await send(const CartPageFreeDeliveryChanged(100));
+        await send(const CartPageFreeDeliveryChanged(null));
 
-          // Act
-          await reprice(clock, bloc, paid(40));
+        await send(_area('a1', fee: 40));
 
-          // Assert
-          expect(bloc.state.feeChange, (from: 35, to: 40));
-        }, build: withA1);
-      });
-
-      test('should stay null when the area was closed after a change not '
-          'seen', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          await openChanged(clock, bloc);
-          await reprice(clock, bloc, const DeliveryClosed(areaId: 'a1'));
-
-          // Act
-          await reprice(clock, bloc, paid(40));
-
-          // Assert
-          expect(bloc.state.feeChange, isNull);
-        }, build: withA1);
-      });
-
-      test('should go when the fee changes back before it is seen', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          await openChanged(clock, bloc);
-
-          // Act
-          await reprice(clock, bloc, paid(25));
-
-          // Assert
-          expect(bloc.state.feeChange, isNull);
-        }, build: withA1);
+        expect(bloc.state.feeChange, (from: 35, to: 40));
       });
 
       test('should keep the first fee when the fee changes again before it is '
           'seen', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          await openChanged(clock, bloc);
+        await openChanged();
 
-          // Act
-          await reprice(clock, bloc, paid(40));
+        await send(_area('a1', fee: 40));
 
-          // Assert
-          expect(bloc.state.feeChange, (from: 25, to: 40));
-        }, build: withA1);
+        expect(bloc.state.feeChange, (from: 25, to: 40));
       });
 
-      test('should be set when the server has another fee than the saved '
-          'bill', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          stubLastBill(FullBill(preview: delivered(paid(25))));
-          stubAnswer(ApiSuccess(delivered(paid(35))));
+      test('should be set when the server has another fee than the '
+          'phone', () async {
+        await enter();
+        stubAnswer((request) => _answer(request, fee: 35));
 
-          // Act
-          bloc.add(opened(cart1));
-          await clock.settle();
+        await send(_opened(_cart1));
 
-          // Assert
-          expect(states.map((state) => state.feeChange), [null, null, unseen]);
-        }, build: withA1);
+        expect(bloc.state.feeChange, unseen);
       });
 
       for (final (name, event) in <(String, CartPageEvent)>[
-        ('a changed cart', changed(cart2)),
-        ('the other switch position', const CartBalanceToggled(true)),
-        ('another area', areaChanged('a2')),
+        ('the cart changes', _changed(_cart2)),
+        ('the switch moves', const CartBalanceToggled(true)),
+        ('the data of another area is not here', _pendingArea('a2')),
       ]) {
-        test('should stay when $name is being priced', () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            await openChanged(clock, bloc);
-            stubNoAnswer();
+        test('should stay when $name', () async {
+          await openChanged();
 
-            // Act
-            bloc.add(event);
-            await clock.settle();
+          await send(event);
 
-            // Assert
-            expect(bloc.state.pricing, CartPricing.pricing);
-            expect(bloc.state.feeChange, unseen);
-          }, build: withA1);
+          expect(bloc.state.feeChange, unseen);
         });
       }
 
-      test('should stay when the bill of a changed cart has the same '
-          'fee', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          await openChanged(clock, bloc);
+      test('should stay when a check fails', () async {
+        await openChanged();
+        stubFailure();
 
-          // Act
-          bloc.add(changed(cart2));
-          await clock.elapse(debounce);
+        await send(_opened(_cart2));
 
-          // Assert
-          expect(bloc.state.pricing, CartPricing.ready);
-          expect(bloc.state.feeChange, unseen);
-        }, build: withA1);
+        expect(bloc.state.feeChange, unseen);
       });
 
-      test('should stay when the saved bill of a changed cart is '
-          'local', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          await openChanged(clock, bloc);
-          stubLastBill(localBill);
-          stubNoAnswer();
+      test('should start from the last bill when there was none in '
+          'between', () async {
+        await openAnswered();
+        await send(_pendingArea('a2'));
 
-          // Act
-          bloc.add(opened(cart2));
-          await clock.settle();
+        await send(_area('a2', fee: 35));
 
-          // Assert
-          expect(bloc.state.statuses, localBill.unavailable);
-          expect(bloc.state.feeChange, unseen);
-        }, build: withA1);
-      });
-
-      test('should stay when the server fails', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          await openChanged(clock, bloc);
-          stubAnswer(const ApiFailure(ServerFailure()));
-
-          // Act
-          bloc.add(areaChanged('a2'));
-          await clock.settle();
-
-          // Assert
-          expect(bloc.state.pricing, CartPricing.failed);
-          expect(bloc.state.feeChange, unseen);
-        }, build: withA1);
-      });
-
-      test('should start from the last full bill when a pricing failed after '
-          'it', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          await openWith(clock, bloc, paid(25));
-          stubAnswer(const ApiFailure(ServerFailure()));
-          bloc.add(areaChanged('a1'));
-          await clock.settle();
-
-          // Act
-          await reprice(clock, bloc, paid(35));
-
-          // Assert
-          expect(bloc.state.feeChange, unseen);
-        }, build: withA1);
-      });
-
-      test('should stay when the checkout is tapped', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          await openChanged(clock, bloc);
-
-          // Act
-          bloc.add(const CartCheckoutTapped());
-          await clock.settle();
-
-          // Assert
-          expect(bloc.state.outcome, isNotNull);
-          expect(bloc.state.feeChange, unseen);
-        }, build: withA1);
+        expect(bloc.state.feeChange, unseen);
       });
 
       for (final (name, event) in <(String, CartPageEvent)>[
-        ('the cart is emptied', changed(Cart.empty)),
-        ('the account changes', const CartPageAccountChanged(uid: 'u2')),
-        ('another account opens an equal cart', opened(cart1, account: 'u2')),
-        ('there is no account', changed(cart1, account: null)),
+        ('the cart is emptied', _changed(Cart.empty)),
+        ('there is no account', _changed(_cart1, account: null)),
       ]) {
         test('should go when $name', () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            await openChanged(clock, bloc);
+          await openChanged();
 
-            // Act
-            bloc.add(event);
-            await clock.settle();
+          await send(event);
 
-            // Assert
-            expect(bloc.state.feeChange, isNull);
-          }, build: withA1);
+          expect(bloc.state.feeChange, isNull);
         });
       }
 
       test('should be null when the first bill of another account has another '
           'fee', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          await openWith(clock, bloc, paid(25));
-          stubAnswer(ApiSuccess(delivered(paid(35))));
+        await openAnswered();
+        await send(_area('a1', fee: 35, account: 'u2'));
 
-          // Act
-          bloc
-            ..add(areaChanged('a1', account: 'u2'))
-            ..add(opened(cart1, account: 'u2'));
-          await clock.settle();
+        await send(_changed(_cart1, account: 'u2'));
 
-          // Assert
-          expect(bloc.state, readyState(cart1, delivered(paid(35))));
-        }, build: withA1);
-      });
-
-      test('should let the checkout open when a small cart has an '
-          'area', () async {
-        await onFakeClock((clock, bloc, states) async {
-          // Arrange
-          stubAnswer(ApiSuccess(delivered(paid(25))));
-          bloc.add(opened(Cart(lines: [feteer])));
-          await clock.settle();
-
-          // Act
-          bloc.add(const CartCheckoutTapped());
-          await clock.settle();
-
-          // Assert
-          expect(bloc.state.outcome?.result, CheckoutResult.open);
-        }, build: withA1);
+        expect(bloc.state.bill?.deliveryFee, 35);
+        expect(bloc.state.feeChange, isNull);
       });
 
       group('CartFeeChangeSeen', () {
-        /// The change of [openChanged] was told.
-        Future<void> openSeen(_FakeClock clock, CartPageBloc bloc) async {
-          await openChanged(clock, bloc);
-          bloc.add(const CartFeeChangeSeen());
-          await clock.settle();
-        }
-
         test('should clear only the change when it is added', () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            await openChanged(clock, bloc);
-            states.clear();
+          await openChanged();
+          final before = bloc.state;
 
-            // Act
-            bloc.add(const CartFeeChangeSeen());
-            await clock.settle();
+          await send(const CartFeeChangeSeen());
 
-            // Assert
-            expect(states, [readyState(cart1, delivered(paid(35)))]);
-            expect(bloc.state.answer?.delivery, paid(35));
-          }, build: withA1);
+          expect(states, [
+            CartPageState(
+              cart: before.cart,
+              bill: before.bill,
+              pickupBill: before.pickupBill,
+              hasRules: true,
+            ),
+          ]);
         });
 
-        test('should leave no change when the cart opens again on the seen '
-            'bill', () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            await openSeen(clock, bloc);
-            states.clear();
+        test('should leave no change when the cart opens again', () async {
+          await openChanged();
+          await send(const CartFeeChangeSeen());
+          states.clear();
 
-            // Act
-            bloc.add(opened(cart1));
-            await clock.settle();
+          await send(_opened(_cart1));
 
-            // Assert
-            expect(states, isEmpty);
-            expect(bloc.state.feeChange, isNull);
-            expect(bloc.state.pricing, CartPricing.ready);
-          }, build: withA1);
+          expect(states, isEmpty);
         });
 
         test('should start from the seen fee when the fee changes '
             'again', () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            await openSeen(clock, bloc);
+          await openChanged();
+          await send(const CartFeeChangeSeen());
 
-            // Act
-            await reprice(clock, bloc, paid(40));
+          await send(_area('a1', fee: 40));
 
-            // Assert
-            expect(bloc.state.feeChange, (from: 35, to: 40));
-          }, build: withA1);
+          expect(bloc.state.feeChange, (from: 35, to: 40));
         });
 
-        test('should not end the pricing that runs when it is added', () async {
-          await onFakeClock((clock, bloc, states) async {
-            // Arrange
-            await openChanged(clock, bloc);
-            final answer = Completer<ApiResult<CartPreview>>();
-            when(() => mockPreviewCart(any())).thenAnswer((_) => answer.future);
-            bloc.add(changed(cart2));
-            await clock.elapse(debounce);
-            clearInteractions(mockPreviewCart);
+        test('should not end the check that runs when it is added', () async {
+          await openChanged();
+          final calls = stubSlow();
+          await send(_opened(_cart2));
 
-            // Act
-            bloc.add(const CartFeeChangeSeen());
-            await clock.settle();
-            answer.complete(ApiSuccess(delivered(paid(35))));
-            await clock.settle();
+          await send(const CartFeeChangeSeen());
+          calls.single.complete(
+            ApiSuccess(
+              _answer(
+                requestOf(_cart2),
+                rules: _rules(
+                  balance: const BalanceRule(available: 90, minUse: 20),
+                ),
+                fee: 35,
+              ),
+            ),
+          );
+          await settle();
 
-            // Assert
-            expect(bloc.state, readyState(cart2, delivered(paid(35))));
-            verifyNever(() => mockPreviewCart(any()));
-          }, build: withA1);
+          expect(bloc.state.bill?.balance?.available, 90);
+          verifyCalls(1);
         });
       });
     });
 
+    group('close', () {
+      test('should stop the menu when it is closed', () async {
+        await bloc.close();
+
+        expect(menus.hasListener, isFalse);
+      });
+
+      test('should emit nothing when the answer comes after it', () async {
+        await enter();
+        final calls = stubSlow();
+        await send(_opened(_cart1));
+        states.clear();
+        await bloc.close();
+
+        calls.single.complete(ApiSuccess(_answer(requestOf(_cart1))));
+        await settle();
+
+        expect(states, isEmpty);
+      });
+    });
+  });
+
+  group('CartPageState', () {
+    CartPageState stateWith(Cart cart, Menu menu, {BillRules? rules}) =>
+        CartPageState(
+          cart: cart,
+          pickupBill: _answer(
+            requestOf(cart, areaId: null),
+            menu: menu,
+            rules: rules,
+          ),
+        );
+
     group('nothingToOrder', () {
-      CartPageState stateWith(Cart cart, Map<String, LineStatus> statuses) =>
-          CartPageState(cart: cart, statuses: statuses);
+      const nothing = Menu(categories: [], meals: []);
 
-      test('should be true when every line is out or removed', () {
-        // Arrange
-        final state = stateWith(cart1, {
-          pizza(1).key: const LineRemoved(),
-          feteer.key: const LineMealPartOut(unitPrice: 80, outItemId: 'i3'),
-        });
-
-        // Act & Assert
-        expect(state.nothingToOrder, isTrue);
+      test('should be true when no line is billed', () {
+        expect(stateWith(_cart1, nothing).nothingToOrder, isTrue);
       });
 
       test('should be false when one line is billed', () {
-        // Arrange
-        final state = stateWith(cart1, bothStatuses);
+        final state = stateWith(_cart1, _menu(isFeteerOut: true));
 
-        // Act & Assert
         expect(state.nothingToOrder, isFalse);
       });
 
       test('should be false when a line has no status yet', () {
-        // Arrange
-        final state = stateWith(cart1, {feteer.key: soldOut});
-
-        // Act & Assert
-        expect(state.nothingToOrder, isFalse);
+        expect(CartPageState(cart: _cart1).nothingToOrder, isFalse);
       });
 
       test('should be false when the cart is empty', () {
-        // Arrange
-        const state = CartPageState();
-
-        // Act & Assert
-        expect(state.nothingToOrder, isFalse);
+        expect(const CartPageState().nothingToOrder, isFalse);
       });
     });
 
-    blocTest<CartPageBloc, CartPageState>(
-      'should emit nothing when it is closed while pricing',
-      build: buildBloc,
-      act: (bloc) async {
-        final answer = stubSlowPreview(cart1);
-        bloc.add(opened(cart1));
-        await bloc.stream.first;
-        await bloc.close();
-        answer.complete(ApiSuccess(preview1));
-      },
-      expect: () => [pricingState(cart1)],
-    );
+    group('codeOf', () {
+      final state = stateWith(
+        _codeCart1,
+        _menu(),
+        rules: _rules(code: _goodCode),
+      );
+
+      test('should be the code of the bill when another cart has the same '
+          'code', () {
+        expect(state.codeOf(_codeCart2), isA<CodeApplied>());
+      });
+
+      test('should be null when the cart has another code', () {
+        expect(state.codeOf(_cart1.withPromoCode('OLD10')), isNull);
+      });
+
+      test('should be null when the cart has no code', () {
+        expect(state.codeOf(_cart1), isNull);
+      });
+
+      test('should be null when there is no bill', () {
+        expect(const CartPageState().codeOf(_codeCart1), isNull);
+      });
+    });
   });
 }

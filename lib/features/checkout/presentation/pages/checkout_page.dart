@@ -30,8 +30,7 @@ import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../cart/domain/entities/cart_bill.dart';
 import '../../../cart/presentation/bloc/cart_bloc.dart';
 import '../../../cart/presentation/bloc/cart_menu_bloc.dart';
-import '../../../cart/presentation/bloc/cart_page_bloc.dart'
-    hide CheckoutOutcome;
+import '../../../cart/presentation/bloc/cart_page_bloc.dart';
 import '../../../connectivity/presentation/bloc/connectivity_bloc.dart';
 import '../../../orders/domain/entities/order_payment.dart';
 import '../../../orders/presentation/bloc/transfer_action_bloc.dart';
@@ -57,18 +56,21 @@ import '../widgets/time_sheet.dart';
 /// What the cart's bloc says about its bill, for the [CheckoutBloc]. The route
 /// uses it for the start values, the page for every change after.
 ///
-/// `idle` is nothing to price and nothing on its way: on this page, which the
-/// cart opens with lines and an account, that is a bill that will not come,
-/// so it shows as failed with its retry.
+/// No bill and no check on its way is a bill that will not come, so it shows as
+/// failed with its retry. So does a code that could not be checked: the bill has
+/// no discount.
 CartBillView cartBillViewOf(CartPageState state) => (
   cart: state.cart,
   useBalance: state.useBalance,
-  bill: state.bill,
-  load: switch (state.pricing) {
-    CartPricing.pricing => CheckoutLoad.loading,
-    CartPricing.ready => CheckoutLoad.ready,
-    CartPricing.offline => CheckoutLoad.offline,
-    CartPricing.failed || CartPricing.idle => CheckoutLoad.failed,
+  bill: switch (state.bill) {
+    final preview? => FullBill(preview: preview),
+    null => null,
+  },
+  load: switch (state) {
+    CartPageState(isChecking: true) => CheckoutLoad.loading,
+    CartPageState(bill: null) ||
+    CartPageState(codeCheck: CodeCheck.failed) => CheckoutLoad.failed,
+    CartPageState() => CheckoutLoad.ready,
   },
 );
 
@@ -312,15 +314,15 @@ class _PageLifeState extends State<_PageLife> {
     super.dispose();
   }
 
-  /// Waits for the pricing to end, as its answer can be another fee, and for
-  /// a full bill, so the total on the screen says the same fee. Only on
+  /// Waits for the check that runs to end, as its answer can be another fee,
+  /// and for a bill, so the total on the screen says the same fee. Only on
   /// delivery: on pickup the fee is not on the screen.
   void _tellFeeChange() {
-    final CartPageState(:pricing, :bill, :feeChange) = _cartPageBloc.state;
+    final CartPageState(:isChecking, :bill, :feeChange) = _cartPageBloc.state;
     if (!_hasAccount ||
         feeChange == null ||
-        pricing == CartPricing.pricing ||
-        bill is! FullBill ||
+        isChecking ||
+        bill == null ||
         _bloc.state.draft.method != CheckoutMethod.delivery ||
         !_visible ||
         _isOver) {
@@ -719,24 +721,32 @@ class _PageLifeState extends State<_PageLife> {
     if (mounted && _visible) unawaited(confirm());
   }
 
-  /// A tap that found the delivery bill with no answer (Q25): the cart prices
-  /// it again, then the page says how that went. An offline or failed bill
-  /// is always priced again, so the page waits for that pricing to end; a
-  /// pricing on its way is waited for as it is; any other bill is priced by
-  /// nothing, and says how it went as it is. A bill that arrives confirms
-  /// nothing by itself: the customer taps again on the total they see.
+  /// A tap that found the delivery bill with no answer (Q25): the cart asks the
+  /// server again, then the page says how that went. Offline it asks once the
+  /// connection is back. A failed bill is always asked about again, so the page
+  /// waits for that check to end; a check on its way is waited for as it is; any
+  /// other bill says how it went as it is. A bill that arrives confirms nothing
+  /// by itself: the customer taps again on the total they see.
   Future<void> _retryCartBillForTap() async {
-    bool isDone(CartPageState state) => state.pricing != CartPricing.pricing;
+    if (!_isOnline(context.read<ConnectivityBloc>().state)) {
+      retryCartBill();
+      _showOffline();
+      return;
+    }
     CartPageState current() => _cartPageBloc.state;
+    bool isDone(CartPageState state) => !state.isChecking;
     final states = _cartPageBloc.stream;
-    final priced = switch (current().pricing) {
-      CartPricing.offline || CartPricing.failed =>
+    final checked = switch (current()) {
+      CartPageState(isChecking: true) => states.firstWhere(
+        isDone,
+        orElse: current,
+      ),
+      CartPageState(codeCheck: CodeCheck.failed) =>
         states.skipWhile(isDone).firstWhere(isDone, orElse: current),
-      CartPricing.pricing => states.firstWhere(isDone, orElse: current),
-      CartPricing.idle || CartPricing.ready => Future.value(current()),
+      CartPageState() => Future.value(current()),
     };
     retryCartBill();
-    final pricing = (await priced).pricing;
+    final state = await checked;
     // The page was left, the account went or the customer moved to pickup
     // meanwhile: the answer is not for the tap any more.
     if (!mounted ||
@@ -744,18 +754,12 @@ class _PageLifeState extends State<_PageLife> {
         _bloc.state.draft.method != CheckoutMethod.delivery) {
       return;
     }
-    switch (pricing) {
-      case CartPricing.offline:
-        _showOffline();
-      // `idle` is a bill that will not come: it shows as failed.
-      case CartPricing.failed || CartPricing.idle:
-        showHikaSnackbar(
-          context,
-          AppLocalizations.of(context).cartPriceErrorTitle,
-          tone: HikaSnackbarTone.error,
-        );
-      case CartPricing.ready || CartPricing.pricing:
-        break;
+    if (cartBillViewOf(state).load == CheckoutLoad.failed) {
+      showHikaSnackbar(
+        context,
+        AppLocalizations.of(context).cartPriceErrorTitle,
+        tone: HikaSnackbarTone.error,
+      );
     }
   }
 
@@ -933,7 +937,9 @@ class _PageLifeState extends State<_PageLife> {
       ),
       BlocListener<CartPageBloc, CartPageState>(
         listenWhen: (prev, curr) =>
-            prev.feeChange != curr.feeChange || prev.pricing != curr.pricing,
+            prev.feeChange != curr.feeChange ||
+            prev.isChecking != curr.isChecking ||
+            (prev.bill == null) != (curr.bill == null),
         listener: (_, _) => _tellFeeChange(),
       ),
       BlocListener<ConnectivityBloc, ConnectivityState>(

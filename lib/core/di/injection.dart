@@ -293,7 +293,7 @@ void configureDependencies() {
       () =>
           CartBloc(sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl()),
     )
-    ..registerLazySingleton<CartPageBloc>(() => CartPageBloc(sl(), sl()))
+    ..registerLazySingleton<CartPageBloc>(() => CartPageBloc(sl(), sl(), sl()))
     ..registerLazySingleton<FavoritesRemoteDataSource>(
       () => FavoritesRemoteDataSource(sl()),
     )

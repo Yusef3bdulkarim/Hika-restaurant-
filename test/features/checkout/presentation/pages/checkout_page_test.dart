@@ -35,8 +35,7 @@ import 'package:hika_app/features/cart/domain/entities/cart_line.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_preview.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_menu_bloc.dart';
-import 'package:hika_app/features/cart/presentation/bloc/cart_page_bloc.dart'
-    hide CheckoutOutcome;
+import 'package:hika_app/features/cart/presentation/bloc/cart_page_bloc.dart';
 import 'package:hika_app/features/checkout/domain/entities/checkout_draft.dart';
 import 'package:hika_app/features/checkout/domain/entities/checkout_options.dart';
 import 'package:hika_app/features/checkout/domain/entities/order_change.dart';
@@ -336,15 +335,17 @@ final _addressList = AddressesState(
   ],
 );
 
-/// The cart priced by the server, with its fee.
+/// The cart with its bill, its fee in it.
 CartPageState _priced({
-  CartPricing pricing = CartPricing.ready,
-  CartBill? bill,
+  bool isChecking = false,
+  CodeCheck codeCheck = CodeCheck.none,
+  FullBill? bill,
   CartFeeChange? feeChange,
 }) => CartPageState(
   cart: _cart,
-  pricing: pricing,
-  bill: bill ?? _bill(),
+  bill: (bill ?? _bill()).preview,
+  isChecking: isChecking,
+  codeCheck: codeCheck,
   feeChange: feeChange,
 );
 
@@ -1267,7 +1268,7 @@ void main() {
         final newBill = _bill(fee: 35);
 
         // Act
-        pageChanges.add(_priced(pricing: CartPricing.pricing, bill: _bill()));
+        pageChanges.add(_priced(isChecking: true, bill: _bill()));
         pageChanges.add(_priced(bill: newBill));
         await settle(tester);
 
@@ -1294,29 +1295,35 @@ void main() {
         ).called(1);
       });
 
-      testWidgets('should forward offline and failed as they are and idle '
-          'as failed', (tester) async {
+      testWidgets('should forward a code that was not checked, and no bill, as '
+          'failed', (tester) async {
         // Arrange
         final pageChanges = StreamController<CartPageState>();
         addTearDown(pageChanges.close);
         await pump(tester, state: _full(), pageChanges: pageChanges.stream);
 
         // Act
-        pageChanges.add(_priced(pricing: CartPricing.offline));
-        pageChanges.add(_priced(pricing: CartPricing.failed));
-        pageChanges.add(
-          _priced(pricing: CartPricing.idle, bill: _bill(fee: 1)),
-        );
+        pageChanges.add(_priced(codeCheck: CodeCheck.failed));
+        pageChanges.add(CartPageState(cart: _cart));
         await settle(tester);
 
         // Assert
-        final loads = verify(
+        final views = verify(
           () => bloc.add(captureAny(that: isA<CheckoutCartBillChanged>())),
-        ).captured.cast<CheckoutCartBillChanged>().map((e) => e.cartBill.load);
-        expect(loads, [
-          CheckoutLoad.offline,
-          CheckoutLoad.failed,
-          CheckoutLoad.failed,
+        ).captured.cast<CheckoutCartBillChanged>().map((e) => e.cartBill);
+        expect(views, [
+          (
+            cart: _cart,
+            useBalance: false,
+            bill: _bill(),
+            load: CheckoutLoad.failed,
+          ),
+          (
+            cart: _cart,
+            useBalance: false,
+            bill: null,
+            load: CheckoutLoad.failed,
+          ),
         ]);
       });
 
@@ -1342,7 +1349,7 @@ void main() {
         verify(() => cartPageBloc.add(const CartFeeChangeSeen())).called(1);
       });
 
-      testWidgets('should wait for the pricing to end before saying the fee '
+      testWidgets('should wait for the check to end before saying the fee '
           'changed', (tester) async {
         // Arrange
         final pageChanges = StreamController<CartPageState>();
@@ -1351,7 +1358,7 @@ void main() {
 
         // Act
         pageChanges.add(
-          _priced(pricing: CartPricing.pricing, feeChange: (from: 25, to: 35)),
+          _priced(isChecking: true, feeChange: (from: 25, to: 35)),
         );
         await settle(tester);
 
@@ -1855,28 +1862,36 @@ void main() {
           addTearDown(pages.close);
         });
 
-        /// The tap found the delivery bill offline, and the cart prices it
-        /// again into [result].
-        Future<void> retryInto(WidgetTester tester, CartPricing result) async {
+        /// The tap found that the code of the delivery bill was not checked.
+        Future<void> tapFailed(
+          WidgetTester tester, {
+          ConnectivityState connection = const ConnectivityOnline(),
+        }) async {
           final changes = StreamController<CheckoutState>();
           addTearDown(changes.close);
-          final offline = _full(pricing: CheckoutLoad.offline);
+          final failed = _full(pricing: CheckoutLoad.failed);
           await pump(
             tester,
-            state: offline,
+            state: failed,
             changes: changes.stream,
-            page: _priced(pricing: CartPricing.offline),
+            page: _priced(codeCheck: CodeCheck.failed),
             pageChanges: pages.stream,
+            connection: connection,
           );
           await emitOutcome(
             tester,
             changes,
             CheckoutOutcome.retryCartBill,
-            base: offline,
+            base: failed,
           );
+        }
+
+        /// The cart checks it again into [result].
+        Future<void> retryInto(WidgetTester tester, CodeCheck result) async {
+          await tapFailed(tester);
           pages
-            ..add(_priced(pricing: CartPricing.pricing))
-            ..add(_priced(pricing: result));
+            ..add(_priced(isChecking: true, codeCheck: CodeCheck.checking))
+            ..add(_priced(codeCheck: result));
           await settle(tester);
         }
 
@@ -1885,20 +1900,24 @@ void main() {
           matching: find.text(text),
         );
 
-        testWidgets('should show the offline snackbar with its retry when the '
-            'bill is still offline', (tester) async {
-          // Act
-          await retryInto(tester, CartPricing.offline);
+        testWidgets(
+          'should show the offline snackbar with its retry when there '
+          'is no connection',
+          (tester) async {
+            // Act
+            await tapFailed(tester, connection: const ConnectivityOffline());
 
-          // Assert
-          expect(snackbarText(_offline), findsOneWidget);
-          expect(snackbarText(_retry), findsOneWidget);
-        });
+            // Assert
+            expect(snackbarText(_offline), findsOneWidget);
+            expect(snackbarText(_retry), findsOneWidget);
+            verify(() => cartPageBloc.add(const CartPageRetried())).called(1);
+          },
+        );
 
         testWidgets('should say the prices could not update when the bill '
             'failed', (tester) async {
           // Act
-          await retryInto(tester, CartPricing.failed);
+          await retryInto(tester, CodeCheck.failed);
 
           // Assert
           expect(snackbarText(_priceError), findsOneWidget);
@@ -1907,7 +1926,7 @@ void main() {
         testWidgets('should say nothing and not confirm when the bill '
             'arrived', (tester) async {
           // Act
-          await retryInto(tester, CartPricing.ready);
+          await retryInto(tester, CodeCheck.none);
 
           // Assert
           expect(find.byType(SnackBar), findsNothing);
@@ -3008,7 +3027,7 @@ void main() {
 
         // Act
         places.add(_placeIn(_market));
-        pages.add(_priced(pricing: CartPricing.pricing));
+        pages.add(_priced(isChecking: true));
         _leaveAndReturn.forEach(tester.binding.handleAppLifecycleStateChanged);
         await settle(tester);
 

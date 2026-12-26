@@ -398,7 +398,7 @@ void main() {
       );
 
       test('should return the same CartPageBloc when resolved twice', () async {
-        await configureWithFakeFunctions();
+        await configureWithFakeFirebase();
 
         expect(sl<CartPageBloc>(), same(sl<CartPageBloc>()));
       });
