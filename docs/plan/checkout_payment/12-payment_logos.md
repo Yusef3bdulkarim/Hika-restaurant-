@@ -1,6 +1,6 @@
 # Checkout and payment / 12 — Payment logos
 
-_Status: **waits for the user's okay** · 2026-12-26._
+_Status: **approved** · 2026-12-26 · its place in the build order too (user)._
 
 - **Goal:** the real Vodafone Cash and InstaPay logos and the new cash mark in place of the three generic icons, one look everywhere
 - **Branch:** `feat/payment-logos` (from `develop`)
@@ -9,7 +9,7 @@ _Status: **waits for the user's okay** · 2026-12-26._
   gray cash icon: L6 wins
 - **Out of scope:** any payment behavior or text · «فتح InstaPay» and page 19 (no logo there) · the order page row (`orders/06` task 12 uses the mark built
   here) · the generic icons stay in `HikaIcons`
-- **Decision points for the user:** the place in the build order (below)
+- **Decision points for the user:** none left
 - **Starts after:** `checkout_payment/11`, which changes the same payment part and the same sheet, and before `menu/10`
 
 ## How it looks

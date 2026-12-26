@@ -2,10 +2,6 @@
 
 _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/pipeline.md`. Max 100 lines._
 
-## Waiting for user
-
-- **Plan `checkout_payment/12-payment_logos`:** the okay, and its place: after `checkout_payment/11`, before `menu/10`. After it: docs PR, «Ready for Build», then step 56
-
 ## Now
 
 - Steps 1-4 (design pull, pre-E5 fixes, E5 review and breakdown): `docs/progress/archive.md` § Prep steps 1-4
@@ -21,10 +17,9 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 54b: staff bot ✓ decided (T1-T23): four groups (orders, alerts, kitchen, owner) → `docs/plan/orders/00-staff-bot.md` · the owner edits the menu from a small admin app
   after the release (E12) → `docs/plan/admin_app/00-decisions.md`
 - Step 54c: ✓ approved, the plans follow T1-T28 (orders/01-04, new 13 kitchen_and_alerts, 14 daily_report, 15 shift_panel, lines in 05-12) · Build order: 01 → 13 → 02 → 03 → 04 → 14 → 15 → 05
-- Step 55 (now): «Transfer end cases» of `build.md` checked: (a) killed while sending ✓ covered (11 H1 review card, 09 P6 chip, 06 page) · (b) left the hold over
-  view ✓ covered (09 M3 «السابقة», 07 R5-R6 the page, 10 V1 V12 V13 «إعادة الطلب») · (c) a hold that ended while the app was closed ✓ added to orders/11 (H18, user)
-- Step 55b (now): «Payment logos» ✓ closed (L1-L6), pulled and checked → `docs/plan/checkout_payment/00-payment-logos.md`
-- Step 56: review «weak connection in the whole app» (user, 2026-12-25): the first load of the menu, the receipt upload, addresses, orders. The cart and the
+- Step 55: «Transfer end cases» ✓ checked, (a) and (b) covered, (c) a hold that ended while the app was closed added to orders/11 (H18)
+- Step 55b: «Payment logos» ✓ L1-L6 → `docs/plan/checkout_payment/00-payment-logos.md` · plan `checkout_payment/12-payment_logos` ✓ approved · orders/06 task 12 changed
+- Step 56 (next): review «weak connection in the whole app» (user, 2026-12-25): the first load of the menu, the receipt upload, addresses, orders. The cart and the
   checkout are covered in step 53 (P5). The aim: few errors, nothing waits 60 seconds on a slow connection
 - D3, A2 and the `orders` schema of `checkout_payment/00-breakdown.md` ✓ follow plan 10 (`build.md` «For Prep»)
 - Step 57: update overview L42 (W5, W8, W10) · then E9 breakdown
@@ -55,7 +50,8 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - checkout_payment/09 order_permission ✓ merged (PR #82), after checkout_payment/08
 - checkout_payment/10 by_phone_while_closed ✓ merged (PR #116), after checkout_payment/09 and before orders/01 · the message at the opening is in orders/03
 - checkout_payment/11 local_bill_and_times ✓ merged (PR #118), after checkout_payment/10 and before orders/01 · deletes `checkoutOptions`, `previewCart` is deployed before the new app is used on `hika-dev`
-- menu/10 fewer_start_reads ✓ merged (PR #119), after checkout_payment/11 and before orders/01 · on `hika-dev`: `seed:catalog`, the functions, the new app, the rules last
+- checkout_payment/12 payment_logos ✓ merged (PR #126), after checkout_payment/11 and **before menu/10** · app only, no deploy
+- menu/10 fewer_start_reads ✓ merged (PR #119), after checkout_payment/12 and before orders/01 · on `hika-dev`: `seed:catalog`, the functions, the new app, the rules last
 - **orders backend, changed for the four groups (PR #122, the hold is lifted). Build order: 01 → 13 → 02 → 03 → 04 → 14 → 15 → 05**
 - orders/01 staff_buttons ✓ merged (PR #101), changed (PR #122), after menu/10 · backend only · user: the four test groups (task 17)
 - orders/13 kitchen_and_alerts ✓ merged (PR #122), after orders/01 · backend only

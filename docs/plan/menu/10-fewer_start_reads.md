@@ -7,7 +7,7 @@ _Status: **approved** · 2026-12-26 · P1 and P2 decided one by one · assumptio
 - **API:** no callable changes its request or answer · new Firestore triggers that keep the ready made doc up to date
 - **Out of scope:** `config/app` (1 read, it opens the gates before anything else) · the account's own docs (user, addresses, orders, favorites) · how
   the restaurant edits the menu (the Telegram bot, its own plan) · weak connection in the rest of the app (Prep step 56) · anything on prod
-- **Starts after:** `checkout_payment/11` is merged, and before `orders/01`
+- **Starts after:** `checkout_payment/11` and `checkout_payment/12` are merged, and before `orders/01`
 
 ## What the code does today (checked 2026-12-25)
 
