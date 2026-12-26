@@ -281,7 +281,8 @@ Example (4 adds from the menu, 3 quantity changes, checkout): 7 `previewCart` + 
   hour that comes twice is its first showing · midnight and the next date · the same result with a local and a UTC `DateTime` · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** as planned. Dates are `DateTime` at midnight UTC, not strings. Compared with the server module on the local Node in both directions: 2026-2027 every minute, 2026-2030 every 15 minutes, 2023-2060 every hour, no difference (2022 had no summer time, the rule starts in 2023)
 
 ## 11 — The times on the phone
 

@@ -77,3 +77,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-26 · checkout_payment/11 task 07: the rules are read from the answer and kept per account, `previewCart` waits 10 seconds at most (60 tests) · unit 9372 / 9372
 - 2026-12-26 · checkout_payment/11 task 08: the cart works out its bill, `previewCart` only for a visit after a change and a new code (about 80 old tests gone with the old pricing) · unit 9288 / 9288
 - 2026-12-26 · checkout_payment/11 task 09: the cart shows its full bill offline and after a failure, «تعذر التحقق من الكود» with its retry, the balance switch works offline · unit 9276 / 9276
+- 2026-12-26 · checkout_payment/11 task 10: `cairo_time.dart`, the Cairo clock never from the zone of the phone (35 tests) · unit 9311 / 9311
