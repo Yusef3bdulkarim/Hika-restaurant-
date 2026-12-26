@@ -447,9 +447,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get cartPriceErrorTitle => 'تعذر تحديث الأسعار';
-
-  @override
   String get cartLoadingLabel => 'جار تحميل السلة';
 
   @override

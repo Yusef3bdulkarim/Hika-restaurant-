@@ -5,7 +5,6 @@ import '../../../../core/theme/hika_radii.dart';
 import '../../../../core/theme/hika_spacing.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/utils/formatters.dart';
-import '../../domain/entities/cart_bill.dart';
 import '../../domain/entities/cart_preview.dart';
 
 /// The bill of the cart (design `M5-15-Cart`): [CartBillRows] in a card.
@@ -15,9 +14,8 @@ class CartBillCard extends StatelessWidget {
   final CartPreview bill;
 
   @override
-  Widget build(BuildContext context) => CartBillFrame(
-    child: CartBillRows(bill: FullBill(preview: bill)),
-  );
+  Widget build(BuildContext context) =>
+      CartBillFrame(child: CartBillRows(bill: bill));
 }
 
 /// A row of [CartBillRows] that can be marked.
@@ -26,8 +24,6 @@ enum CartBillRow { subtotal, fee, total }
 /// The rows of a bill, then the total, without the card. Checkout shows them
 /// in its own frame.
 ///
-/// A [LocalBill] knows the items only: subtotal, delivery fee and total. Only
-/// checkout has one.
 /// Screen readers hear each row as one node.
 class CartBillRows extends StatelessWidget {
   const CartBillRows({
@@ -38,7 +34,7 @@ class CartBillRows extends StatelessWidget {
     super.key,
   });
 
-  final CartBill bill;
+  final CartPreview bill;
 
   /// False leaves the delivery fee row out, for an order that is picked up.
   final bool showFee;
@@ -55,15 +51,7 @@ class CartBillRows extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: switch (bill) {
-      FullBill(:final preview) => _full(context, preview),
-      LocalBill(:final subtotal) => [
-        _subtotalRow(context, subtotal),
-        if (showFee) _mark(CartBillRow.fee, _feeLaterRow(context)),
-        const CartBillDivider(),
-        _mark(CartBillRow.total, _TotalRow(total: subtotal)),
-      ],
-    },
+    children: _full(context, bill),
   );
 
   /// [row] on yellow when it is [marked].

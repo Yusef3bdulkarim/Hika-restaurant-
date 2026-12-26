@@ -627,10 +627,6 @@
       }
     }
   },
-  "cartPriceErrorTitle": "تعذر تحديث الأسعار",
-  "@cartPriceErrorTitle": {
-    "description": "Checkout message when the server could not price the cart."
-  },
   "cartLoadingLabel": "جار تحميل السلة",
   "@cartLoadingLabel": {
     "description": "Screen-reader text of the cart bill skeleton, while the server prices the cart."

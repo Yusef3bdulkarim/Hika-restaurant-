@@ -818,12 +818,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, two{تغيرت أسعار صنفين في السلة} few{تغيرت أسعار {count} أصناف في السلة} many{تغيرت أسعار {count} صنفا في السلة} other{تغيرت أسعار {count} صنف في السلة}}'**
   String cartPricesChanged(int count);
 
-  /// Checkout message when the server could not price the cart.
-  ///
-  /// In ar, this message translates to:
-  /// **'تعذر تحديث الأسعار'**
-  String get cartPriceErrorTitle;
-
   /// Screen-reader text of the cart bill skeleton, while the server prices the cart.
   ///
   /// In ar, this message translates to:

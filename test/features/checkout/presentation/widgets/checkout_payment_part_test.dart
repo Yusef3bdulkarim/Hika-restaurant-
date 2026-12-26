@@ -202,17 +202,15 @@ void main() {
       semantics.dispose();
     });
 
-    for (final times in [CheckoutLoad.failed, CheckoutLoad.offline]) {
-      testWidgets('should show the three methods on when the times are '
-          '${times.name}', (tester) async {
-        await pump(tester, times: times);
+    testWidgets('should show the three methods on when the times are '
+        'failed', (tester) async {
+      await pump(tester, times: CheckoutLoad.failed);
 
-        final cards = cardsOf(tester);
-        expect(cards.map((card) => card.title), [_cash, _vodafone, _instapay]);
-        expect(cards.map((card) => card.onTap != null), [true, true, true]);
-        expect(find.byType(SkeletonBox), findsNothing);
-      });
-    }
+      final cards = cardsOf(tester);
+      expect(cards.map((card) => card.title), [_cash, _vodafone, _instapay]);
+      expect(cards.map((card) => card.onTap != null), [true, true, true]);
+      expect(find.byType(SkeletonBox), findsNothing);
+    });
 
     for (final (title, method) in [
       (_cash, PaymentMethod.cash),

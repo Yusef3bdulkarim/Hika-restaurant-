@@ -1,18 +1,14 @@
 part of 'checkout_bloc.dart';
 
-/// Where an answer the page waits for stands.
+/// Where the times stand. They need no connection.
 enum CheckoutLoad {
-  /// It is on its way.
+  /// The config or the area is on its way.
   loading,
 
-  /// It is here.
+  /// They are here.
   ready,
 
-  /// No connection: what is shown is the last known, or nothing. Never for
-  /// the times: they need none.
-  offline,
-
-  /// The server could not answer, or the config has no times to work out.
+  /// The config could not be read, or has no times to work out.
   failed,
 }
 
@@ -65,8 +61,8 @@ enum CheckoutOutcome {
 
   /// There are no times: the config is read again.
   retryTimes,
-  retryCartBill,
-  offline,
+
+  /// The config was read again, and there are still no times.
   failed,
   confirmed,
 }
@@ -75,12 +71,14 @@ enum CheckoutOutcome {
 /// here yet. Null and not pending: no place is chosen, or the area is gone.
 typedef CheckoutArea = ({DeliveryArea? area, bool isPending});
 
-/// What the cart's bloc says about its bill: the page passes it on.
+/// What the cart's bloc says about its bills: the page passes it on. [bill] is
+/// the one with the delivery, null while the area is not here: a total never
+/// misses its fee (B4).
 typedef CartBillView = ({
   Cart cart,
   bool useBalance,
-  CartBill? bill,
-  CheckoutLoad load,
+  CartPreview? bill,
+  CartPreview? pickupBill,
 });
 
 /// Nothing chosen yet: delivery with no place.
@@ -102,7 +100,6 @@ final class CheckoutState extends Equatable {
     this.options,
     this.times = CheckoutLoad.loading,
     this.bill,
-    this.pricing = CheckoutLoad.loading,
     this.accountPhone = const AccountPhonePending(),
     this.isAddressMissing = false,
     this.outcome,
@@ -110,7 +107,8 @@ final class CheckoutState extends Equatable {
     this.sentPayment,
   });
 
-  /// The cart the bill is about.
+  /// The cart the bill is about. Its code is the one [bill] knows about, or
+  /// one that was not checked yet.
   final Cart cart;
 
   /// What the customer chose, settled on [options] when they are there.
@@ -122,8 +120,7 @@ final class CheckoutState extends Equatable {
   final CheckoutLoad times;
 
   /// The bill of the method of [draft], null while there is none to show.
-  final CartBill? bill;
-  final CheckoutLoad pricing;
+  final CartPreview? bill;
   final AccountPhone accountPhone;
 
   /// The address card is marked: the customer must add one.
@@ -150,10 +147,7 @@ final class CheckoutState extends Equatable {
     final options? => confirmBlockOf(
       draft: draft,
       options: options,
-      preview: switch (bill) {
-        FullBill(:final preview) => preview,
-        LocalBill() || null => null,
-      },
+      preview: bill,
     ),
     null => null,
   };
@@ -165,26 +159,23 @@ final class CheckoutState extends Equatable {
     null => null,
   };
 
-  /// The bill or the times are on their way (Q24).
+  /// The bill or the times are on their way (Q24). An empty cart has no bill to
+  /// wait for: the page is about to close.
   bool get isBusy =>
-      times == CheckoutLoad.loading || pricing == CheckoutLoad.loading;
+      times == CheckoutLoad.loading || (bill == null && !cart.isEmpty);
 
   /// The lines of [cart] that [bill] bills, in cart order, at the billed
   /// price (Q23): a sold out, part out or removed line is not sent, so it is
   /// not listed. Every line while there is no bill.
   List<CartLine> get billedLines => switch (bill) {
-    FullBill(:final preview) => [
+    final bill? => [
       for (final line in cart.lines)
-        switch (preview.lines[line.key]) {
+        switch (bill.lines[line.key]) {
           LineOk(:final unitPrice) ||
           LinePriceChanged(:final unitPrice) => line.withUnitPrice(unitPrice),
           LineSoldOut() || LineMealPartOut() || LineRemoved() || null => null,
         },
     ].nonNulls.toList(),
-    LocalBill(:final unavailable) => [
-      for (final line in cart.lines)
-        if (!unavailable.containsKey(line.key)) line,
-    ],
     null => cart.lines,
   };
 
@@ -198,7 +189,6 @@ final class CheckoutState extends Equatable {
     Object? options = _unset,
     CheckoutLoad? times,
     Object? bill = _unset,
-    CheckoutLoad? pricing,
     AccountPhone? accountPhone,
     bool? isAddressMissing,
     ({CheckoutOutcome kind, int seq})? outcome,
@@ -211,8 +201,7 @@ final class CheckoutState extends Equatable {
         ? this.options
         : options as CheckoutOptions?,
     times: times ?? this.times,
-    bill: identical(bill, _unset) ? this.bill : bill as CartBill?,
-    pricing: pricing ?? this.pricing,
+    bill: identical(bill, _unset) ? this.bill : bill as CartPreview?,
     accountPhone: accountPhone ?? this.accountPhone,
     isAddressMissing: isAddressMissing ?? this.isAddressMissing,
     outcome: outcome ?? this.outcome,
@@ -227,7 +216,6 @@ final class CheckoutState extends Equatable {
     options,
     times,
     bill,
-    pricing,
     accountPhone,
     isAddressMissing,
     outcome,

@@ -80,3 +80,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-26 · checkout_payment/11 task 10: `cairo_time.dart`, the Cairo clock never from the zone of the phone (35 tests) · unit 9311 / 9311
 - 2026-12-26 · checkout_payment/11 task 11: `checkoutOptionsOf`, the times of the server on the phone, one file of 25 cases on both sides (70 tests) · unit 9356 / 9356, functions unit 1997 / 1997, functions 338 / 338
 - 2026-12-26 · checkout_payment/11 task 12: the checkout works out its times, no `checkoutOptions` call left in the app flow · unit 9369 / 9369
+- 2026-12-26 · checkout_payment/11 task 13: the checkout shows the two bills of the cart, the confirm waits for no check (old pickup pricing and its tests gone) · unit 9330 / 9330

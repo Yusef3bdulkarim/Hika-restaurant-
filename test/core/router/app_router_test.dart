@@ -70,7 +70,6 @@ import 'package:hika_app/features/auth/presentation/bloc/sign_in_bloc.dart';
 import 'package:hika_app/features/auth/presentation/pages/auth_page.dart';
 import 'package:hika_app/features/auth/presentation/pages/phone_page.dart';
 import 'package:hika_app/features/cart/domain/entities/cart.dart';
-import 'package:hika_app/features/cart/domain/entities/cart_bill.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_line.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_preview.dart';
 import 'package:hika_app/features/cart/domain/repositories/cart_repository.dart';
@@ -81,7 +80,6 @@ import 'package:hika_app/features/cart/domain/usecases/clear_cart.dart';
 import 'package:hika_app/features/cart/domain/usecases/empty_cart.dart';
 import 'package:hika_app/features/cart/domain/usecases/load_bill_rules.dart';
 import 'package:hika_app/features/cart/domain/usecases/load_cart.dart';
-import 'package:hika_app/features/cart/domain/usecases/load_last_bill.dart';
 import 'package:hika_app/features/cart/domain/usecases/preview_cart.dart';
 import 'package:hika_app/features/cart/domain/usecases/replace_line.dart';
 import 'package:hika_app/features/cart/domain/usecases/restore_cart.dart';
@@ -240,8 +238,6 @@ _MockAuthBloc _authBloc(
 
 class _MockPreviewCart extends Mock implements PreviewCart {}
 
-class _MockLoadLastBill extends Mock implements LoadLastBill {}
-
 class _MockLoadBillRules extends Mock implements LoadBillRules {}
 
 class _MockGetAccountPhone extends Mock implements GetAccountPhone {}
@@ -263,25 +259,15 @@ const _openConfig = AppConfigLoaded(
 );
 
 /// Registers the [CheckoutBloc] of the checkout route in `sl`, at 12:00 م in
-/// Cairo, the account phone known, and the cart priced by [previewCart] like
-/// the cart's own bloc.
-void _registerCheckout({
-  required PreviewCart previewCart,
-  required LoadLastBill loadLastBill,
-  GetAccountPhone? getAccountPhone,
-}) {
+/// Cairo, the account phone known.
+void _registerCheckout({GetAccountPhone? getAccountPhone}) {
   final phone = getAccountPhone ?? _MockGetAccountPhone();
   if (getAccountPhone == null) {
     when(() => phone('u1'))
         .thenAnswer((_) async => const ApiSuccess(_accountPhone));
   }
   sl.registerFactory<CheckoutBloc>(
-    () => CheckoutBloc(
-      previewCart,
-      loadLastBill,
-      phone,
-      clock: () => DateTime.utc(2026, 12, 22, 10),
-    ),
+    () => CheckoutBloc(phone, clock: () => DateTime.utc(2026, 12, 22, 10)),
   );
 }
 
@@ -1408,16 +1394,11 @@ void main() {
 
     late _MockPreviewCart previewCart;
     late _MockCartMenuBloc menuBloc;
-    late _MockLoadLastBill loadLastBill;
 
     // The real page bloc: the calls it makes follow go_router's tabs.
     setUp(() {
       previewCart = _MockPreviewCart();
       when(() => previewCart(request)).thenAnswer((_) async => _previewOf(60));
-      loadLastBill = _MockLoadLastBill();
-      when(() => loadLastBill(request)).thenAnswer(
-        (_) async => ApiSuccess(LocalBill(subtotal: 60, unavailable: const {})),
-      );
       menuBloc = _MockCartMenuBloc();
       whenListen(
         menuBloc,
@@ -1425,7 +1406,7 @@ void main() {
         initialState: const CartMenuState(),
       );
       sl.registerFactory<CartMenuBloc>(() => menuBloc);
-      _registerCheckout(previewCart: previewCart, loadLastBill: loadLastBill);
+      _registerCheckout();
     });
 
     Future<GoRouter> pumpCart(WidgetTester tester) async {
@@ -1897,12 +1878,8 @@ void main() {
                 as ({String uid, Cart cart, bool useBalance, String? areaId});
         return price(request.areaId);
       });
-      final loadLastBill = _MockLoadLastBill();
-      when(() => loadLastBill(any())).thenAnswer(
-        (_) async => ApiSuccess(LocalBill(subtotal: 60, unavailable: const {})),
-      );
       final cartPageBloc = realPageBloc(previewCart, hasNoArea: false);
-      _registerCheckout(previewCart: previewCart, loadLastBill: loadLastBill);
+      _registerCheckout();
 
       final loadPlace = _MockLoadDeliveryPlace();
       when(() => loadPlace(any())).thenAnswer((_) async => ApiSuccess(stored));
@@ -2689,10 +2666,6 @@ void main() {
           ),
         );
       });
-      final loadLastBill = _MockLoadLastBill();
-      when(() => loadLastBill(any())).thenAnswer(
-        (_) async => ApiSuccess(LocalBill(subtotal: 0, unavailable: const {})),
-      );
 
       final repository = _MockCartRepository();
       when(() => repository.load('u1'))
@@ -3281,7 +3254,6 @@ void main() {
     const otherSignedIn = AuthSignedIn(AppUser(uid: 'u2', hasProfile: true));
 
     late _MockPreviewCart previewCart;
-    late _MockLoadLastBill loadLastBill;
     late _MockGetAccountPhone getAccountPhone;
     late StreamController<AuthState> authChanges;
     late StreamController<CartState> cartChanges;
@@ -3324,18 +3296,10 @@ void main() {
       previewCart = _MockPreviewCart();
       when(() => previewCart(request))
           .thenAnswer((_) async => preview(cart.cart));
-      loadLastBill = _MockLoadLastBill();
-      when(() => loadLastBill(any())).thenAnswer(
-        (_) async => ApiSuccess(LocalBill(subtotal: 60, unavailable: const {})),
-      );
       getAccountPhone = _MockGetAccountPhone();
       when(() => getAccountPhone('u1'))
           .thenAnswer((_) async => const ApiSuccess(_accountPhone));
-      _registerCheckout(
-        previewCart: previewCart,
-        loadLastBill: loadLastBill,
-        getAccountPhone: getAccountPhone,
-      );
+      _registerCheckout(getAccountPhone: getAccountPhone);
       authChanges = StreamController<AuthState>.broadcast();
       cartChanges = StreamController<CartState>.broadcast();
       placeChanges = StreamController<DeliveryPlaceState>.broadcast();
@@ -3482,27 +3446,25 @@ void main() {
         expect(router.state.uri.path, AppRoutes.checkout);
         expect(find.byType(CheckoutPage), findsOneWidget);
         final state = _checkoutBlocOf(tester).state;
-        expect(state.pricing, CheckoutLoad.ready);
-        expect(state.bill, isA<FullBill>());
+        expect(state.bill, isNotNull);
         expect(state.times, CheckoutLoad.ready);
         verify(() => previewCart(request)).called(1);
       });
 
-      testWidgets('should price once more when pickup is chosen, and '
-          'not again on the way back and on pickup again', (tester) async {
+      testWidgets('should ask nothing when pickup is chosen, on the way back '
+          'and on pickup again', (tester) async {
         // Arrange
         await pumpCheckout(tester);
         clearInteractions(previewCart);
 
         // Act
         await tapText(tester, l10n.areaPickup);
-        verify(() => previewCart(request)).called(1);
         await tapText(tester, l10n.checkoutDelivery);
         await tapText(tester, l10n.areaPickup);
 
         // Assert
         expect(find.text(l10n.checkoutBranchName), findsOneWidget);
-        verifyNever(() => previewCart(request));
+        verifyNever(() => previewCart(any()));
       });
 
       testWidgets('should ask nothing when the checkout is closed and opened '
@@ -3577,8 +3539,7 @@ void main() {
         // Assert
         final state = _checkoutBlocOf(tester).state;
         expect(state.cart.lines.single.unitPrice, 35);
-        expect(state.pricing, CheckoutLoad.ready);
-        expect(state.bill, isA<FullBill>());
+        expect(state.bill, isNotNull);
         verify(() => previewCart(any())).called(1);
       });
     });
@@ -4638,7 +4599,7 @@ void main() {
         final state = _checkoutBlocOf(tester).state;
         expect(state.draft.method, CheckoutMethod.pickup);
         expect(state.cart, cart.cart);
-        expect(state.pricing, CheckoutLoad.ready);
+        expect(state.bill, isNotNull);
         verifyNever(() => previewCart(any()));
       });
 
@@ -4657,8 +4618,7 @@ void main() {
         expect(router.state.uri.path, AppRoutes.checkout);
         expect(find.byType(CheckoutPage), findsOneWidget);
         final state = _checkoutBlocOf(tester).state;
-        expect(state.pricing, CheckoutLoad.ready);
-        expect(state.bill, isA<FullBill>());
+        expect(state.bill, isNotNull);
         expect(state.times, CheckoutLoad.ready);
         verify(() => previewCart(request)).called(1);
       });

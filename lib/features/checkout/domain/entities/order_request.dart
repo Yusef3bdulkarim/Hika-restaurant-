@@ -12,7 +12,7 @@ final class SeenBill extends Equatable {
     required this.balance,
   });
 
-  /// The code discount, 0 when no code was applied.
+  /// The code discount, 0 when no code was applied, or it was not checked yet.
   final int discount;
 
   /// What the customer pays for the delivery: 0 when free, null when there is
@@ -50,7 +50,8 @@ final class OrderRequest extends Equatable {
   /// The billed lines only, at the price the bill showed.
   final List<CartLine> lines;
 
-  /// Null unless the bill applied it.
+  /// The code the bill applied, or one that was not checked yet. Null when
+  /// there is none, or when it gives nothing.
   final String? promoCode;
 
   /// True only when the bill took balance off.

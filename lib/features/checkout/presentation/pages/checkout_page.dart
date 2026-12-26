@@ -26,7 +26,6 @@ import '../../../app_config/presentation/bloc/app_config_bloc.dart';
 import '../../../auth/domain/entities/auth_reason.dart';
 import '../../../auth/presentation/account_gate.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
-import '../../../cart/domain/entities/cart_bill.dart';
 import '../../../cart/presentation/bloc/cart_bloc.dart';
 import '../../../cart/presentation/bloc/cart_menu_bloc.dart';
 import '../../../cart/presentation/bloc/cart_page_bloc.dart';
@@ -52,25 +51,14 @@ import '../widgets/checkout_time_part.dart';
 import '../widgets/phone_sheet.dart';
 import '../widgets/time_sheet.dart';
 
-/// What the cart's bloc says about its bill, for the [CheckoutBloc]. The route
-/// uses it for the start values, the page for every change after.
-///
-/// No bill and no check on its way is a bill that will not come, so it shows as
-/// failed with its retry. So does a code that could not be checked: the bill has
-/// no discount.
+/// What the cart's bloc says about its bills, for the [CheckoutBloc]. The route
+/// uses it for the start values, the page for every change after. A check that
+/// runs or failed is not in it: nothing here waits for one (P6).
 CartBillView cartBillViewOf(CartPageState state) => (
   cart: state.cart,
   useBalance: state.useBalance,
-  bill: switch (state.bill) {
-    final preview? => FullBill(preview: preview),
-    null => null,
-  },
-  load: switch (state) {
-    CartPageState(isChecking: true) => CheckoutLoad.loading,
-    CartPageState(bill: null) ||
-    CartPageState(codeCheck: CodeCheck.failed) => CheckoutLoad.failed,
-    CartPageState() => CheckoutLoad.ready,
-  },
+  bill: state.bill,
+  pickupBill: state.pickupBill,
 );
 
 /// The live area of a place, for the [CheckoutBloc]. The route uses it for the
@@ -136,9 +124,10 @@ enum _Account {
 /// order of the account that is known to wait for its transfer, in
 /// the app's [WaitingTransferBloc], opens its sheet with no call (P3), and so
 /// does the refusal of the server that names one, which the app then
-/// follows. «متابعة الدفع» opens that order (X30); «إلغاء الطلب السابق» prices
-/// the bill again, and the customer taps once more (X31). An order that
-/// arrived and is a transfer, or may be one, opens its transfer page (X6).
+/// follows. «متابعة الدفع» opens that order (X30); after «إلغاء الطلب السابق»
+/// the cart asks the server once, and the customer taps once more (X31). An
+/// order that arrived and is a transfer, or may be one, opens its transfer page
+/// (X6).
 ///
 /// [launcher] opens the map and calls the branch. [onPlaced] opens the
 /// confirmation page of the order [id] in place of this one, with its
@@ -379,8 +368,6 @@ class _PageLifeState extends State<_PageLife> {
 
   void _onConnectionChanged(BuildContext context, ConnectivityState state) {
     _transferAction?.add(TransferActionOnlineChanged(_isOnline(state)));
-    if (!_hasAccount) return;
-    _bloc.add(CheckoutOnlineChanged(_isOnline(state)));
   }
 
   /// The account of the page: lost → the page waits (Q6) · back → the times
@@ -488,7 +475,6 @@ class _PageLifeState extends State<_PageLife> {
   }
 
   void _onOutcome(BuildContext context, CheckoutState state) {
-    final l10n = AppLocalizations.of(context);
     switch (state.outcome?.kind) {
       case CheckoutOutcome.addressMissing:
         unawaited(_revealAddress());
@@ -502,16 +488,10 @@ class _PageLifeState extends State<_PageLife> {
         unawaited(addPhone());
       case CheckoutOutcome.retryTimes:
         unawaited(readConfigAgain());
-      case CheckoutOutcome.retryCartBill:
-        unawaited(_retryCartBillForTap());
-      case CheckoutOutcome.offline:
-        _showOffline();
       case CheckoutOutcome.failed:
         showHikaSnackbar(
           context,
-          state.times == CheckoutLoad.failed
-              ? l10n.checkoutTimesFailed
-              : l10n.cartPriceErrorTitle,
+          AppLocalizations.of(context).checkoutTimesFailed,
           tone: HikaSnackbarTone.error,
         );
       case CheckoutOutcome.confirmed:
@@ -523,8 +503,8 @@ class _PageLifeState extends State<_PageLife> {
 
   /// The order goes out (Z1). A transfer while an order of the account is
   /// known to wait for its own opens the sheet of that order, with no call
-  /// (P3). The bloc confirms only with the times and a full bill, so the
-  /// other case never comes.
+  /// (P3). The bloc confirms only with the times and a bill, so the other case
+  /// never comes.
   void _send(CheckoutState state) {
     if (state.draft.payment != PaymentMethod.cash) {
       if (_waitingOrderId case final orderId?) {
@@ -532,15 +512,12 @@ class _PageLifeState extends State<_PageLife> {
         return;
       }
     }
-    if (state case CheckoutState(
-      bill: FullBill(:final preview),
-      :final options?,
-    )) {
+    if (state case CheckoutState(:final bill?, :final options?)) {
       _sendBloc.add(
         OrderSendRequested(
           uid: widget.uid,
           cart: state.cart,
-          preview: preview,
+          preview: bill,
           draft: state.draft,
           options: options,
         ),
@@ -578,12 +555,14 @@ class _PageLifeState extends State<_PageLife> {
   }
 
   /// Nothing was made, and the server priced the order again (Z12, Z16): the
-  /// page shows the answer, the cart prices again on its next visit (Z18),
-  /// and the fee the cart knew is told by the answer. A refused time can mean
-  /// closed by hand, which only a new config tells: it is read once (B12).
+  /// page shows the answer, and the cart uses its balance, rate and code at
+  /// once (B10). The cart asks again on its next visit (Z18), and the fee it
+  /// knew is told by the answer. A refused time can mean closed by hand, which
+  /// only a new config tells: it is read once (B12).
   void _onAnswer(OrderRequest request, OrderChanged answer) {
     _bloc.add(CheckoutAnswerReceived(request: request, answer: answer));
     _cartPageBloc
+      ..add(CartRulesReceived(uid: widget.uid, answer: answer.preview))
       ..add(const CartBillOutdated())
       ..add(const CartFeeChangeSeen());
     _isRevealingChanges = true;
@@ -680,17 +659,14 @@ class _PageLifeState extends State<_PageLife> {
     }
   }
 
-  /// The earlier order was cancelled: its balance and its code are back, so
-  /// every bill is priced again (X31). Nothing is sent: the customer taps
-  /// again on the total they see.
+  /// The earlier order was cancelled: its balance and its code are back, which
+  /// only the server can say, so the cart asks it once and the bill follows
+  /// (X31). Nothing is sent: the customer taps again on the total they see.
   void _onEarlierCancelled() {
-    _cartPageBloc.add(const CartBillOutdated());
-    switch (_bloc.state.draft.method) {
-      case CheckoutMethod.delivery:
-        retryCartBill();
-      case CheckoutMethod.pickup:
-        _bloc.add(const CheckoutBillOutdated());
-    }
+    _bloc.add(const CheckoutBillOutdated());
+    _cartPageBloc
+      ..add(const CartBillOutdated())
+      ..add(const CartPageRetried());
     showHikaSnackbar(
       context,
       AppLocalizations.of(context).transferCancelOldDone,
@@ -754,48 +730,6 @@ class _PageLifeState extends State<_PageLife> {
     if (mounted && _visible) unawaited(confirm());
   }
 
-  /// A tap that found the delivery bill with no answer (Q25): the cart asks the
-  /// server again, then the page says how that went. Offline it asks once the
-  /// connection is back. A failed bill is always asked about again, so the page
-  /// waits for that check to end; a check on its way is waited for as it is; any
-  /// other bill says how it went as it is. A bill that arrives confirms nothing
-  /// by itself: the customer taps again on the total they see.
-  Future<void> _retryCartBillForTap() async {
-    if (!_isOnline(context.read<ConnectivityBloc>().state)) {
-      retryCartBill();
-      _showOffline();
-      return;
-    }
-    CartPageState current() => _cartPageBloc.state;
-    bool isDone(CartPageState state) => !state.isChecking;
-    final states = _cartPageBloc.stream;
-    final checked = switch (current()) {
-      CartPageState(isChecking: true) => states.firstWhere(
-        isDone,
-        orElse: current,
-      ),
-      CartPageState(codeCheck: CodeCheck.failed) =>
-        states.skipWhile(isDone).firstWhere(isDone, orElse: current),
-      CartPageState() => Future.value(current()),
-    };
-    retryCartBill();
-    final state = await checked;
-    // The page was left, the account went or the customer moved to pickup
-    // meanwhile: the answer is not for the tap any more.
-    if (!mounted ||
-        !_hasAccount ||
-        _bloc.state.draft.method != CheckoutMethod.delivery) {
-      return;
-    }
-    if (cartBillViewOf(state).load == CheckoutLoad.failed) {
-      showHikaSnackbar(
-        context,
-        AppLocalizations.of(context).cartPriceErrorTitle,
-        tone: HikaSnackbarTone.error,
-      );
-    }
-  }
-
   /// Scrolls [part] to the top of the screen, as the alerts are drawn (Z12,
   /// P3). Nothing when the part is not there.
   Future<void> _revealAtTop(GlobalKey part) async {
@@ -829,9 +763,6 @@ class _PageLifeState extends State<_PageLife> {
       curve: Curves.easeInOutCubic,
     );
   }
-
-  /// The delivery bill is the cart's: the cart prices again (Q32).
-  void retryCartBill() => _cartPageBloc.add(const CartPageRetried());
 
   /// Opens «التوصيل إلى» with the saved addresses (P2), then does what the
   /// customer chose there. With no saved address the form opens at once.
@@ -1253,7 +1184,6 @@ class _Summary extends StatelessWidget {
     final (
       :lines,
       :bill,
-      :pricing,
       :method,
       :hasPlace,
       :isAllOut,
@@ -1263,7 +1193,6 @@ class _Summary extends StatelessWidget {
       (CheckoutBloc bloc) => (
         lines: bloc.state.billedLines,
         bill: bloc.state.bill,
-        pricing: bloc.state.pricing,
         method: bloc.state.draft.method,
         hasPlace: bloc.state.draft.place is! NoPlace,
         isAllOut: bloc.state.block == ConfirmBlock.allOut,
@@ -1282,18 +1211,10 @@ class _Summary extends StatelessWidget {
     return CheckoutSummary(
       lines: lines,
       bill: bill,
-      pricing: pricing,
       method: method,
       hasPlace: hasPlace,
       menu: menu,
       isAllOut: isAllOut,
-      onRetry: () => switch (method) {
-        // The pickup bill is the bloc's own (Q32).
-        CheckoutMethod.delivery => _PageLife.of(context).retryCartBill(),
-        CheckoutMethod.pickup => context.read<CheckoutBloc>().add(
-          const CheckoutRetried(),
-        ),
-      },
       onEditCart: context.pop,
       changes: changes,
       cart: cart,
@@ -1321,11 +1242,7 @@ class _Footer extends StatelessWidget {
           (_, PaymentMethod.vodafoneCash || PaymentMethod.instapay) =>
             CheckoutFooterKind.toTransfer,
         },
-        total: switch (state.bill) {
-          FullBill(:final preview) => preview.total,
-          LocalBill(:final subtotal) => subtotal,
-          null => null,
-        },
+        total: state.bill?.total,
         isBusy: state.isBusy,
       );
     });

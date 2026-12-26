@@ -332,7 +332,9 @@ Example (4 adds from the menu, 3 quantity changes, checkout): 7 `previewCart` + 
   cart asks once, the balance and the code are back · nothing to order → no send · offline → the message at the tap · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** as planned, with the leftovers of 09 (`LoadLastBill`, `cart_bill.dart`, `cartPriceErrorTitle`) gone. `CheckoutBillOutdated` stays, only to let a held `changed` bill go after an earlier transfer is cancelled. That bill also goes when the live data of the same area changes (closed to open, another fee).
+  After an answer to an order sent with no code, the checkout holds the cart without its refused code until something changes. An unchecked code has no sign on the checkout page, only no discount. Outside the list: `app_router.dart`, `checkout_time_part.dart`, comments of `order_request.dart`
 
 ## 14 — `checkoutOptions` goes
 

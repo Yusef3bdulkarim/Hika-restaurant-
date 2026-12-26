@@ -30,12 +30,14 @@ import 'package:hika_app/features/app_config/presentation/bloc/app_config_bloc.d
 import 'package:hika_app/features/auth/domain/entities/app_user.dart';
 import 'package:hika_app/features/auth/domain/usecases/get_account_phone.dart';
 import 'package:hika_app/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:hika_app/features/cart/domain/entities/bill_rules.dart';
 import 'package:hika_app/features/cart/domain/entities/cart.dart';
-import 'package:hika_app/features/cart/domain/entities/cart_bill.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_line.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_preview.dart';
-import 'package:hika_app/features/cart/domain/usecases/load_last_bill.dart';
+import 'package:hika_app/features/cart/domain/usecases/load_bill_rules.dart';
 import 'package:hika_app/features/cart/domain/usecases/preview_cart.dart';
+import 'package:hika_app/features/cart/domain/utils/local_bill.dart';
+import 'package:hika_app/features/cart/domain/utils/price_lines.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_menu_bloc.dart';
 import 'package:hika_app/features/cart/presentation/bloc/cart_page_bloc.dart';
@@ -58,6 +60,8 @@ import 'package:hika_app/features/checkout/presentation/widgets/checkout_time_sk
 import 'package:hika_app/features/connectivity/presentation/bloc/connectivity_bloc.dart';
 import 'package:hika_app/features/menu/domain/entities/menu.dart';
 import 'package:hika_app/features/menu/domain/entities/menu_item.dart';
+import 'package:hika_app/features/menu/domain/usecases/watch_menu.dart';
+import 'package:hika_app/features/offers/domain/entities/promo_code.dart';
 import 'package:hika_app/features/orders/domain/entities/order_payment.dart';
 import 'package:hika_app/features/orders/presentation/bloc/transfer_action_bloc.dart';
 import 'package:hika_app/features/orders/presentation/bloc/waiting_transfer_bloc.dart';
@@ -97,7 +101,9 @@ class _MockUrlLauncherService extends Mock implements UrlLauncherService {}
 
 class _MockPreviewCart extends Mock implements PreviewCart {}
 
-class _MockLoadLastBill extends Mock implements LoadLastBill {}
+class _MockLoadBillRules extends Mock implements LoadBillRules {}
+
+class _MockWatchMenu extends Mock implements WatchMenu {}
 
 class _MockGetAccountPhone extends Mock implements GetAccountPhone {}
 
@@ -151,7 +157,6 @@ const _payCashBranch = 'في الفرع عند الاستلام';
 const _summary = 'ملخص الطلب';
 const _feeLabel = 'رسوم التوصيل';
 const _allOut = 'نفدت كل الأصناف في طلبك اليوم';
-const _priceError = 'تعذر تحديث الأسعار';
 const _editCart = 'تعديل السلة';
 const _confirm = 'تأكيد الطلب';
 const _toTransfer = 'متابعة إلى التحويل';
@@ -235,29 +240,27 @@ const _menu = Menu(
 );
 
 /// Every line billed, or every line sold out.
-FullBill _bill({bool allOut = false, int fee = 25, int? deliveryFee = 25}) =>
-    FullBill(
-      preview: CartPreview(
-        lines: {
-          for (final line in _cart.lines)
-            line.key: allOut
-                ? LineSoldOut(unitPrice: line.unitPrice)
-                : LineOk(unitPrice: line.unitPrice),
-        },
-        subtotal: 370,
-        code: null,
-        codeRule: null,
-        freeDelivery: null,
-        balance: null,
-        points: null,
-        earn: null,
-        deliveryFee: deliveryFee,
-        delivery: deliveryFee == null
-            ? null
-            : DeliveryPriced(areaId: 'station', fee: fee, isFree: false),
-        savings: 0,
-        total: 370 + (deliveryFee ?? 0),
-      ),
+CartPreview _bill({bool allOut = false, int fee = 25, int? deliveryFee = 25}) =>
+    CartPreview(
+      lines: {
+        for (final line in _cart.lines)
+          line.key: allOut
+              ? LineSoldOut(unitPrice: line.unitPrice)
+              : LineOk(unitPrice: line.unitPrice),
+      },
+      subtotal: 370,
+      code: null,
+      codeRule: null,
+      freeDelivery: null,
+      balance: null,
+      points: null,
+      earn: null,
+      deliveryFee: deliveryFee,
+      delivery: deliveryFee == null
+          ? null
+          : DeliveryPriced(areaId: 'station', fee: fee, isFree: false),
+      savings: 0,
+      total: 370 + (deliveryFee ?? 0),
     );
 
 /// 10:00 – 10:30 م of 22 October.
@@ -345,17 +348,16 @@ final _addressList = AddressesState(
   ],
 );
 
-/// The cart with its bill, its fee in it.
+/// The cart with its bill, its fee in it, and its pickup bill.
 CartPageState _priced({
   bool isChecking = false,
-  CodeCheck codeCheck = CodeCheck.none,
-  FullBill? bill,
+  CartPreview? bill,
   CartFeeChange? feeChange,
 }) => CartPageState(
   cart: _cart,
-  bill: (bill ?? _bill()).preview,
+  bill: bill ?? _bill(),
+  pickupBill: _bill(deliveryFee: null),
   isChecking: isChecking,
-  codeCheck: codeCheck,
   feeChange: feeChange,
 );
 
@@ -370,7 +372,6 @@ CheckoutState _full({
   Object? options = _unset,
   CheckoutLoad times = CheckoutLoad.ready,
   Object? bill = _unset,
-  CheckoutLoad pricing = CheckoutLoad.ready,
   AccountPhone accountPhone = const AccountPhoneKnown(_accountPhone),
   bool isAddressMissing = false,
   ({CheckoutOutcome kind, int seq})? outcome,
@@ -389,8 +390,7 @@ CheckoutState _full({
   times: times,
   bill: identical(bill, _unset)
       ? _bill(deliveryFee: method == CheckoutMethod.pickup ? null : 25)
-      : bill as CartBill?,
-  pricing: pricing,
+      : bill as CartPreview?,
   accountPhone: accountPhone,
   isAddressMissing: isAddressMissing,
   outcome: outcome,
@@ -419,7 +419,7 @@ OrderSendChanged _changed({
   TimeLostReason? time,
 }) => OrderSendChanged(
   request: _request(payment: payment),
-  answer: OrderChanged(preview: _bill().preview, time: time, transferOff: null),
+  answer: OrderChanged(preview: _bill(), time: time, transferOff: null),
   seq: 1,
 );
 
@@ -441,6 +441,7 @@ AppConfig _config({
   bool withBranch = true,
   String? restaurantPhone = _restaurantPhone,
   bool closedNow = false,
+  int? pickupMinutes,
 }) => AppConfig(
   minSupportedVersion: '1.0.0',
   latestVersion: '1.0.0',
@@ -448,6 +449,7 @@ AppConfig _config({
   restaurantPhone: restaurantPhone,
   openingHours: const OpeningHours(opens: 11 * 60, closes: 3 * 60),
   closedNow: closedNow,
+  pickupMinutes: pickupMinutes,
   branch: withBranch
       ? const Branch(
           name: _branchName,
@@ -501,6 +503,7 @@ void main() {
     DeliveryPlaceState place = const DeliveryPlaceState(),
     Stream<DeliveryPlaceState> placeChanges = const Stream.empty(),
     CartPageState? page,
+    CartPageBloc? realCartPage,
     Stream<CartPageState> pageChanges = const Stream.empty(),
     ConnectivityState connection = const ConnectivityOnline(),
     Stream<ConnectivityState> connectionChanges = const Stream.empty(),
@@ -657,7 +660,7 @@ void main() {
             ),
           ),
           BlocProvider<DeliveryPlaceBloc>.value(value: placeBloc),
-          BlocProvider<CartPageBloc>.value(value: cartPageBloc),
+          BlocProvider<CartPageBloc>.value(value: realCartPage ?? cartPageBloc),
           BlocProvider<ConnectivityBloc>.value(value: connectivityBloc),
           BlocProvider<AddressesBloc>.value(
             value: mockAddressesBloc(initial: addresses),
@@ -1293,9 +1296,8 @@ void main() {
     });
 
     group('cart bill', () {
-      testWidgets('should forward the bill of the cart when it changes', (
-        tester,
-      ) async {
+      testWidgets('should forward the bills of the cart when they '
+          'change', (tester) async {
         // Arrange
         final pageChanges = StreamController<CartPageState>();
         addTearDown(pageChanges.close);
@@ -1303,7 +1305,6 @@ void main() {
         final newBill = _bill(fee: 35);
 
         // Act
-        pageChanges.add(_priced(isChecking: true, bill: _bill()));
         pageChanges.add(_priced(bill: newBill));
         await settle(tester);
 
@@ -1313,53 +1314,26 @@ void main() {
             CheckoutCartBillChanged((
               cart: _cart,
               useBalance: false,
-              bill: _bill(),
-              load: CheckoutLoad.loading,
-            )),
-          ),
-        ).called(1);
-        verify(
-          () => bloc.add(
-            CheckoutCartBillChanged((
-              cart: _cart,
-              useBalance: false,
               bill: newBill,
-              load: CheckoutLoad.ready,
+              pickupBill: _bill(deliveryFee: null),
             )),
           ),
         ).called(1);
       });
 
-      testWidgets('should forward a code that was not checked, and no bill, as '
-          'failed', (tester) async {
+      testWidgets('should forward nothing when only the check of the cart '
+          'changes', (tester) async {
         // Arrange
         final pageChanges = StreamController<CartPageState>();
         addTearDown(pageChanges.close);
         await pump(tester, state: _full(), pageChanges: pageChanges.stream);
 
         // Act
-        pageChanges.add(_priced(codeCheck: CodeCheck.failed));
-        pageChanges.add(CartPageState(cart: _cart));
+        pageChanges.add(_priced(isChecking: true));
         await settle(tester);
 
         // Assert
-        final views = verify(
-          () => bloc.add(captureAny(that: isA<CheckoutCartBillChanged>())),
-        ).captured.cast<CheckoutCartBillChanged>().map((e) => e.cartBill);
-        expect(views, [
-          (
-            cart: _cart,
-            useBalance: false,
-            bill: _bill(),
-            load: CheckoutLoad.failed,
-          ),
-          (
-            cart: _cart,
-            useBalance: false,
-            bill: null,
-            load: CheckoutLoad.failed,
-          ),
-        ]);
+        verifyNever(() => bloc.add(any(that: isA<CheckoutCartBillChanged>())));
       });
 
       testWidgets('should show the fee snackbar once and say it was seen '
@@ -1423,38 +1397,6 @@ void main() {
         // Assert
         expect(find.text(l10n.cartFeeChanged(l10n.money(35))), findsOneWidget);
         verify(() => cartPageBloc.add(const CartFeeChangeSeen())).called(1);
-      });
-
-      testWidgets('should ask the cart to price again when the summary retry '
-          'is tapped on delivery', (tester) async {
-        // Arrange
-        await pump(tester, state: _full(pricing: CheckoutLoad.failed));
-
-        // Act
-        await tapShown(tester, find.text(_retry));
-
-        // Assert
-        verify(() => cartPageBloc.add(const CartPageRetried())).called(1);
-        verifyNever(() => bloc.add(const CheckoutRetried()));
-      });
-
-      testWidgets('should ask the bloc again when the summary retry is '
-          'tapped on pickup', (tester) async {
-        // Arrange
-        await pump(
-          tester,
-          state: _full(
-            method: CheckoutMethod.pickup,
-            pricing: CheckoutLoad.failed,
-          ),
-        );
-
-        // Act
-        await tapShown(tester, find.text(_retry));
-
-        // Assert
-        verify(() => bloc.add(const CheckoutRetried())).called(1);
-        verifyNever(() => cartPageBloc.add(const CartPageRetried()));
       });
     });
 
@@ -1649,21 +1591,16 @@ void main() {
         when(() => getPhone('u1'))
             .thenAnswer((_) async => const ApiSuccess(_accountPhone));
         final real =
-            CheckoutBloc(
-              _MockPreviewCart(),
-              _MockLoadLastBill(),
-              getPhone,
-              clock: () => DateTime.utc(2026, 10, 22, 9),
-            )..add(
-              CheckoutStarted(
-                uid: 'u1',
-                place: _addressPlace,
-                area: (area: _station, isPending: false),
-                method: CheckoutMethod.delivery,
-                cartBill: cartBillViewOf(_priced()),
-                online: false,
-              ),
-            );
+            CheckoutBloc(getPhone, clock: () => DateTime.utc(2026, 10, 22, 9))
+              ..add(
+                CheckoutStarted(
+                  uid: 'u1',
+                  place: _addressPlace,
+                  area: (area: _station, isPending: false),
+                  method: CheckoutMethod.delivery,
+                  cartBill: cartBillViewOf(_priced()),
+                ),
+              );
         addTearDown(() => unawaited(real.close()));
         return pump(
           tester,
@@ -1674,8 +1611,9 @@ void main() {
         );
       }
 
-      testWidgets('should show the times with no bars and no call when it '
-          'opens offline', (tester) async {
+      testWidgets('should show the times with no bars when it opens', (
+        tester,
+      ) async {
         // Arrange + Act
         await pumpReal(tester);
 
@@ -1822,29 +1760,10 @@ void main() {
         expect(footerOf(tester).isBusy, isFalse);
       });
 
-      testWidgets('should show the items total when the bill is local', (
-        tester,
-      ) async {
-        // Arrange + Act
-        await pump(
-          tester,
-          state: _full(
-            bill: LocalBill(subtotal: 370, unavailable: const {}),
-            pricing: CheckoutLoad.offline,
-          ),
-        );
-
-        // Assert
-        expect(footerOf(tester).total, 370);
-      });
-
       testWidgets('should be busy with no total while the bill is on its '
           'way', (tester) async {
         // Arrange + Act
-        await pump(
-          tester,
-          state: _full(bill: null, pricing: CheckoutLoad.loading),
-        );
+        await pump(tester, state: _full(bill: null));
 
         // Assert
         expect(footerOf(tester).isBusy, isTrue);
@@ -2057,137 +1976,6 @@ void main() {
         verify(() => bloc.add(const CheckoutPhoneAsked())).called(1);
       });
 
-      testWidgets('should ask the cart to price again when the delivery bill '
-          'must be retried', (tester) async {
-        // Arrange
-        final changes = StreamController<CheckoutState>();
-        addTearDown(changes.close);
-        await pump(tester, state: _full(), changes: changes.stream);
-
-        // Act
-        await emitOutcome(tester, changes, CheckoutOutcome.retryCartBill);
-
-        // Assert
-        verify(() => cartPageBloc.add(const CartPageRetried())).called(1);
-      });
-
-      group('cart bill priced again', () {
-        late StreamController<CartPageState> pages;
-
-        setUp(() {
-          pages = StreamController<CartPageState>.broadcast();
-          addTearDown(pages.close);
-        });
-
-        /// The tap found that the code of the delivery bill was not checked.
-        Future<void> tapFailed(
-          WidgetTester tester, {
-          ConnectivityState connection = const ConnectivityOnline(),
-        }) async {
-          final changes = StreamController<CheckoutState>();
-          addTearDown(changes.close);
-          final failed = _full(pricing: CheckoutLoad.failed);
-          await pump(
-            tester,
-            state: failed,
-            changes: changes.stream,
-            page: _priced(codeCheck: CodeCheck.failed),
-            pageChanges: pages.stream,
-            connection: connection,
-          );
-          await emitOutcome(
-            tester,
-            changes,
-            CheckoutOutcome.retryCartBill,
-            base: failed,
-          );
-        }
-
-        /// The cart checks it again into [result].
-        Future<void> retryInto(WidgetTester tester, CodeCheck result) async {
-          await tapFailed(tester);
-          pages
-            ..add(_priced(isChecking: true, codeCheck: CodeCheck.checking))
-            ..add(_priced(codeCheck: result));
-          await settle(tester);
-        }
-
-        Finder snackbarText(String text) => find.descendant(
-          of: find.byType(SnackBar),
-          matching: find.text(text),
-        );
-
-        testWidgets(
-          'should show the offline snackbar with its retry when there '
-          'is no connection',
-          (tester) async {
-            // Act
-            await tapFailed(tester, connection: const ConnectivityOffline());
-
-            // Assert
-            expect(snackbarText(_offline), findsOneWidget);
-            expect(snackbarText(_retry), findsOneWidget);
-            verify(() => cartPageBloc.add(const CartPageRetried())).called(1);
-          },
-        );
-
-        testWidgets('should say the prices could not update when the bill '
-            'failed', (tester) async {
-          // Act
-          await retryInto(tester, CodeCheck.failed);
-
-          // Assert
-          expect(snackbarText(_priceError), findsOneWidget);
-        });
-
-        testWidgets('should say nothing and not confirm when the bill '
-            'arrived', (tester) async {
-          // Act
-          await retryInto(tester, CodeCheck.none);
-
-          // Assert
-          expect(find.byType(SnackBar), findsNothing);
-          verifyNever(() => sendBloc.add(any(that: isA<OrderSendRequested>())));
-        });
-      });
-
-      testWidgets('should show the offline snackbar whose retry taps '
-          'again', (tester) async {
-        // Arrange
-        final changes = StreamController<CheckoutState>();
-        addTearDown(changes.close);
-        await pump(tester, state: _full(), changes: changes.stream);
-
-        // Act
-        await emitOutcome(tester, changes, CheckoutOutcome.offline);
-        expect(find.text(_offline), findsOneWidget);
-        await tester.tap(find.text(_retry));
-        await settle(tester);
-
-        // Assert
-        verify(() => bloc.add(const CheckoutConfirmTapped())).called(1);
-      });
-
-      testWidgets('should do nothing when the offline retry is tapped after '
-          'the page was closed', (tester) async {
-        // Arrange
-        final changes = StreamController<CheckoutState>();
-        addTearDown(changes.close);
-        await pump(tester, state: _full(), changes: changes.stream);
-        await emitOutcome(tester, changes, CheckoutOutcome.offline);
-
-        // Act
-        router.pop();
-        await settle(tester);
-        expect(find.text(_title), findsNothing);
-        await tester.tap(find.text(_retry));
-        await settle(tester);
-
-        // Assert
-        verifyNever(() => bloc.add(const CheckoutConfirmTapped()));
-        expect(tester.takeException(), isNull);
-      });
-
       testWidgets('should say the times could not load when the ask failed '
           'on the times', (tester) async {
         // Arrange
@@ -2207,28 +1995,6 @@ void main() {
         expect(find.text(_timesFailed), findsWidgets);
       });
 
-      testWidgets('should say the prices could not update when the ask '
-          'failed on the bill', (tester) async {
-        // Arrange
-        final changes = StreamController<CheckoutState>();
-        addTearDown(changes.close);
-        await pump(tester, state: _full(), changes: changes.stream);
-
-        // Act
-        await emitOutcome(
-          tester,
-          changes,
-          CheckoutOutcome.failed,
-          base: _full(
-            method: CheckoutMethod.pickup,
-            pricing: CheckoutLoad.failed,
-          ),
-        );
-
-        // Assert
-        expect(find.text(_priceError), findsWidgets);
-      });
-
       testWidgets('should send the order when a cash order is confirmed', (
         tester,
       ) async {
@@ -2246,7 +2012,7 @@ void main() {
             OrderSendRequested(
               uid: 'u1',
               cart: _cart,
-              preview: _bill().preview,
+              preview: _bill(),
               draft: _full().draft,
               options: _options(),
             ),
@@ -2612,8 +2378,8 @@ void main() {
       });
 
       group('changed', () {
-        testWidgets('should give the answer to the page and outdate the cart '
-            'bill and its fee when the order changed', (tester) async {
+        testWidgets('should give the answer to the page and its rules to the '
+            'cart when the order changed', (tester) async {
           // Arrange
           await pumpSending(tester);
 
@@ -2628,6 +2394,11 @@ void main() {
                 request: _request(),
                 answer: _changed().answer,
               ),
+            ),
+          ).called(1);
+          verify(
+            () => cartPageBloc.add(
+              CartRulesReceived(uid: 'u1', answer: _changed().answer.preview),
             ),
           ).called(1);
           verify(() => cartPageBloc.add(const CartBillOutdated())).called(1);
@@ -3119,31 +2890,6 @@ void main() {
       });
     });
 
-    group('connection', () {
-      testWidgets('should forward the connection when it changes', (
-        tester,
-      ) async {
-        // Arrange
-        final connectionChanges = StreamController<ConnectivityState>();
-        addTearDown(connectionChanges.close);
-        await pump(
-          tester,
-          state: _full(),
-          connectionChanges: connectionChanges.stream,
-        );
-
-        // Act
-        connectionChanges.add(const ConnectivityOffline());
-        await tester.pump();
-        connectionChanges.add(const ConnectivityOnline());
-        await tester.pump();
-
-        // Assert
-        verify(() => bloc.add(const CheckoutOnlineChanged(false))).called(1);
-        verify(() => bloc.add(const CheckoutOnlineChanged(true))).called(1);
-      });
-    });
-
     group('branch', () {
       testWidgets('should open the maps link when the map button is tapped', (
         tester,
@@ -3296,7 +3042,7 @@ void main() {
 
         // Act
         places.add(_placeIn(_market));
-        pages.add(_priced(isChecking: true));
+        pages.add(_priced(bill: _bill(fee: 35)));
         _leaveAndReturn.forEach(tester.binding.handleAppLifecycleStateChanged);
         await settle(tester);
 
@@ -3382,19 +3128,19 @@ void main() {
       testWidgets('should ask for the account instead of the offline retry '
           'when the session is lost after the snackbar', (tester) async {
         // Arrange
-        final changes = StreamController<CheckoutState>();
-        addTearDown(changes.close);
+        final sends = StreamController<OrderSendState>();
+        addTearDown(sends.close);
         await pump(
           tester,
           state: _full(),
-          changes: changes.stream,
+          sendChanges: sends.stream,
           authChanges: auth.stream,
           cartChanges: carts.stream,
           placeChanges: places.stream,
           pageChanges: pages.stream,
         );
-        changes.add(
-          _full().copyWith(outcome: (kind: CheckoutOutcome.offline, seq: 1)),
+        sends.add(
+          const OrderSendRejected(reason: OrderRejection.offline, seq: 1),
         );
         await settle(tester);
         await loseSession(tester);
@@ -3480,6 +3226,243 @@ void main() {
         expect(find.text(_title), findsNothing);
         verifyNever(() => bloc.add(const CheckoutConfirmTapped()));
       });
+    });
+
+    // The page over the real blocs of the cart and of the checkout: 12:00 م in
+    // Cairo, open. The items make 370, the fee 25, and the code takes 10
+    // percent off once the server said it is good.
+    group('bills of the cart', () {
+      const code = 'HIKA20';
+      final now = DateTime.utc(2026, 10, 22, 9);
+      final codeCart = _cart.withPromoCode(code);
+      final goodCode = GoodCode(
+        code: code,
+        rule: CodeRule(
+          value: const PercentOff(10),
+          minOrder: null,
+          endsAt: DateTime.utc(2026, 11),
+        ),
+      );
+      const usedCode = RefusedCode(CodeUsed(code: code));
+
+      late StreamController<OrderSendState> sends;
+      late StreamController<TransferActionState> actions;
+      late _MockPreviewCart previewCart;
+      late CheckoutBloc checkout;
+
+      /// What the server says about the code at the next call. Null gives no
+      /// answer.
+      late CheckedCode? served;
+
+      setUpAll(() {
+        registerFallbackValue((
+          uid: '',
+          cart: Cart.empty,
+          useBalance: false,
+          areaId: null,
+        ));
+      });
+
+      setUp(() {
+        sends = StreamController<OrderSendState>.broadcast();
+        actions = StreamController<TransferActionState>.broadcast();
+        addTearDown(() {
+          unawaited(sends.close());
+          unawaited(actions.close());
+        });
+      });
+
+      /// The bill of the server for the code cart when it says [checked] of
+      /// the code, with the fee of the station when [withFee].
+      CartPreview billOf(CheckedCode checked, {required bool withFee}) =>
+          localBill(
+            lines: priceLines(codeCart, null, now),
+            promoCode: code,
+            rules: BillRules(balance: null, earn: null, code: checked),
+            useBalance: false,
+            freeDeliveryMinOrder: null,
+            delivery: withFee ? (areaId: 'station', area: _station) : null,
+            now: now,
+          );
+
+      /// Opens the cart, which asks the server once, then the checkout. The
+      /// blocs are made here and not in `setUp`, so their events run on the
+      /// test clock.
+      Future<void> pumpBills(
+        WidgetTester tester, {
+        required CheckedCode? serves,
+        CheckoutMethod method = CheckoutMethod.delivery,
+        WaitingTransferState waiting = const WaitingTransferState(),
+        bool online = true,
+      }) async {
+        served = serves;
+        previewCart = _MockPreviewCart();
+        when(() => previewCart(any())).thenAnswer((_) {
+          final checked = served;
+          return checked == null
+              ? Completer<ApiResult<CartPreview>>().future
+              : Future.value(ApiSuccess(billOf(checked, withFee: true)));
+        });
+        final loadRules = _MockLoadBillRules();
+        when(() => loadRules('u1'))
+            .thenAnswer((_) async => const ApiSuccess(null));
+        final watchMenu = _MockWatchMenu();
+        when(watchMenu.call).thenAnswer((_) => const Stream.empty());
+        final cartPage =
+            CartPageBloc(previewCart, loadRules, watchMenu, clock: () => now)
+              ..add(CartPageOpened(uid: 'u1', cart: codeCart, online: online))
+              ..add(
+                CartPageAreaChanged(
+                  uid: 'u1',
+                  areaId: 'station',
+                  area: _station,
+                ),
+              );
+        await tester.pump();
+        final getPhone = _MockGetAccountPhone();
+        when(() => getPhone('u1'))
+            .thenAnswer((_) async => const ApiSuccess(_accountPhone));
+        checkout = CheckoutBloc(getPhone, clock: () => now)
+          ..add(
+            CheckoutStarted(
+              uid: 'u1',
+              place: _addressPlace,
+              area: (area: _station, isPending: false),
+              method: method,
+              cartBill: cartBillViewOf(cartPage.state),
+            ),
+          );
+        addTearDown(() {
+          unawaited(cartPage.close());
+          unawaited(checkout.close());
+        });
+        await pump(
+          tester,
+          state: _full(),
+          realBloc: checkout,
+          realCartPage: cartPage,
+          config: _config(pickupMinutes: 20),
+          sendChanges: sends.stream,
+          waiting: waiting,
+          actionChanges: actions.stream,
+          connection: online
+              ? const ConnectivityOnline()
+              : const ConnectivityOffline(),
+        );
+      }
+
+      Future<void> tapButton(WidgetTester tester) async {
+        await tester.tap(find.byType(HikaButton).last);
+        await settle(tester);
+      }
+
+      /// The one order the page sent.
+      OrderSendRequested sentOrder() =>
+          verify(
+                () => sendBloc.add(captureAny(that: isA<OrderSendRequested>())),
+              ).captured.single
+              as OrderSendRequested;
+
+      for (final (name, online) in [
+        ('while the cart is checked', true),
+        ('offline', false),
+      ]) {
+        testWidgets('should send the order with the code that was not checked '
+            'when the button is tapped $name', (tester) async {
+          // Arrange
+          await pumpBills(tester, serves: null, online: online);
+          expect(footerOf(tester).total, 395);
+          expect(footerOf(tester).isBusy, isFalse);
+
+          // Act
+          await tapButton(tester);
+
+          // Assert
+          final sent = sentOrder();
+          expect(sent.cart.promoCode, code);
+          expect(sent.preview.code, isNull);
+          expect(sent.preview.total, 395);
+        });
+      }
+
+      testWidgets('should show the bill of the method with no call when it '
+          'changes', (tester) async {
+        // Arrange
+        await pumpBills(tester, serves: goodCode);
+        expect(footerOf(tester).total, 358);
+        clearInteractions(previewCart);
+
+        // Act + Assert
+        await tapShown(tester, find.text(_pickup));
+        expect(footerOf(tester).total, 333);
+        await tapShown(tester, find.text(_delivery));
+        expect(footerOf(tester).total, 358);
+        verifyNever(() => previewCart(any()));
+      });
+
+      testWidgets('should keep the bill of the answer, then not bring the '
+          'refused code back when the method changes', (tester) async {
+        // Arrange
+        await pumpBills(tester, serves: goodCode);
+        clearInteractions(previewCart);
+        final answer = OrderChanged(
+          preview: billOf(usedCode, withFee: true),
+          time: null,
+          transferOff: null,
+        );
+
+        // Act
+        sends.add(
+          OrderSendChanged(request: _request(), answer: answer, seq: 1),
+        );
+        await settle(tester);
+        final afterAnswer = footerOf(tester).total;
+        await tapShown(tester, find.text(_pickup));
+
+        // Assert
+        expect(afterAnswer, 395);
+        expect(footerOf(tester).total, 370);
+        expect(checkout.state.bill!.code, const CodeUsed(code: code));
+        verifyNever(() => previewCart(any()));
+      });
+
+      for (final (method, before, after) in [
+        (CheckoutMethod.delivery, 395, 358),
+        (CheckoutMethod.pickup, 370, 333),
+      ]) {
+        testWidgets('should ask the server once and show the code back when '
+            'the earlier order was cancelled on ${method.name}', (
+          tester,
+        ) async {
+          // Arrange
+          await pumpBills(
+            tester,
+            serves: usedCode,
+            method: method,
+            waiting: const WaitingTransferState(
+              uid: 'u1',
+              orderId: 'o0',
+              load: TransferLoad.ready,
+            ),
+          );
+          expect(footerOf(tester).total, before);
+          await tapShown(tester, find.text(_payVodafone));
+          await tapButton(tester);
+          clearInteractions(previewCart);
+          served = goodCode;
+
+          // Act
+          await tester.tap(find.text(l10n.transferCancelOld));
+          await tester.pump();
+          actions.add(const TransferActionDone(TransferActionKind.cancel, 1));
+          await settle(tester);
+
+          // Assert
+          expect(footerOf(tester).total, after);
+          verify(() => previewCart(any())).called(1);
+          verifyNever(() => sendBloc.add(any(that: isA<OrderSendRequested>())));
+        });
+      }
     });
 
     group('transfer', () {
@@ -3582,7 +3565,7 @@ void main() {
             OrderSendRequested(
               uid: 'u1',
               cart: _cart,
-              preview: _bill().preview,
+              preview: _bill(),
               draft: transferOn().draft,
               options: _options(),
             ),
@@ -3782,81 +3765,29 @@ void main() {
         verify(() => actionBloc.add(const TransferCancelled('o0'))).called(1);
       });
 
-      testWidgets('should price the delivery bill again, say it, and send '
-          'nothing when the earlier order was cancelled', (tester) async {
-        // Arrange
-        await openSheet(tester);
+      for (final method in CheckoutMethod.values) {
+        testWidgets('should ask the cart once, say it, and send nothing when '
+            'the earlier order was cancelled on ${method.name}', (
+          tester,
+        ) async {
+          // Arrange
+          await openSheet(tester, state: transferOn(method));
 
-        // Act
-        await cancelEarlier(tester);
+          // Act
+          await cancelEarlier(tester);
 
-        // Assert
-        expect(find.text(waitingTitle), findsNothing);
-        expect(find.text(cancelledOld), findsOneWidget);
-        verifyInOrder([
-          () => cartPageBloc.add(const CartBillOutdated()),
-          () => cartPageBloc.add(const CartPageRetried()),
-        ]);
-        verifyNever(() => bloc.add(const CheckoutBillOutdated()));
-        verifyNothingSent();
-        expect(transfers, isEmpty);
-      });
-
-      testWidgets('should price the pickup bill again and send nothing when '
-          'the earlier order was cancelled on pickup', (tester) async {
-        // Arrange
-        final pickup = transferOn(CheckoutMethod.pickup);
-        await openSheet(tester, state: pickup);
-
-        // Act
-        await cancelEarlier(tester);
-
-        // Assert
-        expect(find.text(cancelledOld), findsOneWidget);
-        verify(() => bloc.add(const CheckoutBillOutdated())).called(1);
-        verify(() => cartPageBloc.add(const CartBillOutdated())).called(1);
-        verifyNever(() => cartPageBloc.add(const CartPageRetried()));
-        verifyNothingSent();
-      });
-
-      testWidgets('should show the new total on the button before the next '
-          'tap when the balance came back', (tester) async {
-        // Arrange
-        await openSheet(tester);
-        await cancelEarlier(tester);
-        final back = CartPreview(
-          lines: _bill().preview.lines,
-          subtotal: 370,
-          code: null,
-          codeRule: null,
-          freeDelivery: null,
-          // The balance is back: 50 off.
-          balance: null,
-          points: null,
-          earn: null,
-          deliveryFee: 25,
-          delivery: const DeliveryPriced(
-            areaId: 'station',
-            fee: 25,
-            isFree: false,
-          ),
-          savings: 0,
-          total: 345,
-        );
-
-        // Act
-        changes.add(
-          transferOn().copyWith(
-            bill: FullBill(preview: back),
-            outcome: (kind: CheckoutOutcome.confirmed, seq: 1),
-          ),
-        );
-        await settle(tester);
-
-        // Assert
-        expect(footerOf(tester).total, 345);
-        verifyNothingSent();
-      });
+          // Assert
+          expect(find.text(waitingTitle), findsNothing);
+          expect(find.text(cancelledOld), findsOneWidget);
+          verifyInOrder([
+            () => cartPageBloc.add(const CartBillOutdated()),
+            () => cartPageBloc.add(const CartPageRetried()),
+          ]);
+          verify(() => bloc.add(const CheckoutBillOutdated())).called(1);
+          verifyNothingSent();
+          expect(transfers, isEmpty);
+        });
+      }
 
       testWidgets('should send the transfer with a real answer when it is '
           'lost at confirm', (tester) async {
@@ -3864,7 +3795,7 @@ void main() {
         await pumpTransfer(tester);
         await confirm(tester);
         final answer = OrderChanged(
-          preview: _bill().preview,
+          preview: _bill(),
           time: null,
           transferOff: TransferLostReason.methodOff,
         );

@@ -10,11 +10,10 @@ import '../../../../core/widgets/hika_icon.dart';
 import '../../../../core/widgets/hika_link_button.dart';
 import '../../../../core/widgets/hika_pressable.dart';
 import '../../../../core/widgets/inline_alert.dart';
-import '../../../../core/widgets/inline_error_block.dart';
 import '../../../../core/widgets/section_title.dart';
 import '../../../cart/domain/entities/cart.dart';
-import '../../../cart/domain/entities/cart_bill.dart';
 import '../../../cart/domain/entities/cart_line.dart';
+import '../../../cart/domain/entities/cart_preview.dart';
 import '../../../cart/domain/utils/line_details.dart';
 import '../../../cart/presentation/line_choices_text.dart';
 import '../../../cart/presentation/widgets/cart_bill_card.dart';
@@ -22,18 +21,16 @@ import '../../../cart/presentation/widgets/cart_bill_skeleton.dart';
 import '../../../menu/domain/entities/menu.dart';
 import '../../domain/entities/checkout_draft.dart';
 import '../../domain/entities/order_change.dart';
-import '../bloc/checkout_bloc.dart';
 import '../bloc/order_send_bloc.dart';
 import 'checkout_change_alerts.dart';
 import 'order_send_alert.dart';
 
 /// What is paid for, under its title (design `M5-16-Checkout`: full, pickup,
-/// outrange, callout; P1, Q23, Q26, Q28).
+/// outrange, callout; P1, Q23, Q28).
 ///
 /// One card: the row «3 أصناف» that opens the billed lines in place, the rows
 /// of the bill ([CartBillRows]) and the points line; «تعديل السلة» under it.
-/// No bill yet → the bars of the cart. The server could not price → the box
-/// «تعذر تحديث الأسعار» over the card. Every item out → the alert alone.
+/// No bill yet → the bars of the cart. Every item out → the alert alone.
 /// After a `changed` answer, its alerts over the card and the rows they moved
 /// on yellow (Z12-Z15). While an order has no sure answer, its alert under
 /// the title, over them ([OrderSendAlert], P3). The widget decides nothing:
@@ -42,12 +39,10 @@ class CheckoutSummary extends StatelessWidget {
   const CheckoutSummary({
     required this.lines,
     required this.bill,
-    required this.pricing,
     required this.method,
     required this.hasPlace,
     required this.menu,
     required this.isAllOut,
-    required this.onRetry,
     required this.onEditCart,
     this.changes = const [],
     this.cart = Cart.empty,
@@ -61,8 +56,7 @@ class CheckoutSummary extends StatelessWidget {
   final List<CartLine> lines;
 
   /// The bill of [method], null while there is none to show.
-  final CartBill? bill;
-  final CheckoutLoad pricing;
+  final CartPreview? bill;
 
   /// Delivery or pickup: whether the bill has a fee row.
   final CheckoutMethod method;
@@ -76,9 +70,6 @@ class CheckoutSummary extends StatelessWidget {
 
   /// Every item of the order is sold out (Q28).
   final bool isAllOut;
-
-  /// Asks for the prices again, from the box of a failed pricing.
-  final VoidCallback onRetry;
 
   /// Opens the cart, from «تعديل السلة».
   final VoidCallback onEditCart;
@@ -126,18 +117,7 @@ class CheckoutSummary extends StatelessWidget {
                       menu: menu,
                       areaName: areaName,
                     ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: HikaSpacing.sm,
-                      children: [
-                        if (pricing == CheckoutLoad.failed)
-                          InlineErrorBlock(
-                            message: l10n.cartPriceErrorTitle,
-                            onRetry: onRetry,
-                          ),
-                        ?_card(context),
-                      ],
-                    ),
+                    _card(context),
                   ],
                 ),
         ),
@@ -160,18 +140,12 @@ class CheckoutSummary extends StatelessWidget {
     );
   }
 
-  /// The card, or the bars while there is no bill. Null when the pricing
-  /// failed with nothing to show: the box says it all.
-  Widget? _card(BuildContext context) {
+  /// The card, or the bars while there is no bill.
+  Widget _card(BuildContext context) {
     final bill = this.bill;
-    if (bill == null) {
-      return pricing == CheckoutLoad.failed ? null : const CartBillSkeleton();
-    }
+    if (bill == null) return const CartBillSkeleton();
     final l10n = AppLocalizations.of(context);
-    final points = switch (bill) {
-      FullBill(:final preview) => preview.points,
-      LocalBill() => null,
-    };
+    final points = bill.points;
 
     return CartBillFrame(
       child: Column(

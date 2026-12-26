@@ -37,7 +37,6 @@ import '../../features/cart/presentation/pages/cart_page.dart';
 import '../../features/checkout/domain/entities/checkout_draft.dart';
 import '../../features/checkout/presentation/bloc/checkout_bloc.dart';
 import '../../features/checkout/presentation/pages/checkout_page.dart';
-import '../../features/connectivity/presentation/bloc/connectivity_bloc.dart';
 import '../../features/home/presentation/bloc/home_bloc.dart';
 import '../../features/home/presentation/pages/home_page.dart';
 import '../../features/menu/presentation/bloc/item_details_bloc.dart';
@@ -438,9 +437,6 @@ class _CheckoutRouteState extends State<_CheckoutRoute> {
                 area: liveAreaOf(place.area),
                 method: widget.method,
                 cartBill: cartBillViewOf(context.read<CartPageBloc>().state),
-                online:
-                    context.read<ConnectivityBloc>().state
-                        is! ConnectivityOffline,
               ),
             );
           },

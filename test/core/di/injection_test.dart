@@ -36,7 +36,6 @@ import 'package:hika_app/features/cart/domain/usecases/clear_cart.dart';
 import 'package:hika_app/features/cart/domain/usecases/empty_cart.dart';
 import 'package:hika_app/features/cart/domain/usecases/load_bill_rules.dart';
 import 'package:hika_app/features/cart/domain/usecases/load_cart.dart';
-import 'package:hika_app/features/cart/domain/usecases/load_last_bill.dart';
 import 'package:hika_app/features/cart/domain/usecases/preview_cart.dart';
 import 'package:hika_app/features/cart/domain/usecases/replace_line.dart';
 import 'package:hika_app/features/cart/domain/usecases/restore_cart.dart';
@@ -381,7 +380,6 @@ void main() {
         await configureWithFakeFunctions();
 
         expect(sl<PreviewCart>(), isA<PreviewCart>());
-        expect(sl<LoadLastBill>(), isA<LoadLastBill>());
         expect(sl<LoadBillRules>(), isA<LoadBillRules>());
       });
 

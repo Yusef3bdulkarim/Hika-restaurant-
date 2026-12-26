@@ -17,7 +17,6 @@ final class CheckoutStarted extends CheckoutEvent {
     required this.area,
     required this.method,
     required this.cartBill,
-    required this.online,
   });
 
   final String uid;
@@ -25,10 +24,9 @@ final class CheckoutStarted extends CheckoutEvent {
   final CheckoutArea area;
   final CheckoutMethod method;
   final CartBillView cartBill;
-  final bool online;
 
   @override
-  List<Object?> get props => [uid, place, area, method, cartBill, online];
+  List<Object?> get props => [uid, place, area, method, cartBill];
 }
 
 /// The config is on its way: the first one, or a new one that the page asked
@@ -48,7 +46,7 @@ final class CheckoutConfigChanged extends CheckoutEvent {
   List<Object?> get props => [config];
 }
 
-/// The cart's bloc said something new about its bill.
+/// The cart's bloc said something new about its bills.
 final class CheckoutCartBillChanged extends CheckoutEvent {
   const CheckoutCartBillChanged(this.cartBill);
 
@@ -134,11 +132,6 @@ final class CheckoutTimesAsked extends CheckoutEvent {
   const CheckoutTimesAsked();
 }
 
-/// «إعادة المحاولة» of the pickup bill.
-final class CheckoutRetried extends CheckoutEvent {
-  const CheckoutRetried();
-}
-
 /// `placeOrder` answered `changed` to [request]: nothing was made, and
 /// [answer] is the bill as the server prices it now (Z12, Z16, Z17).
 final class CheckoutAnswerReceived extends CheckoutEvent {
@@ -151,19 +144,11 @@ final class CheckoutAnswerReceived extends CheckoutEvent {
   List<Object?> get props => [request, answer];
 }
 
-/// The bills the page knows are older than the server: an earlier order was
-/// cancelled, and its balance and code are back (08 X31).
+/// An earlier order was cancelled, and its balance and code are back (08 X31):
+/// the bill of a `changed` answer from before is not the server's any more. The
+/// cart asks for its own.
 final class CheckoutBillOutdated extends CheckoutEvent {
   const CheckoutBillOutdated();
-}
-
-final class CheckoutOnlineChanged extends CheckoutEvent {
-  const CheckoutOnlineChanged(this.online);
-
-  final bool online;
-
-  @override
-  List<Object?> get props => [online];
 }
 
 /// The account phone of [uid] is asked for. Private: the public handlers add
@@ -175,15 +160,4 @@ final class _CheckoutPhoneLoad extends CheckoutEvent {
 
   @override
   List<Object?> get props => [uid];
-}
-
-/// The pickup bill of [request] is asked for. Private, like
-/// [_CheckoutPhoneLoad], with its own handler: they never end each other.
-final class _CheckoutBillLoad extends CheckoutEvent {
-  const _CheckoutBillLoad(this.request);
-
-  final _BillRequest request;
-
-  @override
-  List<Object?> get props => [request];
 }

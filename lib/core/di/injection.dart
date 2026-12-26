@@ -75,7 +75,6 @@ import '../../features/cart/domain/usecases/clear_cart.dart';
 import '../../features/cart/domain/usecases/empty_cart.dart';
 import '../../features/cart/domain/usecases/load_bill_rules.dart';
 import '../../features/cart/domain/usecases/load_cart.dart';
-import '../../features/cart/domain/usecases/load_last_bill.dart';
 import '../../features/cart/domain/usecases/preview_cart.dart';
 import '../../features/cart/domain/usecases/replace_line.dart';
 import '../../features/cart/domain/usecases/restore_cart.dart';
@@ -287,7 +286,6 @@ void configureDependencies() {
       () => CartPricingRepositoryImpl(sl(), sl()),
     )
     ..registerLazySingleton<PreviewCart>(() => PreviewCart(sl()))
-    ..registerLazySingleton<LoadLastBill>(() => LoadLastBill(sl()))
     ..registerLazySingleton<LoadBillRules>(() => LoadBillRules(sl()))
     ..registerLazySingleton<CartBloc>(
       () =>
@@ -512,13 +510,7 @@ void configureDependencies() {
     ..registerFactory<CartMenuBloc>(
       () => CartMenuBloc(sl<WatchMenu>(), sl<WatchPromoCodes>()),
     )
-    ..registerFactory<CheckoutBloc>(
-      () => CheckoutBloc(
-        sl<PreviewCart>(),
-        sl<LoadLastBill>(),
-        sl<GetAccountPhone>(),
-      ),
-    )
+    ..registerFactory<CheckoutBloc>(() => CheckoutBloc(sl<GetAccountPhone>()))
     ..registerFactory<OrderPlacedBloc>(() => OrderPlacedBloc(sl<WatchOrder>()))
     ..registerFactory<PushPromptBloc>(
       () => PushPromptBloc(sl<OpenPushPrompt>(), sl<TurnOnNotifications>()),

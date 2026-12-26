@@ -241,6 +241,32 @@ void main() {
         expect(request.seen.discount, 0);
       });
 
+      for (final (name, code) in [
+        ('it was not found', const CodeNotFound(code: 'HIKA10')),
+        ('it was used before', const CodeUsed(code: 'HIKA10')),
+      ]) {
+        test('should send no code with discount 0 when $name', () {
+          final request = _build(
+            cart: Cart(lines: [_pizza, _feteer], promoCode: 'HIKA10'),
+            preview: _preview(code: code),
+          );
+
+          expect(request.promoCode, isNull);
+          expect(request.seen.discount, 0);
+        });
+      }
+
+      test('should send the code with discount 0 when it was not checked '
+          'yet', () {
+        final request = _build(
+          cart: Cart(lines: [_pizza, _feteer], promoCode: 'HIKA10'),
+          preview: _preview(),
+        );
+
+        expect(request.promoCode, 'HIKA10');
+        expect(request.seen.discount, 0);
+      });
+
       test('should send no code with discount 0 when the cart has none', () {
         final request = _build();
 

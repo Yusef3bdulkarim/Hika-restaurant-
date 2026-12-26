@@ -6,7 +6,6 @@ import 'package:hika_app/core/theme/hika_spacing.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/core/utils/formatters.dart';
 import 'package:hika_app/core/widgets/hika_icon.dart';
-import 'package:hika_app/features/cart/domain/entities/cart_bill.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_preview.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_bill_card.dart';
 
@@ -23,7 +22,7 @@ const _priced = DeliveryPriced(areaId: 'a', fee: 25, isFree: false);
 const _free = DeliveryPriced(areaId: 'a', fee: 25, isFree: true);
 const _freeReached = FreeDelivery(minOrder: 300, left: 0);
 
-FullBill _full({
+CartPreview _full({
   int subtotal = 445,
   CodeState? code = const CodeApplied(code: 'HIKA50', discount: 50),
   FreeDelivery? freeDelivery = const FreeDelivery(minOrder: 500, left: 105),
@@ -32,24 +31,22 @@ FullBill _full({
   CartDelivery? delivery,
   int savings = 50,
   int total = 395,
-}) => FullBill(
-  preview: CartPreview(
-    lines: const {},
-    subtotal: subtotal,
-    code: code,
-    codeRule: null,
-    freeDelivery: freeDelivery,
-    balance: balance,
-    points: points,
-    earn: null,
-    deliveryFee: switch (delivery) {
-      DeliveryPriced(:final fee, :final isFree) => isFree ? 0 : fee,
-      _ => null,
-    },
-    delivery: delivery,
-    savings: savings,
-    total: total,
-  ),
+}) => CartPreview(
+  lines: const {},
+  subtotal: subtotal,
+  code: code,
+  codeRule: null,
+  freeDelivery: freeDelivery,
+  balance: balance,
+  points: points,
+  earn: null,
+  deliveryFee: switch (delivery) {
+    DeliveryPriced(:final fee, :final isFree) => isFree ? 0 : fee,
+    _ => null,
+  },
+  delivery: delivery,
+  savings: savings,
+  total: total,
 );
 
 void main() {
@@ -58,7 +55,7 @@ void main() {
 
   Future<void> pump(
     WidgetTester tester,
-    CartBill bill, {
+    CartPreview bill, {
     bool showFee = true,
     String? feeLaterText,
     Set<CartBillRow> marked = const {},
@@ -79,9 +76,7 @@ void main() {
             // The card scrolls with the cart page.
             child: SingleChildScrollView(
               child: switch ((showFee, feeLaterText, marked.isEmpty)) {
-                (true, null, true) when bill is FullBill => CartBillCard(
-                  bill: bill.preview,
-                ),
+                (true, null, true) => CartBillCard(bill: bill),
                 _ => CartBillRows(
                   bill: bill,
                   showFee: showFee,
@@ -463,36 +458,6 @@ void main() {
       });
     });
 
-    group('local bill', () {
-      testWidgets('should show the sum as the total, last', (tester) async {
-        // Arrange + Act
-        await pump(tester, LocalBill(subtotal: 445, unavailable: const {}));
-
-        // Assert
-        expect(textsOf(tester), [
-          _subtotalLabel,
-          l10n.money(445),
-          _feeLabel,
-          _feeLater,
-          _totalLabel,
-          l10n.money(445),
-        ]);
-      });
-
-      testWidgets('should not overflow at 130% font on a 360 wide '
-          'screen', (tester) async {
-        // Arrange + Act
-        await pump(
-          tester,
-          LocalBill(subtotal: 12445, unavailable: const {}),
-          textScale: 1.3,
-        );
-
-        // Assert
-        expect(tester.takeException(), isNull);
-      });
-    });
-
     group('semantics', () {
       testWidgets('should read each row as its own node', (tester) async {
         // Arrange + Act
@@ -560,16 +525,11 @@ void main() {
   group('CartBillRows', () {
     group('showFee', () {
       for (final (name, bill, total) in [
-        ('the bill is full', _full(delivery: _priced, total: 420), 420),
+        ('the delivery is paid', _full(delivery: _priced, total: 420), 420),
         (
           'the delivery is free',
           _full(delivery: _free, freeDelivery: _freeReached),
           395,
-        ),
-        (
-          'the bill is local',
-          LocalBill(subtotal: 445, unavailable: const {}),
-          445,
         ),
       ]) {
         testWidgets('should show no fee row when it is off and $name', (
@@ -590,17 +550,13 @@ void main() {
       const later = 'تحدد بعد إضافة العنوان';
 
       for (final (name, bill) in [
-        ('there is no area in a full bill', _full(freeDelivery: null)),
+        ('there is no area', _full(freeDelivery: null)),
         (
-          'the area is closed in a full bill',
+          'the area is closed',
           _full(
             delivery: const DeliveryClosed(areaId: 'a'),
             freeDelivery: _freeReached,
           ),
-        ),
-        (
-          'there is no area in a local bill',
-          LocalBill(subtotal: 445, unavailable: const {}),
         ),
       ]) {
         testWidgets('should show it in place of the note of the cart when '

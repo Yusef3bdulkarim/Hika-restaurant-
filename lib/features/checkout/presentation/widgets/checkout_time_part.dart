@@ -87,8 +87,7 @@ class CheckoutTimePart extends StatelessWidget {
         // The bloc never says ready with nothing: the bars are what is left.
         CheckoutLoad.loading ||
         CheckoutLoad.ready => const CheckoutTimeSkeleton(),
-        // The times need no connection: the bloc never says offline here.
-        CheckoutLoad.offline || CheckoutLoad.failed => InlineErrorBlock(
+        CheckoutLoad.failed => InlineErrorBlock(
           message: l10n.checkoutTimesFailed,
           onRetry: onRetry,
         ),

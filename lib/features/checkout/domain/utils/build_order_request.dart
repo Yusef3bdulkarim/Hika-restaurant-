@@ -10,6 +10,9 @@ import 'package:hika_app/features/checkout/domain/utils/draft_rules.dart';
 
 /// The request of [draft] for [cart] as [preview] billed it (U6-U8).
 ///
+/// A code that was not checked yet, which [preview] knows nothing about, is
+/// sent with no discount seen: the server checks it (plan 11 B9).
+///
 /// Throws [ArgumentError] when the draft cannot be confirmed
 /// ([confirmBlockOf]), when a delivery has no saved address, or when the
 /// phone breaks the account phone rules.
@@ -39,7 +42,10 @@ OrderRequest buildOrderRequest({
   return OrderRequest(
     id: id,
     lines: _billedLines(cart, preview),
-    promoCode: code is CodeApplied ? cart.promoCode : null,
+    promoCode: switch (code) {
+      CodeApplied() || null => cart.promoCode,
+      CodeBelowMin() || CodeRefusal() => null,
+    },
     useBalance: applied > 0,
     method: draft.method,
     addressId: _addressIdOf(draft),

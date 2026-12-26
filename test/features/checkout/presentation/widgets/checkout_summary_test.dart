@@ -6,16 +6,13 @@ import 'package:hika_app/core/theme/hika_motion.dart';
 import 'package:hika_app/core/theme/hika_theme.dart';
 import 'package:hika_app/core/utils/formatters.dart';
 import 'package:hika_app/core/widgets/inline_alert.dart';
-import 'package:hika_app/core/widgets/inline_error_block.dart';
 import 'package:hika_app/features/cart/domain/entities/cart.dart';
-import 'package:hika_app/features/cart/domain/entities/cart_bill.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_line.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_preview.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_bill_card.dart';
 import 'package:hika_app/features/cart/presentation/widgets/cart_bill_skeleton.dart';
 import 'package:hika_app/features/checkout/domain/entities/checkout_draft.dart';
 import 'package:hika_app/features/checkout/domain/entities/order_change.dart';
-import 'package:hika_app/features/checkout/presentation/bloc/checkout_bloc.dart';
 import 'package:hika_app/features/checkout/presentation/bloc/order_send_bloc.dart';
 import 'package:hika_app/features/checkout/presentation/widgets/checkout_summary.dart';
 import 'package:hika_app/features/menu/domain/entities/meal.dart';
@@ -32,8 +29,6 @@ const _feeByPhone = 'يحددها المطعم عند التواصل';
 const _feeLaterCart = 'تحدد بعد اختيار المنطقة';
 const _feeLaterCheckout = 'تحدد بعد إضافة العنوان';
 const _allOut = 'نفدت كل الأصناف في طلبك اليوم';
-const _priceError = 'تعذر تحديث الأسعار';
-const _retry = 'إعادة المحاولة';
 const _editCart = 'تعديل السلة';
 
 const _pizzaName = 'بيتزا ميكس لحوم';
@@ -124,28 +119,26 @@ const _priced = DeliveryPriced(areaId: 'a', fee: 25, isFree: false);
 const _balance = BalanceState(available: 17, minUse: 10, applied: 17, left: 0);
 
 /// The bill of the design: 445 − 50 + the fee − 17.
-FullBill _full({
+CartPreview _full({
   CartDelivery? delivery = _priced,
   Points? points = const Points(points: 260, value: 13),
   required int total,
-}) => FullBill(
-  preview: CartPreview(
-    lines: const {},
-    subtotal: 445,
-    code: const CodeApplied(code: 'HIKA50', discount: 50),
-    codeRule: null,
-    freeDelivery: null,
-    balance: _balance,
-    points: points,
-    earn: null,
-    deliveryFee: switch (delivery) {
-      DeliveryPriced(:final fee) => fee,
-      _ => null,
-    },
-    delivery: delivery,
-    savings: 50,
-    total: total,
-  ),
+}) => CartPreview(
+  lines: const {},
+  subtotal: 445,
+  code: const CodeApplied(code: 'HIKA50', discount: 50),
+  codeRule: null,
+  freeDelivery: null,
+  balance: _balance,
+  points: points,
+  earn: null,
+  deliveryFee: switch (delivery) {
+    DeliveryPriced(:final fee) => fee,
+    _ => null,
+  },
+  delivery: delivery,
+  savings: 50,
+  total: total,
 );
 
 void main() {
@@ -154,12 +147,11 @@ void main() {
   final pointsPickup = l10n.checkoutPointsPickup(260, '260', l10n.money(13));
 
   /// Pumps the summary on a [width] wide screen, in a scroll as in the page,
-  /// and collects the taps on «تعديل السلة» and on «إعادة المحاولة».
-  Future<({List<void> edits, List<void> retries})> pump(
+  /// and collects the taps on «تعديل السلة».
+  Future<List<void>> pump(
     WidgetTester tester, {
     List<CartLine>? lines,
-    CartBill? bill,
-    CheckoutLoad pricing = CheckoutLoad.ready,
+    CartPreview? bill,
     CheckoutMethod method = CheckoutMethod.delivery,
     bool hasPlace = true,
     Menu? menu = _menu,
@@ -172,7 +164,6 @@ void main() {
     OrderSendState send = const OrderSendIdle(),
   }) async {
     final edits = <void>[];
-    final retries = <void>[];
     await tester.pumpWidget(
       MaterialApp(
         theme: HikaTheme.light(),
@@ -192,12 +183,10 @@ void main() {
                   child: CheckoutSummary(
                     lines: lines ?? _threeLines,
                     bill: bill,
-                    pricing: pricing,
                     method: method,
                     hasPlace: hasPlace,
                     menu: menu,
                     isAllOut: isAllOut,
-                    onRetry: () => retries.add(null),
                     onEditCart: () => edits.add(null),
                     changes: changes,
                     cart: cart ?? Cart(lines: _threeLines, promoCode: _code),
@@ -211,7 +200,7 @@ void main() {
         ),
       ),
     );
-    return (edits: edits, retries: retries);
+    return edits;
   }
 
   /// Every text of the summary, from the title down.
@@ -308,28 +297,6 @@ void main() {
 
         expect(textsOf(tester), containsAllInOrder([_feeLabel, _feeLaterCart]));
         expect(find.text(_feeLaterCheckout), findsNothing);
-      });
-
-      testWidgets('should show a local bill with its subtotal and total', (
-        tester,
-      ) async {
-        await pump(
-          tester,
-          bill: LocalBill(subtotal: 445, unavailable: const {}),
-          hasPlace: false,
-        );
-
-        expect(textsOf(tester), [
-          _title,
-          l10n.checkoutItems(3),
-          _subtotalLabel,
-          l10n.money(445),
-          _feeLabel,
-          _feeLaterCheckout,
-          _totalLabel,
-          l10n.money(445),
-          _editCart,
-        ]);
       });
     });
 
@@ -526,58 +493,11 @@ void main() {
       testWidgets('should show the bars of the cart while there is no bill', (
         tester,
       ) async {
-        await pump(tester, pricing: CheckoutLoad.loading);
+        await pump(tester);
 
         expect(find.byType(CartBillSkeleton), findsOneWidget);
         expect(find.byType(CartBillRows), findsNothing);
         expect(find.text(_editCart), findsOneWidget);
-      });
-
-      testWidgets('should show the price error box over the bill when the '
-          'pricing failed', (tester) async {
-        await pump(
-          tester,
-          bill: _full(total: 403),
-          pricing: CheckoutLoad.failed,
-        );
-
-        expect(find.byType(InlineErrorBlock), findsOneWidget);
-        expect(
-          textsOf(tester),
-          containsAllInOrder([_priceError, _retry, _totalLabel]),
-        );
-      });
-
-      testWidgets('should show the price error box alone when the pricing '
-          'failed with no bill', (tester) async {
-        await pump(tester, pricing: CheckoutLoad.failed);
-
-        expect(find.byType(InlineErrorBlock), findsOneWidget);
-        expect(find.byType(CartBillSkeleton), findsNothing);
-        expect(find.byType(CartBillFrame), findsNothing);
-      });
-
-      testWidgets('should call onRetry once when the retry of the box is '
-          'tapped', (tester) async {
-        final taps = await pump(tester, pricing: CheckoutLoad.failed);
-
-        await tester.tap(find.text(_retry));
-
-        expect(taps.retries, hasLength(1));
-        expect(taps.edits, isEmpty);
-      });
-
-      testWidgets('should show the last bill with no box when offline', (
-        tester,
-      ) async {
-        await pump(
-          tester,
-          bill: _full(total: 403),
-          pricing: CheckoutLoad.offline,
-        );
-
-        expect(find.byType(InlineErrorBlock), findsNothing);
-        expect(find.text(l10n.money(403)), findsOneWidget);
       });
 
       testWidgets('should show the all out alert alone when every item is '
@@ -848,12 +768,11 @@ void main() {
       testWidgets('should call onEditCart once when «تعديل السلة» is tapped', (
         tester,
       ) async {
-        final taps = await pump(tester, bill: _full(total: 403));
+        final edits = await pump(tester, bill: _full(total: 403));
 
         await tester.tap(find.text(_editCart));
 
-        expect(taps.edits, hasLength(1));
-        expect(taps.retries, isEmpty);
+        expect(edits, hasLength(1));
       });
     });
 
@@ -863,7 +782,6 @@ void main() {
         tester,
         lines: [_pizza(qty: 12, unitPrice: 1700), _meal, _feteer],
         bill: _full(total: 403),
-        pricing: CheckoutLoad.failed,
         textScale: 1.3,
       );
       await toggle(tester);

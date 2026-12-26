@@ -11,11 +11,8 @@ import 'package:hika_app/features/app_config/domain/entities/app_config.dart';
 import 'package:hika_app/features/app_config/domain/entities/opening_hours.dart';
 import 'package:hika_app/features/auth/domain/usecases/get_account_phone.dart';
 import 'package:hika_app/features/cart/domain/entities/cart.dart';
-import 'package:hika_app/features/cart/domain/entities/cart_bill.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_line.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_preview.dart';
-import 'package:hika_app/features/cart/domain/usecases/load_last_bill.dart';
-import 'package:hika_app/features/cart/domain/usecases/preview_cart.dart';
 import 'package:hika_app/features/checkout/domain/entities/checkout_draft.dart';
 import 'package:hika_app/features/checkout/domain/entities/checkout_options.dart';
 import 'package:hika_app/features/checkout/domain/entities/order_change.dart';
@@ -28,18 +25,7 @@ import 'package:hika_app/features/checkout/presentation/bloc/checkout_bloc.dart'
 import 'package:hika_app/features/orders/domain/entities/order_payment.dart';
 import 'package:mocktail/mocktail.dart';
 
-class _MockPreviewCart extends Mock implements PreviewCart {}
-
-class _MockLoadLastBill extends Mock implements LoadLastBill {}
-
 class _MockGetAccountPhone extends Mock implements GetAccountPhone {}
-
-typedef _BillParams = ({
-  String uid,
-  Cart cart,
-  bool useBalance,
-  String? areaId,
-});
 
 const _uid = 'u1';
 const _phone = '01012345678';
@@ -52,15 +38,15 @@ const CartBillView _cartBill = (
   cart: Cart.empty,
   useBalance: false,
   bill: null,
-  load: CheckoutLoad.loading,
+  pickupBill: null,
 );
 
 CartBillView _view(
   Cart cart, {
-  CartBill? bill,
-  CheckoutLoad load = CheckoutLoad.ready,
+  CartPreview? bill,
+  CartPreview? pickupBill,
   bool useBalance = false,
-}) => (cart: cart, useBalance: useBalance, bill: bill, load: load);
+}) => (cart: cart, useBalance: useBalance, bill: bill, pickupBill: pickupBill);
 
 ItemLine _pizza(int qty, {int unitPrice = 100}) =>
     ItemLine(itemId: 'i1', name: 'بيتزا', qty: qty, unitPrice: unitPrice);
@@ -84,20 +70,16 @@ CartPreview _preview(int total, [Map<String, LineStatus> lines = const {}]) =>
       total: total,
     );
 
-/// The bill of the cart, with the delivery fee in.
-final _deliveryBill = FullBill(preview: _preview(200));
-final _pickupBill = FullBill(preview: _preview(180));
-final _pickupBill2 = FullBill(preview: _preview(280));
-final _localBill = LocalBill(
-  subtotal: 100,
-  unavailable: {_feteer.key: const LineSoldOut(unitPrice: 80)},
-);
+/// The bills of the cart: with the delivery fee in, and for a pickup.
+final _deliveryBill = _preview(200);
+final _pickupBill = _preview(180);
+
+/// The bills of the cart after it changed.
+final _deliveryBill2 = _preview(300);
+final _pickupBill2 = _preview(280);
 
 /// Marks a helper argument that was not passed.
 const Object _unset = Object();
-
-_BillParams _pickupBillOf(Cart cart, {bool useBalance = false}) =>
-    (uid: _uid, cart: cart, useBalance: useBalance, areaId: null);
 
 /// 12:00 م of 22 Dec 2026 in Cairo (UTC+2).
 final _noon = DateTime.utc(2026, 12, 22, 10);
@@ -195,8 +177,6 @@ CheckoutState _without(CheckoutDraft draft, CheckoutLoad times) =>
     CheckoutState(draft: draft, times: times);
 
 void main() {
-  late _MockPreviewCart mockPreviewCart;
-  late _MockLoadLastBill mockLoadLastBill;
   late _MockGetAccountPhone mockGetAccountPhone;
 
   /// The clock of the phone.
@@ -210,26 +190,16 @@ void main() {
   final cityOptionsLater = _options(now: halfPastNoon);
   final pickupOptions = _options(method: CheckoutMethod.pickup);
 
-  setUpAll(() {
-    registerFallbackValue(_pickupBillOf(Cart.empty));
-  });
-
   setUp(() {
     now = _noon;
-    mockPreviewCart = _MockPreviewCart();
-    mockLoadLastBill = _MockLoadLastBill();
     mockGetAccountPhone = _MockGetAccountPhone();
     // The account phone gets no answer unless the test gives one.
     when(() => mockGetAccountPhone(any()))
         .thenAnswer((_) => Completer<ApiResult<String>>().future);
   });
 
-  CheckoutBloc buildBloc() => CheckoutBloc(
-    mockPreviewCart,
-    mockLoadLastBill,
-    mockGetAccountPhone,
-    clock: () => now,
-  );
+  CheckoutBloc buildBloc() =>
+      CheckoutBloc(mockGetAccountPhone, clock: () => now);
 
   void stubPhone(ApiResult<String> result) {
     when(() => mockGetAccountPhone(_uid)).thenAnswer((_) async => result);
@@ -242,37 +212,17 @@ void main() {
     return answer;
   }
 
-  void stubPreview(Cart cart, ApiResult<CartPreview> result) {
-    when(() => mockPreviewCart(_pickupBillOf(cart)))
-        .thenAnswer((_) async => result);
-  }
-
-  /// The server prices [cart] only when the completer is completed.
-  Completer<ApiResult<CartPreview>> stubPreviewSlow(Cart cart) {
-    final answer = Completer<ApiResult<CartPreview>>();
-    when(() => mockPreviewCart(_pickupBillOf(cart)))
-        .thenAnswer((_) => answer.future);
-    return answer;
-  }
-
-  void stubLastBill(Cart cart, CartBill bill) {
-    when(() => mockLoadLastBill(_pickupBillOf(cart)))
-        .thenAnswer((_) async => ApiSuccess(bill));
-  }
-
   CheckoutStarted started({
     DeliveryPlace place = _home,
     CheckoutArea? area,
     CheckoutMethod method = CheckoutMethod.delivery,
     CartBillView cartBill = _cartBill,
-    bool online = true,
   }) => CheckoutStarted(
     uid: _uid,
     place: place,
     area: area ?? (place is NoPlace ? _noArea : _live(_area())),
     method: method,
     cartBill: cartBill,
-    online: online,
   );
 
   /// Starts the page, with the config right after it as the page sends it,
@@ -284,48 +234,38 @@ void main() {
     CheckoutMethod method = CheckoutMethod.delivery,
     CartBillView cartBill = _cartBill,
     AppConfig? config,
-    bool online = true,
   }) async {
     bloc
       ..add(
-        started(
-          place: place,
-          area: area,
-          method: method,
-          cartBill: cartBill,
-          online: online,
-        ),
+        started(place: place, area: area, method: method, cartBill: cartBill),
       )
       ..add(CheckoutConfigChanged(config ?? _config()));
     await bloc.stream.firstWhere((s) => s.times != CheckoutLoad.loading);
   }
 
-  /// Starts on delivery with the priced cart and the city times, then waits
-  /// for them.
-  Future<void> startedPriced(CheckoutBloc bloc) =>
-      startedAnswered(bloc, cartBill: _view(_cart1, bill: _deliveryBill));
+  /// Starts on [method] with the bills of the cart, then waits for the times.
+  Future<void> startedPriced(
+    CheckoutBloc bloc, {
+    CheckoutMethod method = CheckoutMethod.delivery,
+  }) => startedAnswered(
+    bloc,
+    method: method,
+    cartBill: _view(_cart1, bill: _deliveryBill, pickupBill: _pickupBill),
+  );
 
   /// The delivery state with the cart's bill, the times ready. Pass
   /// `bill: null` for none.
-  CheckoutState delivered({
-    Cart? cart,
-    Object? bill = _unset,
-    CheckoutLoad pricing = CheckoutLoad.ready,
-  }) => _ready(_draft(), cityOptions).copyWith(
-    cart: cart ?? _cart1,
-    bill: identical(bill, _unset) ? _deliveryBill : bill as CartBill?,
-    pricing: pricing,
-  );
+  CheckoutState delivered({Cart? cart, Object? bill = _unset}) =>
+      _ready(_draft(), cityOptions).copyWith(
+        cart: cart ?? _cart1,
+        bill: identical(bill, _unset) ? _deliveryBill : bill,
+      );
 
   /// The pickup state with [bill], the times ready.
-  CheckoutState pickedUp({
-    Cart? cart,
-    CartBill? bill,
-    CheckoutLoad pricing = CheckoutLoad.ready,
-  }) => _ready(
+  CheckoutState pickedUp({Cart? cart, CartPreview? bill}) => _ready(
     _draft(method: CheckoutMethod.pickup),
     pickupOptions,
-  ).copyWith(cart: cart ?? _cart1, bill: bill, pricing: pricing);
+  ).copyWith(cart: cart ?? _cart1, bill: bill ?? _pickupBill);
 
   group('CheckoutBloc', () {
     test('should start loading with an empty delivery draft', () {
@@ -368,14 +308,6 @@ void main() {
         ],
         verify: (bloc) =>
             expect(bloc.state.options!.asap, const AsapOk(minutes: 20)),
-      );
-
-      blocTest<CheckoutBloc, CheckoutState>(
-        'should have the times when started offline',
-        build: buildBloc,
-        act: (bloc) => startedAnswered(bloc, online: false),
-        skip: 1,
-        expect: () => [_ready(_draft(), cityOptions)],
       );
 
       blocTest<CheckoutBloc, CheckoutState>(
@@ -510,22 +442,6 @@ void main() {
             _draft(method: CheckoutMethod.pickup, time: SlotChoice(slot14)),
             pickupOptions,
           ),
-        ],
-      );
-
-      blocTest<CheckoutBloc, CheckoutState>(
-        'should have the pickup times when the method changes while known '
-        'offline',
-        build: buildBloc,
-        act: (bloc) async {
-          await startedAnswered(bloc);
-          bloc
-            ..add(const CheckoutOnlineChanged(false))
-            ..add(const CheckoutMethodChosen(CheckoutMethod.pickup));
-        },
-        skip: 2,
-        expect: () => [
-          _ready(_draft(method: CheckoutMethod.pickup), pickupOptions),
         ],
       );
     });
@@ -693,20 +609,6 @@ void main() {
         skip: 2,
         expect: () => [_ready(_draft(), cityOptionsLater)],
       );
-
-      blocTest<CheckoutBloc, CheckoutState>(
-        'should have the times when known offline',
-        build: buildBloc,
-        act: (bloc) async {
-          await startedAnswered(bloc);
-          now = halfPastNoon;
-          bloc
-            ..add(const CheckoutOnlineChanged(false))
-            ..add(const CheckoutTimesAsked());
-        },
-        skip: 2,
-        expect: () => [_ready(_draft(), cityOptionsLater)],
-      );
     });
 
     group('lost choice', () {
@@ -826,343 +728,100 @@ void main() {
 
     group('CheckoutCartBillChanged', () {
       blocTest<CheckoutBloc, CheckoutState>(
-        'should open on the bill of the cart with no pricing call',
+        'should open on the bill of the cart',
         build: buildBloc,
         act: startedPriced,
         expect: () => [
-          _loading(_draft(time: _fresh)).copyWith(
-            cart: _cart1,
-            bill: _deliveryBill,
-            pricing: CheckoutLoad.ready,
-          ),
+          _loading(_draft(time: _fresh))
+              .copyWith(cart: _cart1, bill: _deliveryBill),
           delivered(),
         ],
-        verify: (_) {
-          verifyNever(() => mockPreviewCart(any()));
-          verifyNever(() => mockLoadLastBill(any()));
-        },
       );
 
       blocTest<CheckoutBloc, CheckoutState>(
-        'should follow the cart through loading offline and failed on '
-        'delivery',
+        'should open on the pickup bill of the cart when started on pickup',
+        build: buildBloc,
+        act: (bloc) => startedPriced(bloc, method: CheckoutMethod.pickup),
+        skip: 1,
+        expect: () => [pickedUp()],
+      );
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should have no bill until the cart has one when the area is not here',
         build: buildBloc,
         act: (bloc) async {
           await startedPriced(bloc);
           bloc
             ..add(
-              CheckoutCartBillChanged(
-                _view(_cart2, load: CheckoutLoad.loading),
-              ),
+              CheckoutCartBillChanged(_view(_cart1, pickupBill: _pickupBill)),
             )
             ..add(
               CheckoutCartBillChanged(
-                _view(_cart2, bill: _localBill, load: CheckoutLoad.offline),
+                _view(_cart1, bill: _deliveryBill2, pickupBill: _pickupBill),
               ),
-            )
-            ..add(
-              CheckoutCartBillChanged(
-                _view(_cart2, bill: _localBill, load: CheckoutLoad.failed),
-              ),
-            )
-            ..add(CheckoutCartBillChanged(_view(_cart2, bill: _pickupBill2)));
+            );
         },
         skip: 2,
-        expect: () => [
-          delivered(cart: _cart2, bill: null, pricing: CheckoutLoad.loading),
-          delivered(
-            cart: _cart2,
-            bill: _localBill,
-            pricing: CheckoutLoad.offline,
-          ),
-          delivered(
-            cart: _cart2,
-            bill: _localBill,
-            pricing: CheckoutLoad.failed,
-          ),
-          delivered(cart: _cart2, bill: _pickupBill2),
-        ],
-        verify: (_) => verifyNever(() => mockPreviewCart(any())),
+        expect: () => [delivered(bill: null), delivered(bill: _deliveryBill2)],
       );
 
+      for (final (method, state) in [
+        (
+          CheckoutMethod.delivery,
+          () => delivered(cart: _cart2, bill: _deliveryBill2),
+        ),
+        (
+          CheckoutMethod.pickup,
+          () => pickedUp(cart: _cart2, bill: _pickupBill2),
+        ),
+      ]) {
+        blocTest<CheckoutBloc, CheckoutState>(
+          'should show the new bill in one state when the cart changes on '
+          '${method.name}',
+          build: buildBloc,
+          act: (bloc) async {
+            await startedPriced(bloc, method: method);
+            bloc.add(
+              CheckoutCartBillChanged(
+                _view(_cart2, bill: _deliveryBill2, pickupBill: _pickupBill2),
+              ),
+            );
+          },
+          skip: 2,
+          expect: () => [state()],
+        );
+      }
+
       blocTest<CheckoutBloc, CheckoutState>(
-        'should keep a cart bill that comes on pickup for the way back',
-        setUp: () {
-          stubPreview(_cart1, ApiSuccess(_pickupBill.preview));
-        },
+        'should show the bill of the method in one state when it moves to '
+        'pickup and back',
         build: buildBloc,
         act: (bloc) async {
           await startedPriced(bloc);
-          bloc.add(const CheckoutMethodChosen(CheckoutMethod.pickup));
-          await bloc.stream.firstWhere(
-            (s) => s.pricing == CheckoutLoad.ready && s.options != null,
-          );
           bloc
-            ..add(CheckoutCartBillChanged(_view(_cart1, bill: _pickupBill2)))
+            ..add(const CheckoutMethodChosen(CheckoutMethod.pickup))
             ..add(const CheckoutMethodChosen(CheckoutMethod.delivery));
         },
-        skip: 4,
-        expect: () => [delivered(bill: _pickupBill2)],
-        verify: (_) => verify(() => mockPreviewCart(any())).called(1),
-      );
-    });
-
-    group('pickup bill', () {
-      blocTest<CheckoutBloc, CheckoutState>(
-        'should price the cart once with no area when pickup is chosen',
-        setUp: () {
-          stubPreview(_cart1, ApiSuccess(_pickupBill.preview));
-        },
-        build: buildBloc,
-        act: (bloc) async {
-          await startedPriced(bloc);
-          bloc.add(const CheckoutMethodChosen(CheckoutMethod.pickup));
-        },
         skip: 2,
-        expect: () => [
-          pickedUp(pricing: CheckoutLoad.loading),
-          pickedUp(bill: _pickupBill),
-        ],
-        verify: (_) {
-          verify(() => mockPreviewCart(_pickupBillOf(_cart1))).called(1);
-          verifyNever(() => mockLoadLastBill(any()));
-        },
+        expect: () => [pickedUp(), delivered()],
       );
 
       blocTest<CheckoutBloc, CheckoutState>(
-        'should show the bill of the cart at once when back to delivery and '
-        'the kept pickup bill when pickup again',
-        setUp: () {
-          stubPreview(_cart1, ApiSuccess(_pickupBill.preview));
-        },
+        'should show the latest delivery bill on the way back when it came on '
+        'pickup',
         build: buildBloc,
         act: (bloc) async {
-          await startedPriced(bloc);
-          bloc.add(const CheckoutMethodChosen(CheckoutMethod.pickup));
-          await bloc.stream.firstWhere(
-            (s) => s.pricing == CheckoutLoad.ready && s.options != null,
-          );
-          bloc.add(const CheckoutMethodChosen(CheckoutMethod.delivery));
-          await bloc.stream.firstWhere((s) => s.options == cityOptions);
-          bloc.add(const CheckoutMethodChosen(CheckoutMethod.pickup));
-        },
-        skip: 4,
-        expect: () => [delivered(), pickedUp(bill: _pickupBill)],
-        verify: (_) => verify(() => mockPreviewCart(any())).called(1),
-      );
-
-      blocTest<CheckoutBloc, CheckoutState>(
-        'should price again when the cart changed while on pickup',
-        setUp: () {
-          stubPreview(_cart1, ApiSuccess(_pickupBill.preview));
-          stubPreview(_cart2, ApiSuccess(_pickupBill2.preview));
-        },
-        build: buildBloc,
-        act: (bloc) async {
-          await startedPriced(bloc);
-          bloc.add(const CheckoutMethodChosen(CheckoutMethod.pickup));
-          await bloc.stream.firstWhere(
-            (s) => s.pricing == CheckoutLoad.ready && s.options != null,
-          );
-          bloc.add(CheckoutCartBillChanged(_view(_cart2, bill: _deliveryBill)));
-        },
-        skip: 4,
-        expect: () => [
-          pickedUp(cart: _cart2, pricing: CheckoutLoad.loading),
-          pickedUp(cart: _cart2, bill: _pickupBill2),
-        ],
-        verify: (_) {
-          verify(() => mockPreviewCart(_pickupBillOf(_cart1))).called(1);
-          verify(() => mockPreviewCart(_pickupBillOf(_cart2))).called(1);
-        },
-      );
-
-      blocTest<CheckoutBloc, CheckoutState>(
-        'should not use the kept pickup bill when the balance choice changed',
-        setUp: () {
-          stubPreview(_cart1, ApiSuccess(_pickupBill.preview));
-          when(() => mockPreviewCart(_pickupBillOf(_cart1, useBalance: true)))
-              .thenAnswer((_) async => ApiSuccess(_pickupBill2.preview));
-        },
-        build: buildBloc,
-        act: (bloc) async {
-          await startedPriced(bloc);
-          bloc.add(const CheckoutMethodChosen(CheckoutMethod.pickup));
-          await bloc.stream.firstWhere(
-            (s) => s.pricing == CheckoutLoad.ready && s.options != null,
-          );
-          bloc.add(const CheckoutMethodChosen(CheckoutMethod.delivery));
-          await bloc.stream.firstWhere((s) => s.options == cityOptions);
+          await startedPriced(bloc, method: CheckoutMethod.pickup);
           bloc
             ..add(
               CheckoutCartBillChanged(
-                _view(_cart1, bill: _deliveryBill, useBalance: true),
+                _view(_cart1, bill: _deliveryBill2, pickupBill: _pickupBill),
               ),
             )
-            ..add(const CheckoutMethodChosen(CheckoutMethod.pickup));
+            ..add(const CheckoutMethodChosen(CheckoutMethod.delivery));
         },
-        skip: 5,
-        expect: () => [
-          pickedUp(pricing: CheckoutLoad.loading),
-          pickedUp(bill: _pickupBill2),
-        ],
-        verify: (_) => verify(
-          () => mockPreviewCart(_pickupBillOf(_cart1, useBalance: true)),
-        ).called(1),
-      );
-
-      blocTest<CheckoutBloc, CheckoutState>(
-        'should keep the bill of the cart when a pickup answer comes after '
-        'back to delivery',
-        build: buildBloc,
-        act: (bloc) async {
-          final answer = stubPreviewSlow(_cart1);
-          await startedPriced(bloc);
-          bloc.add(const CheckoutMethodChosen(CheckoutMethod.pickup));
-          await bloc.stream.firstWhere((s) => s.options == pickupOptions);
-          bloc.add(const CheckoutMethodChosen(CheckoutMethod.delivery));
-          await bloc.stream.firstWhere((s) => s.options == cityOptions);
-          answer.complete(ApiSuccess(_pickupBill.preview));
-          await Future<void>.delayed(Duration.zero);
-        },
-        skip: 3,
-        expect: () => [delivered()],
-      );
-
-      blocTest<CheckoutBloc, CheckoutState>(
-        'should show the last answer only when the method changed twice',
-        build: buildBloc,
-        act: (bloc) async {
-          final first = stubPreviewSlow(_cart1);
-          await startedPriced(bloc);
-          bloc.add(const CheckoutMethodChosen(CheckoutMethod.pickup));
-          await bloc.stream.firstWhere((s) => s.options == pickupOptions);
-          bloc.add(const CheckoutMethodChosen(CheckoutMethod.delivery));
-          await bloc.stream.firstWhere((s) => s.options == cityOptions);
-          final second = stubPreviewSlow(_cart1);
-          bloc.add(const CheckoutMethodChosen(CheckoutMethod.pickup));
-          await bloc.stream.firstWhere((s) => s.options == pickupOptions);
-          first.complete(ApiSuccess(_pickupBill.preview));
-          await Future<void>.delayed(Duration.zero);
-          second.complete(ApiSuccess(_pickupBill2.preview));
-        },
-        skip: 5,
-        expect: () => [pickedUp(bill: _pickupBill2)],
-        verify: (_) => verify(() => mockPreviewCart(any())).called(2),
-      );
-
-      blocTest<CheckoutBloc, CheckoutState>(
-        'should show offline with the last bill when pickup has no '
-        'connection',
-        setUp: () {
-          stubPreview(_cart1, const ApiFailure(NetworkFailure()));
-          stubLastBill(_cart1, _localBill);
-        },
-        build: buildBloc,
-        act: (bloc) async {
-          await startedPriced(bloc);
-          bloc.add(const CheckoutMethodChosen(CheckoutMethod.pickup));
-        },
-        skip: 3,
-        expect: () => [
-          pickedUp(bill: _localBill, pricing: CheckoutLoad.offline),
-        ],
-      );
-
-      blocTest<CheckoutBloc, CheckoutState>(
-        'should show failed with the last bill when pickup fails otherwise',
-        setUp: () {
-          stubPreview(_cart1, const ApiFailure(ServerFailure()));
-          stubLastBill(_cart1, _pickupBill);
-        },
-        build: buildBloc,
-        act: (bloc) async {
-          await startedPriced(bloc);
-          bloc.add(const CheckoutMethodChosen(CheckoutMethod.pickup));
-        },
-        skip: 3,
-        expect: () => [
-          pickedUp(bill: _pickupBill, pricing: CheckoutLoad.failed),
-        ],
-      );
-
-      blocTest<CheckoutBloc, CheckoutState>(
-        'should show offline with the last bill and no call when pickup is '
-        'chosen while known offline',
-        setUp: () {
-          stubLastBill(_cart1, _localBill);
-        },
-        build: buildBloc,
-        act: (bloc) async {
-          await startedPriced(bloc);
-          bloc
-            ..add(const CheckoutOnlineChanged(false))
-            ..add(const CheckoutMethodChosen(CheckoutMethod.pickup));
-        },
-        skip: 3,
-        expect: () => [
-          pickedUp(bill: _localBill, pricing: CheckoutLoad.offline),
-        ],
-        verify: (_) => verifyNever(() => mockPreviewCart(any())),
-      );
-
-      blocTest<CheckoutBloc, CheckoutState>(
-        'should ask the pickup bill by itself when back online',
-        setUp: () {
-          stubLastBill(_cart1, _localBill);
-          stubPreview(_cart1, ApiSuccess(_pickupBill.preview));
-        },
-        build: buildBloc,
-        act: (bloc) async {
-          await startedPriced(bloc);
-          bloc
-            ..add(const CheckoutOnlineChanged(false))
-            ..add(const CheckoutMethodChosen(CheckoutMethod.pickup));
-          await bloc.stream.firstWhere(
-            (s) => s.pricing == CheckoutLoad.offline,
-          );
-          bloc.add(const CheckoutOnlineChanged(true));
-        },
-        skip: 4,
-        expect: () => [
-          pickedUp(pricing: CheckoutLoad.loading),
-          pickedUp(bill: _pickupBill),
-        ],
-        verify: (_) => verify(() => mockPreviewCart(any())).called(1),
-      );
-
-      blocTest<CheckoutBloc, CheckoutState>(
-        'should ask the pickup bill again on retry after it failed',
-        setUp: () {
-          stubLastBill(_cart1, _pickupBill);
-        },
-        build: buildBloc,
-        act: (bloc) async {
-          stubPreview(_cart1, const ApiFailure(ServerFailure()));
-          await startedPriced(bloc);
-          bloc.add(const CheckoutMethodChosen(CheckoutMethod.pickup));
-          await bloc.stream.firstWhere((s) => s.pricing == CheckoutLoad.failed);
-          stubPreview(_cart1, ApiSuccess(_pickupBill2.preview));
-          bloc.add(const CheckoutRetried());
-        },
-        skip: 4,
-        expect: () => [
-          pickedUp(pricing: CheckoutLoad.loading),
-          pickedUp(bill: _pickupBill2),
-        ],
-        verify: (_) => verify(() => mockPreviewCart(any())).called(2),
-      );
-
-      blocTest<CheckoutBloc, CheckoutState>(
-        'should not price an empty cart on pickup',
-        build: buildBloc,
-        act: (bloc) => startedAnswered(bloc, method: CheckoutMethod.pickup),
         skip: 2,
-        expect: () => <CheckoutState>[],
-        verify: (_) {
-          verifyNever(() => mockPreviewCart(any()));
-          verifyNever(() => mockLoadLastBill(any()));
-        },
+        expect: () => [delivered(bill: _deliveryBill2)],
       );
     });
 
@@ -1342,12 +1001,10 @@ void main() {
 
     group('CheckoutConfirmTapped', () {
       /// The cart priced line by line: nothing is out.
-      final pricedBill = FullBill(
-        preview: _preview(180, {
-          _pizza(1).key: const LineOk(unitPrice: 100),
-          _feteer.key: const LineOk(unitPrice: 80),
-        }),
-      );
+      final pricedBill = _preview(180, {
+        _pizza(1).key: const LineOk(unitPrice: 100),
+        _feteer.key: const LineOk(unitPrice: 80),
+      });
 
       /// Starts on delivery with the priced cart and waits for the times.
       Future<void> startedBilled(
@@ -1360,16 +1017,12 @@ void main() {
         place: place,
         area: area,
         config: config,
-        cartBill: _view(_cart1, bill: pricedBill),
+        cartBill: _view(_cart1, bill: pricedBill, pickupBill: pricedBill),
       );
 
       /// The delivery state with the priced cart, the times ready.
       CheckoutState billed(CheckoutDraft draft, CheckoutOptions options) =>
-          _ready(draft, options).copyWith(
-            cart: _cart1,
-            bill: pricedBill,
-            pricing: CheckoutLoad.ready,
-          );
+          _ready(draft, options).copyWith(cart: _cart1, bill: pricedBill);
 
       /// 10:30 م: as soon as possible does not reach the closing any more.
       final lateEvening = DateTime.utc(2026, 12, 22, 20, 30);
@@ -1381,7 +1034,7 @@ void main() {
       CheckoutState unTimed(CheckoutLoad times) => _without(
         _draft(time: _fresh, phone: _phone),
         times,
-      ).copyWith(cart: _cart1, bill: pricedBill, pricing: CheckoutLoad.ready);
+      ).copyWith(cart: _cart1, bill: pricedBill);
 
       blocTest<CheckoutBloc, CheckoutState>(
         'should do nothing while the times are on their way',
@@ -1398,6 +1051,40 @@ void main() {
             ..add(const CheckoutConfirmTapped());
         },
         skip: 1,
+        expect: () => <CheckoutState>[],
+        verify: (bloc) => expect(bloc.state.outcome, isNull),
+      );
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should do nothing while the bill has no area to take its fee from',
+        build: buildBloc,
+        act: (bloc) async {
+          await startedAnswered(
+            bloc,
+            cartBill: _view(_cart1, pickupBill: pricedBill),
+          );
+          bloc
+            ..add(const CheckoutPhoneChosen(_phone))
+            ..add(const CheckoutConfirmTapped());
+        },
+        skip: 3,
+        expect: () => <CheckoutState>[],
+        verify: (bloc) {
+          expect(bloc.state.isBusy, isTrue);
+          expect(bloc.state.outcome, isNull);
+        },
+      );
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should do nothing when the cart is empty',
+        build: buildBloc,
+        act: (bloc) async {
+          await startedAnswered(bloc, cartBill: _view(Cart.empty));
+          bloc
+            ..add(const CheckoutPhoneChosen(_phone))
+            ..add(const CheckoutConfirmTapped());
+        },
+        skip: 3,
         expect: () => <CheckoutState>[],
         verify: (bloc) => expect(bloc.state.outcome, isNull),
       );
@@ -1567,12 +1254,10 @@ void main() {
             bloc,
             cartBill: _view(
               _cart1,
-              bill: FullBill(
-                preview: _preview(0, {
-                  _pizza(1).key: const LineSoldOut(unitPrice: 100),
-                  _feteer.key: const LineSoldOut(unitPrice: 80),
-                }),
-              ),
+              bill: _preview(0, {
+                _pizza(1).key: const LineSoldOut(unitPrice: 100),
+                _feteer.key: const LineSoldOut(unitPrice: 80),
+              }),
             ),
           );
           bloc
@@ -1604,7 +1289,7 @@ void main() {
       );
 
       blocTest<CheckoutBloc, CheckoutState>(
-        'should confirm when everything is there with a full bill',
+        'should confirm when everything is there',
         build: buildBloc,
         act: (bloc) async {
           await startedBilled(bloc);
@@ -1640,56 +1325,6 @@ void main() {
             _draft(),
             cityOptions,
           ).copyWith(outcome: _outcome(CheckoutOutcome.addPhone, 2)),
-        ],
-      );
-
-      blocTest<CheckoutBloc, CheckoutState>(
-        'should send the delivery bill to the page when the cart has no '
-        'connection',
-        build: buildBloc,
-        act: (bloc) async {
-          await startedAnswered(
-            bloc,
-            cartBill: _view(
-              _cart1,
-              bill: _localBill,
-              load: CheckoutLoad.offline,
-            ),
-          );
-          bloc
-            ..add(const CheckoutPhoneChosen(_phone))
-            ..add(const CheckoutConfirmTapped());
-        },
-        skip: 3,
-        expect: () => [
-          delivered(bill: _localBill, pricing: CheckoutLoad.offline).copyWith(
-            draft: _draft(phone: _phone),
-            outcome: _outcome(CheckoutOutcome.retryCartBill),
-          ),
-        ],
-        verify: (_) {
-          verifyNever(() => mockPreviewCart(any()));
-        },
-      );
-
-      blocTest<CheckoutBloc, CheckoutState>(
-        'should never confirm a local bill',
-        build: buildBloc,
-        act: (bloc) async {
-          await startedAnswered(
-            bloc,
-            cartBill: _view(_cart1, bill: _localBill),
-          );
-          bloc
-            ..add(const CheckoutPhoneChosen(_phone))
-            ..add(const CheckoutConfirmTapped());
-        },
-        skip: 3,
-        expect: () => [
-          delivered(bill: _localBill).copyWith(
-            draft: _draft(phone: _phone),
-            outcome: _outcome(CheckoutOutcome.retryCartBill),
-          ),
         ],
       );
 
@@ -1737,80 +1372,23 @@ void main() {
       );
 
       blocTest<CheckoutBloc, CheckoutState>(
-        'should ask the pickup bill again and tell offline when it still has '
-        'no connection',
-        setUp: () {
-          stubLastBill(_cart1, pricedBill);
-        },
+        'should tell nothing about the ask when the method changes while it '
+        'waits',
         build: buildBloc,
         act: (bloc) async {
-          stubPreview(_cart1, const ApiFailure(ServerFailure()));
-          await startedBilled(bloc);
-          bloc.add(const CheckoutMethodChosen(CheckoutMethod.pickup));
-          await bloc.stream.firstWhere(
-            (s) => s.pricing == CheckoutLoad.failed && s.options != null,
-          );
-          bloc.add(const CheckoutPhoneChosen(_phone));
-          stubPreview(_cart1, const ApiFailure(NetworkFailure()));
-          bloc.add(const CheckoutConfirmTapped());
-        },
-        skip: 5,
-        expect: () => [
-          pickedUp(pricing: CheckoutLoad.loading).copyWith(
-            draft: _draft(method: CheckoutMethod.pickup, phone: _phone),
-          ),
-          pickedUp(bill: pricedBill, pricing: CheckoutLoad.offline).copyWith(
-            draft: _draft(method: CheckoutMethod.pickup, phone: _phone),
-          ),
-          pickedUp(bill: pricedBill, pricing: CheckoutLoad.offline).copyWith(
-            draft: _draft(method: CheckoutMethod.pickup, phone: _phone),
-            outcome: _outcome(CheckoutOutcome.offline),
-          ),
-        ],
-        verify: (_) => verify(() => mockPreviewCart(any())).called(2),
-      );
-
-      blocTest<CheckoutBloc, CheckoutState>(
-        'should tell failed when the pickup bill is still not the server one '
-        'after the ask',
-        build: buildBloc,
-        act: (bloc) async {
-          await startedAnswered(
-            bloc,
-            method: CheckoutMethod.pickup,
-            cartBill: _view(Cart.empty, bill: _localBill),
-          );
+          await startedBilled(bloc, config: _config(hours: null));
           bloc
             ..add(const CheckoutPhoneChosen(_phone))
             ..add(const CheckoutConfirmTapped());
-          await Future<void>.delayed(Duration.zero);
-        },
-        verify: (bloc) =>
-            expect(bloc.state.outcome, _outcome(CheckoutOutcome.failed)),
-      );
-
-      blocTest<CheckoutBloc, CheckoutState>(
-        'should tell nothing about the ask when the method changes while it '
-        'waits',
-        setUp: () => stubLastBill(_cart1, pricedBill),
-        build: buildBloc,
-        act: (bloc) async {
-          stubPreview(_cart1, const ApiFailure(NetworkFailure()));
-          await startedBilled(bloc);
-          bloc.add(const CheckoutMethodChosen(CheckoutMethod.pickup));
-          await bloc.stream.firstWhere(
-            (s) => s.pricing == CheckoutLoad.offline,
-          );
-          bloc.add(const CheckoutPhoneChosen(_phone));
-          stubPreviewSlow(_cart1);
-          bloc.add(const CheckoutConfirmTapped());
-          await bloc.stream.firstWhere((s) => s.isBusy);
-          bloc.add(const CheckoutMethodChosen(CheckoutMethod.delivery));
+          await pumpEventQueue();
+          bloc
+            ..add(const CheckoutMethodChosen(CheckoutMethod.pickup))
+            ..add(CheckoutConfigChanged(_config(hours: null)));
           await pumpEventQueue();
         },
         verify: (bloc) {
-          expect(bloc.state.isBusy, isFalse);
-          expect(bloc.state.outcome, isNull);
+          expect(bloc.state.times, CheckoutLoad.failed);
+          expect(bloc.state.outcome, _outcome(CheckoutOutcome.retryTimes));
         },
       );
     });
@@ -1891,14 +1469,26 @@ void main() {
 
       final designView = _view(
         designCart,
-        bill: FullBill(preview: designPreview(total: 403)),
-      );
-      final pickupDesignBill = FullBill(
-        preview: designPreview(total: 378, deliveryFee: null, delivery: null),
+        bill: designPreview(total: 403),
+        pickupBill: designPreview(
+          total: 378,
+          deliveryFee: null,
+          delivery: null,
+        ),
       );
 
-      /// Another bill the cart sends after the answer.
-      final newerBill = FullBill(preview: designPreview(total: 410));
+      /// What the cart sends once it uses the rules of an answer that refused
+      /// the code.
+      final codelessView = _view(
+        designCart,
+        bill: designPreview(total: 453, code: codeUsed),
+        pickupBill: designPreview(
+          total: 428,
+          code: codeUsed,
+          deliveryFee: null,
+          delivery: null,
+        ),
+      );
 
       OrderChanged changed(
         CartPreview preview, {
@@ -1947,25 +1537,26 @@ void main() {
       OrderRequest requestOf(CheckoutState state) => buildOrderRequest(
         id: 'order-1',
         cart: state.cart,
-        preview: (state.bill! as FullBill).preview,
+        preview: state.bill!,
         draft: state.draft,
         options: state.options!,
       );
 
-      setUp(() {
-        stubPreview(designCart, ApiSuccess(pickupDesignBill.preview));
-      });
-
-      /// Opens on [method] with the design cart and a phone, with the
-      /// [time] and [payment] chosen, and waits for every answer.
+      /// Opens on [method] with [cartBill], the design cart by default, and a
+      /// phone, with the [time] and [payment] chosen.
       Future<CheckoutBloc> opened({
+        CartBillView? cartBill,
         CheckoutMethod method = CheckoutMethod.delivery,
         TimeChoice? time,
         PaymentMethod? payment,
       }) async {
         final bloc = buildBloc();
         addTearDown(bloc.close);
-        await startedAnswered(bloc, method: method, cartBill: designView);
+        await startedAnswered(
+          bloc,
+          method: method,
+          cartBill: cartBill ?? designView,
+        );
         bloc.add(const CheckoutPhoneChosen(_phone));
         if (time != null) bloc.add(CheckoutTimeChosen(time));
         if (payment != null) bloc.add(CheckoutPaymentChosen(payment));
@@ -2025,7 +1616,7 @@ void main() {
           ),
         ]) {
           test('should show the total $total of the answer with its change '
-              'and no pricing when $name', () async {
+              'when $name', () async {
             // Arrange
             final bloc = await opened();
 
@@ -2033,12 +1624,9 @@ void main() {
             await answered(bloc, answer);
 
             // Assert
-            expect(bloc.state.bill, FullBill(preview: answer.preview));
-            expect((bloc.state.bill! as FullBill).preview.total, total);
-            expect(bloc.state.pricing, CheckoutLoad.ready);
+            expect(bloc.state.bill, answer.preview);
+            expect(bloc.state.bill!.total, total);
             expect(bloc.state.changes, changes);
-            verifyNever(() => mockPreviewCart(any()));
-            verifyNever(() => mockLoadLastBill(any()));
           });
         }
 
@@ -2054,101 +1642,40 @@ void main() {
           expect(bloc.state.options, cityOptions);
         });
 
-        test('should keep the bill of the answer when the cart says nothing '
-            'new', () async {
+        for (final method in CheckoutMethod.values) {
+          test('should keep the bill and the alerts of the answer when the '
+              'cart uses its rules on ${method.name}', () async {
+            // Arrange
+            final bloc = await opened(method: method);
+            await answered(bloc, codeAnswer);
+
+            // Act
+            await added(bloc, CheckoutCartBillChanged(codelessView));
+
+            // Assert
+            expect(bloc.state.bill, codeAnswer.preview);
+            expect(bloc.state.changes, isNotEmpty);
+          });
+        }
+
+        test('should show the cart bill and drop the alerts when the balance '
+            'switch moves', () async {
           // Arrange
           final bloc = await opened();
           await answered(bloc, priceAnswer);
-
-          // Act
-          await added(bloc, CheckoutCartBillChanged(designView));
-
-          // Assert
-          expect(bloc.state.bill, FullBill(preview: priceAnswer.preview));
-        });
-
-        test('should keep the bill of the answer while the cart prices '
-            'again', () async {
-          // Arrange
-          final bloc = await opened();
-          await answered(bloc, priceAnswer);
-
-          // Act
-          await added(
-            bloc,
-            CheckoutCartBillChanged(
-              _view(
-                designCart,
-                bill: designView.bill,
-                load: CheckoutLoad.loading,
-              ),
-            ),
-          );
-
-          // Assert
-          expect(bloc.state.bill, FullBill(preview: priceAnswer.preview));
-          expect(bloc.state.pricing, CheckoutLoad.ready);
-        });
-
-        test('should keep the bill of the answer when the cart pricing ends '
-            'offline', () async {
-          // Arrange
-          final bloc = await opened();
-          await answered(bloc, priceAnswer);
+          final unused = designPreview(total: 420, balance: null);
 
           // Act
           await added(
             bloc,
             CheckoutCartBillChanged(
-              _view(
-                designCart,
-                bill: designView.bill,
-                load: CheckoutLoad.loading,
-              ),
-            ),
-          );
-          await added(
-            bloc,
-            CheckoutCartBillChanged(
-              _view(
-                designCart,
-                bill: designView.bill,
-                load: CheckoutLoad.offline,
-              ),
+              _view(designCart, bill: unused, useBalance: true),
             ),
           );
 
           // Assert
-          expect(bloc.state.bill, FullBill(preview: priceAnswer.preview));
-          expect(bloc.state.pricing, CheckoutLoad.ready);
-        });
-
-        test('should show the newer priced bill of the cart and keep the '
-            'alerts', () async {
-          // Arrange
-          final bloc = await opened();
-          await answered(bloc, priceAnswer);
-
-          // Act
-          await added(
-            bloc,
-            CheckoutCartBillChanged(
-              _view(
-                designCart,
-                bill: designView.bill,
-                load: CheckoutLoad.loading,
-              ),
-            ),
-          );
-          await added(
-            bloc,
-            CheckoutCartBillChanged(_view(designCart, bill: newerBill)),
-          );
-
-          // Assert
-          expect(bloc.state.bill, newerBill);
-          expect(bloc.state.pricing, CheckoutLoad.ready);
-          expect(bloc.state.changes, isNotEmpty);
+          expect(bloc.state.bill, unused);
+          expect(bloc.state.changes, isEmpty);
         });
 
         test('should keep the bill of the answer for another address in the '
@@ -2164,60 +1691,56 @@ void main() {
           );
 
           // Assert
-          expect(bloc.state.bill, FullBill(preview: priceAnswer.preview));
-          verifyNever(() => mockPreviewCart(any()));
+          expect(bloc.state.bill, priceAnswer.preview);
         });
 
-        test('should wait for the cart bill of another area', () async {
+        test('should follow the cart bill for another area', () async {
           // Arrange
           final bloc = await opened();
-          await answered(bloc, priceAnswer);
+          await answered(bloc, codeAnswer);
+          await added(bloc, CheckoutCartBillChanged(codelessView));
+          final farBill = designPreview(total: 468, code: codeUsed);
 
           // Act
           await added(
             bloc,
-            const CheckoutPlaceChanged(place: _far, area: _pendingArea),
+            CheckoutPlaceChanged(place: _far, area: _live(_farArea)),
+          );
+          await added(
+            bloc,
+            CheckoutCartBillChanged(_view(designCart, bill: farBill)),
           );
 
           // Assert
-          expect(bloc.state.bill, isNull);
-          expect(bloc.state.pricing, CheckoutLoad.loading);
-          expect(bloc.state.outcome, isNull);
+          expect(bloc.state.bill, farBill);
         });
 
-        test('should show the cart bill of another area once the cart priced '
-            'it', () async {
+        test('should follow the cart bill again when the area the answer '
+            'said is closed opens', () async {
           // Arrange
           final bloc = await opened();
-          await answered(bloc, priceAnswer);
-          await added(
+          await answered(
             bloc,
-            const CheckoutPlaceChanged(place: _far, area: _pendingArea),
-          );
-
-          // Act
-          await added(
-            bloc,
-            CheckoutCartBillChanged(
-              _view(
-                designCart,
-                bill: designView.bill,
-                load: CheckoutLoad.loading,
+            changed(
+              designPreview(
+                total: 378,
+                deliveryFee: null,
+                delivery: const DeliveryClosed(areaId: 'city-a'),
               ),
             ),
           );
+
+          // Act
           await added(
             bloc,
-            CheckoutCartBillChanged(_view(designCart, bill: newerBill)),
+            CheckoutPlaceChanged(place: _home, area: _live(_area())),
           );
 
           // Assert
-          expect(bloc.state.bill, newerBill);
-          expect(bloc.state.pricing, CheckoutLoad.ready);
+          expect(bloc.state.bill, designView.bill);
         });
 
-        test('should put the answer in place of the pickup bill with no '
-            'pricing', () async {
+        test('should put the answer in place of the pickup bill', () async {
           // Arrange
           final bloc = await opened(method: CheckoutMethod.pickup);
           final pickupPrice = changed(
@@ -2240,9 +1763,7 @@ void main() {
           await answered(bloc, pickupPrice);
 
           // Assert
-          expect(bloc.state.bill, FullBill(preview: pickupPrice.preview));
-          expect(bloc.state.pricing, CheckoutLoad.ready);
-          verify(() => mockPreviewCart(_pickupBillOf(designCart))).called(1);
+          expect(bloc.state.bill, pickupPrice.preview);
         });
       });
 
@@ -2270,7 +1791,7 @@ void main() {
             expect(bloc.state.draft, lost);
             expect(bloc.state.options, isNull);
             expect(bloc.state.times, CheckoutLoad.loading);
-            expect(bloc.state.bill, FullBill(preview: refused.preview));
+            expect(bloc.state.bill, refused.preview);
             expect(bloc.state.changes, [TimeLost(reason)]);
           });
 
@@ -2513,6 +2034,83 @@ void main() {
           expect(requestOf(bloc.state).lines, [sausage, shrimp]);
         });
 
+        test('should send the code with no discount seen when it was not '
+            'checked yet', () async {
+          // Arrange
+          final bloc = await opened(
+            cartBill: _view(
+              designCart,
+              bill: designPreview(total: 453, code: null),
+            ),
+          );
+
+          // Act
+          await added(bloc, const CheckoutConfirmTapped());
+
+          // Assert
+          expect(bloc.state.outcome, _outcome(CheckoutOutcome.confirmed));
+          final request = requestOf(bloc.state);
+          expect(request.promoCode, 'HIKA20');
+          expect(request.seen.discount, 0);
+        });
+
+        test('should send the code with its discount after the answer said it '
+            'is good', () async {
+          // Arrange
+          final bloc = await opened(
+            cartBill: _view(
+              designCart,
+              bill: designPreview(total: 453, code: null),
+            ),
+          );
+
+          // Act
+          await answered(bloc, changed(designPreview(total: 403)));
+
+          // Assert
+          expect(bloc.state.changes, const [DiscountChanged(discount: 50)]);
+          final request = requestOf(bloc.state);
+          expect(request.promoCode, 'HIKA20');
+          expect(request.seen.discount, 50);
+        });
+
+        test('should not send a code the answer refused', () async {
+          // Arrange
+          final bloc = await opened();
+
+          // Act
+          await answered(bloc, codeAnswer);
+
+          // Assert
+          expect(requestOf(bloc.state).promoCode, isNull);
+        });
+
+        test('should not send a refused code when the answer to an order with '
+            'no code says nothing of it', () async {
+          // Arrange
+          final bloc = await opened(cartBill: codelessView);
+
+          // Act
+          await answered(
+            bloc,
+            changed(
+              designPreview(
+                total: 448,
+                code: null,
+                deliveryFee: 20,
+                delivery: const DeliveryPriced(
+                  areaId: 'city-a',
+                  fee: 20,
+                  isFree: false,
+                ),
+              ),
+            ),
+          );
+
+          // Assert
+          expect(requestOf(bloc.state).promoCode, isNull);
+        });
+
         test('should block the button when every item is out', () async {
           // Arrange
           final bloc = await opened();
@@ -2676,14 +2274,13 @@ void main() {
           // Act
           await added(
             bloc,
-            CheckoutCartBillChanged(_view(smaller, load: CheckoutLoad.loading)),
+            CheckoutCartBillChanged(_view(smaller, bill: _deliveryBill)),
           );
 
           // Assert
           expect(bloc.state.changes, isEmpty);
           expect(bloc.state.cart, smaller);
-          expect(bloc.state.bill, isNull);
-          expect(bloc.state.pricing, CheckoutLoad.loading);
+          expect(bloc.state.bill, _deliveryBill);
         });
 
         test('should replace the alerts of the first answer with those of '
@@ -2717,268 +2314,80 @@ void main() {
           expect(bloc.state.changes, const [
             FeeChanged(oldFee: 25, newFee: 20),
           ]);
-          expect((bloc.state.bill! as FullBill).preview.total, 408);
+          expect(bloc.state.bill!.total, 408);
         });
       });
 
-      group('another method', () {
-        test('should price pickup again after a change on delivery', () async {
+      for (final (from, to) in [
+        (CheckoutMethod.delivery, CheckoutMethod.pickup),
+        (CheckoutMethod.pickup, CheckoutMethod.delivery),
+      ]) {
+        test('should show the cart bill with the new rules, the refused code '
+            'not back, when the method changes to ${to.name}', () async {
+          // Arrange
+          final bloc = await opened(method: from);
+          await answered(bloc, codeAnswer);
+          await added(bloc, CheckoutCartBillChanged(codelessView));
+
+          // Act
+          await added(bloc, CheckoutMethodChosen(to));
+
+          // Assert
+          expect(bloc.state.bill, switch (to) {
+            CheckoutMethod.delivery => codelessView.bill,
+            CheckoutMethod.pickup => codelessView.pickupBill,
+          });
+          expect(requestOf(bloc.state).promoCode, isNull);
+        });
+      }
+
+      group('CheckoutBillOutdated', () {
+        for (final method in CheckoutMethod.values) {
+          test('should follow the cart bill again when the bill of the answer '
+              'is outdated on ${method.name}', () async {
+            // Arrange
+            final bloc = await opened(method: method);
+            await answered(bloc, codeAnswer);
+            await added(bloc, CheckoutCartBillChanged(codelessView));
+
+            // Act: the code and the balance are back in the cart.
+            await added(bloc, const CheckoutBillOutdated());
+            await added(bloc, CheckoutCartBillChanged(designView));
+
+            // Assert
+            expect(bloc.state.bill, switch (method) {
+              CheckoutMethod.delivery => designView.bill,
+              CheckoutMethod.pickup => designView.pickupBill,
+            });
+          });
+        }
+
+        test('should change nothing when the bill is the one of the '
+            'cart', () async {
           // Arrange
           final bloc = await opened();
-          await added(bloc, const CheckoutMethodChosen(CheckoutMethod.pickup));
-          await added(
-            bloc,
-            const CheckoutMethodChosen(CheckoutMethod.delivery),
-          );
-          await answered(bloc, priceAnswer);
+          final before = bloc.state;
 
           // Act
-          await added(bloc, const CheckoutMethodChosen(CheckoutMethod.pickup));
+          await added(bloc, const CheckoutBillOutdated());
 
           // Assert
-          expect(bloc.state.bill, pickupDesignBill);
-          verify(() => mockPreviewCart(_pickupBillOf(designCart))).called(2);
-        });
-
-        test('should ask the cart to price again on the way back to delivery '
-            'after a change', () async {
-          // Arrange
-          final bloc = await opened();
-          await answered(bloc, priceAnswer);
-          await added(bloc, const CheckoutMethodChosen(CheckoutMethod.pickup));
-
-          // Act
-          await added(
-            bloc,
-            const CheckoutMethodChosen(CheckoutMethod.delivery),
-          );
-
-          // Assert
-          expect(bloc.state.bill, isNull);
-          expect(bloc.state.pricing, CheckoutLoad.loading);
-          expect(bloc.state.outcome, _outcome(CheckoutOutcome.retryCartBill));
-        });
-
-        test('should show the bill the cart priced again on the way back to '
-            'delivery', () async {
-          // Arrange
-          final bloc = await opened();
-          await answered(bloc, priceAnswer);
-          await added(bloc, const CheckoutMethodChosen(CheckoutMethod.pickup));
-          await added(
-            bloc,
-            const CheckoutMethodChosen(CheckoutMethod.delivery),
-          );
-
-          // Act
-          await added(
-            bloc,
-            CheckoutCartBillChanged(
-              _view(
-                designCart,
-                bill: designView.bill,
-                load: CheckoutLoad.loading,
-              ),
-            ),
-          );
-          await added(
-            bloc,
-            CheckoutCartBillChanged(_view(designCart, bill: newerBill)),
-          );
-
-          // Assert
-          expect(bloc.state.bill, newerBill);
-          expect(bloc.state.pricing, CheckoutLoad.ready);
-        });
-
-        test('should show the cart bill at once on the way back when the cart '
-            'priced since the answer', () async {
-          // Arrange
-          final bloc = await opened();
-          await answered(bloc, priceAnswer);
-          await added(
-            bloc,
-            CheckoutCartBillChanged(
-              _view(
-                designCart,
-                bill: designView.bill,
-                load: CheckoutLoad.loading,
-              ),
-            ),
-          );
-          await added(
-            bloc,
-            CheckoutCartBillChanged(_view(designCart, bill: newerBill)),
-          );
-          await added(bloc, const CheckoutMethodChosen(CheckoutMethod.pickup));
-
-          // Act
-          await added(
-            bloc,
-            const CheckoutMethodChosen(CheckoutMethod.delivery),
-          );
-
-          // Assert
-          expect(bloc.state.bill, newerBill);
-          expect(bloc.state.outcome, isNull);
-        });
-
-        test('should ask the cart to price again on delivery after a change '
-            'on pickup', () async {
-          // Arrange
-          final bloc = await opened(method: CheckoutMethod.pickup);
-          await answered(
-            bloc,
-            changed(
-              designPreview(
-                total: 388,
-                subtotal: 455,
-                deliveryFee: null,
-                delivery: null,
-                lines: {
-                  ...okLines(),
-                  sausage.key: const LinePriceChanged(
-                    unitPrice: 180,
-                    oldUnitPrice: 170,
-                  ),
-                },
-              ),
-            ),
-          );
-
-          // Act
-          await added(
-            bloc,
-            const CheckoutMethodChosen(CheckoutMethod.delivery),
-          );
-
-          // Assert
-          expect(bloc.state.bill, isNull);
-          expect(bloc.state.pricing, CheckoutLoad.loading);
-          expect(bloc.state.outcome, _outcome(CheckoutOutcome.retryCartBill));
+          expect(bloc.state, before);
         });
       });
     });
 
     blocTest<CheckoutBloc, CheckoutState>(
-      'should emit nothing when it is closed while a call runs',
+      'should emit nothing when it is closed while the account phone is read',
       build: buildBloc,
       act: (bloc) async {
-        final answer = stubPreviewSlow(_cart1);
-        await startedAnswered(
-          bloc,
-          method: CheckoutMethod.pickup,
-          cartBill: _view(_cart1, bill: _deliveryBill),
-        );
+        final answer = stubPhoneSlow();
+        await startedAnswered(bloc);
         await bloc.close();
-        answer.complete(ApiSuccess(_pickupBill.preview));
-      },
-      skip: 1,
-      expect: () => [pickedUp(pricing: CheckoutLoad.loading)],
-    );
-  });
-
-  group('CheckoutBillOutdated', () {
-    /// The server prices the pickup of [_cart1] with the next of [bills] at
-    /// each call.
-    void stubPreviews(List<FullBill> bills) {
-      final queue = [...bills];
-      when(() => mockPreviewCart(_pickupBillOf(_cart1)))
-          .thenAnswer((_) async => ApiSuccess(queue.removeAt(0).preview));
-    }
-
-    /// Starts on pickup, priced with [_pickupBill], and waits for it.
-    Future<void> startedOnPickup(CheckoutBloc bloc) async {
-      await startedAnswered(
-        bloc,
-        method: CheckoutMethod.pickup,
-        cartBill: _view(_cart1, bill: _deliveryBill),
-      );
-      await bloc.stream.firstWhere(
-        (s) => s.pricing == CheckoutLoad.ready && s.options != null,
-      );
-    }
-
-    blocTest<CheckoutBloc, CheckoutState>(
-      'should price the pickup bill again and show its new total when it is '
-      'outdated on pickup',
-      setUp: () {
-        stubPreviews([_pickupBill, _pickupBill2]);
-      },
-      build: buildBloc,
-      act: (bloc) async {
-        await startedOnPickup(bloc);
-        bloc.add(const CheckoutBillOutdated());
-      },
-      skip: 3,
-      expect: () => [
-        pickedUp(pricing: CheckoutLoad.loading),
-        pickedUp(bill: _pickupBill2),
-      ],
-      verify: (_) =>
-          verify(() => mockPreviewCart(_pickupBillOf(_cart1))).called(2),
-    );
-
-    blocTest<CheckoutBloc, CheckoutState>(
-      'should emit nothing and price nothing when it is outdated on delivery',
-      build: buildBloc,
-      act: (bloc) async {
-        await startedPriced(bloc);
-        bloc.add(const CheckoutBillOutdated());
+        answer.complete(const ApiSuccess(_phone));
       },
       skip: 2,
       expect: () => <CheckoutState>[],
-      verify: (_) => verifyNever(() => mockPreviewCart(any())),
-    );
-
-    blocTest<CheckoutBloc, CheckoutState>(
-      'should price the pickup bill again when pickup is chosen after it was '
-      'outdated on delivery',
-      setUp: () {
-        stubPreviews([_pickupBill, _pickupBill2]);
-      },
-      build: buildBloc,
-      act: (bloc) async {
-        await startedPriced(bloc);
-        bloc.add(const CheckoutMethodChosen(CheckoutMethod.pickup));
-        await bloc.stream.firstWhere(
-          (s) => s.pricing == CheckoutLoad.ready && s.options != null,
-        );
-        bloc.add(const CheckoutMethodChosen(CheckoutMethod.delivery));
-        await bloc.stream.firstWhere((s) => s.options == cityOptions);
-        bloc
-          ..add(const CheckoutBillOutdated())
-          ..add(const CheckoutMethodChosen(CheckoutMethod.pickup));
-        await bloc.stream.firstWhere(
-          (s) => s.bill == _pickupBill2 && s.options != null,
-        );
-      },
-      verify: (bloc) {
-        expect(bloc.state, pickedUp(bill: _pickupBill2));
-        verify(() => mockPreviewCart(_pickupBillOf(_cart1))).called(2);
-      },
-    );
-
-    blocTest<CheckoutBloc, CheckoutState>(
-      'should ask the cart to price again when back to delivery after it was '
-      'outdated on pickup',
-      setUp: () {
-        stubPreviews([_pickupBill, _pickupBill2]);
-      },
-      build: buildBloc,
-      act: (bloc) async {
-        await startedOnPickup(bloc);
-        bloc.add(const CheckoutBillOutdated());
-        await bloc.stream.firstWhere((s) => s.bill == _pickupBill2);
-        bloc.add(const CheckoutMethodChosen(CheckoutMethod.delivery));
-      },
-      skip: 5,
-      expect: () => [
-        delivered(
-          bill: null,
-          pricing: CheckoutLoad.loading,
-        ).copyWith(outcome: _outcome(CheckoutOutcome.retryCartBill)),
-      ],
     );
   });
 
@@ -3017,10 +2426,26 @@ void main() {
 
     test('should be busy while the times load', () {
       // Arrange
-      final state = CheckoutState(draft: _draft(), pricing: CheckoutLoad.ready);
+      final state = CheckoutState(draft: _draft(), bill: _deliveryBill);
 
       // Assert
       expect(state.isBusy, isTrue);
+    });
+
+    test('should be busy while there is no bill', () {
+      // Arrange
+      final state = delivered(bill: null);
+
+      // Assert
+      expect(state.isBusy, isTrue);
+    });
+
+    test('should not be busy when the cart is empty', () {
+      // Arrange
+      final state = _ready(_draft(), cityOptions);
+
+      // Assert
+      expect(state.isBusy, isFalse);
     });
 
     test('should not be busy when the times and the bill are here', () {
@@ -3028,7 +2453,7 @@ void main() {
       final state = CheckoutState(
         draft: _draft(),
         times: CheckoutLoad.ready,
-        pricing: CheckoutLoad.ready,
+        bill: _deliveryBill,
       );
 
       // Assert
@@ -3045,39 +2470,23 @@ void main() {
       final gone = ItemLine(itemId: 'i4', name: 'قديم', qty: 1, unitPrice: 50);
       final cart = Cart(lines: [_pizza(1), _feteer, mealPart, gone]);
 
-      test(
-        'should list the billed lines at the billed price of a full bill',
-        () {
-          // Arrange
-          final state = CheckoutState(
-            cart: cart,
-            bill: FullBill(
-              preview: _preview(120, {
-                _pizza(1).key: const LinePriceChanged(
-                  unitPrice: 120,
-                  oldUnitPrice: 100,
-                ),
-                _feteer.key: const LineSoldOut(unitPrice: 80),
-                mealPart.key: const LineMealPartOut(
-                  unitPrice: 150,
-                  outItemId: 'x',
-                ),
-                gone.key: const LineRemoved(),
-              }),
-            ),
-          );
-
-          // Assert
-          expect(state.billedLines, [_pizza(1, unitPrice: 120)]);
-        },
-      );
-
-      test('should leave out the unavailable lines of a local bill', () {
+      test('should list the billed lines at the billed price of the bill', () {
         // Arrange
-        final state = CheckoutState(cart: cart, bill: _localBill);
+        final state = CheckoutState(
+          cart: cart,
+          bill: _preview(120, {
+            _pizza(1).key: const LinePriceChanged(
+              unitPrice: 120,
+              oldUnitPrice: 100,
+            ),
+            _feteer.key: const LineSoldOut(unitPrice: 80),
+            mealPart.key: const LineMealPartOut(unitPrice: 150, outItemId: 'x'),
+            gone.key: const LineRemoved(),
+          }),
+        );
 
         // Assert
-        expect(state.billedLines, [_pizza(1), mealPart, gone]);
+        expect(state.billedLines, [_pizza(1, unitPrice: 120)]);
       });
 
       test('should list every line while there is no bill', () {
