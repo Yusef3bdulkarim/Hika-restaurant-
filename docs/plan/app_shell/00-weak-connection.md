@@ -1,6 +1,6 @@
 # Weak connection in the whole app · Review
 
-_Status: **decided** · 2026-12-26 · W1-W7 one by one (user). Next: a Build plan, and changes in the orders plans not built yet._
+_Status: **decided** · 2026-12-26 · W1-W7 one by one (user). Written in the plans: `05-weak_connection.md` (W1-W6), `orders/05-09` and `11` (W4, W5, W7)._
 
 - **Ask (user, 2026-12-25):** the connection in the villages is very weak: few errors, nothing waits 60 seconds
 - **Covered already:** cart and checkout (`checkout_payment/11` P5) · reorder waits 10 seconds at most (`orders/10` P2) · sign-out waits 5 (`orders/12` P1)
@@ -55,9 +55,12 @@ _Status: **decided** · 2026-12-26 · W1-W7 one by one (user). Next: a Build pla
 - **W6 Addresses** ✓ (a) (user, 2026-12-26): no rule of their own. Delete and «تراجع» follow W5, the card still goes at once. A failure brings the address back with
   «تعذر حذف العنوان» and «إعادة المحاولة», which names the action also from another page. The first load follows W2 (30 seconds), and so do offers, search, the item and
   meal pages and the list of areas
-- **W7 Orders** ✓ (b) (user, 2026-12-26), not Claude's pick: the running order shows at once from the phone and corrects itself when the answer comes, the past ones load under
-  it by themselves. They wait 10 seconds at most for the server, then the copy, or the retry when there is none. Cancel and rating follow W5. No line for a slow
-  connection, so an old stage on the page is not marked as old (accepted). «لا يوجد اتصال بالإنترنت» with «آخر تحديث» only when the phone has no network at all
+- **W7 Orders** ✓ (b), changed the same day (user, 2026-12-26): a good connection must show the real stage at once, never an old one that then changes. So the running
+  order waits for the server 3 seconds at most, with the loading look, then the copy of the phone shows and corrects itself when the answer comes (as W1; the 3
+  seconds confirmed by the user). Also the order page and the cards of Home. A live list that is already here shows with no wait.
+  The past orders load under it by themselves and never hold it back: 10 seconds at most for the server, then the copy, or the retry when there is none.
+  Cancel and rating follow W5. No line for a slow connection, so an old stage from the copy is not marked as old (accepted). «لا يوجد اتصال
+  بالإنترنت» with «آخر تحديث» only when the phone has no network at all: then the copy shows at once
 
 ## For the plan
 

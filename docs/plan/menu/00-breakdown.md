@@ -51,12 +51,12 @@ public/catalog         ← public read, written by triggers only (10): { categor
 menu_categories/{id}   ← server only since 10 (public read before)
   name string · order int · active bool
 menu_items/{id}        ← server only since 10
-  categoryId · name · description · imageUrl? · order · active
+  categoryId · name · description · imageUrl? · thumbUrl? · order · active
   price? (fixed)  |  sizes [{ key: small|medium|large, price, soldOut }]   // one of the two
   addons [{ id, name, price }] · flavors? { max, options [{ id, name }] }
   discount? { percent, endsAt } · isBestSeller · isNew · soldOut
 combos/{id}            ← server only since 10 (UI name «الوجبات»)
-  name · imageUrl? · price · oldPrice · order · active · soldOut
+  name · imageUrl? · thumbUrl? · price · oldPrice · order · active · soldOut
   slots [{ name, fixed, defaultItemId, options [{ itemId, sizeKey?, priceDiff }] }]
 promo_codes/{code}     ← server only since 10, the public ones are in `public/catalog`; validation stays a callable (E5)
 users/{uid}/favorites/{itemId}   ← owner read / create / delete (04)
@@ -87,7 +87,7 @@ config/app             + openingHours · kitchenBusy · freeDelivery { enabled, 
 
 - A1 Guest: Menu, Item, Meal, Search, Offers open freely; add, stepper, favorite and «استخدام» go through `requireAccount` (E3 A1)
 - A2 Item, Meal, Search and Offers are pushed on the root navigator (no bottom nav), back returns to the caller
-- A3 Photos: `imageUrl` nullable, placeholder until the real photos (photo identity steps 4-5); not blocking any task
+- A3 Photos: `imageUrl` (big) and `thumbUrl` (small, 468, `app_shell/05`, 2026-12-26; missing = the big one) nullable, placeholder until the real photos (photo identity steps 4-5); not blocking any task
 - A4 Seed data: from the Design Brief artifact module 4 (read during plan 01) + design samples, dev project only; prod waits for the restaurant data
 - A5 Offers codes come from `promo_codes` docs with `public == true` (since 10: from their copy in `public/catalog`, made by a trigger); server-only fields stay in another collection or the callable (E5)
 - A6 «الأكثر طلبا» everywhere (Menu, Search chips, Home) = admin flag `isBestSeller`; no search analytics (V5)

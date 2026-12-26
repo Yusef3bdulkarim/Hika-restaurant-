@@ -1,6 +1,6 @@
 # Orders / 08 — Receipt rejected
 
-_Status: **approved** · 2026-12-23 · P1-P3 = (a), P4 = (b), P5 = (a), P6 texts as listed · assumptions N1-N24 confirmed (user)._
+_Status: **approved** · 2026-12-23 · P1-P3 = (a), P4 = (b), P5 = (a), P6 texts as listed · assumptions N1-N24 confirmed (user) · changed 2026-12-26: a weak connection, N25 and P7 = (a) (user) (W4, W5 of `app_shell/00-weak-connection.md`)._
 
 - **Goal:** when the staff reject a receipt, the customer sees why, sees the picture that was rejected and the attempt, and sends a new
   picture (attempts 2 and 3) with the same steps as page 18. After 3 rejections the page only offers the call.
@@ -13,7 +13,7 @@ _Status: **approved** · 2026-12-23 · P1-P3 = (a), P4 = (b), P5 = (a), P6 texts
 - **Out of scope:** the Home rejected card and the dot (11) · the «رفع الإيصال» button in «طلباتي» (09) · the push and its tap (02, 12) ·
   «تغيير طريقة الدفع» and cancel on page 21 (04 H18, 07 R1) · any `functions/src` or Rules change (P5 changes plan 04, not this one) · new
   packages (none needed)
-- **Decision points for the user:** resolved (P1-P6)
+- **Decision points for the user:** resolved (P1-P7)
 - **Starts after:** orders/07 is merged in `develop` · E7 08 is merged (page 18, `WaitingTransferBloc`) · orders/01-04 on `hika-dev` for the
   phone run
 
@@ -62,6 +62,11 @@ _Status: **approved** · 2026-12-23 · P1-P3 = (a), P4 = (b), P5 = (a), P6 texts
   | screen readers, the fixed receipt icon | «صورة الإيصال غير موجودة على الهاتف» |
   | page 21 title for InstaPay | «الدفع عبر InstaPay» (`transferTitle` with the method, as page 18) |
 
+- **P7 How long page 21 goes on trying by itself (W4)** ✓ (a) (user, 2026-12-26). Page 18 tries until its hold ends (`app_shell/05` E16). A rejected order has no hold, so nothing stops it.
+  Example: Ahmed chooses the new picture at 9:30 م in a place with almost no network, puts the phone in his pocket with the app open, and the picture does not go.
+  (a) 20 tries behind the failed box, about half an hour, then it waits for a tap on «إعادة المحاولة», for the network to come back after none at all, or for the next start of the app ·
+  (b) no end while the order is rejected: it can go on for hours with calls and battery
+
 ## Assumptions (user confirmed, 2026-12-23)
 
 **What page 21 shows (review B1-B3)**
@@ -84,6 +89,8 @@ _Status: **approved** · 2026-12-23 · P1-P3 = (a), P4 = (b), P5 = (a), P6 texts
 - N7 Step 2 and the sender: the E7 08 parts as they are (pick, upload, progress, failed, bad file, camera denied, X9-X17). Title «صورة
   الإيصال الجديدة». Vodafone Cash asks the sender again (04 H16), the field starts empty, «استخدام رقمي» fills it (X21). InstaPay: the name,
   optional
+- N25 A weak connection (2026-12-26): the new picture goes on by itself as on page 18 (`app_shell/05` E16-E18), with the end of P7. «إرسال الإيصال» is two tries of 15 seconds, then the page opens again
+  with the picture and the sender still there and «الاتصال ضعيف حاول مرة أخرى» (W5). Both come from E7 08 as `app_shell/05` left it, only the end of P7 is new here
 - N8 «إرسال الإيصال» is off with «يرجى رفع صورة الإيصال أولا» until the new picture is uploaded (X19). While it sends, the page is locked
   and back does nothing (X22)
 - N9 Locked (attempt 3 rejected, B2): the alert «الرفع متوقف بعد 3 محاولات» with «تحتاج المراجعة إلى مكالمة وسيتواصل المطعم معك على
@@ -169,7 +176,7 @@ month), pictures deleted after 2 days (E7 03 P1).
 |---|---|---|
 | page 21 opens (the order is not followed yet) | 0 | 1 read, then 1 per change of the order (E7 08 listener, 11 removes it) |
 | the rejected picture | 0 | 0, on the phone (P1) |
-| one upload, or one retry | 1 `startReceiptUpload` | 2 reads, 1 write |
+| one upload, or one retry | 1 `startReceiptUpload`, about 23 at most when it does not go (P7) | 2 reads, 1 write each |
 | «إرسال الإيصال» | 1 `submitReceipt` | 1 read, 1 write |
 | locked page | 0 | 1 read when it opens |
 
@@ -226,7 +233,7 @@ One rejection answered with a new picture: 2 calls and about 6 reads. Far under 
 - **Touch:** `lib/features/orders/presentation/bloc/waiting_transfer_{bloc,state}.dart` (`waitsForPicture`, `KeepSentPicture`,
   `LoadSentPicture`; state + `sentPicture?`) · the bloc test
 - **Do NOT touch:** the use cases, `TransferActionBloc`
-- **Done when:** tests: a rejected order (1, 2) followed → loading → the order, the kept data saved · attempt 3 followed, a picture asked →
+- **Done when:** tests: the tries behind the failed box stop after 20 for a rejected order, a tap or the network back starts the count again, `awaitingReceipt` has no such end (P7) · a rejected order (1, 2) followed → loading → the order, the kept data saved · attempt 3 followed, a picture asked →
   nothing · rejected → a new picture uploads, kept, goes on after a restart · → `underReview` with an uploaded picture → the sent picture
   kept with the new attempt, then the waiting data forgotten (page 18's first send too) · no uploaded picture → nothing kept · its save
   failing → still settles · the sent picture loaded when a rejected order is followed, the attempt not matching → none · a rejected order

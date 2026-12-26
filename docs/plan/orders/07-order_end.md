@@ -1,7 +1,7 @@
 # Orders / 07 — Order end
 
 _Status: **approved** · 2026-12-23 · P1-P3 = (a), P4 texts as listed · assumptions R1-R24 confirmed (user) · changed 2026-12-25 for A25, no time on the order page (user) · 2026-12-26: a pickup nobody
-collected has its own words (`00-staff-bot.md` T28)._
+collected has its own words (`00-staff-bot.md` T28) · a weak connection, R3, R14, R16 (W5 of `app_shell/00-weak-connection.md`)._
 
 - **Goal:** the order page knows how an order ends. The customer cancels while it is allowed, with an optional reason, and hears at
   once when the restaurant started first. A cancelled order says who cancelled, why, and what comes back. A delivered order folds
@@ -68,7 +68,8 @@ collected has its own words (`00-staff-bot.md` T28)._
     (05 K15), no read of its own
   - `notWaiting` → snackbar «بدأ تحضير الطلب ولإلغائه اتصل بالمطعم» with «اتصال» (the dialer). The stream shows preparing
   - `holdOver` (the hold ended in the same second) → no snackbar, the stream brings «انتهى وقت التحويل»
-  - no connection or any other failure → snackbar «تعذر إلغاء الطلب» with «إعادة المحاولة», which sends the same reason again
+  - no answer in the two tries of 15 seconds (05 K25) → snackbar «الاتصال ضعيف حاول مرة أخرى» · no network at all → «لا يوجد اتصال بالإنترنت» · any other failure → «تعذر إلغاء الطلب».
+    All three with «إعادة المحاولة», which sends the same reason again (W5, 2026-12-26)
 - R4 A transfer cancelled from this page is the E7 08 `TransferDropped`: nothing goes back to the cart (only a hold over does)
 
 **Cancelled (review A8, A9)**
@@ -101,14 +102,14 @@ collected has its own words (`00-staff-bot.md` T28)._
     «انتهت مدة تقييم هذا الطلب» sheet comes only when the server answers `expired`
 - R14 A star tap sends `RateOrder(id, n)` at once (review D2): the stars fill to n and take no tap while it runs. Done → «شكرا على
   تقييمك» · 1 or 2 stars → the `badsent` sheet right after: «وصلنا تقييمك وسيتواصل المطعم معك على رقمك إذا احتاج إلى تفاصيل»,
-  «واتساب المطعم» (P4 message), «إغلاق» · failure → the stars empty again and the snackbar of P4 · `expired` → the `expired` sheet,
+  «واتساب المطعم» (P4 message), «إغلاق» · failure → the stars empty again and the snackbar of P4, or the words of R3 for a weak connection and for no network · `expired` → the `expired` sheet,
   the card goes · `rated` (stars sent from another phone) → one `GetOrder`, the card shows the server's stars
 - R15 «أضف تعليقا» opens the sheet «أضف تعليقا على طلب #1024»: the stars small and fixed with their word («ممتاز», the `ratingStarN`
   words already in the app), «ما الذي أعجبك» for 4-5 or «ما الذي يمكن تحسينه» for 1-3, the chips of `tagsFor(stars, isPickup)`
   (05, the words of 04 «Texts»), «تعليق» «اختياري» with the 300 counter, «إرسال». «إرسال» is off until a tag or a comment that is
   not blank (04 H9). Chips and text are local state of the sheet
 - R16 «إرسال» → `AddRatingComment`: «جار الإرسال», the sheet cannot close while it runs · done → the sheet closes, the card is
-  `ratedfull` · failure → the inline «تعذر إرسال التقييم» «يمكن المحاولة مرة أخرى بعد لحظات» «إعادة المحاولة», the choices kept ·
+  `ratedfull` · failure → the inline «تعذر إرسال التقييم» «يمكن المحاولة مرة أخرى بعد لحظات» «إعادة المحاولة», the choices kept; its title is that of R3 for a weak connection and for no network ·
   `expired` → the sheet closes and the `expired` sheet opens · `rated` → as R14
 - R17 What was sent is shown at once, never read again (05 K15). P2 (a): the order kept for the session gets the sent rating, so the
   page opened again shows it. A past order from `GetOrder` reads again only when its page opens again, as today
@@ -170,8 +171,8 @@ Free limits: Firestore 50,000 reads a day, functions 2M calls a month.
 
 | Moment | Reads | Calls |
 |---|---|---|
-| cancel | 0 more: the stream brings it (1 change + 1 end read, counted in 05) | 1 |
-| stars · comment | 0 | 1 each |
+| cancel | 0 more: the stream brings it (1 change + 1 end read, counted in 05) | 1, 2 at most on a weak connection |
+| stars · comment | 0 | 1 each, 2 at most |
 | the page opened again after a send (P2 (a)) | 0 | — |
 | `rated` answer (stars from another phone) | 1 | — |
 | «مشكلة في الطلب», WhatsApp, call | 0 | — |
@@ -215,7 +216,7 @@ One order, cancelled or rated with a comment: 1 to 2 calls, no read of its own. 
 - **Touch:** create `lib/features/orders/presentation/bloc/order_cancel_{bloc,event,state}.dart` (`CancelOrder`) · its test
 - **Do NOT touch:** `CancelWaitingOrder` (E7 08 keeps it)
 - **Done when:** tests (`bloc_test`): the reason sent as chosen and null · done · `notWaiting` → started · `holdOver` → idle, no
-  message · `NetworkFailure` and others → failed with the reason kept · retry sends the same reason · a second tap while sending →
+  message · weak, no network and others → failed with its kind and the reason kept · retry sends the same reason · a second tap while sending →
   nothing (`droppable`) · each end has its own `seq`, so the same end twice shows twice · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
@@ -229,7 +230,7 @@ One order, cancelled or rated with a comment: 1 to 2 calls, no read of its own. 
   `GetOrder`, a clock for `OrderRating.at`) · its test
 - **Do NOT touch:** the use cases
 - **Done when:** tests: the source rating shown · stars sending → the rating with those stars and the clock's time · 1 and 2 → badSent,
-  3 → not · failure → back to no stars, failed · `expired` on stars and on the comment → expired · `rated` → one `GetOrder`, its rating
+  3 → not · failure → back to no stars, failed with its kind (weak, no network, other) · `expired` on stars and on the comment → expired · `rated` → one `GetOrder`, its rating
   shown, its failure → failed · comment → the rating with tags and comment · a newer source rating replaces a sent one, an older or
   null source does not erase it · a tap while sending → nothing · analyze clean · tests pass
 - **Model:** Opus
