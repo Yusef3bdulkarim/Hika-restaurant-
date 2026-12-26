@@ -322,13 +322,14 @@ A customer who opens the page of a running order 10 times reads nothing more. Fa
 ## 12 — Bill and payment
 
 - **Layer:** presentation (widgets)
-- **Goal:** «الحساب» and «الدفع» (J13, J14).
+- **Goal:** «الحساب» and «الدفع» (J13, J14). The payment row has the small `PaymentMark` of `checkout_payment/12` (24), for cash too, in place of the line
+  icon (`checkout_payment/00-payment-logos.md` L4, L6, user, 2026-12-26).
 - **Touch:** create `lib/features/orders/presentation/widgets/order_bill_section.dart` · `order_payment_section.dart` · ARB · tests
   mirrored
 - **Do NOT touch:** `Order`
 - **Done when:** tests: the sample bill 445, −50, 25, −17, 403 · no code, no balance → no rows · free · pickup · by phone before
   (378 «بدون التوصيل») and after (40, 418) · cash delivery and pickup · Vodafone Cash and InstaPay in each transfer state, with the
-  time of the accept · 360 wide at 130 % · analyze clean · tests pass
+  time of the accept · the mark of each method · 360 wide at 130 % · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
 - **Status:** todo
