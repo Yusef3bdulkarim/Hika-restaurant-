@@ -12,7 +12,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Steps 49-54b (E9 review, A25 fix, plans checkout_payment/10, 11 and menu/10, the staff bot): `docs/progress/archive.md` § Prep steps 49-54b
 - Steps 54c-60 (staff bot plans, payment logos, weak connection, E9 breakdown, plans wallet/01-03): `docs/progress/archive.md` § Prep steps 54c-60
 - Step 61: plan `wallet/04-wallet_screen` ✓ approved (P1, P2 = (a), P3 texts, S1-S24, 9 tasks)
-- Step 62 (next): plan `wallet/05-wallet_links`
+- Step 62: plan `wallet/05-wallet_links` ✓ approved (P1 = (a), P2 dropped, L1-L20, 12 tasks). All the plans of E9 are done
 
 ## Ready for Build
 
@@ -61,6 +61,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - wallet/01 loyalty_backend ✓ merged (PR #130), after orders/12 · backend only · on `hika-dev` in this order: `seed:config`, the rules, all the functions, then `config/loyalty` is deleted
 - wallet/02 balance_expiry ✓ merged (PR #131), after wallet/01 is deployed on `hika-dev` · backend only · on `hika-dev`: `orderTimers`, `telegramWebhook`, `endHolds` · the try takes an evening and a night
 - wallet/03 wallet_data ✓ merged (PR #132), after wallet/02 is merged and wallet/01 is deployed on `hika-dev` (the app refuses a config with no `loyalty`) · no backend change, no deploy, no phone run (the live balance of the cart is seen in wallet/04)
+- wallet/04 wallet_screen ✓ merged (PR #133), after wallet/03 · no backend change, no deploy · the phone run needs `seed:test-user` and 14 sample rows on `hika-dev`, deleted after it
 
 ## Open decisions
 
