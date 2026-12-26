@@ -1,6 +1,6 @@
 # E9 — Wallet · Breakdown
 
-_Status: **draft** · 2026-12-26 · D1-D4 open, discussed one by one · A1-A24 to confirm.
+_Status: **draft** · 2026-12-26 · D1 = (a), D2-D4 open, discussed one by one · A1-A24 to confirm.
 Built on the design review `00-design-review.md` (W1-W10, H1, H2, artifact version `1798159271-0586`), the E8 plans (`orders/01`-`15`) and
 `app_shell/00-weak-connection.md`._
 
@@ -74,7 +74,7 @@ welcome_gifts/{hash of the phone}         { at }      server only (D1)
 
 ## Decisions (user)
 
-- **D1 The gift and an account that is deleted.** W10 gives the gift once, when the phone is saved, and the phone is unique. E10 brings «حذف الحساب»,
+- **D1 The gift and an account that is deleted** ✓ (a) (user, 2026-12-26). W10 gives the gift once, when the phone is saved, and the phone is unique. E10 brings «حذف الحساب»,
   which frees the phone. Example: Ahmed signs up, uses his 15 ج.م, deletes the account, signs up again with the same number: 15 ج.م again, every time.
   (a) one gift per phone number for good: the server keeps a mark of the phone (a hash, no name, no account) that stays after the deletion; the second
   time the account opens with no gift · (b) nothing is built: the gift comes again after a deletion. **My pick: (a)**: 1 read and 1 write at the sign-up.
