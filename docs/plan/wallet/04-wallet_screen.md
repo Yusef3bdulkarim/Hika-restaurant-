@@ -18,7 +18,7 @@ _Status: **draft** · 2026-12-26 · P1-P3 and S1-S24 wait for the user. Built on
   Example: Ahmed deletes his account and signs up again with the same number. No second gift (D1), so his wallet has 0 ج.م and not one row.
   (a) no «السجل» part at all until the first row. The card already says «تبدأ نقاطك مع أول طلب» · (b) the title «السجل» with one gray line «ستظهر هنا كل حركة على رصيدك».
   **My pick: (a)**: nothing new to draw, and nothing looks missing
-- **P2 The icons.** The page draws three icons that are not in the app's set (`M1-Icons`): the coins of «كل 20 نقطة», the two arrows of «مسترد من الطلب الملغي», and the arrow up of «مستواك الآن فضي».
+- **P2 The icons** ✓ (a) (user, 2026-12-26). The page draws three icons that are not in the app's set (`M1-Icons`): the coins of «كل 20 نقطة», the two arrows of «مسترد من الطلب الملغي», and the arrow up of «مستواك الآن فضي».
   Its star, gift and wallet are other drawings of icons the set has.
   Example: the row «مسترد من الطلب الملغي #1031»: the page draws two arrows in a circle, the set has one arrow in a circle.
   (a) the nearest icon of the set for all of them (coins → `points`, returned → `refresh`, level → `tier`): the same icon means the same thing in the whole app, no new file · (b) three new files
