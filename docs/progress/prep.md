@@ -2,6 +2,11 @@
 
 _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/pipeline.md`. Max 100 lines._
 
+## Waiting for user
+
+- **E9 breakdown, D1** (the welcome gift after an account is deleted and made again): answer (a) or (b) in the Prep chat. Then D2, D3, D4, then the
+  assumptions A1-A24 → approved → docs PR merged → plan wallet/01
+
 ## Now
 
 - Steps 1-4 (design pull, pre-E5 fixes, E5 review and breakdown): `docs/progress/archive.md` § Prep steps 1-4
@@ -16,7 +21,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 56: «weak connection in the whole app» ✓ reviewed, W1-W7 → `docs/plan/app_shell/00-weak-connection.md` · the owner's app makes the photo sizes itself (`admin_app/00-decisions.md`)
 - Step 56b: plan `app_shell/05-weak_connection` ✓ approved (W1-W6, P1, P2 = (a), E1-E20, 17 tasks) · orders/05-09 and 11 changed for W4, W5, W7, orders/08 P7 = (a): 20 upload tries
 - D3, A2 and the `orders` schema of `checkout_payment/00-breakdown.md` ✓ follow plan 10 (`build.md` «For Prep»)
-- Step 57 (next): update overview L42 (W5, W8, W10) · then E9 breakdown
+- Step 57: overview L42 ✓ updated (W5, W8, W10) · E9 breakdown **drafted** → `docs/plan/wallet/00-breakdown.md`, D1-D4 discussed one by one, then A1-A24
 
 ## Ready for Build
 
