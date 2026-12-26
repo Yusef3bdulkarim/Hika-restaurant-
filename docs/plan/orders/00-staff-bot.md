@@ -66,13 +66,14 @@ changed only when this section is decided as a whole.
 | T21 | Who edits what | Cashier, the shift: an item or a size sold out or back, kitchen busy, orders closed now and open again. Owner, in the owner group: all of that and prices, discounts, items, photos, meals, banners, codes, areas and fees, hours. The owner group hears «الطلبات اتقفلت 9:15 م · {name}» and when they open again, nothing for sold out and busy |
 | T22 | The shift panel | One pinned message on top of the alerts group: open or closed, what is sold out today, «نفد اليوم», «المطبخ مشغول», «اقفل الطلبات» (with «متأكد»). «نفد اليوم»: section → tick the items, or «القسم كله», a size through «الأحجام» → «حفظ». Back: the same screen, the tick taken off; all of it is back at 3:00 ص by itself (`resetSoldOut`, built). The message per sold out item (orders/03 L21, L22) is dropped, the panel shows it. An add-on or a flavor that ran out: nothing is built, the cashier calls |
 | T23 | Prices | The owner group has its own pinned panel: «المنيو» · «العروض» · «التوصيل» · «المواعيد». One item: section → item → «السعر», the new prices in one answer in the order of the sizes («180 230 285»), then old ← new and «متأكد». A whole section: «زود القسم كله», in pounds only (minus lowers), the whole list old ← new, then «متأكد». No percent. An order already sent keeps its price |
+| T24 | Discounts | «العروض» → «خصم على صنف»: tick items or «القسم كله» (the screen of T22) → 10, 15, 20, 25 or a typed percent → ends today, in 3 days, a week or a typed date → old ← new prices and «متأكد». It ends after the closing of its last day (3:00 ص), not at midnight. A new discount replaces the old one, the bot says so before «متأكد». «الخصومات الشغالة» stops one early |
 
 Proposed, not answered yet: accept and «بدء التحضير» stay two taps (a scheduled order).
 
 Rare, nothing is built for it: an item runs out while the order is prepared and the customer does not want the rest → «رجوع خطوة», then cancel, and
 the kitchen gets «وقف طلب 1024» (told to the user with T8).
 
-Open: the points of the menu itself at the owner: discounts · a new item · the photo · hide and order · meals · banners · codes · areas · hours.
+Open: the points of the menu itself at the owner: a new item · the photo · hide and order · meals · banners · codes · areas · hours.
 
 To check in the plan: a link to a message of a private group (`t.me/c/...`) needs the orders group to be a supergroup, and its id changes when a group
 becomes one · a bot deletes its own messages for 48 hours only. · the name of who gave the money back is not kept today
