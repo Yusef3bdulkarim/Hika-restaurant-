@@ -1,6 +1,6 @@
 # Orders / 11 — Home orders
 
-_Status: **approved** · 2026-12-24 · P1-P4 = (a), P5 texts as listed · assumptions H1-H24 confirmed (user) · changed 2026-12-25 for A25, no time on the order page (user)._
+_Status: **approved** · 2026-12-24 · P1-P4 = (a), P5 texts as listed · assumptions H1-H24 confirmed (user) · changed 2026-12-25 for A25, no time on the order page (user) · changed 2026-12-26: H18, a hold that ended while the app was closed (user)._
 
 - **Goal:** Home v2: one order card for every stage from the running stream (the one that needs the customer first, then the nearest
   arrival) with «طلب آخر», the delivered card while the rating is open, «طلبك السابق» only when no card shows, the dot on «طلباتي»
@@ -130,7 +130,12 @@ _Status: **approved** · 2026-12-24 · P1-P4 = (a), P5 texts as listed · assump
   at every follow and 1 per change of the waiting order (06, 08 server tables)
 - H18 Which order it follows: the kept one of `waiting_transfer_{uid}` while it waits for a picture (08 N16); else the order that
   page 18 or 21 opened (`TransferFollowed`); else the first waiting order of H5 (an order made on another phone shows its hold card
-  with no picture, as E7 08 P3 could not). One at a time (E7 X3, 08 N19)
+  with no picture, as E7 08 P3 could not). One at a time (E7 X3, 08 N19).
+  **The kept order ended while the app was closed (user, 2026-12-26):** the stream never tells it (05 K9). When the first live answer
+  after the start has the kept order neither in running, ended nor unread, the bloc reads it once with `GetOrder` (as 06 J20), and its end
+  goes the way of today: hold over → the items back and the message, cancelled → `TransferDropped`, sent or accepted →
+  `TransferSettled`. The phone's copy without it → no read, the bloc waits for a live answer. The read fails → the kept data stays and
+  the next start tries again, `NotFoundFailure` → forgotten (E7 08). An order just placed is never read, it waits for the stream
 - H19 Every E7 08 and orders/08 behavior of the bloc stays: the upload that outlives the page and the app, the picture, the sender,
   the countdown, the hold over return, `sent_receipt_{uid}`. Their tests keep passing with the stream as the source
 - H20 A hold card of an order the bloc does not follow shows the empty picture state (`ReceiptEmpty`); the button opens page 18,
@@ -184,6 +189,7 @@ Free limits: Firestore 50,000 reads a day. Nothing here reads by itself.
 | the delivered card, the dot, «طلبك السابق» | 0 more | 0 | `LastDeliveredBloc` of 10 (1 a run, already counted) |
 | a transfer waits, the hold card and page 18 | −1 at the follow, −1 per change | 0 | H17: the E7 08 listener goes |
 | page 21 opens (08) | −1 | 0 | the same |
+| the app starts and the kept transfer ended while it was closed | 1, once | 0 | `GetOrder` (H18), today's listener reads it too |
 | the notice | 0 | 0 | from the stream |
 
 A customer with one transfer order that changes 4 times: 5 reads fewer than before this sub-feature.
@@ -229,12 +235,17 @@ A customer with one transfer order that changes 4 times: 5 reads fewer than befo
 - **Layer:** presentation (bloc)
 - **Goal:** the waiting transfer from the running stream, with no listener of its own (H17-H19).
 - **Touch:** `lib/features/orders/presentation/bloc/waiting_transfer_{bloc,event,state}.dart` (`TransferOrdersChanged`, the order
-  picked by H18, the end from `ended`, `WatchOrder` out of its constructor) · its test
+  picked by H18, the end from `ended`, or from one `GetOrder` when the kept order ended while the app was closed; `WatchOrder` out of
+  its constructor, `GetOrder` in) · its test
 - **Do NOT touch:** `MyOrdersBloc`, `TransferActionBloc`, the kept data source, page 18 and 21
 - **Done when:** tests: the kept order in the running list → followed, ready · not kept → the page's order, else the first waiting one ·
   copy → offline · unread → failed · ended `HoldCancel` → `TransferHoldOver` pending · ended by the customer → `TransferDropped` ·
   moved to `underReview` → `TransferSettled` and `sent_receipt_{uid}` kept (08 N18) · a rejected order attempt 1-2 followed, 3 shown
-  with no picture · another account → cleared · every E7 08 and orders/08 test of the bloc passes with the stream as the source (the
+  with no picture · another account → cleared · the kept order not in the first live answer → one `GetOrder`: hold over →
+  `TransferHoldOver` pending, cancelled by the customer → `TransferDropped`, `underReview` or later → `TransferSettled`, still waiting →
+  followed, the stream takes over · not in the phone's copy → no read, then read on the live answer · in running or ended → no read · the
+  read fails → the kept data stays, `NotFoundFailure` → forgotten · an order followed after the start and not in the stream yet → no
+  read · every E7 08 and orders/08 test of the bloc passes with the stream as the source (the
   upload, the picture, the sender, the countdown) · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
@@ -245,11 +256,12 @@ A customer with one transfer order that changes 4 times: 5 reads fewer than befo
 - **Layer:** presentation (listener) + wiring
 - **Goal:** `MyOrdersBloc` → `WaitingTransferBloc`, and nothing follows a single order any more (H17).
 - **Touch:** `lib/features/orders/presentation/waiting_transfer_listener.dart` (every `MyOrdersBloc` answer → `TransferOrdersChanged`) ·
-  `lib/core/di/injection.dart` (`WaitingTransferBloc` without `WatchOrder`; `WatchOrder` stays for page 19, P4) · their tests,
+  `lib/core/di/injection.dart` (`WaitingTransferBloc` with `GetOrder` in place of `WatchOrder`; `WatchOrder` stays for page 19, P4) · their tests,
   `injection_test.dart`
 - **Do NOT touch:** `OrderPlacedBloc` (P4), the blocs, the routes
 - **Done when:** tests: a stream answer → one event with the same lists · the E7 08 links of the listener still work (account, arrived
-  order, hold over return) · no `watchOrder` call while a transfer waits (fake repository counts) · analyze clean · tests pass
+  order, hold over return) · a hold that ended while the app was closed → the items back in the empty cart, a cart with items not
+  touched · no `watchOrder` call while a transfer waits (fake repository counts) · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
 - **Status:** todo

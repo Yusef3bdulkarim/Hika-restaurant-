@@ -18,11 +18,12 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 54b: staff bot ✓ decided (T1-T23): four groups (orders, alerts, kitchen, owner) → `docs/plan/orders/00-staff-bot.md` · the owner edits the menu from a small admin app
   after the release (E12) → `docs/plan/admin_app/00-decisions.md`
 - Step 54c: ✓ approved, the plans follow T1-T28 (orders/01-04, new 13 kitchen_and_alerts, 14 daily_report, 15 shift_panel, lines in 05-12) · Build order: 01 → 13 → 02 → 03 → 04 → 14 → 15 → 05
-- Step 55 (next): «Transfer end cases» of `build.md`, checked case by case against orders/07, 09, 10, 11 (they look covered, not verified) ·
-  then «Payment logos»: design review and a Claude Design round
+- Step 55 (now): «Transfer end cases» of `build.md` checked: (a) killed while sending ✓ covered (11 H1 review card, 09 P6 chip, 06 page) · (b) left the hold over
+  view ✓ covered (09 M3 «السابقة», 07 R5-R6 the page, 10 V1 V12 V13 «إعادة الطلب») · (c) a hold that ended while the app was closed ✓ added to orders/11 (H18, user)
+- Step 55b (now): «Payment logos»: design review and a Claude Design round → `docs/plan/checkout_payment/00-payment-logos.md`
 - Step 56: review «weak connection in the whole app» (user, 2026-12-25): the first load of the menu, the receipt upload, addresses, orders. The cart and the
   checkout are covered in step 53 (P5). The aim: few errors, nothing waits 60 seconds on a slow connection
-- Before orders/01 is built: D3 and A2 of `checkout_payment/00-breakdown.md` still have the old by phone rule (`build.md` «For Prep»)
+- D3, A2 and the `orders` schema of `checkout_payment/00-breakdown.md` ✓ follow plan 10 (`build.md` «For Prep»)
 - Step 57: update overview L42 (W5, W8, W10) · then E9 breakdown
 
 ## Ready for Build
@@ -65,13 +66,11 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - orders/08 receipt_rejected ✓ merged (PR #108), after orders/07 and checkout_payment/08 · no backend change here, P5 is one line in orders/04 task 06
 - orders/09 orders_list ✓ merged (PR #109), after orders/08 · no backend change · «إعادة الطلب» on the cards is in 10, the tab dot in 11
 - orders/10 reorder ✓ merged (PR #110), after orders/09 · no backend change · «طلبك السابق» on Home is built here, 11 adds the order cards above it
-- orders/11 home_orders ✓ merged (PR #111), after orders/10 · no backend change · the waiting transfer moves to the running stream, page 19 keeps its read (P4)
+- orders/11 home_orders ✓ merged (PR #111), changed (H18, 2026-12-26), after orders/10 · no backend change · the waiting transfer moves to the running stream, page 19 keeps its read (P4)
 - orders/12 push_app ✓ merged (PR #112), after orders/11 · no backend change · the real pushes on the phone need orders/01-04 on `hika-dev`
 
 ## Open decisions
 
-- Asked 2026-12-25, not answered: dummy Telegram values in
-  `functions/.secret.local` before the next Emulator run (Claude's pick: yes)
 - **Loyalty numbers task (user + Claude) before the prod deploy:** a setup the restaurant does not lose on, the owner sets it · every
   number from `config/loyalty` (points per pound, tiers, rates, minimum, expiry days, welcome gift), today's are test values (user, 2026-12-25)
 

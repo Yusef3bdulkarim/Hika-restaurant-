@@ -64,6 +64,7 @@ config/payments   vodafone { number, name } | null · instapay { address, name, 
 orders/{requestId}  owner read · written by the server only
   uid · number · status · createdAt · type: delivery | pickup · area, address (copy) · contact { name, phone }
   time { kind: asap | slot, from, to } | null (by phone area)
+  waitsForOpening { opensAt | null } | null   (plan 10: a by phone order sent while closed)
   payment { method, to (copy), holdUntil, sender, receiptPath, attempt }
   lines[] (names, choices, prices, copy) · cart (as sent, to return it) · bill · code · balanceUsed · points
 counters/orders     server only
@@ -90,7 +91,8 @@ changePayment({ orderId, method }) · cancelWaitingOrder({ orderId })
 - **D3 Closed by hand** (`closedNow`, no known time to open again).
   (a) as soon as possible is off with «مغلق الآن» alone, today's slots are hidden, tomorrow's can be booked · a by phone area
   waits until it opens · (b) no order at all, not even for tomorrow. **My pick: (a)**: the cart and Home already say «يمكن
-  الطلب لوقت لاحق». For a holiday of some days the owner uses the maintenance switch
+  الطلب لوقت لاحق». For a holiday of some days the owner uses the maintenance switch.
+  **Changed by plan 10 (2026-12-25):** a by phone area does not wait any more, its order is taken and called after the opening
 - **D4 Notifications sheet (19), while push itself is E8.**
   (a) the sheet and the system permission now, with `firebase_messaging` (in the architecture since discovery), E8 adds the
   token and the messages · (b) all of it moves to E8. **My pick: (a)**: nothing is released in between and E8 is already the
@@ -107,7 +109,8 @@ changePayment({ orderId, method }) · cancelWaitingOrder({ orderId })
   changes nothing. This is why `M5-17-Loading` exists
 - A2 As soon as possible ends at the earlier of: closing − the area time (S1) and `lastOrder` in the config (2:30 ص today),
   since Home and the menu already count as closed after it. A by phone area stops at `lastOrder` too: this is earlier than
-  «until closing» in L8
+  «until closing» in L8. **Changed by plan 10 (2026-12-25):** a by phone area never stops, after `lastOrder` its order is taken
+  and waits for the opening (`waitsForOpening`)
 - A3 Restaurant closed on opening the page: the first slot is chosen by itself, as drawn. After a change at confirm nothing
   is chosen by itself
 - A4 «Kitchen busy» changes no time, as today: the config has no number for it
