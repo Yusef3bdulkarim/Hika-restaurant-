@@ -4,7 +4,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 
 ## Waiting for user
 
-- **What:** the open points of step 56b, one at a time: app_shell/05 P1 (now) → P2 → orders/08 P7 → the assumptions (E1-E20, and the lines marked 2026-12-26 in the orders plans)
+- **What:** the open points of step 56b, one at a time: app_shell/05 P1 ✓ (a) → P2 (now) → orders/08 P7 → the assumptions (E1-E20, and the lines marked 2026-12-26 in the orders plans)
 - **Why:** product decisions that W1-W7 did not settle
 - **User:** answers (a) or (b) in the Prep chat
 - **After:** the plan is marked approved, docs PR merged, «Ready for Build» gets `app_shell/05` (after menu/10, before orders/01), then step 57
@@ -21,7 +21,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 - Step 55: «Transfer end cases» ✓ checked, (a) and (b) covered, (c) a hold that ended while the app was closed added to orders/11 (H18)
 - Step 55b: «Payment logos» ✓ L1-L6 → `docs/plan/checkout_payment/00-payment-logos.md` · plan `checkout_payment/12-payment_logos` ✓ approved · orders/06 task 12 changed
 - Step 56: «weak connection in the whole app» ✓ reviewed, W1-W7 → `docs/plan/app_shell/00-weak-connection.md` · the owner's app makes the photo sizes itself (`admin_app/00-decisions.md`)
-- Step 56b: plan `app_shell/05-weak_connection` (W1-W6, 17 tasks) **written, not approved**: P1, P2 and E1-E20 open · orders/05-09 and 11 changed for W4, W5, W7, orders/08 P7 open · no docs PR yet
+- Step 56b: plan `app_shell/05-weak_connection` (W1-W6, 17 tasks) **written, not approved**: P1 ✓ (a), P2 and E1-E20 open · orders/05-09 and 11 changed for W4, W5, W7, orders/08 P7 open · no docs PR yet
 - D3, A2 and the `orders` schema of `checkout_payment/00-breakdown.md` ✓ follow plan 10 (`build.md` «For Prep»)
 - Step 57: update overview L42 (W5, W8, W10) · then E9 breakdown
 
