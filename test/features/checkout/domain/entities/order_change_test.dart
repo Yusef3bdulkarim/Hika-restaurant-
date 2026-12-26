@@ -52,7 +52,7 @@ void main() {
 
     test('should differ when the reason differs', () {
       expect(
-        const TransferLost(TransferLostReason.time),
+        const TransferLost(TransferLostReason.byPhone),
         isNot(const TransferLost(TransferLostReason.methodOff)),
       );
     });

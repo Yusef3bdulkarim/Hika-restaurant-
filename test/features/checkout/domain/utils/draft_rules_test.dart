@@ -6,8 +6,7 @@ import 'package:hika_app/features/checkout/domain/entities/checkout_options.dart
 import 'package:hika_app/features/checkout/domain/utils/draft_rules.dart';
 import 'package:hika_app/features/orders/domain/entities/order_payment.dart';
 
-const _open = AsapOk(minutes: 45, transfer: true);
-const _openNoTransfer = AsapOk(minutes: 45, transfer: false);
+const _open = AsapOk(minutes: 45);
 const _ended = AsapEnded();
 const _closed = AsapClosed(opensAt: 12 * 60);
 const _closedByHand = AsapClosed(opensAt: null);
@@ -15,11 +14,10 @@ const _bothTransfers = [PaymentMethod.vodafoneCash, PaymentMethod.instapay];
 const _address = AddressPlace(addressId: 'home', areaId: 'city-a');
 
 /// A Cairo slot at [hour] o'clock on 22 Dec 2026 (UTC+2).
-TimeSlot _slot(int hour, {bool transfer = true}) => TimeSlot(
+TimeSlot _slot(int hour) => TimeSlot(
   start: DateTime.utc(2026, 12, 22, hour - 2),
   from: hour * 60,
   to: hour * 60 + 60,
-  transfer: transfer,
 );
 
 /// The slot of [hour] on the next day.
@@ -27,7 +25,6 @@ TimeSlot _tomorrowSlot(int hour) => TimeSlot(
   start: DateTime.utc(2026, 12, 23, hour - 2),
   from: hour * 60,
   to: hour * 60 + 60,
-  transfer: true,
 );
 
 List<SlotDay> _days({
@@ -47,12 +44,11 @@ CheckoutOptions _options({
   PlaceState place = PlaceState.ok,
   AsapState asap = _open,
   List<SlotDay>? days,
-  List<PaymentMethod> transfers = _bothTransfers,
 }) => CheckoutOptions(
   place: place,
   asap: asap,
   days: days ?? _days(today: [_slot(10), _slot(11)]),
-  transfers: transfers,
+  transfers: _bothTransfers,
 );
 
 /// Options of an area that gives no slots: by phone, none, closed, missing.
@@ -196,19 +192,14 @@ void main() {
     });
 
     group('slot chosen', () {
-      test(
-        'should keep the slot with its new transfer when it is still there',
-        () {
-          final draft = _draft(time: SlotChoice(_slot(10)));
-          final options = _options(
-            days: _days(today: [_slot(10, transfer: false), _slot(11)]),
-          );
+      test('should keep the slot when it is still there', () {
+        final settled = settleDraft(
+          _draft(time: SlotChoice(_slot(10))),
+          _options(),
+        );
 
-          final settled = settleDraft(draft, options);
-
-          expect(settled.time, SlotChoice(_slot(10, transfer: false)));
-        },
-      );
+        expect(settled.time, SlotChoice(_slot(10)));
+      });
 
       test('should lose the slot with its reason when it is gone', () {
         final draft = _draft(time: SlotChoice(_slot(10)));
@@ -304,28 +295,6 @@ void main() {
     });
 
     group('payment', () {
-      test('should choose cash when the chosen slot lost its transfer', () {
-        final draft = _draft(
-          time: SlotChoice(_slot(10)),
-          payment: PaymentMethod.vodafoneCash,
-        );
-        final options = _options(
-          days: _days(today: [_slot(10, transfer: false), _slot(11)]),
-        );
-
-        final settled = settleDraft(draft, options);
-
-        expect(settled.payment, PaymentMethod.cash);
-      });
-
-      test('should choose cash when as soon as possible lost its transfer', () {
-        final draft = _draft(payment: PaymentMethod.instapay);
-
-        final settled = settleDraft(draft, _options(asap: _openNoTransfer));
-
-        expect(settled.payment, PaymentMethod.cash);
-      });
-
       test('should choose cash when the area is by phone', () {
         final draft = _draft(payment: PaymentMethod.instapay);
 
@@ -334,53 +303,29 @@ void main() {
         expect(settled.payment, PaymentMethod.cash);
       });
 
-      test('should choose cash when the method is switched off', () {
+      test('should keep cash when a fixed fee area comes after a by phone '
+          'one', () {
         final draft = _draft(payment: PaymentMethod.vodafoneCash);
-
-        final settled = settleDraft(
-          draft,
-          _options(transfers: const [PaymentMethod.instapay]),
-        );
-
-        expect(settled.payment, PaymentMethod.cash);
-      });
-
-      test(
-        'should choose cash when the time was lost and the method is off',
-        () {
-          final draft = _draft(
-            time: const NoTime(lost: TimeLostReason.closed),
-            payment: PaymentMethod.vodafoneCash,
-          );
-
-          final settled = settleDraft(
-            draft,
-            _options(transfers: const [PaymentMethod.instapay]),
-          );
-
-          expect(settled.payment, PaymentMethod.cash);
-        },
-      );
-
-      test('should keep cash when the transfer comes back', () {
-        final draft = _draft(payment: PaymentMethod.vodafoneCash);
-        final lost = settleDraft(draft, _options(asap: _openNoTransfer));
+        final lost = settleDraft(draft, _slotless(PlaceState.byPhone));
 
         final settled = settleDraft(lost, _options());
 
         expect(settled.payment, PaymentMethod.cash);
       });
 
-      test('should keep the transfer when it can still be paid', () {
-        final draft = _draft(
-          time: SlotChoice(_slot(10)),
-          payment: PaymentMethod.vodafoneCash,
-        );
+      for (final (name, time) in [
+        ('as soon as possible', const AsapChoice()),
+        ('the first slot', SlotChoice(_slot(10))),
+        ('the last slot', SlotChoice(_slot(11))),
+      ]) {
+        test('should keep the transfer when $name is chosen', () {
+          final draft = _draft(time: time, payment: PaymentMethod.vodafoneCash);
 
-        final settled = settleDraft(draft, _options());
+          final settled = settleDraft(draft, _options());
 
-        expect(settled.payment, PaymentMethod.vodafoneCash);
-      });
+          expect(settled.payment, PaymentMethod.vodafoneCash);
+        });
+      }
 
       test(
         'should keep the transfer when nothing is chosen in a good area',
@@ -414,61 +359,21 @@ void main() {
 
   group('transferBlockOf', () {
     test('should return byPhone when the area is by phone', () {
-      final block = transferBlockOf(
-        _slotless(PlaceState.byPhone),
-        const AsapChoice(),
-      );
+      final block = transferBlockOf(_slotless(PlaceState.byPhone));
 
       expect(block, TransferLostReason.byPhone);
     });
 
-    test('should return byPhone before time when both apply', () {
-      final block = transferBlockOf(
-        _slotless(PlaceState.byPhone, asap: _openNoTransfer),
-        const AsapChoice(),
-      );
-
-      expect(block, TransferLostReason.byPhone);
-    });
-
-    test('should return time when as soon as possible has no transfer', () {
-      final block = transferBlockOf(
-        _options(asap: _openNoTransfer),
-        const AsapChoice(),
-      );
-
-      expect(block, TransferLostReason.time);
-    });
-
-    test('should return time when the chosen slot has no transfer', () {
-      final block = transferBlockOf(
-        _options(),
-        SlotChoice(_slot(10, transfer: false)),
-      );
-
-      expect(block, TransferLostReason.time);
-    });
-
-    test('should return null when as soon as possible has a transfer', () {
-      expect(transferBlockOf(_options(), const AsapChoice()), isNull);
-    });
-
-    test('should return null when the chosen slot has a transfer', () {
-      expect(transferBlockOf(_options(), SlotChoice(_slot(10))), isNull);
-    });
-
-    test('should return null when no time is chosen', () {
-      expect(transferBlockOf(_options(), _fresh), isNull);
-    });
-
-    test('should return null when only the method is switched off', () {
-      final block = transferBlockOf(
-        _options(transfers: const []),
-        const AsapChoice(),
-      );
-
-      expect(block, isNull);
-    });
+    for (final place in [
+      PlaceState.ok,
+      PlaceState.none,
+      PlaceState.closed,
+      PlaceState.missing,
+    ]) {
+      test('should return null when the place is ${place.name}', () {
+        expect(transferBlockOf(_options(place: place)), isNull);
+      });
+    }
   });
 
   group('confirmBlockOf', () {

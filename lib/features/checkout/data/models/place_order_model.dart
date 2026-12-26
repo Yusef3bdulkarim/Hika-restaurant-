@@ -90,7 +90,6 @@ const _timeReasons = {
 
 /// The server names of [TransferLostReason].
 const _transferReasons = {
-  'time': TransferLostReason.time,
   'byPhone': TransferLostReason.byPhone,
   'methodOff': TransferLostReason.methodOff,
 };

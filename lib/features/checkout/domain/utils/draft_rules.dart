@@ -20,25 +20,14 @@ CheckoutDraft settleDraft(CheckoutDraft draft, CheckoutOptions options) {
   final time = _settleTime(draft.time, options);
   return draft.copyWith(
     time: time,
-    payment: _settlePayment(draft.payment, time, options),
+    payment: _settlePayment(draft.payment, options),
   );
 }
 
-/// Why the transfer cards are disabled for this [time]: the by phone area
-/// comes first, then a time that has no transfer. A method that is switched
-/// off is not looked at here.
-TransferLostReason? transferBlockOf(CheckoutOptions options, TimeChoice time) {
-  if (options.place == PlaceState.byPhone) return TransferLostReason.byPhone;
-  final hasTransfer = switch (time) {
-    NoTime() => true,
-    AsapChoice() => switch (options.asap) {
-      AsapOk(:final transfer) => transfer,
-      AsapEnded() || AsapClosed() => true,
-    },
-    SlotChoice(:final slot) => slot.transfer,
-  };
-  return hasTransfer ? null : TransferLostReason.time;
-}
+/// Why the transfer cards are disabled: only a by phone area, at any time
+/// (plan 11 P8). A method that is switched off is told by the confirm (P9).
+TransferLostReason? transferBlockOf(CheckoutOptions options) =>
+    options.place == PlaceState.byPhone ? TransferLostReason.byPhone : null;
 
 /// The first thing that stops the confirm button (U13), null when nothing
 /// does. A null [preview] blocks nothing by itself. A delivery to a by phone
@@ -96,7 +85,7 @@ TimeChoice _firstChoice(CheckoutOptions options) => switch (options.asap) {
 TimeSlot? _firstSlot(CheckoutOptions options) =>
     options.days.expand((day) => day.slots).firstOrNull;
 
-/// The slot of [options] with the same start, with its own `transfer`.
+/// The slot of [options] with the same start.
 TimeSlot? _slotStartingAt(DateTime start, CheckoutOptions options) => options
     .days
     .expand((day) => day.slots)
@@ -105,17 +94,8 @@ TimeSlot? _slotStartingAt(DateTime start, CheckoutOptions options) => options
 
 /// U12: a transfer that cannot be paid any more becomes cash. Cash is never
 /// turned back into a transfer.
-PaymentMethod _settlePayment(
-  PaymentMethod payment,
-  TimeChoice time,
-  CheckoutOptions options,
-) {
-  if (payment == PaymentMethod.cash) return payment;
-  final isOff = !options.transfers.contains(payment);
-  return isOff || transferBlockOf(options, time) != null
-      ? PaymentMethod.cash
-      : payment;
-}
+PaymentMethod _settlePayment(PaymentMethod payment, CheckoutOptions options) =>
+    transferBlockOf(options) == null ? payment : PaymentMethod.cash;
 
 /// Also true for a bill with no line at all.
 bool _isAllOut(CartPreview preview) => preview.lines.values.every(

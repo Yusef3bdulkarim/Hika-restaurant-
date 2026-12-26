@@ -1770,9 +1770,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get payTransferHint => 'التحويل ثم رفع صورة الإيصال';
 
   @override
-  String get payCashOnlyTime => 'الدفع نقدا فقط لضيق الوقت';
-
-  @override
   String get payCashOnlyArea => 'الدفع نقدا فقط لهذه المنطقة';
 
   @override
@@ -1988,9 +1985,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get changeBalanceNone => 'لم يعد لديك رصيد متاح';
-
-  @override
-  String get changeTransferTime => 'لم يعد الوقت يكفي للتحويل وأصبح الدفع نقدا';
 
   @override
   String changeTransferOff(String method) {

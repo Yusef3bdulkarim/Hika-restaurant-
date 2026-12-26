@@ -9,13 +9,11 @@ void main() {
     start: DateTime.utc(2026, 12, 22, 19),
     from: 21 * 60,
     to: 21 * 60 + 30,
-    transfer: true,
   );
   final otherSlot = TimeSlot(
     start: DateTime.utc(2026, 12, 22, 19, 30),
     from: 21 * 60 + 30,
     to: 22 * 60,
-    transfer: true,
   );
   const place = AddressPlace(addressId: 'addr-1', areaId: 'area-1');
   const phone = '01012345678';

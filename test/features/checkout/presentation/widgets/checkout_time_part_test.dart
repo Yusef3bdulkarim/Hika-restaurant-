@@ -54,7 +54,6 @@ final _slotAt10 = TimeSlot(
   start: DateTime.utc(2026, 10, 22, 19),
   from: _tenPm,
   to: _tenPm + 30,
-  transfer: true,
 );
 
 /// Another slot, never in any day.
@@ -62,7 +61,6 @@ final _strangeSlot = TimeSlot(
   start: DateTime.utc(2026, 10, 25, 19),
   from: _tenPm,
   to: _tenPm + 30,
-  transfer: true,
 );
 
 SlotDay _day(SlotDayKind kind, {List<TimeSlot>? slots}) => SlotDay(
@@ -73,7 +71,7 @@ SlotDay _day(SlotDayKind kind, {List<TimeSlot>? slots}) => SlotDay(
 
 CheckoutOptions _options({
   PlaceState place = PlaceState.ok,
-  AsapState asap = const AsapOk(minutes: 45, transfer: true),
+  AsapState asap = const AsapOk(minutes: 45),
   List<SlotDay>? days,
 }) => CheckoutOptions(
   place: place,
@@ -182,10 +180,7 @@ void main() {
         tester,
       ) async {
         // Act
-        await pump(
-          tester,
-          options: _options(asap: const AsapOk(minutes: 20, transfer: true)),
-        );
+        await pump(tester, options: _options(asap: const AsapOk(minutes: 20)));
 
         // Assert
         expect(find.text(_minutes20), findsOneWidget);
@@ -197,7 +192,7 @@ void main() {
         // Act
         await pump(
           tester,
-          options: _options(asap: const AsapOk(minutes: null, transfer: true)),
+          options: _options(asap: const AsapOk(minutes: null)),
           choice: const NoTime(lost: null),
         );
 
@@ -498,7 +493,7 @@ void main() {
           tester,
           options: _options(
             place: PlaceState.byPhone,
-            asap: const AsapOk(minutes: null, transfer: false),
+            asap: const AsapOk(minutes: null),
             days: [],
           ),
           choice: const NoTime(lost: null),
@@ -645,7 +640,7 @@ void main() {
         await pump(
           tester,
           method: CheckoutMethod.pickup,
-          options: _options(asap: const AsapOk(minutes: 20, transfer: true)),
+          options: _options(asap: const AsapOk(minutes: 20)),
           choice: SlotChoice(_slotAt10),
         );
 
@@ -819,7 +814,7 @@ void main() {
           'by phone open',
           _options(
             place: PlaceState.byPhone,
-            asap: const AsapOk(minutes: null, transfer: false),
+            asap: const AsapOk(minutes: null),
             days: [],
           ),
           const NoTime(lost: null),

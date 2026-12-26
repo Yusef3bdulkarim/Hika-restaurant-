@@ -28,8 +28,7 @@ void main() {
     String start = '2026-12-22T20:00:00.000Z',
     int from = 1320,
     int to = 1350,
-    bool transfer = true,
-  }) => {'start': start, 'from': from, 'to': to, 'transfer': transfer};
+  }) => {'start': start, 'from': from, 'to': to};
 
   Map<String, dynamic> dayJson({
     String day = 'today',
@@ -92,7 +91,7 @@ void main() {
 
         // Assert
         expect(options.place, PlaceState.ok);
-        expect(options.asap, const AsapOk(minutes: 45, transfer: true));
+        expect(options.asap, const AsapOk(minutes: 45));
         expect(options.transfers, [
           PaymentMethod.vodafoneCash,
           PaymentMethod.instapay,
@@ -113,12 +112,7 @@ void main() {
         expect(options.days[1].slots, hasLength(4));
         expect(
           options.days[1].slots.first,
-          TimeSlot(
-            start: DateTime.utc(2026, 12, 23, 10),
-            from: 720,
-            to: 750,
-            transfer: true,
-          ),
+          TimeSlot(start: DateTime.utc(2026, 12, 23, 10), from: 720, to: 750),
         );
       });
 
@@ -181,11 +175,11 @@ void main() {
       test('should read AsapOk with null minutes when they are null', () {
         // Act
         final options = checkoutOptionsFromJson(
-          withAsap({'state': 'ok', 'minutes': null, 'transfer': false}),
+          withAsap({'state': 'ok', 'minutes': null}),
         );
 
         // Assert
-        expect(options.asap, const AsapOk(minutes: null, transfer: false));
+        expect(options.asap, const AsapOk(minutes: null));
       });
 
       test('should read AsapEnded when the state is ended', () {
@@ -227,9 +221,7 @@ void main() {
       test('should throw FormatException when minutes is missing', () {
         // Act + Assert
         expect(
-          () => checkoutOptionsFromJson(
-            withAsap({'state': 'ok', 'transfer': true}),
-          ),
+          () => checkoutOptionsFromJson(withAsap({'state': 'ok'})),
           throwsFormatException,
         );
       });
@@ -343,17 +335,6 @@ void main() {
             withSlot(slotJson(start: '2026-12-22T22:00:00')),
           ),
           throwsFormatException,
-        );
-      });
-
-      test('should throw TypeError when transfer is missing', () {
-        // Arrange
-        final slot = slotJson()..remove('transfer');
-
-        // Act + Assert
-        expect(
-          () => checkoutOptionsFromJson(withSlot(slot)),
-          throwsA(isA<TypeError>()),
         );
       });
     });

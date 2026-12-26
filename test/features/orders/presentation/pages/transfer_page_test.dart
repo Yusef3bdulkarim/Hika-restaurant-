@@ -277,7 +277,7 @@ void main() {
       (_) async => ApiSuccess(
         CheckoutOptions(
           place: PlaceState.ok,
-          asap: const AsapOk(minutes: 30, transfer: true),
+          asap: const AsapOk(minutes: 30),
           days: const [],
           transfers: const [PaymentMethod.vodafoneCash, PaymentMethod.instapay],
         ),

@@ -17,16 +17,16 @@ import '../../domain/entities/checkout_options.dart';
 import '../bloc/checkout_bloc.dart';
 
 /// How the order is paid, under its title (design `M5-16-Checkout`: transfer,
-/// transferoff, outrangepay; Q3, Q22).
+/// outrangepay; Q3, Q22).
 ///
 /// Radio cards «الدفع نقدا», «Vodafone Cash» and «InstaPay», in this order.
-/// Only the transfer methods the restaurant switched on are shown; none on,
-/// or times that could not come → cash alone. A transfer that cannot be paid
-/// ([transferBlock]) turns the two transfer cards off with the reason under
-/// them. A transfer that the `changed` answer of the order took away
-/// ([transferLost]) puts its alert over the cards (P4); a fee told by phone
-/// now has none (Z15). Two gray cards while the times load the first time.
-/// The widget decides nothing: it draws what it is given.
+/// The two transfer cards always show (plan 11 P9): a method the restaurant
+/// switched off is told by the confirm. A by phone area ([transferBlock])
+/// turns them off with the reason under them. A transfer that the `changed`
+/// answer of the order took away ([transferLost]) puts its alert over the
+/// cards (P4); a fee told by phone now has none (Z15). Two gray cards while
+/// the times load the first time. The widget decides nothing: it draws what
+/// it is given.
 class CheckoutPaymentPart extends StatelessWidget {
   const CheckoutPaymentPart({
     required this.method,
@@ -71,19 +71,11 @@ class CheckoutPaymentPart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final options = this.options;
-    final transfers = [
-      for (final transfer in _transfers)
-        if (options != null && options.transfers.contains(transfer)) transfer,
-    ];
-    final reason = transfers.isEmpty
-        ? null
-        : switch (transferBlock) {
-            TransferLostReason.time => l10n.payCashOnlyTime,
-            TransferLostReason.byPhone => l10n.payCashOnlyArea,
-            // A method that is off is not shown at all: nothing to say.
-            TransferLostReason.methodOff || null => null,
-          };
+    final reason = switch (transferBlock) {
+      TransferLostReason.byPhone => l10n.payCashOnlyArea,
+      // A method that is off turns no card off: its alert says it.
+      TransferLostReason.methodOff || null => null,
+    };
     // The bloc never says ready with nothing: the bars are what is left.
     final isLoading =
         options == null &&
@@ -127,7 +119,7 @@ class CheckoutPaymentPart extends StatelessWidget {
                     if (isLoading)
                       const _TransferSkeleton()
                     else
-                      for (final transfer in transfers)
+                      for (final transfer in _transfers)
                         HikaRadioCard(
                           title: switch (transfer) {
                             PaymentMethod.vodafoneCash => l10n.payVodafone,
@@ -160,12 +152,11 @@ class CheckoutPaymentPart extends StatelessWidget {
     );
   }
 
-  /// The alert of [transferLost]: no time, or the method switched off. Null
-  /// for an area told by phone now, which the note under the address says
-  /// (Z15), and when nothing was lost.
+  /// The alert of [transferLost]: the method was switched off. Null for an
+  /// area told by phone now, which the note under the address says (Z15), and
+  /// when nothing was lost.
   String? _lostTextOf(AppLocalizations l10n) => switch (transferLost) {
     null => null,
-    (reason: TransferLostReason.time, method: _) => l10n.changeTransferTime,
     (reason: TransferLostReason.byPhone, method: _) => null,
     (reason: TransferLostReason.methodOff, :final method) => switch (method) {
       PaymentMethod.vodafoneCash => l10n.changeTransferOff(l10n.payVodafone),
@@ -196,7 +187,7 @@ class _TransferSkeleton extends StatelessWidget {
   );
 }
 
-/// Why the transfer cards are off, under them (`transferoff`, `outrangepay`).
+/// Why the transfer cards are off, under them (`outrangepay`).
 class _ReasonLine extends StatelessWidget {
   const _ReasonLine(this.text);
 

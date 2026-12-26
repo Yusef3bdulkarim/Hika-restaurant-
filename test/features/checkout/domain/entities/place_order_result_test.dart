@@ -42,12 +42,12 @@ void main() {
         OrderChanged(
           preview: _preview(),
           time: TimeLostReason.asapEnded,
-          transferOff: TransferLostReason.time,
+          transferOff: TransferLostReason.methodOff,
         ),
         OrderChanged(
           preview: _preview(),
           time: TimeLostReason.asapEnded,
-          transferOff: TransferLostReason.time,
+          transferOff: TransferLostReason.methodOff,
         ),
       );
     });

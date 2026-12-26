@@ -41,7 +41,6 @@ void main() {
     start: DateTime.utc(2026, 12, 22, 20),
     from: 1320,
     to: 1350,
-    transfer: true,
   );
 
   OrderRequest request({
@@ -178,7 +177,6 @@ void main() {
           start: DateTime.utc(2026, 12, 22, 20).toLocal(),
           from: 1320,
           to: 1350,
-          transfer: true,
         );
 
         // Act
@@ -335,16 +333,14 @@ void main() {
         expect(() => read(changed(time: 'late')), throwsFormatException);
       });
 
-      test(
-        'should throw FormatException when the transfer reason is unknown',
-        () {
+      // `time` went with the limit by time (plan 11 P8).
+      for (final name in ['off', 'time']) {
+        test('should throw FormatException when the transfer reason is the '
+            'unknown $name', () {
           // Act + Assert
-          expect(
-            () => read(changed(transferOff: 'off')),
-            throwsFormatException,
-          );
-        },
-      );
+          expect(() => read(changed(transferOff: name)), throwsFormatException);
+        });
+      }
 
       test('should throw FormatException when time is missing', () {
         // Act + Assert

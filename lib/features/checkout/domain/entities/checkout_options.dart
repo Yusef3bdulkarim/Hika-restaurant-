@@ -26,16 +26,13 @@ sealed class AsapState extends Equatable {
 
 /// Open: the order arrives in about [minutes].
 final class AsapOk extends AsapState {
-  const AsapOk({required this.minutes, required this.transfer});
+  const AsapOk({required this.minutes});
 
   /// Null when the place gives no minutes (by phone, none, closed, missing).
   final int? minutes;
 
-  /// Whether a transfer can still be paid for this choice.
-  final bool transfer;
-
   @override
-  List<Object?> get props => [minutes, transfer];
+  List<Object?> get props => [minutes];
 }
 
 /// Still open, but the minutes do not fit before the closing any more.
@@ -63,12 +60,7 @@ enum SlotDayKind { tonight, today, tomorrow }
 /// One bookable slot. [from] and [to] are Cairo minutes of the day, ready to
 /// show; [start] is the UTC instant `placeOrder` gets back.
 final class TimeSlot extends Equatable {
-  const TimeSlot({
-    required this.start,
-    required this.from,
-    required this.to,
-    required this.transfer,
-  });
+  const TimeSlot({required this.start, required this.from, required this.to});
 
   final DateTime start;
   final int from;
@@ -76,11 +68,8 @@ final class TimeSlot extends Equatable {
   /// 0 for a slot that ends at midnight.
   final int to;
 
-  /// Whether a transfer can still be paid for this slot.
-  final bool transfer;
-
   @override
-  List<Object?> get props => [start, from, to, transfer];
+  List<Object?> get props => [start, from, to];
 }
 
 /// The slots of one working day, from its opening to its closing.

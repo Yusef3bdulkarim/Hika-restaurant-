@@ -75,7 +75,6 @@ List<TimeSlot> _slots(DateTime date, int from, int to) => [
       ).add(Duration(minutes: m)),
       from: m % _minutesPerDay,
       to: (m + _slotMinutes) % _minutesPerDay,
-      transfer: true,
     ),
 ];
 
@@ -111,7 +110,7 @@ final _midnightDays = [
 
 CheckoutOptions _options({
   required List<SlotDay> days,
-  AsapState asap = const AsapOk(minutes: 45, transfer: true),
+  AsapState asap = const AsapOk(minutes: 45),
 }) => CheckoutOptions(
   place: days.isEmpty ? PlaceState.closed : PlaceState.ok,
   asap: asap,
@@ -121,7 +120,7 @@ CheckoutOptions _options({
 
 CheckoutState _state({
   required List<SlotDay> days,
-  AsapState asap = const AsapOk(minutes: 45, transfer: true),
+  AsapState asap = const AsapOk(minutes: 45),
   CheckoutMethod method = CheckoutMethod.delivery,
   TimeChoice time = const AsapChoice(),
 }) => CheckoutState(

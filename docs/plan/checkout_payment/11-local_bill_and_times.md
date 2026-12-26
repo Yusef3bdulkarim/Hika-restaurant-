@@ -163,7 +163,9 @@ Example (4 adds from the menu, 3 quantity changes, checkout): 7 `previewCart` + 
   fixed fee area → on again · `methodOff` of an answer → cash and its text · an unknown reason → `FormatException` · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** as planned but for `CheckoutOptions.transfers`: `change_method_sheet.dart` still reads it, so it goes in 04 with the ask of the sheet. The checkout no longer reads it. When the times fail or offline the three methods show (before: cash alone).
+  `app_en.arb` had neither key. Outside the list: constructor lines of fixtures only
 
 ## 04 — The change method sheet asks nothing
 

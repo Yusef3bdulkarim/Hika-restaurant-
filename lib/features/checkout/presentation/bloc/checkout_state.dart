@@ -150,7 +150,7 @@ final class CheckoutState extends Equatable {
   /// Why the transfer cards are off, null when they can be chosen or while
   /// the times are not here.
   TransferLostReason? get transferBlock => switch (options) {
-    final options? => transferBlockOf(options, draft.time),
+    final options? => transferBlockOf(options),
     null => null,
   };
 

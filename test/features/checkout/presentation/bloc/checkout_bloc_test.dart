@@ -128,25 +128,23 @@ DeliveryArea _area({bool isOpen = true, int minutes = 45}) => DeliveryArea(
 );
 
 /// A Cairo slot at [hour] o'clock on 22 Dec 2026 (UTC+2).
-TimeSlot _slot(int hour, {bool transfer = true}) => TimeSlot(
+TimeSlot _slot(int hour) => TimeSlot(
   start: DateTime.utc(2026, 12, 22, hour - 2),
   from: hour * 60,
   to: hour * 60 + 60,
-  transfer: transfer,
 );
 
 CheckoutOptions _options({
   PlaceState place = PlaceState.ok,
-  AsapState asap = const AsapOk(minutes: 45, transfer: true),
+  AsapState asap = const AsapOk(minutes: 45),
   List<TimeSlot> slots = const [],
-  List<PaymentMethod> transfers = _bothTransfers,
 }) => CheckoutOptions(
   place: place,
   asap: asap,
   days: [
     SlotDay(day: SlotDayKind.today, date: DateTime(2026, 12, 22), slots: slots),
   ],
-  transfers: transfers,
+  transfers: _bothTransfers,
 );
 
 CheckoutDraft _draft({
@@ -184,18 +182,18 @@ void main() {
 
   final slot10 = _slot(10);
   final slot11 = _slot(11);
-  final slot12NoTransfer = _slot(12, transfer: false);
-  final cityOptions = _options(slots: [slot10, slot11, slot12NoTransfer]);
-  final cityOptionsLater = _options(slots: [slot11, slot12NoTransfer]);
+  final slot12 = _slot(12);
+  final cityOptions = _options(slots: [slot10, slot11, slot12]);
+  final cityOptionsLater = _options(slots: [slot11, slot12]);
   final villageOptions = _options(slots: [slot11]);
-  final otherVillageOptions = _options(slots: [slot12NoTransfer]);
+  final otherVillageOptions = _options(slots: [slot12]);
   final pickupOptions = _options(
-    asap: const AsapOk(minutes: 20, transfer: true),
+    asap: const AsapOk(minutes: 20),
     slots: [slot11],
   );
   final closedOptions = _options(
     asap: const AsapClosed(opensAt: 12 * 60),
-    slots: [slot12NoTransfer],
+    slots: [slot12],
   );
 
   setUpAll(() {
@@ -811,7 +809,7 @@ void main() {
 
     group('CheckoutTimeChosen', () {
       blocTest<CheckoutBloc, CheckoutState>(
-        'should choose the slot and keep the payment when it allows it',
+        'should choose the slot and keep the transfer',
         setUp: stubCity,
         build: buildBloc,
         act: (bloc) async {
@@ -829,22 +827,6 @@ void main() {
             ),
             cityOptions,
           ),
-        ],
-      );
-
-      blocTest<CheckoutBloc, CheckoutState>(
-        'should fall back to cash when the chosen slot has no transfer',
-        setUp: stubCity,
-        build: buildBloc,
-        act: (bloc) async {
-          await startedAnswered(bloc);
-          bloc
-            ..add(const CheckoutPaymentChosen(PaymentMethod.vodafoneCash))
-            ..add(CheckoutTimeChosen(SlotChoice(slot12NoTransfer)));
-        },
-        skip: 3,
-        expect: () => [
-          _ready(_draft(time: SlotChoice(slot12NoTransfer)), cityOptions),
         ],
       );
     });
@@ -881,8 +863,7 @@ void main() {
       );
 
       blocTest<CheckoutBloc, CheckoutState>(
-        'should fall back to cash by itself when the transfer is switched '
-        'off',
+        'should fall back to cash by itself when the area is by phone now',
         build: buildBloc,
         act: (bloc) async {
           stubCity();
@@ -890,14 +871,34 @@ void main() {
           bloc.add(const CheckoutPaymentChosen(PaymentMethod.vodafoneCash));
           stub(
             _delivery('city-a'),
-            ApiSuccess(_options(slots: [slot10], transfers: const [])),
+            ApiSuccess(_options(place: PlaceState.byPhone)),
           );
           bloc.add(const CheckoutTimesAsked());
         },
         skip: 3,
+        expect: () => [_ready(_draft(), _options(place: PlaceState.byPhone))],
+      );
+
+      blocTest<CheckoutBloc, CheckoutState>(
+        'should choose the transfer again when a fixed fee area comes after '
+        'a by phone one',
+        build: buildBloc,
+        act: (bloc) async {
+          stub(
+            _delivery('city-a'),
+            ApiSuccess(_options(place: PlaceState.byPhone)),
+          );
+          await startedAnswered(bloc);
+          stubCity();
+          bloc.add(const CheckoutTimesAsked());
+          await bloc.stream.firstWhere((s) => s.options == cityOptions);
+          bloc.add(const CheckoutPaymentChosen(PaymentMethod.instapay));
+        },
+        skip: 3,
         expect: () => [
-          _ready(_draft(), _options(slots: [slot10], transfers: const [])),
+          _ready(_draft(payment: PaymentMethod.instapay), cityOptions),
         ],
+        verify: (bloc) => expect(bloc.state.transferBlock, isNull),
       );
     });
 
@@ -2583,7 +2584,7 @@ void main() {
             ),
             _options(
               place: PlaceState.byPhone,
-              asap: const AsapOk(minutes: null, transfer: true),
+              asap: const AsapOk(minutes: null),
             ),
             _draft(phone: _phone),
           ),
@@ -2595,7 +2596,7 @@ void main() {
               designPreview(total: 403),
               transferOff: TransferLostReason.methodOff,
             ),
-            _options(transfers: const [PaymentMethod.vodafoneCash]),
+            _options(),
             _draft(phone: _phone),
           ),
         ]) {
@@ -2821,10 +2822,7 @@ void main() {
 
         /// Paid with InstaPay, and the answer says it is off.
         Future<CheckoutBloc> transferLost() async {
-          stub(
-            _delivery('city-a', fresh: true),
-            ApiSuccess(_options(transfers: const [PaymentMethod.vodafoneCash])),
-          );
+          stub(_delivery('city-a', fresh: true), ApiSuccess(_options()));
           final bloc = await opened(payment: PaymentMethod.instapay);
           await answered(bloc, transferAnswer);
           return bloc;
@@ -3269,15 +3267,26 @@ void main() {
 
     test('should tell the first block and the transfer block of the draft', () {
       // Arrange
-      final state = _ready(
-        _draft(time: SlotChoice(slot12NoTransfer)),
-        cityOptions,
-      );
+      final state = _ready(_draft(), _options(place: PlaceState.byPhone));
 
       // Assert
       expect(state.block, ConfirmBlock.noPhone);
-      expect(state.transferBlock, TransferLostReason.time);
+      expect(state.transferBlock, TransferLostReason.byPhone);
     });
+
+    for (final (name, time) in [
+      ('as soon as possible', const AsapChoice()),
+      ('the first slot', SlotChoice(slot10)),
+      ('the last slot', SlotChoice(slot12)),
+    ]) {
+      test('should not block the transfer when $name is chosen', () {
+        // Arrange
+        final state = _ready(_draft(time: time), cityOptions);
+
+        // Assert
+        expect(state.transferBlock, isNull);
+      });
+    }
 
     test('should be busy while the times load', () {
       // Arrange

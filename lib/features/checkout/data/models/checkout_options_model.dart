@@ -41,10 +41,7 @@ CheckoutOptions checkoutOptionsFromJson(Object? json) {
 const _transferMethods = [PaymentMethod.vodafoneCash, PaymentMethod.instapay];
 
 AsapState _asap(Map<String, dynamic> json) => switch (json['state'] as String) {
-  'ok' => AsapOk(
-    minutes: readNullableInt(json, 'minutes'),
-    transfer: json['transfer'] as bool,
-  ),
+  'ok' => AsapOk(minutes: readNullableInt(json, 'minutes')),
   'ended' => const AsapEnded(),
   'closed' => AsapClosed(opensAt: _nullableMinute(json, 'opensAt')),
   final state => throw FormatException('Unknown asap state', state),
@@ -62,7 +59,6 @@ TimeSlot _slot(Map<String, dynamic> json) => TimeSlot(
   start: _utcInstant(json['start'] as String),
   from: _minute(json, 'from'),
   to: _minute(json, 'to'),
-  transfer: json['transfer'] as bool,
 );
 
 /// A `YYYY-MM-DD` date as a [DateTime] of the phone's time zone at midnight.

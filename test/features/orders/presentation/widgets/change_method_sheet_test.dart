@@ -49,7 +49,7 @@ const _asked = (method: CheckoutMethod.pickup, areaId: null, fresh: false);
 
 CheckoutOptions _optionsWith(List<PaymentMethod> transfers) => CheckoutOptions(
   place: PlaceState.ok,
-  asap: const AsapOk(minutes: 30, transfer: true),
+  asap: const AsapOk(minutes: 30),
   days: const [],
   transfers: transfers,
 );

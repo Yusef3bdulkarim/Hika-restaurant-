@@ -60,7 +60,7 @@ const _draft = CheckoutDraft(
 );
 final _options = CheckoutOptions(
   place: PlaceState.ok,
-  asap: const AsapOk(minutes: 45, transfer: true),
+  asap: const AsapOk(minutes: 45),
   days: const [],
   transfers: const [],
 );
@@ -121,7 +121,7 @@ OrderSendArrived _found(String id, {bool isWatched = true, bool? isTransfer}) =>
 final _transferDraft = _draft.copyWith(payment: PaymentMethod.vodafoneCash);
 final _transferOptions = CheckoutOptions(
   place: PlaceState.ok,
-  asap: const AsapOk(minutes: 45, transfer: true),
+  asap: const AsapOk(minutes: 45),
   days: const [],
   transfers: const [PaymentMethod.vodafoneCash],
 );

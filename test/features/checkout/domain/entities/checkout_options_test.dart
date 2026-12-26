@@ -5,17 +5,12 @@ import 'package:hika_app/features/orders/domain/entities/order_payment.dart';
 void main() {
   final date = DateTime(2026, 12, 22);
 
-  TimeSlot slot({
-    DateTime? start,
-    int from = 21 * 60,
-    int to = 21 * 60 + 30,
-    bool transfer = true,
-  }) => TimeSlot(
-    start: start ?? DateTime.utc(2026, 12, 22, 19),
-    from: from,
-    to: to,
-    transfer: transfer,
-  );
+  TimeSlot slot({DateTime? start, int from = 21 * 60, int to = 21 * 60 + 30}) =>
+      TimeSlot(
+        start: start ?? DateTime.utc(2026, 12, 22, 19),
+        from: from,
+        to: to,
+      );
 
   SlotDay day({
     SlotDayKind day = SlotDayKind.today,
@@ -29,7 +24,7 @@ void main() {
 
   CheckoutOptions options({
     PlaceState place = PlaceState.ok,
-    AsapState asap = const AsapOk(minutes: 45, transfer: true),
+    AsapState asap = const AsapOk(minutes: 45),
     List<SlotDay>? days,
     List<PaymentMethod> transfers = const [PaymentMethod.vodafoneCash],
   }) => CheckoutOptions(
@@ -40,28 +35,19 @@ void main() {
   );
 
   group('AsapOk', () {
-    test('should be equal when minutes and transfer are the same', () {
+    test('should be equal when minutes are the same', () {
       // Arrange
-      const a = AsapOk(minutes: 45, transfer: true);
-      const b = AsapOk(minutes: 45, transfer: true);
+      const a = AsapOk(minutes: 45);
+      const b = AsapOk(minutes: 45);
 
       // Assert
       expect(a, b);
     });
 
-    test('should not be equal when transfer differs', () {
-      // Arrange
-      const a = AsapOk(minutes: 45, transfer: true);
-      const b = AsapOk(minutes: 45, transfer: false);
-
-      // Assert
-      expect(a, isNot(b));
-    });
-
     test('should not be equal when minutes differ', () {
       // Arrange
-      const a = AsapOk(minutes: 45, transfer: true);
-      const b = AsapOk(minutes: null, transfer: true);
+      const a = AsapOk(minutes: 45);
+      const b = AsapOk(minutes: null);
 
       // Assert
       expect(a, isNot(b));
@@ -114,11 +100,6 @@ void main() {
     test('should not be equal when to differs', () {
       // Assert
       expect(slot(), isNot(slot(to: 0)));
-    });
-
-    test('should not be equal when transfer differs', () {
-      // Assert
-      expect(slot(), isNot(slot(transfer: false)));
     });
   });
 

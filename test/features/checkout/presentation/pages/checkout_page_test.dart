@@ -137,7 +137,6 @@ const _phoneSave = 'حفظ';
 const _phoneAdd = 'أضف رقم التواصل';
 const _phoneAddAction = 'إضافة';
 const _payVodafone = 'Vodafone Cash';
-const _payCashOnlyTime = 'الدفع نقدا فقط لضيق الوقت';
 const _payCashOnlyArea = 'الدفع نقدا فقط لهذه المنطقة';
 const _payCashBranch = 'في الفرع عند الاستلام';
 const _summary = 'ملخص الطلب';
@@ -251,21 +250,15 @@ FullBill _bill({bool allOut = false, int fee = 25, int? deliveryFee = 25}) =>
     );
 
 /// 10:00 – 10:30 م of 22 October.
-TimeSlot _slotAt10({bool transfer = true}) => TimeSlot(
+TimeSlot _slotAt10() => TimeSlot(
   start: DateTime.utc(2026, 10, 22, 19),
   from: 22 * 60,
   to: 22 * 60 + 30,
-  transfer: transfer,
 );
 
 CheckoutOptions _options({
   PlaceState place = PlaceState.ok,
-  AsapState asap = const AsapOk(minutes: 45, transfer: true),
-  bool slotTransfer = true,
-  List<PaymentMethod> transfers = const [
-    PaymentMethod.vodafoneCash,
-    PaymentMethod.instapay,
-  ],
+  AsapState asap = const AsapOk(minutes: 45),
 }) => CheckoutOptions(
   place: place,
   asap: asap,
@@ -273,10 +266,10 @@ CheckoutOptions _options({
     SlotDay(
       day: SlotDayKind.today,
       date: DateTime(2026, 10, 22),
-      slots: [_slotAt10(transfer: slotTransfer)],
+      slots: [_slotAt10()],
     ),
   ],
-  transfers: transfers,
+  transfers: const [PaymentMethod.vodafoneCash, PaymentMethod.instapay],
 );
 
 DeliveryArea _area(
@@ -807,21 +800,6 @@ void main() {
         expect(find.text(_confirm), findsNothing);
       });
 
-      testWidgets('should say cash only for the time when the slot has no '
-          'transfer (transferoff)', (tester) async {
-        // Arrange + Act
-        await pump(
-          tester,
-          state: _full(
-            time: SlotChoice(_slotAt10(transfer: false)),
-            options: _options(slotTransfer: false),
-          ),
-        );
-
-        // Assert
-        expect(find.text(_payCashOnlyTime), findsOneWidget);
-      });
-
       testWidgets('should show the by phone line and cash only for the area '
           'when the area is by phone (outrange, outrangepay)', (tester) async {
         // Arrange + Act
@@ -831,7 +809,7 @@ void main() {
             time: const NoTime(lost: null),
             options: _options(
               place: PlaceState.byPhone,
-              asap: const AsapOk(minutes: null, transfer: false),
+              asap: const AsapOk(minutes: null),
             ),
           ),
         );

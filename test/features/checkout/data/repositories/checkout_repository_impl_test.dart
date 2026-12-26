@@ -54,7 +54,7 @@ void main() {
 
   final options = CheckoutOptions(
     place: PlaceState.ok,
-    asap: const AsapOk(minutes: 45, transfer: true),
+    asap: const AsapOk(minutes: 45),
     days: [
       SlotDay(
         day: SlotDayKind.today,
@@ -64,7 +64,6 @@ void main() {
             start: DateTime.utc(2026, 12, 22, 21, 30),
             from: 1410,
             to: 0,
-            transfer: true,
           ),
         ],
       ),
@@ -232,7 +231,7 @@ void main() {
       };
       final laterOptions = CheckoutOptions(
         place: options.place,
-        asap: const AsapOk(minutes: 60, transfer: true),
+        asap: const AsapOk(minutes: 60),
         days: options.days,
         transfers: options.transfers,
       );

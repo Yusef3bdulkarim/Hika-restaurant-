@@ -9,7 +9,7 @@ import 'package:hika_app/features/checkout/domain/entities/order_request.dart';
 import 'package:hika_app/features/checkout/domain/utils/build_order_request.dart';
 import 'package:hika_app/features/orders/domain/entities/order_payment.dart';
 
-const _open = AsapOk(minutes: 45, transfer: true);
+const _open = AsapOk(minutes: 45);
 const _address = AddressPlace(addressId: 'home', areaId: 'city-a');
 const _phone = '01012345678';
 
@@ -37,7 +37,6 @@ final _slot = TimeSlot(
   start: DateTime.utc(2026, 12, 22, 8),
   from: 10 * 60,
   to: 11 * 60,
-  transfer: true,
 );
 
 CheckoutOptions _options({

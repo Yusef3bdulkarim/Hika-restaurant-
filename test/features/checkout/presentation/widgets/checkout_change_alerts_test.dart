@@ -363,7 +363,10 @@ void main() {
         ('the area is gone', const AreaGone()),
         ('the fee is told by phone now', const FeeByPhoneNow()),
         ('the time is gone', const TimeLost(TimeLostReason.slotGone)),
-        ('the transfer is lost', const TransferLost(TransferLostReason.time)),
+        (
+          'the transfer is lost',
+          const TransferLost(TransferLostReason.methodOff),
+        ),
       ]) {
         testWidgets('should show nothing when $name', (tester) async {
           // Arrange + Act
@@ -502,7 +505,7 @@ void main() {
         AreaClosedNow(),
         AreaGone(),
         TimeLost(TimeLostReason.closed),
-        TransferLost(TransferLostReason.time),
+        TransferLost(TransferLostReason.methodOff),
       ]);
 
       // Assert

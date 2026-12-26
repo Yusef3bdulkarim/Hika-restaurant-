@@ -2918,12 +2918,6 @@ abstract class AppLocalizations {
   /// **'التحويل ثم رفع صورة الإيصال'**
   String get payTransferHint;
 
-  /// Reason under the transfer cards of the checkout page when they are off because the chosen time is too close (transferoff).
-  ///
-  /// In ar, this message translates to:
-  /// **'الدفع نقدا فقط لضيق الوقت'**
-  String get payCashOnlyTime;
-
   /// Reason under the transfer cards of the checkout page when they are off because the area's fee is told by phone (outrangepay).
   ///
   /// In ar, this message translates to:
@@ -3217,12 +3211,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لم يعد لديك رصيد متاح'**
   String get changeBalanceNone;
-
-  /// Checkout alert over the payment cards: no time is left for the chosen transfer, so cash is chosen now.
-  ///
-  /// In ar, this message translates to:
-  /// **'لم يعد الوقت يكفي للتحويل وأصبح الدفع نقدا'**
-  String get changeTransferTime;
 
   /// Checkout alert over the payment cards: the restaurant switched off the chosen transfer method, so cash is chosen now. method is payVodafone or payInstapay.
   ///
