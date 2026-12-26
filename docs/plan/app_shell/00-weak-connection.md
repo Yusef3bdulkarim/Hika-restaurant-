@@ -27,7 +27,7 @@ _Started 2026-12-26 (prep step 56). One point at a time with the user → a Buil
 | W4 | Receipt upload | its name (`startReceiptUpload`) can wait 60 seconds · a failure retries by itself only when the network went away and came back, which a slow phone never sees | ✓ (a) |
 | W5 | Buttons that lock the page: send the receipt, change the method, cancel, save an address, save the phone | up to 60 seconds, and back does nothing while the receipt is sent. The same call again is safe for the transfer calls (03 R18), `saveAddress` (01) and `completeProfile` | ✓ (a) |
 | W6 | Delete an address and «تراجع» | the card goes at once, the failure can come 60 seconds later, on another page | ✓ (a) |
-| W7 | Orders, plans 05-09, not built | one order and the past pages are single reads (10 seconds, or no limit) · cancel and rating: 60 seconds | open |
+| W7 | Orders, plans 05-09, not built | «طلباتي» keeps its skeleton until the running stream **and** the first past page answered (09 M15), so a running order on the phone waits for the old ones: 10 seconds, or no limit · the copy shows «لا يوجد اتصال» also when the connection is only slow (`isLive` false, 06 J16, 09 M16) · cancel and rating: 60 seconds | open |
 
 ## Decisions (user)
 
