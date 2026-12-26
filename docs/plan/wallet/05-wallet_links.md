@@ -1,6 +1,6 @@
 # Wallet / 05 — Wallet links
 
-_Status: **draft** · 2026-12-26 · P1 = (a), P2 open. Built on `00-breakdown.md` (D1-D4, A1-A24: «A…» and «D…» here), `03-wallet_data.md` («C…») and `04-wallet_screen.md` («S…»)._
+_Status: **draft** · 2026-12-26 · P1 = (a), P2 dropped, L1-L20 open. Built on `00-breakdown.md` (D1-D4, A1-A24: «A…» and «D…» here), `03-wallet_data.md` («C…») and `04-wallet_screen.md` («S…»)._
 
 - **Goal:** the balance shows where the customer already is: the real card on Home with its one line, the gift for a guest and after the phone step, what a delivered order added and the
   level it reached. The push before the end opens the wallet, and the balance switch goes off after an order.
@@ -10,7 +10,7 @@ _Status: **draft** · 2026-12-26 · P1 = (a), P2 open. Built on `00-breakdown.md
   `problem`, `latepast`) · `M2-08-Phone-Done`
 - **Out of scope:** the wallet page (04) · the points card of the account page, the switch that stops the expiry push (E10) · the points rows of the notifications list (E11) · any `functions/` or
   Rules change · new packages (none needed)
-- **Decision points for the user:** P2
+- **Decision points for the user:** resolved (P1, P2)
 - **Starts after:** wallet/04 is merged (so orders/07, 11, 12 and wallet/01-03 are too, and wallet/01 and 02 are on `hika-dev`)
 
 ## Decisions (user)
@@ -19,8 +19,7 @@ _Status: **draft** · 2026-12-26 · P1 = (a), P2 open. Built on `00-breakdown.md
   Example: order 1024 made Ahmed silver in October, and he became gold in May. In June he opens 1024 again, and it says «مستواك الآن فضي 4% على كل طلب» to a gold customer who earns 5 %.
   (a) the line shows only while it is still true: his level is silver and its rate is still 4 %. Once he is gold it goes, and «أضيفت 260 نقطة بقيمة 13 ج.م» stays · (b) it stays on that order for good, as
   drawn. **My pick: (a)**: 0 reads, the app knows the level already
-- **P2 A text the design does not have.** The Home card for screen readers. The design reads «المحفظة رصيدك 17 جنيه من 340 نقطة», the wallet card got other words in 04 (P3).
-  **My pick:** the words of 04 with the name of the page first: «المحفظة 340 نقطة بقيمة 17 ج.م المستوى البرونزي طلبت من هيكا بـ 1,200 ج.م»
+- **P2 Special words of the Home card for screen readers** ✓ dropped (user, 2026-12-26): no text is added for them. The card is one button that reads the texts it shows
 
 ## Assumptions
 
@@ -148,12 +147,12 @@ lib/features/notifications   domain/entities/push_target.dart          sealed Pu
 ## 05 — The Home card
 
 - **Layer:** presentation (widget)
-- **Goal:** every card of `M3-08-Blocks` «كارت النقاط» (L1, L2, L4, L7, P2).
+- **Goal:** every card of `M3-08-Blocks` «كارت النقاط» (L1, L2, L4, L7).
 - **Touch:** `lib/features/home/presentation/widgets/home_points_card.dart` (`firstTime` and its private chip go) · `lib/features/home/presentation/widgets/home_skeleton.dart` (its gray card is shared) ·
   `lib/features/wallet/presentation/widgets/points_card.dart` (only to open the parts Home needs, the wallet looks the same) · ARB (the `homePoints…` texts of the empty card go) + the generated files · their tests
 - **Do NOT touch:** `homePointsOf` · `tier_look.dart`, `tier_chip.dart` (used as they are) · the look of `HomeSkeleton`
 - **Done when:** tests: far, near, gold, new account, under the minimum, expiry, its last day, paused, each with its words, bar and colour · guest with a gift of 15, of 20, and of 0 → the text of today · the whole card
-  is one button with the words of P2 · a tap → its callback once · the gray card · the tests of the wallet card pass unchanged · 360 wide at 130 % · analyze clean · tests pass
+  is one button that reads its own texts (P2) · a tap → its callback once · the gray card · the tests of the wallet card pass unchanged · 360 wide at 130 % · analyze clean · tests pass
 - **Model:** Opus
 - **Owner:** Claude
 - **Status:** todo
@@ -240,7 +239,7 @@ lib/features/notifications   domain/entities/push_target.dart          sealed Pu
   cart has the switch off · «تم التوصيل» in the orders group with the order page open → «أضيفت», «مستواك الآن فضي», a tap → the wallet · Home → the silver card · `--balance 9` → «باقي 6 ج.م» · points paused on `hika-dev` → the
   gray line, then back · `--balance 17 --ends-in 0` → «اليوم», then `--ends-in 5` → the orange line · 6:00 م with the app closed → the push → a tap → the wallet · Build deletes the mark of the day inside the same hour → it comes
   again with the app in the background → a tap → the wallet over the open page · Android settings → two channels · an order push still opens its order · answers held (the proxy of `app_shell/05` task 17) → the gray card, then the
-  card · 130 % font · TalkBack on the card and the points row
+  card · 130 % font
 - **Done when:** the user says «تمام» or names a difference (a new task) · points are not paused
 - **Model:** Opus
 - **Owner:** Shared
