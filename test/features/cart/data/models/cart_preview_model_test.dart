@@ -212,6 +212,7 @@ void main() {
       },
       subtotal: 635,
       code: const CodeApplied(code: 'HIKA20', discount: 50),
+      codeRule: null,
       freeDelivery: const FreeDelivery(minOrder: 300, left: 0),
       balance: const BalanceState(
         available: 100,
@@ -220,6 +221,7 @@ void main() {
         left: 0,
       ),
       points: const Points(points: 380, value: 19),
+      earn: null,
       deliveryFee: null,
       delivery: null,
       savings: 130,
@@ -233,6 +235,7 @@ void main() {
       },
       subtotal: 445,
       code: const CodeApplied(code: 'HIKA20', discount: 50),
+      codeRule: null,
       freeDelivery: const FreeDelivery(minOrder: 470, left: 75),
       balance: const BalanceState(
         available: 17,
@@ -241,6 +244,7 @@ void main() {
         left: 0,
       ),
       points: const Points(points: 260, value: 13),
+      earn: null,
       deliveryFee: 25,
       delivery: const DeliveryPriced(areaId: 'city-c', fee: 25, isFree: false),
       savings: 50,

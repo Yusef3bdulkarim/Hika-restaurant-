@@ -38,9 +38,11 @@ FullBill _full({
     lines: const {},
     subtotal: subtotal,
     code: code,
+    codeRule: null,
     freeDelivery: freeDelivery,
     balance: balance,
     points: points,
+    earn: null,
     deliveryFee: switch (delivery) {
       DeliveryPriced(:final fee, :final isFree) => isFree ? 0 : fee,
       _ => null,

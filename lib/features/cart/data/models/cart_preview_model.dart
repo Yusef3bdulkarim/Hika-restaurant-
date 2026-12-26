@@ -39,9 +39,13 @@ CartPreview cartPreviewFromJson(Object? json) {
     lines: _lines(map['lines'] as List<Object?>),
     subtotal: readInt(map, 'subtotal'),
     code: _nullable(map, 'code', _code),
+    // Not read yet, as `earn`: nothing uses the two before plan
+    // checkout_payment/11 task 07.
+    codeRule: null,
     freeDelivery: _nullable(map, 'freeDelivery', _freeDelivery),
     balance: _nullable(map, 'balance', _balance),
     points: _nullable(map, 'points', _points),
+    earn: null,
     deliveryFee: deliveryFee,
     delivery: delivery,
     savings: readInt(map, 'savings'),

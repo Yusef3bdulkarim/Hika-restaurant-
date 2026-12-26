@@ -133,9 +133,11 @@ FullBill _full({
     lines: const {},
     subtotal: 445,
     code: const CodeApplied(code: 'HIKA50', discount: 50),
+    codeRule: null,
     freeDelivery: null,
     balance: _balance,
     points: points,
+    earn: null,
     deliveryFee: switch (delivery) {
       DeliveryPriced(:final fee) => fee,
       _ => null,

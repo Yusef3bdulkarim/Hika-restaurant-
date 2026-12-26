@@ -1,13 +1,17 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hika_app/features/cart/domain/entities/bill_rules.dart';
 import 'package:hika_app/features/cart/domain/entities/cart_preview.dart';
+import 'package:hika_app/features/offers/domain/entities/promo_code.dart';
 
 void main() {
   CartPreview preview({
     Map<String, LineStatus> lines = const {},
     CodeState? code,
+    CodeRule? codeRule,
     FreeDelivery? freeDelivery,
     BalanceState? balance,
     Points? points,
+    EarnRate? earn,
     int? deliveryFee,
     CartDelivery? delivery,
     int total = 325,
@@ -15,9 +19,11 @@ void main() {
     lines: lines,
     subtotal: 325,
     code: code,
+    codeRule: codeRule,
     freeDelivery: freeDelivery,
     balance: balance,
     points: points,
+    earn: earn,
     deliveryFee: deliveryFee,
     delivery: delivery,
     savings: 0,
@@ -29,6 +35,16 @@ void main() {
     minUse: 20,
     applied: applied,
     left: available - applied,
+  );
+
+  CodeRule codeRule({
+    PromoValue value = const PercentOff(20, maxDiscount: 50),
+    int? minOrder = 200,
+    int endMonth = 12,
+  }) => CodeRule(
+    value: value,
+    minOrder: minOrder,
+    endsAt: DateTime.utc(2026, endMonth),
   );
 
   group('LineStatus', () {
@@ -297,7 +313,9 @@ void main() {
           code: CodeExpired(code: 'HIKA20', endsAt: DateTime.utc(2026, 12)),
           freeDelivery: const FreeDelivery(minOrder: 400, left: 75),
           balance: balance(),
+          codeRule: codeRule(),
           points: const Points(points: 160, value: 16),
+          earn: const EarnRate(rate: 5, pointsPerPound: 10),
         );
 
         // Assert
@@ -316,6 +334,23 @@ void main() {
         // Assert
         expect(preview(code: const CodeUsed(code: 'HIKA20')), isNot(preview()));
       });
+
+      for (final (field, other) in [
+        ('value', codeRule(value: const PercentOff(20))),
+        ('least order', codeRule(minOrder: null)),
+        ('end', codeRule(endMonth: 11)),
+      ]) {
+        test(
+          'should not be equal when the $field of the code rule differs',
+          () {
+            // Assert
+            expect(
+              preview(codeRule: other),
+              isNot(preview(codeRule: codeRule())),
+            );
+          },
+        );
+      }
 
       test('should not be equal when the free delivery differs', () {
         // Assert
@@ -342,6 +377,19 @@ void main() {
           isNot(preview(points: const Points(points: 320, value: 16))),
         );
       });
+
+      for (final (field, other) in [
+        ('rate', const EarnRate(rate: 3, pointsPerPound: 10)),
+        ('points of a pound', const EarnRate(rate: 5, pointsPerPound: 20)),
+      ]) {
+        test('should not be equal when the $field differs', () {
+          // Assert
+          expect(
+            preview(earn: other),
+            isNot(preview(earn: const EarnRate(rate: 5, pointsPerPound: 10))),
+          );
+        });
+      }
 
       test('should not be equal when the delivery fee differs', () {
         // Assert

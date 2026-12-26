@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import 'bill_rules.dart';
+
 /// What the server says about one cart line: its live price, and whether it
 /// can be ordered now.
 sealed class LineStatus extends Equatable {
@@ -99,7 +101,12 @@ final class CodeBelowMin extends CodeState {
   List<Object?> get props => [code, minOrder, left];
 }
 
-final class CodeNotFound extends CodeState {
+/// The code gives nothing, whatever is in the cart.
+sealed class CodeRefusal extends CodeState {
+  const CodeRefusal({required super.code});
+}
+
+final class CodeNotFound extends CodeRefusal {
   const CodeNotFound({required super.code});
 
   @override
@@ -107,7 +114,7 @@ final class CodeNotFound extends CodeState {
 }
 
 /// The code ended at [endsAt].
-final class CodeExpired extends CodeState {
+final class CodeExpired extends CodeRefusal {
   const CodeExpired({required super.code, required this.endsAt});
 
   final DateTime endsAt;
@@ -117,7 +124,7 @@ final class CodeExpired extends CodeState {
 }
 
 /// The customer already used the code in an order.
-final class CodeUsed extends CodeState {
+final class CodeUsed extends CodeRefusal {
   const CodeUsed({required super.code});
 
   @override
@@ -257,15 +264,18 @@ final class FreeDeliveryReached extends FooterStrip {
   List<Object?> get props => [];
 }
 
-/// The bill of a cart as the server priced it. Amounts are whole pounds.
+/// The bill of a cart, from the server or worked out on the phone. Amounts are
+/// whole pounds.
 final class CartPreview extends Equatable {
   CartPreview({
     required Map<String, LineStatus> lines,
     required this.subtotal,
     required this.code,
+    required this.codeRule,
     required this.freeDelivery,
     required this.balance,
     required this.points,
+    required this.earn,
     required this.deliveryFee,
     required this.delivery,
     required this.savings,
@@ -278,8 +288,11 @@ final class CartPreview extends Equatable {
   /// The billed lines at their live prices.
   final int subtotal;
 
-  /// Null when the cart has no code.
+  /// Null when the cart has no code, or one that was not checked yet.
   final CodeState? code;
+
+  /// Null when [code] is not applied and not below its minimum.
+  final CodeRule? codeRule;
 
   /// Null when there is no free delivery offer.
   final FreeDelivery? freeDelivery;
@@ -289,6 +302,10 @@ final class CartPreview extends Equatable {
 
   /// Null when the order earns no points.
   final Points? points;
+
+  /// The rate [points] come from, there also when they round down to none.
+  /// Null when the points are paused, or before the first answer.
+  final EarnRate? earn;
 
   /// What the customer pays for the delivery: 0 when it is free, null when
   /// there is no fee to add.
@@ -323,9 +340,11 @@ final class CartPreview extends Equatable {
     lines,
     subtotal,
     code,
+    codeRule,
     freeDelivery,
     balance,
     points,
+    earn,
     deliveryFee,
     delivery,
     savings,

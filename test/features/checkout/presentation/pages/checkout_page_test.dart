@@ -237,9 +237,11 @@ FullBill _bill({bool allOut = false, int fee = 25, int? deliveryFee = 25}) =>
         },
         subtotal: 370,
         code: null,
+        codeRule: null,
         freeDelivery: null,
         balance: null,
         points: null,
+        earn: null,
         deliveryFee: deliveryFee,
         delivery: deliveryFee == null
             ? null
@@ -3538,10 +3540,12 @@ void main() {
           lines: _bill().preview.lines,
           subtotal: 370,
           code: null,
+          codeRule: null,
           freeDelivery: null,
           // The balance is back: 50 off.
           balance: null,
           points: null,
+          earn: null,
           deliveryFee: 25,
           delivery: const DeliveryPriced(
             areaId: 'station',

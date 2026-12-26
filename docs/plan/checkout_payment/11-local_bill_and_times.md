@@ -210,7 +210,9 @@ Example (4 adds from the menu, 3 quantity changes, checkout): 7 `previewCart` + 
   lint clean · tests pass on both sides
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** as planned, 37 cases in the shared file. `localBill` takes the lines of `priceLines` (as `buildBill` does), not the cart. New sealed `CodeRefusal` over not found, expired and used. `earn` and `codeRule` are required in `CartPreview`, so outside the list:
+  two `null` lines in `cart_preview_model.dart` until 07, and constructor lines in 20 tests
 
 ## 07 — The rules come from the answer
 

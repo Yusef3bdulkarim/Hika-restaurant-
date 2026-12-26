@@ -1,9 +1,11 @@
+import { readFileSync } from 'node:fs';
+
 import { describe, expect, test } from 'vitest';
 
 import { billedSubtotal, buildBill } from '../../../src/cart/bill.js';
-import type { Bill, BillInput, PricedLine } from '../../../src/cart/bill.js';
+import type { Bill, BillCodeRule, BillInput, PricedLine } from '../../../src/cart/bill.js';
 import type { Loyalty } from '../../../src/cart/config-docs.js';
-import type { CodeCheck, PromoRule } from '../../../src/cart/promo.js';
+import { checkCode, type CodeCheck, type PromoRule } from '../../../src/cart/promo.js';
 import type { DeliveryArea } from '../../../src/core/delivery-area.js';
 
 const loyalty: Loyalty = { pointsPaused: false, pointsPerPound: 20, minBalanceUse: 50, bronzeRate: 3 };
@@ -63,6 +65,58 @@ const mixedLines: PricedLine[] = [
   { key: 'removed', qty: 1, type: 'item', price: { status: 'removed', unitPrice: null, oldUnitPrice: null, offerSaving: 0 } },
 ];
 
+// One case of the file the app runs too (test/features/cart/domain/utils/local_bill_test.dart).
+interface BillCase {
+  name: string;
+  input: {
+    now: string;
+    lines: PricedLine[];
+    // `rule` is null when there is no such code.
+    code: { code: string; rule: BillCodeRule | null; used: boolean } | null;
+    freeDeliveryMinOrder: number | null;
+    loyalty: Loyalty;
+    balance: number;
+    useBalance: boolean;
+    // `area` is null when it is no longer there.
+    delivery: { areaId: string; area: Pick<DeliveryArea, 'open' | 'fee'> | null } | null;
+  };
+  bill: Bill;
+}
+
+const billCases = JSON.parse(
+  readFileSync(new URL('../../fixtures/bill-cases.json', import.meta.url), 'utf8'),
+) as BillCase[];
+
+// The bill as the handler makes it: the code is checked on the billed subtotal.
+function billOf({ now, lines, code, freeDeliveryMinOrder, delivery, ...rest }: BillCase['input']): Bill {
+  return buildBill({
+    ...rest,
+    lines,
+    code:
+      code === null
+        ? null
+        : checkCode({
+            code: code.code,
+            doc: code.rule === null ? undefined : codeDoc(code.rule),
+            redeemed: code.used,
+            subtotal: billedSubtotal(lines),
+            now: new Date(now),
+          }),
+    freeDelivery: freeDeliveryMinOrder === null ? null : { minOrder: freeDeliveryMinOrder },
+    delivery:
+      delivery === null
+        ? null
+        : {
+            areaId: delivery.areaId,
+            area: delivery.area === null ? null : { id: delivery.areaId, name: 'وسط البلد', minutes: 30, ...delivery.area },
+          },
+  });
+}
+
+function codeDoc({ endsAt, ...rule }: BillCodeRule): object {
+  return { ...rule, public: true, active: true, endsAt: { toDate: () => new Date(endsAt) } };
+}
+
 const sortedKeys = (value: object): string[] => Object.keys(value).sort();
 
 describe('billedSubtotal', () => {
@@ -76,6 +130,12 @@ describe('billedSubtotal', () => {
 });
 
 describe('buildBill', () => {
+  describe('the cases shared with the app', () => {
+    test.each(billCases)('should give the bill of the file when the case is: $name', ({ input: caseInput, bill }) => {
+      expect(billOf(caseInput)).toStrictEqual(bill);
+    });
+  });
+
   describe('lines', () => {
     test('should bill only ok and priceChanged lines when every status is in the cart', () => {
       expect(buildBill(input({ lines: mixedLines })).subtotal).toBe(250);

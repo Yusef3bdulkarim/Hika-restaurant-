@@ -73,3 +73,4 @@ _Folder `F:\work\hika\hika_app` · branch `feat/{name}` · rules in `docs/agent/
 - 2026-12-26 · checkout_payment/11 task 03: both transfer cards always on, off only for a by phone area · unit 9213 / 9213
 - 2026-12-26 · checkout_payment/11 task 04: the change method sheet asks nothing, `CheckoutOptions.transfers` gone (2 tests, 11 old ones gone) · unit 9204 / 9204
 - 2026-12-26 · checkout_payment/11 task 05: `priceLines`, the server rules on the phone (59 tests) · unit 9263 / 9263
+- 2026-12-26 · checkout_payment/11 task 06: `localBill`, the bill of the server on the phone, one file of 37 cases on both sides (86 tests) · unit 9312 / 9312, functions unit 1972 / 1972, functions 338 / 338

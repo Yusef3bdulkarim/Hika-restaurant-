@@ -1,0 +1,1169 @@
+[
+  {
+    "name": "no code",
+    "input": {
+      "now": "2026-12-18T12:00:00.000Z",
+      "lines": [
+        {"key": "a", "qty": 1, "type": "item", "price": {"status": "ok", "unitPrice": 445, "oldUnitPrice": null, "offerSaving": 0}}
+      ],
+      "code": null,
+      "freeDeliveryMinOrder": null,
+      "loyalty": {"pointsPaused": false, "pointsPerPound": 20, "minBalanceUse": 50, "bronzeRate": 3},
+      "balance": 0,
+      "useBalance": false,
+      "delivery": null
+    },
+    "bill": {
+      "lines": [
+        {"key": "a", "status": "ok", "unitPrice": 445, "oldUnitPrice": null, "outItemId": null}
+      ],
+      "subtotal": 445,
+      "code": null,
+      "codeRule": null,
+      "freeDelivery": null,
+      "balance": null,
+      "points": {"points": 260, "value": 13},
+      "earn": {"rate": 3, "pointsPerPound": 20},
+      "deliveryFee": null,
+      "delivery": null,
+      "savings": 0,
+      "total": 445
+    }
+  },
+  {
+    "name": "no code, many lines and pieces",
+    "input": {
+      "now": "2026-12-18T12:00:00.000Z",
+      "lines": [
+        {"key": "a", "qty": 2, "type": "item", "price": {"status": "ok", "unitPrice": 185, "oldUnitPrice": null, "offerSaving": 0}},
+        {"key": "b", "qty": 1, "type": "meal", "price": {"status": "ok", "unitPrice": 265, "oldUnitPrice": null, "outItemId": null}}
+      ],
+      "code": null,
+      "freeDeliveryMinOrder": null,
+      "loyalty": {"pointsPaused": false, "pointsPerPound": 20, "minBalanceUse": 50, "bronzeRate": 3},
+      "balance": 0,
+      "useBalance": false,
+      "delivery": null
+    },
+    "bill": {
+      "lines": [
+        {"key": "a", "status": "ok", "unitPrice": 185, "oldUnitPrice": null, "outItemId": null},
+        {"key": "b", "status": "ok", "unitPrice": 265, "oldUnitPrice": null, "outItemId": null}
+      ],
+      "subtotal": 635,
+      "code": null,
+      "codeRule": null,
+      "freeDelivery": null,
+      "balance": null,
+      "points": {"points": 380, "value": 19},
+      "earn": {"rate": 3, "pointsPerPound": 20},
+      "deliveryFee": null,
+      "delivery": null,
+      "savings": 0,
+      "total": 635
+    }
+  },
+  {
+    "name": "percent code under its most discount",
+    "input": {
+      "now": "2026-12-18T12:00:00.000Z",
+      "lines": [
+        {"key": "a", "qty": 1, "type": "item", "price": {"status": "ok", "unitPrice": 445, "oldUnitPrice": null, "offerSaving": 0}}
+      ],
+      "code": {"code": "HIKA", "rule": {"type": "percent", "value": 20, "maxDiscount": 100, "minOrder": null, "endsAt": "2026-12-31T00:00:00.000Z"}, "used": false},
+      "freeDeliveryMinOrder": null,
+      "loyalty": {"pointsPaused": false, "pointsPerPound": 20, "minBalanceUse": 50, "bronzeRate": 3},
+      "balance": 0,
+      "useBalance": false,
+      "delivery": null
+    },
+    "bill": {
+      "lines": [
+        {"key": "a", "status": "ok", "unitPrice": 445, "oldUnitPrice": null, "outItemId": null}
+      ],
+      "subtotal": 445,
+      "code": {"code": "HIKA", "state": "applied", "discount": 89},
+      "codeRule": {"type": "percent", "value": 20, "maxDiscount": 100, "minOrder": null, "endsAt": "2026-12-31T00:00:00.000Z"},
+      "freeDelivery": null,
+      "balance": null,
+      "points": {"points": 260, "value": 13},
+      "earn": {"rate": 3, "pointsPerPound": 20},
+      "deliveryFee": null,
+      "delivery": null,
+      "savings": 89,
+      "total": 356
+    }
+  },
+  {
+    "name": "percent code over its most discount",
+    "input": {
+      "now": "2026-12-18T12:00:00.000Z",
+      "lines": [
+        {"key": "a", "qty": 1, "type": "item", "price": {"status": "ok", "unitPrice": 445, "oldUnitPrice": null, "offerSaving": 0}}
+      ],
+      "code": {"code": "HIKA", "rule": {"type": "percent", "value": 20, "maxDiscount": 50, "minOrder": null, "endsAt": "2026-12-31T00:00:00.000Z"}, "used": false},
+      "freeDeliveryMinOrder": null,
+      "loyalty": {"pointsPaused": false, "pointsPerPound": 20, "minBalanceUse": 50, "bronzeRate": 3},
+      "balance": 0,
+      "useBalance": false,
+      "delivery": null
+    },
+    "bill": {
+      "lines": [
+        {"key": "a", "status": "ok", "unitPrice": 445, "oldUnitPrice": null, "outItemId": null}
+      ],
+      "subtotal": 445,
+      "code": {"code": "HIKA", "state": "applied", "discount": 50},
+      "codeRule": {"type": "percent", "value": 20, "maxDiscount": 50, "minOrder": null, "endsAt": "2026-12-31T00:00:00.000Z"},
+      "freeDelivery": null,
+      "balance": null,
+      "points": {"points": 260, "value": 13},
+      "earn": {"rate": 3, "pointsPerPound": 20},
+      "deliveryFee": null,
+      "delivery": null,
+      "savings": 50,
+      "total": 395
+    }
+  },
+  {
+    "name": "percent code with no limits, rounded down",
+    "input": {
+      "now": "2026-12-18T12:00:00.000Z",
+      "lines": [
+        {"key": "a", "qty": 1, "type": "item", "price": {"status": "ok", "unitPrice": 333, "oldUnitPrice": null, "offerSaving": 0}}
+      ],
+      "code": {"code": "HIKA", "rule": {"type": "percent", "value": 15, "maxDiscount": null, "minOrder": null, "endsAt": "2026-12-31T00:00:00.000Z"}, "used": false},
+      "freeDeliveryMinOrder": null,
+      "loyalty": {"pointsPaused": false, "pointsPerPound": 20, "minBalanceUse": 50, "bronzeRate": 3},
+      "balance": 0,
+      "useBalance": false,
+      "delivery": null
+    },
+    "bill": {
+      "lines": [
+        {"key": "a", "status": "ok", "unitPrice": 333, "oldUnitPrice": null, "outItemId": null}
+      ],
+      "subtotal": 333,
+      "code": {"code": "HIKA", "state": "applied", "discount": 49},
+      "codeRule": {"type": "percent", "value": 15, "maxDiscount": null, "minOrder": null, "endsAt": "2026-12-31T00:00:00.000Z"},
+      "freeDelivery": null,
+      "balance": null,
+      "points": {"points": 180, "value": 9},
+      "earn": {"rate": 3, "pointsPerPound": 20},
+      "deliveryFee": null,
+      "delivery": null,
+      "savings": 49,
+      "total": 284
+    }
+  },
+  {
+    "name": "amount code",
+    "input": {
+      "now": "2026-12-18T12:00:00.000Z",
+      "lines": [
+        {"key": "a", "qty": 1, "type": "item", "price": {"status": "ok", "unitPrice": 445, "oldUnitPrice": null, "offerSaving": 0}}
+      ],
+      "code": {"code": "HIKA", "rule": {"type": "amount", "value": 50, "maxDiscount": null, "minOrder": 200, "endsAt": "2026-12-31T00:00:00.000Z"}, "used": false},
+      "freeDeliveryMinOrder": null,
+      "loyalty": {"pointsPaused": false, "pointsPerPound": 20, "minBalanceUse": 50, "bronzeRate": 3},
+      "balance": 0,
+      "useBalance": false,
+      "delivery": null
+    },
+    "bill": {
+      "lines": [
+        {"key": "a", "status": "ok", "unitPrice": 445, "oldUnitPrice": null, "outItemId": null}
+      ],
+      "subtotal": 445,
+      "code": {"code": "HIKA", "state": "applied", "discount": 50},
+      "codeRule": {"type": "amount", "value": 50, "maxDiscount": null, "minOrder": 200, "endsAt": "2026-12-31T00:00:00.000Z"},
+      "freeDelivery": null,
+      "balance": null,
+      "points": {"points": 260, "value": 13},
+      "earn": {"rate": 3, "pointsPerPound": 20},
+      "deliveryFee": null,
+      "delivery": null,
+      "savings": 50,
+      "total": 395
+    }
+  },
+  {
+    "name": "amount code bigger than the items",
+    "input": {
+      "now": "2026-12-18T12:00:00.000Z",
+      "lines": [
+        {"key": "a", "qty": 1, "type": "item", "price": {"status": "ok", "unitPrice": 80, "oldUnitPrice": null, "offerSaving": 0}}
+      ],
+      "code": {"code": "HIKA", "rule": {"type": "amount", "value": 100, "maxDiscount": null, "minOrder": null, "endsAt": "2026-12-31T00:00:00.000Z"}, "used": false},
+      "freeDeliveryMinOrder": null,
+      "loyalty": {"pointsPaused": false, "pointsPerPound": 20, "minBalanceUse": 50, "bronzeRate": 3},
+      "balance": 0,
+      "useBalance": false,
+      "delivery": null
+    },
+    "bill": {
+      "lines": [
+        {"key": "a", "status": "ok", "unitPrice": 80, "oldUnitPrice": null, "outItemId": null}
+      ],
+      "subtotal": 80,
+      "code": {"code": "HIKA", "state": "applied", "discount": 80},
+      "codeRule": {"type": "amount", "value": 100, "maxDiscount": null, "minOrder": null, "endsAt": "2026-12-31T00:00:00.000Z"},
+      "freeDelivery": null,
+      "balance": null,
+      "points": {"points": 40, "value": 2},
+      "earn": {"rate": 3, "pointsPerPound": 20},
+      "deliveryFee": null,
+      "delivery": null,
+      "savings": 80,
+      "total": 0
+    }
+  },
+  {
+    "name": "code exactly at its least order",
+    "input": {
+      "now": "2026-12-18T12:00:00.000Z",
+      "lines": [
+        {"key": "a", "qty": 1, "type": "item", "price": {"status": "ok", "unitPrice": 445, "oldUnitPrice": null, "offerSaving": 0}}
+      ],
+      "code": {"code": "HIKA", "rule": {"type": "amount", "value": 50, "maxDiscount": null, "minOrder": 445, "endsAt": "2026-12-31T00:00:00.000Z"}, "used": false},
+      "freeDeliveryMinOrder": null,
+      "loyalty": {"pointsPaused": false, "pointsPerPound": 20, "minBalanceUse": 50, "bronzeRate": 3},
+      "balance": 0,
+      "useBalance": false,
+      "delivery": null
+    },
+    "bill": {
+      "lines": [
+        {"key": "a", "status": "ok", "unitPrice": 445, "oldUnitPrice": null, "outItemId": null}
+      ],
+      "subtotal": 445,
+      "code": {"code": "HIKA", "state": "applied", "discount": 50},
+      "codeRule": {"type": "amount", "value": 50, "maxDiscount": null, "minOrder": 445, "endsAt": "2026-12-31T00:00:00.000Z"},
+      "freeDelivery": null,
+      "balance": null,
+      "points": {"points": 260, "value": 13},
+      "earn": {"rate": 3, "pointsPerPound": 20},
+      "deliveryFee": null,
+      "delivery": null,
+      "savings": 50,
+      "total": 395
+    }
+  },
+  {
+    "name": "code 1 under its least order",
+    "input": {
+      "now": "2026-12-18T12:00:00.000Z",
+      "lines": [
+        {"key": "a", "qty": 1, "type": "item", "price": {"status": "ok", "unitPrice": 445, "oldUnitPrice": null, "offerSaving": 0}}
+      ],
+      "code": {"code": "HIKA", "rule": {"type": "amount", "value": 50, "maxDiscount": null, "minOrder": 446, "endsAt": "2026-12-31T00:00:00.000Z"}, "used": false},
+      "freeDeliveryMinOrder": null,
+      "loyalty": {"pointsPaused": false, "pointsPerPound": 20, "minBalanceUse": 50, "bronzeRate": 3},
+      "balance": 0,
+      "useBalance": false,
+      "delivery": null
+    },
+    "bill": {
+      "lines": [
+        {"key": "a", "status": "ok", "unitPrice": 445, "oldUnitPrice": null, "outItemId": null}
+      ],
+      "subtotal": 445,
+      "code": {"code": "HIKA", "state": "belowMin", "minOrder": 446, "left": 1},
+      "codeRule": {"type": "amount", "value": 50, "maxDiscount": null, "minOrder": 446, "endsAt": "2026-12-31T00:00:00.000Z"},
+      "freeDelivery": null,
+      "balance": null,
+      "points": {"points": 260, "value": 13},
+      "earn": {"rate": 3, "pointsPerPound": 20},
+      "deliveryFee": null,
+      "delivery": null,
+      "savings": 0,
+      "total": 445
+    }
+  },
+  {
+    "name": "code in its last moment",
+    "input": {
+      "now": "2026-12-18T12:00:00.000Z",
+      "lines": [
+        {"key": "a", "qty": 1, "type": "item", "price": {"status": "ok", "unitPrice": 445, "oldUnitPrice": null, "offerSaving": 0}}
+      ],
+      "code": {"code": "HIKA", "rule": {"type": "percent", "value": 20, "maxDiscount": null, "minOrder": null, "endsAt": "2026-12-18T12:00:00.001Z"}, "used": false},
+      "freeDeliveryMinOrder": null,
+      "loyalty": {"pointsPaused": false, "pointsPerPound": 20, "minBalanceUse": 50, "bronzeRate": 3},
+      "balance": 0,
+      "useBalance": false,
+      "delivery": null
+    },
+    "bill": {
+      "lines": [
+        {"key": "a", "status": "ok", "unitPrice": 445, "oldUnitPrice": null, "outItemId": null}
+      ],
+      "subtotal": 445,
+      "code": {"code": "HIKA", "state": "applied", "discount": 89},
+      "codeRule": {"type": "percent", "value": 20, "maxDiscount": null, "minOrder": null, "endsAt": "2026-12-18T12:00:00.001Z"},
+      "freeDelivery": null,
+      "balance": null,
+      "points": {"points": 260, "value": 13},
+      "earn": {"rate": 3, "pointsPerPound": 20},
+      "deliveryFee": null,
+      "delivery": null,
+      "savings": 89,
+      "total": 356
+    }
+  },
+  {
+    "name": "code that just ended",
+    "input": {
+      "now": "2026-12-18T12:00:00.000Z",
+      "lines": [
+        {"key": "a", "qty": 1, "type": "item", "price": {"status": "ok", "unitPrice": 445, "oldUnitPrice": null, "offerSaving": 0}}
+      ],
+      "code": {"code": "HIKA", "rule": {"type": "percent", "value": 20, "maxDiscount": null, "minOrder": null, "endsAt": "2026-12-18T12:00:00.000Z"}, "used": false},
+      "freeDeliveryMinOrder": null,
+      "loyalty": {"pointsPaused": false, "pointsPerPound": 20, "minBalanceUse": 50, "bronzeRate": 3},
+      "balance": 0,
+      "useBalance": false,
+      "delivery": null
+    },
+    "bill": {
+      "lines": [
+        {"key": "a", "status": "ok", "unitPrice": 445, "oldUnitPrice": null, "outItemId": null}
+      ],
+      "subtotal": 445,
+      "code": {"code": "HIKA", "state": "expired", "endsAt": "2026-12-18T12:00:00.000Z"},
+      "codeRule": null,
+      "freeDelivery": null,
+      "balance": null,
+      "points": {"points": 260, "value": 13},
+      "earn": {"rate": 3, "pointsPerPound": 20},
+      "deliveryFee": null,
+      "delivery": null,
+      "savings": 0,
+      "total": 445
+    }
+  },
+  {
+    "name": "code that ended and is under its least order",
+    "input": {
+      "now": "2026-12-18T12:00:00.000Z",
+      "lines": [
+        {"key": "a", "qty": 1, "type": "item", "price": {"status": "ok", "unitPrice": 445, "oldUnitPrice": null, "offerSaving": 0}}
+      ],
+      "code": {"code": "HIKA", "rule": {"type": "percent", "value": 20, "maxDiscount": null, "minOrder": 500, "endsAt": "2026-12-18T12:00:00.000Z"}, "used": false},
+      "freeDeliveryMinOrder": null,
+      "loyalty": {"pointsPaused": false, "pointsPerPound": 20, "minBalanceUse": 50, "bronzeRate": 3},
+      "balance": 0,
+      "useBalance": false,
+      "delivery": null
+    },
+    "bill": {
+      "lines": [
+        {"key": "a", "status": "ok", "unitPrice": 445, "oldUnitPrice": null, "outItemId": null}
+      ],
+      "subtotal": 445,
+      "code": {"code": "HIKA", "state": "expired", "endsAt": "2026-12-18T12:00:00.000Z"},
+      "codeRule": null,
+      "freeDelivery": null,
+      "balance": null,
+      "points": {"points": 260, "value": 13},
+      "earn": {"rate": 3, "pointsPerPound": 20},
+      "deliveryFee": null,
+      "delivery": null,
+      "savings": 0,
+      "total": 445
+    }
+  },
+  {
+    "name": "code not found",
+    "input": {
+      "now": "2026-12-18T12:00:00.000Z",
+      "lines": [
+        {"key": "a", "qty": 1, "type": "item", "price": {"status": "ok", "unitPrice": 445, "oldUnitPrice": null, "offerSaving": 0}}
+      ],
+      "code": {"code": "HIKA", "rule": null, "used": false},
+      "freeDeliveryMinOrder": null,
+      "loyalty": {"pointsPaused": false, "pointsPerPound": 20, "minBalanceUse": 50, "bronzeRate": 3},
+      "balance": 0,
+      "useBalance": false,
+      "delivery": null
+    },
+    "bill": {
+      "lines": [
+        {"key": "a", "status": "ok", "unitPrice": 445, "oldUnitPrice": null, "outItemId": null}
+      ],
+      "subtotal": 445,
+      "code": {"code": "HIKA", "state": "notFound"},
+      "codeRule": null,
+      "freeDelivery": null,
+      "balance": null,
+      "points": {"points": 260, "value": 13},
+      "earn": {"rate": 3, "pointsPerPound": 20},
+      "deliveryFee": null,
+      "delivery": null,
+      "savings": 0,
+      "total": 445
+    }
+  },
+  {
+    "name": "code already used",
+    "input": {
+      "now": "2026-12-18T12:00:00.000Z",
+      "lines": [
+        {"key": "a", "qty": 1, "type": "item", "price": {"status": "ok", "unitPrice": 445, "oldUnitPrice": null, "offerSaving": 0}}
+      ],
+      "code": {"code": "HIKA", "rule": {"type": "percent", "value": 20, "maxDiscount": null, "minOrder": null, "endsAt": "2026-12-31T00:00:00.000Z"}, "used": true},
+      "freeDeliveryMinOrder": null,
+      "loyalty": {"pointsPaused": false, "pointsPerPound": 20, "minBalanceUse": 50, "bronzeRate": 3},
+      "balance": 0,
+      "useBalance": false,
+      "delivery": null
+    },
+    "bill": {
+      "lines": [
+        {"key": "a", "status": "ok", "unitPrice": 445, "oldUnitPrice": null, "outItemId": null}
+      ],
+      "subtotal": 445,
+      "code": {"code": "HIKA", "state": "used"},
+      "codeRule": null,
+      "freeDelivery": null,
+      "balance": null,
+      "points": {"points": 260, "value": 13},
+      "earn": {"rate": 3, "pointsPerPound": 20},
+      "deliveryFee": null,
+      "delivery": null,
+      "savings": 0,
+      "total": 445
+    }
+  },
+  {
+    "name": "free delivery exactly reached",
+    "input": {
+      "now": "2026-12-18T12:00:00.000Z",
+      "lines": [
+        {"key": "a", "qty": 1, "type": "item", "price": {"status": "ok", "unitPrice": 445, "oldUnitPrice": null, "offerSaving": 0}}
+      ],
+      "code": null,
+      "freeDeliveryMinOrder": 445,
+      "loyalty": {"pointsPaused": false, "pointsPerPound": 20, "minBalanceUse": 50, "bronzeRate": 3},
+      "balance": 0,
+      "useBalance": false,
+      "delivery": {"areaId": "area-1", "area": {"open": true, "fee": 25}}
+    },
+    "bill": {
+      "lines": [
+        {"key": "a", "status": "ok", "unitPrice": 445, "oldUnitPrice": null, "outItemId": null}
+      ],
+      "subtotal": 445,
+      "code": null,
+      "codeRule": null,
+      "freeDelivery": {"minOrder": 445, "left": 0},
+      "balance": null,
+      "points": {"points": 260, "value": 13},
+      "earn": {"rate": 3, "pointsPerPound": 20},
+      "deliveryFee": 0,
+      "delivery": {"areaId": "area-1", "state": "ok", "fee": 25, "free": true},
+      "savings": 25,
+      "total": 445
+    }
+  },
+  {
+    "name": "free delivery short by 1",
+    "input": {
+      "now": "2026-12-18T12:00:00.000Z",
+      "lines": [
+        {"key": "a", "qty": 1, "type": "item", "price": {"status": "ok", "unitPrice": 445, "oldUnitPrice": null, "offerSaving": 0}}
+      ],
+      "code": null,
+      "freeDeliveryMinOrder": 446,
+      "loyalty": {"pointsPaused": false, "pointsPerPound": 20, "minBalanceUse": 50, "bronzeRate": 3},
+      "balance": 0,
+      "useBalance": false,
+      "delivery": {"areaId": "area-1", "area": {"open": true, "fee": 25}}
+    },
+    "bill": {
+      "lines": [
+        {"key": "a", "status": "ok", "unitPrice": 445, "oldUnitPrice": null, "outItemId": null}
+      ],
+      "subtotal": 445,
+      "code": null,
+      "codeRule": null,
+      "freeDelivery": {"minOrder": 446, "left": 1},
+      "balance": null,
+      "points": {"points": 260, "value": 13},
+      "earn": {"rate": 3, "pointsPerPound": 20},
+      "deliveryFee": 25,
+      "delivery": {"areaId": "area-1", "state": "ok", "fee": 25, "free": false},
+      "savings": 0,
+      "total": 470
+    }
+  },
+  {
+    "name": "free delivery lost through the code",
+    "input": {
+      "now": "2026-12-18T12:00:00.000Z",
+      "lines": [
+        {"key": "a", "qty": 1, "type": "item", "price": {"status": "ok", "unitPrice": 500, "oldUnitPrice": null, "offerSaving": 0}}
+      ],
+      "code": {"code": "HIKA", "rule": {"type": "amount", "value": 50, "maxDiscount": null, "minOrder": null, "endsAt": "2026-12-31T00:00:00.000Z"}, "used": false},
+      "freeDeliveryMinOrder": 470,
+      "loyalty": {"pointsPaused": false, "pointsPerPound": 20, "minBalanceUse": 50, "bronzeRate": 3},
+      "balance": 0,
+      "useBalance": false,
+      "delivery": {"areaId": "area-1", "area": {"open": true, "fee": 25}}
+    },
+    "bill": {
+      "lines": [
+        {"key": "a", "status": "ok", "unitPrice": 500, "oldUnitPrice": null, "outItemId": null}
+      ],
+      "subtotal": 500,
+      "code": {"code": "HIKA", "state": "applied", "discount": 50},
+      "codeRule": {"type": "amount", "value": 50, "maxDiscount": null, "minOrder": null, "endsAt": "2026-12-31T00:00:00.000Z"},
+      "freeDelivery": {"minOrder": 470, "left": 20},
+      "balance": null,
+      "points": {"points": 300, "value": 15},
+      "earn": {"rate": 3, "pointsPerPound": 20},
+      "deliveryFee": 25,
+      "delivery": {"areaId": "area-1", "state": "ok", "fee": 25, "free": false},
+      "savings": 50,
+      "total": 475
+    }
+  },
+  {
+    "name": "free delivery reached with no area",
+    "input": {
+      "now": "2026-12-18T12:00:00.000Z",
+      "lines": [
+        {"key": "a", "qty": 1, "type": "item", "price": {"status": "ok", "unitPrice": 500, "oldUnitPrice": null, "offerSaving": 0}}
+      ],
+      "code": null,
+      "freeDeliveryMinOrder": 470,
+      "loyalty": {"pointsPaused": false, "pointsPerPound": 20, "minBalanceUse": 50, "bronzeRate": 3},
+      "balance": 0,
+      "useBalance": false,
+      "delivery": null
+    },
+    "bill": {
+      "lines": [
+        {"key": "a", "status": "ok", "unitPrice": 500, "oldUnitPrice": null, "outItemId": null}
+      ],
+      "subtotal": 500,
+      "code": null,
+      "codeRule": null,
+      "freeDelivery": {"minOrder": 470, "left": 0},
+      "balance": null,
+      "points": {"points": 300, "value": 15},
+      "earn": {"rate": 3, "pointsPerPound": 20},
+      "deliveryFee": null,
+      "delivery": null,
+      "savings": 0,
+      "total": 500
+    }
+  },
+  {
+    "name": "no free delivery offer",
+    "input": {
+      "now": "2026-12-18T12:00:00.000Z",
+      "lines": [
+        {"key": "a", "qty": 1, "type": "item", "price": {"status": "ok", "unitPrice": 445, "oldUnitPrice": null, "offerSaving": 0}}
+      ],
+      "code": null,
+      "freeDeliveryMinOrder": null,
+      "loyalty": {"pointsPaused": false, "pointsPerPound": 20, "minBalanceUse": 50, "bronzeRate": 3},
+      "balance": 0,
+      "useBalance": false,
+      "delivery": {"areaId": "area-1", "area": {"open": true, "fee": 25}}
+    },
+    "bill": {
+      "lines": [
+        {"key": "a", "status": "ok", "unitPrice": 445, "oldUnitPrice": null, "outItemId": null}
+      ],
+      "subtotal": 445,
+      "code": null,
+      "codeRule": null,
+      "freeDelivery": null,
+      "balance": null,
+      "points": {"points": 260, "value": 13},
+      "earn": {"rate": 3, "pointsPerPound": 20},
+      "deliveryFee": 25,
+      "delivery": {"areaId": "area-1", "state": "ok", "fee": 25, "free": false},
+      "savings": 0,
+      "total": 470
+    }
+  },
+  {
+    "name": "by phone area over the free delivery",
+    "input": {
+      "now": "2026-12-18T12:00:00.000Z",
+      "lines": [
+        {"key": "a", "qty": 1, "type": "item", "price": {"status": "ok", "unitPrice": 500, "oldUnitPrice": null, "offerSaving": 0}}
+      ],
+      "code": null,
+      "freeDeliveryMinOrder": 470,
+      "loyalty": {"pointsPaused": false, "pointsPerPound": 20, "minBalanceUse": 50, "bronzeRate": 3},
+      "balance": 0,
+      "useBalance": false,
+      "delivery": {"areaId": "area-1", "area": {"open": true, "fee": null}}
+    },
+    "bill": {
+      "lines": [
+        {"key": "a", "status": "ok", "unitPrice": 500, "oldUnitPrice": null, "outItemId": null}
+      ],
+      "subtotal": 500,
+      "code": null,
+      "codeRule": null,
+      "freeDelivery": null,
+      "balance": null,
+      "points": {"points": 300, "value": 15},
+      "earn": {"rate": 3, "pointsPerPound": 20},
+      "deliveryFee": null,
+      "delivery": {"areaId": "area-1", "state": "byPhone"},
+      "savings": 0,
+      "total": 500
+    }
+  },
+  {
+    "name": "closed area",
+    "input": {
+      "now": "2026-12-18T12:00:00.000Z",
+      "lines": [
+        {"key": "a", "qty": 1, "type": "item", "price": {"status": "ok", "unitPrice": 445, "oldUnitPrice": null, "offerSaving": 0}}
+      ],
+      "code": null,
+      "freeDeliveryMinOrder": 470,
+      "loyalty": {"pointsPaused": false, "pointsPerPound": 20, "minBalanceUse": 50, "bronzeRate": 3},
+      "balance": 0,
+      "useBalance": false,
+      "delivery": {"areaId": "area-1", "area": {"open": false, "fee": 25}}
+    },
+    "bill": {
+      "lines": [
+        {"key": "a", "status": "ok", "unitPrice": 445, "oldUnitPrice": null, "outItemId": null}
+      ],
+      "subtotal": 445,
+      "code": null,
+      "codeRule": null,
+      "freeDelivery": {"minOrder": 470, "left": 25},
+      "balance": null,
+      "points": {"points": 260, "value": 13},
+      "earn": {"rate": 3, "pointsPerPound": 20},
+      "deliveryFee": null,
+      "delivery": {"areaId": "area-1", "state": "closed"},
+      "savings": 0,
+      "total": 445
+    }
+  },
+  {
+    "name": "closed by phone area",
+    "input": {
+      "now": "2026-12-18T12:00:00.000Z",
+      "lines": [
+        {"key": "a", "qty": 1, "type": "item", "price": {"status": "ok", "unitPrice": 445, "oldUnitPrice": null, "offerSaving": 0}}
+      ],
+      "code": null,
+      "freeDeliveryMinOrder": 470,
+      "loyalty": {"pointsPaused": false, "pointsPerPound": 20, "minBalanceUse": 50, "bronzeRate": 3},
+      "balance": 0,
+      "useBalance": false,
+      "delivery": {"areaId": "area-1", "area": {"open": false, "fee": null}}
+    },
+    "bill": {
+      "lines": [
+        {"key": "a", "status": "ok", "unitPrice": 445, "oldUnitPrice": null, "outItemId": null}
+      ],
+      "subtotal": 445,
+      "code": null,
+      "codeRule": null,
+      "freeDelivery": {"minOrder": 470, "left": 25},
+      "balance": null,
+      "points": {"points": 260, "value": 13},
+      "earn": {"rate": 3, "pointsPerPound": 20},
+      "deliveryFee": null,
+      "delivery": {"areaId": "area-1", "state": "closed"},
+      "savings": 0,
+      "total": 445
+    }
+  },
+  {
+    "name": "missing area",
+    "input": {
+      "now": "2026-12-18T12:00:00.000Z",
+      "lines": [
+        {"key": "a", "qty": 1, "type": "item", "price": {"status": "ok", "unitPrice": 445, "oldUnitPrice": null, "offerSaving": 0}}
+      ],
+      "code": null,
+      "freeDeliveryMinOrder": 470,
+      "loyalty": {"pointsPaused": false, "pointsPerPound": 20, "minBalanceUse": 50, "bronzeRate": 3},
+      "balance": 0,
+      "useBalance": false,
+      "delivery": {"areaId": "area-1", "area": null}
+    },
+    "bill": {
+      "lines": [
+        {"key": "a", "status": "ok", "unitPrice": 445, "oldUnitPrice": null, "outItemId": null}
+      ],
+      "subtotal": 445,
+      "code": null,
+      "codeRule": null,
+      "freeDelivery": {"minOrder": 470, "left": 25},
+      "balance": null,
+      "points": {"points": 260, "value": 13},
+      "earn": {"rate": 3, "pointsPerPound": 20},
+      "deliveryFee": null,
+      "delivery": {"areaId": "area-1", "state": "missing"},
+      "savings": 0,
+      "total": 445
+    }
+  },
+  {
+    "name": "no balance with the switch on",
+    "input": {
+      "now": "2026-12-18T12:00:00.000Z",
+      "lines": [
+        {"key": "a", "qty": 1, "type": "item", "price": {"status": "ok", "unitPrice": 445, "oldUnitPrice": null, "offerSaving": 0}}
+      ],
+      "code": null,
+      "freeDeliveryMinOrder": null,
+      "loyalty": {"pointsPaused": false, "pointsPerPound": 20, "minBalanceUse": 50, "bronzeRate": 3},
+      "balance": 0,
+      "useBalance": true,
+      "delivery": null
+    },
+    "bill": {
+      "lines": [
+        {"key": "a", "status": "ok", "unitPrice": 445, "oldUnitPrice": null, "outItemId": null}
+      ],
+      "subtotal": 445,
+      "code": null,
+      "codeRule": null,
+      "freeDelivery": null,
+      "balance": null,
+      "points": {"points": 260, "value": 13},
+      "earn": {"rate": 3, "pointsPerPound": 20},
+      "deliveryFee": null,
+      "delivery": null,
+      "savings": 0,
+      "total": 445
+    }
+  },
+  {
+    "name": "balance with the switch off",
+    "input": {
+      "now": "2026-12-18T12:00:00.000Z",
+      "lines": [
+        {"key": "a", "qty": 1, "type": "item", "price": {"status": "ok", "unitPrice": 445, "oldUnitPrice": null, "offerSaving": 0}}
+      ],
+      "code": null,
+      "freeDeliveryMinOrder": null,
+      "loyalty": {"pointsPaused": false, "pointsPerPound": 20, "minBalanceUse": 50, "bronzeRate": 3},
+      "balance": 100,
+      "useBalance": false,
+      "delivery": null
+    },
+    "bill": {
+      "lines": [
+        {"key": "a", "status": "ok", "unitPrice": 445, "oldUnitPrice": null, "outItemId": null}
+      ],
+      "subtotal": 445,
+      "code": null,
+      "codeRule": null,
+      "freeDelivery": null,
+      "balance": {"available": 100, "minUse": 50, "applied": 0, "left": 100},
+      "points": {"points": 260, "value": 13},
+      "earn": {"rate": 3, "pointsPerPound": 20},
+      "deliveryFee": null,
+      "delivery": null,
+      "savings": 0,
+      "total": 445
+    }
+  },
+  {
+    "name": "balance with the switch on",
+    "input": {
+      "now": "2026-12-18T12:00:00.000Z",
+      "lines": [
+        {"key": "a", "qty": 1, "type": "item", "price": {"status": "ok", "unitPrice": 445, "oldUnitPrice": null, "offerSaving": 0}}
+      ],
+      "code": null,
+      "freeDeliveryMinOrder": null,
+      "loyalty": {"pointsPaused": false, "pointsPerPound": 20, "minBalanceUse": 50, "bronzeRate": 3},
+      "balance": 100,
+      "useBalance": true,
+      "delivery": null
+    },
+    "bill": {
+      "lines": [
+        {"key": "a", "status": "ok", "unitPrice": 445, "oldUnitPrice": null, "outItemId": null}
+      ],
+      "subtotal": 445,
+      "code": null,
+      "codeRule": null,
+      "freeDelivery": null,
+      "balance": {"available": 100, "minUse": 50, "applied": 100, "left": 0},
+      "points": {"points": 260, "value": 13},
+      "earn": {"rate": 3, "pointsPerPound": 20},
+      "deliveryFee": null,
+      "delivery": null,
+      "savings": 0,
+      "total": 345
+    }
+  },
+  {
+    "name": "balance 1 under the minimum",
+    "input": {
+      "now": "2026-12-18T12:00:00.000Z",
+      "lines": [
+        {"key": "a", "qty": 1, "type": "item", "price": {"status": "ok", "unitPrice": 445, "oldUnitPrice": null, "offerSaving": 0}}
+      ],
+      "code": null,
+      "freeDeliveryMinOrder": null,
+      "loyalty": {"pointsPaused": false, "pointsPerPound": 20, "minBalanceUse": 50, "bronzeRate": 3},
+      "balance": 49,
+      "useBalance": true,
+      "delivery": null
+    },
+    "bill": {
+      "lines": [
+        {"key": "a", "status": "ok", "unitPrice": 445, "oldUnitPrice": null, "outItemId": null}
+      ],
+      "subtotal": 445,
+      "code": null,
+      "codeRule": null,
+      "freeDelivery": null,
+      "balance": {"available": 49, "minUse": 50, "applied": 0, "left": 49},
+      "points": {"points": 260, "value": 13},
+      "earn": {"rate": 3, "pointsPerPound": 20},
+      "deliveryFee": null,
+      "delivery": null,
+      "savings": 0,
+      "total": 445
+    }
+  },
+  {
+    "name": "balance exactly at the minimum",
+    "input": {
+      "now": "2026-12-18T12:00:00.000Z",
+      "lines": [
+        {"key": "a", "qty": 1, "type": "item", "price": {"status": "ok", "unitPrice": 445, "oldUnitPrice": null, "offerSaving": 0}}
+      ],
+      "code": null,
+      "freeDeliveryMinOrder": null,
+      "loyalty": {"pointsPaused": false, "pointsPerPound": 20, "minBalanceUse": 50, "bronzeRate": 3},
+      "balance": 50,
+      "useBalance": true,
+      "delivery": null
+    },
+    "bill": {
+      "lines": [
+        {"key": "a", "status": "ok", "unitPrice": 445, "oldUnitPrice": null, "outItemId": null}
+      ],
+      "subtotal": 445,
+      "code": null,
+      "codeRule": null,
+      "freeDelivery": null,
+      "balance": {"available": 50, "minUse": 50, "applied": 50, "left": 0},
+      "points": {"points": 260, "value": 13},
+      "earn": {"rate": 3, "pointsPerPound": 20},
+      "deliveryFee": null,
+      "delivery": null,
+      "savings": 0,
+      "total": 395
+    }
+  },
+  {
+    "name": "balance more than the items after the code, with a fee to pay",
+    "input": {
+      "now": "2026-12-18T12:00:00.000Z",
+      "lines": [
+        {"key": "a", "qty": 1, "type": "item", "price": {"status": "ok", "unitPrice": 80, "oldUnitPrice": null, "offerSaving": 0}}
+      ],
+      "code": {"code": "HIKA", "rule": {"type": "amount", "value": 20, "maxDiscount": null, "minOrder": null, "endsAt": "2026-12-31T00:00:00.000Z"}, "used": false},
+      "freeDeliveryMinOrder": null,
+      "loyalty": {"pointsPaused": false, "pointsPerPound": 20, "minBalanceUse": 50, "bronzeRate": 3},
+      "balance": 100,
+      "useBalance": true,
+      "delivery": {"areaId": "area-1", "area": {"open": true, "fee": 25}}
+    },
+    "bill": {
+      "lines": [
+        {"key": "a", "status": "ok", "unitPrice": 80, "oldUnitPrice": null, "outItemId": null}
+      ],
+      "subtotal": 80,
+      "code": {"code": "HIKA", "state": "applied", "discount": 20},
+      "codeRule": {"type": "amount", "value": 20, "maxDiscount": null, "minOrder": null, "endsAt": "2026-12-31T00:00:00.000Z"},
+      "freeDelivery": null,
+      "balance": {"available": 100, "minUse": 50, "applied": 60, "left": 40},
+      "points": {"points": 40, "value": 2},
+      "earn": {"rate": 3, "pointsPerPound": 20},
+      "deliveryFee": 25,
+      "delivery": {"areaId": "area-1", "state": "ok", "fee": 25, "free": false},
+      "savings": 20,
+      "total": 25
+    }
+  },
+  {
+    "name": "free delivery kept when the balance is used",
+    "input": {
+      "now": "2026-12-18T12:00:00.000Z",
+      "lines": [
+        {"key": "a", "qty": 1, "type": "item", "price": {"status": "ok", "unitPrice": 470, "oldUnitPrice": null, "offerSaving": 0}}
+      ],
+      "code": null,
+      "freeDeliveryMinOrder": 470,
+      "loyalty": {"pointsPaused": false, "pointsPerPound": 20, "minBalanceUse": 50, "bronzeRate": 3},
+      "balance": 100,
+      "useBalance": true,
+      "delivery": {"areaId": "area-1", "area": {"open": true, "fee": 25}}
+    },
+    "bill": {
+      "lines": [
+        {"key": "a", "status": "ok", "unitPrice": 470, "oldUnitPrice": null, "outItemId": null}
+      ],
+      "subtotal": 470,
+      "code": null,
+      "codeRule": null,
+      "freeDelivery": {"minOrder": 470, "left": 0},
+      "balance": {"available": 100, "minUse": 50, "applied": 100, "left": 0},
+      "points": {"points": 280, "value": 14},
+      "earn": {"rate": 3, "pointsPerPound": 20},
+      "deliveryFee": 0,
+      "delivery": {"areaId": "area-1", "state": "ok", "fee": 25, "free": true},
+      "savings": 25,
+      "total": 370
+    }
+  },
+  {
+    "name": "points that round down to none",
+    "input": {
+      "now": "2026-12-18T12:00:00.000Z",
+      "lines": [
+        {"key": "a", "qty": 1, "type": "item", "price": {"status": "ok", "unitPrice": 33, "oldUnitPrice": null, "offerSaving": 0}}
+      ],
+      "code": null,
+      "freeDeliveryMinOrder": null,
+      "loyalty": {"pointsPaused": false, "pointsPerPound": 20, "minBalanceUse": 50, "bronzeRate": 3},
+      "balance": 0,
+      "useBalance": false,
+      "delivery": null
+    },
+    "bill": {
+      "lines": [
+        {"key": "a", "status": "ok", "unitPrice": 33, "oldUnitPrice": null, "outItemId": null}
+      ],
+      "subtotal": 33,
+      "code": null,
+      "codeRule": null,
+      "freeDelivery": null,
+      "balance": null,
+      "points": null,
+      "earn": {"rate": 3, "pointsPerPound": 20},
+      "deliveryFee": null,
+      "delivery": null,
+      "savings": 0,
+      "total": 33
+    }
+  },
+  {
+    "name": "points of the first whole pound",
+    "input": {
+      "now": "2026-12-18T12:00:00.000Z",
+      "lines": [
+        {"key": "a", "qty": 1, "type": "item", "price": {"status": "ok", "unitPrice": 34, "oldUnitPrice": null, "offerSaving": 0}}
+      ],
+      "code": null,
+      "freeDeliveryMinOrder": null,
+      "loyalty": {"pointsPaused": false, "pointsPerPound": 20, "minBalanceUse": 50, "bronzeRate": 3},
+      "balance": 0,
+      "useBalance": false,
+      "delivery": null
+    },
+    "bill": {
+      "lines": [
+        {"key": "a", "status": "ok", "unitPrice": 34, "oldUnitPrice": null, "outItemId": null}
+      ],
+      "subtotal": 34,
+      "code": null,
+      "codeRule": null,
+      "freeDelivery": null,
+      "balance": null,
+      "points": {"points": 20, "value": 1},
+      "earn": {"rate": 3, "pointsPerPound": 20},
+      "deliveryFee": null,
+      "delivery": null,
+      "savings": 0,
+      "total": 34
+    }
+  },
+  {
+    "name": "points paused",
+    "input": {
+      "now": "2026-12-18T12:00:00.000Z",
+      "lines": [
+        {"key": "a", "qty": 1, "type": "item", "price": {"status": "ok", "unitPrice": 445, "oldUnitPrice": null, "offerSaving": 0}}
+      ],
+      "code": null,
+      "freeDeliveryMinOrder": null,
+      "loyalty": {"pointsPaused": true, "pointsPerPound": 20, "minBalanceUse": 50, "bronzeRate": 3},
+      "balance": 0,
+      "useBalance": false,
+      "delivery": null
+    },
+    "bill": {
+      "lines": [
+        {"key": "a", "status": "ok", "unitPrice": 445, "oldUnitPrice": null, "outItemId": null}
+      ],
+      "subtotal": 445,
+      "code": null,
+      "codeRule": null,
+      "freeDelivery": null,
+      "balance": null,
+      "points": null,
+      "earn": null,
+      "deliveryFee": null,
+      "delivery": null,
+      "savings": 0,
+      "total": 445
+    }
+  },
+  {
+    "name": "lines that are out and a price that changed",
+    "input": {
+      "now": "2026-12-18T12:00:00.000Z",
+      "lines": [
+        {"key": "ok", "qty": 2, "type": "item", "price": {"status": "ok", "unitPrice": 100, "oldUnitPrice": null, "offerSaving": 0}},
+        {"key": "changed", "qty": 1, "type": "meal", "price": {"status": "priceChanged", "unitPrice": 50, "oldUnitPrice": 45, "outItemId": null}},
+        {"key": "soldOut", "qty": 3, "type": "item", "price": {"status": "soldOut", "unitPrice": 70, "oldUnitPrice": null, "offerSaving": 15}},
+        {"key": "partOut", "qty": 1, "type": "meal", "price": {"status": "mealPartOut", "unitPrice": 60, "oldUnitPrice": null, "outItemId": "cola"}},
+        {"key": "removed", "qty": 1, "type": "item", "price": {"status": "removed", "unitPrice": null, "oldUnitPrice": null, "offerSaving": 0}}
+      ],
+      "code": null,
+      "freeDeliveryMinOrder": null,
+      "loyalty": {"pointsPaused": false, "pointsPerPound": 20, "minBalanceUse": 50, "bronzeRate": 3},
+      "balance": 0,
+      "useBalance": false,
+      "delivery": null
+    },
+    "bill": {
+      "lines": [
+        {"key": "ok", "status": "ok", "unitPrice": 100, "oldUnitPrice": null, "outItemId": null},
+        {"key": "changed", "status": "priceChanged", "unitPrice": 50, "oldUnitPrice": 45, "outItemId": null},
+        {"key": "soldOut", "status": "soldOut", "unitPrice": 70, "oldUnitPrice": null, "outItemId": null},
+        {"key": "partOut", "status": "mealPartOut", "unitPrice": 60, "oldUnitPrice": null, "outItemId": "cola"},
+        {"key": "removed", "status": "removed", "unitPrice": null, "oldUnitPrice": null, "outItemId": null}
+      ],
+      "subtotal": 250,
+      "code": null,
+      "codeRule": null,
+      "freeDelivery": null,
+      "balance": null,
+      "points": {"points": 140, "value": 7},
+      "earn": {"rate": 3, "pointsPerPound": 20},
+      "deliveryFee": null,
+      "delivery": null,
+      "savings": 0,
+      "total": 250
+    }
+  },
+  {
+    "name": "nothing to bill, with a fee",
+    "input": {
+      "now": "2026-12-18T12:00:00.000Z",
+      "lines": [
+        {"key": "soldOut", "qty": 3, "type": "item", "price": {"status": "soldOut", "unitPrice": 70, "oldUnitPrice": null, "offerSaving": 15}},
+        {"key": "partOut", "qty": 1, "type": "meal", "price": {"status": "mealPartOut", "unitPrice": 60, "oldUnitPrice": null, "outItemId": "cola"}},
+        {"key": "removed", "qty": 1, "type": "item", "price": {"status": "removed", "unitPrice": null, "oldUnitPrice": null, "offerSaving": 0}}
+      ],
+      "code": null,
+      "freeDeliveryMinOrder": null,
+      "loyalty": {"pointsPaused": false, "pointsPerPound": 20, "minBalanceUse": 50, "bronzeRate": 3},
+      "balance": 0,
+      "useBalance": false,
+      "delivery": {"areaId": "area-1", "area": {"open": true, "fee": 25}}
+    },
+    "bill": {
+      "lines": [
+        {"key": "soldOut", "status": "soldOut", "unitPrice": 70, "oldUnitPrice": null, "outItemId": null},
+        {"key": "partOut", "status": "mealPartOut", "unitPrice": 60, "oldUnitPrice": null, "outItemId": "cola"},
+        {"key": "removed", "status": "removed", "unitPrice": null, "oldUnitPrice": null, "outItemId": null}
+      ],
+      "subtotal": 0,
+      "code": null,
+      "codeRule": null,
+      "freeDelivery": null,
+      "balance": null,
+      "points": null,
+      "earn": {"rate": 3, "pointsPerPound": 20},
+      "deliveryFee": 25,
+      "delivery": {"areaId": "area-1", "state": "ok", "fee": 25, "free": false},
+      "savings": 0,
+      "total": 25
+    }
+  },
+  {
+    "name": "offer saving, not of a line that is out",
+    "input": {
+      "now": "2026-12-18T12:00:00.000Z",
+      "lines": [
+        {"key": "ok", "qty": 2, "type": "item", "price": {"status": "ok", "unitPrice": 100, "oldUnitPrice": null, "offerSaving": 20}},
+        {"key": "changed", "qty": 1, "type": "item", "price": {"status": "priceChanged", "unitPrice": 90, "oldUnitPrice": 100, "offerSaving": 10}},
+        {"key": "soldOut", "qty": 3, "type": "item", "price": {"status": "soldOut", "unitPrice": 70, "oldUnitPrice": null, "offerSaving": 15}}
+      ],
+      "code": null,
+      "freeDeliveryMinOrder": null,
+      "loyalty": {"pointsPaused": false, "pointsPerPound": 20, "minBalanceUse": 50, "bronzeRate": 3},
+      "balance": 0,
+      "useBalance": false,
+      "delivery": null
+    },
+    "bill": {
+      "lines": [
+        {"key": "ok", "status": "ok", "unitPrice": 100, "oldUnitPrice": null, "outItemId": null},
+        {"key": "changed", "status": "priceChanged", "unitPrice": 90, "oldUnitPrice": 100, "outItemId": null},
+        {"key": "soldOut", "status": "soldOut", "unitPrice": 70, "oldUnitPrice": null, "outItemId": null}
+      ],
+      "subtotal": 290,
+      "code": null,
+      "codeRule": null,
+      "freeDelivery": null,
+      "balance": null,
+      "points": {"points": 160, "value": 8},
+      "earn": {"rate": 3, "pointsPerPound": 20},
+      "deliveryFee": null,
+      "delivery": null,
+      "savings": 50,
+      "total": 290
+    }
+  },
+  {
+    "name": "offer saving, code, balance and free delivery together",
+    "input": {
+      "now": "2026-12-18T12:00:00.000Z",
+      "lines": [
+        {"key": "a", "qty": 3, "type": "item", "price": {"status": "ok", "unitPrice": 160, "oldUnitPrice": null, "offerSaving": 40}},
+        {"key": "b", "qty": 1, "type": "meal", "price": {"status": "ok", "unitPrice": 120, "oldUnitPrice": null, "outItemId": null}}
+      ],
+      "code": {"code": "HIKA", "rule": {"type": "percent", "value": 10, "maxDiscount": 40, "minOrder": 200, "endsAt": "2026-12-31T00:00:00.000Z"}, "used": false},
+      "freeDeliveryMinOrder": 500,
+      "loyalty": {"pointsPaused": false, "pointsPerPound": 20, "minBalanceUse": 50, "bronzeRate": 3},
+      "balance": 60,
+      "useBalance": true,
+      "delivery": {"areaId": "area-1", "area": {"open": true, "fee": 25}}
+    },
+    "bill": {
+      "lines": [
+        {"key": "a", "status": "ok", "unitPrice": 160, "oldUnitPrice": null, "outItemId": null},
+        {"key": "b", "status": "ok", "unitPrice": 120, "oldUnitPrice": null, "outItemId": null}
+      ],
+      "subtotal": 600,
+      "code": {"code": "HIKA", "state": "applied", "discount": 40},
+      "codeRule": {"type": "percent", "value": 10, "maxDiscount": 40, "minOrder": 200, "endsAt": "2026-12-31T00:00:00.000Z"},
+      "freeDelivery": {"minOrder": 500, "left": 0},
+      "balance": {"available": 60, "minUse": 50, "applied": 60, "left": 0},
+      "points": {"points": 360, "value": 18},
+      "earn": {"rate": 3, "pointsPerPound": 20},
+      "deliveryFee": 0,
+      "delivery": {"areaId": "area-1", "state": "ok", "fee": 25, "free": true},
+      "savings": 185,
+      "total": 500
+    }
+  }
+]
