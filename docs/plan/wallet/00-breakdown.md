@@ -4,7 +4,7 @@ _Status: **draft** · 2026-12-26 · D1-D4 = (a) (user) · A1-A24 to confirm.
 Built on the design review `00-design-review.md` (W1-W10, H1, H2, artifact version `1798159271-0586`), the E8 plans (`orders/01`-`15`) and
 `app_shell/00-weak-connection.md`._
 
-Goal: a delivered order adds its points to the balance, moves the level, and renews the balance for 90 days. The customer sees all of it in the
+Goal: a delivered order adds its points to the balance, moves the level, and renews the balance for 30 days. The customer sees all of it in the
 wallet, on Home and on the delivered order, gets a gift with a new account, and one push before the balance ends. Milestone **M4, full
 lifecycle**, with E8.
 
@@ -14,7 +14,7 @@ lifecycle**, with E8.
 phone saved (completeProfile) ──▶ gift +15 ج.م ──▶ snackbar «حسابك جاهز وفي رصيدك 15 ج.م هدية»
 placeOrder with the balance on ──▶ −17 ج.م, row «في الطلب #1031»          the points are written in the order with the customer's own rate
 any cancel ──▶ +17 ج.م, row «مسترد من الطلب الملغي #1031»
-«تم التوصيل» in the orders group ──▶ one transaction: order delivered · balance +13 · row «من الطلب #1024» · spent + · level up? · ends 90 days from today
+«تم التوصيل» in the orders group ──▶ one transaction: order delivered · balance +13 · row «من الطلب #1024» · spent + · level up? · ends 30 days from today
 orderTimers (E8) ─┬▶ 6:00 م: ends in 10 days ──▶ one push ──▶ wallet
                   └▶ after 4:00 ص: the end day has passed ──▶ balance 0, row «انتهت صلاحية الرصيد»
 
@@ -46,7 +46,7 @@ users/{uid}, one live listener ──▶ Home card ──tap──▶ wallet «�
 ## Backend shape (draft: the final one is in plans 01 and 02)
 
 ```
-config/app.loyalty (D3)         { pointsPaused, pointsPerPound 20, minBalanceUse 15, expiryDays 90, alertDays 10, welcomeGift 15,
+config/app.loyalty (D3)         { pointsPaused, pointsPerPound 20, minBalanceUse 15, expiryDays 30, alertDays 10, welcomeGift 15,
                                   tiers [{ key: bronze, rate 3, from 0 }, { silver, 4, 25000 }, { gold, 5, 50000 }] }      test values
 users/{uid}                     + spent int · tier 'bronze' | 'silver' | 'gold' · balanceEndsOn 'YYYY-MM-DD' (Cairo)      server written
                                   absent = 0, bronze, no end day
@@ -106,7 +106,8 @@ welcome_gifts/{hash of the phone}         { at }      server only (D1)
 - A7 An account that was deleted before the delivery: the order is delivered, nothing is added
 
 **The end of the balance (W5, W6)**
-- A8 Every delivered order sets the end day to its Cairo day + 90, also with 0 points. Example: delivered 22 October → 20 January, as drawn. The gift: its day + 90
+- A8 Every delivered order sets the end day to its Cairo day + 30 (user, 2026-12-26, was 90), also with 0 points. Example: delivered 22 October → 21
+  November. The gift: its day + 30. The pages draw 90 days and 20 January: samples, the app writes the number of the config, no Claude Design round
 - A9 The balance can be used all through its last day and the night of it. It goes after 4:00 ص of the next day, so `previewCart` and `placeOrder` need no
   check of the date
 - A10 The push goes once, at 6:00 م, 10 days before, only with a balance above 0: title «رصيدك ينتهي قريبا», body «رصيدك 25 ج.م ينتهي يوم 30 ديسمبر اطلب
@@ -151,7 +152,7 @@ welcome_gifts/{hash of the phone}         { at }      server only (D1)
 
 ## Doc updates on approval
 
-- `00-roadmap.md` E9 row: whole balance, 90 days after the last delivered order · welcome gift · Home points card in place of «points line in the header»
+- `00-roadmap.md` E9 row: whole balance, 30 days after the last delivered order · welcome gift · Home points card in place of «points line in the header»
 - `00-architecture.md` §5: `config/app.loyalty` in place of `config/loyalty`, the new fields of `users/{uid}`, `welcome_gifts`, balance expiry inside `orderTimers`
 - `00-project-overview.md`: done with Step 57 (W5, W8, W10)
 

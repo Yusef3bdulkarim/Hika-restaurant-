@@ -4,7 +4,7 @@ _Folder `F:\work\hika\hika_prep` · branch `docs/prep` · rules in `docs/agent/p
 
 ## Waiting for user
 
-- **E9 breakdown, the last step:** D1-D4 ✓ (a). Read the summary in the Prep chat and say «تمام» or what to change:
+- **E9 breakdown, the last step:** D1-D4 ✓ (a), the balance stays 30 days (was 90). Answer when the alert comes (5 or 10 days before), then:
   assumptions A1-A24 → approved → docs PR merged → plan wallet/01
 
 ## Now

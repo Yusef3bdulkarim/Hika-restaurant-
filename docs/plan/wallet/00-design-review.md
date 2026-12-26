@@ -178,6 +178,11 @@ Rules behind the samples: a tier only gives a higher rate (bronze 3%, silver 4%,
 9. M2-08-Phone-Done: the snackbar says «حسابك جاهز وفي رصيدك 15 ج.م هدية».
 ```
 
+## Change (user, 2026-12-26)
+
+The balance stays **30 days**, not 90 (W5, W10 and every text above): from the last delivered order, the gift from its day. The number comes from the
+config, so the pages keep their samples.
+
 ## Re-pull (2026-12-25)
 
 Artifact version `1798159271-0586`: 11 pages changed, 2 new (`M7-25-Near`, `M6-20-DeliveredTier`). Checked from the page source.
