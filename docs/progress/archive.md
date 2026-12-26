@@ -1542,3 +1542,16 @@ Pressable`, `onChanged(!value)`, reason only when unavailable, semantics uncheck
 - Step 54: plan `menu/10-fewer_start_reads` ✓ approved (P1, P2 = (a), C1-C11): one doc `public/catalog`, 72 reads a start → 1, the server prices from it too
 - Step 54b: staff bot ✓ decided (T1-T23): four groups (orders, alerts, kitchen, owner) → `docs/plan/orders/00-staff-bot.md` · the owner edits the menu from a small admin app
   after the release (E12) → `docs/plan/admin_app/00-decisions.md`
+
+## Prep steps 54c-60 (moved 2026-12-26)
+
+- Step 54c: ✓ approved, the plans follow T1-T28 (orders/01-04, new 13 kitchen_and_alerts, 14 daily_report, 15 shift_panel, lines in 05-12) · Build order: 01 → 13 → 02 → 03 → 04 → 14 → 15 → 05
+- Step 55: «Transfer end cases» ✓ checked, (a) and (b) covered, (c) a hold that ended while the app was closed added to orders/11 (H18)
+- Step 55b: «Payment logos» ✓ L1-L6 → `docs/plan/checkout_payment/00-payment-logos.md` · plan `checkout_payment/12-payment_logos` ✓ approved · orders/06 task 12 changed
+- Step 56: «weak connection in the whole app» ✓ reviewed, W1-W7 → `docs/plan/app_shell/00-weak-connection.md` · the owner's app makes the photo sizes itself (`admin_app/00-decisions.md`)
+- Step 56b: plan `app_shell/05-weak_connection` ✓ approved (W1-W6, P1, P2 = (a), E1-E20, 17 tasks) · orders/05-09 and 11 changed for W4, W5, W7, orders/08 P7 = (a): 20 upload tries
+- D3, A2 and the `orders` schema of `checkout_payment/00-breakdown.md` ✓ follow plan 10 (`build.md` «For Prep»)
+- Step 57: overview L42 ✓ updated · E9 breakdown ✓ approved → `docs/plan/wallet/00-breakdown.md` (D1-D4 = (a), A1-A24, the balance 30 days, the alert 5 days before)
+- Step 58: plan `wallet/01-loyalty_backend` ✓ approved (P1 = (a) a plain hash marks the gift, M1-M14, 15 tasks)
+- Step 59: plan `wallet/02-balance_expiry` ✓ approved (P1 = (a) a channel of its own «رصيد النقاط», made in wallet/05, B1-B14, 8 tasks)
+- Step 60: plan `wallet/03-wallet_data` ✓ approved (C1-C24, 12 tasks; the history waits 10 seconds, not 30)
