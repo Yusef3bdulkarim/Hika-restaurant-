@@ -22,6 +22,7 @@ final class AppConfig extends Equatable {
     this.freeDeliveryMinOrder,
     this.maxAddresses,
     this.branch,
+    this.pickupMinutes,
   });
 
   factory AppConfig.fromJson(Map<String, dynamic> json) {
@@ -42,6 +43,7 @@ final class AppConfig extends Equatable {
       freeDeliveryMinOrder: _freeDeliveryMinOrder(json['freeDelivery'] as Map?),
       maxAddresses: _maxAddresses(json),
       branch: _branch(json['branch'] as Map?),
+      pickupMinutes: _pickupMinutes(json),
     );
   }
 
@@ -115,6 +117,16 @@ final class AppConfig extends Equatable {
     );
   }
 
+  /// A missing value means "not set". A bad one fails the whole config loudly.
+  static int? _pickupMinutes(Map<String, dynamic> json) {
+    if (json['pickupMinutes'] == null) return null;
+    final pickupMinutes = readInt(json, 'pickupMinutes');
+    if (pickupMinutes < 1) {
+      throw FormatException('Invalid pickupMinutes', pickupMinutes);
+    }
+    return pickupMinutes;
+  }
+
   /// Strict `HH:mm`: two digits each, hour 0-23, minute 0-59.
   static int _minuteOfDay(String value, String key) {
     final match = _clockPattern.firstMatch(value);
@@ -175,6 +187,10 @@ final class AppConfig extends Equatable {
   /// The branch for pickup; `null` when the config has none set.
   final Branch? branch;
 
+  /// How long an order takes until its pickup; `null` when the config has none
+  /// set.
+  final int? pickupMinutes;
+
   @override
   List<Object?> get props => [
     minSupportedVersion,
@@ -193,5 +209,6 @@ final class AppConfig extends Equatable {
     freeDeliveryMinOrder,
     maxAddresses,
     branch,
+    pickupMinutes,
   ];
 }

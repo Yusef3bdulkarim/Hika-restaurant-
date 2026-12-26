@@ -543,6 +543,49 @@ void main() {
       });
     });
 
+    group('pickupMinutes', () {
+      Map<String, dynamic> withPickup(Object? pickupMinutes) =>
+          Map<String, dynamic>.of(completeJson)
+            ..['pickupMinutes'] = pickupMinutes;
+
+      test('should be null when it is missing', () {
+        expect(AppConfig.fromJson(completeJson).pickupMinutes, isNull);
+      });
+
+      test('should be the minutes when it is a whole number from 1', () {
+        for (final minutes in [1, 20]) {
+          expect(
+            AppConfig.fromJson(withPickup(minutes)).pickupMinutes,
+            minutes,
+          );
+        }
+      });
+
+      test('should throw FormatException when it is under 1 or not whole', () {
+        for (final minutes in [0, -20, 19.5]) {
+          expect(
+            () => AppConfig.fromJson(withPickup(minutes)),
+            throwsA(isA<FormatException>()),
+            reason: '$minutes should be rejected',
+          );
+        }
+      });
+
+      test('should throw when it is not a number', () {
+        expect(
+          () => AppConfig.fromJson(withPickup('20')),
+          throwsA(isA<TypeError>()),
+        );
+      });
+
+      test('should not be equal when only pickupMinutes differs', () {
+        expect(
+          AppConfig.fromJson(withPickup(20)),
+          isNot(AppConfig.fromJson(withPickup(30))),
+        );
+      });
+    });
+
     test('should throw when fromJson missing required field', () {
       for (final field in [
         'minSupportedVersion',

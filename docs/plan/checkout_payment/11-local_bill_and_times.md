@@ -298,7 +298,8 @@ Example (4 adds from the menu, 3 quantity changes, checkout): 7 `previewCart` + 
   area · no hours, or pickup with no minutes → `null` · analyze, build, lint clean · tests pass on both sides
 - **Model:** Opus
 - **Owner:** Claude
-- **Status:** todo
+- **Status:** done
+- **Result:** as planned, 25 cases in the shared file, and a one time sweep of 4,788 instants around the clock changes with no difference. The area comes as in `localBill` (`areaId` with a null `area` when it is gone): an area that is still loading must not reach it. `SlotDay.date` is midnight UTC, right in every phone zone
 
 ## 12 — The checkout knows its times
 

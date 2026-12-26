@@ -1,6 +1,8 @@
+import { readFileSync } from 'node:fs';
+
 import { describe, expect, test } from 'vitest';
 
-import { asapOf, type Slot, slotDays, type TimesInput } from '../../../src/checkout/times.js';
+import { type Asap, asapOf, type Slot, type SlotDay, slotDays, type TimesInput } from '../../../src/checkout/times.js';
 import { cairoInstant } from '../../../src/core/cairo-time.js';
 import { type OpeningHours, workingDays } from '../../../src/core/opening-hours.js';
 
@@ -39,6 +41,31 @@ function gapsOf(slots: Slot[]): number[] {
 function endOf(slot: Slot): number {
   return Date.parse(slot.start) + 30 * 60_000;
 }
+
+// One case of the file the app runs too (test/features/checkout/domain/utils/checkout_times_test.dart).
+interface TimesCase {
+  name: string;
+  // No [minutes] is a place that gives none, so it has no days.
+  input: { now: string; hours: OpeningHours; minutes: number | null };
+  asap: Asap;
+  days: SlotDay[];
+}
+
+const timesCases = JSON.parse(
+  readFileSync(new URL('../../fixtures/times-cases.json', import.meta.url), 'utf8'),
+) as TimesCase[];
+
+describe('the cases shared with the app', () => {
+  test.each(timesCases)('should give the times of the file when the case is: $name', ({ input: caseInput, asap, days }) => {
+    const { hours, minutes } = caseInput;
+    const now = new Date(caseInput.now);
+
+    expect({
+      asap: asapOf(input(now, minutes, hours)),
+      days: minutes === null ? [] : slotsAt(now, minutes, hours),
+    }).toStrictEqual({ asap, days });
+  });
+});
 
 describe('asapOf', () => {
   test('should be ok when now plus the minutes reaches the closing exactly', () => {
